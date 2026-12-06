@@ -90,9 +90,7 @@ describe("Corp agenda turn-planning vertical slice", () => {
       expect(line).toBeDefined();
       expect(
         line.nodes.map((node) => node.invocation.semanticActionType),
-      ).toEqual(
-        ["install.card"],
-      );
+      ).toEqual(["install.card"]);
       expect(line.evaluation.agendaProgress).toBe(165);
     },
   );
@@ -852,7 +850,9 @@ function candidate(params: {
     stateVersion: 20,
     sourceKind: "card",
     sourceCardInstanceId: params.sourceCardInstanceId,
-    sourceDefinitionId: syntheticCardDefinitionId(`${params.sourceCardInstanceId}-definition`),
+    sourceDefinitionId: syntheticCardDefinitionId(
+      `${params.sourceCardInstanceId}-definition`,
+    ),
     abilityBindingMethod: "unresolved",
     semanticActionType: params.semanticActionType,
     cardContextSignals: [],
@@ -915,6 +915,8 @@ function decisionInput(): AiDecisionInput {
     actionNumber: 20,
     eventTail: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 20,
       turnSerial: 2,

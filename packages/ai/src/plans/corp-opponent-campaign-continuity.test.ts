@@ -16,11 +16,21 @@ import {
 describe("Corp opponent-turn campaign continuity", () => {
   it("rejects an identity rebound to a different campaign objective before reconciliation", () => {
     const descriptor = agendaDescriptor();
-    expect(() => reconcileCorpCampaignContinuity({
-      input: decisionInput({ stateVersion: 12, activeSide: "corp" }),
-      previous: [],
-      descriptors: [{ ...descriptor, identity: { ...descriptor.identity, objectiveKey: "different-agenda" } }],
-    })).toThrowError(expect.objectContaining({ code: "invalid_plan_identity" }));
+    expect(() =>
+      reconcileCorpCampaignContinuity({
+        input: decisionInput({ stateVersion: 12, activeSide: "corp" }),
+        previous: [],
+        descriptors: [
+          {
+            ...descriptor,
+            identity: {
+              ...descriptor.identity,
+              objectiveKey: "different-agenda",
+            },
+          },
+        ],
+      }),
+    ).toThrowError(expect.objectContaining({ code: "invalid_plan_identity" }));
   });
   it("exposes only newly observed public remote accesses to the score owner", () => {
     const input = decisionInput({
@@ -576,7 +586,11 @@ function openingRushDescriptor(): CorpCampaignDescriptor {
 
 function agendaDescriptor(): CorpCampaignDescriptor {
   return {
-    campaignId: "kbhzdiku4ohast2p12lu30lfh2", identity: {"ownerModuleId":"corp.score_agenda","objectiveKey":"agenda:agenda-1:r1"},
+    campaignId: "kbhzdiku4ohast2p12lu30lfh2",
+    identity: {
+      ownerModuleId: "corp.score_agenda",
+      objectiveKey: "agenda:agenda-1:r1",
+    },
     kind: "agenda",
     moduleId: "corp.score_agenda",
     rootPlanInstanceId: "pbdq9qo2j7h919e58ns3d9h9nh",
@@ -605,6 +619,8 @@ function decisionInput(params: {
     legalActions: [],
     eventTail: events,
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: params.stateVersion,
       timingPoint:

@@ -2403,7 +2403,9 @@
                                                             "visibility": "private_to_actor",
                                                             "expiresAtStateVersion": 63
                                                   }
-                                        ]
+                                        ],
+                                        "rulesFormatId": "unlimited",
+                                        "rulesFormatRevision": "classic-2026-12-06"
                               },
                               "eventTail": [
                                         {
@@ -4443,7 +4445,7 @@
                               },
                               "planningStateIdentity": {
                                         "stateVersion": 63,
-                                        "sideSafePlanningFingerprint": "fnv1a:0aea5b75"
+                                        "sideSafePlanningFingerprint": "fnv1a:b69c3b04"
                               },
                               "ownDeckSnapshot": {
                                         "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",
@@ -12201,7 +12203,9 @@
                                                             "visibility": "private_to_actor",
                                                             "expiresAtStateVersion": 64
                                                   }
-                                        ]
+                                        ],
+                                        "rulesFormatId": "unlimited",
+                                        "rulesFormatRevision": "classic-2026-12-06"
                               },
                               "eventTail": [
                                         {
@@ -14222,7 +14226,7 @@
                               },
                               "planningStateIdentity": {
                                         "stateVersion": 64,
-                                        "sideSafePlanningFingerprint": "fnv1a:fd24be07"
+                                        "sideSafePlanningFingerprint": "fnv1a:c9e9ec8e"
                               },
                               "ownDeckSnapshot": {
                                         "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",
@@ -20115,7 +20119,9 @@
                                                             "visibility": "private_to_actor",
                                                             "expiresAtStateVersion": 65
                                                   }
-                                        ]
+                                        ],
+                                        "rulesFormatId": "unlimited",
+                                        "rulesFormatRevision": "classic-2026-12-06"
                               },
                               "eventTail": [
                                         {
@@ -22186,7 +22192,7 @@
                               },
                               "planningStateIdentity": {
                                         "stateVersion": 65,
-                                        "sideSafePlanningFingerprint": "fnv1a:d88efe6f"
+                                        "sideSafePlanningFingerprint": "fnv1a:bfd6de76"
                               },
                               "ownDeckSnapshot": {
                                         "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",
@@ -27933,7 +27939,9 @@
                                                                       "0"
                                                             ]
                                                   }
-                                        ]
+                                        ],
+                                        "rulesFormatId": "unlimited",
+                                        "rulesFormatRevision": "classic-2026-12-06"
                               },
                               "eventTail": [
                                         {
@@ -29816,7 +29824,7 @@
                               },
                               "planningStateIdentity": {
                                         "stateVersion": 66,
-                                        "sideSafePlanningFingerprint": "fnv1a:7e8ca401"
+                                        "sideSafePlanningFingerprint": "fnv1a:dc800134"
                               },
                               "ownDeckSnapshot": {
                                         "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",
@@ -35623,7 +35631,9 @@
                                                                       "0"
                                                             ]
                                                   }
-                                        ]
+                                        ],
+                                        "rulesFormatId": "unlimited",
+                                        "rulesFormatRevision": "classic-2026-12-06"
                               },
                               "eventTail": [
                                         {
@@ -37567,7 +37577,7 @@
                               },
                               "planningStateIdentity": {
                                         "stateVersion": 67,
-                                        "sideSafePlanningFingerprint": "fnv1a:7e921ebb"
+                                        "sideSafePlanningFingerprint": "fnv1a:7d82ba2e"
                               },
                               "ownDeckSnapshot": {
                                         "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",
@@ -43312,7 +43322,9 @@
                                                             },
                                                             "encounterSubroutineIds": []
                                                   }
-                                        ]
+                                        ],
+                                        "rulesFormatId": "unlimited",
+                                        "rulesFormatRevision": "classic-2026-12-06"
                               },
                               "eventTail": [
                                         {
@@ -45194,7 +45206,7 @@
                               },
                               "planningStateIdentity": {
                                         "stateVersion": 68,
-                                        "sideSafePlanningFingerprint": "fnv1a:e25b3c1e"
+                                        "sideSafePlanningFingerprint": "fnv1a:9c24c9a5"
                               },
                               "ownDeckSnapshot": {
                                         "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",
@@ -50967,7 +50979,9 @@
                                                             "visibility": "private_to_actor",
                                                             "expiresAtStateVersion": 69
                                                   }
-                                        ]
+                                        ],
+                                        "rulesFormatId": "unlimited",
+                                        "rulesFormatRevision": "classic-2026-12-06"
                               },
                               "eventTail": [
                                         {
@@ -52909,7 +52923,7 @@
                               },
                               "planningStateIdentity": {
                                         "stateVersion": 69,
-                                        "sideSafePlanningFingerprint": "fnv1a:d16ed681"
+                                        "sideSafePlanningFingerprint": "fnv1a:95d22620"
                               },
                               "ownDeckSnapshot": {
                                         "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",

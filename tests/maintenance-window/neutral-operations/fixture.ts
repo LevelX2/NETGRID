@@ -40,7 +40,12 @@ export function apply(
 export function fixture(definitionId: number, credits = 1): GameState {
   let state = createGameAfterSetup({
     seed: "neutral-operations-prototype-v1",
-    corpDeck: prototypeCorpDeck,
+    corpDeck: {
+      ...prototypeCorpDeck,
+      cards: prototypeCorpDeck.cards.some((c) => c.id === definitionId)
+        ? prototypeCorpDeck.cards
+        : [...prototypeCorpDeck.cards, { id: definitionId, quantity: 1 }],
+    },
     runnerDeck: DEMO_DECKS.demo_runner_001,
   });
   state = apply(

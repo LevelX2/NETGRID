@@ -18,6 +18,7 @@ import {
   isDeckTableLayout,
   resolveStandardDeckGuide,
   validateEditableDeck,
+  CLASSIC_FORMAT_PROFILES,
   type DeckCardEntry,
   type DeckFormatProfile,
   type DeckSide,
@@ -543,12 +544,14 @@ function editableFromInput(
     quantity: Number(entry.quantity),
   }));
   if (
-    !Number.isSafeInteger(input.identityCardId) || input.identityCardId <= 0 ||
+    !Number.isSafeInteger(input.identityCardId) ||
+    input.identityCardId <= 0 ||
     !input.cardPoolSnapshotId ||
     !input.formatProfileId ||
     cards.some(
       (entry) =>
-        !Number.isSafeInteger(entry.cardId) || entry.cardId <= 0 ||
+        !Number.isSafeInteger(entry.cardId) ||
+        entry.cardId <= 0 ||
         !Number.isInteger(entry.quantity) ||
         entry.quantity <= 0,
     )
@@ -627,6 +630,7 @@ function validationContext(
   const profiles = [
     ...(profilesData.profiles as DeckFormatProfile[]),
     ...(profilesData130.profiles as DeckFormatProfile[]),
+    ...CLASSIC_FORMAT_PROFILES,
   ];
   const profile = [...profiles]
     .reverse()
@@ -724,7 +728,8 @@ function sanitizeTableLayout(layout: DeckTableLayout): DeckTableLayout {
         entries: pile.entries.map((entry) => {
           if (
             !entry ||
-            !Number.isSafeInteger(entry.cardId) || entry.cardId <= 0 ||
+            !Number.isSafeInteger(entry.cardId) ||
+            entry.cardId <= 0 ||
             !Number.isInteger(entry.quantity) ||
             entry.quantity <= 0 ||
             !Number.isFinite(entry.order)

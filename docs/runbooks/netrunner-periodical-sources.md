@@ -72,17 +72,13 @@ enthält die allgemeine Grenze von drei Karten gleichen Titels für dieses
 neu gestaltete Spiel. Die historischen Unlimited-Listen verwenden diese
 Grenze nicht.
 
-NETGRID setzt in allen vier Profilen von
-`data/decks/deck-format-profiles-1.3.0.json` drei Kopien ohne Ausnahmen an.
-Der gemeinsame Deckvalidator führt diese Profilregel aus; die
+NETGRID unterstützt Unlimited, Revised Constructed und 1/15 als getrennte
+Produktformate. Der gemeinsame Deckvalidator prüft alle drei unabhängig; der
+Spielstart bindet genau ein Format und seinen Kartenpool. Historische Mengen
+bleiben erhalten, wenn sie das gewählte Format erfüllen. Die
 [Deckformat-Architektur](../architecture/deck-library/format-validation.md)
-beschreibt seine Zuständigkeit. Historische Listen benötigen deshalb häufig
-einen gezielten Umbau, wenn sie im bisherigen festen Dreierprofil gespielt
-werden sollen. Mit Unterstützung ihres passenden klassischen Formats können
-die ursprünglichen Mengen erhalten bleiben. Die
-[aktive Formatplanung](../architecture/deck-library/classic-format-support-plan.md)
-beschreibt die drei vorgesehenen Formate und ihre gemeinsame Prüfung;
-eine Umsetzung ist noch nicht erfolgt. Die Sammlung dient als Quelle für
+führt Regeln, Unique-Auflösung, Prüfung, Oberflächen und Snapshotbindung.
+Die Sammlung dient als Quelle für
 Spielpläne und
 Gegenspiel; aktuelle CardSpecs und Regelverträge führen weiterhin die
 tatsächlichen Kartenwirkungen. Die erste Sichtung enthält keine neuen

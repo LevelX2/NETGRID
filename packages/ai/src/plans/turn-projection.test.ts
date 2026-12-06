@@ -450,9 +450,8 @@ describe("turn projection", () => {
     });
 
     expect(
-      projected.ownKnownZones.find(
-        (zone) => zone.zoneId === "server:r1:root",
-      )?.instanceIds,
+      projected.ownKnownZones.find((zone) => zone.zoneId === "server:r1:root")
+        ?.instanceIds,
     ).toContain("agenda-1");
     expect(
       projected.ownKnownBoard.find((card) => card.instanceId === "agenda-1"),
@@ -681,6 +680,8 @@ function decisionInput(): AiDecisionInput {
     actionNumber: 10,
     eventTail: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 10,
       timingPoint: "corp_action.main",

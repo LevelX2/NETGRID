@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 413,
-  "stateHash": "fnv1a:fe802855",
+  "stateHash": "fnv1a:3712a0a0",
   "input": {
     "matchId": "match_e89c0cf209e1f631",
     "side": "runner",
@@ -13542,7 +13542,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 413
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -16745,7 +16747,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 413,
-      "sideSafePlanningFingerprint": "fnv1a:e7603020"
+      "sideSafePlanningFingerprint": "fnv1a:359be7c5"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",
@@ -25810,5 +25812,6 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:fe802855"],"sourceStateFiles":["data/scenarios/ai-decision-checkpoints/cp-meta588-broker-coverage-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

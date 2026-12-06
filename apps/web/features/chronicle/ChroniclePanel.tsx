@@ -66,6 +66,7 @@ import {
   type ChronicleGroupKind,
 } from "./ChronicleEntry";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
+import { compactTurnStartIncomeEntries } from "./turn-start-income";
 import {
   ChronicleCardDetailContext,
   type ChronicleCardDetailRequests,
@@ -248,11 +249,17 @@ export function chronicleContextByEventId(
     ...options.cardPresentationsById,
   };
   const presentationDefinitionIds = new Set([
-    ...Object.keys(cardPresentationsById).map(Number).filter(isCardDefinitionId),
+    ...Object.keys(cardPresentationsById)
+      .map(Number)
+      .filter(isCardDefinitionId),
     ...events.flatMap(publicChronicleCardDefinitionIds),
   ]);
   for (const definitionId of presentationDefinitionIds) {
-    const title = publicCardTitle(definitionId, cardPresentationsById, language);
+    const title = publicCardTitle(
+      definitionId,
+      cardPresentationsById,
+      language,
+    );
     if (title)
       cardPresentationsById[definitionId] = {
         ...cardPresentationsById[definitionId],
@@ -393,9 +400,11 @@ export function ChroniclePanel({
       collapsed
         ? []
         : groupChronicleEntriesForRender(
-            orderChronicleEntriesForDisplay([...entries].reverse()),
+            orderChronicleEntriesForDisplay(
+              [...compactTurnStartIncomeEntries(entries, translate)].reverse(),
+            ),
           ),
-    [collapsed, entries],
+    [collapsed, entries, translate],
   );
   const shownChronicleGroupLabels = new Set<string>();
   function toggleChronicleGroup(key: string) {
@@ -527,6 +536,31 @@ export function ChroniclePanel({
                           detailMode={detailMode}
                           groupKind={entry.groupKind}
                           onFocusCard={onFocusCard}
+                          details={
+                            entry.incomeDetails ? (
+                              <details className="chronicleIncomeDetails">
+                                <summary>
+                                  {translate("entry.turnStartIncomeDetails", {
+                                    count: entry.incomeDetails.length,
+                                  })}
+                                </summary>
+                                <div className="chronicleIncomeDetailsList">
+                                  {entry.incomeDetails.map((detail) => (
+                                    <ChronicleEntry
+                                      key={detail.item.id}
+                                      item={detail.item}
+                                      card={detail.card}
+                                      cardReferences={detail.cardReferences}
+                                      displayMode={displayMode}
+                                      detailMode={detailMode}
+                                      groupKind={detail.groupKind}
+                                      onFocusCard={onFocusCard}
+                                    />
+                                  ))}
+                                </div>
+                              </details>
+                            ) : undefined
+                          }
                         />
                       </ChronicleCardDetailContext.Provider>
                     ))
@@ -593,6 +627,7 @@ function chronicleEntriesWithRunGroups(
   accessOutcomePlan: ReturnType<typeof chronicleAccessOutcomePlan>,
   translate: ChronicleTranslate,
 ): Array<{
+  event: PublicGameEvent;
   card: CatalogCardDetail | null;
   cardReferences: ChronicleEntryCardReference[];
   item: ChronicleItem;
@@ -605,6 +640,7 @@ function chronicleEntriesWithRunGroups(
   actionDebtAdded: number | null;
 }> {
   const entries: Array<{
+    event: PublicGameEvent;
     card: CatalogCardDetail | null;
     cardReferences: ChronicleEntryCardReference[];
     item: ChronicleItem;
@@ -738,28 +774,31 @@ function chronicleEntriesWithRunGroups(
             turnGroup?.kind ??
             chronicleGroupKindFromItem(item));
       entries.push({
+        event,
         card,
         cardReferences:
           item.visibility === "redacted"
             ? []
-            : publicChronicleCardDefinitionIds(event).flatMap((definitionId) => {
-                const title = publicCardTitle(
-                  definitionId,
-                  contextByEventId[event.eventId]?.cardPresentationsById,
-                );
-                if (!title) return [];
-                const referencedCard = cardDetailsById[definitionId] ?? null;
-                return [
-                  {
-                    cardDefinitionId: definitionId,
-                    title,
-                    card: referencedCard,
-                    cardDetailLines: referencedCard
-                      ? catalogDetailLines(referencedCard, translate)
-                      : [],
-                  },
-                ];
-              }),
+            : publicChronicleCardDefinitionIds(event).flatMap(
+                (definitionId) => {
+                  const title = publicCardTitle(
+                    definitionId,
+                    contextByEventId[event.eventId]?.cardPresentationsById,
+                  );
+                  if (!title) return [];
+                  const referencedCard = cardDetailsById[definitionId] ?? null;
+                  return [
+                    {
+                      cardDefinitionId: definitionId,
+                      title,
+                      card: referencedCard,
+                      cardDetailLines: referencedCard
+                        ? catalogDetailLines(referencedCard, translate)
+                        : [],
+                    },
+                  ];
+                },
+              ),
         item,
         groupLabel,
         groupKind,

@@ -42,6 +42,8 @@ function instance(
 
 function makeState(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 9,
     activeSide: "runner",
     phase: "run",

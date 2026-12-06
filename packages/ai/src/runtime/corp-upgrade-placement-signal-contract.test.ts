@@ -17,12 +17,7 @@ import {
   corpUpgradePlacementExclusion,
 } from "./corp-upgrade-placement";
 
-const AGENDA_DIFFICULTY_UPGRADES = [
-  586,
-  123,
-  130,
-  135,
-] as const;
+const AGENDA_DIFFICULTY_UPGRADES = [586, 123, 130, 135] as const;
 const SIMPLE_ICE_ID = syntheticCardDefinitionId("simple_ice");
 const TEST_AGENDA_ID = syntheticCardDefinitionId("test-agenda");
 afterEach(() => vi.restoreAllMocks());
@@ -33,48 +28,63 @@ describe("Corp upgrade placement signal contract", () => {
     (serverId) => {
       const scenario = placementScenario(722, serverId, {
         hqIce: [visibleCard("ice", SIMPLE_ICE_ID, "ice")],
-        hqAgendas: [visibleCard("agenda", 426, "agenda", {
-          advancementRequirement: 2,
-        })],
+        hqAgendas: [
+          visibleCard("agenda", 426, "agenda", {
+            advancementRequirement: 2,
+          }),
+        ],
       });
       expect(corpUpgradePlacementAssessment(scenario)).toMatchObject({
         recommendation: "defer",
         reason: "normal_advance_reward_without_eligible_target",
       });
-      expect(corpUpgradeInstallPlacementComponent(scenario)?.value).toBeLessThan(0);
+      expect(
+        corpUpgradeInstallPlacementComponent(scenario)?.value,
+      ).toBeLessThan(0);
     },
   );
 
-  it.each(["empty", "ice_only", "nonadvanceable_node", "completed_agenda", "last_counter"])(
-    "does not invent a local advancement payoff from %s",
-    (variant) => {
-      const scenario = placementScenario(722, "r1", {
-        remoteIce: variant === "ice_only" ? [visibleCard("ice", SIMPLE_ICE_ID, "ice")] : [],
-        remoteRoot: variant === "nonadvanceable_node"
+  it.each([
+    "empty",
+    "ice_only",
+    "nonadvanceable_node",
+    "completed_agenda",
+    "last_counter",
+  ])("does not invent a local advancement payoff from %s", (variant) => {
+    const scenario = placementScenario(722, "r1", {
+      remoteIce:
+        variant === "ice_only"
+          ? [visibleCard("ice", SIMPLE_ICE_ID, "ice")]
+          : [],
+      remoteRoot:
+        variant === "nonadvanceable_node"
           ? [visibleCard("node", 559, "asset")]
           : variant === "completed_agenda" || variant === "last_counter"
-            ? [visibleCard("agenda", 588, "agenda", {
-                advancementRequirement: 3,
-                advancementCounters: variant === "completed_agenda" ? 3 : 2,
-                controller: "corp",
-              })]
+            ? [
+                visibleCard("agenda", 588, "agenda", {
+                  advancementRequirement: 3,
+                  advancementCounters: variant === "completed_agenda" ? 3 : 2,
+                  controller: "corp",
+                }),
+              ]
             : [],
-      });
-      if (variant === "completed_agenda" || variant === "last_counter")
-        scenario.input.legalActions.push(basicAdvance("agenda"));
-      expect(corpUpgradePlacementAssessment(scenario)).toMatchObject({
-        recommendation: "defer",
-        reason: "normal_advance_reward_without_eligible_target",
-      });
-    },
-  );
+    });
+    if (variant === "completed_agenda" || variant === "last_counter")
+      scenario.input.legalActions.push(basicAdvance("agenda"));
+    expect(corpUpgradePlacementAssessment(scenario)).toMatchObject({
+      recommendation: "defer",
+      reason: "normal_advance_reward_without_eligible_target",
+    });
+  });
 
   it("keeps same-fort basic-advance support with useful installed agenda progress", () => {
     const scenario = placementScenario(722, "r1", {
-      remoteRoot: [visibleCard("agenda", 426, "agenda", {
-        advancementRequirement: 2,
-        controller: "corp",
-      })],
+      remoteRoot: [
+        visibleCard("agenda", 426, "agenda", {
+          advancementRequirement: 2,
+          controller: "corp",
+        }),
+      ],
     });
     scenario.input.legalActions.push(basicAdvance("agenda"));
     expect(corpUpgradePlacementAssessment(scenario)).toMatchObject({
@@ -88,12 +98,16 @@ describe("Corp upgrade placement signal contract", () => {
       hqIce: [visibleCard("ice", SIMPLE_ICE_ID, "ice")],
     });
     // A compound upgrade's separate, already projected function keeps its own purpose.
-    scenario.actionSemanticCandidate.cardContextSignals.push("ice.corp_strength_support");
+    scenario.actionSemanticCandidate.cardContextSignals.push(
+      "ice.corp_strength_support",
+    );
     expect(corpUpgradePlacementAssessment(scenario)).toMatchObject({
       recommendation: "allow",
       candidateActiveUtility: ["ice_supported_run_defense"],
     });
-    expect(corpUpgradeInstallPlacementComponent(scenario)?.value).toBeGreaterThan(0);
+    expect(
+      corpUpgradeInstallPlacementComponent(scenario)?.value,
+    ).toBeGreaterThan(0);
   });
 
   it("does not require ICE for known fast-advance preparation in an existing empty fort", () => {
@@ -105,28 +119,40 @@ describe("Corp upgrade placement signal contract", () => {
       hqAgendas: [agenda],
       agendaInstalls: [agendaInstall(agenda)],
     });
-    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe("allow");
+    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe(
+      "allow",
+    );
   });
 
   it("recognizes the same capability under a different definition, title, price and amount", () => {
-    const definitionId = syntheticCardDefinitionId("another-local-advance-support-upgrade");
+    const definitionId = syntheticCardDefinitionId(
+      "another-local-advance-support-upgrade",
+    );
     const originalLookup = planningRegistry.planningCardByDefinitionId;
     const original = originalLookup(722)!;
     const projected = {
       ...original,
       cardDefinitionId: definitionId,
-      engine: {...original.engine, normalAdvanceReward: {
-        ...original.engine.normalAdvanceReward!, creditCost: 0, amount: 3,
-      }},
+      engine: {
+        ...original.engine,
+        normalAdvanceReward: {
+          ...original.engine.normalAdvanceReward!,
+          creditCost: 0,
+          amount: 3,
+        },
+      },
     };
     vi.spyOn(planningRegistry, "planningCardByDefinitionId").mockImplementation(
-      id => id === definitionId ? projected : originalLookup(id),
+      (id) => (id === definitionId ? projected : originalLookup(id)),
     );
     const sourceOn = (serverId: "hq" | "r1") => {
       const scenario = placementScenario(722, serverId, {
-        remoteRoot: [visibleCard("agenda", 426, "agenda", {
-          controller: "corp", advancementRequirement: 2,
-        })],
+        remoteRoot: [
+          visibleCard("agenda", 426, "agenda", {
+            controller: "corp",
+            advancementRequirement: 2,
+          }),
+        ],
       });
       scenario.sourceCard.definitionId = definitionId;
       scenario.sourceCard.title = "Unrelated future upgrade";
@@ -134,64 +160,91 @@ describe("Corp upgrade placement signal contract", () => {
       scenario.input.legalActions.push(basicAdvance("agenda"));
       return scenario;
     };
-    expect(corpUpgradePlacementAssessment(sourceOn("hq"))?.recommendation).toBe("defer");
+    expect(corpUpgradePlacementAssessment(sourceOn("hq"))?.recommendation).toBe(
+      "defer",
+    );
     expect(corpUpgradePlacementAssessment(sourceOn("r1"))).toMatchObject({
-      recommendation: "allow", candidateActiveUtility: ["normal_root_advance_support"],
+      recommendation: "allow",
+      candidateActiveUtility: ["normal_root_advance_support"],
     });
   });
 
   it("accepts an Engine-offered advanceable Node instead of requiring an agenda", () => {
     const scenario = placementScenario(722, "r1", {
-      remoteRoot: [visibleCard("counter-node", 540, "asset", {controller: "corp"})],
+      remoteRoot: [
+        visibleCard("counter-node", 540, "asset", { controller: "corp" }),
+      ],
     });
     scenario.input.legalActions.push(basicAdvance("counter-node"));
-    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe("allow");
+    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe(
+      "allow",
+    );
   });
 
   it("retains a real overadvance consumer after ordinary agenda progress is complete", () => {
     const scenario = placementScenario(722, "r1", {
-      remoteRoot: [visibleCard("overadvance", 66, "agenda", {
-        controller: "corp", advancementRequirement: 3, advancementCounters: 3,
-      })],
+      remoteRoot: [
+        visibleCard("overadvance", 66, "agenda", {
+          controller: "corp",
+          advancementRequirement: 3,
+          advancementCounters: 3,
+        }),
+      ],
     });
     scenario.input.legalActions.push(basicAdvance("overadvance"));
-    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe("allow");
+    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe(
+      "allow",
+    );
   });
 
   it.each(["unknown", "other_controller", "stale", "wrong_card"])(
-    "does not accept an unbound installed development target: %s", variant => {
+    "does not accept an unbound installed development target: %s",
+    (variant) => {
       const card = visibleCard("agenda", 426, "agenda", {
-        controller: "corp", advancementRequirement: 2,
+        controller: "corp",
+        advancementRequirement: 2,
       });
       const advance = basicAdvance(card.instanceId);
       if (variant === "unknown") card.known = false;
       if (variant === "other_controller") card.controller = "runner";
       if (variant === "stale") advance.expiresAtStateVersion--;
       if (variant === "wrong_card") advance.payload!.cardId = "other";
-      const scenario = placementScenario(722, "r1", {remoteRoot: [card]});
+      const scenario = placementScenario(722, "r1", { remoteRoot: [card] });
       scenario.input.legalActions.push(advance);
-      expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe("defer");
+      expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe(
+        "defer",
+      );
     },
   );
 
   it("fails closed when the destination difficulty quote is missing", () => {
-    const agenda = visibleCard("agenda", 426, "agenda", {controller: "corp"});
+    const agenda = visibleCard("agenda", 426, "agenda", { controller: "corp" });
     const install = agendaInstall(agenda);
-    delete install.payload!.agendaInstallScoreHorizonQuoteAdvancementRequirement;
-    const scenario = placementScenario(722, "r1", {hqAgendas: [agenda], agendaInstalls: [install]});
+    delete install.payload!
+      .agendaInstallScoreHorizonQuoteAdvancementRequirement;
+    const scenario = placementScenario(722, "r1", {
+      hqAgendas: [agenda],
+      agendaInstalls: [install],
+    });
     expect(() => corpUpgradePlacementAssessment(scenario)).toThrow(
-      expect.objectContaining({code: "invalid_player_view_card_projection"}),
+      expect.objectContaining({ code: "invalid_player_view_card_projection" }),
     );
   });
 
   it("uses the destination difficulty instead of inventing progress from HQ difficulty", () => {
     const agenda = visibleCard("agenda", 588, "agenda", {
-      controller: "corp", advancementRequirement: 3,
+      controller: "corp",
+      advancementRequirement: 3,
     });
     const install = agendaInstall(agenda);
     install.payload!.agendaInstallScoreHorizonQuoteAdvancementRequirement = 1;
-    const scenario = placementScenario(722, "r1", {hqAgendas: [agenda], agendaInstalls: [install]});
-    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe("defer");
+    const scenario = placementScenario(722, "r1", {
+      hqAgendas: [agenda],
+      agendaInstalls: [install],
+    });
+    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe(
+      "defer",
+    );
   });
 
   it.each(["eligible", "unknown", "wrong_fort", "stale", "missing_action"])(
@@ -286,18 +339,14 @@ describe("Corp upgrade placement signal contract", () => {
   );
 
   it("gives Research Bunker its strongest fit on an active scoreline remote", () => {
-    const component = placementComponent(
-      130,
-      "r1",
-      {
-        remoteRoot: [
-          visibleCard("remote-agenda", 588, "agenda", {
-            advancementRequirement: 3,
-            subtypes: ["research"],
-          }),
-        ],
-      },
-    );
+    const component = placementComponent(130, "r1", {
+      remoteRoot: [
+        visibleCard("remote-agenda", 588, "agenda", {
+          advancementRequirement: 3,
+          subtypes: ["research"],
+        }),
+      ],
+    });
 
     expect(component).toEqual(
       expect.objectContaining({
@@ -358,9 +407,7 @@ describe("Corp upgrade placement signal contract", () => {
         reason: expect.stringContaining("fit:hq_run_condition"),
       }),
     );
-    expect(
-      placementComponent(125, "r1"),
-    ).toEqual(
+    expect(placementComponent(125, "r1")).toEqual(
       expect.objectContaining({
         key: "corp_upgrade_install_placement_mismatch",
         value: -5000,
@@ -389,9 +436,7 @@ describe("Corp upgrade placement signal contract", () => {
         reason: expect.stringContaining("fit:central_access_reduction"),
       }),
     );
-    expect(
-      placementComponent(131, "r1"),
-    ).toEqual(
+    expect(placementComponent(131, "r1")).toEqual(
       expect.objectContaining({
         key: "corp_upgrade_install_placement_mismatch",
         value: -4800,
@@ -423,23 +468,16 @@ describe("Corp upgrade placement signal contract", () => {
   });
 
   it("defers a region replacement without active marginal utility", () => {
-    const replacement = placementScenario(
-      130,
-      "r1",
-      {
-        regionReplacementWarning: true,
-        remoteIce: [visibleCard("remote-ice", SIMPLE_ICE_ID, "ice")],
-        remoteRoot: [
-          visibleCard(
-            "research-bunker-installed",
-            130,
-            "upgrade",
-            { subtypes: ["region"] },
-          ),
-          eligibleAgenda("research"),
-        ],
-      },
-    );
+    const replacement = placementScenario(130, "r1", {
+      regionReplacementWarning: true,
+      remoteIce: [visibleCard("remote-ice", SIMPLE_ICE_ID, "ice")],
+      remoteRoot: [
+        visibleCard("research-bunker-installed", 130, "upgrade", {
+          subtypes: ["region"],
+        }),
+        eligibleAgenda("research"),
+      ],
+    });
 
     expect(corpRegionReplacementComponent(replacement)).toEqual(
       expect.objectContaining({
@@ -459,24 +497,17 @@ describe("Corp upgrade placement signal contract", () => {
   });
 
   it("allows a region replacement that activates the current agenda category", () => {
-    const replacement = placementScenario(
-      130,
-      "r1",
-      {
-        regionReplacementWarning: true,
-        remoteRoot: [
-          visibleCard(
-            "networked-center-installed",
-            123,
-            "upgrade",
-            { subtypes: ["region"] },
-          ),
-          visibleCard("research-agenda", TEST_AGENDA_ID, "agenda", {
-            subtypes: ["research"],
-          }),
-        ],
-      },
-    );
+    const replacement = placementScenario(130, "r1", {
+      regionReplacementWarning: true,
+      remoteRoot: [
+        visibleCard("networked-center-installed", 123, "upgrade", {
+          subtypes: ["region"],
+        }),
+        visibleCard("research-agenda", TEST_AGENDA_ID, "agenda", {
+          subtypes: ["research"],
+        }),
+      ],
+    });
 
     expect(corpUpgradePlacementAssessment(replacement)).toMatchObject({
       recommendation: "allow",
@@ -503,25 +534,33 @@ describe("Corp upgrade placement signal contract", () => {
     },
   );
 
-  it.each(["wrong_category", "unknown", "missing_action", "wrong_source", "wrong_fort", "stale", "wrong_timing"])(
-    "does not invent prepared Weapons Depot support from %s",
-    (variant) => {
-      const agenda = eligibleAgenda("black_ops");
-      const action = agendaInstall(agenda);
-      if (variant === "wrong_category") agenda.subtypes = ["research"];
-      if (variant === "unknown") agenda.known = false;
-      if (variant === "wrong_source") action.source = "another-agenda";
-      if (variant === "wrong_fort") action.payload!.serverId = "r2";
-      if (variant === "stale") action.expiresAtStateVersion = 0;
-      if (variant === "wrong_timing") action.timingPoint = "corp_discard.select_cards";
-      const scenario = placementScenario(135, "r1", {
-        remoteIce: [visibleCard("ice", SIMPLE_ICE_ID, "ice")],
-        hqAgendas: [agenda],
-        agendaInstalls: variant === "missing_action" ? [] : [action],
-      });
-      expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe("defer");
-    },
-  );
+  it.each([
+    "wrong_category",
+    "unknown",
+    "missing_action",
+    "wrong_source",
+    "wrong_fort",
+    "stale",
+    "wrong_timing",
+  ])("does not invent prepared Weapons Depot support from %s", (variant) => {
+    const agenda = eligibleAgenda("black_ops");
+    const action = agendaInstall(agenda);
+    if (variant === "wrong_category") agenda.subtypes = ["research"];
+    if (variant === "unknown") agenda.known = false;
+    if (variant === "wrong_source") action.source = "another-agenda";
+    if (variant === "wrong_fort") action.payload!.serverId = "r2";
+    if (variant === "stale") action.expiresAtStateVersion = 0;
+    if (variant === "wrong_timing")
+      action.timingPoint = "corp_discard.select_cards";
+    const scenario = placementScenario(135, "r1", {
+      remoteIce: [visibleCard("ice", SIMPLE_ICE_ID, "ice")],
+      hqAgendas: [agenda],
+      agendaInstalls: variant === "missing_action" ? [] : [action],
+    });
+    expect(corpUpgradePlacementAssessment(scenario)?.recommendation).toBe(
+      "defer",
+    );
+  });
 
   it("does not treat an advanced ambush as an active Agenda discount target", () => {
     const component = placementComponent(AGENDA_DIFFICULTY_UPGRADES[0], "r1", {
@@ -533,27 +572,39 @@ describe("Corp upgrade placement signal contract", () => {
       ],
     });
     expect(component?.value).toBe(-1700);
-    expect(component?.reason).toContain("defer_reason:no_scoring_remote_payoff");
+    expect(component?.reason).toContain(
+      "defer_reason:no_scoring_remote_payoff",
+    );
   });
 
   it("preserves unrestricted Washington prepared support without a held agenda", () => {
-    expect(placementComponent(AGENDA_DIFFICULTY_UPGRADES[0], "r1", {
-      remoteIce: [visibleCard("ice", SIMPLE_ICE_ID, "ice")],
-    })?.value).toBe(850);
+    expect(
+      placementComponent(AGENDA_DIFFICULTY_UPGRADES[0], "r1", {
+        remoteIce: [visibleCard("ice", SIMPLE_ICE_ID, "ice")],
+      })?.value,
+    ).toBe(850);
   });
 });
 
 function basicAdvance(cardId: string): LegalAction {
   return {
-    actionId: `advance.${cardId}`, side: "corp", type: "advance_card",
-    label: "Entwickeln", source: cardId, timingPoint: "corp_action.main",
-    costs: [{clicks: 1, credits: 1}], targetRequirements: [],
-    visibility: "private_to_actor", expiresAtStateVersion: 1,
-    payload: {cardId},
+    actionId: `advance.${cardId}`,
+    side: "corp",
+    type: "advance_card",
+    label: "Entwickeln",
+    source: cardId,
+    timingPoint: "corp_action.main",
+    costs: [{ clicks: 1, credits: 1 }],
+    targetRequirements: [],
+    visibility: "private_to_actor",
+    expiresAtStateVersion: 1,
+    payload: { cardId },
   };
 }
 
-function eligibleAgenda(subtype: "research" | "gray_ops" | "black_ops"): VisibleCard {
+function eligibleAgenda(
+  subtype: "research" | "gray_ops" | "black_ops",
+): VisibleCard {
   return visibleCard("eligible-agenda", TEST_AGENDA_ID, "agenda", {
     subtypes: [subtype],
   });
@@ -561,16 +612,27 @@ function eligibleAgenda(subtype: "research" | "gray_ops" | "black_ops"): Visible
 
 function agendaInstall(card: VisibleCard): LegalAction {
   return {
-    actionId: `cc.${card.instanceId}.r1`, side: "corp",
-    type: "install_card", label: "Agenda installieren", source: card.instanceId,
-    timingPoint: "corp_action.main", costs: [{ clicks: 1 }], targetRequirements: [],
-    visibility: "private_to_actor", expiresAtStateVersion: 1,
-    payload: { cardId: card.instanceId, serverId: "r1", placement: "root",
-      agendaInstallScoreHorizonQuoteSchemaVersion: CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
+    actionId: `cc.${card.instanceId}.r1`,
+    side: "corp",
+    type: "install_card",
+    label: "Agenda installieren",
+    source: card.instanceId,
+    timingPoint: "corp_action.main",
+    costs: [{ clicks: 1 }],
+    targetRequirements: [],
+    visibility: "private_to_actor",
+    expiresAtStateVersion: 1,
+    payload: {
+      cardId: card.instanceId,
+      serverId: "r1",
+      placement: "root",
+      agendaInstallScoreHorizonQuoteSchemaVersion:
+        CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
       agendaInstallScoreHorizonQuoteCardId: card.instanceId,
       agendaInstallScoreHorizonQuoteTargetServerId: "r1",
       agendaInstallScoreHorizonQuoteExpiresAtStateVersion: 1,
-      agendaInstallScoreHorizonQuoteAdvancementRequirement: card.advancementRequirement ?? 3,
+      agendaInstallScoreHorizonQuoteAdvancementRequirement:
+        card.advancementRequirement ?? 3,
     },
   };
 }
@@ -646,6 +708,8 @@ function placementScenario(
     input: {
       side: "corp",
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         side: "corp",
         timingPoint: "corp_action.main",
         stateVersion: 1,

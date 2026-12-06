@@ -1,3 +1,4 @@
+import { isRulesFormatId } from "@netgrid/shared";
 import {
   AccountClientError,
   accountRequest,
@@ -22,6 +23,7 @@ export type AccountMatchStartPreferences = {
   matchFormat: "rules_match" | "two_game_side_swap" | "fixed_pairing_repeat";
   seriesGamesPlanned: 2 | 3 | 4 | 5 | 6;
   matchCardPool: ApiMatchCardPool;
+  rulesFormatId: import("@netgrid/shared").RulesFormatId;
   traceRulesProfile?: TraceRulesProfile;
   runnerDifficulty: "easy" | "normal" | "hard";
   corpDifficulty: "easy" | "normal" | "hard";
@@ -101,7 +103,9 @@ function parsePreferencesResponse(
       preferences.schemaVersion !==
         ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION ||
       !("matchCardPool" in preferences) ||
-      !isApiMatchCardPool(preferences.matchCardPool))
+      !isApiMatchCardPool(preferences.matchCardPool) ||
+      !("rulesFormatId" in preferences) ||
+      !isRulesFormatId(preferences.rulesFormatId))
   ) {
     throw new AccountClientError(
       "account_match_start_preferences_invalid",

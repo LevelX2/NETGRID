@@ -15,7 +15,6 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
-  [CARD, CARD],
   [CARD, 637],
 ])("natively resolves the offered start income order for %j", (...ids) => {
   const f = fixture(ids);

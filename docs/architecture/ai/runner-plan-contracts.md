@@ -48,6 +48,20 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Ein vollständig bekannter, bereits finanzierter Zugriffspfad ohne offene
+ICE-Folgen darf seine laufende Entwicklungsreserve verwenden. Nach den
+Engine-gequoteten Zahlungen bleiben der Mindestkreditboden, die aktuelle
+Notfallreserve, eine ausdrücklich gebundene Routenreserve und die Prerun-Quote
+maßgeblich. Das gewünschte spätere Auffüllziel wird nicht als zweite Zahlung
+verlangt. HQ und R&D erhalten für eine so zugelassene aktuelle Zugriffsroute
+dieselbe Ausführungszulassung; ein bezahlbarer HQ-Pfad wird nicht pauschal
+auf einen kostenlosen Run zurückgestuft. Ein nur möglicher künftiger
+Remote-Scorepfad sperrt normalen R&D-Druck nicht über eine zusätzliche
+Runwayreserve. Sichtbare und akute Fristen behalten ihren bestehenden Vertrag.
+Die API-Checkpoints und nativen Gegenfälle in `human-1bb4-planning.test.ts`
+und `human-1bb4-native.test.ts` prüfen Zulassung, tatsächlich bezahlten Bruch,
+Mindestliquidität, unbekanntes ICE und Replay.
+
 Öffentlich aufgedecktes, weiterhin gebundenes ICE ist kein neuer unbekannter
 Informationskontakt. Die gemeinsame Runzielquote konsumiert die von der
 Engine freigegebenen `runnerKnownIceRezQuotes` durch das strenge KI-DTO.
@@ -988,6 +1002,19 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Die gemeinsame Trashbewertung für bekannte erneuerbare Einkommensquellen
+verwendet den aktuellen Mindestkreditboden anstelle des gewünschten späteren
+Wirtschaftsaufbaus. Das gilt für passives Zugbeginneinkommen und profitables
+wiederholbares Aktionseinkommen aus kanonischen Kartenfunktionen. Der reale
+Trashpreis, unsichere Wirkung und eine konkret gebundene Parent-Verpflichtung
+bleiben entscheidend. Ein positiver Nutzen erlaubt weder unbezahlbare Kosten
+noch das Unterschreiten dieser tatsächlichen Reserven. Endliche gespeicherte
+Pools erhalten dadurch keinen erneuerbaren Ertrag. Vorab bewertetes Runziel
+und tatsächlicher Access verwenden denselben Mindestboden aus der aktuellen
+Economy Posture; ein bekannter Einkommens-Root bleibt damit auch vor dem
+Run ein ausführbares Denial-Ziel. Match 1bb4 D12/D139 sowie generische
+Kosten-/Reservegegenfälle prüfen beide Owner und den nativen Trash.
+
 Eine bekannte aktive, ungewartete und unbegrenzte Ein-Aktions-Rückführung
 offener Nichtagenden aus den Archives unter F&E ist bei nur einer oder zwei
 verbleibenden F&E-Karten ein konkretes Denial-Ziel. Der gemeinsame
@@ -1509,14 +1536,16 @@ gemeinsamen Rollenfamilien geprüft, einschließlich `breaker_fracter` für
 `breaker_wall`; eine identische Zweitinstallation schließt keine Geldlücke.
 
 Eine konkrete, durch bekanntes gerezztes ICE blockierte Route darf eine
-weitere Basiskarte als Antwortsuche begründen, auch nach einem Draw bei voller
-Hand. Eine passende Antwort muss im eigenen Stack möglich und ihr bekannter
+Basiskarte als Antwortsuche trotz voller Hand begründen. Eine passende Antwort
+muss im eigenen Stack möglich und ihr bekannter
 Einbaupreis zusätzlich zum Mindestkreditboden gedeckt sein. Eine passende
 Handantwort, ein leerer Stack, ein bereits erreichbarer Pfad oder ausschließlich
 unbekanntes ICE rechtfertigen diese Ausnahme nicht. Sie bleibt an den
 Coverage-Owner und dessen aktuelle Draw-Action gebunden; nach jeder privaten
-Beobachtung werden Bedarf und Angebote neu bewertet. Die allgemeine
-Vollhandrotation und die normale Zugkadenz erhalten dadurch keine Ausnahme.
+Beobachtung werden Bedarf und Angebote neu bewertet. Die normale Zugkadenz
+gilt auch für diesen finanzierten bekannten Coverage-Pfad: Ohne akute
+terminale Coverage-Frist entsteht daraus kein zweiter Draw desselben Zugs.
+Die allgemeine Vollhandrotation erhält dadurch keine Ausnahme.
 Die nativen Regressionen in `coverage-credit-draw-real-engine.test.ts`
 prüfen Engine-Ausführung, Gegenfälle und Replay.
 
@@ -6480,10 +6509,11 @@ Tagvermeidungs-Ziehfolge gehören während des eigenen Runs zum vorhandenen
 `runner.convert_run_window`. Der Owner bindet aktuelle Quelle, Modus,
 StateVersion, Options-ID und vollständigen Creditpreis vor der Ausführung.
 Ohne vorangehenden KI-Run-Root kann er das bereits tatsächlich laufende
-Enginefenster als eigenen aktuellen Plan übernehmen. Die Policy verhindert
-möglichst viel des gegenwärtigen Pakets; bei Gleichstand erhält sie die aktive
-Quelle, bevorzugt Ziehen und dann geringere Kosten. Sie optimiert weder
-zukünftige Pakete noch beliebige Kombinationen mit anderen Präventionskarten.
+Enginefenster als eigenen aktuellen Plan übernehmen. Schadens- und
+Tagverhinderung vergleicht alle angebotenen Quellen und Verzicht mit ihrem
+verbleibenden Runbudget und den bekannten unmittelbaren Folgen; den Vertrag
+führt der Abschnitt zur Verhinderungsbewertung weiter unten. Sie optimiert
+keine beliebigen Kombinationen zukünftiger Verhinderungsfenster.
 Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Normale Prävention
 außerhalb eines Runs behält ihren bestehenden Owner.
 
@@ -6537,43 +6567,52 @@ abgewogen. Quellenwahl bleibt bis zur tatsächlichen Zielzahlung unbezahlt;
 Bank- und zweckgebundene Zahlungsfortsetzungen behalten ihre exakten Bindungen.
 Ein zusätzlicher Chooser oder eine Karten-ID-Regel ist dafür nicht nötig.
 
-### Offene Bewertung von Verzicht und Verhinderungsfolgen
+### Bewertung von Verzicht und Verhinderungsfolgen
 
-Die Fünferprüfung vom 06.12.2026 bestätigt dieselbe fehlende Passbewertung
-auch für Schaden und Tags. `facts` in
-`runner/run-window/maintenance-prevention-choice.ts` übernimmt nur Optionen
-mit `preventionSourceIndex`. `currentMaintenancePreventionSelection`
-maximiert die verhinderte Menge und berücksichtigt Preis, Quellenwartung und
-Ziehzahl erst als Gleichstände zwischen Schutzangeboten. Der bestehende
-Run-Owner bindet diese Wahl korrekt, erhält aber keinen Vergleich mit dem
-angebotenen Verzicht oder den vollständigen unmittelbaren Folgen.
+Alle angebotenen Schadens- und Tagverhinderungen im eigenen Run gehören zum
+bestehenden `runner.convert_run_window`, einschließlich normaler Quellen und
+Verzicht. Die Engine liefert `runnerPreventionQuote` pro aktueller Option.
+`game/view/runner-prevention-option-quote.ts` bezahlt die Quelle auf einem
+isolierten Zustand durch dieselben Kostenowner wie die Ausführung. Danach
+leitet er Rig, Handkapazität, Trace-Unterstützung und sichtbare ICE-Fakten neu
+ab. Die bereits gebrochenen oder aufgelösten Subroutinen fehlen im aktuellen
+Restencounter. Verdecktes ICE erhält weiterhin keine Identität oder Laufquote.
 
-Der native Gegenfall für Notfallwagen 676 verwendet Nachtschwalbe 660 gegen
-Baskerville 9, vier Handkarten und den letzten Runnercredit. Die KI zahlt den
-Credit für zwei verhinderte Netzschäden und versetzt den Notfallwagen in
-Wartung. Für die noch offene Runende-Subroutine fehlt danach die Bezahlung;
-der Run endet. Verzicht lässt zwei Handkarten übrig und finanziert stattdessen
-den legalen Überlastungsbruch der Nachtschwalbe bis zur Bewegung. Beide
-Varianten sind legal und über Engineaktionen samt Replay/StateHash belegt.
+Die Quote bindet Choice, Option, Quelle, Modus, den vollständigen aktuellen
+Quellenzustand vor Zahlung und StateVersion unter der
+Annahme `current_board_sources_only`. Sie enthält das verbleibende Paket und
+den geordneten Brutto-/Nettoziehbedarf samt bekannten Steuerquellen. Sie
+führt weder zufällige Schadensabwürfe noch zukünftige Ziehidentitäten,
+weitere Verhinderungsfenster oder neue Corp-Antworten aus. Unterbrochene
+Quellenzahlungen bleiben ausdrücklich unvollständig. Die actor-private Quote
+erscheint nicht im nummerierten Spielerangebot, gegnerischen View oder Event.
 
-Für Du warst nie hier 678 erzeugt Hunter 461 im eigenen Run einen vermeidbaren
-Tag. Bei fünf Handkarten, null Credits und nach dem Runstart null übrigen
-Klicks wählt die KI die Quellen-Trashzahlung mit anschließendem Zweierdraw.
-Die bekannte aktive City Surveillance 525 erzeugt zwei Ziehsteuern; die KI
-nimmt mangels Credits beide Tags. Verzicht ergibt einen Tag und erhält die
-Quelle. Auch diese beiden Folgen sind nativ samt Replay/StateHash belegt.
-Der Zweierdraw darf deshalb keinen bedingungslos positiven Schutzwert tragen.
+`prevention-choice-facts.ts` normalisiert alle angebotenen Alternativen samt
+Pass. DTO und Owner verwenden denselben positiven Quote-Validator; fehlende,
+veraltete oder widersprüchliche Bindungen scheitern sichtbar. Der fachliche
+Vergleich in `prevention-choice-assessment.ts` priorisiert das Überleben des
+aktuellen Pakets, den finanzierbaren bekannten Runpfad und die tatsächlichen
+Tags nach bekannten Ziehsteuern. Danach konkurrieren verbleibende Handkarten
+bis zur aktuellen Kapazität, Credits und verlorene Quellen. Ein Credit und
+eine abgeschaltete/verlorene Quelle kosten in diesem begrenzten Vergleich
+je eine halbe Handkarteneinheit. Unbekannte Pfade bleiben von belegter
+Erreichbarkeit und belegter Blockade getrennt; dies zertifiziert keinen
+vollständigen Run gegen unbekannte Antworten.
 
-Der gemeinsame Ursachen-Fix gehört wie bei der oben beschriebenen
-Trashverhinderung in die Faktenversorgung und Bewertung des vorhandenen
-Run-Owners: aktuelles Passangebot, vollständige Zahlung mit verbleibendem
-Runbudget, Rig-/Pfadfolgen und geordnete Ziehfolgen einschließlich bekannter
-Steuern. Die vorhandene geordnete Ziehquote für Events und aktivierte
-Fähigkeiten belegt diesen Anschluss an die Tagvermeidungsfortsetzung noch
-nicht. Auswahlbindung und Payloadtransfer bleiben dieselben. Die bestehenden
-Tests erfolgreicher Prävention ersetzen keine unterscheidenden Gegenfälle
-für bezahlbaren Verzicht und nachteilige Folgewirkungen. Die Review-Proben
-sind endliche Enginefragmente, keine vollständigen Partien.
+Der Owner bindet die gewählte Option vor der Ausführung. Der Payloadresolver
+und `boundMaintenancePreventionOption` für den aktuellen Zugschritt übernehmen
+nur diese Invocation; sie bewerten nicht erneut. Ein Draw endet an der
+Beobachtungsgrenze. Die anschließend tatsächlich angebotenen Steuer- und
+Ziehchoices bleiben normale Engine-Fortsetzungen.
+
+`packages/ai/src/runner/run-window/prevention-outcomes.native.test.ts` belegt
+Notfallwagen 676 bei einem und zwei Credits bis zum echten verbleibenden
+Runende-Bruch, tödlichen Schaden trotz verlorenen Runs, eine normale
+konkurrierende Quelle sowie Du warst nie hier 678 mit und ohne finanzierte
+Ziehsteuer. Sichtbarkeit, unveränderter Ausgangszustand, fehlende/veraltete
+Bindings, echte Plan-/Step-/Routenwahl und Replay/StateHash gehören dazu.
+Die oben beschriebene zweistufige Trashverhinderung besitzt weiterhin ihren
+separaten offenen Kosten-/Pfadbefund; dieser Auftrag ändert sie nicht.
 
 ### Bedingter aktueller Zweck eines Rezaufschlag-Runs
 

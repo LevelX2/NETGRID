@@ -10227,7 +10227,9 @@
         }
       ],
       "winner": null,
-      "agendaPointsToWin": 7
+      "agendaPointsToWin": 7,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -13416,7 +13418,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 280,
-      "sideSafePlanningFingerprint": "fnv1a:49e84192"
+      "sideSafePlanningFingerprint": "fnv1a:0b7d843d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_rent_to_own_war_engine_1.1.0",

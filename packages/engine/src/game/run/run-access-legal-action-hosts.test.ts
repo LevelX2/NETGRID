@@ -25,6 +25,8 @@ function state(): GameState {
   } as CorpServer;
 
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 7,
     activeSide: "runner",
     phase: "run",

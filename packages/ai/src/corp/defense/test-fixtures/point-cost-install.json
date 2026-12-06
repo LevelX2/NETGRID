@@ -2385,7 +2385,9 @@
         "ch1",
         "cjh"
       ]
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "pointPaymentRoute": {
     "kind": "generic",

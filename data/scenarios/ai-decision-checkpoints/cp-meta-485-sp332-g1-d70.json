@@ -2436,7 +2436,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 69
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -4528,7 +4530,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 69,
-      "sideSafePlanningFingerprint": "fnv1a:f18c9706"
+      "sideSafePlanningFingerprint": "fnv1a:a2dd128d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_mp48400s_1.0.0",

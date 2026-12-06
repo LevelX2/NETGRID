@@ -8315,7 +8315,9 @@
             "counterType": "shell"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10753,7 +10755,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 260,
-      "sideSafePlanningFingerprint": "fnv1a:52b8d619"
+      "sideSafePlanningFingerprint": "fnv1a:4b382a78"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",

@@ -3496,7 +3496,9 @@
             "counterType": "shell"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5994,7 +5996,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 88,
-      "sideSafePlanningFingerprint": "fnv1a:1f4e8e86"
+      "sideSafePlanningFingerprint": "fnv1a:7fdf19bf"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

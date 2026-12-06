@@ -233,6 +233,7 @@ export type CardMechanicalDefinition = {
   unique?: {
     kind: "unique_by_title";
     controller: "runner" | "corp";
+    onlyInFormats?: readonly import("@netgrid/shared").RulesFormatId[];
   };
 };
 

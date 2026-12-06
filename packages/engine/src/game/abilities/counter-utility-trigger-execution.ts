@@ -314,6 +314,8 @@ function resolveCorpTrashNewDataFortCreationLockSource(
       "Diese Resource erzeugt aktuell keinen Data-Fort-Creation-Lock.",
     );
   const cost = lock.modifier.corpTrashSourceCost;
+  if (lock.modifier.corpTrashSourceCannotBePrevented !== true)
+    throw Error("corp_lock_trash_prevention_contract_missing");
   if (
     clickCostForAction(legalAction) !== cost.clicks ||
     creditCostForAction(legalAction) !== cost.credits
@@ -333,6 +335,7 @@ function resolveCorpTrashNewDataFortCreationLockSource(
     trashedCardDefinitionId: lock.sourceDefinitionId,
     trashCostPaid: cost.credits,
     newDataFortCreationLockRemoved: true,
+    trashCannotBePrevented: true,
     corpCreditsAfter: state.corp.credits,
   };
 }

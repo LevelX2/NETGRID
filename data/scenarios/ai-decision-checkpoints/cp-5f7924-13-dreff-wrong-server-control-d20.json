@@ -132,7 +132,7 @@
   },
   "engine": {
     "stateVersion": 36,
-    "stateHash": "fnv1a:b82c54af",
+    "stateHash": "fnv1a:a47c7998",
     "testOnlyGameState": {
       "matchId": "match_5f7924e4893ba855",
       "baseline": {
@@ -2405,7 +2405,9 @@
         "successfulRunSourceTitle": "Disgruntled Ice Technician",
         "badPublicityCredits": 0,
         "approachedIceId": "c2ot"
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -5228,5 +5230,6 @@
         "type": "decline_rez"
       }
     ]
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:b82c54af"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

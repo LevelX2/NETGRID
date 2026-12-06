@@ -178,7 +178,7 @@ export function TurnStartOrderPreferenceControls({
           {actionPresentationText(locale, "turnStartOrderPreferenceTitle")}
         </p>
       ) : null}
-      {(["ask", "first", "last"] as const).map((value) => (
+      {(["first", "any", "ask", "last"] as const).map((value) => (
         <button
           type="button"
           key={value}
@@ -194,9 +194,11 @@ export function TurnStartOrderPreferenceControls({
             locale,
             value === "first"
               ? "turnStartOrderFirst"
-              : value === "last"
-                ? "turnStartOrderLast"
-                : "turnStartOrderAsk",
+              : value === "any"
+                ? "turnStartOrderAny"
+                : value === "last"
+                  ? "turnStartOrderLast"
+                  : "turnStartOrderAsk",
           )}
         </button>
       ))}

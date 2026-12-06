@@ -22,6 +22,7 @@ export function startTagAvoidanceDraw(
     event,
     preventedTags,
     decisionPayload,
+    drawing: { drawnCount: 0 },
     ...(state.runnerDrawSequence
       ? { parentDrawSequence: state.runnerDrawSequence }
       : {}),
@@ -34,12 +35,24 @@ export function startTagAvoidanceDraw(
   delete state.pendingAddTagContinuation;
   (state.tagAvoidanceDrawFrames ??= []).push(frame);
   const drawn = drawRunnerCardsForPaidAvoidance(state, amount);
+  bindAvoidanceDrawProgress(state, frame, drawn);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...decisionPayload,
     tagAvoidanceDrawStarted: true,
     tagAvoidanceCardsDrawn: drawn,
   };
+}
+
+/** Re-read the actual sequence after the draw execution port has mutated state. */
+function bindAvoidanceDrawProgress(
+  state: GameState,
+  frame: TagAvoidanceDrawFrame,
+  drawn: number,
+): void {
+  frame.drawing.drawnCount = drawn;
+  if (state.runnerDrawSequence)
+    frame.drawing.drawSequenceId = state.runnerDrawSequence.sequenceId;
 }
 
 /** Only the innermost completed draw can restore its exact suspended parent. */

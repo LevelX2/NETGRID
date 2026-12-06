@@ -10180,7 +10180,9 @@
             "sourceDefinitionId": 103
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -12896,7 +12898,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 267,
-      "sideSafePlanningFingerprint": "fnv1a:9ddba4c7"
+      "sideSafePlanningFingerprint": "fnv1a:4f08af38"
     },
     "observedTurnPlanAction": {
       "matchId": "match_16921a453bda0282",

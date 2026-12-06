@@ -168,7 +168,7 @@ it.each([
       .flatMap((s) => s.root)
       .find((c) => c.instanceId === f.source)!.maintenance = false;
   expect(() => currentCorpRezStateCostFacts(f.input, action)).toThrow(
-    /state_cost/,
+    drift === "strength" ? /corp_board_run_projection_invalid/ : /state_cost/,
   );
 });
 it("keeps an unproven concealed Runner source explicitly unknown without projected numbers", () => {

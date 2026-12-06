@@ -8757,7 +8757,9 @@
               "serverLabel": "Archives"
             }
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -10862,7 +10864,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 256,
-        "sideSafePlanningFingerprint": "fnv1a:00e21f7b"
+        "sideSafePlanningFingerprint": "fnv1a:ee182ae6"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_corp_lucidrine_lockdown_1.5.0",

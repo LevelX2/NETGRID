@@ -3993,7 +3993,9 @@
             "sourceDefinitionId": 90
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6549,7 +6551,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 98,
-      "sideSafePlanningFingerprint": "fnv1a:c27deed9"
+      "sideSafePlanningFingerprint": "fnv1a:5881ad36"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_last_call_at_rd_1.0.0",

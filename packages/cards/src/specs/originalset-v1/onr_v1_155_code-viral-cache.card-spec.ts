@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you made a successful run on HQ this turn. If the Corp forgoes actions to lose Virus counters, two counters of your choice are not removed.\n\nThe Corp may trash Code Viral Cache by taking an action to pay [5].",
+      "Play only if you made a successful run on HQ this turn. If the Corp forgoes actions to lose Virus counters, two counters of your choice are not removed.\n\nThe Corp may trash Code Viral Cache by taking an action to pay [5]. This trash cannot be prevented.",
     localizations: {
       de: {
         title: "Viruscode-Cache",
         rulesText:
-          "Installiere diese Karte nur nach einem erfolgreichen HQ-Run in diesem Zug.\n\nSetzt die Korp Aktionen aus, um Virus-Counter zu entfernen, bleiben zwei Counter deiner Wahl liegen.\n\nDie Korp darf diese Karte mit einer Aktion und [5] trashen.",
+          "Installiere diese Karte nur nach einem erfolgreichen HQ-Run in diesem Zug.\n\nSetzt die Korp Aktionen aus, um Virus-Counter zu entfernen, bleiben zwei Counter deiner Wahl liegen.\n\nDie Korp darf diese Karte mit einer Aktion und [5] trashen. Dieser Trash kann nicht verhindert werden.",
       },
     },
   },
@@ -26,6 +26,12 @@ export const cardSpec = {
       {
         source: "card_text",
         reference: "onr_v1_155_code-viral-cache",
+      },
+      {
+        source: "project_ruling",
+        reference:
+          "docs/architecture/deck-library/format-validation.md#quellengebundene-regeln",
+        note: "Classic rule revision classic-2026-12-06, sourced from TRQ 9: https://www.arasaka.de/content/articles/trq/trq09/article1.html. Format restrictions and general errata remain distinct.",
       },
     ],
   },
@@ -63,6 +69,7 @@ export const cardSpec = {
       visibility: "hidden_info_barrier",
     },
     corpTrashInstalledRunnerSource: {
+      trashCannotBePrevented: true,
       capabilityKey: capabilityKey(
         "corp_trash_installed_runner_source_corp_trash_installed_runner_resource",
       ),

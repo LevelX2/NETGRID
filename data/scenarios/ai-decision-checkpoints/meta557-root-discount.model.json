@@ -3406,7 +3406,9 @@
       "turnSerial": 0,
       "basicAdvanceCount": 0,
       "continuouslyInstalledCardIds": []
-    }
+    },
+  "rulesFormatId":"unlimited",
+  "rulesFormatRevision":"classic-2026-12-06"
   },
   "actorContext": {
     "difficulty": "hard",

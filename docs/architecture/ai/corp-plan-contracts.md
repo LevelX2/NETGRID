@@ -1549,16 +1549,17 @@ und Replay liegen in `tests/maintenance-window/back-exit/ai.native.test.ts`.
 
 Die Runbeginn-Überlastung zur Verstärkung aller anderen örtlichen ICE verwendet
 denselben Owner wie die Runbeginn-Verschiebung
-(`start-run-redirect-choice.ts`). Der aktuelle Enginevorschlag bindet Quelle,
-vollständige Zielmenge, Fort und Betrag. Der erste begrenzte Bewertungszuschnitt
-vergleicht den Verlust einer aktiven Sperre mit der Verstärkung einer breiten,
-bereits gerezzten aktiven Verteidigung bei positiver Fortexposition; er verspricht
-keinen konkreten Breakpreis oder sicheren Runstopp. Bei geringem Nutzen bleibt
-die ausdrückliche Pass-Option im selben Plan. Plan, Step, Route, Action-ID,
-Run, Choice, StateVersion und sämtliche Wirkungsfelder bleiben bis zur
-Ausführung gebunden. Der DTO prüft die Fakten gegen das aktuelle eigene Brett
-und die CardSpec; er erzeugt keine Ersatzwirkung. Atlas' native Aktivierungs-
-und Ablehnungsfälle liegen in `tests/maintenance-window/atlas/ai.native.test.ts`.
+(`start-run-redirect-choice.ts`). Der aktuelle Enginevorschlag bindet Quelle, vollständige Zielmenge, Fort und
+Betrag. Eine private aktuelle Optionsquote führt dieselben Abschalt-/Bonusowner
+auf einer isolierten Kopie aus und leitet das gesamte bekannte Brett neu ab.
+Defense vergleicht Pass und Zahlung mit dem sichtbaren Runner-Rig über den
+vollen betroffenen Pfad. Der Verlust der eigenen Sperre zählt genauso wie
+verstärkte Empfänger; ein unverändertes fremdes Fort erzeugt keinen Verlust.
+Nicht vollständig bekannte veränderte Pfade bleiben ausdrücklich unbekannt.
+Plan, Step, Route, Action-ID, Run, Choice, StateVersion und Wirkungsfelder
+bleiben gebunden; der Payloadresolver trifft keine zweite Fachentscheidung.
+Den gemeinsamen Anschluss und die nativen Gegenfälle führt
+[Runbeginn-Stärkeübertragung](#schutzvergleich-bei-runbeginn-stärkeübertragung).
 
 Der optionale Verschleiß bei Begegnungsbeginn für eine zusätzliche erste Subroutine
 gehört diesem Owner (`encounter-augmentation.ts`). Der aktuelle Zuschnitt
@@ -3835,6 +3836,8 @@ keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
 Economy-Route und prognostiziert keinen künftigen Ertrag.
 Native Ausführung und Bindungsgrenzen stehen unter
 `tests/maintenance-window/cycles-for-lease/ai.native.test.ts`.
+Den davon getrennten funktionalen Aufbauanschluss führt
+[bedingtes Zugbeginn-Einkommen](#aufbaupfad-für-bedingtes-zugbeginn-einkommen).
 
 Poolabhängige Kartenreserven führt `hosted-credit-reserve.ts` im bestehenden
 Economy-Owner. Der gemeinsame [Reservevertrag](../card-rules/hosted-credit-reserves.md)
@@ -5414,39 +5417,39 @@ DTO- und Planpfad bis zur nächsten nativen Pflichtziehung samt Replay.
 Die weiter unten beschriebene fehlende funktionale Installation aus HQ bleibt
 eine gesonderte Vorbereitungslücke.
 
-### Offener Ziehhorizont normaler Nachschuboperationen
+### Gemeinsamer Ziehhorizont normaler Nachschuboperationen
 
-Die Fünferprüfung vom 06.12.2026 zeigt bei Nachschub für die Nachtschicht 628
-eine Lücke außerhalb der bereits quotierten installierten und gebündelten
-Ziehfunktionen. Der normale Operationspfad projiziert die gedruckten vier
-Karten aus `drawCardsAmount` als garantierten Bruttodraw. Ohne
-`corpDrawHorizonQuote` prüft `corpCandidatePreservesVoluntaryDrawHorizon`
-nur den bekannten nächsten Pflicht-Basisdraw und den nominellen Nettoverbrauch.
-Der bekannte Ziehersatz erreicht weder den aktuellen Bruttobedarf noch den
-nächsten Pflicht-Bruttobedarf dieses Pfads vollständig.
+Gedruckte Operationen mit einem einzelnen `draw_cards`-Effekt verwenden
+`quoteCorpDrawOperationZoneTransition` und denselben
+`quoteCorpOperationDrawZoneTransition` wie die übrigen gebundenen
+Corp-Zonenübergänge. Die aktuelle Quellenzahlung wird auf einem isolierten
+Zustand bezahlt; `corpDrawCounts` liefert die Ziehersatzableitung der echten
+Ausführung. Die Quelle verbraucht eine HQ-Karte. Bruttoziehung, verpflichtende
+Rückführung und Nettoänderungen erreichen das gemeinsame Semantikprofil und
+die Economy-Projektion ohne Rückgriff auf eine nominale garantierte Ziehzahl.
 
-Der native Gegenfall verwendet sieben Karten in F&E, zwei tatsächlich
-gewertete Unregistrierte Labore 7 mit insgesamt drei Pflicht-Basiskarten und
-die gerezzte Strategieplanungsgruppe (SPG) 29. Die Operation zieht vier plus eine Karte und führt eine
-zurück: drei Karten verbleiben. Der nächste Pflichtdraw verlangt vor seiner
-Rückführung vier Karten und verliert nativ das Spiel. Die gemeinsame
-Zulassungsprüfung akzeptiert die Operation trotzdem. Ohne SPG sind sieben
-Karten ausreichend; mit SPG sind acht ausreichend. Alle drei Varianten sind
-über aktuelle Engineaktionen bis zur Pflichtziehung und Replay/StateHash
-belegt. Die übergeordnete KI wählt in diesen Zuständen zunächst `gain_credit`;
-nachgewiesen sind die fehlerhafte Projektion und Zulassung, keine tatsächlich
-von ihr gewählte verlierende Operation.
+`mandatoryBaseDrawCountAfter` bleibt der Basiswert. Das eigenständige
+`mandatoryGrossDrawCountAfter` bindet den nächsten Pflicht-Bruttobedarf vor
+seiner Rückführung, einschließlich bekannter gewerteter Agendas, Viren und
+Ziehersatzquellen. DTO, gemeinsame Drawzulassung, Hand-Arbitration,
+Disposition und die bestehenden lokalen Purgeconsumer erhalten dieselben
+Fakten. Fehlende oder widersprüchliche normale Operationsquotes sind
+unvollständig; sie erhalten keine garantierte nominale Ersatzprojektion.
+Die Quote liest keine zukünftigen Deckidentitäten und behauptet keinen
+unveränderten Gegnerzug. Andere Effektfolgen benötigen ihren passenden
+gebundenen Übergangsproduzenten.
 
-Der Ursachen-Fix gehört in den gemeinsamen Engine-Ziehfaktenproduzenten und
-seine normalen Operationsconsumer. `corpDrawCounts` liefert bereits dieselbe
-Ziehersatzableitung wie die Ausführung. Aktueller Bruttobedarf, Rückführung,
-Nettoverbrauch und nächster Pflicht-Bruttobedarf müssen nach den tatsächlichen
-Quellenkosten gemeinsam quotiert werden und Semantik, Projektion und
-Drawzulassung erreichen. Ein höher angesetzter Pflicht-Basiswert oder eine
-Karten-ID-Ausnahme würde die fehlenden Fakten nicht ersetzen. Regressionen
-müssen die Kombination aus freiwilligem Nachschub, gewerteten Pflichtdraws
-und Ziehersatz durch die nächste tatsächliche Pflichtziehung verfolgen.
-Die Review-Proben sind endliche Enginefragmente, keine vollständigen Partien.
+`packages/ai/src/runtime/corp-operation-draw-horizon.native.test.ts` prüft
+Nachschub für die Nachtschicht 628 mit sieben Karten ohne Ziehersatz sowie
+sieben und acht Karten mit SPG und zwei tatsächlich gewerteten Laboren.
+Die Zulassung unterscheidet den unsicheren Pflichtdraw von den sicheren
+Kontrollen; die native Ausführung erreicht die nächste wirkliche
+Pflichtziehung samt Replay/StateHash. Ein anderer deklarativer Aufrufer mit
+drei Ziehkarten teilt den Anschluss. Fehlende Pflicht-Bruttofakten verlieren
+ihre garantierte Projektion. Die gemeinsamen primitiven Zahlentests prüfen
+auch null, zwei und sechs Ziehkarten. Die Native-Tests belegen die aktuelle
+Plan-/Step-/Routenbindung; sie behaupten keine vom Chooser gewählte verlierende
+Operation im ursprünglichen Gegenfall.
 
 ### Gebundene Zugriffsrücknahme und Pflichtziehfrist
 
@@ -5748,3 +5751,77 @@ Capability, Angebotsversion und Zeithorizont bleiben gebunden. Die aktuelle
 Freischaltung wird nicht durch fingierte spätere LegalActions ersetzt.
 Native Nachweise müssen bereits in HQ und mit installierter ungerezzter Quelle
 beginnen; ein fertiges Reparaturangebot ist dafür allein kein Nachweis.
+
+### Schutzvergleich bei Runbeginn-Stärkeübertragung
+
+`game/view/corp-run-start-option-quote.ts` führt den tatsächlichen
+`resolveRunStartIceStrength`-Übergang auf einem Klon aus. Die aktuelle Quote
+bindet Action, Choice, Option, Run, StateVersion, Quelle, vollständige Ziele
+und Betrag. Der gemeinsame `corpBoardRunProjection`-Produzent rechnet alle
+sichtbaren ICE und das Rig vor und nach den Kosten neu; auch Rez-Zustandskosten
+verwenden ihn. Beide Anschlüsse teilen denselben positiven DTO-Validator.
+Unbewiesene Runner-Sichtbarkeit und unterbrochene automatische Gewinne
+beenden die Quote mit einem ausdrücklichen unbekannten Ergebnis.
+
+`corp.defend_servers` vergleicht die gebundenen Brettfakten durch die gemeinsame
+Schutzbewertung. Ein bekannt verschlechterter Stopp wird nicht für einen
+bloßen Stärkebonus aufgegeben. Bei gleicher Zugriffschance zählt der wirkliche
+Preisunterschied des gesamten Pfads. Unveränderte unbeteiligte Forts erzeugen
+keinen Zustandskostenverlust. Eine ungelöste künftige Rezverzweigung oder
+andere unvollständige veränderte Fakten werden nicht als null Kosten oder
+sicherer Stopp behandelt. Pass bleibt die echte bewertete Engineoption.
+Eine überlastete Quelle mit gültigem leerem Engine-Subroutinenpaket erhält
+keine gedruckte Runende-Subroutine aus der Katalogrolle zurück.
+
+`run-start-state-cost.native.test.ts` sichert den verlorenen unbrechbaren Wall
+bei drei Code Gates, einen wirklich nützlichen finanzierten Wall-Schub, eine
+schädliche Einziele-Übertragung und einen anderen deklarierten Bonus ab.
+Die Gegenzweige reichen bis zum Runstopp beziehungsweise erfolgreichen Zugriff
+und bestehen Replay/StateHash. Drift, Unknown, ein unbeteiligtes unbekanntes
+Fort, DTO und die Trennung von privaten Quotes, nummerierten Angeboten und
+öffentlichen Ereignissen sind ebenfalls geprüft. Die ursprünglichen Fälle
+ohne sichtbaren Breakpreisnutzen erwarten nun den fachlich korrekten Pass.
+
+### Aufbaupfad für bedingtes Zugbeginn-Einkommen
+
+Der gemeinsame `corpStartCreditProfile` liest feste öffentliche
+Lifecycle-Creditgewinne aus neutralen mechanischen Feldern. Unbedingte und
+örtlich bedingte Summanden behalten ihre eigenen Beträge; unbekannte oder
+gemischte nicht geschlossene Wirkungen erhalten kein Teilprofil.
+`card-spec-ai-hint-compiler.ts` erzeugt für die örtliche historische Bedingung
+`conditional_start_of_turn_economy` mit Betrag und `incomeCondition`.
+Das normale generierte Hintartefakt und die gemeinsamen Aktionssemantikprofile
+tragen diese Fakten bis zum vorhandenen Economy-Owner.
+
+`game/view/corp-start-income-quote.ts` verwendet denselben Profilproduzenten
+und den tatsächlichen Runhistorienowner. Die Corp-private Quote bindet Quelle,
+Fort und StateVersion und nennt ausschließlich den historisch fälligen
+Basisbetrag vor Gewinnmodifikatoren. Runner-Views und nummerierte Angebote
+erhalten sie nicht. Fehlende oder veränderte Bindungen scheitern sichtbar.
+Sie prognostiziert keinen neuen Runnerzug und ist kein liquider Creditbestand.
+
+Economy bewertet Installation und Rez als reguläre Aufbaukampagne über die
+vorhandene Fortschutz-/Payback-Bewertung. Die normale Dreizughorizont-Grenze,
+Setupkosten, Aktionsaufwand und fremde Finanzierungsreserven bleiben wirksam.
+Eine tatsächlich aktuelle Startposition kann ihren Engine-gebundenen ersten
+Basisbetrag getrennt von den späteren bedingten Zahlungen einsetzen; Mengen
+und Ertragswerte bleiben konsistent, auch wenn dieser erste Betrag null ist.
+Künftige Einnahmen bezahlen keine heutigen Setupkosten. Die Medium-Evidence
+in der CardSpec beschreibt diesen bedingten Aufbau, keine unbedingte Garantie.
+
+`conditional-start-income.native.test.ts` beginnt bereits in HQ, prüft die
+wirkliche Installation, den Economy-Rez und die spätere native Gutschrift.
+Weitere Fälle unterscheiden die Zeit vor dem ersten Runnerzug, keinen Erfolg,
+örtlichen Erfolg und Erfolg anderswo. Historische Eligibility bleibt dabei
+von der nach neuem ICE-Aufbau bewerteten künftigen Investition getrennt.
+Unfinanzierter und ungeschützter Aufbau, andere Beträge im Compiler,
+Semantik, DTO, ungültige Quotes und Hidden-Info-Grenzen sind abgesichert.
+`corp-start-credit-profile.test.ts` prüft unabhängige und gemischte Summanden;
+`economy-asset-payback.test.ts` trennt aktuelle null/positive Starts vom
+begrenzten folgenden Ertrag. Der tatsächliche Zugbeginn wird weiterhin vom
+vorhandenen kostenlosen Reihenfolge-Resolver abgewickelt.
+
+Die Trash-Fixture von `cycles-for-lease/engine.test.ts` entfernt ihre Quelle
+über `removeFromAllZones` und erhält damit keinen verwaisten
+Installationsreceipt. Der echte nächste Zugabschluss zahlt der entfernten
+Quelle nichts aus und bleibt mit Replay/StateHash gültig.

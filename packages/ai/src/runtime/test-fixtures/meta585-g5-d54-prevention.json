@@ -1948,7 +1948,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 53
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -3619,7 +3621,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 53,
-      "sideSafePlanningFingerprint": "fnv1a:d244f724"
+      "sideSafePlanningFingerprint": "fnv1a:47408ac5"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_blink_pressure_rig_1.0.0",

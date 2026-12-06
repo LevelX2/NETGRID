@@ -1,3 +1,10 @@
+import type { CorpStartIncomeQuote } from "./corp-start-income-quote";
+export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
+import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
+export type {
+  CorpBoardRunProjection,
+  CorpRunStartOptionQuote,
+} from "./corp-board-run-projection";
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
 export type {
@@ -26,6 +33,9 @@ export type {
   RunnerPostPassDerezOutcome,
 } from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
+export * from "./rules-format";
+import type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
+export type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 export {
   CORP_ACTION_RISK_VERSION,
   type CorpActionRiskProjection,
@@ -849,6 +859,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   targets?: Record<string, string | number | boolean>;
   visibility?: PublicAbilityVisibility;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Public progress of a turn-start ordering; contains no private source identities. */
+  turnStartOrderOpened?: { side: Side; stateVersion: number };
+  turnStartOrderResolved?: { side: Side; stateVersion: number };
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {
     opened?: PublicCreditGainWindow;
@@ -1157,6 +1170,7 @@ export type ChoiceKind =
   | "confirm";
 
 export type ChoicePresentationKey =
+  | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
   | "corp_scored_ice_install"
@@ -1438,6 +1452,8 @@ export type TemporaryProgramInstallReturn = {
 };
 
 export type VisibleChoiceOption = ChoiceOption & {
+  corpRunStartOptionQuote?: CorpRunStartOptionQuote;
+  runnerPreventionQuote?: RunnerPreventionOptionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
@@ -1823,6 +1839,7 @@ export type TraceRulesProfile =
 export const DEFAULT_TRACE_RULES_PROFILE: TraceRulesProfile = "modern_open";
 
 export type CreateGameConfig = {
+  rulesFormatId?: import("./rules-format").RulesFormatId;
   matchId?: string;
   seed?: string;
   baseline?: RulesBaseline;
@@ -2703,6 +2720,7 @@ export type TagAvoidanceDrawFrame = {
   event: ImminentEvent;
   preventedTags: number;
   decisionPayload: Record<string, string | number | boolean>;
+  drawing: { drawnCount: number; drawSequenceId?: number };
   parentDrawSequence?: RunnerDrawSequence;
   parentTagContinuation?: PendingAddTagContinuation;
 };
@@ -2925,6 +2943,18 @@ export type RunnerDelayedEffectInstance = {
 };
 
 export type GameState = {
+  rulesFormatId: import("./rules-format").RulesFormatId;
+  rulesFormatRevision: string;
+  uniqueCleanup?: {
+    originActionId: string;
+    originAction: LegalAction;
+    side: Side;
+    definitionId: CardDefinitionId;
+    candidateIds: CardInstanceId[];
+    suspendedChoice?: ChoiceRequest;
+  };
+  /** Private, action-local provenance when a mandatory rule checkpoint resumes a choice. Cleared before commit. */
+  choiceContinuationOriginAction?: LegalAction;
   /** Fort successes in the current and last completed Runner turn.
    * Null distinguishes a turn that does not exist from one without successes.
    * Collapsed forts are removed before their IDs can be reused.
@@ -3830,6 +3860,7 @@ export type CorpZoneTransitionProjection = {
   timingPoint: TimingPointId;
   actionId: string;
   kind:
+    | "draw_cards"
     | "draw_then_shuffle_one_hq_into_rd"
     | "draw_then_bottom_one_hq_into_rd"
     | "purge_location_then_draw"
@@ -3848,6 +3879,8 @@ export type CorpZoneTransitionProjection = {
   visibleDrawReplacementSourceCount: number;
   /** Required lower bound after all preceding deterministic effects. */
   mandatoryBaseDrawCountAfter: number;
+  /** Required gross draw before any replacement return at the next mandatory draw. */
+  mandatoryGrossDrawCountAfter: number;
   mandatoryVirusDrawCountAfter: number;
 };
 
@@ -3907,6 +3940,7 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
     corpZoneTransitionProjectionNetRdConsumption?: number;
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount?: number;
     corpZoneTransitionProjectionMandatoryBaseDrawCountAfter?: number;
+    corpZoneTransitionProjectionMandatoryGrossDrawCountAfter?: number;
     corpZoneTransitionProjectionMandatoryVirusDrawCountAfter?: number;
     /**
      * Engine-certified actor-private quote for an action that transfers the
@@ -5492,6 +5526,7 @@ export type VisibleAgendaStealCostQuote = {
 };
 
 export type VisibleCard = {
+  corpStartIncomeQuote?: CorpStartIncomeQuote;
   /** Engine fact: this installed/scored source can participate in its controller's turn-start ordering. */
   turnStartOrderSide?: Side;
   /** Printed visibility of a known card, including own face-down Archives cards. */
@@ -5689,6 +5724,8 @@ export type VisibleTraceState = {
 };
 
 export type PlayerView = {
+  rulesFormatId: import("./rules-format").RulesFormatId;
+  rulesFormatRevision: string;
   /** Public baseline next-turn clicks available for credits, reserving one run.
    * Excludes optional income, extra-action cards and unseen draws. */
   runnerNextTurnCreditClicks?: number;

@@ -271,11 +271,7 @@ export function createCardRuntimeResolvers(
       if (definition.type !== "program" && definition.type !== "hardware")
         return false;
       if (!longtail.allowedTypes.includes(definition.type)) return false;
-      if (
-        deps.isUniqueCard(definition) &&
-        deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-      )
-        return false;
+
       if (definition.type === "program") {
         const trashableMemoryCosts = state.runner.rig.programs
           .filter((installedId) =>

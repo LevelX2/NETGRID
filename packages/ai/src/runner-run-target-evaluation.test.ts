@@ -29,10 +29,8 @@ const WILSON_DEFINITION_ID = 399;
 const ALL_HANDS_DEFINITION_ID = 159;
 const RUSH_HOUR_DEFINITION_ID = 180;
 const ALL_NIGHTER_DEFINITION_ID = 288;
-const EDITED_SHIPPING_MANIFESTS_DEFINITION_ID =
-  296;
-const SHREDDER_UPLINK_PROTOCOL_DEFINITION_ID =
-  274;
+const EDITED_SHIPPING_MANIFESTS_DEFINITION_ID = 296;
+const SHREDDER_UPLINK_PROTOCOL_DEFINITION_ID = 274;
 const KRASH_DEFINITION_ID = 251;
 
 describe("Runner RunTargetEvaluation + EconomyPosture", () => {
@@ -378,13 +376,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
         freshness: "stale_known_same_top",
         knownTopDefinitionId: 588,
         knownTopIsAgenda: true,
-        knownSequenceDefinitionIds: [
-          588,
-          596,
-          594,
-          606,
-          589,
-        ],
+        knownSequenceDefinitionIds: [588, 596, 594, 606, 589],
       }),
     });
 
@@ -1374,14 +1366,10 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
 
     const evaluations = evaluateRunnerRunTargets({
       input,
-      beliefState: beliefWithKnownHq(
-        [
-          442,
-          449,
-          493,
-        ],
-        { handCount: 5, unknownRestCount: 2 },
-      ),
+      beliefState: beliefWithKnownHq([442, 449, 493], {
+        handCount: 5,
+        unknownRestCount: 2,
+      }),
     });
     const hq = evaluations.find(
       (evaluation) => evaluation.targetServerId === "hq",
@@ -1810,10 +1798,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
 
     const evaluations = evaluateRunnerRunTargets({
       input,
-      beliefState: beliefWithKnownHq([
-        442,
-        449,
-      ]),
+      beliefState: beliefWithKnownHq([442, 449]),
     });
     const hqEvaluation = evaluations.find(
       (evaluation) => evaluation.targetServerId === "hq",
@@ -1838,15 +1823,10 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
 
     const evaluations = evaluateRunnerRunTargets({
       input,
-      beliefState: beliefWithKnownHq(
-        [
-          442,
-          449,
-          493,
-          596,
-        ],
-        { handCount: 5, unknownRestCount: 1 },
-      ),
+      beliefState: beliefWithKnownHq([442, 449, 493, 596], {
+        handCount: 5,
+        unknownRestCount: 1,
+      }),
     });
     const hq = evaluations.find(
       (evaluation) => evaluation.targetServerId === "hq",
@@ -1927,15 +1907,10 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
       servers: [server("hq")],
       legalActions: [runAction("run-hq", "hq")],
     };
-    const beliefState = beliefWithKnownHq(
-      [
-        442,
-        449,
-        493,
-        596,
-      ],
-      { handCount: 5, unknownRestCount: 1 },
-    );
+    const beliefState = beliefWithKnownHq([442, 449, 493, 596], {
+      handCount: 5,
+      unknownRestCount: 1,
+    });
     const [withoutMultiaccess] = evaluateRunnerRunTargets({
       input: aiInput(baseParams),
       beliefState,
@@ -2051,15 +2026,10 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
 
     const [evaluation] = evaluateRunnerRunTargets({
       input,
-      beliefState: beliefWithKnownHq(
-        [
-          442,
-          449,
-          493,
-          596,
-        ],
-        { handCount: 5, unknownRestCount: 1 },
-      ),
+      beliefState: beliefWithKnownHq([442, 449, 493, 596], {
+        handCount: 5,
+        unknownRestCount: 1,
+      }),
     });
     if (!evaluation) throw new Error("Expected Wilson HQ evaluation");
 
@@ -2185,15 +2155,10 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
   });
 
   it("projects All-Hands as HQ multiaccess without erasing known-card saturation", () => {
-    const beliefState = beliefWithKnownHq(
-      [
-        442,
-        449,
-        493,
-        596,
-      ],
-      { handCount: 5, unknownRestCount: 1 },
-    );
+    const beliefState = beliefWithKnownHq([442, 449, 493, 596], {
+      handCount: 5,
+      unknownRestCount: 1,
+    });
     const [wilsonBaseline] = evaluateRunnerRunTargets({
       input: aiInput({
         credits: 6,
@@ -2637,20 +2602,22 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
           title: "Poltergeist",
           type: "program",
           known: true,
-          counterDisplays: [{
-            id: "restricted_pool",
-            amount: 2,
-            displayKind: "restricted_pool",
-            label: "Trash-Credits",
-            ariaLabel: "Trash-Credits",
-            counterType: "bit",
-            usageHint: "spendable",
-            creditPool: {
-              kind: "restricted_credit",
-              capacity: 2,
-              uses: ["trash_nodes"],
+          counterDisplays: [
+            {
+              id: "restricted_pool",
+              amount: 2,
+              displayKind: "restricted_pool",
+              label: "Trash-Credits",
+              ariaLabel: "Trash-Credits",
+              counterType: "bit",
+              usageHint: "spendable",
+              creditPool: {
+                kind: "restricted_credit",
+                capacity: 2,
+                uses: ["trash_nodes"],
+              },
             },
-          }],
+          ],
         }),
       ],
       servers: [
@@ -3367,11 +3334,21 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
       type: "play_event",
       payload: { effectKind: "damage", amount: 4 },
     };
-    const input = aiInput({ credits: 4, stateVersion: 2, servers: [server("hq")], legalActions: [base, action] });
-    expect(buildRunnerEconomyPosture({ input }).preferredEconomyRoute).toBe("basic_credit_fallback");
+    const input = aiInput({
+      credits: 4,
+      stateVersion: 2,
+      servers: [server("hq")],
+      legalActions: [base, action],
+    });
+    expect(buildRunnerEconomyPosture({ input }).preferredEconomyRoute).toBe(
+      "basic_credit_fallback",
+    );
     action.payload = { gainCreditsAmount: 4 };
     const withQuotedGain = { ...input, legalActions: [base, action] };
-    expect(buildRunnerEconomyPosture({ input: withQuotedGain }).preferredEconomyRoute).toBe("burst_event");
+    expect(
+      buildRunnerEconomyPosture({ input: withQuotedGain })
+        .preferredEconomyRoute,
+    ).toBe("burst_event");
   });
 
   it("uses structured hosted-credit payloads and ignores label-only bank cashout text", () => {
@@ -3611,7 +3588,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
   });
 
-  it("spends the matchpoint R&D budget while preserving the safety floor without a remote threat", () => {
+  it("spends a known R&D path budget at and below matchpoint while preserving the safety floor", () => {
     const fracter = visibleCard("runner-efficient-fracter", {
       definitionId: 4,
       title: "Efficient Fracter",
@@ -3650,11 +3627,11 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
     input.playerView.own.agendaPoints = 3;
     expect(evaluateRunnerRunTargets({ input })[0]).toMatchObject({
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
       fundingNeed: {
-        reason: "post_run_floor_gap",
-        postRunFloorGap: 2,
-        protectedLiquidReserve: 10,
+        reason: "none",
+        postRunFloorGap: 0,
+        protectedLiquidReserve: 2,
       },
     });
   });
@@ -3733,7 +3710,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     });
   });
 
-  it("builds a remote-contest buffer before spending on central pressure", () => {
+  it("keeps speculative remote-contest savings separate from executable central pressure", () => {
     const input = pressureReserveInput(12);
     input.playerView.servers.push(server("hq"));
     input.legalActions.push(runAction("run-hq", "hq"));
@@ -3770,7 +3747,8 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
       ]),
     );
     expect(rd).toMatchObject({
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
+      fundingNeed: { reason: "none", protectedLiquidReserve: 2 },
     });
   });
 
@@ -3923,7 +3901,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     });
   });
 
-  it("turns a reachable deep remote into an active contest reserve", () => {
+  it("keeps an unadvanced deep Remote as a savings target without excluding funded central pressure", () => {
     const input = pressureReserveInput(20);
 
     const posture = buildRunnerEconomyPosture({ input });
@@ -3944,7 +3922,8 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     expect(rd).toMatchObject({
       pathCost: 4,
       creditsAfterRun: 16,
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
+      fundingNeed: { reason: "none", protectedLiquidReserve: 2 },
     });
     expect(rd?.evidence.join("\n")).toContain(
       "rd_preserves_remote_pressure_reserve:",
@@ -3996,7 +3975,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
   });
 
-  it("counts a structured Broker payout as convertible threat-reserve liquidity", () => {
+  it("counts a structured Broker payout separately from liquid credits without hardening a speculative reserve", () => {
     const broker = visibleCard("runner-bank-source", {
       definitionId: 366,
       title: "Broker",
@@ -4031,7 +4010,8 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     });
     expect(rd).toMatchObject({
       creditsAfterRun: 5,
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
+      fundingNeed: { reason: "none", protectedLiquidReserve: 2 },
     });
   });
 
@@ -4299,9 +4279,7 @@ function bindRemoteAgendaStealQuote(
   agendaInstanceId: string,
   creditCost: number,
 ): void {
-  const remote = input.playerView.servers.find(
-    (entry) => entry.id === "r1",
-  )!;
+  const remote = input.playerView.servers.find((entry) => entry.id === "r1")!;
   const agenda = remote.root.find(
     (card) => card.instanceId === agendaInstanceId,
   )!;
@@ -4328,8 +4306,12 @@ function aiInput(params: {
   eventTail?: PublicGameEvent[];
 }): AiDecisionInput {
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: params.stateVersion ?? 1,
-    ...(params.traceRulesProfile ? { traceRulesProfile: params.traceRulesProfile } : {}),
+    ...(params.traceRulesProfile
+      ? { traceRulesProfile: params.traceRulesProfile }
+      : {}),
     side: "runner",
     activeSide: "runner",
     phase: "runner_action_phase",
@@ -4905,7 +4887,9 @@ function beliefWithRndTop(params: {
   knownSequenceDefinitionIds?: number[];
 }): BeliefState {
   const rndTopFreshness: RunnerOpponentModel["rndTopFreshness"] = {
-    ...(params.freshness === "invalidated" ? {} : { lastKnownAccessEventId: 2 }),
+    ...(params.freshness === "invalidated"
+      ? {}
+      : { lastKnownAccessEventId: 2 }),
     knownToRunner: true,
     freshness: params.freshness,
     ...(params.knownTopDefinitionId

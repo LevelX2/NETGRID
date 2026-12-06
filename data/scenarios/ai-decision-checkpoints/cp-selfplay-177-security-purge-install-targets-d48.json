@@ -96,7 +96,7 @@
   },
   "engine": {
     "stateVersion": 47,
-    "stateHash": "fnv1a:314b015f",
+    "stateHash": "fnv1a:f4823aa0",
     "testOnlyGameState": {
       "matchId": "match_0a2fd489bcb6f580",
       "baseline": {
@@ -2427,7 +2427,9 @@
         "maxSelections": 1,
         "stateVersion": 47,
         "visibility": "hidden_info_barrier"
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -8673,5 +8675,6 @@
         "corp.defend_servers"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:314b015f"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

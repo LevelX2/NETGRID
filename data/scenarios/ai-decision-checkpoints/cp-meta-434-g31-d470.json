@@ -14644,7 +14644,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 469
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -17353,7 +17355,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 469,
-      "sideSafePlanningFingerprint": "fnv1a:1ac55020"
+      "sideSafePlanningFingerprint": "fnv1a:50958e8d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_siren_fortress_1.1.0",

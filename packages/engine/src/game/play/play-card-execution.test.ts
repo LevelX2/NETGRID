@@ -18,6 +18,8 @@ const CORP_OPERATION_DEFINITION_ID = 596;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 5,
     activeSide: "runner",
     phase: "runner_action_phase",

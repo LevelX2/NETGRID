@@ -12,6 +12,8 @@ const BREAKER_ID = "breaker_1" as CardInstanceId;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     matchId: "match_1",
     stateVersion: 1,
     activeSide: "runner",

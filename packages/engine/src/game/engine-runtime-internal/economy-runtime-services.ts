@@ -151,12 +151,8 @@ export function createEconomyRuntimeServices(
     const prospectiveTemporaryCredit = activeBundle ? 0 : 1;
     return state.runner.grip.filter((cardId) => {
       const definition = definitionFor(state, cardId);
-      const uniqueBlocked =
-        deps.isUniqueCard(definition) &&
-        deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id);
       return (
         definition.type === "program" &&
-        !uniqueBlocked &&
         deps.availableRunnerProgramInstallCredits(state) +
           prospectiveTemporaryCredit >=
           runnerInstallCreditCost(state, cardId) &&
@@ -182,9 +178,12 @@ export function createEconomyRuntimeServices(
       state,
     ).reduce((sum, cardId) => {
       if (!deps.runnerProgramUsesMemory(state, cardId)) return sum;
-      return sum + runnerInstalledProgramMemoryCost(
-        state.cardInstances[cardId],
-        definitionFor(state, cardId),
+      return (
+        sum +
+        runnerInstalledProgramMemoryCost(
+          state.cardInstances[cardId],
+          definitionFor(state, cardId),
+        )
       );
     }, 0);
     return (

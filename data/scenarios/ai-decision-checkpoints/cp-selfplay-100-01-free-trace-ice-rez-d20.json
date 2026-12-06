@@ -1023,7 +1023,9 @@
             "cardId": "c3iv"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1653,7 +1655,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 19,
-      "sideSafePlanningFingerprint": "fnv1a:fe5ea74b"
+      "sideSafePlanningFingerprint": "fnv1a:af6d44f6"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_syds_ice_pfandhaus_2026_07_09_1.1.0",

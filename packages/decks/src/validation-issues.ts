@@ -11,6 +11,10 @@ export const DECK_VALIDATION_ISSUE_PARAMETERS = {
   identity_rule_missing: ["cardId"],
   invalid_quantity: ["cardId"],
   too_many_copies: ["cardId", "maximum"],
+  card_banned: ["cardId"],
+  identity_in_deck: ["cardId"],
+  card_outside_pool: ["cardId"],
+  card_not_ai_supported: ["cardId"],
   unknown_card: ["cardId"],
   wrong_side_card: ["cardId"],
   card_missing_required_status: ["cardId", "status"],
@@ -29,14 +33,14 @@ export const DECK_VALIDATION_ISSUE_PARAMETERS = {
   runner_agenda_points: [],
   snapshot_not_immutable: [],
   snapshot_hash_mismatch: [],
+  snapshot_metadata_mismatch: [],
   forbidden_payload: [],
 } as const;
 
 export type DeckValidationIssueCode =
   keyof typeof DECK_VALIDATION_ISSUE_PARAMETERS;
 export type DeckValidationIssueParams<C extends DeckValidationIssueCode> = {
-  [P in (typeof DECK_VALIDATION_ISSUE_PARAMETERS)[C][number]]: P extends
-    | "status"
+  [P in (typeof DECK_VALIDATION_ISSUE_PARAMETERS)[C][number]]: P extends "status"
     ? string
     : number;
 };
@@ -94,8 +98,12 @@ export function assertDeckValidationIssues(value: {
     for (const [name, parameter] of Object.entries(issue.params)) {
       if (name === "status") {
         if (typeof parameter !== "string") return fail();
-      } else if (typeof parameter !== "number" || !Number.isFinite(parameter) ||
-        (name === "cardId" && (!Number.isSafeInteger(parameter) || parameter <= 0)))
+      } else if (
+        typeof parameter !== "number" ||
+        !Number.isFinite(parameter) ||
+        (name === "cardId" &&
+          (!Number.isSafeInteger(parameter) || parameter <= 0))
+      )
         return fail();
     }
   }

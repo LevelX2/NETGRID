@@ -5120,7 +5120,9 @@
         "c3lh",
         "cjp"
       ]
-    }
+    },
+  "rulesFormatId":"unlimited",
+  "rulesFormatRevision":"classic-2026-12-06"
   },
   "actorContext": {
     "difficulty": "hard",

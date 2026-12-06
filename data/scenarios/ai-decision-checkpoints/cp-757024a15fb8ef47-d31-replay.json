@@ -2538,7 +2538,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 60
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -4553,7 +4555,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 60,
-      "sideSafePlanningFingerprint": "fnv1a:5434b2af"
+      "sideSafePlanningFingerprint": "fnv1a:2d35b13a"
     },
     "observedTurnPlanAction": {
       "matchId": "match_757024a15fb8ef47",
@@ -12139,11 +12141,11 @@
         "runtimeInstanceId": "runner-turn-planner-runtime-v1",
         "createdAtStateIdentity": {
           "stateVersion": 60,
-          "sideSafePlanningFingerprint": "fnv1a:5434b2af"
+          "sideSafePlanningFingerprint": "fnv1a:2d35b13a"
         },
         "lastValidatedStateIdentity": {
           "stateVersion": 60,
-          "sideSafePlanningFingerprint": "fnv1a:5434b2af"
+          "sideSafePlanningFingerprint": "fnv1a:2d35b13a"
         },
         "phases": [
           {
@@ -12246,7 +12248,7 @@
         "routeKey": "fnv1a:0beae6e3",
         "stateIdentity": {
           "stateVersion": 60,
-          "sideSafePlanningFingerprint": "fnv1a:5434b2af"
+          "sideSafePlanningFingerprint": "fnv1a:2d35b13a"
         },
         "currentBinding": {
           "actionId": "rs.rd",

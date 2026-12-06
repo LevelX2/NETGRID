@@ -4,6 +4,7 @@ import { accountMatchStartPreferencesFromUi } from "./account-match-start-prefer
 describe("account match-start preference projection", () => {
   it("keeps only the allowed match-start configuration and durable deck references", () => {
     const preferences = accountMatchStartPreferencesFromUi({
+      rulesFormatId: "unlimited" as const,
       playMode: "human_vs_ai",
       humanSideSelection: "random",
       humanAiSideSelection: "runner",

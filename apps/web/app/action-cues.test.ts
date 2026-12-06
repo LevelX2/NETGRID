@@ -298,7 +298,9 @@ describe("deriveOpponentActionCues", () => {
     expect(cues[0]?.description).toBeUndefined();
     expect(cues[0]?.aiExplanation).toBe("Die Korp braucht ihre Pflichtkarte.");
     expect(cues[0]).not.toHaveProperty("aiReasonCode");
-    expect(JSON.stringify(cues[0])).not.toMatch(/\b(?:corp\.mandatory_draw|ce)\b/u);
+    expect(JSON.stringify(cues[0])).not.toMatch(
+      /\b(?:corp\.mandatory_draw|ce)\b/u,
+    );
   });
 
   it("leaves the outermost ICE reveal to its confirmation dialog", () => {
@@ -1363,11 +1365,9 @@ describe("deriveOpponentActionCues", () => {
           sourceDefinitionId: 526,
           sourceTitle: "Corporate Negotiating Center",
           publicRevealKind: "reveal",
-          publicRevealDefinitionIds:
-            "588,415",
+          publicRevealDefinitionIds: "588,415",
           publicRevealTitles: "Simple Agenda||Hostile Takeover",
-          revealedAgendaDefinitionIds:
-            "588,415",
+          revealedAgendaDefinitionIds: "588,415",
           revealedCount: 2,
           gainedCredits: 2,
         }),
@@ -1483,8 +1483,7 @@ describe("deriveOpponentActionCues", () => {
           sourceDefinitionId: 406,
           sourceTitle: "Corporate Downsizing",
           publicRevealKind: "reveal",
-          publicRevealDefinitionIds:
-            "588,415",
+          publicRevealDefinitionIds: "588,415",
           publicRevealTitles: "Simple Agenda||Hostile Takeover",
           shownCardDefinitionIds: "588,415",
           shownCount: 2,
@@ -1654,9 +1653,7 @@ describe("deriveOpponentActionCues", () => {
     const cues = deriveOpponentActionCues({
       viewerSide: "runner",
       playerView,
-      events: [
-        event(144, "gain_credit", { actor: "corp", amount: 1 }),
-      ],
+      events: [event(144, "gain_credit", { actor: "corp", amount: 1 })],
     });
 
     expect(cues).toHaveLength(1);
@@ -1724,7 +1721,9 @@ describe("deriveOpponentActionCues", () => {
       playerView: view("runner"),
       events,
     });
-    expect(opponentCues).toMatchObject([{ visibility: "redacted", sound: "advance" }]);
+    expect(opponentCues).toMatchObject([
+      { visibility: "redacted", sound: "advance" },
+    ]);
     const ownCues = deriveOpponentActionCues({
       viewerSide: "corp",
       playerView: view("corp"),
@@ -1936,6 +1935,8 @@ function legalAction(
 function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
   return {
     side,
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     timingPoint: "runner_action.main",
     activeSide: "corp",

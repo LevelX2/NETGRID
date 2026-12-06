@@ -29,6 +29,15 @@ Es gibt derzeit keine dauerhaft führende monolithische Release-Roadmap. Aktuell
 
 Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebotene `LegalActions` ein; die Engine revalidiert Zustand, Kosten, Ziel, Choice und Legalität vor der Ausführung. Hidden-Info-Schutz, Replay, StateHash und seedbasierter Zufall bleiben verbindliche Grenzen.
 
+Unlimited, Revised Constructed und 1/15 sind als klassische Produktformate
+in Deckbibliothek, beiden Editoren, Auswahl, Lobby und Match gebunden.
+Die gemeinsame Prüfung bewertet jedes Format mit seiner eigenen Policy;
+ungültige Entwürfe bleiben speicherbar und ausgewählte ungültige Listen
+bleiben zur Korrektur sichtbar. Die ursprüngliche Unique-Auflösung erfolgt
+nach Installation und Kosten durch die Wahl der verbleibenden Kopie.
+Regeln, Originalquellen und aktuelle Schnittstellen führt der
+[Formatvertrag](../architecture/deck-library/format-validation.md).
+
 ## Engine und Karten
 
 Die Zusatzsets **Chrysalid Matrix** und **Repeat Intrusion Patterns** sind in
@@ -427,7 +436,9 @@ Ereignishashes und beide Zufallsaudits; der Originalseed-Kontrolllauf bleibt
 außerhalb dieser Population. Der frühere Korpstand von 18/40 wird nur
 beschreibend verglichen: Decktausch und KI-Fix wirken gemeinsam. Bericht,
 Registry und kompaktes Backup werden lokal gesichert. Die Investitionsplanung
-für das bedingte Einkommen von Rechenzeit zu vermieten bleibt offen.
+für das bedingte Einkommen von Rechenzeit zu vermieten ist im gesonderten
+Prüf-Worktree korrigiert und wartet dort auf die Integrationsfreigabe; diese
+Korrektur ist nicht Bestandteil der genannten 40-Spiele-Population.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
@@ -1014,12 +1025,12 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  627, 628, 629, 632, 633, 634, 635, 636, 637, 638, 639, 640, 642, 649, 650,
-  656, 657, 658, 660, 661, 663, 664, 666, 667, 668, 669, 670, 671, 672, 675,
-  676, 678, 679, 680, 681,
-  682, 683, 684, 685, 686, 687, 688, 689, 695, 696, 698, 700, 702, 703, 705,
-  707, 708, 710, 711, 712, 713, 714, 716, 717, 718, 719, 720, 721, 722 und 1218
-  erfasst. Das sind 65
+  624, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640, 642,
+  649, 650, 656, 657, 658, 660, 661, 663, 664, 666, 667, 668, 669, 670, 671,
+  672, 675, 676, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689,
+  693, 695, 696, 698, 699, 700, 702, 703, 705, 706, 707, 708, 710, 711, 712,
+  713, 714, 716, 717, 718, 719, 720, 721, 722 und 1218
+  erfasst. Das sind 70
   unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
   jeweiligen aktuellen Planverträge.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
@@ -1117,7 +1128,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   ausgewählten Testdateien mit dem unveränderten Ausgangsstand reproduziert
   127 Fehler in älteren Fixtures, Semantik- und Quoteverträgen; dieser Vergleich
   erklärt nicht pauschal sämtliche Fehler des breiten Laufs.
-  Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Notfallwagen 676,
+  Die vorausgegangene zufällige Fünferprüfung vom 06.12.2026 umfasst Notfallwagen 676,
   Nachschub für die Nachtschicht 628, Du warst nie hier 678, Nachtschwalbe 660
   und Auf Abruf 656. Die Auswahl stammt aus 46 zuvor ungeprüften Karten bei
   106 registrierten Wartungsfenster-Karten (Seed `583581879780859079`,
@@ -1125,23 +1136,76 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   deklarative CardSpecs und gemeinsame Engine-Mechaniken. Bei Nachtschwalbe
   und Auf Abruf ergibt sich in den geprüften Breaker-/Wartungs- beziehungsweise
   Wertungs-/Rez-Zahlungspfaden kein neuer funktionaler Befund.
-  Notfallwagen und Du warst nie hier bestätigen die bereits bei Leibwächter
-  erkennbare fehlende Verzichts- und Folgenbewertung im bestehenden Run-Owner:
-  Die KI verliert im nativen Gegenfall den noch rettbaren Run durch bezahlte
-  Schadensverhinderung beziehungsweise erhält durch den Tagvermeidungsdraw
-  zwei Tags statt eines. Die gemeinsamen Ursachen und Gegenfälle führt der
-  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-bewertung-von-verzicht-und-verhinderungsfolgen).
-  Bei Nachschub für die Nachtschicht erreicht der bekannte Ziehersatz den
-  normalen Operations-Ziehhorizont nicht vollständig. Die gemeinsame
-  Zulassung akzeptiert einen nativ verlierenden nächsten Pflichtdraw; die
-  übergeordnete KI wählt im Gegenfall zunächst Geld. Befund, sichere Kontrollen
-  und gemeinsamer Korrekturpfad stehen im
-  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offener-ziehhorizont-normaler-nachschuboperationen).
-  105 bestehende fokussierte Tests in elf Dateien sind grün. Zusätzliche
-  endliche native Gegenproben samt Replay/StateHash belegen die drei offenen
-  KI-Befunde; sie sind keine vollständigen Partien. Diese Prüfung ändert
-  keinen ausführbaren Code und behebt die Befunde noch nicht.
-  Insgesamt sind jetzt 65 von 106 Karten geprüft, 41 bleiben ungeprüft.
+  Die Korrekturen für Notfallwagen und Du warst nie hier erweitern denselben
+  Run-Owner um vollständige aktuelle Quellenquotes, Verzicht, verbleibende
+  Credits und bekannte Ziehsteuerfolgen. Normale Quellen konkurrieren über
+  dieselben Fakten. Die aktuelle Preisableitung und der Payloadtransfer
+  übernehmen ausschließlich die gebundene Option. Den Vertrag und seine
+  Grenzen führt der
+  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#bewertung-von-verzicht-und-verhinderungsfolgen).
+  Nachschub für die Nachtschicht verwendet die gemeinsame Engine-Zonenquote
+  für normalen Brutto-/Nettoverbrauch und den nächsten Pflicht-Bruttobedarf.
+  Semantik, Projektion, Zulassung und Hand-Arbitration erhalten dieselben
+  Fakten. Den Anschluss und die nativen Grenzfälle führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#gemeinsamer-ziehhorizont-normaler-nachschuboperationen).
+  Regulär entdeckte AI-Paketregressionen prüfen die fachlich verschiedene
+  Zahlung und den bezahlbaren Verzicht, andere deklarative Aufrufer,
+  DTO-/Optionsbindung, Sichtbarkeit sowie native Fortsetzungen mit
+  Replay/StateHash. Die Umsetzungsregeln verlangen diese Vergleiche bereits
+  bei der Erstumsetzung, einschließlich einfacher Operationsaufrufer.
+  Die gerenderte Chronik nennt tatsächliche Preise, Quellenabschaltung,
+  Verzicht und nach Steuerunterbrechung abgeschlossene Ziehmengen aus den
+  gemeinsamen öffentlichen Ergebnisrecords in DE/EN/FR und beiden Sichten.
+  Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Lastregler 624,
+  Keil 630, Rechenzeit zu vermieten 706, Atlas 699 und Falsch zugestellt 693.
+  Die Auswahl stammt aus 42 zuvor ungeprüften Karten bei 107 registrierten
+  Wartungsfenster-Karten (Seed `1962496362832987771`, Xorshift64\* mit
+  Rejection Sampling und Fisher-Yates über die nach Karten-ID sortierte Menge).
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Mechaniken.
+  Lastregler teilt Encounter-Stärke, verzögerten Verschleiß und gequotierte
+  lokale Reparatur mit dem vorhandenen Defense-Owner. Keil nutzt die normale
+  Breaker-/Pump- und Coverage-Planung; nativ bezahlt er bei fünf Credits
+  zweimal den Stärkeschub und einmal den Bruch bis zum Zugriff. Bei vier
+  Credits verschwendet er keinen Pump auf die unbezahlbare Gesamtfolge.
+  Falsch zugestellt verwendet gemeinsame Bedingungen, Installationshistorie
+  und geordnete Credit-Effekte samt vollständigem nativen KI-Ausspielen.
+  In diesen geprüften Pfaden ergibt sich kein neuer funktionaler Befund.
+  Die Korrekturen für Atlas und Rechenzeit zu vermieten sind im Prüf-Worktree
+  umgesetzt. Atlas teilt Engine-Übergang, Ganzbrettprojektion und positiven
+  Validator mit dem vorhandenen Zustandskostenpfad. Defense vergleicht die
+  verlorene Quellensperre, bekannte Zugriffschance und den ganzen Pfadpreis
+  vor und nach Zahlung. Unbekannte veränderte Pfade bleiben ausdrücklich offen.
+  Bedingtes Zugbeginn-Einkommen erhält ein gemeinsames mechanisches Profil,
+  vollständige generierte Semantikeffekte und den funktionalen Economy-Aufbau
+  ab HQ. Aktuelle historische Eligibility und künftige Amortisation bleiben
+  unabhängig; spätere Zahlungen finanzieren keinen heutigen Rez.
+  Den [Schutzvergleich](../architecture/ai/corp-plan-contracts.md#schutzvergleich-bei-runbeginn-stärkeübertragung)
+  und den [Einkommensaufbau](../architecture/ai/corp-plan-contracts.md#aufbaupfad-für-bedingtes-zugbeginn-einkommen)
+  führt der Corp-Planvertrag einschließlich Grenzen und nativer Regressionen.
+  Die Cycles-for-Lease-Trash-Fixture verwendet den tatsächlichen Leave-Owner;
+  ihre kontinuierliche Installationsbindung endet damit korrekt.
+  Die Umsetzungsregeln verlangen unterschiedliche Rigs bei gleicher
+  Empfängerzahl sowie echte Aufbau- und Zahlungsfolgen statt bloßer
+  Aktivierungs-/Reihenfolgetests. Der Abschluss besteht 227 gezielte Tests
+  in 16 Dateien einschließlich nativer Gegenpfade, gemeinsamer Schutz-/
+  Payback-Bewertung und gerenderter Chronik. Die Typchecks für AI, Engine,
+  Cards und Shared sowie Hintartefakt-, Metadaten-, Struktur-, Reachability-
+  und Karten-ID-Prüfungen sind grün. Ein zusätzlicher thematischer Lauf
+  trifft unabhängig davon die veraltete Trace-Bestandsassertion in
+  `card-spec-ai-hint-generic-typed-translators.test.ts`: 26 erwartet,
+  28 vorhanden. Ihre mechanischen CardSpec-Eingaben sind gegenüber der
+  Prüfbasis unverändert; ein vollständig grüner AI-Gesamtlauf ist damit
+  nicht belegt. Die ausdrückliche Integrationsfreigabe liegt vor.
+  Der Abgleich übernimmt nur das eigene Delta oberhalb des Snapshots
+  `18988ef3e`; die inzwischen gebündelte Vorarbeit bleibt eigenständig.
+  Der aktualisierte Integrationsstand besteht 54 gemeinsame native
+  Regressionen sowie die Engine-/AI-Struktur- und Paketgrenzprüfungen.
+  Shared-, Cards- und Engine-Typecheck bestehen. Der AI-Typecheck meldet
+  unabhängig von diesen Änderungen drei Fehler im unveränderten
+  `corp/score/score-campaign-identity.replay.test.ts` (Zeilen 26, 35 und 71);
+  seine Fixture verwendet den zu schmalen Eingabetyp und ungeprüfte optionale
+  Kampagnenfelder. Der gemeinsame Patch erzeugt keine weiteren Typfehler.
+  Insgesamt sind jetzt 70 von 107 Karten geprüft, 37 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
@@ -1205,13 +1269,21 @@ und Bedingungen ausdrücklich. Der Kartenstand für Kavitation, Großauftrag
 und Wir kennen deine Freunde besteht die gezielten nativen Regressionen,
 die Typprüfungen von Shared, Engine und KI sowie die Struktur-/Hint-Gates.
 
-Eine aktuelle thematische Runner-Prüfung bestätigt zusätzlich den unveränderten
-Fehler im nativen Test `meta-592-sequential-trace-continuation.native.test.ts`
-(„executes the full second-trace, Chiba and exact original bid sequence twice
-through the Engine“, `r.ok` an Zeile 203). Derselbe Einzeltest scheitert im
-Hauptcheckout ohne die neuen Runner-Quote-/Aufklärungsänderungen. Die übrigen
-264 Tests dieses thematischen Laufs sowie die fokussierten Kartenregressionen
-bestehen; dies ist keine neue vollständige Baseline-Messung.
+Der bekannte native Fehler in
+`runner/run-window/meta-592-sequential-trace-continuation.native.test.ts`
+ist durch einen aktuellen kleinen Engine-Aufbau ersetzt. Dem alten
+Spielzustand fehlten Runhistorie, ICE-Installationsflags und Corp-Entwicklung;
+seine historischen Validierungsclaims und der feste Endhash wurden entfernt.
+Die Datei besteht mit 20 Fällen: 17 vorhandenen Ursprungskontrollen und drei
+nativen Varianten mit jeweils zwei deterministischen Durchläufen. Zwei
+Pocket-Traces behalten den tatsächlichen residenten Run-Parent; Chiba finanziert
+die zweite Originalzahlung nur bei Bedarf. Eigenes ausreichendes Guthaben
+erhält die Quelle. Seed und unbeteiligtes HQ-ICE variieren zusätzlich.
+Die niedrigere Liquidität nach dem echten KI-Runstart ist eine ausdrückliche
+Kontrollannahme; die Replay-Fortsetzung beginnt an diesem aktuellen Fenster.
+Ein erzwungenes Engine-Fenster darf einen eigenen Ausführungsursprung haben,
+ohne den residenten Parent zu ersetzen. Produktives KI-Verhalten wurde dafür
+nicht geändert. Ausgeführt wurde ausschließlich die betroffene Testdatei.
 Der isolierte Runner-Umsetzungsstand besteht die Typprüfungen von Shared,
 Engine, KI und Web sowie 68 fokussierte Engine-/KI- und 71 UI-/Chroniktests.
 Im aktuellen Hauptcheckout bestehen die 68 Kartenregressionen ebenfalls.

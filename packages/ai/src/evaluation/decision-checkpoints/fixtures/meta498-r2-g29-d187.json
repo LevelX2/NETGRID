@@ -6440,7 +6440,9 @@
           "expiresAtStateVersion": 186,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8582,7 +8584,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 186,
-      "sideSafePlanningFingerprint": "fnv1a:c7b0605e"
+      "sideSafePlanningFingerprint": "fnv1a:a1dc8ec1"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_code_rot_bitte_eintreten_2026_07_16_1.1.0",

@@ -709,9 +709,6 @@ export function buildRunnerMainActions(
   }
   for (const id of state.runner.grip) {
     const definition = definitionFor(state, id);
-    const uniqueBlocked =
-      isUniqueCard(definition) &&
-      hasInstalledUniqueCardDefinition(state, "runner", definition.id);
     actions.push(
       ...buildRunnerGripProgramInstallActions(host, id, {
         spendAction: true,
@@ -723,7 +720,6 @@ export function buildRunnerMainActions(
     if (
       hasClicks &&
       definition.type === "resource" &&
-      !uniqueBlocked &&
       state.runner.credits + availableCostPenaltyCredits() >=
         runnerInstallCreditCost(state, id)
     ) {

@@ -287,16 +287,21 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptRunStartExposure:
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
+  choiceUniqueKeepCopy: "{card}: keep copy {amount}",
+  choiceUniqueKeepNew: "{card}: keep newly installed copy {amount}",
+  choiceUniqueKeepExisting: "{card}: keep existing copy {amount}",
   choiceTurnStartOrderTitle: "Start-of-turn effects",
   choicePromptTurnStartOrder:
     "Several effects are due at the start of your turn. Which should resolve next?",
   choiceTriggerNextEffect: "Resolve effect",
   turnStartOrderPreferenceTitle: "Start-of-turn order",
-  turnStartOrderFirst: "Always first",
-  turnStartOrderLast: "Always last",
+  turnStartOrderFirst: "Before",
+  turnStartOrderAny: "Any order",
+  turnStartOrderLast: "After",
   turnStartOrderAsk: "Ask each time",
   turnStartOrderPreferenceHelp:
-    "Remembered for this copy in this game on this device. You choose the order when effects have the same priority. Targets and payments remain your choice.",
+    "For this copy in this game on this device: Before → Any order → Ask each time → After. Automatic groups use a fixed order. Targets, payments and optional decisions remain your choice.",
   turnStartOrderStorageError:
     "The order preference could not be loaded or saved. Automatic ordering is paused; you can choose effects manually.",
   turnStartOrderReset: "Reset saved order",
@@ -849,16 +854,22 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunStartExposure:
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptUniqueCleanup:
+    "Unique-Kopie zum Behalten wählen; die übrigen werden getrasht",
+  choiceUniqueKeepCopy: "{card}: Kopie {amount} behalten",
+  choiceUniqueKeepNew: "{card}: neu installierte Kopie {amount} behalten",
+  choiceUniqueKeepExisting: "{card}: vorhandene Kopie {amount} behalten",
   choiceTurnStartOrderTitle: "Effekte am Zugbeginn",
   choicePromptTurnStartOrder:
     "Mehrere Effekte werden zu Beginn deines Zugs ausgelöst. Welcher soll als Nächstes aufgelöst werden?",
   choiceTriggerNextEffect: "Effekt auslösen",
   turnStartOrderPreferenceTitle: "Reihenfolge am Zugbeginn",
-  turnStartOrderFirst: "Immer zuerst",
-  turnStartOrderLast: "Immer zuletzt",
+  turnStartOrderFirst: "Vorher",
+  turnStartOrderAny: "Egal",
+  turnStartOrderLast: "Nachher",
   turnStartOrderAsk: "Jedes Mal fragen",
   turnStartOrderPreferenceHelp:
-    "Gilt für diese Kopie in dieser Partie auf diesem Gerät. Bei gleichem Vorrang bestimmst du die Reihenfolge. Ziele und Zahlungen wählst du weiterhin selbst.",
+    "Für diese Kopie in dieser Partie auf diesem Gerät: Vorher → Egal → Jedes Mal fragen → Nachher. Automatische Gruppen verwenden eine feste Reihenfolge. Ziele, Zahlungen und Verzicht wählst du weiterhin selbst.",
   turnStartOrderStorageError:
     "Die Reihenfolge konnte nicht geladen oder gespeichert werden. Die automatische Auswahl ist angehalten; du kannst Effekte manuell wählen.",
   turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
@@ -1415,16 +1426,22 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunStartExposure:
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptUniqueCleanup:
+    "Choisir l’exemplaire Unique à conserver ; détruire les autres",
+  choiceUniqueKeepCopy: "{card} : conserver l’exemplaire {amount}",
+  choiceUniqueKeepNew: "{card} : conserver le nouvel exemplaire {amount}",
+  choiceUniqueKeepExisting: "{card} : conserver l’exemplaire existant {amount}",
   choiceTurnStartOrderTitle: "Effets de début de tour",
   choicePromptTurnStartOrder:
     "Plusieurs effets se déclenchent au début de votre tour. Lequel résoudre ensuite ?",
   choiceTriggerNextEffect: "Résoudre l’effet",
   turnStartOrderPreferenceTitle: "Ordre de début de tour",
-  turnStartOrderFirst: "Toujours en premier",
-  turnStartOrderLast: "Toujours en dernier",
+  turnStartOrderFirst: "Avant",
+  turnStartOrderAny: "Peu importe",
+  turnStartOrderLast: "Après",
   turnStartOrderAsk: "Demander à chaque fois",
   turnStartOrderPreferenceHelp:
-    "Mémorisé pour cet exemplaire dans cette partie sur cet appareil. En cas de priorité identique, vous choisissez l’ordre. Vous choisissez toujours les cibles et les paiements.",
+    "Pour cet exemplaire dans cette partie sur cet appareil : Avant → Peu importe → Demander à chaque fois → Après. Les groupes automatiques suivent un ordre fixe. Vous choisissez toujours les cibles, les paiements et les renoncements.",
   turnStartOrderStorageError:
     "Impossible de charger ou d’enregistrer l’ordre. Le choix automatique est suspendu ; vous pouvez choisir les effets manuellement.",
   turnStartOrderReset: "Réinitialiser l’ordre enregistré",

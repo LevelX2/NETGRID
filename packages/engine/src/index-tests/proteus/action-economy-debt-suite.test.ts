@@ -222,9 +222,7 @@ function installCorpAgendaInRemote(
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
   addRemote(state, "r1");
-  const server = state.corp.servers.find(
-    (candidate) => candidate.id === "r1",
-  )!;
+  const server = state.corp.servers.find((candidate) => candidate.id === "r1")!;
   server.root.push(cardId);
   state.cardInstances[cardId] = {
     ...cardInstance(cardId, definitionId, "corp", {
@@ -374,10 +372,11 @@ function viacoxStateForRoll(
       );
     }
     const next = nextRunnerActionPhase(state);
-    const randomRecord = next.randomDrawRecords.find((record) =>
-      record.purpose[0] === RandomPurposeCode.TurnStartActionDie &&
-      record.purpose[1] === 0 &&
-      record.purpose[2] === BARGAIN_WITH_VIACOX,
+    const randomRecord = next.randomDrawRecords.find(
+      (record) =>
+        record.purpose[0] === RandomPurposeCode.TurnStartActionDie &&
+        record.purpose[1] === 0 &&
+        record.purpose[2] === BARGAIN_WITH_VIACOX,
     );
     const rolled = randomRecord
       ? Math.floor(randomRecord.value * 6) + 1
@@ -903,10 +902,11 @@ describe("Proteus PRO017 action economy and debt suite", () => {
         new Set(expectedByRoll[roll]),
       );
       expect(
-        state.randomDrawRecords.some((record) =>
-          record.purpose[0] === RandomPurposeCode.TurnStartActionDie &&
-          record.purpose[1] === 0 &&
-          record.purpose[2] === BARGAIN_WITH_VIACOX,
+        state.randomDrawRecords.some(
+          (record) =>
+            record.purpose[0] === RandomPurposeCode.TurnStartActionDie &&
+            record.purpose[1] === 0 &&
+            record.purpose[2] === BARGAIN_WITH_VIACOX,
         ),
       ).toBe(true);
 
@@ -1001,10 +1001,11 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(grant?.dieRoll).toBeGreaterThanOrEqual(1);
     expect(grant?.dieRoll).toBeLessThanOrEqual(6);
     expect(
-      state.randomDrawRecords.some((record) =>
-        record.purpose[0] === RandomPurposeCode.TurnStartActionDie &&
-        record.purpose[1] === 0 &&
-        record.purpose[2] === BARGAIN_WITH_VIACOX,
+      state.randomDrawRecords.some(
+        (record) =>
+          record.purpose[0] === RandomPurposeCode.TurnStartActionDie &&
+          record.purpose[1] === 0 &&
+          record.purpose[2] === BARGAIN_WITH_VIACOX,
       ),
     ).toBe(true);
     expect(state.eventLog.at(-1)?.publicPayload.resolvedEffects).toEqual(
@@ -1044,6 +1045,27 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       expect(view).not.toContain(targetCardId);
       expect(view).not.toContain(CORP_OPERATION);
     }
+  });
+
+  it("Bargain with Viacox installs a second Unique copy before resolving the required cleanup", () => {
+    let state = viacoxStateForRoll(6, 204);
+    const old = installRunnerCard(state, 204, "older_unique_copy", "resources");
+    const target = state.actionEconomy?.grants?.[0]?.targetCardInstanceId;
+    expect(target).toBeDefined();
+    const before = structuredClone(state);
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "install_card" && action.payload?.cardId === target,
+    );
+    expect(state.runner.rig.resources).toContain(old);
+    expect(state.runner.rig.resources).toContain(target);
+    expect(state.pendingChoice?.source).toBe("rules.unique_cleanup");
+    state = applyChoice(state, "runner", `keep_${old}`);
+    expect(state.runner.rig.resources).toContain(old);
+    expect(state.runner.heap).toContain(target);
+    expectReplayStable(before, state);
   });
 
   it("Bargain with Viacox exposes the roll-6 forced action without exposing its random grip target", () => {

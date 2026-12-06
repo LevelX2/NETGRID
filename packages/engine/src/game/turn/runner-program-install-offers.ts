@@ -80,9 +80,6 @@ export function buildRunnerGripProgramInstallActions(
   )
     return [];
   const hasClicks = !options.spendAction || state.runner.clicks > 0;
-  const uniqueBlocked =
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition(state, "runner", definition.id);
   const availableProgramCredits = () =>
     options.availableProgramCredits ??
     host.runner.availableRunnerProgramInstallCredits(state);
@@ -172,7 +169,6 @@ export function buildRunnerGripProgramInstallActions(
   if (
     hasClicks &&
     definition.type === "program" &&
-    !uniqueBlocked &&
     availableProgramCredits() + availableCostPenaltyCredits() >=
       runnerInstallCreditCost(state, id) &&
     state.runner.memoryUsed + (definition.memoryCost ?? 0) <=
@@ -238,7 +234,6 @@ export function buildRunnerGripProgramInstallActions(
   if (
     hasClicks &&
     definition.type === "program" &&
-    !uniqueBlocked &&
     availableProgramCredits() >= runnerInstallCreditCost(state, id) &&
     shouldOfferRunnerProgramTrashBeforeInstall(state, definition)
   ) {
@@ -281,7 +276,6 @@ export function buildRunnerGripProgramInstallActions(
   if (
     hasClicks &&
     definition.type === "program" &&
-    !uniqueBlocked &&
     availableProgramCredits() >= runnerInstallCreditCost(state, id)
   ) {
     for (const hostId of [

@@ -1,6 +1,18 @@
 "use client";
 
-import { type CardDefinitionId } from "@netgrid/shared";
+import {
+  isRulesFormatId,
+  RULES_FORMAT_PRESENTATION,
+  type CardDefinitionId,
+} from "@netgrid/shared";
+import {
+  classicDeckPreference,
+  classicFormatProfile,
+  deckCopyLimit,
+} from "@netgrid/decks";
+import { useDeckFormatReports } from "./use-deck-format-reports";
+import { DeckFormatBadges } from "./DeckFormatBadges";
+import { DeckFormatReview } from "./DeckFormatReview";
 import {
   BookOpen,
   Cable,
@@ -90,7 +102,6 @@ import {
   DECK_TABLE_LIBRARY_WIDTH_MAX,
   DECK_TABLE_LIBRARY_WIDTH_MIN,
   DECK_TABLE_LIBRARY_WIDTH_STEP,
-  DECK_TABLE_MAX_COPIES_PER_CARD,
   DECK_TABLE_OVERLAP_DEFAULT,
   DECK_TABLE_OVERLAP_MAX,
   DECK_TABLE_OVERLAP_MIN,
@@ -358,6 +369,20 @@ export function DeckEditorPanel({
   const selectedDeck = standardPreviewActive
     ? standardPreviewDraft
     : personalSelectedDeck;
+  const formatComparison = useDeckFormatReports([
+    ...localDecks,
+    ...(selectedDeck ? [selectedDeck] : []),
+  ]);
+  const selectedFormatReports = selectedDeck
+    ? formatComparison.reportsFor(selectedDeck)
+    : undefined;
+  const copyFillTarget =
+    selectedDeck && isRulesFormatId(selectedDeck.formatProfileId)
+      ? deckCopyLimit(
+          classicFormatProfile(selectedDeck.formatProfileId),
+          selectedDeck.cards.reduce((sum, entry) => sum + entry.quantity, 0),
+        )
+      : null;
   const selectedDeckDirty = standardPreviewActive
     ? false
     : personalSelectedDeckDirty;
@@ -1023,10 +1048,6 @@ export function DeckEditorPanel({
     targetOrder?: number,
   ) => {
     if (!tableLayout) return;
-    if (
-      deckTableCardTotal(tableLayout, cardId) >= DECK_TABLE_MAX_COPIES_PER_CARD
-    )
-      return;
     clearTableSelection();
     const nextLayout: DeckTableLayout = {
       ...tableLayout,
@@ -1193,14 +1214,7 @@ export function DeckEditorPanel({
     copiesToAdd: number,
   ) => {
     if (!tableLayout) return;
-    const currentTotal = deckTableCardTotal(tableLayout, cardId);
-    const nextCopies = Math.max(
-      0,
-      Math.min(
-        DECK_TABLE_MAX_COPIES_PER_CARD - currentTotal,
-        Math.floor(copiesToAdd),
-      ),
-    );
+    const nextCopies = Math.max(0, Math.floor(copiesToAdd));
     if (nextCopies <= 0) {
       setTableCardMenuKey(null);
       return;
@@ -1743,7 +1757,16 @@ export function DeckEditorPanel({
                 <option value="">{t("noLocalDeck")}</option>
                 {filteredLocalDecks.map((deck) => (
                   <option value={deck.deckId} key={deck.deckId}>
-                    {t(`sideValue.${deck.side}`)} · {deck.name}
+                    {t(`sideValue.${deck.side}`)} · {deck.name}{" "}
+                    {formatComparison
+                      .reportsFor(deck)
+                      ?.filter((report) => report.formatLegal)
+                      .map(
+                        (report) =>
+                          RULES_FORMAT_PRESENTATION[report.rulesFormatId]
+                            .symbol,
+                      )
+                      .join(" ")}
                   </option>
                 ))}
               </select>
@@ -2134,12 +2157,33 @@ export function DeckEditorPanel({
                       ) : null}
                     </section>
                   )}
+                  <DeckFormatReview
+                    {...(selectedFormatReports
+                      ? { reports: selectedFormatReports }
+                      : {})}
+                    preferred={selectedDeck.formatProfileId}
+                    {...(formatComparison.error
+                      ? { error: formatComparison.error }
+                      : {})}
+                    {...(!standardPreviewActive
+                      ? {
+                          onPreferred: (
+                            id: import("@netgrid/shared").RulesFormatId,
+                          ) =>
+                            onUpdateDeck({
+                              ...selectedDeck,
+                              ...classicDeckPreference(id),
+                            }),
+                        }
+                      : {})}
+                  />
                   <DeckStrategyProfilePanel
                     response={deckStrategyProfileResponse}
                     loading={deckStrategyProfileLoading}
                   />
                   {deckEditorMode === "table" && tableLayout ? (
                     <DeckTableBoard
+                      copyFillTarget={copyFillTarget}
                       layout={tableLayout}
                       deckName={selectedDeck.name}
                       deckSide={selectedDeck.side}
@@ -2274,7 +2318,14 @@ export function DeckEditorPanel({
                         <button
                           className="button"
                           onClick={onUseForMatch}
-                          disabled={!validatedSnapshot}
+                          disabled={
+                            !selectedFormatReports?.some(
+                              (report) =>
+                                report.rulesFormatId ===
+                                  selectedDeck.formatProfileId &&
+                                report.playable,
+                            )
+                          }
                         >
                           <Play size={15} />
                           {useForMatchLabel ?? t("useForMatch")}
