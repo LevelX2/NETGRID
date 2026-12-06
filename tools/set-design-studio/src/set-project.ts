@@ -160,7 +160,10 @@ const WORK_KINDS = {
   playtest: true,
   implementation: true,
 } satisfies Record<WorkKind, true>;
-const CARD_TYPES: Record<"corp" | "runner", readonly SetDesignCardType[]> = {
+export const CARD_TYPES: Record<
+  "corp" | "runner",
+  readonly SetDesignCardType[]
+> = {
   corp: ["agenda", "ice", "asset", "upgrade", "operation"],
   runner: ["program", "hardware", "resource", "event"],
 };
@@ -770,7 +773,8 @@ export class SetProjectRepository {
           proposed.projectId === projectId &&
           proposed.content.kind === "set_skeleton" &&
           proposed.baseSetRevision === project.setRevision &&
-          proposed.baseRevisionId === project.artifactHeads["set-skeleton"] &&
+          proposed.baseRevisionId ===
+            (project.artifactHeads["set-skeleton"] ?? null) &&
           canonical(proposed.binding) === canonical(project.binding) &&
           canonical(proposed.author) === canonical(author),
         "SLOT_PROPOSAL_MISMATCH",

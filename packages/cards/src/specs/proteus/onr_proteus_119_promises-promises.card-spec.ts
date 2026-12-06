@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "The next time you access an agenda this turn, score 1 additional agenda point.",
+    localizations: {
+      de: {
+        title: "Versprochen ist versprochen",
+        rulesText:
+          "Wenn du in diesem Zug das nächste Mal auf eine Agenda zugreifst, erziele 1 zusätzlichen Agendapunkt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +1 MU. Put [1] from the bank on Parraline 5750 when it is installed. Use this bit only to pay for using icebreakers during runs. If you use the bit, replace it at the start of your next turn. Only one deck can be in play at a time. Trash any older decks.",
+      "Provides +1 MU.\n\nPut [1] from the bank on Parraline 5750 when it is installed. Use this bit only to pay for using icebreakers during runs. If you use the bit, replace it at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
+    localizations: {
+      de: {
+        title: "Parraline 5750",
+        rulesText:
+          "+1 MU.\n\nLege beim Installieren [1] aus der Bank auf Parraline 5750. Nutze ihn nur für Icebreaker während Runs. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges auf.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

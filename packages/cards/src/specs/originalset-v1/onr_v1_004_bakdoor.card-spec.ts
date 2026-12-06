@@ -11,21 +11,42 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Base link 3. [2]: +1 link. Use only one base link card for each trace attempt made against you.",
+      "[0]: Base link 3.\n\n[2]: +1 link. Use only one base link card for each trace attempt made against you.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_base_link_window_use_base_link",
         ),
-        actionLabel: "Bakdoor™: Base Link 3 nutzen",
+        actionLabel: "Use base link 3",
       },
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_post_bid_link_window_increase_trace_link",
         ),
-        actionLabel: "Bakdoor™: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Hintertür",
+        rulesText:
+          "[0]: Basis-Link 3.\n\n[2]: +1 Link.\nVerwende bei jedem Trace-Versuch gegen dich nur eine einzige Basis-Link-Karte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Basis-Link 3 nutzen",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

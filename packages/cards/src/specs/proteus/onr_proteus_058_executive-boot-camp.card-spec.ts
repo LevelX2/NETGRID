@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("during_run_discard_for_two_run_credits"),
-        actionLabel: "Executive Boot Camp: 2 Run-Credits nehmen",
+        actionLabel: "Gain 2 run credits",
       },
     ],
     localizations: {
@@ -25,7 +25,9 @@ export const cardSpec = {
           "Wirf eine zufällige Karte ab: Erhalte [2]. Nur während eines Runs. Gib am Ende des Runs alle nicht ausgegebenen [2] an die Bank zurück.",
         capabilityText: [
           {
-            capabilityKey: capabilityKey("during_run_discard_for_two_run_credits"),
+            capabilityKey: capabilityKey(
+              "during_run_discard_for_two_run_credits",
+            ),
             actionLabel: "2 Run-Credits nehmen",
           },
         ],

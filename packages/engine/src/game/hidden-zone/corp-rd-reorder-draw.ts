@@ -30,12 +30,29 @@ function drawAfterReorder(
   delete state.pendingChoice;
   sequence.stage = "drawing";
   markBarrier(action, arrangedCount);
+  const hqBefore = state.corp.hq.length;
   drawCorpCards(state, sequence.drawCount, {
     kind: "corp_hand_archive",
     sourceCardId: sequence.sourceId,
     sourceDefinitionId: sequence.sourceDefinitionId,
   });
-  if (!state.pendingCorpDraw) delete state.corpHandArchiveSequence;
+  if (!state.pendingCorpDraw) {
+    recordCorpRdReorderDrawResult(action, sequence, state.corp.hq.length - hqBefore);
+    delete state.corpHandArchiveSequence;
+  } else {
+    action.payload = { ...action.payload, corpRdReorderDrawPending: true,
+      corpRdReorderSourceDefinitionId: sequence.sourceDefinitionId };
+  }
+}
+
+/** Publishes only actual count results from the ordinary draw continuation. */
+export function recordCorpRdReorderDrawResult(action: LegalAction, sequence: Sequence, drawnCount: number) {
+  if (!Number.isSafeInteger(drawnCount) || drawnCount < 0)
+    throw Error("corp_rd_reorder_draw_result_missing");
+  action.payload = { ...action.payload, corpRdReorderDrawResolved: true,
+    corpRdReorderSourceDefinitionId: sequence.sourceDefinitionId,
+    corpRdReorderArrangedCount: sequence.topCardIds.length,
+    corpRdReorderDrawnCount: drawnCount };
 }
 
 /** Inspect the entire available prefix, capped by the printed maximum. */

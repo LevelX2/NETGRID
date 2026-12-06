@@ -36,7 +36,7 @@ export type CorpHandManagementSignal = {
   handSize: number;
   maximumHandSize: number;
   concretePurposeCode: string;
-  priorityClass?: "P3" | "P5" | "P6";
+  priorityClass?: "P2" | "P3" | "P5" | "P6";
   routeAllowed?: boolean;
   uncertainty?: {
     kind: "draw_then_observe";

@@ -1,5 +1,18 @@
+import type { RunnerRunContinuationBoard } from "@netgrid/shared";
+import { sanitizeCorpRezStateCostQuote } from "./actions/corp-rez-state-cost-facts";
+import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
+import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
+import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
+import { validatePreEncounterInstallQuote } from "./actions/pre-encounter-install-quote";
+import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
+import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
+import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
+import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
+import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-exposure-facts";
+import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
+import { validateRunnerActivatedDrawQuote } from "./actions/runner-activated-draw-facts";
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
@@ -9,6 +22,8 @@ import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
 import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
+import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
+import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
 import {
   sanitizeCorpArchivesRootInstallQuote,
   sanitizeCorpArchivesRootRezQuote,
@@ -126,6 +141,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runId",
   "breachId",
   "corpScoreCreditOutcomeQuoteSchemaVersion",
+  "corpScoreCreditOutcomeQuoteComplete",
+  "corpScoreCreditOutcomeQuoteUnknownReason",
   "corpScoreCreditOutcomeQuoteSourceCardId",
   "corpScoreCreditOutcomeQuoteStateVersion",
   "corpScoreCreditOutcomeQuoteCreditsBefore",
@@ -908,7 +925,9 @@ export function buildAiDecisionInputDto(
       sanitizedPublicEvents,
       params.eventTail,
     ),
-    legalActions: params.legalActions.map(sanitizeLegalAction),
+    legalActions: deferredNormalAdvanceActions(params.legalActions).map(
+      sanitizeLegalAction,
+    ),
     difficulty: params.difficulty,
     seed: params.seed,
     decisionId: params.decisionId,
@@ -954,6 +973,18 @@ function sanitizePlayerView(
   publicEvents: PublicGameEvent[],
   startFailureQuote?: VisibleTraceStartFailureQuote,
 ): PlayerView {
+  const conditionalRig =
+    view.side === "runner" ? view.own.rig : view.opponent.rig;
+  for (const ice of [
+    ...view.servers.flatMap((s) => s.ice),
+    ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
+  ]) {
+    const q = ice.effectiveRunQuote?.conditionalIcebreakerStrength;
+    if (!q) continue;
+    if (!conditionalRig || q.stateVersion !== view.stateVersion)
+      throw Error("conditional_icebreaker_strength_quote_frame_invalid");
+    conditionalBreakerStrengthsForIce(ice, conditionalRig);
+  }
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
@@ -1049,6 +1080,78 @@ function sanitizePlayerView(
   )
     throw new Error("Invalid Engine Runner next-turn credit-click forecast.");
   const mandatoryDraw = view.corpMandatoryBaseDrawQuote;
+  const installedDraws = view.corpInstalledDrawQuotes;
+  const scoreGains = view.corpScoreCreditGainQuotes;
+  const postPassPreparations = view.runnerPostPassCounterPreparations;
+  if (
+    postPassPreparations !== undefined &&
+    (view.side !== "runner" ||
+      !Array.isArray(postPassPreparations) ||
+      new Set(postPassPreparations.map((q) => q?.sourceCardInstanceId)).size !==
+        postPassPreparations.length ||
+      postPassPreparations.some(
+        (q) =>
+          !validPostPassCounterPreparation(q, view.stateVersion) ||
+          !view.own.gripOrHq.some(
+            (c) =>
+              c.known &&
+              c.owner === "runner" &&
+              c.controller === "runner" &&
+              c.instanceId === q.sourceCardInstanceId &&
+              c.definitionId === q.sourceDefinitionId,
+          ) ||
+          q.targets.some(
+            (target) =>
+              !view.servers.some(
+                (server) =>
+                  server.id === target.serverId &&
+                  server.ice.some(
+                    (ice) =>
+                      ice.instanceId === target.targetIceId &&
+                      ice.known &&
+                      ice.rezzed &&
+                      ice.definitionId === target.after.definitionId,
+                  ),
+              ),
+          ),
+      ))
+  )
+    throw new Error("Invalid Engine post-pass counter preparation quote.");
+  if (scoreGains !== undefined) {
+    const sources = [
+      ...view.own.gripOrHq,
+      ...view.servers.flatMap((s) => s.root),
+    ];
+    if (
+      view.side !== "corp" ||
+      !Array.isArray(scoreGains) ||
+      new Set(scoreGains.map((q) => q?.sourceCardInstanceId)).size !==
+        scoreGains.length ||
+      scoreGains.some(
+        (q) =>
+          !validCorpScoreCreditGainQuote(q, view.stateVersion) ||
+          !sources.some(
+            (c) =>
+              c.known &&
+              c.type === "agenda" &&
+              c.owner === "corp" &&
+              c.controller === "corp" &&
+              c.instanceId === q.sourceCardInstanceId &&
+              c.definitionId === q.sourceDefinitionId,
+          ),
+      )
+    )
+      throw new Error("Invalid Engine Corp score credit gain quote.");
+  }
+  if (
+    installedDraws !== undefined &&
+    (view.side !== "corp" ||
+      !Array.isArray(installedDraws) ||
+      installedDraws.some(
+        (q) => !q || !validCorpInstalledDrawQuote(q, view.stateVersion),
+      ))
+  )
+    throw new Error("Invalid Engine Corp installed draw horizon quote.");
   if (
     mandatoryDraw !== undefined &&
     (view.side !== "corp" ||
@@ -1083,6 +1186,59 @@ function sanitizePlayerView(
   return {
     side: view.side,
     stateVersion: view.stateVersion,
+    ...(postPassPreparations
+      ? {
+          runnerPostPassCounterPreparations: postPassPreparations.map((q) => ({
+            sourceCardInstanceId: q.sourceCardInstanceId,
+            sourceDefinitionId: q.sourceDefinitionId,
+            capabilityKey: q.capabilityKey,
+            capabilityId: q.capabilityId,
+            stateVersion: q.stateVersion,
+            condition: q.condition,
+            price: q.price,
+            amount: q.amount,
+            counterType: q.counterType,
+            targets: q.targets.map((t) => ({
+              serverId: t.serverId,
+              targetIceId: t.targetIceId,
+              after: sanitizeVisibleCardWithOptions(t.after, {
+                allowEncounteredIceRunQuote: true,
+              }),
+            })),
+          })),
+        }
+      : {}),
+    ...(scoreGains
+      ? {
+          corpScoreCreditGainQuotes: scoreGains.map((q) => ({
+            sourceCardInstanceId: q.sourceCardInstanceId,
+            sourceDefinitionId: q.sourceDefinitionId,
+            stateVersion: q.stateVersion,
+            assumption: q.assumption,
+            ...(q.complete
+              ? { complete: true as const, amount: q.amount }
+              : { complete: false as const, reason: q.reason }),
+          })),
+        }
+      : {}),
+    ...(installedDraws
+      ? {
+          corpInstalledDrawQuotes: installedDraws.map((q) => ({
+            sourceCardInstanceId: q.sourceCardInstanceId,
+            sourceDefinitionId: q.sourceDefinitionId,
+            capabilityKey: q.capabilityKey,
+            stateVersion: q.stateVersion,
+            assumption: q.assumption,
+            baseDrawCount: q.baseDrawCount,
+            grossDrawCount: q.grossDrawCount,
+            rdCardsReturnedAfterDrawCount: q.rdCardsReturnedAfterDrawCount,
+            netRdConsumption: q.netRdConsumption,
+            nextMandatoryBaseDrawCount: q.nextMandatoryBaseDrawCount,
+            nextMandatoryGrossDrawCount: q.nextMandatoryGrossDrawCount,
+            requiredRdCount: q.requiredRdCount,
+          })),
+        }
+      : {}),
     ...(mandatoryDraw
       ? {
           corpMandatoryBaseDrawQuote: {
@@ -1236,10 +1392,15 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
-      ...(view.side === "corp" && server.corpAdvancePlanQuote ? {
-        corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
-          server.corpAdvancePlanQuote, server.id, view.stateVersion),
-      } : {}),
+      ...(view.side === "corp" && server.corpAdvancePlanQuote
+        ? {
+            corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
+              server.corpAdvancePlanQuote,
+              server.id,
+              view.stateVersion,
+            ),
+          }
+        : {}),
       ...(view.side === "runner" && server.runnerAgendaStealCostQuote
         ? {
             runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
@@ -1540,7 +1701,9 @@ function sanitizePlayerView(
         }
       : {}),
     publicEvents,
-    legalActions: view.legalActions.map(sanitizeLegalAction),
+    legalActions: deferredNormalAdvanceActions(view.legalActions).map(
+      sanitizeLegalAction,
+    ),
     winner: view.winner,
     agendaPointsToWin: view.agendaPointsToWin,
     ...(view.gameEndReason ? { gameEndReason: view.gameEndReason } : {}),
@@ -1563,24 +1726,48 @@ function sanitizeCorpAdvancePlanQuote(
   stateVersion: number,
 ) {
   const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
-  if (quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
-      quote.serverId !== serverId || quote.stateVersion !== stateVersion ||
-      !Array.isArray(quote.basicCreditCosts) || quote.basicCreditCosts.length !== 12 ||
-      !quote.basicCreditCosts.every(integer) ||
-      !Array.isArray(quote.assumedActiveSourceCardIds) ||
-      !quote.assumedActiveSourceCardIds.every(id => typeof id === "string" && id.length > 0) ||
-      !Array.isArray(quote.rewards) ||
-      new Set(quote.rewards.map(r => r.sourceCardId)).size !== quote.rewards.length ||
-      !quote.rewards.every(r => typeof r.sourceCardId === "string" && r.sourceCardId.length > 0 &&
-        integer(r.amount) && r.amount > 0 && integer(r.credits) &&
-        (!r.rez || (typeof r.rez.actionId === "string" && r.rez.actionId.length > 0 && integer(r.rez.credits)))))
+  if (
+    quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
+    quote.serverId !== serverId ||
+    quote.stateVersion !== stateVersion ||
+    !Array.isArray(quote.basicCreditCosts) ||
+    quote.basicCreditCosts.length !== 12 ||
+    !quote.basicCreditCosts.every(integer) ||
+    !Array.isArray(quote.assumedActiveSourceCardIds) ||
+    !quote.assumedActiveSourceCardIds.every(
+      (id) => typeof id === "string" && id.length > 0,
+    ) ||
+    !Array.isArray(quote.rewards) ||
+    new Set(quote.rewards.map((r) => r.sourceCardId)).size !==
+      quote.rewards.length ||
+    !quote.rewards.every(
+      (r) =>
+        typeof r.sourceCardId === "string" &&
+        r.sourceCardId.length > 0 &&
+        integer(r.amount) &&
+        r.amount > 0 &&
+        integer(r.credits) &&
+        (!r.rez ||
+          (typeof r.rez.actionId === "string" &&
+            r.rez.actionId.length > 0 &&
+            integer(r.rez.credits))),
+    )
+  )
     throw Error("corp_basic_advance_plan_quote_invalid");
   return {
-    schemaVersion: quote.schemaVersion, serverId, stateVersion,
+    schemaVersion: quote.schemaVersion,
+    serverId,
+    stateVersion,
     basicCreditCosts: [...quote.basicCreditCosts],
     assumedActiveSourceCardIds: [...quote.assumedActiveSourceCardIds],
-    rewards: quote.rewards.map(r => ({sourceCardId: r.sourceCardId, amount:r.amount,
-      credits:r.credits, ...(r.rez ? {rez:{actionId:r.rez.actionId, credits:r.rez.credits}} : {})})),
+    rewards: quote.rewards.map((r) => ({
+      sourceCardId: r.sourceCardId,
+      amount: r.amount,
+      credits: r.credits,
+      ...(r.rez
+        ? { rez: { actionId: r.rez.actionId, credits: r.rez.credits } }
+        : {}),
+    })),
   };
 }
 
@@ -1906,22 +2093,22 @@ function sanitizeVisibleCardWithOptions(
       : undefined;
   const sanitizedPostRezActionQuotes =
     includeEffectivePostRezRunQuote && options.allowCorpPostRezRunQuote === true
-    ? (card.effectivePostRezActionRunQuotes ?? []).flatMap((entry) => {
-        const quote = sanitizeVisibleCorpIcePostRezRunQuote(entry);
-        return quote &&
-          effectivePostRezRunQuote !== undefined &&
-          isNonEmptyString(entry.actionId) &&
-          quote.cardId === card.instanceId &&
-          quote.iceDefinitionId === card.definitionId &&
-          quote.targetServerId === effectivePostRezRunQuote?.targetServerId &&
-          quote.projectedServerId ===
-            effectivePostRezRunQuote.projectedServerId &&
-          quote.expiresAtStateVersion ===
-            effectivePostRezRunQuote.expiresAtStateVersion
-          ? [{ ...quote, actionId: entry.actionId }]
-          : [];
-      })
-    : [];
+      ? (card.effectivePostRezActionRunQuotes ?? []).flatMap((entry) => {
+          const quote = sanitizeVisibleCorpIcePostRezRunQuote(entry);
+          return quote &&
+            effectivePostRezRunQuote !== undefined &&
+            isNonEmptyString(entry.actionId) &&
+            quote.cardId === card.instanceId &&
+            quote.iceDefinitionId === card.definitionId &&
+            quote.targetServerId === effectivePostRezRunQuote?.targetServerId &&
+            quote.projectedServerId ===
+              effectivePostRezRunQuote.projectedServerId &&
+            quote.expiresAtStateVersion ===
+              effectivePostRezRunQuote.expiresAtStateVersion
+            ? [{ ...quote, actionId: entry.actionId }]
+            : [];
+        })
+      : [];
   const installedProgram = card.known
     ? card.installedAsRunnerProgram
     : undefined;
@@ -2019,6 +2206,18 @@ function sanitizeVisibleCardWithOptions(
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
     ...(card.known && card.strengthAfterEncounter !== undefined
       ? { strengthAfterEncounter: card.strengthAfterEncounter }
+      : {}),
+    ...(card.known && card.conditionalEncounterStrength !== undefined
+      ? (() => {
+          if (
+            !Number.isSafeInteger(card.conditionalEncounterStrength) ||
+            card.strength === undefined
+          )
+            throw Error("invalid_current_conditional_breaker_strength");
+          return {
+            conditionalEncounterStrength: card.conditionalEncounterStrength,
+          };
+        })()
       : {}),
     ...(card.selectedSubtype !== undefined
       ? { selectedSubtype: card.selectedSubtype }
@@ -2944,6 +3143,7 @@ function sanitizeVisibleChoiceRequest(
   ownRig: readonly VisibleCard[],
   servers: readonly PlayerView["servers"][number][],
 ): VisibleChoiceRequest {
+  const runStartExposure = validateRunnerRunStartExposureQuote(choice);
   const stackSearchResolution = sanitizeStackSearchResolution(
     choice.stackSearchResolution,
   );
@@ -3014,6 +3214,7 @@ function sanitizeVisibleChoiceRequest(
       ? { sourceCardDefinitionId: choice.sourceCardDefinitionId }
       : {}),
     ...(continuation ? { continuation } : {}),
+    ...(runStartExposure ? { runnerRunStartExposure: runStartExposure } : {}),
     ...(corpStartDrawQuote ? { corpStartDrawQuote } : {}),
     ...(iceRezPayment ? { corpIceRezPayment: iceRezPayment } : {}),
     ...(traceCorpPayment
@@ -3151,7 +3352,9 @@ function sanitizeVisibleChoiceRequest(
           if (
             m.sourceCardInstanceId !== choice.sourceCardInstanceId ||
             m.maintenanceSourceCardId !== choice.sourceCardInstanceId ||
-            m.creditCost !== 1 ||
+            typeof m.creditCost !== "number" ||
+            !Number.isSafeInteger(m.creditCost) ||
+            m.creditCost < 0 ||
             !servers.some((s) =>
               s.root.some(
                 (c) =>
@@ -3166,7 +3369,7 @@ function sanitizeVisibleChoiceRequest(
             ...metadata,
             sourceCardInstanceId: m.sourceCardInstanceId!,
             maintenanceSourceCardId: m.maintenanceSourceCardId!,
-            creditCost: 1,
+            creditCost: m.creditCost,
           };
         }
       }
@@ -3993,6 +4196,8 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
   "rezAndMandatoryContinuationExecutable",
 ] as const;
 
+import { validateCorpRootToHqQuote } from "./actions/corp-root-to-hq-facts";
+import { validateCorpAccessRecoveryQuote } from "./actions/corp-access-recovery-facts";
 import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
@@ -4005,12 +4210,90 @@ import {
 } from "./actions/corp-ice-rez-payment-facts";
 import { validateCorpIceRezReservePreparation } from "./actions/corp-ice-rez-reserve-preparation-facts";
 
+function sanitizeRunnerRunContinuationBoard(
+  board: RunnerRunContinuationBoard,
+  stateVersion: number,
+): RunnerRunContinuationBoard {
+  return {
+    own: {
+      credits: board.own.credits,
+      ...(board.own.rig ? { rig: board.own.rig.map(sanitizeVisibleCard) } : {}),
+      ...(board.own.memoryUsed !== undefined
+        ? { memoryUsed: board.own.memoryUsed }
+        : {}),
+      ...(board.own.memoryLimit !== undefined
+        ? { memoryLimit: board.own.memoryLimit }
+        : {}),
+      maxHandSize: board.own.maxHandSize,
+      ...(board.own.freeNetOrCoreDamagePreventionRemaining !== undefined
+        ? {
+            freeNetOrCoreDamagePreventionRemaining:
+              board.own.freeNetOrCoreDamagePreventionRemaining,
+          }
+        : {}),
+      ...(board.own.runnerTraceSupportQuote
+        ? {
+            runnerTraceSupportQuote: structuredClone(
+              board.own.runnerTraceSupportQuote,
+            ),
+          }
+        : {}),
+    },
+    corpCredits: board.corpCredits,
+    servers: board.servers.map((server) => ({
+      id: server.id,
+      label: server.label,
+      ...(server.counterDisplays
+        ? {
+            counterDisplays: server.counterDisplays.map(sanitizeCounterDisplay),
+          }
+        : {}),
+      ...(server.statuses
+        ? { statuses: structuredClone(server.statuses) }
+        : {}),
+      ...(server.runnerAgendaStealCostQuote
+        ? {
+            runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
+              server.runnerAgendaStealCostQuote,
+              server.id,
+              stateVersion,
+            ),
+          }
+        : {}),
+      ice: server.ice.map((c) =>
+        sanitizeVisibleCardWithOptions(c, {
+          allowEncounteredIceRunQuote: true,
+        }),
+      ),
+      root: server.root.map((c) =>
+        sanitizeVisibleCardWithOptions(c, {
+          allowRunnerAgendaStealCostQuote: true,
+          expectedRunnerStealServerId: server.id,
+          expectedRunnerStealStateVersion: stateVersion,
+        }),
+      ),
+    })),
+  };
+}
+
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
+    sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
+  );
+  const drawTax = validateRunnerDrawTaxQuote(action);
+  const postPassDerez = validatePostPassDerezQuote(action);
+  const preEncounterInstall = validatePreEncounterInstallQuote(action);
+  const privateRdOrder = validatePrivateRdOrderQuote(action);
+  const runActionQuote = validateRunnerRunActionQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
+  const activatedDraw = validateRunnerActivatedDrawQuote(action);
+  const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
+  const rootRescueQuote = validateCorpRootToHqQuote(action);
+  const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
@@ -4026,6 +4309,57 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(runActionQuote
+      ? {
+          runnerRunActionQuote: runActionQuote.complete
+            ? {
+                ...runActionQuote,
+                after: sanitizeRunnerRunContinuationBoard(
+                  runActionQuote.after,
+                  runActionQuote.stateVersion,
+                ),
+              }
+            : runActionQuote,
+        }
+      : {}),
+    ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
+    ...(preEncounterInstall
+      ? {
+          runnerPreEncounterInstallQuote: preEncounterInstall.complete
+            ? {
+                ...preEncounterInstall,
+                after: sanitizeRunnerRunContinuationBoard(
+                  preEncounterInstall.after,
+                  preEncounterInstall.stateVersion,
+                ),
+              }
+            : preEncounterInstall,
+        }
+      : {}),
+    ...(postPassDerez
+      ? {
+          runnerPostPassDerezQuote: postPassDerez.complete
+            ? {
+                ...postPassDerez,
+                prepared: sanitizeRunnerRunContinuationBoard(
+                  postPassDerez.prepared,
+                  postPassDerez.stateVersion,
+                ),
+                outcomes: postPassDerez.outcomes.map((o) =>
+                  o.complete
+                    ? {
+                        ...o,
+                        after: sanitizeRunnerRunContinuationBoard(
+                          o.after,
+                          postPassDerez.stateVersion,
+                        ),
+                      }
+                    : o,
+                ),
+              }
+            : postPassDerez,
+        }
+      : {}),
     ...(encounterStrength
       ? {
           runnerEncounterIceStrengthQuote: {
@@ -4043,6 +4377,21 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? { corpIceRezReservePreparationQuote: reservePreparation }
       : {}),
     ...(iceRezPayment ? { corpIceRezPaymentQuote: iceRezPayment } : {}),
+    ...(rezStateCost ? { corpRezStateCostQuote: rezStateCost } : {}),
+    ...(runEncounter
+      ? {
+          runEncounterProjectionQuote: {
+            ...runEncounter,
+            ice: runEncounter.ice.map((c) =>
+              sanitizeVisibleCardWithOptions(c, {
+                allowEncounteredIceRunQuote: true,
+              }),
+            ),
+          },
+        }
+      : {}),
+    ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
+    ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
       : {}),
@@ -4053,6 +4402,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : {}),
     ...(iceMaintenanceRepair
       ? { corpIceMaintenanceRepairQuote: iceMaintenanceRepair }
+      : {}),
+    ...(rootRescueQuote ? { corpRootToHqQuote: rootRescueQuote } : {}),
+    ...(accessRecoveryQuote
+      ? { corpAccessRecoveryQuote: accessRecoveryQuote }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }

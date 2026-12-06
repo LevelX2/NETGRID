@@ -452,7 +452,7 @@ export type CardRunnerUtilityLongtailImplementation =
 export type CardAccessHookImplementation =
   | {
       kind: "recover_other_node_or_upgrade_trashed_by_runner_during_access";
-      cost: { credits: 1; enterMaintenance: true };
+      cost: { credits: number; enterMaintenance: true };
       destination: "hq";
       visibility: "public";
     }

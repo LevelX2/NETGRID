@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put 3 from the bank on Phone Freak when it is installed. Use these bits only to pay for increasing your link. If you use any of these bits, replace them from the bank at the start of your next turn.",
+      "Put 3 credits from the bank on Phone Freak when it is installed. Use these bits only to pay for increasing your link. If you use any of these bits, replace them from the bank at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Telefonfreak",
+        rulesText:
+          "Lege beim Installieren [3] aus der Bank auf Telefonfreak. Nutze sie nur zur Erhöhung deines Links. Verwendete Credits werden zu Beginn deines nächsten Zuges aus der Bank aufgefüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

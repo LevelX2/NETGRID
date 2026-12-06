@@ -11,6 +11,7 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. During that run, each piece of ice you encounter has −1 strength for the duration of that encounter.",
+    flavorText: "Two wires crossed. The whole corridor suddenly sounded tired.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("run_with_encounter_strength_reduction"),
@@ -22,6 +23,7 @@ export const cardSpec = {
         title: "Querverdrahtung",
         rulesText:
           "Führe einen Run durch. Während dieses Runs hat jedes ICE, dem du begegnest, für die Dauer der jeweiligen Begegnung −1 Stärke.",
+        flavorText: "Zwei Drähte kreuzten sich. Der ganze Korridor klang plötzlich müde.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

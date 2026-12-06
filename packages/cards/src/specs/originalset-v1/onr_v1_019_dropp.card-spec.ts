@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Break all subroutines of a piece of ice, and end the run.\n[1]: +1 strength.",
+      "[0]: Break all subroutines of a piece of ice, and end the run.\n\n[1]: +1 strength.",
+    localizations: {
+      de: {
+        title: "Absprung",
+        rulesText:
+          "[0]: Breche alle Subroutinen eines ICE und beende den Run.\n\n[1]: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

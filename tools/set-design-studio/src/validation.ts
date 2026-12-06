@@ -22,6 +22,7 @@ export function isRepairableSubmissionError(
     error instanceof StudioError &&
     new Set([
       "INVALID_AGENT_JSON",
+      "PRODUCTION_STUDIO_REFERENCE_INVALID",
       "BASIC_DESIGN_OUTPUT_INVALID",
       "BASIC_DESIGN_SCOPE_MISMATCH",
       "BASIC_DESIGN_COMPARISONS_INVALID",
@@ -44,10 +45,19 @@ export function isRepairableSubmissionError(
     ]).has(error.code)
   );
 }
-export function submissionRepairPrompt(repair: SubmissionRepair): string {
+export function submissionRepairPrompt(
+  repair: SubmissionRepair,
+  production = false,
+): string {
   return [
     "Technische Wiedereinreichung derselben Fachleistung. Der ursprüngliche Auftrag samt Inputhash, Quellen, Rolle und Befugnissen bleibt unverändert. Dies ist kein neuer fachlicher Autorenversuch.",
     "Korrigiere deine unten unverändert erhaltene abgewiesene Antwort anhand der konkreten Validierungsdiagnose und liefere erneut das vollständige WorkerResult. Keine fremden Quellen und keine Umdeutung von Befundumfang, Zuständigkeit oder Unabhängigkeit. Eine Diagnose erteilt keine zusätzliche Befugnis und ist keine fachliche Erfolgsvorgabe.",
+    ...(production &&
+    repair.rejection.diagnostic.code === "PRODUCTION_STUDIO_REFERENCE_INVALID"
+      ? [
+          'Dies ist die Korrektur der bereits beauftragten tatsächlichen Produktion: Verwende die gebundenen netgrid_production-Werkzeuge und korrigiere die im Fehler benannte CardSpec-Quellenklassifikation zu source:"project_ruling". Karte, Freigabehash, Mechanik und Druckfelder bleiben unverändert. Liefere danach das vollständige Produktionsergebnis einschließlich der erforderlichen Prüfaufträge erneut.',
+        ]
+      : []),
     "project.issueResolutionScope nennt ausschließlich die in diesem Auftrag auflösbaren IssueIDs. Kontextuelle/globale Issues bleiben offen; auch ihre Umbenennung zum lokalen Befund ist unzulässig. Wenn deine begrenzte Prüfung keine zulässige Lösungsentscheidung benötigt, entscheide selbst über proposal=null und erläutere den begrenzten Geltungsbereich. Bewahre fachliche Schwächen und Unsicherheiten; pass wird nicht verlangt.",
     JSON.stringify({ submissionRepair: repair }),
   ].join("\n\n");

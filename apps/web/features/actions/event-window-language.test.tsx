@@ -46,7 +46,7 @@ const view = getPlayerView(
 const noop = () => undefined;
 // Distinct FR source titles exercise the binding even for cards without a FR printing.
 const titles = {
-  637: { de: "Leitungsbörse", en: "Bandwidth Exchange", fr: "Bourse réseau" },
+  637: { de: "Börse am Südring", en: "South Ring Exchange", fr: "Bourse réseau" },
   330: {
     de: "Wetterleitung",
     en: "Weather-to-Finance Pipe",

@@ -1,0 +1,161 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+import { basicCardTypes, type BasicTarget } from "./basic-design.ts";
+import { ensure, textValue } from "./validation.ts";
+
+export type PersonalSourceImage = { sourcePath: string; sha256: string };
+export type SourceProductionCard = {
+  targetId: string;
+  title: string;
+  side: "corp" | "runner";
+  cardType: NonNullable<BasicTarget["cardType"]>;
+  definitionId: number;
+  printing: { printingId: string; collectorNumber: string };
+  personalImage: PersonalSourceImage;
+};
+/** An explicit import binding, separate from a Studio project UUID. */
+export type SourceSetProduction = {
+  setId: string;
+  cards: SourceProductionCard[];
+};
+
+export function validatePersonalSourceImage(
+  repository: string,
+  image: PersonalSourceImage,
+) {
+  const file = path.resolve(repository, image.sourcePath);
+  const relative = path.relative(repository, file);
+  ensure(
+    relative && !relative.startsWith("..") && !path.isAbsolute(relative),
+    "SOURCE_IMAGE_PATH_INVALID",
+    "Originalbild muss im gebundenen Quellcheckout liegen.",
+    422,
+  );
+  ensure(
+    existsSync(file),
+    "SOURCE_IMAGE_MISSING",
+    `Gebundenes Originalbild ${image.sourcePath} fehlt.`,
+    422,
+  );
+  const bytes = readFileSync(file);
+  ensure(
+    bytes
+      .subarray(0, 8)
+      .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
+      createHash("sha256").update(bytes).digest("hex") === image.sha256,
+    "SOURCE_IMAGE_CHANGED",
+    `Originalbild ${image.sourcePath} entspricht nicht der freigegebenen PNG-Quelle.`,
+    409,
+  );
+  return file;
+}
+
+export function sourceSetProduction(
+  value: unknown,
+  repository: string,
+  count: number,
+): SourceSetProduction {
+  const data = value as SourceSetProduction | undefined;
+  ensure(
+    data && typeof data === "object" && /^[a-z0-9][a-z0-9-]*$/.test(data.setId),
+    "SOURCE_SET_BINDING_INVALID",
+    "Registrierte Set-ID für den Originalkartenimport fehlt.",
+    422,
+  );
+  const spec = `packages/cards/src/sets/${data.setId}.set-spec.ts`;
+  ensure(
+    existsSync(path.join(repository, spec)),
+    "SOURCE_SET_BINDING_INVALID",
+    "Gebundene SetSpec fehlt.",
+    422,
+  );
+  const syntax = ts.createSourceFile(
+    spec,
+    readFileSync(path.join(repository, spec), "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  let bound = false;
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isPropertyAssignment(node) &&
+      (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
+      node.name.text === "setId" &&
+      ts.isStringLiteral(node.initializer) &&
+      node.initializer.text === data.setId
+    )
+      bound = true;
+    ts.forEachChild(node, visit);
+  };
+  visit(syntax);
+  ensure(
+    bound &&
+      Array.isArray(data.cards) &&
+      data.cards.length === count &&
+      count > 0,
+    "SOURCE_SET_BINDING_INVALID",
+    "Originalkarten müssen vollständig an eine vorhandene SetSpec gebunden sein.",
+    422,
+  );
+  const cards = data.cards.map((card): SourceProductionCard => {
+    ensure(
+      card &&
+        /^card:[a-z0-9][a-z0-9-]{0,154}$/.test(card.targetId) &&
+        ["corp", "runner"].includes(card.side) &&
+        basicCardTypes.includes(card.cardType) &&
+        (card.side === "corp"
+          ? ["agenda", "ice", "asset", "upgrade", "operation"]
+          : ["program", "hardware", "resource", "event"]
+        ).includes(card.cardType) &&
+        Number.isSafeInteger(card.definitionId) &&
+        card.definitionId > 0 &&
+        card.printing &&
+        /^[a-z0-9][a-z0-9_-]*$/.test(card.printing.printingId) &&
+        typeof card.printing.collectorNumber === "string" &&
+        /^[A-Z0-9-]+$/.test(card.printing.collectorNumber) &&
+        card.personalImage &&
+        /^[a-f0-9]{64}$/.test(card.personalImage.sha256),
+      "SOURCE_CARD_BINDING_INVALID",
+      "Originalkarte benötigt eindeutige Identität, Seite, Druckfassung und Bildquelle.",
+      422,
+    );
+    const personalImage = {
+      sourcePath: textValue(
+        card.personalImage.sourcePath,
+        "Originalbildpfad",
+        1000,
+      ),
+      sha256: card.personalImage.sha256,
+    };
+    validatePersonalSourceImage(repository, personalImage);
+    return {
+      targetId: card.targetId,
+      title: textValue(card.title, "Originaltitel", 160),
+      side: card.side,
+      cardType: card.cardType,
+      definitionId: card.definitionId,
+      printing: {
+        printingId: card.printing.printingId,
+        collectorNumber: card.printing.collectorNumber,
+      },
+      personalImage,
+    };
+  });
+  for (const key of ["targetId", "definitionId"] as const)
+    ensure(
+      new Set(cards.map((card) => card[key])).size === cards.length,
+      "SOURCE_CARD_BINDING_INVALID",
+      "Originalkartenbindungen dürfen sich nicht überschneiden.",
+      422,
+    );
+  for (const key of ["printingId", "collectorNumber"] as const)
+    ensure(
+      new Set(cards.map((card) => card.printing[key])).size === cards.length,
+      "SOURCE_CARD_BINDING_INVALID",
+      "Druckfassungen müssen eindeutig sein.",
+      422,
+    );
+  return { setId: data.setId, cards };
+}

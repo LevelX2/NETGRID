@@ -81,21 +81,15 @@ it.each([false, true])(
         const c = i.playerView.pendingChoice!,
           p = residentPlanPortfolioSnapshot(i)!;
         expect(debug.rootPlanInstanceId).toBe(root);
-        expect(debug.leafExecutorInstanceId).toBe(executor);
-        expect(debug.lane).toBe("engine_window");
-        expect(debug.selectedStep).toEqual({
-          planInstanceId: executor,
-          stepId: c.choiceId,
-        });
-        expect(debug.engineWindowAction).toMatchObject({
+        expect(debug.lane).toBe("plan");
+        expect(debug.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+        executor = debug.leafExecutorInstanceId;
+        expect(debug.selectedStep?.planInstanceId).toBe(executor);
+        expect(debug.route).toMatchObject({
           actionId: action.actionId,
-          actionType: "resolve_choice",
-        });
-        expect(debug.executionOrigin).toMatchObject({
-          rootPlanInstanceId: root,
-          leafPlanInstanceId: executor,
-          windowId: c.choiceId,
           stateVersion: state.stateVersion,
+          planInstanceId: executor,
+          stepId: debug.selectedStep!.stepId,
         });
         expect(p.runnerOptionalRunChoice).toMatchObject({
           actionId: action.actionId,

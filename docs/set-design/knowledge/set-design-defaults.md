@@ -226,6 +226,13 @@ Namen sollen verständlich, unterscheidbar und für Kartentyp und Motiv passend
 sein. Sie müssen den Effekt nicht nacherzählen. Neue Fiktion darf erfunden
 werden; Aussagen über bestehende Geschichte brauchen eine Quelle.
 
+Die verbindliche [Namenspalette und Herleitung](naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
+verlangt eine erkennbare Mischung aus technischen Motiven, Figuren, Orten,
+Firmen, eigenen Marken und Produktmodellen, Softwarepaketen und Aussprüchen.
+Besonders Hardware und Programme erhalten auch konkrete Produktidentitäten.
+Funktion, Vorstellung in der Spielwelt und Gesamtpalette führen die Wahl;
+feste Quoten gibt es nicht.
+
 Neue Sets werden deutsch und englisch geführt. Eigennamen können identisch
 bleiben. Beide Regeltexte drücken dieselbe Mechanik aus; die Sprachwahl
 verändert die Regelautorität nicht.
@@ -258,6 +265,18 @@ Die sofortige Erkennbarkeit wird am fertigen Bild im jeweiligen Kartenrahmen
 und in kleiner Spielanzeige geprüft. Titelzeile, Kostenfelder und
 Bildzuschnitt lassen die prägenden Merkmale sichtbar. Der Art Brief plant
 dafür die nötigen Freiräume ein.
+
+Bei Bildserien enthält jeder einzelne Erzeugungsaufruf die vollständigen
+Stil-, Motiv-, Format-, Zuschnitt- und Ausschlussvorgaben. Gemeinsame
+Promptteile werden vor dem Start der Serie vollständig gebunden und auf
+fehlende Werte geprüft; unvollständige Aufrufe scheitern sichtbar. Der
+tatsächlich übergebene Prompt gehört zur jeweiligen Bildbindung. Kartenname,
+Kosten und Regeln setzt der Renderer getrennt. Unbeabsichtigte Schilder,
+Gerätebeschriftungen, Marken und UI-Überlagerungen werden in der Illustration
+entfernt und anschließend im endgültigen Kartenausschnitt geprüft.
+Nach einer Dateiübernahme werden Quelldatei, Zieldatei und deren SHA-256
+verglichen. Tool-Rückgaben werden auf Fehler geprüft; eine Erfolgsmeldung
+folgt erst auf die bestätigte Übernahme der ausgewählten Bildfassung.
 
 Illustrationen enthalten ausreichend echte Umgebung um das Hauptmotiv.
 Köpfe, Gesichter, Helme und prägende Bauteile liegen mit Abstand zum Bildrand

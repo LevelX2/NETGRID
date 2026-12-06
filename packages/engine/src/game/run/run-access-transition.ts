@@ -263,6 +263,8 @@ export function enterAccessFromSuccessfulRun(
       legalAction.payload = {
         ...legalAction.payload,
         creditAccessReplacementChoiceOpened: true,
+        creditAccessReplacementAmount: amount!,
+        serverId: run.attackedServerId,
         hiddenZoneBarrier: true,
         ...sourcePayloadForSuccessfulRunReplacement(run),
       };
@@ -1560,6 +1562,8 @@ function resolveSuccessfulRunCreditGainReplacementChoice(
       ...legalAction.payload,
       creditAccessReplacementDeclined: true,
       hiddenZoneBarrier: true,
+      serverId: run.attackedServerId,
+      ...sourcePayloadForSuccessfulRunReplacement(run),
     };
     enterAccessFromSuccessfulRun(host, legalAction);
     return;

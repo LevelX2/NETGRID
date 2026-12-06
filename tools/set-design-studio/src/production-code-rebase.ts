@@ -221,9 +221,6 @@ export async function rebaseProductionCode(
   const mergedProduction = { ...production, workspace: checkout };
   const derived = new Set(generators.flatMap((generator) => generator.outputs));
   const scenarioChanged = files.includes(scenarioPath);
-  const canonical = files.filter(
-    (file) => !derived.has(file) && file !== scenarioPath,
-  );
   try {
     await git(["read-tree", job.base], index);
     await git(["add", "-A", "--", ...files], index);
@@ -249,43 +246,78 @@ export async function rebaseProductionCode(
           { parser: "json" },
         )
       : null;
-    // A worker can already carry a newly shared source from current HEAD.
-    // Reapplying that identical addition is an add/add error in git apply.
-    // Compare complete tree entries (including mode), then merge only the
-    // sources whose authored bytes actually differ from current HEAD.
-    const entries = async (tree: string) =>
-      new Map(
-        (canonical.length
-          ? await git(["ls-tree", "-r", "-z", tree, "--", ...canonical])
-          : ""
-        )
-          .split("\0")
-          .filter(Boolean)
-          .map((entry) => {
-            const tab = entry.indexOf("\t");
-            return [entry.slice(tab + 1), entry.slice(0, tab)];
-          }),
-      );
-    const [currentEntries, authoredEntries] = await Promise.all([
-      entries(head),
-      entries(originalTree),
-    ]);
-    const pendingCanonical = canonical.filter(
-      (file) => currentEntries.get(file) !== authoredEntries.get(file),
+    // Merge actual author trees, including renames. Applying individual
+    // patches to an index can report a missing/changed index entry even when
+    // Git can merge the two complete source histories without a conflict.
+    // Derived outputs and scenarios are rebuilt below from their own owners.
+    await git(["read-tree", originalTree], index);
+    await git(
+      ["reset", "--quiet", job.base, "--", ...derived, scenarioPath],
+      index,
     );
-    const patch = pendingCanonical.length
-      ? await git([
-          "diff",
-          "--binary",
-          job.base,
+    const canonicalTree = (await git(["write-tree"], index)).trim();
+    const authoredCommit = (
+      await git([
+        "-c",
+        "user.name=NETGRID production",
+        "-c",
+        "user.email=production@netgrid.invalid",
+        "commit-tree",
+        canonicalTree,
+        "-p",
+        job.base,
+        "-m",
+        "Private production merge input",
+      ])
+    ).trim();
+    let sourceMerge: string;
+    try {
+      sourceMerge = await git([
+        "merge-tree",
+        "--write-tree",
+        "--name-only",
+        "--no-messages",
+        `--merge-base=${job.base}`,
+        head,
+        authoredCommit,
+      ]);
+    } catch (error) {
+      const details = error as Error & { stdout?: string; stderr?: string };
+      const lines = (details.stdout ?? "").split(/\r?\n/).filter(Boolean);
+      const conflictTree = lines[0];
+      if (conflictTree && /^[a-f0-9]{40,64}$/.test(conflictTree)) {
+        const conflict = {
+          from: job.base,
+          to: head,
           originalTree,
-          "--",
-          ...pendingCanonical,
-        ])
-      : "";
-    await git(["read-tree", head], index);
-    if (patch.trim())
-      await git(["apply", "--cached", "--3way", "-"], index, undefined, patch);
+          canonicalTree,
+          conflictTree,
+          files: lines.slice(1),
+        };
+        const temporary = recordFile + ".conflict.tmp";
+        writeFileSync(
+          temporary,
+          JSON.stringify({ ...job, headMergeConflict: conflict }, null, 2) +
+            "\n",
+        );
+        renameSync(temporary, recordFile);
+        ensure(
+          false,
+          "PRODUCTION_REBASE_CONFLICT",
+          `Die aktuellen Quellen benötigen eine echte Konfliktauflösung: ${conflict.files.join(", ")}. Beide Eingänge und der Konfliktbaum sind im Produktionsauftrag gesichert; Autorenarbeit wurde nicht verändert.`,
+          409,
+        );
+      }
+      throw error;
+    }
+    const sourceTree = sourceMerge.split(/\r?\n/)[0]!.trim();
+    ensure(
+      /^[a-f0-9]{40,64}$/.test(sourceTree),
+      "PRODUCTION_REBASE_INVALID",
+      "Die Quellenzusammenführung hat keinen gültigen Ergebnisbaum geliefert.",
+      409,
+    );
+    await git(["read-tree", sourceTree], index);
     await execFileAsync(
       "git",
       [
@@ -361,7 +393,7 @@ export async function rebaseProductionCode(
     await git(["read-tree", "--reset", "-u", mergedTree]);
     await git(["reset", "--soft", head]);
     await git(["reset", "--mixed", "--quiet", head]);
-    save({ ...job, base: head });
+    save({ ...job, base: head, headMergeConflict: undefined });
   } finally {
     dependencies.remove(mergedProduction);
     ensure(

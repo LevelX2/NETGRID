@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      42,
-    ),
+    cardDefinitionId: cardDefinitionId(42),
     title: "Gypsy™ Schedule Analyzer",
     side: "runner",
     cardType: "event",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on R&D. If run is successful, do not access any cards. Instead, reveal cards one at a time from R&D until you reveal an agenda card or there are no cards left in R&D. Store the agenda, if any, in HQ and shuffle the other revealed cards, if any, into R&D.",
+    localizations: {
+      de: {
+        title: "Gypsy-Zeitplananalyse",
+        rulesText:
+          "Führe einen Run auf R&D durch. Decke bei Erfolg statt der Zugriffe Karten von R&D auf, bis eine Agenda erscheint oder R&D leer ist. Lege die Agenda, falls vorhanden, in HQ. Mische die übrigen aufgedeckten Karten in R&D.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
