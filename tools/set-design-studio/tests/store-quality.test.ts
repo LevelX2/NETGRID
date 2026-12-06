@@ -748,7 +748,48 @@ test("Die konkurrierende Controllerübernahme wird während der Lease verweigert
   assert.equal(store.snapshot().run?.status, "ready");
 });
 
-test("Ein verspäteter Heartbeat erneuert nur die unverändert eigene Controllerbindung und erhält den laufenden Versuch", (t) => {
+test("Eine langsame Heartbeat-Commitphase entzieht dem unveränderten Owner nicht seine nächste Mutation", (t) => {
+  const { store, advance } = fixture(t);
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  const selected = claim(store);
+  const exec = store.db.exec.bind(store.db);
+  let slowCommit = true;
+  Object.defineProperty(store.db, "exec", {
+    configurable: true,
+    value(sql: string) {
+      exec(sql);
+      if (sql === "COMMIT" && slowCommit) {
+        slowCommit = false;
+        advance(20_000);
+      }
+    },
+  });
+  store.heartbeat();
+  assert.ok(
+    store.readMeta<{ expiresAt: number }>("owner")!.expiresAt <
+      Date.parse(store.snapshot().serverTime),
+  );
+  store.updateWorker(
+    selected.task.id,
+    selected.task.attemptToken!,
+    "activity",
+    "Nach langsamem Commit weitergearbeitet",
+  );
+  assert.equal(
+    store.readMeta<{ expiresAt: number }>("owner")!.expiresAt -
+      Date.parse(store.snapshot().serverTime),
+    15_000,
+  );
+  const active = store
+    .executionState()
+    .tasks.find((task) => task.id === selected.task.id)!;
+  assert.equal(active.status, "running");
+  assert.equal(active.attemptToken, selected.task.attemptToken);
+});
+
+test("Verspätete Mutationen und Heartbeats erneuern nur die unverändert eigene Controllerbindung", (t) => {
   const { store, open, advance } = fixture(t);
   create(store);
   enqueue(store);
@@ -758,16 +799,14 @@ test("Ein verspäteter Heartbeat erneuert nur die unverändert eigene Controller
     "owner",
   )!;
   advance(16000);
-  assert.throws(
-    () =>
-      store.updateWorker(
-        selected.task.id,
-        selected.task.attemptToken!,
-        "activity",
-        "Noch nicht erneuert",
-      ),
-    { code: "LOST_CONTROLLER_LEASE" },
+  store.updateWorker(
+    selected.task.id,
+    selected.task.attemptToken!,
+    "activity",
+    "Eigene abgelaufene Bindung unter Schreiblock erneuert",
   );
+  assert.throws(() => open(), { code: "CONTROLLER_OWNED" });
+  advance(16000);
   store.heartbeat();
   const renewed = store.readMeta<{ generation: string; expiresAt: number }>(
     "owner",
