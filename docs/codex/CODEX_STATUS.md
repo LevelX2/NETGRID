@@ -876,6 +876,19 @@ Hintergrundquelle, fehlendes Punkteguthaben, genaue Zahlung eines
 Agendapunkts, Ownerbindung und Replay. Mutationsreihen bestätigen vor jeder
 Manipulation den gültigen positiven Fall. Die fünf thematischen Consumer
 bestehen mit 77 Tests; produktives KI-Verhalten wurde dafür nicht geändert.
+Die nächste Gruppe ersetzt drei veraltete reine Eingabe-/Runtime-Snapshots
+für terminale Agenda-Horizonte durch drei kontrollierte aktuelle
+Engine-Positionen. Alle 25 ursprünglichen Fälle scheiterten an fehlenden
+aktuellen Risikoquoten. Die Nachfolger prüfen 30 Fälle einschließlich
+aktueller Checkpoint-Wiederaufnahme, eines vorbereiteten längeren Parents,
+vollständiger Installation und Advances bis zum Sieg sowie Replay.
+Budgetgrenzen erzeugen ihre Quotes nach der tatsächlichen Guthabenänderung;
+die Wahl der finanzierten kurzen Route wird getrennt von der Begründung
+für die blockierte längere Route geprüft. Der Vergleich bereits
+zugelassener unbekannter Schutzrouten bleibt ein deklarierter Unit-Fall;
+eine frische native Position mit unbekanntem Schutz erhält dadurch keine
+neue Zulassung. Mit den verwandten Score-Consumern bestehen 37 thematische
+Prüfungen. Auch dafür wurde kein produktives KI-Verhalten geändert.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring

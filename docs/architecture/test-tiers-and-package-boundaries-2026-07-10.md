@@ -185,6 +185,13 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   bereits unbrauchbarer Ausgangsinput darf keine grüne Ablehnungsprüfung
   erzeugen. Gespeicherte Owner-Service-Annahmen ersetzen dabei keine frisch
   erzeugten Engine-Angebote oder einen nativen Ausführungsnachweis.
+- Native Budgetgegenfälle ändern den Spielzustand vor der Quotenbildung.
+  Eine isoliert geänderte Creditangabe in der `PlayerView` aktualisiert keine
+  bereits erzeugten Preis-, Schutz- oder Risikoprojektionen. Die gewählte
+  Route und ihre tatsächliche Zahlung bleiben der Verhaltensnachweis;
+  Verdrängung einer zugelassenen Alternative und deren schon vorher fehlende
+  Finanzierung sind getrennte fachliche Fälle. Ein Vergleich bereits
+  zugelassener Routen behauptet keine neue Zulassung bei unbekanntem Schutz.
 - Erwartungsfelder sind geschlossen und unbekannte Schlüssel scheitern als
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
