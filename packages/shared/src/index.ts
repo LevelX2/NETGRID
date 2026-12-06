@@ -1,3 +1,7 @@
+import type { CorpStartIncomeQuote } from "./corp-start-income-quote";
+export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
+import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
+export type { CorpBoardRunProjection, CorpRunStartOptionQuote } from "./corp-board-run-projection";
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
 export type {
@@ -1441,6 +1445,7 @@ export type TemporaryProgramInstallReturn = {
 };
 
 export type VisibleChoiceOption = ChoiceOption & {
+  corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
@@ -5495,6 +5500,7 @@ export type VisibleAgendaStealCostQuote = {
 };
 
 export type VisibleCard = {
+  corpStartIncomeQuote?: CorpStartIncomeQuote;
   /** Engine fact: this installed/scored source can participate in its controller's turn-start ordering. */
   turnStartOrderSide?: Side;
   /** Printed visibility of a known card, including own face-down Archives cards. */
