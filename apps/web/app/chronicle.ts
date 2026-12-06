@@ -6920,6 +6920,13 @@ export function shouldSuppressChronicleEventItem(
       typeof payload.eventModificationDecision === "string")
   )
     return false;
+  if (
+    typeof payload.eventModificationDecision === "string" &&
+    ((payload.imminentEventType === "damage" &&
+      payload.damageResolved === true) ||
+      payload.imminentEventType === "add_tag")
+  )
+    return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")
     return true;
   if (actionType === "jack_out")

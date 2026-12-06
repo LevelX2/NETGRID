@@ -1,0 +1,41 @@
+import type { DamageType, VisibleCard, PlayerView } from "./index";
+
+/** Conditional on this exact source payment. Packet discards, drawn identities,
+ * later prevention and new Corp responses remain unchosen. */
+export type RunnerPreventionOptionQuote = {
+  schemaVersion: 1;
+  context: "after_source_payment_before_packet_or_responses";
+  assumption: "current_board_sources_only";
+  choiceId: string;
+  choiceSource: string;
+  optionId: string;
+  stateVersion: number;
+  eventType: "damage" | "add_tag";
+  damageType?: DamageType;
+  packetAmount: number;
+  preventedAmount: number;
+  sourceCardInstanceId: string | null;
+  sourceDefinitionId: number | null;
+  sourceIndex: number | null;
+  sourceBeforePayment: VisibleCard | null;
+} & (
+  | { complete: false; reason: "source_payment_response_required" }
+  | {
+      complete: true;
+      creditCost: number;
+      poolCreditCost: number;
+      creditsAfterSourcePayment: number;
+      handCountAfterSourcePayment: number;
+      maximumHandSizeAfterSourcePayment: number;
+      baseDrawCount: number;
+      grossDrawCount: number;
+      netDrawHandDelta: number;
+      visibleDrawTaxSourceCount: number;
+      runnerRig: VisibleCard[];
+      runnerTraceSupportQuote: NonNullable<
+        PlayerView["own"]["runnerTraceSupportQuote"]
+      >;
+      servers: PlayerView["servers"];
+      currentEncounterIce?: VisibleCard;
+    }
+);

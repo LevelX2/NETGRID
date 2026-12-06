@@ -56,13 +56,18 @@ it("projects actual paid current choices and a full two-target repair without in
   ] as const) {
     const c = candidates(i).find((c) => c.actionId === actionId)!;
     const invocation =
-      i === rescue
+      i === runner || i === rescue
         ? {
             semanticActionType: c.semanticActionType,
             boundTargets: [],
-            boundChoices: bindTurnPlanChoices(rescue.legalActions[0]!, {
-              choiceId: rescue.playerView.pendingChoice!.choiceId,
-              selectedOptionIds: ["recover"],
+            boundChoices: bindTurnPlanChoices(i.legalActions[0]!, {
+              choiceId: i.playerView.pendingChoice!.choiceId,
+              selectedOptionIds: [
+                i === runner
+                  ? currentMaintenancePreventionSelection(runner)!.selected
+                      .option.id
+                  : "recover",
+              ],
             })!,
             invocationKey: "current-hand-recovery",
           }

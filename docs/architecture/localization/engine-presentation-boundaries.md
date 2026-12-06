@@ -690,3 +690,22 @@ der äußeren Folge. Der normale Chronikformatter löst darüber den lokalisiert
 Kartentitel auf. Ein englischer Quelltitel ist kein Ersatz für diese Bindung.
 Die native Regression für Das lag hier noch prüft die Darstellung in
 DE/EN/FR aus beiden Sichten auch nach der Ersatzwahl.
+
+Schadens- und Tagverhinderung veröffentlichen die bekannte öffentliche Ursache
+getrennt von einer bezahlten Präventionsquelle. Verzicht nennt die tatsächlich
+aufgelöste Folge. Ein ursprüngliches Subroutinenfenster kündigt Schaden an,
+bevor die Verhinderungsentscheidung dessen tatsächliche Menge festlegt;
+es ist kein zweiter Schadenseintritt. Bezahlte Verhinderung nennt Preis,
+Quellenabschaltung bis zur Wartung und tatsächlichen Selbsttrash bereits im
+einfachen Chronikmodus. Die Publisher übernehmen nur die tatsächlich
+bezahlten Ergebnisfelder, keine privaten Optionsquotes.
+
+Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
+Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
+verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen
+öffentlichen `draw_cards`-Ergebnisrecord mit der tatsächlich gezogenen Menge;
+Deck- und Handidentitäten werden dafür nicht ausgewertet oder veröffentlicht.
+`apps/web/app/prevention-draw-outcomes-chronicle.test.tsx` prüft native Zahlung,
+Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
+aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
+Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.

@@ -68,6 +68,13 @@ Für produktive KI-Verhaltensänderungen gilt der Preflight in packages/ai/AGENT
 
 Eine formal an einen Fachplan gebundene Auswahl belegt noch nicht dessen Bewertung. Gemeinsame Choice-Helfer liefern Fakten und Bindungen; Ressourcen- und Strategieentscheidungen entstehen im Bewertungsweg des zuständigen Owners. Für eine abwägbare Zahlung prüfe auch einen fachlich begründeten Verzicht trotz Guthaben. Der Resolver übernimmt anschließend nur die bereits gebundene Entscheidung.
 
+Bei Verhinderung gehören Pass, nach Zahlung verfügbare Mittel, Quellenverlust
+und der aktuelle verbleibende Runpfad in denselben Vergleich. Ein Schutzmaximum
+mit billigstem Preis als Gleichstand genügt nicht. Anschließendes Ziehen
+übernimmt bekannte Ersatz- und Steuerfolgen samt Handkapazität; Ziehzahl allein
+ist kein Ertrag. Der aktuelle Zugpreis und der Payloadtransfer lesen dieselbe
+gebundene Option und treffen keine zweite Wahl.
+
 Alternative Aufrufarten übernehmen dieselben Bewertungsfakten wie der direkte
 Pfad. Prüfe bei Wertungsinstallationen etwa Schutz, vollständige Installations-/
 Rezmittel und vertauschte Instanz-IDs. Bei geordneten Kombinationen erreicht
@@ -88,6 +95,10 @@ des Bruttoziehbedarfs vor einer Rückführung bei der nächsten Pflichtziehung. 
 Regression behält Konkurrenzaktionen und folgt echten Zug-/Seitenwechseln.
 Eine Fixture verwendet stabile Karten-IDs und darf fehlende Fortsetzungen
 nicht durch manuelles Setzen von Phase oder aktiver Seite verdecken.
+Dies gilt ebenso für einfache gedruckte Ziehoperationen. Prüfe deren normalen
+Aufruf über denselben Engine-Zieh-/Zonenproduzenten und die gemeinsame
+Zulassung; ein erfolgreicher Spezial- oder Bündelaufrufer ersetzt diesen
+Nachweis nicht. Ziehzahl, Bruttoreserve und Nettoverbrauch bleiben unabhängig.
 
 Diese Prüfung gehört in die Erstumsetzung. Benenne im bestehenden Prüfplan
 für jede neue KI-Entscheidung den fachlichen Unterschied zwischen sinnvollen

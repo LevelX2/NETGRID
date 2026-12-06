@@ -1459,6 +1459,10 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
         transition.status === "guaranteed"
           ? transition.projection.mandatoryBaseDrawCountAfter
           : input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
+      mandatoryGrossDrawCount:
+        transition.status === "guaranteed"
+          ? transition.projection.mandatoryGrossDrawCountAfter
+          : undefined,
       netDeckConsumption: netDeckConsumption!,
       terminalNeedBeforeMandatoryDraw:
         admittedTerminalDraw ||

@@ -1,5 +1,86 @@
 # Geprüfte lokale NETGRID-Bereinigung
 
+## Wiederverwendbare Bestandsaufnahme
+
+`scripts/cleanup-netgrid-workspace.ps1` erfasst den Hauptcheckout, alle aktuell
+registrierten NETGRID-Worktrees, deren ignorierte Build-/Testausgaben und
+temporäre Arbeitsdateien. Es berücksichtigt außerdem direkte `netgrid`- und
+`netgrid-*`-Einträge im aktuellen Benutzer-TEMP sowie Einträge unter
+`%LOCALAPPDATA%/NETGRID/tmp`, `workspace-cleanup` und `retired-worktrees`.
+Andere Projekte werden im Benutzer-TEMP nicht durchsucht. Nicht registrierte
+NETGRID-Unterverzeichnisse in den erkannten Codex-Worktree-Verzeichnissen
+erscheinen als geschützte Prüffälle.
+
+Ohne `-Execute` wird nichts gelöscht. Die vollständige Übersicht steht in
+`%LOCALAPPDATA%/NETGRID/workspace-cleanup/inventory/plan.csv`; die zugehörige
+JSON-Prüfliste liegt als `plan.json` daneben. Die Konsole zeigt die Anzahl
+aller Fälle und höchstens 15 bereite Einträge. Neue Bestandsaufnahmen ersetzen
+diese beiden Übersichten. `-PlanPath` erlaubt eine andere Ablage außerhalb der
+Löschkandidaten; beim Ausführen muss derselbe Pfad angegeben werden.
+
+```powershell
+# Liste erzeugen und öffnen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1
+Invoke-Item "$env:LOCALAPPDATA\NETGRID\workspace-cleanup\inventory\plan.csv"
+
+# Alle bereiten Build-/Testausgaben zunächst nur probeweise löschen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -AllReady -WhatIf
+
+# Dieselbe Auswahl tatsächlich löschen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -AllReady
+
+# Einzelne IDs aus der Liste auswählen, auch bei Worktrees:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -Id 'B-0123456789','W-0123456789' -WhatIf
+
+# Unklare temporäre Inhalte nach eigener Inhalts-/Verwendungsprüfung auswählen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -Id 'T-0123456789' -ReviewConfirmed
+```
+
+Die Beispiel-IDs sind durch tatsächliche IDs aus der Übersicht zu ersetzen.
+`ready` bedeutet technisch löschbar, `review` verlangt eine eigene Prüfung von
+Inhalt und aktuellem Bedarf, `blocked` nennt einen konkreten Schutzgrund.
+`-AllReady` umfasst ausschließlich neu erzeugbare Build-/Testausgaben.
+Worktrees erfordern einzelne IDs; ihre Auswahl bestätigt, dass sie nicht mehr
+gebraucht werden. `-ReviewConfirmed` bestätigt für ausgewählte temporäre
+Inhalte, dass ihre Verwendung geprüft ist und benötigte Ergebnisse bereits
+gesichert sind. Es gibt keinen Schalter zum Übergehen geschützter Einträge.
+
+Standardmäßig bleiben innerhalb der letzten drei Tage veränderte Dateien und
+kürzlich verwendete Worktrees geschützt. `-MinimumAgeDays` ändert diese Frist
+bei der Bestandsaufnahme; Alter allein macht einen Eintrag nicht löschbar.
+Die Ausführung verwendet die in der Prüfliste festgelegte Frist.
+SHA-256 bindet Inhalt und Dateibestand einschließlich Änderungszeiten.
+Vor jeder Löschung werden Kandidatenbereich, Prozessbezüge, aktuelle Verweise
+aus versionierter und neuer Arbeit in `main` sowie der gebundene Stand erneut
+geprüft. Ein geänderter Stand wird mit Diagnose übersprungen.
+
+Worktrees müssen sauber und vollständig in `main` integriert sein. Unbekannte
+ignorierte Zusatzdateien, Berichte, Runtime-Daten, Git-Sperren, verschachtelte
+Worktrees oder eingehende Abhängigkeitslinks verhindern die Entfernung.
+Entfernt wird ausschließlich über `git worktree remove` ohne Force; lokale
+und entfernte Branches bleiben erhalten. Verzeichnisreste werden ausgewiesen.
+`node_modules` wird weder pauschal gelöscht noch durchlaufen, um Dateien zu
+entfernen. Die separate, lesende Linkprüfung verwendet den gemeinsamen
+Helper des bisherigen Bereinigungswerkzeugs.
+
+Runtime-/SQLite-Daten, Secrets, private Quellen, Registry, Baselines,
+Sicherungen und Patchdateien bleiben geschützt. Verknüpfungen werden bei
+Artefakten nicht durchlaufen. Prozessschutz beruht auf aktuellen
+Windows-Prozesskommandozeilen; eine unbekannte Verwendung lässt sich daraus
+nicht ausschließen und ist Teil der eigenen Inhaltsprüfung. Das Skript
+stoppt keine Prozesse und verändert keine ACLs. Größen sind logische
+Dateigrößen, keine freigegebenen Datenträgerblöcke; nicht sicher ermittelte
+Größen und Worktree-Gesamtgrößen bleiben leer.
+
+Das Werkzeug benötigt das vorhandene Git und Node. Die Tests erzeugen eigene
+Repositories und temporäre Verzeichnisse; echte Projektdaten bleiben erhalten:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Projekte\NETGRID\scripts\test-cleanup-netgrid-workspace.ps1
+```
+
+## Bereits einzeln geprüfte Bereinigungswelle
+
 Das Werkzeug `scripts/cleanup-netgrid-obsolete.ps1` führt ausschließlich die
 konkrete Prüfliste `scripts/cleanup-netgrid-obsolete.plan.json` aus. Ein Aufruf
 ohne `-Execute` ist eine Vorschau und verändert keine Projektdaten.

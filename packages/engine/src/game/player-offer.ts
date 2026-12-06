@@ -81,6 +81,7 @@ function offerChoiceOption(
     corpIceInstallQuote: _corpIceInstallQuote,
     subroutineModeQuote: _subroutineModeQuote,
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
+    runnerPreventionQuote: _runnerPreventionQuote,
     ...facts
   } = option;
   const presentation = choiceOptionPresentationForEngineKey(engineKey);

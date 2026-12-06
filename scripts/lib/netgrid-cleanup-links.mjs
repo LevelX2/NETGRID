@@ -7,10 +7,9 @@ import {
   lstatSync,
 } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-const inputFile = process.argv[2];
-if (!inputFile) throw new Error("NETGRID_CLEANUP_MISSING_INPUT_FILE");
-const worktrees = JSON.parse(readFileSync(inputFile, "utf8"));
+export function inventoryDependencyLinks(worktrees) {
 const normalize = (value) => path.resolve(value).toLowerCase();
 const roots = worktrees.map((tree) => normalize(tree.worktree));
 const inside = (value, root) =>
@@ -57,10 +56,14 @@ for (const tree of worktrees) {
   }
 }
 
-// ASCII JSON also works through Windows PowerShell 5.1's native pipeline.
-process.stdout.write(
-  JSON.stringify(links).replace(
-    /[^\x00-\x7f]/g,
-    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
-  ),
-);
+return links;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const inputFile = process.argv[2];
+  if (!inputFile) throw new Error("NETGRID_CLEANUP_MISSING_INPUT_FILE");
+  const links = inventoryDependencyLinks(JSON.parse(readFileSync(inputFile, "utf8")));
+  // ASCII JSON also works through Windows PowerShell 5.1's native pipeline.
+  process.stdout.write(JSON.stringify(links).replace(/[^\x00-\x7f]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`));
+}
