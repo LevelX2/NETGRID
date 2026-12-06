@@ -25,6 +25,27 @@ die gemeinsamen Regel-/Bild-/Rahmenquellen kommen aus diesem Quellcheckout.
 Ausführbare Skills, Rollenprofile, SDK und Controller kommen aus dem
 Studio-Checkout. Fehlende Quellen führen zu einer konkreten Diagnose.
 
+Bei einem Kartenlauf mit gleichzeitiger Entwicklung auf `main` zeigt
+`SourceRepository` auf einen gemeinsamen, eigenen Set-Worktree mit Branch
+`codex/…`. Die einzelnen Karten-Checkouts werden ausschließlich gegen diesen
+Setstand geprüft und dorthin übernommen. Während des Laufs findet kein
+laufender Abgleich mit `main` statt. Der Gesamtstand wird nach Abschluss
+integriert; eine frühere Zwischenintegration benötigt einen ausdrücklichen
+Nutzerauftrag.
+
+Für einen ausdrücklich beauftragten Zielwechsel laufender Karten zuerst die
+betroffenen Aufträge pausieren und aktive Arbeit auslaufen lassen. Frühere
+Integrationskopien erhalten, den neuen Set-Checkout samt Abhängigkeiten und
+lokalen Bildquellen vorbereiten und den Controller mit diesem Quellrepository
+starten. `rebind_production_repository` bindet eine Liste aus `sessionId`,
+`expectedOrderHash` und `expectedRepository` sowie `repository` und `reason`.
+Der Befehl akzeptiert ausschließlich pausierte Produktionen ohne bereits
+übernommene Stufe und ohne aktiven Versuch; das neue Ziel muss genau dem
+gestarteten Quellrepository entsprechen. Entwurf, menschliche Freigabe und
+bisherige Nachweise bleiben erhalten. Alte Aufgaben werden als veraltet
+markiert; die Umsetzung benötigt einen expliziten neuen Versuch mit aktueller
+Bindung und regulären Prüfungen im neuen Setstand.
+
 Der Aktivzähler des Studios zählt die vom Studio-Controller gestarteten
 Design-, Prüf- und Produktionsaufträge. Nach einer Kartenfreigabe startet das
 Studio die gebundene Code-, Bild- und Layoutproduktion selbst. Unabhängige
@@ -490,8 +511,8 @@ und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 | ------------------------------------------------------- | ------------- | --------- |
 | Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
 | Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
-| Implementierung                                        | `gpt-6-astra` | `max`     |
-| Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
+| Implementierung                                         | `gpt-6-astra` | `max`     |
+| Studioqualität                                          | `gpt-6.1-sol` | `xhigh`   |
 | Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
@@ -780,15 +801,15 @@ Die folgenden Stränge bearbeiten unterschiedliche Kartenpakete gleichzeitig.
 Ein Paket umfasst höchstens drei Karten desselben technischen Typs; Autor,
 Revision, Setbrief, geltende Vorgaben und Quellen sind gebunden.
 
-| Strang                   | Verantwortung und konkrete Übergabe                                                                                                                                                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                  |
-| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Die Fachprüfung stammt von einer anderen Rolle und Sitzung als der Entwurf und wird direkt übernommen; eine Metaabnahme entfällt.                                                                     |
-| Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab. |
-| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                     |
-| Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                               |
-| Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                         |
-| Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                            |
+| Strang                   | Verantwortung und konkrete Übergabe                                                                                                                                                                                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                           |
+| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Die Fachprüfung stammt von einer anderen Rolle und Sitzung als der Entwurf und wird direkt übernommen; eine Metaabnahme entfällt. |
+| Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab.          |
+| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                              |
+| Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                                        |
+| Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                                  |
+| Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                                     |
 
 Die SDK-Arbeitsplätze sind ein gemeinsam genutzter Pool, keine dauerhaft
 belegten Rollen. Bis zu sechs passende Aufgaben dürfen gleichzeitig laufen.
