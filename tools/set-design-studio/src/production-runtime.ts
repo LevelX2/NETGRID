@@ -17,6 +17,7 @@ import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
+import { removeTemporaryProductionDependencies } from "./production-dependency-cleanup.ts";
 import { cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
   normalCardImplementations,
@@ -469,13 +470,7 @@ async function refreshProductionCode(
     try {
       await rebaseProductionCode(production, await codeFiles(production), {
         prepare: prepareProductionDependencies,
-        remove: (copy) => {
-          for (const [relative] of productionDependencyLinks(copy)) {
-            const link = path.join(copy.workspace, relative);
-            if (existsSync(link) && lstatSync(link).isSymbolicLink())
-              unlinkSync(link);
-          }
-        },
+        remove: removeTemporaryProductionDependencies,
       });
       return;
     } catch (error) {
@@ -1572,13 +1567,7 @@ export async function verifyProduction(
       assertCurrent,
       {
         prepare: prepareProductionDependencies,
-        remove: (copy) => {
-          for (const [relative] of productionDependencyLinks(copy)) {
-            const link = path.join(copy.workspace, relative);
-            if (existsSync(link) && lstatSync(link).isSymbolicLink())
-              unlinkSync(link);
-          }
-        },
+        remove: removeTemporaryProductionDependencies,
         validate: async (copy, proof) => {
           assertCurrent();
           progress(
