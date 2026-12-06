@@ -8,6 +8,7 @@ import { corpEconomyActionIsOwned } from "../corp/economy/economy-routes";
 import { corpHostedBankLoadRejectionEvidence } from "../corp/economy/hosted-credit-bank-facts";
 import { corpHandArchiveNoNeedDisposition } from "../corp/hand-management/hand-archive-owner";
 import { type CorpDefenseSignal } from "./corp-defense-contracts";
+import { corpCandidatePreservesVoluntaryDrawHorizon } from "../runtime/corp-draw-action-facts";
 import {
   corpScoreClosesBeforeMandatoryDraw,
   type CorpScoreProjectSignal,
@@ -20,7 +21,8 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
-import { rootRezCreditOutcomeProjectionStatus,
+import {
+  rootRezCreditOutcomeProjectionStatus,
   corpZoneTransitionProjectionStatus,
 } from "../actions/action-economy-projection";
 import {
@@ -1360,6 +1362,17 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
       unknown?: true;
     }
   | undefined {
+  if (candidate.corpDrawHorizonQuote) {
+    return corpCandidatePreservesVoluntaryDrawHorizon(input, candidate)
+      ? undefined
+      : {
+          ownerModuleId: "corp.hand_and_agenda_management",
+          evidenceCode: "corp_voluntary_draw_blocked_compound_horizon",
+          ...(!candidate.corpDrawHorizonQuote.complete
+            ? { unknown: true as const }
+            : {}),
+        };
+  }
   const cardsDrawn =
     candidate.semanticActionType === "draw.card"
       ? 1
@@ -1410,12 +1423,17 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
   const action = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
-  if (!action) throw new PlanResolutionFailure("engine_quote_contract_failed", {
-    side: input.side, stateVersion: input.playerView.stateVersion,
-    timingPoint: input.playerView.timingPoint, legalActionTypes: input.legalActions.map((a) => a.type),
-    unresolvedActionIds: [candidate.actionId], owner: "rules_contract",
-    removalCondition: "Bind the draw disposition to its actual current LegalAction.",
-  });
+  if (!action)
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      unresolvedActionIds: [candidate.actionId],
+      owner: "rules_contract",
+      removalCondition:
+        "Bind the draw disposition to its actual current LegalAction.",
+    });
   const transition = corpZoneTransitionProjectionStatus(candidate, action);
   if (transition.status === "malformed")
     throw new PlanResolutionFailure("engine_quote_contract_failed", {

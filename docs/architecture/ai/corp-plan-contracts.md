@@ -4851,11 +4851,11 @@ Choice, StateVersion, Optionsfingerprint und konkrete Auswahl; der
 Payloadresolver übernimmt ausschließlich diese Bindung. Der KI-DTO erhält
 diese eigenen Karten-, Fort-, Kosten- und Regionsersetzungsfakten ausdrücklich.
 
-Die begrenzte Auswahl bevorzugt geringere Regionsverdrängung und aktuelle
-Installationskosten. Nach der ersten Installation darf sie eine weitere
-Regionsverdrängung ablehnen. Sie behauptet keinen Schutzwert oder zukünftige
-Rezfinanzierung; solche Bewertungen bleiben beim Defense-Owner. Der folgende
-Draw endet an neuer privater Information. Die nativen Szenarien unter
+Die Auswahl verwendet die gemeinsame Defense-Bewertung aktueller
+Installationsoptionen und ihrer bedingten Fortfunktion. Regionsverdrängung,
+Preis und technische Gleichstände folgen erst danach. Ohne Zusatznutzen darf
+die optionale weitere Installation abgelehnt werden. Der folgende Draw endet
+an neuer privater Information. Die nativen Szenarien unter
 `tests/maintenance-window/assembly-yard-seven/` prüfen Aktivierung, beide
 Auswahlfenster, Ziehersatz, Executor-/Optionsbindung und Replay.
 
@@ -5152,44 +5152,45 @@ kartenbezogene Instanz zugeordnet. Ein breiter
 diese Zuordnung wiederholt scheitert, wird daraus anhand konkreter
 Spielevidence ein enger Corp-Entwicklungsdomainvertrag geschnitten.
 
-### Offene Bewertung gebündelter HQ-Upgradeinstallationen
+### Ziehhorizont und Fortnutzen gebündelter HQ-Upgradeinstallationen
 
-Die Sonderprüfung vom 06.12.2026 belegt für Bauhof Sieben 707 zwei offene
-fachliche Lücken in `hand-management/hq-upgrade-install.ts`. Die Enginefolge
-`install_hq_upgrades_same_fort_then_draw` ist parameterisiert und verwendet
-die normalen Root-Installations-, Zahlungs-, Unterbrechungs- und Draw-Owner.
-Aktuelle Legalität und exakte Choice-Bindung sind dadurch gegeben; die
-bisherige begrenzte Handbewertung deckt die folgenden Entscheidungen nicht ab.
+`corp-install-draw-projection.ts` quotiert vor dem aktuellen Fähigkeitsschritt
+die endlichen Installationszweige der kanonischen Folge. Angebote und Mutation
+stammen aus denselben HQ- und Root-Ownern wie die Ausführung. Die Fähigkeit
+wird auf einer isolierten Kopie bis zur ersten Choice bezahlt; danach werden
+Installationen ohne Ziehen projiziert. `corpDrawCounts` teilt Ziehersatz und
+Pflichtziehableitung mit den normalen Zonenübergangsquotes.
+Nullziehungen lösen wie in der Ausführung keinen Ziehersatz aus. Die Quote
+für die folgende tatsächliche Pflichtziehung wird unabhängig davon berechnet.
 
-**Pflichtziehhorizont:** `hqUpgradeActivationSignals` verlangt nach dem Draw
-lediglich eine übrigbleibende R&D-Karte. Bei drei R&D-Karten, zwei Skivviss-Countern,
-einem verbleibenden Klick und einer bezahlbaren Upgradeinstallation wählt die
-ungefilterte native KI die Fähigkeit. Nach der Installation und dem Draw
-bleiben zwei Karten für drei verpflichtende Draws. Die native Fortsetzung bis
-zum nächsten Pflichtzug endet mit `corp_deck_empty`; direktes Zugende aus
-demselben Ausgangszustand überlebt diese Frist. Für beide Zweige reproduziert
-der Replay den jeweiligen StateHash. Erforderlich sind gemeinsame vollständige
-Engine-Nachherfakten für Drawersatz, Deckverbrauch und folgende Pflichtdraws,
-die Handzulassung, allgemeine Drawklassifikation und Zugplanung gemeinsam
-verwenden. Eine lokale Ein-Karten-Reserve ist hierfür kein Nachweis.
+`corp-draw-horizon-v1` bindet Quelle, Aktion, Timing und StateVersion. Er
+liefert Obergrenzen für den vollständigen Draw vor einer Rückführung,
+Nettoverbrauch, Handzuwachs und folgende Pflichtdraws einschließlich Viren.
+Die Bruttozahl der nächsten Pflichtziehung enthält ihren eigenen Ziehersatz:
+Eine erst danach zurückgelegte Karte deckt keinen vorherigen Ziehbedarf.
+Handzulassung, gemeinsame Drawklassifikation und Disposition übernehmen die
+Fakten vor dem TurnPlanner-Kopf. Unterbrechungen, eine geänderte Ziehzone oder
+mehr als 256 Projektionszweige liefern ausdrücklich unvollständige Fakten mit
+Ursache und ohne behauptete Zahlenwerte. Künftige Ziehkarten und LegalActions
+werden nicht veröffentlicht.
 
-**Fortnutzen:** `hqUpgradeChoiceSignal` sortiert nach Regionsverdrängung,
-Preis und technischen Gleichständen, ohne den Defense-Nutzen der Ziele zu
-beziehen. Im nativen Gegenfall installiert die KI Stellwerk 652 für zwei
-Credits in HQ. Der gleich teure angebotene Agenda-Fort r1 wäre funktional:
-Mit dieser Kontrollauswahl verschiebt die echte Stellwerk-Choice beim Run
-auf r1 den einzigen gerezzten ICE-Spender aus HQ nach r1. Die gewählte
-HQ-Installation stellt diese Antwort dort nicht bereit. Die Fortzuordnung
-muss die bestehenden Schutz- beziehungsweise Wirtschaftsbewertungen und
-aktuellen Installationsfakten verwenden; Hand behält Quellen-, Bündel- und
-Drawzuständigkeit. Kosten und IDs entscheiden erst fachliche Gleichstände.
+Die normale Root-Vorbereitungsquote umfasst direkte und choicegebundene
+Installationen. Ein automatischer Region-Rez gilt danach als bezahlt.
+`corpRootInstallOptionQuotes` bindet die echte aktuelle Option und ihren
+Preis; unerschwingliche, veraltete Angebote erhalten eine explizite
+Unverfügbarkeitsursache. Nummerierte Angebote entfernen diese privaten Quotes.
+`upgrade-install-choice-assessment.ts` verwendet die bestehende Fort- und
+Regionsbewertung von Defense. Hand entscheidet über das Bündel und bindet
+anschließend die bewertete Option. Kosten und IDs entscheiden fachliche
+Gleichstände; gleichwertiger Regionsersatz ist kein zusätzlicher Nutzen.
 
-Die vorhandenen Aktivierungstests unter `assembly-yard-seven/` schränken das
-erste Aktionsangebot auf die Fähigkeit ein. Sie beweisen Ausführung und
-Bindung, aber weder ihre Zulassung gegenüber Zugende noch die funktionale
-Fortwahl. Bei der Korrektur gehören beide Gegenfälle mit vollständigen
-nativen Angeboten in den regulären AI-Pakettestpfad, einschließlich optionaler
-zweiter Installation, geänderter Preise, realer Pflichtziehfrist und Replay.
+`hand-management/hq-upgrade-install.native.test.ts` im regulären AI-Paketlauf
+prüft vollständige Konkurrenzangebote, Ziehersatz, die Reservegrenze und die
+tatsächliche nächste Pflichtziehung. Die Fortwahl wird in beiden Richtungen
+bis zur nativen Stellwerk-Bewegung geprüft. Eine gleichwertige zweite Region
+wird trotz Bezahlbarkeit abgelehnt. Die getrennten Ausführungstests unter
+`tests/maintenance-window/assembly-yard-seven/` besitzen für zwei gewählte
+Installationen einen realen gemeinsamen Empfänger statt pauschalen Aufbau.
 
 ## 11. Kein Corp-Fallbackplan
 

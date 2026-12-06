@@ -23,8 +23,13 @@ export type LegalActionHostCompositionHost = {
     purgeableRunnerVirusCounterTotal: StateHostFn<number>;
   };
   hosts: {
+    installCardHost: StateHostFn<
+      ReturnType<LegalActionGenerationHost["hosts"]["installCardHost"]>
+    >;
     encounterSpecialWindowHost: StateHostFn<
-      ReturnType<LegalActionGenerationHost["hosts"]["encounterSpecialWindowHost"]>
+      ReturnType<
+        LegalActionGenerationHost["hosts"]["encounterSpecialWindowHost"]
+      >
     >;
     corpMainActionGenerationHost: StateHostFn<
       ReturnType<
@@ -146,7 +151,9 @@ export function createLegalActionHostComposition(
           counters.purgeableRunnerVirusCounterTotal(state),
       },
       hosts: {
-        encounterSpecialWindowHost: () => hosts.encounterSpecialWindowHost(state),
+        installCardHost: () => hosts.installCardHost(state),
+        encounterSpecialWindowHost: () =>
+          hosts.encounterSpecialWindowHost(state),
         corpMainActionGenerationHost: () =>
           hosts.corpMainActionGenerationHost(state),
         runnerMainActionGenerationHost: () =>

@@ -522,6 +522,7 @@ export function publicContextForAction(
     "drawCardsAmount",
     "drawnCount",
     "drawReplacementSourceTitle",
+    "drawReplacementSourceDefinitionId",
     "drawReplacementExtraDrawn",
     "strategicPlanningGroupChoiceResolved",
     "strategicPlanningGroupBaseDrawCount",

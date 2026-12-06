@@ -1085,27 +1085,33 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die Auswahl stammt aus 49 zuvor ungeprüften Karten bei 104 registrierten
   Wartungsfenster-Karten (Seed `17309422367325446571`, Xorshift64* mit
   Rejection Sampling und Fisher-Yates). Die CardSpecs und die Engine nutzen
-  gemeinsame Mechanik-, Installations-, Zahlungs- und Drawpfade. Vier offene
-  fachliche KI-Befunde betreffen drei Karten: Bauhof Sieben missachtet die
-  vollständige Pflichtziehfrist und den funktionalen Fortnutzen seiner
-  Upgradeauswahl; Details und native Gegenfälle führt der
-  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offene-bewertung-gebündelter-hq-upgradeinstallationen).
-  Störenfried erhält ohne ICE-Passage einen unerfüllbaren Runbonus. Zusätzlich
-  begrenzen literale Gruppenparameter die Wiederverwendung seiner korrekten
-  Chaos-Rezregel. Den Befund und die Abgrenzung führt der
-  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-passagebedingung-installierter-runerträge).
-  Bei Das lag hier noch erreichen aktuelle Installationsquotes und konkreter
-  Breakerbedarf die Auswahlbewertung nicht; der native Vergleich endet mit
-  falschem Decoder vor der Wall statt mit Corrosion beim Zugriff. Den offenen
-  [Bewertungsanschluss](../architecture/ai/runner-plan-contracts.md#offene-bewertungsintegration-freiwilliger-handinstallationen)
+  gemeinsame Mechanik-, Installations-, Zahlungs- und Drawpfade. Die vier
+  fachlichen KI-Befunde und die Gruppenparameter-Lücke sind generisch behoben:
+  Bauhof Sieben nutzt gemeinsame Engine-Grenzen für Ziehersatz, Handkapazität
+  und folgende Pflichtdraws sowie die bestehende Defense-Fortbewertung.
+  Den Vertrag und seine Grenzen führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#ziehhorizont-und-fortnutzen-gebündelter-hq-upgradeinstallationen).
+  Störenfried teilt die kanonische Passageprüfung zwischen Engine und KI;
+  seine persistente Pool-Rezregel akzeptiert unabhängig validierte Gruppen-
+  und Preisparameter. Der
+  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#passagebedingung-installierter-runerträge)
+  führt auch die nativ korrigierte Actor-Rückgabe nach Virus-Purge-Erhaltung.
+  Bei Das lag hier noch erreichen echte Installationsquotes und konkreter
+  Coverage-Bedarf den gemeinsamen abschließenden Fit. Der passende Wallbreaker
+  wird trotz günstigerem Decoder gewählt und erreicht den echten Zugriff.
+  Den [Bewertungsanschluss](../architecture/ai/runner-plan-contracts.md#bewertungsintegration-freiwilliger-handinstallationen)
   führt derselbe Vertrag. Der Vorstand sagt Ja und Charon zeigen keinen neuen
-  funktionalen Befund. Sechs gezielte native Diagnosefälle mit Replay-/Hashprüfung
-  liefen erfolgreich. Von 98 unveränderten bestehenden Engine-, AI- und
-  Webtests bestanden 75; 23 scheiterten an veralteten Fixtures (20-mal alter
-  Titel `Data Delivery`, dreimal fehlender nativer Corp-Zugdatensatz). Diese
-  Testfehler sind von den fachlichen KI-Befunden getrennt. Es erfolgte noch
-  keine produktive Korrektur dieser neuen Befunde. Insgesamt sind jetzt
-  60 von 104 Karten geprüft, 44 bleiben ungeprüft.
+  funktionalen Befund. Veraltete Namens- und Phasen-Fixtures sind ersetzt;
+  die Ziehersatz-Chronik erhält ihre lokalisierbare Quellen-ID. Umsetzungsregeln
+  verlangen wirksame Bedarfswerte, echte Choice- statt erfundener Actionbindung
+  und native Fortsetzungen mit konkurrierenden Angeboten.
+  Die gezielten Regressionen decken auch den eigenen Ziehersatz der nächsten
+  Pflichtziehung, bezahlbaren Installationsverzicht und Nullziehungen ab.
+  Das breite KI-Gate ist im Arbeitsstand nicht grün. Ein Vergleich von 22
+  ausgewählten Testdateien mit dem unveränderten Ausgangsstand reproduziert
+  127 Fehler in älteren Fixtures, Semantik- und Quoteverträgen; dieser Vergleich
+  erklärt nicht pauschal sämtliche Fehler des breiten Laufs.
+  Insgesamt sind jetzt 60 von 104 Karten geprüft, 44 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.

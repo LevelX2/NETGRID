@@ -396,6 +396,7 @@ export function configureActionRuntimeBootstrap({
       purgeableRunnerVirusCounterTotal,
     },
     hosts: {
+      installCardHost: runtimePorts.installCardHost,
       encounterSpecialWindowHost:
         runtimePorts.encounterSpecialWindowHostForState,
       corpMainActionGenerationHost:

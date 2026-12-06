@@ -883,7 +883,7 @@ export function chronicleEventDetail(
       );
     }
     if (b("crashEverettChoiceOpened") || s("crashEverettDisposition")) {
-      const replacement = s("drawReplacementSourceTitle");
+      const replacement = name(d("drawReplacementSourceDefinitionId"));
       if (!replacement)
         throw Error("chronicle_draw_install_replacement_missing");
       parts.push(
@@ -1059,7 +1059,7 @@ export function chronicleEventDetail(
     const replacementOpened = b("crashEverettChoiceOpened") === true;
     const disposition = s("crashEverettDisposition");
     if (replacementOpened || disposition) {
-      const replacement = s("drawReplacementSourceTitle");
+      const replacement = name(d("drawReplacementSourceDefinitionId"));
       if (
         !replacement ||
         (disposition !== undefined && !["trash", "top"].includes(disposition))

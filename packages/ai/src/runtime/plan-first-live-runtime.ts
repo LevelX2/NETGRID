@@ -503,7 +503,7 @@ export type PlanFirstLiveDependencies = {
     deckCapabilities: DeckCapabilityProfile,
   ) => RunnerStrategicIntentProfile;
   evaluateRunnerHandDevelopment: (
-    input: {
+    input: Parameters<typeof prepareRunnerHandCards>[0] & {
       input: AiDecisionInput;
       strategicIntent: RunnerStrategicIntentProfile;
       deckCapabilities: DeckCapabilityProfile;
@@ -1248,6 +1248,18 @@ function runnerContext(
   }
   const domainContext: RunnerDomainContext = {
     ...runInput,
+    evaluateInstallOption: (installChoiceOptionId, installMemoryAssessment) => {
+      const params = {
+        ...runInput,
+        installChoiceOptionId,
+        ...(installMemoryAssessment ? { installMemoryAssessment } : {}),
+        ...(rigDemandProjection ? { rigDemandProjection } : {}),
+      };
+      return dependencies.evaluateRunnerHandDevelopment(
+        params,
+        prepareRunnerHandCards(params),
+      );
+    },
     activeRunRoot,
     runRiskReassessment,
     exposeInformation,
@@ -2922,6 +2934,7 @@ type RunnerCoverageContext = {
 };
 
 type RunnerDomainContext = RunnerCoverageContext & {
+  evaluateInstallOption: Parameters<typeof optionalGripInstallDevelopments>[2];
   restrictedProgramInstallSequenceDevelopments: RunnerPlanDomain["developments"];
   activeRunRoot: ActiveRunnerRunRoot | undefined;
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined;
@@ -3611,7 +3624,7 @@ function prepareRunnerDomain(
         ...optionalGripInstallDevelopments(
           input,
           candidates,
-          handDevelopment,
+          context.evaluateInstallOption,
           assessProgramInstallTarget,
         ),
         ...runnerEventInstallChoiceDevelopmentSignals(
@@ -3728,7 +3741,12 @@ function corpContext(
     ],
   };
   const forcedHandChoiceSignal =
-    hqUpgradeChoiceSignal(input, sourceBoundCandidates) ??
+    hqUpgradeChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      rawDomain.scoreProjects,
+      rawDomain.centralDefenseAllocation,
+    ) ??
     corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,

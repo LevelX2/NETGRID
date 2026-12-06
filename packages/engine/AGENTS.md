@@ -19,6 +19,17 @@
 - Encounter geometry distinguishes an installed position from an explicitly bound temporary encounter and from missing facts. Execution, visible quotes and conditional encounter options share that derivation. Never turn a missing position into an outer count of zero.
 - Optional payments project the complete source transition through the execution and payment owners, including expiring funds and passive capacity. Printed prices flow from the validated CardSpec through offers, revalidation, quotes and public results; test zero and non-default prices where the mechanic permits them.
 - Draw horizon quotes share replacement source/amount derivation with execution. Preserve both the pre-return draw requirement and the net pile consumption before the next mandatory draw, including known agenda and virus sources. Conditional preparation states declare their assumptions and expose counts only to the entitled side.
+- Finite install/draw bundles project each supported installation branch through
+  the normal mutation owner. Count-only upper bounds retain full pre-return
+  draw demand, following mandatory draws (including their own replacement
+  before any return) and hand capacity. Interrupted,
+  information-changing or budget-exhausted branches return explicit unknowns.
+  Alternative root-install options reuse the direct preparation producer and
+  bind the current choice/option; automatic rez is not charged a second time.
+- A choice that temporarily changes the active side stores the original actor
+  before opening and restores that exact actor on completion. Native regression
+  fixtures continue the actual turn, including action debt and cleanup, instead
+  of overwriting phase or active side after the choice.
 - A new public result must survive the explicit public-context projection and Chronicle suppression policy. Test actual opening, each alternative and delayed completion in DE/EN/FR from both views; private reorder contents remain private.
 - Score income shares point and credit-gain derivation between execution and conditional quotes, including intercepted gains and explicit unresolved replacements. Run costs share eligible pools, payment and post-payment projections; consumed restricted funds cannot also fund the continuation.
 - Test fixtures that remove an installed card use the real zone-transition owner so continuous-installation receipts, grants and leave effects cannot outlive that installation.

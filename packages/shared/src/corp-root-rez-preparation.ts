@@ -23,6 +23,9 @@ export type CorpRootRezPreparationQuote = {
   stage: "prepare_source_install" | "prepare_source_rez" | "select_rez_subtype";
   actionId: string;
   stateVersion: number;
+  /** Current private installation option; absent for direct installation/rez. */
+  choiceId?: string;
+  optionId?: string;
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   sourceServerId: Exclude<ServerId, "new_remote">;
@@ -33,7 +36,10 @@ export type CorpRootRezPreparationQuote = {
   | {
       kind: "unavailable";
       sourceRezCredits: null;
-      reason: "installation_choice_required" | "unsupported_install_costs";
+      reason:
+        | "installation_choice_required"
+        | "unsupported_install_costs"
+        | "installation_not_payable";
     }
   | {
       kind: "local_ice_rez_discount";

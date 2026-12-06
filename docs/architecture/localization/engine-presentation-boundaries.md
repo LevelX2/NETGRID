@@ -635,3 +635,10 @@ verschachtelter Auswahl- und Pluralzweige. Einfache Wörter in Zweigtexten
 (z. B. `1 {Credit}`) sind keine Parameter. Der Parser wird bereits von der
 Übersetzungslaufzeit verwendet und ist für das Gate explizit deklariert;
 `node --test scripts/lib/icu-parameters.test.mjs` prüft diesen Vertrag.
+
+Ziehersatz und anschließend fortgesetzte Installations-/Wartungsfolgen führen
+die öffentliche `drawReplacementSourceDefinitionId` getrennt von der Quelle
+der äußeren Folge. Der normale Chronikformatter löst darüber den lokalisierten
+Kartentitel auf. Ein englischer Quelltitel ist kein Ersatz für diese Bindung.
+Die native Regression für Das lag hier noch prüft die Darstellung in
+DE/EN/FR aus beiden Sichten auch nach der Ersatzwahl.

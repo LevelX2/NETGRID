@@ -345,6 +345,14 @@ Bewertung: etwa normale Installation und Installation als Wertungs-Choice.
 Quellenbindung allein genügt nicht. Gemeinsame Ganzbrett-, Kosten- und
 Schutzfakten gehen technischen Preis-/ID-Gleichständen voraus; aktuell
 finanzierter Schutz bleibt von ausdrücklich bedingtem Aufbau getrennt.
+Eine eingebettete Installationsquote bleibt an ihre echte Choice-Option
+gebunden. Sie erzeugt keine neue LegalAction und macht die gesamte
+Resolve-Action nicht zur Aktion der installierten Zielkarte. Aktueller Preis,
+Host, MU-Opfer und konkreter Coverage-/Fortbedarf erreichen denselben
+abschließenden Vergleich wie bei der direkten Installation. Ein erkanntes,
+aber dort unwirksames Bedarfsmerkmal genügt nicht.
+Bedingte Runerträge teilen die kanonische Auslöseprüfung zwischen Engine
+und Planung; ihre abhängigen Setup- und Purgewerte bleiben ebenso bedingt.
 Bei geordneten Kombinationen stammen abhängige Pflichten aus dem Zustand nach
 den vorausgehenden Teileffekten. Bewertung, Fristpriorität und gemeinsame
 Zulassung müssen diese Nachherfakten durchgängig konsumieren. Fristpriorität

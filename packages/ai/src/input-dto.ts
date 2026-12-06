@@ -1,4 +1,7 @@
-import type { RunnerRunContinuationBoard, CorpIceInstallChoiceQuote } from "@netgrid/shared";
+import type {
+  RunnerRunContinuationBoard,
+  CorpIceInstallChoiceQuote,
+} from "@netgrid/shared";
 import { sanitizeCorpRezStateCostQuote } from "./actions/corp-rez-state-cost-facts";
 import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
@@ -24,6 +27,7 @@ import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-fac
 import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
 import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
 import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
+import { currentCorpDrawHorizonQuote } from "./actions/corp-draw-horizon-facts";
 import {
   sanitizeCorpArchivesRootInstallQuote,
   sanitizeCorpArchivesRootRezQuote,
@@ -1564,6 +1568,9 @@ function sanitizePlayerView(
               : {}),
             ...(view.run.bypassFirstIceRemaining !== undefined
               ? { bypassFirstIceRemaining: view.run.bypassFirstIceRemaining }
+              : {}),
+            ...(view.run.hasPassedIce === true
+              ? { hasPassedIce: true as const }
               : {}),
             ...(view.run.accessServerOverride !== undefined
               ? { accessServerOverride: view.run.accessServerOverride }
@@ -3730,7 +3737,7 @@ function sanitizeVisibleChoiceRequest(
       )
         throw Error("corp_ice_install_choice_quote_invalid");
       const corpIceInstallQuote = offeredIceInstall
-        ? {
+        ? ({
             schemaVersion: offeredIceInstall.schemaVersion,
             actionId: offeredIceInstall.actionId,
             stateVersion: offeredIceInstall.stateVersion,
@@ -3746,7 +3753,7 @@ function sanitizeVisibleChoiceRequest(
               offeredIceInstall.projection,
               CORP_ICE_INSTALL_PROJECTION_KEYS,
             ),
-          } satisfies CorpIceInstallChoiceQuote
+          } satisfies CorpIceInstallChoiceQuote)
         : undefined;
       const forcedIceRezQuote =
         playerViewSide === "corp" && choice.side === "corp"
@@ -4342,6 +4349,7 @@ function sanitizeRunnerRunContinuationBoard(
 }
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const drawHorizon = currentCorpDrawHorizonQuote(action);
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
   );
@@ -4374,6 +4382,13 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
+    ...(action.corpRootInstallOptionQuotes
+      ? {
+          corpRootInstallOptionQuotes:
+            sanitizeCorpRootInstallOptionQuotes(action),
+        }
+      : {}),
     ...(runActionQuote
       ? {
           runnerRunActionQuote: runActionQuote.complete
@@ -5279,4 +5294,75 @@ function sanitizeCardSearchPresentation(
       ? { temporaryReturnAtEndOfTurn: value.temporaryReturnAtEndOfTurn }
       : {}),
   };
+}
+
+function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
+  const keys = [
+    "schemaVersion",
+    "condition",
+    "stage",
+    "actionId",
+    "stateVersion",
+    "choiceId",
+    "optionId",
+    "sourceCardInstanceId",
+    "sourceDefinitionId",
+    "sourceServerId",
+    "sourceInstallCost",
+    "sourceRezCredits",
+    "rootOrder",
+    "iceOrder",
+    "kind",
+  ];
+  const closed = (v: object, allowed: string[]) =>
+    Object.keys(v).every((k) => allowed.includes(k));
+  return action.corpRootInstallOptionQuotes!.map((q) => {
+    const receiver = (r: object) =>
+      closed(r, [
+        "cardInstanceId",
+        "definitionId",
+        "beforeCredits",
+        "afterCredits",
+      ]);
+    if (
+      !closed(q, [
+        ...keys,
+        ...(q.kind === "unavailable"
+          ? ["reason"]
+          : q.kind === "local_ice_rez_discount"
+            ? ["subtypeOptions"]
+            : q.kind === "local_root_trash_tax"
+              ? ["receivers"]
+              : ["activationCredits", "capabilityKey", "donors"]),
+      ]) ||
+      q.actionId !== action.actionId ||
+      q.stateVersion !== action.expiresAtStateVersion ||
+      action.type !== "resolve_choice" ||
+      !q.choiceId ||
+      !q.optionId ||
+      q.stage !== "prepare_source_install" ||
+      !q.sourceInstallCost ||
+      !closed(q.sourceInstallCost, ["clicks", "credits"]) ||
+      (q.kind === "local_ice_rez_discount" &&
+        q.subtypeOptions.some(
+          (o) =>
+            !closed(o, ["subtype", "receivers"]) ||
+            o.receivers.some((r) => !receiver(r)),
+        )) ||
+      (q.kind === "local_root_trash_tax" &&
+        q.receivers.some((r) => !receiver(r))) ||
+      (q.kind === "run_start_ice_move" &&
+        q.donors.some(
+          (d) =>
+            !closed(d, [
+              "cardInstanceId",
+              "definitionId",
+              "serverId",
+              "icePosition",
+            ]),
+        ))
+    )
+      throw Error("corp_root_install_option_quote_invalid");
+    return structuredClone(q);
+  });
 }

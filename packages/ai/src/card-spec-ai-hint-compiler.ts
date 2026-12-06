@@ -1,4 +1,7 @@
-import { canonicalCapabilityId } from "@netgrid/cards/planning";
+import {
+  canonicalCapabilityId,
+  isCorpVirusRezCostRule,
+} from "@netgrid/cards/planning";
 import { cardSupportAiSupportedData as aiSupportScenarioData } from "@netgrid/runtime-data/card-support";
 import {
   KNOWN_HINT_LINE_SUPPORT,
@@ -950,11 +953,7 @@ function deriveGenericTypedHintOverlay(
   if (virus?.iceRezCost !== undefined) {
     const cost = virus.iceRezCost;
     if (
-      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
-      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
-      cost.perCounters !== 2 ||
-      cost.creditsPerGroup !== 1 ||
-      cost.visibility !== "public" ||
+      !isCorpVirusRezCostRule(cost) ||
       virus.addOnSuccessfulRun?.counterScope.kind !== "shared_corp_pool"
     )
       throw new Error("card_spec_unknown_virus_rez_cost_shape");

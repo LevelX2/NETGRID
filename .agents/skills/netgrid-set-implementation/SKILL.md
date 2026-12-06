@@ -74,6 +74,21 @@ Rezmittel und vertauschte Instanz-IDs. Bei geordneten Kombinationen erreicht
 die Nachherquote auch gemeinsame Ablehnung und Fristpriorität. Ein günstigerer
 belegter Rettungsanbieter darf die Priorität des Bedarfs nicht verlieren.
 
+Installationsoptionen aus einer Choice behalten ihren echten Enginepreis,
+Host, MU-Vertrag und fachlichen Coverage-/Fortbedarf bis in den abschließenden
+Fit. Sie werden weder als zusätzliche LegalActions ausgegeben noch der
+Zielkarte als gesamte Resolve-Action zugeschrieben. Ein erkannter Bedarf,
+der den abschließenden Vergleich nicht verändert, ist kein fertiger Anschluss.
+Bedingte Runerträge prüfen dieselbe kanonische Auslösebedingung wie die Engine;
+abhängiger Setup- und Purgenutzen darf die Bedingung nicht umgehen.
+
+Gebündelte Ziehfolgen prüfen vor dem irreversiblen Kopf die gemeinsamen
+Verbrauchs- und Pflichtziehgrenzen aller unterstützten Zweige, einschließlich
+des Bruttoziehbedarfs vor einer Rückführung bei der nächsten Pflichtziehung. Die native
+Regression behält Konkurrenzaktionen und folgt echten Zug-/Seitenwechseln.
+Eine Fixture verwendet stabile Karten-IDs und darf fehlende Fortsetzungen
+nicht durch manuelles Setzen von Phase oder aktiver Seite verdecken.
+
 Diese Prüfung gehört in die Erstumsetzung. Benenne im bestehenden Prüfplan
 für jede neue KI-Entscheidung den fachlichen Unterschied zwischen sinnvollen
 Alternativen und belege ihn nativ vom aktuellen Plankopf bis zum Ergebnis.

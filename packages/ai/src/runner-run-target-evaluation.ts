@@ -11,7 +11,10 @@ import {
 import { runnerPostRunSelfTagHandSafety } from "./run-analysis/runner-self-tag-safety";
 import { currentRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  successfulRunVirusTriggerMatches,
+} from "@netgrid/cards/planning";
 import { runnerTargetHasTerminalContestThreat } from "./runtime/runner-terminal-contest-threat";
 import { archivesIsKnownWithoutAgenda } from "./runtime/visible-server-agenda-facts";
 import {
@@ -923,6 +926,10 @@ function evaluateRunnerRunTarget(
     params.input,
     accessTargetKind,
     creditsAfterRun,
+    params.input.playerView.run?.hasPassedIce === true ||
+      (params.input.playerView.run
+        ? params.input.playerView.run.position?.kind === "ice"
+        : visibleServerIce.length > 0),
   );
   const runActionPayoff = runActionPayoffForTarget(
     params.input,
@@ -2032,16 +2039,24 @@ function accessReplacementPayoffForTarget(
   creditsAfterRun: number,
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
-  if (projection.accessReplacement === "optional_runner_gain_credits" &&
-      !runnerRunProjectionPreservesNormalAccess(params.input, projection)) {
+  if (
+    projection.accessReplacement === "optional_runner_gain_credits" &&
+    !runnerRunProjectionPreservesNormalAccess(params.input, projection)
+  ) {
     return {
       accessPayoff: "access_bonus",
-      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "not_applicable" },
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
       knownAccessState: "known_payoff",
       accessNoveltyRatio: 0,
       // The exact successful-run income is valued once by runActionPayoff.
       scoreAdjustment: -scoreForPayoff("access_bonus"),
-      evidence: ["run_access_replacement:optional_runner_gain_credits", "run_access_replacement_normal_access:false"],
+      evidence: [
+        "run_access_replacement:optional_runner_gain_credits",
+        "run_access_replacement_normal_access:false",
+      ],
     };
   }
   if (
@@ -3082,6 +3097,7 @@ function installedRunPayoffForTarget(
   input: AiDecisionInput,
   targetKind: RunnerRunTargetKind,
   creditsAfterKnownPath: number,
+  hasPassedIceOnSuccess: boolean,
 ): RunnerInstalledRunPayoff {
   const values = {
     immediateAccessValue: 0,
@@ -3113,11 +3129,18 @@ function installedRunPayoffForTarget(
       continue;
     }
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
+    const virusTrigger = planningCardByDefinitionId(card.definitionId)?.engine
+      .virusCounter?.addOnSuccessfulRun;
     const contribution = hint
       ? installedRunPayoffContributionForHint(
           hint,
           targetKind,
           creditsAfterKnownPath,
+          virusTrigger === undefined ||
+            successfulRunVirusTriggerMatches(virusTrigger, {
+              targetKind,
+              hasPassedIce: hasPassedIceOnSuccess,
+            }),
         )
       : undefined;
     if (!contribution) continue;
@@ -3151,6 +3174,7 @@ function installedRunPayoffContributionForHint(
   hint: AiCardHint,
   targetKind: RunnerRunTargetKind,
   creditsAfterKnownPath: number,
+  canonicalCounterTriggerMatches: boolean,
 ): RunnerInstalledRunPayoff {
   const effects = hint.effects ?? [];
   const contribution: RunnerInstalledRunPayoff = {
@@ -3165,6 +3189,7 @@ function installedRunPayoffContributionForHint(
   };
   const successfulRunTriggerMatches = effects.some(
     (effect) =>
+      canonicalCounterTriggerMatches &&
       effect.kind === "persistent_counter_effect" &&
       effect.timing === "successful_run" &&
       effectScopeMatchesTarget(effect.scope, targetKind),
@@ -3241,7 +3266,8 @@ function installedRunPayoffContributionForHint(
     if (
       effect.kind === "persistent_counter_effect" &&
       effect.timing === "successful_run" &&
-      effectScopeMatchesTarget(effect.scope, targetKind)
+      effectScopeMatchesTarget(effect.scope, targetKind) &&
+      canonicalCounterTriggerMatches
     ) {
       contribution.futureSetupValue += 24;
       contribution.evidence.push(
