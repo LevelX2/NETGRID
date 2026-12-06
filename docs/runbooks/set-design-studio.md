@@ -117,6 +117,23 @@ Kartenbildmanifeste werden erst nach diesem asynchronen Schritt aus dem
 aktuellen Bestand gelesen. Die Layoutregressionen prüfen laufende Heartbeats,
 erhaltene fremde Vorlagenänderungen und den Abbruch bei entzogener Freigabe.
 
+Nach einem unvollständigen temporären Checkout entfernt die Bereinigung nur
+tatsächlich vorhandene Abhängigkeiten-Verknüpfungen und folgt ihren Zielen
+nicht. Sie darf dafür keinen vollständigen Paketbestand voraussetzen oder den
+ursprünglichen Checkoutfehler durch einen Folgefehler über fehlende Pakete
+verdecken. Der reguläre Produktionscheckout behält seine eigene
+Eigentümer- und Zielprüfung.
+
+Eine erhaltene Integrationsreferenz benötigt keine weitere vollständige Kopie
+aller unveränderten Projektdateien. Vor dem Ausdünnen ihren tatsächlichen
+Arbeitsbaum vollständig in Git sichern und die Bindung an Quellbaum und Auftrag
+protokollieren. Nur unveränderte, daraus exakt wiederherstellbare Basisdateien
+entfernen; gebundene Auftragsdateien, zusätzliche Änderungen und ignorierte
+Einzelstücke erhalten. Eine ausgedünnte Referenz ist als solche gekennzeichnet
+und wird vor einer erneuten Verwendung als vollständiger Checkout ausdrücklich
+materialisiert. Diese Referenzen dienen der offenen Arbeit und werden nach
+deren belegter Übernahme aufgeräumt.
+
 Der Controller-Tick und SSE-Änderungssignale lesen nur Lauf, Aufgaben und
 Revision aus dem internen Ausführungsstand. Sie erzeugen keine vollständige
 Karten-, Projekt- oder Verlaufsansicht. Diese Projektion gehört zu den
