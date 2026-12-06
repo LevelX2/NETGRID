@@ -949,7 +949,7 @@ export async function integrateProductionCode(
     : "";
   // Merge against the checked base separately for committed and working
   // content. A changed context line is not itself a conflicting edit.
-  const indexes = ["head", "working", "staged"].map((kind) =>
+  const indexes = ["head", "working", "staged", "current"].map((kind) =>
     path.join(rootOf(production), `integration-${randomUUID()}-${kind}.index`),
   );
   const sourceIndex = path.resolve(
@@ -1021,7 +1021,46 @@ export async function integrateProductionCode(
             workingBefore,
             indexes[1]!,
             workingChecks ?? { prepare: () => {}, remove: () => {} },
-            workingChecks?.validate,
+            workingChecks?.validate
+              ? async (copy, proof) => {
+                  assertCurrent();
+                  ensure(
+                    (
+                      await gitAsync(production.sourceRepository, [
+                        "rev-parse",
+                        "HEAD",
+                      ])
+                    ).trim() === head,
+                    "PRODUCTION_SOURCE_HEAD_CHANGED",
+                    "Der Quellbranch wurde bereits vor Testbeginn fortgeschrieben. Zuerst die aktuelle Integrationsgrundlage vorbereiten.",
+                    409,
+                  );
+                  const currentSource = await captureWorkingSource(
+                    production,
+                    head,
+                    indexes[3]!,
+                    files,
+                  );
+                  ensure(
+                    (
+                      await gitAsync(production.sourceRepository, [
+                        "rev-parse",
+                        "HEAD",
+                      ])
+                    ).trim() === head,
+                    "PRODUCTION_SOURCE_HEAD_CHANGED",
+                    "Der Quellbranch wurde während der Quellenprüfung vor Testbeginn fortgeschrieben.",
+                    409,
+                  );
+                  ensure(
+                    currentSource === workingBefore,
+                    "PRODUCTION_SOURCE_TREE_CHANGED",
+                    "Die Hauptarbeitskopie wurde bereits vor Testbeginn geändert. Zuerst die aktuelle Integrationsgrundlage vorbereiten.",
+                    409,
+                  );
+                  await workingChecks.validate!(copy, proof);
+                }
+              : undefined,
           )
         : null;
     if (!combined && headPatch)
