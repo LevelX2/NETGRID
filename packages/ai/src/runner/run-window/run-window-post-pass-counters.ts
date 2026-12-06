@@ -23,11 +23,9 @@ export function postPassCounterAssessment(
     evidenceCodes: [`runner_post_pass_counters_deferred:${reason}`],
   });
   if (!facts || !run) return defer("current_binding_missing");
-  if (
-    !facts.quote.complete ||
-    !facts.afterInput ||
-    facts.strengthReduction === undefined
-  )
+  if (!facts.quote.complete)
+    return defer(`run_projection_incomplete:${facts.quote.reason}`);
+  if (!facts.afterInput || facts.strengthReduction === undefined)
     return defer("payment_support_requires_new_engine_facts");
   const continuation = fundedRunContinuation(
     input,

@@ -30,3 +30,22 @@ it("preserves independent real income beside conditional sabotage", () => {
   });
   expect(result).toEqual(persistentEconomicFunctions(economy));
 });
+
+it("keeps dynamic income distinct from a guaranteed liquid amount", () => {
+  const source = structuredClone(AI_HINTS_BY_CARD.get(651)!);
+  const output = source.effects!.find(
+    (e) => e.resource === "credits" && e.scope === "runner",
+  )!;
+  delete output.amount;
+  output.amountKind = "dynamic";
+  expect(persistentEconomicFunctions(source).permitsGeneralEconomy).toBe(true);
+});
+
+it("does not treat a partial passive hint as the complete activated output catalog", () => {
+  const partial = AI_HINTS_BY_CARD.get(155)!;
+  expect(partial.actionCapabilitySemantics).toBeUndefined();
+  expect(persistentEconomicFunctions(partial)).toEqual({
+    permitsGeneralEconomy: true,
+    coverage: [],
+  });
+});

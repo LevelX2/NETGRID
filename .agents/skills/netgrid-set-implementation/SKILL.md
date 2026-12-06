@@ -37,6 +37,8 @@ Zahlungsteilung und Nachherzustand aller Mittel übernehmen; verbrauchte
 Run-Credits dürfen keinen zweiten Restpfad bezahlen. Der native Nachweis
 einer später reagierenden Quelle beginnt vor deren Installation mit echtem
 Verbraucher, Kosten, MU und sinnvollen konkurrierenden Routen.
+Vollständige Aktivierungsprofile verbinden dafür Kosten und Wirkungen;
+partielle passive Hints beweisen nicht das Fehlen weiterer Funktionen.
 
 Für produktive KI-Verhaltensänderungen gilt der Preflight in packages/ai/AGENTS.md vor dem ersten Verhaltenspatch. Ein plausibles Kartenmodell belegt weder die zuständige KI-Planung noch deren Spielstärke.
 

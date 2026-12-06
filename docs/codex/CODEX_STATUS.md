@@ -1009,13 +1009,22 @@ Je nach Änderungsscope sind insbesondere relevant:
 
 Vollständige Testshards werden nach Wirkung und vereinbartem Integrationscheckpoint eingesetzt; kleine Diagnosefixes beginnen mit dem engsten reproduzierenden Test.
 
-Die breiten Gates sind derzeit nicht durchgehend grün. Der Vergleich mit dem
-unveränderten Ausgangsstand bestätigt 77 vorbestehende Engine-Testfehler und
-1.065 vorbestehende KI-Testfehler in 236 KI-Testdateien. Häufige Ursachen sind
+Die breiten Gates sind derzeit nicht durchgehend grün. Der bestehende
+Engine-Bestand umfasst 77 vorbestehende Testfehler. Die Gegenprüfung aller im
+aktuellen KI-Integrationslauf fehlgeschlagenen Dateien gegen den unveränderten
+Eingangsstand bestätigt 1.108 vorbestehende Fehler in 258 KI-Testdateien;
+dies ist eine Gegenprobe der roten Dateien, keine neue vollständige
+Eingangs-Baseline. Häufige Ursachen sind
 unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sowie
 `corpTurnFlags.installedIceThisTurn` und `installedIceLastTurn`. Daneben bestehen
 abweichende Registry-/Resolver-Erwartungen und weitere ältere Verhaltensfälle.
 Die betroffenen Zustände und Erwartungen benötigen eine eigene Ursachenpflege.
+Neue Quote-Verträge werden in betroffenen gespeicherten Testmodellen mit
+Engine-abgeleiteten Fakten nachgeführt; fehlende Quotes erhalten keinen
+produktiven Ersatzpfad. Aktuelle Zustandsmodelle deklarieren ihre Turnrecords
+und Bedingungen ausdrücklich. Der Kartenstand für Kavitation, Großauftrag
+und Wir kennen deine Freunde besteht die gezielten nativen Regressionen,
+die Typprüfungen von Shared, Engine und KI sowie die Struktur-/Hint-Gates.
 
 Eine aktuelle thematische Runner-Prüfung bestätigt zusätzlich den unveränderten
 Fehler im nativen Test `meta-592-sequential-trace-continuation.native.test.ts`

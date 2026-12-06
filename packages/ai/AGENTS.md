@@ -84,6 +84,9 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   binden. Eine bedingte spätere Wirkung wird nicht vor ihrem Timing beansprucht.
 - Funktionsrollen folgen strukturierten Ergebnissen: Creditpreise erzeugen
   kein Einkommen, unabhängige echte Erträge und Rabatte bleiben erhalten.
+  Vollständige Aktivierungsprofile tragen diese Unterscheidung; partielle
+  passive Hints beweisen nicht das Fehlen anderer Funktionen. Dynamische
+  Ertragsfunktionen sind keine garantierten aktuellen Geldbeträge.
   Punktabhängige Wertungserträge kommen aus aktuellen Engine-Fakten statt
   lokaler Punkteformeln. Runkosten konsumieren die tatsächliche Zahlungsteilung
   und den frischen Nachherzustand aller verbleibenden Mittel.
@@ -121,6 +124,9 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 - Nachweis des zuständigen Plans, Steps und der Route.
 - Bei Choices: unveränderte `actionId`, Planinstanz und Executor sowie exakte
   StateVersion-/Optionsbindung.
+- Neue Engine-Fakten auch in betroffenen gespeicherten Testinputs nachführen.
+  Aktuelle Testmodelle deklarieren ihre Annahmen und Zustandsrecords; fehlende
+  Quotes rechtfertigen weder produktive Altformatleser noch lokale Regelkopien.
 - Keine zweite Entscheidungsautorität, keine illegalen Actions und kein
   Hidden-Info-Leak.
 - Während Diagnose und iterativer Umsetzung läuft zunächst nur der kleinste

@@ -17,7 +17,7 @@ export type RunnerRunActionQuote = {
   price: number;
   condition: "after_current_action_costs_and_effects";
 } & (
-  | { complete: false; reason: "payment_support_choice" }
+  | { complete: false; reason: "payment_support_choice" | "run_spend_limit" }
   | {
       complete: true;
       payment: {

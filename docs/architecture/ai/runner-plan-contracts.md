@@ -2169,7 +2169,10 @@ Bezahlte Post-Pass-Counter verwenden die kanonische Mechanikerkennung
 `post_pass_counter_pressure`. `persistentEconomicFunctions` trennt strukturierte
 Credit-Ausgaben von echten Erträgen; Kostentext erzeugt keine Wirtschaftsrolle.
 Ein unabhängiger tatsächlicher Creditgewinn oder Installationsrabatt bleibt
-erhalten. `strategicSupportPrograms` und
+erhalten. Vollständige Aktivierungsprofile führen Kosten und Wirkungen
+zusammen; einzelne passive Hint-Ausschnitte sind kein vollständiger
+Fähigkeitenkatalog. Dynamische Erträge bleiben Funktionen ohne behauptete
+Sofortbeträge. `strategicSupportPrograms` und
 `conditional-strength-support-development.ts` bewerten die Vorbereitung im
 bestehenden Development-Owner als begrenzte bedingte Investition. Sie benötigen
 eine echte aktuelle Installationsaction, freie MU, Installations- und
@@ -3845,6 +3848,11 @@ Runner-private `runnerRunActionQuote` enthält Zahlungsteilung, verbleibende
 Runmittel und das nach Kosten und Effekt frisch abgeleitete
 `RunnerRunContinuationBoard`. Ein offenes Zahlungsunterstützungsfenster bleibt
 explizit unvollständig; Counter und Nutzungsbeleg entstehen erst nach Zahlung.
+Der gemeinsame Zahlungsowner begrenzt Angebote auch auf einen vorhandenen
+Run-Ausgabenbeleg. Dessen spätere Zahlungen und Fehlbetrag am Runende sind im
+Continuation-Board noch nicht modelliert; `run_spend_limit` bleibt deshalb
+ausdrücklich unvollständig. Die KI behauptet dafür keine erhaltene Reserve,
+während die native Engine eine aktuell bezahlbare Aktion normal ausführt.
 `currentPostPassCounterFacts`, die gemeinsame Kostenanalyse und die
 Zugprojektion übernehmen den tatsächlichen allgemeinen Creditverbrauch.
 `fundedRunContinuation` bewertet Counter und Derez im vorhandenen Run-Owner
