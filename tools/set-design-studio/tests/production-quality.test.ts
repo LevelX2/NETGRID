@@ -42,187 +42,376 @@ import {
   withProductionSource,
   mergeAiSupportScenarios,
 } from "../src/production-code-rebase.ts";
+import {
+  sourceIntegrationContext,
+  sourceIntegrationPath,
+} from "../src/production-source-integration.ts";
 
-test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das echte Register enthält beide Karten", async (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-registry-"));
+for (const commitOther of [true, false])
+  test(`Parallele Karten werden aus ihren Autorenquellen zusammengeführt; andere Karte committed=${commitOther}`, async (t) => {
+    const root = mkdtempSync(
+      path.join(tmpdir(), "netgrid-production-registry-"),
+    );
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "job/checkout");
+    mkdirSync(path.join(source, "scripts"), { recursive: true });
+    copyFileSync(
+      new URL(
+        "../../../scripts/generate-card-spec-import-index.mjs",
+        import.meta.url,
+      ),
+      path.join(source, "scripts/generate-card-spec-import-index.mjs"),
+    );
+    writeFileSync(path.join(source, "package.json"), '{"type":"module"}');
+    writeFileSync(path.join(source, ".gitignore"), "node_modules/\n");
+    symlinkSync(
+      new URL("../../../node_modules", import.meta.url),
+      path.join(source, "node_modules"),
+      "junction",
+    );
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+      }).trim();
+    const indexPath = "packages/cards/src/generated/card-spec-import-index.ts";
+    const scenarioPath =
+      "data/scenarios/card-support-ai-supported-current.json";
+    const scenarios = (checkout: string, ids: number[], extra?: string) => {
+      mkdirSync(path.join(checkout, "data/scenarios"), { recursive: true });
+      writeFileSync(
+        path.join(checkout, scenarioPath),
+        JSON.stringify(
+          {
+            schemaVersion: "fixture-v1",
+            scenarios: [
+              { id: "active_card_support_ai_supported", coversCards: ids },
+              ...(extra ? [{ id: extra, coversCards: [ids.at(-1)] }] : []),
+            ],
+          },
+          null,
+          2,
+        ),
+      );
+    };
+    const addCard = (checkout: string, name: string, id: number) => {
+      const file = path.join(
+        checkout,
+        `packages/cards/src/specs/${name}.card-spec.ts`,
+      );
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(
+        file,
+        `export const cardSpec = { identity: { cardDefinitionId: ${id} } };\n`,
+      );
+    };
+    const generate = (checkout: string) =>
+      execFileSync(
+        process.execPath,
+        ["scripts/generate-card-spec-import-index.mjs", "--write"],
+        { cwd: checkout, windowsHide: true },
+      );
+    t.after(() => {
+      if (existsSync(path.join(source, "node_modules")))
+        unlinkSync(path.join(source, "node_modules"));
+      assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+      rmSync(root, { recursive: true });
+    });
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "NETGRID fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    git(source, "config", "core.autocrlf", "false");
+    addCard(source, "a", 1);
+    scenarios(source, [1]);
+    generate(source);
+    git(source, "add", ".");
+    git(source, "commit", "--quiet", "-m", "Shared base");
+    const base = git(source, "rev-parse", "HEAD");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    symlinkSync(
+      path.join(source, "node_modules"),
+      path.join(workspace, "node_modules"),
+      "junction",
+    );
+    addCard(workspace, "c", 3);
+    const sharedFile = "packages/cards/src/independent-shared.ts";
+    const sharedSource = "export const shared = true;\n";
+    writeFileSync(path.join(workspace, sharedFile), sharedSource);
+    scenarios(workspace, [1, 3], "card-c");
+    generate(workspace);
+    addCard(source, "b", 2);
+    writeFileSync(path.join(source, sharedFile), sharedSource);
+    scenarios(source, [1, 2], "card-b");
+    generate(source);
+    if (commitOther) {
+      git(source, "add", ".");
+      git(source, "commit", "--quiet", "-m", "Other card integrated");
+    }
+    const current = git(source, "rev-parse", "HEAD");
+    const approvalHash = "a".repeat(64);
+    const production = {
+      sourceRepository: source,
+      workspace,
+      runtimeRepository: realpathSync(new URL("../../..", import.meta.url)),
+      stage: "implementation",
+      results: [],
+      artifact: {
+        hash: "b".repeat(64),
+        content: { kind: "card" },
+        projectId: "fixture",
+        baseSetRevision: 0,
+      },
+    } as unknown as CardProduction;
+    writeFileSync(
+      path.join(root, "job/job.json"),
+      JSON.stringify({
+        base,
+        workspace,
+        approvalHash,
+        artifactHash: production.artifact.hash,
+      }),
+    );
+    const original = readFileSync(
+      path.join(workspace, "packages/cards/src/specs/c.card-spec.ts"),
+      "utf8",
+    );
+    await assert.rejects(() =>
+      integrateProductionCode(production, "registry-fixture", () => {
+        if (!commitOther) throw new Error("diagnosis_only_no_publication");
+      }),
+    );
+    assert.equal(git(source, "rev-parse", "HEAD"), current);
+    let heartbeats = 0;
+    let materializationHeartbeats = 0;
+    const heartbeat = setInterval(() => {
+      heartbeats++;
+      if (
+        JSON.parse(readFileSync(path.join(root, "job/job.json"), "utf8")).rebase
+      )
+        materializationHeartbeats++;
+    }, 10);
+    try {
+      await prepareProduction({
+        basicDesign: {
+          production: {
+            ...production,
+            ...(sourceIntegrationContext(production)
+              ? { sourceIntegration: sourceIntegrationContext(production)! }
+              : {}),
+          },
+          approval: { decisionHash: approvalHash },
+        },
+      } as AgentInput);
+    } finally {
+      clearInterval(heartbeat);
+    }
+    assert.ok(
+      heartbeats > 0,
+      "Die Registererzeugung blockiert den Controller-Heartbeat nicht.",
+    );
+    assert.ok(
+      !commitOther || materializationHeartbeats > 0,
+      "Auch während Git den geprüften Baum in den Produktionscheckout schreibt, läuft der Controller-Heartbeat weiter.",
+    );
+    assert.equal(git(workspace, "rev-parse", "HEAD"), current);
+    assert.equal(
+      JSON.parse(readFileSync(path.join(root, "job/job.json"), "utf8")).base,
+      current,
+    );
+    assert.equal(
+      readFileSync(
+        path.join(workspace, "packages/cards/src/specs/c.card-spec.ts"),
+        "utf8",
+      ),
+      original,
+    );
+    const registry = readFileSync(path.join(workspace, indexPath), "utf8");
+    const scenario = JSON.parse(
+      readFileSync(path.join(workspace, scenarioPath), "utf8"),
+    );
+    assert.deepEqual(
+      scenario.scenarios[0].coversCards,
+      commitOther ? [1, 2, 3] : [1, 3],
+    );
+    assert.deepEqual(
+      scenario.scenarios.map((entry: { id: string }) => entry.id),
+      commitOther
+        ? ["active_card_support_ai_supported", "card-b", "card-c"]
+        : ["active_card_support_ai_supported", "card-c"],
+    );
+    for (const id of commitOther ? [1, 2, 3] : [1, 3])
+      assert.match(registry, new RegExp(`cardDefinitionId: ${id}`));
+    assert.equal(
+      existsSync(path.join(source, "packages/cards/src/specs/c.card-spec.ts")),
+      false,
+    );
+    await integrateProductionCode(production, "registry-fixture", () => {});
+    if (commitOther)
+      assert.equal(
+        readFileSync(path.join(source, indexPath), "utf8"),
+        registry,
+      );
+    else {
+      const combined = readFileSync(path.join(source, indexPath), "utf8");
+      for (const id of [1, 2, 3])
+        assert.match(combined, new RegExp(`cardDefinitionId: ${id}`));
+      assert.doesNotMatch(
+        git(source, "show", `HEAD:${indexPath}`),
+        /cardDefinitionId: 2/,
+      );
+      assert.equal(
+        git(source, "ls-files", "packages/cards/src/specs/b.card-spec.ts"),
+        "",
+      );
+      assert.deepEqual(
+        JSON.parse(readFileSync(path.join(source, scenarioPath), "utf8"))
+          .scenarios[0].coversCards,
+        [1, 2, 3],
+      );
+    }
+    assert.equal(git(source, "diff", "--cached", "--name-only"), "");
+  });
+
+test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Absichten und werden erst nach bestandener Integrationsprüfung übernommen", async (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-source-resolution-"));
+  t.after(() => {
+    assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+    rmSync(root, { recursive: true });
+  });
   const source = path.join(root, "source"),
     workspace = path.join(root, "job/checkout");
-  mkdirSync(path.join(source, "scripts"), { recursive: true });
-  copyFileSync(
-    new URL(
-      "../../../scripts/generate-card-spec-import-index.mjs",
-      import.meta.url,
-    ),
-    path.join(source, "scripts/generate-card-spec-import-index.mjs"),
-  );
-  writeFileSync(path.join(source, "package.json"), '{"type":"module"}');
-  writeFileSync(path.join(source, ".gitignore"), "node_modules/\n");
-  symlinkSync(
-    new URL("../../../node_modules", import.meta.url),
-    path.join(source, "node_modules"),
-    "junction",
-  );
+  mkdirSync(source);
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", args, {
       cwd,
       encoding: "utf8",
       windowsHide: true,
     }).trim();
-  const indexPath = "packages/cards/src/generated/card-spec-import-index.ts";
-  const scenarioPath = "data/scenarios/card-support-ai-supported-current.json";
-  const scenarios = (checkout: string, ids: number[], extra?: string) => {
-    mkdirSync(path.join(checkout, "data/scenarios"), { recursive: true });
-    writeFileSync(
-      path.join(checkout, scenarioPath),
-      JSON.stringify(
-        {
-          schemaVersion: "fixture-v1",
-          scenarios: [
-            { id: "active_card_support_ai_supported", coversCards: ids },
-            ...(extra ? [{ id: extra, coversCards: [ids.at(-1)] }] : []),
-          ],
-        },
-        null,
-        2,
-      ),
-    );
-  };
-  const addCard = (checkout: string, name: string, id: number) => {
-    const file = path.join(
-      checkout,
-      `packages/cards/src/specs/${name}.card-spec.ts`,
-    );
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      `export const cardSpec = { identity: { cardDefinitionId: ${id} } };\n`,
-    );
-  };
-  const generate = (checkout: string) =>
-    execFileSync(
-      process.execPath,
-      ["scripts/generate-card-spec-import-index.mjs", "--write"],
-      { cwd: checkout, windowsHide: true },
-    );
-  t.after(() => {
-    if (existsSync(path.join(source, "node_modules")))
-      unlinkSync(path.join(source, "node_modules"));
-    assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
-    rmSync(root, { recursive: true });
-  });
   git(source, "init", "--quiet");
   git(source, "config", "user.name", "NETGRID fixture");
   git(source, "config", "user.email", "fixture@netgrid.invalid");
   git(source, "config", "core.autocrlf", "false");
-  addCard(source, "a", 1);
-  scenarios(source, [1]);
-  generate(source);
-  git(source, "add", ".");
-  git(source, "commit", "--quiet", "-m", "Shared base");
-  const base = git(source, "rev-parse", "HEAD");
-  git(source, "worktree", "add", "--quiet", "--detach", workspace);
-  symlinkSync(
-    path.join(source, "node_modules"),
-    path.join(workspace, "node_modules"),
-    "junction",
-  );
-  addCard(workspace, "c", 3);
-  const sharedFile = "packages/cards/src/independent-shared.ts";
-  const sharedSource = "export const shared = true;\n";
-  writeFileSync(path.join(workspace, sharedFile), sharedSource);
-  scenarios(workspace, [1, 3], "card-c");
-  generate(workspace);
-  addCard(source, "b", 2);
-  writeFileSync(path.join(source, sharedFile), sharedSource);
-  scenarios(source, [1, 2], "card-b");
-  generate(source);
-  git(source, "add", ".");
-  git(source, "commit", "--quiet", "-m", "Other card integrated");
-  const current = git(source, "rev-parse", "HEAD");
-  const approvalHash = "a".repeat(64);
-  const production = {
-    sourceRepository: source,
-    workspace,
-    runtimeRepository: realpathSync(new URL("../../..", import.meta.url)),
-    stage: "implementation",
-    results: [],
-    artifact: {
-      hash: "b".repeat(64),
-      content: { kind: "card" },
-      projectId: "fixture",
-      baseSetRevision: 0,
-    },
-  } as unknown as CardProduction;
   writeFileSync(
-    path.join(root, "job/job.json"),
-    JSON.stringify({
-      base,
-      workspace,
-      approvalHash,
-      artifactHash: production.artifact.hash,
-    }),
+    path.join(source, "cards.ts"),
+    'export const cards = ["base"];\n',
   );
-  const original = readFileSync(
-    path.join(workspace, "packages/cards/src/specs/c.card-spec.ts"),
-    "utf8",
+  git(source, "add", ".");
+  git(source, "commit", "--quiet", "-m", "Base");
+  const head = git(source, "rev-parse", "HEAD");
+  git(source, "worktree", "add", "--quiet", "--detach", workspace);
+  const authored = 'export const cards = ["base", "card"];\n';
+  writeFileSync(path.join(workspace, "cards.ts"), authored);
+  const foreign = 'export const cards = ["base", "other"];\n';
+  writeFileSync(path.join(source, "cards.ts"), foreign);
+  writeFileSync(path.join(source, "notes.txt"), "Fremde vorgemerkte Arbeit\n");
+  git(source, "add", "notes.txt");
+  const staged = git(source, "diff", "--cached", "--binary");
+  const production = { workspace, sourceRepository: source } as CardProduction;
+  await assert.rejects(
+    () => integrateProductionCode(production, "resolution-fixture", () => {}),
+    { code: "PRODUCTION_SOURCE_CONFLICT" },
   );
-  await assert.rejects(() =>
-    integrateProductionCode(production, "registry-fixture", () => {}),
+  assert.equal(git(source, "rev-parse", "HEAD"), head);
+  assert.equal(readFileSync(path.join(source, "cards.ts"), "utf8"), foreign);
+  assert.equal(git(source, "diff", "--cached", "--binary"), staged);
+  const context = sourceIntegrationContext(production)!;
+  assert.deepEqual(context.conflictFiles, ["cards.ts"]);
+  const candidate = path.join(workspace, sourceIntegrationPath);
+  assert.match(
+    readFileSync(path.join(candidate, "cards.ts"), "utf8"),
+    /^<<<<<<< /m,
   );
-  assert.equal(git(source, "rev-parse", "HEAD"), current);
-  let heartbeats = 0;
-  let materializationHeartbeats = 0;
-  const heartbeat = setInterval(() => {
-    heartbeats++;
-    if (
-      JSON.parse(readFileSync(path.join(root, "job/job.json"), "utf8")).rebase
-    )
-      materializationHeartbeats++;
-  }, 10);
-  try {
-    await prepareProduction({
-      basicDesign: { production, approval: { decisionHash: approvalHash } },
-    } as AgentInput);
-  } finally {
-    clearInterval(heartbeat);
-  }
-  assert.ok(
-    heartbeats > 0,
-    "Die Registererzeugung blockiert den Controller-Heartbeat nicht.",
+  const combined = 'export const cards = ["base", "other", "card"];\n';
+  writeFileSync(path.join(candidate, "cards.ts"), combined);
+  writeFileSync(
+    path.join(candidate, "unexpected.ts"),
+    "export const unexpected = true;\n",
   );
-  assert.ok(
-    materializationHeartbeats > 0,
-    "Auch während Git den geprüften Baum in den Produktionscheckout schreibt, läuft der Controller-Heartbeat weiter.",
+  await assert.rejects(
+    () => integrateProductionCode(production, "resolution-fixture", () => {}),
+    { code: "PRODUCTION_SOURCE_INTEGRATION_SCOPE" },
   );
-  assert.equal(git(workspace, "rev-parse", "HEAD"), current);
-  assert.equal(
-    JSON.parse(readFileSync(path.join(root, "job/job.json"), "utf8")).base,
-    current,
+  unlinkSync(path.join(candidate, "unexpected.ts"));
+  await assert.rejects(
+    () =>
+      integrateProductionCode(production, "resolution-fixture", () => {}, {
+        prepare: () => {},
+        remove: () => {},
+        validate: async (copy, proof) => {
+          assert.equal(copy.workspace, candidate);
+          assert.equal(
+            readFileSync(path.join(copy.workspace, "cards.ts"), "utf8"),
+            combined,
+          );
+          assert.deepEqual(proof.resolvedFiles, ["cards.ts"]);
+          throw new Error("native_working_check_failed");
+        },
+      }),
+    /native_working_check_failed/,
   );
-  assert.equal(
-    readFileSync(
-      path.join(workspace, "packages/cards/src/specs/c.card-spec.ts"),
-      "utf8",
-    ),
-    original,
+  assert.equal(git(source, "rev-parse", "HEAD"), head);
+  assert.equal(readFileSync(path.join(source, "cards.ts"), "utf8"), foreign);
+  let checked = false;
+  await integrateProductionCode(production, "resolution-fixture", () => {}, {
+    prepare: () => {},
+    remove: () => {},
+    validate: async (copy) => {
+      assert.equal(
+        readFileSync(path.join(copy.workspace, "cards.ts"), "utf8"),
+        combined,
+      );
+      checked = true;
+    },
+  });
+  assert.equal(checked, true);
+  assert.equal(git(source, "show", "HEAD:cards.ts"), authored.trim());
+  assert.equal(readFileSync(path.join(source, "cards.ts"), "utf8"), combined);
+  assert.equal(git(source, "diff", "--cached", "--binary"), staged);
+  assert.equal(existsSync(candidate), false);
+  assert.equal(sourceIntegrationContext(production), undefined);
+});
+
+test("Eine reine Indexauffrischung verändert keine vorgemerkte Absicht und verhindert die Kartenübernahme nicht", async (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-source-refresh-"));
+  t.after(() => {
+    assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+    rmSync(root, { recursive: true });
+  });
+  const source = path.join(root, "source"),
+    workspace = path.join(root, "checkout");
+  mkdirSync(source);
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      windowsHide: true,
+    }).trim();
+  git(source, "init", "--quiet");
+  git(source, "config", "user.name", "NETGRID fixture");
+  git(source, "config", "user.email", "fixture@netgrid.invalid");
+  git(source, "config", "core.autocrlf", "false");
+  writeFileSync(path.join(source, "card.ts"), "export const card = 1;\n");
+  writeFileSync(
+    path.join(source, "foreign.ts"),
+    "export const foreign = true;\n",
   );
-  const registry = readFileSync(path.join(workspace, indexPath), "utf8");
-  const scenario = JSON.parse(
-    readFileSync(path.join(workspace, scenarioPath), "utf8"),
+  git(source, "add", ".");
+  git(source, "commit", "--quiet", "-m", "Base");
+  git(source, "worktree", "add", "--quiet", "--detach", workspace);
+  writeFileSync(path.join(workspace, "card.ts"), "export const card = 2;\n");
+  await integrateProductionCode(
+    { workspace, sourceRepository: source } as CardProduction,
+    "refresh-fixture",
+    () => {
+      writeFileSync(
+        path.join(source, "foreign.ts"),
+        "export const foreign = true;\n",
+      );
+      git(source, "add", "foreign.ts");
+    },
   );
-  assert.deepEqual(scenario.scenarios[0].coversCards, [1, 2, 3]);
-  assert.deepEqual(
-    scenario.scenarios.map((entry: { id: string }) => entry.id),
-    ["active_card_support_ai_supported", "card-b", "card-c"],
-  );
-  for (const id of [1, 2, 3])
-    assert.match(registry, new RegExp(`cardDefinitionId: ${id}`));
-  assert.equal(
-    existsSync(path.join(source, "packages/cards/src/specs/c.card-spec.ts")),
-    false,
-  );
-  await integrateProductionCode(production, "registry-fixture", () => {});
-  assert.equal(readFileSync(path.join(source, indexPath), "utf8"), registry);
+  assert.equal(git(source, "show", "HEAD:card.ts"), "export const card = 2;");
   assert.equal(git(source, "diff", "--cached", "--name-only"), "");
 });
 
