@@ -166,6 +166,16 @@ keine Anzeige- oder Sichtbarkeitsprüfung.
 
 Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
 
+- Gespeicherte `GameState`-Modelle deklarieren ihre aktuellen Regelannahmen,
+  insbesondere Runhistorie, ICE-Installationsflags und die Corp-Entwicklung
+  des Zuges. Änderungen an solchen Pflichtrecords führen betroffene positive
+  Modelle und deren nachträgliche Brettänderungen gemeinsam nach. Eine
+  Type-Assertion auf eingelesenes JSON beweist dessen Gültigkeit nicht.
+  Kontrollierte aktuelle Testpositionen behaupten keinen historischen
+  Replay-Präfix; ihre nativen Fortsetzungen behalten Zustandsvalidierung,
+  Zahlungsprüfung und Replay-Hashvergleich. Ein alter Gesamthash ersetzt
+  keine Assertions auf die für das Verhalten notwendigen Karten, Kosten und
+  öffentlichen Fakten.
 - Erwartungsfelder sind geschlossen und unbekannte Schlüssel scheitern als
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
