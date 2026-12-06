@@ -1394,6 +1394,7 @@ function deriveGenericTypedHintOverlay(
     const punishingAccess = access.effects.some((effect) =>
       [
         "add_runner_counter",
+        "prohibit_accessed_fort_runs_until_turn_end",
         "damage",
         "damage_from_source_advancement_counters",
         "trace",
@@ -13090,6 +13091,7 @@ function derivedStrategyEvidence(
           "damage",
           "damage_from_source_advancement_counters",
           "add_runner_counter",
+          "prohibit_accessed_fort_runs_until_turn_end",
         ].includes(effect.kind),
       )
     )

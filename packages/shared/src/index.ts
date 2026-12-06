@@ -603,6 +603,7 @@ export function isRunnerPaymentWindowId(
 }
 
 export type ResolvedGameEffectKind =
+  | "prohibit_server_run"
   | "start_run"
   | "gain_credits"
   | "add_bad_publicity"
@@ -2857,6 +2858,14 @@ export type GameState = {
       amount: number;
     };
   };
+  /** Paid/resolved fort restrictions survive their source, but never their turn. */
+  turnServerRunRestrictions?: Array<{
+    turnSerial: number;
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: string;
+  }>;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
   /** Completed normal maintenance, including turns with no reward source. */
@@ -4132,9 +4141,13 @@ export type VisibleServerRunProhibitedStatus = {
   id: string;
   kind: "run_prohibited";
   scope: "target_server";
-  reason: "required_corp_activity_during_latest_corp_turn_missing";
+  reason:
+    | "required_corp_activity_during_latest_corp_turn_missing"
+    | "access_prohibition_until_turn_end";
   targetServerId: Exclude<ServerId, "new_remote">;
-  sourceCardInstanceId: CardInstanceId;
+  /** Central access effects disclose their definition, never a hidden zone handle. */
+  sourceCardInstanceId?: CardInstanceId;
+  sourceDefinitionId?: CardDefinitionId;
   sourceAbilityId: string;
   sourceTitle: string;
   sourceSide: "corp";

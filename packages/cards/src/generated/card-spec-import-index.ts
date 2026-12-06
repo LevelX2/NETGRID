@@ -725,7 +725,8 @@ import { cardSpec as cardSpec720 } from "../specs/maintenance-window/mw_c53_emer
 import { cardSpec as cardSpec721 } from "../specs/maintenance-window/mw_c55_direction-finding-hub.card-spec";
 import { cardSpec as cardSpec722 } from "../specs/maintenance-window/mw_c58_barn_owl.card-spec";
 import { cardSpec as cardSpec723 } from "../specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec";
-import { cardSpec as cardSpec724 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec724 } from "../specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec";
+import { cardSpec as cardSpec725 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1460,6 +1461,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec722,
   cardSpec723,
   cardSpec724,
+  cardSpec725,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5072,6 +5074,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1016,
     sourcePath:
       "packages/cards/src/specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1017,
+    sourcePath:
+      "packages/cards/src/specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec.ts",
   },
   {
     cardDefinitionId: 1218,

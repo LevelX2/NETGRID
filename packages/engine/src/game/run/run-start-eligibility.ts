@@ -35,6 +35,14 @@ export function assertRunStartEligible(
   assertRunnerCanStartRun(state);
   const restriction = serverRunStartRestrictions(state, serverId)[0];
   if (!restriction) return;
+  if (restriction.reason === "access_prohibition_until_turn_end")
+    throw Object.assign(
+      new Error("New runs on this fort are prohibited until turn end."),
+      {
+        code: "server_run_prohibited_until_turn_end",
+        serverId,
+      },
+    );
   throw new Error(
     `Der Run auf ${serverId} ist durch ${restriction.sourceTitle} gesperrt: Im maßgeblichen Korpzug fehlt die erforderliche Aktivität auf diesem Server.`,
   );
