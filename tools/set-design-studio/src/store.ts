@@ -9,6 +9,7 @@ import {
   type ProductionStage,
 } from "./production-contract.ts";
 import { layoutCommand } from "./production-runtime.ts";
+import { sourceIntegrationContext } from "./production-source-integration.ts";
 import {
   normalCardImplementations,
   registeredCardDefinitionIds,
@@ -2561,6 +2562,9 @@ export class StudioStore {
           summary: reason,
           files: productionEvidence!.files,
           checks: body.checks as { args: string[] }[],
+          ...(productionEvidence?.sourceIntegration
+            ? { sourceIntegration: productionEvidence.sourceIntegration }
+            : {}),
         });
         if (productionEvidence?.faces)
           session.production.faces = productionEvidence.faces;
@@ -8686,6 +8690,11 @@ export class StudioStore {
             !skeleton.slots.some((slot) => `card:${slot.id}` === targetId),
         );
       }
+      const integration =
+        task.basicDesign.kind === "production" &&
+        task.basicDesign.productionStage === "implementation"
+          ? sourceIntegrationContext(basic.production!)
+          : undefined;
       input.basicDesign = {
         ...(newSlotTargets ? { newSlotTargets } : {}),
         ...(basic.production?.skeletonRevision &&
@@ -8720,6 +8729,7 @@ export class StudioStore {
                 ...basic.production!,
                 stage: task.basicDesign.productionStage!,
                 layoutCommand: layoutCommand(basic.production!),
+                ...(integration ? { sourceIntegration: integration } : {}),
               },
             }
           : {}),

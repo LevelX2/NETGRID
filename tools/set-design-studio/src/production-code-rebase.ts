@@ -123,7 +123,7 @@ export async function withProductionSource<T>(
       pendingIntegrations.delete(key);
   }
 }
-const generators = [
+export const generators = [
   {
     outputs: [
       "packages/cards/src/generated/card-spec-import-index.ts",
