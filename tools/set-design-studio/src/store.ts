@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { performance } from "node:perf_hooks";
 import { mkdirSync } from "node:fs";
 import { approveDesignCard } from "./basic-design-release.ts";
+import { rebindProductionRepository } from "./production-repository.ts";
 import {
   productionStages,
   type ProductionStage,
@@ -7166,7 +7167,22 @@ export class StudioStore {
         this.basicDesignState().sessions.some(
           (session) => session.id === p.sessionId,
         );
-      if (
+      if (input.command === "rebind_production_repository") {
+        const data = this.basicDesignState();
+        const rebound = rebindProductionRepository(
+          data,
+          state.tasks,
+          this.bundle.repository,
+          p,
+          this.iso(),
+        );
+        this.writeMeta("basic-design", data);
+        this.event(
+          "production.repository_rebound",
+          null,
+          `${rebound.orders.length} Kartenproduktionen → ${rebound.repository}: ${rebound.reason}`,
+        );
+      } else if (
         [
           "start_basic_design",
           "reconcile_basic_design",
