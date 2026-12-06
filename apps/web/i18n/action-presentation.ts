@@ -436,6 +436,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
   choicePromptPrintedSubroutinePayment: "Pay the selected fee or end the run",
   choiceContinueTrace: "Keep the source; continue the trace normally",
+  choiceTraceLinkOverload: "{card}: overload for +{amount} link for this trace",
   choiceFailTraceWithCard: "{card}: trash to end the trace unsuccessfully",
   choicePromptTraceCorpPayment: "Choose payment sources for the trace bid",
   choicePromptTracePostBidLink: "Use a post-bid link ability?",
@@ -1001,6 +1002,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPrintedSubroutinePayment:
     "Gewählte Kosten zahlen oder den Run beenden",
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
+  choiceTraceLinkOverload:
+    "{card}: überlasten für +{amount} Link für diesen Trace",
   choiceFailTraceWithCard:
     "{card}: trashen und Trace endgültig erfolglos beenden",
   choicePromptTraceCorpPayment: "Zahlungsquellen für den Trace-Bid wählen",
@@ -1570,6 +1573,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
+  choiceTraceLinkOverload:
+    "{card} : surcharger pour +{amount} liaison pour cette traque",
   choiceFailTraceWithCard:
     "{card} : effacer pour terminer la traque par un échec",
   choicePromptTraceCorpPayment:

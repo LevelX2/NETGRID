@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:b18e08f22bde769e"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:284fcf07605fa7a3"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -56,7 +56,7 @@
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
     717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 729, 731, 733, 1015,
     1016, 1017, 1018, 1023, 1102, 1108, 1119, 1126, 1133, 1139, 1153, 1164,
-    1182, 1183, 1188, 1215, 1218
+    1182, 1183, 1188, 1215, 1218, 1219
   ],
   "cards": [
     {
@@ -59256,6 +59256,104 @@
           "rez_ice",
           "subtype_ap",
           "subtype_wall"
+        ]
+      }
+    },
+    {
+      "cardId": 1219,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:a1e344d1e258e40d",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:9feabb4f6bc5681b",
+      "hint": {
+        "cardId": 1219,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["icebreaker", "program", "breaker_decoder"],
+        "planRoles": [
+          "build_rig",
+          "safe_probe_run",
+          "trace_defense",
+          "break_ice"
+        ],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "trace_start_link",
+            "effects": [
+              {
+                "kind": "link",
+                "scope": "runner",
+                "timing": "trace_window",
+                "resource": "link",
+                "target": "trace.link_boost",
+                "amount": 4,
+                "finite": true
+              }
+            ],
+            "functionSignals": ["defense.trace_defense", "trace.link_boost"]
+          }
+        ],
+        "breakerProfile": {
+          "coverage": ["code_gate"],
+          "breakCost": 1,
+          "baseStrength": 2,
+          "maxSubroutinesPerBreak": 1,
+          "pumpCost": 2,
+          "pumpStrengthAmount": 3,
+          "targetedIceBonus": false,
+          "strengthBonusVsChosenIce": false
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" },
+          {
+            "kind": "link",
+            "scope": "runner",
+            "timing": "trace_window",
+            "resource": "link",
+            "target": "trace.link_boost",
+            "amount": 4,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "breaker.code_gate",
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair",
+          "defense.trace_defense",
+          "trace.link_boost"
+        ],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect:link",
+          "effect_scope:runner",
+          "effect_timing:persistent",
+          "effect_timing:trace_window"
+        ],
+        "conditions": [{ "kind": "requires_installed_card" }],
+        "costProfile": { "clicks": 1, "credits": 4, "memory": 1 },
+        "riskTags": ["encounter"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "activated_ability",
+          "break_code_gate_subroutine",
+          "decline_maintenance",
+          "enter_maintenance",
+          "install_program",
+          "maintenance_state",
+          "pump_icebreaker_strength",
+          "repair_card",
+          "source_text_disable",
+          "subtype_icebreaker"
         ]
       }
     }

@@ -747,6 +747,7 @@ import { cardSpec as cardSpec742 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec743 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
 import { cardSpec as cardSpec744 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
 import { cardSpec as cardSpec745 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec746 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1503,6 +1504,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec743,
   cardSpec744,
   cardSpec745,
+  cardSpec746,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5225,6 +5227,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1218,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c59_hot-wire.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1219,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r57_ventriloquist.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

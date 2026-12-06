@@ -61,8 +61,7 @@ export function validateTraceState(errors: string[], state: GameState): void {
       errors.push("Trace boost source choices must finish before bidding.");
     if (
       state.trace.status === "start_reaction" &&
-      (!state.run ||
-        state.trace.startReactionRunId !== state.run.runId ||
+      (state.trace.startReactionRunId !== state.run?.runId ||
         startChoice?.side !== "runner" ||
         startChoice.source !== `trace_start_reaction:${state.trace.traceId}` ||
         startSide !== "runner" ||
@@ -84,6 +83,24 @@ export function validateTraceState(errors: string[], state: GameState): void {
       state.trace.startReactionRunId !== undefined
     )
       errors.push("Trace begin reaction run binding must end with its window.");
+    const contributions = state.trace.startLinkBonuses ?? [];
+    if (
+      new Set(contributions.map((c) => c.sourceCardInstanceId)).size !==
+        contributions.length ||
+      contributions.some(
+        (c) =>
+          !state.cardInstances[c.sourceCardInstanceId] ||
+          state.cardInstances[c.sourceCardInstanceId]!.definitionId !==
+            c.sourceDefinitionId ||
+          !Number.isSafeInteger(c.abilityIndex) ||
+          c.abilityIndex < 0 ||
+          !Number.isSafeInteger(c.amount) ||
+          c.amount <= 0,
+      )
+    )
+      errors.push(
+        "Trace start link contributions must retain their paid sources and positive amounts.",
+      );
     const traceRules = traceRulesDefinitionForTrace(state.trace);
     if (
       normalizeTraceRulesProfile(state.trace.traceRulesProfile) !==

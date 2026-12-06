@@ -28,7 +28,7 @@ import { currentRunStartIceStrengthTarget } from "./actions/run-start-ice-streng
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
-import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
+import type { VisibleTraceStartReactionQuote } from "@netgrid/shared";
 import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
 import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
 import { currentCorpDrawHorizonQuote } from "./actions/corp-draw-horizon-facts";
@@ -920,7 +920,7 @@ export function buildAiDecisionInputDto(
   params: BuildAiDecisionInputDtoParams,
 ): AiDecisionInput {
   assertActorSideContract(params);
-  const startFailureQuote = currentTraceStartFailureQuote(
+  const startReactionQuote = currentTraceStartFailureQuote(
     params.playerView,
     params.legalActions,
   );
@@ -945,7 +945,7 @@ export function buildAiDecisionInputDto(
     playerView: sanitizePlayerView(
       params.playerView,
       sanitizedPublicEvents,
-      startFailureQuote,
+      startReactionQuote,
     ),
     eventTail: sanitizeEventTail(
       params.playerView.publicEvents,
@@ -998,7 +998,7 @@ function sanitizeEventTail(
 function sanitizePlayerView(
   view: PlayerView,
   publicEvents: PublicGameEvent[],
-  startFailureQuote?: VisibleTraceStartFailureQuote,
+  startReactionQuote?: VisibleTraceStartReactionQuote,
 ): PlayerView {
   const conditionalRig =
     view.side === "runner" ? view.own.rig : view.opponent.rig;
@@ -1292,7 +1292,7 @@ function sanitizePlayerView(
       ? {
           trace: {
             ...view.trace,
-            ...(startFailureQuote ? { startFailureQuote } : {}),
+            ...(startReactionQuote ? { startReactionQuote } : {}),
           },
         }
       : {}),

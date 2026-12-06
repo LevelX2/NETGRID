@@ -486,6 +486,7 @@ export function startTraceFromPrintedSubroutine(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       traceStarted: true,
+      traceStartReactionOpened: state.trace?.status === "start_reaction",
       traceId,
       traceSourceRunId: run.runId,
       sourceCardId: sourceCardInstanceId,

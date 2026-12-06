@@ -973,4 +973,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [727, "on_play_tagged_damage"],
   [733, "damage_prevention_sources_maintenance_packet"],
   [731, "damage_cost_central_run_with_extra_access"],
+  [1219, "icebreaker_abilities_break_subroutine"],
+  [1219, "icebreaker_abilities_increase_strength"],
+  [1219, "trace_start_link"],
 ];

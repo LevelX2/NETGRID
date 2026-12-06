@@ -6254,11 +6254,22 @@ export function choiceOptionPresentationLabel(
     case "trace_start_reaction":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceContinueTrace");
-      if (cardTitle)
+      if (
+        metadata?.optionKind === "link_bonus" &&
+        cardTitle &&
+        typeof metadata.amount === "number" &&
+        Number.isSafeInteger(metadata.amount) &&
+        metadata.amount > 0
+      )
+        return actionPresentationText(locale, "choiceTraceLinkOverload", {
+          card: cardTitle,
+          amount: metadata.amount,
+        });
+      if (metadata?.optionKind === "final_failure" && cardTitle)
         return actionPresentationText(locale, "choiceFailTraceWithCard", {
           card: cardTitle,
         });
-      break;
+      throw Error("trace_start_reaction_presentation_missing");
     case "trace_success_cancel":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceDoNotCancelTrace");

@@ -2077,7 +2077,8 @@ function assertTraceStartFailureEffects(value: unknown): void {
     );
     if (
       (effects[0] as Record<string, unknown>).kind ===
-      "increase_trace_base_strength"
+        "increase_trace_base_strength" ||
+      (effects[0] as Record<string, unknown>).kind === "increase_trace_link"
     ) {
       const effect = closedObject(
         effects[0],
@@ -2093,7 +2094,9 @@ function assertTraceStartFailureEffects(value: unknown): void {
       )
         invalid(
           path,
-          "trace-start strength requires own overload and a positive public bonus",
+          effect.kind === "increase_trace_base_strength"
+            ? "trace-start strength requires own overload and a positive public bonus"
+            : "trace-start link requires own overload and a positive public contribution",
         );
       continue;
     }
