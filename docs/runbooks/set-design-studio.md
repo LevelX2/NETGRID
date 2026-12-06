@@ -958,6 +958,11 @@ Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
 eine separate, gebundene Integrationsarbeitskopie innerhalb des
 Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
 Hauptquellen, betroffene Dokumente und das Kartendelta.
+Die Prüfkopie besitzt eigene Git-Metadaten und einen eigenen Index mit dem
+geprüften Quellbaum. Git-basierte Gates sehen dadurch auch neue Kartendateien
+in genau dieser Kopie. Bestehende Git-Objekte sind lokal lesbar; Hauptindex
+und Hauptrefs werden dadurch nicht verändert. Globale Git-Umgebungsvariablen
+werden nicht gesetzt, damit Tests mit eigenen Git-Fixtures isoliert bleiben.
 Bildmanifest-JSONs werden einschließlich unversionierter aktueller Familien
 aus derselben Hauptarbeitskopie gebunden; Bilddateien bleiben beim vorhandenen
 Assetstand. Lokale Produktionskopien unter `data/local/` sind von der
