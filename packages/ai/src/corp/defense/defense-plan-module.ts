@@ -1,6 +1,7 @@
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
@@ -530,16 +531,19 @@ function defenseCandidates(
       .map((candidate) => ({ candidate, stepValue: 1 }));
   }
   if (
+    signal.phase === "resolve_trace_boost" ||
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq"
   ) {
     const current = (
-      signal.phase === "resolve_rez_subtype"
-        ? corpRezSubtypeChoiceSignal
-        : signal.phase === "resolve_root_to_hq"
-          ? corpRootToHqSignal
-          : corpEncounterAugmentationSignal
+      signal.phase === "resolve_trace_boost"
+        ? corpTraceStartBoostSignal
+        : signal.phase === "resolve_rez_subtype"
+          ? corpRezSubtypeChoiceSignal
+          : signal.phase === "resolve_root_to_hq"
+            ? corpRootToHqSignal
+            : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||

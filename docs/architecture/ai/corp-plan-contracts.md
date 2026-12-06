@@ -494,7 +494,6 @@ der abgeschalteten Quelle noch zukünftige Rabatte. Die native Auswahl läuft
 mit der bereits gebundenen Ziel-/Mengenverteilung im bestehenden
 `corp.score_agenda`-Executor weiter.
 
-
 Für den bezahlten Bonus nach einer Grundentwicklung liefern die gemeinsamen
 Choice-Helfer ausschließlich aktuelle Fakten und Bindungen. Score, Ambush und
 Economy bewerten ihre jeweiligen Ziele in ihren `*-normal-advance-choice.ts`-
@@ -2159,6 +2158,20 @@ Für einen tatsächlich begonnenen Trace mit fester Wirkung kann die Engine
 auch das wirkungsgleiche Mindestgebot 0 zertifizieren. Die Choice-Auflösung
 verwendet dann die vorhandene, exakt gebundene Nulloption; sie bewertet keine
 neue Strategie und gibt keine zusätzlichen Credits ohne Wirkung aus.
+
+Die freiwillige Überlastung einer Unterstützung bei Tracebeginn gehört zu
+`corp.defend_servers`, Phase `resolve_trace_boost`, auch außerhalb eines Runs.
+Die aktuelle Enginequote bindet Quelle, Betrag, Trace, Action, Choice und
+StateVersion. Defense bezahlt für eine bekannte materielle Wirkung, wenn der
+Bonus den aktuellen öffentlichen Gegenwert sicher überwindet und die
+Basisstärke vorher nicht genügte. Bei bereits ausreichender Stärke,
+automatischem Erfolg oder nicht zertifizierter Gegenstärke bleibt die Quelle
+aktiv; ein unbekannter Wert wird nicht als null behandelt. Der Payloadresolver
+übernimmt ausschließlich die Option des gewählten Defense-Steps. Mehrere
+Quellen werden nacheinander neu bewertet. Der bezahlte Bonus fließt anschließend
+in die normalen Corp- und Runner-Gebotsbewertungen aller drei Profile ein,
+ohne das Gebotslimit zu erhöhen. Native Entscheidungen bis zum Trace-Ergebnis
+und Replay: `tests/maintenance-window/direction-finding-hub/ai.native.test.ts`.
 
 Beim Mindestgebot eines bereits begonnenen Traces stammen Basisstärke und
 Gleichstandsregel aus dem aktiven Engine-Profil. `modern_open` rechnet die

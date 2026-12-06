@@ -2004,9 +2004,11 @@ function assertTraceStartFailureEffects(value: unknown): void {
     const effects = Array.isArray(a.effects) ? a.effects : [];
     if (
       a.timing !== "trace_start_window" &&
-      !effects.some(
-        (e) =>
-          (e as Record<string, unknown>).kind === "finish_trace_unsuccessfully",
+      !effects.some((e) =>
+        [
+          "finish_trace_unsuccessfully",
+          "increase_trace_base_strength",
+        ].includes(String((e as Record<string, unknown>).kind)),
       )
     )
       continue;
@@ -2042,6 +2044,28 @@ function assertTraceStartFailureEffects(value: unknown): void {
       new Set(["kind", "amount"]),
       `${path}.costs[0]`,
     );
+    if (
+      (effects[0] as Record<string, unknown>).kind ===
+      "increase_trace_base_strength"
+    ) {
+      const effect = closedObject(
+        effects[0],
+        new Set(["kind", "amount", "visibility"]),
+        `${path}.effects[0]`,
+      );
+      if (
+        cost.kind !== "enter_maintenance" ||
+        cost.amount !== 1 ||
+        !Number.isSafeInteger(effect.amount) ||
+        (effect.amount as number) <= 0 ||
+        effect.visibility !== "public"
+      )
+        invalid(
+          path,
+          "trace-start strength requires own overload and a positive public bonus",
+        );
+      continue;
+    }
     const effect = closedObject(
       effects[0],
       new Set(["kind", "priorityOver", "visibility"]),

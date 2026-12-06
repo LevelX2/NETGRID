@@ -22,9 +22,7 @@ import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { type CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
-import {
-  exactCurrentBasicCorpDrawCandidate,
-} from "../../runtime/corp-draw-action-facts";
+import { exactCurrentBasicCorpDrawCandidate } from "../../runtime/corp-draw-action-facts";
 import {
   corpMissingConcreteDefenseDrawNeed,
   corpMissingConcreteScoreDefenseDrawNeed,
@@ -72,6 +70,7 @@ import {
 import { corpAgendaPurgeDefenseChoiceSignal } from "./defense-choice-signals";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
 import { corpIceRezReserveSupportSignals } from "./ice-rez-reserve-preparation";
@@ -612,6 +611,7 @@ export function buildCorpDefenseNeeds({
       ...[
         corpIceRezPaymentChoiceSignal(input, candidates),
         corpRezSubtypeChoiceSignal(input, candidates),
+        corpTraceStartBoostSignal(input, candidates),
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
