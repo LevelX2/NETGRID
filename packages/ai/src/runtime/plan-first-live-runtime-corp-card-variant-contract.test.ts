@@ -20,6 +20,10 @@ import {
   visibleCard,
 } from "../semantic-ai-runtime-cutover.test-support";
 import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
+import {
+  corpScoreProjectAssessmentIsUnknown,
+  scoreProjectForCandidate,
+} from "../corp/score/score-project-signals";
 
 const HOSTILE_TAKEOVER = 415;
 const CORPORATE_DOWNSIZING = 406;
@@ -67,7 +71,7 @@ describe("plan-first Corp card variant contracts", () => {
     );
   });
 
-  it("keeps the funded Hostile Takeover prepared-remote install executable as P4 without Overtime", () => {
+  it("keeps Hostile Takeover protection unknown without native after-install facts or Overtime", () => {
     const fixture = scoreConversionFixture({
       agendaDefinitionId: HOSTILE_TAKEOVER,
       agendaTitle: "Hostile Takeover",
@@ -75,16 +79,7 @@ describe("plan-first Corp card variant contracts", () => {
       includeOvertime: false,
     });
 
-    const decision = chooseCorpAction(fixture.input);
-
-    expect(decision.actionId).toBe(fixture.installPrepared.actionId);
-    expect(decision.decisionDebug?.planKind).toBe("corp.score_agenda");
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_priority_class:P4",
-        "plan_assessment_evidence:corp_engine_certified_mature_remote_score_install:r1",
-      ]),
-    );
+    expectUnknownInstallWithoutNativeFacts(fixture);
   });
 
   it("routes Corporate Downsizing through the exact P3 Overtime first step of its prepared-remote parent", () => {
@@ -118,7 +113,7 @@ describe("plan-first Corp card variant contracts", () => {
     );
   });
 
-  it("keeps the funded Corporate Downsizing prepared-remote install executable as P4 without Overtime", () => {
+  it("keeps Corporate Downsizing protection unknown without native after-install facts or Overtime", () => {
     const fixture = scoreConversionFixture({
       agendaDefinitionId: CORPORATE_DOWNSIZING,
       agendaTitle: "Corporate Downsizing",
@@ -126,16 +121,7 @@ describe("plan-first Corp card variant contracts", () => {
       includeOvertime: false,
     });
 
-    const decision = chooseCorpAction(fixture.input);
-
-    expect(decision.actionId).toBe(fixture.installPrepared.actionId);
-    expect(decision.decisionDebug?.planKind).toBe("corp.score_agenda");
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_priority_class:P4",
-        "plan_assessment_evidence:corp_engine_certified_mature_remote_score_install:r1",
-      ]),
-    );
+    expectUnknownInstallWithoutNativeFacts(fixture);
   });
 
   it("retains the net-one Annual Reviews draw under its existing score-protection owner", () => {
@@ -440,6 +426,26 @@ describe("plan-first Corp card variant contracts", () => {
     );
   });
 });
+
+function expectUnknownInstallWithoutNativeFacts(fixture: {
+  input: AiDecisionInput;
+  installPrepared: LegalAction;
+}): void {
+  const candidate = buildActionSemanticCandidates({
+    legalActions: fixture.input.legalActions,
+    observerSide: "corp",
+    stateVersion: fixture.input.playerView.stateVersion,
+  }).find((action) => action.actionId === fixture.installPrepared.actionId)!;
+  const [project] = scoreProjectForCandidate(
+    fixture.input, candidate, undefined, undefined, false, false,
+  );
+  expect(project).toMatchObject({
+    feasible: false,
+    routeAssessment: "corp_score_protection_assessment_unknown",
+    protectionNeed: { agendaInstallProtection: { assessment: { knowledge: "unknown" } } },
+  });
+  expect(corpScoreProjectAssessmentIsUnknown(project!)).toBe(true);
+}
 
 function scoreConversionFixture(params: {
   agendaDefinitionId: number;

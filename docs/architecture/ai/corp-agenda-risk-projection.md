@@ -13,6 +13,24 @@ um corpActionRiskProjectionJson und Agenda-Installationsangebote um
 corpAgendaInstallRiskProjectionJson. Action-ID und Legalität bleiben die
 des tatsächlichen Engine-Angebots; die Quote autorisiert keine neue Aktion.
 
+Die Eingabekomposition verwendet einen synchronen Engine-Faktenframe. Native
+LegalActions und PlayerViews werden innerhalb dieses einen Aufrufs nur bei
+identischem vollständigem Zustand, derselben Seite und denselben
+Projektionsoptionen wiederverwendet. Zurückgegebene Daten sind getrennte
+Kopien; eine Änderung auch ohne neue StateVersion erzeugt neue Fakten.
+Hostwechsel invalidieren den Frame, und nach dem Aufruf bleibt kein Cache
+für die nächste Entscheidung bestehen. applyAction behält seine erneute
+Prüfung gegen die aktuellen nativen Angebote.
+
+Eine lokale Vergleichsmessung mit 29 Angeboten und sieben Forts ergab rund
+6,0 Sekunden ohne beziehungsweise 1,7 Sekunden mit dieser Wiederverwendung.
+Der vollständige KI-Input war bytegleich, beide Spielzustände unverändert.
+Das ist eine begrenzte Laufzeitmessung, keine Spielstärkemessung.
+Die native Regression in
+[engine-fact-frame.test.ts](../../../packages/engine/src/game/engine-fact-frame.test.ts)
+prüft aktuelle Zahlungsfähigkeit, Kopienisolation, Seitentrennung,
+Projektionsoptionen, Freigabe und Invalidierung.
+
 Der Vertrag corp-agenda-install-risk-v1 bindet ursprüngliche StateVersion,
 Action-ID, Agenda und Ziel. Bei vollständiger Projektion enthält er die reale
 Remote-ID und die Corp-PlayerView des nativen Folgezustands ohne LegalActions
@@ -61,6 +79,12 @@ Die Schutzbewertung verwendet den nativen Runnerfenster-Zustand und dessen
 tatsächliches Runner-Aktionsbudget. Bereits erneuerte Creditpools werden als
 aktuell gelesen. Die verfügbare aktuelle Corp-Aktionsreserve bleibt getrennt
 an den beobachteten Installationsschritt gebunden.
+
+Öffentliche Heap-Vorbereitung bindet ihr eigenes Zeitfenster ausdrücklich als
+next_runner_turn oder runner_turn_start. Ein bereits nativ erreichter
+Runnerzugbeginn erlaubt die gequotete Rückholung und Installation, ohne
+Creditpools nochmals in den Zukunftshorizont zu versetzen. Ein nicht zum
+Ressourcenframe passender Vorbereitungsnachweis bleibt unbekannt.
 
 Die Schutzquote zertifiziert Zugriffsschutz mit Zielwahrscheinlichkeit null.
 Dieser Nachweis hängt nicht von einer ICE-Mindestzahl ab. Nichtnull Restrisiko
@@ -113,6 +137,13 @@ nicht erhöht. Ein vorher sicheres HQ wird dafür nicht als kostenlos gefährdet
 behandelt. Zeit und Punkterückstand erzeugen keinen Mutbonus. Der Schutzbedarf
 behält sein Ziel null; die Risikozulassung benennt ihn nicht als erfüllt um.
 
+Verlagert eine aktuell zugelassene finanzierte Siegagenda die gesamte
+Exposition einer Zentrale in ihr gebundenes Scorefenster, ohne das Gesamtrisiko
+zu erhöhen, erzeugt ein spekulativer ICE-Ziehschritt für die geleerte Zentrale
+keine unabhängige Überlebenspflicht mehr. Defense prüft diese exakte
+Nachherbindung vor der Veröffentlichung des Ziehbedarfs. Andere exponierte
+Agenden und konkrete Schutzmöglichkeiten behalten ihre eigenen Ansprüche.
+
 ResourceGap.requirement=optional kennzeichnet eine Verbesserung neben einem
 bereits ausführbaren Parent. Die vorhandene Schedulerbindung lässt beide
 Heads zu und erhält Parent, Need und Provider. Pflichtschutz blockiert weiter.
@@ -145,3 +176,69 @@ Native Vergleichsfälle: packages/ai/src/corp/score/agenda-risk-turn-lines.nativ
 Der Trace enthält dieselben Fenster-, Budget- und Expositionsfakten wie die
 Linienwahl. Der Risikowert ist eine Utilitybewertung; unbekannte Modelle tragen
 eine ausdrücklich konservative Bewertungsgrenze und keine erfundene Quote.
+
+## Native Abnahme und Modellgrenzen
+
+Die folgenden Tests verwenden aktuelle Engine-Fakten aus deklarierten
+Anfangszuständen. Alle geprüften Fortsetzungen reichen frisch angebotene
+LegalActions an applyAction ein. Sie sind Funktionsregressionen, keine neuen
+Selbstspielpartien und kein gemessener Gewinn an Spielstärke.
+
+| Fall | Aktueller Nachweis |
+| --- | --- |
+| Ein wirksames ICE, kein erreichbarer Breaker, Rez und Wertung finanziert | [Ein-ICE-Zulassung](../../../packages/ai/src/corp/score/single-ice-score-admission.native.test.ts): Installation, tatsächlicher Run, Defense-Rez und Wertung mit demselben Scoreparent. |
+| Passender öffentlicher Breaker | Derselbe Test installiert den Breaker nativ; die frische Quote zertifiziert keinen sicheren Schutz. |
+| Zwei vollständig überwindbare ICE | Derselbe Test prüft beide Schichtzahlen gegen den echten Breaker. |
+| Ein-ICE-Remote bei offener HQ-Agenda | [Zuglinien](../../../packages/ai/src/corp/score/agenda-risk-turn-lines.native.test.ts): die geschützte Installation verdrängt zusätzlichen Central-Ausbau. |
+| Geschütztes HQ, erreichbarer Remote | Zuglinien: sichere HQ-Lage und angebotene Schutzvorbereitung schlagen die riskantere Verlagerung. |
+| Agenda und ICE in HQ, noch kein Remote | [Remote-Aufbau](../../../packages/ai/src/corp/score/agenda-remote-preparation.native.test.ts): Defense legt ICE, bindet die echte Remote-ID und führt denselben Parent bis zur Wertung. |
+| Nur vor HQ installiertes ICE ohne Verschiebeaktion | [Grenzfälle](../../../packages/ai/src/corp/score/agenda-risk-boundaries.native.test.ts): keine erfundene Installationsquelle; das vorhandene ICE bleibt vor HQ. |
+| Weitere HQ-Agenden und Multiaccess | [Öffentliche Vorbereitung](../../../packages/ai/src/corp/score/agenda-risk-public-preparation.native.test.ts): natives HQ Interface, tatsächliche verbleibende Agenda und Punktgrenzen vor/nach Einbau; [Fakten](../../../packages/ai/src/corp/score/agenda-risk-facts.native.test.ts) prüfen Handgröße und Quellenbindung. |
+| Öffentliche Heap-Antwort und endliche Pools | Öffentliche Vorbereitung: Junkyard BBS holt Dwarf tatsächlich zurück und installiert ihn für die gequoteten zwei Aktionen/sieben Credits. [Schutzbewertung](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts) prüft passende, unpassende und über ICE hinweg verbrauchte Pools. |
+| Einbau bezahlbar, Rez plus Advances nicht | Ein-ICE-Zulassung und [letzter Installationsklick](../../../packages/ai/src/corp/score/protected-last-click-matchpoint-install.test.ts) erhalten den vollständigen Gap. Grenzfälle prüfen zusätzlich die native Staatsauftrag-Creditlöschung am Zugende. |
+| Terminal gefährliche Installation bei sicherer Alternative | Zuglinien: beim sicheren HQ wird der erreichbare Remote verworfen; zusätzliche wirksame ICE-Vorbereitung bleibt neben dem direkten Versuch vergleichbar und gewinnt. |
+| Kombinierter Zugriff auf mehrere Agenden | Zuglinien teilen Guthaben und Vorbereitungsklicks; [Mehrfort-Exposition](../../../packages/ai/src/corp/score/score-flood-multi-remote-exposure.real-engine.test.ts) führt den kombinierten Diebstahlsieg nativ aus. |
+| Bekannte terminale Exposition bleibt auf allen aktuellen Wegen | Zuglinien: bei sechs Runner- und sechs Corp-Punkten bleibt der finanzierte Scoreversuch zugelassen und wird statt des spekulativen Ziehens für die geleerte HQ-Quelle gewählt. Dies beweist keine vollständige gegnerische Gewinnstrategie. |
+| Verzögerung erhält HQ-Gefahr | Zuglinien quotieren die wirkliche Creditvorbereitung; Grenzfälle zeigen, dass am letzten Klick keine nachfolgende Agenda-Installation erfunden wird. |
+| Runnerreaktion, Mittel- oder Zieländerung | Ein-ICE-Zulassung und Remote-Aufbau verwenden frische Rig-/Rez-/Scorefakten über den Runnerzug. [Kontinuität](../../../packages/ai/src/plans/corp-score-defense-continuity.test.ts) prüft geänderte und entfallene Bindungen. |
+| Fehlende, alte oder falsch gebundene Pflichtquote | Fakten: strukturierte engine_quote_contract_failed-Diagnose, keine Ersatzquote oder Ersatzaction. Letzter Installationsklick prüft zusätzlich unvollständige, alte und zu kurze Scorehorizonte. |
+| Andere verdeckte Runnerhand bei gleicher Corp-Information | Grenzfälle: identischer vollständiger KI-Input, identische Entscheidung und Diagnose; beide ursprünglichen StateHashes bleiben unverändert. |
+| Sofortiger Sieg und geschützter letzter Installationsklick | [Terminaler Fortschritt](../../../packages/ai/src/corp/score/protected-terminal-progress.native.test.ts) wahrt die aktuelle Siegpriorität. Letzter Installationsklick prüft 0/2/4/6 Corp-Punkte, tatsächlichen Abschluss, Parent, Route und deterministisches Replay; Punkt-Rezkosten sind ein Gegenfall. |
+| Historisches Match 0c6031cf6b8baaba, D86 | Validierter API-Export und präzise Quellenlücke, siehe unten. Kein erzwungener Agendaeinbau. |
+
+Die Mehrfachangriffsrechnung liefert eine konservative Zugriffsobergrenze.
+Stealkosten, Schadensfolgen, verborgene Handkarten, frei wählbare zukünftige
+Suchketten und spätere eigene Scores werden daraus nicht als garantierte
+Verlust- oder Gewinnfolge abgeleitet. Bereits gesondert zertifizierte
+Steal-/Terminal- und Mehrzugverträge behalten ihre Aufgabe. Gelockerte
+Pool-/Vorbereitungskosten können den Zugriff überschätzen; der Trace weist
+diese Unsicherheit aus. Das begründet weder zusätzlichen Schutz noch eine
+Behauptung, alle tatsächlichen Gegenspielzüge seien vollständig simuliert.
+
+Frühere synthetische Laufzeittests, die Nachherschutz aus den Quotes des
+Ausgangszustands oder ein erfülltes Ziel von 1/4 ableiteten, sind durch die
+obigen nativen Zulassungs-, Aufbau-, Vergleichs- und Kostenfälle ersetzt.
+Die unveränderten strukturellen Unitmodelle deklarieren fehlende native
+Nachherzustände ausdrücklich als unvollständig. Kartenvarianten prüfen
+zusätzlich, dass daraus kein zertifizierter Schutz entsteht. Sofortige
+Konversionen werden mit echter Überstundenprämie bis zum Sieg ausgeführt;
+der gebundene Wirtschaftspfad führt Auszahlung, Rez und nutzbares Einkommen
+nativ aus. Ein späterer Score ist keine sofortige Abschlussverpflichtung.
+
+### Historischer Kontrollpunkt D86
+
+Der über die read-only Maintenance-API exportierte
+[D86-Prüfstand](../../../data/scenarios/ai-decision-checkpoints/cp-human-0c60-corp-d86.json)
+ist an StateVersion 204 und StateHash fnv1a:ec06ac1d gebunden. Alle neun
+Exportvalidierungen sind erfüllt, einschließlich Ausschluss der menschlichen
+Privathand. Die Corp hatte zwei Credits und drei Aktionen; ein finanzierter
+besserer Einbau ist damit noch nicht bewiesen.
+
+Die API liefert für diese historische Entscheidung den damaligen ActorInput
+und Runtime-Checkpoint, aber keinen nativen GameState und keine
+corpAgendaInstallRiskProjection nach dem neuen Vertrag. Deshalb bleibt die
+Auswertung dieser historischen Aktion mit der neuen Risikoplanung offen.
+Die Grenzfallsuite bestätigt die fehlende Pflichtquote ausdrücklich. Es gibt
+keine SQLite-Ersatzlektüre, nachträglich erfundene Projektion oder Änderung
+historischer Matchdaten. Die aktuellen nativen Leitfälle belegen den neuen
+allgemeinen Entscheidungsweg unabhängig davon.

@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 ## Einstieg
 
@@ -523,6 +523,15 @@ Führend:
 - `packages/engine/AGENTS.md`
 
 ## KI
+
+Corp-Scoring nutzt finanzierte Ein-ICE-Fenster und vergleicht Agendaeinbau,
+HQ-Verbleib und konkrete Vorbereitung im vorhandenen TurnPlanner.
+Wirksamer Schutz ersetzt die pauschale Zwei-ICE-Sperre; begründetes Restrisiko
+bleibt als solches sichtbar. Native Engine-Projektionen berücksichtigen
+Zugende, verbleibende Agenden, gemeinsame Runnerbudgets und vollständige
+Reserven. Defense-Aufbau und spätere Wertung bewahren denselben Scoreparent.
+Verträge und Abnahmegrenzen führt die
+[Corp-Agenda-Risikoprojektion](../architecture/ai/corp-agenda-risk-projection.md).
 
 Corp-Defense wägt aktuelle ICE-Rezkosten gegen finanzierte Schutzwege anderer
 agendagefährdeter Server ab. Die Reserve berücksichtigt Agendaverlust,

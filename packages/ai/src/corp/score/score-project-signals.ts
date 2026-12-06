@@ -1752,7 +1752,7 @@ export function corpScoreProjectAssessmentIsUnknown(
 ): boolean {
   return (
     project.routeAssessment === "corp_score_protection_assessment_unknown" ||
-    project.protectionNeed?.baseline.knowledge === "unknown"
+    corpScoringProtectionAssessment(project.protectionNeed)?.knowledge === "unknown"
   );
 }
 

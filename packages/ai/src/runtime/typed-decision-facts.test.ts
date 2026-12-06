@@ -164,7 +164,6 @@ function project(
 describe("typed Corp protection and score proof", () => {
   it.each([
     "corp_score_horizon_unbounded",
-    "corp_near_matchpoint_remote_maturity_required",
   ] as const)(
     "retains %s protection independently of text",
     (routeAssessment) => {

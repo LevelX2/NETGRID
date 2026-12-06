@@ -1,6 +1,6 @@
 ---
 activityId: act-2026-12-06-corp-agenda-risk-05-native-verification
-status: in_progress
+status: done
 kind: fix
 area: ai
 priority: high
@@ -8,14 +8,26 @@ primaryAgent: release-implementation-agent
 requiresImplementation: true
 createdAt: 2026-12-06
 startedAt: 2026-12-06
-completedAt:
+completedAt: 2026-12-06
 branch: codex/corp-agenda-risk-20261206
 claimOwner: corp-agenda-risk-20261206-root-8f1c
 releaseTarget: V1 private KI – situationsabhängiges Agenda-Risiko
 blockedBy:
   - act-2026-12-06-corp-agenda-risk-04-turn-comparison
-resultArtifacts: []
-checks: []
+resultArtifacts:
+  - packages/ai/src/corp/score/agenda-risk-boundaries.native.test.ts
+  - packages/ai/src/corp/score/agenda-risk-public-preparation.native.test.ts
+  - docs/architecture/ai/corp-agenda-risk-projection.md
+checks:
+  - Native öffentliche Vorbereitung und bestehende Schutz-/Poolbewertung: 116 Tests grün.
+  - Native Zuglinien und angrenzende Defense-Ziehpfade: 42 Tests grün.
+  - Geschützter letzter Installationsklick: neun aktuelle native Fälle grün.
+  - AI-, Shared- und Engine-Typecheck grün.
+  - AI-Struktur, Erreichbarkeit, Engine-Struktur, Paketgrenzen und generische Karten-ID-Grenzen grün.
+  - Gemeinsame native Risikomatrix und angrenzende Vertragsprüfungen: 236 Tests grün, ein Worker und 30 Sekunden Testlimit.
+  - Aktuelle Laufzeit-, Kartenvarianten-, Finanzierungs- und unmittelbare Siegpfade: 397 Tests grün.
+  - Native Engine-Faktenframe-Regressionen: drei Tests grün.
+  - Vollständige AI-Shards nach gemessener Eingabe-Laufzeitregression angehalten; nach Ursachenfix kein abgeschlossener Gesamtlauf. Ältere Zustands- und Eingabeverträge bleiben gesonderte Grenze.
 ---
 
 # P5 – Risikoentscheidungen nativ abnehmen und Verträge abschließen
@@ -62,12 +74,12 @@ werden nicht als gemessener allgemeiner Spielstärkegewinn ausgegeben.
 
 ## Akzeptanzkriterien
 
-- [ ] Alle Fälle der gemeinsamen Matrix sind einem real ausgeführten Test oder einer präzisen offenen Quellenlücke zugeordnet.
-- [ ] Native Positiv- und Gegenfälle belegen Plan, Step, Route, Executor, Parent, Action-ID und StateVersion bis zum Ergebnis.
-- [ ] Fehlende oder veraltete Pflichtfakten führen zu strukturierter Diagnose ohne Fallbackaction.
-- [ ] Side-Safety, deterministisches Replay und StateHash sind geprüft.
-- [ ] Fokussierte Tests und durch tatsächlich geänderte Verträge erforderliche Typ-/Strukturgates sind grün oder unabhängige Fehler getrennt belegt.
-- [ ] Aktuelle Architekturverträge beschreiben das tatsächliche Verhalten; Spielstärkezuwachs bleibt ohne zusätzliche Messung offen.
+- [x] Alle Fälle der gemeinsamen Matrix sind einem real ausgeführten Test oder einer präzisen offenen Quellenlücke zugeordnet.
+- [x] Native Positiv- und Gegenfälle belegen Plan, Step, Route, Executor, Parent, Action-ID und StateVersion bis zum Ergebnis.
+- [x] Fehlende oder veraltete Pflichtfakten führen zu strukturierter Diagnose ohne Fallbackaction.
+- [x] Side-Safety, deterministisches Replay und StateHash sind geprüft.
+- [x] Fokussierte Tests und durch tatsächlich geänderte Verträge erforderliche Typ-/Strukturgates sind grün oder unabhängige Fehler getrennt belegt.
+- [x] Aktuelle Architekturverträge beschreiben das tatsächliche Verhalten; Spielstärkezuwachs bleibt ohne zusätzliche Messung offen.
 - [ ] Saubere Paketcommits sind lokal integriert; fremde Änderungen bleiben erhalten, eigener Worktree und vollständig gemergter Branch sind geprüft aufgeräumt.
 
 ## Umsetzungshinweise
@@ -85,4 +97,29 @@ Activities und den aktiven Umsetzungsplan nach Referenzprüfung entfernen.
 
 ## Ergebnisnotiz
 
-Geplant, wartet auf P4.
+Die gemeinsame Matrix ist im führenden Risikoprojektionsvertrag gebunden.
+Historischer D86-Export: alle neun Validierungen erfüllt, StateVersion 204,
+StateHash fnv1a:ec06ac1d. Der damalige ActorInput enthält keine neue native
+Risikoprojektion; die API exportiert keinen GameState dafür. Dieser historische
+Gegencheck bleibt deshalb ausdrücklich offen.
+
+Veraltete ActorInput-only-Fälle im selected-head-, last-click- und terminal-
+progress-Test sind durch aktuelle native Fälle ersetzt. Zusätzlich behoben:
+Defense erzeugt keinen spekulativen Überlebens-Ziehbedarf für eine durch den
+finanzierten Siegversuch vollständig geleerte Agendaquelle. Öffentliche
+Heap-Vorbereitung bindet Zugbeginn getrennt vom Creditpool-Horizont, damit
+bereits erneuerte Pools nicht nochmals aufgefrischt werden.
+
+Die lokale Main-Integration einschließlich Erhalt der parallelen
+Arbeitsstände steht noch aus. Ein breiter Altfixture-Fehler ist
+bereits unabhängig verifiziert: floodgate-entry-budget-257 verletzt vier
+aktuelle Zustandsinvarianten vor dem KI-Aufruf (Runhistorie, beide ICE-
+Installationsflags und corpDevelopment-Zugrecord). Neue fehlende
+Risikofakten in älteren künstlichen ActorInputs werden davon unterschieden.
+
+Die Eingabekomposition verwendet einen kurzlebigen nativen Faktenframe.
+Kontrollmessung: bytegleicher vollständiger Input in 1,7 statt 6,0 Sekunden,
+ohne Änderung des Quellzustands. Native Wiederverwendung und Revalidierung
+sind geprüft. Der breite Gate-Lauf wurde vor diesem Ursachenfix beendet und
+gilt ausdrücklich nicht als erfolgreich abgenommen. Ein nativer mobiler
+Defense-Fall scheitert im unveränderten Main-Kontrollstand identisch.

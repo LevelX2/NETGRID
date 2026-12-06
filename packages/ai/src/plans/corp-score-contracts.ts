@@ -72,7 +72,6 @@ export type CorpScoreProjectSignal = {
     | "corp_last_click_score_install_deferred"
     | "corp_score_awaits_campaign_slot_release"
     | "corp_score_protection_funding_gap"
-    | "corp_near_matchpoint_remote_maturity_required"
     | "corp_last_viable_deckout_matchpoint_install"
     | "corp_engine_certified_mature_remote_score_install"
     | "corp_bounded_staged_score_install"

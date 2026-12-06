@@ -1985,11 +1985,19 @@ function assessCorpScoreProtectionWithPublicHeapBreakers(
   input: CorpScoreProtectionAssessmentInput,
 ): CorpScoreProtectionAssessment {
   const { runnerPublicPreparedBreakers: candidates, ...baseInput } = input;
-  if (input.runnerCreditPoolHorizon !== "next_runner_turn") {
+  const preparationWindow =
+    input.runnerCreditPoolHorizon === "next_runner_turn"
+      ? "next_runner_turn"
+      : "runner_turn_start";
+  if (
+    candidates!.some(
+      (candidate) => candidate.preparationWindow !== preparationWindow,
+    )
+  ) {
     return unknownAssessment(
       input.maximumRunnerAccessSuccessProbability,
       "unsupported_public_staged_breaker",
-      ["publicHeapPreparationRequiresNextRunnerTurn:true"],
+      ["publicHeapPreparationWindowMismatch:true"],
     );
   }
   const base = assessCorpScoreProtection(baseInput);

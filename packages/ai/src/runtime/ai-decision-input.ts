@@ -5,6 +5,7 @@ import {
   quoteCorpRestrictedCreditRoute,
   quoteCorpAgendaInstallRisk,
   quoteCorpActionRisk,
+  withEngineFactFrame,
 } from "@netgrid/engine";
 import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
@@ -123,6 +124,12 @@ export function aiDecisionEventTail(
 }
 
 export function buildAiDecisionInput(
+  ...args: Parameters<typeof buildAiDecisionInputInFrame>
+): AiDecisionInputWithDeckCapabilities {
+  return withEngineFactFrame(() => buildAiDecisionInputInFrame(...args));
+}
+
+function buildAiDecisionInputInFrame(
   state: GameState,
   side: Side,
   options: {

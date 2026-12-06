@@ -341,10 +341,7 @@ export function corpScoreRemainingAdvancementClicks(
 export function corpScoreProjectNeedsProtectionMaturity(
   project: CorpScoreProjectSignal,
 ): boolean {
-  return (
-    project.routeAssessment === "corp_score_horizon_unbounded" ||
-    project.routeAssessment === "corp_near_matchpoint_remote_maturity_required"
-  );
+  return project.routeAssessment === "corp_score_horizon_unbounded";
 }
 
 function corpConditionalScoreCreditReserve(

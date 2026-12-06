@@ -9,7 +9,7 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import { applyAction } from "../apply-action";
-import { getPlayerView, buildPlayerViewProjection } from "../player-view";
+import { getPlayerView } from "../player-view";
 
 /** Mechanical fact composition outside LegalAction enumeration. */
 export function quoteCorpActionRisk(
@@ -53,11 +53,11 @@ export function quoteCorpActionRisk(
     publicEvents: _events,
     ...projectedView
   } = getPlayerView(after, "corp", { publicEventLimit: 0 });
-  // This before frame is used only for identity visibility, never financial
-  // quotes. The after frame above derives its full native LegalActions.
+  // Both frames derive native facts. The decision-local Engine fact frame
+  // can reuse this exact observed state without reusing a changed projection.
   const knownBefore = new Map(
     visibleCards(
-      buildPlayerViewProjection(state, "corp", [], { publicEventLimit: 0 }),
+      getPlayerView(state, "corp", { publicEventLimit: 0 }),
     )
       .filter((card) => card.known)
       .map((card) => [card.instanceId, card.definitionId]),

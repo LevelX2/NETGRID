@@ -155,42 +155,53 @@ it("does not give two paid runs separate copies of the Runner's money or prepara
   });
 });
 
-it("keeps a funded contested score attempt available when holding the only HQ agenda is already exposed", () => {
-  const game = agendaRiskFixture({
-    name: "risk-lines-contested-attempt",
-    credits: 20,
-    agendaCount: 4,
-    corpScoreAgendas: 3,
-    handIceCount: 0,
-    iceDefinitionId: 491,
-    runnerProgramId: 233,
-  });
-  game.installIce();
-  game.perform("end_turn");
-  game.perform("gain_credit", () => true, "runner");
-  game.perform("install_card", () => true, "runner");
-  game.perform("end_turn", () => true, "runner");
-  game.perform("mandatory_draw");
-  game.installIce();
-  const input = game.input();
-  const install = input.legalActions.find(
-    (action) =>
-      action.payload?.placement === "root" && action.payload.serverId === "r1",
-  )!;
-  expect(compareCorpAgendaInstallWindow(input, install, 0)).toMatchObject({
-    knowledge: "known",
-    disposition: "comparable_contested_window",
-    before: { maximumAccessiblePoints: 2 },
-    after: { maximumAccessiblePoints: 2 },
-  });
-  const chosen = game.decide();
-  expect(chosen.action, JSON.stringify(chosen.trace)).toMatchObject({
-    type: "install_card",
-    source: install.source,
-    payload: { placement: "root" },
-  });
-  expect(chosen.trace.selectedPlan?.moduleId).toBe("corp.score_agenda");
-});
+it.each([0, 3])(
+  "keeps a funded contested score attempt available when holding the only HQ agenda is already exposed at %i scored Runner agendas",
+  (runnerScoreAgendas) => {
+    const game = agendaRiskFixture({
+      name: `risk-lines-contested-attempt-${runnerScoreAgendas}`,
+      credits: 20,
+      agendaCount: 4 + runnerScoreAgendas,
+      runnerScoreAgendas,
+      corpScoreAgendas: 3,
+      handIceCount: 0,
+      iceDefinitionId: 491,
+      runnerProgramId: 233,
+    });
+    game.installIce();
+    game.perform("end_turn");
+    game.perform("gain_credit", () => true, "runner");
+    game.perform("install_card", () => true, "runner");
+    game.perform("end_turn", () => true, "runner");
+    game.perform("mandatory_draw");
+    game.installIce();
+    const input = game.input();
+    const install = input.legalActions.find(
+      (action) =>
+        action.payload?.placement === "root" &&
+        action.payload.serverId === "r1",
+    )!;
+    expect(compareCorpAgendaInstallWindow(input, install, 0)).toMatchObject({
+      knowledge: "known",
+      disposition: "comparable_contested_window",
+      before: {
+        maximumAccessiblePoints: 2,
+        terminalAccessPossible: runnerScoreAgendas === 3,
+      },
+      after: {
+        maximumAccessiblePoints: 2,
+        terminalAccessPossible: runnerScoreAgendas === 3,
+      },
+    });
+    const chosen = game.decide();
+    expect(chosen.action, JSON.stringify(chosen.trace)).toMatchObject({
+      type: "install_card",
+      source: install.source,
+      payload: { placement: "root" },
+    });
+    expect(chosen.trace.selectedPlan?.moduleId).toBe("corp.score_agenda");
+  },
+);
 
 it("compares a direct contested install with a bound ICE-and-agenda preparation and completes the safer line", () => {
   const game = agendaRiskFixture({
