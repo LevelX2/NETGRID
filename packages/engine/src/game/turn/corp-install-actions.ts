@@ -23,6 +23,7 @@ import {
   visibleCorpIcePostInstallFortRunQuote,
   visibleCorpIcePostInstallSourceRezBranchesQuote,
 } from "../view/visible-post-rez-run-quote";
+import { withHostedCreditReservePreparation } from "../economy/hosted-credit-reserve-quote";
 import { projectGlobalRootSupportRezAfterInstall } from "../payment/root-support-post-install-rez-quote";
 
 export type CorpInstallServerRef = Pick<CorpServer, "id" | "label">;
@@ -215,37 +216,44 @@ export function buildCorpServerRootInstallAction(
     cardId,
     server.id,
   );
-  return buildLegalAction(
+  return withHostedCreditReservePreparation(
     state,
-    "corp",
-    "install_card",
-    `Karte in ${server.label} installieren`,
-    cardId,
-    [{ clicks: 1, ...(installCost > 0 ? { credits: installCost } : {}) }],
-    {
+    buildLegalAction(
+      state,
+      "corp",
+      "install_card",
+      `Karte in ${server.label} installieren`,
       cardId,
-      serverId: server.id,
-      placement: "root",
-      ...(supportRez ? corpIcePostInstallRezProjectionPayload(supportRez) : {}),
-      ...(options.replacesRootAsset
-        ? { rootReplacement: "asset_to_agenda" }
-        : {}),
-      ...(options.nodeToReplace
-        ? {
-            rootReplacement: "asset_to_asset",
-            replacedRootCardId: options.nodeToReplace,
-            ...(options.replacementPosition !== undefined
-              ? {
-                  replacedRootCardTitle: definitionFor(state, options.nodeToReplace)
-                    .title,
-                  replacedRootCardPosition: options.replacementPosition,
-                }
-              : {}),
-          }
-        : {}),
-      ...(options.replacesRegion ? { regionReplacementWarning: true } : {}),
-      ...corpAgendaInstallScoreHorizonPayload(state, cardId, server.id),
-    },
+      [{ clicks: 1, ...(installCost > 0 ? { credits: installCost } : {}) }],
+      {
+        cardId,
+        serverId: server.id,
+        placement: "root",
+        ...(supportRez
+          ? corpIcePostInstallRezProjectionPayload(supportRez)
+          : {}),
+        ...(options.replacesRootAsset
+          ? { rootReplacement: "asset_to_agenda" }
+          : {}),
+        ...(options.nodeToReplace
+          ? {
+              rootReplacement: "asset_to_asset",
+              replacedRootCardId: options.nodeToReplace,
+              ...(options.replacementPosition !== undefined
+                ? {
+                    replacedRootCardTitle: definitionFor(
+                      state,
+                      options.nodeToReplace,
+                    ).title,
+                    replacedRootCardPosition: options.replacementPosition,
+                  }
+                : {}),
+            }
+          : {}),
+        ...(options.replacesRegion ? { regionReplacementWarning: true } : {}),
+        ...corpAgendaInstallScoreHorizonPayload(state, cardId, server.id),
+      },
+    ),
   );
 }
 

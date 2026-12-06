@@ -260,6 +260,18 @@ export function localizedCardCapabilityActionLabel(
   >,
   locale: AppLocale,
 ): string | null {
+  if (action.payload?.hostedCreditPoolGroupSize !== undefined) {
+    const amount = action.payload.hostedCreditAddAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("hosted_reserve_action_amount_missing");
+    return actionPresentationText(locale, "actionLoadHostedReserve", {
+      amount,
+    });
+  }
   // Granted pre-encounter installs keep the shared host/payment/replace modes.
   if (
     action.type === "install_card" &&

@@ -138,6 +138,7 @@ export type PendingChoiceResolutionHost = {
     resolveRevealRdUntilAgendaStoreInHqChoice: ResolveChoice;
   };
   cardImplementation: {
+    resolveHostedCreditWithdrawal?: ResolveChoice;
     resumePreventableTrashCostContinuation: ResumeChoice;
     resolveCardImplementationAccessPaymentChoice: ResolveChoice;
     resolveCardImplementationAdvancementDistributionChoice: ResolveChoice;

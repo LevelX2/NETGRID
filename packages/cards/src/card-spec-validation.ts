@@ -82,6 +82,7 @@ const ENGINE_KEY_LIST = [
   "advanceable",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
+  "creditLossRecovery",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "damagePreventionSources",

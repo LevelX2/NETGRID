@@ -5,6 +5,7 @@ import {
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
+import { selectedReserveWithdrawal } from "../corp/hosted-credit-withdrawal-choice";
 import { selectedNormalAdvanceChoice } from "../corp/normal-advance-choice";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
@@ -620,6 +621,14 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "corp_start.hosted_credit_withdrawal"
+  )
+    return resolved(
+      selectedReserveWithdrawal(input, action, currentPortfolio),
+      "resident_hosted_reserve_withdrawal",
     );
   if (
     input.side === "corp" &&

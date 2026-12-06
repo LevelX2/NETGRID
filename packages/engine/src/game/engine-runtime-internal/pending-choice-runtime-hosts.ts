@@ -1,3 +1,4 @@
+import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
@@ -64,7 +65,10 @@ import {
   resolveRunStartOtherFortIceMove,
   runStartOtherFortIceMoveOptions,
 } from "../run/run-start-other-fort-ice-move";
-import { recordRunStartIceStrengthWindow, resolveRunStartIceStrength } from "../run/run-start-ice-strength";
+import {
+  recordRunStartIceStrengthWindow,
+  resolveRunStartIceStrength,
+} from "../run/run-start-ice-strength";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
   resumeRunEndCleanupAfterTagPrevention,
@@ -1217,6 +1221,13 @@ export function createPendingChoiceRuntimeHosts(
           ),
       },
       cardImplementation: {
+        resolveHostedCreditWithdrawal: (state, action, playerAction) =>
+          resolveHostedCreditWithdrawal(
+            deps.cardImplementationRuntimeDeps,
+            state,
+            action,
+            deps.selectedChoiceIds(playerAction.selectedChoices),
+          ),
         resumePreventableTrashCostContinuation,
         resolveCardImplementationAccessPaymentChoice,
         resolveCardImplementationAdvancementDistributionChoice:
