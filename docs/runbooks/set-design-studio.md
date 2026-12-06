@@ -1017,6 +1017,17 @@ konkreten Eingängen übergeben werden. Nach ihrer Auflösung entstehen Register
 und Hints neu; die regulären Produktionsprüfungen bleiben erforderlich.
 Eine solche Vorbereitung ist noch keine angenommene Kartenumsetzung.
 
+Kann der gespeicherte Autorenbaum einer vorhandenen Integrationskopie nach
+einer solchen Konfliktauflösung nicht mehr automatisch auf den neuen
+kanonischen Stand fortgeschrieben werden, verlangt
+`PRODUCTION_SOURCE_INTEGRATION_CHANGED` eine neue gebundene Zusammenführung.
+Weitere Textkorrekturen allein erneuern diese Bindung nicht. Die bisherige
+Arbeitskopie samt Quellen- und Autorenhashes bleibt als Referenz erhalten;
+die neue Integrationskopie entsteht aus dem aktuellen Autorenstand und den
+tatsächlichen Hauptquellen. Frühere Auflösungen werden mit diesen Eingängen
+verglichen. Ihre Übernahme ersetzt weder die neue Bindung noch die regulären
+Produktionsprüfungen.
+
 Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
 eine separate, gebundene Integrationsarbeitskopie innerhalb des
 Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
