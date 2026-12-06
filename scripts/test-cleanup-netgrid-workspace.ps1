@@ -1,0 +1,258 @@
+﻿[CmdletBinding()]
+param()
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+$cleanup = Join-Path $PSScriptRoot 'cleanup-netgrid-workspace.ps1'
+$originalTemp = [IO.Path]::GetTempPath()
+$originalLocalApp = $env:LOCALAPPDATA
+$originalTmp = $env:TMP
+$originalTempVariable = $env:TEMP
+$root = Join-Path $originalTemp ('netgrid-workspace-tests-' + [guid]::NewGuid().ToString('N'))
+$links = New-Object 'Collections.Generic.List[string]'
+$passed = 0
+
+function Assert([bool]$Condition, [string]$Message) {
+  if (-not $Condition) { throw "TEST_FAILED: $Message" }
+}
+function Git([string]$Directory, [string[]]$Arguments) {
+  $savedPreference = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = 'Continue'
+    $output = @(& git.exe -c commit.gpgsign=false -C $Directory @Arguments 2>&1)
+    $code = $LASTEXITCODE
+  } finally { $ErrorActionPreference = $savedPreference }
+  if ($code -ne 0) { throw "Fixture-Git: $($output -join ' ')" }
+  return ($output -join "`n")
+}
+function Write-File([string]$Path, [string]$Content = 'fixture') {
+  $null = New-Item -ItemType Directory -Path (Split-Path -Parent $Path) -Force
+  [IO.File]::WriteAllText($Path, $Content, (New-Object Text.UTF8Encoding($false)))
+}
+function Fixture([string]$Name) {
+  $area = Join-Path $root $Name
+  $repository = Join-Path $area 'repository with spaces'
+  $null = New-Item -ItemType Directory -Path $repository -Force
+  $null = Git $repository @('init', '-b', 'main')
+  $null = Git $repository @('config', 'user.name', 'NETGRID Workspace Test')
+  $null = Git $repository @('config', 'user.email', 'workspace@example.invalid')
+  Write-File (Join-Path $repository '.gitignore') "tmp*/`noutput/`nnode_modules/`ndist/`ncoverage/`n*.sqlite*`n*.tsbuildinfo`n.env*`ndocs/Berichte/`ndata/local/`n"
+  Write-File (Join-Path $repository 'source.txt') 'original source'
+  $null = Git $repository @('add', '.')
+  $null = Git $repository @('commit', '-m', 'fixture')
+  return [pscustomobject]@{ repository = $repository; plan = Join-Path $area 'inventory/plan.json'; worktree = Join-Path $area 'completed worktree' }
+}
+function Scan($Fixture) { return & $cleanup -RepositoryRoot $Fixture.repository -PlanPath $Fixture.plan -MinimumAgeDays 0 -PassThru }
+function Run($Fixture, [string[]]$Ids, [switch]$WhatIf, [switch]$ReviewConfirmed, [switch]$AllReady) {
+  $arguments = @{ RepositoryRoot = $Fixture.repository; PlanPath = $Fixture.plan; Execute = $true; PassThru = $true }
+  if ($AllReady) { $arguments.AllReady = $true } else { $arguments.Id = $Ids }
+  if ($WhatIf) { $arguments.WhatIf = $true }
+  if ($ReviewConfirmed) { $arguments.ReviewConfirmed = $true }
+  return & $cleanup @arguments
+}
+function Entry($Inventory, [string]$Path) { return @($Inventory.entries | Where-Object target -eq $Path)[0] }
+function Throws([scriptblock]$Action, [string]$Pattern) {
+  $message = $null
+  try { & $Action | Out-Null } catch { $message = $_.Exception.Message }
+  Assert ($null -ne $message -and $message -like "*$Pattern*") "Erwartete Diagnose: $Pattern; tatsächlich: $message"
+}
+function Pass([string]$Message) { $script:passed++; Write-Host "OK $script:passed - $Message" }
+
+try {
+  $env:TEMP = Join-Path $root 'system-temp'
+  $env:TMP = $env:TEMP
+  $env:LOCALAPPDATA = Join-Path $root 'local-app'
+  $null = New-Item -ItemType Directory -Path $env:TEMP,$env:LOCALAPPDATA -Force
+
+  $f = Fixture 'preview'
+  $build = Join-Path $f.repository 'dist/chunk.js'
+  $temporary = Join-Path $f.repository 'tmp/notizen.txt'
+  Write-File $build 'compiled output'
+  Write-File $temporary 'Notizen mit Umlauten: Grüße'
+  $scan = Scan $f
+  Assert ((Test-Path -LiteralPath $build) -and (Test-Path -LiteralPath $temporary)) 'Vorschau verändert keine Kandidaten.'
+  Assert ((Test-Path -LiteralPath $f.plan) -and (Test-Path -LiteralPath ([IO.Path]::ChangeExtension($f.plan, '.csv')))) 'Prüfliste und Übersicht existieren.'
+  $buildEntry = Entry $scan (Split-Path -Parent $build)
+  $tempEntry = Entry $scan $temporary
+  Assert ($buildEntry.status -eq 'ready' -and $tempEntry.status -eq 'review') 'Generierte und unklare Inhalte bleiben unterscheidbar.'
+  $null = Run $f @($buildEntry.id) -WhatIf
+  Assert (Test-Path -LiteralPath $build) 'WhatIf löscht nichts.'
+  Throws { Run $f @($tempEntry.id) } 'REVIEW_REQUIRED'
+  $null = Run $f @() -AllReady
+  Assert (-not (Test-Path -LiteralPath $build)) 'Nur regenerierbare Dateien werden mit AllReady gelöscht.'
+  Assert (Test-Path -LiteralPath $temporary) 'AllReady umfasst keine ungeprüften Notizen.'
+  $null = Run $f @($tempEntry.id) -ReviewConfirmed
+  Assert (-not (Test-Path -LiteralPath $temporary)) 'Explizit geprüfte Notizen sind gezielt löschbar.'
+  Pass 'Vorschau, CSV, WhatIf, Einzelauswahl und Inhaltsbestätigung'
+
+  $f = Fixture 'changed and protected'
+  $build = Join-Path $f.repository 'dist/chunk.js'
+  Write-File $build 'compiled output'
+  Write-File (Join-Path $f.repository 'tmp/match.sqlite') 'private database'
+  Write-File (Join-Path $f.repository 'tmp/work.patch') 'uncommitted source backup'
+  Write-File (Join-Path $f.repository 'tmp/registry-backup/data.json') 'evidence'
+  $scan = Scan $f
+  $entry = Entry $scan (Split-Path -Parent $build)
+  Write-File $build 'changed source after scan'
+  $result = Run $f @($entry.id)
+  Assert ($result.results[0].status -eq 'skipped' -and (Test-Path -LiteralPath $build)) 'Geänderte Inhalte bleiben erhalten.'
+  Assert (@($scan.entries | Where-Object { $_.target -like '*tmp*' -and $_.status -eq 'blocked' }).Count -eq 3) 'Datenbank, Patch und Registry-Sicherung sind geschützt.'
+  Pass 'Inhaltsbindung und Schutz privater beziehungsweise ungesicherter Daten'
+
+  $f = Fixture 'age and tracked'
+  Write-File (Join-Path $f.repository 'dist/chunk.js') 'fresh'
+  Write-File (Join-Path $f.repository 'tmp/retained.txt') 'tracked source'
+  $null = Git $f.repository @('add', '-f', 'tmp/retained.txt')
+  $null = Git $f.repository @('commit', '-m', 'retained source')
+  $scan = & $cleanup -RepositoryRoot $f.repository -PlanPath $f.plan -PassThru
+  Assert ((Entry $scan (Join-Path $f.repository 'dist')).status -eq 'blocked') 'Neue Dateien bleiben beim Standardalter erhalten.'
+  Assert (@($scan.entries | Where-Object target -eq (Join-Path $f.repository 'tmp/retained.txt')).Count -eq 0) 'Versionierte Quellen werden nicht zu Löschkandidaten.'
+  Pass 'Standardwartezeit und versionierte Quellen'
+
+  $f = Fixture 'live process'
+  $processScript = Join-Path $f.repository 'dist/hold.ps1'
+  Write-File $processScript 'Start-Sleep -Seconds 45'
+  $ownProcess = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $processScript + '"')) -WindowStyle Hidden -PassThru
+  try {
+    $scan = Scan $f
+    Assert ((Entry $scan (Split-Path -Parent $processScript)).reason -like '*Prozess*') 'Laufender Prozess schützt Buildpfade des Arbeitsbereichs.'
+  } finally { if (-not $ownProcess.HasExited) { Stop-Process -Id $ownProcess.Id -Force } }
+  Pass 'Laufende Prozesse'
+
+  $f = Fixture 'active references'
+  $temporary = Join-Path $f.repository 'tmp/used.txt'
+  Write-File $temporary 'used data'
+  Write-File (Join-Path $f.repository 'new-consumer.txt') 'current consumer: tmp/used.txt'
+  $scan = Scan $f
+  Assert ((Entry $scan $temporary).status -eq 'blocked') 'Auch neue, noch unversionierte Consumer verhindern Löschung.'
+  Pass 'Referenzen aus aktueller und neuer Arbeit'
+
+  $f = Fixture 'links and nested git'
+  $outside = Join-Path $root 'external target'
+  Write-File (Join-Path $outside 'keep.txt') 'must survive'
+  $link = Join-Path $f.repository 'tmp/junction'
+  $null = New-Item -ItemType Directory -Path (Split-Path -Parent $link) -Force
+  $null = New-Item -ItemType Junction -Path $link -Target $outside
+  $links.Add($link)
+  Write-File (Join-Path $f.repository 'tmp/nested/.git') 'gitdir: something'
+  $scan = Scan $f
+  Assert ((Entry $scan $link).status -eq 'blocked') 'Junction wird nicht durchlaufen.'
+  Assert ((Entry $scan (Join-Path $f.repository 'tmp/nested')).status -eq 'blocked') 'Verschachtelter Checkout bleibt erhalten.'
+  Assert (Test-Path -LiteralPath (Join-Path $outside 'keep.txt')) 'Verknüpftes Ziel bleibt unangetastet.'
+  Pass 'Reparse-Points und versteckte Git-Arbeitsbereiche'
+
+  $f = Fixture 'plan boundaries'
+  $outside = Join-Path $root 'not-a-candidate.txt'
+  Write-File $outside 'must survive'
+  $temporary = Join-Path $f.repository 'tmp/scratch.txt'
+  Write-File $temporary 'scratch'
+  $scan = Scan $f
+  $entry = Entry $scan $temporary
+  $entry.target = $outside
+  Write-File $f.plan ($scan | ConvertTo-Json -Depth 10)
+  $result = Run $f @($entry.id) -ReviewConfirmed
+  Assert ($result.results[0].status -eq 'skipped' -and (Test-Path -LiteralPath $outside)) 'Ein bearbeiteter Plan kann keine beliebigen Pfade freigeben.'
+  Throws { Run $f @('unknown-id') } 'UNKNOWN_ID'
+  Pass 'Planmanipulation und unbekannte IDs'
+
+  $f = Fixture 'worktrees'
+  $null = Git $f.repository @('worktree', 'add', '-b', 'codex/finished', $f.worktree)
+  $scan = Scan $f
+  $entry = Entry $scan $f.worktree
+  Assert ($entry.status -eq 'ready') "Sauber integrierter Worktree ist einzeln auswählbar: $($entry.reason)"
+  $null = Run $f @() -AllReady
+  Assert (Test-Path -LiteralPath $f.worktree) 'AllReady löscht keine Worktrees.'
+  Write-File (Join-Path $f.worktree 'source.txt') 'unfinished changes'
+  $result = Run $f @($entry.id)
+  Assert ($result.results[0].status -eq 'skipped' -and (Test-Path -LiteralPath $f.worktree)) 'Nachträglich begonnene Arbeit schützt den Worktree.'
+  Pass 'Worktree-Einzelauswahl und neue uncommittete Arbeit'
+
+  $f = Fixture 'worktree protected local data'
+  $null = Git $f.repository @('worktree', 'add', '-b', 'codex/local-data', $f.worktree)
+  Write-File (Join-Path $f.worktree 'docs/Berichte/pairing.md') '40 Spiele'
+  $scan = Scan $f
+  Assert ((Entry $scan $f.worktree).status -eq 'blocked') 'Berichte verhindern pauschales Entfernen eines Worktrees.'
+  Throws { Run $f @((Entry $scan $f.worktree).id) -ReviewConfirmed } 'PROTECTED'
+  Pass 'Lokale Berichte und Nachweise schützen den gesamten Worktree'
+
+  $f = Fixture 'unmerged and nested worktrees'
+  $null = Git $f.repository @('worktree', 'add', '-b', 'codex/unmerged', $f.worktree)
+  Write-File (Join-Path $f.worktree 'source.txt') 'unmerged commit'
+  $null = Git $f.worktree @('add', '.')
+  $null = Git $f.worktree @('commit', '-m', 'unmerged work')
+  $scan = Scan $f
+  Assert ((Entry $scan $f.worktree).status -eq 'blocked') 'Nicht integrierter Commit bleibt erhalten.'
+  $nested = Join-Path $f.worktree 'tmp/nested worktree'
+  $null = Git $f.repository @('worktree', 'add', '-b', 'codex/nested', $nested, 'main')
+  $scan = Scan $f
+  Assert ((Entry $scan $f.worktree).reason -like '*verschachtelte*') 'Verschachtelte Worktrees verhindern Elternlöschung.'
+  $null = Git $f.repository @('worktree', 'lock', $nested)
+  $scan = Scan $f
+  Assert ((Entry $scan $nested).status -eq 'blocked') 'Git-Lock bleibt verbindlich.'
+  Pass 'Unintegrierte, verschachtelte und gesperrte Worktrees'
+
+  $f = Fixture 'shared modules'
+  $null = Git $f.repository @('worktree', 'add', '-b', 'codex/shared', $f.worktree)
+  Write-File (Join-Path $f.worktree 'node_modules/shared.txt') 'dependency'
+  $link = Join-Path $f.repository 'node_modules'
+  $null = New-Item -ItemType Junction -Path $link -Target (Join-Path $f.worktree 'node_modules')
+  $links.Add($link)
+  $scan = Scan $f
+  Assert ((Entry $scan $f.worktree).reason -like '*Geteilte Abhängigkeit*') 'Eingehende Abhängigkeitslinks verhindern Worktree-Löschung.'
+  Pass 'Geteilte Abhängigkeiten'
+
+  $f = Fixture 'worktree removal'
+  $null = Git $f.repository @('worktree', 'add', '-b', 'codex/removable', $f.worktree)
+  $scan = Scan $f
+  $null = Run $f @((Entry $scan $f.worktree).id)
+  Assert (-not (Test-Path -LiteralPath $f.worktree)) 'Git entfernt den geprüften Worktree tatsächlich.'
+  Assert ((Git $f.repository @('branch', '--list', 'codex/removable')) -like '*codex/removable*') 'Der Branch bleibt erhalten.'
+  Pass 'Echte Worktree-Entfernung ausschließlich über Git'
+
+  $f = Fixture 'worktree outgoing link'
+  $null = Git $f.repository @('worktree', 'add', '-b', 'codex/external-modules', $f.worktree)
+  $outsideModules = Join-Path $root 'external modules'
+  Write-File (Join-Path $outsideModules 'keep.txt') 'external dependencies survive'
+  $link = Join-Path $f.worktree 'node_modules'
+  $null = New-Item -ItemType Junction -Path $link -Target $outsideModules
+  $links.Add($link)
+  Write-File (Join-Path $f.worktree 'dist/chunk.js') 'generated output'
+  $scan = Scan $f
+  $result = Run $f @((Entry $scan $f.worktree).id, (Entry $scan (Join-Path $f.worktree 'dist')).id)
+  $worktreeResult = @($result.results | Where-Object kind -eq 'worktree')[0]
+  Assert ($worktreeResult.status -in @('removed','removed_with_remainders')) 'Die Git-Entfernung meldet ihren tatsächlichen Ausgang.'
+  Assert (-not (Git $f.repository @('worktree','list','--porcelain')).Contains($f.worktree.Replace('\','/'))) 'Git hat den Worktree abgemeldet.'
+  if ($worktreeResult.status -eq 'removed_with_remainders') { Assert (Test-Path -LiteralPath $f.worktree) 'Gemeldete Reste sind vorhanden und werden nicht pauschal gelöscht.' }
+  Assert (Test-Path -LiteralPath (Join-Path $outsideModules 'keep.txt')) 'Git entfernt einen ausgehenden Junction-Link ohne dessen Ziel.'
+  Assert (@($result.results | Where-Object status -eq 'covered').Count -eq 1) 'Überschneidende Buildzeile ist durch den Worktree abgedeckt.'
+  Pass 'Externe Junction-Ziele, Git-Verzeichnisreste und überschneidende Auswahl'
+
+  $f = Fixture 'external temp'
+  $temp = Join-Path $env:TEMP 'netgrid-test-residue/note.txt'
+  $unknown = Join-Path $env:TEMP 'another-project/note.txt'
+  $local = Join-Path $env:LOCALAPPDATA 'NETGRID/tmp/old-analysis/note.txt'
+  Write-File $temp 'NETGRID scratch'
+  Write-File $unknown 'other project'
+  Write-File $local 'local scratch'
+  $scan = Scan $f
+  $entry = Entry $scan (Split-Path -Parent $temp)
+  Assert ($entry.status -eq 'review') 'NETGRID-System-TEMP wird aufgelistet.'
+  Assert ((Entry $scan (Split-Path -Parent $local)).status -eq 'review') 'Lokaler NETGRID-TEMP wird aufgelistet.'
+  Assert (@($scan.entries | Where-Object target -like '*another-project*').Count -eq 0) 'Andere Projekte sind außerhalb des Inventars.'
+  $null = Run $f @($entry.id) -ReviewConfirmed
+  Assert (-not (Test-Path -LiteralPath $temp) -and (Test-Path -LiteralPath $unknown)) 'Nur ausgewähltes NETGRID-TEMP wird gelöscht.'
+  Pass 'System-TEMP und lokale NETGRID-Arbeitsdateien'
+
+  Write-Host "NETGRID-Workspace-Cleanup: $passed Prüfgruppen bestanden. Echte Projektdaten wurden nicht verändert."
+} finally {
+  $env:TEMP = $originalTempVariable
+  $env:TMP = $originalTmp
+  $env:LOCALAPPDATA = $originalLocalApp
+  $absolute = [IO.Path]::GetFullPath($root).TrimEnd([char[]]'\/')
+  $parent = [IO.Path]::GetFullPath($originalTemp).TrimEnd([char[]]'\/')
+  if ((Split-Path -Parent $absolute) -ne $parent -or (Split-Path -Leaf $absolute) -notlike 'netgrid-workspace-tests-*') { throw 'Unsicherer Fixture-Cleanup-Pfad.' }
+  foreach ($link in $links) {
+    if (-not $link.StartsWith($absolute + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unsicherer Fixture-Link.' }
+    if (Test-Path -LiteralPath $link) { [IO.Directory]::Delete($link) }
+  }
+  if (Test-Path -LiteralPath $absolute) { Remove-Item -LiteralPath $absolute -Recurse -Force }
+}

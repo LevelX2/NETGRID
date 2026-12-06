@@ -238,17 +238,20 @@ describe("action economy projection", () => {
   });
 
   it("does not certify a basic draw when the supplied Engine projection contradicts itself", () => {
-    const projection = project(legalAction("invalid-draw", "draw_card", {
-      side: "runner",
-      source: "basic_action",
-      payload: {
-        runnerDrawProjectionSchemaVersion: RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
-        projectedGrossDrawCount: 2,
-        projectedPostDrawDispositionCount: 1,
-        projectedNetHandDelta: 2,
-        visibleDrawTaxSourceCount: 0,
-      },
-    }));
+    const projection = project(
+      legalAction("invalid-draw", "draw_card", {
+        side: "runner",
+        source: "basic_action",
+        payload: {
+          runnerDrawProjectionSchemaVersion:
+            RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
+          projectedGrossDrawCount: 2,
+          projectedPostDrawDispositionCount: 1,
+          projectedNetHandDelta: 2,
+          visibleDrawTaxSourceCount: 0,
+        },
+      }),
+    );
     expect(projection).toMatchObject({
       reliability: "unknown",
       confidence: "none",
@@ -617,8 +620,7 @@ function corporateShuffleAction(complete: boolean): LegalAction {
         CORP_ZONE_TRANSITION_PROJECTION_SCHEMA_VERSION,
       corpZoneTransitionProjectionComplete: complete,
       corpZoneTransitionProjectionSourceCardInstanceId: "shuffle-card",
-      corpZoneTransitionProjectionSourceDefinitionId:
-        21,
+      corpZoneTransitionProjectionSourceDefinitionId: 21,
       corpZoneTransitionProjectionStateVersion: 1,
       corpZoneTransitionProjectionTimingPoint: "corp_action.main",
       corpZoneTransitionProjectionActionId: "corp-shuffle",
@@ -637,6 +639,7 @@ function corporateShuffleAction(complete: boolean): LegalAction {
       corpZoneTransitionProjectionNetRdConsumption: 4,
       corpZoneTransitionProjectionVisibleDrawReplacementSourceCount: 0,
       corpZoneTransitionProjectionMandatoryBaseDrawCountAfter: 1,
+      corpZoneTransitionProjectionMandatoryGrossDrawCountAfter: 1,
       corpZoneTransitionProjectionMandatoryVirusDrawCountAfter: 0,
     },
   });
@@ -686,6 +689,7 @@ function zoneTransitionAction(params: {
       ),
       corpZoneTransitionProjectionVisibleDrawReplacementSourceCount: 0,
       corpZoneTransitionProjectionMandatoryBaseDrawCountAfter: 1,
+      corpZoneTransitionProjectionMandatoryGrossDrawCountAfter: 1,
       corpZoneTransitionProjectionMandatoryVirusDrawCountAfter: 0,
     },
   });
