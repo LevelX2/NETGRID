@@ -4,6 +4,7 @@ import {
   readFileSync,
   writeFileSync,
   mkdirSync,
+  mkdtempSync,
   renameSync,
   unlinkSync,
 } from "node:fs";
@@ -209,6 +210,98 @@ function save(production: CardProduction, context: SourceIntegrationContext) {
   renameSync(file + ".tmp", file);
 }
 
+/** Git-based gates must enumerate this copy, including new card sources.
+ * Its private index and refs never change the user's repository. Tests that
+ * create their own repositories inherit no overriding Git environment. */
+export async function prepareIntegrationRepository(
+  production: CardProduction,
+  context: SourceIntegrationContext,
+  verifiedTree?: string,
+): Promise<void> {
+  const workspace = candidatePath(production);
+  const destination = path.join(workspace, ".git");
+  const creating = !existsSync(destination);
+  const staging = creating
+    ? mkdtempSync(
+        path.join(path.dirname(production.workspace), "verification-git-"),
+      )
+    : destination;
+  const repository = production.sourceRepository;
+  ensure(
+    path.dirname(path.resolve(staging)) ===
+      path.resolve(creating ? path.dirname(production.workspace) : workspace),
+    "PRODUCTION_CLEANUP_PATH",
+    "Private Git-Metadaten liegen außerhalb des Produktionsauftrags.",
+    409,
+  );
+  try {
+    if (creating) await git(repository, ["init", "--bare", "--quiet", staging]);
+    else
+      ensure(
+        path.resolve(
+          (await git(workspace, ["rev-parse", "--show-toplevel"])).trim(),
+        ) === path.resolve(workspace),
+        "PRODUCTION_SOURCE_INTEGRATION_GIT_INVALID",
+        "Die Git-Metadaten der Prüfkopie verweisen auf eine andere Arbeitskopie.",
+        409,
+      );
+    const common = path.resolve(
+      repository,
+      (await git(repository, ["rev-parse", "--git-common-dir"])).trim(),
+    );
+    mkdirSync(path.join(staging, "objects/info"), { recursive: true });
+    writeFileSync(
+      path.join(staging, "objects/info/alternates"),
+      path.join(common, "objects").replaceAll("\\", "/") + "\n",
+    );
+    const argumentsForCopy = ["--git-dir", staging, "--work-tree", workspace];
+    await git(repository, [
+      ...argumentsForCopy,
+      "config",
+      "core.bare",
+      "false",
+    ]);
+    await git(repository, [
+      ...argumentsForCopy,
+      "config",
+      "core.worktree",
+      workspace,
+    ]);
+    await git(repository, [
+      ...argumentsForCopy,
+      "config",
+      "core.longpaths",
+      "true",
+    ]);
+    const base = (
+      await git(repository, [
+        "-c",
+        "user.name=NETGRID integration",
+        "-c",
+        "user.email=integration@netgrid.invalid",
+        ...argumentsForCopy,
+        "commit-tree",
+        context.sourceTree,
+        "-p",
+        context.sourceHead,
+        "-m",
+        "Private integration verification basis",
+      ])
+    ).trim();
+    await git(repository, [...argumentsForCopy, "update-ref", "HEAD", base]);
+    await git(repository, [
+      ...argumentsForCopy,
+      "read-tree",
+      verifiedTree ?? context.sourceTree,
+    ]);
+    if (!verifiedTree)
+      await git(repository, [...argumentsForCopy, "add", "--all"]);
+    if (creating) renameSync(staging, destination);
+  } finally {
+    if (creating && existsSync(staging)) await rm(staging, { recursive: true });
+  }
+}
+
 /** Merge only authored sources; generated registries are derived from the
  * combined sources. A real conflict remains in a private candidate, never in
  * the main checkout. A new bound attempt receives that candidate explicitly. */
@@ -325,6 +418,7 @@ export async function prepareWorkingIntegration(
       const changed = (
         await git(repository, [
           "diff",
+          "--no-renames",
           "--name-only",
           "-z",
           previous.sourceTree,
@@ -492,6 +586,7 @@ export async function prepareWorkingIntegration(
         readFileSync(path.join(workspace, file), "utf8"),
       ),
   );
+  await prepareIntegrationRepository(production, context);
   dependencies.prepare(candidate);
   ensure(
     unresolved.length === 0,
@@ -566,6 +661,7 @@ export async function prepareWorkingIntegration(
     verifiedTree: tree,
     resolvedFiles: context.conflictFiles,
   };
+  await prepareIntegrationRepository(production, context, tree);
   if (validate) {
     await validate(candidate, proof);
     ensure(
