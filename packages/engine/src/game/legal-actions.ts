@@ -1,4 +1,5 @@
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
+import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
 import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
 import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
 import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
@@ -452,6 +453,8 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const drawTax = runnerDrawTaxQuote(host.state, action);
+    if (drawTax) action.runnerDrawTaxQuote = drawTax;
     const accessRecovery = quoteCorpAccessRecovery(host.state, action);
     if (accessRecovery) action.corpAccessRecoveryQuote = accessRecovery;
     const postPassDerez = visibleRunnerPostPassDerezQuote(

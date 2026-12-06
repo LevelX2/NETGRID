@@ -60,6 +60,9 @@ function projectPublicBreakerStrength(
   return {
     ...card,
     strength,
+    ...(card.conditionalEncounterStrength !== undefined
+      ? { conditionalEncounterStrength: 0 }
+      : {}),
     ...(random?.status === "resolved"
       ? {
           randomRunStrengthState: {

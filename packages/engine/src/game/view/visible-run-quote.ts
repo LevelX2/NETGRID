@@ -1,4 +1,5 @@
 import type { RunEncounterStrengthEffect } from "@netgrid/shared";
+import { conditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
@@ -61,10 +62,14 @@ export function visibleEffectiveIceRunQuote(
     publicEncounterTemporaryTraceCreditsForIce(state, iceId);
   const conditionalEncounterEffects =
     visibleConditionalEncounterEffects(definitionId);
+  const conditionalStrength = conditionalIcebreakerStrengthQuote(state, iceId);
 
   return {
     iceInstanceId: visibleIce.instanceId,
     iceDefinitionId: definitionId,
+    ...(conditionalStrength
+      ? { conditionalIcebreakerStrength: conditionalStrength }
+      : {}),
     ...(runnerIceStrengthReductionsIgnored(state, iceId)
       ? { runnerStrengthReductionsIgnored: true as const }
       : {}),

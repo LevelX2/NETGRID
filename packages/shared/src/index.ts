@@ -1,4 +1,6 @@
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+export type { ConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
+export type { RunnerDrawTaxQuote } from "./runner-draw-tax-quote";
 import type { RunnerRunActionQuote } from "./runner-run-action-quote";
 export type { RunnerRunActionQuote } from "./runner-run-action-quote";
 import type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
@@ -2600,12 +2602,7 @@ export type TagAvoidanceDrawFrame = {
   parentTagContinuation?: PendingAddTagContinuation;
 };
 
-export type CorpDrawContinuation =
-  | {
-      kind: "corp_hand_archive";
-      sourceCardId: CardInstanceId;
-      sourceDefinitionId: CardDefinitionId;
-    }
+export type CardEffectDrawContinuation =
   | {
       kind: "card_effect_on_play";
       sourceCardId: CardInstanceId;
@@ -2613,6 +2610,7 @@ export type CorpDrawContinuation =
       drawEffectIndex: number;
       nextEffectIndex: number;
       creditGainOrdinal: number;
+      originalActionPayload: LegalActionPayload;
     }
   | {
       kind: "card_effect_activated";
@@ -2623,6 +2621,14 @@ export type CorpDrawContinuation =
       nextEffectIndex: number;
       creditGainOrdinal: number;
       originalActionPayload: LegalActionPayload;
+    };
+
+export type CorpDrawContinuation =
+  | CardEffectDrawContinuation
+  | {
+      kind: "corp_hand_archive";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
     }
   | {
       kind: "corporate_shuffle_hq_to_rd";
@@ -3114,6 +3120,8 @@ export type GameState = {
     >;
   };
   pendingCorpDraw?: CorpDrawTransaction;
+  /** Ordered card effects resume only after the actual Runner draw and its choices. */
+  pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
   runnerDrawSequence?: RunnerDrawSequence;
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
@@ -3392,6 +3400,7 @@ export type RunnerProgramSwapQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
   normalAdvanceOutcomes?: Array<{
     sourceDefinitionId: CardDefinitionId;
     status: "paid" | "declined";
@@ -4221,6 +4230,7 @@ export type IceEncounterGeometry =
   | { kind: "temporary" };
 
 export type VisibleEffectiveIceRunQuote = {
+  conditionalIcebreakerStrength?: import("./conditional-icebreaker-strength-quote").ConditionalIcebreakerStrengthQuote;
   /** Exact current-encounter rule, never carried into a later encounter. */
   runnerStrengthReductionsIgnored?: true;
   iceInstanceId: CardInstanceId;
@@ -5346,6 +5356,9 @@ export type VisibleCard = {
    * it differs from strength; absence means unchanged strength. Retains hosted,
    * counter, turn and run modifiers; known installed Runner programs only. */
   strengthAfterEncounter?: number;
+  /** Current conditional encounter contribution, included in strength.
+   * Explicit zero when the public rig contains a conditional strength source. */
+  conditionalEncounterStrength?: number;
   /** Explicit run-scoped state for breakers with a run-start random strength. */
   randomRunStrengthState?: VisibleRunStartRandomStrengthState;
   agendaPoints?: number;

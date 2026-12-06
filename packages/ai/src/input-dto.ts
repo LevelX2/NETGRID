@@ -1,4 +1,6 @@
 import type { RunnerRunContinuationBoard } from "@netgrid/shared";
+import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
+import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
@@ -961,6 +963,18 @@ function sanitizePlayerView(
   publicEvents: PublicGameEvent[],
   startFailureQuote?: VisibleTraceStartFailureQuote,
 ): PlayerView {
+  const conditionalRig =
+    view.side === "runner" ? view.own.rig : view.opponent.rig;
+  for (const ice of [
+    ...view.servers.flatMap((s) => s.ice),
+    ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
+  ]) {
+    const q = ice.effectiveRunQuote?.conditionalIcebreakerStrength;
+    if (!q) continue;
+    if (!conditionalRig || q.stateVersion !== view.stateVersion)
+      throw Error("conditional_icebreaker_strength_quote_frame_invalid");
+    conditionalBreakerStrengthsForIce(ice, conditionalRig);
+  }
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
@@ -2182,6 +2196,18 @@ function sanitizeVisibleCardWithOptions(
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
     ...(card.known && card.strengthAfterEncounter !== undefined
       ? { strengthAfterEncounter: card.strengthAfterEncounter }
+      : {}),
+    ...(card.known && card.conditionalEncounterStrength !== undefined
+      ? (() => {
+          if (
+            !Number.isSafeInteger(card.conditionalEncounterStrength) ||
+            card.strength === undefined
+          )
+            throw Error("invalid_current_conditional_breaker_strength");
+          return {
+            conditionalEncounterStrength: card.conditionalEncounterStrength,
+          };
+        })()
       : {}),
     ...(card.selectedSubtype !== undefined
       ? { selectedSubtype: card.selectedSubtype }
@@ -4241,6 +4267,7 @@ function sanitizeRunnerRunContinuationBoard(
 }
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const drawTax = validateRunnerDrawTaxQuote(action);
   const postPassDerez = validatePostPassDerezQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
@@ -4334,6 +4361,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
         }
       : {}),
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
+    ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
       : {}),

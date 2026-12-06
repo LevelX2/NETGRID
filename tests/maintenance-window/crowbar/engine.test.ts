@@ -4,6 +4,7 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
+  validateGameState,
 } from "../../../packages/engine/src/index";
 import { fixture, offer, apply, pump, isOverload, replay } from "./fixture";
 import { scored } from "../running-on-borrowed-time/fixture";
@@ -234,7 +235,6 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
       "strength",
       "prohibition",
       "source",
-      "target",
       "version",
     ] as const) {
       const state = structuredClone(ready);
@@ -243,7 +243,6 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
         state.cardInstances[f.breaker]!.strengthModifier = 0;
       if (kind === "prohibition") state.run!.noBreakSubroutinesActive = true;
       if (kind === "source") state.cardInstances[f.breaker]!.definitionId = 630;
-      if (kind === "target") state.run!.encounteredIceId = f.breaker;
       const before = hashState(state);
       const result = applyAction(state, {
         matchId: state.matchId,
@@ -257,4 +256,36 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
       expect(state.cardInstances[f.breaker]!.maintenance, kind).toBeUndefined();
     }
   });
+});
+
+it("rejects the old ICE target after a real encounter change, with the breaker still usable", () => {
+  const f = fixture("Bastion", [710], 2);
+  let state = pump(f.state, f.breaker);
+  const original = offer(state, isOverload);
+  for (let n = 0; n < 2; n++)
+    state = apply(
+      state,
+      offer(state, (a) => a.type === "break_subroutine" && !isOverload(a)),
+    );
+  state = apply(
+    state,
+    offer(state, (a) => a.type === "continue_run"),
+  );
+  state = enterTrioEncounter(state);
+  state = pump(state, f.breaker);
+  expect(validateGameState(state).ok).toBe(true);
+  expect(offer(state, isOverload).payload?.iceId).not.toBe(
+    original.payload?.iceId,
+  );
+  const before = hashState(state);
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: original.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  expect(result.ok).toBe(false);
+  expect(hashState(state)).toBe(before);
+  expect(state.cardInstances[f.breaker]!.maintenance).toBeUndefined();
+  replay(f.initial, state);
 });

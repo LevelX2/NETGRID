@@ -75,6 +75,16 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 - Timeout- oder ungültige Entscheidungen müssen sicher und sichtbar
   fail-closed behandelt werden; ein generischer Verhaltensfallback darf keine
   fehlende Plan- oder Domainlogik kaschieren.
+- Zielabhängige Stärke stammt pro bekanntem ICE aus gebundenen Engine-Fakten.
+  Begegnungsboni werden an der Grenze entfernt und am nächsten Ziel neu
+  übernommen; unabhängige dauernde Beiträge bleiben erhalten. Runner-Pfad und
+  Corp-Schutzbewertung verwenden dieselben Fakten. Native Gegenfälle prüfen
+  beide Übergangsrichtungen und den tatsächlichen Run-Window-Kopf.
+- Gemischte Geld-/Ziehaktionen übernehmen die geordnete Engine-Ressourcenquote
+  nach echten Kosten. Späterer Gewinn finanziert keine frühere Ziehsteuer.
+  Coverage und Survival teilen diese Fakten; explizit unbekannte Folgen
+  begründen keinen sicheren Kopf. Eine aktuelle Quote gilt nicht für ein
+  hypothetisch verändertes Guthaben oder Rig.
 
 - Bei installierten Quellen mit späterer Reaktion den nativen Vorbereitungskopf
   vor Installation sowie Rezzen und gegebenenfalls Reparatur prüfen. Typisierte

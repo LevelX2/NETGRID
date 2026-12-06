@@ -221,6 +221,23 @@ die Ausführung. Aktivierung und zulässige Vorbereitung konsumieren diese
 Fakten gemeinsam; der Nachweis endet erst nach dem tatsächlichen Draw und
 der betroffenen Frist. Private Deckinhalte gehören nicht in diese Quotes.
 
+Gemischte Ressourcen-/Ziehfolgen teilen die tatsächlichen Zahlungs- und
+Creditgewinnowner mit ihrer geordneten Engine-Quote. Nur vor dem jeweiligen
+Draw bereits verfügbare Mittel finanzieren dessen Steuer. Nicht modellierte
+Antworten bleiben ausdrücklich unbekannt. Die Quote gilt für die gebundene
+Aktion im aktuellen Zustand, nicht für ein später verändertes Rig oder
+Guthaben. Event und aktivierte Fähigkeit verwenden denselben Faktenproducer.
+Öffnet ein Draw ein verschachteltes Fenster, hält jeder Interpreteraufrufer
+an und setzt nach dessen Auflösung genau einmal mit den ursprünglichen
+Parametern und ohne erneute Kosten fort.
+
+Zielabhängige Begegnungsbeiträge werden über die gemeinsame Engine-Ableitung
+für jedes bekannte ICE quotiert. Die Begegnungsgrenze entfernt den alten
+Beitrag und Pumpwerte, behält unabhängige Host-, Counter-, Zug- und Runwerte
+und bindet am nächsten Ziel dessen neue Beiträge. Runner-Pfad und
+Corp-Schutzbewertung konsumieren dieselben Fakten. Native Regressionen prüfen
+beide Übergangsrichtungen und einen tatsächlichen Plan-Kopf.
+
 Unabhängig deklarierte Eigenschaften bleiben auch in Quotes und ihren Lesern
 unabhängig. Beispielsweise bestimmt `availability` den Quellenort eines
 Creditvorrats, `onEmpty` dagegen dessen Folge bei Leerstand. Aus einer bisher
