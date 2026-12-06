@@ -3978,6 +3978,23 @@ function sanitizeChoiceContinuation(
     return undefined;
   }
   if (
+    value.family === "optional_trace" &&
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    value.sourceCardInstanceId === sourceCardInstanceId &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId &&
+    Number.isSafeInteger(value.traceLimit) &&
+    value.traceLimit >= 0 &&
+    value.successEffect.type === "add_tag" &&
+    Number.isSafeInteger(value.successEffect.amount) &&
+    value.successEffect.amount > 0
+  ) {
+    return {
+      ...value,
+      successEffect: { type: "add_tag", amount: value.successEffect.amount },
+    };
+  }
+  if (
     value.family === "corp_advancement_counter" &&
     playerViewSide === "corp" &&
     choiceSide === "corp"

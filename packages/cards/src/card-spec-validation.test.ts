@@ -16,6 +16,7 @@ import { canonicalSerialize } from "./serializable";
 import { minimalCardSpec } from "./test-fixtures";
 import type { CardSpec } from "./contracts";
 import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec";
+import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_incident-log.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -33,6 +34,37 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("limits conditional optional traces to resumable Corp effect boundaries", () => {
+    expect(() => assertCardSpecContract(incidentLogSpec)).not.toThrow();
+    for (const change of [
+      { optional: false },
+      { condition: { kind: "runner_attempted_run_last_turn", minimumRuns: 0 } },
+      {
+        condition: { kind: "runner_attempted_run_last_turn", minimumRuns: 1.5 },
+      },
+      {
+        condition: {
+          kind: "runner_attempted_run_last_turn",
+          minimumRuns: 1,
+          fallback: true,
+        },
+      },
+      { condition: { kind: "runner_is_tagged" } },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(incidentLogSpec));
+      Object.assign(spec.engine.abilities[0].effects[1], change);
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+    const spec = JSON.parse(JSON.stringify(incidentLogSpec));
+    spec.engine.abilities[0].effects.push(spec.engine.abilities[0].effects[0]);
+    expect(() => validateUntyped(spec)).toThrow(
+      /optional trace must be the final effect/,
+    );
+    spec.engine.abilities[0].effects.pop();
+    spec.engine.abilities[0].kind = "triggered";
+    expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+  });
+
   it("binds continuous counter-dependent subroutines and rejects encounter snapshots", () => {
     expect(() => assertCardSpecContract(borrowedTimeSpec)).not.toThrow();
     for (const change of [

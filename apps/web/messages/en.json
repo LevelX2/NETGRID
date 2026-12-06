@@ -280,10 +280,7 @@
       "closeOptions": "Close options",
       "close": "Close"
     },
-    "confirmationDialog": {
-      "eyebrow": "Confirmation",
-      "cancel": "Cancel"
-    },
+    "confirmationDialog": { "eyebrow": "Confirmation", "cancel": "Cancel" },
     "topbar": {
       "answerUndo": "Respond to undo request",
       "requestUndo": "Request undo",
@@ -1236,9 +1233,7 @@
     "activeSpecialFilters": "{count, plural, one {# special filter active} other {# special filters active}}",
     "noSpecialFilters": "No special filters active",
     "resetSpecialFilters": "Reset special filters",
-    "setPicker": {
-      "withoutSet": "Without {set}"
-    },
+    "setPicker": { "withoutSet": "Without {set}" },
     "side": "Side",
     "all": "All",
     "none": "None",
@@ -1314,10 +1309,7 @@
       "cost": "Cost: {cost}",
       "newRemote": "New remote"
     },
-    "choices": {
-      "discardTitle": "Discard",
-      "discard": "Discard"
-    },
+    "choices": { "discardTitle": "Discard", "discard": "Discard" },
     "panel": {
       "setup": "Setup",
       "choicePaused": "The card choice will reopen once the connection is restored.",
@@ -2199,9 +2191,7 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": {
-      "cardPosition": "Card {number} of {total}"
-    },
+    "access": { "cardPosition": "Card {number} of {total}" },
     "socialEngineering": {
       "result": "Social Engineering: Runner hid {hidden} credits, Corp guessed {guess} credits – {outcome}.",
       "correct": "correct guess",
@@ -2887,7 +2877,9 @@
       "counter_spy": "Spy counters",
       "counter_bit": "Bit counters",
       "counter_doppelganger": "Doppelganger counters",
-      "counter_data_raven": "Data-Raven counters"
+      "counter_data_raven": "Data-Raven counters",
+      "optionalTraceOffered": "{subject}: {source} offers an optional Trace {strength} against the Runner.",
+      "optionalTraceDeclined": "{subject}: declined the trace from {source}."
     }
   },
   "Errors": {

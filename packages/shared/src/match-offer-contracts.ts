@@ -54,6 +54,7 @@ export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
   "skip",
   "take_credit",
   "take_tag",
+  "trace",
   "use",
 ] as const;
 
@@ -106,7 +107,11 @@ export function choiceOptionServerForEngineKey(
 
 export type OfferedChoiceOption = Omit<
   VisibleChoiceOption,
-  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote" | "corpIceInstallQuote" | "subroutineModeQuote"
+  | "id"
+  | "forcedIceRezQuote"
+  | "hqInstallRezOptionQuote"
+  | "corpIceInstallQuote"
+  | "subroutineModeQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;

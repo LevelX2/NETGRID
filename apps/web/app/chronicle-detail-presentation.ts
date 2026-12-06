@@ -2576,6 +2576,15 @@ export function chronicleEventDetail(
       undefined,
       "danger",
     );
+  if (s("optionalTraceDecision") === "decline")
+    return say("optionalTraceDeclined", {}, undefined, "danger");
+  if (b("optionalTraceOffered") === true)
+    return say(
+      "optionalTraceOffered",
+      { strength: known(n("traceLimit")) },
+      undefined,
+      "danger",
+    );
   if (b("traceStarted") === true)
     return say(
       b("traceStartReactionOpened") === true

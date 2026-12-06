@@ -69,6 +69,21 @@ export function executeCardImplementationEffects(
   context: CardEffectExecutionContext,
   effects: readonly CardEffectImplementation[],
 ): CardEffectExecutionResult {
+  if (
+    effects.some(
+      (effect, index) =>
+        effect.kind === "trace" &&
+        effect.optional &&
+        index !== effects.length - 1,
+    )
+  )
+    throw Object.assign(
+      new Error("An optional trace must end its effect sequence."),
+      {
+        code: "optional_trace_followup_unsupported",
+        owner: "executeCardImplementationEffects",
+      },
+    );
   const publicPayload: Record<string, string | number | boolean> = {};
   const resolvedEffects: ResolvedGameEffect[] = [];
   let creditGainOrdinal = context.creditGainOrdinalOffset ?? 0;

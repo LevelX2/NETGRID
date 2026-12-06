@@ -394,6 +394,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptHostedWithdrawal:
     "Choose how many hosted credits to take into your credit pool.",
   choiceHostedWithdrawal: "Take {amount} credits into your credit pool",
+  choiceOptionalTraceStart: "Initiate Trace {amount}",
+  choiceOptionalTraceDecline: "Decline the trace",
+  choicePromptOptionalTrace:
+    "You may initiate the trace. Bids are chosen afterwards.",
   choicePromptNormalAdvance:
     "Pay for additional advancement counters on the card just advanced?",
   choiceNormalAdvancePay:
@@ -958,6 +962,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptHostedWithdrawal:
     "Wähle die Anzahl der gehosteten Credits, die du in deinen Creditpool nimmst.",
   choiceHostedWithdrawal: "{amount} Credits in den Creditpool nehmen",
+  choiceOptionalTraceStart: "Trace {amount} durchführen",
+  choiceOptionalTraceDecline: "Auf den Trace verzichten",
+  choicePromptOptionalTrace:
+    "Du darfst den Trace durchführen. Die Gebote werden anschließend gewählt.",
   choicePromptNormalAdvance:
     "Für zusätzliche Entwicklungsmarker auf der gerade entwickelten Karte bezahlen?",
   choiceNormalAdvancePay:
@@ -1528,6 +1536,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptHostedWithdrawal:
     "Choisissez combien de crédits hébergés prendre dans votre réserve de crédits.",
   choiceHostedWithdrawal: "Prendre {amount} crédits dans votre réserve",
+  choiceOptionalTraceStart: "Lancer une traque {amount}",
+  choiceOptionalTraceDecline: "Renoncer à la traque",
+  choicePromptOptionalTrace:
+    "Vous pouvez lancer la traque. Les mises seront choisies ensuite.",
   choicePromptNormalAdvance:
     "Payer pour ajouter des marqueurs de développement sur la carte qui vient d’être développée ?",
   choiceNormalAdvancePay:

@@ -12,7 +12,11 @@ import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { assertOnPlayCardImplementationAbilityCanResolve } from "./card-implementation-runtime-legality";
 import { selectedOnPlayBinding } from "./on-play-ability-selection";
-import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
+import {
+  printedCostOnPlayImplementation,
+  cardImplementationConditionMet,
+} from "./card-implementation-runtime-shared";
+import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
 import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import { payOnPlayDamageCost } from "./on-play-damage-cost";
@@ -131,16 +135,29 @@ export function executeOnPlayCardImplementationAbility(
           damageType,
           amount,
         ),
-      startTrace: (sourceCardId, traceLimit, successEffect) => ({
-        ...deps.startTrace(
-          state,
-          legalAction,
-          sourceCardId,
-          definition.id,
-          traceLimit,
-          successEffect,
-        ),
-      }),
+      startTrace: (sourceCardId, traceLimit, successEffect, initiation) => {
+        if (
+          initiation?.condition &&
+          !cardImplementationConditionMet(
+            deps,
+            state,
+            initiation.condition,
+            sourceCardId,
+          )
+        )
+          return {};
+        return {
+          publicPayload: deps.startTrace(
+            state,
+            legalAction,
+            sourceCardId,
+            definition.id,
+            traceLimit,
+            successEffect,
+            initiation,
+          ),
+        };
+      },
       startRun: (serverId, options) =>
         deps.startRun(state, legalAction, serverId, options),
       chosenRunServerId: () =>

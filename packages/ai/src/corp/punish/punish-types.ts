@@ -48,6 +48,15 @@ export type CorpPunishCampaignSignal = {
   evidenceCode: string;
   evidenceCodes?: string[];
   developmentDrawNeed?: CorpPunishDrawNeed;
+  optionalTraceChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceCardInstanceId: string;
+    sourceDefinitionId: number;
+    selectedOptionId: "trace" | "decline";
+    optionsFingerprint: string;
+  };
   resourceTrashChoiceBinding?: {
     sourceActionId: string;
     selectedAtStateVersion: number;
