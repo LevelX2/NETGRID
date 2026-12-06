@@ -319,6 +319,8 @@ export type CampaignValueClaim = {
 
 export type TurnPlanningHeadCandidate = {
   scoreWindow?: "same_turn_closeout" | "after_runner_response";
+  /** Score has revalidated a funded budget that must be preserved this turn. */
+  ownsCurrentTurnScoreBudget?: true;
   currentObservationQuote?: true;
   candidateId: string;
   side: Side;

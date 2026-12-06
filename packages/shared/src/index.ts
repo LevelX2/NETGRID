@@ -5983,6 +5983,7 @@ export type AiTurnPlanningDebug = {
     actionId: string;
     semanticActionType: string;
     scoreWindow?: "same_turn_closeout" | "after_runner_response";
+    ownsCurrentTurnScoreBudget?: true;
     currentObservationQuote?: true;
     invocationKey: string;
     witnessValid: boolean;
@@ -7855,6 +7856,7 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
       "dependencyCandidateIds",
       "assessment",
       "scoreWindow",
+      "ownsCurrentTurnScoreBudget",
       "currentObservationQuote",
     ]) &&
     [
@@ -7868,6 +7870,7 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
     (candidate.executorPlanInstanceId === undefined ||
       typeof candidate.executorPlanInstanceId === "string") &&
     (candidate.scoreWindow === undefined || candidate.scoreWindow === "same_turn_closeout" || candidate.scoreWindow === "after_runner_response") &&
+    (candidate.ownsCurrentTurnScoreBudget === undefined || candidate.ownsCurrentTurnScoreBudget === true) &&
     (candidate.currentObservationQuote === undefined || candidate.currentObservationQuote === true) &&
     typeof candidate.witnessValid === "boolean" &&
     (candidate.selectedInLine === undefined ||

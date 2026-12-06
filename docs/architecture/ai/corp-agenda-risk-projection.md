@@ -172,6 +172,15 @@ und das Engine-gebundene Opening-Commitment bleiben erhalten. Ein späterer
 Scoreversuch unterdrückt damit keine besser bewertete Vorbereitung allein
 durch eine vorherige Modul-Actionpräferenz.
 
+ownsCurrentTurnScoreBudget bindet davon unabhängig ein durch Score frisch
+geprüftes, bereits finanziertes Budget des aktuellen Zugs. Ein solcher
+Zwei-Zug-Score darf seine fälligen Advances und seine Mittel nicht durch
+gewöhnlichen fremden Aufbau verlieren. Das gilt auch nach Erfüllung der
+Advancepflicht für die noch reservierten Credits. Die tatsächliche Wertung
+bleibt als nach der Runnerantwort liegend gekennzeichnet. Höhere aktuelle
+Überlebenspflichten dürfen weiter vorgehen. Die native Deadlineprüfung führt
+beide Corpzüge autonom bis zur echten Wertung und prüft Replay und Diagnose.
+
 Native Vergleichsfälle: packages/ai/src/corp/score/agenda-risk-turn-lines.native.test.ts.
 Der Trace enthält dieselben Fenster-, Budget- und Expositionsfakten wie die
 Linienwahl. Der Risikowert ist eine Utilitybewertung; unbekannte Modelle tragen
