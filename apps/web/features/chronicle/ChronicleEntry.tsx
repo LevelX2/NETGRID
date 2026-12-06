@@ -19,6 +19,7 @@ import {
   type ChronicleItem,
 } from "../../app/chronicle";
 import { TurnActionBadge } from "../actions/TurnActionBadge";
+import { CreditText } from "../credits/CreditAmount";
 import {
   visibleCardFromCatalogDetail,
   type DisplayVisibleCard,
@@ -134,7 +135,9 @@ export function ChronicleEntry({
         {showChips && item.chips.length > 0 ? (
           <div className="chronicleChips">
             {item.chips.map((chip) => (
-              <span key={chip}>{chip}</span>
+              <span key={chip}>
+                <CreditText text={chip} />
+              </span>
             ))}
           </div>
         ) : null}
@@ -153,7 +156,13 @@ export function ChronicleEntry({
         ) : null}
         {showRuleText && item.cardText ? (
           <p className="chronicleEffect">
-            {t("effect", { text: item.cardText })}
+            <ChronicleText
+              text={t("effect", { text: item.cardText })}
+              itemId={`${item.id}-effect`}
+              cardReferences={references}
+              displayMode={displayMode}
+              onFocusCard={onFocusCard}
+            />
           </p>
         ) : null}
       </div>
@@ -178,7 +187,7 @@ function ChronicleText({
     <>
       {chronicleCardTextSegments(text, cardReferences).map((segment, index) => {
         const reference = segment.reference;
-        if (!reference) return segment.text;
+        if (!reference) return <CreditText key={index} text={segment.text} />;
         const previewCard = reference.card
           ? visibleCardFromCatalogDetail(reference.card)
           : null;

@@ -303,6 +303,23 @@ Beträge und angebotene variable Kosten wie `X`. Maßgeblich ist die gemeinsame
 [Credit-Layoutvorgabe](../card-rules/card-rule-text-formatting-spec.md#credit-symbol)
 für UI, Kartenbilder, Textkarten, Tooltips und Kostenbuttons.
 
+Chronik und Aktionsknöpfe verwenden gemeinsam
+`features/credits/CreditAmount.tsx`: eine schwarze Münze mit hellem gezacktem
+Rand und dem vollständigen Betrag als weißer Zahl. In der Chronik gilt dies
+für Titel, Beschreibung, Chips und eingeblendeten Kartentext; erhalten,
+bezahlt und verloren bleiben ausdrücklich sichtbar. Die Einheit erscheint
+im Tooltip und im zugänglichen Namen der Münze. Die lokalisierten
+Ausgangstexte bleiben vollständig erhalten. Öffentlich gebundene Kartennamen
+werden vor der Betragsdarstellung abgetrennt und unverändert angezeigt.
+Kostenknöpfe setzen den Betrag in die Münze, ohne goldene Münze oder weitere
+Betragszahl daneben; Aktions- und Wartungskosten behalten ihre eigenen Symbole.
+
+Gerenderte Regressionen prüfen die Münzbeträge, ihre zugänglichen Namen und
+den sichtbaren Text getrennt. Semantische Satzvergleiche verwenden
+`test-utils/credit-markup.ts`, um Münzen als ihre zugänglichen Namen zu lesen.
+`features/credits/CreditAmount.test.tsx` sichert DE/EN/FR, alle Chronikstufen,
+unveränderte Kartennamen und gemeinsame Kostenknöpfe ab.
+
 [Subroutinen](../card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
 beginnen links mit einer eigenen Symbolspalte. Der Text ist linksbündig;
 umgebrochene Folgezeilen stehen unter dem Text der ersten Zeile.
@@ -399,6 +416,11 @@ Ansicht oder außerhalb sowie Escape schließen sie. Das gilt auch für die
 Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
 Chronikgruppen behalten beim Voranstellen neuer Einträge den ältesten
 Eintrag als Teil ihres React-Schlüssels.
+Run-Gruppen zeigen vor dem Text dasselbe Fort-Symbol wie das Spielbrett für
+HQ, F&E, Archiv oder Zusatz-Fort. Die Identität stammt aus der öffentlichen
+`serverId` beziehungsweise bei Umleitung aus `selectedServerId` und bleibt
+für alle Einträge der Gruppe gebunden; Beschriftungen werden dafür nicht
+geparst. Ein- und Ausklappen bleibt über die gesamte Überschrift möglich.
 
 Die aktuelle Stufe hebt ihren Namen mit fetter Schrift und ihre Symbole
 mit höherer Deckkraft und Strichstärke hervor. Die zusätzliche Umrandung
