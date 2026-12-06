@@ -6673,3 +6673,42 @@ verfolgen verschachtelte Drawchoices bis zur genau einmaligen Fortsetzung,
 mit Replay, StateHash und Sichtbarkeitsgrenzen. Der Brechstangen-Gegenfall
 wechselt nativ zwischen zwei echten ICE und weist die alte Zielaktion ohne
 weitere Zahlung zurück.
+
+
+### Offene Vorbereitung bedingter Wartungs-Ziehbelohnungen
+
+Die Sonderprüfung von Wieder am Netz 694 zeigt eine Bewertungslücke vor der
+Installation. Die CardSpec bindet den ersten eigenen normalen Wartungsabschluss;
+der Hintcompiler erhält Betrag 2, `after_normal_maintenance` und
+`requires_normal_maintenance_completed` korrekt. Die tatsächliche Engine-
+Belohnung und ihre gebundene freiwillige Ziehwahl im Development-Owner sind
+nativ geprüft. Diese spätere Wahl belegt den vorausgehenden Aufbau noch nicht.
+
+`hand-development-evaluation.ts` erkennt den Kartentext über
+`looksLikeDrawOrSearch` als `draw_or_search_engine`.
+`runner-persistent-install-evaluation.ts` führt daraus allgemeine
+`search_support`-Funktionalität ab. Dieser Aufbauweg bindet weder einen
+finanzierten normalen Wartungsverbraucher noch den noch verfügbaren ersten
+Abschluss an die versprochene Ziehfunktion.
+
+Der native Gegenfall verwendet Seed `card-generics-r16-694`, die vorhandenen
+ONR-1.1.2K-Decks und drei deklarierte Kopien von 694 im Runnerdeck. Nach echtem
+Zugwechsel liegt kein Rig aus; die Hand enthält 694, Hardware 357 und Event
+595, bei sechs Credits und vier Aktionen. R&D und HQ tragen bekannte gerezzte
+ICE 491 beziehungsweise 449. Keine eigene Karte im gesamten deklarierten Deck
+besitzt einen `maintenance`-Vertrag. Trotzdem installiert der Development-Plan
+694 als Ziehmotor und bezahlt zwei Credits sowie eine Aktion. Engine-Anwendung
+und Replay/StateHash bestätigen die unproduktive Ausgabe. Die Kontrollen
+halten konkurrierende legale Aktionen und private Kartenbindung aufrecht.
+
+Der Ursachen-Fix gehört in die gemeinsame funktionale Vorbereitung: Bedingte
+reaktive Zieheffekte behalten ihren Auslöser bis in Rollenbildung, funktionale
+Überlappung und abschließenden Installationsfit. Ein aktueller oder begrenzt
+vorbereitbarer normaler Wartungsverbraucher muss nach Installation und vor der
+Belohnung finanziert sein; bereits verbrauchter Erstabschluss, Abschaltung,
+Ziehsteuer und Handkapazität gehören in dieselbe gebundene Bewertung. Ohne
+belegten Verbraucher entsteht kein unbedingter Ziehaufbau. Vorhandene
+Development-, Wartungs- und Ziehowner bleiben verantwortlich. Regressionen
+brauchen den Handkartenstart, echten Aufbau und Wartungsabschluss sowie den
+bezahlbaren Verzicht bei fehlendem Verbraucher; eine Karten-ID-Sperre wäre
+keine Lösung.

@@ -5825,3 +5825,47 @@ Die Trash-Fixture von `cycles-for-lease/engine.test.ts` entfernt ihre Quelle
 über `removeFromAllZones` und erhält damit keinen verwaisten
 Installationsreceipt. Der echte nächste Zugabschluss zahlt der entfernten
 Quelle nichts aus und bleibt mit Replay/StateHash gültig.
+
+
+### Offene Aufrufzuordnung gemischter Zugriffs- und Ziehfähigkeiten
+
+Versiegelte Lieferung 723 verwendet reguläre `accessEffects` mit freiwilliger
+Zweierzahlung für drei Netzschaden und eine getrennte aktivierte Fähigkeit:
+eine Aktion, Quellen-Selbsttrash und drei Karten. Die Engine verwendet die
+gemeinsamen Zugriffs-, Zahlungs-, Schadens-, Leave- und Ziehowner. Gerezzter und
+ungerezzter Zugriff, Verzicht, fehlendes Geld, Verhinderung, aktive Ziehaktion,
+kleine Stapel, Replay und private Sichtgrenzen sind bestehend geprüft. Die
+native Korp-KI löst die aktuelle Zugriffszahlung im Ambush-Owner korrekt auf.
+
+Die Ziehaktivierung wird dagegen aufgrund der gesamten Kartendefinition als
+bedingte Punish-Aktion behandelt. `corp-action-disposition-contributors.ts`
+prüft für aktivierte Fähigkeiten `corpDefinitionSupportsPunishPlan`, bevor es
+eine auf diesen aktuellen Aufruf begrenzte Zuständigkeit nachweist. Das
+Zugriffsschadensprofil der Karte macht dadurch auch ihre reine Ziehaktion zu
+einer vermeintlichen Punish-Route. Die normale installierte Handfunktion
+unterstützt bislang die gesonderten Ziehen-/Verwerfen- und Sortierfamilien;
+ein korrektes globales Draw-Hint allein liefert noch keinen Hand-Plankopf.
+
+Der native Gegenfall mit Seed `sealed-shipment` beginnt in der regulären
+Korp-Hauptphase mit aktiver 723, leerem HQ, zehn Credits, drei Aktionen und
+27 Karten in R&D. Ihre aktuelle legale Ziehaktion mit Capability-Key
+`abilities_activated_corp_main_draw_cards` erhält
+`corp_conditional_punish_action_has_no_engine_quote_request` im Owner
+`corp.execute_punish_sequence` und wird ausgeschlossen. Die Engine führt
+exakt diese Aktion regulär aus: eine Aktion bezahlen, Quelle nach Archives,
+drei Karten nach HQ; Replay und StateHash stimmen. Eine zusätzliche Kontrolle
+mit nur zwei R&D-Karten bleibt wegen des tatsächlichen Ziehhorizonts gesperrt.
+Dies belegt die fehlende beziehungsweise falsche Funktionszuordnung, keine
+zwingende strategische Annahme jeder endlichen Ziehaktion.
+
+Der Ursachen-Fix bindet Bewertungen und Dispositionen an die aktuelle
+kanonische Fähigkeit und ihren Auslöser. Ein Zugriffseffekt verleiht einer
+anderen aktivierten Fähigkeit keinen Damage-/Tag-Auftrag. Die bestehende
+Handplanung benötigt den normalen aktivierten Draw-Aufruf mit vollständigen
+Quellenkosten, Erhaltungsverlust, Handkapazität und nächstem Pflichtdraw.
+Gemeinsame Engine-Zieh-/Zonenquotes werden für diesen weiteren Aufrufer
+weiterverwendet; nominelle `drawCardsAmount`-Zahlen ersetzen sie nicht.
+Regressionen müssen Zugriff und Ziehaktivierung derselben Karte getrennt,
+kleinen und ausreichenden Stapel, Ziehersatz, andere Mengen sowie tatsächliche
+Plan-/Step-/Capability-Ausführung bis zum Ergebnis belegen. Weder ein neuer
+Chooser noch eine Ausnahme für 723 löst die gemeinsame Ursache.

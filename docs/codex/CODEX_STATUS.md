@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 ## Einstieg
 
@@ -1016,12 +1016,13 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  624, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640, 642,
-  649, 650, 656, 657, 658, 660, 661, 663, 664, 666, 667, 668, 669, 670, 671,
-  672, 675, 676, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689,
-  693, 695, 696, 698, 699, 700, 702, 703, 705, 706, 707, 708, 710, 711, 712,
-  713, 714, 716, 717, 718, 719, 720, 721, 722 und 1218
-  erfasst. Das sind 70
+  624, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
+  642, 649, 650, 653, 656, 657, 658, 660, 661, 662, 663, 664, 666, 667, 668,
+  669, 670, 671, 672, 675, 676, 678, 679, 680, 681, 682, 683, 684, 685, 686,
+  687, 688, 689, 693, 694, 695, 696, 698, 699, 700, 702, 703, 705, 706, 707,
+  708, 710, 711, 712, 713, 714, 716, 717, 718, 719, 720, 721, 722, 723 und
+  1218
+  erfasst. Das sind 75
   unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
   jeweiligen aktuellen Planverträge.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
@@ -1196,7 +1197,52 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   `corp/score/score-campaign-identity.replay.test.ts` (Zeilen 26, 35 und 71);
   seine Fixture verwendet den zu schmalen Eingabetyp und ungeprüfte optionale
   Kampagnenfelder. Der gemeinsame Patch erzeugt keine weiteren Typfehler.
-  Insgesamt sind jetzt 70 von 107 Karten geprüft, 37 bleiben ungeprüft.
+  Die freigegebenen Atlas-/Rechenzeit-Korrekturen und die getrennten Pakete
+  zur Verhinderungs-/Ziehlogik sowie zur lokalen Bereinigung sind nach `main`
+  integriert (`f4433bd3f`). Die neue Stichprobe wird im separaten Branch
+  `codex/card-generics-audit-round16-20261206` geprüft.
+  Die am 06.12.2026 gezogene und am 07.12.2026 abgeschlossene Fünferprüfung
+  umfasst Nachbild 662,
+  Vesper H-4 641, Versiegelte Lieferung 723, Modulwechsel 653 und Wieder am
+  Netz 694. Die Ziehung verwendet die nach ID sortierten 37 verbleibenden
+  Karten bei 107 registrierten Setkarten, Seed `15593564760383864971`,
+  Xorshift64* mit Rejection Sampling und Fisher-Yates. Die früheren 70 IDs
+  waren ausgeschlossen; es wurde nicht nach fachlichem Ergebnis nachgezogen.
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
+  Nachbild teilt Quellenentfernung und die exakt gebundene offene Heap-Suche
+  mit der bestehenden Coverage-/Development-Planung. Kontrollen mit freier
+  und voller MU erreichen nach tatsächlicher Quellenentfernung die normale
+  Breakerinstallation und den Zugriff samt Agenda-Stehlen. Vesper H-4 erhält
+  seine vier zusätzlichen Handplätze genau einmal über den allgemeinen
+  Modifier und wird nativ als Defense-Unterstützung installiert. Modulwechsel
+  teilt Austausch, normale Installationskosten und die Coverage-Planbindung
+  mit Kestrel; seine dokumentierten strategischen Projektionsgrenzen bleiben
+  ausdrücklich bestehen. In diesen geprüften Pfaden ergibt sich kein neuer
+  funktionaler Befund.
+  Bei Wieder am Netz erzeugt die allgemeine Ziehrollen-Erkennung einen Aufbau
+  ohne belegten normalen Wartungsverbraucher. Die native KI bezahlt für eine
+  aktuell und im bekannten Deck nicht auslösbare Ziehfunktion. Den
+  [Wartungs-Aufbaubefund](../architecture/ai/runner-plan-contracts.md#offene-vorbereitung-bedingter-wartungs-ziehbelohnungen)
+  führt der Runner-Planvertrag. Bei Versiegelte Lieferung wird die getrennte
+  reine Ziehaktivierung wegen des Zugriffsschadens derselben Karte als
+  Punish-Aktion ausgeschlossen. Den
+  [Aufrufbefund](../architecture/ai/corp-plan-contracts.md#offene-aufrufzuordnung-gemischter-zugriffs--und-ziehfähigkeiten)
+  führt der Corp-Planvertrag. Die neuen Befunde sind hier dokumentiert;
+  produktive Korrekturen gehören in einen gesonderten Auftrag. Außerdem
+  verliert die Schadensankündigung der zugegriffenen ungerezzten Lieferung
+  beim echten Präventionsfenster ihre bereits bekannte Quelle. Den
+  [Quellenbefund](../architecture/localization/engine-presentation-boundaries.md#offene-quellenbindung-bei-zugriffsschaden-und-verhinderung)
+  führt der gemeinsame Präsentationsvertrag.
+  Die Prüfung besteht 111 vorhandene Engine-/KI-Fälle in zehn Dateien und
+  15 zusätzliche kontrollierte Profil-/Nativeprüfungen samt Replay/StateHash.
+  Drei vorhandene Chroniktests bestehen. Die sechs Presentation-Fälle für
+  Lieferung und Kestrel scheitern zunächst an alten Credit-Textannahmen. Eine
+  separate Kontrolle mit dem vorhandenen `test-utils/credit-markup.ts`-Adapter
+  besteht alle drei Kestrel-Sprachfälle; die drei Lieferungsfälle zeigen
+  anschließend den echten Quellenverlust im Präventionsfenster. Produktive
+  Renderer und normale Tests bleiben durch diese Diagnose unverändert. Die Prüfungen sind
+  keine vollständigen Partien und belegen keine allgemeine Spielstärke.
+  Insgesamt sind jetzt 75 von 107 Karten geprüft, 32 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.

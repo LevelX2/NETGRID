@@ -726,3 +726,40 @@ Deck- und Handidentitäten werden dafür nicht ausgewertet oder veröffentlicht.
 Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
 aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
 Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.
+
+
+### Offene Quellenbindung bei Zugriffsschaden und Verhinderung
+
+Die Kartenprüfung vom 06./07.12.2026 zeigt bei Versiegelte Lieferung 723 einen
+verlorenen Quellnamen, sobald die bezahlte Zugriffsreaktion ein echtes
+Schadensverhinderungsfenster öffnet. Nach Zugriff auf die ungerezzte Node und
+Zahlung der zwei Credits steht die Force-Shield-Wahl zu drei Netzschaden offen.
+Beide PlayerViews veröffentlichen bereits `ambushDefinitionId: 723` und
+`accessEffectSourceDefinitionId: 723`; auch die aktuelle Runner-Projektion
+kennt die zugegriffene Node. Der Zugriff hat die physische Karte nicht gerezzt
+oder dauerhaft aufgedeckt.
+
+`game/damage/prevention-window.ts:eventModificationPublicContext` erzeugt die
+allgemeine `eventModificationCauseDefinitionId` bisher nur für eine physisch
+aufgedeckte Quelle. Die danach gewählte allgemeine Schadensankündigung erhält
+keine passende Ursachenbindung und rendert in DE/EN/FR aus beiden Sichten
+„eine Karte“ anstelle der bekannten Zugriffsquelle. Der native Ereignisrecord
+und der gerenderte Gegenfall sind unabhängig voneinander reproduziert;
+Zahlung, Schadensmenge und Replay bleiben regelkonform.
+
+Der Ursachen-Fix vereinheitlicht die bereits bewiesene öffentliche
+Zugriffsquelle mit der kanonischen Ursachenprojektion und dem gemeinsamen
+Präsentationsleser. Er darf weder alle ungerezzten Quellen offenlegen noch
+beim Client eine Quelle raten. Aktuelle Zugriffsbindung, Quelle und Definition
+bleiben geprüft; nach Prävention beziehungsweise Verzicht muss dieselbe
+bekannte Ursache bis zum tatsächlichen Ergebnis erhalten bleiben.
+
+Die bestehenden Presentation-Tests für diese Node und den gemeinsamen
+Kestrel-/Programmaustauschpfad enthalten außerdem alte reine Textvergleiche
+für Creditbeträge. Der vorhandene Helfer
+`apps/web/test-utils/credit-markup.ts` normalisiert deren zugängliche
+Symbolnamen. Eine getrennte Kontrolle damit besteht alle drei Kestrel-
+Sprachfälle; die drei Lieferungsfälle zeigen danach weiterhin genau die
+fehlende Schadensquelle. Anpassung der Textassertionen ersetzt den Ursachen-Fix
+nicht; Zahlung, Mengen, Quelle, Zwischenzustand und Ergebnis bleiben aus
+beiden Sichten in allen drei Sprachen nachzuweisen.
