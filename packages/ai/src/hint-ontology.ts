@@ -690,6 +690,8 @@ export type AiHintStructuredEffect = {
   amountKind?: KnownHintAmountKind;
   economyMode?: KnownHintEconomyMode;
   target?: string;
+  creditPoolGroups?: { creditsPerGroup: number; creditsPerGroupGained: number };
+  withdrawalMaximum?: number;
   counterRemoval?: {
     counterType: string;
     credits: number;
@@ -1108,7 +1110,11 @@ function validateActionCapacityProfiles(
       issues,
       true,
     );
-    validateOptionalNonNegativeInteger(profile.amount, `${profilePath}.amount`, issues);
+    validateOptionalNonNegativeInteger(
+      profile.amount,
+      `${profilePath}.amount`,
+      issues,
+    );
     if (
       profile.amountKind === "fixed" &&
       (typeof profile.amount !== "number" || profile.amount <= 0)
@@ -1276,6 +1282,29 @@ function validateEffects(
       );
     }
     validateOptionalNumber(effect.amount, `${effectPath}.amount`, issues);
+    if (effect.creditPoolGroups !== undefined) {
+      const groups = effect.creditPoolGroups;
+      if (
+        !isRecord(groups) ||
+        !Number.isSafeInteger(groups.creditsPerGroup) ||
+        (groups.creditsPerGroup as number) <= 0 ||
+        !Number.isSafeInteger(groups.creditsPerGroupGained) ||
+        (groups.creditsPerGroupGained as number) <= 0 ||
+        effect.amountKind !== "dynamic"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.creditPoolGroups`,
+          "Expected positive pool group parameters and a dynamic amount.",
+        );
+    }
+    validateOptionalNumber(
+      effect.withdrawalMaximum,
+      `${effectPath}.withdrawalMaximum`,
+      issues,
+    );
     if (effect.counterRemoval !== undefined) {
       const removal = effect.counterRemoval;
       if (
@@ -1291,8 +1320,13 @@ function validateEffects(
         effect.scope !== "runner" ||
         effect.resource !== "counters"
       ) {
-        addIssue(issues, "error", "invalid_shape", `${effectPath}.counterRemoval`,
-          "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.");
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.counterRemoval`,
+          "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.",
+        );
       }
     }
     validateOptionalBoolean(
@@ -1354,7 +1388,11 @@ function validateCostProfile(
     "counters",
     "agendaPoints",
   ]) {
-    validateOptionalNonNegativeInteger(costProfile[key], `${path}.${key}`, issues);
+    validateOptionalNonNegativeInteger(
+      costProfile[key],
+      `${path}.${key}`,
+      issues,
+    );
   }
   validateOptionalKnown(
     costProfile.reserveRisk,
@@ -2118,7 +2156,13 @@ function validateOptionalNonNegativeInteger(
 ): void {
   if (value === undefined) return;
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
-    addIssue(issues, "error", "invalid_shape", path, "Expected a non-negative safe integer.");
+    addIssue(
+      issues,
+      "error",
+      "invalid_shape",
+      path,
+      "Expected a non-negative safe integer.",
+    );
 }
 
 function validateOptionalNumber(

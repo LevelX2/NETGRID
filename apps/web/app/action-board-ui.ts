@@ -5980,6 +5980,18 @@ export function choiceOptionPresentationLabel(
       }
       return parts.join(" · ");
     }
+    case "hosted_credit_withdrawal": {
+      const amount = option.value;
+      if (
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        throw Error("hosted_withdrawal_presentation_amount_invalid");
+      return actionPresentationText(locale, "choiceHostedWithdrawal", {
+        amount,
+      });
+    }
     case "normal_advance_reward": {
       if (
         !cardTitle ||
@@ -6352,6 +6364,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
+    case "hosted_credit_withdrawal":
+      return actionPresentationText(locale, "choicePromptHostedWithdrawal");
     case "normal_advance_reward":
       return actionPresentationText(locale, "choicePromptNormalAdvance");
     case "normal_maintenance_draw":

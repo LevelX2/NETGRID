@@ -1,3 +1,4 @@
+import { hostedCreditAdditionAmount } from "./hosted-credit-amount";
 import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
 /** Bind hidden ICE by its public fort position; never export its private instance ID. */
 export function boundExposeIceTarget(
@@ -82,8 +83,18 @@ export function activatedAbilityPayload(
       ? (visibleAdvancementCounterCount as number) *
         advancementCounterCreditPayout.amountPerCounter
       : undefined;
-  const hostedCreditAddAmount =
-    hostedCreditAddAmountForActivatedAbility(ability);
+  const poolLoad = ability.effects
+    .filter((e) => e.kind === "add_hosted_credits")
+    .find((e) => e.perControllerCredits !== undefined);
+  const hostedCreditAddAmount = hostedCreditAddAmountForActivatedAbility(
+    ability,
+    poolLoad?.perControllerCredits !== undefined &&
+      state &&
+      state.cardInstances[cardId]
+      ? state[state.cardInstances[cardId]!.controller].credits -
+          creditCostForActivatedAbility(ability)
+      : undefined,
+  );
   const hostedCreditTakeEffect =
     hostedCreditTakeEffectForActivatedAbility(ability);
   const configuredHostedCreditTakeAmount =
@@ -230,10 +241,13 @@ export function activatedAbilityPayload(
         }
       : {}),
     ...runnerDrawPayload,
-    ...(hostedCreditAddAmount > 0
+    ...(ability.effects.some((effect) => effect.kind === "add_hosted_credits")
       ? {
           cardImplementationAddsHostedCredits: true,
           hostedCreditAddAmount: hostedCreditAddAmount,
+          ...(poolLoad?.perControllerCredits !== undefined
+            ? { hostedCreditPoolGroupSize: poolLoad.perControllerCredits }
+            : {}),
         }
       : {}),
     ...(hostedCreditTakeEffect
@@ -586,11 +600,24 @@ export function hostedCreditTakeAmountForActivatedAbility(
 
 export function hostedCreditAddAmountForActivatedAbility(
   ability: ActivatedCardAbilityImplementation,
+  controllerCredits?: number,
 ): number {
-  const amount = ability.effects
-    .filter((effect) => effect.kind === "add_hosted_credits")
-    .reduce((total, effect) => total + effect.amount, 0);
-  return Number.isFinite(amount) && amount > 0 ? amount : 0;
+  const additions = ability.effects.filter(
+    (effect) => effect.kind === "add_hosted_credits",
+  );
+  if (
+    additions.some((effect) => effect.perControllerCredits !== undefined) &&
+    ability.effects.some((effect) => effect.kind !== "add_hosted_credits")
+  )
+    throw Error("hosted_credit_pool_quote_requires_direct_additions");
+  const amount = additions.reduce(
+    (total, effect) =>
+      total + hostedCreditAdditionAmount(effect, controllerCredits),
+    0,
+  );
+  if (!Number.isSafeInteger(amount) || amount < 0)
+    throw Error("hosted_credit_amount_overflow");
+  return amount;
 }
 
 export function hostedCreditTakeEffectForActivatedAbility(

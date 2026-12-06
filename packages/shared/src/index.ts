@@ -831,6 +831,19 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       targetDefinitionId?: CardDefinitionId;
     };
   };
+  hostedCreditWithdrawal?: {
+    opened?: {
+      sourceDefinitionId: CardDefinitionId;
+      maximum: number;
+      storedCredits: number;
+    };
+    resolved?: {
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      storedCredits: number;
+      poolCredits: number;
+    };
+  };
   /** Actual changes to the players' public credit pools over this transition. */
   creditChanges?: PublicCreditChange[];
   /** Canonically ordered aggregate mutations from this engine transition. */
@@ -1112,6 +1125,7 @@ export type ChoiceKind =
   | "confirm";
 
 export type ChoicePresentationKey =
+  | "hosted_credit_withdrawal"
   | "turn_start_order"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"

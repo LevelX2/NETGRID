@@ -73,6 +73,18 @@ function resolvePendingChoiceDomain(
     resolveRunnerRunStartExposureChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice?.source === "corp_start.hosted_credit_withdrawal") {
+    if (!host.cardImplementation.resolveHostedCreditWithdrawal)
+      throw Error("hosted_credit_withdrawal_owner_missing");
+    host.cardImplementation.resolveHostedCreditWithdrawal(
+      state,
+      legalAction,
+      playerAction,
+    );
+    if (!state.pendingChoice)
+      host.turn.resumeCorpStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");

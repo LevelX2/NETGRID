@@ -39,7 +39,10 @@ export type CardLifecycleImplementation = {
   on_install?: readonly CardEffectImplementation[];
   on_score?: readonly CardEffectImplementation[];
   on_leave_play?: readonly CardEffectImplementation[];
-  start_of_corp_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
+  start_of_corp_turn?: readonly (CardLifecycleTriggeredAbilityImplementation & {
+    /** A single bounded take_hosted_credits effect; choose any whole amount including zero. */
+    chooseHostedCreditAmount?: true;
+  })[];
   start_of_runner_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
   end_of_runner_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
   on_runner_run_start?: readonly CardLifecycleTriggeredAbilityImplementation[];

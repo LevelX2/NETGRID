@@ -399,6 +399,19 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationAdvancementCounterCost",
   "cardImplementationAddsHostedCredits",
   "hostedCreditAddAmount",
+  "hostedCreditPoolGroupSize",
+  "reserveQuoteComplete",
+  "reserveQuoteActionId",
+  "reserveQuoteStateVersion",
+  "reserveQuoteSourceDefinitionId",
+  "reserveQuotePhase",
+  "reserveQuoteAssumption",
+  "reserveQuoteServerId",
+  "reserveQuoteSetupCredits",
+  "reserveQuotePoolAfterSetup",
+  "reserveQuoteLoadAmount",
+  "reserveQuoteStoredCredits",
+  "reserveQuotePayoutCap",
   "cardImplementationTakesHostedCredits",
   "hostedCreditTakeAmount",
   "hostedCreditTakeMode",
@@ -1236,10 +1249,15 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
-      ...(view.side === "corp" && server.corpAdvancePlanQuote ? {
-        corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
-          server.corpAdvancePlanQuote, server.id, view.stateVersion),
-      } : {}),
+      ...(view.side === "corp" && server.corpAdvancePlanQuote
+        ? {
+            corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
+              server.corpAdvancePlanQuote,
+              server.id,
+              view.stateVersion,
+            ),
+          }
+        : {}),
       ...(view.side === "runner" && server.runnerAgendaStealCostQuote
         ? {
             runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
@@ -1563,24 +1581,48 @@ function sanitizeCorpAdvancePlanQuote(
   stateVersion: number,
 ) {
   const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
-  if (quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
-      quote.serverId !== serverId || quote.stateVersion !== stateVersion ||
-      !Array.isArray(quote.basicCreditCosts) || quote.basicCreditCosts.length !== 12 ||
-      !quote.basicCreditCosts.every(integer) ||
-      !Array.isArray(quote.assumedActiveSourceCardIds) ||
-      !quote.assumedActiveSourceCardIds.every(id => typeof id === "string" && id.length > 0) ||
-      !Array.isArray(quote.rewards) ||
-      new Set(quote.rewards.map(r => r.sourceCardId)).size !== quote.rewards.length ||
-      !quote.rewards.every(r => typeof r.sourceCardId === "string" && r.sourceCardId.length > 0 &&
-        integer(r.amount) && r.amount > 0 && integer(r.credits) &&
-        (!r.rez || (typeof r.rez.actionId === "string" && r.rez.actionId.length > 0 && integer(r.rez.credits)))))
+  if (
+    quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
+    quote.serverId !== serverId ||
+    quote.stateVersion !== stateVersion ||
+    !Array.isArray(quote.basicCreditCosts) ||
+    quote.basicCreditCosts.length !== 12 ||
+    !quote.basicCreditCosts.every(integer) ||
+    !Array.isArray(quote.assumedActiveSourceCardIds) ||
+    !quote.assumedActiveSourceCardIds.every(
+      (id) => typeof id === "string" && id.length > 0,
+    ) ||
+    !Array.isArray(quote.rewards) ||
+    new Set(quote.rewards.map((r) => r.sourceCardId)).size !==
+      quote.rewards.length ||
+    !quote.rewards.every(
+      (r) =>
+        typeof r.sourceCardId === "string" &&
+        r.sourceCardId.length > 0 &&
+        integer(r.amount) &&
+        r.amount > 0 &&
+        integer(r.credits) &&
+        (!r.rez ||
+          (typeof r.rez.actionId === "string" &&
+            r.rez.actionId.length > 0 &&
+            integer(r.rez.credits))),
+    )
+  )
     throw Error("corp_basic_advance_plan_quote_invalid");
   return {
-    schemaVersion: quote.schemaVersion, serverId, stateVersion,
+    schemaVersion: quote.schemaVersion,
+    serverId,
+    stateVersion,
     basicCreditCosts: [...quote.basicCreditCosts],
     assumedActiveSourceCardIds: [...quote.assumedActiveSourceCardIds],
-    rewards: quote.rewards.map(r => ({sourceCardId: r.sourceCardId, amount:r.amount,
-      credits:r.credits, ...(r.rez ? {rez:{actionId:r.rez.actionId, credits:r.rez.credits}} : {})})),
+    rewards: quote.rewards.map((r) => ({
+      sourceCardId: r.sourceCardId,
+      amount: r.amount,
+      credits: r.credits,
+      ...(r.rez
+        ? { rez: { actionId: r.rez.actionId, credits: r.rez.credits } }
+        : {}),
+    })),
   };
 }
 
@@ -1906,22 +1948,22 @@ function sanitizeVisibleCardWithOptions(
       : undefined;
   const sanitizedPostRezActionQuotes =
     includeEffectivePostRezRunQuote && options.allowCorpPostRezRunQuote === true
-    ? (card.effectivePostRezActionRunQuotes ?? []).flatMap((entry) => {
-        const quote = sanitizeVisibleCorpIcePostRezRunQuote(entry);
-        return quote &&
-          effectivePostRezRunQuote !== undefined &&
-          isNonEmptyString(entry.actionId) &&
-          quote.cardId === card.instanceId &&
-          quote.iceDefinitionId === card.definitionId &&
-          quote.targetServerId === effectivePostRezRunQuote?.targetServerId &&
-          quote.projectedServerId ===
-            effectivePostRezRunQuote.projectedServerId &&
-          quote.expiresAtStateVersion ===
-            effectivePostRezRunQuote.expiresAtStateVersion
-          ? [{ ...quote, actionId: entry.actionId }]
-          : [];
-      })
-    : [];
+      ? (card.effectivePostRezActionRunQuotes ?? []).flatMap((entry) => {
+          const quote = sanitizeVisibleCorpIcePostRezRunQuote(entry);
+          return quote &&
+            effectivePostRezRunQuote !== undefined &&
+            isNonEmptyString(entry.actionId) &&
+            quote.cardId === card.instanceId &&
+            quote.iceDefinitionId === card.definitionId &&
+            quote.targetServerId === effectivePostRezRunQuote?.targetServerId &&
+            quote.projectedServerId ===
+              effectivePostRezRunQuote.projectedServerId &&
+            quote.expiresAtStateVersion ===
+              effectivePostRezRunQuote.expiresAtStateVersion
+            ? [{ ...quote, actionId: entry.actionId }]
+            : [];
+        })
+      : [];
   const installedProgram = card.known
     ? card.installedAsRunnerProgram
     : undefined;
