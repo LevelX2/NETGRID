@@ -341,6 +341,8 @@ export class StudioStore {
         chargedAt: null,
         sourceRevision,
       };
+      if (saved && previous)
+        this.chargeTime(state, this.ownerHeartbeatTime(previous));
       // A runtime release does not invalidate a completed theoretical result.
       // Preserve the original task/input/output; certify only exact unchanged
       // source material, separately from each result's own role revision and
@@ -513,7 +515,7 @@ export class StudioStore {
       );
       this.db.exec("COMMIT");
     } catch (error) {
-      this.db.exec("ROLLBACK");
+      if (this.db.isTransaction) this.db.exec("ROLLBACK");
       this.db.close();
       throw error;
     }
@@ -840,7 +842,6 @@ export class StudioStore {
       );
       if (state.run) state.previousRuns.push(structuredClone(state.run));
       state.run = structuredClone(selected);
-      state.chargedAt = null;
     }
     data.currentId = order.id;
   }
@@ -1916,7 +1917,6 @@ export class StudioStore {
         if (!queued) {
           state.run!.status = "paused";
           state.run!.reason = session.reason;
-          state.chargedAt = null;
         }
       }
       syncDesignCardStatus(data, session);
@@ -2731,9 +2731,10 @@ export class StudioStore {
             this.beginBasicProduction(state, session);
             this.db.exec("RELEASE begin_card_production");
           } catch (error) {
-            this.db.exec(
-              "ROLLBACK TO begin_card_production; RELEASE begin_card_production",
-            );
+            if (this.db.isTransaction)
+              this.db.exec(
+                "ROLLBACK TO begin_card_production; RELEASE begin_card_production",
+              );
             Object.assign(state, previousState);
             Object.assign(session, previousSession);
             session.status = "attention";
@@ -4578,7 +4579,6 @@ export class StudioStore {
       this.chargeTime(state);
       state.run.status = workflow.status === "paused" ? "paused" : "attention";
       state.run.reason = reason;
-      state.chargedAt = null;
     }
     this.saveWorkflow(workflow);
     this.event("project.attention", null, reason);
@@ -4932,7 +4932,6 @@ export class StudioStore {
           : textValue(payload.reason, "Grund", 6000);
       state.run.status = cancel ? "cancelled" : "paused";
       state.run.reason = workflow.reason;
-      state.chargedAt = null;
       if (cancel)
         for (const task of state.tasks.filter(
           (task) =>
@@ -6768,11 +6767,52 @@ export class StudioStore {
       .run(this.iso(), type, taskId, cardId, message);
   }
   transaction<T>(operation: (state: State) => T, bump = true): T {
-    return this.ownedTransaction(operation, bump, "mutation");
+    return this.ownedTransaction(operation, bump);
   }
   private ownedTransaction<T>(
     operation: (state: State) => T,
     bump: boolean,
+  ): T {
+    return this.ownedDatabaseTransaction(() => {
+      const saved = this.db
+        .prepare("SELECT value FROM meta WHERE key='state'")
+        .get() as { value: string } | undefined;
+      const state = saved ? (JSON.parse(saved.value) as State) : null;
+      ensure(state, "STATE_MISSING", "Studiostand fehlt.", 500);
+      const owner = this.readMeta<Owner>("owner");
+      ensure(owner, "STATE_MISSING", "Controllerbindung fehlt.", 500);
+      // Measure from the lightweight heartbeat before a domain changes run
+      // status. Pure clock projections never dirty the persisted state.
+      this.projectExecutionLiveness(state, owner);
+      const before = JSON.stringify(state);
+      const lastEvent = (
+        this.db.prepare("SELECT MAX(id) AS id FROM events").get() as {
+          id: number | null;
+        }
+      ).id;
+      const result = operation(state);
+      if (this.executionRuns(state).some((run) => run.status === "running")) {
+        if (state.chargedAt === null) state.chargedAt = this.now();
+      } else state.chargedAt = null;
+      const nextEvent = (
+        this.db.prepare("SELECT MAX(id) AS id FROM events").get() as {
+          id: number | null;
+        }
+      ).id;
+      let serialized = JSON.stringify(state);
+      const changed = before !== serialized;
+      const revisionChanged = bump && (changed || lastEvent !== nextEvent);
+      if (revisionChanged) {
+        state.revision++;
+        serialized = JSON.stringify(state);
+      }
+      if (changed || revisionChanged)
+        this.writeEncodedMeta("state", serialized);
+      return result;
+    }, "mutation");
+  }
+  private ownedDatabaseTransaction<T>(
+    operation: () => T,
     kind: "mutation" | "heartbeat",
   ): T {
     const started = performance.now();
@@ -6788,36 +6828,21 @@ export class StudioStore {
         "Controller-Lease verloren; Mutation verweigert.",
         409,
       );
-      const saved = this.db
-        .prepare("SELECT value FROM meta WHERE key='state'")
-        .get() as { value: string } | undefined;
-      const state = saved ? (JSON.parse(saved.value) as State) : null;
-      ensure(state, "STATE_MISSING", "Studiostand fehlt.", 500);
-      const before = saved!.value;
-      const lastEvent = (
-        this.db.prepare("SELECT MAX(id) AS id FROM events").get() as {
-          id: number | null;
-        }
-      ).id;
-      const result = operation(state);
-      const nextEvent = (
-        this.db.prepare("SELECT MAX(id) AS id FROM events").get() as {
-          id: number | null;
-        }
-      ).id;
-      let serialized = JSON.stringify(state);
-      const changed = before !== serialized;
-      const revisionChanged = bump && (changed || lastEvent !== nextEvent);
-      if (revisionChanged) {
-        state.revision++;
-        serialized = JSON.stringify(state);
-      }
-      if (changed || revisionChanged)
-        this.writeEncodedMeta("state", serialized);
+      const result = operation();
+      const currentOwner = this.readMeta<Owner>("owner");
+      ensure(
+        currentOwner?.generation === this.generation,
+        "LOST_CONTROLLER_LEASE",
+        "Controllerbindung während der Transaktion geändert.",
+        409,
+      );
+      // The write lock fences successors. Stamp liveness after the potentially
+      // large data write, preserving an explicit close's released owner.
+      if (currentOwner.expiresAt !== 0) this.writeMeta("owner", this.owner());
       this.db.exec("COMMIT");
       return result;
     } catch (error) {
-      if (begun) this.db.exec("ROLLBACK");
+      if (begun && this.db.isTransaction) this.db.exec("ROLLBACK");
       throw error;
     } finally {
       const durationMs = Math.round(performance.now() - started);
@@ -6836,7 +6861,9 @@ export class StudioStore {
   /** Internal execution state; no card, project or history projections. */
   executionState(): Pick<Snapshot, "revision" | "run" | "tasks"> {
     const state = this.readMeta<State>("state");
-    ensure(state, "STATE_MISSING", "Studiostand fehlt.", 500);
+    const owner = this.readMeta<Owner>("owner");
+    ensure(state && owner, "STATE_MISSING", "Studiostand fehlt.", 500);
+    this.projectExecutionLiveness(state, owner);
     return { revision: state.revision, run: state.run, tasks: state.tasks };
   }
   snapshot(): Snapshot {
@@ -6844,6 +6871,7 @@ export class StudioStore {
     const owner = this.readMeta<Owner>("owner");
     const basicData = this.basicDesignState();
     ensure(state && owner, "STATE_MISSING", "Studiostand fehlt.", 500);
+    this.projectExecutionLiveness(state, owner);
     const events = this.db
       .prepare("SELECT * FROM events ORDER BY id DESC LIMIT 200")
       .all() as StudioEvent[];
@@ -7276,7 +7304,6 @@ export class StudioStore {
             p.reason === undefined
               ? "Manuell pausiert; aktive Aufträge laufen bis zum Ergebnis aus."
               : textValue(p.reason, "Pausengrund", 6000);
-          state.chargedAt = null;
           this.event("run.paused", null, run.reason);
         } else if (input.command === "cancel") {
           this.chargeTime(state);
@@ -7285,7 +7312,6 @@ export class StudioStore {
             p.reason === undefined
               ? "Manuell abgebrochen."
               : textValue(p.reason, "Abbruchgrund", 6000);
-          state.chargedAt = null;
           for (const task of state.tasks.filter(
             (t) =>
               t.runId === run.id && ["queued", "running"].includes(t.status),
@@ -7854,7 +7880,6 @@ export class StudioStore {
       if (decision.decision === "accept") target.status = "accepted";
       else if (decision.decision === "blocked") {
         this.chargeTime(state);
-        state.chargedAt = null;
         state.run!.status = "attention";
         state.run!.reason = `Unabhängige Abnahme benötigt eine korrigierte Prüfgrundlage: ${decision.reason}`;
         this.event(
@@ -7924,7 +7949,6 @@ export class StudioStore {
           );
         } else {
           this.chargeTime(state);
-          state.chargedAt = null;
           state.run!.status = "attention";
           state.run!.reason = `Nach drei Autorenfassungen weiterhin Überarbeitung nötig: ${decision.reason}`;
           this.event(
@@ -8035,11 +8059,27 @@ export class StudioStore {
     this.event("task.queued", task.id, `${role.id}: ${task.objective}`);
     return task;
   }
-  chargeTime(state: State): void {
+  private ownerHeartbeatTime(owner: Owner): number {
+    const time = Date.parse(owner.heartbeatAt);
+    ensure(
+      Number.isFinite(time),
+      "CONTROLLER_CLOCK_INVALID",
+      "Gemessener Controller-Heartbeat fehlt oder ist ungültig.",
+      500,
+    );
+    return time;
+  }
+  private projectExecutionLiveness(state: State, owner: Owner): void {
+    const heartbeat = this.ownerHeartbeatTime(owner);
+    this.chargeTime(state, heartbeat);
+    for (const task of state.tasks)
+      if (task.status === "running")
+        task.leaseUntil = new Date(heartbeat + 30000).toISOString();
+  }
+  chargeTime(state: State, now = this.now()): void {
     const runs = this.executionRuns(state).filter(
       (run) => run.status === "running",
     );
-    const now = this.now();
     if (state.chargedAt !== null)
       for (const run of runs)
         run.activeMs += Math.max(0, now - state.chargedAt);
@@ -8057,9 +8097,16 @@ export class StudioStore {
         409,
       );
     }
+    const owner = this.readMeta<Owner>("owner");
+    ensure(owner, "STATE_MISSING", "Controllerbindung fehlt.", 500);
+    const activeMs =
+      run.activeMs +
+      (run.status === "running" && state.chargedAt !== null
+        ? Math.max(0, this.ownerHeartbeatTime(owner) - state.chargedAt)
+        : 0);
     ensure(
       run.limits.maxMinutes === null ||
-        run.activeMs < run.limits.maxMinutes * 60000,
+        activeMs < run.limits.maxMinutes * 60000,
       "TIME_LIMIT",
       "Laufzeitgrenze erreicht.",
       409,
@@ -8076,17 +8123,7 @@ export class StudioStore {
     // Expiration lets a successor contend. Renewal is still owned by this
     // generation until a successor actually replaces it under the same lock.
     // Ordinary data mutations continue to require a fresh lease.
-    this.ownedTransaction(
-      (state) => {
-        this.writeMeta("owner", this.owner());
-        this.chargeTime(state);
-        for (const task of state.tasks)
-          if (task.status === "running")
-            task.leaseUntil = new Date(this.now() + 30000).toISOString();
-      },
-      false,
-      "heartbeat",
-    );
+    this.ownedDatabaseTransaction(() => {}, "heartbeat");
   }
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
     return this.transaction((state) => {
@@ -8200,7 +8237,6 @@ export class StudioStore {
       (!projectReviewRequired || currentProjectReview)
     ) {
       this.chargeTime(state);
-      state.chargedAt = null;
       run.status = "review_ready";
       run.reason =
         "Alle Aufträge und die erforderliche aktuelle Setprüfung liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
@@ -8210,9 +8246,9 @@ export class StudioStore {
     try {
       this.assertBudget(state, run);
     } catch (error) {
+      this.chargeTime(state);
       run.status = "paused";
       run.reason = (error as Error).message;
-      state.chargedAt = null;
       this.event("run.limit", null, run.reason);
       return null;
     }
@@ -9404,17 +9440,16 @@ export class StudioStore {
   }
   holdReview(state: State, task: Task, reason: string): void {
     this.chargeTime(state);
-    state.chargedAt = null;
     if (state.run!.status !== "paused") state.run!.status = "attention";
     state.run!.reason = `Abnahme ${task.id} benötigt eine korrigierte Infrastruktur oder Prüfgrundlage: ${reason}`;
     this.event("run.review_blocked", task.id, state.run!.reason, task.cardId);
   }
   close(): void {
     if (this.closed) return;
-    this.transaction(
-      () => this.writeMeta("owner", { ...this.owner(), expiresAt: 0 }),
-      false,
-    );
+    this.transaction((state) => {
+      this.chargeTime(state);
+      this.writeMeta("owner", { ...this.owner(), expiresAt: 0 });
+    }, false);
     this.db.close();
     this.closed = true;
   }

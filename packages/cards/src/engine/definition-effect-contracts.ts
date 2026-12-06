@@ -42,6 +42,7 @@ export type CardEffectImplementation =
   | GainCreditsForRunnerTrashHistoryEffectImplementation
   | AddBadPublicityEffectImplementation
   | AddBadPublicityFromFrameUpHistoryEffectImplementation
+  | IncreaseTraceBaseStrengthEffectImplementation
   | FinishTraceUnsuccessfullyEffectImplementation
   | CancelSuccessfulTraceEffectImplementation
   | AddBadPublicityIfCancelledTraceHasNonTagEffectImplementation
@@ -185,6 +186,13 @@ export type AddBadPublicityFromFrameUpHistoryEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
+/** A paid contribution to this trace, independent of subsequent source activity. */
+export type IncreaseTraceBaseStrengthEffectImplementation = {
+  kind: "increase_trace_base_strength";
+  amount: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 /** Final unsuccessful result in the dedicated pre-payment begin window.
  * Only this named automatic-result family is explicitly overridden. */
 export type FinishTraceUnsuccessfullyEffectImplementation = {
@@ -310,11 +318,12 @@ export type StartRunnerProgramInstallActionBundleEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
-export type DistributeAdvancementCountersEffectImplementation = AdvancementDistributionParameters & {
-  kind: "distribute_advancement_counters";
-  target: "installed_advanceable_cards";
-  visibility: Extract<EventVisibilityClass, "public">;
-};
+export type DistributeAdvancementCountersEffectImplementation =
+  AdvancementDistributionParameters & {
+    kind: "distribute_advancement_counters";
+    target: "installed_advanceable_cards";
+    visibility: Extract<EventVisibilityClass, "public">;
+  };
 
 export type MoveAdvancementCountersEffectImplementation = {
   kind: "move_advancement_counters";

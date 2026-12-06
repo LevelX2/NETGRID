@@ -125,6 +125,39 @@ function fixture(t: TestContext) {
     },
   };
 }
+
+test("SQLite-Auto-Rollback erhält die ursprüngliche Ursache und hinterlässt keine Teilmutation", (t) => {
+  const { store } = fixture(t);
+  const revision = store.executionState().revision;
+  let original: unknown;
+  assert.throws(
+    () =>
+      store.transaction((state) => {
+        state.revision += 100;
+        store.event("rollback-proof", null, "Darf nicht gespeichert bleiben.");
+        try {
+          store.db.exec(
+            "INSERT OR ROLLBACK INTO meta(key,value) VALUES ('owner','duplicate')",
+          );
+        } catch (error) {
+          original = error;
+          throw error;
+        }
+      }),
+    (error: unknown) => {
+      assert.equal(error, original);
+      assert.match((error as Error).message, /UNIQUE constraint failed/);
+      return true;
+    },
+  );
+  assert.equal(store.db.isTransaction, false);
+  assert.equal(store.executionState().revision, revision);
+  assert.equal(
+    store.snapshot().events.some((event) => event.type === "rollback-proof"),
+    false,
+  );
+  store.heartbeat();
+});
 function command(
   store: StudioStore,
   name: Command["command"],
@@ -207,6 +240,117 @@ function claim(store: StudioStore) {
   assert.ok(selected);
   return selected;
 }
+
+test("Aktiver Heartbeat schreibt nur die Owner-Lease; Laufzeit und Aufgabenlease bleiben aktuell", (t) => {
+  const f = fixture(t),
+    { store } = f;
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  const active = claim(store);
+  store.db.exec(`
+    CREATE TEMP TABLE heartbeat_state_writes(value INTEGER);
+    CREATE TEMP TRIGGER observe_heartbeat_state_update AFTER UPDATE ON main.meta
+    WHEN NEW.key = 'state'
+    BEGIN INSERT INTO heartbeat_state_writes VALUES (1); END;
+  `);
+  const revision = store.executionState().revision;
+  f.advance(20000);
+  store.heartbeat();
+  assert.equal(
+    (
+      store.db
+        .prepare("SELECT COUNT(*) AS count FROM heartbeat_state_writes")
+        .get() as { count: number }
+    ).count,
+    0,
+  );
+  const snapshot = store.snapshot();
+  assert.equal(snapshot.revision, revision);
+  assert.equal(snapshot.run!.activeMs, 20000);
+  const expectedLease = new Date(
+    Date.parse(snapshot.serverTime) + 30000,
+  ).toISOString();
+  assert.equal(
+    snapshot.tasks.find((task) => task.id === active.task.id)!.leaseUntil,
+    expectedLease,
+  );
+  assert.equal(
+    store.executionState().tasks.find((task) => task.id === active.task.id)!
+      .leaseUntil,
+    expectedLease,
+  );
+  const owner = store.readMeta<{ expiresAt: number }>("owner")!;
+  assert.equal(owner.expiresAt - Date.parse(snapshot.serverTime), 15000);
+  command(store, "pause");
+  f.advance(5000);
+  store.heartbeat();
+  assert.equal(store.snapshot().run!.activeMs, 20000);
+  enqueue(store);
+  command(store, "start");
+  f.advance(7000);
+  store.heartbeat();
+  assert.equal(store.snapshot().run!.activeMs, 27000);
+});
+
+test("Leichter Heartbeat erhält die Laufzeitgrenze bei der nächsten Vergabe", (t) => {
+  const f = fixture(t),
+    { store } = f;
+  create(store, { maxMinutes: 1 });
+  enqueue(store);
+  command(store, "start");
+  f.advance(61000);
+  store.heartbeat();
+  assert.equal(store.claim({}), null);
+  const snapshot = store.snapshot();
+  assert.equal(snapshot.run!.status, "paused");
+  assert.equal(snapshot.run!.activeMs, 61000);
+  assert.match(snapshot.run!.reason!, /Laufzeitgrenze/);
+  assert.equal(snapshot.tasks[0]!.status, "queued");
+});
+
+test("Langsame Zustandsspeicherung erneuert die unveränderte Ownerbindung erst nach dem Schreiben", (t) => {
+  const f = fixture(t),
+    { store } = f;
+  const persistence = store as unknown as {
+    writeEncodedMeta(key: string, value: string): void;
+  };
+  const write = persistence.writeEncodedMeta.bind(store);
+  t.mock.method(
+    persistence,
+    "writeEncodedMeta",
+    (key: string, value: string) => {
+      if (key === "state") f.advance(20000);
+      write(key, value);
+    },
+  );
+  store.transaction((state) => {
+    state.sourceRevision = "slow-state-fixture";
+  });
+  assert.equal(
+    store.readMeta<{ expiresAt: number }>("owner")!.expiresAt -
+      Date.parse(store.snapshot().serverTime),
+    15000,
+  );
+  assert.doesNotThrow(() => store.transaction(() => {}));
+});
+
+test("Neustart übernimmt die letzte gemessene Heartbeatzeit ohne die Offlinezeit zu belasten", (t) => {
+  const f = fixture(t),
+    { store } = f;
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  claim(store);
+  f.advance(20000);
+  store.heartbeat();
+  store.db.close();
+  store.closed = true;
+  f.advance(3600000);
+  const reopened = f.open();
+  assert.equal(reopened.snapshot().run!.activeMs, 20000);
+  assert.equal(reopened.snapshot().tasks[0]!.status, "stale");
+});
 /** Diese Nutzerannahme isoliert in den bestehenden Tests den jeweiligen
  * Persistenz-/Schedulingvertrag. Die autonome Abnahme hat eigene End-to-end-Tests. */
 function accept(store: StudioStore, taskId: string) {

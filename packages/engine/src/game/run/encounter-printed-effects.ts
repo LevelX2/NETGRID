@@ -464,7 +464,7 @@ export function startTraceFromPrintedSubroutine(
     status: "corp_bid",
     successEffect,
   };
-  if (!openTraceStartReaction(state)) {
+  if (!openTraceStartReaction(state, legalAction)) {
     state.pendingChoice = {
       ...host.callbacks.traceBidChoice(
         "corp",

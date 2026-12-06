@@ -1180,6 +1180,7 @@ export type ChoicePresentationKey =
   | "trace_corp_payment"
   | "trace_post_bid_link"
   | "trace_start_reaction"
+  | "trace_start_boost"
   | "trace_success_cancel"
   | "vacuum_link";
 
@@ -2474,9 +2475,19 @@ export type TraceState = {
   fortTraceBitPoolServerId?: Exclude<ServerId, "new_remote">;
   encounterTemporaryTraceCreditSourceIceId?: CardInstanceId;
   encounterTemporaryTraceCreditSourceDefinitionId?: CardDefinitionId;
+  /** Sources captured at initiation; each pays or declines exactly once. */
+  startBoostSources?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    abilityIndex: number;
+    amount: number;
+  }>;
+  /** Paid strength, retained even after loss of its source. Not a bid-limit increase. */
+  baseStrengthBonus?: number;
   /** Bound only while the current pre-payment reaction is offered. */
   startReactionRunId?: RunId;
   status:
+    | "corp_start_reaction"
     | "start_reaction"
     | "corp_bid"
     | "base_link"
@@ -5400,6 +5411,20 @@ export type VisibleTraceStartFailureQuote = {
 };
 
 export type VisibleTraceState = {
+  startBoostQuote?: {
+    stateVersion: number;
+    actionId: string;
+    choiceId: string;
+    traceId: TraceId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    baseBefore: number;
+    baseAfter: number;
+    automaticSuccess: boolean;
+    successEffect: TraceSuccessEffect;
+    maximumVisibleRunnerStrength?: number;
+  };
   startFailureQuote?: VisibleTraceStartFailureQuote;
   traceId: TraceId;
   sourceRunId?: RunId;
@@ -5415,6 +5440,7 @@ export type VisibleTraceState = {
   profile: TraceRulesProfile;
   phase: TraceState["status"];
   printedTrace: number;
+  baseStrengthBonus?: number;
   effectiveTraceLimit: number;
   corpBidMax?: number;
   bidsRevealed: boolean;

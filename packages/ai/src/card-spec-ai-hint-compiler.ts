@@ -2164,7 +2164,8 @@ function appendGenericAbilityEffect(
       effect.counterType !== "strain" ||
       effect.visibility !== "public" ||
       Object.keys(effect).some(
-        (key) => !["kind", "counterType", "visibility", "maxTargets"].includes(key),
+        (key) =>
+          !["kind", "counterType", "visibility", "maxTargets"].includes(key),
       )
     )
       throw Error("card_spec_unknown_local_ice_counter_removal_shape");
@@ -2807,6 +2808,17 @@ function appendGenericAbilityEffect(
       finite: true,
     });
     overlay.functionSignals.push("defense.trace_defense", "trace.base_link");
+  }
+  if (effect.kind === "increase_trace_base_strength") {
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "trace",
+      timing: "trace_window",
+      target: "trace.base_strength",
+      amount: effect.amount,
+      finite: true,
+    });
+    overlay.conditions.push({ kind: "requires_trace_attempt" });
   }
   if (effect.kind === "increase_trace_link") {
     overlay.effects.push({
@@ -4120,15 +4132,23 @@ function deriveClosedMechanicalHintOverlay(
 
   const runnerEvent = engine.runnerEventLongtail;
   if (runnerEvent?.kind === "draw_then_optional_grip_install") {
-    if (entry.facts.side !== "runner" || entry.facts.type !== "event" ||
-        runnerEvent.installPayment !== "normal" ||
-        !Number.isSafeInteger(runnerEvent.drawCount) || runnerEvent.drawCount < 1 ||
-        runnerEvent.visibility !== "hidden_info_barrier")
+    if (
+      entry.facts.side !== "runner" ||
+      entry.facts.type !== "event" ||
+      runnerEvent.installPayment !== "normal" ||
+      !Number.isSafeInteger(runnerEvent.drawCount) ||
+      runnerEvent.drawCount < 1 ||
+      runnerEvent.visibility !== "hidden_info_barrier"
+    )
       throw Error("card_spec_unknown_draw_optional_install_shape");
     // Only the draw is guaranteed. The current hand is evaluated after drawing.
     overlay.effects.push({
-      kind: "draw", scope: "runner", timing: "action", resource: "cards",
-      amount: runnerEvent.drawCount, finite: true,
+      kind: "draw",
+      scope: "runner",
+      timing: "action",
+      resource: "cards",
+      amount: runnerEvent.drawCount,
+      finite: true,
     });
     overlay.functionSignals.push("setup.draw");
   }
@@ -6639,7 +6659,8 @@ function deriveClosedExtendedCostProfile(
       result.memory = engine.characteristics.numeric.memoryCost;
   }
   if (
-    engine.runnerUtilityLongtail?.kind === "add_counters_to_fully_broken_passed_ice"
+    engine.runnerUtilityLongtail?.kind ===
+    "add_counters_to_fully_broken_passed_ice"
   )
     result.credits = engine.runnerUtilityLongtail.cost.amount;
   if (engine.runnerUtilityLongtail?.kind === "derez_fully_broken_passed_ice") {

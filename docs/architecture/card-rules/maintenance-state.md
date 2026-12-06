@@ -92,6 +92,39 @@ Zahlung gebunden. Die Aufdeckungen verwenden die normale Expose-Auflösung
 einschließlich Verhinderung. Weder der laufende Run noch das Aufdecken sind
 eine zweite Aktivierung der inzwischen abgeschalteten Quelle.
 
+## Bezahlte Basisstärke eines begonnenen Traces
+
+`increase_trace_base_strength` verwendet `trace_start_window` und die
+eigene Überlastung als Kosten. Der gemeinsame Trace-Startowner bindet beim
+tatsächlichen Beginn alle eigenen installierten, gerezzten, aktiven Quellen.
+Jede gebundene Kopie erhält genau einmal eine freiwillige Auswahl vor beiden
+Zahlungen, unabhängig von Seitenzug und Trace-Ursprung (ICE, Operation oder
+aktivierte Fähigkeit). Es entsteht kein Rezfenster; später aktive Quellen
+werden nicht nachgeladen.
+
+Die Beiträge addieren sich in `TraceState.baseStrengthBonus`. Sie gehören nach
+der Zahlung zum aktuellen Trace: Abschaltung, Derezzen oder Verlust der Quelle
+löschen sie nicht. Der nächste Trace beginnt ohne diese Beiträge. Die
+profilabhängige Basisstärke erhält den Bonus auch in Blind-Profilen; gedruckter
+Trace-Wert, Gebotslimit und Zahlungsvermögen bleiben davon getrennt.
+
+Nach allen Korp-Auswahlen folgt die bestehende Runner-Reaktion vor Zahlungen.
+Ein endgültiges Scheitern durch `finish_trace_unsuccessfully` behält seinen
+Vorrang, auch vor automatischem Erfolg. Überlastungseinnahmen verwenden den
+normalen Credit-Gain-Owner; eine Investment-Firm-Auswahl suspendiert und
+restauriert die nächste gebundene Trace-Auswahl, ohne Kosten oder Bonus zu
+wiederholen. Währenddessen wird keine noch suspendierte Reaktionsquote angeboten.
+
+Die Enginequote für die Korp bindet Action, Choice, StateVersion, Trace, Quelle
+und Betrag sowie bekannte öffentliche Gegenstärke. Unbekannte verdeckte
+Antworten bleiben unbekannt. Die native KI-Auflösung liegt beim bestehenden
+`corp.defend_servers`-Owner. Die Szenarien unter
+`tests/maintenance-window/direction-finding-hub/` prüfen die drei Profile,
+mehrere Quellen, Kosten, Lebensdauer, Unterbrechungen, native Entscheidungen
+beider Seiten und Replay. Die Darstellungsregression
+`apps/web/app/direction-finding-hub-presentation.test.tsx` prüft die tatsächlichen
+DE/EN/FR-Chronikeinträge beider Sichten.
+
 ## Bezahlte Verstärkung anderer ICE bei Runbeginn
 
 `boost_other_fort_ice_at_run_start` bindet eine schon bei Runbeginn aktive

@@ -79,6 +79,9 @@ export function assessCorpTraceBid(params: {
     traceLimit:
       rules.corpBaseStrengthMode === "printed_trace" ? printedTrace! : 0,
     traceRulesProfile: rules.profile,
+    ...(params.traceContext.baseStrengthBonus !== undefined
+      ? { baseStrengthBonus: params.traceContext.baseStrengthBonus }
+      : {}),
   });
   const tieMargin = rules.tieWinner === "corp" ? 0 : 1;
   const visibleRunnerMaximumStrength =
