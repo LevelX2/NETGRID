@@ -1,58 +1,12 @@
+import { validRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import { canonicalCapabilityId } from "@netgrid/cards/planning";
-import type {
-  AiDecisionInput,
-  LegalAction,
-  RunnerPostPassDerezBoard,
-} from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { isRunId } from "@netgrid/shared";
 import { continuingPostBreakDerezProfile } from "../run-analysis/post-break-derez-profile";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
 const integer = (v: unknown): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0;
-function boardValid(b: RunnerPostPassDerezBoard) {
-  return (
-    b &&
-    Object.keys(b).every((k) =>
-      ["own", "servers", "corpCredits"].includes(k),
-    ) &&
-    integer(b.corpCredits) &&
-    b.own &&
-    integer(b.own.credits) &&
-    integer(b.own.memoryUsed) &&
-    integer(b.own.memoryLimit) &&
-    integer(b.own.maxHandSize) &&
-    Object.keys(b.own).every((k) =>
-      [
-        "credits",
-        "rig",
-        "memoryUsed",
-        "memoryLimit",
-        "maxHandSize",
-        "freeNetOrCoreDamagePreventionRemaining",
-        "runnerTraceSupportQuote",
-      ].includes(k),
-    ) &&
-    Array.isArray(b.own.rig) &&
-    b.own.rig.every((c) => c.known && c.controller === "runner") &&
-    new Set(b.own.rig.map((c) => c.instanceId)).size === b.own.rig.length &&
-    Array.isArray(b.servers) &&
-    new Set(b.servers.map((s) => s.id)).size === b.servers.length &&
-    b.servers.every(
-      (s) =>
-        Array.isArray(s.ice) &&
-        Array.isArray(s.root) &&
-        s.ice.every(
-          (c) =>
-            !c.known ||
-            !c.rezzed ||
-            (c.effectiveRunQuote?.iceInstanceId === c.instanceId &&
-              c.effectiveRunQuote.iceDefinitionId === c.definitionId &&
-              Number.isSafeInteger(c.effectiveRunQuote.effectiveStrength)),
-        ),
-    )
-  );
-}
 export function validatePostPassDerezQuote(action: LegalAction) {
   const q = action.runnerPostPassDerezQuote;
   const sourceProfile = continuingPostBreakDerezProfile(
@@ -152,7 +106,7 @@ export function validatePostPassDerezQuote(action: LegalAction) {
     return structuredClone(q);
   }
   if (
-    !boardValid(q.prepared) ||
+    !validRunnerRunContinuationBoard(q.prepared) ||
     !Array.isArray(q.outcomes) ||
     (q.context === "current_post_pass" && q.outcomes.length !== 1) ||
     (q.context === "current_post_pass" &&
@@ -201,7 +155,7 @@ export function validatePostPassDerezQuote(action: LegalAction) {
         (c) => c.instanceId === q.sourceCardInstanceId,
       );
       return (
-        !boardValid(o.after) ||
+        !validRunnerRunContinuationBoard(o.after) ||
         o.after.own.credits !==
           q.prepared.own.credits -
             (q.cost.kind === "credit" ? q.cost.amount : 0) ||
@@ -278,19 +232,4 @@ export function currentPostPassDerezQuote(
   )
     return;
   return q;
-}
-/** An assessment input only. These facts carry no projected legal offers. */
-export function inputWithPostPassDerezBoard(
-  input: AiDecisionInput,
-  board: RunnerPostPassDerezBoard,
-): AiDecisionInput {
-  return {
-    ...input,
-    playerView: {
-      ...input.playerView,
-      own: { ...input.playerView.own, ...board.own },
-      opponent: { ...input.playerView.opponent, credits: board.corpCredits },
-      servers: board.servers,
-    },
-  };
 }

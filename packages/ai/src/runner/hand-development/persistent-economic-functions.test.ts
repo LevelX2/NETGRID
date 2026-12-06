@@ -1,0 +1,32 @@
+import { expect, it } from "vitest";
+import { AI_HINTS_BY_CARD } from "../../ai-hints";
+import { persistentEconomicFunctions } from "./persistent-economic-functions";
+
+it.each([714, 686, 662])(
+  "does not turn a non-economic effect's credit price into income (%i)",
+  (id) => {
+    expect(persistentEconomicFunctions(AI_HINTS_BY_CARD.get(id))).toEqual({
+      permitsGeneralEconomy: false,
+      coverage: [],
+    });
+  },
+);
+
+it.each([647, 651])(
+  "retains an actual discount or credit output (%i)",
+  (id) => {
+    const result = persistentEconomicFunctions(AI_HINTS_BY_CARD.get(id));
+    expect(result.permitsGeneralEconomy).toBe(true);
+    expect(result.coverage.length).toBeGreaterThan(0);
+  },
+);
+
+it("preserves independent real income beside conditional sabotage", () => {
+  const sabotage = AI_HINTS_BY_CARD.get(714)!;
+  const economy = AI_HINTS_BY_CARD.get(651)!;
+  const result = persistentEconomicFunctions({
+    ...sabotage,
+    effects: [...sabotage.effects!, ...economy.effects!],
+  });
+  expect(result).toEqual(persistentEconomicFunctions(economy));
+});

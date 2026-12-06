@@ -206,7 +206,10 @@ it("stops while uninstalled and requires the normal install/rez costs on reinsta
   let state = rezExchange(installExchange(corpMain()));
   state = toCorpMain(nextCorpStart(state));
   expect(state.corp.credits).toBe(17);
-  moveCorpCardToHq(state, 637);
+  const returned = moveCorpCardToHq(state, 637);
+  expect(state.corpDevelopment.continuouslyInstalledCardIds).not.toContain(
+    returned,
+  );
   const before = structuredClone(state);
   state = toCorpMain(nextCorpStart(state));
   expect(state.corp.credits).toBe(17);

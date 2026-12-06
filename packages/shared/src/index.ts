@@ -1,11 +1,21 @@
+export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+import type { RunnerRunActionQuote } from "./runner-run-action-quote";
+export type { RunnerRunActionQuote } from "./runner-run-action-quote";
+import type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
+export type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
 import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
 import type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
 export type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
+import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
+export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type {
   CorpAccessRecoveryQuote,
   CorpArchivesRecyclingBudget,
 } from "./corp-access-recovery-quote";
-export type { RunnerPostPassDerezQuote, RunnerPostPassDerezBoard, RunnerPostPassDerezOutcome } from "./runner-post-pass-derez-quote";
+export type {
+  RunnerPostPassDerezQuote,
+  RunnerPostPassDerezOutcome,
+} from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
@@ -3396,6 +3406,7 @@ export type LegalAction = EncounterActionTargets & {
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
+  runnerRunActionQuote?: RunnerRunActionQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
@@ -5579,6 +5590,8 @@ export type PlayerView = {
   };
   /** Corp-only installed draw functions, assuming the source is operational. */
   corpInstalledDrawQuotes?: CorpInstalledDrawQuote[];
+  corpScoreCreditGainQuotes?: CorpScoreCreditGainQuote[];
+  runnerPostPassCounterPreparations?: RunnerPostPassCounterPreparation[];
   /** Present only in the Corp's own PlayerView; never a Runner-information surface. */
   corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
   run?: {
@@ -8434,4 +8447,7 @@ export type {
   VisiblePrintedTraceResponse,
 } from "./printed-subroutine-mode-quote";
 
-export type { CorpRootToHqQuote, CorpRootAccessRemovalBudget } from "./corp-root-to-hq-quote";
+export type {
+  CorpRootToHqQuote,
+  CorpRootAccessRemovalBudget,
+} from "./corp-root-to-hq-quote";

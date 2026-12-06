@@ -187,6 +187,22 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Numerische Zielgrenzen reichen unverändert durch Compiler, Funktionsprofil,
+Planbewertung und Choice-Bindung. Eine bisherige Einzelzielkarte begrenzt
+keinen Mengenvertrag auf eins. Der Fachplan bindet die vollständige bewertete
+Menge; der Resolver übernimmt ausschließlich deren echte aktuelle Options-IDs.
+Regressionen prüfen Mehrfachziele, zulässige leere Mengen und unzureichende
+Zielzahlen sowie Quellen-, Versions- und Seitenbindung.
+
+Funktionsrollen folgen strukturierten Ergebnissen. Ein Preis mit dem Wort
+„Credits“ erzeugt kein Einkommen; ein unabhängiger tatsächlicher Ertrag oder
+Rabatt bleibt erhalten. Punktabhängige Wertungserträge verwenden dieselbe
+Engine-Ableitung in Ausführung und Vorbereitung, einschließlich aktueller
+Punkte und Creditgewinn-Regeln. Spätere Erträge finanzieren keine früheren
+Kosten. Runkosten verwenden den gemeinsamen Zahlungsowner und frische
+Nachherfakten sämtlicher betroffener Mittel; verbrauchte zweckgebundene
+Credits dürfen nicht erneut den Restpfad finanzieren.
+
 Capability-Keys sind Identitäten, keine Mechanik-Whitelist. Jede Projektion
 liest die mechanischen Parameter der tatsächlich gebundenen Fähigkeit.
 Gegenseitig ausschließende Ergebnisse bleiben getrennte Alternativen; sie

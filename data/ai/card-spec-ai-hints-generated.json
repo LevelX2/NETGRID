@@ -54767,8 +54767,24 @@
         "roles": [],
         "planRoles": ["build_scoring_remote", "score_next_turn"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "when_scored",
+            "resource": "credits",
+            "target": "score.credit_gain_per_scored_agenda_point",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["economy.burst_credit", "score.credit_gain"],
         "tacticSignals": ["economy.card"],
-        "actionTacticSignals": ["economy.card"],
+        "actionTacticSignals": [
+          "economy.card",
+          "effect:economy",
+          "effect_scope:corp",
+          "effect_timing:when_scored"
+        ],
         "conditions": [
           { "kind": "requires_score_window" },
           { "kind": "requires_scored_agenda" }

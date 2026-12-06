@@ -5,12 +5,8 @@ import type {
   RunnerRunWindowActionAssessment,
 } from "../../plans/runner-tactical-plan-contracts";
 import { currentContinuingPostPassDerezFacts } from "../../actions/post-pass-derez-facts";
-import { inputWithPostPassDerezBoard } from "../../actions/post-pass-derez-quote";
-import { reservedAccessTrashCredits } from "./run-window-access";
-import { currentRunRemainingIce } from "../../runtime/current-encounter";
-import { runnerRunWindowCreditBudget } from "../../runtime/runner-fort-pass-toll";
-import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
-import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
+import { inputWithRunContinuationBoard } from "../../actions/runner-run-continuation-board";
+import { fundedRunContinuation } from "./run-window-continuation-reserve";
 
 export function continuingPostPassDerezAssessment(
   input: AiDecisionInput,
@@ -31,43 +27,16 @@ export function continuingPostPassDerezAssessment(
     return defer("no_exact_completed_path");
   const outcome = facts.quote.outcomes[0];
   if (!outcome?.complete) return defer("unproven_source_cost_transition");
-  if (
-    !risk ||
-    risk.serverId !== run.attackedServerId ||
-    risk.observedAtStateVersion !== input.playerView.stateVersion
-  )
-    return defer("no_current_bound_continuation");
-  const after = inputWithPostPassDerezBoard(input, outcome.after);
-  const afterRisk = reassess(after),
-    reserveQuote = afterRisk?.currentReserveQuote;
-  if (
-    !reserveQuote ||
-    afterRisk?.decision !== "preserve_continuation" ||
-    !["satisfied", "not_required"].includes(reserveQuote.status)
-  )
-    return defer("preserve_access_and_run_reserve");
-  const server = after.playerView.servers.find(
-    (s) => s.id === run.attackedServerId,
-  )!;
-  const path = assessKnownRezzedIcePath(
-    currentRunRemainingIce(after),
-    outcome.after.own.rig!,
-    runnerRunWindowCreditBudget(after),
-    server.root,
-    after.playerView.opponent.credits,
-    currentRunPathContext(after),
+  const after = inputWithRunContinuationBoard(input, outcome.after);
+  const continuation = fundedRunContinuation(
+    input,
+    after,
+    origin,
+    risk,
+    reassess,
   );
-  if (
-    !path.canReachAccess ||
-    path.conditionalRiskReasons?.length ||
-    path.conditionalAccessReasons?.length ||
-    path.creditsAfterPath <
-      Math.max(
-        reserveQuote.requiredCredits,
-        reservedAccessTrashCredits(after, origin?.accessCommitment),
-      )
-  )
-    return defer("preserve_access_and_run_reserve");
+  if (continuation.status !== "funded") return defer(continuation.reason);
+  const { path, reserveQuote } = continuation;
   const paid = facts.creditCost;
   // Sacrificing an installed source spends a finite investment. Zero cash does
   // not mean a free action; future Corp payment remains conditional pressure.

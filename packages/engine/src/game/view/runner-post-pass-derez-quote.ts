@@ -2,90 +2,19 @@ import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type {
   GameState,
   LegalAction,
-  RunnerPostPassDerezBoard,
   RunnerPostPassDerezOutcome,
   RunnerPostPassDerezQuote,
 } from "@netgrid/shared";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { canPayMaintenanceEntryCost } from "../state/maintenance-state";
-import {
-  maxHandSize,
-  runnerMemoryLimit,
-} from "../../ability-engine/effective-values";
-import { quotePublicServerAgendaStealCost } from "../../ability-engine/steal-cost-modifiers";
-import {
-  visibleCorpArchives,
-  visibleCorpCard,
-  visibleOwnCardForViewer,
-  visibleFreeNetOrCoreDamagePreventionRemaining,
-  counterDisplaysField,
-  poxCounterDisplaysForServer,
-  agendaCostCounterDisplaysForServer,
-  purgeableRunnerVirusCounterDisplaysForServer,
-  spyCounterDisplaysForServer,
-} from "./card-view";
-import { visibleRunnerTraceSupportQuote } from "./visible-runner-trace-support-quote";
-import { visibleServerStatuses } from "./server-status-view";
-import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
+import { runnerMemoryLimit } from "../../ability-engine/effective-values";
+import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import {
   applyContinuingPostPassDerezTransition,
   fullyBrokenPassedIceDerezOnlyImplementationForCard,
   resolveFullyBrokenPassedIceDerez,
   type EncounterSpecialWindowHost,
 } from "../run/encounter-special-windows";
-
-function board(state: GameState): RunnerPostPassDerezBoard {
-  // Compose existing read-only fact owners. The full PlayerView facade also
-  // derives offer-dependent Corp facts and must not enter quote generation.
-  return {
-    own: {
-      credits: state.runner.credits,
-      rig: [
-        ...state.runner.rig.programs,
-        ...state.runner.rig.hardware,
-        ...state.runner.rig.resources,
-      ].map((id) => visibleOwnCardForViewer(state, id, "runner")),
-      memoryUsed: state.runner.memoryUsed,
-      memoryLimit: runnerMemoryLimit(state),
-      maxHandSize: maxHandSize(state, "runner"),
-      freeNetOrCoreDamagePreventionRemaining:
-        visibleFreeNetOrCoreDamagePreventionRemaining(state),
-      runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(state),
-    },
-    corpCredits: state.corp.credits,
-    servers: state.corp.servers.map((server) => ({
-      id: server.id,
-      label: server.label,
-      runnerAgendaStealCostQuote: {
-        stateVersion: state.stateVersion,
-        serverId: server.id,
-        minimumCreditCost: quotePublicServerAgendaStealCost(state, server.id),
-        complete: true,
-      },
-      statuses: visibleServerStatuses(state, server.id),
-      ...counterDisplaysField([
-        ...(poxCounterDisplaysForServer(state, server.id) ?? []),
-        ...(agendaCostCounterDisplaysForServer(state, server.id) ?? []),
-        ...(purgeableRunnerVirusCounterDisplaysForServer(state, server.id) ??
-          []),
-        ...(spyCounterDisplaysForServer(state, server.id) ?? []),
-      ]),
-      root:
-        server.id === "archives"
-          ? visibleCorpArchives(state, "runner")
-          : server.root.map((id) =>
-              visibleCorpCard(state, id, "runner", "root"),
-            ),
-      ice: server.ice.map((id) => {
-        const card = visibleCorpCard(state, id, "runner", "ice");
-        const quote = visibleEffectiveIceRunQuote(state, id, card);
-        if (card.known && card.rezzed && !quote)
-          throw Error("post_pass_derez_ice_quote_missing");
-        return { ...card, ...(quote ? { effectiveRunQuote: quote } : {}) };
-      }),
-    })),
-  };
-}
 
 function unresolved(before: GameState, after: GameState): boolean {
   return (
@@ -218,7 +147,16 @@ export function visibleRunnerPostPassDerezQuote(
       );
     if (unresolved(prepared, after))
       return { ...target, complete: false, reason: "unresolved_transition" };
-    return { ...target, complete: true, after: board(after) };
+    return {
+      ...target,
+      complete: true,
+      after: visibleRunnerRunContinuationBoard(after),
+    };
   });
-  return { ...frame, complete: true, prepared: board(prepared), outcomes };
+  return {
+    ...frame,
+    complete: true,
+    prepared: visibleRunnerRunContinuationBoard(prepared),
+    outcomes,
+  };
 }

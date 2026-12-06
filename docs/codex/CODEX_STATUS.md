@@ -977,10 +977,11 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   722 erfasst. Weitere
   zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
   jeweiligen aktuellen Planverträge.
-  Bei Kavitation sind gemeinsame Runzahlung und die Funktionsbewertung der
-  Handinstallation offen; beim nächsten Großauftrag der vorgelagerte
-  Wertungsertrag im Score-/Defense-Horizont. Wir kennen deine Freunde hat
-  eine unnötige KI-Einzelzielgrenze im parametrisierten Multi-Trash-Vertrag.
+  Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
+  eine bedingte Development-Bewertung vor der Installation. Der nächste
+  Großauftrag teilt die Engine-Ertragsableitung mit dem vorgelagerten
+  Score-/Defense-Horizont. Wir kennen deine Freunde übernimmt die deklarierten
+  Zielmengen im bestehenden Punish-Owner bis zur exakt gebundenen Choice.
   Börse am Südring zeigt keinen neuen Befund; die bestehende begrenzte
   Amortisationsbewertung bleibt maßgeblich.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)

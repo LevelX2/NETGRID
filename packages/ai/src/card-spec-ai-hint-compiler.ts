@@ -617,10 +617,23 @@ function deriveGenericTypedHintOverlay(
     if (followup.kind !== "corp_root_to_hq") continue;
     const creditCost = followup.costs.find((c) => c.kind === "credit");
     if (!creditCost) throw Error("card_spec_root_to_hq_credit_cost_missing");
-    overlay.effects.push({ kind: "remote_protection", scope: "fort", timing: "after_successful_run",
-      target: "remote.root_to_hq_rescue", amount: followup.amount, repeatable: true,
-      rootToHqRescue: { capabilityId: canonicalCapabilityId(entry.facts.id, followup.capabilityKey),
-        activationCredits: creditCost.amount, entersMaintenance: true, target: followup.target } });
+    overlay.effects.push({
+      kind: "remote_protection",
+      scope: "fort",
+      timing: "after_successful_run",
+      target: "remote.root_to_hq_rescue",
+      amount: followup.amount,
+      repeatable: true,
+      rootToHqRescue: {
+        capabilityId: canonicalCapabilityId(
+          entry.facts.id,
+          followup.capabilityKey,
+        ),
+        activationCredits: creditCost.amount,
+        entersMaintenance: true,
+        target: followup.target,
+      },
+    });
     overlay.functionSignals.push("remote.root_to_hq_rescue");
   }
   const maintenance = deriveMaintenanceHintOverlay(entry);
@@ -2175,7 +2188,8 @@ function appendGenericAbilityEffect(
       effect.counterType !== "strain" ||
       effect.visibility !== "public" ||
       Object.keys(effect).some(
-        (key) => !["kind", "counterType", "visibility", "maxTargets"].includes(key),
+        (key) =>
+          !["kind", "counterType", "visibility", "maxTargets"].includes(key),
       )
     )
       throw Error("card_spec_unknown_local_ice_counter_removal_shape");
@@ -3418,6 +3432,22 @@ function appendScoredAgendaProjection(
     });
     overlay.functionSignals.push("economy.burst_credit", "score.credit_gain");
   }
+  if (scored.kind === "gain_credits_per_scored_agenda_point_on_score") {
+    if (
+      !Number.isSafeInteger(scored.creditPerPoint) ||
+      scored.creditPerPoint < 0
+    )
+      throw new Error("card_spec_invalid_score_credit_per_point");
+    overlay.effects.push({
+      kind: "economy",
+      scope: "corp",
+      timing: "when_scored",
+      resource: "credits",
+      target: "score.credit_gain_per_scored_agenda_point",
+      finite: true,
+    });
+    overlay.functionSignals.push("economy.burst_credit", "score.credit_gain");
+  }
   if (scored.kind === "score_credit_swing_if_corp_credit_threshold_met") {
     if (
       !Number.isInteger(scored.threshold) ||
@@ -3894,9 +3924,13 @@ function deriveClosedMechanicalHintOverlay(
   if (corpUtility?.kind === "trash_runner_resources") {
     if (
       !Number.isSafeInteger(corpUtility.minimumRunsLastTurn) ||
-      corpUtility.minimumRunsLastTurn < 1 ||
-      corpUtility.min !== 1 ||
-      corpUtility.max !== 1 ||
+      corpUtility.minimumRunsLastTurn < 0 ||
+      !Number.isSafeInteger(corpUtility.min) ||
+      corpUtility.min < 0 ||
+      !Number.isSafeInteger(corpUtility.max) ||
+      corpUtility.max < 1 ||
+      corpUtility.max < corpUtility.min ||
+      corpUtility.selectionOrdering !== "unordered" ||
       corpUtility.visibility !== "public"
     )
       throw new Error("card_spec_unknown_resource_trash_after_runs_shape");
@@ -3905,7 +3939,7 @@ function deriveClosedMechanicalHintOverlay(
       scope: "installed_card",
       timing: "action",
       target: "runner.resource",
-      amount: 1,
+      amount: corpUtility.max,
       finite: true,
     });
     overlay.functionSignals.push("target.runner_resource_trash");
@@ -4131,15 +4165,23 @@ function deriveClosedMechanicalHintOverlay(
 
   const runnerEvent = engine.runnerEventLongtail;
   if (runnerEvent?.kind === "draw_then_optional_grip_install") {
-    if (entry.facts.side !== "runner" || entry.facts.type !== "event" ||
-        runnerEvent.installPayment !== "normal" ||
-        !Number.isSafeInteger(runnerEvent.drawCount) || runnerEvent.drawCount < 1 ||
-        runnerEvent.visibility !== "hidden_info_barrier")
+    if (
+      entry.facts.side !== "runner" ||
+      entry.facts.type !== "event" ||
+      runnerEvent.installPayment !== "normal" ||
+      !Number.isSafeInteger(runnerEvent.drawCount) ||
+      runnerEvent.drawCount < 1 ||
+      runnerEvent.visibility !== "hidden_info_barrier"
+    )
       throw Error("card_spec_unknown_draw_optional_install_shape");
     // Only the draw is guaranteed. The current hand is evaluated after drawing.
     overlay.effects.push({
-      kind: "draw", scope: "runner", timing: "action", resource: "cards",
-      amount: runnerEvent.drawCount, finite: true,
+      kind: "draw",
+      scope: "runner",
+      timing: "action",
+      resource: "cards",
+      amount: runnerEvent.drawCount,
+      finite: true,
     });
     overlay.functionSignals.push("setup.draw");
   }
@@ -4490,7 +4532,8 @@ function derivedMechanicalPlanRoles(
   if (!usesExtendedMechanicalSemantics(entry) && !closedExtended) return [];
   const engine = entry.planning.engine;
   const roles = new Set<string>();
-  if (engine.successfulRunFollowups?.some((f) => f.kind === "corp_root_to_hq")) roles.add("protect_remote");
+  if (engine.successfulRunFollowups?.some((f) => f.kind === "corp_root_to_hq"))
+    roles.add("protect_remote");
   if (
     closedExtended
       ? engine.scoredAgenda !== undefined ||
@@ -6651,7 +6694,8 @@ function deriveClosedExtendedCostProfile(
       result.memory = engine.characteristics.numeric.memoryCost;
   }
   if (
-    engine.runnerUtilityLongtail?.kind === "add_counters_to_fully_broken_passed_ice"
+    engine.runnerUtilityLongtail?.kind ===
+    "add_counters_to_fully_broken_passed_ice"
   )
     result.credits = engine.runnerUtilityLongtail.cost.amount;
   if (engine.runnerUtilityLongtail?.kind === "derez_fully_broken_passed_ice") {

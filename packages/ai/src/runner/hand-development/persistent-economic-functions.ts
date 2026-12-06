@@ -29,7 +29,8 @@ export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
     hint?.requiredMechanics?.includes("maintenance_state") === true;
   const generalOutput = income.length > 0 || discounts.length > 0;
   const permitsGeneralEconomy =
-    generalOutput || (!maintenance && !restrictedCreditOutput);
+    generalOutput ||
+    (effects.length === 0 && !maintenance && !restrictedCreditOutput);
   const coverage = [
     ...new Set([
       ...income.map(

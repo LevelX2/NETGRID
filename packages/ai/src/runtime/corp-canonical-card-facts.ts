@@ -224,24 +224,33 @@ export function corpStartOfTurnPureCreditProfile(
 ): boolean {
   const card = planningCard(definitionId);
   if (
-    !card || card.side !== "corp" || card.cardType !== "asset" ||
+    !card ||
+    card.side !== "corp" ||
+    card.cardType !== "asset" ||
     Object.keys(card.engine).some(
       (key) => !["schemaVersion", "characteristics", "lifecycle"].includes(key),
     )
   )
     return false;
   const abilities = card.engine.lifecycle?.start_of_corp_turn;
-  return !!abilities?.length && abilities.every((ability) =>
-    (!ability.condition ||
-      ability.condition.kind === "source_fort_no_successful_run_last_runner_turn") &&
-    ability.effects.length > 0 &&
-    ability.effects.every((effect) =>
-      effect.kind === "gain_credits" &&
-      !effect.condition &&
-      (effect.recipient === "controller" || effect.recipient === "corp") &&
-      effect.visibility === "public" &&
-      positiveSafeInteger(effect.amount),
-    ),
+  return (
+    !!abilities?.length &&
+    abilities.every(
+      (ability) =>
+        (!ability.condition ||
+          ability.condition.kind ===
+            "source_fort_no_successful_run_last_runner_turn") &&
+        ability.effects.length > 0 &&
+        ability.effects.every(
+          (effect) =>
+            effect.kind === "gain_credits" &&
+            !effect.condition &&
+            (effect.recipient === "controller" ||
+              effect.recipient === "corp") &&
+            effect.visibility === "public" &&
+            positiveSafeInteger(effect.amount),
+        ),
+    )
   );
 }
 
@@ -414,8 +423,7 @@ export function corpOperationCannotFundWithLastClick(
   definitionId: number | undefined,
 ): boolean {
   const card = planningCard(definitionId);
-  if (card?.side !== "corp" || card.cardType !== "operation")
-    return false;
+  if (card?.side !== "corp" || card.cardType !== "operation") return false;
   const engine = card.engine;
   const keys = new Set([
     "schemaVersion",
@@ -474,10 +482,7 @@ export function corpTraceTagSourceProfile(
   definitionId: number | undefined,
 ): CorpTraceTagSourceProfile | undefined {
   const planning = planningCard(definitionId);
-  if (
-    planning?.side !== "corp" ||
-    planning.cardType !== "operation"
-  ) {
+  if (planning?.side !== "corp" || planning.cardType !== "operation") {
     return undefined;
   }
   const ability = (planning.engine.abilities ?? []).find(
@@ -507,10 +512,7 @@ export function corpScoredTraceTagSourceProfile(
   definitionId: number | undefined,
 ): CorpTraceTagSourceProfile | undefined {
   const planning = planningCard(definitionId);
-  if (
-    planning?.side !== "corp" ||
-    planning.cardType !== "agenda"
-  )
+  if (planning?.side !== "corp" || planning.cardType !== "agenda")
     return undefined;
   const ability = (planning.engine.abilities ?? []).find(
     (candidate) =>
@@ -540,10 +542,7 @@ export function corpDirectTagOperationProfile(
   definitionId: number | undefined,
 ): CorpOnPlayCapabilityProfile | undefined {
   const planning = planningCard(definitionId);
-  if (
-    planning?.side !== "corp" ||
-    planning.cardType !== "operation"
-  ) {
+  if (planning?.side !== "corp" || planning.cardType !== "operation") {
     return undefined;
   }
   const utility = planning.engine.corpUtility;
@@ -587,10 +586,7 @@ export function corpTaggedCreditDenialOperationProfile(
   definitionId: number | undefined,
 ): CorpOnPlayCapabilityProfile | undefined {
   const planning = planningCard(definitionId);
-  if (
-    planning?.side !== "corp" ||
-    planning.cardType !== "operation"
-  ) {
+  if (planning?.side !== "corp" || planning.cardType !== "operation") {
     return undefined;
   }
   const ability = (planning.engine.abilities ?? []).find(
@@ -728,45 +724,37 @@ function taggedMeatDamageProfile(
   cardType: "operation" | "agenda" | "asset" | "upgrade",
 ): CorpTaggedMeatDamageProfile | undefined {
   const planning = planningCard(definitionId);
-  if (
-    planning?.side !== "corp" ||
-    planning.cardType !== cardType
-  ) {
+  if (planning?.side !== "corp" || planning.cardType !== cardType) {
     return undefined;
   }
-  const profiles = (planning.engine.abilities ?? []).flatMap(
-    (ability) => {
-      if (cardType === "operation") {
-        if (ability.kind !== "on_play") return [];
-      } else if (
-        ability.kind !== "activated" ||
-        ability.timing !== "corp_main"
-      ) {
-        return [];
-      }
-      const requiresTaggedRunner =
-        containsMechanicalKind(ability.condition, "runner_is_tagged") ||
-        containsMechanicalKind(ability.condition, "runner_tags_at_least");
-      if (!requiresTaggedRunner) return [];
-      return ability.effects.flatMap((effect) =>
-        effect.kind === "damage" &&
-        effect.recipient === "runner" &&
-        effect.damageType === "meat" &&
-        positiveSafeInteger(effect.amount)
-          ? [
-              {
-                capabilityKey: ability.capabilityKey,
-                sourceCapabilityId: canonicalCapabilityId(
-                  planning.cardDefinitionId,
-                  ability.capabilityKey,
-                ),
-                damageAmount: effect.amount,
-              },
-            ]
-          : [],
-      );
-    },
-  );
+  const profiles = (planning.engine.abilities ?? []).flatMap((ability) => {
+    if (cardType === "operation") {
+      if (ability.kind !== "on_play") return [];
+    } else if (ability.kind !== "activated" || ability.timing !== "corp_main") {
+      return [];
+    }
+    const requiresTaggedRunner =
+      containsMechanicalKind(ability.condition, "runner_is_tagged") ||
+      containsMechanicalKind(ability.condition, "runner_tags_at_least");
+    if (!requiresTaggedRunner) return [];
+    return ability.effects.flatMap((effect) =>
+      effect.kind === "damage" &&
+      effect.recipient === "runner" &&
+      effect.damageType === "meat" &&
+      positiveSafeInteger(effect.amount)
+        ? [
+            {
+              capabilityKey: ability.capabilityKey,
+              sourceCapabilityId: canonicalCapabilityId(
+                planning.cardDefinitionId,
+                ability.capabilityKey,
+              ),
+              damageAmount: effect.amount,
+            },
+          ]
+        : [],
+    );
+  });
   return profiles.sort(
     (left, right) =>
       right.damageAmount - left.damageAmount ||
@@ -803,8 +791,7 @@ export function corpGuaranteedOnPlayAdvancementCountersPerTarget(
   definitionId: number | undefined,
 ): number {
   const card = planningCard(definitionId);
-  if (card?.side !== "corp" || card.cardType !== "operation")
-    return 0;
+  if (card?.side !== "corp" || card.cardType !== "operation") return 0;
   const abilities = card.engine.abilities;
   if (abilities?.length !== 1) return 0;
   const ability = abilities[0]!;
@@ -845,15 +832,13 @@ export function corpScoreConversionProfile(
     placesAdvancementCounters: effectKinds.has(
       "distribute_advancement_counters",
     ),
-    gainsCorpActions: (planning.engine.abilities ?? []).some(
-      (ability) =>
-        ability.effects.some(
-          (effect) =>
-            effect.kind === "gain_actions" &&
-            (effect.recipient === "corp" ||
-              effect.recipient === "controller") &&
-            positiveSafeInteger(effect.amount),
-        ),
+    gainsCorpActions: (planning.engine.abilities ?? []).some((ability) =>
+      ability.effects.some(
+        (effect) =>
+          effect.kind === "gain_actions" &&
+          (effect.recipient === "corp" || effect.recipient === "controller") &&
+          positiveSafeInteger(effect.amount),
+      ),
     ),
   };
   return Object.values(profile).some(Boolean) ? profile : undefined;
@@ -880,9 +865,7 @@ export function corpCandidateProvidesScoreConversion(
 }
 
 function planningCard(definitionId: number | undefined) {
-  return definitionId
-    ? planningCardByDefinitionId(definitionId)
-    : undefined;
+  return definitionId ? planningCardByDefinitionId(definitionId) : undefined;
 }
 
 function positiveSafeInteger(value: unknown): value is number {
@@ -927,15 +910,21 @@ export function corpResourceTrashOperationProfile(
   if (
     card?.side !== "corp" ||
     card.cardType !== "operation" ||
-    utility?.kind !== "trash_runner_resources" ||
-    utility.min !== 1 ||
-    utility.max !== 1 ||
+    utility?.kind !== "trash_runner_resources"
+  )
+    return undefined;
+  if (
+    !Number.isSafeInteger(utility.min) ||
+    utility.min < 0 ||
+    !Number.isSafeInteger(utility.max) ||
+    utility.max < 1 ||
+    utility.max < utility.min ||
     utility.selectionOrdering !== "unordered" ||
     utility.visibility !== "public" ||
     !Number.isSafeInteger(utility.minimumRunsLastTurn) ||
-    utility.minimumRunsLastTurn < 1
+    utility.minimumRunsLastTurn < 0
   )
-    return undefined;
+    throw new Error("card_spec_invalid_resource_trash_parameters");
   return {
     capabilityKey: utility.capabilityKey,
     sourceCapabilityId: canonicalCapabilityId(
@@ -943,5 +932,7 @@ export function corpResourceTrashOperationProfile(
       utility.capabilityKey,
     ),
     minimumRunsLastTurn: utility.minimumRunsLastTurn,
+    min: utility.min,
+    max: utility.max,
   };
 }

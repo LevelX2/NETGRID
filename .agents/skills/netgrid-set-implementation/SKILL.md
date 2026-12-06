@@ -28,9 +28,18 @@ Für Wiederverwendung und Erweiterung gilt der [generische Primitivvertrag](../.
 
 Benenne Timing, Kostenquote, Ziele, Choices, Quellenbindung und Zustandsübergänge, die implementiert oder verifiziert werden müssen. Plane LegalAction-Revalidierung, Replay, StateHash, deterministischen Zufall und Hidden-Info-Gegenfälle im tatsächlich betroffenen Pfad.
 
+Prüfe Zahlenparameter auch jenseits der ersten Kartenbelegung: Zielmengen
+reichen durch Hintcompiler, Profil und Owner bis zur vollständigen gebundenen
+Choice. Funktionsrollen entstehen aus strukturierten Ergebnissen, nicht aus
+Creditwörtern in Kosten. Variable Wertungserträge teilen den Engine-Ertragsowner
+mit der Vorbereitung und finanzieren keine früheren Preise. Bei Runkosten
+Zahlungsteilung und Nachherzustand aller Mittel übernehmen; verbrauchte
+Run-Credits dürfen keinen zweiten Restpfad bezahlen. Der native Nachweis
+einer später reagierenden Quelle beginnt vor deren Installation mit echtem
+Verbraucher, Kosten, MU und sinnvollen konkurrierenden Routen.
+
 Für produktive KI-Verhaltensänderungen gilt der Preflight in packages/ai/AGENTS.md vor dem ersten Verhaltenspatch. Ein plausibles Kartenmodell belegt weder die zuständige KI-Planung noch deren Spielstärke.
 
 Eine formal an einen Fachplan gebundene Auswahl belegt noch nicht dessen Bewertung. Gemeinsame Choice-Helfer liefern Fakten und Bindungen; Ressourcen- und Strategieentscheidungen entstehen im Bewertungsweg des zuständigen Owners. Für eine abwägbare Zahlung prüfe auch einen fachlich begründeten Verzicht trotz Guthaben. Der Resolver übernimmt anschließend nur die bereits gebundene Entscheidung.
 
 Beschreibe den kleinsten Ursachen-Fix und eine belastbare Prüfung. Fehlende Daten oder Zuständigkeiten bleiben sichtbar; plane keine Ersatzwerte, stillen Überspringungen oder catch-and-continue-Pfade. Die private Version-0-Umgebung benötigt ohne aktuellen Nutzen keine Legacy-Adapter oder Datenmigrationen.
-

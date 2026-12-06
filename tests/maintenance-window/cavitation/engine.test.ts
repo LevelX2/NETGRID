@@ -14,8 +14,13 @@ import {
   resolvePostEncounterNetDamage,
 } from "../../../packages/engine/src/game/run/encounter-resolution";
 import { encounterSpecialWindowHost } from "../../../packages/engine/src/game/run/encounter-special-windows";
-import { resolveFullyBrokenPassedIceCounters } from "../../../packages/engine/src/game/run/fully-broken-pass-counters";
+import {
+  resolveFullyBrokenPassedIceCounters,
+  applyPostPassCounterTransition,
+} from "../../../packages/engine/src/game/run/fully-broken-pass-counters";
+import { cardImplementationForDefinitionId } from "../../../packages/engine/src/card-implementations/registry";
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_r44_cavitation.card-spec";
+import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import {
   fixture,
   counters,
@@ -30,6 +35,128 @@ import {
 } from "./fixture";
 
 describe("Cavitation native pass counter window", () => {
+  it("suspends at real payment support without applying or consuming the counter effect", () => {
+    const f = fixture(1, false, false, [191]),
+      state = fullyBroken(f);
+    const bank = [...state.runner.grip, ...state.runner.stack].find(
+      (id) => state.cardInstances[id]!.definitionId === 191,
+    )!;
+    removeFromAllZones(state, bank);
+    state.runner.rig.resources.push(bank);
+    Object.assign(state.cardInstances[bank]!, {
+      zone: { side: "runner", zone: "rig" },
+      faceup: false,
+      rezzed: true,
+    });
+    state.runner.credits = 1;
+    const before = structuredClone(state),
+      action = counters(state)[0]!;
+    expect(action.runnerRunActionQuote).toMatchObject({
+      complete: false,
+      reason: "payment_support_choice",
+    });
+    expect(action.runnerRunActionQuote).not.toHaveProperty("after");
+    let after = apply(state, action);
+    expect(after.runnerCostPenaltySupportWindow).toBeDefined();
+    expect(after.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
+    expect(
+      after.run!.fullyBrokenPassCounterUsedSourceIdsThisRun ?? [],
+    ).not.toContain(f.source);
+    after = apply(
+      after,
+      offer(
+        after,
+        "runner",
+        (a) => a.type === "activated_card_ability" && a.source === bank,
+      ),
+    );
+    expect(after.runner.credits).toBe(4);
+    after = apply(after, counters(after)[0]!);
+    expect(after.runnerCostPenaltySupportWindow).toBeUndefined();
+    expect(after.runner.credits).toBe(2);
+    expect(after.cardInstances[f.ice]!.counters?.strain).toBe(2);
+    expect(counters(after)).toEqual([]);
+    assertReplay(before, after);
+  });
+  it.each([
+    { cash: 0, bad: 2, temporary: 0, normalSpent: 0 },
+    { cash: 0, bad: 1, temporary: 1, normalSpent: 0 },
+    { cash: 2, bad: 2, temporary: 0, normalSpent: 0 },
+    { cash: 1, bad: 0, temporary: 1, normalSpent: 1 },
+  ])(
+    "uses the native run-payment split $cash/$bad/$temporary",
+    ({ cash, bad, temporary, normalSpent }) => {
+      const f = fixture(),
+        state = fullyBroken(f);
+      state.runner.credits = cash;
+      state.run!.badPublicityCredits = bad;
+      if (temporary)
+        state.run!.runnerRunTemporaryCredits = {
+          sourceDefinitionId: 714,
+          remaining: temporary,
+          returnUnusedAtRunEnd: true,
+        };
+      const before = structuredClone(state),
+        hash = hashState(state);
+      const [action] = counters(state);
+      expect(action).toBeDefined();
+      const q = action!.runnerRunActionQuote!;
+      expect(q.complete).toBe(true);
+      if (!q.complete) throw Error("fixture needs a complete payment");
+      expect(q.payment.normalCreditsSpent).toBe(normalSpent);
+      expect(hashState(state)).toBe(hash);
+      const after = apply(state, action!);
+      expect(after.runner.credits).toBe(cash - normalSpent);
+      expect(after.run!.badPublicityCredits ?? 0).toBe(
+        q.runAfter.badPublicityCredits,
+      );
+      expect(after.run!.runnerRunTemporaryCredits?.remaining ?? 0).toBe(
+        q.runAfter.runnerRunTemporaryCredits?.remaining ?? 0,
+      );
+      expect(after.cardInstances[f.ice]!.counters?.strain).toBe(2);
+      expect(after.eventLog.at(-1)!.publicPayload).toMatchObject({
+        paidCredits: 2,
+      });
+      for (const side of ["corp", "runner"] as const)
+        expect(
+          JSON.stringify(getPlayerView(after, side).publicEvents),
+        ).not.toContain("runnerRunActionQuote");
+      assertReplay(before, after);
+    },
+  );
+
+  it.each([
+    [0, 3],
+    [3, 1],
+  ])(
+    "shares price %i and counter amount %i at the payment/mutation primitive",
+    (price, amount) => {
+      const f = fixture(),
+        state = fullyBroken(f),
+        action = counters(state)[0]!;
+      state.runner.credits = 5;
+      const rule =
+        cardImplementationForDefinitionId(714)!.runnerUtilityLongtail!;
+      if (rule.kind !== "add_counters_to_fully_broken_passed_ice")
+        throw Error("wrong fixture");
+      action.costs = [{ credits: price }];
+      const { payment, mutation } = applyPostPassCounterTransition(
+        state,
+        f.source,
+        f.ice,
+        { ...rule, cost: { kind: "credit", amount: price }, amount },
+        action,
+      );
+      expect(payment).toMatchObject({ paid: true, normalCreditsSpent: price });
+      expect(mutation).toMatchObject({
+        operation: "add",
+        amount,
+        after: amount,
+      });
+      expect(state.runner.credits).toBe(5 - price);
+    },
+  );
+
   it("installs the reserved printing, pays once, keeps the source active, and replays", () => {
     const f = fixture();
     expect(cardSpec.identity.cardDefinitionId).toBe(714);
