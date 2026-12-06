@@ -153,6 +153,7 @@ const subtypeLabels = {
   code_gate: "Code Gate",
   sentry: "Sentry",
   wall: "Wall",
+  ap: "AP",
   killer: "Killer",
   bloodhound: "Bloodhound",
   worm: "Worm",

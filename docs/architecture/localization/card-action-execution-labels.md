@@ -89,7 +89,7 @@ benannten Fähigkeiten des neuen Sets über ihre öffentlichen Printings und
 prüft DE gegen die veröffentlichte deutsche CardSpec, EN gegen die Primärtexte
 sowie die FR-Abdeckung. Aktionsliste und Kartenmenü werden mit denselben
 englischen Ausgangsdaten in allen drei Oberflächensprachen geprüft. Ein echtes
-Engine-Angebot von Vorrangrelais sichert den gemeldeten Fehler ab; Zielserver,
+Engine-Angebot von Helix R-4 sichert den gemeldeten Fehler ab; Zielserver,
 Standardinstallationsvarianten und Programmtausch bleiben unterscheidbar.
 
 Weitere Präsentationsregressionen prüfen Broker, BBS-Auszahlungen, Data Fort

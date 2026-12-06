@@ -327,6 +327,14 @@ describe("Classic Agenda Implementation Smokes", () => {
     expect(state.runner.scoreArea).not.toContain(theoremId);
     expect(state.runner.rig.programs).toContain(theoremId);
     expect(state.runner.memoryUsed).toBe(2);
+    for (const side of ["runner", "corp"] as const)
+      expect(
+        getPlayerView(state, side).publicEvents.at(-1)?.publicPayload,
+      ).toMatchObject({
+        installedAsRunnerProgram: true,
+        agendaAccessReplacement: "install_as_runner_program",
+        installedRunnerProgramMemoryCost: 2,
+      });
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(state, side);
       const rig = side === "runner" ? view.own.rig : view.opponent.rig;
@@ -552,6 +560,14 @@ describe("Classic Agenda Implementation Smokes", () => {
       expect.arrayContaining([firstProgram, secondProgram]),
     );
     expect(state.runner.rig.programs).toContain(theoremId);
+    for (const side of ["runner", "corp"] as const)
+      expect(
+        getPlayerView(state, side).publicEvents.at(-1)?.publicPayload,
+      ).toMatchObject({
+        installedAsRunnerProgram: true,
+        agendaAccessReplacement: "install_as_runner_program",
+        installedRunnerProgramMemoryCost: 2,
+      });
     expect(state.runner.memoryUsed).toBe(4);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",

@@ -3,6 +3,7 @@ import { currentPostPassCounterFacts } from "../../../packages/ai/src/actions/po
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
+import { costProfileForAction } from "../../../packages/ai/src/actions/action-cost-timing";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import { releaseAiMatchRuntime } from "../../../packages/ai/src/runtime/match-runtime-memory";
 import {
@@ -34,6 +35,92 @@ afterEach(() => {
   resetResidentPlanPortfolioMemory();
   releaseAiMatchRuntime("cavitation-native");
 });
+
+it("keeps an unmodeled run-wide spend limit explicit at the existing Run owner", () => {
+  const f = fixture(),
+    start = inputFor(f.state);
+  start.legalActions = start.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const decision = chooseAiAction(start);
+  const state = breakAndPass(
+    nextEncounter(
+      apply(
+        f.state,
+        start.legalActions.find((a) => a.actionId === decision.actionId)!,
+      ),
+    ),
+  );
+  state.run!.runCreditSpendCap = {
+    sourceCardInstanceId: f.ice,
+    sourceDefinitionId: 446,
+    announcedSpendCap: 4,
+    spentDuringRun: 0,
+  };
+  const input = inputFor(state),
+    action = input.legalActions.find(
+      (a) => a.actionId === counters(state)[0]!.actionId,
+    )!;
+  expect(currentPostPassCounterFacts(input, action)!.quote).toMatchObject({
+    complete: false,
+    reason: "run_spend_limit",
+  });
+  const current = chooseAiAction(input);
+  expect(current.fallbackUsed || current.timeoutUsed).toBe(false);
+  expect(current.actionId).not.toBe(action.actionId);
+});
+
+it.each([false, true])(
+  "preserves run/access funding after spending run credits (inner ICE: %s)",
+  (twoIce) => {
+    const f = fixture(1, false, twoIce);
+    const start = inputFor(f.state);
+    start.legalActions = start.legalActions.filter(
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    const started = apply(
+      f.state,
+      start.legalActions.find(
+        (a) => a.actionId === chooseAiAction(start).actionId,
+      )!,
+    );
+    const state = breakAndPass(nextEncounter(started));
+    state.runner.credits = twoIce ? 0 : 6;
+    state.run!.badPublicityCredits = 2;
+    const before = structuredClone(state),
+      input = inputFor(state);
+    const offered = input.legalActions.find(
+      (a) => a.actionId === counters(state)[0]!.actionId,
+    )!;
+    expect(costProfileForAction(offered)).toMatchObject({
+      creditCost: 0,
+      hostedCreditCost: 2,
+    });
+    const facts = currentPostPassCounterFacts(input, offered)!;
+    expect(facts.quote.complete).toBe(true);
+    const decision = chooseAiAction(input);
+    if (twoIce) {
+      expect(decision.actionId).not.toBe(offered.actionId);
+      expect(facts.afterInput!.playerView.run!.badPublicityCredits).toBe(0);
+      expect(facts.afterInput!.playerView.own.credits).toBe(0);
+    } else {
+      expect(decision.actionId).toBe(offered.actionId);
+      const debug = decision.decisionDebug!.planFirstDecision!;
+      expect(debug.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+      expect(debug.route).toMatchObject({
+        actionId: offered.actionId,
+        stateVersion: state.stateVersion,
+        planInstanceId: debug.selectedStep!.planInstanceId,
+        stepId: debug.selectedStep!.stepId,
+      });
+      const after = apply(state, offered, decision.selectedChoices);
+      expect(after.runner.credits).toBe(6);
+      expect(after.run!.badPublicityCredits).toBe(0);
+      assertReplay(before, after);
+    }
+  },
+);
+
 it("natively chooses the funded post-pass counter route in its run owner and applies it", () => {
   const f = fixture();
   const start = inputFor(f.state);

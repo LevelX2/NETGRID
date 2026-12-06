@@ -390,6 +390,14 @@ export function rezCard(
       iceRezDerezSourceCardId: derezDiscount.sourceCardInstanceId,
       iceRezDerezDonorIceId: derezDiscount.donorIceInstanceId,
       iceRezDerezCostPaid: true,
+      iceRezDerezSourceDefinitionId: derezDiscount.sourceDefinitionId,
+      iceRezDerezDonorDefinitionId: derezDiscount.donorDefinitionId,
+      iceRezDerezDonorServerId: derezDiscount.donorServerId,
+      iceRezDerezDonorPosition:
+        host.state.corp.servers
+          .find((s) => s.id === derezDiscount.donorServerId)!
+          .ice.indexOf(derezDiscount.donorIceInstanceId) + 1,
+      iceRezDerezTargetDefinitionId: definition.id,
     };
   }
   finalizeCorpRezAfterPayment(

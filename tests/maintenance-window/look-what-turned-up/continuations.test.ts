@@ -24,7 +24,7 @@ it.each([0, 1])(
       initial.runner.heap.push(id);
       initial.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
     }
-    if (count) add(initial, "Data Delivery", "short_draw", "stack");
+    if (count) add(initial, "No Return Address", "short_draw", "stack");
     add(initial, "Corrosion", "old_program");
     const drawn = play(initial);
     expect(drawn.pendingRunnerDrawInstall?.drawnCount).toBe(count);

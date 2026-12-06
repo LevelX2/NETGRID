@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run. During that run, the Corp must pay [X], in addition to the normal cost, to rez each piece of ice, where X is the rez cost of that piece of ice. Playing a double prep costs two consecutive actions this turn instead of one.",
+      "Make a run. During that run, the Corp must pay [X], in addition to the normal cost, to rez each piece of ice, where X is the rez cost of that piece of ice. \n\n(Double prep: Playing this costs two consecutive actions instead of one.)",
+    localizations: {
+      de: {
+        title: "Störfeuer",
+        rulesText:
+          "Führe einen Run durch. Währenddessen bezahlt die Korp für jeden ICE-Rez zusätzlich die normalen Rezkosten ein weiteres Mal.\n\n(Doppel-Prep: Das Ausspielen kostet 2 aufeinanderfolgende Aktionen statt 1.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of each of your turns, if there are two Drip counters on Drip Feed, remove all Drip counters from it and take 1 brain damage, which cannot be prevented; otherwise, put a Drip counter on Drip Feed and gain an action.",
+    localizations: {
+      de: {
+        title: "Lucidrine-Tropfinfusion",
+        rulesText:
+          "Zu Beginn jedes deiner Züge: Liegen zwei Drip-Counter auf Lucidrine-Tropfinfusion, entferne alle und erleide 1 unverhinderbaren Hirnschaden. Sonst lege einen Drip-Counter darauf und erhalte eine Aktion.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

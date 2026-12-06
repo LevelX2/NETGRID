@@ -35,7 +35,9 @@ export function runWindowModule(): PlanModule {
           "P3",
           [],
           signal.serverId &&
-            signal.purposeCode === "continue_engine_restricted_run_sequence"
+            (signal.purposeCode === "continue_engine_restricted_run_sequence" ||
+              signal.purposeCode === "assess_private_rd_reorder" ||
+              signal.purposeCode === "assess_optional_run_start_exposure")
             ? { kind: "server", id: signal.serverId }
             : { kind: "window", id: signal.windowId },
           runWindowCandidates(context, signal).length > 0,
@@ -71,7 +73,9 @@ export function runWindowModule(): PlanModule {
             capabilityId: current.signal.purposeCode,
             semanticActionTypes: current.signal.semanticActionTypes,
           },
-          ...(current.signal.serverId
+          ...(current.signal.serverId &&
+          current.signal.purposeCode !== "assess_private_rd_reorder" &&
+          current.signal.purposeCode !== "assess_optional_run_start_exposure"
             ? {
                 target: {
                   kind: "server" as const,

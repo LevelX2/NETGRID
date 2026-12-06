@@ -11,15 +11,30 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Base link 9. Use only one base link card for each trace attempt made against you.",
+      "[1]: Base link 9.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_base_link_window_use_base_link",
         ),
-        actionLabel: "Access through Alpha: Base Link 9 nutzen",
+        actionLabel: "Use base link 9",
       },
     ],
+    localizations: {
+      de: {
+        title: "Zugang über Alpha",
+        rulesText:
+          "[1]: Basis-Link 9.\n\n(Verwende pro Trace-Versuch gegen dich nur eine Basis-Link-Karte.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Basis-Link 9 nutzen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*For the remainder of the run, all further ice is encountered at +1 strength, unless Runner pays [2] while passing Coyote. Gain [3] when you rez Coyote.",
+      "*For the remainder of the run, all further ice is encountered at +1 strength, unless Runner pays [2] while passing Coyote.\n\nGain [3] when you rez Coyote.",
     localizations: {
       de: {
         title: "Kojote",

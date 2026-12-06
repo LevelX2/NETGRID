@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[T]: Put a Spy counter in a data fort. A Spy counter exposes all cards installed inside or on a fort containing it. The Corp may remove a Spy counter by taking an action to pay [4]. Use this ability only immediately after a successful run on that fort.",
+    localizations: {
+      de: {
+        title: "Ich sehe was",
+        rulesText:
+          "[T]: Lege einen Spy-Counter in ein Datenfort. Er exponiert alle in oder auf diesem Datenfort installierten Karten. Die Korp kann ihn für eine Aktion und [4] entfernen. Nur unmittelbar nach einem erfolgreichen Run auf dieses Datenfort.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

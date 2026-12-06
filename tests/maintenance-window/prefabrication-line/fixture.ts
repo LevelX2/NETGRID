@@ -10,6 +10,7 @@ export { apply, offered, nativeInput } from "../final-support/fixture";
 export const CARD = 722;
 export const AGENDA = 426;
 export const BANK = 546;
+export const ON_CALL = 656;
 
 export function fixture(
   copies = 2,
@@ -25,6 +26,7 @@ export function fixture(
         { id: CARD, quantity: 3 },
         { id: AGENDA, quantity: 2 },
         { id: BANK, quantity: 2 },
+        { id: ON_CALL, quantity: 1 },
         { id: 720, quantity: 1 },
         { id: 721, quantity: 1 },
         { id: 71, quantity: 1 },

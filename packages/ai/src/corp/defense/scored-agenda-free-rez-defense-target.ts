@@ -202,7 +202,7 @@ function corpScoredAgendaIceSubtypeIsBreakable(
         ? { randomRunStrengthState: breaker.randomRunStrengthState }
         : {}),
       iceDefinitionId: ice.definitionId!,
-      outerIceCount: ice.effectiveRunQuote?.outerIceCount,
+      iceGeometry: ice.effectiveRunQuote?.iceGeometry,
       iceInstanceId: ice.instanceId,
       iceSubtypes: subtypes,
       subroutines,

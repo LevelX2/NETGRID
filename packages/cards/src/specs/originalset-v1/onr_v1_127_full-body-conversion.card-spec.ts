@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Prevents all meat damage. For each [1] the Corp pays when meat damage is done, 1 point of meat damage is not prevented by this card.",
+    localizations: {
+      de: {
+        title: "Vollkörper-Konversion",
+        rulesText:
+          "Verhindert sämtlichen Fleischschaden. Für jede [1], die die Korp beim Verursachen von Fleischschaden zahlt, verhindert diese Karte 1 Fleischschaden nicht.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

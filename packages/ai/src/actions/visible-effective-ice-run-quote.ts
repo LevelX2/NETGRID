@@ -1,3 +1,4 @@
+import { sanitizeConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import {
   isCardDefinitionId,
   type VisibleEffectiveIceRunQuote,
@@ -105,6 +106,18 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   value: unknown,
 ): VisibleEffectiveIceRunQuote | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
+  const conditionalStrength =
+    value.conditionalIcebreakerStrength === undefined
+      ? undefined
+      : sanitizeConditionalIcebreakerStrengthQuote(
+          value.conditionalIcebreakerStrength,
+        );
+  if (
+    conditionalStrength &&
+    (conditionalStrength.iceInstanceId !== value.iceInstanceId ||
+      conditionalStrength.iceDefinitionId !== value.iceDefinitionId)
+  )
+    throw Error("conditional_icebreaker_strength_quote_target_invalid");
   if (
     value.runnerStrengthReductionsIgnored !== undefined &&
     value.runnerStrengthReductionsIgnored !== true
@@ -135,8 +148,8 @@ export function sanitizeVisibleEffectiveIceRunQuote(
     !isSignedSafeInteger(value.effectiveStrength) ||
     (value.encounterStrength !== undefined &&
       !isSignedSafeInteger(value.encounterStrength)) ||
-    (value.outerIceCount !== undefined &&
-      !isNonNegativeSafeInteger(value.outerIceCount)) ||
+    (value.iceGeometry !== undefined &&
+      !validIceEncounterGeometry(value.iceGeometry)) ||
     !subroutines ||
     subroutines.some((subroutine) => subroutine === undefined) ||
     (value.breakSubroutineAdditionalCostPerSubroutine !== undefined &&
@@ -157,12 +170,18 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   return {
     iceInstanceId: value.iceInstanceId,
     iceDefinitionId: value.iceDefinitionId,
+    ...(conditionalStrength
+      ? { conditionalIcebreakerStrength: conditionalStrength }
+      : {}),
     ...(value.runnerStrengthReductionsIgnored === true
       ? { runnerStrengthReductionsIgnored: true as const }
       : {}),
     effectiveStrength: value.effectiveStrength,
-    ...(value.outerIceCount !== undefined
-      ? { outerIceCount: value.outerIceCount }
+    ...(value.iceGeometry !== undefined
+      ? {
+          iceGeometry:
+            value.iceGeometry as import("@netgrid/shared").IceEncounterGeometry,
+        }
       : {}),
     ...(value.encounterStrength !== undefined
       ? { encounterStrength: value.encounterStrength }
@@ -538,6 +557,18 @@ function sanitizeCardDefinitionIds(value: unknown): number[] | undefined {
 
 function isPlainObjectRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function validIceEncounterGeometry(
+  value: unknown,
+): value is import("@netgrid/shared").IceEncounterGeometry {
+  if (!isPlainObjectRecord(value)) return false;
+  if (value.kind === "temporary") return Object.keys(value).length === 1;
+  return (
+    value.kind === "installed" &&
+    Object.keys(value).length === 2 &&
+    isNonNegativeSafeInteger(value.outerIceCount)
+  );
 }
 
 function isNonEmptyString(value: unknown): value is string {

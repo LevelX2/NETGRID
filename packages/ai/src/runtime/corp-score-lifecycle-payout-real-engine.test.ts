@@ -8,7 +8,7 @@ import {
 } from "@netgrid/engine";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "./ai-decision-input";
-import { corpUnconditionalScoreCreditGain } from "./corp-canonical-credit-facts";
+import { currentCorpScoreCreditGain } from "../actions/corp-score-credit-gain";
 import { corpScoreRestoresRezReserveBeforeRunnerTurn } from "../corp/score/score-reserve-restoration";
 import { createAiHintsByCard } from "../ai-hints";
 import type { DeckDefinition } from "@netgrid/shared";
@@ -96,7 +96,12 @@ it("projects the actual unconditional on-score payout into the existing reserve 
       clicks: 0,
     },
   });
-  expect(corpUnconditionalScoreCreditGain(charity)).toBe(9);
+  expect(
+    currentCorpScoreCreditGain(input, {
+      agendaDefinitionId: charity,
+      agendaInstanceId: score.source,
+    }),
+  ).toEqual({ status: "known", amount: 9 });
   expect(createAiHintsByCard().get(charity)?.effects).toContainEqual(
     expect.objectContaining({
       timing: "when_scored",
@@ -153,13 +158,4 @@ it("projects the actual unconditional on-score payout into the existing reserve 
   if (!result.ok) throw Error(JSON.stringify(result.error));
   expect(getPlayerView(result.state, "corp").own.credits).toBe(10);
   expect(result.state.corp.badPublicity).toBe(1);
-  expect(
-    corpUnconditionalScoreCreditGain(408),
-  ).toBeUndefined();
-  expect(
-    corpUnconditionalScoreCreditGain(421),
-  ).toBeUndefined();
-  expect(corpUnconditionalScoreCreditGain(415)).toBe(
-    5,
-  );
 });

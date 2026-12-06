@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if the Corp rezzed a piece of Black Ice this turn. The Corp either derezzes that piece of ice or receives 2 Bad Publicity points. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "Play only if the Corp rezzed a piece of Black Ice this turn. The Corp either derezzes that piece of ice or receives 2 Bad Publicity points. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
+    localizations: {
+      de: {
+        title: "Senatoren auf Ortstermin",
+        rulesText:
+          "Nur nachdem die Korp in diesem Zug ein Black ICE gerezzt hat. Sie derezzt dieses ICE oder erhält 2 Schlechte Publicity.\n\n(Ab 7 Schlechter Publicity verliert die Korp, auch bei gleichzeitigem Erfüllen anderer Siegbedingungen.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

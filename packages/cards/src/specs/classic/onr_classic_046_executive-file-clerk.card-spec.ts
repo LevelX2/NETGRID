@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2],[T]: Look at all cards stored in HQ. Hidden resources are installed face down, but are put into the heap face up.",
+      "[2],[T]: Look at all cards stored in HQ.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trash_source_look_at_hq"),
-        actionLabel: "Executive File Clerk: HQ ansehen",
+        actionLabel: "Look at HQ",
       },
     ],
+    localizations: {
+      de: {
+        title: "Chefarchivar",
+        rulesText:
+          "[2], [T]: Sieh dir alle Karten in HQ an.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_look_at_hq"),
+            actionLabel: "HQ ansehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

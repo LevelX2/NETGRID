@@ -10,6 +10,7 @@ import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
 import { basicDesignCapacity } from "./basic-design-capacity.ts";
+import { stagesForProduction } from "./production-contract.ts";
 import {
   prepareProduction,
   verifyProduction,
@@ -250,7 +251,11 @@ export class StudioController {
               },
             );
           this.store.finish(task.id, token, output);
-          if (production && input.basicDesign!.production!.stage === "layout") {
+          if (
+            production &&
+            stagesForProduction(input.basicDesign!.production!).at(-1) ===
+              input.basicDesign!.production!.stage
+          ) {
             try {
               cleanupProduction(
                 input.basicDesign!.production!,

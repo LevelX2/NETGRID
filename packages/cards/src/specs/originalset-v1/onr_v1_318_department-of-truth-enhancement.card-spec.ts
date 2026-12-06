@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      530,
-    ),
+    cardDefinitionId: cardDefinitionId(530),
     title: "Department of Truth Enhancement",
     side: "corp",
     cardType: "asset",
@@ -13,21 +11,19 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "A: Put [3] from the bank on Department of Truth Enhancement. A: Take all the bits from Department of Truth Enhancement.",
+      "A: Put [3] from the bank on Department of Truth Enhancement.\nA: Take all the bits from Department of Truth Enhancement.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_add_hosted_credits",
         ),
-        actionLabel:
-          "Department of Truth Enhancement: 3 Credits auf die Karte legen",
+        actionLabel: "Place 3 credits on this card",
       },
       {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_take_hosted_credits",
         ),
-        actionLabel:
-          "Department of Truth Enhancement: alle gehosteten Credits nehmen",
+        actionLabel: "Take all hosted credits",
       },
     ],
     localizations: {

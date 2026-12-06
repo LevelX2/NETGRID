@@ -11,15 +11,30 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put two Trauma counters on Trauma Team when it is installed.\nTrauma counter: Prevent 1 meat damage.\nA: Put one Trauma counter on Trauma Team.",
+      "Put two Trauma counters on Trauma Team when it is installed.\n\nTrauma counter: Prevent 1 meat damage.\n\nA: Put one Trauma counter on Trauma Team.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_add_counters_to_source",
         ),
-        actionLabel: "Trauma-Counter hinzufügen",
+        actionLabel: "Add a Trauma counter",
       },
     ],
+    localizations: {
+      de: {
+        title: "Trauma Team",
+        rulesText:
+          "Lege beim Installieren zwei Trauma-Counter darauf.\n\nTrauma-Counter: Verhindere 1 Fleischschaden.\n\nA: Lege einen Trauma-Counter darauf.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_add_counters_to_source",
+            ),
+            actionLabel: "Trauma-Counter hinzufügen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

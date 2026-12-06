@@ -15,13 +15,23 @@ import type { PunishState } from "./punish-types";
 const CHOICE_SOURCE = "card_implementation.runner_installed_multi_trash";
 
 /** Punish assesses the public slots before playing the removal operation. */
-export function corpResourceTrashTargetSlot(
+export function corpResourceTrashTargetSlots(
   input: AiDecisionInput,
-): string | undefined {
+  range: Readonly<{ min: number; max: number }>,
+): string[] | undefined {
+  if (
+    !Number.isSafeInteger(range.min) ||
+    range.min < 0 ||
+    !Number.isSafeInteger(range.max) ||
+    range.max < 1 ||
+    range.max < range.min
+  )
+    throw new Error("corp_resource_trash_target_range_invalid");
   const resources = (input.playerView.opponent.rig ?? []).filter(
     (card) => card.type === "resource" && card.controller === "runner",
   );
-  const [selected] = resources.slice().sort((left, right) => {
+  if (resources.length < range.min) return undefined;
+  const selected = resources.slice().sort((left, right) => {
     // Unknown identities receive no invented card or counter value. Prefer an
     // assessed public target; if all are hidden, choose a legal slot blindly.
     if (left.known !== right.known) return left.known ? -1 : 1;
@@ -36,7 +46,7 @@ export function corpResourceTrashTargetSlot(
     }
     return left.instanceId.localeCompare(right.instanceId);
   });
-  return selected?.instanceId;
+  return selected.slice(0, range.max).map((card) => card.instanceId);
 }
 
 /** The immediate Engine choice retains the actual Punish root and executor. */
@@ -83,7 +93,7 @@ export function resolveCorpResourceTrashWindow(
   };
 }
 
-/** Copies the target already chosen by Punish; it never reopens assessment. */
+/** Copies the target set already chosen by Punish; never reopens assessment. */
 export function selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
   input: AiDecisionInput,
   action: LegalAction,
@@ -95,6 +105,13 @@ export function selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
   );
   const state = executor?.moduleState as PunishState | undefined;
   const binding = state?.signal?.resourceTrashChoiceBinding;
+  const profile = corpResourceTrashOperationProfile(
+    choice?.sourceCardDefinitionId,
+  );
+  const options =
+    choice?.options.filter((option) => option.selectable !== false) ?? [];
+  const maximum = profile ? Math.min(profile.max, options.length) : undefined;
+  const minimum = profile?.min;
   if (
     input.side !== "corp" ||
     portfolio?.side !== "corp" ||
@@ -104,29 +121,34 @@ export function selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
     state?.kind !== "punish_campaign" ||
     !choice ||
     !binding ||
+    !profile ||
+    options.length < profile.min ||
     portfolio.stateVersion !== binding.selectedAtStateVersion ||
     binding.selectedAtStateVersion + 1 !== input.playerView.stateVersion ||
     !state.signal.actionIds?.includes(binding.sourceActionId) ||
     choice.source !== CHOICE_SOURCE ||
     choice.kind !== "select_cards" ||
     choice.visibility !== "public" ||
-    choice.minSelections !== 1 ||
-    choice.maxSelections !== 1 ||
+    choice.minSelections !== minimum ||
+    choice.maxSelections !== maximum ||
+    binding.targetSlotIds.length < choice.minSelections ||
+    binding.targetSlotIds.length > choice.maxSelections ||
+    new Set(binding.targetSlotIds).size !== binding.targetSlotIds.length ||
     choice.selectionOrdering !== "unordered" ||
     binding.sourceCardInstanceId !== choice.sourceCardInstanceId ||
     binding.sourceDefinitionId !== choice.sourceCardDefinitionId ||
     exactCurrentChoiceAction(input, choice) !== action ||
-    !choice.options.some(
-      (option) =>
-        option.id === `target_${binding.targetSlotId}` &&
-        option.value === binding.targetSlotId &&
-        option.selectable !== false,
+    binding.targetSlotIds.some(
+      (slotId) =>
+        options.filter((option) => option.value === slotId).length !== 1,
     )
   )
     throw unresolvedChoiceFailure(
       input,
       action,
-      "The resident Punish plan must bind the removal operation and its exact current target slot before its immediate Engine Choice payload is resolved.",
+      "The resident Punish plan must bind the removal operation and its exact current target set and range before the Engine Choice payload is resolved.",
     );
-  return [`target_${binding.targetSlotId}`];
+  return binding.targetSlotIds.map(
+    (slotId) => options.find((option) => option.value === slotId)!.id,
+  );
 }

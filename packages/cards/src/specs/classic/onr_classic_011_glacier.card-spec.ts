@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Rezzing Glacier cost 1 agenda point, in addition to the normal cost. *End the run. *End the run. [1]: Move Glacier to the outermost position of any other data fort. Use this ability only at the start of a run. You may use this ability even if Glacier is unrezzed, in which case, you reveal it.",
+      "Rezzing Glacier costs 1 agenda point, in addition to the normal cost.\n*End the run.\n*End the run.\n\n[1]: Move Glacier to the outermost position of any other data fort. Use this ability only at the start of a run. You may use this ability even if Glacier is unrezzed, in which case, you reveal it.",
     localizations: {
       de: {
         title: "Gletscher",

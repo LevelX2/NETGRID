@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Do 1 brain damage for each rezzed piece of ice installed outside Mastermind. *End the run. Mastermind has +1 strength for each rezzed piece of ice installed outside it.",
+      "*Do 1 brain damage for each rezzed piece of ice installed outside Mastermind.\n*End the run.\n\nMastermind has +1 strength for each rezzed piece of ice installed outside it.",
     localizations: {
       de: {
         title: "Drahtzieher",

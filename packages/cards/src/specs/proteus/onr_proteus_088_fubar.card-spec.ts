@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break a subroutine of the type chosen for Fubar. [2]: +1 strength. [0]: Choose whether Fubar breaks code gates, sentries, or walls. Use this ability only once. Whenever you break an ice subroutine with Fubar, lose [1] from a stealth card.",
+      "[1]: Break a subroutine of the type chosen for Fubar.\n\n[2]: +1 strength.\n\n[0]: Choose whether Fubar breaks code gates, sentries, or walls. Use this ability only once.\n\nWhenever you break an ice subroutine with Fubar, lose [1] from a stealth card.",
+    localizations: {
+      de: {
+        title: "Totalschaden",
+        rulesText:
+          "[1]: Breche eine Subroutine des für Totalschaden gewählten ICE-Typs.\n\n[2]: +1 Stärke.\n\n[0]: Wähle Code Gate, Sentry oder Wall. Nur einmal verwendbar.\n\nFür jede mit Totalschaden gebrochene ICE-Subroutine verlierst du [1] von einer Stealth-Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

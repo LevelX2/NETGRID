@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "For every three advancement counters over Project Venice 's difficulty that are on Project Venice when you score it, gain an action during each of your turns.",
+      "For every three advancement counters over Project Venice's difficulty that are on Project Venice when you score it, gain an action during each of your turns.",
     markCounterDisplay: {
       id: "project_venice_actions_per_turn",
       label: "Aktion/Zug",

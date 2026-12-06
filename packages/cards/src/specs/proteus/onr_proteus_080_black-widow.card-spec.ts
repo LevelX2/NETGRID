@@ -15,15 +15,42 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break sentry subroutine. [2]: +1 strength. Choose an installed piece of ice when you install Black Widow. Black Widow gets +5 strength during each encounter with that piece of ice.",
+      "[1]: Break sentry subroutine.\n\n[2]: +1 strength.\n\nChoose an installed piece of ice when you install Black Widow. Black Widow gets +5 strength during each encounter with that piece of ice.",
     capabilityText: [
-      { capabilityKey: selectIceTarget, actionLabel: "ICE auswählen" },
       {
-        capabilityKey: breakSentrySubroutine,
-        actionLabel: "Sentry-Subroutine brechen",
+        capabilityKey: capabilityKey("select_ice_target"),
+        actionLabel: "Choose ICE",
       },
-      { capabilityKey: increaseStrength, actionLabel: "+1 Stärke" },
+      {
+        capabilityKey: capabilityKey("break_sentry_subroutine"),
+        actionLabel: "Break a sentry subroutine",
+      },
+      {
+        capabilityKey: capabilityKey("increase_strength"),
+        actionLabel: "+1 strength",
+      },
     ],
+    localizations: {
+      de: {
+        title: "Schwarze Witwe",
+        rulesText:
+          "[1]: Breche eine Sentry-Subroutine.\n\n[2]: +1 Stärke.\n\nWähle beim Installieren von Schwarze Witwe ein installiertes ICE. Schwarze Witwe hat bei jeder Begegnung mit diesem ICE +5 Stärke.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("select_ice_target"),
+            actionLabel: "ICE auswählen",
+          },
+          {
+            capabilityKey: capabilityKey("break_sentry_subroutine"),
+            actionLabel: "Sentry-Subroutine brechen",
+          },
+          {
+            capabilityKey: capabilityKey("increase_strength"),
+            actionLabel: "+1 Stärke",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

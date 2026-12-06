@@ -12,6 +12,7 @@ export type LegalActionHostCompositionHost = {
     buildChoiceAction: (state: GameState, choice: ChoiceRequest) => LegalAction;
     corpRunnerActionPaidWindowActions: StateHostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: StateHostFn<LegalAction[]>;
+    cardPreparationForQuote: (state: GameState, action: LegalAction) => void;
     resolveActivatedAbilityForQuote: (
       state: GameState,
       action: LegalAction,
@@ -22,6 +23,9 @@ export type LegalActionHostCompositionHost = {
     purgeableRunnerVirusCounterTotal: StateHostFn<number>;
   };
   hosts: {
+    encounterSpecialWindowHost: StateHostFn<
+      ReturnType<LegalActionGenerationHost["hosts"]["encounterSpecialWindowHost"]>
+    >;
     corpMainActionGenerationHost: StateHostFn<
       ReturnType<
         LegalActionGenerationHost["hosts"]["corpMainActionGenerationHost"]
@@ -132,6 +136,8 @@ export function createLegalActionHostComposition(
           actions.corpRunnerActionPaidWindowActions(state),
         runnerRunSpecialEffectActions: () =>
           actions.runnerRunSpecialEffectActions(state),
+        cardPreparationForQuote: (action) =>
+          actions.cardPreparationForQuote(state, action),
         resolveActivatedAbilityForQuote: (action) =>
           actions.resolveActivatedAbilityForQuote(state, action),
       },
@@ -140,6 +146,7 @@ export function createLegalActionHostComposition(
           counters.purgeableRunnerVirusCounterTotal(state),
       },
       hosts: {
+        encounterSpecialWindowHost: () => hosts.encounterSpecialWindowHost(state),
         corpMainActionGenerationHost: () =>
           hosts.corpMainActionGenerationHost(state),
         runnerMainActionGenerationHost: () =>

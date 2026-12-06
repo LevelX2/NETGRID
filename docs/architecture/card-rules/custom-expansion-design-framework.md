@@ -380,10 +380,10 @@ Die vollständigen Werte und Regeltexte liegen ausschließlich im
 | Korp | ICE, Code Gate | Sibyl | Sofortige Entscheidung zwischen Zahlung und Run-Ende. |
 | Korp | Node | Reserve Substation | Ein angreifbarer endlicher Rezvorrat ohne zusätzliche Nutzung pro Zug. |
 | Korp | Upgrade | Pressure Valve | Einmalige Verstärkung des aktuellen ICE für eine Begegnung. |
-| Korp | Operation | Work Order | Sofortiger günstiger Rez ohne später fälligen Auftrag. |
+| Korp | Operation | Switch It On, Please | Sofortiger günstiger Rez ohne später fälligen Auftrag. |
 | Runner | Icebreaker | Lattice | Eine andere Kostenkurve innerhalb bestehender Breaker-Regeln. |
 | Runner | Sonstiges Programm | Faultline | Selbsttrash für eine einmalige Stärkesenkung am aktuellen ICE. |
-| Runner | Hardware | Buffer Core | MU und ein kleiner endlicher Breaker-Vorrat ohne Auffüllung. |
+| Runner | Hardware | Aster B-3 | MU und ein kleiner endlicher Breaker-Vorrat ohne Auffüllung. |
 | Runner | Ressource | Dr. Imani’s Backstreet Workshop | Ein sichtbarer Dauerrabatt für Programminstallationen aus der Hand. |
 | Runner | Prep | Crosswire | Ein Run mit einfacher Stärkesenkung statt einer offenen Folgeaufgabe. |
 | Runner | Prep | Cashout | Sofortige Wahl zwischen vollständigem Zugriff und begrenzter Auszahlung. |

@@ -9,6 +9,10 @@ englische Identität und Mechanik bleiben erhalten. Die
 [Kartenübersicht](../../../data/card-assets/localized/de/README.md) bindet
 die fertigen Vollkarten und Originalwerte.
 
+Alle 26 Originalset-Upgrades sind zusätzlich auf Englisch gesetzt. Die
+[englische Upgrade-Galerie](../corporation-upgrades/gallery.html) zeigt sie
+mit den 18 Upgrades aus Proteus und Classic sowie den deutschen Vergleichsbildern.
+
 ## Gemeinsame Bildrichtung und Rahmen
 
 Die Motive stehen groß und scharf im Vordergrund. Klar erkennbare Personen,

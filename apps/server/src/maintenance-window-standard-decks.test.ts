@@ -85,7 +85,7 @@ describe("Maintenance Window standard decks", () => {
         { cardId: 716, quantity: 2 }, // Kestrel M-2: memory
         { cardId: 677, quantity: 2 }, // Pit Crew
         { cardId: 694, quantity: 2 }, // Back Online
-        { cardId: 701, quantity: 2 }, // All at Once
+        { cardId: 701, quantity: 2 }, // Panorama 2.0
         { cardId: 719, quantity: 3 }, // Look What Turned Up: final set card
       ]),
     );
@@ -143,9 +143,9 @@ describe("Maintenance Window standard decks", () => {
         { cardId: 507, quantity: 3 }, // Night Shift: economy without hand growth
         { cardId: 684, quantity: 1 }, // System Housekeeping: flexible draw and purge
         { cardId: 516, quantity: 1 }, // Systematic Layoffs: independent burst
-        { cardId: 722, quantity: 2 }, // Prefabrication Line: repeatable fast score
+        { cardId: 722, quantity: 2 }, // Line Nine: repeatable fast score
         { cardId: 622, quantity: 3 }, // Boreas: outermost strength bonus
-        { cardId: 635, quantity: 3 }, // Composite Wall: two stopping subroutines
+        { cardId: 635, quantity: 3 }, // Bastion: two stopping subroutines
         { cardId: 672, quantity: 3 }, // Calibration Station: choose Wall
         { cardId: 702, quantity: 2 }, // Running on Borrowed Time: worn ICE
         { cardId: 703, quantity: 3 }, // Sheet Pile: affordable strength boost

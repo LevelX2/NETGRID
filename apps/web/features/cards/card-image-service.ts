@@ -15,7 +15,7 @@ import {
   LOCAL_CARD_IMAGE_VERSION,
   LOCALIZED_DE_CARD_IMAGE_VERSION,
   fullCardImageAsset,
-  isFullCardImageId,
+  hasFullCardImageEdition,
 } from "../../app/card-image-manifest";
 import type {
   CardImageSourcePreference,
@@ -63,7 +63,7 @@ export function localCardImageUrl(
   const encodedCardId = encodeURIComponent(cardId);
   const language = cardImageLanguage(cardId, options.language ?? "en");
   const source = options.sourcePreference ?? "netgrid";
-  if (isFullCardImageId(cardId)) {
+  if (hasFullCardImageEdition(cardId, language)) {
     const asset = fullCardImageAsset(cardId, language);
     return asset
       ? `/api/card-images/${encodedCardId}?${language !== "en" ? `skin=${language}&` : ""}v=${asset.sha256}&source=${source}`

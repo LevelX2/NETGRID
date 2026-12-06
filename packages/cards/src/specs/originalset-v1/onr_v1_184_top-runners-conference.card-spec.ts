@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [2] at the start of each of your turns. Trash Top Runners' Conference when you make a run.",
+      "Gain [2] at the start of each of your turns.\n\nTrash Top Runners' Conference when you make a run.",
+    localizations: {
+      de: {
+        title: "Toprunner-Konferenz",
+        rulesText:
+          "Erhalte zu Beginn jedes deiner Züge [2].\n\nWenn du einen Run durchführst, trashe diese Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

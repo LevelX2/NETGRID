@@ -107,6 +107,7 @@ import {
 import { visibleKnownAgendaOnServer } from "../../runtime/visible-server-agenda-facts";
 import {
   assessKnownRezzedIcePath,
+  type KnownRezzedIcePathAssessment,
   visibleDeflectorSubroutineCanResolve,
 } from "../../visible-run-analysis";
 import { reservedAccessTrashCredits } from "./run-window-access";
@@ -247,6 +248,7 @@ export function runnerRunRiskContractReassessment(
   input: AiDecisionInput,
   runOrigin: RunnerRunOrigin | undefined,
   afterEncounterPayment?: RunnerRunContinuationPayment,
+  completePreEncounterPath?: KnownRezzedIcePathAssessment,
 ): RunnerRunRiskReassessmentSignal | undefined {
   const run = input.playerView.run;
   const contract = runOrigin?.runRiskContract;
@@ -283,15 +285,19 @@ export function runnerRunRiskContractReassessment(
   const continuationBudget =
     afterEncounterPayment?.budget ?? runnerRunWindowCreditBudget(input);
   const generalCredits = continuationBudget.credits;
-  const knownPath = assessKnownRezzedIcePath(
-    remainingIce,
-    afterEncounterPayment?.rig ??
-      runnerRigAfterEncounter(input.playerView.own.rig ?? []),
-    continuationBudget,
-    server.root,
-    input.playerView.opponent.credits,
-    currentRunPathContext(input),
-  );
+  // A pre-encounter install supplies its freshly assessed whole path, including
+  // the approached ICE. Do not spend that path again from its residual budget.
+  const knownPath =
+    completePreEncounterPath ??
+    assessKnownRezzedIcePath(
+      remainingIce,
+      afterEncounterPayment?.rig ??
+        runnerRigAfterEncounter(input.playerView.own.rig ?? []),
+      continuationBudget,
+      server.root,
+      input.playerView.opponent.credits,
+      currentRunPathContext(input),
+    );
   const corpRezCredits = Math.max(0, input.playerView.opponent.credits);
   const visibleDuringRunRezSupport =
     server.statuses?.some(
@@ -688,9 +694,13 @@ function runnerRunWindowActionAssessment(
     input,
     action,
     runOrigin,
-    (payment) =>
-      runnerRunRiskContractReassessment(input, runOrigin, payment)?.decision ===
-      "preserve_continuation",
+    (payment, afterInstall, completePath) =>
+      runnerRunRiskContractReassessment(
+        afterInstall,
+        runOrigin,
+        payment,
+        completePath,
+      )?.decision === "preserve_continuation",
   );
   if (preEncounterInstall) return preEncounterInstall;
   if (action.payload?.approachIceExposeViewDecision === "finish") {
@@ -918,6 +928,7 @@ function runnerRunWindowActionAssessment(
       counterAction,
       runOrigin,
       runRiskReassessment,
+      (after) => runnerRunRiskContractReassessment(after, runOrigin),
     );
   const continuingDerez = runnerPostPassDerezContinuingAction(input, candidate);
   if (continuingDerez)
@@ -926,6 +937,7 @@ function runnerRunWindowActionAssessment(
       continuingDerez,
       runOrigin,
       runRiskReassessment,
+      (after) => runnerRunRiskContractReassessment(after, runOrigin),
     );
   const postPassDerezAndEndRun = runnerPostPassDerezAndEndRunAction(
     input,
@@ -1710,7 +1722,8 @@ export function runnerExactRunWindowPhaseActionIds(
   );
   if (accessStartAvailable) {
     const privateLookRoutes = admissibleRunWindowCandidates.filter(
-      (candidate) => runnerPrivateLookReplacement(input, candidate) !== undefined,
+      (candidate) =>
+        runnerPrivateLookReplacement(input, candidate) !== undefined,
     );
     if (privateLookRoutes.length > 0)
       return privateLookRoutes.map((candidate) => candidate.actionId);
@@ -1740,8 +1753,7 @@ export function runnerExactRunWindowPhaseActionIds(
           (() => {
             const action = actionsById.get(candidate.actionId);
             return (
-              action &&
-              currentPostPassCounterFacts(input, action) !== undefined
+              action && currentPostPassCounterFacts(input, action) !== undefined
             );
           })() ||
           runnerPostPassDerezContinuingAction(input, candidate, actionsById) !==

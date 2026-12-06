@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Pay [1], in addition to the normal cost, to break each ice subroutine. Ignore all AP subroutines except those that trace, or that do Net damage. Prevents all but 1 Net damage from each AP subroutine you do not break.",
+      "Pay [1], in addition to the normal cost, to break each ice subroutine. Ignore all AP subroutines except those that trace, or that do Net damage.\n\nPrevents all but 1 Net damage from each AP subroutine you do not break.",
+    localizations: {
+      de: {
+        title: "Microtech-Elektrodensatz",
+        rulesText:
+          "Zahle zusätzlich [1], um jeweils eine ICE-Subroutine zu brechen. Ignoriere alle AP-Subroutinen außer solchen, die tracen oder Netzwerkschaden verursachen. Verhindert bei jeder nicht gebrochenen AP-Subroutine den gesamten Netzwerkschaden bis auf 1.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

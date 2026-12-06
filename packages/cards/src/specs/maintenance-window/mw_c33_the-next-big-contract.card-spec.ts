@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When you score this agenda, gain 2 credits for each agenda point in your score area after scoring it, including this agenda’s point.",
+    flavorText: "“We’ll discuss the next contract on the way.”",
     localizations: {
       de: {
         title: "Der nächste Großauftrag",
         rulesText:
           "Wenn du diese Agenda wertest, erhalte 2 Credits für jeden Agendapunkt in deinem Punktebereich nach dieser Wertung, einschließlich des Punkts dieser Agenda.",
+        flavorText: "„Den nächsten Auftrag besprechen wir auf dem Weg.“",
       },
     },
   },

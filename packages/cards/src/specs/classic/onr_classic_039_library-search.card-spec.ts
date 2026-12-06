@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on R&D or HQ. If run is successful, access two additional cards if you used no noisy icebreakers during the run and if no trace attempts were made during the run.",
+    localizations: {
+      de: {
+        title: "Bibliotheksrecherche",
+        rulesText:
+          "Führe einen Run auf R&D oder HQ durch. Greife bei Erfolg auf 2 zusätzliche Karten zu, falls du keine lauten Icebreaker verwendet hast und kein Trace-Versuch stattfand.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

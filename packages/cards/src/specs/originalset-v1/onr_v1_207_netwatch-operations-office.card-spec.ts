@@ -14,7 +14,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("abilities_activated_corp_main_trace"),
-        actionLabel: "Netwatch Operations Office: Trace 2 starten",
+        actionLabel: "Start trace 2",
       },
     ],
     localizations: {

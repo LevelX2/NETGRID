@@ -55,6 +55,15 @@ export function createStudioServer(
   let lastRevision = -1;
   const changed = () => {
     if (controller.store.closed) return;
+    if (controller.fatal) {
+      const error = {
+        code: "CONTROLLER_UNHEALTHY",
+        message: controller.fatal.message,
+      };
+      for (const client of clients)
+        client.write(`event: change\ndata: ${JSON.stringify({ error })}\n\n`);
+      return;
+    }
     const revision = controller.store.executionState().revision;
     if (revision === lastRevision) return;
     lastRevision = revision;

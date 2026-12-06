@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Afreet can host up to 3 MU of programs. Hosted programs use Afreet's hosting capacity instead of Runner MU. All icebreakers hosted on Afreet have their strength reduced by 1. If Afreet leaves play, trash all programs hosted on it.",
+    localizations: {
+      de: {
+        title: "Afrit",
+        rulesText:
+          "Afrit kann bis zu 3 MU an Programmen hosten. Diese nutzen seine Hosting-Kapazität statt deiner MU. Gehostete Icebreaker haben 1 Stärke weniger. Verlässt Afrit das Spiel, trashe alle auf ihm gehosteten Programme.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

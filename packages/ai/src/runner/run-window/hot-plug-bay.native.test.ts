@@ -15,10 +15,23 @@ import {
   openHotPlug,
 } from "../../../../../tests/cards/hot-plug-bay/fixture";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { validatePreEncounterInstallQuote } from "../../actions/pre-encounter-install-quote";
+import { addRezzedCorpIceForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { visibleRunnerPreEncounterInstallQuote } from "../../../../engine/src/game/view/runner-pre-encounter-install-quote";
+import { projectLegalActionForQuote } from "../../../../engine/src/game/action-quote-projection";
 import { chooseRunnerAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { runnerPreEncounterInstallAssessment } from "./run-window-grip-install";
-import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import { runnerRunRiskContractReassessment } from "./run-window-assessment";
+import { quoteRunnerRunRiskReserve } from "../../run-analysis/runner-run-risk-reserve";
+import type { RunnerRunOrigin } from "../../plans/runner-run-origin-contract";
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  getPlayerView,
+  buildMatchPlayerOffer,
+} from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -48,6 +61,273 @@ const inputFor = (state: GameState) => {
     },
   });
 };
+
+it("keeps the reserve on the fresh hand and complete path without spending the path twice", () => {
+  const f = prepared(),
+    input = inputFor(f.state);
+  const action = input.legalActions.find(
+    (a) => a.type === "install_card" && a.payload?.cardId === f.program,
+  )!;
+  const q = validatePreEncounterInstallQuote(action)!;
+  if (!q.complete) throw Error("Missing native installation quote");
+  const origin: RunnerRunOrigin = {
+    runRiskContract: {
+      schemaVersion: "runner-run-risk-contract-v1",
+      serverId: "hq",
+      observedAtStateVersion: input.playerView.stateVersion,
+      runCommitment: "full_path",
+      unrezzedIceRisk: 0,
+      runnerCreditsAtEntry: input.playerView.own.credits,
+      runnerHandCountAtEntry: input.playerView.own.gripOrHq.length,
+      visibleDuringRunRezSupport: false,
+      evidenceCodes: [],
+      reserveQuote: quoteRunnerRunRiskReserve({
+        purpose: "access",
+        riskTolerance: "standard",
+        visibleCoverage: "none",
+        knownPathCost: 0,
+        creditsAfterKnownPath: input.playerView.own.credits,
+        unknownIceCount: 0,
+        unknownIcePositions: [],
+        corpRezCredits: input.playerView.opponent.credits,
+        corpRezExposureActive: false,
+        riskCreditBuffer: 0,
+        runnerGripCount: input.playerView.own.gripOrHq.length,
+        requiredAccessHandBuffer: 0,
+        informationProbeAllowed: false,
+        runnerRig: input.playerView.own.rig,
+      }),
+    },
+  };
+  let checked = false;
+  const assessment = runnerPreEncounterInstallAssessment(
+    input,
+    action,
+    origin,
+    (payment, fresh, path) => {
+      checked = true;
+      expect(fresh.playerView.own.gripOrHq).toHaveLength(0);
+      expect(fresh.playerView.own.rig).toEqual(q.after.own.rig);
+      expect(payment.budget.credits).toBe(q.after.own.credits);
+      const reserve = runnerRunRiskContractReassessment(
+        fresh,
+        origin,
+        payment,
+        path,
+      );
+      expect(reserve?.currentReserveQuote?.creditsAfterKnownPath).toBe(
+        path.creditsAfterPath,
+      );
+      expect(reserve?.currentReserveQuote?.knownPathCost).toBe(
+        payment.budget.credits - path.creditsAfterPath,
+      );
+      return reserve?.decision === "preserve_continuation";
+    },
+  );
+  expect(checked).toBe(true);
+  expect(assessment?.admissible).toBe(true);
+});
+
+it.each([
+  [2, 5, true],
+  [3, 5, false],
+  [3, 6, true],
+] as const)(
+  "binds the actual program-count transition (%s installed, %s credits, install %s)",
+  (count, credits, install) => {
+    let f = hotPlugFixture(false, "Millipede");
+    for (const id of [226, 228, 285].slice(0, count)) {
+      const card = moveRunnerCardCopyToGrip(f.state, id);
+      f.state = apply(
+        f.state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === card,
+      );
+    }
+    for (const id of f.state.runner.grip.filter((id) => id !== f.program)) {
+      f.state.runner.stack.push(id);
+      f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+    }
+    f.state.runner.grip = [f.program];
+    f = openHotPlug(f);
+    f.state.runner.credits = credits;
+    const before = structuredClone(f.state),
+      i = inputFor(before),
+      unchanged = hashState(before);
+    const offered = i.legalActions.find(
+      (a) => a.type === "install_card" && a.payload?.cardId === f.program,
+    )!;
+    const q = validatePreEncounterInstallQuote(offered)!;
+    expect(q.complete).toBe(true);
+    if (!q.complete) throw Error("Missing native install projection");
+    expect(q.after.servers.find((s) => s.id === "hq")!.ice[0]!.strength).toBe(
+      count === 3 ? 2 : 1,
+    );
+    expect(q.after.own.credits).toBe(credits - 1);
+    expect(q.after.own.maxHandSize).toBe(i.playerView.own.maxHandSize - 1);
+    const decision = chooseRunnerAction(i);
+    expect(hashState(before)).toBe(unchanged);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    const action = i.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(action.type).toBe(install ? "install_card" : "continue_run");
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("runner.convert_run_window");
+    const after = applyAction(before, {
+      matchId: before.matchId,
+      side: "runner",
+      actionId: action.actionId,
+      clientKnownStateVersion: before.stateVersion,
+      ...(decision.selectedChoices
+        ? { selectedChoices: decision.selectedChoices }
+        : {}),
+    });
+    if (!after.ok) throw Error(JSON.stringify(after.error));
+    expect(after.state.runner.credits).toBe(install ? credits - 1 : credits);
+    expect(after.state.runner.rig.programs.includes(f.program)).toBe(install);
+    if (install)
+      expect(
+        getPlayerView(after.state, "runner").servers.find((s) => s.id === "hq")!
+          .ice[0]!.strength,
+      ).toBe(q.after.servers.find((s) => s.id === "hq")!.ice[0]!.strength);
+    expect(
+      replayEvents(before, after.state.eventLog.slice(before.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(after.state));
+    if (install) {
+      let state = after.state;
+      for (
+        let n = 0;
+        n < 16 &&
+        state.run &&
+        ["approach_ice", "encounter_ice"].includes(state.run.phase);
+        n++
+      ) {
+        const current = inputFor(state),
+          next = chooseRunnerAction(current);
+        expect(next.fallbackUsed || next.timeoutUsed).toBe(false);
+        const head = current.legalActions.find(
+          (a) => a.actionId === next.actionId,
+        );
+        if (!head) throw Error("No current native continuation head");
+        const result = applyAction(state, {
+          matchId: state.matchId,
+          side: "runner",
+          actionId: head.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          ...(next.selectedChoices
+            ? { selectedChoices: next.selectedChoices }
+            : {}),
+        });
+        if (!result.ok) throw Error(JSON.stringify(result.error));
+        state = result.state;
+      }
+      expect(state.run).toBeDefined();
+      expect(state.run!.phase).not.toBe("encounter_ice");
+      expect(state.run!.phase).not.toBe("approach_ice");
+      expect(
+        replayEvents(before, state.eventLog.slice(before.eventLog.length))
+          .actualFinalStateHash,
+      ).toBe(hashState(state));
+    }
+  },
+);
+
+it("recomputes another fort's relative ICE and strips all private install facts from ordinary offers", () => {
+  const f = hotPlugFixture(false, "Simple Sentry ICE");
+  for (const id of [226, 228, 285]) {
+    const card = moveRunnerCardCopyToGrip(f.state, id);
+    f.state = apply(
+      f.state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === card,
+    );
+  }
+  const relative = addRezzedCorpIceForTest(
+    f.state,
+    670,
+    "rd",
+    "other_fort_relative",
+  );
+  const opened = openHotPlug(f),
+    before = hashState(opened.state),
+    view = getPlayerView(opened.state, "runner");
+  const a = view.legalActions.find(
+    (a) => a.type === "install_card" && a.payload?.cardId === f.program,
+  )!;
+  const q = validatePreEncounterInstallQuote(a)!;
+  expect(q.complete).toBe(true);
+  if (!q.complete) throw Error("Missing native board");
+  expect(view.servers.find((s) => s.id === "rd")!.ice[0]!.strength).toBe(1);
+  expect(
+    q.after.servers
+      .find((s) => s.id === "rd")!
+      .ice.find((c) => c.instanceId === relative)!.strength,
+  ).toBe(2);
+  for (const side of ["runner", "corp"] as const)
+    expect(
+      JSON.stringify(buildMatchPlayerOffer(getPlayerView(opened.state, side))),
+    ).not.toContain("runnerPreEncounterInstallQuote");
+  expect(hashState(opened.state)).toBe(before);
+});
+
+it("keeps newly revealed identities behind the native submission boundary", () => {
+  const f = hotPlugFixture(false, "Simple Sentry ICE");
+  const secret = addRezzedCorpIceForTest(f.state, 670, "rd", "still_hidden");
+  f.state.cardInstances[secret]!.rezzed = false;
+  f.state.cardInstances[secret]!.faceup = false;
+  const opened = openHotPlug(f),
+    i = inputFor(opened.state);
+  const a = i.legalActions.find(
+    (a) => a.type === "install_card" && a.payload?.cardId === f.program,
+  )!;
+  const before = hashState(opened.state);
+  const q = visibleRunnerPreEncounterInstallQuote(opened.state, a, () => {
+    const after = projectLegalActionForQuote(opened.state, a);
+    after.cardInstances[secret]!.rezzed = true;
+    after.cardInstances[secret]!.faceup = true;
+    return after;
+  });
+  expect(q).toMatchObject({ complete: false, reason: "unresolved_transition" });
+  expect(q).not.toHaveProperty("after");
+  expect(hashState(opened.state)).toBe(before);
+});
+
+it.each([
+  "missing",
+  "version",
+  "source",
+  "target",
+  "cost",
+  "geometry",
+  "strength",
+  "extra",
+])("rejects a drifted native installation quote: %s", (kind) => {
+  const f = prepared(),
+    i = inputFor(f.state);
+  const a = structuredClone(
+    i.legalActions.find(
+      (a) => a.type === "install_card" && a.payload?.cardId === f.program,
+    )!,
+  );
+  const q = a.runnerPreEncounterInstallQuote!;
+  if (kind === "missing") delete a.runnerPreEncounterInstallQuote;
+  if (kind === "version") q.stateVersion++;
+  if (kind === "source") q.sourceCardInstanceId = "foreign";
+  if (kind === "target") q.targetCardInstanceId = "foreign";
+  if (kind === "cost") q.costs.push({ credits: 1 });
+  if (kind === "geometry") q.iceId = "foreign";
+  if (kind === "extra") Reflect.set(q, "hiddenDeck", ["secret"]);
+  if (kind === "strength" && q.complete)
+    q.after.servers.find(
+      (s) => s.id === "hq",
+    )!.ice[0]!.effectiveRunQuote!.effectiveStrength = NaN;
+  expect(() => validatePreEncounterInstallQuote(a)).toThrow(
+    "engine_quote_contract_failed",
+  );
+});
 
 it("executes the real discounted hand installation under the run plan, exact step, route and executor", () => {
   const f = prepared(),
@@ -203,7 +483,9 @@ it("binds the actual maintenance price, hand consumption and hand-limit loss in 
       bound.payload!.preEncounterInstallCapabilityId = 1;
     if (kind === "version") bound.expiresAtStateVersion -= 1;
     if (kind === "extra_cost") bound.costs.push({ credits: 1 });
-    if (kind === "operational") changed.playerView.own.rig!.find(c => c.instanceId === f.bay)!.rezzed = false;
+    if (kind === "operational")
+      changed.playerView.own.rig!.find((c) => c.instanceId === f.bay)!.rezzed =
+        false;
     expect(boundCurrentStepProjection(changed, candidate)).toBeUndefined();
   }
 });
@@ -267,13 +549,26 @@ it("rejects drifted private hand-repair receipts without accepting another cost 
 });
 
 it("defers hand-capacity repair when there is no current hand-buffer need", () => {
-  const f = hotPlugFixture(); payMaintenanceEntryCost(f.state, f.bay);
+  const f = hotPlugFixture();
+  payMaintenanceEntryCost(f.state, f.bay);
   while (f.state.runner.grip.length > 5) {
-    const id = f.state.runner.grip.pop()!; f.state.runner.stack.push(id);
-    f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" }; f.state.cardInstances[id]!.faceup = false;
+    const id = f.state.runner.grip.pop()!;
+    f.state.runner.stack.push(id);
+    f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+    f.state.cardInstances[id]!.faceup = false;
   }
-  const input = inputFor(f.state), repair = input.legalActions.find(a => a.type === "repair_card" && a.source === f.bay)!;
-  expect(runnerHandRepairDevelopments(input)).toContainEqual(expect.objectContaining({ actionIds: [repair.actionId], priorityClass: "P6", value: -2 }));
+  const input = inputFor(f.state),
+    repair = input.legalActions.find(
+      (a) => a.type === "repair_card" && a.source === f.bay,
+    )!;
+  expect(runnerHandRepairDevelopments(input)).toContainEqual(
+    expect.objectContaining({
+      actionIds: [repair.actionId],
+      priorityClass: "P6",
+      value: -2,
+    }),
+  );
   const decision = chooseRunnerAction(input);
-  expect(decision.actionId).not.toBe(repair.actionId); expect(decision.fallbackUsed).toBe(false);
+  expect(decision.actionId).not.toBe(repair.actionId);
+  expect(decision.fallbackUsed).toBe(false);
 });

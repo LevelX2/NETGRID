@@ -11,7 +11,7 @@ import type {
   DeckCapabilityProfile,
 } from "../../deck-capabilities";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
-import { RUNTIME_CARDS } from "../../ai-hints";
+import { RUNTIME_CARDS, AI_HINTS_BY_CARD } from "../../ai-hints";
 import { runnerDamageThreatAssessment } from "../../runner-damage-threat-assessment";
 import {
   actionAppliesPersistentInstallFitNow,
@@ -176,6 +176,8 @@ import {
 } from "../../runner-canonical-hint-semantics";
 
 import { successfulRunStrengthCounter } from "./strategic-support-development";
+import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
+import { persistentEconomicFunctions } from "./persistent-economic-functions";
 
 /** Reuses the card and route facts shared by both rig-demand evaluations. */
 export function prepareRunnerHandCards(
@@ -763,6 +765,16 @@ function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
     return "access_payoff";
   if (successfulRunStrengthCounter(context.card.definitionId))
     return "breaker_or_rig_piece";
+  const economyFunctions = persistentEconomicFunctions(
+    context.card.definitionId
+      ? AI_HINTS_BY_CARD.get(context.card.definitionId)
+      : undefined,
+  );
+  if (
+    postPassCounterProfile(context.card.definitionId) &&
+    !economyFunctions.permitsGeneralEconomy
+  )
+    return "access_payoff";
   if (looksLikeDelayedInstallEngine(context.signals)) {
     return "delayed_install_engine";
   }
@@ -795,7 +807,8 @@ function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
   const reactiveRole = reactiveDefenseRole(context);
   if (reactiveRole) return reactiveRole;
   if (looksLikeBankTool(text)) return "bank_tool";
-  if (looksLikeEconomyTool(text)) return "economy_engine";
+  if (economyFunctions.permitsGeneralEconomy && looksLikeEconomyTool(text))
+    return "economy_engine";
   if (
     runnerEffectsProvideSearch(context.signals.structuredEffects) ||
     runnerEffectsProvideTopTrashRecovery(context.signals.structuredEffects) ||

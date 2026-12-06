@@ -1,3 +1,5 @@
+import { resolvePlanBoundRunnerRunStartExposureReview } from "../runner/run-window/run-window-start-exposure";
+import { isRunnerRunStartExposureChoice } from "../actions/runner-run-start-exposure-facts";
 import { scoreNormalAdvanceChoiceSignals } from "../corp/score/score-normal-advance-choice";
 import { economyNormalAdvanceChoiceSignals } from "../corp/economy/economy-normal-advance-choice";
 import { ambushNormalAdvanceChoiceSignals } from "../corp/ambush/ambush-normal-advance-choice";
@@ -675,6 +677,10 @@ export function choosePlanFirstLiveAction(
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerRunStartExposureReview(
+        schedulerContext,
+        previous,
+      ) ??
       resolvePlanBoundRunnerOptionalRunChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceStartFailureChoice(
@@ -3634,6 +3640,7 @@ function prepareRunnerDomain(
         ),
       ];
       const { runWindows } = buildRunnerRunWindowSignals({
+        previous,
         candidates,
         input,
         economy,
@@ -4186,6 +4193,12 @@ function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
   if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "pre_access.top_rd_reorder_prefix:",
+    )
+  )
+    return undefined;
+  if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(
       "corp_hand_archive.",
@@ -4199,7 +4212,12 @@ function resolveEngineWindow(
     return undefined;
   if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
     return undefined;
-  if (isMaintenancePreventionChoice(context.input)) return undefined;
+  if (
+    isMaintenancePreventionChoice(context.input) ||
+    isRunnerRunStartExposureChoice(context.input)
+  )
+    return undefined;
+
   if (
     context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
   )

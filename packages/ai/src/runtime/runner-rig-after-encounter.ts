@@ -60,6 +60,9 @@ function projectPublicBreakerStrength(
   return {
     ...card,
     strength,
+    ...(card.conditionalEncounterStrength !== undefined
+      ? { conditionalEncounterStrength: 0 }
+      : {}),
     ...(random?.status === "resolved"
       ? {
           randomRunStrengthState: {
@@ -97,7 +100,7 @@ export function runnerRigAfterPumpAndEncounter(
             : {}),
           iceDefinitionId: ice.definitionId,
           iceInstanceId: ice.instanceId,
-          outerIceCount: ice.effectiveRunQuote?.outerIceCount,
+          iceGeometry: ice.effectiveRunQuote?.iceGeometry,
           ...(ice.subtypes !== undefined ? { iceSubtypes: ice.subtypes } : {}),
         })
       : undefined;
