@@ -939,4 +939,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1218, "subroutine_end_the_run"],
   [726, "gain_two_credits"],
   [726, "overload_trace_base_strength"],
+  [729, "printed_subroutines_end_the_run"],
+  [729, "printed_subroutines_trace"],
 ];

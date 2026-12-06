@@ -96,6 +96,16 @@ Der Engine-Strukturguard verbietet neue Type Assertions auf
 `ResolvedGameEffect`. Ein Effekt muss damit beim Producer vollständig gegen den
 gemeinsamen Vertrag typgeprüft werden.
 
+Eine aufgelöste Trace-Subroutine führt ihren gedruckten Wert `Trace N` als
+`ResolvedGameEffect.traceLimit`. Der gemeinsame Subroutinenowner übernimmt
+ihn aus der tatsächlich ausgeführten Subroutine. Die lokalisierte Chronik
+kann dadurch Quelle, Subroutinennummer und Wert auch im eigenen Effekteintrag
+anzeigen. Gebote, effektives Limit und Endstärken bleiben getrennte
+Trace-Ereignisfelder; der gedruckte Wert verrät kein verdecktes Gebot.
+Die native Regression unter `tests/maintenance-window/barn-owl/` und
+`apps/web/app/barn-owl-chronicle.test.tsx` prüft öffentliche Projektion,
+Replay und gerenderte DE-/EN-/FR-Einträge aus beiden Sichten.
+
 ## Auswahlbeginn und Effektergebnis
 
 Öffentliche ICE-Sortenwahlen beim Rezzen führen Wahlbeginn und Ergebnis mit
