@@ -8,6 +8,7 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
+import { isCardDefinitionId } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
@@ -57,15 +58,19 @@ const SELECTABLE_PREVENT_AMOUNT_CHOICE_SEPARATOR = "__prevent_amount_";
 const SELECTABLE_TRASH_TARGET_CHOICE_PREFIX =
   "v120.event_modification.trash_targets";
 
-function trashPreventionPublicContext(
+function eventModificationPublicContext(
   state: GameState,
   event: ImminentEvent,
 ): Record<string, unknown> {
-  if (event.eventType !== "runner_installed_trash") return {};
-  const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
   const source = event.source.instanceId
     ? state.cardInstances[event.source.instanceId]
     : undefined;
+  if (event.eventType !== "runner_installed_trash")
+    return source?.faceup === true &&
+      event.source.definitionId === source.definitionId
+      ? { eventModificationCauseDefinitionId: source.definitionId }
+      : {};
+  const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
   return {
     ...(source?.faceup === true &&
     event.source.definitionId === source.definitionId
@@ -122,7 +127,7 @@ export function openEventModificationWindow(
     return true;
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    ...trashPreventionPublicContext(state, event),
+    ...eventModificationPublicContext(state, event),
     eventModificationWindowOpened: true,
     eventModificationKind: window.kind,
     eventModificationWindowId: window.windowId,
@@ -378,7 +383,7 @@ export function resolveEventModificationChoice(
   const basePayload = {
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
-    ...trashPreventionPublicContext(state, event),
+    ...eventModificationPublicContext(state, event),
     eventModificationWindowId: window.windowId,
     eventModificationKind: window.kind,
     imminentEventId: event.eventId,
@@ -1243,6 +1248,21 @@ export function resumeTagAvoidanceDraws(
 ): void {
   const frame = takeCompletedTagAvoidanceDraw(state);
   if (!frame) return;
+  const sourceDefinitionId = frame.decisionPayload.sourceDefinitionId;
+  if (!isCardDefinitionId(sourceDefinitionId))
+    throw Error("tag_avoidance_draw_result_source_missing");
+  legalAction.resolvedEffects = [
+    ...(legalAction.resolvedEffects ?? []),
+    {
+      effectId: `tag_avoidance_draw:${frame.event.eventId}:${legalAction.resolvedEffects?.length ?? 0}`,
+      kind: "draw_cards",
+      visibility: "public",
+      side: "runner",
+      amount: frame.drawing.drawnCount,
+      reason: "card_resolver",
+      sourceDefinitionId,
+    },
+  ];
   const originalAmount = numberPayload(frame.event, "amount"),
     remainingTags = originalAmount - frame.preventedTags;
   if (remainingTags > 0) {

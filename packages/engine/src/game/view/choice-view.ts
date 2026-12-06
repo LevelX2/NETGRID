@@ -1,3 +1,4 @@
+import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // ARCH-6 read-only View-Helfer.
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
 // keine PublicPayload-Vertragsaenderung.
@@ -15,6 +16,7 @@ import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
 import { runnerProgramTrashQuote } from "./runner-program-trash-quote";
+import { runnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 import { corpIceInstallChoiceQuote } from "./corp-ice-install-choice-quote";
 
 export function visibleChoice(
@@ -120,6 +122,19 @@ export function visibleChoice(
         const value = visibleChoiceOptionValue(state, choice, option);
         return {
           id: option.id,
+          ...(() => {
+            const q = corpRunStartOptionQuote(state, choice, option, actorView);
+            return q ? { corpRunStartOptionQuote: q } : {};
+          })(),
+          ...(() => {
+            const quote = runnerPreventionOptionQuote(
+              state,
+              choice,
+              option,
+              actorView,
+            );
+            return quote ? { runnerPreventionQuote: quote } : {};
+          })(),
           ...(iceInstallQuote ? { corpIceInstallQuote: iceInstallQuote } : {}),
           ...(programTrashQuote
             ? { runnerProgramTrashQuote: programTrashQuote }

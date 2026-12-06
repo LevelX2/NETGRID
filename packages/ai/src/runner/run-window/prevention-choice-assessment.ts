@@ -1,0 +1,102 @@
+import type { AiDecisionInput } from "@netgrid/shared";
+import type { RunnerPreventionFact } from "./prevention-choice-facts";
+import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
+import { runnerEncounterCreditBudgetForInput } from "../../runtime/runner-encounter-credit-budget";
+import { currentRunRemainingIce } from "../../runtime/current-encounter";
+import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
+
+/** Assessment service of runner.convert_run_window; never chooses an action or executor. */
+export function selectRunnerPreventionOption(
+  input: AiDecisionInput,
+  options: readonly RunnerPreventionFact[],
+) {
+  const assess = (fact: RunnerPreventionFact) => {
+    const q = fact.quote;
+    const remaining = q.packetAmount - q.preventedAmount;
+    const damage = q.eventType === "damage" ? remaining : 0;
+    const tax = q.grossDrawCount * q.visibleDrawTaxSourceCount;
+    const paidTax = Math.min(tax, q.creditsAfterSourcePayment);
+    const tags = (q.eventType === "add_tag" ? remaining : 0) + tax - paidTax;
+    const projected: AiDecisionInput = {
+      ...input,
+      playerView: {
+        ...input.playerView,
+        servers: q.servers,
+        own: {
+          ...input.playerView.own,
+          credits: q.creditsAfterSourcePayment - paidTax,
+          rig: q.runnerRig,
+          runnerTraceSupportQuote: q.runnerTraceSupportQuote,
+        },
+        run: {
+          ...input.playerView.run!,
+          ...(q.currentEncounterIce
+            ? { encounteredIce: q.currentEncounterIce }
+            : {}),
+        },
+      },
+    };
+    const path = [
+      ...currentRunRemainingIce(projected),
+      ...(q.currentEncounterIce?.effectiveRunQuote?.subroutines.length
+        ? [q.currentEncounterIce]
+        : []),
+    ];
+    const server = q.servers.find(
+      (s) => s.id === input.playerView.run?.attackedServerId,
+    );
+    const knownPath = path.every(
+      (c) => c.known && c.rezzed && c.effectiveRunQuote,
+    );
+    const blocked =
+      knownPath && server
+        ? !assessKnownRezzedIcePath(
+            path,
+            q.runnerRig,
+            runnerRunPathCreditBudgetAfterEncounter(
+              runnerEncounterCreditBudgetForInput(projected),
+            ),
+            server.root,
+            input.playerView.opponent.credits,
+            currentRunPathContext(projected),
+          ).canReachAccess
+        : undefined;
+    const capacity = Math.max(
+      0,
+      q.maximumHandSizeAfterSourcePayment -
+        (q.damageType === "core" ? damage : 0),
+    );
+    const handValue = Math.min(
+      capacity,
+      Math.max(0, q.handCountAfterSourcePayment - damage) + q.netDrawHandDelta,
+    );
+    const unavailable = (input.playerView.own.rig ?? []).filter(
+      (c) =>
+        !c.maintenance &&
+        !q.runnerRig.some(
+          (after) => after.instanceId === c.instanceId && !after.maintenance,
+        ),
+    ).length;
+    return {
+      fact,
+      lethal: damage > q.handCountAfterSourcePayment,
+      pathRank: blocked === undefined ? 1 : blocked ? 2 : 0,
+      tags,
+      value: handValue - 0.5 * (q.poolCreditCost + paidTax) - 0.5 * unavailable,
+    };
+  };
+  return options
+    .map(assess)
+    .sort(
+      (a, b) =>
+        Number(a.lethal) - Number(b.lethal) ||
+        a.pathRank - b.pathRank ||
+        a.tags - b.tags ||
+        b.value - a.value ||
+        a.fact.poolCreditCost - b.fact.poolCreditCost ||
+        Number(a.fact.option.id !== "pass") -
+          Number(b.fact.option.id !== "pass") ||
+        a.fact.option.id.localeCompare(b.fact.option.id),
+    )[0]!.fact;
+}
