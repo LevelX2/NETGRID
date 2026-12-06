@@ -1,15 +1,16 @@
 ---
 activityId: act-2026-12-06-corp-agenda-risk-03-defense-setup
-status: inbox
+status: in_progress
 kind: fix
 area: ai
 priority: high
 primaryAgent: release-implementation-agent
 requiresImplementation: true
 createdAt: 2026-12-06
-startedAt:
+startedAt: 2026-12-06
 completedAt:
-branch:
+branch: codex/corp-agenda-risk-20261206
+claimOwner: corp-agenda-risk-20261206-root-8f1c
 releaseTarget: V1 private KI – situationsabhängiges Agenda-Risiko
 blockedBy:
   - act-2026-12-06-corp-agenda-risk-02-admission
