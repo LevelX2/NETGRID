@@ -970,7 +970,17 @@ widersprüchliche Aussagen scheitern sichtbar. Private Checkout-Vorbereitung
 und Modellarbeit laufen außerhalb des gemeinsamen Übernahmeplatzes parallel.
 Der Controller führt die angegebenen Prüfungen im tatsächlich zusammengeführten
 Projektstand aus. Prüfung und Übernahme sind innerhalb eines Controllers je
-Quellrepository seriell. Schreibt ein anderer Controller den Quellbranch oder
+Quellrepository seriell. Vollständige KI-Typechecks werden auf dem
+32-GB-Entwicklungsrechner auch über Studio-, Chat- und Worktree-Aufträge hinweg
+nacheinander ausgeführt. Ein solcher Lauf benötigt derzeit etwa 9 bis 12 GB;
+vier gleichzeitige Läufe haben zusammen rund 39 GB gebunden und den Rechner
+in starke Speicherauslagerung gebracht. Vor einem zusätzlichen Typecheck die
+bereits laufenden Compiler und den freien Arbeitsspeicher prüfen. Eine lange
+Zusammenführungsphase bei weiter aktivem Heartbeat deshalb auch auf
+Speicherdruck untersuchen und den bestehenden Lauf nach Entlastung
+weiterverfolgen.
+
+Schreibt ein anderer Controller den Quellbranch oder
 die ausführbare Arbeitskopie während der Prüfungen fort, führt derselbe
 Produktionslauf erneut zusammen und prüft diesen aktuellen Stand.
 `PRODUCTION_SOURCE_HEAD_CHANGED` verhindert, dass der Übernahmepfad vorher
