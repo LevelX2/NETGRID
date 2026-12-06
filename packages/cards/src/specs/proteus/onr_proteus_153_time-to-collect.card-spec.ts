@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: Prevent one or more of your other installed resources from being trashed. Use this ability only during the Corp 's turn. Hidden resources are installed face down, but are put into the heap face up.",
+      "[T]: Prevent one or more of your other installed resources from being trashed. Use this ability only during the Corp 's turn.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+    localizations: {
+      de: {
+        title: "Zeit zum Kassieren",
+        rulesText:
+          "[T]: Verhindere, dass eine oder mehrere deiner anderen installierten Ressourcen getrasht werden. Nur im Zug der Korp nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

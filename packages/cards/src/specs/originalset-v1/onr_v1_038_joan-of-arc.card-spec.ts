@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: Prevent one or more of your other installed programs from being trashed.\n[1]: Prevent one or more of your other installed programs from being trashed, and bring Joan of Arc into your hand.",
+      "[T]: Prevent one or more of your other installed programs from being trashed.\n\n[1]: Prevent one or more of your other installed programs from being trashed, and bring Joan of Arc into your hand.",
+    localizations: {
+      de: {
+        title: "Jeanne d'Arc",
+        rulesText:
+          "[T]: Verhindere das Trashen eines oder mehrerer deiner anderen installierten Programme.\n\n[1]: Verhindere das Trashen eines oder mehrerer deiner anderen installierten Programme und nimm Jeanne d'Arc auf die Hand.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

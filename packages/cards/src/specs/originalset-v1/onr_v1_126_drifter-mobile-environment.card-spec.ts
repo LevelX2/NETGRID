@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [2] from the bank on Mobile Environment when it is installed. Use these bits only to pay for removing tags. If you use any of these bits, replace them from the bank at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "„Drifter“ Mobilstation",
+        rulesText:
+          "Lege beim Installieren [2] aus der Bank auf „Drifter“ Mobilstation. Nutze sie nur zum Entfernen von Tags. Verwendete Credits werden zu Beginn deines nächsten Zuges aus der Bank aufgefüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

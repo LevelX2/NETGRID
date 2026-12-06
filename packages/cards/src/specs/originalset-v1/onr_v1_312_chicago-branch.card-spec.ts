@@ -17,7 +17,7 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_distribute_advancement_counters",
         ),
-        actionLabel: "Chicago Branch: 2 Advancement-Counter legen",
+        actionLabel: "Place two advancement counters",
       },
     ],
     localizations: {

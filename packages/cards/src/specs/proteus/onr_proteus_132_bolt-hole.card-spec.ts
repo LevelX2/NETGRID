@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: Prevent 2 meat damage. Hidden resources are installed face down, but are put into the heap face up.",
+      "[T]: Prevent 2 meat damage.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+    localizations: {
+      de: {
+        title: "Unterschlupf",
+        rulesText:
+          "[T]: Verhindere 2 Fleischschaden.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

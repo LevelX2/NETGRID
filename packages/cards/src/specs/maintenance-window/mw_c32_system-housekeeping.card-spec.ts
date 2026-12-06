@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(684),
-    title: "System Housekeeping",
+    title: "A Clean Sweep",
     side: "corp",
     cardType: "operation",
   },
@@ -14,7 +14,7 @@ export const cardSpec = {
       "Choose 1:\n\n• Remove all Virus counters from 1 location: yourself, 1 of your installed ice, or 1 of your data forts (even with no counters). Draw 1 card.\n\n• Draw 3 cards, then put 1 card from HQ facedown under R&D.",
     localizations: {
       de: {
-        title: "Systempflege",
+        title: "Einmal durchwischen",
         rulesText:
           "Wähle 1:\n\n• Entferne alle Virusmarker von dir, 1 eigenen installierten ICE oder 1 eigenen Datenfort, auch wenn dort keine liegen. Ziehe 1 Karte.\n\n• Ziehe 3 Karten. Lege danach 1 Karte aus HQ verdeckt unter R&D.",
       },

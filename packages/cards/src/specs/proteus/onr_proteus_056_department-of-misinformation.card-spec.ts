@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      114,
-    ),
+    cardDefinitionId: cardDefinitionId(114),
     title: "Department of Misinformation",
     side: "corp",
     cardType: "asset",
@@ -13,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may rez Department of Misinformation when Runner attempts to expose a card. [1]: Prevent a card from being exposed.",
+      "You may rez Department of Misinformation when Runner attempts to expose a card.\n[1]: Prevent a card from being exposed.",
     localizations: {
       de: {
         title: "Desinformationsabteilung",

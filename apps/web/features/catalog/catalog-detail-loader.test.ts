@@ -129,4 +129,45 @@ describe("CatalogDetailRequestCoordinator", () => {
     );
     expect(fetchDetail).toHaveBeenCalledTimes(2);
   });
+
+  it("retries a failed card on explicit demand without duplicating pending or loaded requests", async () => {
+    let release!: () => void;
+    const fetchDetail = vi
+      .fn<(cardId: number) => Promise<CatalogCardDetail>>()
+      .mockRejectedValueOnce(new Error("HTTP 500"))
+      .mockImplementationOnce(
+        (cardId) =>
+          new Promise((resolve) => {
+            release = () => resolve(detail(cardId));
+          }),
+      );
+    const consume = vi.fn();
+    const coordinator = new CatalogDetailRequestCoordinator(
+      fetchDetail,
+      consume,
+    );
+
+    coordinator.setRequiredCards([688]);
+    await vi.waitFor(() => expect(consume).toHaveBeenCalledWith(688, null));
+    expect(coordinator.retryFailedCard(688)).toBe(true);
+    expect(coordinator.retryFailedCard(688)).toBe(false);
+    expect(fetchDetail).toHaveBeenCalledTimes(2);
+    release();
+    await vi.waitFor(() =>
+      expect(consume).toHaveBeenLastCalledWith(688, detail(688)),
+    );
+    expect(coordinator.retryFailedCard(688)).toBe(false);
+    expect(fetchDetail).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not load identities outside the required card set on retry", () => {
+    const fetchDetail = vi.fn();
+    const coordinator = new CatalogDetailRequestCoordinator(
+      fetchDetail,
+      vi.fn(),
+    );
+
+    expect(coordinator.retryFailedCard(688)).toBe(false);
+    expect(fetchDetail).not.toHaveBeenCalled();
+  });
 });

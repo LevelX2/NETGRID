@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ. If run is successful, and the Corp has any credits when you would access HQ, do not access cards from HQ; instead, the Corp loses [1] and gives you a tag, and you gain [10].",
+    localizations: {
+      de: {
+        title: "Gefälschte Frachtlisten",
+        rulesText:
+          "Führe einen Run auf HQ durch.\nFalls der Run erfolgreich ist und die Korp Credits hat, wenn du auf HQ zugreifen würdest, greife nicht auf Karten von HQ zu; stattdessen verliert die Korp 1 Credit und gibt dir einen Tag, und du erhältst 10 Credits.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

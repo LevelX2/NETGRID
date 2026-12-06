@@ -13,11 +13,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "→ Trash an installed program controlled by the Runner unless the Runner pays 2 credits.",
+    flavorText: "First the rustle. Then the empty socket.",
     localizations: {
       de: {
         title: "Mungo",
         rulesText:
           "→ Trashe ein installiertes Programm des Runners, es sei denn, der Runner zahlt 2 Credits.",
+        flavorText: "Erst das Rascheln. Dann die leere Buchse.",
       },
     },
   },

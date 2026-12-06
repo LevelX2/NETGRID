@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: The Corp discards two cards at random from HQ. Use this ability only when the Corp successfully does meat damage. Hidden resources are installed face down, but are put into the heap face up.",
+      "[T]: The Corp discards two cards at random from HQ. Use this ability only when the Corp successfully does meat damage.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+    localizations: {
+      de: {
+        title: "Auf zum Schlagabtausch",
+        rulesText:
+          "[T]: Die Korp wirft zufällig zwei Karten aus HQ ab. Nur wenn die Korp erfolgreich Fleischschaden verursacht.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

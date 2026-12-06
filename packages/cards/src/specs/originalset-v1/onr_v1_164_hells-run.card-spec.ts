@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [1] from the bank on Hell's Run when it is installed. Use this bit only to pay for increasing your link. If you use the bit, replace it from the bank at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Höllenrun",
+        rulesText:
+          "Lege beim Installieren [1] aus der Bank auf Höllenrun. Nutze ihn nur zur Erhöhung deines Links. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges aus der Bank auf.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

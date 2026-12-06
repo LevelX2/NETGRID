@@ -1,3 +1,4 @@
+import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
@@ -15,6 +16,7 @@ import {
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { publicEncounterTemporaryTraceCreditsForIce } from "../run/public-ice-run-derivation";
 import {
@@ -27,6 +29,7 @@ export function visibleEffectiveIceRunQuote(
   iceId: CardInstanceId,
   visibleIce: VisibleCard,
   conditionalEncounterStrength?: number,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): VisibleEffectiveIceRunQuote | undefined {
   const definitionId = visibleIce.definitionId;
   if (!visibleIce.known || visibleIce.rezzed !== true || !definitionId)
@@ -66,10 +69,8 @@ export function visibleEffectiveIceRunQuote(
       ? { runnerStrengthReductionsIgnored: true as const }
       : {}),
     ...(() => {
-      const server = state.corp.servers.find((s) => s.ice.includes(iceId));
-      return server
-        ? { outerIceCount: server.ice.length - server.ice.indexOf(iceId) - 1 }
-        : {};
+      const iceGeometry = iceEncounterGeometry(state, iceId);
+      return iceGeometry ? { iceGeometry } : {};
     })(),
     effectiveStrength:
       conditionalEncounterStrength === undefined
@@ -78,16 +79,18 @@ export function visibleEffectiveIceRunQuote(
             state,
             iceId,
             conditionalEncounterStrength,
+            prospectiveRunEffect,
           ),
     ...(state.cardInstances[iceId]?.rezzed === true
       ? {
           encounterStrength:
             conditionalEncounterStrength === undefined
-              ? visibleIceEncounterStrength(state, iceId)
+              ? visibleIceEncounterStrength(state, iceId, prospectiveRunEffect)
               : visibleConditionalEncounterIceStrength(
                   state,
                   iceId,
                   conditionalEncounterStrength,
+                  prospectiveRunEffect,
                 ),
         }
       : {}),

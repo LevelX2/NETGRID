@@ -238,14 +238,14 @@ describe.each(["de", "en", "fr"] as const)(
 
     it("keeps other sources in their own explicit effect entry", () => {
       const entry = withEffects([
-        effect({ sourceDefinitionId: 649, sourceTitle: "Work Order" }),
+        effect({ sourceDefinitionId: 649, sourceTitle: "Switch It On, Please" }),
       ]);
       const item = formatChronicleEvent(entry, "runner", context);
       const effects = formatChronicleEffectItems(entry, "runner", {}, t);
       expect(item.title).not.toContain(" · ");
       expect(effects).toHaveLength(1);
       expect(effects[0]?.cardDefinitionId).toBe(649);
-      expect(effects[0]?.title).toContain("Work Order");
+      expect(effects[0]?.title).toContain("Switch It On, Please");
     });
 
     it("does not infer a source binding from matching card names", () => {

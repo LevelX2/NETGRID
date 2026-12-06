@@ -79,7 +79,7 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
   });
 
   it("includes native agenda-added subroutines in the remaining group", () => {
-    const f = fixture("Composite Wall");
+    const f = fixture("Bastion");
     const initial = structuredClone(f.installedState);
     scored(initial, 2);
     initial.cardInstances[f.ice]!.counters = { strain: 1 };
@@ -105,7 +105,7 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
   });
 
   it("keeps copies independent on stacked walls and retains shutdown through run/turn end until paid maintenance", () => {
-    const f = fixture("Composite Wall", [710, 710], 2);
+    const f = fixture("Bastion", [710, 710], 2);
     let state = pump(f.state, f.breaker);
     state = apply(
       state,
@@ -163,7 +163,7 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
   });
 
   it("applies Pit Crew only to normal maintenance and rechecks both resources", () => {
-    const f = fixture("Composite Wall", [710, 677]);
+    const f = fixture("Bastion", [710, 677]);
     let state = pump(f.state, f.breaker);
     state = apply(state, offer(state, isOverload));
     state = apply(

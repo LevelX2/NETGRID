@@ -1,0 +1,1555 @@
+{
+  "schemaVersion": "netgrid-runner-prep-art-v1",
+  "scope": {
+    "type": "event",
+    "sourceSets": ["originalset-v1", "proteus", "classic"],
+    "expectedCount": 80
+  },
+  "assets": [
+    {
+      "cardId": 288,
+      "printingId": "onr_v1_076_all-nighter",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Die Nacht durch", "en": "All-Nighter" },
+      "file": "onr_v1_076_all-nighter.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for NETGRID cyberpunk strategy card All-Nighter / Die Nacht durch. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork, atmospheric cinematic lighting. Scene: a stocky middle-aged Black woman runner with short silver curls and a burgundy utility jacket works through the night at two linked worn cyberdecks in a cramped rooftop workshop. A recently disconnected luminous route loops into a second active connection, suggesting one run immediately after another. Dawn barely touches distant rain-wet towers through a broad window; cold indigo night, warm amber desk lamp, burgundy accents. Wide environmental view, distinctive readable silhouette, no portrait framing. Composition: landscape 4:3 full-bleed continuous environment in every corner. The complete figure, both hands and both cyberdecks are centrally placed, safely inside central 65% width and middle 50% height with generous actual environment around them; top 25% background only for later title overlap. Constraints: original artwork only; no official card artwork, frame, logos, readable text, numbers, watermark, UI overlay, borders, black bars, collage, or recurring generic protagonist. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A stocky middle-aged Black woman with short silver curls and burgundy jacket works at two linked worn cyberdecks in a rainy rooftop workshop at dawn. Warm amber lamp, indigo skyline; one disconnected route loops into a second active connection.",
+      "sha256": "68a9f79886b56d098298abfa3a5b1963b1c705094a04db41eb99f805d174dd50",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 289,
+      "printingId": "onr_v1_077_anonymous-tip",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Anonymer Hinweis", "en": "Anonymous Tip" },
+      "file": "onr_v1_077_anonymous-tip.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Anonymer Hinweis. Close view of an unmarked folded paper slipped beneath a heavy metal door; its shadow resembles the black predatory security construct shutting down on an adjacent small unlabelled screen. Ochre concrete, white paper, one red status light; no visible people. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "Close view of an unmarked folded paper slipped beneath a heavy metal door; its shadow resembles the black predatory security construct shutting down on an adjacent small unlabelled screen. Ochre concrete, white paper, one red status light; no visible people.",
+      "sha256": "f02b8fb691877f1014533c072c0c541cc232bc374168016d4031a177d8e08c98",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 290,
+      "printingId": "onr_v1_078_arasaka-owns-you",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Arasaka besitzt dich", "en": "Arasaka Owns You" },
+      "file": "onr_v1_078_arasaka-owns-you.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Arasaka besitzt dich. A critically exhausted pale older male runner lies in a clean emergency recovery chair; a sharply dressed corporate woman extends a contract tablet while a huge shadow of the corporate tower falls over them. Life-saving help with a price; bone white, oxblood red, charcoal. No readable contract. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration."
+      },
+      "scene": "A critically exhausted pale older male runner lies in a clean emergency recovery chair; a sharply dressed corporate woman extends a contract tablet while a huge shadow of the corporate tower falls over them. Life-saving help with a price; bone white, oxblood red, charcoal. No readable contract.",
+      "sha256": "ca5a2d547796f379f32eaa5f508e93f1759fe925e1d2e3a3f1afac900681ec52",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 291,
+      "printingId": "onr_v1_079_bodyweight-synthetic-blood",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Bodyweight-Kunstblut",
+        "en": "Bodyweight™ Synthetic Blood"
+      },
+      "file": "onr_v1_079_bodyweight-synthetic-blood.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Bodyweight-Kunstblut. A single translucent soft medical bag of luminous crimson synthetic blood suspended in a runner's improvised clinic, central tube feeding five empty translucent cartridge slots; macro product composition, frost-white polymer, cherry red, blue shadows, no person. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A single translucent soft medical bag of luminous crimson synthetic blood suspended in a runner's improvised clinic, central tube feeding five empty translucent cartridge slots; macro product composition, frost-white polymer, cherry red, blue shadows, no person.",
+      "sha256": "a9630c1e3f82bb040fbcbd2e9497a2d55a52ca797e1136b5ae8225ca2940a4cf",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 292,
+      "printingId": "onr_v1_080_core-command-jettison-ice",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Kernbefehl: ICE abwerfen",
+        "en": "Core Command: Jettison Ice"
+      },
+      "file": "onr_v1_080_core-command-jettison-ice.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Kernbefehl: ICE abwerfen. A heavy black security processor cartridge being physically ejected from the core of a tall vertical server rack, gloved hand pulling a release lever; disconnected sockets and falling cable visible. Sharp diagonal composition, hot orange sparks and steel gray, no text. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A heavy black security processor cartridge being physically ejected from the core of a tall vertical server rack, gloved hand pulling a release lever; disconnected sockets and falling cable visible. Sharp diagonal composition, hot orange sparks and steel gray, no text.",
+      "sha256": "6cb9fc6b013216963d08ce8c5a941ced11361cb1507b2f4bc682333ea5642ffc",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 293,
+      "printingId": "onr_v1_081_custodial-position",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Hausmeisterstelle", "en": "Custodial Position" },
+      "file": "onr_v1_081_custodial-position.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Hausmeisterstelle. A lean older janitor with weathered brown skin, bald head and green coveralls pushes a cleaning trolley past a research data vault; a concealed cable on the trolley connects to a service hatch. Long institutional corridor, pale jade light and mustard-yellow bucket. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A lean older janitor with weathered brown skin, bald head and green coveralls pushes a cleaning trolley past a research data vault; a concealed cable on the trolley connects to a service hatch. Long institutional corridor, pale jade light and mustard-yellow bucket.",
+      "sha256": "eee54b18761d9c6617a04f63a78dfd6e7f825e298d7fac8f47b24e58ba589b7b",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 294,
+      "printingId": "onr_v1_082_deal-with-militech",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Abmachung mit Militech", "en": "Deal with Militech" },
+      "file": "onr_v1_082_deal-with-militech.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Abmachung mit Militech. Two very different hands exchange a small case of matching precision breaker amplifier components across a military-surplus counter. Focus on the orderly hardware and handshake, dark graphite case, olive canvas, copper sunlight; no insignia or weapons foreground. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration."
+      },
+      "scene": "Two very different hands exchange a small case of matching precision breaker amplifier components across a military-surplus counter. Focus on the orderly hardware and handshake, dark graphite case, olive canvas, copper sunlight; no insignia or weapons foreground.",
+      "sha256": "1051eab296baa32bcb56bf6dea970e4a2b028e98ab23225a0c2403e02318b3a7",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 295,
+      "printingId": "onr_v1_083_desperate-competitor",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Verzweifelter Konkurrent",
+        "en": "Desperate Competitor"
+      },
+      "file": "onr_v1_083_desperate-competitor.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Verzweifelter Konkurrent. A harried middle-aged East Asian executive with swept-back gray hair and rumpled mauve suit secretly hands a reward token to an anonymous courier through a parking-garage car window. Tense side-on composition, violet concrete and acidic yellow headlamps. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A harried middle-aged East Asian executive with swept-back gray hair and rumpled mauve suit secretly hands a reward token to an anonymous courier through a parking-garage car window. Tense side-on composition, violet concrete and acidic yellow headlamps.",
+      "sha256": "27c0c7517ca2240747e0baf68cc326f05ad1bab22da9654354e0883c55e4b9b2",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 296,
+      "printingId": "onr_v1_084_edited-shipping-manifests",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Gefälschte Frachtlisten",
+        "en": "Edited Shipping Manifests"
+      },
+      "file": "onr_v1_084_edited-shipping-manifests.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. Primary request: Gefälschte Frachtlisten. A rugged shipping manifest terminal beside stacked cobalt freight crates, a runner's finger swaps a transparent route wafer as an automated cargo lifter turns away. Rust orange forklift, blue crates, pale industrial morning; physical document tampering, no legible marks. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration."
+      },
+      "scene": "A rugged shipping manifest terminal beside stacked cobalt freight crates, a runner's finger swaps a transparent route wafer as an automated cargo lifter turns away. Rust orange forklift, blue crates, pale industrial morning; physical document tampering, no legible marks.",
+      "sha256": "aac8caf5f4109fcbb9bf6fb262e002bd9191d029e23658df50c70b98067160bd",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 297,
+      "printingId": "onr_v1_085_executive-wiretaps",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Wanzen in der Chefetage", "en": "Executive Wiretaps" },
+      "file": "onr_v1_085_executive-wiretaps.png",
+      "artPrompt": "undefinedPrimary request: Wanzen in der Chefetage. A tiny copper listening bug tucked under the edge of a polished executive conference table; distant blurred executives framed by a broad window. Extreme low-angle close-up, walnut wood, turquoise glass, warm brass; the listening device is unmistakable.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A tiny copper listening bug tucked under the edge of a polished executive conference table; distant blurred executives framed by a broad window. Extreme low-angle close-up, walnut wood, turquoise glass, warm brass; the listening device is unmistakable.",
+      "sha256": "c11862c5857f788a489984b3850ae6d0e28e74638b59366ef1e66840e8b67485",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 298,
+      "printingId": "onr_v1_086_forged-activation-orders",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Gefälschte Startbefehle",
+        "en": "Forged Activation Orders"
+      },
+      "file": "onr_v1_086_forged-activation-orders.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Gefälschte Startbefehle. A counterfeit authorization wafer is inserted into a dormant imposing security console; its two status lamps split into active light and an opening disposal chute. Angular central wafer and fingers in frame, icy white, amber and dark green metal.undefined"
+      },
+      "scene": "A counterfeit authorization wafer is inserted into a dormant imposing security console; its two status lamps split into active light and an opening disposal chute. Angular central wafer and fingers in frame, icy white, amber and dark green metal.",
+      "sha256": "6bf8d2a472d901e4fb9f1054c717f179bd36d5c84657dd75e8f77834ffdaa6fc",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 299,
+      "printingId": "onr_v1_087_forgotten-backup-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Vergessener Backup-Chip",
+        "en": "Forgotten Backup Chip"
+      },
+      "file": "onr_v1_087_forgotten-backup-chip.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Vergessener Backup-Chip. A scratched forgotten memory chip discovered beneath dusty floorboards of an abandoned runner den. One small hand-held work light illuminates its distinctive gold contact edge, cobwebs and discarded cables, rich sepia dust with vivid blue circuit glint.undefined"
+      },
+      "scene": "A scratched forgotten memory chip discovered beneath dusty floorboards of an abandoned runner den. One small hand-held work light illuminates its distinctive gold contact edge, cobwebs and discarded cables, rich sepia dust with vivid blue circuit glint.",
+      "sha256": "389c651d562b33cf5400f8ba5758ea6008827502d3493bbff0a77a1d09fd0d70",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 300,
+      "printingId": "onr_v1_088_fortress-respecification",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Fort neu verdrahten",
+        "en": "Fortress Respecification"
+      },
+      "file": "onr_v1_088_fortress-respecification.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Fort neu verdrahten. Overhead view of an opened physical network routing board: three very differently shaped defensive modules slide along parallel rails into a new order under a pair of gloved hands. Cobalt chassis, magenta wiring, silver tools; a clear rearrangement scene.undefined"
+      },
+      "scene": "Overhead view of an opened physical network routing board: three very differently shaped defensive modules slide along parallel rails into a new order under a pair of gloved hands. Cobalt chassis, magenta wiring, silver tools; a clear rearrangement scene.",
+      "sha256": "af9c03c1915e197f00cca58cf003c9b3c4b334ff8702b01bd470806a83f25b57",
+      "width": 1671,
+      "height": 941
+    },
+    {
+      "cardId": 301,
+      "printingId": "onr_v1_089_gideons-pawnshop",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Gideons Pfandhaus", "en": "Gideon’s Pawnshop" },
+      "file": "onr_v1_089_gideons-pawnshop.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. The card typesetter adds all writing later. The raw scene must have no words or lettering whatsoever, including shop signs, advertisements, product labels, captions and inscriptions. Any visible sign surface is blank or absent. Wide environmental view of a small modern second-hand electronics shop. An elderly pawnbroker with brown skin, a short white beard, uncovered head and a simple navy work jacket stands well behind a broad turquoise counter, in the middle distance. He is a small figure occupying the central third of the picture. His complete head is BELOW the upper one-third of the image with plenty of plain wall above it. He places a single battered rectangular cyberdeck case on the counter; the distinctive case and both hands are fully visible centrally. Clean utilitarian fittings, a few varied old electronics, amber daylight, cobalt shelves and teal enamel counter. No cultural-costume motifs, no luxury bazaar decorations. There are absolutely NO shop signs, words, numbers, labels, insignias, writing or lettering anywhere. Every wall and device surface is unlettered. This raw art will receive its title separately later. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "An elderly Middle Eastern pawnbroker with a full white beard and round amber spectacles retrieves a battered cyberdeck from a crowded shop shelf and places it on the counter. Cozy dusty amber, emerald fabric, crimson case, broad shop view rather than portrait.",
+      "sha256": "98e98cbcb2d449d417f9619c8ffe1388e0b77c54e4ae6dc3db9072db6c4b37a1",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 302,
+      "printingId": "onr_v1_090_hot-tip-for-wns",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Heißer Tipp für WNS", "en": "Hot Tip for WNS" },
+      "file": "onr_v1_090_hot-tip-for-wns.png",
+      "artPrompt": "Use case: precise-object-edit. Reframe this supplied original cyberpunk illustration as a WIDER environmental shot, moving the camera back about 45 percent. Preserve all existing characters' exact identities, clothing, relative poses, hands and the exchange of the small data chip or blank payment chits. Both people must have their ENTIRE heads, hair, faces and hands complete and well inside the image boundaries, not cut off by a frame edge. Place all important figures inside central 60 percent of width and middle 50 percent of height, with genuine surrounding environment on both sides and above. The upper quarter should be scene background only, because a separate title bar will cover it. Preserve the distinctive palette, physical materials, rainy cyberpunk world and realistic concept-painting quality. Remove any remaining writing, numbers, labels, logos or readable screen text. All sign surfaces, notes, clothes, equipment and vehicles are blank and unbranded. No borders, black bars, card frame, captions, fake writing or UI overlays. Extend the real environment naturally rather than adding margins.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "headroom_reframe",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "inputPrompts": [
+          "undefinedPrimary request: Heißer Tipp für WNS. A red-haired freckled young male freelance reporter receives a tiny evidence drive from a shadowed source beside the rear door of a broadcast van. Rainy night, white van, red equipment lamp, deep navy reflections; secret information passing, no logos.undefined"
+        ]
+      },
+      "scene": "A red-haired freckled young male freelance reporter receives a tiny evidence drive from a shadowed source beside the rear door of a broadcast van. Rainy night, white van, red equipment lamp, deep navy reflections; secret information passing, no logos.",
+      "sha256": "1b7d62634d5ceb8807ff80889931050407ded2fcf8d31ceff19104e8a328ae6d",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 303,
+      "printingId": "onr_v1_091_hunt-club-bbs",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Hunt-Club-Mailbox", "en": "Hunt Club BBS" },
+      "file": "onr_v1_091_hunt-club-bbs.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Hunt-Club-Mailbox. Three small surveillance lenses and an old tactile BBS terminal share a cluttered investigation desk, each lens looking toward a different closed service hatch visible beyond. Rich forest green, ivory monitor glow, copper mounts; investigative not combat scene.undefined"
+      },
+      "scene": "Three small surveillance lenses and an old tactile BBS terminal share a cluttered investigation desk, each lens looking toward a different closed service hatch visible beyond. Rich forest green, ivory monitor glow, copper mounts; investigative not combat scene.",
+      "sha256": "63912e9db36089ef9cd5b63e433cd073a0ef5029a1f3183c6a29161aa449f621",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 304,
+      "printingId": "onr_v1_092_ice-and-datas-guide-to-the-net",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Ice & Datas Netzführer",
+        "en": "Ice and Data’s Guide to the Net"
+      },
+      "file": "onr_v1_092_ice-and-datas-guide-to-the-net.png",
+      "artPrompt": "undefinedPrimary request: Ice & Datas Netzführer. An open thick electronic field guide lies across a train passenger's lap, projecting a restrained miniature city of distinct fort towers with their outer security shells illuminated. Top-down still life, parchment-yellow pages, midnight blue exterior, white holographic lines, no readable writing.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "An open thick electronic field guide lies across a train passenger's lap, projecting a restrained miniature city of distinct fort towers with their outer security shells illuminated. Top-down still life, parchment-yellow pages, midnight blue exterior, white holographic lines, no readable writing.",
+      "sha256": "463fa1dcfc9d1fbcb7ddb0402a5af5b2790fc21eebf9573ef8f53f350aff8b39",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 305,
+      "printingId": "onr_v1_093_if-you-want-it-done-right",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Wenn es richtig werden soll …",
+        "en": "If You Want It Done Right..."
+      },
+      "file": "onr_v1_093_if-you-want-it-done-right.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. In addition, widen the camera view with genuine surrounding environment by about 25 percent. Keep the complete heads, hands and decisive objects clearly visible centrally with extra breathing space; the upper 25 percent must contain environmental background only, because a title bar will later overlay it. Preserve each person's identity and pose.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Wenn es richtig werden soll …. A meticulous elderly woman with dark braided hair and a plum mechanic vest personally selects one of five differently shaped memory cartridges on a velvet work mat, setting the remaining four into a deliberate order. Warm domestic workshop, lilac and orange accents.undefined"
+      },
+      "scene": "A meticulous elderly woman with dark braided hair and a plum mechanic vest personally selects one of five differently shaped memory cartridges on a velvet work mat, setting the remaining four into a deliberate order. Warm domestic workshop, lilac and orange accents.",
+      "sha256": "c6df40187f36e7b6a47a64dfe21649db300b2e7d73259866001aececfbecd2b7",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 306,
+      "printingId": "onr_v1_094_inside-job",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Hilfe von innen", "en": "Inside Job" },
+      "file": "onr_v1_094_inside-job.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. In addition, widen the camera view with genuine surrounding environment by about 25 percent. Keep the complete heads, hands and decisive objects clearly visible centrally with extra breathing space; the upper 25 percent must contain environmental background only, because a title bar will later overlay it. Preserve each person's identity and pose.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Hilfe von innen. A uniformed young South Asian maintenance worker quietly holds a side service door open for a helmeted runner while the main security checkpoint remains closed in the distance. Full figures safely within frame, warm service light against cold blue corporate lobby.undefined"
+      },
+      "scene": "A uniformed young South Asian maintenance worker quietly holds a side service door open for a helmeted runner while the main security checkpoint remains closed in the distance. Full figures safely within frame, warm service light against cold blue corporate lobby.",
+      "sha256": "786a6c4fafd3628238862fbf106989ea254ca3c804edc54a2e9321d56d0cb633",
+      "width": 1199,
+      "height": 1312
+    },
+    {
+      "cardId": 307,
+      "printingId": "onr_v1_095_jack-n-joe",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Jack ’n’ Joe", "en": "Jack ’n’ Joe" },
+      "file": "onr_v1_095_jack-n-joe.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Jack ’n’ Joe. Two steaming coffee cups beside a freshly connected data jack and three loose software wafers on a scratched all-night diner counter. No people as main subject; intimate still life, cherry-red vinyl, cream ceramic, amber dawn through rainy glass.undefined"
+      },
+      "scene": "Two steaming coffee cups beside a freshly connected data jack and three loose software wafers on a scratched all-night diner counter. No people as main subject; intimate still life, cherry-red vinyl, cream ceramic, amber dawn through rainy glass.",
+      "sha256": "2b9508a20cab129077d8628fa0f99841244a9b51dce741891aabfedf2066edbe",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 308,
+      "printingId": "onr_v1_096_kilroy-was-here",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Kilroy war hier", "en": "Kilroy Was Here" },
+      "file": "onr_v1_096_kilroy-was-here.png",
+      "artPrompt": "undefinedPrimary request: Kilroy war hier. A playful chalk-like anonymous face mark on a sabotaged research server cabinet, the cabinet opened with three removable data trays spilling out. No readable words, no real symbol or logo. Unusual floor-level angle, lavender concrete, lime sparks, dark violet machinery.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A playful chalk-like anonymous face mark on a sabotaged research server cabinet, the cabinet opened with three removable data trays spilling out. No readable words, no real symbol or logo. Unusual floor-level angle, lavender concrete, lime sparks, dark violet machinery.",
+      "sha256": "14dafa5e559b1061ce389b76905e84836ffb6ab2c30827d7e6f74b77b0d5dbbe",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 309,
+      "printingId": "onr_v1_097_livewires-contacts",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Livewires Kontakte", "en": "Livewire’s Contacts" },
+      "file": "onr_v1_097_livewires-contacts.png",
+      "artPrompt": "Use case: stylized-concept. A single original cyberpunk science-fiction card illustration, realistic detailed concept painting with tangible materials and cinematic light, landscape 4:3. WIDE ENVIRONMENTAL ESTABLISHING SHOT from across a narrow rainy night-market street. In the middle distance at a small electronics repair counter, an older olive-skinned woman technician with short wavy gray hair and a young Black woman courier with long copper braids quietly exchange exactly three plain metallic credit chits. Both adult figures are shown COMPLETE, from the top of the hair to boots. They are small within the scene, each occupying only about one third of the picture height, together entirely inside the central 50 percent of image width. Their heads are in the middle part of the picture, well BELOW the top quarter, with substantial genuine environment above and on all sides. Their hands and the three reflective chits meet near the center. A magenta fabric awning, lemon-yellow task lamp, teal metal counter, racks of unbranded battered cyberdecks and coiled cables establish the electronics market around them. Rainy magenta and indigo street reflections. Keep all faces, hair, hands and feet away from every edge. Upper quarter is hanging cables, awning and distant architecture only. All objects, chits, clothes, signs and devices have plain unlettered surfaces: no words, writing, labels, numbers, logos, ads, card title, frame, borders, black bars or UI overlays. Opaque full-bleed environment.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "original_wide_scene",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "Two complete adult contacts exchange three blank credit chits in the middle distance of a rainy cyberpunk electronics market.",
+      "sha256": "a0ddcbc41c55ede14401e33ccdd342d2d4c70594e60e80b3cfd1b91b2e6dffc4",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 310,
+      "printingId": "onr_v1_098_lucidrine-booster-drug",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Lucidrine-Aufputschmittel",
+        "en": "Lucidrine™ Booster Drug"
+      },
+      "file": "onr_v1_098_lucidrine-booster-drug.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Lucidrine-Aufputschmittel. A single small amber injector ampoule and a scratched neural jack on a rain-wet rooftop ledge; beyond them a luminous fast network pathway stretches toward a fortified tower. Tangible drug product foreground, electric orange and ultramarine, uneasy energy; no injection shown.undefined"
+      },
+      "scene": "A single small amber injector ampoule and a scratched neural jack on a rain-wet rooftop ledge; beyond them a luminous fast network pathway stretches toward a fortified tower. Tangible drug product foreground, electric orange and ultramarine, uneasy energy; no injection shown.",
+      "sha256": "1ae4d268a6a99369ed4fee49bea44782cf501bd5c02b63d334316deff4b5f232",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 311,
+      "printingId": "onr_v1_099_mantis-fixer-at-large",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Mantis, freie Vermittlerin",
+        "en": "Mantis, Fixer-at-Large"
+      },
+      "file": "onr_v1_099_mantis-fixer-at-large.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. In addition, widen the camera view with genuine surrounding environment by about 25 percent. Keep the complete heads, hands and decisive objects clearly visible centrally with extra breathing space; the upper 25 percent must contain environmental background only, because a title bar will later overlay it. Preserve each person's identity and pose.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Mantis, freie Vermittlerin. A tall middle-aged woman fixer with dark olive skin, long white braid and a tailored moss-green coat opens a single padded case containing a precisely chosen data wafer in a quiet transit lounge. Side view, warm ochre seats, rose evening light, distinctive poised silhouette.undefined"
+      },
+      "scene": "A tall middle-aged woman fixer with dark olive skin, long white braid and a tailored moss-green coat opens a single padded case containing a precisely chosen data wafer in a quiet transit lounge. Side view, warm ochre seats, rose evening light, distinctive poised silhouette.",
+      "sha256": "0420e1071757a5449985902ce84fe6d167cc3e5d51b04991546e4ad8d37143b6",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 312,
+      "printingId": "onr_v1_100_misc-for-sale",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Diverses zu verkaufen", "en": "misc.for-sale" },
+      "file": "onr_v1_100_misc-for-sale.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Diverses zu verkaufen. A runner's folded portable street-sale table of mismatched used hardware, obsolete programs on wafers and coiled cables; several items move into a buyer's crate while coins sit in a dish. Top-down diagonal view, vivid red tarp, turquoise battered metal, daylight.undefined"
+      },
+      "scene": "A runner's folded portable street-sale table of mismatched used hardware, obsolete programs on wafers and coiled cables; several items move into a buyer's crate while coins sit in a dish. Top-down diagonal view, vivid red tarp, turquoise battered metal, daylight.",
+      "sha256": "732459c5f4eec3acb89167989c68b2eb2cdf412b2b4cee851a73b39bf07249ee",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 313,
+      "printingId": "onr_v1_101_mit-west-tier",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "MIT Westflügel", "en": "MIT West Tier" },
+      "file": "onr_v1_101_mit-west-tier.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: MIT Westflügel. A university laboratory's large circular archive carousel mixes old wafers, active data cartridges and discarded backups into one central sorting drum; a student in a saffron sweater operates it from the side. Silver, indigo and warm campus sunset, broad interior scene.undefined"
+      },
+      "scene": "A university laboratory's large circular archive carousel mixes old wafers, active data cartridges and discarded backups into one central sorting drum; a student in a saffron sweater operates it from the side. Silver, indigo and warm campus sunset, broad interior scene.",
+      "sha256": "756157736e79b912a74d7722c6cdee1e84c0969695aeb3a66ba4954db567c96e",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 314,
+      "printingId": "onr_v1_102_open-ended-mileage-program",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Open-Ended-Meilenprogramm",
+        "en": "Open-Ended® Mileage Program"
+      },
+      "file": "onr_v1_102_open-ended-mileage-program.png",
+      "artPrompt": "undefinedPrimary request: Open-Ended-Meilenprogramm. A worn commuter travel card placed beside a discarded adhesive tracking beacon on a moving tram seat; a small return-slot mechanism glows on the card reader. Bright chartreuse tram rails, red upholstery, gray rainy windows, no writing or branded insignia.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A worn commuter travel card placed beside a discarded adhesive tracking beacon on a moving tram seat; a small return-slot mechanism glows on the card reader. Bright chartreuse tram rails, red upholstery, gray rainy windows, no writing or branded insignia.",
+      "sha256": "10d4f884420d9d79ed01eb48d0753b863cd22e8590b0134e24f966c5eaba8653",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 315,
+      "printingId": "onr_v1_103_organ-donor",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Organspender", "en": "Organ Donor" },
+      "file": "onr_v1_103_organ-donor.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Organspender. An anonymous cybernetic organ donor transaction: a sealed pale medical transport case with several empty implant recesses, two credit chits for each paired compartment. Respectful non-graphic clinic still life; white ceramic, coral indicator light, navy rubber, no gore.undefined"
+      },
+      "scene": "An anonymous cybernetic organ donor transaction: a sealed pale medical transport case with several empty implant recesses, two credit chits for each paired compartment. Respectful non-graphic clinic still life; white ceramic, coral indicator light, navy rubber, no gore.",
+      "sha256": "b6b5cca346a1a334bd712fac88fd09b6333f43c6ca7b3190393fd449da4d8cc8",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 316,
+      "printingId": "onr_v1_104_playful-ai",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Verspielte KI", "en": "Playful AI" },
+      "file": "onr_v1_104_playful-ai.png",
+      "artPrompt": "undefinedPrimary request: Verspielte KI. A mischievous small abstract artificial intelligence, expressed as a luminous origami fox, playfully nudges physical dice across a shabby arcade table toward little coin piles. Distinct cobalt, hot pink and cream palette; visible dice pips only, no text or display UI.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A mischievous small abstract artificial intelligence, expressed as a luminous origami fox, playfully nudges physical dice across a shabby arcade table toward little coin piles. Distinct cobalt, hot pink and cream palette; visible dice pips only, no text or display UI.",
+      "sha256": "d01e995f3d9cc0348cfd009ff0d6db14acd620586a55fffd80fb0e3400ca7386",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 317,
+      "printingId": "onr_v1_105_priority-wreck",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Priorität: Totalschaden", "en": "Priority Wreck" },
+      "file": "onr_v1_105_priority-wreck.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Priorität: Totalschaden. A financial district's armored payment-routing conduit bursts as an overloaded red mechanical priority switch is pulled, spilling inert blank credit tokens into a catch tray. Dramatic industrial close view, scarlet, steel and pale green; no explosion injury.undefined"
+      },
+      "scene": "A financial district's armored payment-routing conduit bursts as an overloaded red mechanical priority switch is pulled, spilling inert blank credit tokens into a catch tray. Dramatic industrial close view, scarlet, steel and pale green; no explosion injury.",
+      "sha256": "e33bec2530dc9c79e6dae82a62e0813341a04549c2596a49256fb2e3b43d3cdf",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 318,
+      "printingId": "onr_v1_106_private-ldl-access",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Privater LDL-Zugang", "en": "Private LDL Access" },
+      "file": "onr_v1_106_private-ldl-access.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Privater LDL-Zugang. A concealed optical patch cable passes through the back of an executive terminal into a distant research cabinet, bypassing a busy main hallway route. Wide cross-room perspective, cobalt cable, honey-colored wood and pearl panels, no people foreground.undefined"
+      },
+      "scene": "A concealed optical patch cable passes through the back of an executive terminal into a distant research cabinet, bypassing a busy main hallway route. Wide cross-room perspective, cobalt cable, honey-colored wood and pearl panels, no people foreground.",
+      "sha256": "4c34948012957e51916eb640e9ff001ce592a8ecae8230f1cd371b4d40f1a5d5",
+      "width": 1753,
+      "height": 897
+    },
+    {
+      "cardId": 319,
+      "printingId": "onr_v1_107_romp-through-hq",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Einmal quer durchs HQ", "en": "Romp through HQ" },
+      "file": "onr_v1_107_romp-through-hq.png",
+      "artPrompt": "undefinedPrimary request: Einmal quer durchs HQ. An irreverent runner in a bright tangerine jumpsuit races a little rolling cart through an empty executive records hall, pulling blank folders into a shredder chute. Whole figure distant, dynamic wide perspective, teal glass and orange movement, no legible papers.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "An irreverent runner in a bright tangerine jumpsuit races a little rolling cart through an empty executive records hall, pulling blank folders into a shredder chute. Whole figure distant, dynamic wide perspective, teal glass and orange movement, no legible papers.",
+      "sha256": "f990bae33741535704ed24455ce369750daba2ca78ccbbe46e7b23ee3500c6e7",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "cardId": 320,
+      "printingId": "onr_v1_108_score",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Volltreffer!", "en": "Score!" },
+      "file": "onr_v1_108_score.png",
+      "artPrompt": "undefinedPrimary request: Volltreffer!. A battered mechanical payout drawer springs open with a generous scatter of thick unbranded metal credit chits, reflected in a runner's raised open hands. Bold celebratory close still life, gold sunlight, aubergine fabric, silver and brass; no numbers or readable marks.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A battered mechanical payout drawer springs open with a generous scatter of thick unbranded metal credit chits, reflected in a runner's raised open hands. Bold celebratory close still life, gold sunlight, aubergine fabric, silver and brass; no numbers or readable marks.",
+      "sha256": "70e91c4a84dc7494d9dd57f91e9210e6864ac780887b4d25b61980b8216df48a",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 321,
+      "printingId": "onr_v1_109_security-code-worm-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Sicherheitscode auf WORM",
+        "en": "Security Code WORM Chip"
+      },
+      "file": "onr_v1_109_security-code-worm-chip.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Sicherheitscode auf WORM. A distinctive white write-once memory chip with a wormlike copper trace sits in an open access port, causing a dormant black ICE cartridge behind it to drop into a disposal tray. Pale cyan casing and vermilion release light, technical macro scene.undefined"
+      },
+      "scene": "A distinctive white write-once memory chip with a wormlike copper trace sits in an open access port, causing a dormant black ICE cartridge behind it to drop into a disposal tray. Pale cyan casing and vermilion release light, technical macro scene.",
+      "sha256": "d2e20c9c7449e7a38c38f67053973145545e53754b1068acd54bc48fe9f1e0a0",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 322,
+      "printingId": "onr_v1_110_sneak-preview",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Vorabzugang", "en": "Sneak Preview" },
+      "file": "onr_v1_110_sneak-preview.png",
+      "artPrompt": "undefinedPrimary request: Vorabzugang. A translucent violet prototype software module temporarily bridges two physical sockets on a runner desk; its carrying case waits open beside it for the return. Suspended tiny holographic tool, slate blue desk, warm peach light, no readable UI.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A translucent violet prototype software module temporarily bridges two physical sockets on a runner desk; its carrying case waits open beside it for the return. Suspended tiny holographic tool, slate blue desk, warm peach light, no readable UI.",
+      "sha256": "ef441db4c6fe72faedc122932f4910e2f36fcf63901f32a1f5738a210f0937d8",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 323,
+      "printingId": "onr_v1_111_social-engineering",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Social Engineering", "en": "Social Engineering" },
+      "file": "onr_v1_111_social-engineering.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. In addition, widen the camera view with genuine surrounding environment by about 25 percent. Keep the complete heads, hands and decisive objects clearly visible centrally with extra breathing space; the upper 25 percent must contain environmental background only, because a title bar will later overlay it. Preserve each person's identity and pose.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Social Engineering. A genial older Pacific Islander man in a bright turquoise courier jacket persuades a stern corporate receptionist while concealing a few thick credit chits in one closed hand; a service gate behind begins to open. Wide composition, peach marble, teal jacket, warm daylight.undefined"
+      },
+      "scene": "A genial older Pacific Islander man in a bright turquoise courier jacket persuades a stern corporate receptionist while concealing a few thick credit chits in one closed hand; a service gate behind begins to open. Wide composition, peach marble, teal jacket, warm daylight.",
+      "sha256": "e7bb992a7779b870b4eb56a73cda120b98715ea7cea9b0257c68c19fd70ebcec",
+      "width": 1671,
+      "height": 941
+    },
+    {
+      "cardId": 324,
+      "printingId": "onr_v1_112_stumble-through-wilderspace",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Durch den Wilderspace",
+        "en": "Stumble through Wilderspace"
+      },
+      "file": "onr_v1_112_stumble-through-wilderspace.png",
+      "artPrompt": "undefinedPrimary request: Durch den Wilderspace. A small lone helmeted runner crosses an immense surreal forest of abandoned optical relay towers connected by tangled luminous branches; many surveillance beams bend harmlessly away. Vast landscape, deep violet sky, golden grasses, pearl-white links, no card borders.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A small lone helmeted runner crosses an immense surreal forest of abandoned optical relay towers connected by tangled luminous branches; many surveillance beams bend harmlessly away. Vast landscape, deep violet sky, golden grasses, pearl-white links, no card borders.",
+      "sha256": "790ec407ea358ffa400f37768917c544e5bb718b247ba18b641f0159d6013388",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 325,
+      "printingId": "onr_v1_113_synchronized-attack-on-hq",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Koordinierter HQ-Angriff",
+        "en": "Synchronized Attack on HQ"
+      },
+      "file": "onr_v1_113_synchronized-attack-on-hq.png",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original artwork-only illustration for a NETGRID cyberpunk strategy card. Detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character. The card typesetter adds all writing later. The raw scene must have no words or lettering whatsoever, including shop signs, advertisements, product labels, captions and inscriptions. Any visible sign surface is blank or absent. A peaceful cooperative science-fiction laboratory still life: three physically different compact computer workstations on a shared communal basement bench connect through three illuminated cables to a central mechanical file-sorting cabinet. Several blank data wafers slide from its central tray. No people, no weapons, no violence, no destruction. Wide overhead oblique angle. Cobalt workbench, scarlet cables, ivory metal cabinet. The illustration conveys simultaneous teamwork and coordinated information retrieval through entirely tangible fictional technology. All device surfaces and wafers are entirely blank, without labels or lettering. Composition: landscape 4:3, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent width and middle 50 percent height, surrounded by actual environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no official card artwork or frame, no recurring generic protagonist, no logos, readable text, numbers, watermark, UI overlay, borders, black bars or collage. Opaque background. Produce just one standalone illustration.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "Three physically different runner workstations in one communal basement activate in synchrony toward an architectural model of a central headquarters; blank data wafers fly from its central tray. Wide overhead angle, cobalt, scarlet and ivory; no repeated faces.",
+      "sha256": "b23af6e56d8180e1ffb298bb7665dd0dd90e49f753b88c93cdbe79fca2dfa296",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 326,
+      "printingId": "onr_v1_114_temple-microcode-outlet",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Temple-Microcode-Verkauf",
+        "en": "Temple Microcode Outlet"
+      },
+      "file": "onr_v1_114_temple-microcode-outlet.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Temple-Microcode-Verkauf. A tiny software outlet tucked into a former tiled metro kiosk; an elderly Black male shopkeeper in yellow suspenders presents a selected bright green code wafer on a dark felt pad. Broad shop view, indigo tile, warm amber counter, many distinct tactile cartridges.undefined"
+      },
+      "scene": "A tiny software outlet tucked into a former tiled metro kiosk; an elderly Black male shopkeeper in yellow suspenders presents a selected bright green code wafer on a dark felt pad. Broad shop view, indigo tile, warm amber counter, many distinct tactile cartridges.",
+      "sha256": "602e8892b9e2d44ea24e8f9384b124ffc84d4ee2f8361615ae406b0f7b587924",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 327,
+      "printingId": "onr_v1_115_terrorist-reprisal",
+      "sourceSetId": "originalset-v1",
+      "title": { "de": "Die Quittung kommt", "en": "Terrorist Reprisal" },
+      "file": "onr_v1_115_terrorist-reprisal.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Vergeltungsschlag. An abandoned corporate black-operations planning room after a retaliatory data strike, five blank files pulled sharply from a heavy cabinet into a sealed destruction cart. No violence or people, harsh red emergency light with gray concrete and burnt orange metal.undefined"
+      },
+      "scene": "An abandoned corporate black-operations planning room after a retaliatory data strike, five blank files pulled sharply from a heavy cabinet into a sealed destruction cart. No violence or people, harsh red emergency light with gray concrete and burnt orange metal.",
+      "sha256": "e1a66314b8468c39b270604acae4c71f0077a059006fd5a26f6b70ddd2da079d",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 328,
+      "printingId": "onr_v1_116_total-genetic-retrofit",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Genetische Rundumerneuerung",
+        "en": "Total Genetic Retrofit"
+      },
+      "file": "onr_v1_116_total-genetic-retrofit.png",
+      "artPrompt": "Use case: precise-object-edit. Widen this supplied original cyberpunk scene by moving the camera back about 45 percent. Preserve the same people, identities, clothing, gestures, important equipment, physical action, palette, realistic painted materials and lighting. Show every depicted person's COMPLETE head, hair and face with genuine surrounding environment, never cut off at any edge. Place people and decisive props well inside central 60 percent of width and middle 50 percent of height, with top quarter environmental background only for a separately added card title. The equipment remains the clear main object: retain the courier robot and delivered computer parts, or the circular medical scanner and removed trackers, as applicable to the supplied scene. Keep all faces, hands and main device parts visible and recognizably the same. All devices, clothes, walls, signs and screens are unlettered and unbranded. Remove any remaining words, letters, numbers, labels, logos or readable UI. No typography, frame, black bars, margins or card title. Extend the real environment naturally.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "headroom_reframe",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "inputPrompts": [
+          "undefinedPrimary request: Genetische Rundumerneuerung. A voluntary full genetic re-identification in a clean underground clinic: a relaxed brown-skinned woman with very short platinum hair stands inside a circular scanning frame while old tracking bracelets lie cut in a dish. Aqua glass, coral medical light and warm natural skin.undefined",
+          "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes."
+        ]
+      },
+      "scene": "A voluntary full genetic re-identification in a clean underground clinic: a relaxed brown-skinned woman with very short platinum hair stands inside a circular scanning frame while old tracking bracelets lie cut in a dish. Aqua glass, coral medical light and warm natural skin.",
+      "sha256": "a8e2d2205f3838b465eb666a5fae07aa440cd74e1b2199c6ed539af7424b9171",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 329,
+      "printingId": "onr_v1_117_valu-pak-software-bundle",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Valu-Pak-Softwarepaket",
+        "en": "Valu-Pak Software Bundle"
+      },
+      "file": "onr_v1_117_valu-pak-software-bundle.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Valu-Pak-Softwarepaket. A cheerful bargain software bundle opened on a runner's messy table, five differently colored plug-in program cartridges nested in reusable molded orange packaging and one small credit chit. Bright daylight, cobalt tabletop, colorful distinct hardware, no logos or readable packaging.undefined"
+      },
+      "scene": "A cheerful bargain software bundle opened on a runner's messy table, five differently colored plug-in program cartridges nested in reusable molded orange packaging and one small credit chit. Bright daylight, cobalt tabletop, colorful distinct hardware, no logos or readable packaging.",
+      "sha256": "74d22a02efabf7aaa14ca6df52cbd98c93ced092036640dfeda0784b23bfac15",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 330,
+      "printingId": "onr_v1_118_weather-to-finance-pipe",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Wetterdaten im Finanzkanal",
+        "en": "Weather-to-Finance Pipe"
+      },
+      "file": "onr_v1_118_weather-to-finance-pipe.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Wetterdaten im Finanzkanal. A maintenance patch panel accidentally links a delicate weather-sensor cable to a heavy financial data conduit; beyond a window, rain and a small anemometer echo the mix-up. Diagram-free physical sabotage, bright blue cable, rust-red pipe, pale storm light.undefined"
+      },
+      "scene": "A maintenance patch panel accidentally links a delicate weather-sensor cable to a heavy financial data conduit; beyond a window, rain and a small anemometer echo the mix-up. Diagram-free physical sabotage, bright blue cable, rust-red pipe, pale storm light.",
+      "sha256": "4cf6cba5343bd50a976e7d20f49b0fafa758ae0dcbfdc5f4fb2c163ed70ce006",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 159,
+      "printingId": "onr_proteus_101_all-hands",
+      "sourceSetId": "proteus",
+      "title": { "de": "Alle an Deck", "en": "All-Hands" },
+      "file": "onr_proteus_101_all-hands.png",
+      "artPrompt": "Use case: precise-object-edit. The input is our own generated illustration and is the only edit target. Clean up this image for use as unlettered game-card artwork. Remove EVERY written word, letter, number, shop sign inscription, device label, brand logo, wordmark, watermark, commercial software cover design, screen caption and readable UI element visible anywhere in it, both foreground and background. Replace these marks with continuous unlettered matching physical material, blank paper, blank cloth, blank metal, plain luminous lamp faces or abstract nonlinguistic screen glows. Keep the actual people, recognizable objects, scene, actions, viewpoint, lighting, colors, material wear and overall painted realism unchanged. Do not replace removed text with other text or fake writing. No words or typographic marks whatsoever should survive in the artwork. This image's card title and rules are drawn separately later; do NOT draw them. No borders or card frame. Preserve the existing composition and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Alle an Deck. A diverse four-person runner crew silently coordinates around an improvised shared table, each operating a small quiet cyberdeck while a central headquarters vault model opens into four trays. Wide group scene, white task lights, deep green, red accents; no repeated faces.undefined"
+      },
+      "scene": "A diverse four-person runner crew silently coordinates around an improvised shared table, each operating a small quiet cyberdeck while a central headquarters vault model opens into four trays. Wide group scene, white task lights, deep green, red accents; no repeated faces.",
+      "sha256": "d5a2cf137fa03921de1567faa910969b39b1d4b8c14ee3e63e3714b7e9ac0693",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 160,
+      "printingId": "onr_proteus_102_blackmail",
+      "sourceSetId": "proteus",
+      "title": { "de": "Erpressung", "en": "Blackmail" },
+      "file": "onr_proteus_102_blackmail.png",
+      "artPrompt": "undefinedPrimary request: Erpressung. A single dark glove pushes an incriminating blank photo envelope across a spotless corporate desk toward a nervous executive's hand holding a metal reward token. Focus on exchange, rich walnut, cold silver, hard strip of warm morning sun; no readable photos.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A single dark glove pushes an incriminating blank photo envelope across a spotless corporate desk toward a nervous executive's hand holding a metal reward token. Focus on exchange, rich walnut, cold silver, hard strip of warm morning sun; no readable photos.",
+      "sha256": "9f58a71bc3a0a37fc88f59295ffd0c968ca4f119513cb3b86497da127296b3d6",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 161,
+      "printingId": "onr_proteus_103_cruising-for-netwatch",
+      "sourceSetId": "proteus",
+      "title": { "de": "Auf Netwatch-Fang", "en": "Cruising for Netwatch" },
+      "file": "onr_proteus_103_cruising-for-netwatch.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Auf Netwatch-Fang. A young woman with a shaved head, weathered denim and orange scarf leisurely rides a compact scooter past a distant surveillance checkpoint, casually collecting two data wafers and a small credit chit from a roadside relay. Wide street scene, azure morning and tangerine.undefined"
+      },
+      "scene": "A young woman with a shaved head, weathered denim and orange scarf leisurely rides a compact scooter past a distant surveillance checkpoint, casually collecting two data wafers and a small credit chit from a roadside relay. Wide street scene, azure morning and tangerine.",
+      "sha256": "1ca5d59a7611c25a883bd0f1c9dd0d25411f23541c2b1f5462dee77f1b30e131",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 162,
+      "printingId": "onr_proteus_104_decoy-signal",
+      "sourceSetId": "proteus",
+      "title": { "de": "Locksignal", "en": "Decoy Signal" },
+      "file": "onr_proteus_104_decoy-signal.png",
+      "artPrompt": "undefinedPrimary request: Locksignal. A small palm-sized false transmitter emits a vivid coral pulse from an empty alley while an imposing unseen security system's translucent searchlight reveals its own hidden architecture behind a wall. Cinematic wide scene, lavender mist, coral beacon, cobalt brick.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A small palm-sized false transmitter emits a vivid coral pulse from an empty alley while an imposing unseen security system's translucent searchlight reveals its own hidden architecture behind a wall. Cinematic wide scene, lavender mist, coral beacon, cobalt brick.",
+      "sha256": "600ea59ed9565b9b39e9b380563749881d93645f94a71cfccf02cf948ffb83cb",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "cardId": 163,
+      "printingId": "onr_proteus_105_demolition-run",
+      "sourceSetId": "proteus",
+      "title": { "de": "Abriss-Run", "en": "Demolition Run" },
+      "file": "onr_proteus_105_demolition-run.png",
+      "artPrompt": "undefinedPrimary request: Abriss-Run. A whole row of monumental digital security gates collapses like disconnected architectural pieces behind a small withdrawing runner silhouette; three red tracking beacons remain lit overhead. Imaginative cyberspace representation, pale sandstone, electric blue fractures, scarlet points, no text.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A whole row of monumental digital security gates collapses like disconnected architectural pieces behind a small withdrawing runner silhouette; three red tracking beacons remain lit overhead. Imaginative cyberspace representation, pale sandstone, electric blue fractures, scarlet points, no text.",
+      "sha256": "c2880e5f188e1a670ee23d59f42929585156a4de444b8ac35eebd1e3f395c8bb",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 164,
+      "printingId": "onr_proteus_106_disgruntled-ice-technician",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Frustrierter ICE-Techniker",
+        "en": "Disgruntled Ice Technician"
+      },
+      "file": "onr_proteus_106_disgruntled-ice-technician.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Frustrierter ICE-Techniker. A heavyset middle-aged white technician with a bushy ginger mustache and worn yellow overalls folds his arms as a previously defeated security machine powers down behind him; a maintenance cutoff lever sits central. Dry humor, cream workshop walls, navy machine, mustard cloth.undefined"
+      },
+      "scene": "A heavyset middle-aged white technician with a bushy ginger mustache and worn yellow overalls folds his arms as a previously defeated security machine powers down behind him; a maintenance cutoff lever sits central. Dry humor, cream workshop walls, navy machine, mustard cloth.",
+      "sha256": "1166e675116e6b0ac4175ffe81bbebc862f010a2055db008ccd0bc27a49fc0dc",
+      "width": 1817,
+      "height": 866
+    },
+    {
+      "cardId": 165,
+      "printingId": "onr_proteus_107_drone-for-a-day",
+      "sourceSetId": "proteus",
+      "title": { "de": "Ein Tag als Drohne", "en": "Drone for a Day" },
+      "file": "onr_proteus_107_drone-for-a-day.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Ein Tag als Drohne. A weary slim East Asian temp worker in a blue-gray work vest receives a tray of credit chits from a factory payout slot while a red tracking patch lights on the vest. Long automated assembly line, flat white light, rich cobalt shadows and red accent.undefined"
+      },
+      "scene": "A weary slim East Asian temp worker in a blue-gray work vest receives a tray of credit chits from a factory payout slot while a red tracking patch lights on the vest. Long automated assembly line, flat white light, rich cobalt shadows and red accent.",
+      "sha256": "fc3836a556ceb12a351bbc10851714accad311c5d4285fde3e1e44d6fe545d00",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 166,
+      "printingId": "onr_proteus_108_faked-hit",
+      "sourceSetId": "proteus",
+      "title": { "de": "Vorgetäuschter Anschlag", "en": "Faked Hit" },
+      "file": "onr_proteus_108_faked-hit.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Vorgetäuschter Anschlag. A staged scandal at an empty executive limousine: harmless burnt film props and a remotely triggered flash lie beneath a news camera, while a clandestine actor removes a theatrical head sensor in the foreground. Non-graphic staged deception, deep purple, magnesium white, burnt sienna.undefined"
+      },
+      "scene": "A staged scandal at an empty executive limousine: harmless burnt film props and a remotely triggered flash lie beneath a news camera, while a clandestine actor removes a theatrical head sensor in the foreground. Non-graphic staged deception, deep purple, magnesium white, burnt sienna.",
+      "sha256": "081528a117ff9e349f8e569e8affa4b4407032fb0e54984366a7466ebb1ee3fc",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 167,
+      "printingId": "onr_proteus_109_frame-up",
+      "sourceSetId": "proteus",
+      "title": { "de": "Untergeschoben", "en": "Frame-Up" },
+      "file": "onr_proteus_109_frame-up.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Untergeschoben. A gloved hand plants a small incriminating evidence case between two corporate archives, one headquarters terminal and one research terminal, with an unlit camera positioned to capture the discovery. Geometric overhead composition, red seal wax, slate blue, ivory folders.undefined"
+      },
+      "scene": "A gloved hand plants a small incriminating evidence case between two corporate archives, one headquarters terminal and one research terminal, with an unlit camera positioned to capture the discovery. Geometric overhead composition, red seal wax, slate blue, ivory folders.",
+      "sha256": "c2145b7432e839d9f04d8a3c652eff8a5f97c3c898000b70eca78e053e9ce318",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 168,
+      "printingId": "onr_proteus_110_hijack",
+      "sourceSetId": "proteus",
+      "title": { "de": "Gekapert", "en": "Hijack" },
+      "file": "onr_proteus_110_hijack.png",
+      "artPrompt": "Use case: precise-object-edit. Widen this supplied original cyberpunk scene by moving the camera back about 45 percent. Preserve the same people, identities, clothing, gestures, important equipment, physical action, palette, realistic painted materials and lighting. Show every depicted person's COMPLETE head, hair and face with genuine surrounding environment, never cut off at any edge. Place people and decisive props well inside central 60 percent of width and middle 50 percent of height, with top quarter environmental background only for a separately added card title. The equipment remains the clear main object: retain the courier robot and delivered computer parts, or the circular medical scanner and removed trackers, as applicable to the supplied scene. Keep all faces, hands and main device parts visible and recognizably the same. All devices, clothes, walls, signs and screens are unlettered and unbranded. Remove any remaining words, letters, numbers, labels, logos or readable UI. No typography, frame, black bars, margins or card title. Extend the real environment naturally.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "headroom_reframe",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "inputPrompts": [
+          "undefinedPrimary request: Gekapert. A battered autonomous delivery trolley in a back alley is redirected by a runner's improvised cable, delivering a pristine boxed program module and a hardware board into an open workbench. Warm orange trolley, pale teal mist, dark asphalt; no brands.undefined"
+        ]
+      },
+      "scene": "A battered autonomous delivery trolley in a back alley is redirected by a runner's improvised cable, delivering a pristine boxed program module and a hardware board into an open workbench. Warm orange trolley, pale teal mist, dark asphalt; no brands.",
+      "sha256": "7bef7eb27a4d4c936c3d69d19db584a1403ef6e123a3abd75b4cc252fecc09fe",
+      "width": 1671,
+      "height": 941
+    },
+    {
+      "cardId": 169,
+      "printingId": "onr_proteus_111_ice-and-data-special-report",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Ice & Data: Sonderbericht",
+        "en": "Ice and Data Special Report"
+      },
+      "file": "onr_proteus_111_ice-and-data-special-report.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Ice & Data: Sonderbericht. Five different concealed security components of one data fort are lit by the sweeping beam of a journalist's small reconnaissance drone; foreground tripod camera and unmarked field notebook. Rooftop investigative scene, deep ultramarine, stark white beams, copper city lights.undefined"
+      },
+      "scene": "Five different concealed security components of one data fort are lit by the sweeping beam of a journalist's small reconnaissance drone; foreground tripod camera and unmarked field notebook. Rooftop investigative scene, deep ultramarine, stark white beams, copper city lights.",
+      "sha256": "b6ead48b136af373bb99067f52e6a9e0784aa2dd0ab420e9e753359bea30708d",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 170,
+      "printingId": "onr_proteus_112_identity-donor",
+      "sourceSetId": "proteus",
+      "title": { "de": "Identitätsspender", "en": "Identity Donor" },
+      "file": "onr_proteus_112_identity-donor.png",
+      "artPrompt": "undefinedPrimary request: Identitätsspender. Two distinct identity chips, one cracked and one pristine, exchange places beneath a protective glass plate while an empty coat draws the attention of distant surveillance lights. Abstract non-graphic rescue identity deception, pale ceramic, wine-red fabric, icy blue searchlights.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "Two distinct identity chips, one cracked and one pristine, exchange places beneath a protective glass plate while an empty coat draws the attention of distant surveillance lights. Abstract non-graphic rescue identity deception, pale ceramic, wine-red fabric, icy blue searchlights.",
+      "sha256": "3b1159e33614cfe496bc9295397837b9af354143193a5efdf33c1ca69fc3cb4c",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 171,
+      "printingId": "onr_proteus_113_live-news-feed",
+      "sourceSetId": "proteus",
+      "title": { "de": "Live auf Sendung", "en": "Live News Feed" },
+      "file": "onr_proteus_113_live-news-feed.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Live auf Sendung. A courageous older Latina reporter with a broad face and dark curly hair films a looming predatory black security construct from behind a damaged relay kiosk; twin red tracking lights lock onto her broadcasting camera. Wide urban scene, warm yellow raincoat, cold violet city.undefined"
+      },
+      "scene": "A courageous older Latina reporter with a broad face and dark curly hair films a looming predatory black security construct from behind a damaged relay kiosk; twin red tracking lights lock onto her broadcasting camera. Wide urban scene, warm yellow raincoat, cold violet city.",
+      "sha256": "06a1fcb8d40e64af00b717524ff9b51330f27a85b4138817fd4dd6b1900a30b8",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 172,
+      "printingId": "onr_proteus_114_on-the-fast-track",
+      "sourceSetId": "proteus",
+      "title": { "de": "Auf der Überholspur", "en": "On the Fast Track" },
+      "file": "onr_proteus_114_on-the-fast-track.png",
+      "artPrompt": "undefinedPrimary request: Auf der Überholspur. An advertising tower's disabled illuminated panel becomes a bridge for a small fast electric courier bike, while blank payment chips tumble from a service hatch below. Dynamic wide view, orange bike, cyan architecture, clean white morning sky, no readable billboards.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "An advertising tower's disabled illuminated panel becomes a bridge for a small fast electric courier bike, while blank payment chips tumble from a service hatch below. Dynamic wide view, orange bike, cyan architecture, clean white morning sky, no readable billboards.",
+      "sha256": "fcfdcfef13e6d402353613324f1991729b88113c0eb2d2b4347f46d8209bae2c",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 173,
+      "printingId": "onr_proteus_115_personal-touch-the",
+      "sourceSetId": "proteus",
+      "title": { "de": "Die persönliche Note", "en": "Personal Touch, The" },
+      "file": "onr_proteus_115_personal-touch-the.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Die persönliche Note. A skilled elderly South Asian craftswoman in a red wool waistcoat delicately engraves a unique copper amplifier onto a personal icebreaker module at a well-used bench. The custom component dominates, magnifying lens and tools, warm brown and vibrant crimson.undefined"
+      },
+      "scene": "A skilled elderly South Asian craftswoman in a red wool waistcoat delicately engraves a unique copper amplifier onto a personal icebreaker module at a well-used bench. The custom component dominates, magnifying lens and tools, warm brown and vibrant crimson.",
+      "sha256": "76ee5458d863602920c17acace39551a43e9ede227e3cb4ba65597b28a1d8618",
+      "width": 1817,
+      "height": 866
+    },
+    {
+      "cardId": 174,
+      "printingId": "onr_proteus_116_pirate-broadcast",
+      "sourceSetId": "proteus",
+      "title": { "de": "Piratensender", "en": "Pirate Broadcast" },
+      "file": "onr_proteus_116_pirate-broadcast.png",
+      "artPrompt": "Original unlettered NETGRID cyberpunk card illustration, realistic science-fiction concept painting, landscape 4:3. A makeshift pirate radio antenna made from salvaged copper tubing stands centrally on a flat industrial rooftop. Warm white radio pulses link this antenna to a varied MODERN FUTURISTIC CITY skyline of research towers, office blocks, server centers and transport infrastructure across a canal at blue hour. The foreground transmitter is recognizably advanced improvised electronics with blank panels and a few small lamps. No medieval castles, fantasy village, fortresses or historical architecture. Deep cobalt sky, copper antenna, small amber windows; tangible materials, restrained cinematic painterly detail. Antenna and complete transmitter wholly inside central 60 percent of width and middle 50 percent of height, plenty of real rooftop and sky all around them; top quarter distant sky only. Full bleed landscape with no writing, text, letters, labels, numbers, logos, UI, card title, frame, borders or black bars. The scene itself contains no typography.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A makeshift pirate radio antenna on a rust-red rooftop broadcasts expanding warm white pulses toward every distinctly shaped fort tower across the city. No main person, panorama at blue hour, deep cobalt, copper antenna, small amber windows; no text.",
+      "sha256": "f0fd43d5117dca39dba05f56944287b131069cf61268887ba19c2b7e35fd2338",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 175,
+      "printingId": "onr_proteus_117_poisoned-water-supply",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Vergiftetes Trinkwasser",
+        "en": "Poisoned Water Supply"
+      },
+      "file": "onr_proteus_117_poisoned-water-supply.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Vergiftetes Trinkwasser. An isolated corporate water-processing plant viewed through two empty utility worker coats left on a fence; a single suspicious sealed sample vial glows under an inspector's violet work lamp. Quiet environmental scandal, green water reflections, pale concrete, red hazard light; no method or gore.undefined"
+      },
+      "scene": "An isolated corporate water-processing plant viewed through two empty utility worker coats left on a fence; a single suspicious sealed sample vial glows under an inspector's violet work lamp. Quiet environmental scandal, green water reflections, pale concrete, red hazard light; no method or gore.",
+      "sha256": "634b3221018ee0170577c0aa0bfab1d5c86c4db7ea61717fd7bd6478625d6cfc",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 176,
+      "printingId": "onr_proteus_118_prearranged-drop",
+      "sourceSetId": "proteus",
+      "title": { "de": "Vereinbarte Übergabe", "en": "Prearranged Drop" },
+      "file": "onr_proteus_118_prearranged-drop.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Vereinbarte Übergabe. A carefully wrapped package containing six unmarked credit chits waits inside a half-open old station locker, keyed to a small agenda-like evidence wafer visible in a courier's hand. Cream enamel locker, ultramarine shadows, coral wrapping, central still life.undefined"
+      },
+      "scene": "A carefully wrapped package containing six unmarked credit chits waits inside a half-open old station locker, keyed to a small agenda-like evidence wafer visible in a courier's hand. Cream enamel locker, ultramarine shadows, coral wrapping, central still life.",
+      "sha256": "8663d21526f5fad05cc8519b14f4e10263bb2dd0be8f726363c60b98134ac82b",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 177,
+      "printingId": "onr_proteus_119_promises-promises",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Versprochen ist versprochen",
+        "en": "Promises, Promises"
+      },
+      "file": "onr_proteus_119_promises-promises.png",
+      "artPrompt": "undefinedPrimary request: Versprochen ist versprochen. Two very different runner hands knot a slim red cord around an evidence wafer and a small reward token laid on a worn wooden counter, a solemn promise rather than a contract. Close cinematic still life, gold sunlight, oxblood thread, soft forest green.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "Two very different runner hands knot a slim red cord around an evidence wafer and a small reward token laid on a worn wooden counter, a solemn promise rather than a contract. Close cinematic still life, gold sunlight, oxblood thread, soft forest green.",
+      "sha256": "5813c1f107ce909f835559079ed0415e023dd569f2ad97d124d423f1f191f8ae",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 178,
+      "printingId": "onr_proteus_120_reconnaissance",
+      "sourceSetId": "proteus",
+      "title": { "de": "Aufklärung", "en": "Reconnaissance" },
+      "file": "onr_proteus_120_reconnaissance.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Aufklärung. A distant helmeted scout on a pale rooftop photographs a row of security machines as each powers on in turn; small captured energy indicators feed a coin-sized receiver on the foreground camera. Wide dawn panorama, peach sky, dark teal steel, warm orange light.undefined"
+      },
+      "scene": "A distant helmeted scout on a pale rooftop photographs a row of security machines as each powers on in turn; small captured energy indicators feed a coin-sized receiver on the foreground camera. Wide dawn panorama, peach sky, dark teal steel, warm orange light.",
+      "sha256": "a95598feb0dae0715d13e866ae819ca363be8b5bd277892b63b9834c53b36ba1",
+      "width": 2098,
+      "height": 749
+    },
+    {
+      "cardId": 179,
+      "printingId": "onr_proteus_121_remote-detonator",
+      "sourceSetId": "proteus",
+      "title": { "de": "Fernzünder", "en": "Remote Detonator" },
+      "file": "onr_proteus_121_remote-detonator.png",
+      "artPrompt": "Use case: stylized-concept. A standalone original painterly science-fiction card illustration, landscape 4:3. A gloved hand holds a compact scarlet wireless maintenance controller with a guarded blank central button, in the central foreground. Across a wide empty canal, a row of tall fictional computer-network pylons goes dark one by one after receiving a remote shutdown command. Everything stays intact; it is a quiet technical deactivation scene, no explosion, no weapons, no injury, no people at risk. Wet graphite concrete, copper evening sky, red device. The device is a completely unbranded original design with no label, writing, lettering, number, emblem or readable screen. Tangible materials, cinematic realistic concept painting. Complete hand and entire controller are well inside central 60 percent of the frame with genuine environment around them; top quarter is unobstructed sky and industrial background for the later separately drawn card title. No card frame, borders, black bars or watermark. Every surface is unlettered.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A single distinctive scarlet remote control with a guarded central button lies in a gloved palm; across a wide empty canal, a row of corporate security pylons disconnects into inert segments. Wet graphite, copper evening sky, red device; no explosive construction detail.",
+      "sha256": "29ae61d1eeb70a3f5c140b2482c25e88caee1785be11071c480d457457d5e3de",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 180,
+      "printingId": "onr_proteus_122_rush-hour",
+      "sourceSetId": "proteus",
+      "title": { "de": "Rushhour", "en": "Rush Hour" },
+      "file": "onr_proteus_122_rush-hour.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Rushhour. A silent runner moves against the flow of a huge commuter data stream through a research archive interchange, opening four discrete data drawers while the crowd passes unaware. Wide high-angle scene, rich purple, yellow coats, pearl-white rails, noncombat composition.undefined"
+      },
+      "scene": "A silent runner moves against the flow of a huge commuter data stream through a research archive interchange, opening four discrete data drawers while the crowd passes unaware. Wide high-angle scene, rich purple, yellow coats, pearl-white rails, noncombat composition.",
+      "sha256": "9d309d3b777fd2bf44562ebb7e2fd29850c5889a4e3122d800d2e9de3796386c",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 181,
+      "printingId": "onr_proteus_123_senatorial-field-trip",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Senatoren auf Ortstermin",
+        "en": "Senatorial Field Trip"
+      },
+      "file": "onr_proteus_123_senatorial-field-trip.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Senatoren auf Ortstermin. A gray-haired Black senator in a cream overcoat and two aides examine a menacing dark security machine that a nervous engineer hastily powers down. Broad corporate demonstration-room scene, warm sandstone, black metal, pale blue windows; distinctive different adult faces.undefined"
+      },
+      "scene": "A gray-haired Black senator in a cream overcoat and two aides examine a menacing dark security machine that a nervous engineer hastily powers down. Broad corporate demonstration-room scene, warm sandstone, black metal, pale blue windows; distinctive different adult faces.",
+      "sha256": "10c31a1823e96d865cfcb2b32d73453f1e18f52b187689c7e4203d5dba591f77",
+      "width": 1671,
+      "height": 941
+    },
+    {
+      "cardId": 182,
+      "printingId": "onr_proteus_124_stakeout",
+      "sourceSetId": "proteus",
+      "title": { "de": "Observation", "en": "Stakeout" },
+      "file": "onr_proteus_124_stakeout.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Observation. A patient stout female private investigator with brown skin and cropped salt-and-pepper hair watches a lit service entrance from a parked compact car; two small credit chits and one data wafer sit beside a thermos. Rainy emerald reflections, warm terracotta dashboard.undefined"
+      },
+      "scene": "A patient stout female private investigator with brown skin and cropped salt-and-pepper hair watches a lit service entrance from a parked compact car; two small credit chits and one data wafer sit beside a thermos. Rainy emerald reflections, warm terracotta dashboard.",
+      "sha256": "3eebd5d8262a977664b3e2b3aa8e6f47a1dd0d645f58840503d4764c4193ce5c",
+      "width": 1676,
+      "height": 938
+    },
+    {
+      "cardId": 183,
+      "printingId": "onr_proteus_125_subliminal-corruption",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Unterschwellige Korruption",
+        "en": "Subliminal Corruption"
+      },
+      "file": "onr_proteus_125_subliminal-corruption.png",
+      "artPrompt": "undefinedPrimary request: Unterschwellige Korruption. A huge glossy corporate advertising panel physically peels away to reveal a hidden layer of invasive tangled circuitry; a small anonymous runner at its service socket triggers the exposure. Diagonal low angle, vivid magenta advertising glow, charcoal street, lime electrical accents; no text.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A huge glossy corporate advertising panel physically peels away to reveal a hidden layer of invasive tangled circuitry; a small anonymous runner at its service socket triggers the exposure. Diagonal low angle, vivid magenta advertising glow, charcoal street, lime electrical accents; no text.",
+      "sha256": "b597b1f37659d30e63ba473c452b4e1cd35faaddc3cef3aaf2bf4e3de31633cf",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 184,
+      "printingId": "onr_proteus_126_test-spin",
+      "sourceSetId": "proteus",
+      "title": { "de": "Probelauf", "en": "Test Spin" },
+      "file": "onr_proteus_126_test-spin.png",
+      "artPrompt": "undefinedPrimary request: Probelauf. A borrowed pristine prototype cyberdeck sits in a wheeled test cradle connected by a short safety tether to a runner's older rig; one amber return warning light glows on its protective case. Clean technical close-up, white ceramic, teal rubber, vivid orange cable, no readable UI.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A borrowed pristine prototype cyberdeck sits in a wheeled test cradle connected by a short safety tether to a runner's older rig; one amber return warning light glows on its protective case. Clean technical close-up, white ceramic, teal rubber, vivid orange cable, no readable UI.",
+      "sha256": "feaf37b20d53dac3829b9947e5b7016747826fe4b4aa91f05aad0a589267f933",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 185,
+      "printingId": "onr_proteus_127_weefle-initiation",
+      "sourceSetId": "proteus",
+      "title": { "de": "Weefle-Taufe", "en": "Weefle Initiation" },
+      "file": "onr_proteus_127_weefle-initiation.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Weefle-Taufe. A nervous teenage adult novice runner with dark brown skin and tight black curls receives an oversized protective helmet from a much older mentor with long gray locs. Wide underground training room, padded walls, cobalt gear, mustard-yellow lamp, warm welcoming mood.undefined"
+      },
+      "scene": "A nervous teenage adult novice runner with dark brown skin and tight black curls receives an oversized protective helmet from a much older mentor with long gray locs. Wide underground training room, padded walls, cobalt gear, mustard-yellow lamp, warm welcoming mood.",
+      "sha256": "086d95b722001b171b8af946760a3d784a5e89d33714bac1b1872f33e201cafb",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 38,
+      "printingId": "onr_classic_034_boostergang-connections",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Kontakte zur Boostergang",
+        "en": "Boostergang Connections"
+      },
+      "file": "onr_classic_034_boostergang-connections.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Kontakte zur Boostergang. A broad-built woman with a pink mohawk and many mismatched chrome implants meets a soft-spoken elderly East Asian runner in a busy gang repair garage, trading a discarded hand of blank wafers for a carefully selected fresh batch. Hot pink, black rubber, warm yellow shop light.undefined"
+      },
+      "scene": "A broad-built woman with a pink mohawk and many mismatched chrome implants meets a soft-spoken elderly East Asian runner in a busy gang repair garage, trading a discarded hand of blank wafers for a carefully selected fresh batch. Hot pink, black rubber, warm yellow shop light.",
+      "sha256": "1ef4bb57995df827d319f557b05a5ab0ab3a0740034a41d91076792c077bc3f4",
+      "width": 1817,
+      "height": 866
+    },
+    {
+      "cardId": 39,
+      "printingId": "onr_classic_035_corruption",
+      "sourceSetId": "classic",
+      "title": { "de": "Bestechlich", "en": "Corruption" },
+      "file": "onr_classic_035_corruption.png",
+      "artPrompt": "undefinedPrimary request: Bestechlich. A runner's hand slides an evidence trophy across a dark marble table toward a corporate official, while a much larger stack of credit chits and a red tracking beacon are pushed back. Luxurious silent corruption, emerald marble, brass, oxblood upholstery; no text.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A runner's hand slides an evidence trophy across a dark marble table toward a corporate official, while a much larger stack of credit chits and a red tracking beacon are pushed back. Luxurious silent corruption, emerald marble, brass, oxblood upholstery; no text.",
+      "sha256": "dfb323360b23fdf0fe76cd8c297df984ee07dc69f85fd0480ebe159d9910afe7",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 40,
+      "printingId": "onr_classic_036_do-the-drine",
+      "sourceSetId": "classic",
+      "title": { "de": "Her mit dem ’Drine", "en": "Do the 'Drine" },
+      "file": "onr_classic_036_do-the-drine.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Her mit dem ’Drine. A small amber stimulant ampoule sits beside a cracked neural interface and four bright credit chits in a sterile yet shabby private clinic. Tangible moral cost in objects, no injection or injury; pale turquoise tile, warm amber glass, deep indigo shadows.undefined"
+      },
+      "scene": "A small amber stimulant ampoule sits beside a cracked neural interface and four bright credit chits in a sterile yet shabby private clinic. Tangible moral cost in objects, no injection or injury; pale turquoise tile, warm amber glass, deep indigo shadows.",
+      "sha256": "2c9db61722e872c7a3ccf7adc6fa2fdaa75555240990ce0faea44da22c20f1b6",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 41,
+      "printingId": "onr_classic_037_finders-keepers",
+      "sourceSetId": "classic",
+      "title": { "de": "Gefunden, behalten", "en": "Finders Keepers" },
+      "file": "onr_classic_037_finders-keepers.png",
+      "artPrompt": "undefinedPrimary request: Gefunden, behalten. Three chunky ivory dice tumble from a battered pouch onto a rain-wet rooftop ledge with a lucky scatter of silver credit chits. Simple energetic still life, raspberry sky, moss-green canvas, clean white dice, natural pips only, no readable numbers.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "Three chunky ivory dice tumble from a battered pouch onto a rain-wet rooftop ledge with a lucky scatter of silver credit chits. Simple energetic still life, raspberry sky, moss-green canvas, clean white dice, natural pips only, no readable numbers.",
+      "sha256": "04a4c2e9355e9f7e24f84df49aff50049e41739ad97595adda4c695bda83835d",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "cardId": 42,
+      "printingId": "onr_classic_038_gypsytm-schedule-analyzer",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Gypsy-Zeitplananalyse",
+        "en": "Gypsy™ Schedule Analyzer"
+      },
+      "file": "onr_classic_038_gypsytm-schedule-analyzer.png",
+      "artPrompt": "undefinedPrimary request: Gypsy-Zeitplananalyse. An unbranded pocket schedule-analysis device sorts a long ribbon of blank research wafers, pulling one distinctive golden agenda wafer sideways into a headquarters transit tube. Physical visualization, midnight purple casing, saffron wafer, cool silver; no charts or text UI.undefined",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "An unbranded pocket schedule-analysis device sorts a long ribbon of blank research wafers, pulling one distinctive golden agenda wafer sideways into a headquarters transit tube. Physical visualization, midnight purple casing, saffron wafer, cool silver; no charts or text UI.",
+      "sha256": "9d5abd386e8c70c8b62ba34f4206375d41d3c58a595cb5896ebb90b46d828611",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 43,
+      "printingId": "onr_classic_039_library-search",
+      "sourceSetId": "classic",
+      "title": { "de": "Bibliotheksrecherche", "en": "Library Search" },
+      "file": "onr_classic_039_library-search.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Bibliotheksrecherche. A quiet adult researcher with round glasses and copper-brown hair works alone among towering rotating data-library shelves, drawing exactly three data wafers from a concealed silent catalog drawer. Wide interior, deep burgundy shelves, ivory light, emerald notebook.undefined"
+      },
+      "scene": "A quiet adult researcher with round glasses and copper-brown hair works alone among towering rotating data-library shelves, drawing exactly three data wafers from a concealed silent catalog drawer. Wide interior, deep burgundy shelves, ivory light, emerald notebook.",
+      "sha256": "fe8da3809585c1dbd16072a210e1ae80a285dc1429e76efb26af9140652e45ed",
+      "width": 1493,
+      "height": 1054
+    },
+    {
+      "cardId": 44,
+      "printingId": "onr_classic_040_meat-upgrade",
+      "sourceSetId": "classic",
+      "title": { "de": "Körper-Upgrade", "en": "Meat Upgrade" },
+      "file": "onr_classic_040_meat-upgrade.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Körper-Upgrade. A relaxed muscular transmasculine adult runner with brown skin receives a noninvasive scan from an underground cybernetic clinic chair; two removed tracking strips and three fresh data wafers rest in a tray. Calm bodily agency, peach light, teal upholstery, brushed steel, no graphic procedure.undefined"
+      },
+      "scene": "A relaxed muscular transmasculine adult runner with brown skin receives a noninvasive scan from an underground cybernetic clinic chair; two removed tracking strips and three fresh data wafers rest in a tray. Calm bodily agency, peach light, teal upholstery, brushed steel, no graphic procedure.",
+      "sha256": "7a3477e5a7a1ceea4a740a0a159c7452d8db5becfde650ba902fb48b1cde6d04",
+      "width": 1817,
+      "height": 866
+    },
+    {
+      "cardId": 45,
+      "printingId": "onr_classic_041_networking",
+      "sourceSetId": "classic",
+      "title": { "de": "Beziehungen spielen lassen", "en": "Networking" },
+      "file": "onr_classic_041_networking.png",
+      "artPrompt": "Original unlettered NETGRID cyberpunk card illustration, realistic science-fiction concept painting, landscape 4:3. A convivial FUTURISTIC NIGHT MARKET CAFE, wide overhead oblique view: a diverse group of five couriers and fixers of different ages and distinct appearances exchange little blank metal credit chits across a long communal table while discreet unbranded pocket cyberdecks and coiled data cables rest beside jade ceramic cups. Modern worn utility jackets and practical streetwear, small neural jack on one person's temple, contemporary cyberpunk city beyond rain-streaked glass. Vermilion fabric awning, jade crockery, amber lamps, dark navy interior with magenta city reflections. No medieval or fantasy tavern, no historical costume. Whole heads and meaningful hand exchanges safely central, room and lighting occupy top quarter for later separate title overlay; genuine space around everyone. Full bleed 4:3 scene, no card borders, logos, readable writing, lettering, numerals, signs, inscriptions or screen text anywhere. Panels, clothes, awning, cups and coins have plain unlettered surfaces.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "scene": "A convivial old-fashioned night-market cafe where varied couriers and fixers exchange unmarked credit chits across a long communal table, no single protagonist. Wide overhead oblique view, warm vermilion awning, jade crockery, amber lamps, distinct full silhouettes.",
+      "sha256": "4f757b209b4fddce5d593a6857f721e51bece742c951baf26f97c8653670515a",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 46,
+      "printingId": "onr_classic_042_panzer-run",
+      "sourceSetId": "classic",
+      "title": { "de": "Panzer-Run", "en": "Panzer Run" },
+      "file": "onr_classic_042_panzer-run.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Panzer-Run. A heavily armored compact courier van with improvised steel plating returns to a runner garage, its opened rear revealing a cash case and two clean data wafers. No guns or battle, bold low-angle vehicle silhouette, mustard yellow, navy shadows, rusty red workshop.undefined"
+      },
+      "scene": "A heavily armored compact courier van with improvised steel plating returns to a runner garage, its opened rear revealing a cash case and two clean data wafers. No guns or battle, bold low-angle vehicle silhouette, mustard yellow, navy shadows, rusty red workshop.",
+      "sha256": "7c3aab2cacc3a8882120bfb82b94b38eb3d82353fb3173e32a31ed457dacb377",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "cardId": 47,
+      "printingId": "onr_classic_043_running-interference",
+      "sourceSetId": "classic",
+      "title": { "de": "Störfeuer", "en": "Running Interference" },
+      "file": "onr_classic_043_running-interference.png",
+      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "generation": {
+        "method": "built-in image_gen",
+        "operation": "unlettered_artwork_edit",
+        "status": "complete",
+        "generatedAt": "2026-12-05",
+        "initialPrompt": "undefinedPrimary request: Störfeuer. A strange portable signal jammer with two flared copper antennas bends defensive activation signals away from a small runner crossing a distant security bridge, forcing paired power conduits to light at each gate. Cyan night fog, warm orange antennas, violet architecture; physical device central.undefined"
+      },
+      "scene": "A strange portable signal jammer with two flared copper antennas bends defensive activation signals away from a small runner crossing a distant security bridge, forcing paired power conduits to light at each gate. Cyan night fog, warm orange antennas, violet architecture; physical device central.",
+      "sha256": "804fd8994b6f9098e3267fd046b2811e3a13581d429812debc200e3ec9593ae2",
+      "width": 1671,
+      "height": 941
+    }
+  ]
+}

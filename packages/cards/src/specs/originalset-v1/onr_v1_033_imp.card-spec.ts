@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Imp can have up to 2 MU of programs installed in it. All icebreakers installed in this way have their strength reduced by 1. If IMP leaves play, trash all programs installed in it.",
+    localizations: {
+      de: {
+        title: "Wicht",
+        rulesText:
+          "Wicht kann bis zu 2 MU an Programmen hosten. So installierte Icebreaker haben 1 Stärke weniger. Verlässt Wicht das Spiel, trashe alle auf ihm gehosteten Programme.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

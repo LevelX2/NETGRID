@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[4], [T]: Access two additional cards from HQ. Use this ability only when accessing cards from HQ. Hidden resources are installed face down, but are put into the heap face up.",
+      "[4], [T]: Access two additional cards from HQ. Use this ability only when accessing cards from HQ.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("hq_access_start_add_two_accesses"),
-        actionLabel: "HQ Mole: zwei zusaetzliche HQ-Karten accessen",
+        actionLabel: "Access two additional cards from HQ",
       },
     ],
+    localizations: {
+      de: {
+        title: "HQ-Maulwurf",
+        rulesText:
+          "[4], [T]: Greife auf zwei zusätzliche HQ-Karten zu. Nur beim Zugriff auf HQ nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("hq_access_start_add_two_accesses"),
+            actionLabel: "Auf zwei weitere HQ-Karten zugreifen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

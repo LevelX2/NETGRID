@@ -22,12 +22,23 @@ export const runnerDeck = {
     { id: 631, quantity: 1 },
   ],
 };
-export function fixture(copies = 1, polymorph = false, twoIce = false) {
+export function fixture(
+  copies = 1,
+  polymorph = false,
+  twoIce = false,
+  additionalRunnerCards: readonly number[] = [],
+) {
   let state = toRunnerTurn(
     createGameAfterSetup({
       seed: "cavitation-native",
       matchId: "cavitation-native",
-      runnerDeck,
+      runnerDeck: {
+        ...runnerDeck,
+        cards: [
+          ...runnerDeck.cards,
+          ...additionalRunnerCards.map((id) => ({ id, quantity: 1 })),
+        ],
+      },
       corpDeck: {
         ...DEMO_DECKS.demo_corp_001,
         cards: [

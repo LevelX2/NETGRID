@@ -1,10 +1,8 @@
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
-import {
-  corpConditionalScoreCreditProfile,
-  corpUnconditionalScoreCreditGain,
-} from "../../runtime/corp-canonical-credit-facts";
+import { corpConditionalScoreCreditProfile } from "../../runtime/corp-canonical-credit-facts";
+import { currentCorpScoreCreditGain } from "../../actions/corp-score-credit-gain";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -75,8 +73,15 @@ export function withCorpSameTurnScoreDefenseReserve(
       removalCondition:
         "Bind every funded same-turn score admission to its complete current Engine-quoted liquid credit horizon.",
     });
-  const payout =
-    corpUnconditionalScoreCreditGain(project.agendaDefinitionId) ?? 0;
+  const gain = currentCorpScoreCreditGain(input, project);
+  if (gain.status === "unknown")
+    return {
+      ...project,
+      feasible: false,
+      routeAssessment: "corp_score_credit_horizon_unknown",
+      evidenceCode: `corp_score_credit_horizon_unknown:${gain.reason}`,
+    };
+  const payout = gain.status === "known" ? gain.amount : 0;
   const conditional = corpConditionalScoreCreditProfile(
     project.agendaDefinitionId,
   );
@@ -221,31 +226,36 @@ export function corpScoreRestoresRezReserveBeforeRunnerTurn(
   const generalCredits = currentCredits - restrictedCredits;
   return projects.some((project) => {
     const cost = project.sameTurnConversionResourceCost;
-    const payout = corpUnconditionalScoreCreditGain(project.agendaDefinitionId);
-    return (
-      project.feasible &&
-      project.sameTurnCloseout &&
-      project.sameTurnConversionProof === "engine_quoted_path" &&
-      (project.phase === "install_agenda" ||
-        project.phase === "convert_agenda" ||
-        project.phase === "advance_agenda" ||
-        project.phase === "score_agenda") &&
-      (project.fundingGap ?? 0) === 0 &&
-      cost !== undefined &&
-      cost.stateVersion === input.playerView.stateVersion &&
-      Number.isSafeInteger(cost.credits) &&
-      cost.credits >= 0 &&
-      Number.isSafeInteger(cost.clicks) &&
-      cost.clicks >= 0 &&
-      cost.credits <= generalCredits &&
-      cost.clicks <= input.playerView.own.clicks &&
-      payout !== undefined &&
-      generalCredits - cost.credits + payout >= targetCredits &&
-      input.legalActions.some(
-        (action) =>
-          actionMatchesCurrentDecision(input, action) &&
-          project.actionIds?.includes(action.actionId),
+    if (
+      !(
+        project.feasible &&
+        project.sameTurnCloseout &&
+        project.sameTurnConversionProof === "engine_quoted_path" &&
+        (project.phase === "install_agenda" ||
+          project.phase === "convert_agenda" ||
+          project.phase === "advance_agenda" ||
+          project.phase === "score_agenda") &&
+        (project.fundingGap ?? 0) === 0 &&
+        cost !== undefined &&
+        cost.stateVersion === input.playerView.stateVersion &&
+        Number.isSafeInteger(cost.credits) &&
+        cost.credits >= 0 &&
+        Number.isSafeInteger(cost.clicks) &&
+        cost.clicks >= 0 &&
+        cost.credits <= generalCredits &&
+        cost.clicks <= input.playerView.own.clicks &&
+        input.legalActions.some(
+          (action) =>
+            actionMatchesCurrentDecision(input, action) &&
+            project.actionIds?.includes(action.actionId),
+        )
       )
+    )
+      return false;
+    const gain = currentCorpScoreCreditGain(input, project);
+    return (
+      gain.status === "known" &&
+      generalCredits - cost.credits + gain.amount >= targetCredits
     );
   });
 }

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "After you access cards from HQ, look at all cards stored in HQ.",
+    localizations: {
+      de: {
+        title: "Terminplan-Experte",
+        rulesText:
+          "Nachdem du auf Karten in HQ zugegriffen hast, sieh dir alle Karten in HQ an.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

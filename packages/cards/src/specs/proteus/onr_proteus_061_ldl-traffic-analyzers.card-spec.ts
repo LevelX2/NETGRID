@@ -11,18 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance LDL Traffic Analyzers before and after you rez it. You may rez LDL Traffic Analyzers during a trace attempt. LDL Traffic Analyzers advancement counter: Gain [5]. Use this ability only during a trace attempt. When the trace attempt ends, return to the bank any of the [5] you did not spend.",
+      "You may advance LDL Traffic Analyzers before and after you rez it.\nYou may rez LDL Traffic Analyzers during a trace attempt.\nLDL Traffic Analyzers advancement counter: Gain [5]. Use this ability only during a trace attempt. When the trace attempt ends, return to the bank any of the [5] you did not spend.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("self_rez_during_trace_attempt"),
-        actionLabel: "LDL Traffic Analyzers während des Trace rezzen",
+        actionLabel: "Rez during a trace",
       },
       {
         capabilityKey: capabilityKey(
           "trace_window_spend_advancement_for_trace_credits",
         ),
-        actionLabel:
-          "LDL Traffic Analyzers: 1 Advancement-Counter für 5 temporäre Credits ausgeben",
+        actionLabel: "Spend an advancement counter for 5 trace credits",
       },
     ],
     localizations: {

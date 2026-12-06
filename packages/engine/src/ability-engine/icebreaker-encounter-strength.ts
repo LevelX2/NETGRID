@@ -1,4 +1,4 @@
-import type { CardDefinitionId } from "@netgrid/shared";
+import type { CardDefinitionId, IceEncounterGeometry } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { normalizeSubtypeLabel } from "./card-implementation-modifiers";
 
@@ -9,7 +9,7 @@ export function icebreakerEncounterStrengthFromFacts(
     selectedTargetCardId?: string | undefined;
     iceInstanceId?: string;
     iceSubtypes?: readonly string[];
-    outerIceCount?: number | undefined;
+    iceGeometry?: IceEncounterGeometry | undefined;
   },
 ): number | undefined {
   const bonus =
@@ -29,8 +29,14 @@ export function icebreakerEncounterStrengthFromFacts(
     )
   )
     return 0;
-  if (!Number.isSafeInteger(facts.outerIceCount) || facts.outerIceCount! < 0)
+  if (facts.iceGeometry?.kind === "temporary")
+    return Object.keys(facts.iceGeometry).length === 1 ? 0 : undefined;
+  if (
+    facts.iceGeometry?.kind !== "installed" ||
+    !Number.isSafeInteger(facts.iceGeometry.outerIceCount) ||
+    facts.iceGeometry.outerIceCount < 0
+  )
     return undefined;
-  const amount = bonus.amount * facts.outerIceCount!;
+  const amount = bonus.amount * facts.iceGeometry.outerIceCount;
   return Number.isSafeInteger(amount) ? amount : undefined;
 }

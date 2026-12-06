@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on HQ, give the Corp a Vienna counter. Each Vienna counter allows you to access an additional card from HQ whenever you access cards from HQ. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+      "After each successful run on HQ, give the Corp a Vienna counter. Each Vienna counter allows you to access an additional card from HQ whenever you access cards from HQ.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+    localizations: {
+      de: {
+        title: "Wien 22",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf HQ erhält die Korp einen Vienna-Counter. Für jeden Vienna-Counter darfst du bei jedem Zugriff auf HQ auf eine zusätzliche Karte zugreifen.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on HQ, give the Corp a Scaldan counter. Each Scaldan counter forces the Corp to roll a die at the start of each of its turns. On a 5 or a 6, the Corp gains 1 Bad Publicity point. The Corp may remove all Virus counters at any time, but must then forgo its next three actions. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "After each successful run on HQ, give the Corp a Scaldan counter. Each Scaldan counter forces the Corp to roll a die at the start of each of its turns. On a 5 or a 6, the Corp gains 1 Bad Publicity point.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.)",
+    localizations: {
+      de: {
+        title: "Scaldan",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf HQ erhält die Korp einen Scaldan-Counter. Zu Beginn jedes ihrer Züge würfelt sie für jeden Scaldan-Counter: Bei einer 5 oder 6 erhält sie 1 Schlechte Publicity.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus. Ab 7 Schlechter Publicity verliert sie, auch bei gleichzeitig erfüllter Siegbedingung.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

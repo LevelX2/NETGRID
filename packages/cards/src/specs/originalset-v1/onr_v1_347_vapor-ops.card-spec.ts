@@ -21,11 +21,11 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_gain_credits",
         ),
-        actionLabel: "Vapor Ops: Advancement-Counter für 1 Credit ausgeben",
+        actionLabel: "Spend an advancement counter to gain 1 credit",
       },
       {
         capabilityKey: moveAdvancementCounters,
-        actionLabel: "Vapor Ops: Advancement-Counter bewegen",
+        actionLabel: "Move advancement counters",
       },
     ],
     localizations: {

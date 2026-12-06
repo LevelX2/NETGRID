@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[2]: The Corp must rez as much ice as possible on a fort, beginning with the outermost ice and working in. Use this ability only after a successful run on that fort.",
+    localizations: {
+      de: {
+        title: "Falsches Echo",
+        rulesText:
+          "[2]: Die Korp muss in einem Datenfort vom äußersten ICE nach innen so viel ICE wie möglich rezzen. Nur nach einem erfolgreichen Run auf dieses Datenfort.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

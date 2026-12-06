@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Once during each run, you may expose a piece of unrezzed ice as you approach it. You may then jack out before the Corp decides whether to rez the ice.",
+    localizations: {
+      de: {
+        title: "Scharfauge",
+        rulesText:
+          "Einmal pro Run darfst du ein ungerezztes ICE beim Annähern exponieren. Danach darfst du ausstöpseln, bevor die Korp über das Rezzen entscheidet.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

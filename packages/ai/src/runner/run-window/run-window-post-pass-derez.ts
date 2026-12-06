@@ -5,14 +5,17 @@ import type {
   RunnerRunWindowActionAssessment,
 } from "../../plans/runner-tactical-plan-contracts";
 import { currentContinuingPostPassDerezFacts } from "../../actions/post-pass-derez-facts";
-import { reservedAccessTrashCredits } from "./run-window-access";
-import { postPassDerezLeavesRemainingIceUnchanged } from "../../run-analysis/post-break-derez-profile";
+import { inputWithRunContinuationBoard } from "../../actions/runner-run-continuation-board";
+import { fundedRunContinuation } from "./run-window-continuation-reserve";
 
 export function continuingPostPassDerezAssessment(
   input: AiDecisionInput,
   action: LegalAction,
   origin: RunnerRunOrigin | undefined,
   risk: RunnerRunRiskReassessmentSignal | undefined,
+  reassess: (
+    input: AiDecisionInput,
+  ) => RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
   const run = input.playerView.run;
   const facts = currentContinuingPostPassDerezFacts(input, action);
@@ -20,41 +23,45 @@ export function continuingPostPassDerezAssessment(
     admissible: false,
     evidenceCodes: [`runner_continuing_post_pass_derez_deferred:${reason}`],
   });
-  if (!facts || !run || input.playerView.timingPoint !== "run.jack_out_window")
+  if (!facts || !run || !facts.quote.complete)
     return defer("no_exact_completed_path");
-  const { target } = facts;
-  if (
-    run.position?.kind !== "server" &&
-    !postPassDerezLeavesRemainingIceUnchanged(target.definitionId)
-  )
-    return defer("remaining_path_transition_unproven");
-  const paid = facts.creditCost,
-    quote = risk?.currentReserveQuote;
-  if (
-    !quote ||
-    risk?.serverId !== run.attackedServerId ||
-    risk.observedAtStateVersion !== input.playerView.stateVersion ||
-    risk.decision !== "preserve_continuation" ||
-    !["satisfied", "not_required"].includes(quote.status)
-  )
-    return defer("no_current_funded_continuation");
-  const reserve = Math.max(
-    quote.requiredCredits + quote.knownPathCost,
-    reservedAccessTrashCredits(input, origin?.accessCommitment),
+  const outcome = facts.quote.outcomes[0];
+  if (!outcome?.complete) return defer("unproven_source_cost_transition");
+  const after = inputWithRunContinuationBoard(input, outcome.after);
+  const continuation = fundedRunContinuation(
+    input,
+    after,
+    origin,
+    risk,
+    reassess,
   );
-  if (input.playerView.own.credits - paid < reserve)
-    return defer("preserve_access_and_run_reserve");
-  if (!Number.isSafeInteger(target.rezCost) || target.rezCost! <= paid)
+  if (continuation.status !== "funded") return defer(continuation.reason);
+  const { path, reserveQuote } = continuation;
+  const paid = facts.creditCost;
+  // Sacrificing an installed source spends a finite investment. Zero cash does
+  // not mean a free action; future Corp payment remains conditional pressure.
+  const sourceInvestment = facts.sourceTrashed ? facts.source.installCost : 0;
+  if (!Number.isSafeInteger(sourceInvestment) || sourceInvestment! < 0)
+    return defer("unpriced_finite_source");
+  const opportunityCost = paid + sourceInvestment!;
+  if (
+    !Number.isSafeInteger(facts.target.rezCost) ||
+    facts.target.rezCost! <= opportunityCost
+  )
     return defer("insufficient_conditional_rez_pressure");
   return {
     admissible: true,
-    value: 140 + Math.min(8, target.rezCost!) * 40 - paid * 60,
+    value: 140 + Math.min(8, facts.target.rezCost!) * 40 - opportunityCost * 60,
     binding: "current_window",
     evidenceCodes: [
       "runner_continuing_post_pass_derez_current_funded_option",
-      `runner_post_pass_target:${target.instanceId}`,
+      `runner_post_pass_target:${facts.target.instanceId}`,
       `runner_post_pass_paid_credits:${paid}`,
-      `runner_post_pass_preserved_reserve:${reserve}`,
+      `runner_post_pass_source_investment:${sourceInvestment}`,
+      `runner_post_pass_after_path_credits:${path.creditsAfterPath}`,
+      `runner_post_pass_after_path_cost:${reserveQuote.knownPathCost}`,
+      `runner_post_pass_source_cost:${facts.quote.cost.kind}`,
+      "runner_post_pass_fresh_engine_board_after_full_source_cost",
       "runner_post_pass_run_continues",
       "runner_post_pass_future_rez_payment_not_guaranteed",
     ],

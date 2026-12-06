@@ -11,7 +11,7 @@ import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-buil
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { evaluateRunnerHandDevelopment } from "../runner/hand-development/hand-development-evaluation";
-import { assessSuccessfulRunCounterDevelopment } from "../runner/hand-development/successful-run-counter-development";
+import { assessConditionalStrengthSupportDevelopment } from "../runner/hand-development/conditional-strength-support-development";
 import { strategicSupportPrograms } from "../runner/hand-development/strategic-support-development";
 import {
   buildRunnerEconomyPosture,
@@ -98,13 +98,7 @@ function handCopy(s: GameState, definitionId: number) {
 function idleFixture() {
   const s = fixture();
   s.runner.credits = 10;
-  for (const id of [
-    breakerId,
-    breakerId,
-    memoryId,
-    197,
-  ])
-    handCopy(s, id);
+  for (const id of [breakerId, breakerId, memoryId, 197]) handCopy(s, id);
   for (const server of s.corp.servers)
     for (const id of server.ice) s.cardInstances[id]!.strengthModifier = 8;
   return s;
@@ -124,7 +118,7 @@ function assess(s: GameState) {
   return {
     input,
     evaluation,
-    quote: assessSuccessfulRunCounterDevelopment(
+    quote: assessConditionalStrengthSupportDevelopment(
       input,
       evaluation,
       targets,
@@ -171,7 +165,7 @@ describe("conditional counter development and its memory milestone", () => {
     delete input.playerView.own.memoryUsed;
 
     expect(
-      assessSuccessfulRunCounterDevelopment(
+      assessConditionalStrengthSupportDevelopment(
         input,
         evaluation,
         evaluateRunnerRunTargets({ input }),
@@ -199,11 +193,7 @@ describe("conditional counter development and its memory milestone", () => {
     s = apply(
       s,
       "runner",
-      assertOwner(
-        assess(s).input,
-        223,
-        "runner.recurring_economy",
-      ),
+      assertOwner(assess(s).input, 223, "runner.recurring_economy"),
     );
     expect(s.runner.memoryUsed).toBe(5);
     s = apply(s, "runner", assertOwner(assess(s).input, stockId));
@@ -231,11 +221,7 @@ describe("conditional counter development and its memory milestone", () => {
     if (condition === "tagged") s.runner.tags = 1;
     if (condition === "short_horizon") s.corp.rd = s.corp.rd.slice(0, 2);
     if (condition === "urgent_remote")
-      RealEngineFixtureBuilder.forState(s).withCorpRemoteRoot(
-        "r1",
-        432,
-        3,
-      );
+      RealEngineFixtureBuilder.forState(s).withCorpRemoteRoot("r1", 432, 3);
     if (condition === "existing_copy") {
       RealEngineFixtureBuilder.forState(s).withRunnerProgramInstalled(stockId);
       s.runner.memoryUsed = 2;

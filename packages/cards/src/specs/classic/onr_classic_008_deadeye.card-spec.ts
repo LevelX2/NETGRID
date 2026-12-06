@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Trash a program. *End the run. If Runner has used a noisy icebreaker during this run, the cost to rez Deadeye is reduced by [5].",
+      "*Trash a program.\n*End the run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Deadeye is reduced by [5].",
     localizations: {
       de: {
         title: "Scharfschütze",

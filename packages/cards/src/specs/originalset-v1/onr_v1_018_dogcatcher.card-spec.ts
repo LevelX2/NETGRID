@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break pit bull, hellhound, bloodhound, or watchdog subroutine.\n[1]: +1 strength.",
+      "[1]: Break pit bull, hellhound, bloodhound, or watchdog subroutine.\n\n[1]: +1 strength.",
+    localizations: {
+      de: {
+        title: "Hundefänger",
+        rulesText:
+          "[1]: Breche eine Pit-Bull-, Hellhound-, Bloodhound- oder Watchdog-Subroutine.\n\n[1]: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed.",
+    flavorText: "“Taking it costs extra.”",
     localizations: {
       de: {
         title: "Sicherheitszone",
         rulesText:
           "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashen.",
+        flavorText: "„Mitnehmen kostet extra.“",
       },
     },
   },

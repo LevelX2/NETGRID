@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Draw 2 cards. Then you may install 1 program or 1 piece of hardware from your hand. Pay the normal installation costs; this installation costs no additional action.",
+    flavorText: "Under the dust, the socket still fit.",
     localizations: {
       de: {
         title: "Das lag hier noch",
         rulesText:
           "Ziehe 2 Karten. Danach darfst du 1 Programm oder 1 Hardware aus deiner Hand installieren. Bezahle die normalen Installationskosten; die Installation kostet keine zusätzliche Aktion.",
+        flavorText: "Unter dem Staub passte der Anschluss noch immer.",
       },
     },
   },

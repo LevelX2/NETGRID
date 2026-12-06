@@ -261,8 +261,11 @@ export function quoteStealCostForKnownAgenda(
   ) {
     return { totalCost: 0, modifiers: [], publicPayload: {} };
   }
+  const active = activeStealCostModifiersForAgenda(state, serverId, agendaDefinition);
   const modifiers = [
-    ...activeStealCostModifiersForAgenda(state, serverId, agendaDefinition),
+    ...active,
+    ...persistedStealCostModifiersForAgenda(state, serverId, agendaDefinition,
+      new Set(active.flatMap((m) => m.sourceCardInstanceId ? [m.sourceCardInstanceId] : []))),
     ...selfStealCostsForAgendaAtZone(
       agendaDefinition,
       agendaCardId,

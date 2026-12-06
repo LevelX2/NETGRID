@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Shuffle your hand, heap, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
+    localizations: {
+      de: {
+        title: "MIT Westflügel",
+        rulesText:
+          "Mische deine Hand, deinen Heap und deinen Stack zusammen und ziehe dann fünf Karten.\nWenn du MIT Westflügel spielst, entferne es aus dem Spiel, anstatt es zu trashen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
