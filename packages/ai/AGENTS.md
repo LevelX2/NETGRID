@@ -125,6 +125,20 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   kopiert nur deren aktuelle Options-IDs; er verkleinert weder die deklarierte
   Mindestzahl noch wählt er Ersatz für fehlende Ziele.
 
+- Bei einer Quellenabschaltung vergleicht der zuständige Owner den ganzen
+  betroffenen Pfad vor und nach den Engine-Kosten mit demselben sichtbaren Rig.
+  Empfängerzahl oder Bonusmenge allein belegen keinen Nutzen. Ein gültiges
+  leeres Engine-Subroutinenpaket einer überlasteten Quelle wird nicht durch
+  gedruckte Katalogrollen ergänzt; unbekannte Folgepfade bleiben ausdrücklich
+  unbekannt. Prüfe den verlorenen eigenen Stopp und einen tatsächlich nützlichen
+  Schub mit verschiedenen Rigs und Parametern.
+- Bedingtes Lifecycle-Einkommen behält Betrag, Bedingung und Quellenfort durch
+  Compiler, Semantik und Economy-Aufbau. Historische Engine-Eligibility ist
+  keine Zusage künftiger Zahlungen. Aktueller Start und begrenzte künftige
+  Amortisation verwenden getrennte Mengen; weder finanziert eine spätere
+  Zahlung den heutigen Rez noch ersetzt ein fertiger Reihenfolge-Resolver
+  den nativen Installations-/Rez-Nachweis.
+
 ## Pflichtnachweis für KI-Fixes
 
 - Dieselben fachlichen Nachweise gelten bereits bei der Erstumsetzung einer

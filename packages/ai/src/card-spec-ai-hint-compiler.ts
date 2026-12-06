@@ -1,3 +1,4 @@
+import { corpStartCreditProfile } from "@netgrid/cards/planning";
 import {
   canonicalCapabilityId,
   isCorpVirusRezCostRule,
@@ -1814,30 +1815,27 @@ function deriveGenericTypedHintOverlay(
         effect,
         "start_of_turn",
       );
-      if (
-        trigger.condition === undefined &&
-        effect.kind === "gain_credits" &&
-        effect.recipient === "controller" &&
-        entry.facts.side === "corp"
-      ) {
-        if (
-          !Number.isSafeInteger(effect.amount) ||
-          effect.amount <= 0 ||
-          effect.visibility !== "public"
-        )
-          throw new Error("card_spec_unknown_corp_start_credit_shape");
-        overlay.effects.push({
-          kind: "start_of_turn_economy",
-          scope: "corp",
-          timing: "start_of_turn",
-          resource: "credits",
-          target: "economy.turn_start_credit",
-          amount: effect.amount,
-          repeatable: true,
-        });
-        overlay.functionSignals.push("economy.turn_start_credit");
-      }
     }
+  }
+  for (const term of (entry.facts.side === "corp"
+    ? corpStartCreditProfile(engine)
+    : undefined) ?? []) {
+    overlay.effects.push({
+      kind:
+        term.condition === "always"
+          ? "start_of_turn_economy"
+          : "conditional_start_of_turn_economy",
+      scope: "corp",
+      timing: "start_of_turn",
+      resource: "credits",
+      target: "economy.turn_start_credit",
+      amount: term.credits,
+      ...(term.condition !== "always"
+        ? { incomeCondition: { kind: term.condition } }
+        : {}),
+      repeatable: true,
+    });
+    overlay.functionSignals.push("economy.turn_start_credit");
   }
   for (const trigger of engine.lifecycle?.start_of_runner_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
@@ -13146,6 +13144,7 @@ function derivedStrategyEvidence(
   }
   if (strategyId === "corp.asset_economy") {
     if (
+      corpStartCreditProfile(engine) !== undefined ||
       abilityEffects.some((effect) =>
         [
           "add_hosted_credits",

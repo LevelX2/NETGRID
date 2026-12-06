@@ -38,9 +38,7 @@ describe("Corp economy asset payback", () => {
     });
   });
   it("empties a protected campaign in 3+2 payouts after a last-click installation", () => {
-    const input = corpInput(
-      remote("r1", [knownRezzedWall("remote-wall")]),
-    );
+    const input = corpInput(remote("r1", [knownRezzedWall("remote-wall")]));
     input.playerView.own.clicks = 1;
     const quote = (reservedNextTurnClicks = 0) =>
       assessCorpEconomyAssetPayback({
@@ -231,3 +229,51 @@ function knownRezzedWall(instanceId: string): VisibleCard {
     },
   } as VisibleCard;
 }
+
+it.each([0, 2])(
+  "keeps current-start eligibility independent of the bounded future payback (%s)",
+  (due) => {
+    const input = corpInput(
+      remote("r1", [knownRezzedWall("conditional-wall")]),
+    );
+    const q = assessCorpEconomyAssetPayback({
+      input,
+      serverId: "r1",
+      cadence: "automatic_start_of_turn",
+      baselineHorizonTurns: 3,
+      finitePoolCredits: 0,
+      payoutCreditsPerExecution: 2,
+      payoutActionCost: 0,
+      setupCreditCost: 2,
+      setupActionCost: 0,
+      currentStartPayoutCredits: due,
+    });
+    expect(q).toMatchObject({
+      riskAdjustedHorizonTurns: 3,
+      projectedCredits: due + 4,
+      projectedPayoutExecutions: due ? 3 : 2,
+      projectedNetCredits: due + 2,
+    });
+  },
+);
+it("uses only an Engine-bound current-start payout on an exposed fort, without forecasting later income", () => {
+  const input = corpInput(remote("r1", []));
+  const q = assessCorpEconomyAssetPayback({
+    input,
+    serverId: "r1",
+    cadence: "automatic_start_of_turn",
+    baselineHorizonTurns: 3,
+    finitePoolCredits: 0,
+    payoutCreditsPerExecution: 3,
+    payoutActionCost: 0,
+    setupCreditCost: 2,
+    setupActionCost: 0,
+    currentStartPayoutCredits: 3,
+  });
+  expect(q).toMatchObject({
+    riskAdjustedHorizonTurns: 1,
+    projectedCredits: 3,
+    projectedPayoutExecutions: 1,
+    projectedNetCredits: 1,
+  });
+});

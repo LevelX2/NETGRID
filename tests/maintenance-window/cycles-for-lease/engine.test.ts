@@ -7,6 +7,7 @@ import { hashStateSnapshot } from "../../../packages/engine/src/state-hash";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../../../packages/engine/src/mechanics/runner-turn-run-history";
 import {
   cleanupEmptyRemotes,
+  removeFromAllZones,
   createRemote,
 } from "../../../packages/engine/src/game/state/zone-mutation";
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c45_cycles-for-lease.card-spec";
@@ -105,7 +106,7 @@ it("counts a local success before rez and pays nothing while inactive", () => {
     if (inactive === "unrezzed")
       next.cardInstances[f.sources[0]!]!.rezzed = false;
     else {
-      next.corp.servers.find((s) => s.id === f.servers[0])!.root = [];
+      removeFromAllZones(next, f.sources[0]!);
       next.corp.archives.push(f.sources[0]!);
       next.cardInstances[f.sources[0]!]!.zone = {
         side: "corp",
@@ -168,14 +169,15 @@ it("uses the current source fort and removes a collapsed fort's history before I
     false,
   );
   state.runnerTurnRunHistory.previous = [b.id];
-  for (const id of b.root) {
+  for (const id of [...b.root]) {
+    removeFromAllZones(state, id);
     state.corp.archives.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
   }
-  b.root = [];
   cleanupEmptyRemotes(state);
   expect(createRemote(state).id).toBe(b.id);
   expect(state.runnerTurnRunHistory.previous).toEqual([]);
+  expect(validateGameState(state).ok).toBe(true);
 });
 
 it("does not grant missed turn income when rezzed after the start window", () => {

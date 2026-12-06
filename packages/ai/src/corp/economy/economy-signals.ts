@@ -1,3 +1,4 @@
+import { corpStartIncomeProfile } from "./start-income-profile";
 import { isRemoteServerId } from "@netgrid/shared";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
@@ -450,8 +451,13 @@ export function corpEconomyDevelopmentCampaigns(
       card.definitionId,
     );
     const finitePoolCredits = hostedCreditProfile?.poolCredits ?? 0;
+    const conditionalIncome = corpStartIncomeProfile(
+      input,
+      card,
+      !!startRezChoiceBinding,
+    );
     const automaticStartOfTurnCredits = Math.max(
-      0,
+      conditionalIncome?.credits ?? 0,
       hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
         ? hostedCreditProfile.payoutCredits
         : 0,
@@ -563,6 +569,12 @@ export function corpEconomyDevelopmentCampaigns(
       if (creditsAfterSetup < corpFundedCentralProtectionReserve(input))
         continue;
       const paybackInput = {
+        ...(conditionalIncome?.currentStartPayoutCredits !== undefined
+          ? {
+              currentStartPayoutCredits:
+                conditionalIncome.currentStartPayoutCredits,
+            }
+          : {}),
         input,
         serverId: targetServerId,
         cadence,

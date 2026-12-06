@@ -199,10 +199,10 @@ export function modeSourceRestorationBurden(
       encounter?.effectiveRunQuote ?? card.effectiveRunQuote;
     if (!effectiveRunQuote)
       throw Error("corp_mode_restoration_run_quote_missing");
+    const { maintenance: _maintenance, ...operationalCard } = card;
     const ice = {
-      ...card,
+      ...operationalCard,
       rezzed: true,
-      maintenance: false,
       effectiveRunQuote,
     };
     // A current temporary pump is not a promise of free breaks next run.

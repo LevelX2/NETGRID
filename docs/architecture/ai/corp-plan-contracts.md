@@ -1549,20 +1549,17 @@ und Replay liegen in `tests/maintenance-window/back-exit/ai.native.test.ts`.
 
 Die Runbeginn-Überlastung zur Verstärkung aller anderen örtlichen ICE verwendet
 denselben Owner wie die Runbeginn-Verschiebung
-(`start-run-redirect-choice.ts`). Der aktuelle Enginevorschlag bindet Quelle,
-vollständige Zielmenge, Fort und Betrag. Der erste begrenzte Bewertungszuschnitt
-vergleicht den Verlust einer aktiven Sperre mit der Verstärkung einer breiten,
-bereits gerezzten aktiven Verteidigung bei positiver Fortexposition; er verspricht
-keinen konkreten Breakpreis oder sicheren Runstopp. Bei geringem Nutzen bleibt
-die ausdrückliche Pass-Option im selben Plan. Plan, Step, Route, Action-ID,
-Run, Choice, StateVersion und sämtliche Wirkungsfelder bleiben bis zur
-Ausführung gebunden. Der DTO prüft die Fakten gegen das aktuelle eigene Brett
-und die CardSpec; er erzeugt keine Ersatzwirkung. Atlas' native Aktivierungs-
-und Ablehnungsfälle liegen in `tests/maintenance-window/atlas/ai.native.test.ts`.
-Der native Gegenfall mit fehlendem Wallbreaker zeigt inzwischen einen
-Schutzverlust durch diese Heuristik; den offenen Befund und die nötige
-gemeinsame Bewertung führt
-[Runbeginn-Stärkeübertragung](#offene-bewertung-der-runbeginn-stärkeübertragung).
+(`start-run-redirect-choice.ts`). Der aktuelle Enginevorschlag bindet Quelle, vollständige Zielmenge, Fort und
+Betrag. Eine private aktuelle Optionsquote führt dieselben Abschalt-/Bonusowner
+auf einer isolierten Kopie aus und leitet das gesamte bekannte Brett neu ab.
+Defense vergleicht Pass und Zahlung mit dem sichtbaren Runner-Rig über den
+vollen betroffenen Pfad. Der Verlust der eigenen Sperre zählt genauso wie
+verstärkte Empfänger; ein unverändertes fremdes Fort erzeugt keinen Verlust.
+Nicht vollständig bekannte veränderte Pfade bleiben ausdrücklich unbekannt.
+Plan, Step, Route, Action-ID, Run, Choice, StateVersion und Wirkungsfelder
+bleiben gebunden; der Payloadresolver trifft keine zweite Fachentscheidung.
+Den gemeinsamen Anschluss und die nativen Gegenfälle führt
+[Runbeginn-Stärkeübertragung](#schutzvergleich-bei-runbeginn-stärkeübertragung).
 
 Der optionale Verschleiß bei Begegnungsbeginn für eine zusätzliche erste Subroutine
 gehört diesem Owner (`encounter-augmentation.ts`). Der aktuelle Zuschnitt
@@ -3839,8 +3836,8 @@ keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
 Economy-Route und prognostiziert keinen künftigen Ertrag.
 Native Ausführung und Bindungsgrenzen stehen unter
 `tests/maintenance-window/cycles-for-lease/ai.native.test.ts`.
-Der davon getrennte Aufbauanschluss für bedingtes Einkommen ist noch offen;
-siehe [bedingtes Zugbeginn-Einkommen](#offener-aufbaupfad-für-bedingtes-zugbeginn-einkommen).
+Den davon getrennten funktionalen Aufbauanschluss führt
+[bedingtes Zugbeginn-Einkommen](#aufbaupfad-für-bedingtes-zugbeginn-einkommen).
 
 Poolabhängige Kartenreserven führt `hosted-credit-reserve.ts` im bestehenden
 Economy-Owner. Der gemeinsame [Reservevertrag](../card-rules/hosted-credit-reserves.md)
@@ -5755,79 +5752,76 @@ Freischaltung wird nicht durch fingierte spätere LegalActions ersetzt.
 Native Nachweise müssen bereits in HQ und mit installierter ungerezzter Quelle
 beginnen; ein fertiges Reparaturangebot ist dafür allein kein Nachweis.
 
-### Offene Bewertung der Runbeginn-Stärkeübertragung
+### Schutzvergleich bei Runbeginn-Stärkeübertragung
 
-Die Sonderprüfung von Atlas 699 belegt eine Fehlentscheidung im bestehenden
-Defense-Owner, keine Regelabweichung der Engine. Die aktuelle Bewertung in
-`corp/defense/start-run-redirect-choice.ts` zählt aktive Nachbar-ICE und
-verrechnet deren Zahl mit dem deklarierten Stärkebonus. Sie übernimmt weder
-die tatsächlich verlorene Sperre der abgeschalteten Quelle noch die
-Break-Möglichkeiten des sichtbaren Runner-Rigs in einen Nachhervergleich.
-Die unveränderte Choice-/Optionsbindung verhindert diesen Bewertungsfehler nicht.
+`game/view/corp-run-start-option-quote.ts` führt den tatsächlichen
+`resolveRunStartIceStrength`-Übergang auf einem Klon aus. Die aktuelle Quote
+bindet Action, Choice, Option, Run, StateVersion, Quelle, vollständige Ziele
+und Betrag. Der gemeinsame `corpBoardRunProjection`-Produzent rechnet alle
+sichtbaren ICE und das Rig vor und nach den Kosten neu; auch Rez-Zustandskosten
+verwenden ihn. Beide Anschlüsse teilen denselben positiven DTO-Validator.
+Unbewiesene Runner-Sichtbarkeit und unterbrochene automatische Gewinne
+beenden die Quote mit einem ausdrücklichen unbekannten Ergebnis.
 
-Der native Gegenfall verwendet Seed `atlas-audit-visible-gates`, eine
-äußerste aktive Atlas und drei aktive Quandary 473 auf R&D. Der Runner
-installiert Lattice 629 regulär und besitzt 100 Credits vor dieser
-Installation, aber keinen Wallbreaker. `corp.defend_servers` bindet und
-wählt trotzdem die Runbeginn-Überlastung. Nach Engine-Ausführung bricht
-die Runner-KI alle drei verstärkten Code Gates und erreicht die erfolgreiche
-Zugriffsphase mit 82 Credits. Der ausdrücklich angebotene Pass erhält
-Atlas' nicht brechbare Runende-Subroutine und stoppt denselben Run.
-Beide vollständigen nativen Zweige bestehen Replay/StateHash.
-Die bisherigen Aktivierungs-/Ablehnungstests verändern dagegen hauptsächlich
-die Empfängerzahl; der breite positive Fall besitzt kein passendes
-unterscheidendes Runner-Rig.
+`corp.defend_servers` vergleicht die gebundenen Brettfakten durch die gemeinsame
+Schutzbewertung. Ein bekannt verschlechterter Stopp wird nicht für einen
+bloßen Stärkebonus aufgegeben. Bei gleicher Zugriffschance zählt der wirkliche
+Preisunterschied des gesamten Pfads. Unveränderte unbeteiligte Forts erzeugen
+keinen Zustandskostenverlust. Eine ungelöste künftige Rezverzweigung oder
+andere unvollständige veränderte Fakten werden nicht als null Kosten oder
+sicherer Stopp behandelt. Pass bleibt die echte bewertete Engineoption.
+Eine überlastete Quelle mit gültigem leerem Engine-Subroutinenpaket erhält
+keine gedruckte Runende-Subroutine aus der Katalogrolle zurück.
 
-Der Ursachen-Fix gehört in denselben Defense-Owner: Vollständige aktuelle
-Pass-/Zahlungsprojektionen aus dem Engine-Übergang übernehmen und den
-sichtbaren gesamten Restpfad mit und ohne Quellenabschaltung vergleichen.
-Gemeinsame Quellenkosten, zielgebundene Stärkeboni und bekannte Breakquoten
-bleiben an Quelle, Fort, Run, Option und StateVersion gebunden. Ein eigener
-Atlas-Chooser oder eine höhere Mindestzahl an Nachbar-ICE behebt die Ursache
-nicht. Neben diesem Gegenfall benötigt die Regression einen tatsächlich
-nützlichen Schub, andere Zahlenparameter und unvollständig bekannte Pfade
-ohne behauptete Schutzgarantie.
+`run-start-state-cost.native.test.ts` sichert den verlorenen unbrechbaren Wall
+bei drei Code Gates, einen wirklich nützlichen finanzierten Wall-Schub, eine
+schädliche Einziele-Übertragung und einen anderen deklarierten Bonus ab.
+Die Gegenzweige reichen bis zum Runstopp beziehungsweise erfolgreichen Zugriff
+und bestehen Replay/StateHash. Drift, Unknown, ein unbeteiligtes unbekanntes
+Fort, DTO und die Trennung von privaten Quotes, nummerierten Angeboten und
+öffentlichen Ereignissen sind ebenfalls geprüft. Die ursprünglichen Fälle
+ohne sichtbaren Breakpreisnutzen erwarten nun den fachlich korrekten Pass.
 
-### Offener Aufbaupfad für bedingtes Zugbeginn-Einkommen
+### Aufbaupfad für bedingtes Zugbeginn-Einkommen
 
-Rechenzeit zu vermieten 706 wird korrekt ausgeführt und ihre bereits
-angebotenen Zugbeginn-Gutschriften werden korrekt geordnet. Der Compiler
-in `card-spec-ai-hint-compiler.ts` übersetzt einen normalen
-`start_of_corp_turn`-Creditgewinn jedoch nur ohne Triggerbedingung in
-`start_of_turn_economy`. Der gemeinsame generierte Hint von 706 besitzt
-keine Einkommenseffekte und `strategyCovered: false`. Die deklarierte
-Planrolle `remote_asset_economy` allein erreicht daher keinen funktionalen
-Aufbau: `corp/economy/economy-signals.ts` beendet den Kampagnenaufbau ohne
-passendes Ertragsprofil.
+Der gemeinsame `corpStartCreditProfile` liest feste öffentliche
+Lifecycle-Creditgewinne aus neutralen mechanischen Feldern. Unbedingte und
+örtlich bedingte Summanden behalten ihre eigenen Beträge; unbekannte oder
+gemischte nicht geschlossene Wirkungen erhalten kein Teilprofil.
+`card-spec-ai-hint-compiler.ts` erzeugt für die örtliche historische Bedingung
+`conditional_start_of_turn_economy` mit Betrag und `incomeCondition`.
+Das normale generierte Hintartefakt und die gemeinsamen Aktionssemantikprofile
+tragen diese Fakten bis zum vorhandenen Economy-Owner.
 
-Der native Gegenfall beginnt mit regulär installierter ungerezzter 706 auf
-einem durch Data Wall 449 geschützten Remote, acht Korpcredits, zwei Aktionen
-und leerer HQ. Das Rezangebot ist vorhanden und finanzierbar; der
-Wirtschaftsowner erzeugt dennoch keine zugehörige Aufbaukampagne und wählt
-die Basis-Geldaktion. Die regulär bezahlte manuelle Rezfortsetzung erreicht
-nach einem echten Runnerzug ohne Run die tatsächliche Zweicredit-Gutschrift;
-auch diese Folge besteht Replay/StateHash. Der andere deklarative Aufrufer
-Börse am Südring 637 besitzt dagegen das normale generierte Einkommensprofil;
-seine eigene Viercredit-Rezschwelle bleibt ein getrennter Payback-Gegenfall.
-Der vorhandene KI-Kartentest beginnt erst mit aktiven Einkommensquellen und
-belegt somit die Reihenfolge, nicht Installation oder Rezvorbereitung.
+`game/view/corp-start-income-quote.ts` verwendet denselben Profilproduzenten
+und den tatsächlichen Runhistorienowner. Die Corp-private Quote bindet Quelle,
+Fort und StateVersion und nennt ausschließlich den historisch fälligen
+Basisbetrag vor Gewinnmodifikatoren. Runner-Views und nummerierte Angebote
+erhalten sie nicht. Fehlende oder veränderte Bindungen scheitern sichtbar.
+Sie prognostiziert keinen neuen Runnerzug und ist kein liquider Creditbestand.
 
-Der Ursachen-Fix führt die Bedingung samt Betrag und Quellenfort als
-typisiertes bedingtes Einkommensprofil in den bestehenden Compiler-/Semantik-
-und Economy-Aufbaupfad. Aktuell fällige Zahlungen verwenden Engine-Fakten;
-künftiger Ertrag bleibt eine begrenzte, nach Fortschutz und neuer Information
-erneut bewertete Investition. Die Bedingung darf nicht entfernt und der
-Betrag nicht als unbedingter oder sofort verfügbarer Gewinn modelliert werden.
-Native Nachweise beginnen in HQ und mit ungerezzter Quelle und unterscheiden
-örtlichen Erfolg, keinen Erfolg, Erfolg auf anderem Fort und die Zeit vor
-dem ersten Runnerzug. Ein grüner Reihenfolge-Resolver ersetzt sie nicht.
+Economy bewertet Installation und Rez als reguläre Aufbaukampagne über die
+vorhandene Fortschutz-/Payback-Bewertung. Die normale Dreizughorizont-Grenze,
+Setupkosten, Aktionsaufwand und fremde Finanzierungsreserven bleiben wirksam.
+Eine tatsächlich aktuelle Startposition kann ihren Engine-gebundenen ersten
+Basisbetrag getrennt von den späteren bedingten Zahlungen einsetzen; Mengen
+und Ertragswerte bleiben konsistent, auch wenn dieser erste Betrag null ist.
+Künftige Einnahmen bezahlen keine heutigen Setupkosten. Die Medium-Evidence
+in der CardSpec beschreibt diesen bedingten Aufbau, keine unbedingte Garantie.
 
-Ein zusätzlicher Testmangel betrifft den Trash-Zweig von
-`tests/maintenance-window/cycles-for-lease/engine.test.ts`: Er leert Root und
-setzt Archives/Zone manuell, lässt die kontinuierliche Installationsbindung
-aber bestehen. Der nächste Übergang scheitert deshalb an
-`corp_development_turn_record_invalid`. Der nativ geprüfte Vergleich über
-`game/state/zone-mutation.ts::removeFromAllZones` entfernt dieselbe Quelle
-vollständig; anschließend endet der echte Runnerzug ohne Gutschrift und mit
-gültigem Replay. Das ist eine zu erneuernde Fixture, kein Nachweis einer
-fehlerhaften Einkommensregel und kein Anlass für einen Engine-Fallback.
+`conditional-start-income.native.test.ts` beginnt bereits in HQ, prüft die
+wirkliche Installation, den Economy-Rez und die spätere native Gutschrift.
+Weitere Fälle unterscheiden die Zeit vor dem ersten Runnerzug, keinen Erfolg,
+örtlichen Erfolg und Erfolg anderswo. Historische Eligibility bleibt dabei
+von der nach neuem ICE-Aufbau bewerteten künftigen Investition getrennt.
+Unfinanzierter und ungeschützter Aufbau, andere Beträge im Compiler,
+Semantik, DTO, ungültige Quotes und Hidden-Info-Grenzen sind abgesichert.
+`corp-start-credit-profile.test.ts` prüft unabhängige und gemischte Summanden;
+`economy-asset-payback.test.ts` trennt aktuelle null/positive Starts vom
+begrenzten folgenden Ertrag. Der tatsächliche Zugbeginn wird weiterhin vom
+vorhandenen kostenlosen Reihenfolge-Resolver abgewickelt.
+
+Die Trash-Fixture von `cycles-for-lease/engine.test.ts` entfernt ihre Quelle
+über `removeFromAllZones` und erhält damit keinen verwaisten
+Installationsreceipt. Der echte nächste Zugabschluss zahlt der entfernten
+Quelle nichts aus und bleibt mit Replay/StateHash gültig.
