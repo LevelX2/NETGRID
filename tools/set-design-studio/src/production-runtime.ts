@@ -475,8 +475,10 @@ async function refreshProductionCode(
 
 export async function prepareProduction(
   input: AgentInput,
+  signal?: AbortSignal,
   sourceWait?: ProductionSourceWait,
 ): Promise<void> {
+  signal?.throwIfAborted();
   const basic = input.basicDesign!;
   const production = basic.production!;
   const root = rootOf(production);
@@ -599,9 +601,13 @@ export async function prepareProduction(
   if (production.stage === "implementation")
     await withProductionSource(
       production.sourceRepository,
-      () => refreshProductionCode(production),
+      () => {
+        signal?.throwIfAborted();
+        return refreshProductionCode(production);
+      },
       sourceWait,
     );
+  signal?.throwIfAborted();
   if (production.stage === "implementation") {
     const integration = sourceIntegrationContext(production);
     ensure(
