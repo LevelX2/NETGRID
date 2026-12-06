@@ -6841,6 +6841,8 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.traceBoostDecision !== undefined ||
+    payload.traceBoostOfferedSourceDefinitionId !== undefined ||
     payload.corpStartOrderSourceDefinitionIds !== undefined ||
     payload.runnerStartOrderOpened === true ||
     typeof payload.upgradeBuildStatus === "string" ||

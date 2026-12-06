@@ -6055,6 +6055,15 @@ export function choiceOptionPresentationLabel(
           credits: creditLabel(metadata.creditCost),
         });
       break;
+    case "trace_start_boost":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choiceKeepTraceSource");
+      if (cardTitle && typeof metadata?.amount === "number")
+        return actionPresentationText(locale, "choiceTraceBoost", {
+          card: cardTitle,
+          amount: metadata.amount,
+        });
+      break;
     case "trace_start_reaction":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceContinueTrace");
@@ -6514,6 +6523,8 @@ export function choicePromptPresentationLabel(
       );
     case "trace_base_link":
       return actionPresentationText(locale, "choicePromptTraceBaseLink");
+    case "trace_start_boost":
+      return actionPresentationText(locale, "choicePromptTraceStartBoost");
     case "trace_start_reaction":
       return actionPresentationText(locale, "choicePromptTraceStartReaction");
     case "trace_corp_payment":

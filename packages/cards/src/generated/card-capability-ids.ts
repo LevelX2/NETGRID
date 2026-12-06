@@ -937,4 +937,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1218, "encounter_strength_with_strain"],
   [1218, "subroutine_damage_net"],
   [1218, "subroutine_end_the_run"],
+  [726, "gain_two_credits"],
+  [726, "overload_trace_base_strength"],
 ];

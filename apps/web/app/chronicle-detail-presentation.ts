@@ -102,6 +102,66 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  const traceBoostDecision = s("traceBoostDecision");
+  const offeredBoost = d("traceBoostOfferedSourceDefinitionId");
+  if (traceBoostDecision || offeredBoost) {
+    const traceSource = name(d("traceBoostTraceSourceDefinitionId"));
+    if (!traceSource) throw Error("chronicle_trace_boost_trace_source_missing");
+    const parts: string[] = [];
+    const usedSource = d("traceBoostSourceDefinitionId");
+    if (traceBoostDecision) {
+      const boostSource = name(usedSource);
+      const amount = n("traceBoostAmount"),
+        before = n("traceBoostBaseBefore"),
+        after = n("traceBoostBaseAfter");
+      if (
+        !boostSource ||
+        amount === undefined ||
+        before === undefined ||
+        after === undefined ||
+        !["used", "declined"].includes(traceBoostDecision)
+      )
+        throw Error("chronicle_trace_boost_result_missing");
+      parts.push(
+        detail(
+          traceBoostDecision === "used"
+            ? "traceBoostUsed"
+            : "traceBoostDeclined",
+          {
+            subject,
+            source: boostSource,
+            target: traceSource,
+            amount,
+            before,
+            after,
+          },
+        ),
+      );
+    }
+    if (offeredBoost) {
+      const boostSource = name(offeredBoost),
+        amount = n("traceBoostOfferedAmount");
+      if (!boostSource || amount === undefined)
+        throw Error("chronicle_trace_boost_offer_missing");
+      parts.push(
+        detail("traceBoostOffered", {
+          source: boostSource,
+          target: traceSource,
+          amount,
+        }),
+      );
+    }
+    const cardId = usedSource ?? offeredBoost!;
+    return {
+      title: parts.join(" "),
+      category: "card",
+      visibility: "public",
+      groupLabel: t("group.card"),
+      cardDefinitionId: cardId,
+      cardTitle: name(cardId)!,
+      chips: [name(cardId)!, traceSource],
+    };
+  }
   if (action === "advance_card" && (n("basicAdvanceDiscount") ?? 0) > 0) {
     const sources = titles("basicAdvanceDiscountSourceDefinitionIds");
     if (!sources.length || n("basicAdvanceCreditCost") === undefined)

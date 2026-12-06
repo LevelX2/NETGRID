@@ -91,12 +91,16 @@ export function isBlindTraceProfile(
 }
 
 export function traceCorpBaseStrength(
-  trace: Pick<TraceState, "traceLimit" | "traceRulesProfile">,
+  trace: Pick<
+    TraceState,
+    "traceLimit" | "traceRulesProfile" | "baseStrengthBonus"
+  >,
 ): number {
-  return traceRulesDefinitionForTrace(trace).corpBaseStrengthMode ===
-    "printed_trace"
-    ? Math.max(0, Math.floor(trace.traceLimit))
-    : 0;
+  const printed =
+    traceRulesDefinitionForTrace(trace).corpBaseStrengthMode === "printed_trace"
+      ? Math.max(0, Math.floor(trace.traceLimit))
+      : 0;
+  return printed + (trace.baseStrengthBonus ?? 0);
 }
 
 export function traceComparisonIsSuccessful(

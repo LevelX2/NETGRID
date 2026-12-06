@@ -1,3 +1,4 @@
+import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
 import { traceStartFailureQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
 import { accessProgressForBreach } from "../access/access-progress";
@@ -109,8 +110,10 @@ export function buildPlayerViewProjection(
       : undefined;
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
-    const advancePlanQuote = side === "corp"
-      ? visibleCorpAdvancePlanQuote(state, server.id, legalActions) : undefined;
+    const advancePlanQuote =
+      side === "corp"
+        ? visibleCorpAdvancePlanQuote(state, server.id, legalActions)
+        : undefined;
     const ice = server.ice.map((id) => {
       const rezIceActions = rezIceActionsBySource.get(id) ?? [];
       const visibleIce = visibleCorpCard(state, id, side, "ice");
@@ -382,11 +385,12 @@ export function buildPlayerViewProjection(
                 ...encounteredIce,
                 ...(side === "corp"
                   ? {
-                      currentEncounterDefenseQuotes: visibleCorpEncounterDefenseQuotes(
-                        state,
-                        encounteredIce,
-                        legalActions,
-                      ),
+                      currentEncounterDefenseQuotes:
+                        visibleCorpEncounterDefenseQuotes(
+                          state,
+                          encounteredIce,
+                          legalActions,
+                        ),
                     }
                   : {}),
                 ...(encounteredIceRunQuote
@@ -500,10 +504,16 @@ export function buildPlayerViewProjection(
       ? visibleCurrentRunLockBidQuote(state, legalActions)
       : undefined;
   const startFailureQuote = traceStartFailureQuote(state, legalActions, side);
+  const startBoostQuote = visibleTraceStartBoostQuote(
+    state,
+    legalActions,
+    side,
+  );
   const visibleTrace = trace
     ? {
         traceId: trace.traceId,
         ...(startFailureQuote ? { startFailureQuote } : {}),
+        ...(startBoostQuote ? { startBoostQuote } : {}),
         ...(trace.sourceRunId !== undefined
           ? { sourceRunId: trace.sourceRunId }
           : {}),
@@ -524,6 +534,9 @@ export function buildPlayerViewProjection(
         profile: normalizeTraceRulesProfile(trace.traceRulesProfile),
         phase: trace.status,
         printedTrace: trace.traceLimit,
+        ...(trace.baseStrengthBonus !== undefined
+          ? { baseStrengthBonus: trace.baseStrengthBonus }
+          : {}),
         effectiveTraceLimit: Math.max(
           0,
           Math.floor(
