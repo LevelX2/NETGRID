@@ -9,9 +9,39 @@ import { createGame } from "../create-game";
 import {
   quoteHqArchivesShuffleDrawZoneTransition,
   quoteHqShuffleRedrawZoneTransition,
+  quoteCorpOperationDrawZoneTransition,
 } from "./corp-zone-transition-projection";
 
 describe("Corp composite zone transition projection", () => {
+  it.each([0, 2, 6])(
+    "keeps an ordinary draw count of %i independent of the first caller",
+    (amount) => {
+      const state = createGame({
+        seed: "ordinary-draw-parameters",
+        setupMode: "completed",
+      });
+      state.corp.rd = ids("rd", 10);
+      const action = legalAction(state.stateVersion, state.timingPoint);
+      const quote = quoteCorpOperationDrawZoneTransition(
+        state,
+        action,
+        action.source,
+        628,
+        amount,
+        "draw_cards",
+        state,
+      );
+      expect(quote).toMatchObject({
+        complete: true,
+        kind: "draw_cards",
+        grossDrawCount: amount,
+        postDrawDispositionCount: 0,
+        netHqDelta: amount - 1,
+        netRdConsumption: amount,
+        mandatoryGrossDrawCountAfter: 1,
+      });
+    },
+  );
   it("projects a Rescheduler refresh as hand- and deck-neutral", () => {
     const state = createGame({
       seed: "corp-zone-transition-rescheduler",

@@ -250,7 +250,9 @@ export function arbitrateCorpHandConversionBeforeDraw(
       consequenceFacts: {
         ...consequenceFacts,
         mandatoryBaseDrawCount:
+          drawProjection?.mandatoryBaseDrawCount ??
           input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
+        mandatoryGrossDrawCount: drawProjection?.mandatoryGrossDrawCount,
         safeDiscardCandidateCount: knownNonAgendaCleanupCandidates,
         terminalNeedBeforeMandatoryDraw:
           params.terminalNeedBeforeMandatoryDraw ?? false,

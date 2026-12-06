@@ -349,6 +349,17 @@ einschließlich wiederkehrender, kostenloser und zweckgebundener Zahlungen.
 Bedingte Vorbereitung und aktuelle Reaktion behalten getrennte Zeitgrenzen;
 der gewählte Choice-Preis erreicht auch die aktuelle Zugprojektion.
 
+Optionale Verhinderung vergleicht alle tatsächlich angebotenen Quellen und
+Verzicht anhand vollständiger aktueller Zahlungs-, Rig- und Pfadfakten sowie
+bekannter anschließender Ziehsteuern. Maximale Schutzmenge oder positive
+Ziehzahl mit Preis nur als Gleichstand genügt nicht. Quellenquotes leiten
+abhängige Kapazität und Unterstützung nach Zahlung neu ab. Preisableitung
+und Payloadtransfer lesen die gebundene Invocation ohne erneute Auswahl.
+Einfache gedruckte Ziehoperationen teilen den Engine-Zieh-/Zonenproduzenten
+mit den anderen Aufrufern. Der nächste Pflicht-Bruttobedarf vor Rückführung
+bleibt bis zur gemeinsamen KI-Zulassung vom Basiswert und Nettoverbrauch
+getrennt; eine Spezialquote belegt den normalen Aufrufpfad noch nicht.
+
 Vor einem neuen Ablauf sind Auslöser, Zustandsnachweis, Kostenquote, Zielprüfung,
 Zustandsänderung und öffentliche Ergebnisprojektion den vorhandenen Ownern
 zuzuordnen. Ein neues Timing darf einen eigenen Ablauf benötigen; bereits
