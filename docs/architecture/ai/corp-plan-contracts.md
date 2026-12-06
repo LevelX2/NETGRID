@@ -5239,6 +5239,65 @@ Spender. Ein kleinerer Creditbetrag erklärt diese Zustandskosten nicht für fre
 Die spätere Nutzung des derezzten ICE und ein späterer erfolgreicher Run bleiben
 unbekannt; der Current Step endet an einer frischen Engine-Fortsetzungsgrenze.
 
+#### Offener Installationspfad für sortengebundene Rezrabatte
+
+Die lokale Rabattvorbereitung der Kalibrierstation 672 beginnt erst bei einer
+installierten Quelle. Der Hintcompiler erhält den deklarativen Modifier als
+`rez_discount`, `scope: ice`, `timing: persistent` und bedingte Quellen-Sorte.
+`corpDefensiveUpgradePlacement` erkennt als Rezsupport für einen produktiven
+Installationsplan dagegen nur das andere Profil `scope: fort`,
+`timing: during_run`, `target: ice.corp_rez_discount`. Eine positive gemeinsame
+Placement-Bewertung allein überwindet diese Owner-Zuordnung nicht.
+
+Ein nativer Gegenfall verwendet die Kalibrierstations-Fixture mit zwölf
+Korpcredits und drei Aktionen, den angebotenen HQ-Installationskopf und den
+vollständigen aktuellen Semantikprofilen. Der Installationskopf erhält keine
+Defense-Placement-Route. Nach tatsächlicher manueller Installation erzeugt
+`corpFortSupportRezPreparationSignals` für dieselbe Quelle die produktive
+`local_ice_rez_discount`-Vorbereitung mit Wert 140. Das belegt die fehlende
+funktionale Vorbereitung aus HQ; es behauptet weder ein allgemeines
+Nichtausspielen noch, dass eine andere gewählte Geldaktion falsch wäre.
+
+Die Korrektur gehört in die gemeinsame bedingte Installations-/Rezprojektion
+und den bestehenden Defense-Owner: echte Installationskosten, Quellen-Rez,
+Sortenoptionen, örtliche noch unbezahlte Empfänger und Reserven gemeinsam
+binden. Ein zusätzlicher Kartenname oder pauschaler Installationsbonus schließt
+die Lücke nicht. Der native Nachweis muss vor der Installation beginnen und
+bis zu Sortenwahl und tatsächlicher ICE-Zahlung reichen, einschließlich eines
+begründeten Verzichts ohne passenden oder finanzierbaren Empfänger.
+
+#### Offene Bewertung des Spenderverlusts bei einem Rezrabatt
+
+Helix R-4 671 verwendet generische aktivierte Creditgewinne, Wartung und den
+gemeinsamen optionalen Derezrabatt im ICE-Zahlungsreceipt. Die Engine bindet
+und vollzieht den Quellen- und Spenderzustand korrekt. Die aktuelle
+Defense-Sortierung `compareExactIceRezRoutes` vergleicht jedoch vor allem den
+Schutz des Rezzielforts und den Preis. Bei sonst gleichen Derezrouten endet
+sie an der technischen Action-ID, ohne den unterschiedlichen Schutzverlust
+der Spenderforts zu bewerten. Der Vorzug einer bezahlbaren gewöhnlichen
+Geldroute löst diesen Vergleich zwischen zwei Spendern nicht.
+
+Der native Gegenfall erweitert `fortFixture([], 670, [638])` um eine aktive
+Helix und eine offene Agenda 638 im Remote sowie zwei getrennte gerezzte ICE
+491: eines als einzigen Remoteschutz, eines in Archives. Beide legalen
+HQ-Rezrouten kosten drei Credits; nur diese drei Credits sind verfügbar.
+Der gebundene Defense-Kopf wählt bei entsprechend geordneten Instanz-IDs das
+Remote-ICE als Spender. Nach tatsächlicher Zahlung fällt dessen bekannte
+Schutzbewertung von Zugriffswahrscheinlichkeit 0/1 auf 1/1; es bleiben null
+Korpcredits. Die ebenfalls nativ ausgeführte Archives-Alternative rezzt
+dasselbe HQ-ICE zum selben Preis und erhält den Remoteschutz bei 0/1.
+Beide Transaktionen sind gültig und replaygleich. Der Befund betrifft die
+Opportunitätsbewertung, nicht die Legalität oder Rabatthöhe.
+
+Die gemeinsame Engine-Nachherprojektion muss die betroffenen Forts und die
+Quellenabschaltung vollständig erhalten. Defense bewertet daraus den
+Spenderverlust mit seiner vorhandenen globalen Schutz- und Reservebewertung,
+bevor technische Gleichstände aufgelöst werden. Ein zukünftiger Runner-Run
+wird dabei weiterhin nicht als sicher behauptet. Regressionen benötigen zwei
+gleich teure Spender, einen belegten Schutzverlust, die schutzerhaltende
+Alternative und vertauschte technische IDs; der tatsächlich gewählte
+Plan-/Step-/Routenkopf muss bis zur Zahlung verfolgt werden.
+
 `maintenanceIncomeRepairQuote` v2 ist ein seitengenerischer aktueller Enginebeleg
 für Preis und wiederhergestellte unbedingte Aktions-Einkommensfunktion. Er trennt
 die tatsächliche Aktionsquelle vom installierten Reparaturziel. Neben normaler
