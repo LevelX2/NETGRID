@@ -164,7 +164,21 @@ export function pureEndRunEncounterPayment(
       ice,
       gain,
       1,
-    ).find((card) => card.instanceId === breaker.instanceId)!;
+    ).find((card) => card.instanceId === breaker.instanceId);
+    const boundaryStrength = boundary?.strength;
+    if (
+      typeof boundaryStrength !== "number" ||
+      !Number.isSafeInteger(boundaryStrength)
+    )
+      throw new Error("Invalid public breaker encounter-boundary strength.", {
+        cause: {
+          code: "invalid_projected_encounter_boundary_strength",
+          owner: "ai.runner.convert_run_window",
+          actionId: action.actionId,
+          cardInstanceId: breaker.instanceId,
+          projectedStrength: boundaryStrength,
+        },
+      });
     const pumped = runnerRigAfterEncounter([breaker], {
       [breaker.instanceId]: breaker.strength + gain,
     })[0]!;
@@ -174,7 +188,7 @@ export function pureEndRunEncounterPayment(
       new Set(),
       rig.map((card) =>
         card.instanceId === breaker.instanceId
-          ? { ...pumped, strengthAfterEncounter: boundary.strength }
+          ? { ...pumped, strengthAfterEncounter: boundaryStrength }
           : card,
       ),
     );
