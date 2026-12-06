@@ -44,6 +44,7 @@ export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
   "pay_1_return_to_grip",
   "pay_credit",
   "redirect",
+  "recover",
   "resume_from_rezzed_ice_back",
   "reveal_next",
   "rez",
@@ -105,7 +106,7 @@ export function choiceOptionServerForEngineKey(
 
 export type OfferedChoiceOption = Omit<
   VisibleChoiceOption,
-  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote" | "subroutineModeQuote"
+  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote" | "corpIceInstallQuote" | "subroutineModeQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;
@@ -133,6 +134,8 @@ export type OfferedLegalAction = Omit<
   | "actionId"
   | "choiceRequirements"
   | "corpScoreRecoveryQuote"
+  | "runEncounterProjectionQuote"
+  | "runnerActivatedDrawQuote"
   | "runnerMaintenanceHandRepairQuote"
   | "runnerEncounterIceStrengthQuote"
   | "runnerProgramSwapQuote"

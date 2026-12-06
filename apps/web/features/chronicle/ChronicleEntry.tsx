@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
+import { useContext, type ReactNode } from "react";
 
 import {
   type ChronicleCategory,
@@ -19,6 +20,7 @@ import {
   type ChronicleItem,
 } from "../../app/chronicle";
 import { TurnActionBadge } from "../actions/TurnActionBadge";
+import { CreditText } from "../credits/CreditAmount";
 import {
   visibleCardFromCatalogDetail,
   type DisplayVisibleCard,
@@ -28,6 +30,7 @@ import {
   type ChronicleDetailMode,
 } from "../settings/settings-model";
 import { ChronicleCardTrigger } from "./ChronicleCardTrigger";
+import { ChronicleCardDetailContext } from "./chronicle-card-detail-context";
 import {
   chronicleCardTextSegments,
   type ChronicleCardTextReference,
@@ -53,6 +56,7 @@ export function ChronicleEntry({
   detailMode,
   groupKind,
   onFocusCard,
+  details,
 }: {
   item: ChronicleItem;
   card: ChronicleEntryCard | null;
@@ -61,8 +65,10 @@ export function ChronicleEntry({
   detailMode: ChronicleDetailMode;
   groupKind: ChronicleGroupKind;
   onFocusCard(card: DisplayVisibleCard): void;
+  details?: ReactNode;
 }) {
   const t = useTranslations("Chronicle.entry");
+  const cardDetailRequests = useContext(ChronicleCardDetailContext);
   const titleContainsCard = Boolean(
     item.cardTitle && item.title.includes(item.cardTitle),
   );
@@ -120,7 +126,7 @@ export function ChronicleEntry({
             </span>
           ) : null}
         </div>
-        {showSupportingText && item.description ? (
+        {(showSupportingText || details) && item.description ? (
           <p className="chronicleDescription">
             <ChronicleText
               text={item.description}
@@ -134,7 +140,9 @@ export function ChronicleEntry({
         {showChips && item.chips.length > 0 ? (
           <div className="chronicleChips">
             {item.chips.map((chip) => (
-              <span key={chip}>{chip}</span>
+              <span key={chip}>
+                <CreditText text={chip} />
+              </span>
             ))}
           </div>
         ) : null}
@@ -142,9 +150,14 @@ export function ChronicleEntry({
           <ChronicleCardTrigger
             className="chronicleCardLine"
             card={card}
+            {...(primaryDefinitionId !== undefined
+              ? { cardDefinitionId: primaryDefinitionId }
+              : {})}
             item={item}
             displayMode={displayMode}
-            disabled={!previewCard}
+            disabled={
+              !previewCard && !(primaryDefinitionId && cardDetailRequests)
+            }
             title={item.cardTitle}
             onClick={() => previewCard && onFocusCard(previewCard)}
           >
@@ -153,9 +166,16 @@ export function ChronicleEntry({
         ) : null}
         {showRuleText && item.cardText ? (
           <p className="chronicleEffect">
-            {t("effect", { text: item.cardText })}
+            <ChronicleText
+              text={t("effect", { text: item.cardText })}
+              itemId={`${item.id}-effect`}
+              cardReferences={references}
+              displayMode={displayMode}
+              onFocusCard={onFocusCard}
+            />
           </p>
         ) : null}
+        {details}
       </div>
     </article>
   );
@@ -174,11 +194,12 @@ function ChronicleText({
   displayMode: CardDisplayMode;
   onFocusCard(card: DisplayVisibleCard): void;
 }) {
+  const cardDetailRequests = useContext(ChronicleCardDetailContext);
   return (
     <>
       {chronicleCardTextSegments(text, cardReferences).map((segment, index) => {
         const reference = segment.reference;
-        if (!reference) return segment.text;
+        if (!reference) return <CreditText key={index} text={segment.text} />;
         const previewCard = reference.card
           ? visibleCardFromCatalogDetail(reference.card)
           : null;
@@ -187,12 +208,13 @@ function ChronicleText({
             key={index}
             className={`chronicleCardName ${previewCard ? "hasDetail" : ""}`}
             card={reference.card}
+            cardDefinitionId={reference.cardDefinitionId}
             item={{
               id: `${itemId}-reference-${index}`,
               cardDetailLines: reference.cardDetailLines,
             }}
             displayMode={displayMode}
-            disabled={!previewCard}
+            disabled={!previewCard && !cardDetailRequests}
             title={reference.title}
             onClick={() => previewCard && onFocusCard(previewCard)}
           >

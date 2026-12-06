@@ -8,6 +8,38 @@ import { describe, expect, it } from "vitest";
 import { assessRunnerAccessTrashImpactFromPlanningCard } from "./runner-access-trash-impact";
 
 describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
+  it.each([
+    { credits: 5, cost: 3, parent: 0, expected: "trash" },
+    { credits: 4, cost: 3, parent: 0, expected: "decline" },
+    { credits: 5, cost: 3, parent: 5, expected: "decline" },
+    { credits: 18, cost: 3, parent: 0, expected: "trash" },
+    { credits: 8, cost: 6, parent: 0, expected: "decline" },
+    { credits: 2, cost: 3, parent: 0, expected: "decline" },
+  ])(
+    "values generic recurring income against real liquidity: $credits credits, $cost cost, $parent bound",
+    ({ credits, cost, parent, expected }) => {
+      const source = lookupPlanningCard(706);
+      const definitionId = syntheticCardDefinitionId(
+        "human-1bb4-recurring-income",
+      );
+      const result = assessRunnerAccessTrashImpactFromPlanningCard({
+        planningCard: { ...source, cardDefinitionId: definitionId },
+        accessed: { known: true, definitionId, rezzed: true },
+        runnerCredits: credits,
+        trashCost: cost,
+        economyReserve: 24,
+        minimumCreditFloor: 2,
+        parentReservedCredits: parent,
+      });
+      expect(result).toMatchObject({
+        recommendation: expected,
+        economyReserve: 2,
+        requiredReserve: Math.max(2, parent),
+      });
+      expect(result!.impactClasses).toContain("recurring_economy");
+    },
+  );
+
   it("values profitable repeatable action income without binding its trash to an unbuilt ten-credit economy", () => {
     const impact = assessRunnerAccessTrashImpactFromPlanningCard({
       planningCard: lookupPlanningCard(671),
@@ -322,7 +354,10 @@ describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
       economyReserve: 4,
     });
 
-    expect(impact).toMatchObject({ recommendation: "trash", opportunityCost: 360 });
+    expect(impact).toMatchObject({
+      recommendation: "trash",
+      opportunityCost: 360,
+    });
     expect(impact?.impactClasses).not.toContain("damage_or_tags");
   });
 

@@ -1102,12 +1102,21 @@ export function createCardRuntimeResolvers(
     state: GameState,
     summary: RunnerDrawSummary,
   ): Record<string, string | number | boolean> {
+    if (summary.crashEverettChoiceOpened && !summary.crashEverettSourceCardId)
+      throw Error("runner_draw_replacement_source_missing");
     if (summary.drawnCount <= 0) return {};
     return {
       drawnCount: summary.drawnCount,
       ...(summary.crashEverettChoiceOpened && summary.crashEverettSourceCardId
         ? {
-            drawReplacementSourceTitle: "Crash Everett, Inventive Fixer",
+            drawReplacementSourceDefinitionId: deps.definitionFor(
+              state,
+              summary.crashEverettSourceCardId!,
+            ).id,
+            drawReplacementSourceTitle: deps.definitionFor(
+              state,
+              summary.crashEverettSourceCardId!,
+            ).title,
             drawReplacementExtraDrawn: 1,
             crashEverettChoiceOpened: true,
           }

@@ -205,13 +205,31 @@ export type RunnerRunAccessCommitmentSignal = {
 };
 
 export type RunnerRunWindowSignal = {
+  rdReorderChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceId: string;
+    sourceDefinitionId: number;
+    selectedOptionIds: string[];
+  };
+  runStartExposureChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceId: string;
+    sourceAbilityId: number;
+    creditCost: number;
+    reserve: number;
+    selectedOptionIds: string[];
+  };
   maintenancePreventionChoice?: {
     actionId: string;
     choiceId: string;
     stateVersion: number;
     optionId: string;
-    sourceId: string;
-    sourceIndex: number;
+    sourceId?: string;
+    sourceIndex?: number;
     creditCost: number;
     poolCreditCost: number;
     entersMaintenance: boolean;

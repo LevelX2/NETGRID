@@ -22,6 +22,7 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
@@ -88,16 +89,16 @@ it.each(["de", "en", "fr"] as const)(
         const events = getPlayerView(state, side).publicEvents;
         const opened =
           mode === "ordered"
-            ? formatChronicleEvent(
+            ? formatChronicleEffectItems(
                 getPlayerView(ordering, side).publicEvents.at(-1)!,
                 side,
+                presentations,
+                translate,
                 {
-                  cardPresentationsById: presentations,
-                  translate,
                   turnSide: "corp",
                   omitTurnActorPrefix: true,
                 },
-              )
+              ).find((item) => item.id.endsWith(":turn-start-order"))
             : undefined;
         if (opened) {
           expect(opened.title).toContain(presentations[CARD]!.title);
@@ -121,10 +122,10 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = html.replace(/<[^>]*>/g, "");
+        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
         expect(text).toContain(installation.title);
         for (const effect of effects) expect(text).toContain(effect.title);
-        if (opened) expect(text).toContain(opened.title);
+        if (opened) expect(text).not.toContain(opened.title);
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
         );

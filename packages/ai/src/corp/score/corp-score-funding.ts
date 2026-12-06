@@ -12,6 +12,30 @@ export function corpScoreFundingMilestone(
   signal: CorpScoreProjectSignal,
   observedCredits: number,
 ): CorpScoreFundingMilestone | undefined {
+  if (signal.safekeeping && signal.phase === "install_agenda") return undefined;
+  if (signal.safekeeping && signal.phase === "hold_safekept_agenda") {
+    const later = signal.safekeeping.futureScoreCredits;
+    if (later === undefined || !Number.isSafeInteger(later) || later < 0)
+      return undefined;
+    const targetCredits =
+      later +
+      signal.safekeeping.minimumProtectionCredits +
+      signal.safekeeping.protectionReserve.creditBreakdown.reduce(
+        (sum, item) => sum + item.credits,
+        0,
+      );
+    return {
+      kind: "score_credit_milestone",
+      basis: { kind: "score_conversion_floor" },
+      targetCredits,
+      observedCredits,
+      remainingGap: Math.max(0, targetCredits - observedCredits),
+      priorityClass: "P4",
+      hardness: "soft",
+      deadline: "multi_turn",
+      releaseCondition: "parent_invalidated_or_higher_priority_preemption",
+    };
+  }
   if (
     !Number.isSafeInteger(observedCredits) ||
     observedCredits < 0 ||

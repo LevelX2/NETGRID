@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of your turn, gain 2 credits if no run on this fort was successful during the previous Runner turn. Gain nothing before the first Runner turn.",
+    flavorText: "The uninterrupted minutes had found a buyer.",
     localizations: {
       de: {
         title: "Rechenzeit zu vermieten",
         rulesText:
           "Zu Beginn deines Zugs erhältst du 2 Credits, falls im vorherigen Runnerzug kein Run auf dieses Fort erfolgreich war. Vor dem ersten Runnerzug erhältst du nichts.",
+        flavorText: "Ungestörte Minuten hatten einen Käufer gefunden.",
       },
     },
   },
@@ -49,6 +51,7 @@ export const cardSpec = {
     lifecycle: {
       start_of_corp_turn: [
         {
+          simultaneousResolution: { kind: "order_independent_between_copies" },
           condition: { kind: "source_fort_no_successful_run_last_runner_turn" },
           effects: [
             {
@@ -64,7 +67,18 @@ export const cardSpec = {
   },
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",
-    card: [{ kind: "plan_role", role: "remote_asset_economy" }],
+    card: [
+      { kind: "plan_role", role: "remote_asset_economy" },
+      {
+        kind: "strategy_support",
+        strategyKey: "corp.asset_economy",
+        role: "engine_anchor",
+        roleDetail: "installed_economy_engine",
+        confidence: "medium",
+        rationale:
+          "Conditional own-turn income on a protected fort. Economy prices installation and rez as a bounded investment; future payouts never fund current setup.",
+      },
+    ],
     capabilities: [],
   },
   printings: [

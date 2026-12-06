@@ -14,7 +14,7 @@ Die einmaligen Autorenquellen liegen unter
 Integrationsstand wird im generierten
 [CardSpec-Importindex](../../../packages/cards/src/generated/card-spec-import-index.ts)
 geführt. Dazu gehören
-Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
+Modulwechsel 653, Waran 654, Schichtwall 655, Auf Abruf 656 und
 Reservestation 657. Lattice 629 und
 Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
@@ -334,7 +334,7 @@ Der Payloadresolver bewertet nicht erneut.
 
 `tests/maintenance-window/calibration-station/` prüft Werte, Rez-Auswahl,
 öffentliche Einstellung, erneuten Rez, Bewegung, Wartung, Neuinstallation,
-Kopien, Sorten-/Fort-/Aktivitätsgrenzen, Nullkosten, Arbeitsauftrag, Olivia,
+Kopien, Sorten-/Fort-/Aktivitätsgrenzen, Nullkosten, Einmal einschalten, bitte, Olivia,
 alternative ICE-Rezsorten, HQ-/Archiv- und Runfortsetzungen, native KI und Replay.
 Die alte Schutzwirkung ist keine Produktdefinition mehr; allgemeine
 Encounter-Regressionen verwenden eine testlokale deklarative Fixture.
@@ -354,7 +354,7 @@ nicht eingeführt.
 
 Der Abgleich vom 01.12.2026 umfasst die zehn Wartungsfenster-ICE und die
 106 Original-ICE aus Originalset, Proteus und Classic. Die bestehenden
-Grundtypen passen: Boreas, Verbundwall und Schichtwall sind Walls; Sibyl,
+Grundtypen passen: Boreas, Bastion und Schichtwall sind Walls; Sibyl,
 Charon und Iris sind Code Gates; Mungo, Waran, Argus und Tausendfüßler sind
 Sentries. Tausendfüßler trägt mit seiner unmittelbaren Programmzerstörung
 bereits passend den Zusatz Killer. Selbstverstärkung bei Boreas, Schichtwall
@@ -487,10 +487,10 @@ Hinweise. Die Hintprojektion beschreibt bedingten dynamischen Rez-Druck;
 eine neue strategische KI-Planung oder Balancepartien sind damit nicht belegt.
 Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
-Polymorph (686, Printing `maintenance_window_mw-r32`) ist ein nicht
+Narkose (686, Printing `maintenance_window_mw-r32`) ist ein nicht
 einzigartiges Uncommon-Programm für drei Installationscredits und einen MU.
 Der bestehende Post-Pass-Derez-Vertrag unterstützt neben Selbsttrash die
-Kostenkombination aus Credits und eigener Überlastung. Polymorph bezahlt zwei
+Kostenkombination aus Credits und eigener Überlastung. Narkose bezahlt zwei
 Credits und eigene Überlastung, derezzt genau das gerade passierte gerezzte ICE
 und erhält den Run. Das unmittelbare Fenster benötigt mindestens eine
 tatsächlich gebrochene Subroutine und den vollständigen Bruch derselben
@@ -505,7 +505,7 @@ generierte Hintprojektion. Neue strategische KI-Entscheidungen sind damit
 nicht belegt. Die originale Illustration und beide vollständigen
 Kartenbilder sind veröffentlicht.
 
-Indexmanipulation / Index Tampering (685, Printing `maintenance_window_mw-r31`)
+In dieser Reihenfolge / In This Order (685, Printing `maintenance_window_mw-r31`)
 ist ein Common-Prep (Runner-Aktion) für zwei Credits und eine normale Spielaktion samt
 F&E-Run. Der generische Make-Run-Vertrag
 `successfulRunRdTopReorderCount` bindet eine einmalige private Neuordnung
@@ -524,7 +524,7 @@ Die Szenarien unter `tests/maintenance-window/index-tampering/` prüfen
 Kosten, Wirkung, Grenzen, Informationsschutz, Replay und native KI-Bindung.
 Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
-Systempflege / System Housekeeping (684, Printing `maintenance_window_mw-c32`)
+Einmal durchwischen / A Clean Sweep (684, Printing `maintenance_window_mw-c32`)
 ist eine Common-Operation für einen Credit und eine normale Spielaktion.
 Die LegalAction bindet exklusiv entweder lokale Virusentfernung mit einem
 anschließenden Draw oder drei Draws mit verpflichtendem verdecktem Unterlegen
@@ -548,7 +548,7 @@ Die Szenarien unter `tests/maintenance-window/system-housekeeping/` prüfen
 Wirkung, Kosten, Grenzen, Sichtbarkeit, Replay und native Planbindungen.
 Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
-Schichtplaner / Shift Planner (683, Printing `maintenance_window_mw-c31`)
+Tessa Ried, Disposition / Tessa Ried, Dispatch (683, Printing `maintenance_window_mw-c31`)
 ist ein nicht einzigartiger Node mit Rez 1 und Trash 3. Seine wiederholbare
 Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs. Die Korp sieht
 automatisch die obersten vier F&E-Karten an, bei kleinerem Deck alle noch
@@ -570,7 +570,7 @@ getrennte zusätzliche Wirkungen.
 Engine-, CardSpec- und nativen KI-Szenarien. Die originale Illustration und
 beide vollständigen Kartenbilder sind veröffentlicht.
 
-Verbundausbau installiert nach der Wertung optional höchstens zwei HQ-ICE auf
+An allen Fronten installiert nach der Wertung optional höchstens zwei HQ-ICE auf
 verschiedenen Forts. Jede Installation zahlt den normalen aktuellen Preis
 ohne zusätzliche Aktion. Ein nach der Wertung leeres Fort wird nicht mehr
 angeboten. Der Defense-Owner verteilt die ICE anhand aktueller eigener
@@ -578,7 +578,7 @@ Agendaexposition und bindet die tatsächliche private Option samt Zahlung an
 Plan, Step, Route und aktuellen Zustand. Die spätere Rezentscheidung bleibt
 eine neue Beobachtungsgrenze.
 
-Pufferkern lädt bei der normalen Installation drei endliche Breakercredits
+Aster B-3 lädt bei der normalen Installation drei endliche Breakercredits
 und liefert einen MU. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
 leere Hardware und ihr MU bleiben installiert. Die kostenlose Zahlungsanweisung
 „Vorrat aufbewahren“ schließt eine endliche installierte Runner-Breakerquelle
@@ -629,10 +629,10 @@ Zwei Temple Microcode Outlet aus dem Originalset finden fehlende Programme;
 Ariadnes Faden ergänzt die Suche nach Hilfsprogrammen. Kavitation erzeugt
 Verschleiß nach vollständigem Brechen, Dr. Keens Diagnose verstärkt Breaker
 gegen verschlissenes ICE. Zwei Kestrel M-2 und zwei Pufferkerne tragen den Speicher.
-Alles auf einmal liefert zentrale Mehrfachzugriffe; normale Wartung mit
-Boxenteam und Für den nächsten Ausfall löst Wieder am Netz aus. Bis es raucht
+Panorama 2.0 liefert zentrale Mehrfachzugriffe; normale Wartung mit
+Boxenteam und Koffer für alle Fälle löst Wieder am Netz aus. Bis es raucht
 nutzt Überlastung während seines Runs, etwa durch Brechstange. Die vor dem
-Run bezahlte Überlastung von Alles auf einmal erfüllt diese Bedingung nicht.
+Run bezahlte Überlastung von Panorama 2.0 erfüllt diese Bedingung nicht.
 Das lag hier noch (719, MW-R49) ist dreimal enthalten.
 
 „Geplanter Verschleiß“ hat 15 ICE und 20 Agendapunkte auf neun Agenden.
@@ -640,9 +640,9 @@ Betrieb auf Verschleiß ergänzt verschlissenes ICE um Runende-Subroutinen;
 Maultiers sofortiger Verschleiß zählt schon in derselben Begegnung,
 Spundwands verzögerter Verschleiß erst danach. Lastregler und Mara Voss
 ermöglichen gezielte Reparaturen. Beim Entfernen des letzten Markers entfällt
-der bedingte Agenda-Beitrag. Sanduhr, Atlas, Hinterausgang und Vorrangrelais
+der bedingte Agenda-Beitrag. Sanduhr, Atlas, Hinterausgang und Helix R-4
 verbinden Überlastung mit Wir nennen das Effizienz und Generalüberholung.
-Sicherheit zahlt sich aus, Rechenzeit zu vermieten und Vorrangrelais tragen
+Sicherheit zahlt sich aus, Rechenzeit zu vermieten und Helix R-4 tragen
 die Wirtschaft schon vor der ersten Agenda. Unabhängige Runstopper erhalten
 die Abwehr während einer Überlastung.
 
@@ -716,7 +716,7 @@ Neuberechnung, Zahlungsrevalidierung, Hidden Information und Replay. Die KI
 verwendet die vorhandenen Schutzrollen und die aktuellen Engine-LegalActions.
 Die generischen Wartungs-/Zugriffsschutztests verwenden dafür eine isolierte
 Testdefinition; sie setzen keine Wartungsfähigkeit der echten Sicherheitszone
-voraus. Die Überholungs-Szenarien verwenden mit Vorrangrelais eine reguläre
+voraus. Die Überholungs-Szenarien verwenden mit Helix R-4 eine reguläre
 Karte mit gedruckter Wartung statt der abgelösten Flutschott-Fassung.
 
 Importindex, Capability-Identitäten und KI-Hints entstehen mit den bestehenden
@@ -745,7 +745,7 @@ eine breite braun-gold gemusterte Außenplatte mit kleinerem hellem Textfenster,
 innerer Doppelkante und erhöhtem Ansatz oben rechts. Das Muster umschließt
 den Text; die Lesefläche bleibt ruhig und opak. Text umfließt Punkte-, Stärke-
 und Trashanzeigen. Wiederholte gemeinsame Wartungs- und Reparaturregeln sind bei
-Vorrangrelais, Nachtschwalbe und Boxenteam redaktionell gekürzt, ohne ihre
+Helix R-4, Nachtschwalbe und Boxenteam redaktionell gekürzt, ohne ihre
 besondere Mechanik zu ändern. Der Renderer erhält den vollständigen
 kanonischen Regeltext und setzt daraus die Symbole.
 
@@ -771,7 +771,7 @@ Das gilt auch für eine bekannte, noch deaktivierte Empfängerfunktion ohne
 aktuell gebundene Aktivierungsroute. Unbekannte Funktionsfamilien bleiben
 inhaltlich unbekannt und werden dadurch nicht als nützlich angenommen.
 
-Anlaufreserve / Startup Reserve (656, unverändertes Printing
+Auf Abruf / On Standby (656, unverändertes Printing
 `maintenance_window_mw-c01`) verwendet die Studioquelle
 `studio:card:mw-c01:ea6ea03bb9dcde9fed2088533b30724cdb58979f2b09f8b413760f55bd05878b`.
 Die Common-4/2-Agenda lädt ausschließlich bei eigener Wertung fünf endliche

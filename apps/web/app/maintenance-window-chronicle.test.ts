@@ -212,16 +212,16 @@ describe("Maintenance Window ability chronicle", () => {
     },
   );
 
-  it("reproduces Priority Relay's real two-credit action as one concrete, perspective-aware line", () => {
+  it("reproduces Helix R-4's real two-credit action as one concrete, perspective-aware line", () => {
     const state = fortFixture().corpMainState;
     const source = putCorpRootInRemote(state, 671);
     Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
     const { event } = execute(state, "corp", source);
     const original = structuredClone(event);
     for (const [locale, title] of [
-      ["de", "Du: Vorrangrelais genutzt: 2 Credits erhalten."],
-      ["en", "You: used Priority Relay: gained 2 credits."],
-      ["fr", "Vous : utilisation de Priority Relay : 2 crédits reçus."],
+      ["de", "Du: Helix R-4 genutzt: 2 Credits erhalten."],
+      ["en", "You: used Helix R-4: gained 2 credits."],
+      ["fr", "Vous : utilisation de Helix R-4 : 2 crédits reçus."],
     ] as const) {
       const ctx = context(locale);
       const item = formatChronicleEvent(event, "corp", ctx);
@@ -375,8 +375,9 @@ describe("Maintenance Window ability chronicle", () => {
     assertReplay(before, after);
     expect(event.publicPayload.iceStrengthBonusApplied).toBe(-3);
     expect(event.publicPayload.targetCardDefinitionId).toBe(635);
+    expect(after.runner.heap).toContain(fixture.ids[0]);
     expect(formatChronicleEvent(event, "runner", context("de")).title).toBe(
-      "Du: mit Bruchlinie die Stärke von Verbundwall für diese Begegnung um 3 gesenkt.",
+      "Du: mit Bruchlinie die Stärke von Bastion für diese Begegnung um 3 gesenkt. Bruchlinie wurde getrasht.",
     );
   });
 
@@ -427,8 +428,10 @@ describe("Maintenance Window ability chronicle", () => {
       expect(opened.title).toBe(
         definitionId === 674
           ? "Du: Aktentresor genutzt."
-          : "Du: Kaltarchiv genutzt.",
+          : "Mit Kaltarchiv eine offene Nichtagenda aus dem Archiv zum Unterlegen unter F&E auswählen.",
       );
+      if (definitionId === 675)
+        expect(activated.state.corp.archives).toEqual(state.corp.archives);
       const choice = activated.state.pendingChoice;
       if (!choice) throw new Error("Actual Corp card choice missing");
       const action = getLegalActions(activated.state, "corp").find(
@@ -450,8 +453,18 @@ describe("Maintenance Window ability chronicle", () => {
       expect(formatChronicleEvent(completed, "corp", context("de")).title).toBe(
         definitionId === 674
           ? "Du: mit Aktentresor 1 Karte aus HQ abgeworfen."
-          : "Du: mit Kaltarchiv 1 offene Karte aus dem Archiv unter F&E gelegt.",
+          : `Du: mit Kaltarchiv ${context("de").cardPresentationsById[28]!.title} offen aus dem Archiv unter F&E gelegt.`,
       );
+      if (definitionId === 675) {
+        expect(result.state.corp.archives).toHaveLength(
+          state.corp.archives.length - 1,
+        );
+        expect(result.state.corp.rd.at(-1)).toBe(
+          state.corp.archives.find(
+            (id) => state.cardInstances[id]!.definitionId === 28,
+          ),
+        );
+      }
       for (const locale of ["en", "fr"] as const)
         expect(
           formatChronicleEvent(completed, "corp", context(locale)).title,
@@ -459,13 +472,13 @@ describe("Maintenance Window ability chronicle", () => {
     },
   );
 
-  it("describes Shift Planner's opening without claiming cards have already been arranged or drawn", () => {
+  it("describes Tessa Ried, Dispatch's opening without claiming cards have already been arranged or drawn", () => {
     const state = fortFixture([], 635, [683]).corpMainState;
     const source = putCorpRootInRemote(state, 683);
     Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
     const { event } = execute(state, "corp", source);
     expect(formatChronicleEvent(event, "corp", context("de")).title).toBe(
-      "Du: mit Schichtplaner die Neuordnung der F&E-Spitze vorbereitet.",
+      "Du: mit Tessa Ried, Disposition die Neuordnung der F&E-Spitze vorbereitet.",
     );
   });
 

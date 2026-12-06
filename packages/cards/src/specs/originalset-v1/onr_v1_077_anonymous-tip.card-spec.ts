@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Derez a piece of black ice of your choice.",
+    localizations: {
+      de: {
+        title: "Anonymer Hinweis",
+        rulesText: "Derezze ein Black ICE deiner Wahl.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

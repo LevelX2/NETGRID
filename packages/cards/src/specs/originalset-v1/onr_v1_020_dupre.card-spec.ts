@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break code gate subroutine. [2]: +1 strength. Put a +1 strength counter on Dupré after each run during which it was used to break a subroutine. All strength counters on Dupré are lost if you use Dupré on a fort other than the one you last used it on.",
+      "[1]: Break code gate subroutine.\n\n[2]: +1 strength.\n\nPut a +1 strength counter on Dupré after each run during which it was used to break a subroutine. All strength counters on Dupré are lost if you use Dupré on a fort other than the one you last used it on.",
+    localizations: {
+      de: {
+        title: "Dupré",
+        rulesText:
+          "[1]: Breche eine Code-Gate-Subroutine.\n\n[2]: +1 Stärke.\n\nNach jedem Run, in dem Dupré eine Subroutine gebrochen hat: Lege einen +1-Stärke-Counter auf Dupré. Setzt du Dupré bei einem anderen Datenfort als zuletzt ein, verliert Dupré alle Stärke-Counter.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

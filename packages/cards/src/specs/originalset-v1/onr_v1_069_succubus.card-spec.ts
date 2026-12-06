@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Succubus can host up to 3 MU of programs. If Succubus leaves play, trash all hosted programs.",
+    localizations: {
+      de: {
+        title: "Sukkubus",
+        rulesText:
+          "Sukkubus kann bis zu 3 MU an Programmen hosten. Verlässt Sukkubus das Spiel, trashe alle auf ihm gehosteten Programme.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

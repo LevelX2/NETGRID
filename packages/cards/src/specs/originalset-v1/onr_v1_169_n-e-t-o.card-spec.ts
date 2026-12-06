@@ -17,9 +17,25 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_look_top_stack_take_matching",
         ),
-        actionLabel: "N.E.T.O.: Stack-Spitze nach Preps/Ressourcen durchsuchen",
+        actionLabel: "Inspect the top four cards for preps and resources",
       },
     ],
+    localizations: {
+      de: {
+        title: "N.E.T.O.",
+        rulesText:
+          "A: Sieh dir die obersten vier Karten deines Stacks an. Du darfst beliebig viele Preps und Ressourcen darunter auf die Hand nehmen. Bezahle je [1] und zeige sie der Korp. Mische den Rest in deinen Stack.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_look_top_stack_take_matching",
+            ),
+            actionLabel:
+              "Oberste vier Karten nach Preps und Ressourcen durchsuchen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

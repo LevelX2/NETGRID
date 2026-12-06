@@ -267,3 +267,153 @@ Die Grenzfallsuite bestätigt die fehlende Pflichtquote ausdrücklich. Es gibt
 keine SQLite-Ersatzlektüre, nachträglich erfundene Projektion oder Änderung
 historischer Matchdaten. Die aktuellen nativen Leitfälle belegen den neuen
 allgemeinen Entscheidungsweg unabhängig davon.
+
+## Agenda vorsorglich sichern, Wertung später finanzieren
+
+`corp.score_agenda` kann eine konkrete Agenda aus HQ in ein bereits vorhandenes,
+nachweislich sichereres Remote installieren, bevor die spätere Wertung vollständig
+finanziert ist. Der Produzent veröffentlicht dafür den typisierten positiven
+Nachweis `safekeeping`; fehlendes Geld oder ein unbekannter späterer Scoreweg
+allein erzeugen diesen Zweck nicht.
+
+### Zulassung und Budget
+
+Der gewöhnliche Scoreweg behält seinen bisherigen Finanzierungs- und
+Schutzvertrag. Für den zusätzlichen Sicherungszweck gelten folgende Bedingungen:
+
+- Die aktuelle native Installationsquote und ihr nächstes Runnerfenster sind
+  vollständig und an Action, Agenda, tatsächliches Fort und StateVersion gebunden.
+- Das Ziel ist ein vorhandenes legales Remote; im Root liegen höchstens Upgrades.
+  Fortneubau und Assetersetzung werden durch diesen Zweck nicht freigegeben.
+- Defense vergleicht den HQ-Verbleib mit dem nativen Einbau im selben nächsten
+  Runnerfenster. `maximumAccessiblePoints` und `conditionalPointExposure` dürfen
+  nicht steigen, und es darf kein neuer terminaler Zugriff entstehen. Mindestens
+  eine Größe muss sinken oder ein bisher möglicher terminaler Zugriff entfallen.
+  Gleiche Sicherheit allein rechtfertigt den zusätzlichen Installationsklick nicht.
+- Installationspreis, tatsächlich ausgewählte Schutz-/Rezmittel, Pflichtzahlungen
+  und andere aktuelle Schutzreserven müssen gemeinsam tragfähig sein. Auslaufende
+  Credits werden im nativen Runnerfenster entfernt. Spätere Advances und
+  wertungsbedingte Creditböden gehören nicht zu diesem Sicherungsbudget.
+- Eine vollständige `scoreContinuationQuote` ist für diesen aktuellen Zweck
+  keine Voraussetzung. Fehlende aktuelle Pflichtquotes scheitern weiterhin
+  strukturiert; unvollständige Schutzfakten erzeugen keine Sicherungszulassung.
+
+`compareCorpAgendaInstallWindow(..., "safekeeping")` reserviert ausdrücklich
+keine späteren Scorecredits. `corpFundedScoreProtectionNeed` verwendet denselben
+expliziten Zweck für seine Reserve. Das ist ein eigener fachlicher Vertrag,
+kein Ersatzbudget für einen gescheiterten Scoreabschluss.
+
+Weitere HQ-/Remote-Agenden, die veränderte HQ-Zusammensetzung und die gemeinsamen
+Credits und Aktionen mehrerer Runs bleiben in der Gesamtbewertung enthalten.
+Nichtnull Restrisiko bleibt ausgewiesen. Der unabhängige Schutzbedarf mit dem
+Ziel null wird dadurch nicht als erfüllt umbenannt.
+
+### Zugvergleich und Priorität
+
+Die Familie `safekeeping` tritt im vorhandenen TurnPlanner gegen HQ-Verbleib,
+Credits und konkrete ICEvorbereitung an. Sie trägt keinen Agendapunkt- oder
+Advancement-Ertrag. Ihr Vorteil stammt aus der aktuellen Expositionssenkung;
+Kosten, Restrisiko und Quellenbindung bleiben im bestehenden Bewertungsweg.
+Sie erhält weder `same_turn_closeout` noch `ownsCurrentTurnScoreBudget` oder
+einen angeblichen Abschluss nach einer Runnerantwort.
+
+Gewöhnliche Sicherung ist P4. Entfernt der aktuelle Vergleich eine zuvor mögliche
+terminale HQ-Zugriffsexposition, liefert er stattdessen den bestehenden konkreten
+P2-Überlebensbeleg. Ein aktueller P1-Sieg und andere höhere Pflichten behalten
+ihre Priorität. Ein spekulativer Central-Ziehbedarf wird nicht weiter als
+unabhängiger Überlebensbedarf behandelt, wenn die exakt zugelassene Sicherung
+seine gesamte Agendaexposition entfernt. Andere gefährdete Agenden bleiben
+berücksichtigt.
+
+### Halten, schützen und später werten
+
+Nach der tatsächlichen Installation führt dieselbe Agenda-/Fortkampagne den
+Zweck weiter. Ihre Herkunft markiert `agendaSafekeeping`; Reaktionsfenster oder
+ein gewöhnlicher Fortsetzungsdeskriptor während des Runnerzugs dürfen diese
+Identität nicht vorzeitig in eine finanzierte Wertung umdeuten. Alte Zulassungen,
+Budgets oder Action-IDs werden dabei nicht behalten.
+
+Im nächsten eigenen Hauptfenster werden aktueller Schutz und das native
+Runnerfenster neu quotiert. Ohne tragfähige Scorefinanzierung veröffentlicht
+der Parent `hold_safekept_agenda`. Das gilt auch bei null Credits, wenn die
+Engine überhaupt keinen Advance anbietet. Ein legaler, aber derzeit nicht
+finanzierter Advance erhält eine ausdrückliche nichtproduktive Disposition.
+Die Haltephase besitzt keinen ausführbaren Advance-Head.
+
+Defense erhält einen aktuellen, vom späteren Scorebudget getrennten
+Schutzbedarf. Die aktuell ausgewählten Rezcredits und übrigen Schutzmittel
+werden über die vorhandene Liquiditätsverpflichtung in der Restzugsuche
+gebunden. Freiwillige P4-/P5-/P6-Ausgaben dürfen diese Mittel nicht verbrauchen;
+der Schutz einer spielentscheidenden Agenda gilt auch gegenüber gewöhnlichen
+P3-Konversionen. P1-/P2-Arbeit und P3-Arbeit gegenüber nichtterminaler Sicherung
+bleiben reguläre Präemptionen. Reale Rezzahlungen
+werden vom bestehenden Defense-Owner ausgeführt. Bereits gerezztes ICE benötigt
+bei der nächsten Quote keine zweite Rezreserve.
+
+Ist die spätere Scorequote vollständig, erzeugt Economy ein **weiches,
+mehrzügiges** Finanzierungsziel: neu gequoteter Scorebetrag, gegebenenfalls
+wertungsbedingter Creditboden sowie aktuelle Schutzmittel. Ein unbekannter
+späterer Scorebetrag erzeugt kein erfundenes Fundingziel. Die aktuelle
+Schutzreserve bleibt davon unabhängig erhalten.
+
+Der Root besitzt jeweils einen konkreten Provider, eine gültige Waiting Condition
+oder einen Replan-Beleg. Sichere Agenden ohne aktuellen Fundingbedarf können bis
+zum nächsten Corp-Fenster auf Gegnerergebnisse warten. Ein nicht mehr tragfähiger
+Schutz verlangt eine neue Planung. Neue öffentliche Breaker und tatsächliche
+Zahlungen gehen in diese Bewertung ein. Verlust, Wertung oder Entfernung der
+Agenda beenden beziehungsweise ändern die Kampagne regulär.
+
+Erst eine neu zugelassene, tatsächlich finanzierte Scorelinie aktiviert wieder
+den gewöhnlichen Advance-/Scoreweg unter derselben Parentidentität. Ein
+vollständig finanzierter Abschluss im aktuellen Zug darf seine sonst erst im
+Runnerfenster benötigten Mittel nutzen. Ein bloß erfüllter lokaler Schutzbeleg
+bei noch fehlenden Advancecredits genügt nicht für den Zweckwechsel.
+Ein vollständig finanzierter mehrzügiger Scoreweg darf ebenfalls übernehmen;
+eine weiterhin unvollständige Ein-Zug-Fortsetzung sperrt ihn nicht. Dafür muss
+der aktuelle normale Schutzbedarf die konkrete Advanceaction und sämtliche
+verbleibenden Advances vollständig im Budget führen.
+Bei einer zuvor zu kurzen Planung bestätigt die native aktuelle Advancequote
+zusätzlich den wirklichen Nachherzustand mit vollständig erhaltenem Restbudget
+und finanziertem Schutz über das nächste Runnerfenster. Der Zeitpunkt der
+Wertung darf dabei weiterhin ungebunden sein. Eine echte aktuelle Abschlussfrist
+wird nicht überschrieben; ein vollständiger Abschluss wird nicht behauptet.
+
+### Implementierung und Nachweise
+
+| Owner/Anschluss | Quelle |
+| --- | --- |
+| Scorezulassung und Haltephase | `corp/score/agenda-safekeeping.ts`, `score-discovery.ts`, `score-agenda-window-comparison.ts` |
+| Aktueller Schutz und Preise | `corp/defense/agenda-install-risk-projection.ts`, `corp/score/score-protection-needs.ts` |
+| Aktuelle Liquiditätsreserve | `corp/defense/agenda-safekeeping-reserve.ts`, bestehende Restzugsuche im Corp-TurnPlanner |
+| Späteres Funding und Kandidaten | `corp/score/corp-score-funding.ts`, `score-plan-module.ts` |
+| Zuglinien und Diagnose | `corp/score/corp-agenda-turn-planning.ts`, `agenda-line-window-facts.ts`, `AiTurnPlanningDebug` einschließlich Sanitizer |
+| Kampagnenidentität | `corp-opponent-campaign-continuity.ts`, `ResidentCorpCampaign.origin` |
+
+Die nativen Regressionen in
+[agenda-safekeeping.native.test.ts](../../../packages/ai/src/corp/score/agenda-safekeeping.native.test.ts)
+prüfen insbesondere:
+
+- Zwei Credits finanzieren den echten Rezpreis zwei, während drei Advances noch
+  ungedeckt sind: Die KI installiert die Agenda, behauptet keinen Scoreabschluss
+  und führt beim anschließenden Run ihren echten Defense-Rez aus. Das Replay
+  erreicht denselben StateHash.
+- Nach diesem Rez und einem neuen Corp-Zug mit null Credits bleibt derselbe
+  Parent erhalten und baut seine spätere Finanzierung auf.
+- Ohne Angriff hält die KI die Agenda, finanziert ihre weitere Route und führt
+  anschließend echte Advances bis zur Wertung unter derselben Identität aus.
+- Ein Credit genügt nicht für einen notwendigen Rezpreis zwei. Ein gleich sicheres
+  HQ und ein bereits erreichender öffentlicher Breaker erzeugen keinen
+  Sicherungsbonus.
+- Ein unbekannter späterer Scorehorizont verhindert die aktuelle Sicherung nicht;
+  aktuelle Schutzcredits bleiben gebunden, ohne einen Scorebetrag zu erfinden.
+  Agenden mit vier beziehungsweise fünf nötigen Advances verlassen bei sechs
+  beziehungsweise sieben Credits (Advances plus zwei Rezcredits) die Haltephase
+  über ihre echte Advanceaction,
+  obwohl die Ein-Zug-Fortsetzung weiterhin unvollständig ist.
+- Eine weitere HQ-Agenda behält ihre Restexposition. Der Wegfall terminaler
+  HQ-Exposition erzeugt einen echten P2-Beleg. Ein nachträglich installierter
+  Decoder invalidiert den früheren sicheren Schutzbefund.
+
+Diese Prüfungen sind native Funktions- und Regressionsnachweise. Eine veränderte
+Selbstspiel-Siegquote oder eine Vorhersage des gegnerischen Angriffsziels wird
+daraus nicht abgeleitet.

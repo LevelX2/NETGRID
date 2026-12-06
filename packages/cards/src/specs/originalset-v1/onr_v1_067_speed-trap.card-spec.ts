@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[0]: Jack out before an upgrade or node takes effect. Use this ability only immediately after the Corp has rezzed that upgrade or node.",
+    localizations: {
+      de: {
+        title: "Tempofalle",
+        rulesText:
+          "[0]: Stöpsle aus, bevor ein Upgrade oder Node wirkt. Nur unmittelbar nachdem die Korp diesen Node oder dieses Upgrade gerezzt hat.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

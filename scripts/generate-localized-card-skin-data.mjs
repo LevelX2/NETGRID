@@ -180,7 +180,7 @@ const cards = sources
     if (!german?.title?.trim() || !german.rulesText?.trim())
       throw Error(`Canonical German text missing: ${source.printingId}`);
     const art = `art/${source.printingId}.png`;
-    const full = `rendered/full/${source.printingId}.png`;
+    const full = `rendered/full/${source.printingId}.webp`;
     if (binding.art !== art || binding.rendered?.full !== full)
       throw Error(
         `Invalid illustration or full-image path: ${source.printingId}`,

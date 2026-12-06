@@ -1,0 +1,2933 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>66 Ressourcen – NETGRID</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #141b17;
+        color: #f0e5e9;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1700px;
+        padding: 26px;
+        margin: auto;
+      }
+      h1 {
+        margin: 0 0 7px;
+        font-size: 30px;
+      }
+      p {
+        color: #c6aebf;
+        margin: 0 0 18px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #795d72;
+        border-radius: 6px;
+        padding: 8px 13px;
+        background: #303b2e;
+        color: #f7ecf2;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #c1cc9a;
+        color: #271c23;
+      }
+      input {
+        min-width: 240px;
+      }
+      #count {
+        margin: 18px 0;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px;
+      }
+      article[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.3;
+        min-height: 44px;
+        margin: 0 0 7px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      small {
+        color: #b6a4b2;
+      }
+      dialog {
+        border: 1px solid #936d86;
+        border-radius: 9px;
+        padding: 16px;
+        background: #211624;
+        color: #f7ecf2;
+        max-width: 95vw;
+        max-height: 97vh;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      .lightbox {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+      }
+      dialog img {
+        width: auto;
+        max-width: 85vw;
+        height: auto;
+        max-height: 81vh;
+      }
+      a {
+        color: #ebc0a9;
+      }
+      :focus-visible {
+        outline: 3px solid #edba88;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Die 66 Ressourcen der alten Sets</h1>
+      <p>
+        40 Originalset · 21 Proteus · 5 Classic · 66 neue Illustrationen · 132
+        vollständige Kartenbilder.<br />Olivgrüner Ressourcen-Rahmen mit Kabeln
+        und runden Spangen. Karte anklicken zum Vergrößern.
+      </p>
+      <div class="controls" aria-label="Kartensprache">
+        <button data-lang="de" aria-pressed="true">Deutsch</button
+        ><button data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <div class="controls" aria-label="Set">
+        <button data-set-filter="all" aria-pressed="true">Alle Sets</button
+        ><button data-set-filter="originalset-v1" aria-pressed="false">
+          Originalset</button
+        ><button data-set-filter="proteus" aria-pressed="false">Proteus</button
+        ><button data-set-filter="classic" aria-pressed="false">Classic</button
+        ><input
+          id="search"
+          type="search"
+          placeholder="Deutscher oder englischer Name"
+          aria-label="Kartennamen suchen"
+        />
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <section class="cards">
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Zugang über Alpha Access through Alpha"
+        >
+          <h2>Zugang über Alpha</h2>
+          <button
+            class="open"
+            data-title="Zugang über Alpha"
+            aria-label="Zugang über Alpha groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_148_access-through-alpha-de-eafcecd424f9bb57.webp"
+              alt="Zugang über Alpha"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 148 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Zugang über Alpha Access through Alpha"
+          hidden
+        >
+          <h2>Access through Alpha</h2>
+          <button
+            class="open"
+            data-title="Access through Alpha"
+            aria-label="Access through Alpha groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_148_access-through-alpha-en-a543246c579b77d4.webp"
+              alt="Access through Alpha"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 148 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Zugang zu Arasaka Access to Arasaka"
+        >
+          <h2>Zugang zu Arasaka</h2>
+          <button
+            class="open"
+            data-title="Zugang zu Arasaka"
+            aria-label="Zugang zu Arasaka groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_149_access-to-arasaka-de-b6a9b703937aaa1e.webp"
+              alt="Zugang zu Arasaka"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 149 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Zugang zu Arasaka Access to Arasaka"
+          hidden
+        >
+          <h2>Access to Arasaka</h2>
+          <button
+            class="open"
+            data-title="Access to Arasaka"
+            aria-label="Access to Arasaka groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_149_access-to-arasaka-en-10b8bde5118172c6.webp"
+              alt="Access to Arasaka"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 149 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Zugang nach Kiribati Access to Kiribati"
+        >
+          <h2>Zugang nach Kiribati</h2>
+          <button
+            class="open"
+            data-title="Zugang nach Kiribati"
+            aria-label="Zugang nach Kiribati groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_150_access-to-kiribati-de-1f2961165663c7d0.webp"
+              alt="Zugang nach Kiribati"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 150 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Zugang nach Kiribati Access to Kiribati"
+          hidden
+        >
+          <h2>Access to Kiribati</h2>
+          <button
+            class="open"
+            data-title="Access to Kiribati"
+            aria-label="Access to Kiribati groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_150_access-to-kiribati-en-faaee6312c396ebd.webp"
+              alt="Access to Kiribati"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 150 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Aujourd’Oui Aujourd’Oui"
+        >
+          <h2>Aujourd’Oui</h2>
+          <button
+            class="open"
+            data-title="Aujourd’Oui"
+            aria-label="Aujourd’Oui groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_151_aujourdoui-de-46151bdfb452f50e.webp"
+              alt="Aujourd’Oui"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 151 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Aujourd’Oui Aujourd’Oui"
+          hidden
+        >
+          <h2>Aujourd’Oui</h2>
+          <button
+            class="open"
+            data-title="Aujourd’Oui"
+            aria-label="Aujourd’Oui groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_151_aujourdoui-en-bd6129b3bcc51829.webp"
+              alt="Aujourd’Oui"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 151 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Hintertür zu Hilliard Back Door to Hilliard"
+        >
+          <h2>Hintertür zu Hilliard</h2>
+          <button
+            class="open"
+            data-title="Hintertür zu Hilliard"
+            aria-label="Hintertür zu Hilliard groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_152_back-door-to-hilliard-de-e19e28d37aaebb6b.webp"
+              alt="Hintertür zu Hilliard"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 152 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Hintertür zu Hilliard Back Door to Hilliard"
+          hidden
+        >
+          <h2>Back Door to Hilliard</h2>
+          <button
+            class="open"
+            data-title="Back Door to Hilliard"
+            aria-label="Back Door to Hilliard groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_152_back-door-to-hilliard-en-4dd356df2e733bc1.webp"
+              alt="Back Door to Hilliard"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 152 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Hintertür zu Orbital Air Back Door to Orbital Air"
+        >
+          <h2>Hintertür zu Orbital Air</h2>
+          <button
+            class="open"
+            data-title="Hintertür zu Orbital Air"
+            aria-label="Hintertür zu Orbital Air groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_153_back-door-to-orbital-air-de-44abea2d1e683f68.webp"
+              alt="Hintertür zu Orbital Air"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 153 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Hintertür zu Orbital Air Back Door to Orbital Air"
+          hidden
+        >
+          <h2>Back Door to Orbital Air</h2>
+          <button
+            class="open"
+            data-title="Back Door to Orbital Air"
+            aria-label="Back Door to Orbital Air groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_153_back-door-to-orbital-air-en-e9bb1e0b221533b5.webp"
+              alt="Back Door to Orbital Air"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 153 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Makler Broker"
+        >
+          <h2>Makler</h2>
+          <button
+            class="open"
+            data-title="Makler"
+            aria-label="Makler groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_154_broker-de-3663f52755c44aa5.webp"
+              alt="Makler"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 154 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Makler Broker"
+          hidden
+        >
+          <h2>Broker</h2>
+          <button
+            class="open"
+            data-title="Broker"
+            aria-label="Broker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_154_broker-en-bc71236b803ea1ee.webp"
+              alt="Broker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 154 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Viruscode-Cache Code Viral Cache"
+        >
+          <h2>Viruscode-Cache</h2>
+          <button
+            class="open"
+            data-title="Viruscode-Cache"
+            aria-label="Viruscode-Cache groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_155_code-viral-cache-de-d4253268b8682c4a.webp"
+              alt="Viruscode-Cache"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 155 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Viruscode-Cache Code Viral Cache"
+          hidden
+        >
+          <h2>Code Viral Cache</h2>
+          <button
+            class="open"
+            data-title="Code Viral Cache"
+            aria-label="Code Viral Cache groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_155_code-viral-cache-en-622fd809cfc1232b.webp"
+              alt="Code Viral Cache"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 155 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Konzernverbündeter Corporate Ally"
+        >
+          <h2>Konzernverbündeter</h2>
+          <button
+            class="open"
+            data-title="Konzernverbündeter"
+            aria-label="Konzernverbündeter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_156_corporate-ally-de-d86e318ff4608c85.webp"
+              alt="Konzernverbündeter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 156 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Konzernverbündeter Corporate Ally"
+          hidden
+        >
+          <h2>Corporate Ally</h2>
+          <button
+            class="open"
+            data-title="Corporate Ally"
+            aria-label="Corporate Ally groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_156_corporate-ally-en-90066e70185ae1be.webp"
+              alt="Corporate Ally"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 156 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Crash Everett, Tüftler Crash Everett, Inventive Fixer"
+        >
+          <h2>Crash Everett, Tüftler</h2>
+          <button
+            class="open"
+            data-title="Crash Everett, Tüftler"
+            aria-label="Crash Everett, Tüftler groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-de-639ef5117e0ec41f.webp"
+              alt="Crash Everett, Tüftler"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 157 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Crash Everett, Tüftler Crash Everett, Inventive Fixer"
+          hidden
+        >
+          <h2>Crash Everett, Inventive Fixer</h2>
+          <button
+            class="open"
+            data-title="Crash Everett, Inventive Fixer"
+            aria-label="Crash Everett, Inventive Fixer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-en-64404529cb531012.webp"
+              alt="Crash Everett, Inventive Fixer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 157 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Danshis Zweitidentität Danshi’s Second ID"
+        >
+          <h2>Danshis Zweitidentität</h2>
+          <button
+            class="open"
+            data-title="Danshis Zweitidentität"
+            aria-label="Danshis Zweitidentität groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_158_danshis-second-id-de-c61046ec951afa53.webp"
+              alt="Danshis Zweitidentität"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 158 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Danshis Zweitidentität Danshi’s Second ID"
+          hidden
+        >
+          <h2>Danshi’s Second ID</h2>
+          <button
+            class="open"
+            data-title="Danshi’s Second ID"
+            aria-label="Danshi’s Second ID groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_158_danshis-second-id-en-1482e1245ba3324e.webp"
+              alt="Danshi’s Second ID"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 158 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Datenmakler Databroker"
+        >
+          <h2>Datenmakler</h2>
+          <button
+            class="open"
+            data-title="Datenmakler"
+            aria-label="Datenmakler groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_159_databroker-de-c4e5f28678a9c5ca.webp"
+              alt="Datenmakler"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 159 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Datenmakler Databroker"
+          hidden
+        >
+          <h2>Databroker</h2>
+          <button
+            class="open"
+            data-title="Databroker"
+            aria-label="Databroker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_159_databroker-en-3941d11cbeadee62.webp"
+              alt="Databroker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 159 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Diplomatische Immunität Diplomatic Immunity"
+        >
+          <h2>Diplomatische Immunität</h2>
+          <button
+            class="open"
+            data-title="Diplomatische Immunität"
+            aria-label="Diplomatische Immunität groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_160_diplomatic-immunity-de-d5e0549ac3e3bfaa.webp"
+              alt="Diplomatische Immunität"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 160 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Diplomatische Immunität Diplomatic Immunity"
+          hidden
+        >
+          <h2>Diplomatic Immunity</h2>
+          <button
+            class="open"
+            data-title="Diplomatic Immunity"
+            aria-label="Diplomatic Immunity groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_160_diplomatic-immunity-en-508fc7d1fb3e406c.webp"
+              alt="Diplomatic Immunity"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 160 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Sündenbock Fall Guy"
+        >
+          <h2>Sündenbock</h2>
+          <button
+            class="open"
+            data-title="Sündenbock"
+            aria-label="Sündenbock groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_161_fall-guy-de-1dcb4eed1d81a5c6.webp"
+              alt="Sündenbock"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 161 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Sündenbock Fall Guy"
+          hidden
+        >
+          <h2>Fall Guy</h2>
+          <button
+            class="open"
+            data-title="Fall Guy"
+            aria-label="Fall Guy groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_161_fall-guy-en-f8b7d4b0a32ce046.webp"
+              alt="Fall Guy"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 161 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Ice-and-Data-Reporter Field Reporter for Ice and Data"
+        >
+          <h2>Ice-and-Data-Reporter</h2>
+          <button
+            class="open"
+            data-title="Ice-and-Data-Reporter"
+            aria-label="Ice-and-Data-Reporter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-de-61f990bcf730bc1b.webp"
+              alt="Ice-and-Data-Reporter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 162 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Ice-and-Data-Reporter Field Reporter for Ice and Data"
+          hidden
+        >
+          <h2>Field Reporter for Ice and Data</h2>
+          <button
+            class="open"
+            data-title="Field Reporter for Ice and Data"
+            aria-label="Field Reporter for Ice and Data groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-en-233a7eaf7eb4bb33.webp"
+              alt="Field Reporter for Ice and Data"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 162 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Treibendes Runner-BBS Floating Runner BBS"
+        >
+          <h2>Treibendes Runner-BBS</h2>
+          <button
+            class="open"
+            data-title="Treibendes Runner-BBS"
+            aria-label="Treibendes Runner-BBS groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_163_floating-runner-bbs-de-d08390b8b211809d.webp"
+              alt="Treibendes Runner-BBS"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 163 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Treibendes Runner-BBS Floating Runner BBS"
+          hidden
+        >
+          <h2>Floating Runner BBS</h2>
+          <button
+            class="open"
+            data-title="Floating Runner BBS"
+            aria-label="Floating Runner BBS groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_163_floating-runner-bbs-en-5854abf4817a83cd.webp"
+              alt="Floating Runner BBS"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 163 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Höllenrun Hell's Run"
+        >
+          <h2>Höllenrun</h2>
+          <button
+            class="open"
+            data-title="Höllenrun"
+            aria-label="Höllenrun groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_164_hells-run-de-89aa4ec564ab5258.webp"
+              alt="Höllenrun"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 164 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Höllenrun Hell's Run"
+          hidden
+        >
+          <h2>Hell's Run</h2>
+          <button
+            class="open"
+            data-title="Hell's Run"
+            aria-label="Hell's Run groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_164_hells-run-en-c541f3fd23fa21cf.webp"
+              alt="Hell's Run"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 164 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Schrottplatz-BBS Junkyard BBS"
+        >
+          <h2>Schrottplatz-BBS</h2>
+          <button
+            class="open"
+            data-title="Schrottplatz-BBS"
+            aria-label="Schrottplatz-BBS groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_165_junkyard-bbs-de-224ca677f87738d1.webp"
+              alt="Schrottplatz-BBS"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 165 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Schrottplatz-BBS Junkyard BBS"
+          hidden
+        >
+          <h2>Junkyard BBS</h2>
+          <button
+            class="open"
+            data-title="Junkyard BBS"
+            aria-label="Junkyard BBS groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_165_junkyard-bbs-en-eb6b3ee8d0cdba87.webp"
+              alt="Junkyard BBS"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 165 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Karl de Veres, Konzernlakei Karl de Veres, Corporate Stooge"
+        >
+          <h2>Karl de Veres, Konzernlakei</h2>
+          <button
+            class="open"
+            data-title="Karl de Veres, Konzernlakei"
+            aria-label="Karl de Veres, Konzernlakei groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-de-e9185905c01d3f99.webp"
+              alt="Karl de Veres, Konzernlakei"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 166 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Karl de Veres, Konzernlakei Karl de Veres, Corporate Stooge"
+          hidden
+        >
+          <h2>Karl de Veres, Corporate Stooge</h2>
+          <button
+            class="open"
+            data-title="Karl de Veres, Corporate Stooge"
+            aria-label="Karl de Veres, Corporate Stooge groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-en-f5b0936063206487.webp"
+              alt="Karl de Veres, Corporate Stooge"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 166 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Leland, Konzernleibwächter Leland, Corporate Bodyguard"
+        >
+          <h2>Leland, Konzernleibwächter</h2>
+          <button
+            class="open"
+            data-title="Leland, Konzernleibwächter"
+            aria-label="Leland, Konzernleibwächter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-de-e9273e4fe6c938c6.webp"
+              alt="Leland, Konzernleibwächter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 167 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Leland, Konzernleibwächter Leland, Corporate Bodyguard"
+          hidden
+        >
+          <h2>Leland, Corporate Bodyguard</h2>
+          <button
+            class="open"
+            data-title="Leland, Corporate Bodyguard"
+            aria-label="Leland, Corporate Bodyguard groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-en-906695545ef4a145.webp"
+              alt="Leland, Corporate Bodyguard"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 167 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Kredit aus Chiba Loan from Chiba"
+        >
+          <h2>Kredit aus Chiba</h2>
+          <button
+            class="open"
+            data-title="Kredit aus Chiba"
+            aria-label="Kredit aus Chiba groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_168_loan-from-chiba-de-da7a5b419e9c2088.webp"
+              alt="Kredit aus Chiba"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 168 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Kredit aus Chiba Loan from Chiba"
+          hidden
+        >
+          <h2>Loan from Chiba</h2>
+          <button
+            class="open"
+            data-title="Loan from Chiba"
+            aria-label="Loan from Chiba groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_168_loan-from-chiba-en-47c2ab83f86363c1.webp"
+              alt="Loan from Chiba"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 168 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="N.E.T.O. N.E.T.O."
+        >
+          <h2>N.E.T.O.</h2>
+          <button
+            class="open"
+            data-title="N.E.T.O."
+            aria-label="N.E.T.O. groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_169_n-e-t-o-de-6eeb23e9b7211662.webp"
+              alt="N.E.T.O."
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 169 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="N.E.T.O. N.E.T.O."
+          hidden
+        >
+          <h2>N.E.T.O.</h2>
+          <button
+            class="open"
+            data-title="N.E.T.O."
+            aria-label="N.E.T.O. groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_169_n-e-t-o-en-f13dd5e6c0a6ec39.webp"
+              alt="N.E.T.O."
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 169 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Nomadenverbündete Nomad Allies"
+        >
+          <h2>Nomadenverbündete</h2>
+          <button
+            class="open"
+            data-title="Nomadenverbündete"
+            aria-label="Nomadenverbündete groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_170_nomad-allies-de-a9b8dd84a1059bfe.webp"
+              alt="Nomadenverbündete"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 170 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Nomadenverbündete Nomad Allies"
+          hidden
+        >
+          <h2>Nomad Allies</h2>
+          <button
+            class="open"
+            data-title="Nomad Allies"
+            aria-label="Nomad Allies groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_170_nomad-allies-en-8f8a88b0d0e2a23d.webp"
+              alt="Nomad Allies"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 170 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Gottesanbeterin Preying Mantis"
+        >
+          <h2>Gottesanbeterin</h2>
+          <button
+            class="open"
+            data-title="Gottesanbeterin"
+            aria-label="Gottesanbeterin groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_171_preying-mantis-de-23762b115f0ad6d8.webp"
+              alt="Gottesanbeterin"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 171 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Gottesanbeterin Preying Mantis"
+          hidden
+        >
+          <h2>Preying Mantis</h2>
+          <button
+            class="open"
+            data-title="Preying Mantis"
+            aria-label="Preying Mantis groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_171_preying-mantis-en-7d88221c1f648688.webp"
+              alt="Preying Mantis"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 171 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Die Suche nach Cattekin Quest for Cattekin"
+        >
+          <h2>Die Suche nach Cattekin</h2>
+          <button
+            class="open"
+            data-title="Die Suche nach Cattekin"
+            aria-label="Die Suche nach Cattekin groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_172_quest-for-cattekin-de-2c752d94b1912b3f.webp"
+              alt="Die Suche nach Cattekin"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 172 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Die Suche nach Cattekin Quest for Cattekin"
+          hidden
+        >
+          <h2>Quest for Cattekin</h2>
+          <button
+            class="open"
+            data-title="Quest for Cattekin"
+            aria-label="Quest for Cattekin groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_172_quest-for-cattekin-en-bc9f8b6e3a8b30b7.webp"
+              alt="Quest for Cattekin"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 172 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Netzbauauflagen Restrictive Net Zoning"
+        >
+          <h2>Netzbauauflagen</h2>
+          <button
+            class="open"
+            data-title="Netzbauauflagen"
+            aria-label="Netzbauauflagen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_173_restrictive-net-zoning-de-121d3e6d1d766547.webp"
+              alt="Netzbauauflagen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 173 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Netzbauauflagen Restrictive Net Zoning"
+          hidden
+        >
+          <h2>Restrictive Net Zoning</h2>
+          <button
+            class="open"
+            data-title="Restrictive Net Zoning"
+            aria-label="Restrictive Net Zoning groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_173_restrictive-net-zoning-en-e4e903296c708ee8.webp"
+              alt="Restrictive Net Zoning"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 173 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Manipulierte Anlagen Rigged Investments"
+        >
+          <h2>Manipulierte Anlagen</h2>
+          <button
+            class="open"
+            data-title="Manipulierte Anlagen"
+            aria-label="Manipulierte Anlagen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_174_rigged-investments-de-7e2b506492e7e559.webp"
+              alt="Manipulierte Anlagen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 174 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Manipulierte Anlagen Rigged Investments"
+          hidden
+        >
+          <h2>Rigged Investments</h2>
+          <button
+            class="open"
+            data-title="Rigged Investments"
+            aria-label="Rigged Investments groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_174_rigged-investments-en-ddd5544f64c88f75.webp"
+              alt="Rigged Investments"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 174 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Ronin auf Tour Ronin Around"
+        >
+          <h2>Ronin auf Tour</h2>
+          <button
+            class="open"
+            data-title="Ronin auf Tour"
+            aria-label="Ronin auf Tour groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_175_ronin-around-de-d277c59483381c9a.webp"
+              alt="Ronin auf Tour"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 175 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Ronin auf Tour Ronin Around"
+          hidden
+        >
+          <h2>Ronin Around</h2>
+          <button
+            class="open"
+            data-title="Ronin Around"
+            aria-label="Ronin Around groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_175_ronin-around-en-19e318f46c96724e.webp"
+              alt="Ronin Around"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 175 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Die Muschelhändler The Shell Traders"
+        >
+          <h2>Die Muschelhändler</h2>
+          <button
+            class="open"
+            data-title="Die Muschelhändler"
+            aria-label="Die Muschelhändler groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_176_the-shell-traders-de-630ef888c854391a.webp"
+              alt="Die Muschelhändler"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 176 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Die Muschelhändler The Shell Traders"
+          hidden
+        >
+          <h2>The Shell Traders</h2>
+          <button
+            class="open"
+            data-title="The Shell Traders"
+            aria-label="The Shell Traders groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_176_the-shell-traders-en-9bc5e77934064e8f.webp"
+              alt="The Shell Traders"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 176 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Der Kurzschluss The Short Circuit"
+        >
+          <h2>Der Kurzschluss</h2>
+          <button
+            class="open"
+            data-title="Der Kurzschluss"
+            aria-label="Der Kurzschluss groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_177_the-short-circuit-de-fb1a1dc7977c2783.webp"
+              alt="Der Kurzschluss"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 177 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Der Kurzschluss The Short Circuit"
+          hidden
+        >
+          <h2>The Short Circuit</h2>
+          <button
+            class="open"
+            data-title="The Short Circuit"
+            aria-label="The Short Circuit groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_177_the-short-circuit-en-0a00fb6905855044.webp"
+              alt="The Short Circuit"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 177 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Kurzzeitvertrag Short-Term Contract"
+        >
+          <h2>Kurzzeitvertrag</h2>
+          <button
+            class="open"
+            data-title="Kurzzeitvertrag"
+            aria-label="Kurzzeitvertrag groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_178_short-term-contract-de-ed2d077e46a3dc2f.webp"
+              alt="Kurzzeitvertrag"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 178 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Kurzzeitvertrag Short-Term Contract"
+          hidden
+        >
+          <h2>Short-Term Contract</h2>
+          <button
+            class="open"
+            data-title="Short-Term Contract"
+            aria-label="Short-Term Contract groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_178_short-term-contract-en-e431c34323411aaf.webp"
+              alt="Short-Term Contract"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 178 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Silicon-Saloon-Filiale Silicon Saloon Franchise"
+        >
+          <h2>Silicon-Saloon-Filiale</h2>
+          <button
+            class="open"
+            data-title="Silicon-Saloon-Filiale"
+            aria-label="Silicon-Saloon-Filiale groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_179_silicon-saloon-franchise-de-b034bc5e31415d0d.webp"
+              alt="Silicon-Saloon-Filiale"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 179 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Silicon-Saloon-Filiale Silicon Saloon Franchise"
+          hidden
+        >
+          <h2>Silicon Saloon Franchise</h2>
+          <button
+            class="open"
+            data-title="Silicon Saloon Franchise"
+            aria-label="Silicon Saloon Franchise groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_179_silicon-saloon-franchise-en-cb22e7f257fd07d8.webp"
+              alt="Silicon Saloon Franchise"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 179 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Smiths Pfandhaus Smith's Pawnshop"
+        >
+          <h2>Smiths Pfandhaus</h2>
+          <button
+            class="open"
+            data-title="Smiths Pfandhaus"
+            aria-label="Smiths Pfandhaus groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_180_smiths-pawnshop-de-799af9a0956c8fd9.webp"
+              alt="Smiths Pfandhaus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 180 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Smiths Pfandhaus Smith's Pawnshop"
+          hidden
+        >
+          <h2>Smith's Pawnshop</h2>
+          <button
+            class="open"
+            data-title="Smith's Pawnshop"
+            aria-label="Smith's Pawnshop groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_180_smiths-pawnshop-en-22442bcae606d326.webp"
+              alt="Smith's Pawnshop"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 180 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Das Sprungbrett The Springboard"
+        >
+          <h2>Das Sprungbrett</h2>
+          <button
+            class="open"
+            data-title="Das Sprungbrett"
+            aria-label="Das Sprungbrett groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_181_the-springboard-de-7cf36fc5aada65a6.webp"
+              alt="Das Sprungbrett"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 181 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Das Sprungbrett The Springboard"
+          hidden
+        >
+          <h2>The Springboard</h2>
+          <button
+            class="open"
+            data-title="The Springboard"
+            aria-label="The Springboard groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_181_the-springboard-en-b6d5cacf25617489.webp"
+              alt="The Springboard"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 181 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="U-Boot-Uplink Submarine Uplink"
+        >
+          <h2>U-Boot-Uplink</h2>
+          <button
+            class="open"
+            data-title="U-Boot-Uplink"
+            aria-label="U-Boot-Uplink groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_182_submarine-uplink-de-7a4f26eb2c991f85.webp"
+              alt="U-Boot-Uplink"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 182 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="U-Boot-Uplink Submarine Uplink"
+          hidden
+        >
+          <h2>Submarine Uplink</h2>
+          <button
+            class="open"
+            data-title="Submarine Uplink"
+            aria-label="Submarine Uplink groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_182_submarine-uplink-en-bdcb1ad8b88007de.webp"
+              alt="Submarine Uplink"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 182 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Technikerliebschaft Technician Lover"
+        >
+          <h2>Technikerliebschaft</h2>
+          <button
+            class="open"
+            data-title="Technikerliebschaft"
+            aria-label="Technikerliebschaft groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_183_technician-lover-de-410e71fe78547390.webp"
+              alt="Technikerliebschaft"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 183 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Technikerliebschaft Technician Lover"
+          hidden
+        >
+          <h2>Technician Lover</h2>
+          <button
+            class="open"
+            data-title="Technician Lover"
+            aria-label="Technician Lover groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_183_technician-lover-en-9216b50ab6ed0ce7.webp"
+              alt="Technician Lover"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 183 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Toprunner-Konferenz Top Runners' Conference"
+        >
+          <h2>Toprunner-Konferenz</h2>
+          <button
+            class="open"
+            data-title="Toprunner-Konferenz"
+            aria-label="Toprunner-Konferenz groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_184_top-runners-conference-de-57af8e4fe9b26021.webp"
+              alt="Toprunner-Konferenz"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 184 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Toprunner-Konferenz Top Runners' Conference"
+          hidden
+        >
+          <h2>Top Runners' Conference</h2>
+          <button
+            class="open"
+            data-title="Top Runners' Conference"
+            aria-label="Top Runners' Conference groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_184_top-runners-conference-en-fffbe8a9474d23bd.webp"
+              alt="Top Runners' Conference"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 184 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Trauma Team Trauma Team™"
+        >
+          <h2>Trauma Team</h2>
+          <button
+            class="open"
+            data-title="Trauma Team"
+            aria-label="Trauma Team groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_185_trauma-team-de-3a887121ac54ad71.webp"
+              alt="Trauma Team"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 185 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Trauma Team Trauma Team™"
+          hidden
+        >
+          <h2>Trauma Team™</h2>
+          <button
+            class="open"
+            data-title="Trauma Team™"
+            aria-label="Trauma Team™ groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_185_trauma-team-en-ea10043fe2c144c6.webp"
+              alt="Trauma Team™"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 185 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Rundumversicherung Umbrella Policy"
+        >
+          <h2>Rundumversicherung</h2>
+          <button
+            class="open"
+            data-title="Rundumversicherung"
+            aria-label="Rundumversicherung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_186_umbrella-policy-de-98e23cc7437ba14f.webp"
+              alt="Rundumversicherung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 186 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Rundumversicherung Umbrella Policy"
+          hidden
+        >
+          <h2>Umbrella Policy</h2>
+          <button
+            class="open"
+            data-title="Umbrella Policy"
+            aria-label="Umbrella Policy groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_186_umbrella-policy-en-a5a05ee78bfa9d21.webp"
+              alt="Umbrella Policy"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 186 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Wilson, Runner-Lehrling Wilson, Weeflerunner Apprentice"
+        >
+          <h2>Wilson, Runner-Lehrling</h2>
+          <button
+            class="open"
+            data-title="Wilson, Runner-Lehrling"
+            aria-label="Wilson, Runner-Lehrling groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-de-41485c86db496d9a.webp"
+              alt="Wilson, Runner-Lehrling"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 187 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Wilson, Runner-Lehrling Wilson, Weeflerunner Apprentice"
+          hidden
+        >
+          <h2>Wilson, Weeflerunner Apprentice</h2>
+          <button
+            class="open"
+            data-title="Wilson, Weeflerunner Apprentice"
+            aria-label="Wilson, Weeflerunner Apprentice groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-en-24a265d981f315df.webp"
+              alt="Wilson, Weeflerunner Apprentice"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 187 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Flughafenschließfach Airport Locker"
+        >
+          <h2>Flughafenschließfach</h2>
+          <button
+            class="open"
+            data-title="Flughafenschließfach"
+            aria-label="Flughafenschließfach groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_128_airport-locker-de-d8d5fe6761700639.webp"
+              alt="Flughafenschließfach"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P128 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Flughafenschließfach Airport Locker"
+          hidden
+        >
+          <h2>Airport Locker</h2>
+          <button
+            class="open"
+            data-title="Airport Locker"
+            aria-label="Airport Locker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_128_airport-locker-en-5af67631700bfafa.webp"
+              alt="Airport Locker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P128 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Hintertür zu Netwatch Back Door to Netwatch"
+        >
+          <h2>Hintertür zu Netwatch</h2>
+          <button
+            class="open"
+            data-title="Hintertür zu Netwatch"
+            aria-label="Hintertür zu Netwatch groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_129_back-door-to-netwatch-de-1562f86a3b9b594d.webp"
+              alt="Hintertür zu Netwatch"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P129 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Hintertür zu Netwatch Back Door to Netwatch"
+          hidden
+        >
+          <h2>Back Door to Netwatch</h2>
+          <button
+            class="open"
+            data-title="Back Door to Netwatch"
+            aria-label="Back Door to Netwatch groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_129_back-door-to-netwatch-en-b08cc8ddd1c0ab14.webp"
+              alt="Back Door to Netwatch"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P129 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Hintertür zur Konkurrenz Back Door to Rivals"
+        >
+          <h2>Hintertür zur Konkurrenz</h2>
+          <button
+            class="open"
+            data-title="Hintertür zur Konkurrenz"
+            aria-label="Hintertür zur Konkurrenz groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_130_back-door-to-rivals-de-a10a474cf022e3ca.webp"
+              alt="Hintertür zur Konkurrenz"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P130 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Hintertür zur Konkurrenz Back Door to Rivals"
+          hidden
+        >
+          <h2>Back Door to Rivals</h2>
+          <button
+            class="open"
+            data-title="Back Door to Rivals"
+            aria-label="Back Door to Rivals groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-5841a542116dae57.webp"
+              alt="Back Door to Rivals"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P130 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Pakt mit Viacox Bargain with Viacox"
+        >
+          <h2>Pakt mit Viacox</h2>
+          <button
+            class="open"
+            data-title="Pakt mit Viacox"
+            aria-label="Pakt mit Viacox groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_131_bargain-with-viacox-de-6a9d591ffda51d17.webp"
+              alt="Pakt mit Viacox"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P131 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Pakt mit Viacox Bargain with Viacox"
+          hidden
+        >
+          <h2>Bargain with Viacox</h2>
+          <button
+            class="open"
+            data-title="Bargain with Viacox"
+            aria-label="Bargain with Viacox groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_131_bargain-with-viacox-en-9656b7451c022fe6.webp"
+              alt="Bargain with Viacox"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P131 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Unterschlupf Bolt-Hole"
+        >
+          <h2>Unterschlupf</h2>
+          <button
+            class="open"
+            data-title="Unterschlupf"
+            aria-label="Unterschlupf groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_132_bolt-hole-de-5f8fde0bc5a11a19.webp"
+              alt="Unterschlupf"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P132 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Unterschlupf Bolt-Hole"
+          hidden
+        >
+          <h2>Bolt-Hole</h2>
+          <button
+            class="open"
+            data-title="Bolt-Hole"
+            aria-label="Bolt-Hole groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_132_bolt-hole-en-ed220066b475d59b.webp"
+              alt="Bolt-Hole"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P132 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Chiba-Bankkonto Chiba Bank Account"
+        >
+          <h2>Chiba-Bankkonto</h2>
+          <button
+            class="open"
+            data-title="Chiba-Bankkonto"
+            aria-label="Chiba-Bankkonto groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_133_chiba-bank-account-de-45009249a0e92589.webp"
+              alt="Chiba-Bankkonto"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P133 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Chiba-Bankkonto Chiba Bank Account"
+          hidden
+        >
+          <h2>Chiba Bank Account</h2>
+          <button
+            class="open"
+            data-title="Chiba Bank Account"
+            aria-label="Chiba Bank Account groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_133_chiba-bank-account-en-b189aaa5e7825c9a.webp"
+              alt="Chiba Bank Account"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P133 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Credit-Unterwanderung Credit Subversion"
+        >
+          <h2>Credit-Unterwanderung</h2>
+          <button
+            class="open"
+            data-title="Credit-Unterwanderung"
+            aria-label="Credit-Unterwanderung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_136_credit-subversion-de-5cc47b38c918d8ae.webp"
+              alt="Credit-Unterwanderung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P136 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Credit-Unterwanderung Credit Subversion"
+          hidden
+        >
+          <h2>Credit Subversion</h2>
+          <button
+            class="open"
+            data-title="Credit Subversion"
+            aria-label="Credit Subversion groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_136_credit-subversion-en-ff9ad88b57ee590f.webp"
+              alt="Credit Subversion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P136 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Tod von oben Death from Above"
+        >
+          <h2>Tod von oben</h2>
+          <button
+            class="open"
+            data-title="Tod von oben"
+            aria-label="Tod von oben groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_137_death-from-above-de-03c060fdd838a6b4.webp"
+              alt="Tod von oben"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P137 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Tod von oben Death from Above"
+          hidden
+        >
+          <h2>Death from Above</h2>
+          <button
+            class="open"
+            data-title="Death from Above"
+            aria-label="Death from Above groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_137_death-from-above-en-6c6f09537e0e2dc3.webp"
+              alt="Death from Above"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P137 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Entbehrlicher Verwandter Expendable Family Member"
+        >
+          <h2>Entbehrlicher Verwandter</h2>
+          <button
+            class="open"
+            data-title="Entbehrlicher Verwandter"
+            aria-label="Entbehrlicher Verwandter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_140_expendable-family-member-de-71348a5cea78fe4f.webp"
+              alt="Entbehrlicher Verwandter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P140 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Entbehrlicher Verwandter Expendable Family Member"
+          hidden
+        >
+          <h2>Expendable Family Member</h2>
+          <button
+            class="open"
+            data-title="Expendable Family Member"
+            aria-label="Expendable Family Member groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_140_expendable-family-member-en-ec3b76ebd7d3c47d.webp"
+              alt="Expendable Family Member"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P140 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Auf zum Schlagabtausch Get Ready to Rumble"
+        >
+          <h2>Auf zum Schlagabtausch</h2>
+          <button
+            class="open"
+            data-title="Auf zum Schlagabtausch"
+            aria-label="Auf zum Schlagabtausch groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_141_get-ready-to-rumble-de-5657b2f75324dd4d.webp"
+              alt="Auf zum Schlagabtausch"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P141 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Auf zum Schlagabtausch Get Ready to Rumble"
+          hidden
+        >
+          <h2>Get Ready to Rumble</h2>
+          <button
+            class="open"
+            data-title="Get Ready to Rumble"
+            aria-label="Get Ready to Rumble groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_141_get-ready-to-rumble-en-ecc2d2f189006452.webp"
+              alt="Get Ready to Rumble"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P141 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="HQ-Maulwurf HQ Mole"
+        >
+          <h2>HQ-Maulwurf</h2>
+          <button
+            class="open"
+            data-title="HQ-Maulwurf"
+            aria-label="HQ-Maulwurf groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_142_hq-mole-de-2cba7670e07ae7a0.webp"
+              alt="HQ-Maulwurf"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P142 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="HQ-Maulwurf HQ Mole"
+          hidden
+        >
+          <h2>HQ Mole</h2>
+          <button
+            class="open"
+            data-title="HQ Mole"
+            aria-label="HQ Mole groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_142_hq-mole-en-5d388777aedc7743.webp"
+              alt="HQ Mole"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P142 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Befreites Sparkonto Liberated Savings Account"
+        >
+          <h2>Befreites Sparkonto</h2>
+          <button
+            class="open"
+            data-title="Befreites Sparkonto"
+            aria-label="Befreites Sparkonto groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_143_liberated-savings-account-de-0cb1ce2a29e870ff.webp"
+              alt="Befreites Sparkonto"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P143 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Befreites Sparkonto Liberated Savings Account"
+          hidden
+        >
+          <h2>Liberated Savings Account</h2>
+          <button
+            class="open"
+            data-title="Liberated Savings Account"
+            aria-label="Liberated Savings Account groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_143_liberated-savings-account-en-6ccc057d63eabc5c.webp"
+              alt="Liberated Savings Account"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P143 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Söldner-Subauftrag Mercenary Subcontract"
+        >
+          <h2>Söldner-Subauftrag</h2>
+          <button
+            class="open"
+            data-title="Söldner-Subauftrag"
+            aria-label="Söldner-Subauftrag groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_145_mercenary-subcontract-de-069fddbf33e60ed4.webp"
+              alt="Söldner-Subauftrag"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P145 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Söldner-Subauftrag Mercenary Subcontract"
+          hidden
+        >
+          <h2>Mercenary Subcontract</h2>
+          <button
+            class="open"
+            data-title="Mercenary Subcontract"
+            aria-label="Mercenary Subcontract groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_145_mercenary-subcontract-en-383b3b4981891d0d.webp"
+              alt="Mercenary Subcontract"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P145 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Gezielte Bestechung Precision Bribery"
+        >
+          <h2>Gezielte Bestechung</h2>
+          <button
+            class="open"
+            data-title="Gezielte Bestechung"
+            aria-label="Gezielte Bestechung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_146_precision-bribery-de-c30a9e8a0da3776c.webp"
+              alt="Gezielte Bestechung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P146 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Gezielte Bestechung Precision Bribery"
+          hidden
+        >
+          <h2>Precision Bribery</h2>
+          <button
+            class="open"
+            data-title="Precision Bribery"
+            aria-label="Precision Bribery groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_146_precision-bribery-en-bc6a64a8a1841a15.webp"
+              alt="Precision Bribery"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P146 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="R&amp;D-Maulwurf R&amp;D Mole"
+        >
+          <h2>R&amp;D-Maulwurf</h2>
+          <button
+            class="open"
+            data-title="R&amp;D-Maulwurf"
+            aria-label="R&amp;D-Maulwurf groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_147_r-and-d-mole-de-b4c8313926e69919.webp"
+              alt="R&amp;D-Maulwurf"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P147 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="R&amp;D-Maulwurf R&amp;D Mole"
+          hidden
+        >
+          <h2>R&amp;D Mole</h2>
+          <button
+            class="open"
+            data-title="R&amp;D Mole"
+            aria-label="R&amp;D Mole groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_147_r-and-d-mole-en-546ad98f5dba1c96.webp"
+              alt="R&amp;D Mole"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P147 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Runner-Sensei Runner Sensei"
+        >
+          <h2>Runner-Sensei</h2>
+          <button
+            class="open"
+            data-title="Runner-Sensei"
+            aria-label="Runner-Sensei groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_148_runner-sensei-de-b5c15485359f5710.webp"
+              alt="Runner-Sensei"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P148 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Runner-Sensei Runner Sensei"
+          hidden
+        >
+          <h2>Runner Sensei</h2>
+          <button
+            class="open"
+            data-title="Runner Sensei"
+            aria-label="Runner Sensei groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_148_runner-sensei-en-f189e488feabced9.webp"
+              alt="Runner Sensei"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P148 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Simulakrum Simulacrum"
+        >
+          <h2>Simulakrum</h2>
+          <button
+            class="open"
+            data-title="Simulakrum"
+            aria-label="Simulakrum groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_149_simulacrum-de-4e62350d7920853c.webp"
+              alt="Simulakrum"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P149 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Simulakrum Simulacrum"
+          hidden
+        >
+          <h2>Simulacrum</h2>
+          <button
+            class="open"
+            data-title="Simulacrum"
+            aria-label="Simulacrum groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_149_simulacrum-en-3b226827b34c8a0e.webp"
+              alt="Simulacrum"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P149 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Streetware-Vertrieb Streetware Distributor"
+        >
+          <h2>Streetware-Vertrieb</h2>
+          <button
+            class="open"
+            data-title="Streetware-Vertrieb"
+            aria-label="Streetware-Vertrieb groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_150_streetware-distributor-de-9eb8e36acc1670af.webp"
+              alt="Streetware-Vertrieb"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P150 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Streetware-Vertrieb Streetware Distributor"
+          hidden
+        >
+          <h2>Streetware Distributor</h2>
+          <button
+            class="open"
+            data-title="Streetware Distributor"
+            aria-label="Streetware Distributor groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_150_streetware-distributor-en-2c9da87e288313bc.webp"
+              alt="Streetware Distributor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P150 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Schweizer Bankkonto Swiss Bank Account"
+        >
+          <h2>Schweizer Bankkonto</h2>
+          <button
+            class="open"
+            data-title="Schweizer Bankkonto"
+            aria-label="Schweizer Bankkonto groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_152_swiss-bank-account-de-09c9511e3489ab39.webp"
+              alt="Schweizer Bankkonto"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P152 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Schweizer Bankkonto Swiss Bank Account"
+          hidden
+        >
+          <h2>Swiss Bank Account</h2>
+          <button
+            class="open"
+            data-title="Swiss Bank Account"
+            aria-label="Swiss Bank Account groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_152_swiss-bank-account-en-d95225310ec80f4a.webp"
+              alt="Swiss Bank Account"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P152 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Zeit zum Kassieren Time to Collect"
+        >
+          <h2>Zeit zum Kassieren</h2>
+          <button
+            class="open"
+            data-title="Zeit zum Kassieren"
+            aria-label="Zeit zum Kassieren groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_153_time-to-collect-de-eee8a2f7d49e2a01.webp"
+              alt="Zeit zum Kassieren"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P153 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Zeit zum Kassieren Time to Collect"
+          hidden
+        >
+          <h2>Time to Collect</h2>
+          <button
+            class="open"
+            data-title="Time to Collect"
+            aria-label="Time to Collect groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_153_time-to-collect-en-3c1d96a61922f271.webp"
+              alt="Time to Collect"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P153 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Verkabelte Vermittlung Wired Switchboard"
+        >
+          <h2>Verkabelte Vermittlung</h2>
+          <button
+            class="open"
+            data-title="Verkabelte Vermittlung"
+            aria-label="Verkabelte Vermittlung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_154_wired-switchboard-de-701565354f29028e.webp"
+              alt="Verkabelte Vermittlung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P154 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Verkabelte Vermittlung Wired Switchboard"
+          hidden
+        >
+          <h2>Wired Switchboard</h2>
+          <button
+            class="open"
+            data-title="Wired Switchboard"
+            aria-label="Wired Switchboard groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_proteus_154_wired-switchboard-en-937983203c38573d.webp"
+              alt="Wired Switchboard"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P154 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Absteige Crash Space"
+        >
+          <h2>Absteige</h2>
+          <button
+            class="open"
+            data-title="Absteige"
+            aria-label="Absteige groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_044_crash-space-de-72c1543ed48d9063.webp"
+              alt="Absteige"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C044 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Absteige Crash Space"
+          hidden
+        >
+          <h2>Crash Space</h2>
+          <button
+            class="open"
+            data-title="Crash Space"
+            aria-label="Crash Space groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_044_crash-space-en-dbff2b0c4f75e6b3.webp"
+              alt="Crash Space"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C044 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Elena Laskova Elena Laskova"
+        >
+          <h2>Elena Laskova</h2>
+          <button
+            class="open"
+            data-title="Elena Laskova"
+            aria-label="Elena Laskova groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_045_elena-laskova-de-651d609d38893287.webp"
+              alt="Elena Laskova"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C045 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Elena Laskova Elena Laskova"
+          hidden
+        >
+          <h2>Elena Laskova</h2>
+          <button
+            class="open"
+            data-title="Elena Laskova"
+            aria-label="Elena Laskova groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_045_elena-laskova-en-1239e2adbf895aae.webp"
+              alt="Elena Laskova"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C045 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Chefarchivar Executive File Clerk"
+        >
+          <h2>Chefarchivar</h2>
+          <button
+            class="open"
+            data-title="Chefarchivar"
+            aria-label="Chefarchivar groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_046_executive-file-clerk-de-3ee827d04e666bd1.webp"
+              alt="Chefarchivar"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C046 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Chefarchivar Executive File Clerk"
+          hidden
+        >
+          <h2>Executive File Clerk</h2>
+          <button
+            class="open"
+            data-title="Executive File Clerk"
+            aria-label="Executive File Clerk groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_046_executive-file-clerk-en-f44e8bbda03d079b.webp"
+              alt="Executive File Clerk"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C046 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Sandbox-Schürfung Sandbox Dig"
+        >
+          <h2>Sandbox-Schürfung</h2>
+          <button
+            class="open"
+            data-title="Sandbox-Schürfung"
+            aria-label="Sandbox-Schürfung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_050_sandbox-dig-de-0393477f28c471df.webp"
+              alt="Sandbox-Schürfung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C050 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Sandbox-Schürfung Sandbox Dig"
+          hidden
+        >
+          <h2>Sandbox Dig</h2>
+          <button
+            class="open"
+            data-title="Sandbox Dig"
+            aria-label="Sandbox Dig groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_050_sandbox-dig-en-28ac51e0c5f0b2a9.webp"
+              alt="Sandbox Dig"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C050 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Telefonfreak Phone Freak"
+        >
+          <h2>Telefonfreak</h2>
+          <button
+            class="open"
+            data-title="Telefonfreak"
+            aria-label="Telefonfreak groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_054_phone-freak-de-80a678ddb99f8b7b.webp"
+              alt="Telefonfreak"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C054 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Telefonfreak Phone Freak"
+          hidden
+        >
+          <h2>Phone Freak</h2>
+          <button
+            class="open"
+            data-title="Phone Freak"
+            aria-label="Phone Freak groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-resources/onr_classic_054_phone-freak-en-04d4e2a1ab830ad2.webp"
+              alt="Phone Freak"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C054 · EN</small>
+        </article>
+      </section>
+      <dialog id="face">
+        <div class="lightbox">
+          <div>
+            <button id="previous" aria-label="Vorherige Karte">←</button>
+            <button id="close">Schließen</button>
+            <button id="next" aria-label="Nächste Karte">→</button>
+          </div>
+          <img id="large" alt="" /><a
+            id="original"
+            target="_blank"
+            rel="noopener"
+            >Bilddatei öffnen</a
+          >
+        </div>
+      </dialog>
+    </main>
+    <script>
+      let language = "de",
+        set = "all",
+        active = 0;
+      const items = [...document.querySelectorAll("article")],
+        dialog = document.querySelector("dialog");
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .replaceAll("ß", "ss");
+      const visible = () => items.filter((c) => !c.hidden);
+      function update() {
+        const query = normalize(document.querySelector("#search").value);
+        for (const c of items)
+          c.hidden =
+            c.dataset.language !== language ||
+            (set !== "all" && c.dataset.set !== set) ||
+            !normalize(c.dataset.search).includes(query);
+        for (const b of document.querySelectorAll("[data-lang]"))
+          b.setAttribute("aria-pressed", String(b.dataset.lang === language));
+        for (const b of document.querySelectorAll("[data-set-filter]"))
+          b.setAttribute("aria-pressed", String(b.dataset.setFilter === set));
+        const visibleCount = visible().length;
+        document.querySelector("#count").textContent =
+          visibleCount + " " + (visibleCount === 1 ? "Karte" : "Karten");
+      }
+      function show(index) {
+        const rows = visible();
+        active = (index + rows.length) % rows.length;
+        const button = rows[active].querySelector(".open"),
+          img = button.querySelector("img");
+        document.querySelector("#large").src = img.src;
+        document.querySelector("#large").alt = button.dataset.title;
+        document.querySelector("#original").href = img.src;
+      }
+      for (const b of document.querySelectorAll("[data-lang]"))
+        b.onclick = () => {
+          language = b.dataset.lang;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-set-filter]"))
+        b.onclick = () => {
+          set = b.dataset.setFilter;
+          update();
+        };
+      document.querySelector("#search").oninput = update;
+      for (const b of document.querySelectorAll(".open"))
+        b.onclick = () => {
+          show(visible().indexOf(b.closest("article")));
+          dialog.showModal();
+        };
+      document.querySelector("#close").onclick = () => dialog.close();
+      document.querySelector("#next").onclick = () => show(active + 1);
+      document.querySelector("#previous").onclick = () => show(active - 1);
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowRight") show(active + 1);
+        if (e.key === "ArrowLeft") show(active - 1);
+      };
+      update();
+    </script>
+  </body>
+</html>

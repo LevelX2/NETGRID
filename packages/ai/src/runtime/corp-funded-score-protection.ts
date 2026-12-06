@@ -20,6 +20,7 @@ import type { PublicHeapBreakerPreparation } from "./corp-public-heap-breaker-pr
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type LegalAction,
+  type CorpIceInstallChoiceQuote,
   type ServerId,
   type VisibleCard,
   type VisibleCorpRezCostQuote,
@@ -277,7 +278,9 @@ export type KnownCorpFundedIceInstallRouteProjection =
       after: KnownCorpFundedScoreProtectionAssessment;
       installCredits: number;
       installClicks: number;
-      installCostSource: "legal_action_agreed_projection";
+      installCostSource:
+        | "legal_action_agreed_projection"
+        | "engine_choice_agreed_projection";
       selectedRezCosts: readonly CorpSelectedRezCost[];
       creditsAfterDefense: number;
       clicksAfterDefense: number;
@@ -322,6 +325,7 @@ export type CorpFundedIceInstallRouteProjection =
 export type CorpFundedIceInstallRouteInput = Readonly<{
   need: CorpFundedRemoteAccessRiskNeed;
   action: LegalAction;
+  choiceInstall?: CorpIceInstallChoiceQuote;
   currentStateVersion: number;
   currentCorpCredits: number;
   currentCorpClicks: number;
@@ -771,6 +775,20 @@ export function projectCorpFundedIceInstallRoute(
   input: CorpFundedIceInstallRouteInput,
 ): CorpFundedIceInstallRouteProjection {
   const { need, action } = input;
+  const choiceInstall = input.choiceInstall;
+  const projectionPayload = choiceInstall
+    ? choiceInstall.projection
+    : action.payload;
+  const validChoiceOrigin =
+    choiceInstall &&
+    choiceInstall.schemaVersion === 1 &&
+    choiceInstall.actionId === action.actionId &&
+    choiceInstall.stateVersion === input.currentStateVersion &&
+    action.type === "resolve_choice" &&
+    action.source === "game_rule" &&
+    action.choiceRequirements?.length === 1 &&
+    action.choiceRequirements[0]?.choiceId === choiceInstall.choiceId &&
+    action.choiceRequirements[0].optionIds.includes(choiceInstall.optionId);
   const base = {
     actionId: action.actionId,
     before: need.baseline,
@@ -813,20 +831,24 @@ export function projectCorpFundedIceInstallRoute(
   }
   if (
     action.side !== "corp" ||
-    action.type !== "install_card" ||
-    action.payload?.placement !== "ice"
+    (choiceInstall
+      ? !validChoiceOrigin
+      : action.type !== "install_card" || action.payload?.placement !== "ice")
   ) {
     return unknownRoute(base, "invalid_install_action", [
       "fundedIceInstallRouteKnown:false",
       "invalidInstallAction:true",
     ]);
   }
-  const payloadCardId = action.payload.cardId;
+  const payloadCardId = choiceInstall
+    ? choiceInstall.cardId
+    : action.payload?.cardId;
   if (
     typeof payloadCardId !== "string" ||
-    action.source === "basic_action" ||
-    action.source === "game_rule" ||
-    action.source !== payloadCardId
+    (!choiceInstall &&
+      (action.source === "basic_action" ||
+        action.source === "game_rule" ||
+        action.source !== payloadCardId))
   ) {
     return unknownRoute(base, "source_binding_drift", [
       "fundedIceInstallRouteKnown:false",
@@ -863,8 +885,10 @@ export function projectCorpFundedIceInstallRoute(
   }
   if (
     sourceCard.owner !== "corp" ||
-    (action.payload.sourceDefinitionId !== undefined &&
-      action.payload.sourceDefinitionId !== sourceCard.definitionId)
+    (choiceInstall
+      ? choiceInstall.definitionId !== sourceCard.definitionId
+      : action.payload?.sourceDefinitionId !== undefined &&
+        action.payload.sourceDefinitionId !== sourceCard.definitionId)
   ) {
     return unknownRoute(
       {
@@ -879,7 +903,9 @@ export function projectCorpFundedIceInstallRoute(
       ],
     );
   }
-  const targetServerId = action.payload.serverId;
+  const targetServerId = choiceInstall
+    ? choiceInstall.targetServerId
+    : action.payload?.serverId;
   if (
     typeof targetServerId !== "string" ||
     targetServerId !== need.targetServerId ||
@@ -962,7 +988,7 @@ export function projectCorpFundedIceInstallRoute(
     );
   }
   const projectedRezQuote = readPostInstallRezQuote(
-    action,
+    projectionPayload,
     sourceCard.instanceId,
     need.targetServerId,
     input.currentStateVersion,
@@ -982,10 +1008,16 @@ export function projectCorpFundedIceInstallRoute(
       ],
     );
   }
-  const creditCost = corpIcePlacementActionCostAgreementFact(
-    action,
-    input.projectedInstallCredits,
-  );
+  const creditCost = choiceInstall
+    ? choiceInstallCreditCostAgreement(
+        action,
+        choiceInstall,
+        input.projectedInstallCredits,
+      )
+    : corpIcePlacementActionCostAgreementFact(
+        action,
+        input.projectedInstallCredits,
+      );
   const clickCost = exactActionCostAgreement(
     action,
     "clicks",
@@ -1013,6 +1045,7 @@ export function projectCorpFundedIceInstallRoute(
     );
   }
   if (
+    !choiceInstall &&
     !installPayloadCostsAgree(
       action,
       creditCost.amount,
@@ -1051,12 +1084,17 @@ export function projectCorpFundedIceInstallRoute(
 
   const quoteInput = {
     action,
+    ...(choiceInstall ? { choiceInstall } : {}),
     source: sourceCard,
     currentIce,
     targetServerId,
     stateVersion: input.currentStateVersion,
   };
-  const domain = readPostInstallRezQuoteDomain(action, currentIce);
+  const domain = readPostInstallRezQuoteDomain(
+    action,
+    currentIce,
+    choiceInstall,
+  );
   if (domain.status === "unknown")
     return unknownRoute(
       {
@@ -1279,7 +1317,9 @@ export function projectCorpFundedIceInstallRoute(
     effect,
     installCredits: creditCost.amount,
     installClicks: clickCost.amount,
-    installCostSource: "legal_action_agreed_projection",
+    installCostSource: choiceInstall
+      ? "engine_choice_agreed_projection"
+      : "legal_action_agreed_projection",
     selectedRezCosts: after.selectedRezCosts,
     ...(certifiedTraceIce?.certifiedZeroBidTraceStopId &&
     after.selectedRezCosts.some(
@@ -1301,7 +1341,9 @@ export function projectCorpFundedIceInstallRoute(
       `routeEffect:${effect}`,
       `installCredits:${creditCost.amount}`,
       `installClicks:${clickCost.amount}`,
-      "installCostSource:legal_action_agreed_projection",
+      choiceInstall
+        ? "installCostSource:engine_choice_agreed_projection"
+        : "installCostSource:legal_action_agreed_projection",
       `sourceRezCost:${sourceRezCredits}`,
       domain.domain === "single_source_rez"
         ? "sourceRezCostSource:engine_source_rez_branch_receipt"
@@ -1788,12 +1830,12 @@ function fundedRezOptionsForQuote(
 }
 
 function readPostInstallRezQuote(
-  action: LegalAction,
+  quotedPayload: LegalAction["payload"],
   sourceCardInstanceId: string,
   targetServerId: VisibleCorpRezCostQuote["targetServerId"],
   observedAtStateVersion: number,
 ): PostInstallRezQuoteRead {
-  const payload = action.payload ?? {};
+  const payload = quotedPayload ?? {};
   if (payload.postInstallRezQuoteComplete !== true) {
     return {
       status: "unknown",
@@ -2283,6 +2325,26 @@ function selectedRezKey(costs: readonly CorpSelectedRezCost[]): string {
 
 function compareTechnicalStrings(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
+}
+
+function choiceInstallCreditCostAgreement(
+  action: LegalAction,
+  choice: CorpIceInstallChoiceQuote,
+  projectedAmount: number,
+): ReturnType<typeof exactActionCostAgreement> {
+  if (
+    !nonNegativeSafeInteger(choice.installCredits) ||
+    !nonNegativeSafeInteger(projectedAmount)
+  )
+    return { status: "unknown", reason: "invalid" };
+  const nativeCost = exactActionCostAgreement(
+    action,
+    "credits",
+    projectedAmount - choice.installCredits,
+  );
+  return nativeCost.status === "known"
+    ? { status: "known", amount: projectedAmount }
+    : nativeCost;
 }
 
 function exactActionCostAgreement(

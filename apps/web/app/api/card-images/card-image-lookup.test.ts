@@ -50,11 +50,11 @@ describe("card image lookup", () => {
   it.each(["netgrid", "personal"] as const)(
     "uses the other source only when the preferred %s face is absent",
     async (source) => {
-      const store = await personalFace("onr_v1_188_ai-chief-financial-officer");
+      const store = await personalFace("repeat_intrusion_patterns_rip-r006");
       await expect(
         lookupCardImage(
-          "400",
-          `http://netgrid.local/api/card-images/400?source=${source}`,
+          "1183",
+          `http://netgrid.local/api/card-images/1183?source=${source}`,
           { personalStore: store },
         ),
       ).resolves.toMatchObject({ kind: "personal" });
@@ -176,7 +176,7 @@ describe("card image lookup", () => {
         kind: "generated",
         relativePath: asset.file,
         absolutePath: path.resolve(imageDir(), asset.file),
-        mediaType: "image/png",
+        mediaType: "image/webp",
         contentHash: asset.sha256,
         versioned: true,
       });
@@ -221,7 +221,7 @@ describe("card image lookup", () => {
       cardId: 400,
       printingId: "onr_v1_188_ai-chief-financial-officer",
       kind: "localized_de",
-      relativePath: "rendered/full/onr_v1_188_ai-chief-financial-officer.png",
+      relativePath: "rendered/full/onr_v1_188_ai-chief-financial-officer.webp",
       versioned: true,
     });
     expect(image?.absolutePath).toContain("data");
@@ -253,8 +253,8 @@ describe("card image lookup", () => {
         cardId: id,
         printingId,
         kind: "localized_de",
-        relativePath: `rendered/full/${printingId}.png`,
-        mediaType: "image/png",
+        relativePath: `rendered/full/${printingId}.webp`,
+        mediaType: "image/webp",
       });
     },
   );
@@ -263,8 +263,8 @@ describe("card image lookup", () => {
     const root = await temporaryRoot();
     await expect(
       lookupCardImage(
-        "213",
-        "http://netgrid.local/api/card-images/213?skin=de&v=test",
+        "2",
+        "http://netgrid.local/api/card-images/2?skin=de&v=test",
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toBeNull();
@@ -290,7 +290,7 @@ describe("card image lookup", () => {
 
     const image = await lookupCardImage(
       "400",
-      "http://netgrid.local/api/card-images/400?variant=preview&collectionRevision=1",
+      "http://netgrid.local/api/card-images/400?variant=preview&collectionRevision=1&source=personal",
       { personalStore: new CardImageStore({ root }) },
     );
 
@@ -306,14 +306,14 @@ describe("card image lookup", () => {
     await expect(
       lookupCardImage(
         "400",
-        "http://netgrid.local/api/card-images/400?skin=de&variant=preview&collectionRevision=1",
+        "http://netgrid.local/api/card-images/400?skin=de&variant=preview&collectionRevision=1&source=personal",
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toMatchObject({ kind: "localized_de" });
     await expect(
       lookupCardImage(
         "400",
-        "http://netgrid.local/api/card-images/400?skin=fr&variant=preview&collectionRevision=1",
+        "http://netgrid.local/api/card-images/400?skin=fr&variant=preview&collectionRevision=1&source=personal",
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toMatchObject({ kind: "personal", collectionRevision: 1 });
@@ -351,7 +351,7 @@ describe("card image lookup", () => {
     await expect(
       lookupCardImage(
         "400",
-        "http://netgrid.local/api/card-images/400?variant=thumb&collectionRevision=0",
+        "http://netgrid.local/api/card-images/400?variant=thumb&collectionRevision=0&source=personal",
         { personalStore: store },
       ),
     ).resolves.toMatchObject({
@@ -376,14 +376,22 @@ describe("card image lookup", () => {
       lookupCardImage("588", "http://netgrid.local/api/card-images/588", {
         personalStore: new CardImageStore({ root }),
       }),
-    ).resolves.toMatchObject({ kind: "generated", mediaType: "image/png" });
+    ).resolves.toMatchObject({ kind: "generated", mediaType: "image/webp" });
   });
 
   it("does not use the retired direct ONR directory without a personal binding", async () => {
     const root = await temporaryRoot();
 
     await expect(
-      lookupCardImage("213", "http://netgrid.local/api/card-images/213", {
+      lookupCardImage("493", "http://netgrid.local/api/card-images/493", {
+        personalStore: new CardImageStore({ root }),
+      }),
+    ).resolves.toMatchObject({
+      kind: "generated",
+      printingId: "onr_v1_281_accounts-receivable",
+    });
+    await expect(
+      lookupCardImage("1183", "http://netgrid.local/api/card-images/1183", {
         personalStore: new CardImageStore({ root }),
       }),
     ).resolves.toBeNull();

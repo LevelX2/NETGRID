@@ -1,5 +1,136 @@
 # Geprüfte lokale NETGRID-Bereinigung
 
+## Wiederverwendbare Bestandsaufnahme
+
+`scripts/cleanup-netgrid-workspace.ps1` erfasst den Hauptcheckout, alle aktuell
+registrierten NETGRID-Worktrees, deren ignorierte Build-/Testausgaben und
+temporäre Arbeitsdateien. Es berücksichtigt außerdem direkte `netgrid`- und
+`netgrid-*`-Einträge im aktuellen Benutzer-TEMP sowie Einträge unter
+`%LOCALAPPDATA%/NETGRID/tmp`, `workspace-cleanup` und `retired-worktrees`.
+Andere Projekte werden im Benutzer-TEMP nicht durchsucht. Nicht registrierte
+NETGRID-Unterverzeichnisse in den erkannten Codex-Worktree-Verzeichnissen
+und nicht registrierte direkte Unterordner von `C:/Projekte/NETGRID-worktrees`
+erscheinen als geschützte Prüffälle. Ein solcher Ordner ist kein Nachweis
+eines noch bestehenden Git-Worktrees: Nach einer Git-Entfernung können
+Abhängigkeitslinks und leere Verzeichnisse zurückbleiben. Diese Reste werden
+nach Inhalts-, Prozess- und Verwendungsprüfung einschließlich eingehender
+Abhängigkeitslinks gebunden entfernt; Linkziele bleiben erhalten.
+
+Ohne `-Execute` wird nichts gelöscht. Die vollständige Übersicht steht in
+`%LOCALAPPDATA%/NETGRID/workspace-cleanup/inventory/plan.csv`; die zugehörige
+JSON-Prüfliste liegt als `plan.json` daneben. Die Konsole zeigt die Anzahl
+aller Fälle und höchstens 15 bereite Einträge. Neue Bestandsaufnahmen ersetzen
+diese beiden Übersichten. `-PlanPath` erlaubt eine andere Ablage außerhalb der
+Löschkandidaten; beim Ausführen muss derselbe Pfad angegeben werden.
+
+```powershell
+# Liste erzeugen und öffnen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1
+Invoke-Item "$env:LOCALAPPDATA\NETGRID\workspace-cleanup\inventory\plan.csv"
+
+# Alle bereiten Build-/Testausgaben zunächst nur probeweise löschen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -AllReady -WhatIf
+
+# Dieselbe Auswahl tatsächlich löschen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -AllReady
+
+# Einzelne IDs aus der Liste auswählen, auch bei Worktrees:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -Id 'B-0123456789','W-0123456789' -WhatIf
+
+# Unklare temporäre Inhalte nach eigener Inhalts-/Verwendungsprüfung auswählen:
+& C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1 -Execute -Id 'T-0123456789' -ReviewConfirmed
+```
+
+Die Beispiel-IDs sind durch tatsächliche IDs aus der Übersicht zu ersetzen.
+`ready` bedeutet technisch löschbar, `review` verlangt eine eigene Prüfung von
+Inhalt und aktuellem Bedarf, `blocked` nennt einen konkreten Schutzgrund.
+`-AllReady` umfasst ausschließlich neu erzeugbare Build-/Testausgaben.
+Worktrees erfordern einzelne IDs; ihre Auswahl bestätigt, dass sie nicht mehr
+gebraucht werden. `-ReviewConfirmed` bestätigt für ausgewählte temporäre
+Inhalte, dass ihre Verwendung geprüft ist und benötigte Ergebnisse bereits
+gesichert sind. Es gibt keinen Schalter zum Übergehen geschützter Einträge.
+
+### Aktive oder pausierte Arbeit ausdrücklich schützen
+
+Prozessbezüge, offene Änderungen und fehlende Integration schützen laufende
+Arbeit technisch. Sie erkennen aber keinen weiterhin benötigten, gerade
+pausierten Auftrag, dessen Worktree sauber aussieht. Die Bereinigung liest
+deshalb zusätzlich `data/local/workspace-cleanup/protected-paths.json` im
+primären Checkout. Diese lokale Datei wird nicht versioniert. Jeder Eintrag
+enthält einen absoluten `path` und einen konkreten `reason`, optional die
+zugehörige `ownerThreadId`:
+
+```json
+{
+  "schemaVersion": 1,
+  "paths": [
+    {
+      "path": "C:/Projekte/NETGRID-worktrees/mein-aktiver-auftrag",
+      "reason": "Auftrag läuft weiter; Worktree und Arbeitsdateien werden benötigt."
+    }
+  ]
+}
+```
+
+Der Schutz umfasst den ganzen Teilbaum, seine Build-/Test-/Tempdateien und
+übergeordnete Löschkandidaten, die ihn mit entfernen würden. Er hat kein
+Ablaufdatum und wird vor jedem Löschschritt erneut eingelesen. Auch eine vor
+der Registrierung erzeugte Prüfliste kann ihn nicht übergehen. Defekte oder
+unlesbare Schutzdateien brechen die Bestandsaufnahme sichtbar ab; eine noch
+nicht angelegte Datei bedeutet, dass keine manuellen Ausnahmen registriert sind.
+Die Datei wird nach dem tatsächlichen Abschluss des Auftrags gezielt gepflegt;
+ein fehlender Prozess oder hohes Alter hebt den Schutz nicht auf.
+
+Bereits vorhandene `git worktree lock`-Sperren schützen ebenfalls den gesamten
+Arbeitsbereich einschließlich seiner Build- und Tempdateien. Für die drei am
+06.12.2026 geprüften aktiven Chats wurden nur Cleanup-Ausnahmen eingetragen:
+Studio einschließlich Produktionscheckouts und Integrationswerkzeugen,
+klassische Spielformate einschließlich Baseline sowie der aktuelle
+Wartungsfenster-Kartennachtest. Die laufenden Jobs erhalten keine zusätzlichen
+Git-Sperren, damit ihre eigene Integration und ihr reguläres Aufräumen
+weiter funktionieren. Das Werkzeug ruft die Codex-App nicht selbst auf;
+neue oder verschobene aktive Arbeitsbereiche werden in der Schutzdatei ergänzt.
+
+Standardmäßig bleiben innerhalb der letzten drei Tage veränderte Dateien und
+kürzlich verwendete Worktrees geschützt. `-MinimumAgeDays` ändert diese Frist
+bei der Bestandsaufnahme; Alter allein macht einen Eintrag nicht löschbar.
+Die Ausführung verwendet die in der Prüfliste festgelegte Frist.
+SHA-256 bindet Inhalt und Dateibestand einschließlich Änderungszeiten.
+Vor jeder Löschung werden Kandidatenbereich, Prozessbezüge, aktuelle Verweise
+aus versionierter und neuer Arbeit in `main` und dem betroffenen Worktree
+sowie der gebundene Stand erneut
+geprüft. Ein geänderter Stand wird mit Diagnose übersprungen.
+
+Worktrees müssen sauber und vollständig in `main` integriert sein. Unbekannte
+ignorierte Zusatzdateien, Berichte, Runtime-Daten, Git-Sperren, verschachtelte
+Worktrees oder eingehende Abhängigkeitslinks verhindern die Entfernung.
+Entfernt wird ausschließlich über `git worktree remove` ohne Force; lokale
+und entfernte Branches bleiben erhalten. Verzeichnisreste werden ausgewiesen.
+Bei gemeinsamer Auswahl eines Worktrees und seiner Builddateien deckt die
+Worktree-Entfernung diese Dateien ab; sie werden nicht vorab einzeln gelöscht.
+`node_modules` wird nicht als einzelner Löschkandidat angeboten. Bei einer
+Worktree-Entfernung räumt Git dessen lokale Abhängigkeiten mit auf; externe
+Junction-Ziele bleiben erhalten. Die separate, lesende Linkprüfung verwendet den gemeinsamen
+Helper des bisherigen Bereinigungswerkzeugs.
+
+Runtime-/SQLite-Daten, Secrets, private Quellen, Registry, Baselines,
+Sicherungen und Patchdateien bleiben geschützt. Verknüpfungen werden bei
+Artefakten nicht durchlaufen. Prozessschutz beruht auf aktuellen
+Windows-Prozesskommandozeilen; eine unbekannte Verwendung lässt sich daraus
+nicht ausschließen und ist Teil der eigenen Inhaltsprüfung. Das Skript
+stoppt keine Prozesse und verändert keine ACLs. Größen sind logische
+Dateigrößen, keine freigegebenen Datenträgerblöcke; nicht sicher ermittelte
+Größen und Worktree-Gesamtgrößen bleiben leer.
+
+Das Werkzeug benötigt das vorhandene Git und Node. Die Tests erzeugen eigene
+Repositories und temporäre Verzeichnisse; echte Projektdaten bleiben erhalten:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Projekte\NETGRID\scripts\test-cleanup-netgrid-workspace.ps1
+```
+
+## Bereits einzeln geprüfte Bereinigungswelle
+
 Das Werkzeug `scripts/cleanup-netgrid-obsolete.ps1` führt ausschließlich die
 konkrete Prüfliste `scripts/cleanup-netgrid-obsolete.plan.json` aus. Ein Aufruf
 ohne `-Execute` ist eine Vorschau und verändert keine Projektdaten.
@@ -112,3 +243,49 @@ Einstellungen.
 Nach vollständiger Ausführung wird die einmalige Prüfliste erneut bewertet
 und als erledigte Aufgabe entfernt, sobald sie keine aktuelle Funktion mehr
 hat. Für neue Kandidaten ist eine neue Inhalts- und Referenzprüfung erforderlich.
+
+## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
+
+Die Speicherprüfung berücksichtigt zusätzlich die NETGRID-Worktrees unter
+`C:\Projekte\NETGRID-worktrees` und `C:\Users\Lui\.codex\worktrees` sowie
+`%LOCALAPPDATA%\NETGRID\selfplay-jobs`, `selfplay` und `retired-worktrees`.
+Abgeschlossene 40er- und 100er-Serien können große Matchdatenbanken und
+Registry-JSON-Exporte in ihren eigenen `data/local`- oder Runtime-Verzeichnissen
+zurücklassen. Eine Prüfung nur des Hauptcheckouts erfasst diese Bestände nicht.
+
+Bei NTFS-Kompression werden logische Dateigröße und tatsächlich belegter
+Speicher getrennt ausgewiesen. `compact.exe /Q <Datei>` liest den
+Kompressionsstand. Nicht verwendete Testdatenbanken und Diagnoseexporte lassen
+sich nach Prüfung auf aktive Prozesse verlustfrei komprimieren; das ersetzt
+keine Prüfung vor einer späteren Löschung. Laufende Datenbanken und die
+kanonische Evidence-Registry bleiben dabei unangetastet.
+
+Für die Löschung großer Laufzeitdatenbanken gilt der
+[Evidence-Vertrag](ai-selfplay-evidence-registry.md): Ergebnisse in Registry
+und Backup, benötigte lokale Berichte und vollständige datenbankfreie
+Replay-Nachweise müssen erhalten und geprüft sein. WAL-/SHM-Dateien gehören
+zur jeweiligen Datenbank und werden nur zusammen mit deren geprüftem
+abgeschlossenem Bestand entfernt. Unklare Studio-Datenbanken sind kein
+allgemeiner temporärer Bestand.
+
+Die tägliche lokale Codex-Aufgabe „NETGRID: tägliche Speicher- und
+Restedateiprüfung“ prüft um 09:00 Uhr freie Kapazität, Wachstum und bekannte
+Ablageorte. Nach ihrem aktuellen Auftrag bereinigt sie eindeutig entbehrliche,
+ungeschützte Reste nach erneuter Prüfung selbstständig. Unklare, geschützte
+oder durch Werkzeugfreigaben blockierte Fälle bleiben mit konkretem Grund
+erhalten. Sie integriert keine Branches und verändert keine Server.
+Aktive Chats, Worktree-Sperren, Abhängigkeiten, laufende Prozesse und
+`data/local/workspace-cleanup/protected-paths.json` werden bei jeder Prüfung
+neu berücksichtigt. Inventare und aktuelle offene Prüfergebnisse liegen
+unter `%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory`.
+
+Die führende lokale Übergabeliste ist
+`data/local/workspace-cleanup/pending-deletions.txt`. Jeder Eintrag nennt Status,
+absoluten Pfad, Herkunft, Entbehrlichkeitsgrund, Blocker und erforderliche
+Folgeprüfung. Hinterlegte SHA256-Werte binden einzelne Hilfsdateien; veränderte
+Inhalte brauchen eine neue Bewertung. Verzeichnisse mit Hilfsdateien werden
+erst nach den einzeln gebundenen Dateien und nur als leere Ordner entfernt.
+Die Liste ist keine pauschale Löschfreigabe und wird selbst nicht bereinigt.
+Nachgewiesen entfernte Ziele werden ausgetragen; bei neu belegten Pfaden gilt
+keine frühere Freigabe. Andere offene Einträge und noch benötigte Inventare,
+Quellabgleich-Nachweise und Replay-Nachweise bleiben erhalten.

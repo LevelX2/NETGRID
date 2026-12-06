@@ -17,7 +17,7 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_gain_actions",
         ),
-        actionLabel: "Corporate Boon: Boon-Counter für Aktion ausgeben",
+        actionLabel: "Spend a Boon counter to gain an action",
       },
     ],
     localizations: {

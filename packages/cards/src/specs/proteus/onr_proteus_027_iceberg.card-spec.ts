@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("encounter_add_end_run_subroutine"),
-        actionLabel: "Iceberg: Subroutine hinzufügen",
+        actionLabel: "Add an end-the-run subroutine",
       },
     ],
     localizations: {

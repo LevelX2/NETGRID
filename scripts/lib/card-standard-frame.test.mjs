@@ -9,7 +9,7 @@ import { test } from "node:test";
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const renderer = path.join(
   repository,
-  "tools/set-design-studio/scripts/render-type-card-previews.mjs",
+  "studio/app/scripts/render-type-card-previews.mjs",
 );
 const note =
   "Rezze eine Region bei Installation; nur installieren, wenn du den Rez bezahlen kannst. Nur eine Region pro Fort; ältere Regionen trashen.";

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Remove a tag, at no cost. You may pay [1] when you play Open-Ended® Mileage Program to take it back into your hand instead of trashing it.",
+    localizations: {
+      de: {
+        title: "Open-Ended-Meilenprogramm",
+        rulesText:
+          "Entferne kostenlos einen Tag. Du darfst 1 Credit bezahlen, wenn du Open-Ended-Meilenprogramm spielst, um es auf deine Hand zurückzunehmen, anstatt es zu trashen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

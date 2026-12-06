@@ -500,6 +500,7 @@ export type BoardContextSummary = {
  * hidden-info barriers must remain explicit.
  */
 export type ActionSemanticCandidate = {
+  corpDrawHorizonQuote?: LegalAction["corpDrawHorizonQuote"];
   actionId: string;
   actionType: string;
   actorSide: "runner" | "corp";

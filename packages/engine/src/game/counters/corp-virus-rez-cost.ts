@@ -6,6 +6,7 @@ import {
   type PurgeableRunnerVirusCounterType,
 } from "@netgrid/shared";
 import { CARD_IMPLEMENTATIONS } from "../../card-implementations/registry";
+import { isCorpVirusRezCostRule } from "@netgrid/cards/engine";
 import {
   purgeableRunnerVirusCounterAmount,
   setPurgeableRunnerVirusCounterAmount,
@@ -38,11 +39,7 @@ export function corpVirusRezCosts(state: GameState): CorpVirusRezCost[] {
         (kind) => kind === virus.counterKind,
       ) ||
       virus.addOnSuccessfulRun?.counterScope.kind !== "shared_corp_pool" ||
-      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
-      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
-      cost.perCounters !== 2 ||
-      cost.creditsPerGroup !== 1 ||
-      cost.visibility !== "public"
+      !isCorpVirusRezCostRule(cost)
     )
       throw new Error("CORP_VIRUS_REZ_COST_CONTRACT_INVALID");
     seen.add(virus.counterKind);

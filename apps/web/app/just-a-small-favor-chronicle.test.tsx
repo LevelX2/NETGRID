@@ -14,6 +14,7 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 
@@ -61,7 +62,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
           expect(text).toContain(presentations[CARD]!.title);
           expect(text).toContain(
             side === "corp"

@@ -1,3 +1,5 @@
+import { resolvePlanBoundRunnerRunStartExposureReview } from "../runner/run-window/run-window-start-exposure";
+import { isRunnerRunStartExposureChoice } from "../actions/runner-run-start-exposure-facts";
 import {
   isPaidLocalAdvancementChoice,
   scorePaidAdvancementChoiceSignals,
@@ -507,7 +509,7 @@ export type PlanFirstLiveDependencies = {
     deckCapabilities: DeckCapabilityProfile,
   ) => RunnerStrategicIntentProfile;
   evaluateRunnerHandDevelopment: (
-    input: {
+    input: Parameters<typeof prepareRunnerHandCards>[0] & {
       input: AiDecisionInput;
       strategicIntent: RunnerStrategicIntentProfile;
       deckCapabilities: DeckCapabilityProfile;
@@ -681,6 +683,10 @@ export function choosePlanFirstLiveAction(
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerRunStartExposureReview(
+        schedulerContext,
+        previous,
+      ) ??
       resolvePlanBoundRunnerOptionalRunChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceStartFailureChoice(
@@ -1248,6 +1254,18 @@ function runnerContext(
   }
   const domainContext: RunnerDomainContext = {
     ...runInput,
+    evaluateInstallOption: (installChoiceOptionId, installMemoryAssessment) => {
+      const params = {
+        ...runInput,
+        installChoiceOptionId,
+        ...(installMemoryAssessment ? { installMemoryAssessment } : {}),
+        ...(rigDemandProjection ? { rigDemandProjection } : {}),
+      };
+      return dependencies.evaluateRunnerHandDevelopment(
+        params,
+        prepareRunnerHandCards(params),
+      );
+    },
     activeRunRoot,
     runRiskReassessment,
     exposeInformation,
@@ -2922,6 +2940,7 @@ type RunnerCoverageContext = {
 };
 
 type RunnerDomainContext = RunnerCoverageContext & {
+  evaluateInstallOption: Parameters<typeof optionalGripInstallDevelopments>[2];
   restrictedProgramInstallSequenceDevelopments: RunnerPlanDomain["developments"];
   activeRunRoot: ActiveRunnerRunRoot | undefined;
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined;
@@ -3612,7 +3631,7 @@ function prepareRunnerDomain(
         ...optionalGripInstallDevelopments(
           input,
           candidates,
-          handDevelopment,
+          context.evaluateInstallOption,
           assessProgramInstallTarget,
         ),
         ...runnerEventInstallChoiceDevelopmentSignals(
@@ -3641,6 +3660,7 @@ function prepareRunnerDomain(
         ),
       ];
       const { runWindows } = buildRunnerRunWindowSignals({
+        previous,
         candidates,
         input,
         economy,
@@ -3729,7 +3749,12 @@ function corpContext(
   };
   const forcedHandChoiceSignal =
     corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
-    hqUpgradeChoiceSignal(input, sourceBoundCandidates) ??
+    hqUpgradeChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      rawDomain.scoreProjects,
+      rawDomain.centralDefenseAllocation,
+    ) ??
     corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,
@@ -4203,6 +4228,12 @@ function resolveEngineWindow(
     return undefined;
   if (isPaidLocalAdvancementChoice(context.input)) return undefined;
   if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "pre_access.top_rd_reorder_prefix:",
+    )
+  )
+    return undefined;
+  if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(
       "corp_hand_archive.",
@@ -4221,7 +4252,12 @@ function resolveEngineWindow(
     return undefined;
   if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
     return undefined;
-  if (isMaintenancePreventionChoice(context.input)) return undefined;
+  if (
+    isMaintenancePreventionChoice(context.input) ||
+    isRunnerRunStartExposureChoice(context.input)
+  )
+    return undefined;
+
   if (
     context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
   )

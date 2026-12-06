@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break sentry subroutine. [1]: +1 strength. At the start of each run, roll a die to determine AI Boon’s strength for that run.",
+      "[1]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nAt the start of each run, roll a die to determine AI Boon’s strength for that run.",
+    localizations: {
+      de: {
+        title: "KI-Segen",
+        rulesText:
+          "[1]: Breche eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nWirf zu Beginn jedes Runs einen Würfel, um die Stärke von KI-Segen für diesen Run zu bestimmen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

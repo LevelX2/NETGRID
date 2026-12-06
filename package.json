@@ -62,6 +62,10 @@
     "check:localized-agenda-skin-source": "pnpm exec tsx scripts/generate-localized-agenda-skin-data.mjs --check-source",
     "check:i18n": "node scripts/check-web-i18n.mjs",
     "check:release-boundary": "node scripts/check-release-product-boundary.mjs",
+    "assets:activate": "node scripts/activate-card-image-manifests.mjs",
+    "assets:render": "node scripts/activate-card-image-manifests.mjs --render",
+    "check:display-assets": "node scripts/activate-card-image-manifests.mjs --check",
+    "test:display-assets": "node --test scripts/activate-card-image-manifests.test.mjs",
     "check:release-boundary:selftest": "node scripts/check-release-product-boundary.mjs --self-test",
     "check:release-card-index": "node scripts/check-release-card-index.mjs",
     "build:windows-release-output": "node scripts/build-windows-release-output.mjs && node scripts/check-windows-release-output.mjs",
@@ -101,7 +105,8 @@
     "test:ai:shards:serial": "pnpm --filter @netgrid/ai test:shard:1 && pnpm --filter @netgrid/ai test:shard:2 && pnpm --filter @netgrid/ai test:shard:3",
     "build": "pnpm -r --if-present build",
     "format:check": "prettier --check .",
-    "format:changed": "node scripts/check-format-changed.mjs"
+    "format:changed": "node scripts/check-format-changed.mjs",
+    "assets:prune": "node scripts/prune-card-image-derivatives.mjs"
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "3.5.17",

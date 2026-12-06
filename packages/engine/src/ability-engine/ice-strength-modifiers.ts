@@ -4,6 +4,7 @@
  * The query is read-only and current-state based. It supports scored agenda and
  * rezzed Corp installed sources but does not contain card-specific strength rules.
  */
+import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -216,6 +217,7 @@ export function iceStrengthModifierBonusFor(
   state: GameState,
   iceId: CardInstanceId,
   encounteredIceId = state.run?.encounteredIceId,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceInstance = cardInstanceFor(state, iceId);
   if (!iceInstance.rezzed)
@@ -231,13 +233,14 @@ export function iceStrengthModifierBonusFor(
     encounterIceStrengthBonusFor(state, iceId) +
     runIceStrengthBonusFor(state, iceId) +
     installedIceCounterStrength(state, iceId);
+  const runEffect = prospectiveRunEffect ?? state.run;
   if (
     encounteredIceId === iceId &&
-    state.run?.encounterIceStrengthDelta !== undefined
+    runEffect?.encounterIceStrengthDelta !== undefined
   ) {
-    const delta = state.run.encounterIceStrengthDelta;
-    const sourceId = state.run.successfulRunSourceCardId,
-      definitionId = state.run.successfulRunSourceDefinitionId;
+    const delta = runEffect.encounterIceStrengthDelta;
+    const sourceId = runEffect.successfulRunSourceCardId,
+      definitionId = runEffect.successfulRunSourceDefinitionId;
     if (
       !Number.isSafeInteger(delta) ||
       delta >= 0 ||

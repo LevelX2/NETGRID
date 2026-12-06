@@ -1,6 +1,7 @@
 import type { VisibleCorpIcePostInstallSourceRezBranchesQuote } from "@netgrid/shared";
 import {
   matchesPostInstallQuoteBinding,
+  postInstallProjectionPayload,
   nonnegativeInteger,
   object,
   readPostInstallRezQuoteDomain,
@@ -35,6 +36,7 @@ export function readPostInstallSourceRezBranches(
   const domain = readPostInstallRezQuoteDomain(
     params.action,
     params.currentIce,
+    params.choiceInstall,
   );
   if (domain.status === "unknown") return domain;
   if (domain.domain !== "single_source_rez")
@@ -46,7 +48,8 @@ export function readPostInstallSourceRezBranches(
     status: "unknown",
     reason: "post_install_source_rez_branches_drift",
   };
-  const json = params.action.payload?.postInstallSourceRezBranchesQuoteJson;
+  const json =
+    postInstallProjectionPayload(params)?.postInstallSourceRezBranchesQuoteJson;
   if (typeof json !== "string")
     return {
       status: "unknown",
@@ -99,7 +102,7 @@ export function readPostInstallSourceRezBranches(
     return drift;
   if (params.currentIce.some((ice) => ice.rezzed !== true)) return drift;
   if (!validLayers(parsed.installedIce, expected, false)) return drift;
-  const payload = params.action.payload!;
+  const payload = postInstallProjectionPayload(params)!;
   const requiredAgendaPoints =
     payload.postInstallRezQuoteMandatoryAgendaPointCost;
   if (
@@ -114,7 +117,7 @@ export function readPostInstallSourceRezBranches(
       (requiredAgendaPoints > 0 ? "agenda_point" : undefined)
   )
     return drift;
-  const expectedChoices = minimumChoices(params.action.payload!);
+  const expectedChoices = minimumChoices(payload);
   if (!expectedChoices || parsed.branches.length !== expectedChoices.size)
     return drift;
   const remaining = new Set(expectedChoices.keys());

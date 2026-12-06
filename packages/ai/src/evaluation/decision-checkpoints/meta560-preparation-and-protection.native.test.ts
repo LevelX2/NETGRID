@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -203,16 +204,12 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
   it("takes initial restricted credits only from the canonical source lifecycle", () => {
     const { native } = position("r1-g10-d9-installer-order");
     const hand = native.input.playerView.own.gripOrHq;
-    expect(
-      visibleRunnerInitialProgramInstallCredits(
-        hand.find((c: any) => c.definitionId === 287),
-      ),
-    ).toBe(2);
-    expect(
-      visibleRunnerInitialProgramInstallCredits(
-        hand.find((c: any) => c.definitionId === 226),
-      ),
-    ).toBe(0);
+    const installer = hand.find((c: any) => c.definitionId === 287);
+    const program = hand.find((c: any) => c.definitionId === 226);
+    assert.ok(installer);
+    assert.ok(program);
+    expect(visibleRunnerInitialProgramInstallCredits(installer)).toBe(2);
+    expect(visibleRunnerInitialProgramInstallCredits(program)).toBe(0);
   });
   it("retains legal staging but does not claim Glacier ready without its mandatory point", () => {
     const { native, state } = position("r1-g1-d129-glacier-staging"),
@@ -294,7 +291,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
   it.each(["missing", "incomplete", "drift"])(
     "does not admit bounded score staging from a %s after-install snapshot",
     (variant) => {
-      const { native } = position("r1-g1-d129-glacier-staging");
+      const { native, state } = position("r1-g1-d129-glacier-staging");
       const control = choose(native);
       expect(
         (
@@ -305,7 +302,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
           (signal: any) => signal.kind === "score_protection_staging_install",
         ),
       ).toBe(true);
-      releaseAiMatchRuntime(native.input.matchId);
+      releaseAiMatchRuntime(state.matchId);
       for (const action of native.input.legalActions) {
         if (
           action.type !== "install_card" ||
@@ -315,7 +312,9 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
         if (variant === "missing") {
           delete action.payload.postInstallFortRunQuoteJson;
         } else {
-          const quote = JSON.parse(action.payload.postInstallFortRunQuoteJson);
+          const serialized = action.payload.postInstallFortRunQuoteJson;
+          assert.ok(typeof serialized === "string");
+          const quote = JSON.parse(serialized);
           if (variant === "incomplete") {
             quote.complete = false;
             quote.reason = "on_install_lifecycle_projection_required";
@@ -452,9 +451,12 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
     (variant) => {
       const { native } = position("r1-g33-d209-score-before-purge"),
         input = native.input;
-      const ice = input.playerView.servers.find((s: any) => s.id === "rd")
-          .ice[1],
-        post = ice.effectivePostRezRunQuote;
+      const server = input.playerView.servers.find((s: any) => s.id === "rd");
+      assert.ok(server);
+      const ice = server.ice[1];
+      assert.ok(ice);
+      const post = ice.effectivePostRezRunQuote;
+      assert.ok(post?.complete);
       expect(corpInstalledIceHasFreeFullBreak(input, ice, "rd")).toBe(true);
       if (variant === "stale") post.expiresAtStateVersion--;
       if (variant === "target") post.targetServerId = "hq";
@@ -463,7 +465,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       if (variant === "extra_effect")
         post.effectiveRunQuote.subroutines.push({
           id: "damage",
-          type: "do_net_damage",
+          type: "do_damage",
         });
       if (variant === "insufficient_strength")
         post.effectiveRunQuote.encounterStrength = 3;

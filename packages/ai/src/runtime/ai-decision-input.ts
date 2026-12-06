@@ -7,6 +7,7 @@ import {
   quoteCorpActionRisk,
   withEngineFactFrame,
 } from "@netgrid/engine";
+import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions";
 import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
@@ -161,6 +162,9 @@ function buildAiDecisionInputInFrame(
   );
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
+  playerView.legalActions = deferredNormalAdvanceActions(
+    playerView.legalActions,
+  );
   const legalActions = collectCorpAgendaInstallRiskQuotes(playerView, {
     action: (action) =>
       quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),

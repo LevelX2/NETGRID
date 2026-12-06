@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_search_stack_to_grip",
         ),
-        actionLabel: "The Short Circuit: Stack nach Programm durchsuchen",
+        actionLabel: "Search the stack for a program",
       },
     ],
+    localizations: {
+      de: {
+        title: "Der Kurzschluss",
+        rulesText:
+          "A, [1]: Durchsuche deinen Stack nach einem Programm. Zeige es der Korp und nimm es auf die Hand. Mische deinen Stack.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_search_stack_to_grip",
+            ),
+            actionLabel: "Stack nach einem Programm durchsuchen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

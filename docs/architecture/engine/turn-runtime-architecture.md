@@ -10,6 +10,24 @@ Nur gerezzte installierte Corp-Rootquellen zählen als sichtbare Drawsteuer.
 Eine weitere separate Ziehsequenz hinter einer noch offenen Rücklegewahl
 erhält keine erfundene exakte Gesamtquote und scheitert strukturiert.
 
+Gemischte Geld-/Ziehfolgen erhalten zusätzlich `runnerDrawTaxQuote`, gebunden
+an Aktion, Quelle, Kosten und StateVersion. Der gemeinsame Ability-Producer
+verwendet injizierte Ausführungsports für Zahlung und Creditgewinn und zählt
+nur die aktuelle direkte Ziehfolge. Spätere Corp-Rez- und Tagantworten sind
+nicht vorweggenommen; nicht geschlossene Effektfolgen bleiben ausdrücklich
+unbekannt. Event und aktivierte Fähigkeit teilen diesen Producer. Private
+Quotes werden aus nummerierten öffentlichen Angeboten entfernt.
+
+`CardEffectDrawContinuation` bindet bei unterbrochenen On-play- und
+Aktivierungseffekten Quelle, Effektposition, ursprünglichen Payload und
+Creditgewinnordinal. Corp-Ziehen nutzt die bestehende Corp-Drawtransaktion;
+Runner-Ziehen hält `pendingCardEffectDrawContinuation`, bis Draw und
+verschachtelte Choices abgeschlossen sind. Der bestehende After-Action-Hook
+setzt den Rest genau einmal durch denselben Interpreter fort. Kosten werden
+nicht erneut bezahlt. Eine dabei neu gestartete Runner-Ziehfolge erhält ihre
+Origin-Action erst nach diesem Hook. Zustandsvalidierung und deterministisches
+Replay prüfen die Bindungen.
+
 `runnerVirusCounterEffectThreshold` veröffentlicht als statischen öffentlichen
 Regelfact die kleinste positive Wirkungsschwelle eines nativen Countertyps.
 Die Quelle sind die aktuellen mechanischen CardSpec-Projektionen, einschließlich
@@ -36,6 +54,8 @@ unterschiedliche Fortsetzungs- und Sicherheitsverträge besitzen.
 | `turn-corp-start-runtime-resolvers.ts`   | Corp-Turnstart, wiederkehrende Corp-Effekte und Virus-Counter      |
 | `turn-runner-start-runtime-resolvers.ts` | Runner-Turnstart, Delayed Access, Zufallseffekte und private Looks |
 | `turn-runner-start-ordering.ts`          | konservative Automatik und Sicherheitsgrenze für Startquellen      |
+| `turn-corp-start-ordering.ts`            | aktive Korp-Quellen und zusätzliche Startpfade für die Kopienprüfung |
+| `turn-start-copy-ordering.ts`            | gemeinsame deterministische Auswahl unabhängiger Korp-/Runner-Kopien |
 | `turn-action-economy-runtime.ts`         | bereits separierte Aktionsökonomie und Restricted-Action-Grants    |
 | `turn-start-tag-continuation.ts`         | persistierte Fortsetzung nach Tag-Präventionsfenstern              |
 
@@ -71,11 +91,12 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
   bestehenden RandomDrawRecords.
 - Private Corp- oder Runner-Kartenauswahlen werden nicht durch automatische
   Effektmetadaten öffentlich gemacht.
-- Mehrere Runner-Startquellen werden nur dann ohne Choice in sortierter
+- Mehrere Korp- oder Runner-Startquellen werden nur dann ohne Choice in sortierter
   Karteninstanz-Reihenfolge aufgelöst, wenn der deklarative Ability-Vertrag
   alle offenen Quellen als reihenfolgenneutrale Kopien derselben Definition
   ausweist und keine Quelle einen weiteren Startpfad besitzt. Vor jeder
   Auflösung gelten die bestehenden Fälligkeits- und Quellenprüfungen erneut.
+  Ein verschachteltes Auswahlfenster hält die Auflösung unmittelbar an.
 - Die Teilmodule enthalten keine neue Kartenregel; sie verdrahten nur die
   bereits vorhandenen Turn-Verträge.
 
@@ -113,6 +134,17 @@ nicht. Die Browserpräferenz wählt ausschließlich aus der aktuellen LegalActio
 die normalen Aktionen bilden Reihenfolge, StateHash und Replay weiterhin ab.
 
 ## Örtliche Runerfolge des letzten Runnerzugs
+
+Rechenzeit zu vermieten (706, MW-C45) deklariert
+`order_independent_between_copies` am normalen Korp-Lifecycle. Sind nur
+solche Kopien fällig, löst die gemeinsame Kopienprüfung sie ohne
+Reihenfolgefrage einzeln auf. Gemischte Quellen bleiben wählbar; nach der
+manuellen Auflösung einer anderen Quelle darf der verbleibende unabhängige
+Kopiensatz automatisch fortsetzen. Counter-Einkommen und optionale
+Agenda-Draws sind zusätzliche Pfade und erfüllen den reinen Lifecycle-Nachweis
+nicht. Die nativen Tests unter `tests/maintenance-window/cycles-for-lease/`
+prüfen zwei und drei Kopien, gemischte Quellen, öffentliche Einzelbeträge
+und deterministisches Replay.
 
 `mechanics/runner-turn-run-history.ts` führt erfolgreiche Fort-IDs in
 `GameState.runnerTurnRunHistory.current` und `.previous`. `null` bedeutet

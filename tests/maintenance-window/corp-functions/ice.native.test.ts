@@ -107,7 +107,7 @@ it.each([635, 636] as const)(
 );
 
 it.each([0, 1])(
-  "leaves a real End the run after breaking only Composite Wall subroutine %s",
+  "leaves a real End the run after breaking only Bastion subroutine %s",
   (index) => {
     const before = encounter(635);
     let state = apply(before, offer(before, "runner", "pump_breaker", 286));
@@ -135,7 +135,7 @@ it.each([0, 1])(
   },
 );
 
-it("passes Composite Wall only after paying the pump and breaking both separate subroutines", () => {
+it("passes Bastion only after paying the pump and breaking both separate subroutines", () => {
   const before = encounter(635);
   let state = apply(before, offer(before, "runner", "pump_breaker", 286));
   for (const index of [0, 1])
@@ -199,19 +199,31 @@ it("keeps breaker subtype and current strength boundaries native", () => {
     );
     expect(breaks).toHaveLength(0);
   }
-  const wall = encounter(635);
+  const before = encounter(635);
+  let wall = before;
   expect(
     getLegalActions(wall, "runner").some(
       (action) =>
         action.type === "pump_breaker" &&
         wall.cardInstances[action.source]?.definitionId === 226,
     ),
-  ).toBe(false);
+  ).toBe(true);
+  // Pumping has no subtype gate; reaching strength still cannot break a Wall.
+  for (let i = 0; i < 3; i++)
+    wall = apply(wall, offer(wall, "runner", "pump_breaker", 226));
+  const view = getPlayerView(wall, "runner");
+  expect(
+    view.own.rig!.find((c) => c.definitionId === 226)!.strength,
+  ).toBeGreaterThanOrEqual(
+    view.servers.flatMap((s) => s.ice).find((c) => c.definitionId === 635)!
+      .strength!,
+  );
   expect(
     getLegalActions(wall, "runner").filter(
       (action) => action.type === "break_subroutine",
     ),
   ).toHaveLength(0);
+  replay(before, wall);
 });
 
 it("resolves no Charon credit loss after both native Codecracker breaks", () => {

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. Whenever the Corp rezzes a card during that run, gain [1].",
+    localizations: {
+      de: {
+        title: "Aufklärung",
+        rulesText:
+          "Führe einen Run durch. Erhalte 1 Credit für jede Karte, die die Korp während dieses Runs rezzt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

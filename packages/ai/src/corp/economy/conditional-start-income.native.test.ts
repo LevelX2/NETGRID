@@ -1,0 +1,291 @@
+import { validateAiHintOntologyFields } from "../../hint-ontology";
+import { deriveCardSpecAiHint } from "../../card-spec-ai-hint-compiler";
+import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
+import { afterEach, expect, it } from "vitest";
+import {
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+  getPlayerView,
+  hashState,
+} from "@netgrid/engine";
+import {
+  corpStartCreditProfile,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
+import { AI_HINTS_BY_CARD } from "../../ai-hints";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { buildAiDecisionInputDto } from "../../input-dto";
+import { chooseCorpAction } from "../../index";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { corpEconomyDevelopmentCampaigns } from "./economy-signals";
+import {
+  input,
+  candidates,
+  exactHq,
+} from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import {
+  apply,
+  offer,
+  assertReplay,
+} from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import {
+  corpDeck,
+  fixture,
+  runnerTurn,
+  endRunnerTurn,
+  nextRunnerTurn,
+  run,
+} from "../../../../../tests/maintenance-window/cycles-for-lease/fixture";
+import { DEMO_DECKS } from "@netgrid/shared";
+import {
+  moveCorpCardToHq,
+  putCorpIceCopyOnServer,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { createRemote } from "../../../../engine/src/game/state/zone-mutation";
+import type { GameState } from "@netgrid/shared";
+
+afterEach(resetResidentPlanPortfolioMemory);
+function decide(state: GameState) {
+  const i = input(state, "corp"),
+    d = chooseCorpAction(i),
+    a = offer(state, "corp", (a) => a.actionId === d.actionId),
+    p = d.decisionDebug!.planFirstDecision!;
+  expect(d.fallbackUsed).toBe(false);
+  expect(d.timeoutUsed).toBe(false);
+  expect(p.route).toMatchObject({
+    actionId: a.actionId,
+    stateVersion: state.stateVersion,
+    stepId: p.selectedStep!.stepId,
+  });
+  return { i, d, a, p, after: apply(state, a, d.selectedChoices) };
+}
+function protect(state: GameState, fort: string): GameState {
+  moveCorpCardToHq(state, 449);
+  const ice = state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === 449,
+  )!;
+  state = apply(
+    state,
+    offer(
+      state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === ice &&
+        a.payload?.serverId === fort,
+    ),
+  );
+  // Configure the pre-replay protected board. The actual install event above
+  // invalidates any older successful-run observation for the now changed fort.
+  Object.assign(state.cardInstances[ice]!, { rezzed: true, faceup: true });
+  return state;
+}
+
+it("preserves conditional income from the authored profile through hints and common semantics", () => {
+  const hint = AI_HINTS_BY_CARD.get(706)!;
+  expect(hint.quality?.strategyCovered).toBe(true);
+  expect(hint.effects).toContainEqual(
+    expect.objectContaining({
+      kind: "conditional_start_of_turn_economy",
+      amount: 2,
+      incomeCondition: {
+        kind: "source_fort_no_successful_run_last_runner_turn",
+      },
+    }),
+  );
+  expect(hint.effects?.some((e) => e.kind === "start_of_turn_economy")).toBe(
+    false,
+  );
+  expect(
+    buildActionCardSemanticProfilesByDefinitionId()[706]!.functionalEffects,
+  ).toEqual(hint.effects);
+  for (const amount of [1, 3, 5]) {
+    const engine = structuredClone(planningCardByDefinitionId(706)!.engine);
+    Object.assign(engine.lifecycle!.start_of_corp_turn![0]!.effects[0]!, {
+      amount,
+    });
+    const entry = listPlanningCardsWithFacts().find((c) => c.facts.id === 706)!;
+    const compiled = deriveCardSpecAiHint({
+      ...entry,
+      planning: { ...entry.planning, engine },
+    });
+    expect(compiled.effects).toContainEqual(
+      expect.objectContaining({
+        kind: "conditional_start_of_turn_economy",
+        amount,
+        incomeCondition: {
+          kind: "source_fort_no_successful_run_last_runner_turn",
+        },
+      }),
+    );
+    expect(corpStartCreditProfile(engine)).toEqual([
+      {
+        condition: "source_fort_no_successful_run_last_runner_turn",
+        credits: amount,
+      },
+    ]);
+  }
+  expect(AI_HINTS_BY_CARD.get(637)!.effects).toContainEqual(
+    expect.objectContaining({ kind: "start_of_turn_economy", amount: 1 }),
+  );
+});
+
+it("installs, rezzes and earns the conditional payout through the native Economy plan", () => {
+  let state = createGameAfterSetup({
+    seed: "conditional-income-native-install",
+    corpDeck,
+    runnerDeck: DEMO_DECKS.demo_runner_001,
+  });
+  state = apply(
+    state,
+    offer(state, "corp", (a) => a.type === "mandatory_draw"),
+  );
+  moveCorpCardToHq(state, 706);
+  const source = state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === 706,
+  )!;
+  exactHq(state, [source]);
+  const fort = createRemote(state).id;
+  state = protect(state, fort);
+  state.corp.credits = 8;
+  state.corp.clicks = 3;
+  const initial = structuredClone(state),
+    hash = hashState(state),
+    r = decide(state);
+  expect(hashState(state)).toBe(hash);
+  expect(r.a).toMatchObject({ type: "install_card", source });
+  expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
+  state = r.after;
+  const next = decide(state);
+  expect(next.a).toMatchObject({ type: "rez_card", source });
+  expect(next.p.selectedPlan?.moduleId).toBe("corp.economy");
+  state = next.after;
+  const before = state.corp.credits;
+  state = endRunnerTurn(runnerTurn(state));
+  expect(state.corp.credits).toBe(before + 2);
+  assertReplay(initial, state);
+});
+
+it.each(["first", "none", "local", "elsewhere"] as const)(
+  "keeps %s historical eligibility separate from future investment and actual income",
+  (mode) => {
+    const f = fixture([706], false);
+    let state = f.state;
+    if (mode !== "first") {
+      state = runnerTurn(state);
+      if (mode === "local" || mode === "elsewhere")
+        state = run(state, mode === "local" ? f.servers[0]! : "archives");
+      state = endRunnerTurn(state);
+      state = apply(
+        state,
+        offer(state, "corp", (a) => a.type === "mandatory_draw"),
+      );
+    }
+    state = protect(state, f.servers[0]!);
+    state.corp.credits = 8;
+    state.corp.clicks = 2;
+    exactHq(state, []);
+    const initial = structuredClone(state),
+      r = decide(state),
+      card = r.i.playerView.servers
+        .flatMap((s) => s.root)
+        .find((c) => c.instanceId === f.sources[0])!;
+    expect(card.corpStartIncomeQuote?.baseCreditsDue).toBe(
+      mode === "first" || mode === "local" ? 0 : 2,
+    );
+    expect(r.a).toMatchObject({ type: "rez_card", source: f.sources[0] });
+    expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
+    expect(r.after.corp.credits).toBe(6);
+    expect(buildAiDecisionInputDto(r.i).playerView.servers).toEqual(
+      r.i.playerView.servers,
+    );
+    state = endRunnerTurn(runnerTurn(r.after));
+    expect(state.corp.credits).toBe(8);
+    assertReplay(initial, state);
+    expect(
+      JSON.stringify(buildMatchPlayerOffer(getPlayerView(initial, "corp"))),
+    ).not.toContain("corpStartIncomeQuote");
+    expect(JSON.stringify(getPlayerView(initial, "runner"))).not.toContain(
+      "corpStartIncomeQuote",
+    );
+  },
+);
+
+it.each(["unprotected", "unfunded"] as const)(
+  "does not prepare an %s conditional income investment",
+  (mode) => {
+    const f = fixture([706], false);
+    if (mode !== "unprotected") f.state = protect(f.state, f.servers[0]!);
+    f.state.corp.credits = mode === "unfunded" ? 1 : 8;
+    f.state.corp.clicks = 2;
+    exactHq(f.state, []);
+    const i = input(f.state, "corp"),
+      signals = corpEconomyDevelopmentCampaigns(i, candidates(i), []);
+    expect(
+      signals.filter(
+        (s) => "sourceDefinitionId" in s && s.sourceDefinitionId === 706,
+      ),
+    ).toHaveLength(0);
+    const r = decide(f.state);
+    expect(r.a.type).not.toBe("rez_card");
+  },
+);
+
+it.each(["missing", "version", "source", "negative", "extra"])(
+  "rejects %s drift of the Engine income eligibility",
+  (field) => {
+    const f = fixture([706], false),
+      i = input(f.state, "corp"),
+      card = i.playerView.servers
+        .flatMap((s) => s.root)
+        .find((c) => c.instanceId === f.sources[0])!;
+    if (field === "missing") delete card.corpStartIncomeQuote;
+    else {
+      const q = card.corpStartIncomeQuote!;
+      if (field === "version") q.stateVersion--;
+      if (field === "source") q.sourceCardInstanceId += "_stale";
+      if (field === "negative") q.baseCreditsDue = -1;
+      if (field === "extra") Object.assign(q, { unboundPayout: 99 });
+    }
+    expect(() => chooseCorpAction(buildAiDecisionInputDto(i))).toThrow();
+  },
+);
+it("rejects incomplete or unbound conditional hint effects", () => {
+  const good = AI_HINTS_BY_CARD.get(706)!;
+  expect(validateAiHintOntologyFields(good).errors).toEqual([]);
+  const bad = structuredClone(good);
+  delete bad.effects!.find(
+    (e) => e.kind === "conditional_start_of_turn_economy",
+  )!.incomeCondition;
+  expect(validateAiHintOntologyFields(bad).errors.length).toBeGreaterThan(0);
+});
+
+it("does not deduplicate independently declared equal unconditional terms in a conditional family", () => {
+  const entry = listPlanningCardsWithFacts().find((c) => c.facts.id === 706)!;
+  const engine = structuredClone(entry.planning.engine);
+  const gain = {
+    kind: "gain_credits",
+    recipient: "controller",
+    amount: 1,
+    visibility: "public",
+  };
+  Object.assign(engine.lifecycle!, {
+    start_of_corp_turn: [
+      { effects: [gain, gain] },
+      ...engine.lifecycle!.start_of_corp_turn!,
+    ],
+  });
+  const hint = deriveCardSpecAiHint({
+    ...entry,
+    planning: { ...entry.planning, engine },
+  });
+  expect(hint.effects).toContainEqual(
+    expect.objectContaining({ kind: "start_of_turn_economy", amount: 2 }),
+  );
+  expect(hint.effects).toContainEqual(
+    expect.objectContaining({
+      kind: "conditional_start_of_turn_economy",
+      amount: 2,
+    }),
+  );
+});

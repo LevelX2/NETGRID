@@ -55,6 +55,9 @@ import {
   resolveCorpVirusHandOperation,
 } from "./corp-virus-hand-operation";
 
+import { corpOnPlaySelectionActions } from "./corp-on-play-selection";
+import { selectableOnPlayBindings } from "../../ability-engine/on-play-ability-selection";
+
 type CorpOperationResolver = {
   name: string;
   canPlay?: (host: CorpOperationResolutionHost) => boolean;
@@ -232,6 +235,7 @@ export function resolveCorpOperation(
 ): void {
   if (hasPrintedCostOnPlayCardImplementation(definition)) {
     if (
+      !selectableOnPlayBindings(definition) &&
       resolveMaintenanceRepairOperation(
         host.state,
         definition,
@@ -697,6 +701,8 @@ export function cardImplementationOperationLegalActions(
   cardId: CardInstanceId,
   definition: CardDefinition,
 ): LegalAction[] {
+  const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
+  if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
   if (utility?.kind === "purge_virus_location_or_draw_then_bottom_hq")
     return corpVirusHandOperationActions(
@@ -1075,9 +1081,7 @@ function onPlayCardImplementationChoicesAreAvailable(
     }
     if (
       effect.kind === "distribute_advancement_counters" &&
-      host.board.advancementDistributionOptions(
-        effect,
-      ).length === 0
+      host.board.advancementDistributionOptions(effect).length === 0
     )
       return false;
     if (
