@@ -144,6 +144,111 @@ function NativeCardMenu({
 }
 
 describe("shared card-context action labels", () => {
+  it.each([
+    { id: 382, side: "runner" as const, labels: ["Einen Tag entfernen"] },
+    {
+      id: 530,
+      side: "corp" as const,
+      labels: ["3 Credits auf die Karte legen", "Alle Credits nehmen"],
+    },
+  ])(
+    "renders native and numbered German ability menus for card $id",
+    ({ id, side, labels }) => {
+      let state = createGameAfterSetup({
+        seed: `german-ability-menu-${id}`,
+        runnerDeck: {
+          ...DEMO_DECKS.demo_runner_001,
+          cards: [
+            ...DEMO_DECKS.demo_runner_001.cards,
+            { id: 382, quantity: 1 },
+          ],
+        },
+        corpDeck: {
+          ...DEMO_DECKS.demo_corp_001,
+          cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 530, quantity: 1 }],
+        },
+      });
+      state =
+        side === "runner"
+          ? toRunnerTurn(state)
+          : apply(state, "corp", (action) => action.type === "mandatory_draw");
+      state.runner.tags = 1;
+      state.corp.credits = 20;
+      const source =
+        side === "runner"
+          ? installRunnerResourceForTest(state, id)
+          : putCorpRootInRemote(state, id);
+      if (side === "corp") {
+        state = apply(
+          state,
+          "corp",
+          (action) =>
+            action.type === "rez_card" && action.payload?.cardId === source,
+        );
+        state.cardInstances[source]!.counters = { bit: 3 };
+      }
+      const nativeView = getPlayerView(state, side);
+      const definition = publicCards.find(
+        (entry) => entry.cardDefinitionId === id,
+      )!;
+      for (const view of [nativeView, buildMatchPlayerOffer(nativeView)]) {
+        const before = structuredClone(view);
+        const actions = view.legalActions.filter(
+          (action) =>
+            action.type === "activated_card_ability" &&
+            action.source === source,
+        );
+        expect(actions).toHaveLength(labels.length);
+        const card = (
+          side === "runner"
+            ? view.own.rig!
+            : view.servers.flatMap((server) => server.root)
+        ).find((entry) => entry.instanceId === source)!;
+        const html = renderToStaticMarkup(
+          <IntlProvider locale="de" messages={de} timeZone="UTC">
+            <CatalogCardPresentationsProvider
+              value={{
+                [id]: {
+                  title: definition.title,
+                  ...(definition.localizations
+                    ? { localizations: definition.localizations }
+                    : {}),
+                },
+              }}
+            >
+              <CardImagePreferenceContext.Provider
+                value={{
+                  cardImageSourcePreference: "netgrid",
+                  cardLanguage: "en",
+                  showSetBadges: true,
+                }}
+              >
+                <NativeCardMenu view={view} card={card} actions={actions} />
+                {actions.map((action) => (
+                  <StandaloneAction
+                    key={action.actionId}
+                    view={view}
+                    action={action}
+                    locale="de"
+                  />
+                ))}
+              </CardImagePreferenceContext.Provider>
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>,
+        );
+        const menuLabels = [
+          ...html.matchAll(
+            /<button[^>]*data-testid="card-action-button"[^>]*aria-label="([^"]*)"/g,
+          ),
+        ].map((match) => match[1]);
+        expect(menuLabels).toEqual(labels);
+        for (const label of labels)
+          expect(html).toContain(`<output>${label}</output>`);
+        expect(view).toEqual(before);
+      }
+    },
+  );
+
   it.each(APP_LOCALES)(
     "localizes native and numbered Broker menus in %s with English cards",
     (locale) => {
