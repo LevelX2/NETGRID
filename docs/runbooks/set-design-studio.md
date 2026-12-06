@@ -978,6 +978,14 @@ keine technische Umdeutung einer alten Autorenantwort. Der Worker verbindet
 beide Änderungsabsichten in den benannten Dateien; die ursprüngliche
 Kartenumsetzung wird dabei nicht durch die Hauptarbeitskopie ersetzt.
 Nicht beauftragte Änderungen werden vor der Prüfung abgewiesen.
+Fortschritt außerhalb der Kartenquellen entwertet eine bestehende Auflösung
+nicht: Der Controller vergleicht für jede kanonische Kartendatei alle drei
+Merge-Eingänge per Git-Blob und Modus. Sind diese unverändert, aktualisiert
+er ausschließlich unangetastete übrige Quellen auf den aktuellen Stand,
+verbindet Szenarien erneut strukturell und erzeugt Register neu. Beide
+Quellstände werden anschließend geprüft. Geänderte Kartenquellen oder
+zusätzliche Änderungen in der privaten Kopie bleiben konkrete Sperren;
+vorhandene Auflösungen werden dabei nicht überschrieben.
 
 Vor der Veröffentlichung laufen die angegebenen fokussierten Prüfungen sowohl
 auf der ursprünglichen Kartenumsetzung als auch auf der tatsächlichen
