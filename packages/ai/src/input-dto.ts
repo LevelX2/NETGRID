@@ -933,31 +933,39 @@ export function buildAiDecisionInputDto(
   const sanitizedPublicEvents = cached
     ? cached.events.slice()
     : params.playerView.publicEvents.map(sanitizePublicGameEvent);
+  const corpRestrictedCreditRouteQuotes =
+    params.corpRestrictedCreditRouteQuotes?.length
+      ? sanitizeCorpRestrictedCreditRouteQuotes(
+          params,
+          params.corpRestrictedCreditRouteQuotes,
+        )
+      : undefined;
+  const playerView = sanitizePlayerView(
+    params.playerView,
+    sanitizedPublicEvents,
+    startFailureQuote,
+  );
   return {
     ...(params.matchId !== undefined ? { matchId: params.matchId } : {}),
-    ...(params.corpRestrictedCreditRouteQuotes?.length
-      ? {
-          corpRestrictedCreditRouteQuotes:
-            sanitizeCorpRestrictedCreditRouteQuotes(
-              params,
-              params.corpRestrictedCreditRouteQuotes,
-            ),
-        }
+    ...(corpRestrictedCreditRouteQuotes
+      ? { corpRestrictedCreditRouteQuotes }
       : {}),
     side: params.side,
-    playerView: sanitizePlayerView(
-      params.playerView,
-      sanitizedPublicEvents,
-      startFailureQuote,
-    ),
+    playerView,
     eventTail: sanitizeEventTail(
       params.playerView.publicEvents,
       sanitizedPublicEvents,
       params.eventTail,
     ),
-    legalActions: deferredNormalAdvanceActions(params.legalActions).map(
-      sanitizeLegalAction,
-    ),
+    // Both surfaces normally originate from the exact same native offer set.
+    // Preserve independent caller-owned copies without parsing every embedded
+    // Engine projection a second time. Distinct source sets remain distinct.
+    legalActions:
+      params.legalActions === params.playerView.legalActions
+        ? structuredClone(playerView.legalActions)
+        : deferredNormalAdvanceActions(params.legalActions).map(
+            sanitizeLegalAction,
+          ),
     difficulty: params.difficulty,
     seed: params.seed,
     decisionId: params.decisionId,

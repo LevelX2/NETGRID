@@ -1263,7 +1263,9 @@ function canonicalLegalActionSemantics(
         payload: omitNonSemanticIdentifiers(action.payload),
       }),
     )
-    .sort(compareCanonical);
+    .map((value) => ({ value, sortKey: canonicalTurnPlanningSerialize(value) }))
+    .sort((left, right) => left.sortKey.localeCompare(right.sortKey))
+    .map(({ value }) => value);
 }
 
 function registryDimensionIds(
