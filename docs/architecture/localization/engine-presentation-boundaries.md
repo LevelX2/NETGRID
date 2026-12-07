@@ -800,6 +800,29 @@ Quellenabschaltung bis zur Wartung und tatsächlichen Selbsttrash bereits im
 einfachen Chronikmodus. Die Publisher übernehmen nur die tatsächlich
 bezahlten Ergebnisfelder, keine privaten Optionsquotes.
 
+Auch im nummerierten Matchangebot bleibt die öffentliche Trace-Darstellung
+von internen Planungsquotes getrennt. `OfferedPlayerView.trace` schließt
+`currentRunLockBidQuote`, `startBoostQuote` und `startReactionQuote` aus;
+`buildMatchPlayerOffer` entfernt sie am gemeinsamen Producer. Varianten,
+Quellen, Beträge und tatsächlich bezahlte Überlastungen kommen weiter aus
+den normalen Präsentationsmetadaten und öffentlichen Ereignissen. Die
+native Engine-Regression `trace-boost-sequence-quote.test.ts` und
+`apps/web/app/direction-finding-hub-presentation.test.tsx` sichern diese
+Grenze sowie die sichtbaren DE-/EN-/FR-Ergebnisse.
+
+Variable Ziehoptionen verwenden im selben `extra_draw`-Pfad ihren numerischen
+Wert, `metadata.amount` und den gemeinsamen lokalisierten Kartenzähler.
+Das funktioniert auch mit nummerierten Options-IDs. Öffentliche Ziehergebnisse
+verwenden den allgemeinen `draw_cards`-Record, einschließlich Null. Ein noch
+offener Ersatz veröffentlicht nur Quelle, beobachtete Menge und den Status
+`corpDrawResultStatus: awaiting_choice`; das Endergebnis folgt nach dem
+Transaktionsreceipt genau einmal. `corpDrawPublicProgress` wird von Anzeige
+und Sichtbarkeitsprüfung gemeinsam gelesen. Ein öffentlich belegter
+Zwischenschritt darf nicht wegen eines allgemeinen Choice-Textes verschwinden.
+`optional-score-draw-presentation.test.tsx` prüft alle Mengen 0 bis 3 mit und
+ohne Ziehersatz, beide Sichten, DE/EN/FR, native und nummerierte Menüs sowie
+die tatsächlich gerenderte Chronik in beiden Detailmodi.
+
 Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
 Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
 verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen

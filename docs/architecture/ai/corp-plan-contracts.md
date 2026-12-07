@@ -2369,10 +2369,30 @@ Basisstärke vorher nicht genügte. Bei bereits ausreichender Stärke,
 automatischem Erfolg oder nicht zertifizierter Gegenstärke bleibt die Quelle
 aktiv; ein unbekannter Wert wird nicht als null behandelt. Der Payloadresolver
 übernimmt ausschließlich die Option des gewählten Defense-Steps. Mehrere
-Quellen werden nacheinander neu bewertet. Der bezahlte Bonus fließt anschließend
+Quellen werden nacheinander neu bewertet. Die aktuelle Enginequote enthält
+zusätzlich die erfasste Restfolge: Basis nach allen noch verfügbaren Quellen
+und nach derselben Folge ohne die aktuelle Quelle. Beide Zweige zahlen auf
+isolierten Zuständen durch denselben `payTraceStartBoost`-Owner wie die reale
+Choice. Defense darf eine einzeln unzureichende Verstärkung nutzen, wenn erst
+die gemeinsame Folge den bekannten Gegenwert überwindet und die aktuelle
+Quelle dafür nötig ist. Entbehrliche Quellen, nicht gewinnbare Folgen und
+bereits gewonnene Traces rechtfertigen keine zusätzliche Überlastung. Nach
+jeder echten Choice wird der neue Frame erneut geprüft; zukünftige Actions
+oder noch nicht erfasste Quellen werden nicht gebunden. Eine aus den
+Zustandskosten entstehende Belohnungsreaktion endet die Projektion mit
+`source_cost_response_required`, ohne behauptete Folgemengen. Gemeinsamer
+positiver Validator und DTO erhalten diese Unterscheidung; nummerierte
+Angebote enthalten weder diese private Folge noch andere Traceplanungsquotes.
+Der bezahlte Bonus fließt anschließend
 in die normalen Corp- und Runner-Gebotsbewertungen aller drei Profile ein,
 ohne das Gebotslimit zu erhöhen. Native Entscheidungen bis zum Trace-Ergebnis
 und Replay: `packages/ai/src/runtime/direction-finding-hub.native.test.ts`.
+Die Gegenfälle sichern einen nur gemeinsam möglichen Sieg ohne Corp-Guthaben,
+eine entbehrliche dritte Quelle, unzureichende Gesamtstärke, bereits
+ausreichende Basis, defekte Quellen-/Versions-/Mengenbindungen und den
+tatsächlichen Abschluss der Gebote. Die Engine-Parität und die
+Reaktionsgrenze führt
+`packages/engine/src/index-tests/mechanics/trace-boost-sequence-quote.test.ts`.
 
 Beim Mindestgebot eines bereits begonnenen Traces stammen Basisstärke und
 Gleichstandsregel aus dem aktiven Engine-Profil. `modern_open` rechnet die
@@ -4992,6 +5012,40 @@ Versionsbindungen sind getrennte Gegenfälle. Die vorhandenen Kartenfälle
 unter `tests/maintenance-window/made-to-measure-blueprint/` sichern weitere
 Root-/ICE- und Executorvarianten. Die Ownerkarte und gemeinsame Zugplanung
 bleiben unverändert.
+
+Auch `optional_draw_on_score` verwendet diese gemeinsamen Count-Fakten,
+einschließlich der echten Nulloption. Der bestehende Score-Owner bindet die
+Menge vor dem Score über `corpScoreDrawQuote`: Die Engine projiziert die
+aktuelle Wertungsaktion durch ihren normalen Übergang und Checkpoint bis vor
+die Ziehwahl. Alle angebotenen Mengen erhalten Bruttobedarf, Rückführung,
+Nettoverbrauch und vollständige folgende Pflichtziehung aus
+`corpDrawCountFacts`; Handlimit und Vorräte stammen aus diesem Nachherzustand.
+Eine weitere Reaktion oder Informationsgrenze bleibt ausdrücklich unbekannt.
+Der Score-Owner wählt die größte in diese Grenzen passende positive Menge,
+andernfalls den expliziten Verzicht. Null behauptet keine sichere spätere
+Pflichtziehung bei einem bereits zu kleinen Deck und löst keinen Ziehersatz
+aus. Die echte Choice trägt `corpDrawChoiceQuote` je Option und revalidiert
+Menge, Quelle, ursprünglichen Score-Executor und dieselben gebundenen Fakten.
+Der Payloadresolver trifft keine neue Mengenentscheidung. Beide Quotes
+bleiben aus nummerierten Angeboten und der gegnerischen Sicht ausgeschlossen.
+`packages/ai/src/corp/score/optional-score-draw-horizon.native.test.ts` beginnt
+vor dem frei gewählten Score und prüft Null, positive Mengen, Handkapazität,
+Ziehersatz, zusätzliche Pflichtziehung, DTO, beschädigte Bindungen und den
+nativen Seitenwechsel bis zur nächsten Pflichtziehung samt Replay.
+
+Die normale Mengenpräsentation verwendet strukturierte Zahlwerte und den
+gemeinsamen Kartenzähler auch im nummerierten Angebot. Die Veröffentlichung
+nutzt denselben `resolvedDrawCardsEffect`-Record wie gewöhnliche Zieheffekte.
+`drawCorpCardsForAction` beobachtet tatsächliche Bewegung; bei offenem
+Ziehersatz erhält die laufende Transaktion ihren Ergebnisursprung. Ihre
+beobachtete Menge und Transaktions-ID werden nach der Auswahl durch
+`CorpDrawCompletionReceipt` bestätigt, bevor genau ein Ergebnis erscheint.
+Während der offenen Auswahl veröffentlicht der gemeinsame Eventproducer
+Quelle und beobachteten Fortschritt ohne Kartenidentitäten. Formatierung
+und Sichtbarkeit teilen denselben strukturierten Leser. Null, direkte und
+verzögerte Ergebnisse werden in
+`apps/web/app/optional-score-draw-presentation.test.tsx` in DE/EN/FR aus
+beiden Sichten und im einfachen sowie vollständigen Modus geprüft.
 
 Die Archivinstallation von Aus den Resten 646 nutzt weiterhin die gemeinsame
 Root-Installation, Zahlung und Eindeutigkeitsauflösung. Auch eine zweite
