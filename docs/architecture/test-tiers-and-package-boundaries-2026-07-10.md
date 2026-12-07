@@ -283,6 +283,14 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Native Riggegenfälle verwenden die Engine-Zustandsänderung einschließlich
   Speicher-, Host- und Zonenfolgen vor der neuen Quotenbildung. Assertions
   über vorhandene Planungszeilen belegen zuerst eine nicht leere Ergebnismenge.
+- Score-Kostenvergleiche halten den Punktnutzen der konkurrierenden Routen
+  gleich und belegen beide als aktuell ausführbar. Ein gezielter Gegenfall
+  verändert den tatsächlichen Konversionsbedarf und prüft den Wechsel zur
+  günstigeren Route. Die gewählte Folge reicht bis zur nativen Wertung mit
+  echten Credit-, Aktions- und Punkteänderungen sowie Replay. Bei erzeugten
+  Zusatzaktionen bleiben Bruttoverbrauch, Erzeugung und verbleibender
+  Verbrauch ursprünglicher Aktionen getrennt. Ungültige Kosten werden erst
+  nach einer erfolgreichen Prüfung derselben aktuellen Engine-Quote mutiert.
 - Ein Nachweis für eine vollständig gebundene Run-Fortsetzung lässt die KI
   den Run selbst beginnen und trägt den residenten Parent samt Risikovertrag
   durch die Folgeschritte. Ein manuell begonnenes Fenster ohne diesen Parent

@@ -1,102 +1,98 @@
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
-import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
-import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import {
-  resetResidentPlanPortfolioMemory,
-  residentPlanPortfolioSnapshot,
-} from "../../plans/resident-plan-portfolio-memory";
-afterEach(resetResidentPlanPortfolioMemory);
-it("converts the existing agenda instead of generating capacity for another exposed agenda", () => {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta587-generated-score.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
+  incompleteScoreInput,
+  releaseScoreCostFixtures,
+  scoreCostFixture,
+} from "./meta-587-score-costs.test-support";
+
+afterEach(releaseScoreCostFixtures);
+
+it("keeps the incomplete historical input fail-closed instead of inventing generated-action quotes", () => {
+  const input = incompleteScoreInput("generated-score");
+  expect(() => chooseAiAction(input)).toThrowError(
+    expect.objectContaining({
+      code: "engine_quote_contract_failed",
+      context: expect.objectContaining({
+        owner: "rules_contract",
+        stateVersion: input.playerView.stateVersion,
+        legalActionTypes: expect.arrayContaining(["install_card"]),
+      }),
+    }),
   );
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot.deckSnapshotId,
-    cp.runtime,
-  );
-  const snapshot = JSON.stringify(input),
-    decision = chooseAiAction(input);
-  const layoff = input.legalActions.find(
-    (a: { type: string; source: string }) =>
-      a.type === "play_operation" && referencesDefaultDeckCard(a.source, 516),
-  );
-  expect(decision.actionId).toBe(layoff.actionId);
-  expect(decision.fallbackUsed).toBe(false);
-  expect(decision.timeoutUsed).toBe(false);
-  const p = decision.decisionDebug!.planFirstDecision!;
-  expect(p.selectedPlan!.moduleId).toBe("corp.score_agenda");
-  expect(p.rootPlanInstanceId).toBe(
-    "p2nbew7o06g3beuckxcs2aivp",
-  );
-  expect(p.selectedStep!.stepId).toContain(":convert_agenda");
-  expect(p.route).toMatchObject({
-    actionId: layoff.actionId,
-    stateVersion: 234,
-    planInstanceId: p.leafExecutorInstanceId,
-  });
-  const port = residentPlanPortfolioSnapshot(input)!;
-  const other = port.instances.find(
-    (x) =>
-      x.instanceId ===
-      "p4hy08kguf3nbvrqks19opgiv6",
-  )!;
-  const signal = (other.moduleState as { signal: CorpScoreProjectSignal })
-    .signal;
-  expect(signal.sameTurnConversionResourceCost).toBeUndefined();
-  expect(signal.sameTurnConversionGeneratedActionCost).toEqual({
-    stateVersion: 234,
-    credits: 10,
-    clicksSpent: 4,
-    clicksGenerated: 2,
-  });
-  expect(scoreQuotedResourceCost(signal, input)).toEqual({
-    credits: 10,
-    clicks: 2,
-    stateVersion: 234,
-  });
-  expect(JSON.stringify(input)).toBe(snapshot);
 });
 
-it.each([
-  { stateVersion: 233, credits: 10, clicksSpent: 4, clicksGenerated: 2 },
-  { stateVersion: 234, credits: 10, clicksSpent: -1, clicksGenerated: 2 },
-  { stateVersion: 234, credits: 10, clicksSpent: 4, clicksGenerated: 0 },
-])("rejects malformed generated-action comparison cost %j", (cost) => {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta587-generated-score.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-  const signal = {
-    projectId: "current-native-parent",
-    agendaPoints: 2,
-    phase: "convert_agenda",
-    sameTurnCloseout: true,
-    terminalScore: false,
-    feasible: true,
-    evidenceCode: "test",
-    sameTurnConversionProof: "engine_quoted_path",
-    sameTurnConversionGeneratedActionCost: cost,
-  } as CorpScoreProjectSignal;
-  expect(() => scoreQuotedResourceCost(signal, cp.input)).toThrow(
-    "invalid_support_graph",
-  );
-});
+it.each(["live", "restored"] as const)(
+  "converts the existing agenda instead of generating capacity for another exposed agenda (%s)",
+  (runtime) => {
+    const f = scoreCostFixture("generated");
+    let chosen = f.decide();
+    if (runtime === "restored") chosen = f.restart(chosen);
+    const installed = chosen.signals.find(
+      (s) => s.agendaInstanceId === f.installed,
+    )!;
+    const other = chosen.signals.find(
+      (s) => s.agendaInstanceId === f.hqAgenda && s.serverId === "new_remote",
+    )!;
+    expect(installed).toMatchObject({ feasible: true, sameTurnCloseout: true });
+    expect(other).toMatchObject({
+      feasible: true,
+      sameTurnCloseout: true,
+      agendaPoints: installed.agendaPoints,
+    });
+    expect(other.sameTurnConversionResourceCost).toBeUndefined();
+    expect(other.sameTurnConversionGeneratedActionCost).toEqual({
+      stateVersion: f.state.stateVersion,
+      credits: 10,
+      clicksSpent: 4,
+      clicksGenerated: 2,
+    });
+    expect(scoreQuotedResourceCost(installed, chosen.input)).toEqual({
+      credits: 6,
+      clicks: 2,
+      stateVersion: f.state.stateVersion,
+    });
+    expect(scoreQuotedResourceCost(other, chosen.input)).toEqual({
+      credits: 10,
+      clicks: 2,
+      stateVersion: f.state.stateVersion,
+    });
+    expect(chosen.action.type).toBe("play_operation");
+    expect(f.state.cardInstances[chosen.action.source!]!.definitionId).toBe(
+      516,
+    );
+    expect(f.finish(f.installed, chosen)).toMatchObject({
+      creditsSpent: 6,
+      clicksSpent: 2,
+      pointsScored: installed.agendaPoints,
+    });
+    expect(f.state.corp.hq).toContain(f.hqAgenda);
+  },
+);
+
+it.each(["stale", "negative_spent", "no_generation"] as const)(
+  "rejects malformed generated-action comparison cost: %s",
+  (kind) => {
+    const f = scoreCostFixture("generated"),
+      { input, signals } = f.decide();
+    const signal = structuredClone(
+      signals.find(
+        (s) => s.agendaInstanceId === f.hqAgenda && s.serverId === "new_remote",
+      )!,
+    );
+    const cost = signal.sameTurnConversionGeneratedActionCost!;
+    expect(cost).toBeDefined();
+    expect(scoreQuotedResourceCost(signal, input)).toEqual({
+      credits: 10,
+      clicks: 2,
+      stateVersion: input.playerView.stateVersion,
+    });
+    if (kind === "stale") cost.stateVersion--;
+    if (kind === "negative_spent") cost.clicksSpent = -1;
+    if (kind === "no_generation") cost.clicksGenerated = 0;
+    expect(() => scoreQuotedResourceCost(signal, input)).toThrow(
+      /invalid_support_graph/,
+    );
+  },
+);
