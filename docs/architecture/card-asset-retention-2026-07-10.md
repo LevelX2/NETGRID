@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 ## Current-State-Vertrag
 

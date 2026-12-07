@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 ## Start und Isolation
 
@@ -67,6 +67,12 @@ Die abgeschlossenen Aufträge behalten ihre ursprüngliche Repositorybindung
 als Nachweis; für sie wird kein `rebind_production_repository` ausgeführt.
 Aufträge, Freigaben, Produktionsdateien und Kartenproben liegen weiter im
 zentralen Studioverzeichnis.
+
+Nach `git worktree remove` auch das physische Verzeichnis prüfen. Bei einer
+eigenen pnpm-Installation kann Git leere Paketverzeichnisse mit gebrochenen
+internen Junctions zurücklassen. Vor dem Entfernen dieser Links sämtliche
+Ziele auf den eigenen Worktree begrenzen und verbleibende echte Dateien
+prüfen; anschließend die leeren Verzeichnisse von innen nach außen entfernen.
 
 Für einen ausdrücklich beauftragten Zielwechsel laufender Karten zuerst die
 betroffenen Aufträge pausieren und aktive Arbeit auslaufen lassen. Frühere
