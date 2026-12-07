@@ -1,36 +1,36 @@
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
-import {
-  applyAction,
-  getLegalActions,
-  getPlayerView,
-  hashState,
-  replayEvents,
-} from "@netgrid/engine";
-import type { GameState } from "@netgrid/shared";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
+import type { GameState, LegalAction } from "@netgrid/shared";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { corpFreeRezPayoutPreparation } from "./free-rez-payout-preparation";
 import type {
   CorpEconomyDevelopmentSignal,
   CorpEconomyParentFundingSignal,
   EconomyState,
 } from "./economy-types";
-import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import {
   buildAiDecisionInput,
   type AiDecisionInputWithDeckCapabilities,
 } from "../../runtime/ai-decision-input";
+import {
+  scoreCheckpointDecision,
+  applyScoreCheckpointDecision,
+  expectScoreCheckpointReplay,
+} from "../score/score-checkpoint.native.test-support";
 
 afterEach(resetResidentPlanPortfolioMemory);
-it("funds the native next-runner HQ reserve through free setup without delaying its two-click deadline", () => {
+function position() {
   const saved = JSON.parse(
     readFileSync(
       new URL(
@@ -43,169 +43,194 @@ it("funds the native next-runner HQ reserve through free setup without delaying 
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
     engineState: GameState;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
-  let current = structuredClone(saved.engineState);
-  const parent = "penw02zfrkklof54c2nuye5att";
-  for (const [index, type] of [
-    "install_card",
-    "rez_card",
-    "activated_card_ability",
-    "activated_card_ability",
-  ].entries()) {
-    const input =
-      index === 0
-        ? saved.input
-        : buildAiDecisionInput(current, "corp", {
-            ownDeckSnapshot: saved.input.ownDeckSnapshot!,
-            difficulty: "hard",
-          });
-    input.planningStateIdentity = buildPlanningStateIdentity(input);
-    if (index === 0)
-      restoreAiRuntimeCheckpoint(
-        input,
-        input.ownDeckSnapshot!.deckSnapshotId,
-        saved.runtime,
-      );
-    const before = JSON.stringify(input),
-      decision = chooseAiAction(input),
-      action = input.legalActions.find(
-        (a) => a.actionId === decision.actionId,
-      )!;
-    expect(JSON.stringify(input)).toBe(before);
-    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-    expect(action.type).toBe(type);
-    expect(referencesDefaultDeckCard(action.source, 521)).toBe(true);
-    if (index < 3)
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: parent,
-        selectedPlan: { moduleId: "corp.economy", parentInstanceId: parent },
-        route: {
-          actionId: action.actionId,
-          stateVersion: current.stateVersion,
-        },
-      });
-    const applied = applyAction(current, {
-      matchId: current.matchId,
-      side: "corp",
-      actionId: action.actionId,
-      clientKnownStateVersion: current.stateVersion,
+  const input = fresh(saved.engineState, saved.input);
+  restoreAiRuntimeCheckpoint(
+    input,
+    input.ownDeckSnapshot!.deckSnapshotId,
+    saved.runtime,
+  );
+  return { state: saved.engineState, input };
+}
+function fresh(state: GameState, source: AiDecisionInputWithDeckCapabilities) {
+  return buildAiDecisionInput(state, "corp", {
+    ownDeckSnapshot: source.ownDeckSnapshot!,
+    difficulty: "hard",
+  });
+}
+function signals(input: AiDecisionInputWithDeckCapabilities) {
+  const all = residentPlanPortfolioSnapshot(input)!
+    .instances.filter((i) => i.moduleId === "corp.economy")
+    .map((i) => (i.moduleState as EconomyState).signal);
+  const signal = all.find(
+    (s): s is CorpEconomyParentFundingSignal =>
+      s.kind === "parent_funding" &&
+      s.incrementalDefenseReserve?.serverId === "hq",
+  )!;
+  expect(signal).toBeDefined();
+  expect(signal.parentPlanModuleId).toBe("corp.defend_servers");
+  const campaigns = all.filter(
+    (s): s is CorpEconomyDevelopmentSignal => s.kind === "develop_campaign",
+  );
+  return { signal, campaigns };
+}
+function prepare(
+  input: AiDecisionInputWithDeckCapabilities,
+  signal: CorpEconomyParentFundingSignal,
+  campaigns: CorpEconomyDevelopmentSignal[],
+) {
+  return corpFreeRezPayoutPreparation(
+    input,
+    buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: input.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId:
+        visibleSourceDefinitionsByInstanceId(input.playerView),
+      cardSemanticProfilesByDefinitionId:
+        buildActionCardSemanticProfilesByDefinitionId(),
+    }),
+    signal,
+    signal.fundingRouteAssessment!.freeRezPayoutPreparation!
+      .basicFundingActionId,
+    campaigns,
+  );
+}
+function apply(state: GameState, action: LegalAction) {
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  return result.state;
+}
+it("funds the native next-runner HQ reserve through free setup without delaying its two-click deadline", () => {
+  const p = position();
+  const first = scoreCheckpointDecision(p.input);
+  const { signal } = signals(p.input);
+  const preparation = signal.fundingRouteAssessment!.freeRezPayoutPreparation!;
+  expect(preparation).toBeDefined();
+  expect(first.root.moduleId).toBe("corp.defend_servers");
+  expect(first.root.instanceId).toBe(signal.parentPlanInstanceId);
+  expect(first.action.type).toBe("install_card");
+  expect(first.action.source).toBe(preparation.sourceInstanceId);
+  expect(p.state.cardInstances[first.action.source]!.definitionId).toBe(
+    preparation.sourceDefinitionId,
+  );
+  expect(
+    preparation.setupClicks + Math.ceil(signal.gap / preparation.payoutCredits),
+  ).toBeLessThanOrEqual(signal.gap);
+  let current = applyScoreCheckpointDecision(p.state, first.decision);
+  const rezInput = fresh(current, p.input);
+  const rez = scoreCheckpointDecision(rezInput);
+  expect(rez.action).toMatchObject({
+    type: "rez_card",
+    source: preparation.sourceInstanceId,
+  });
+  expect(rez.root.instanceId).toBe(first.root.instanceId);
+  current = applyScoreCheckpointDecision(current, rez.decision);
+  const pool = () =>
+    current.cardInstances[preparation.sourceInstanceId]!.counters?.bit ?? 0;
+  expect(pool()).toBe(preparation.poolCreditsOnRez);
+  for (let payout = 0; payout < preparation.currentPayoutExecutions; payout++) {
+    const input = fresh(current, p.input);
+    const next = scoreCheckpointDecision(input);
+    expect(next.action).toMatchObject({
+      type: "activated_card_ability",
+      source: preparation.sourceInstanceId,
+      payload: { cardImplementationTakesHostedCredits: true },
     });
-    expect(applied.ok).toBe(true);
-    if (!applied.ok) throw Error("Native Engine rejected funding prefix");
-    current = applied.state;
-    if (index === 2)
-      expect([current.corp.credits, current.corp.clicks]).toEqual([6, 1]);
+    const before = current;
+    current = applyScoreCheckpointDecision(current, next.decision);
+    expect(current.corp.credits - before.corp.credits).toBe(
+      preparation.payoutCredits,
+    );
+    expect(current.corp.clicks).toBe(
+      before.corp.clicks - preparation.payoutClicks,
+    );
   }
-  expect([current.corp.credits, current.corp.clicks]).toEqual([8, 0]);
+  expect(current.corp.credits).toBe(
+    p.state.corp.credits + preparation.projectedCurrentCredits,
+  );
+  expect(current.corp.credits).toBeGreaterThanOrEqual(
+    signal.incrementalDefenseReserve!.targetCredits,
+  );
+  expect(pool()).toBe(
+    preparation.poolCreditsOnRez - preparation.projectedCurrentCredits,
+  );
+  expect(current.corp.clicks).toBe(0);
   expect(getPlayerView(current, "corp").own.agendaPoints).toBe(
-    getPlayerView(saved.engineState, "corp").own.agendaPoints,
+    p.input.playerView.own.agendaPoints,
   );
-  const replay = replayEvents(
-    saved.engineState,
-    current.eventLog.slice(saved.engineState.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  if (!replay.ok) throw Error("Native replay rejected");
-  expect(hashState(replay.state)).toBe(hashState(current));
+  expectScoreCheckpointReplay(p.state, current);
 });
-
 it.each([
   { credits: 1, useBank: false },
   { credits: 2, useBank: true },
   { credits: 3, useBank: true },
-])("compares a current terminal defense draw with two bank payouts from $credits credits", ({ credits, useBank }) => {
-  const saved = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta570-defense-bbs-funding.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    engineState: GameState;
-  };
-  const start = saved.engineState;
-  const install = getLegalActions(start, "corp").find(
-    (action) =>
-      action.type === "install_card" &&
-      action.payload?.serverId === "new_remote" &&
-      referencesDefaultDeckCard(action.source, 521),
-  );
-  if (!install) throw new Error("Missing current bank installation");
-  const placed = applyAction(start, {
-    matchId: start.matchId,
-    side: "corp",
-    actionId: install.actionId,
-    clientKnownStateVersion: start.stateVersion,
-  });
-  if (!placed.ok) throw new Error(placed.error.message);
-  const position = placed.state;
-  position.corp.credits = credits;
-  expect(position.corp.clicks).toBe(2);
-
-  const input = buildAiDecisionInput(position, "corp", {
-    ownDeckSnapshot: saved.input.ownDeckSnapshot!,
-    difficulty: "hard",
-  });
-  const decision = chooseAiAction(input);
-  const selected = input.legalActions.find(
-    (action) => action.actionId === decision.actionId,
-  );
-  const support = residentPlanPortfolioSnapshot(input)?.instances
-    .filter((instance) => instance.moduleId === "corp.economy")
-    .map((instance) => (instance.moduleState as EconomyState).signal)
-    .find((signal): signal is CorpEconomyParentFundingSignal =>
-      signal.kind === "parent_funding" &&
-      signal.incrementalDefenseReserve?.serverId === "hq",
+])(
+  "compares a current terminal defense draw with two bank payouts from $credits credits",
+  ({ credits, useBank }) => {
+    const p = position();
+    const bank = p.input.playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 521,
+    )!;
+    const install = getLegalActions(p.state, "corp").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.payload?.serverId === "new_remote" &&
+        a.source === bank.instanceId,
+    )!;
+    const state = apply(p.state, install);
+    state.corp.credits = credits;
+    expect(state.corp.clicks).toBe(2);
+    const input = fresh(state, p.input);
+    const result = scoreCheckpointDecision(input);
+    const { signal } = signals(input);
+    const preparation =
+      signal.fundingRouteAssessment!.freeRezPayoutPreparation!;
+    expect(preparation.currentPayoutExecutions).toBe(
+      useBank ? state.corp.clicks : 1,
     );
-  expect(support?.fundingRouteAssessment?.freeRezPayoutPreparation).toMatchObject({
-    projectedCurrentCredits: useBank ? 4 : 2,
-    currentPayoutExecutions: useBank ? 2 : 1,
-  });
-  expect(selected?.type).toBe(useBank ? "rez_card" : "draw_card");
-  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  if (useBank) {
-    expect(selected?.source).toBe(install.source);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: support?.parentPlanInstanceId,
-      selectedPlan: {
-        moduleId: "corp.economy",
-        parentInstanceId: support?.parentPlanInstanceId,
-      },
-      route: {
-        actionId: selected?.actionId,
-        stateVersion: position.stateVersion,
-      },
-    });
-    if (!selected) throw new Error("Missing current bank rez");
-    const rezzed = applyAction(position, {
-      matchId: position.matchId,
-      side: "corp",
-      actionId: selected.actionId,
-      clientKnownStateVersion: position.stateVersion,
-    });
-    if (!rezzed.ok) throw new Error(rezzed.error.message);
-    const nextInput = buildAiDecisionInput(rezzed.state, "corp", {
-      ownDeckSnapshot: saved.input.ownDeckSnapshot!,
-      difficulty: "hard",
-    });
-    const next = chooseAiAction(nextInput);
-    const withdrawal = nextInput.legalActions.find(
-      (action) => action.actionId === next.actionId,
+    expect(preparation.projectedCurrentCredits).toBe(
+      preparation.currentPayoutExecutions * preparation.payoutCredits,
     );
-    expect(withdrawal).toMatchObject({
+    expect(result.action.type).toBe(useBank ? "rez_card" : "draw_card");
+    if (!useBank) {
+      expect(
+        state.corp.credits + preparation.projectedCurrentCredits,
+      ).toBeLessThan(signal.incrementalDefenseReserve!.targetCredits);
+      const after = applyScoreCheckpointDecision(state, result.decision);
+      expect(after.corp.hq.length).toBe(state.corp.hq.length + 1);
+      expectScoreCheckpointReplay(state, after);
+      return;
+    }
+    expect(result.action.source).toBe(bank.instanceId);
+    expect(result.root.instanceId).toBe(signal.parentPlanInstanceId);
+    const rezzed = applyScoreCheckpointDecision(state, result.decision);
+    const next = scoreCheckpointDecision(fresh(rezzed, input));
+    expect(next.root.instanceId).toBe(result.root.instanceId);
+    expect(next.action).toMatchObject({
       type: "activated_card_ability",
-      source: install.source,
+      source: bank.instanceId,
       payload: { cardImplementationTakesHostedCredits: true },
     });
-    expect(next).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  }
-});
-
+    const current = applyScoreCheckpointDecision(rezzed, next.decision);
+    expect(current.corp.credits).toBe(credits + preparation.payoutCredits);
+    expect(current.corp.clicks).toBe(
+      rezzed.corp.clicks - preparation.payoutClicks,
+    );
+    expect(current.cardInstances[bank.instanceId]!.counters?.bit).toBe(
+      preparation.poolCreditsOnRez - preparation.payoutCredits,
+    );
+    // This is the current draw-versus-funding boundary. Later payouts remain
+    // freshly planned: this board may unlock another useful HQ ICE layer.
+    // The full two-payout native route is proved independently above.
+    expectScoreCheckpointReplay(state, current);
+  },
+);
 it.each([
   "two_clicks",
   "near_target",
@@ -213,45 +238,24 @@ it.each([
   "stale_target",
   "missing_ice",
   "stale_action",
+  "wrong_owner",
+  "missing_parent",
 ] as const)(
   "preserves the defense deadline and exact binding with %s",
   (change) => {
-    const saved = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta570-defense-bbs-funding.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
+    const p = position();
+    scoreCheckpointDecision(p.input);
+    const { signal: original, campaigns } = signals(p.input);
+    expect(prepare(p.input, original, campaigns)).toEqual(
+      original.fundingRouteAssessment!.freeRezPayoutPreparation,
     );
-    const input: AiDecisionInputWithDeckCapabilities = saved.input;
-    input.planningStateIdentity = buildPlanningStateIdentity(input);
-    restoreAiRuntimeCheckpoint(
-      input,
-      input.ownDeckSnapshot!.deckSnapshotId,
-      saved.runtime,
-    );
-    chooseAiAction(input);
-    const signals = residentPlanPortfolioSnapshot(input)!
-      .instances.filter((i) => i.moduleId === "corp.economy")
-      .map((i) => (i.moduleState as EconomyState).signal);
-    const signal = structuredClone(
-      signals.find(
-        (s) =>
-          s.kind === "parent_funding" &&
-          s.fundingRouteAssessment?.freeRezPayoutPreparation,
-      ),
-    ) as CorpEconomyParentFundingSignal;
-    expect(
-      signal.fundingRouteAssessment?.freeRezPayoutPreparation,
-    ).toBeDefined();
-    const campaigns = signals.filter(
-      (s): s is CorpEconomyDevelopmentSignal => s.kind === "develop_campaign",
-    );
-    const head =
-      signal.fundingRouteAssessment!.freeRezPayoutPreparation!.actionId;
-    if (change === "two_clicks") input.playerView.own.clicks = 2;
+    const signal = structuredClone(original);
+    let input = structuredClone(p.input);
+    if (change === "two_clicks") {
+      const state = structuredClone(p.state);
+      state.corp.clicks = 2;
+      input = fresh(state, p.input);
+    }
     if (change === "near_target") {
       signal.gap = 1;
       signal.incrementalDefenseReserve!.targetCredits =
@@ -263,22 +267,28 @@ it.each([
     if (change === "missing_ice")
       signal.incrementalDefenseReserve!.iceInstanceId = "departed-ice";
     if (change === "stale_action")
-      input.legalActions.find((a) => a.actionId === head)!
-        .expiresAtStateVersion--;
-    const candidates = buildActionSemanticCandidates({
-      legalActions: input.legalActions,
-      observerSide: "corp",
-      stateVersion: input.playerView.stateVersion,
-    });
-    expect(
-      corpFreeRezPayoutPreparation(
-        input,
-        candidates,
-        signal,
-        signal.fundingRouteAssessment!.freeRezPayoutPreparation!
-          .basicFundingActionId,
-        campaigns,
-      ),
-    ).toBeUndefined();
+      input.legalActions.find(
+        (a) =>
+          a.actionId ===
+          signal.fundingRouteAssessment!.freeRezPayoutPreparation!.actionId,
+      )!.expiresAtStateVersion--;
+    if (change === "wrong_owner")
+      signal.parentPlanModuleId = "corp.ambush_and_bluff";
+    if (change === "missing_parent") delete signal.parentPlanInstanceId;
+    expect(prepare(input, signal, campaigns)).toBeUndefined();
   },
 );
+it("binds free setup to typed Defense ownership independently of a plan identity's spelling", () => {
+  const p = position();
+  scoreCheckpointDecision(p.input);
+  const { signal: original, campaigns } = signals(p.input);
+  expect(prepare(p.input, original, campaigns)).toBeDefined();
+  const signal = {
+    ...original,
+    parentPlanInstanceId: "current-defense-parent",
+  };
+  expect(prepare(p.input, signal, campaigns)).toMatchObject({
+    parentPlanInstanceId: signal.parentPlanInstanceId,
+    parentNeedId: original.parentNeedId,
+  });
+});
