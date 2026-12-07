@@ -228,6 +228,13 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ausgangszustand vor und nach der Projektion; er verwendet keinen
   historischen Sollhash. Aktions- und StateVersion-Bindungen beziehen sich
   auf das aktuelle Angebot statt auf dessen frühere Serialisierung.
+  Plan-, Routen-, Lease- und Erwartungs-IDs werden gegen ihre tatsächlich
+  gebundenen Owner und Knoten geprüft. Ein Hauptplan und sein ausführender
+  Teilplan müssen nicht dieselbe ID besitzen. Persistierte Fähigkeiten werden
+  über die aktuelle kanonische CardSpec-Zuordnung geprüft; eine bewusst
+  geänderte Fähigkeit muss die bestehende Routenbindung ungültig machen.
+  Festgeschriebene Hashtexte und frühere Instanznamen ersetzen diese
+  Beziehungen nicht.
   Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
   aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
   Native Einreichungen verwenden die Seite der gebundenen LegalAction.

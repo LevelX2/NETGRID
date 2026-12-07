@@ -1,18 +1,25 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
+import { applyAction, hashGameState, replayEvents } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+import { corpVisibleBoardCompanion } from "../../evaluation/decision-checkpoints/corp-visible-board-companion.test-support";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import {
+  buildAiDecisionInput,
+  type AiDecisionInputWithDeckCapabilities,
+} from "../../runtime/ai-decision-input";
+import { actionCreditCost } from "../../runtime/action-cost";
 
 function loadOriginalPosition() {
-  return JSON.parse(
+  const fixture = JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta927-g24-distributed-score-cashout.json",
@@ -23,8 +30,8 @@ function loadOriginalPosition() {
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    stateHash: string;
   };
+  return { ...fixture, ...corpVisibleBoardCompanion(fixture.input) };
 }
 
 function decideAtOriginalPosition(
@@ -44,47 +51,167 @@ afterEach(resetResidentPlanPortfolioMemory);
 
 it("binds spare distributed advancement to a same-turn liquid counter bank", () => {
   const fixture = loadOriginalPosition();
-  expect(fixture.stateHash).toBe("fnv1a:b6ba70fd");
   const { input } = fixture;
-  expect(input.playerView.stateVersion).toBe(223);
-  expect(input.playerView.own.clicks).toBe(2);
-  expect(input.playerView.own.credits).toBe(2);
-  expect(input.playerView.own.gripOrHq).toHaveLength(6);
-  const decision = decideAtOriginalPosition(fixture);
-  expect(decision.actionId).toBe("ci.c371.c371");
-  expect(decision.fallbackUsed).toBe(false);
-  expect(decision.timeoutUsed).toBe(false);
-  expect(
-    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("corp.score_agenda");
-  const score = residentPlanPortfolioSnapshot(input)?.instances.find(
-    (instance) =>
-      instance.instanceId ===
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.instanceId,
+  expect(input.playerView.own.gripOrHq).toHaveLength(
+    input.playerView.own.maxHandSize + 1,
   );
-  expect(score?.moduleState).toMatchObject({
-    signal: {
-      advancementCounterChoiceBinding: {
-        kind: "place_advancement",
-        placements: [
-          { targetCardId: "cet", amount: 1 },
-          { targetCardId: "c3gd", amount: 1 },
-        ],
-      },
-      sameTurnConversionCreditHorizon: {
-        stateVersion: 223,
-        creditsBeforeScorePayout: 1,
-      },
-    },
+  const decision = decideAtOriginalPosition(fixture);
+  const operation = input.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  )!;
+  expect(operation.type).toBe("play_operation");
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
+  const score = residentPlanPortfolioSnapshot(input)!.instances.find(
+    (instance) => instance.instanceId === plan.rootPlanInstanceId,
+  )!;
+  const signal = (score.moduleState as { signal: CorpScoreProjectSignal })
+    .signal;
+  const agenda = input.playerView.servers
+    .flatMap((s) => s.root)
+    .find((card) => card.instanceId === signal.agendaInstanceId)!;
+  const bank = input.playerView.servers
+    .flatMap((s) => s.root)
+    .find(
+      (card) =>
+        card.counterBankPreparationQuote?.sourceCardId === card.instanceId,
+    )!;
+  expect(agenda.type).toBe("agenda");
+  expect(bank).toBeDefined();
+  expect(signal.advancementCounterChoiceBinding).toMatchObject({
+    kind: "place_advancement",
+    placements: expect.arrayContaining([
+      { targetCardId: agenda.instanceId, amount: 1 },
+      { targetCardId: bank.instanceId, amount: 1 },
+    ]),
   });
+  const normalAdvance = input.legalActions.find(
+    (action) =>
+      action.type === "advance_card" && action.source === agenda.instanceId,
+  )!;
+  expect(normalAdvance).toBeDefined();
+  expect(input.playerView.own.credits).toBe(
+    actionCreditCost(operation) + actionCreditCost(normalAdvance),
+  );
+  const horizon = signal.sameTurnConversionCreditHorizon!;
+  expect(horizon.stateVersion).toBe(input.playerView.stateVersion);
+  expect(horizon.creditsBeforeScorePayout).toBeGreaterThan(0);
+
+  let state = fixture.state;
+  const initial = structuredClone(state);
+  let placedOnBank = false,
+    convertedBankCounters = 0,
+    creditsBeforeScore: number | undefined;
+  const steps: unknown[] = [];
+  for (
+    let n = 0;
+    n < 10 && !state.corp.scoreArea.includes(agenda.instanceId);
+    n++
+  ) {
+    const currentInput =
+      n === 0
+        ? input
+        : buildAiDecisionInput(state, "corp", {
+            ownDeckSnapshot: input.ownDeckSnapshot!,
+            difficulty: input.difficulty,
+            profileId: input.profileId,
+          });
+    const selected = n === 0 ? decision : chooseAiAction(currentInput);
+    expect(selected.fallbackUsed || selected.timeoutUsed).toBe(false);
+    const action = currentInput.legalActions.find(
+      (a) => a.actionId === selected.actionId,
+    )!;
+    expect(action).toBeDefined();
+    expect(action.type).not.toBe("end_turn");
+    if (action.type === "score_agenda") creditsBeforeScore = state.corp.credits;
+    const beforeBank =
+      state.cardInstances[bank.instanceId]!.advancementCounters ?? 0;
+    const beforeAdvancement =
+      state.cardInstances[agenda.instanceId]!.advancementCounters ?? 0;
+    const beforeCredits = state.corp.credits;
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      ...(selected.selectedChoices
+        ? { selectedChoices: selected.selectedChoices }
+        : {}),
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    state = applied.state;
+    const afterBank =
+      state.cardInstances[bank.instanceId]!.advancementCounters ?? 0;
+    steps.push({
+      type: action.type,
+      source: action.source,
+      beforeCredits,
+      afterCredits: state.corp.credits,
+      beforeBank,
+      afterBank,
+      agendaCounters:
+        state.cardInstances[agenda.instanceId]!.advancementCounters,
+      scored: state.corp.scoreArea.includes(agenda.instanceId),
+    });
+    placedOnBank ||=
+      afterBank >
+      (initial.cardInstances[bank.instanceId]!.advancementCounters ?? 0);
+    if (afterBank < beforeBank) {
+      const consumed = beforeBank - afterBank;
+      const agendaGain =
+        (state.cardInstances[agenda.instanceId]!.advancementCounters ?? 0) -
+        beforeAdvancement;
+      // The bank can fund the finish by paying out credits or by moving the
+      // saved counter directly. Both preserve the same actual score liquidity.
+      expect(
+        state.corp.credits - beforeCredits + agendaGain,
+        JSON.stringify(steps),
+      ).toBe(consumed);
+      convertedBankCounters += consumed;
+    }
+  }
+  expect(placedOnBank).toBe(true);
+  expect(convertedBankCounters, JSON.stringify(steps)).toBeGreaterThan(0);
+  expect(state.corp.scoreArea).toContain(agenda.instanceId);
+  expect(creditsBeforeScore).toBeGreaterThanOrEqual(
+    horizon.creditsBeforeScorePayout,
+  );
+  const replay = replayEvents(
+    initial,
+    state.eventLog.slice(initial.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  if (!replay.ok) throw Error("Native distributed score funding replay failed");
+  expect(hashGameState(replay.state)).toBe(hashGameState(state));
 });
 
 it("keeps the exact normal scoring head when the second target lacks a live bank quote", () => {
+  const positive = loadOriginalPosition();
+  const first = decideAtOriginalPosition(positive);
+  expect(
+    positive.input.legalActions.find((a) => a.actionId === first.actionId)
+      ?.type,
+  ).toBe("play_operation");
   const fixture = loadOriginalPosition();
   const bank = fixture.input.playerView.servers
     .flatMap((server) => server.root)
-    .find((card) => card.instanceId === "c3gd");
-  expect(bank?.counterBankPreparationQuote).toBeDefined();
-  delete bank!.counterBankPreparationQuote;
-  expect(decideAtOriginalPosition(fixture).actionId).toBe("c2.cet.cet");
+    .find(
+      (card) =>
+        card.counterBankPreparationQuote?.sourceCardId === card.instanceId,
+    )!;
+  const agenda = fixture.input.playerView.servers
+    .flatMap((server) => server.root)
+    .find((card) => card.type === "agenda")!;
+  expect(bank.counterBankPreparationQuote).toBeDefined();
+  // Deliberately incomplete producer fact; all physical facts stay unchanged.
+  delete bank.counterBankPreparationQuote;
+  const decision = decideAtOriginalPosition(fixture);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  expect(
+    fixture.input.legalActions.find((a) => a.actionId === decision.actionId),
+  ).toMatchObject({
+    type: "advance_card",
+    source: agenda.instanceId,
+  });
 });
