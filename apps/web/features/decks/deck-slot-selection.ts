@@ -10,13 +10,18 @@ export type ResolvedDeckSlotSelection =
   | { source: "local"; localDeckId: string }
   | { source: typeof RANDOM_STANDARD_DECK_SOURCE };
 
-export function resolveDeckSlotSelection(input: {
+export type DeckSlotSelection = {
   source: DeckSlotSource;
   selectedSnapshotId: string;
   selectedLocalDeckId: string;
-  snapshots: Array<{ deckSnapshotId: string }>;
-  localDecks: Array<{ deckId: string }>;
-}): ResolvedDeckSlotSelection | null {
+};
+
+export function resolveDeckSlotSelection(
+  input: DeckSlotSelection & {
+    snapshots: Array<{ deckSnapshotId: string }>;
+    localDecks: Array<{ deckId: string }>;
+  },
+): ResolvedDeckSlotSelection | null {
   if (input.source === RANDOM_STANDARD_DECK_SOURCE)
     return { source: RANDOM_STANDARD_DECK_SOURCE };
 

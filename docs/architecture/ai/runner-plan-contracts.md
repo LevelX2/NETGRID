@@ -846,6 +846,15 @@ Fähigkeiten auch nach der letzten Basisaktion offen.
 
 ### Vertikale Implementierung des Zentraldrucks
 
+`runner/central-pressure/central-pressure-dispositions.ts` bestimmt die
+ausführbaren Zentralrun-Aktionen und begründet zurückgestellte direkte
+sowie an Karten gebundene Zentralruns. Der Live-Scheduler übergibt die
+bereits zugeordneten Aktionen und die zulässigen Runfenster. Er führt die
+Ergebnisse in derselben Reihenfolge mit denen der anderen Planmodule zusammen.
+Die für die aktuelle Entscheidung neu berechnete Planungsidentität lebt
+auf der Eingabe dieser Entscheidung. Der vom Aufrufer gelieferte Stand
+bleibt als Vergleichspunkt für Replay und Diagnose erhalten.
+
 Ein Informationsrun veröffentlicht keinen Credit-Finanzierungsbedarf, wenn
 seine bekannten Pfadkosten schon unabhängig vom Geld die eigene
 Informationszulassung verletzen. Finanzierung und direkte Ausführung teilen
