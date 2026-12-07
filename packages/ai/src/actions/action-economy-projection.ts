@@ -48,6 +48,7 @@ export type RootRezCreditOutcomeProjectionStatus =
 
 export type CorpZoneTransitionProjectionStatus =
   | { status: "not_applicable" }
+  | { status: "unknown"; evidenceCode: string }
   | { status: "malformed"; evidenceCode: string }
   | { status: "terminal_deckout"; evidenceCode: string }
   | {
@@ -286,6 +287,7 @@ export function actionEconomyProjectionFor(
   const incompleteEconomyFact =
     corpZoneTransition.status === "terminal_deckout" ||
     corpZoneTransition.status === "malformed" ||
+    corpZoneTransition.status === "unknown" ||
     topHeapReturn === "malformed" ||
     handSetAside === "malformed" ||
     recycleDraw.status === "malformed" ||
@@ -539,7 +541,9 @@ export function corpZoneTransitionProjectionStatus(
       candidate.stateVersion !== action.expiresAtStateVersion) ||
     (candidate.sourceDefinitionId !== undefined &&
       candidate.sourceDefinitionId !==
-        action.payload?.corpZoneTransitionProjectionSourceDefinitionId)
+        (result.status === "unknown"
+          ? action.corpActivatedDrawQuote?.sourceDefinitionId
+          : action.payload?.corpZoneTransitionProjectionSourceDefinitionId))
   )
     return {
       status: "malformed",
@@ -552,6 +556,11 @@ export function corpZoneTransitionProjectionStatus(
 export function corpActionZoneTransitionProjectionStatus(
   action: LegalAction,
 ): CorpZoneTransitionProjectionStatus {
+  if (action.corpActivatedDrawQuote?.complete === false)
+    return {
+      status: "unknown",
+      evidenceCode: "corp_activated_draw_cost_response_required",
+    };
   const payload = action.payload;
   const fields = [
     payload?.corpZoneTransitionProjectionSchemaVersion,
@@ -578,6 +587,11 @@ export function corpActionZoneTransitionProjectionStatus(
     payload?.corpZoneTransitionProjectionMandatoryVirusDrawCountAfter,
   ];
   if (fields.every((value) => value === undefined)) {
+    if (action.corpActivatedDrawQuote)
+      return {
+        status: "malformed",
+        evidenceCode: "corp_activated_draw_zone_projection_missing",
+      };
     return { status: "not_applicable" };
   }
   const grossDrawCount = payload?.corpZoneTransitionProjectionGrossDrawCount;

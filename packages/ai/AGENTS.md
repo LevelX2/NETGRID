@@ -54,6 +54,18 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Preisableitung und Payload übernehmen die gebundene Invocation ohne
   erneute Fachentscheidung.
 
+- Bei gemischten Karten die aktuelle kanonische Fähigkeit und ihren Auslöser
+  bewerten. Kartenweite Damage-/Tag-/Ambush-Rollen sind kein Auftrag für eine
+  unabhängige Aktivierung. Installationskontext bleibt vom ausführbaren
+  Fähigkeitenkopf getrennt.
+- Bedingte Erträge benötigen vor einer Setup-Ausgabe einen gebundenen,
+  finanzierten Auslöser bis zum abschließenden Installationsfit. Erstverbrauch,
+  Quellenverlust, Handkapazität, Ersatz und Folgesteuern nicht erst im späteren
+  Choice-Resolver prüfen. Neue Aufrufer teilen die vorhandenen Enginequotes
+  und Fachowner; native Regressionen beginnen in der Hand und erhalten legale
+  Konkurrenzaktionen. Ein Quote-Unknown wird nicht durch nominelle Draw-Zahlen
+  oder eine allgemeine Ziehrolle ersetzt.
+
 ## Daten- und Engine-Grenzen
 
 - Ein entdeckter Plan oder `ai_supported`-Hint belegt keine ausführbare Linie. Neue Zusatzpreise müssen den tatsächlichen Plan-Kopf durch Kostenprüfung und Zugrestsuche bis zur nativen Ausführung tragen. Quellenabschaltung und daraus folgende Kapazitätsverluste werden dabei aus aktuellen Engine-Fakten übernommen. Bedingte Engine-Stärken werden weder lokal addiert noch begrenzt. Optionale Ressourcenentscheidungen einschließlich Verzicht sind bewertete Steps des Fachowners; Ausführungsbinder reichen deren unveränderte Auswahl und tatsächliche Kosten weiter.

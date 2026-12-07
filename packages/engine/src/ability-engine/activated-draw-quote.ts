@@ -13,6 +13,7 @@ export function bindActivatedDrawQuote(
   action: LegalAction,
   ability: ActivatedCardAbilityImplementation,
 ): void {
+  bindCorpActivatedDrawQuote(deps, state, action, ability);
   const orderedTax = runnerDrawTaxQuote(
     state,
     action,
@@ -96,4 +97,79 @@ export function bindActivatedDrawQuote(
       ),
     ),
   };
+}
+
+/** A separate access trigger on the same card does not alter this draw call.
+ * Source consumption is paid through the execution owner before rederiving
+ * replacement counts, mandatory draw and passive hand capacity. */
+function bindCorpActivatedDrawQuote(
+  deps: CardImplementationRuntimeDependencies,
+  state: GameState,
+  action: LegalAction,
+  ability: ActivatedCardAbilityImplementation,
+): void {
+  const effect = ability.effects.length === 1 ? ability.effects[0] : undefined;
+  if (
+    action.side !== "corp" ||
+    state.run ||
+    state.pendingChoice ||
+    state.timingPoint !== "corp_action.main" ||
+    effect?.kind !== "draw_cards" ||
+    !["corp", "controller"].includes(effect.recipient) ||
+    !ability.costs.every((c) =>
+      [
+        "action",
+        "credit",
+        "trash_source",
+        "remove_source",
+        "enter_maintenance",
+      ].includes(c.kind),
+    )
+  )
+    return;
+  if (
+    !action.abilityRef ||
+    action.abilityRef.sourceCardInstanceId !== action.source ||
+    !deps.cloneStateForQuote ||
+    !deps.bindCorpDrawZoneQuote
+  )
+    throw Error("corp_activated_draw_quote_owner_unbound");
+  const paid = deps.cloneStateForQuote(state);
+  payActivatedCardImplementationCosts(
+    deps,
+    paid,
+    structuredClone(action),
+    "corp",
+    action.source,
+    ability,
+  );
+  const interrupted = !!(
+    paid.pendingChoice ||
+    paid.eventModificationWindow ||
+    paid.winner
+  );
+  action.corpActivatedDrawQuote = {
+    schemaVersion: 1,
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+    sourceCardInstanceId: action.source,
+    sourceDefinitionId: state.cardInstances[action.source]!.definitionId,
+    sourceAbilityId: action.abilityRef.sourceAbilityId,
+    cost: {
+      clicks: state.corp.clicks - paid.corp.clicks,
+      credits: state.corp.credits - paid.corp.credits,
+      consumesSource: ability.costs.some(
+        (c) => c.kind === "trash_source" || c.kind === "remove_source",
+      ),
+    },
+    handLimitAfterCosts: maxHandSize(paid, "corp"),
+    ...(interrupted
+      ? ({
+          complete: false,
+          reason: "activation_cost_response_required",
+        } as const)
+      : ({ complete: true } as const)),
+  };
+  if (!interrupted)
+    deps.bindCorpDrawZoneQuote(state, paid, action, effect.amount);
 }

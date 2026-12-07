@@ -65,6 +65,17 @@ function eventModificationPublicContext(
   const source = event.source.instanceId
     ? state.cardInstances[event.source.instanceId]
     : undefined;
+  const disclosedCause = event.payload.eventModificationCauseDefinitionId;
+  if (disclosedCause !== undefined) {
+    if (
+      !isCardDefinitionId(disclosedCause) ||
+      event.source.kind !== "card" ||
+      event.source.definitionId !== disclosedCause ||
+      source?.definitionId !== disclosedCause
+    )
+      throw Error("event_modification_public_cause_unbound");
+    return { eventModificationCauseDefinitionId: disclosedCause };
+  }
   if (event.eventType !== "runner_installed_trash")
     return source?.faceup === true &&
       event.source.definitionId === source.definitionId

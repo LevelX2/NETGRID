@@ -19,6 +19,8 @@ import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-exposure-facts";
 import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
 import { validateRunnerActivatedDrawQuote } from "./actions/runner-activated-draw-facts";
+import { validateCorpActivatedDrawQuote } from "./actions/corp-activated-draw-facts";
+import { validateRunnerNormalMaintenanceDrawQuote } from "./actions/runner-normal-maintenance-draw-facts";
 import {
   RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
   corpInstalledCardCostQuote,
@@ -4410,6 +4412,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const activatedDraw = validateRunnerActivatedDrawQuote(action);
+  const corpActivatedDraw = validateCorpActivatedDrawQuote(action);
+  const maintenanceDraw = validateRunnerNormalMaintenanceDrawQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -4518,6 +4522,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
         }
       : {}),
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
+    ...(corpActivatedDraw ? { corpActivatedDrawQuote: corpActivatedDraw } : {}),
+    ...(maintenanceDraw
+      ? { runnerNormalMaintenanceDrawQuote: maintenanceDraw }
+      : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }

@@ -459,8 +459,7 @@ describe("corp action disposition contributors", () => {
         () => new Set([candidate.actionId]),
       ),
       corpHqOverflowReservedScoreServerDispositionEvidence: vi.fn(
-        () =>
-          "corp_hq_overflow_install_rejected_reserved_score_server:r1",
+        () => "corp_hq_overflow_install_rejected_reserved_score_server:r1",
       ),
     };
 
@@ -568,6 +567,9 @@ describe("corp action disposition contributors", () => {
       semanticActionType: "card_ability.activate",
       sourceKind: "card",
       sourceDefinitionId: syntheticCardDefinitionId("trace-tag-source"),
+      functionalEffects: [
+        { kind: "tag_source", scope: "runner", timing: "action", amount: 1 },
+      ],
     } as unknown as ActionSemanticCandidate;
     const facts = {
       ...contributorFacts(),
@@ -627,12 +629,20 @@ describe("corp action disposition contributors", () => {
       economyProjection: { cardsDrawn: 1, netDrawPileDelta: -1 },
     } as unknown as ActionSemanticCandidate;
     const projectId = "terminal-score-project";
-    current.legalActions = [{
-      actionId: candidate.actionId, side: "corp", type: "play_operation",
-      label: "Current draw operation", source: "terminal-night-shift-source", costs: [{ clicks: 1 }],
-      targetRequirements: [], visibility: "public",
-      timingPoint: current.playerView.timingPoint, expiresAtStateVersion: current.playerView.stateVersion,
-    }];
+    current.legalActions = [
+      {
+        actionId: candidate.actionId,
+        side: "corp",
+        type: "play_operation",
+        label: "Current draw operation",
+        source: "terminal-night-shift-source",
+        costs: [{ clicks: 1 }],
+        targetRequirements: [],
+        visibility: "public",
+        timingPoint: current.playerView.timingPoint,
+        expiresAtStateVersion: current.playerView.stateVersion,
+      },
+    ];
     const parentPlanInstanceId = planInstanceIdForProposal({
       moduleId: "corp.score_agenda",
       dedupeKey: projectId,

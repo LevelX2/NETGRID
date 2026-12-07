@@ -1,3 +1,4 @@
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -25,7 +26,7 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
 const plain = (html: string) =>
-  html
+  accessibleCreditMarkup(html)
     .replace(/<[^>]*>/g, "")
     .replace(/&#x27;/g, "'")
     .replace(/&amp;/g, "&")

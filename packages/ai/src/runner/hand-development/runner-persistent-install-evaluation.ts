@@ -1,4 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { onlyNormalMaintenanceDraw } from "../../actions/runner-normal-maintenance-draw-facts";
 import { sortedUnique } from "../../runtime/collection";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { visibleRunnerThreat } from "../visible-runner-threat";
@@ -285,6 +286,7 @@ export function persistentFunctionalProfileForCard(
     runnerHintProvidesMultiaccess(hint) ||
     looksLikeAccessPayoff(text);
   const searchSupport =
+    !onlyNormalMaintenanceDraw(hint?.effects) &&
     (reactiveOutputs === undefined || reactiveOutputs.drawOrSearch) &&
     (runnerHintProvidesSearch(hint) ||
       runnerHintProvidesTopTrashRecovery(hint) ||
@@ -343,6 +345,9 @@ export function persistentFunctionalProfileForCard(
     ...(accessSupport ? ["access_support"] : []),
     ...(postPassCounter ? ["post_pass_counter_pressure"] : []),
     ...(searchSupport ? ["search_support"] : []),
+    ...(onlyNormalMaintenanceDraw(hint?.effects)
+      ? ["normal_maintenance_draw"]
+      : []),
     ...(absoluteNonStackable ? ["absolute_link"] : []),
   ]);
   const primaryGroups = persistentEngine.coverage

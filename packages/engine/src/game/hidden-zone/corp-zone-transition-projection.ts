@@ -91,8 +91,10 @@ export function quoteCorpOperationDrawZoneTransition(
 ): CorpZoneTransitionProjection {
   const { replacement, mandatory, grossDrawCount, mandatoryGrossDrawCount } =
     corpDrawCounts(stateBeforeDraw, baseDrawCount);
-  const complete = state.corp.rd.length >= grossDrawCount;
-  const sourceHqConsumptionCount = 1;
+  const complete = stateBeforeDraw.corp.rd.length >= grossDrawCount;
+  const sourceHqConsumptionCount = state.corp.hq.includes(sourceCardInstanceId)
+    ? 1
+    : 0;
   const postDrawDispositionCount =
     replacement.postDrawDispositionCount +
     (kind === "purge_location_then_draw" || kind === "draw_cards" ? 0 : 1);

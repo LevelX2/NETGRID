@@ -106,7 +106,11 @@ export function choiceOptionServerForEngineKey(
 
 export type OfferedChoiceOption = Omit<
   VisibleChoiceOption,
-  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote" | "corpIceInstallQuote" | "subroutineModeQuote"
+  | "id"
+  | "forcedIceRezQuote"
+  | "hqInstallRezOptionQuote"
+  | "corpIceInstallQuote"
+  | "subroutineModeQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;
@@ -136,6 +140,8 @@ export type OfferedLegalAction = Omit<
   | "corpScoreRecoveryQuote"
   | "runEncounterProjectionQuote"
   | "runnerActivatedDrawQuote"
+  | "runnerNormalMaintenanceDrawQuote"
+  | "corpActivatedDrawQuote"
   | "runnerMaintenanceHandRepairQuote"
   | "runnerEncounterIceStrengthQuote"
   | "runnerProgramSwapQuote"

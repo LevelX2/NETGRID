@@ -1923,9 +1923,10 @@ export function chronicleEventDetail(
       (affectedSide !== "runner" && affectedSide !== "corp")
     )
       throw Error("chronicle_damage_window_binding_missing");
-    return say(
+    const entry = say(
       "damageModificationOpened",
       {
+        source: name(d("eventModificationCauseDefinitionId")) ?? source,
         amount,
         damage: t(`damageType.${damageType}`),
         target: t(`side.${affectedSide}`),
@@ -1933,6 +1934,12 @@ export function chronicleEventDetail(
       undefined,
       "danger",
     );
+    return n("ambushPaidCost") === undefined
+      ? entry
+      : {
+          ...entry,
+          title: `${entry.title} ${detail("preventionCreditsPaid", { amount: n("ambushPaidCost")! })}`,
+        };
   }
   const preventionResult = (entry: ReturnType<typeof say>, title: string) => {
     const consequences: string[] = [];

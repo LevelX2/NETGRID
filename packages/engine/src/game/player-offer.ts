@@ -158,6 +158,8 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         payload,
         runEncounterProjectionQuote: _runEncounterProjectionQuote,
         runnerActivatedDrawQuote: _runnerActivatedDrawQuote,
+        runnerNormalMaintenanceDrawQuote: _runnerNormalMaintenanceDrawQuote,
+        corpActivatedDrawQuote: _corpActivatedDrawQuote,
         runnerDrawTaxQuote: _runnerDrawTaxQuote,
         runnerMaintenanceHandRepairQuote: _runnerMaintenanceHandRepairQuote,
         runnerPostPassDerezQuote: _runnerPostPassDerezQuote,

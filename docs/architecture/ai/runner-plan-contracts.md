@@ -6675,40 +6675,41 @@ wechselt nativ zwischen zwei echten ICE und weist die alte Zielaktion ohne
 weitere Zahlung zurück.
 
 
-### Offene Vorbereitung bedingter Wartungs-Ziehbelohnungen
+### Vorbereitung bedingter Wartungs-Ziehbelohnungen
 
-Die Sonderprüfung von Wieder am Netz 694 zeigt eine Bewertungslücke vor der
-Installation. Die CardSpec bindet den ersten eigenen normalen Wartungsabschluss;
-der Hintcompiler erhält Betrag 2, `after_normal_maintenance` und
-`requires_normal_maintenance_completed` korrekt. Die tatsächliche Engine-
-Belohnung und ihre gebundene freiwillige Ziehwahl im Development-Owner sind
-nativ geprüft. Diese spätere Wahl belegt den vorausgehenden Aufbau noch nicht.
+Bedingte Ziehbelohnungen nach normaler Wartung bleiben im funktionalen Profil
+von allgemeinem `search_support` getrennt. Rollenwörter wie „ziehen“ ersetzen
+keinen verfügbaren Auslöser. Der bestehende Development-Owner bewertet vor
+der Installation eine aktuelle `runnerNormalMaintenanceDrawQuote` und
+übernimmt ihren gebundenen Reparaturkopf anschließend als Development-Step.
+Eine verbrauchte erste Wartung, fehlende oder nicht finanzierbare normale
+Reparatur, fehlende Aktionen, leerer Stack, unfinanzierte sichtbare Ziehsteuer
+oder fehlende Handkapazität begründen keinen Ziehaufbau.
 
-`hand-development-evaluation.ts` erkennt den Kartentext über
-`looksLikeDrawOrSearch` als `draw_or_search_engine`.
-`runner-persistent-install-evaluation.ts` führt daraus allgemeine
-`search_support`-Funktionalität ab. Dieser Aufbauweg bindet weder einen
-finanzierten normalen Wartungsverbraucher noch den noch verfügbaren ersten
-Abschluss an die versprochene Ziehfunktion.
+Die Engine projiziert die tatsächliche Installation über den gemeinsamen
+Action-Übergang. Auf deren Zustand erzeugt und bezahlt der normale Wartungsowner
+die verfügbaren Reparaturen. Die dabei wirklich registrierten Belohnungen
+liefern Quelle und Betrag; derselbe Ziehproduzent wie bei der Ausführung
+ermittelt Bruttozahl, Pflichtdisposition, Handzuwachs und sichtbare Steuern.
+Reparaturpreis und verbleibende normale Credits sind getrennt, damit
+gebundene Wartungsmittel nicht zu frei verfügbaren Mitteln werden. Die
+Quote bindet aktuelle Action, Version, Ziel und bekannte Belohnungsquelle.
+Unterbrochene Installation bleibt ausdrücklich unbekannt.
 
-Der native Gegenfall verwendet Seed `card-generics-r16-694`, die vorhandenen
-ONR-1.1.2K-Decks und drei deklarierte Kopien von 694 im Runnerdeck. Nach echtem
-Zugwechsel liegt kein Rig aus; die Hand enthält 694, Hardware 357 und Event
-595, bei sechs Credits und vier Aktionen. R&D und HQ tragen bekannte gerezzte
-ICE 491 beziehungsweise 449. Keine eigene Karte im gesamten deklarierten Deck
-besitzt einen `maintenance`-Vertrag. Trotzdem installiert der Development-Plan
-694 als Ziehmotor und bezahlt zwei Credits sowie eine Aktion. Engine-Anwendung
-und Replay/StateHash bestätigen die unproduktive Ausgabe. Die Kontrollen
-halten konkurrierende legale Aktionen und private Kartenbindung aufrecht.
+Die Zählgrenze ist eine freiwillige Belohnung nach normaler Reparatur unter
+der ausdrücklichen Annahme, andere freiwillige Belohnungen abzulehnen. Sie
+verspricht weder eine kumulative Mehrkopienlinie noch künftige Karten oder
+Action-IDs. Ein bestehender redundanter Aufbau wird dadurch nicht automatisch
+aufgewertet. Nach der realen Reparatur bewertet der bestehende Choice-Owner
+jede tatsächlich angebotene Belohnung erneut. Aktuell ausführbare unabhängige
+Kartenfunktionen behalten ihre eigenen Bewertungen.
 
-Der Ursachen-Fix gehört in die gemeinsame funktionale Vorbereitung: Bedingte
-reaktive Zieheffekte behalten ihren Auslöser bis in Rollenbildung, funktionale
-Überlappung und abschließenden Installationsfit. Ein aktueller oder begrenzt
-vorbereitbarer normaler Wartungsverbraucher muss nach Installation und vor der
-Belohnung finanziert sein; bereits verbrauchter Erstabschluss, Abschaltung,
-Ziehsteuer und Handkapazität gehören in dieselbe gebundene Bewertung. Ohne
-belegten Verbraucher entsteht kein unbedingter Ziehaufbau. Vorhandene
-Development-, Wartungs- und Ziehowner bleiben verantwortlich. Regressionen
-brauchen den Handkartenstart, echten Aufbau und Wartungsabschluss sowie den
-bezahlbaren Verzicht bei fehlendem Verbraucher; eine Karten-ID-Sperre wäre
-keine Lösung.
+`normal-maintenance-preparation.native.test.ts` beginnt in der Hand, führt
+Installation, Reparatur und Ziehwahl über echte Plan-/Step-/Routenbindungen
+aus und prüft den ursprünglichen Gegenfall ohne Wartungsverbraucher im
+bekannten Deck. Weitere Fälle decken Erstverbrauch, Budget, Aktionsrest,
+Stack, Steuer, Handkapazität, Ziehersatz, Sichtbarkeit und Quoteabweichungen
+ab. `normal-maintenance-draw.native.test.ts` sichert die getrennten aktuellen
+Wahlen mehrerer aktiver Kopien; die Engine-Quoteregression variiert Beträge
+1, 3 und 5 bis zum tatsächlichen Draw. Beide nativen AI-Dateien gehören zum
+regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.
