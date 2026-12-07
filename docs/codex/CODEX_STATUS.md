@@ -1329,13 +1329,11 @@ unveränderten Zeitlimit. Parametervarianten binden Planung, native Capability
 und bezahlte Fortsetzung an dieselbe Testfassung; die zusätzlichen
 Ziehsteuer-/Begegnungsfälle werden regulär im KI-Paket entdeckt.
 
-Ein Testbefund bleibt offen:
-`tests/maintenance-window/basic-native-batch/ai.native.test.ts` erwartet in
-`retains actual discounted install facts through the native Runner owner and application`
-eine Corrosion-Installation; der aktuelle native Kopf beginnt stattdessen
-einen Run. Die fachliche Voraussetzung dieser Installationserwartung ist
-noch abzugleichen. Daraus wird weder ein bestätigter Produktfehler noch eine
-neue globale Prioritätsregel abgeleitet.
+Der Corrosion-Test prüft den realen Rabatt von Rig Doctor in zwei Stellungen.
+Bei offenen Zentralservern beginnt der Runner einen Druck-Run. Bei einem
+bekannten Wall-ICE vor HQ installiert der Coverage-Plan Corrosion für zwei
+Credits. Beide Entscheidungen verwenden das vollständige legale Angebot und
+werden bis zur Ausführung und zum Replay geprüft.
 
 Die breiten Gates sind nicht vollständig grün. Die Gegenprobe der 28 im
 Kartenabschluss fehlgeschlagenen Engine-Dateien gegen `main` (`830f5f700`)
@@ -1444,18 +1442,11 @@ Hauptcheckout. Die laufende Weboberfläche liefert wieder HTTP 200 ohne
 fehlenden Manifest-Import. Die aktuelle Web-Typprüfung besteht einschließlich
 des normalen Entwicklungs-Chronikpfads.
 
-Auf `76d891699` sind von 196 versionierten Testdateien unter
-`tests/maintenance-window/` elf über statische Importe der regulären
-Pakettests oder der Root-Tests unter `tests/specs/` erreichbar. Der oben
-genannte Corrosion-Fall gehört zu den übrigen 185 und scheitert im gezielten
-Lauf weiterhin an der erwarteten Installation. Der Pit-Crew-Fall in
-`repair-reactive-group/ai.native.test.ts` und die drei regulären Fälle in
-`packages/ai/src/corp/defense/start-run-redirect-install.test.ts` bestehen.
-
-Der lokale Root-Dateifilter für `tests/specs` fand am 7. Dezember fünf
-Originaldateien und 40 Dateien aus Studiojob-Kopien. Mit auf
-`tests/specs/` begrenztem Suchverzeichnis erschienen die fünf Originale.
-Den Prüfumfang und die Befehle führt der [Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
+Die regulären Paket- und Root-Tests entdecken die ursprünglichen
+Wartungsfenster-Suiten jeweils an einem Ort. KI- und Engine-Suiten mit
+eigenem Paketeinstieg liegen direkt dort. Die übrigen Settests laufen
+über `test:root`. Suchpfade und Ausschlüsse führt der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
 
 Die aktuellen Nachbild-/Ressourcen-Trash-Fälle, der Wiedereinbau in
 `tests/maintenance-window/corp-functions/asset.native.test.ts` sowie die nativen ICE-Grenzen

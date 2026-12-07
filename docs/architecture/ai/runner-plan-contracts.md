@@ -101,7 +101,7 @@ Schadensabwurf die Handidentitäten. Reine On-Play-Runs führen einen exakt
 bekannten Ziehwert von null, damit ihr Kartenverbrauch auch ohne Einkommen
 projizierbar bleibt. Selbstschaden als Finanzierung behält seinen bisherigen
 gebundenen Parent. Der native Run-/Flatline-Test liegt unter
-`tests/maintenance-window/through-the-sparks/ai.native.test.ts`.
+`packages/ai/src/runtime/through-the-sparks.native.test.ts`.
 
 Die gemeinsame Runzielquote reicht das aktuelle `traceRulesProfile` an die
 bekannte ICE-Pfadanalyse weiter. Classic darf dort weder die gedruckte
@@ -4063,7 +4063,7 @@ Schadensgefahr. Fehlende Bereinigungskapazität oder kritische Schadensgefahr
 begründen einen ausdrücklichen Verzicht; mögliche spätere Zugriffsergebnisse
 werden nicht als sichere Finanzierung angenommen. Der Payload-Resolver
 übernimmt ausschließlich die exakt gebundene Auswahl. Die nativen Szenarien
-in `tests/maintenance-window/an-open-tab/ai.native.test.ts` prüfen Annahme
+in `packages/ai/src/runtime/an-open-tab.native.test.ts` prüfen Annahme
 und Verzicht mit erfolgreicher Engine-Anwendung sowie Root-, Executor-,
 Step-, Action-, Options- und Zustandsbindung.
 
@@ -6645,7 +6645,7 @@ verwendet dieselben Engine-Quotes und die gemeinsame Bewertung. Sie bindet
 Quelle, Modus, Menge, Creditpreis, Choice, Action und StateVersion vor dem
 Payloadtransfer. Der generische Pflichtfensterresolver übernimmt diese
 freiwillige Abschaltung nicht. Die native Regression führt
-`tests/maintenance-window/fragment-catcher/ai.native.test.ts`. Normale Prävention
+`packages/ai/src/runtime/fragment-catcher.native.test.ts`. Normale Prävention
 ohne Abschaltungspreis behält ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und

@@ -152,8 +152,11 @@ export function installCorp(
     ),
   );
 }
-export function runnerInitial(withDoctor = true): GameState {
-  let state = toRunnerTurnFromCorpMain(initial());
+export function runnerInitial(
+  withDoctor = true,
+  corpState = initial(),
+): GameState {
+  let state = toRunnerTurnFromCorpMain(corpState);
   if (withDoctor) {
     moveRunnerCardToGrip(state, 647);
     state = apply(

@@ -1,14 +1,14 @@
 import { afterEach, expect, it } from "vitest";
-import { applyAction } from "../../../packages/engine/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
+import { applyAction } from "../../../engine/src/index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
-} from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { selectedOptionalTrace } from "../../../packages/ai/src/corp/punish/optional-trace";
-import { ready, play, corpDeck, assertReplay, choose } from "./fixture";
-import { removeEverywhere } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+} from "../plans/resident-plan-portfolio-memory";
+import { selectedOptionalTrace } from "../corp/punish/optional-trace";
+import { ready, play, corpDeck, assertReplay, choose } from "../../../../tests/maintenance-window/incident-log/fixture";
+import { removeEverywhere } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each(["none", "aborted"] as const)(

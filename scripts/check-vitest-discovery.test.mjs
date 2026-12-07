@@ -32,6 +32,7 @@ test("Vitest entdeckt die angeforderten Projekttests ohne lokale Produktionskopi
   for (const prefix of [
     "",
     "data/local/set-design-studio/source-integration/",
+    "studio/data/jobs/preserved-integration/",
   ]) {
     const file = path.join(
       root,
@@ -81,11 +82,27 @@ test("Die Dateierkennung erfasst Importtests und deren native Suite läuft regul
     new URL("../vitest.config.ts", import.meta.url),
     path.join(root, "vitest.config.ts"),
   );
-  writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
+  writeFileSync(
+    path.join(root, "package.json"),
+    JSON.stringify({
+      type: "module",
+      scripts: { "test:root": "vitest run --dir tests" },
+    }),
+  );
   const packageDirectory = path.join(root, "packages/discovery-fixture");
   mkdirSync(packageDirectory, { recursive: true });
   mkdirSync(path.join(root, "fixtures"));
   mkdirSync(path.join(root, "scripts"));
+  mkdirSync(path.join(root, "tests/specs"), { recursive: true });
+  mkdirSync(path.join(root, "tests/e2e"));
+  writeFileSync(
+    path.join(root, "tests/specs/root.test.ts"),
+    'import { test } from "vitest"; test("root", () => {});',
+  );
+  writeFileSync(
+    path.join(root, "tests/e2e/browser.spec.ts"),
+    'throw new Error("Playwright only");',
+  );
   writeFileSync(
     path.join(packageDirectory, "package.json"),
     JSON.stringify({
@@ -110,7 +127,7 @@ test("Die Dateierkennung erfasst Importtests und deren native Suite läuft regul
     windowsHide: true,
     timeout: 180_000,
   });
-  assert.match(discovered, /covers every physical package test file/);
+  assert.match(discovered, /covers the package and root test suites/);
   const executed = execFileSync(
     process.execPath,
     [
@@ -127,4 +144,51 @@ test("Die Dateierkennung erfasst Importtests und deren native Suite läuft regul
     },
   );
   assert.match(executed, /1 passed/);
+  writeFileSync(
+    path.join(packageDirectory, "duplicate.test.ts"),
+    'import "../../tests/specs/root.test";',
+  );
+  assert.throws(
+    () =>
+      execFileSync(process.execPath, [gate], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: "pipe",
+      }),
+    (error) =>
+      error.status === 1 && error.stderr.includes("imports a separate suite"),
+  );
+  writeFileSync(
+    path.join(packageDirectory, "package.json"),
+    JSON.stringify({
+      name: "@netgrid/discovery-fixture",
+      scripts: { test: 'vitest run "imported.test.ts"' },
+    }),
+  );
+  assert.throws(
+    () =>
+      execFileSync(process.execPath, [gate], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: "pipe",
+      }),
+    (error) =>
+      error.status === 1 &&
+      error.stderr.includes("missing suite") &&
+      error.stderr.includes("duplicate.test.ts"),
+  );
+  writeFileSync(
+    path.join(packageDirectory, "package.json"),
+    '{"name":"@netgrid/discovery-fixture"}',
+  );
+  assert.throws(
+    () =>
+      execFileSync(process.execPath, [gate], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: "pipe",
+      }),
+    (error) =>
+      error.status === 1 && error.stderr.includes("missing test command"),
+  );
 });
