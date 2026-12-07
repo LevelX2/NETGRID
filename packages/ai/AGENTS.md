@@ -231,6 +231,18 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   vollständige folgende Pflichtziehung kommen aus dem gemeinsamen Producer.
   Ein lokaler Vergleich mit gedruckter Ziehzahl oder einer einzelnen
   zurückgehaltenen Karte genügt auch bei einer kostenlosen Choice nicht.
+- Bei variablen Wertungsziehungen alle angebotenen Mengen einschließlich
+  Null aus dem nativen Nachherzustand quotieren. Der Score-Owner bindet die
+  Menge vor der Wertung und prüft an der echten Choice dieselben Fakten
+  erneut. Null ist ein expliziter Verzicht, keine behauptete sichere
+  Pflichtziehreserve. Handkapazität, Ziehersatz und zusätzliche Pflichtzüge
+  bis zur echten nächsten Ziehung prüfen.
+- Nacheinander angebotene Unterstützungen gemeinsam bewerten, wenn erst
+  ihre Kombination den Nutzen herstellt. Die aktuelle Quelle und die bereits
+  erfasste Restfolge stammen aus einer gebundenen Engine-Projektion über
+  dieselben Kostenowner. Nach jeder echten Zahlung frisch binden; an neuen
+  Reaktionen endet die Projektion. Native Gegenfälle sichern einen nur
+  gemeinsamen Erfolg, eine entbehrliche Quelle und unzureichende Gesamtmittel.
 - Eine optionale Wirkung nach einem Draw ist vor dem Spielen nur Vorbereitung.
   Bewerte den bezahlten geordneten Präfix beim bestehenden Fachowner, ohne die
   spätere Wirkung bereits in Semantik oder Ressourcenänderung zu verbuchen.

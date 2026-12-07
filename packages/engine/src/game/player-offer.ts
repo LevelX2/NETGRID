@@ -134,8 +134,14 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
   if (pendingChoice && optionIds.size !== pendingChoice.options.length)
     throw new Error("match_offer_duplicate_choice_option_key");
 
-  const traceFacts = trace && { ...trace };
-  if (traceFacts) delete traceFacts.currentRunLockBidQuote;
+  const traceFacts =
+    trace &&
+    (({
+      currentRunLockBidQuote: _runLockQuote,
+      startBoostQuote: _startBoostQuote,
+      startReactionQuote: _startReactionQuote,
+      ...publicTrace
+    }) => publicTrace)(trace);
   const runFacts = run && { ...run };
   if (runFacts) {
     delete runFacts.successfulRunFortIceTrashQuote;
@@ -164,6 +170,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerNormalMaintenancePreparationQuote:
           _runnerNormalMaintenancePreparationQuote,
         corpHandPreparationQuote: _corpHandPreparationQuote,
+        corpScoreDrawQuote: _corpScoreDrawQuote,
         runnerInstallDiscountQuote: _runnerInstallDiscountQuote,
         corpActivatedDrawQuote: _corpActivatedDrawQuote,
         runnerDrawTaxQuote: _runnerDrawTaxQuote,

@@ -83,7 +83,13 @@ export type ScoredAgendaFlowHost = {
   };
   draw: {
     drawCorpCard: () => void;
-    drawCorpCards: (amount: number) => void;
+    drawCorpCards: (
+      amount: number,
+      resultSource?: {
+        sourceCardId: CardInstanceId;
+        sourceDefinitionId: number;
+      },
+    ) => void;
   };
   choices: {
     startDistinctFortIceInstall?: (cardId: CardInstanceId) => void;

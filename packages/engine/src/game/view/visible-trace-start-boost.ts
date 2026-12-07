@@ -11,6 +11,7 @@ import {
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
 import { visibleRunnerMaximumPreRevealTraceStrength } from "./visible-runner-trace-support-quote";
+import { projectCapturedTraceStartBoosts } from "../trace/trace-start-boost";
 
 /** Current Corp-only facts. Unknown hidden responses are not certified as zero. */
 export function visibleTraceStartBoostQuote(
@@ -55,6 +56,7 @@ export function visibleTraceStartBoostQuote(
     amount: source.amount,
     baseBefore,
     baseAfter: baseBefore + source.amount,
+    sequence: projectCapturedTraceStartBoosts(state),
     automaticSuccess: automatic !== undefined,
     successEffect: structuredClone(trace.successEffect),
     ...(maximum !== undefined ? { maximumVisibleRunnerStrength: maximum } : {}),

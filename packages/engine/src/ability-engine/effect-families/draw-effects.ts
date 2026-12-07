@@ -1,4 +1,32 @@
 import type { CardEffectFamilyInput } from "./family-runtime";
+import type { ResolvedGameEffect, Side } from "@netgrid/shared";
+
+/** Ordinary effects and draw continuations publish the same observed count record. */
+export function resolvedDrawCardsEffect(input: {
+  effectId: string;
+  side: Side;
+  amount: number;
+  reason: string;
+  sourceDefinitionId?: number;
+  sourceTitle?: string;
+}): ResolvedGameEffect {
+  if (!Number.isSafeInteger(input.amount) || input.amount < 0)
+    throw Error("draw_result_count_invalid");
+  return {
+    effectId: input.effectId,
+    kind: "draw_cards",
+    visibility: "public",
+    side: input.side,
+    amount: input.amount,
+    reason: input.reason,
+    ...(input.sourceDefinitionId !== undefined
+      ? { sourceDefinitionId: input.sourceDefinitionId }
+      : {}),
+    ...(input.sourceTitle !== undefined
+      ? { sourceTitle: input.sourceTitle }
+      : {}),
+  };
+}
 
 export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
   const { context, effect, index, publicPayload, resolvedEffects, runtime } =
@@ -15,17 +43,17 @@ export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
   const side = runtime.recipientSide(context, effect.recipient);
   const drawResult = context.drawCards(side, effect.amount);
   runtime.mergePublicPayload(publicPayload, drawResult.publicPayload);
-  resolvedEffects.push({
-    effectId: runtime.publicEffectId(context, index, "draw_cards"),
-    kind: "draw_cards",
-    visibility: effect.visibility,
-    side,
-    amount: drawResult.drawnCount,
-    reason: runtime.effectReason(context),
-    ...(context.sourceDefinitionId
-      ? { sourceDefinitionId: context.sourceDefinitionId }
-      : {}),
-    ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
-  });
+  resolvedEffects.push(
+    resolvedDrawCardsEffect({
+      effectId: runtime.publicEffectId(context, index, "draw_cards"),
+      side,
+      amount: drawResult.drawnCount,
+      reason: runtime.effectReason(context),
+      ...(context.sourceDefinitionId
+        ? { sourceDefinitionId: context.sourceDefinitionId }
+        : {}),
+      ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
+    }),
+  );
   return true;
 }

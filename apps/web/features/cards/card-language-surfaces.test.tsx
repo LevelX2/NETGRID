@@ -114,6 +114,7 @@ describe.each(["de", "en", "fr"] as const)(
           <DeckListCard
             {...shared}
             cardId={650}
+            selected={false}
             onIncrement={ignore}
             onDecrement={ignore}
             onRemove={ignore}

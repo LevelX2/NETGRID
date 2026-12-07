@@ -26,6 +26,7 @@ export type {
   CorpDrawCountFacts,
 } from "./corp-installed-draw-quote";
 export type { CorpDrawChoiceQuote } from "./corp-draw-choice-quote";
+export type { CorpScoreDrawQuote } from "./corp-score-draw-quote";
 import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type {
@@ -2811,6 +2812,14 @@ export type CardEffectDrawContinuation =
 export type CorpDrawContinuation =
   | CardEffectDrawContinuation
   | {
+      kind: "public_draw_result";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      effectId: string;
+      transactionId: number;
+      drawnCount: number;
+    }
+  | {
       kind: "corp_hand_archive";
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
@@ -2866,6 +2875,11 @@ export type CardCreditGainContinuation =
       sourceDefinitionId: CardDefinitionId;
       gainedCredits: number;
     };
+
+export type CorpDrawCompletionReceipt = {
+  transactionId: number;
+  drawnCount: number;
+};
 
 export type CorpDrawTransaction = {
   transactionId: number;
@@ -3744,6 +3758,7 @@ export type LegalAction = EncounterActionTargets & {
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
+  corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
   runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
@@ -5816,6 +5831,18 @@ export type VisibleTraceState = {
     amount: number;
     baseBefore: number;
     baseAfter: number;
+    sequence:
+      | { complete: false; reason: "source_cost_response_required" }
+      | {
+          complete: true;
+          baseAfterAllBoosts: number;
+          baseAfterRemainingBoosts: number;
+          remainingSources: Array<{
+            sourceCardInstanceId: CardInstanceId;
+            sourceDefinitionId: CardDefinitionId;
+            amount: number;
+          }>;
+        };
     automaticSuccess: boolean;
     successEffect: TraceSuccessEffect;
     maximumVisibleRunnerStrength?: number;
