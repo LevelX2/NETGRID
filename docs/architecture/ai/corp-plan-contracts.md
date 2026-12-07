@@ -1,7 +1,7 @@
 # Corp-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -4669,6 +4669,44 @@ Präventionsgrenze. Die Quote beschreibt die nachgewiesene Einzelaktion.
 Der Punish-Owner gibt die Punkte nur aus, wenn der bestätigte
 Mindestschaden den aktuellen Handpuffer übersteigt. Verdeckte installierte
 Runner-Ressourcen halten den Antwortausgang offen.
+
+### Offener Befund: Schaden beim ersten Tag-Erhalt
+
+Die Sonderprüfung vom 07.12.2026 auf `be83810a2` belegt einen übersehenen
+unmittelbaren Sieg mit Notfallvollmacht (724). Der deklarative
+`first_runner_tag_each_turn_damage`-Effekt ist im Engine-Tagreceipt und der
+normalen Schadensfortsetzung umgesetzt, erreicht aber nicht das funktionale
+KI-Hintprofil und die Punish-Planbildung.
+
+Die kontrollierte native Gegenprobe verwendet die bestehende
+`emergency-mandate/fixture.ts` mit Seed `emergency-mandate`, Korp-Hauptphase,
+einem Korp-Credit, drei Klicks, einem bereits vorhandenen Runner-Tag und einer
+Runner-Handkarte. In HQ liegt ausschließlich die legale Tagoperation 499;
+der Runner hat in diesem Seitenzug noch keinen Tag erhalten und besitzt
+keine Prävention. Mit einer gewerteten Notfallvollmacht gewinnt die echte
+Operation sofort durch zwei Netzschaden. Ohne gewertete Quelle gewinnt
+dieselbe Operation nicht. Beide Fortsetzungen erfüllen Replay und StateHash.
+
+Die tatsächliche KI-Entscheidung zieht in beiden Fällen eine Karte über
+`corp.defend_servers`. Die Tagoperation wird ausdrücklich als
+`explicitly_nonproductive` mit
+`corp_conditional_punish_tag_source_has_no_visible_payoff` verworfen.
+`corpConditionalPunishTagSourceHasNoVisiblePayoff` erkennt nur die bisherigen
+strukturierten Payoffs; `appendScoredAgendaProjection` erzeugt für diese neue
+Reaktion noch keinen Effekt. Ein gewählter Präventionskopf nach manuell
+ausgelöstem Schaden belegt deshalb nicht den vorgelagerten Punish-Kopf.
+
+Die generische Korrektur muss den Scored-Auslöser mit unabhängiger Menge und
+Schadensart durch Compiler und Funktionsprofil führen und den bestehenden
+Punish-Owner mit tatsächlichen Engine-Folgen der aktuellen Tagaktion
+versorgen. Erster positiver Tag-Erhalt im Seitenzug, bereits verbrauchter
+Auslöser, mehrere gewertete Exemplare, vollständige Tagvermeidung und normale
+Damage-Prävention bleiben getrennte Fakten. Vorhandene Tags allein belegen
+keinen verbrauchten Auslöser. Dieselben Fakten werden auch für Runner-Selbsttag
+und Runfolgen benötigt; ihre richtige Bewertung ist durch diesen Corp-Fall
+noch nicht nachgewiesen. Die Pflicht-Tagwahl von
+[Bitte ausweisen](runner-plan-contracts.md#offener-befund-örtliche-tagzahlung-mit-verfallenden-runmitteln)
+gehört in diese kombinierte Regression.
 
 ## 9. `corp.ambush_and_bluff`
 
