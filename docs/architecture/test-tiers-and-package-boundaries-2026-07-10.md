@@ -362,7 +362,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   nativen Installation. Eine zweite Quelle, die nur den Kaufpreis erreicht,
   ist ein Gegenfall zur vollständigen Finanzierung. Bindungs-Negativfälle
   haben jeweils eine erfolgreiche Positivkontrolle; andere Zugbudgets werden
-  vor der neuen Engine-Quotenbildung hergestellt. Zulassung einer Bankroute
+  vor der neuen Engine-Quotenbildung hergestellt. Direkte Semantic-Proben
+  übernehmen die aktuelle sichtbare Zuordnung der Karteninstanzen und die
+  Funktionsprofile des produktiven Candidate-Builders. Ein bereits an der
+  fehlenden Quelldefinition abgebrochener Pfad belegt keine Frist- oder
+  Zielablehnung. Zulassung einer Bankroute
   bedeutet keinen Vorrang vor allen anderen Parents eines umfangreichen
   historischen Bretts.
 - Bedingte Schadenseffekte erhalten einen sicher auslösenden und einen sicher

@@ -1,75 +1,86 @@
-import type { AiDecisionInput } from "@netgrid/shared";
-import { describe, expect, it } from "vitest";
-
+import { afterEach, describe, expect, it } from "vitest";
 import setAsideProgramTrashChoiceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-128-01-set-aside-program-trash-choice-d121.json";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { programTrashPosition } from "./program-trash-position.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { programTrashCoverageLosses } from "../../corp/defense/program-trash-coverage";
 import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "./runtime-checkpoint";
+  scoreCheckpointDecision,
+  applyScoreCheckpointDecision,
+  expectScoreCheckpointReplay,
+} from "../../corp/score/score-checkpoint.native.test-support";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
-type ReconstructedDecisionCapture = {
-  provenance: "reconstructed_from_persisted_decision_sources";
-  input: AiDecisionInputWithDeckCapabilities;
-  runtime: AiRuntimeCheckpointV1;
-};
-
+afterEach(resetResidentPlanPortfolioMemory);
 describe("selfplay cycle 128 decision checkpoints", () => {
+  function quotedChoice() {
+    const position = programTrashPosition(
+      structuredClone(
+        setAsideProgramTrashChoiceJson.input,
+      ) as AiDecisionInputWithDeckCapabilities,
+    );
+    const choice = position.input.playerView.pendingChoice!;
+    const targets = choice.options
+      .filter((o) => o.selectable !== false)
+      .map(
+        (o) =>
+          position.input.playerView.opponent.rig!.find(
+            (c) => c.instanceId === o.value,
+          )!,
+      );
+    expect(targets.length).toBeGreaterThanOrEqual(2);
+    expect(
+      targets.every(
+        (c) => c.type === "program" && c.subtypes?.includes("icebreaker"),
+      ),
+    ).toBe(true);
+    for (const option of choice.options)
+      expect(option.runnerProgramTrashQuote).toMatchObject({
+        status: "complete",
+        stateVersion: position.state.stateVersion,
+      });
+    const losses = [
+      ...programTrashCoverageLosses(position.input, targets).values(),
+    ];
+    for (const loss of losses) expect(loss).toEqual(losses[0]);
+    const ranked = targets
+      .slice()
+      .sort((a, b) => b.installCost! - a.installCost!);
+    expect(ranked[0]!.installCost).toBeGreaterThan(ranked[1]!.installCost!);
+    const target = ranked[0]!;
+    return { ...position, choice, targets, target };
+  }
   it("binds a set-aside ICE program-trash choice to the exact encounter quote", () => {
-    const capture = structuredClone(
-      setAsideProgramTrashChoiceJson,
-    ) as ReconstructedDecisionCapture;
-    const position = programTrashPosition(capture.input);
-    capture.input = position.input;
-    const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
-    expect(deckSnapshotId).toBeDefined();
-    // Both targets tie on current affordable coverage. Both are canonical
-    // icebreakers, so the existing install-cost tie-break selects Rent-I-Con.
-    expect(AI_HINTS_BY_CARD.get(34)?.roles).toContain(
-      "icebreaker",
+    const p = quotedChoice();
+    const result = scoreCheckpointDecision(p.input);
+    expect(result.action.type).toBe("resolve_choice");
+    expect(result.root.moduleId).toBe("corp.defend_servers");
+    expect(result.executor.moduleId).toBe("corp.defend_servers");
+    expect(result.plan.selectedPlan?.evidenceCodes).toContain(
+      "corp_program_trash_ranked_by_visible_coverage_loss",
     );
-    expect(AI_HINTS_BY_CARD.get(35)?.roles).toContain(
-      "icebreaker",
-    );
+    const selected = result.decision.selectedChoices!;
+    expect(selected.choiceId).toBe(p.choice.choiceId);
+    expect(selected.selectedOptionIds).toEqual([
+      p.choice.options.find((o) => o.value === p.target.instanceId)!.id,
+    ]);
+    const after = applyScoreCheckpointDecision(p.state, result.decision);
+    expect(after.runner.heap).toContain(p.target.instanceId);
+    expect(after.runner.rig.programs).not.toContain(p.target.instanceId);
+    for (const other of p.targets.filter(
+      (c) => c.instanceId !== p.target.instanceId,
+    ))
+      expect(after.runner.rig.programs).toContain(other.instanceId);
+    expectScoreCheckpointReplay(p.state, after);
+  });
+  it("rejects a missing target projection after the same native choice has been proven", () => {
+    const p = quotedChoice();
+    scoreCheckpointDecision(p.input);
+    const broken = structuredClone(p.input);
+    delete broken.playerView.pendingChoice!.options.find(
+      (o) => o.value === p.target.instanceId,
+    )!.runnerProgramTrashQuote;
     resetResidentPlanPortfolioMemory();
-    // The controlled current choice discovers its Defense owner directly;
-    // the historical deck's strategic checkpoint does not describe this model.
-
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-
-    expect(decision).toMatchObject({
-      actionId: "cn",
-      selectedChoices: {
-        choiceId: "trash_installed_program_120",
-        selectedOptionIds: ["card_c7t"],
-      },
-    });
-    expect(decision.decisionDebug?.fallbackUsed).toBe(false);
-    const after = position.apply((decision.selectedChoices!.selectedOptionIds as string[])[0]!);
-    expect(after.runner.heap).toContain("c7t");
-    expect(after.runner.rig.programs).toContain("c7m");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      lane: "plan",
-      selectionAuthority: "turn_plan_commitment",
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-      leafExecutorInstanceId:
-        "penw02zfrkklof54c2nuye5att",
-      selectedPlan: {
-        moduleId: "corp.defend_servers",
-        evidenceCodes: ["corp_program_trash_ranked_by_visible_coverage_loss"],
-      },
-      selectedStep: {
-        planInstanceId: "penw02zfrkklof54c2nuye5att",
-      },
-      route: {
-        actionId: "cn",
-        actionType: "resolve_choice",
-        stateVersion: capture.input.playerView.stateVersion,
-      },
-    });
+    expect(() => chooseAiAction(broken)).toThrow(/missing_action_semantics/);
   });
 });
