@@ -15,6 +15,29 @@ export function runnerInstallCreditCost(
   cardId: CardInstanceId,
   definition: CardDefinition = definitionFor(state, cardId),
 ): number {
+  return runnerInstallCreditCostWithSourceFilter(state, cardId, definition);
+}
+
+/** Conditional price comparison through the same modifier derivation as payment. */
+export function runnerInstallCreditCostWithoutSource(
+  state: GameState,
+  cardId: CardInstanceId,
+  sourceId: CardInstanceId,
+): number {
+  return runnerInstallCreditCostWithSourceFilter(
+    state,
+    cardId,
+    definitionFor(state, cardId),
+    sourceId,
+  );
+}
+
+function runnerInstallCreditCostWithSourceFilter(
+  state: GameState,
+  cardId: CardInstanceId,
+  definition: CardDefinition,
+  excludedSourceId?: CardInstanceId,
+): number {
   const instance = state.cardInstances[cardId];
   if (!instance) throw new Error("RUNNER_INSTALL_COST_TARGET_MISSING");
   if (definition.id !== instance.definitionId)
@@ -37,6 +60,7 @@ export function runnerInstallCreditCost(
     "runner_install_cost",
   )) {
     if (
+      sourceCardInstanceId === excludedSourceId ||
       state.cardInstances[sourceCardInstanceId]?.controller !== "runner" ||
       !isPublicRunnerInstalledModifier(modifier)
     )

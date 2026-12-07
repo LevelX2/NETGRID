@@ -134,6 +134,24 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   den zuständigen Owner geprüft. Aktuelle Installationskosten, bedingter Rez,
   echte Optionen und finanzierbare Empfänger gehören in denselben Nachweis;
   eine nach manueller Installation funktionierende Karte genügt nicht.
+- Endliche zweckgebundene Guthaben und Installationsrabatte benötigen bereits
+  vor Installation einen nützlichen, tatsächlich finanzierten Empfänger oder
+  begrenzten Empfängerpräfix. Quellenpreis, Klickgelegenheit, bestehende Pools,
+  Einmalberechtigungen, Restbudget und das vollständig bezahlte Nachherbrett
+  gehören zum Nachweis. Sie sind kein allgemeines Einkommen und kein akuter
+  Liquiditätsbedarf; unabhängige echte Einkommensfunktionen bleiben erhalten.
+  Vorbereitung und direkte Nutzung teilen die bestehenden Fachbewertungen
+  für Ziehen, Coverage und andere betroffene Funktionen. Ein billigerer
+  aktueller Nutzungsweg verdrängt unnötigen zusätzlichen Quellenaufbau.
+  Positive und negative native Regressionen beginnen vor der Installation
+  und prüfen den wirklich gewählten Kopf samt erforderlicher Folgewirkung.
+  Gebundene Zielmetadaten eines aktuellen Angebots sind keine offene Choice.
+- Bedingte Bretter behalten ihren expliziten isolierten Faktenframe samt
+  Quote-Versionen. Die äußere aktuelle Action-Bindung autorisiert keine
+  zukünftigen Aktionen. Gemeinsame Funktionsfakten, Validator und DTO-Leser
+  erhalten dieselben Felder; künftige Action-/Run-IDs und private Gegenrechnungen
+  gelangen nicht in öffentliche Spielerangebote. Gespeicherte Testinputs
+  erhalten aktuelle Quotes und ausdrücklich deklarierte Modellannahmen.
 - Optionale Zustandskosten erhalten eine Engine-Projektion aller betroffenen
   Forts und Rigempfänger. Defense bewertet den verlorenen Schutz vor Preis-
   und technischen Gleichständen. Unknown ist kein kostenloser Spenderverlust;

@@ -1051,22 +1051,36 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Warans Einzelposition wird einschließlich zusätzlichem verdecktem ICE,
   fortbezogenen Nachherquotes und nativem Defense-Rez korrekt behandelt.
   Für diese beiden ergibt sich im geprüften Umfang kein neuer Funktionsfehler.
-  Aktentresor bestätigt die offene funktionale HQ-Installation vor dem bereits
-  korrekten Rez-/Handfunktionsweg. Beim Koffer fehlt der gebundene Aufbauweg zu
-  aktuellen Wartungsverbrauchern trotz korrekter späterer Vorratszahlung.
-  Die Werkstatt erhält eine zu pauschale Development-Bewertung ohne gebundene
-  Rabattempfänger; eine tatsächlich gewählte falsche Installation ist in den
-  Vergleichszuständen nicht belegt. Diese drei Befunde sind offen. Ursachen,
-  native Gegenversuche und generische Korrekturrichtung führen der
+  Die drei gefundenen Vorbereitungslücken sind generisch korrigiert:
+  Aktentresors HQ-Installation bindet Rez, Handbedarf und Ziehhorizont beim
+  vorhandenen Hand-Owner. Der Koffer bindet endliches Wartungsguthaben an
+  wirklich bezahlte und nützliche Reparaturen für Development und Coverage.
+  Die Werkstatt bindet ihren Rabatt an aktuelle sinnvolle Grip-Empfänger und
+  einen finanzierten Installationspräfix. Beschränkte Mittel und Rabatte
+  erzeugen keinen pauschalen Liquiditätsbedarf. Die aktuellen Grenzen und
+  regulär entdeckten nativen Regressionen führen der
   [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#aktuelle-rez-zahlung-mit-zusätzlichen-zustandskosten)
   und der
-  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#offene-vorbereitung-beschränkter-wartungsguthaben-und-installationsrabatte).
-  Die fokussierten Prüfungen umfassen 88 vorhandene Engine-/KI-Fälle,
-  17 temporäre Diagnosefälle und 59 Wirtschafts-/Präsentationsfälle:
-  163 bestehen. Eine vorhandene Engine-Testannahme zur zweiten einzigartigen
-  Werkstatt ist veraltet; die aktuellen Preisprüfungen und Engine-Regeln sind
-  korrekt. Die Chronikprüfungen für Wartungszahlung und Hand-/Archivfolgen
-  bleiben in DE/EN/FR grün. Produktivcode wurde in dieser Prüfung nicht geändert.
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#vorbereitung-beschränkter-wartungsguthaben-und-installationsrabatte).
+  Die veraltete Legalitätserwartung zur zweiten einzigartigen Werkstatt ist
+  korrigiert; Preis-, Hosting- und Eindeutigkeitsfälle liegen jetzt im regulären
+  Engine-Paketpfad. Die gemeinsame Regel bleibt bezahlte Installation mit
+  anschließender Eindeutigkeitsauflösung. Native Planfolgen beginnen vor der
+  Installation und sichern Zahlung, Folgeaktionen, Gegenfälle, private
+  Faktenbindungen und Replay. Umsetzungsregeln verlangen diesen vollständigen
+  Nachweis bereits bei der Erstumsetzung.
+  Die Korrekturprüfung deckt 58 gezielte Vorbereitungsfälle und 51
+  Präsentations-/Chronikfälle in DE/EN/FR ab; die thematischen Nachbarprüfungen
+  sichern unter anderem Preis, Wartung, Coverage und fortgesetztes Derezzing.
+  Die Typechecks für Shared, Engine, KI, Server und Web bestehen; Struktur,
+  Kartennamenabstraktion und reguläre Testentdeckung sind geprüft.
+  Zwei bestehende Erwartungen in `mobile-werkstatt-planning.test.ts` (D118/119)
+  bleiben getrennt offen: Auch mit dem unveränderten Produktivcode von
+  `d16dfe21d` wird `rs.r2` statt einer Wirtschaftsinstallation gewählt.
+  Die Rabattquote dieser gespeicherten Testinputs ist als aktuelles Modell
+  nachgeführt, ihre unabhängige Einkommensbewertung bleibt erhalten.
+  Der Paketgrenzentest meldet weiterhin den unveränderten direkten
+  Engine-Import in `apps/web/features/cards/card-view-model.ts`.
   Die Korrekturen für 724/725 ergänzen die typisierten funktionalen Hints und
   die bestehenden Punish-, Defense-, Funding- und Run-Owner. Die Engine quotiert
   Erstempfangsschaden vor Zufallsabwürfen und den tatsächlichen Verbrauch der

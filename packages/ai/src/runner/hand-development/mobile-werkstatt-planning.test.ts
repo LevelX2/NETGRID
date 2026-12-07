@@ -90,7 +90,7 @@ describe("Mobile Werkstatt historical planning regression", () => {
     }
   });
 
-  it("retains distinct actual income and installation discounts beside maintenance support", () => {
+  it("retains distinct income and discount functions without inventing a funded discount need", () => {
     const input = checkpoint(118);
     const evaluations = handEvaluations(input);
     for (const id of [651, 717, 647]) {
@@ -102,6 +102,13 @@ describe("Mobile Werkstatt historical planning regression", () => {
         evaluation.title,
       ).toBe("none");
     }
+    const discount = evaluations.find((card) => card.definitionId === 647)!;
+    expect(discount.currentNeed).toBe("none");
+    expect(discount.installPreparation).toBeUndefined();
+    expect(discount.fundingNeed).toBeUndefined();
+    expect(
+      discount.persistentInstallEvaluation?.newFunctionalCoverage,
+    ).toContain("install_discount:program.install_from_grip_discount");
   });
 
   it.each([118, 119] as const)(
@@ -114,7 +121,7 @@ describe("Mobile Werkstatt historical planning regression", () => {
           action.type === "install_card" &&
           input.playerView.own.gripOrHq.some(
             (card) =>
-              [651, 717, 647].includes(card.definitionId!) &&
+              [651, 717].includes(card.definitionId!) &&
               card.instanceId === action.source,
           ),
       );
@@ -138,7 +145,9 @@ describe("Mobile Werkstatt historical planning regression", () => {
         },
       });
       expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-      const resumed = decision.decisionDebug?.planFirstDecision?.portfolio.find(plan => plan.dedupeKey === "card:c40q");
+      const resumed = decision.decisionDebug?.planFirstDecision?.portfolio.find(
+        (plan) => plan.dedupeKey === "card:c40q",
+      );
       expect(resumed).toMatchObject({ phase: "execute", viability: "ready" });
       expect(resumed?.openNeedIds).not.toContain("development-support:c40q");
       expect(JSON.stringify(input)).toBe(before);

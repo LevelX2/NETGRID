@@ -1,6 +1,8 @@
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
-import { visibleRunnerNormalMaintenanceDrawQuote } from "./view/runner-normal-maintenance-draw-quote";
+import { visibleRunnerNormalMaintenancePreparationQuote } from "./view/runner-normal-maintenance-preparation-quote";
+import { visibleCorpHandPreparationQuote } from "./view/corp-hand-preparation-quote";
+import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discount-quote";
 import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
 import { projectLegalActionForQuote } from "./action-quote-projection";
 import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
@@ -493,13 +495,58 @@ export function buildLegalActions(
       getLegalActions,
     );
     if (tagQuote) action.runnerTagActionQuote = tagQuote;
-    const maintenanceDraw = visibleRunnerNormalMaintenanceDrawQuote(
+    const maintenanceDraw = visibleRunnerNormalMaintenancePreparationQuote(
       host.state,
       action,
       () => projectLegalActionForQuote(host.state, action),
+      (before, repair, paid) => {
+        const q = visibleRunnerPostPassDerezQuote(
+          before,
+          repair,
+          (state) => {
+            if (!defaultHostFactory)
+              throw Error("funded_repair_function_host_missing");
+            return defaultHostFactory(state).hosts.encounterSpecialWindowHost();
+          },
+          () => paid,
+        );
+        if (!q) return;
+        if (!q.complete) return { complete: false, reason: q.reason };
+        return {
+          complete: true,
+          facts: {
+            sourceCardInstanceId: q.sourceCardInstanceId,
+            sourceDefinitionId: q.sourceDefinitionId,
+            capabilityKey: q.capabilityKey,
+            capabilityId: q.capabilityId,
+            cost: q.cost,
+            outcomes: q.outcomes,
+          },
+        };
+      },
     );
     if (maintenanceDraw)
-      action.runnerNormalMaintenanceDrawQuote = maintenanceDraw;
+      action.runnerNormalMaintenancePreparationQuote = maintenanceDraw;
+    const handPreparation = visibleCorpHandPreparationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("corp_hand_preparation_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "corp");
+      },
+    );
+    if (handPreparation) action.corpHandPreparationQuote = handPreparation;
+    const installDiscount = visibleRunnerInstallDiscountQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("runner_install_discount_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (installDiscount) action.runnerInstallDiscountQuote = installDiscount;
     const operationDraw = quoteCorpDrawOperationZoneTransition(
       host.state,
       action,

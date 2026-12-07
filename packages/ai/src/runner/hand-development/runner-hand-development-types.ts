@@ -216,6 +216,13 @@ export type RunnerHandDevelopmentEvaluation = {
   currentNeed: RunnerHandDevelopmentCurrentNeed;
   liquidityTiming?: RunnerHandDevelopmentLiquidityTiming;
   priority: number;
+  installPreparation?: {
+    kind: "normal_maintenance_funding" | "program_install_discount";
+    actionId: string;
+    receiverCardIds: string[];
+    priorityClass: "P4" | "P5";
+    value: number;
+  };
   fundingNeed?: RunnerHandDevelopmentFundingNeed;
   activationPrerequisites: RunnerHandDevelopmentActivationPrerequisite[];
   deferReason: RunnerHandDevelopmentDeferReason;

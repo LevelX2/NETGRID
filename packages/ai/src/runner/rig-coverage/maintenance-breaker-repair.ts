@@ -1,3 +1,6 @@
+import type { RunnerRunContinuationBoard } from "@netgrid/shared";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { currentRunnerBreakerRepairFacts } from "../../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../../actions/maintenance-repair-effect-facts";
@@ -27,6 +30,7 @@ export function bindRunnerCoverageRepairPreparations<
           cost: q.cost,
           restored: [q.source],
           inactiveSourceId: undefined as string | undefined,
+          prepared: undefined as RunnerRunContinuationBoard | undefined,
         },
       ];
     const bundle = currentMaintenanceRepairEffectFacts(input, action);
@@ -36,6 +40,7 @@ export function bindRunnerCoverageRepairPreparations<
             action,
             cost: bundle.cost,
             restored: bundle.targets.map((t) => t.card),
+            prepared: undefined as RunnerRunContinuationBoard | undefined,
             inactiveSourceId: bundle.sourceEntersMaintenance
               ? bundle.sourceCardInstanceId
               : undefined,
@@ -43,6 +48,32 @@ export function bindRunnerCoverageRepairPreparations<
         ]
       : [];
   });
+  for (const action of input.legalActions)
+    for (const option of currentMaintenanceFundingPreparations(input, action) ??
+      []) {
+      const restored = option.prepared.own.rig?.find(
+        (c) => c.instanceId === option.targetCardId,
+      );
+      if (
+        !restored?.definitionId ||
+        !planningCardByDefinitionId(
+          restored.definitionId,
+        )?.engine.icebreakerAbilities?.some(
+          (a) => a.kind === "break_subroutine",
+        )
+      )
+        continue;
+      repairs.push({
+        action,
+        cost: {
+          clicks: actionClickCost(action) + option.repairCost.clicks,
+          credits: actionCreditCost(action) + option.repairCost.poolCredits,
+        },
+        restored: [restored],
+        inactiveSourceId: undefined,
+        prepared: option.prepared,
+      });
+    }
   if (!repairs.length) return domain;
   return {
     ...domain,
@@ -50,7 +81,7 @@ export function bindRunnerCoverageRepairPreparations<
       if (gap.needKind !== undefined && gap.needKind !== "missing_coverage")
         return gap;
       const choices = repairs
-        .filter(({ cost, restored, inactiveSourceId }) => {
+        .filter(({ cost, restored, inactiveSourceId, prepared }) => {
           if (
             input.playerView.own.clicks <= cost.clicks ||
             input.playerView.own.credits < cost.credits ||
@@ -67,84 +98,92 @@ export function bindRunnerCoverageRepairPreparations<
               cost.credits > gap.answerInstallCost)
           )
             return false;
-          const rig = (input.playerView.own.rig ?? []).map((card) =>
-            restored.some((target) => target.instanceId === card.instanceId)
-              ? (() => {
-                  const { maintenance: _m, ...active } = card;
-                  return active;
-                })()
-              : card.instanceId === inactiveSourceId
-                ? { ...card, maintenance: true as const }
-                : card,
-          );
-          return input.playerView.servers.some((server) => {
-            if (
-              gap.targetServerId !== undefined &&
-              server.id !== gap.targetServerId
-            )
-              return false;
-            const knownIce = server.ice.filter(
-              (ice) => ice.known && ice.rezzed === true,
-            );
-            if (
-              !knownIce.length ||
-              knownIce.some((ice) => !ice.effectiveRunQuote)
-            )
-              return false;
-            const partialKnownPath = knownIce.length !== server.ice.length;
-            const run = partialKnownPath
-              ? input.legalActions.find(
-                  (action) =>
-                    action.actionId === gap.targetRunActionId &&
-                    action.type === "start_run" &&
-                    action.payload?.serverId === server.id &&
-                    actionMatchesCurrentDecision(input, action),
-                )
-              : undefined;
-            if (partialKnownPath) {
-              // Restore the existing parent's concrete known blocker. Unknown
-              // encounters are still unknown, rather than a veto on preparing
-              // the answer that the same parent would otherwise acquire.
+          const rig = prepared
+            ? prepared.own.rig!
+            : (input.playerView.own.rig ?? []).map((card) =>
+                restored.some((target) => target.instanceId === card.instanceId)
+                  ? (() => {
+                      const { maintenance: _m, ...active } = card;
+                      return active;
+                    })()
+                  : card.instanceId === inactiveSourceId
+                    ? { ...card, maintenance: true as const }
+                    : card,
+              );
+          return (prepared ? prepared.servers : input.playerView.servers).some(
+            (server) => {
               if (
-                gap.targetServerId !== server.id ||
-                gap.requesterModuleId !== "runner.contest_remote" ||
-                !gap.requesterPlanInstanceId ||
-                !gap.requesterNeedId ||
-                !run ||
-                input.playerView.own.clicks < cost.clicks + actionClickCost(run)
+                gap.targetServerId !== undefined &&
+                server.id !== gap.targetServerId
               )
                 return false;
-              const before = assessKnownRezzedIcePath(
-                server.ice,
-                input.playerView.own.rig ?? [],
-                Number.MAX_SAFE_INTEGER,
-                server.root,
-                input.playerView.opponent.credits,
-                visibleRunnerPathTraceContext(input),
+              const knownIce = server.ice.filter(
+                (ice) => ice.known && ice.rezzed === true,
               );
-              if (!before.blocked) return false;
-            }
-            const path = assessKnownRezzedIcePath(
-              server.ice,
-              rig,
-              input.playerView.own.credits -
-                cost.credits -
-                (run ? actionCreditCost(run) : 0),
-              server.root,
-              input.playerView.opponent.credits,
-              visibleRunnerPathTraceContext(input),
-            );
-            return (
-              !path.blocked &&
-              (!run ||
-                input.playerView.own.clicks >=
-                  cost.clicks +
-                    actionClickCost(run) +
-                    (path.futureClicksLost ?? 0)) &&
-              !path.conditionalAccessReasons?.length &&
-              !path.conditionalRiskReasons?.length
-            );
-          });
+              if (
+                !knownIce.length ||
+                knownIce.some((ice) => !ice.effectiveRunQuote)
+              )
+                return false;
+              const partialKnownPath = knownIce.length !== server.ice.length;
+              const run = partialKnownPath
+                ? input.legalActions.find(
+                    (action) =>
+                      action.actionId === gap.targetRunActionId &&
+                      action.type === "start_run" &&
+                      action.payload?.serverId === server.id &&
+                      actionMatchesCurrentDecision(input, action),
+                  )
+                : undefined;
+              if (partialKnownPath) {
+                // Restore the existing parent's concrete known blocker. Unknown
+                // encounters are still unknown, rather than a veto on preparing
+                // the answer that the same parent would otherwise acquire.
+                if (
+                  gap.targetServerId !== server.id ||
+                  gap.requesterModuleId !== "runner.contest_remote" ||
+                  !gap.requesterPlanInstanceId ||
+                  !gap.requesterNeedId ||
+                  !run ||
+                  input.playerView.own.clicks <
+                    cost.clicks + actionClickCost(run)
+                )
+                  return false;
+                const before = assessKnownRezzedIcePath(
+                  server.ice,
+                  input.playerView.own.rig ?? [],
+                  Number.MAX_SAFE_INTEGER,
+                  server.root,
+                  input.playerView.opponent.credits,
+                  visibleRunnerPathTraceContext(input),
+                );
+                if (!before.blocked) return false;
+              }
+              const path = assessKnownRezzedIcePath(
+                server.ice,
+                rig,
+                (prepared
+                  ? prepared.own.credits
+                  : input.playerView.own.credits - cost.credits) -
+                  (run ? actionCreditCost(run) : 0),
+                server.root,
+                prepared
+                  ? prepared.corpCredits
+                  : input.playerView.opponent.credits,
+                visibleRunnerPathTraceContext(input, prepared),
+              );
+              return (
+                !path.blocked &&
+                (!run ||
+                  input.playerView.own.clicks >=
+                    cost.clicks +
+                      actionClickCost(run) +
+                      (path.futureClicksLost ?? 0)) &&
+                !path.conditionalAccessReasons?.length &&
+                !path.conditionalRiskReasons?.length
+              );
+            },
+          );
         })
         .sort(
           (left, right) =>
