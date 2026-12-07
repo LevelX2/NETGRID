@@ -304,7 +304,10 @@ function latestCorpMandatoryDrawIndex(input: AiDecisionInput): number {
   const eventTail = input.eventTail ?? [];
   for (let index = eventTail.length - 1; index >= 0; index -= 1) {
     const event = eventTail[index]!;
-    if (event.type === "mandatory_draw" && event.publicPayload?.actor === "corp")
+    if (
+      event.type === "mandatory_draw" &&
+      event.publicPayload?.actor === "corp"
+    )
       return index;
   }
   return -1;
@@ -433,17 +436,13 @@ export function corpMissingConcreteDefenseDrawNeed(
         quote.finalCredits > availableAfterFunding
       )
         continue;
-      const projectedProtection = assessCorpScoreProtection({
-        serverIce: server.ice.map((card) =>
-          card.instanceId === ice.instanceId ? { ...card, rezzed: true } : card,
-        ),
-        runnerRig: input.playerView.opponent.rig!,
-        runnerCredits: input.playerView.opponent.credits,
-        maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-      });
       if (
-        projectedProtection.knowledge === "known" &&
-        projectedProtection.protectsScore
+        installedCentralIceProtectsAfterFunding(
+          input,
+          server,
+          ice.instanceId,
+          availableAfterFunding,
+        )
       )
         return undefined;
     }
@@ -453,6 +452,7 @@ export function corpMissingConcreteDefenseDrawNeed(
       preparation.targetServerId !== target.serverId ||
       preparation.bank.expiresAtStateVersion !==
         input.playerView.stateVersion ||
+      preparation.remainingGeneralCreditGap !== 0 ||
       !input.legalActions.some(
         (head) =>
           head.actionId === preparation.actionId &&
@@ -463,19 +463,13 @@ export function corpMissingConcreteDefenseDrawNeed(
       )
     )
       continue;
-    const projectedProtection = assessCorpScoreProtection({
-      serverIce: server.ice.map((ice) =>
-        ice.instanceId === preparation.targetIceInstanceId
-          ? { ...ice, rezzed: true }
-          : ice,
-      ),
-      runnerRig: input.playerView.opponent.rig!,
-      runnerCredits: input.playerView.opponent.credits,
-      maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-    });
     if (
-      projectedProtection.knowledge === "known" &&
-      projectedProtection.protectsScore
+      installedCentralIceProtectsAfterFunding(
+        input,
+        server,
+        preparation.targetIceInstanceId,
+        preparation.requiredRezCredits,
+      )
     )
       return undefined;
   }
@@ -506,6 +500,31 @@ export function corpMissingConcreteDefenseDrawNeed(
       `central_defense_bounded_overflow_search:${boundedOverflowSearch}`,
     ],
   };
+}
+
+/** Use the existing funded Defense assessment and its complete post-rez
+ * binding. Restricted preparation funds only its certified target ICE. */
+function installedCentralIceProtectsAfterFunding(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  targetIceId: string,
+  availableRezCredits: number,
+): boolean {
+  const protection = assessBestFundedCorpScoreProtection({
+    serverIce: server.ice.filter(
+      (ice) => ice.rezzed || ice.instanceId === targetIceId,
+    ),
+    runnerRig: input.playerView.opponent.rig!,
+    runnerCredits: input.playerView.opponent.credits,
+    targetServerId: server.id,
+    observedAtStateVersion: input.playerView.stateVersion,
+    availableCorpCredits: availableRezCredits,
+    availableCorpClicks: 0,
+    availableCorpAgendaPoints: input.playerView.own.agendaPoints,
+    scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
+    maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+  });
+  return protection.knowledge === "known" && protection.fundedProtection;
 }
 
 function corpLateHqDrawCannotImproveAccess(input: AiDecisionInput): boolean {
@@ -588,7 +607,11 @@ function corpLateHqDrawCannotImproveAccess(input: AiDecisionInput): boolean {
   for (const ice of prospectiveIce) {
     for (let position = 0; position <= hq.ice.length; position++) {
       const assessment = assessBestFundedCorpScoreProtection({
-        serverIce: [...hq.ice.slice(0, position), ice, ...hq.ice.slice(position)],
+        serverIce: [
+          ...hq.ice.slice(0, position),
+          ice,
+          ...hq.ice.slice(position),
+        ],
         runnerRig,
         runnerDeckCount: view.opponent.deckCount,
         runnerCredits: runnerCreditsAfterStealReserve,
