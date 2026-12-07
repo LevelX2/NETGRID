@@ -153,6 +153,77 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  const revealedInstallStatus = s("revealedStackInstallStatus");
+  if (
+    revealedInstallStatus === "installed" ||
+    revealedInstallStatus === "memory" ||
+    (revealedInstallStatus === "trash_prevention" &&
+      b("eventModificationWindowOpened"))
+  ) {
+    const boxId = d("revealedStackInstallSourceDefinitionId");
+    const programId = d("revealedStackInstallProgramDefinitionId");
+    const boxName = name(boxId);
+    const programName = name(programId);
+    if (!boxId || !programId || !boxName || !programName)
+      throw Error("chronicle_revealed_stack_install_unbound");
+    const parts: string[] = [];
+    const protectorId = d("revealedStackInstallPreventionSourceDefinitionId");
+    if (protectorId !== undefined) {
+      const protector = name(protectorId);
+      const count = n("revealedStackInstallPreventedCount");
+      const disposition = s("revealedStackInstallPreventionDisposition");
+      if (
+        !protector ||
+        !count ||
+        !["trashed", "returned", "retained"].includes(disposition ?? "")
+      )
+        throw Error("chronicle_revealed_stack_install_prevention_unbound");
+      parts.push(
+        detail("trashPreventionWithTargets", {
+          source: protector,
+          count,
+          targets: boxName,
+        }),
+      );
+      if (disposition === "trashed")
+        parts.push(detail("sourceTrashed", { source: protector }));
+      if (disposition === "returned")
+        parts.push(detail("preventionSourceReturned", { source: protector }));
+      const credits = n("revealedStackInstallPreventionPaidCredits");
+      if (credits !== undefined && credits > 0)
+        parts.push(detail("preventionCreditsPaid", { amount: credits }));
+    }
+    const backupId = d("revealedStackInstallBackupSourceDefinitionId");
+    if (backupId !== undefined) {
+      const backup = name(backupId);
+      if (!backup)
+        throw Error("chronicle_revealed_stack_install_backup_unbound");
+      parts.push(detail("mysteryBackup", { source: boxName, backup }));
+    }
+    if (revealedInstallStatus === "installed" && backupId === undefined)
+      parts.push(
+        detail(b("selfTrashed") === true ? "sourceTrashed" : "sourceRemains", {
+          source: boxName,
+        }),
+      );
+    const result = say(
+      revealedInstallStatus === "installed"
+        ? "mysteryInstalled"
+        : revealedInstallStatus === "memory"
+          ? "mysteryInstallMemory"
+          : "mysteryTrashPrevention",
+      { source: boxName, program: programName, count: known(n("revealCount")) },
+      undefined,
+      "run",
+    );
+    return {
+      ...result,
+      title: [result.title, ...parts].join(" "),
+      cardDefinitionId: boxId,
+      cardTitle: boxName,
+      chips: [boxName],
+    };
+  }
   if (
     b("creditAccessReplacementChoiceOpened") === true ||
     b("creditAccessReplacementDeclined") === true ||

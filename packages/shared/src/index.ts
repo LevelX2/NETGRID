@@ -3339,6 +3339,22 @@ export type GameState = {
     runId: RunId;
     amount: number;
   };
+  pendingRevealedStackProgramInstall?: {
+    choice: ChoiceRequest;
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    selectedProgramId: CardInstanceId;
+    runId: RunId;
+    trashResolved: boolean;
+    sourceTrashed?: boolean;
+    backedUpOnDefinitionId?: CardDefinitionId;
+    prevention?: {
+      sourceDefinitionId: CardDefinitionId;
+      disposition: "trashed" | "returned" | "retained";
+      preventedCount: number;
+      paidCredits?: number;
+    };
+  };
   pendingRunEndTrashContinuation?: {
     runId: RunId;
     deferActionDebtConsumption: boolean;

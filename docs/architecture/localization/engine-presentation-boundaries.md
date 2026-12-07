@@ -835,3 +835,14 @@ Zahlung, Verzicht, Präventionsfenster und tatsächliches Ergebnis in DE/EN/FR
 aus beiden Sichten. Diese und die Kestrel-/Programmaustauschregression
 normalisieren Creditsymbole über den bestehenden zugänglichen
 `test-utils/credit-markup.ts`-Helfer; Mengen- und Quellenassertionen bleiben erhalten.
+
+## Enthüllte Stack-Installation
+
+Die Mystery-Box-Fortsetzung projiziert `revealedStackInstallStatus` mit
+gebundener Quellen- und Programmdefinition sowie getrennten Schutzreceipts.
+Die Chronik nennt Auswahlbeginn, tatsächlichen Schutz samt Verbrauch oder
+Rückgabe der Schutzquelle und bezahlten Credits, MU-Unterbrechung und erfolgte
+Installation. Trash, Erhalt oder Speicherung der Box auf Backup Drive werden
+unterschieden. Diese Folgen bleiben auch im einfachen Chronikmodus sichtbar.
+`apps/web/app/mystery-box-chronicle.test.tsx` rendert die nativen öffentlichen
+Ereignisse in DE/EN/FR aus beiden Spielersichten.
