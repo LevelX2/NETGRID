@@ -179,7 +179,7 @@ export function bindSelectedCorpScoreChoiceContinuation(
   const scoreDrawChoiceBinding =
     continuationFamily === "corp_scored_agenda_on_score" &&
     moduleState.signal?.terminalScore !== true
-      ? corpScoreDrawBinding(input, sourceDefinitionId)
+      ? corpScoreDrawBinding(input, sourceDefinitionId, selectedAction)
       : undefined;
   moduleState.choiceContinuation = {
     family: continuationFamily,
@@ -298,7 +298,8 @@ function corpScoredAgendaHqShuffleChoiceBinding(params: {
     const agendaPoints =
       candidate.card.agendaPoints ??
       (candidate.card.definitionId
-        ? planningCardFactsByDefinitionId(candidate.card.definitionId)?.agendaPoints
+        ? planningCardFactsByDefinitionId(candidate.card.definitionId)
+            ?.agendaPoints
         : undefined) ??
       0;
     const creditGain = agendaPoints * params.profile.creditPerAgendaPoint;

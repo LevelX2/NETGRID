@@ -18,7 +18,6 @@ import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context
 import { resumeCorpArchivesRootRezAfterUnique } from "../install/corp-archives-root-install";
 import type {
   CardCreditGainContinuation,
-  CorpDrawContinuation,
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
@@ -509,18 +508,21 @@ function resolvePendingChoiceDomain(
       "card_implementation.strategic_planning_group_draw:",
     )
   ) {
-    const continuation: CorpDrawContinuation | undefined =
-      state.pendingCorpDraw?.continuation;
+    const transaction = state.pendingCorpDraw;
     host.hiddenZone.resolveStrategicPlanningGroupDrawChoice(
       state,
       legalAction,
       playerAction,
     );
-    if (continuation)
+    if (transaction?.continuation)
       host.replacement.resumeCorpDrawContinuation(
         state,
         legalAction,
-        continuation,
+        transaction.continuation,
+        {
+          transactionId: transaction.transactionId,
+          drawnCount: transaction.drawnCardIds.length,
+        },
       );
     return;
   }

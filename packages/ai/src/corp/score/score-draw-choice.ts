@@ -2,7 +2,14 @@ import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  CorpDrawCountFacts,
+} from "@netgrid/shared";
+import { validateCorpScoreDrawQuote } from "../../actions/corp-score-draw-quote";
+import { validateCorpDrawChoiceQuote } from "../../actions/corp-draw-choice-quote";
+import { copyCorpDrawCountFacts } from "../../actions/corp-installed-draw-quote";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -16,6 +23,10 @@ export type CorpScoreDrawBinding = Readonly<{
   sourceCapabilityId: number;
   maximum: number;
   selectedAmount: number;
+  drawFacts: CorpDrawCountFacts;
+  handCount: number;
+  handLimit: number;
+  rdCount: number;
 }>;
 
 function profile(definitionId: number | undefined) {
@@ -45,31 +56,43 @@ function profile(definitionId: number | undefined) {
   };
 }
 
-/** The selected score owner binds its own follow-up before scoring. This modest
- * policy refills free HQ capacity and preserves one mandatory R&D draw. Neither
- * condition changes the Engine's legal 0..maximum choices. */
+/** The selected Score owner binds native post-score capacity and the complete
+ * draw horizon before scoring. Zero is the explicit decline, never a safe-draw claim. */
 export function corpScoreDrawBinding(
   input: AiDecisionInput,
   definitionId: number | undefined,
+  action: LegalAction,
 ): CorpScoreDrawBinding | undefined {
   const scored = profile(definitionId);
   if (!scored) return undefined;
-  const rd = input.playerView.own.stackOrRdCount;
-  const capacity = input.playerView.own.maxHandSize;
+  const q = validateCorpScoreDrawQuote(action);
   if (
-    !Number.isSafeInteger(rd) ||
-    rd < 0 ||
-    !Number.isSafeInteger(capacity) ||
-    capacity < 0
+    !q?.complete ||
+    input.side !== "corp" ||
+    q.sourceDefinitionId !== definitionId ||
+    q.stateVersion !== input.playerView.stateVersion ||
+    q.rdCount !== input.playerView.own.stackOrRdCount ||
+    q.handCount !== input.playerView.own.gripOrHq.length
   )
-    throw new Error("CORP_SCORE_DRAW_FACTS_INVALID");
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Bind optional score drawing to its complete current native preparation quote.",
+    );
+  const eligible = q.options.filter(
+    (o) =>
+      o.baseDrawCount === 0 ||
+      (o.netRdConsumption <= Math.max(0, q.handLimit - q.handCount) &&
+        o.requiredRdCount <= q.rdCount),
+  );
+  const selected = eligible[eligible.length - 1]!;
   return {
     ...scored,
-    selectedAmount: Math.min(
-      scored.maximum,
-      Math.max(0, capacity - input.playerView.own.gripOrHq.length),
-      Math.max(0, rd - 1),
-    ),
+    selectedAmount: selected.baseDrawCount,
+    drawFacts: copyCorpDrawCountFacts(selected),
+    handCount: q.handCount,
+    handLimit: q.handLimit,
+    rdCount: q.rdCount,
   };
 }
 
@@ -152,5 +175,27 @@ export function selectedCorpScoreDrawOption(
       action,
       "Bind the on-score draw amount to its exact prior resident score executor, canonical source capability and complete current Engine option set.",
     );
-  return [`draw_${binding.selectedAmount}`];
+  const selected = options.find(
+    (o) => o.id === `draw_${binding.selectedAmount}`,
+  )!;
+  const quote = validateCorpDrawChoiceQuote(choice, selected);
+  if (
+    !quote ||
+    !binding.drawFacts ||
+    binding.handCount !== input.playerView.own.gripOrHq.length ||
+    binding.handLimit !== input.playerView.own.maxHandSize ||
+    binding.rdCount !== input.playerView.own.stackOrRdCount ||
+    quote.nextMandatoryBaseDrawCount !==
+      input.playerView.corpMandatoryBaseDrawQuote?.baseCount ||
+    Object.entries(copyCorpDrawCountFacts(quote)).some(
+      ([key, value]) =>
+        binding.drawFacts[key as keyof CorpDrawCountFacts] !== value,
+    )
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Require the unchanged native draw amount, post-score hand capacity and complete mandatory horizon bound by the Score executor.",
+    );
+  return [selected.id];
 }

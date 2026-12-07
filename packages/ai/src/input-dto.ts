@@ -46,6 +46,8 @@ import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote
 import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
 import { currentCorpDrawHorizonQuote } from "./actions/corp-draw-horizon-facts";
 import { validateCorpDrawChoiceQuote } from "./actions/corp-draw-choice-quote";
+import { validateCorpScoreDrawQuote } from "./actions/corp-score-draw-quote";
+import { currentCorpTraceStartBoostQuote } from "./actions/corp-trace-start-boost-quote";
 import {
   sanitizeCorpArchivesRootInstallQuote,
   sanitizeCorpArchivesRootRezQuote,
@@ -939,6 +941,10 @@ export function buildAiDecisionInputDto(
     params.playerView,
     params.legalActions,
   );
+  const startBoostQuote = currentCorpTraceStartBoostQuote(
+    params.playerView,
+    params.legalActions,
+  );
   const cached = projectedAiHistories.get(params.playerView.publicEvents);
   if (cached && cached.side !== params.side)
     throw new Error("AI input chronicle actor side mismatch.");
@@ -956,6 +962,7 @@ export function buildAiDecisionInputDto(
     params.playerView,
     sanitizedPublicEvents,
     startReactionQuote,
+    startBoostQuote,
   );
   return {
     ...(params.matchId !== undefined ? { matchId: params.matchId } : {}),
@@ -1022,7 +1029,11 @@ function sanitizePlayerView(
   view: PlayerView,
   publicEvents: PublicGameEvent[],
   startReactionQuote?: VisibleTraceStartReactionQuote,
+  startBoostQuote?: import("@netgrid/shared").VisibleTraceState["startBoostQuote"],
 ): PlayerView {
+  const traceWithoutBoost = view.trace
+    ? (({ startBoostQuote: _quote, ...trace }) => trace)(view.trace)
+    : undefined;
   const tagReceiptDamage = sanitizeRunnerTagReceiptDamageQuote(view);
   const conditionalRig =
     view.side === "runner" ? view.own.rig : view.opponent.rig;
@@ -1318,10 +1329,11 @@ function sanitizePlayerView(
     timingPoint: view.timingPoint,
     activeSide: view.activeSide,
     phase: view.phase,
-    ...(view.trace
+    ...(traceWithoutBoost
       ? {
           trace: {
-            ...view.trace,
+            ...traceWithoutBoost,
+            ...(startBoostQuote ? { startBoostQuote } : {}),
             ...(startReactionQuote ? { startReactionQuote } : {}),
           },
         }
@@ -4514,6 +4526,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const maintenanceDraw =
     validateRunnerNormalMaintenancePreparationQuote(action);
   const handPreparation = validateCorpHandPreparationQuote(action);
+  const scoreDraw = validateCorpScoreDrawQuote(action);
   const installDiscount = validateRunnerInstallDiscountQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
@@ -4666,6 +4679,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
         }
       : {}),
     ...(handPreparation ? { corpHandPreparationQuote: handPreparation } : {}),
+    ...(scoreDraw ? { corpScoreDrawQuote: scoreDraw } : {}),
     ...(installDiscount ? { runnerInstallDiscountQuote: installDiscount } : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote

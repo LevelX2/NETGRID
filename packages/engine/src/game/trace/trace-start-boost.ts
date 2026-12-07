@@ -15,6 +15,46 @@ import { traceCorpBaseStrength } from "./trace-rules-profile";
 
 type Binding = NonNullable<TraceState["startBoostSources"]>[number];
 
+/** The quote and the real choice pay the same state cost and apply the same boost. */
+function payTraceStartBoost(state: GameState, binding: Binding): void {
+  if (!state.trace || !currentBinding(state, binding))
+    throw Error("trace_boost_payment_binding_invalid");
+  payMaintenanceEntryCost(state, binding.sourceCardInstanceId);
+  state.trace.baseStrengthBonus =
+    (state.trace.baseStrengthBonus ?? 0) + binding.amount;
+}
+
+export function projectCapturedTraceStartBoosts(
+  state: GameState,
+): NonNullable<
+  import("@netgrid/shared").VisibleTraceState["startBoostQuote"]
+>["sequence"] {
+  const bindings = state.trace?.startBoostSources;
+  if (!bindings?.length || state.trace?.status !== "corp_start_reaction")
+    throw Error("trace_boost_sequence_unbound");
+  const all = structuredClone(state),
+    remaining = structuredClone(state);
+  for (const [index, binding] of bindings.entries()) {
+    payTraceStartBoost(all, binding);
+    if (index > 0) payTraceStartBoost(remaining, binding);
+    if (
+      all.pendingMaintenanceEntryCreditRewards ||
+      remaining.pendingMaintenanceEntryCreditRewards
+    )
+      return { complete: false, reason: "source_cost_response_required" };
+  }
+  return {
+    complete: true,
+    baseAfterAllBoosts: traceCorpBaseStrength(all.trace!),
+    baseAfterRemainingBoosts: traceCorpBaseStrength(remaining.trace!),
+    remainingSources: bindings.slice(1).map((b) => ({
+      sourceCardInstanceId: b.sourceCardInstanceId,
+      sourceDefinitionId: b.sourceDefinitionId,
+      amount: b.amount,
+    })),
+  };
+}
+
 function currentBinding(state: GameState, binding: Binding): boolean {
   const card = state.cardInstances[binding.sourceCardInstanceId];
   const ability =
@@ -170,8 +210,7 @@ export function resolveTraceStartBoost(
     throw Error("trace_boost_option_binding_invalid");
   const before = traceCorpBaseStrength(trace);
   if (selected === "boost") {
-    payMaintenanceEntryCost(state, binding.sourceCardInstanceId);
-    trace.baseStrengthBonus = (trace.baseStrengthBonus ?? 0) + binding.amount;
+    payTraceStartBoost(state, binding);
   }
   trace.startBoostSources!.shift();
   if (!trace.startBoostSources!.length) delete trace.startBoostSources;

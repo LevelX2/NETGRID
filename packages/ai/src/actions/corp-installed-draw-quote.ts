@@ -19,6 +19,7 @@ export function validCorpInstalledDrawQuote(
     q.capabilityKey.length > 0 &&
     q.stateVersion === version &&
     q.assumption === "source_operational" &&
+    q.baseDrawCount > 0 &&
     validCorpDrawCountFacts(q)
   );
 }
@@ -26,12 +27,14 @@ export function validCorpInstalledDrawQuote(
 export function validCorpDrawCountFacts(q: CorpDrawCountFacts): boolean {
   return (
     [
-      q.baseDrawCount,
-      q.grossDrawCount,
       q.nextMandatoryBaseDrawCount,
       q.nextMandatoryGrossDrawCount,
       q.requiredRdCount,
     ].every((n) => Number.isSafeInteger(n) && n > 0) &&
+    [q.baseDrawCount, q.grossDrawCount].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    ) &&
+    (q.baseDrawCount !== 0 || q.grossDrawCount === 0) &&
     Number.isSafeInteger(q.netRdConsumption) &&
     q.netRdConsumption >= 0 &&
     Number.isSafeInteger(q.rdCardsReturnedAfterDrawCount) &&
@@ -46,6 +49,20 @@ export function validCorpDrawCountFacts(q: CorpDrawCountFacts): boolean {
         q.netRdConsumption + q.nextMandatoryGrossDrawCount,
       )
   );
+}
+
+export function copyCorpDrawCountFacts(
+  q: CorpDrawCountFacts,
+): CorpDrawCountFacts {
+  return {
+    baseDrawCount: q.baseDrawCount,
+    grossDrawCount: q.grossDrawCount,
+    rdCardsReturnedAfterDrawCount: q.rdCardsReturnedAfterDrawCount,
+    netRdConsumption: q.netRdConsumption,
+    nextMandatoryBaseDrawCount: q.nextMandatoryBaseDrawCount,
+    nextMandatoryGrossDrawCount: q.nextMandatoryGrossDrawCount,
+    requiredRdCount: q.requiredRdCount,
+  };
 }
 
 export function currentCorpInstalledDrawQuote(
