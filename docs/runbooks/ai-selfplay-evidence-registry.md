@@ -71,6 +71,16 @@ Replaylauf an der noch vollständigen Datenbank belegt diese Verlustfreiheit
 nicht. Private Journaldaten bleiben in der privilegierten lokalen Evidence
 und gehören nicht in öffentliche Replays oder PlayerViews.
 
+Bei einer direkten Sicherung aus SQLite sind `game_state_json` und
+`event_json` Speicherformate. Kompakte Karten-, Zonen- und Zufallszeilen werden
+mit den reinen `decodeStoredGameState`-/`decodeStoredEngineEvent`-Codecs des
+damaligen Serverquellstands dekodiert; das rohe JSON ist kein nativer
+Enginezustand. Die Initialisierung wird unabhängig aus Seed, Decksnapshots und
+Konfiguration wiederholt. Auch abgebrochene Diagnosepartien bleiben als
+geprüfte Journalpräfixe erhalten und zählen dadurch nicht als abgeschlossene
+Spiele. Der Sicherungsindex bindet jede Datei und ihren Prüfbericht per Hash
+an Partie und Quellstand.
+
 ## Berichtsablage ohne regelmäßigen Mailversand
 
 Seit dem Nutzerauftrag vom 08.10.2026 werden Paarungs- und Selbstspielberichte
