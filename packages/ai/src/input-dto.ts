@@ -1730,6 +1730,7 @@ function sanitizePlayerView(
       ? {
           pendingChoice: sanitizeVisibleChoiceRequest(
             view.pendingChoice,
+            view.run,
             view.stateVersion,
             view.side,
             view.own.credits,
@@ -3183,6 +3184,7 @@ const CORP_ICE_INSTALL_PROJECTION_KEYS = new Set(
 
 function sanitizeVisibleChoiceRequest(
   choice: VisibleChoiceRequest,
+  run: PlayerView["run"],
   playerViewStateVersion: number,
   playerViewSide: Side,
   ownCredits: number,
@@ -3192,7 +3194,7 @@ function sanitizeVisibleChoiceRequest(
   ownRig: readonly VisibleCard[],
   servers: readonly PlayerView["servers"][number][],
 ): VisibleChoiceRequest {
-  const runStartExposure = validateRunnerRunStartExposureQuote(choice);
+  const runStartExposure = validateRunnerRunStartExposureQuote(choice, run);
   const stackSearchResolution = sanitizeStackSearchResolution(
     choice.stackSearchResolution,
   );

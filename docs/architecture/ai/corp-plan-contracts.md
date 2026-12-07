@@ -2372,7 +2372,7 @@ aktiv; ein unbekannter Wert wird nicht als null behandelt. Der Payloadresolver
 Quellen werden nacheinander neu bewertet. Der bezahlte Bonus fließt anschließend
 in die normalen Corp- und Runner-Gebotsbewertungen aller drei Profile ein,
 ohne das Gebotslimit zu erhöhen. Native Entscheidungen bis zum Trace-Ergebnis
-und Replay: `tests/maintenance-window/direction-finding-hub/ai.native.test.ts`.
+und Replay: `packages/ai/src/runtime/direction-finding-hub.native.test.ts`.
 
 Beim Mindestgebot eines bereits begonnenen Traces stammen Basisstärke und
 Gleichstandsregel aus dem aktiven Engine-Profil. `modern_open` rechnet die
@@ -4602,7 +4602,7 @@ Ressourcenwirkung seiner gebundenen Capability; ausgehender Schaden nennt
 den Runner als Empfänger. Die bestehenden Economy- und Punish-Owner wählen
 zwischen diesen realen Angeboten. Prävention und Credit-Ersatz werden über
 ihre bestehenden Fensterowner aufgelöst. Die native Regression
-`tests/maintenance-window/field-operations-budget/ai.native.test.ts` prüft
+`packages/ai/src/runtime/field-operations-budget.native.test.ts` prüft
 Economy, Einzel- und Zweikopien-Flatline sowie beide Fortsetzungsfenster.
 
 Bei einem Trace-Head enthält die vollständige Engine-Quote das Gebot für
@@ -4720,7 +4720,7 @@ Sie bindet noch kein Gebot: Nach dem echten Tracestart bewertet der normale
 Traceowner die dann angebotenen Zahlungen erneut. Die Runbedingung auf dem
 Traceeffekt wird nicht als Spielbedingung der vorherigen Geldquelle gelesen.
 
-`tests/maintenance-window/incident-log/ai.native.test.ts` führt Annehmen und
+`packages/ai/src/runtime/incident-log.native.test.ts` führt Annehmen und
 Ablehnen mit echten `chooseAiAction`-Entscheidungen, residentem Punish-Step,
 erfolgreichem `applyAction` und deterministischem Replay aus.
 

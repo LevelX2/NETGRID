@@ -16,6 +16,8 @@ import {
   corpDeck,
   definitionId,
   hashState,
+  initial,
+  installCorp,
   moveRunnerCardToGrip,
   offered,
   operation,
@@ -41,37 +43,64 @@ export function nativeInput(state: GameState, side: Side) {
   });
 }
 
-it("retains actual discounted install facts through the native Runner owner and application", () => {
-  const before = runnerInitial();
-  moveRunnerCardToGrip(before, definitionId("Corrosion"));
-  const input = nativeInput(before, "runner"),
-    hash = hashState(before),
-    decision = chooseRunnerAction(input);
-  const action = input.legalActions.find(
-    (a) => a.actionId === decision.actionId,
-  )!;
-  expect(hashState(before)).toBe(hash);
-  expect(decision.fallbackUsed).toBe(false);
-  expect(decision.timeoutUsed).toBe(false);
-  expect(action.type).toBe("install_card");
-  expect(before.cardInstances[action.source]?.definitionId).toBe(
-    definitionId("Corrosion"),
-  );
-  expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
-  expect(plan.route).toMatchObject({
-    actionId: action.actionId,
-    stateVersion: before.stateVersion,
-    planInstanceId: plan.selectedStep!.planInstanceId,
-    stepId: plan.selectedStep!.stepId,
-  });
-  expect(AI_HINTS_BY_CARD.get(647)?.effects).toContainEqual(
-    expect.objectContaining({ kind: "install_discount", amount: 1 }),
-  );
-  const after = apply(before, action, decision.selectedChoices);
-  assertReplay(before, after);
-});
+it.each([false, true])(
+  "uses discounted Corrosion when needed on the visible board (known Wall at HQ: %s)",
+  (knownWall) => {
+    let corpState = initial();
+    if (knownWall) {
+      corpState = installCorp(corpState, definitionId("Wall of Static"), "hq");
+      // Controlled starting board: HQ's installed Wall is already rezzed and public.
+      const wall = corpState.corp.servers.find((server) => server.id === "hq")!
+        .ice[0]!;
+      Object.assign(corpState.cardInstances[wall]!, {
+        rezzed: true,
+        faceup: true,
+      });
+    }
+    const before = runnerInitial(true, corpState);
+    const breaker = moveRunnerCardToGrip(before, definitionId("Corrosion"));
+    const input = nativeInput(before, "runner"),
+      hash = hashState(before),
+      decision = chooseRunnerAction(input);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(hashState(before)).toBe(hash);
+    expect(decision.fallbackUsed).toBe(false);
+    expect(decision.timeoutUsed).toBe(false);
+    const installation = input.legalActions.find(
+      (a) => a.type === "install_card" && a.source === breaker,
+    )!;
+    expect(installation.costs).toEqual([{ clicks: 1, credits: 2 }]);
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(plan.route).toMatchObject({
+      actionId: action.actionId,
+      stateVersion: before.stateVersion,
+      planInstanceId: plan.selectedStep!.planInstanceId,
+      stepId: plan.selectedStep!.stepId,
+    });
+    expect(AI_HINTS_BY_CARD.get(647)?.effects).toContainEqual(
+      expect.objectContaining({ kind: "install_discount", amount: 1 }),
+    );
+    const after = apply(before, action, decision.selectedChoices);
+    if (knownWall) {
+      expect(plan.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
+      expect(action.actionId).toBe(installation.actionId);
+      expect(after.runner.rig.programs).toContain(breaker);
+      expect(after.runner.credits).toBe(before.runner.credits - 2);
+    } else {
+      expect(plan.selectedPlan?.moduleId).toBe("runner.pressure_central");
+      expect(action.type).toBe("start_run");
+      expect(
+        before.corp.servers.find(
+          (server) => server.id === action.payload?.serverId,
+        )?.ice,
+      ).toEqual([]);
+      expect(after.runner.grip).toContain(breaker);
+    }
+    assertReplay(before, after);
+  },
+);
 it.each([3, 1, 0])(
   "scores and resolves its real follow-up under the native score executor at %s cards in R&D",
   (rdCount) => {

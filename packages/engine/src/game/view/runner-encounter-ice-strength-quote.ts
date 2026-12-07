@@ -4,7 +4,8 @@ import { activatedAbilityBindingForLegalAction } from "../../ability-engine/card
 import { currentEncounterIceStrengthEffect } from "../../ability-engine/card-implementation-runtime-activated-targets";
 import { validateEncounterIceStrengthAction } from "../../ability-engine/encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
-import { visibleCorpCard, visibleOwnCardForViewer } from "./card-view";
+import { visibleCorpCard } from "./card-view";
+import { visibleRunnerRig } from "./visible-runner-rig";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 
 /** Resolve one actual offered pure strength action on the existing isolated
@@ -82,10 +83,6 @@ export function visibleRunnerEncounterIceStrengthQuote(
     sourceTrashed: true,
     creditCost,
     projectedIce,
-    projectedRig: [
-      ...projected.runner.rig.programs,
-      ...projected.runner.rig.hardware,
-      ...projected.runner.rig.resources,
-    ].map((id) => visibleOwnCardForViewer(projected, id, "runner")),
+    projectedRig: visibleRunnerRig(projected, "runner", { ice: projectedIce, quote: runQuote }),
   };
 }

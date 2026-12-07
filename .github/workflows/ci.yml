@@ -103,9 +103,9 @@ jobs:
       - name: Run tests
         run: ${{ matrix.command }}
 
-      - name: Test discovery and specs
+      - name: Test discovery and root suites
         if: ${{ !cancelled() && matrix.suite == 'workspace' && steps.install.outcome == 'success' }}
-        run: pnpm check:test-discovery && pnpm exec vitest run tests/specs --passWithNoTests
+        run: pnpm check:test-discovery && pnpm test:root
 
   # Preserve the existing overall check name: it may only pass when both
   # independent test groups succeeded, even if one failed or was cancelled.

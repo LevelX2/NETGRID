@@ -4,11 +4,11 @@ import {
   applyRandomizedTraceBidSelection,
   quoteRandomizedTraceBidSelection,
   validateGameState,
-} from "../../../packages/engine/src/index";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { apply, fixture, corpDeck, runnerDeck, assertReplay } from "./fixture";
+} from "../../../engine/src/index";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { apply, fixture, corpDeck, runnerDeck, assertReplay } from "../../../../tests/maintenance-window/barn-owl/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(

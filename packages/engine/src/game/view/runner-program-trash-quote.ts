@@ -6,7 +6,8 @@ import type {
 } from "@netgrid/shared";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { trashRunnerInstalledProgram } from "../state/runner-program-trash";
-import { visibleCorpCard, visibleRunnerRigCardForViewer } from "./card-view";
+import { visibleCorpCard } from "./card-view";
+import { visibleRunnerRig } from "./visible-runner-rig";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 
@@ -52,11 +53,7 @@ export function runnerProgramTrashQuote(
   return {
     ...binding,
     status: "complete",
-    runnerRig: [
-      ...projected.runner.rig.programs,
-      ...projected.runner.rig.hardware,
-      ...projected.runner.rig.resources,
-    ].map((cardId) => visibleRunnerRigCardForViewer(projected, cardId, "corp")),
+    runnerRig: visibleRunnerRig(projected, "corp"),
     servers: projected.corp.servers.map((server) => ({
       id: server.id,
       root: server.root.map((cardId) =>

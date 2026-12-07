@@ -1,6 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
-import { visibleRunnerPathTraceContext } from "./run-analysis/trace-rules-profile-planning";
 import { currentRunPathContext } from "./run-analysis/current-run-path-context";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -19,6 +18,13 @@ import {
 import { projectAccessDecision } from "./decision/access-decision-projection";
 import { createProjectedAccessOutcome } from "./access/access-outcome-projection";
 import { assessKnownRezzedIcePath } from "./visible-run-analysis";
+import { assessVisibleRunnerServerPath } from "./run-analysis/visible-run-server-path";
+import {
+  runnerGeneralCreditsAfterCompletedPath,
+  runnerRunPathCreditBudgetWithVisiblePools,
+  visibleRunnerRunOnlyCredits,
+} from "./run-analysis/visible-run-credit-budget";
+import { serverBlocksStealthBitPayments } from "./runtime/server-target";
 import { currentRunRemainingIce } from "./runtime/current-encounter";
 import { runnerAgendaStealCreditRequirement } from "./run-analysis/runner-agenda-steal-cost";
 import type { AccessReserveEconomyPosture } from "./access/access-reserve-adapter";
@@ -693,24 +699,34 @@ function knownRemotePathCost(
       creditsAfterPath: input.playerView.own.credits,
     };
   }
-  const ice =
-    input.playerView.run?.attackedServerId === serverId
-      ? currentRunRemainingIce(input)
-      : server.ice;
-  const assessment = assessKnownRezzedIcePath(
-    ice,
-    input.playerView.own.rig ?? [],
-    input.playerView.own.credits,
-    server.root,
-    input.playerView.opponent.credits,
-    input.playerView.run?.attackedServerId === serverId
-      ? currentRunPathContext(input)
-      : visibleRunnerPathTraceContext(input),
-  );
+  const activeRun = input.playerView.run?.attackedServerId === serverId;
+  const rig = input.playerView.own.rig ?? [];
+  const liquidCredits = input.playerView.own.credits;
+  const assessment = activeRun
+    ? assessKnownRezzedIcePath(
+        currentRunRemainingIce(input),
+        rig,
+        runnerRunPathCreditBudgetWithVisiblePools(
+          liquidCredits + visibleRunnerRunOnlyCredits(input.playerView.run),
+          rig,
+          {
+            liquidCredits,
+            excludeStealthCredits: serverBlocksStealthBitPayments(server),
+          },
+        ),
+        server.root,
+        input.playerView.opponent.credits,
+        currentRunPathContext(input),
+      )
+    : assessVisibleRunnerServerPath(input, server);
   const visibleBreakCost = assessment.visibleBreakCost ?? 0;
   return {
     visibleBreakCost,
-    creditsAfterPath: assessment.creditsAfterPath,
+    // Access prices require general cash after the exact path payment split.
+    // Unused Run-only credits expire and cannot pay for stealing or trashing.
+    creditsAfterPath: assessment.canReachAccess
+      ? runnerGeneralCreditsAfterCompletedPath(assessment.creditBudgetAfterPath)
+      : assessment.creditsAfterPath,
   };
 }
 

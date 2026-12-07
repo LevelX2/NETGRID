@@ -1,4 +1,4 @@
-import type { GameState } from "@netgrid/shared";
+import { RUNNER_RUN_START_EXPOSURE_SOURCE, type GameState } from "@netgrid/shared";
 import { getLegalActions } from "../index";
 import {
   apply,
@@ -58,7 +58,7 @@ export function playUntilItSmokes(
 export function resolveSmokeExposure(state: GameState, use = true) {
   for (let count = 0; count < 12; count++) {
     const choice = state.pendingChoice;
-    if (choice?.source.startsWith("runner_run_start.expose_ice:")) {
+    if (choice?.source === RUNNER_RUN_START_EXPOSURE_SOURCE) {
       state = applyChoices(state, "runner", use ? [choice.options[0]!.id] : []);
     } else if (
       choice?.source.startsWith("p3_36.expose_installed_card_review:")
