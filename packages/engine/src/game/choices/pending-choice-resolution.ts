@@ -1,3 +1,5 @@
+import { ON_PLAY_TAG_CHOICE } from "../../ability-engine/runner-onplay-continuation-state";
+import { resolveOnPlayTagChoice } from "./on-play-tag-removal";
 import {
   NORMAL_ADVANCE_REWARD_SOURCE,
   resolveNormalAdvanceReward,
@@ -109,6 +111,10 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === ON_PLAY_TAG_CHOICE) {
+    resolveOnPlayTagChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "runner.draw_then_optional_grip_install") {
     if (!host.hiddenZone.resolveRunnerDrawInstall)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

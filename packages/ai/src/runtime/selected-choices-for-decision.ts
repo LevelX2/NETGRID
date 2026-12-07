@@ -17,6 +17,7 @@ import {
   selectedMaintenancePreventionOption,
 } from "../runner/run-window/maintenance-prevention-choice";
 import { selectedCorpScoredIceInstallOptions } from "./corp-scored-ice-install-choice";
+import { selectedOnPlayTagRemoval } from "../runner/defense-recovery/on-play-tag-removal";
 import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
@@ -646,6 +647,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedNormalAdvanceChoice(input, action, currentPortfolio),
       "resident_normal_advance_reward",
+    );
+  if (input.side === "runner" && choice.source === "runner.on_play_remove_tags")
+    return resolved(
+      selectedOnPlayTagRemoval(input, action, currentPortfolio),
+      "resident_on_play_tag_removal",
     );
   if (
     input.side === "runner" &&

@@ -1189,6 +1189,7 @@ export type ChoicePresentationKey =
   | "first_damage_draw"
   | "normal_advance_reward"
   | "runner_draw_install"
+  | "on_play_remove_tags"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -3056,6 +3057,17 @@ export type GameState = {
       creditCost: number;
       amount: number;
     }>;
+  };
+  /** Paid Runner on-play effects resume after draw windows or a later tag choice. */
+  pendingRunnerOnPlay?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    originAction: LegalAction;
+    turnSerial: number;
+    nextEffectIndex: number;
+    creditGainOrdinal: number;
+    stage: "effects" | "tag_choice";
+    selectedTagAmount?: number;
   };
   /** Ordered draw, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {

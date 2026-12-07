@@ -922,6 +922,24 @@ export function chronicleEventDetail(
     };
   }
 
+  if (s("tagRemovalStatus") === "resolved") {
+    const sourceId = d("tagRemovalSourceDefinitionId");
+    const source = name(sourceId);
+    const amount = n("removedTags"),
+      remaining = n("runnerTagsAfter");
+    if (!sourceId || !source || amount === undefined || remaining === undefined)
+      throw Error("chronicle_on_play_tag_result_missing");
+    return {
+      ...say(amount === 0 ? "onPlayTagsDeclined" : "onPlayTagsRemoved", {
+        source,
+        amount,
+        remaining,
+      }),
+      cardDefinitionId: sourceId,
+      cardTitle: source,
+      chips: [source],
+    };
+  }
   if (s("drawInstallStatus")) {
     const status = s("drawInstallStatus")!;
     const sourceId = d("drawInstallSourceDefinitionId");
@@ -2994,6 +3012,21 @@ export function chronicleEventDetail(
         : "employeeSkip",
       { amount: known(n("drawnCards")) },
     );
+  if (action === "resolve_choice" && s("crashEverettDisposition")) {
+    const replacement =
+      name(d("sourceDefinitionId")) ?? s("drawReplacementSourceTitle");
+    if (
+      !replacement ||
+      !["trash", "top"].includes(s("crashEverettDisposition")!)
+    )
+      throw Error("chronicle_draw_replacement_result_missing");
+    return say(
+      s("crashEverettDisposition") === "trash"
+        ? "drawReplacementTrashed"
+        : "drawReplacementReturned",
+      { source: replacement },
+    );
+  }
   if (action === "resolve_choice" && s("drawTaxDecision"))
     return say(
       "drawTaxChoice",
@@ -3202,6 +3235,24 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (
+    boolean(p, "crashEverettChoiceOpened") &&
+    !s("drawInstallStatus") &&
+    !s("normalMaintenanceDrawStatus")
+  ) {
+    const replacement = s("drawReplacementSourceTitle");
+    if (!replacement) throw Error("chronicle_draw_replacement_source_missing");
+    outcomes.push(
+      t("details.drawReplacementChoiceOpened", { source: replacement }),
+    );
+  }
+  if (s("tagRemovalStatus") === "offered") {
+    const source = name(firstDefinitionId(p, ["tagRemovalSourceDefinitionId"]));
+    const amount = n("tagRemovalMaximum");
+    if (!source || amount === undefined)
+      throw Error("chronicle_on_play_tag_offer_missing");
+    outcomes.push(t("details.onPlayTagsOffered", { source, amount }));
+  }
   if (boolean(p, "runnerStartOrderOpened") === true) {
     const ids = cardDefinitionIdsFromCsv(p.runnerStartOrderSourceDefinitionIds);
     const hiddenCount = n("runnerStartOrderHiddenSourceCount");

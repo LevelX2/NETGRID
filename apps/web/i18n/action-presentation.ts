@@ -408,6 +408,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card} · {server}, position {position}: additional advancement counters: {amount} · pay {cost} {credits}",
   choiceNormalAdvanceDecline:
     "{card} · {server}, position {position}: decline the additional counters",
+  choicePromptOnPlayTags: "Choose how many tags to remove for free.",
+  choiceRemoveTags: "Tags to remove: {amount}",
+  choiceKeepTags: "Do not remove any tags",
   choicePromptRunnerDrawInstall:
     "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
@@ -984,6 +987,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} · {server}, Position {position}: Zusatzmarker: {amount} · {cost} {credits} bezahlen",
   choiceNormalAdvanceDecline:
     "{card} · {server}, Position {position}: auf die Zusatzmarker verzichten",
+  choicePromptOnPlayTags:
+    "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
+  choiceRemoveTags: "Tags entfernen: {amount}",
+  choiceKeepTags: "Keine Tags entfernen",
   choicePromptRunnerDrawInstall:
     "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
@@ -1566,6 +1573,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} · {server}, position {position} : marqueurs de développement supplémentaires : {amount} · payer {cost} {credits}",
   choiceNormalAdvanceDecline:
     "{card} · {server}, position {position} : renoncer aux marqueurs supplémentaires",
+  choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
+  choiceRemoveTags: "Tags à retirer : {amount}",
+  choiceKeepTags: "Ne retirer aucun tag",
   choicePromptRunnerDrawInstall:
     "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:

@@ -294,6 +294,7 @@ function defensePhase(
 ): DefenseState["phase"] | undefined {
   const openPhases: DefenseState["phase"][] = [];
   if (signals.damageReplacementBinding) openPhases.push("replace_damage");
+  if (signals.onPlayTagRemovalBinding) openPhases.push("choose_tag_removal");
   if (signals.programTrashBackupBinding)
     openPhases.push("back_up_trashed_programs");
   if (signals.discardChoiceBinding) openPhases.push("discard_window");
@@ -476,6 +477,12 @@ function defenseCandidates(
       ) {
         return false;
       }
+      if (phase === "choose_tag_removal")
+        return (
+          signals.onPlayTagRemovalBinding?.actionId === candidate.actionId &&
+          signals.onPlayTagRemovalBinding.stateVersion ===
+            candidate.stateVersion
+        );
       if (phase === "discard_window")
         return signals.discardChoiceBinding?.actionId === candidate.actionId;
       if (phase === "back_up_trashed_programs")
@@ -692,6 +699,11 @@ function defenseCapability(
   phase: DefenseState["phase"],
   candidates: PlanMaterialization["candidates"],
 ): PlanRouteStepCapability {
+  if (phase === "choose_tag_removal")
+    return {
+      capabilityId: "choose_free_tag_removal",
+      semanticActionTypes: ["choice.resolve"],
+    };
   if (phase === "back_up_trashed_programs")
     return {
       capabilityId: "back_up_trashed_programs",
@@ -791,6 +803,7 @@ function defensePhaseValue(
   signals: RunnerDefenseSignals,
 ): number {
   if (phase === "replace_damage") return 10_000;
+  if (phase === "choose_tag_removal") return 1_000;
   if (phase === "back_up_trashed_programs") return 1_000;
   if (phase === "discard_window") return 1_000;
   if (phase === "prevent_damage") return 100;
@@ -821,7 +834,8 @@ function defensePriorityClass(
     signals.maintenancePreventionChoice
   )
     return "P2";
-  if (signals.discardChoiceBinding) return "P2";
+  if (signals.discardChoiceBinding || signals.onPlayTagRemovalBinding)
+    return "P2";
   if (
     signals.pendingDamage > 0 ||
     (signals.activeTags > 0 && signals.visibleTagPunish) ||

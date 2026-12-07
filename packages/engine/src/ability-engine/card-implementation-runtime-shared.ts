@@ -256,7 +256,11 @@ export function deterministicOnPlayResourcePayload(
           cardImplementationSearchFilter: heapRecoveryEffect.filter,
         }
       : {}),
-    ...(removeTagsEffect
+    ...(removeTagsEffect &&
+    !(
+      removeTagsEffect.mode === "up_to_amount" &&
+      implementation?.effects[0] !== removeTagsEffect
+    )
       ? {
           cardImplementationEffectKind: "remove_tags",
           cardImplementationTagMode: removeTagsEffect.mode,

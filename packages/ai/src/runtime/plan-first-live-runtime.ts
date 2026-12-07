@@ -2665,6 +2665,9 @@ export function runnerActionDispositions(
     ...(domain.defense.discardChoiceBinding
       ? [domain.defense.discardChoiceBinding.actionId]
       : []),
+    ...(domain.defense.onPlayTagRemovalBinding
+      ? [domain.defense.onPlayTagRemovalBinding.actionId]
+      : []),
     ...(domain.defense.programTrashBackupBinding
       ? [domain.defense.programTrashBackupBinding.actionId]
       : []),
@@ -4392,7 +4395,9 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "damage.first_suffered_draw" ||
     context.input.playerView.pendingChoice?.source ===
-      "runner.draw_then_optional_grip_install"
+      "runner.draw_then_optional_grip_install" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_remove_tags"
   ) {
     return undefined;
   }

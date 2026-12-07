@@ -37,6 +37,7 @@ export function executeOnPlayCardImplementationAbility(
     creditGainOrdinal: number;
     skipLegalityCheck: true;
     originalActionPayload?: LegalActionPayload;
+    selectedTagAmount?: number;
   },
 ): void {
   const binding = selectedOnPlayBinding(definition, legalAction);
@@ -70,6 +71,39 @@ export function executeOnPlayCardImplementationAbility(
     continuation?.originalActionPayload ?? legalAction.payload;
   let runnerTagsBeforeSuspendedEffect = state.runner.tags;
   const startEffectIndex = continuation?.startEffectIndex ?? 0;
+  const originAction = structuredClone(legalAction);
+  const deferredTagIndex = ability.effects.findIndex(
+    (effect, index) =>
+      index > 0 &&
+      index >= startEffectIndex &&
+      effect.kind === "remove_tags" &&
+      effect.mode === "up_to_amount" &&
+      continuation?.selectedTagAmount === undefined,
+  );
+  const endEffectIndex =
+    deferredTagIndex < 0 ? ability.effects.length : deferredTagIndex;
+  const suspendRunner = (
+    nextEffectIndex: number,
+    creditGainOrdinal: number,
+    stage: "effects" | "tag_choice",
+  ) => {
+    if (
+      state.pendingRunnerOnPlay ||
+      state.turnSerial === undefined ||
+      originAction.type !== "play_event" ||
+      originAction.side !== "runner"
+    )
+      throw Error("runner_on_play_continuation_window_invalid");
+    state.pendingRunnerOnPlay = {
+      sourceCardId: cardId,
+      sourceDefinitionId: definition.id,
+      originAction,
+      turnSerial: state.turnSerial,
+      nextEffectIndex,
+      creditGainOrdinal,
+      stage,
+    };
+  };
   const result = executeCardImplementationEffects(
     state,
     {
@@ -117,7 +151,9 @@ export function executeOnPlayCardImplementationAbility(
         const drawn = deps.drawCards(state, side, amount);
         if (
           side === "runner" &&
-          (state.runnerDrawSequence || state.pendingChoice)
+          (state.runnerDrawSequence ||
+            state.pendingChoice ||
+            state.eventModificationWindow)
         )
           runnerDrawSuspended = true;
         return drawn;
@@ -398,14 +434,15 @@ export function executeOnPlayCardImplementationAbility(
           ? deps.removeRunnerTags(
               state,
               "amount",
-              selectedOnPlayTagRemovalAmount(
-                state,
-                {
-                  ...legalAction,
-                  ...(effectPayload ? { payload: effectPayload } : {}),
-                },
-                amount,
-              ),
+              continuation?.selectedTagAmount ??
+                selectedOnPlayTagRemovalAmount(
+                  state,
+                  {
+                    ...legalAction,
+                    ...(effectPayload ? { payload: effectPayload } : {}),
+                  },
+                  amount,
+                ),
             )
           : deps.removeRunnerTags(state, mode, amount),
       avoidNextTag: (amount) => deps.avoidNextTag(state, amount),
@@ -455,13 +492,15 @@ export function executeOnPlayCardImplementationAbility(
       replaceFortCardsFromHq: () =>
         deps.replaceFortCardsFromHq(state, legalAction, cardId, definition.id),
     },
-    ability.effects.slice(startEffectIndex),
+    ability.effects.slice(startEffectIndex, endEffectIndex),
   );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...result.publicPayload,
   };
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
+  if (result.suspendedAtEffectIndex === undefined && deferredTagIndex >= 0)
+    suspendRunner(deferredTagIndex, result.creditGainOrdinal, "tag_choice");
   if (result.suspendedAtEffectIndex !== undefined) {
     if (damageSuspended) {
       if (state.pendingOnPlayDamageContinuation)
@@ -474,6 +513,18 @@ export function executeOnPlayCardImplementationAbility(
         creditGainOrdinal: result.creditGainOrdinal,
         ...(damageResolved ? { damageResolved: true as const } : {}),
       };
+      return;
+    }
+    if (
+      runnerDrawSuspended &&
+      deferredTagIndex >= 0 &&
+      result.suspendedAtEffectIndex + 1 < ability.effects.length
+    ) {
+      suspendRunner(
+        result.suspendedAtEffectIndex + 1,
+        result.creditGainOrdinal,
+        "effects",
+      );
       return;
     }
     if (effectSuspended) {
