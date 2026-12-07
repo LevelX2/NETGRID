@@ -1,3 +1,4 @@
+import { boundRunSpendDeclarationProjection } from "../runner/run-window/run-window-spend-declaration";
 import { boundRunStartExposureProjection } from "../runner/run-window/run-window-start-exposure";
 import { boundRunnerRdReorderProjection } from "../runner/run-window/run-window-rd-reorder-choice";
 import { currentRunnerProgramSwapFacts } from "../actions/runner-program-swap-facts";
@@ -835,6 +836,7 @@ function offersForHeads(params: {
     );
     if (!candidate) return [];
     const currentStepProjection =
+      boundRunSpendDeclarationProjection(record.route.instance.moduleState) ??
       boundRunnerRdReorderProjection(
         params.input,
         record.route.instance.moduleState,
