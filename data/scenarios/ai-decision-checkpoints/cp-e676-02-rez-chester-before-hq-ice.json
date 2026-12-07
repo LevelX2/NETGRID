@@ -116,7 +116,7 @@
   },
   "engine": {
     "stateVersion": 221,
-    "stateHash": "fnv1a:d430a12e",
+    "stateHash": "fnv1a:40e9907b",
     "testOnlyGameState": {
       "matchId": "match_e6761d8fcdbd7996",
       "baseline": {
@@ -2546,7 +2546,9 @@
       },
       "turnSerial": 32,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -9766,5 +9768,6 @@
         "corp_missing_concrete_defense_draw:rd"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:d430a12e"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

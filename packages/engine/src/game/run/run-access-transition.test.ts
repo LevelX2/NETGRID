@@ -96,6 +96,8 @@ function makeHost(
     }),
   };
   const state = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 3,
     runnerTurnRunHistory: { current: [], previous: null },
     activeSide: "runner",

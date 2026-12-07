@@ -104,7 +104,7 @@
   },
   "engine": {
     "stateVersion": 339,
-    "stateHash": "fnv1a:059918f9",
+    "stateHash": "fnv1a:d09767d6",
     "testOnlyGameState": {
       "matchId": "match_d1532f829371a95f",
       "baseline": {
@@ -2821,6 +2821,8 @@
       "turnSerial": 51,
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06",
       "runnerTurnRunHistory": {
         "current": [],
         "previous": [
@@ -13727,39 +13729,5 @@
       ]
     }
   },
-  "testModel": {
-    "kind": "controlled_current_rules_position_with_public_context",
-    "purpose": "F06-convertible-bank-run-funding",
-    "assumptions": {
-      "runnerTurnRunHistory": {
-        "current": [],
-        "previous": [
-          "rd"
-        ]
-      },
-      "corpDevelopment": {
-        "turnSerial": 50,
-        "basicAdvanceCount": 3,
-        "continuouslyInstalledCardIds": [
-          "c2ot",
-          "c2qd",
-          "c2u5",
-          "c2zh",
-          "c3gf",
-          "c3kl",
-          "c3km",
-          "c3lh",
-          "ck6",
-          "ckd",
-          "cl1",
-          "csl"
-        ]
-      },
-      "installedIceThisTurn": false,
-      "installedIceLastTurn": false,
-      "runnerActionOrdinal": 98
-    },
-    "publicContextScope": "Recorded side-safe decision history for known accesses, repetition and current plan context; not a current-rules replay prefix",
-    "replayScope": "Native continuations start at this validated current position"
-  }
+  "testModel": {"kind": "controlled_current_rules_position_with_public_context", "formatRevision": "classic-2026-12-06", "sourceStateHashes": ["fnv1a:5bc5ffb0"], "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.", "purpose": "F06-convertible-bank-run-funding", "assumptions": {"runnerTurnRunHistory": {"current": [], "previous": ["rd"]}, "corpDevelopment": {"turnSerial": 50, "basicAdvanceCount": 3, "continuouslyInstalledCardIds": ["c2ot", "c2qd", "c2u5", "c2zh", "c3gf", "c3kl", "c3km", "c3lh", "ck6", "ckd", "cl1", "csl"]}, "installedIceThisTurn": false, "installedIceLastTurn": false, "runnerActionOrdinal": 98}, "publicContextScope": "Recorded side-safe decision history for known accesses, repetition and current plan context; not a current-rules replay prefix"}
 }

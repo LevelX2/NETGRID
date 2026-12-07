@@ -156,7 +156,7 @@
   },
   "engine": {
     "stateVersion": 15,
-    "stateHash": "fnv1a:10f69ec0",
+    "stateHash": "fnv1a:242804bb",
     "testOnlyGameState": {
       "matchId": "match_c6eedf46e777c169",
       "baseline": {
@@ -2683,7 +2683,9 @@
       },
       "turnSerial": 1,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -4455,5 +4457,6 @@
         "runner_development_funding:card:c262"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:10f69ec0"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

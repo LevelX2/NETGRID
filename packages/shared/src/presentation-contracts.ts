@@ -32,6 +32,7 @@ export const API_USER_ERROR_CODES = [
   "invalid_token",
   "join_corp_deck_missing",
   "join_deck_invalid",
+  "deck_format_invalid",
   "join_runner_deck_missing",
   "leave_requires_joiner",
   "lobby_not_available",

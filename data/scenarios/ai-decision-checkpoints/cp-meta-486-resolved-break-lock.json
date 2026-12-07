@@ -8473,7 +8473,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 269
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10844,7 +10846,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 269,
-      "sideSafePlanningFingerprint": "fnv1a:37524822"
+      "sideSafePlanningFingerprint": "fnv1a:6c4e6a23"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_krashkurs_clown_kreditmaschine_2026_07_11_1.0.0",

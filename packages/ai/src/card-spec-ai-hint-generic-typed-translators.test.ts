@@ -550,7 +550,7 @@ describe("generic typed CardSpec AI translators", () => {
     );
   });
 
-  it("sees all 27 canonical trace source cards without legacy trace fields", () => {
+  it("sees all 30 canonical trace source cards without legacy trace fields", () => {
     const cards = listPlanningCardsWithFacts();
     const directTraceCards = cards.filter((entry) => {
       const engine = entry.planning.engine;
@@ -587,8 +587,11 @@ describe("generic typed CardSpec AI translators", () => {
         undefined,
     );
 
-    expect(directTraceCards).toHaveLength(26);
-    expect(directTraceNodes).toBe(27);
+    expect(directTraceCards).toHaveLength(29);
+    expect(directTraceCards.map((entry) => entry.facts.id)).toEqual(
+      expect.arrayContaining([728, 729, 1126]),
+    );
+    expect(directTraceNodes).toBe(32);
     expect(dynamicTraceCards).toHaveLength(1);
     expect(dynamicTraceCards[0]?.facts.id).toBe(
       84,
@@ -598,7 +601,7 @@ describe("generic typed CardSpec AI translators", () => {
         ...directTraceCards.map((entry) => entry.facts.id),
         ...dynamicTraceCards.map((entry) => entry.facts.id),
       ]).size,
-    ).toBe(27);
+    ).toBe(30);
   });
 
   it("projects typed installed tag-punish setup from access, utility, and random payoff mechanics", () => {

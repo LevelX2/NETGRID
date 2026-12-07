@@ -1,3 +1,4 @@
+import { CLASSIC_FORMAT_PROFILES } from "./index";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import snapshotData from "../../../data/card-import/card-snapshot-0.5.json";
@@ -48,14 +49,27 @@ const cardsById08 = Object.fromEntries(
 const profile08 = (profilesData08.profiles as DeckFormatProfile[]).find(
   (candidate) => candidate.profileId === "local-demo-v0.8",
 )!;
-const profile130 = (profilesData130.profiles as DeckFormatProfile[]).find(
-  (candidate) => candidate.profileId === "netgrid_private_local_v1",
-)!;
-const profileProteus = (profilesData130.profiles as DeckFormatProfile[]).find(
+const profile130 = (
+  [
+    ...profilesData130.profiles,
+    ...CLASSIC_FORMAT_PROFILES,
+  ] as DeckFormatProfile[]
+).find((candidate) => candidate.profileId === "netgrid_private_local_v1")!;
+const profileProteus = (
+  [
+    ...profilesData130.profiles,
+    ...CLASSIC_FORMAT_PROFILES,
+  ] as DeckFormatProfile[]
+).find(
   (candidate) =>
     candidate.profileId === "netgrid_private_local_proteus_playtest_v1",
 )!;
-const profileClassic = (profilesData130.profiles as DeckFormatProfile[]).find(
+const profileClassic = (
+  [
+    ...profilesData130.profiles,
+    ...CLASSIC_FORMAT_PROFILES,
+  ] as DeckFormatProfile[]
+).find(
   (candidate) =>
     candidate.profileId === "netgrid_private_local_classic_playtest_v1",
 )!;
@@ -109,7 +123,10 @@ describe("deck validation and snapshots", () => {
     const runtimeCardsById = createRuntimeCardsById();
     const profiles = [
       ...(profilesData08.profiles as DeckFormatProfile[]),
-      ...(profilesData130.profiles as DeckFormatProfile[]),
+      ...([
+        ...profilesData130.profiles,
+        ...CLASSIC_FORMAT_PROFILES,
+      ] as DeckFormatProfile[]),
     ];
     const entries = standardDeckCatalogData.decks as StandardDeckCatalogEntry[];
     const localCuration = standardDeckCurationData.localDeckLibrary;
@@ -176,7 +193,7 @@ describe("deck validation and snapshots", () => {
       ).toEqual([]);
       expect(validation.ok).toBe(true);
       if (entry.side === "corp") {
-        expect(profile!.agenda?.policy).toBe("official_size_range");
+        expect(profile!.agenda?.policy).toBe("classic_minimum");
       }
     }
   });
@@ -194,7 +211,7 @@ describe("deck validation and snapshots", () => {
       name: "Counter Shell",
       side: "corp",
       cardPoolVersion: "private-local-onr-v1-plus-proteus-playtest",
-      formatProfileId: "netgrid_private_local_proteus_playtest_v1",
+      formatProfileId: "unlimited",
     });
     expect(entry?.cards).toEqual([
       { cardId: 426, quantity: 2 },
@@ -249,7 +266,7 @@ describe("deck validation and snapshots", () => {
       name: "Lucidrine Lockdown",
       side: "corp",
       cardPoolVersion: "private-local-onr-v1-plus-proteus-playtest",
-      formatProfileId: "netgrid_private_local_proteus_playtest_v1",
+      formatProfileId: "unlimited",
     });
     expect(entry?.cards).toEqual([
       { cardId: 62, quantity: 3 },
@@ -447,11 +464,9 @@ describe("deck validation and snapshots", () => {
     expect(runner.publicMetadata).not.toHaveProperty("cards");
     expect(corp.publicMetadata).not.toHaveProperty("cards");
     expect(buildEngineDeck(runner).id).toBe("demo_runner_008_snapshot_v0_8");
-    expect(
-      buildEngineDeck(corp).cards.some(
-        (entry) => entry.id === 617,
-      ),
-    ).toBe(true);
+    expect(buildEngineDeck(corp).cards.some((entry) => entry.id === 617)).toBe(
+      true,
+    );
   });
 
   it("validates V1.2.3 O:NR human-playable snapshots through the runtime release gate", () => {
@@ -479,13 +494,7 @@ describe("deck validation and snapshots", () => {
     expect(computeDeckHash(corp)).toBe("fnv1a:38f53ef0");
     expect(corp.validation.agendaPoints).toBe(7);
     expect(runner.cards.map((entry) => entry.cardId)).toEqual([
-      233,
-      251,
-      278,
-      286,
-      293,
-      297,
-      313,
+      233, 251, 278, 286, 293, 297, 313,
     ]);
     for (const entry of [...runner.cards, ...corp.cards]) {
       const card = runtimeCardsById[entry.cardId];
@@ -596,11 +605,7 @@ describe("deck validation and snapshots", () => {
         formatProfileId: profileProteus.profileId,
         formatProfileVersion: profileProteus.version!,
         cards: Object.values(runtimeCardsById)
-          .filter(
-            (card) =>
-              card.setId === "proteus" &&
-              card.side === "runner",
-          )
+          .filter((card) => card.setId === "proteus" && card.side === "runner")
           .slice(0, 45)
           .map((card) => ({ cardId: card.catalogCardId, quantity: 1 })),
         createdAt: "2026-05-25T00:00:00.000Z",
@@ -643,12 +648,8 @@ describe("deck validation and snapshots", () => {
       "onr_classic",
       "onr_proteus",
     ]);
-    expect(profileClassic.allowedIdentityCards.runner).toEqual([
-      587,
-    ]);
-    expect(profileClassicProteus.allowedIdentityCards.corp).toEqual([
-      3,
-    ]);
+    expect(profileClassic.allowedIdentityCards.runner).toEqual([587]);
+    expect(profileClassicProteus.allowedIdentityCards.corp).toEqual([3]);
     expect(profileClassic.minimumDeckCards).toEqual({ runner: 45, corp: 45 });
     expect(profileClassic.ai?.requireAiSupportedForAiDecks).toBe(true);
   });
@@ -830,10 +831,14 @@ describe("deck validation and snapshots", () => {
     expect(corp.cards.reduce((sum, entry) => sum + entry.quantity, 0)).toBe(45);
     expect(corp.validation.agendaPoints).toBeGreaterThanOrEqual(7);
     expect(
-      runner.cards.every((entry) => runtimeCardsById[entry.cardId]?.setId === "classic"),
+      runner.cards.every(
+        (entry) => runtimeCardsById[entry.cardId]?.setId === "classic",
+      ),
     ).toBe(true);
     expect(
-      corp.cards.every((entry) => runtimeCardsById[entry.cardId]?.setId === "classic"),
+      corp.cards.every(
+        (entry) => runtimeCardsById[entry.cardId]?.setId === "classic",
+      ),
     ).toBe(true);
     expect(
       runner.cards.every(
@@ -918,8 +923,8 @@ describe("deck validation and snapshots", () => {
         "netgrid_private_local_classic_playtest_v1",
       );
       expect(
-        entry.deck.cards.every((card) =>
-          runtimeCardsById[card.cardId]?.setId === "classic",
+        entry.deck.cards.every(
+          (card) => runtimeCardsById[card.cardId]?.setId === "classic",
         ),
       ).toBe(true);
     }
@@ -1147,10 +1152,7 @@ describe("deck validation and snapshots", () => {
     const oldOnrDeck: EditableDeck = {
       ...runnerDeck,
       deckId: "local_onr_runner_v105k_blocked_old_card",
-      cards: [
-        ...runnerDeck.cards,
-        { cardId: 920, quantity: 1 },
-      ],
+      cards: [...runnerDeck.cards, { cardId: 920, quantity: 1 }],
     };
     const baseBlockedCard = contextV105K.cardsById[232];
     expect(baseBlockedCard).toBeDefined();

@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 115,
-    "stateHash": "fnv1a:c8078d96",
+    "stateHash": "fnv1a:4bd2ff3d",
     "testOnlyGameState": {
       "matchId": "match_b34e724e4cfc0362",
       "baseline": {
@@ -3465,7 +3465,9 @@
       },
       "turnSerial": 15,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -7752,5 +7754,6 @@
         "deck_strategy_open_code_gate_coverage"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:c8078d96"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

@@ -92,7 +92,7 @@
   },
   "engine": {
     "stateVersion": 113,
-    "stateHash": "fnv1a:4c52b0d2",
+    "stateHash": "fnv1a:7d35da35",
     "testOnlyGameState": {
       "matchId": "match_e2f2f6f433debe00",
       "baseline": {
@@ -2353,7 +2353,9 @@
         }
       },
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -6282,5 +6284,6 @@
         "corp_non_strategic_residual_capacity_use"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:4c52b0d2"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

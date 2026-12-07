@@ -9898,7 +9898,9 @@
             "cardId": "c7v"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -12447,7 +12449,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 308,
-      "sideSafePlanningFingerprint": "fnv1a:7e86ecf1"
+      "sideSafePlanningFingerprint": "fnv1a:69066968"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

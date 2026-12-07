@@ -1,0 +1,287 @@
+import { getPlayerView } from "@netgrid/engine";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import type { PublicGameEvent } from "@netgrid/shared";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import * as cycles from "../../../../tests/maintenance-window/cycles-for-lease/fixture";
+import {
+  chronicleEventProjectionPlan,
+  formatChronicleEffectItems,
+  formatChronicleEvent,
+  type ChronicleTranslate,
+} from "../../app/chronicle";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
+import { ChroniclePanel } from "./ChroniclePanel";
+import { compactTurnStartIncomeEntries } from "./turn-start-income";
+
+const messages = { de, en, fr };
+
+it.each(["de", "en", "fr"] as const)(
+  "renders actual independent income as one collapsed group with all individual sources in %s",
+  (locale) => {
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    for (const blocked of [false, true]) {
+      const f = cycles.fixture([cycles.CARD, cycles.CARD, cycles.CARD]);
+      let state = cycles.runnerTurn(f.state);
+      if (blocked) state = cycles.run(state, f.servers[0]!);
+      const before = state;
+      state = cycles.endRunnerTurn(state);
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.corp.credits).toBe(before.corp.credits + (blocked ? 4 : 6));
+      state = cycles.apply(
+        state,
+        cycles.offer(
+          state,
+          "corp",
+          (action) => action.type === "mandatory_draw",
+        ),
+      );
+      for (const side of ["corp", "runner"] as const) {
+        const events = getPlayerView(state, side).publicEvents.slice(-2);
+        const effects = formatChronicleEffectItems(
+          events[0]!,
+          side,
+          presentations,
+          translate,
+        ).filter((item) => item.cardDefinitionId === cycles.CARD);
+        expect(effects).toHaveLength(blocked ? 2 : 3);
+        for (const detailMode of ["simple", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(
+            html.match(/<details class="chronicleIncomeDetails">/g),
+          ).toHaveLength(1);
+          expect(html).not.toMatch(/<details[^>]*\bopen(?:[ =>])/u);
+          const [summary, details] = html.split(
+            '<details class="chronicleIncomeDetails">',
+          );
+          expect(summary).toContain(`data-credit-amount="${blocked ? 4 : 6}"`);
+          expect(
+            accessibleCreditMarkup(summary!).replace(/<[^>]*>/g, ""),
+          ).toContain(
+            translate("details.turnStartIncomeSummary", {
+              source: presentations[cycles.CARD]!.title,
+              count: blocked ? 2 : 3,
+              amount: blocked ? 4 : 6,
+            }),
+          );
+          for (const item of effects)
+            expect(
+              accessibleCreditMarkup(details!).replace(/<[^>]*>/g, ""),
+            ).toContain(item.title);
+          expect(details!.match(/data-credit-amount="2"/g)).toHaveLength(
+            blocked ? 2 : 3,
+          );
+          expect(html).not.toMatch(
+            /wählt den nächsten|chooses the next|choisit le prochain/u,
+          );
+          expect(
+            accessibleCreditMarkup(summary!).replace(/<[^>]*>/g, ""),
+          ).toContain(
+            formatChronicleEvent(events[1]!, side, {
+              translate,
+              turnSide: "corp",
+              omitTurnActorPrefix: true,
+            }).title,
+          );
+        }
+      }
+    }
+  },
+);
+
+it("keeps only the currently open ordering and retains every result when it is superseded", () => {
+  const f = cycles.fixture([cycles.CARD, cycles.CARD, 637]);
+  const opening = cycles.endRunnerTurn(cycles.runnerTurn(f.state));
+  const partial = cycles.choose(opening, "source_" + f.sources[0]);
+  const complete = cycles.choose(partial, "source_" + f.sources[2]);
+  for (const side of ["corp", "runner"] as const) {
+    const events = getPlayerView(complete, side).publicEvents.slice(-3);
+    const unchanged = structuredClone(events);
+    const partialPlan = chronicleEventProjectionPlan(events.slice(0, 2));
+    expect(
+      partialPlan.eventOverridesById[events[0]!.eventId]?.publicPayload
+        .turnStartOrderOpened,
+    ).toBeUndefined();
+    expect(partialPlan.eventOverridesById[events[1]!.eventId]).toBeUndefined();
+    const completePlan = chronicleEventProjectionPlan(events);
+    expect(
+      completePlan.eventOverridesById[events[1]!.eventId]?.publicPayload
+        .turnStartOrderOpened,
+    ).toBeUndefined();
+    expect(
+      completePlan.eventOverridesById[events[1]!.eventId]!.publicPayload
+        .resolvedEffects,
+    ).toEqual(events[1]!.publicPayload.resolvedEffects);
+    const wrongBinding = {
+      ...events[1]!,
+      publicPayload: {
+        ...events[1]!.publicPayload,
+        turnStartOrderResolved: {
+          side: "corp" as const,
+          stateVersion: opening.stateVersion + 100,
+        },
+      },
+    };
+    expect(
+      chronicleEventProjectionPlan([events[0]!, wrongBinding])
+        .eventOverridesById[events[0]!.eventId],
+    ).toBeUndefined();
+    expect(events).toEqual(unchanged);
+  }
+});
+
+it("does not combine income across a payment, an event gap, another source, private income or a new turn", () => {
+  const translate = createTranslator({
+    locale: "de",
+    messages: de,
+    namespace: "Chronicle",
+  }) as unknown as ChronicleTranslate;
+  const event = (
+    id: number,
+    patch: Partial<PublicGameEvent> = {},
+  ): PublicGameEvent => ({
+    eventId: id,
+    type: "resolve_choice",
+    stateVersionBefore: id - 1,
+    stateVersionAfter: id,
+    stateHashAfter: "test",
+    turnSerial: 3,
+    publicPayload: {
+      actor: "corp",
+      actionType: "resolve_choice",
+      turnStartOrderResolved: { side: "corp", stateVersion: id - 1 },
+      resolvedEffects: [
+        {
+          effectId: 0,
+          kind: "gain_credits",
+          side: "corp",
+          visibility: "public",
+          amount: 2,
+          reason: "start_of_turn",
+          sourceDefinitionId: cycles.CARD,
+          sourceCardInstanceId: `source_${id}`,
+        },
+      ],
+    },
+    ...patch,
+  });
+  const entry = (event: PublicGameEvent) => ({
+    event,
+    item: formatChronicleEffectItems(
+      event,
+      "corp",
+      {
+        [cycles.CARD]: { title: "Rechenzeit" },
+        637: { title: "Andere Quelle" },
+      },
+      translate,
+    )[0]!,
+    groupKind: "corp",
+    turnGroupLabel: "Zug 3 - Korp",
+  });
+  const first = entry(event(1));
+  const next = entry(event(2));
+  expect(
+    compactTurnStartIncomeEntries([first, next], translate)[0]!.incomeDetails,
+  ).toHaveLength(2);
+  const payment = {
+    ...next,
+    event: {
+      ...next.event,
+      publicPayload: {
+        actor: "corp" as const,
+        actionType: "repair_card",
+        paidCredits: 2,
+      },
+    },
+    item: { ...next.item, id: "payment", title: "2 Credits bezahlt" },
+  };
+  expect(
+    compactTurnStartIncomeEntries([first, payment, next], translate),
+  ).toHaveLength(3);
+  const withoutOrderingResolution = { ...event(2).publicPayload };
+  delete withoutOrderingResolution.turnStartOrderResolved;
+  for (const changed of [
+    entry(event(4)),
+    entry(event(2, { turnSerial: 4 })),
+    entry(
+      event(2, {
+        publicPayload: withoutOrderingResolution,
+      }),
+    ),
+    entry(
+      event(2, {
+        publicPayload: {
+          ...event(2).publicPayload,
+          resolvedEffects: [
+            {
+              ...event(2).publicPayload.resolvedEffects![0]!,
+              sourceDefinitionId: 637,
+            },
+          ],
+        },
+      }),
+    ),
+    entry(
+      event(2, {
+        publicPayload: {
+          ...event(2).publicPayload,
+          resolvedEffects: [
+            {
+              ...event(2).publicPayload.resolvedEffects![0]!,
+              visibility: "private_to_side",
+            },
+          ],
+        },
+      }),
+    ),
+    entry(
+      event(2, {
+        publicPayload: {
+          ...event(2).publicPayload,
+          resolvedEffects: [
+            { ...event(2).publicPayload.resolvedEffects![0]!, amount: 0 },
+          ],
+        },
+      }),
+    ),
+  ])
+    expect(
+      compactTurnStartIncomeEntries([first, changed], translate),
+    ).toHaveLength(2);
+});

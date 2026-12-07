@@ -1,15 +1,13 @@
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
 import type { ActiveRunnerRunRoot } from "../../plans/runner-run-origin-contract";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
-import {
-  exactCurrentChoiceAction,
-  unresolvedChoiceFailure,
-} from "../../runtime/plan-bound-choice-contract";
+import { unresolvedChoiceFailure } from "../../runtime/plan-bound-choice-contract";
+
+import { runnerPreventionChoiceFacts } from "./prevention-choice-facts";
+import { selectRunnerPreventionOption } from "./prevention-choice-assessment";
 
 import {
   isPaidTrashPreventionChoice,
@@ -30,146 +28,31 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
     ].includes(c.source)
   )
     return false;
-  return (input.playerView.own.rig ?? []).some((card) => {
-    if (!card.known || !card.definitionId) return false;
-    const e = planningCardByDefinitionId(card.definitionId)?.engine;
-    return (
-      (e?.damagePreventionSources?.some(
-        (s) =>
-          s.additionalCost?.kind === "enter_maintenance" &&
-          (s.activeOnlyDuring !== "own_run" ||
-            (!!input.playerView.run &&
-              input.playerView.activeSide === "runner")),
-      ) ||
-        e?.tagPreventionSources?.some((s) => s.onAvoid !== undefined)) &&
-      c.options.some((o) =>
-        o.id.includes(
-          `_${card.instanceId.replace(/[^a-zA-Z0-9_.-]+/g, "_").slice(0, 80)}_`,
-        ),
-      )
-    );
-  });
+  if (
+    (!input.playerView.run || input.playerView.activeSide !== "runner") &&
+    !c.options.some(
+      (option) => option.metadata?.maintenanceSourceCardId !== undefined,
+    )
+  )
+    return false;
+  return c.options.some(
+    (o) =>
+      o.runnerPreventionQuote !== undefined ||
+      ["prevent_damage", "prevent_tag", "receive_tag"].includes(
+        o.metadata?.optionKind ?? "",
+      ),
+  );
 }
 function facts(input: AiDecisionInput) {
-  const trash = paidTrashPreventionFacts(input);
-  if (trash) return trash;
-  const choice = input.playerView.pendingChoice!;
-  const action = exactCurrentChoiceAction(input, choice);
-  if (!isMaintenancePreventionChoice(input)) return;
-  if (!action)
-    throw new PlanResolutionFailure("window_origin_missing", {
-      side: input.side,
-      stateVersion: input.playerView.stateVersion,
-      timingPoint: input.playerView.timingPoint,
-      owner: "window_resolution",
-      legalActionTypes: input.legalActions.map((a) => a.type),
-      unresolvedActionIds: input.legalActions
-        .filter((a) => a.type === "resolve_choice")
-        .map((a) => a.actionId),
-      removalCondition:
-        "Restore the exact current prevention Choice and Engine action requirement before binding its owning plan.",
-    });
-  const fail = () => {
-    throw unresolvedChoiceFailure(
-      input,
-      action,
-      "Bind current paid prevention to the exact operational source, canonical mode, amount and complete state cost before choosing its owning route.",
-    );
-  };
-  if (
-    choice.kind !== "select_option" ||
-    choice.minSelections !== 1 ||
-    choice.maxSelections !== 1
-  )
-    return fail();
-  const options = choice.options
-    .filter(
-      (o) =>
-        o.selectable !== false &&
-        o.metadata?.preventionSourceIndex !== undefined,
-    )
-    .map((option) => {
-      const m = option.metadata!,
-        card = input.playerView.own.rig?.find(
-          (c) => c.instanceId === m.sourceCardInstanceId,
-        ),
-        index = m.preventionSourceIndex!;
-      if (
-        !card?.known ||
-        !card.definitionId ||
-        card.owner !== "runner" ||
-        card.controller !== "runner" ||
-        card.rezzed !== true ||
-        card.maintenance ||
-        !Number.isSafeInteger(index) ||
-        index < 0 ||
-        !Number.isSafeInteger(m.amount) ||
-        m.amount! <= 0 ||
-        !Number.isSafeInteger(m.creditCost) ||
-        m.creditCost! < 0 ||
-        m.creditCost! > input.playerView.own.credits
-      )
-        return fail();
-      const engine = planningCardByDefinitionId(card.definitionId)!.engine;
-      if (choice.source.endsWith(".prevent")) {
-        const source = engine.damagePreventionSources?.[index];
-        if (
-          !source ||
-          source.cost.kind !== "credit" ||
-          (source.activeOnlyDuring === "own_run" &&
-            (!input.playerView.run ||
-              input.playerView.activeSide !== "runner")) ||
-          source.cost.amount !== m.creditCost ||
-          source.amount === "all" ||
-          m.amount! > source.amount ||
-          (source.additionalCost
-            ? m.maintenanceSourceCardId !== card.instanceId ||
-              source.additionalCost.amount !== 1
-            : m.maintenanceSourceCardId !== undefined) ||
-          m.tagAvoidanceDrawAmount !== undefined
-        )
-          return fail();
-        return {
-          option,
-          card,
-          index,
-          credits: m.creditCost!,
-          amount: m.amount!,
-          entersMaintenance: !!source.additionalCost,
-          drawAmount: 0,
-          targetValue: 0,
-          poolCreditCost: m.creditCost!,
-        };
-      }
-      const source = engine.tagPreventionSources?.[index];
-      if (
-        !source?.onAvoid ||
-        source.activeOnlyDuring !== "own_run" ||
-        source.cost.kind !== "trash_source" ||
-        m.creditCost !== 0 ||
-        m.amount !== 1 ||
-        m.maintenanceSourceCardId !== undefined ||
-        m.tagAvoidanceDrawAmount !== source.onAvoid.amount
-      )
-        return fail();
-      return {
-        option,
-        card,
-        index,
-        credits: 0,
-        amount: 1,
-        entersMaintenance: false,
-        drawAmount: source.onAvoid.amount,
-        targetValue: 0,
-        poolCreditCost: 0,
-      };
-    });
-  if (!options.length) return fail();
-  return { action, choice, options };
+  return paidTrashPreventionFacts(input) ?? runnerPreventionChoiceFacts(input);
 }
 export function currentMaintenancePreventionSelection(input: AiDecisionInput) {
   if (!isMaintenancePreventionChoice(input)) return;
-  const q = facts(input)!;
+  if (!isPaidTrashPreventionChoice(input)) {
+    const q = runnerPreventionChoiceFacts(input);
+    return { ...q, selected: selectRunnerPreventionOption(input, q.options) };
+  }
+  const q = paidTrashPreventionFacts(input)!;
   const selected = q.options
     .slice()
     .sort(
@@ -182,6 +65,28 @@ export function currentMaintenancePreventionSelection(input: AiDecisionInput) {
         a.option.id.localeCompare(b.option.id),
     )[0]!;
   return { ...q, selected };
+}
+/** Price transfer for the already bound invocation; no policy rerun. */
+export function boundMaintenancePreventionOption(
+  input: AiDecisionInput,
+  action: LegalAction,
+  optionIds: readonly string[] | undefined,
+) {
+  if (
+    !isMaintenancePreventionChoice(input) ||
+    !optionIds ||
+    optionIds.length !== 1
+  )
+    return;
+  const q = facts(input);
+  const selected = q?.options.find((o) => o.option.id === optionIds[0]);
+  if (!selected || q!.action.actionId !== action.actionId)
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Price only the exact prevention option bound by the current Run invocation.",
+    );
+  return selected;
 }
 export function maintenancePreventionRunWindow(
   input: AiDecisionInput,
@@ -234,8 +139,8 @@ export function maintenancePreventionRunWindow(
       choiceId: q.choice.choiceId,
       stateVersion: input.playerView.stateVersion,
       optionId: selected.option.id,
-      sourceId: selected.card.instanceId,
-      sourceIndex: selected.index,
+      ...(selected.card ? { sourceId: selected.card.instanceId } : {}),
+      ...(selected.index !== undefined ? { sourceIndex: selected.index } : {}),
       creditCost: selected.credits,
       poolCreditCost: selected.poolCreditCost,
       entersMaintenance: selected.entersMaintenance,
@@ -326,7 +231,7 @@ export function selectedMaintenancePreventionOption(
     !q.options.some(
       (o) =>
         o.option.id === binding.optionId &&
-        o.card.instanceId === binding.sourceId &&
+        o.card?.instanceId === binding.sourceId &&
         o.index === binding.sourceIndex &&
         o.credits === binding.creditCost &&
         o.poolCreditCost === binding.poolCreditCost &&

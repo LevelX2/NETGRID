@@ -83,12 +83,7 @@ describe("buildRunnerRemoteTrashAccessContext", () => {
   });
 
   it("recognizes an installed central-root Crybaby as a paid ambush", () => {
-    const crybaby = visibleCorpCard(
-      "crybaby-root",
-      566,
-      "upgrade",
-      2,
-    );
+    const crybaby = visibleCorpCard("crybaby-root", 566, "upgrade", 2);
     const trash = accessAction("trash-crybaby", "trash_accessed_card");
     trash.costs = [{ credits: 2 }];
     const decline = accessAction("decline-crybaby", "decline_trash");
@@ -124,6 +119,8 @@ function runnerAccessInput(params: {
   serverRoot?: VisibleCard[];
 }): AiDecisionInput {
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     side: "runner",
     stateVersion: 1,
     activeSide: "runner",

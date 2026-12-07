@@ -9327,7 +9327,9 @@
               "0"
             ]
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -11629,7 +11631,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 266,
-        "sideSafePlanningFingerprint": "fnv1a:769ab895"
+        "sideSafePlanningFingerprint": "fnv1a:ec4acfe2"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_rd_express_v2_2.0.0",

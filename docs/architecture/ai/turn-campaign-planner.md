@@ -1398,6 +1398,17 @@ Eine Agenda-Kampagne wird mindestens gebunden an:
 - Credits, Klicks, Advancement- und Schutzbedarf;
 - erwartetes nächstes Scorefenster.
 
+Die Bindung an eine konkrete Agenda und ein bereits erzeugtes Fort bleibt
+auch während eines unterbrochenen HQ-Aufenthalts erhalten. Rediscovery verwendet
+dieselbe Identität; die aktuelle Zulassung und Finanzierung werden neu geprüft.
+Bei konkurrierenden Entwürfen belegt ausschließlich die exakte bestehende
+Score-/Defense-Ausführungsbindung den zuständigen Parent. Nach Installation
+beendet die Kampagnen-Reconciliation die übrigen Entwürfe derselben Agenda
+mit `campaign_agenda_installed_by_another_score_plan`. Ohne eindeutige Bindung
+bleibt ein Identitätskonflikt ein strukturierter Fehler. Die API-Checkpoints in
+`corp/score/score-campaign-identity.replay.test.ts` prüfen Unterbrechung,
+Installation, erste Entwicklung, Neustart und den ungebundenen Gegenfall.
+
 ### 5.2 Meilensteine
 
 ```text

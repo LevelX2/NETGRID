@@ -40,7 +40,9 @@ describe("known central access payoff HQ knownness", () => {
         servers: [{ id: "hq", label: "HQ", ice: [], root: [root] }],
       });
 
-      expect(knownCentralAccessCreditAlternativeFacts(input, "hq")).toMatchObject({
+      expect(
+        knownCentralAccessCreditAlternativeFacts(input, "hq"),
+      ).toMatchObject({
         hasKnownAccessPayoff,
       });
     },
@@ -123,12 +125,7 @@ describe("known central access payoff HQ knownness", () => {
       "hq",
       beliefWithHqMemory({
         handCount: 5,
-        knownDefinitions: [
-          442,
-          449,
-          493,
-          596,
-        ],
+        knownDefinitions: [442, 449, 493, 596],
         unknownRestCount: 1,
       }),
     );
@@ -154,12 +151,7 @@ describe("known central access payoff HQ knownness", () => {
     const input = aiInput({ handCount: 5 });
     const belief = beliefWithHqMemory({
       handCount: 5,
-      knownDefinitions: [
-        442,
-        449,
-        493,
-        596,
-      ],
+      knownDefinitions: [442, 449, 493, 596],
       unknownRestCount: 1,
     });
 
@@ -207,12 +199,7 @@ describe("known central access payoff HQ knownness", () => {
     });
     const belief = beliefWithHqMemory({
       handCount: 5,
-      knownDefinitions: [
-        442,
-        449,
-        493,
-        596,
-      ],
+      knownDefinitions: [442, 449, 493, 596],
       unknownRestCount: 1,
     });
 
@@ -329,11 +316,7 @@ describe("known central access payoff HQ knownness", () => {
       hiddenZoneAction: "p3_33_private_look",
       privateLookZone: "hq",
       privateLookCount: 3,
-      knownHqDefinitionIds: [
-        120,
-        509,
-        552,
-      ],
+      knownHqDefinitionIds: [120, 509, 552],
     });
     const trashLesley = publicEvent(
       "evt_trash_lesley",
@@ -401,10 +384,7 @@ describe("known central access payoff HQ knownness", () => {
       "hq",
       beliefWithHqMemory({
         handCount: 2,
-        knownDefinitions: [
-          493,
-          542,
-        ],
+        knownDefinitions: [493, 542],
         unknownRestCount: 0,
       }),
     );
@@ -447,10 +427,7 @@ describe("known central access payoff HQ knownness", () => {
       "hq",
       beliefWithHqMemory({
         handCount: 2,
-        knownDefinitions: [
-          493,
-          542,
-        ],
+        knownDefinitions: [493, 542],
         unknownRestCount: 0,
       }),
     );
@@ -494,10 +471,7 @@ describe("known central access payoff HQ knownness", () => {
       "hq",
       beliefWithHqMemory({
         handCount: 2,
-        knownDefinitions: [
-          493,
-          542,
-        ],
+        knownDefinitions: [493, 542],
         unknownRestCount: 0,
       }),
     );
@@ -506,9 +480,7 @@ describe("known central access payoff HQ knownness", () => {
       payoff: "trash_affordable",
       knownNoCurrentPayoff: false,
     });
-    expect(payoff.evidence).toContain(
-      "hq_known_trash_definition:542",
-    );
+    expect(payoff.evidence).toContain("hq_known_trash_definition:542");
   });
 
   it("suppresses a repeated R&D run after the Runner declined the known top trash", () => {
@@ -587,7 +559,9 @@ describe("known central access payoff HQ knownness", () => {
       ],
       legalActions: [runAction("run-rd", "rd")],
     });
-    expect(evaluateKnownCentralAccessPayoff(input, "rd").payoff).toBe("trash_affordable");
+    expect(evaluateKnownCentralAccessPayoff(input, "rd").payoff).toBe(
+      "trash_affordable",
+    );
   });
 
   it("suppresses a repeated R&D run when trashing the known top would drain the reserve", () => {
@@ -637,9 +611,7 @@ describe("known central access payoff HQ knownness", () => {
   it("suppresses an R&D multiaccess plan when every known accessible card has no payoff", () => {
     const input = aiInput({
       handCount: 1,
-      rig: [
-        visibleInstalledRunnerCard(351, "hardware"),
-      ],
+      rig: [visibleInstalledRunnerCard(351, "hardware")],
       servers: [
         { id: "hq", label: "HQ", ice: [], root: [] },
         { id: "rd", label: "R&D", ice: [], root: [] },
@@ -656,10 +628,7 @@ describe("known central access payoff HQ knownness", () => {
         freshness: "stale_known_same_top",
         knownTopDefinitionId: 596,
         knownTopIsAgenda: false,
-        knownSequenceDefinitionIds: [
-          596,
-          589,
-        ],
+        knownSequenceDefinitionIds: [596, 589],
         freshenedByRunnerAccess: false,
         invalidationReasons: [],
       }),
@@ -688,13 +657,7 @@ describe("known central access payoff HQ knownness", () => {
   });
 
   it("suppresses the match-like repeat run from reconstructed multiaccess memory", () => {
-    const accessedDefinitions = [
-      596,
-      588,
-      90,
-      599,
-      507,
-    ];
+    const accessedDefinitions = [596, 588, 90, 599, 507];
     const publicEvents: PublicGameEvent[] = [];
     let stateVersion = 0;
     for (const [
@@ -740,9 +703,7 @@ describe("known central access payoff HQ knownness", () => {
     const input = aiInput({
       handCount: 1,
       publicEvents,
-      rig: [
-        visibleInstalledRunnerCard(351, "hardware"),
-      ],
+      rig: [visibleInstalledRunnerCard(351, "hardware")],
       servers: [
         { id: "hq", label: "HQ", ice: [], root: [] },
         { id: "rd", label: "R&D", ice: [], root: [] },
@@ -774,14 +735,7 @@ describe("known central access payoff HQ knownness", () => {
       const input = aiInput({
         handCount: 1,
         credits: 10,
-        rig: multiaccess
-          ? [
-              visibleInstalledRunnerCard(
-                351,
-                "hardware",
-              ),
-            ]
-          : [],
+        rig: multiaccess ? [visibleInstalledRunnerCard(351, "hardware")] : [],
         servers: [{ id: "rd", label: "R&D", ice: [], root: [] }],
         legalActions: [runAction("run-rd", "rd")],
       });
@@ -792,13 +746,9 @@ describe("known central access payoff HQ knownness", () => {
           lastKnownAccessEventId: 2,
           knownToRunner: true,
           freshness: "stale_known_same_top",
-          knownTopDefinitionId: multiaccess
-            ? 596
-            : target,
+          knownTopDefinitionId: multiaccess ? 596 : target,
           knownTopIsAgenda: false,
-          knownSequenceDefinitionIds: multiaccess
-            ? [596, target]
-            : [target],
+          knownSequenceDefinitionIds: multiaccess ? [596, target] : [target],
           freshenedByRunnerAccess: false,
           invalidationReasons: [],
         }),
@@ -816,9 +766,7 @@ describe("known central access payoff HQ knownness", () => {
   it("keeps R&D multiaccess pressure when the known accessible sequence contains an agenda", () => {
     const input = aiInput({
       handCount: 1,
-      rig: [
-        visibleInstalledRunnerCard(351, "hardware"),
-      ],
+      rig: [visibleInstalledRunnerCard(351, "hardware")],
       servers: [
         { id: "hq", label: "HQ", ice: [], root: [] },
         { id: "rd", label: "R&D", ice: [], root: [] },
@@ -835,10 +783,7 @@ describe("known central access payoff HQ knownness", () => {
         freshness: "stale_known_same_top",
         knownTopDefinitionId: 596,
         knownTopIsAgenda: false,
-        knownSequenceDefinitionIds: [
-          596,
-          588,
-        ],
+        knownSequenceDefinitionIds: [596, 588],
         freshenedByRunnerAccess: false,
         invalidationReasons: [],
       }),
@@ -864,12 +809,7 @@ describe("known central access payoff HQ knownness", () => {
   it("does not treat R&D information tools as installed R&D multiaccess", () => {
     const input = aiInput({
       handCount: 1,
-      rig: [
-        visibleInstalledRunnerCard(
-          236,
-          "program",
-        ),
-      ],
+      rig: [visibleInstalledRunnerCard(236, "program")],
       servers: [
         { id: "hq", label: "HQ", ice: [], root: [] },
         { id: "rd", label: "R&D", ice: [], root: [] },
@@ -886,10 +826,7 @@ describe("known central access payoff HQ knownness", () => {
         freshness: "stale_known_same_top",
         knownTopDefinitionId: 596,
         knownTopIsAgenda: false,
-        knownSequenceDefinitionIds: [
-          596,
-          588,
-        ],
+        knownSequenceDefinitionIds: [596, 588],
         freshenedByRunnerAccess: false,
         invalidationReasons: [],
       }),
@@ -952,6 +889,8 @@ function aiInput(params: {
 }): AiDecisionInput {
   const legalActions = params.legalActions ?? [runAction("run-hq", "hq")];
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     side: "runner",
     activeSide: "runner",
@@ -1163,7 +1102,12 @@ describe("known Archives access payoff", () => {
 
   it.each([
     { total: 0, revealed: [], payoff: "known_low_value", knownEmpty: true },
-    { total: 1, revealed: [operation], payoff: "known_low_value", knownEmpty: true },
+    {
+      total: 1,
+      revealed: [operation],
+      payoff: "known_low_value",
+      knownEmpty: true,
+    },
     { total: 2, revealed: [operation], payoff: "unknown", knownEmpty: false },
     { total: 2, revealed: [agenda], payoff: "agenda", knownEmpty: false },
   ])(

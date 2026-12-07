@@ -641,7 +641,9 @@
         }
       ],
       "winner": null,
-      "agendaPointsToWin": 7
+      "agendaPointsToWin": 7,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1093,7 +1095,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 7,
-      "sideSafePlanningFingerprint": "fnv1a:cf4b6152"
+      "sideSafePlanningFingerprint": "fnv1a:06a31ab1"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_breaker_lab_2026_05_25_1.1.0:simulation",

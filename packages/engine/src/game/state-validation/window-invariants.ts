@@ -21,6 +21,29 @@ export function validatePendingDrawAndPayment(
   errors: string[],
   state: GameState,
 ): void {
+  for (const frame of state.tagAvoidanceDrawFrames ?? []) {
+    const progress = frame.drawing;
+    if (
+      !progress ||
+      !Number.isSafeInteger(progress.drawnCount) ||
+      progress.drawnCount < 0 ||
+      (progress.drawSequenceId !== undefined &&
+        (!Number.isSafeInteger(progress.drawSequenceId) ||
+          progress.drawSequenceId < 1))
+    ) {
+      errors.push(
+        "Tag-avoidance draw progress requires exact nonnegative counts and a valid sequence binding.",
+      );
+      continue;
+    }
+    const sequence = state.runnerDrawSequence;
+    if (
+      sequence &&
+      progress.drawSequenceId === sequence.sequenceId &&
+      progress.drawnCount !== sequence.drawnCardIds.length
+    )
+      errors.push("Tag-avoidance draw progress must match its bound sequence.");
+  }
   const cardDraw = state.pendingCardEffectDrawContinuation;
   if (cardDraw) {
     const source = state.cardInstances[cardDraw.sourceCardId];
@@ -397,6 +420,11 @@ export function validateChoiceContinuations(
   const onPlayDamage = state.pendingOnPlayDamageContinuation;
   if (onPlayDamage) {
     if (
+      !onPlayDamage.originAction ||
+      onPlayDamage.originAction.source !== onPlayDamage.sourceCardId ||
+      !["play_operation", "play_event"].includes(
+        onPlayDamage.originAction.type,
+      ) ||
       state.cardInstances[onPlayDamage.sourceCardId]?.definitionId !==
         onPlayDamage.sourceDefinitionId ||
       !Number.isSafeInteger(onPlayDamage.damageEffectIndex) ||

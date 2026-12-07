@@ -21,6 +21,8 @@ const ICE_ID = "ice" as CardInstanceId;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 4,
     activeSide: "runner",
     phase: "run",
@@ -409,9 +411,14 @@ describe("runner-breaker-action-execution", () => {
 
   it("preserves a paid multi-break suspension", () => {
     const calls: string[] = [];
-    const action = legalAction("break_subroutine", {
-      breakerId: BREAKER_ID,
-      }, 1, [0, 1]);
+    const action = legalAction(
+      "break_subroutine",
+      {
+        breakerId: BREAKER_ID,
+      },
+      1,
+      [0, 1],
+    );
 
     handleRunnerBreakerActionExecution(
       hostFor(state(), calls, {
@@ -576,9 +583,14 @@ describe("runner-breaker-action-execution", () => {
             }) as unknown as RuntimeIcebreakerAbility,
         },
       }),
-      legalAction("break_subroutine", {
-        breakerId: BREAKER_ID,
-      }, 1, [0, 1]),
+      legalAction(
+        "break_subroutine",
+        {
+          breakerId: BREAKER_ID,
+        },
+        1,
+        [0, 1],
+      ),
     );
 
     expect(multiCalls).toEqual(["multiBreak", "snowball"]);

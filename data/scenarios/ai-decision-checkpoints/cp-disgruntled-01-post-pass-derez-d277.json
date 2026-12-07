@@ -140,7 +140,7 @@
   },
   "engine": {
     "stateVersion": 277,
-    "stateHash": "fnv1a:f80be13c",
+    "stateHash": "fnv1a:aa4e9865",
     "testOnlyGameState": {
       "matchId": "selfplay:neon-escrow-counterbank-rent-02",
       "baseline": {
@@ -21292,7 +21292,9 @@
         "fullyBrokenPassedIcePendingId": "c2rx",
         "fullyBrokenPassedIceTrashPendingId": "c2rx",
         "lastPassedIceId": "c2rx"
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -30164,5 +30166,6 @@
         "convert_active_run_window"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:f80be13c"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

@@ -719,7 +719,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 8
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1244,7 +1246,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 8,
-      "sideSafePlanningFingerprint": "fnv1a:d321ced0"
+      "sideSafePlanningFingerprint": "fnv1a:49e10503"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_mit_ansage_der_perfekte_coup_2026_07_09_1.0.0",

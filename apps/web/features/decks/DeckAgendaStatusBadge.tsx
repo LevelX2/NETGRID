@@ -15,12 +15,15 @@ export function DeckAgendaStatusBadge({
   const t = useTranslations("Decks.agendaStatus");
   if (!status) return null;
   const complete = status.missingAgendaPoints === 0;
-  const loading = status.agendaPoints === null;
-  const missingLabel = loading
-    ? t("loading")
-    : complete
-      ? t("complete")
-      : t("missing", { count: status.missingAgendaPoints ?? 0 });
+  const unknownRule = status.minimumAgendaPoints === null;
+  const loading = status.agendaPoints === null || unknownRule;
+  const missingLabel = unknownRule
+    ? t("unknownRule")
+    : loading
+      ? t("loading")
+      : complete
+        ? t("complete")
+        : t("missing", { count: status.missingAgendaPoints ?? 0 });
   return (
     <p
       className={`deckAgendaStatus ${loading ? "loading" : complete ? "complete" : "missing"}`}
@@ -28,12 +31,14 @@ export function DeckAgendaStatusBadge({
     >
       <AgendaIcon size={14} />
       <span>
-        {loading
-          ? t("minimum", { minimum: status.minimumAgendaPoints })
-          : t("points", {
-              points: status.agendaPoints!,
-              minimum: status.minimumAgendaPoints,
-            })}
+        {unknownRule
+          ? t("unknownRule")
+          : loading
+            ? t("minimum", { minimum: status.minimumAgendaPoints! })
+            : t("points", {
+                points: status.agendaPoints!,
+                minimum: status.minimumAgendaPoints!,
+              })}
       </span>
       <strong>{missingLabel}</strong>
     </p>

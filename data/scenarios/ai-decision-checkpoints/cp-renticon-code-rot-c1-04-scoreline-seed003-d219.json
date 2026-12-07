@@ -139,7 +139,7 @@
   },
   "engine": {
     "stateVersion": 219,
-    "stateHash": "fnv1a:5f2c7504",
+    "stateHash": "fnv1a:be1c406d",
     "testOnlyGameState": {
       "matchId": "ai-sim_ai-renticon-code-rot-20260718-003_local_runner_rent_i_con_shellspiel_2026_07_17_local_corp_code_rot_bitte_eintreten_2026_07_16",
       "baseline": {
@@ -16232,7 +16232,9 @@
       "turnSerial": 30,
       "temporaryProgramInstallReturns": [],
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -22116,5 +22118,6 @@
         "advance_score_agenda"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:5f2c7504"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

@@ -1,6 +1,10 @@
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
 import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
 import {
+  hasAccessInstalledTrashResult,
+  isAccessInstalledTrashPayload,
+} from "./chronicle-access-trash";
+import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
 } from "./card-definition-id";
@@ -32,6 +36,8 @@ import {
 import { lowercaseInitial } from "../i18n/format";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
+import { turnStartOrderChronicleItem } from "./chronicle-turn-start-order";
+import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
 import {
@@ -135,7 +141,6 @@ const SHELL_TRADERS_ID = 388;
 const SKIVVISS_ID = 276;
 const QUEST_FOR_CATTEKIN_ID = 384;
 const VACUUM_LINK_ID = 487;
-const BLINK_ID = 219;
 const INSIDE_JOB_ID = 306;
 const SOCIAL_ENGINEERING_ID = 323;
 const BALL_AND_CHAIN_ID = 434;
@@ -184,7 +189,8 @@ export function chronicleAccessOutcomePlan(
       total: Math.max(number, effectiveAccessCount ?? number),
       ...(serverLabel ? { serverLabel } : {}),
     };
-    suppressedAccessEventIds.add(pendingAccess.eventId);
+    if (!hasAccessInstalledTrashResult(accessPayload))
+      suppressedAccessEventIds.add(pendingAccess.eventId);
     pendingAccess = undefined;
   }
 
@@ -4330,49 +4336,30 @@ export function formatChronicleEvent(
         const targetIceTitle = stringValue(payload.targetIceTitle);
         const targetIceSuffix = targetIceTitle ? ` auf ${targetIceTitle}` : "";
         const endsRunAfterBreak = payload.breakerEndsRunAfterBreak === true;
-        const sourceDefinitionId = cardDefinitionIdValue(
-          payload.sourceDefinitionId,
-        );
-        const blinkDieRoll = numberValue(payload.blinkDieRoll);
-        const blinkBreakSuccess =
-          payload.blinkBreakSuccess === true
-            ? true
-            : payload.blinkBreakSuccess === false
-              ? false
-              : undefined;
-        const blinkDamageAmount = numberValue(payload.blinkDamageAmount);
-        const isBlinkBreak =
-          sourceDefinitionId === BLINK_ID ||
-          cardDefinitionId === BLINK_ID ||
-          cardTitle === "Blink";
-        if (
-          isBlinkBreak &&
-          blinkDieRoll !== undefined &&
-          blinkBreakSuccess !== undefined
-        ) {
-          const damageAmount =
-            blinkDamageAmount ?? (blinkBreakSuccess ? 0 : blinkDieRoll);
-          cardDefinitionId = BLINK_ID;
-          cardTitle = "Blink";
-          importance = blinkBreakSuccess ? "important" : "critical";
-          description = blinkBreakSuccess
-            ? `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
-            : `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Net Damage.`;
+        const randomBreak = chronicleRandomBreakOutcome(payload);
+        if (randomBreak) {
+          if (!cardTitle)
+            throw new Error("chronicle_random_break_source_missing");
+          const { roll, success, damageAmount } = randomBreak;
+          importance = success ? "important" : "critical";
+          description = success
+            ? `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
+            : `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden.`;
           chips.push(
-            "Blink",
-            `Wurf ${blinkDieRoll}`,
-            blinkBreakSuccess ? "Gebrochen" : "Nicht gebrochen",
-            ...(blinkBreakSuccess ? [] : [`${damageAmount} Net Damage`]),
+            cardTitle,
+            `Wurf ${roll}`,
+            success ? "Gebrochen" : "Nicht gebrochen",
+            ...(success ? [] : [`${damageAmount} Netzwerkschaden`]),
             ...(targetIceTitle ? [targetIceTitle] : []),
           );
-          title = blinkBreakSuccess
+          title = success
             ? phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} gebrochen`,
               )
             : phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} nicht gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden`,
               );
           break;
         }
@@ -6124,6 +6111,13 @@ export function formatChronicleEffectItems(
       ) &&
       !(
         translate &&
+        hasAccessInstalledTrashResult(payload) &&
+        effect.kind === "trash_card" &&
+        effect.reason === "access_effect" &&
+        effect.sourceDefinitionId === payload.ambushDefinitionId
+      ) &&
+      !(
+        translate &&
         isAdvancementPlacementEffect(effect) &&
         (payload.advancementCounterChoiceResolved === true ||
           payload.normalAdvanceOutcomes !== undefined)
@@ -6153,6 +6147,12 @@ export function formatChronicleEffectItems(
     translate,
   );
   if (translate) {
+    const turnStartOrderItem = turnStartOrderChronicleItem(
+      event,
+      side,
+      translate,
+      cardPresentationsById,
+    );
     const extraItems = [
       aiBoonRunStrengthChronicleItem(event, translate),
       encounterTaxChronicleItem(event, side, cardPresentationsById, translate),
@@ -6211,6 +6211,7 @@ export function formatChronicleEffectItems(
       ...(tagGainItem ? [tagGainItem] : []),
       ...effectItems,
       ...turnEndTrashItems,
+      ...(turnStartOrderItem ? [turnStartOrderItem] : []),
       ...(terminalItem ? [terminalItem] : []),
     ].map((item) => {
       const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
@@ -6911,6 +6912,7 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    isAccessInstalledTrashPayload(payload) ||
     payload.corpRdReorderDrawResolved === true ||
     payload.corpRdReorderDrawPending === true ||
     payload.creditAccessReplacementChoiceOpened === true ||
@@ -6920,8 +6922,6 @@ export function shouldSuppressChronicleEventItem(
     payload.traceBoostDecision !== undefined ||
     payload.traceBoostOfferedSourceDefinitionId !== undefined ||
     payload.hostedCreditWithdrawal !== undefined ||
-    payload.corpStartOrderSourceDefinitionIds !== undefined ||
-    payload.runnerStartOrderOpened === true ||
     payload.optionalTraceOffered === true ||
     payload.optionalTraceDecision === "trace" ||
     payload.optionalTraceDecision === "decline" ||
@@ -6968,6 +6968,13 @@ export function shouldSuppressChronicleEventItem(
         payload.damagePreventionSourceDefinitionIds.length > 0)) &&
     (payload.eventModificationWindowOpened === true ||
       typeof payload.eventModificationDecision === "string")
+  )
+    return false;
+  if (
+    typeof payload.eventModificationDecision === "string" &&
+    ((payload.imminentEventType === "damage" &&
+      payload.damageResolved === true) ||
+      payload.imminentEventType === "add_tag")
   )
     return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")
@@ -8501,6 +8508,13 @@ function chronicleItemIsStartTurnEffectFromEvent(
   event: PublicGameEvent,
   item: ChronicleItem,
 ): boolean {
+  if (item.id === `${event.eventId}:turn-start-order`)
+    return (
+      (item.actor === "corp" &&
+        event.publicPayload.corpStartOrderSourceDefinitionIds !== undefined) ||
+      (item.actor === "runner" &&
+        event.publicPayload.runnerStartOrderOpened === true)
+    );
   const effectPrefix = `${event.eventId}:effect:`;
   if (!item.id.startsWith(effectPrefix)) return false;
   return resolvedEffectsFromPayload(event.publicPayload.resolvedEffects).some(

@@ -144,7 +144,7 @@
   "201": "[7], [T]: Erhalte [11]. Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
   "202": "Zu Beginn jedes deiner Züge: Liegen zwei Drip-Counter auf Lucidrine-Tropfinfusion, entferne alle und erleide 1 unverhinderbaren Hirnschaden. Sonst lege einen Drip-Counter darauf und erhalte eine Aktion.",
   "203": "[4], [T]: Trashe kostenlos eine oder mehrere Karten, auf die du gerade zugreifst, auch normalerweise untrashbare.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
-  "204": "Die Korp kann keine neuen Datenforts errichten.\n\nDie Korp darf diese Karte mit einer Aktion und [4] trashen.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+  "204": "Die Korp kann keine neuen Datenforts errichten.\n\nDie Korp darf diese Karte mit einer Aktion und [4] trashen. Dieser Trash kann nicht verhindert werden.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
   "205": "[4], [T]: Greife auf zwei zusätzliche R&D-Karten zu. Nur beim Zugriff auf R&D nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
   "206": "[2]: Basis-Link 4.\n\n[2]: +1 Link.\n\nErhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst.\n\n(Verwende pro Trace-Versuch gegen dich nur eine Basis-Link-Karte.)",
   "207": "[T]: Passiere ein AP-ICE. Auch während einer ICE-Begegnung nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",

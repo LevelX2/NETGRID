@@ -3,17 +3,12 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
-import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { resolveMaintenanceEntryCreditRewards } from "../economy/maintenance-entry-credit-rewards";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
-import {
-  visibleCorpArchives,
-  visibleCorpCard,
-  visibleRunnerRigCardForViewer,
-} from "./card-view";
+import { visibleCorpCard } from "./card-view";
+import { corpBoardRunProjection } from "./corp-board-run-projection";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 import { projectCorpIcePostRezRunState } from "./visible-post-rez-run-quote";
-import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 
 /** Shares the existing target rez projection, including the actual state-cost
  * owners. Recompute every board receiver; never edit a projected VisibleCard. */
@@ -64,26 +59,6 @@ export function visibleCorpRezStateCostQuote(
   return {
     ...frame,
     complete: true,
-    runnerRig: runnerInstalledCardIds(projected).map((id) =>
-      visibleRunnerRigCardForViewer(projected, id, "corp"),
-    ),
-    servers: projected.corp.servers.map((server) => ({
-      id: server.id,
-      root:
-        server.id === "archives"
-          ? visibleCorpArchives(projected, "corp")
-          : server.root.map((id) =>
-              visibleCorpCard(projected, id, "corp", "root"),
-            ),
-      ice: server.ice.map((id) => {
-        const card = visibleCorpCard(projected, id, "corp", "ice");
-        const quote = card.rezzed
-          ? visibleEffectiveIceRunQuote(projected, id, card)
-          : undefined;
-        if (card.rezzed && !quote)
-          throw Error("corp_rez_state_cost_ice_quote_missing");
-        return { ...card, ...(quote ? { effectiveRunQuote: quote } : {}) };
-      }),
-    })),
+    ...corpBoardRunProjection(projected),
   };
 }

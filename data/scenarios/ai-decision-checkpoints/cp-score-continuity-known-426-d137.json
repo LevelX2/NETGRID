@@ -5130,7 +5130,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 136
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7804,7 +7806,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 136,
-      "sideSafePlanningFingerprint": "fnv1a:7fff2a1b"
+      "sideSafePlanningFingerprint": "fnv1a:285e5f38"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_ivory_bastion_1.1.0",

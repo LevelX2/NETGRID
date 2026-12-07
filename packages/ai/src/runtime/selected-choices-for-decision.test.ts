@@ -240,8 +240,7 @@ describe("selectedChoicesForDecision", () => {
       schemaVersion: "resident-plan-portfolio-v2",
       side: "runner",
       stateVersion: 6,
-      rootForegroundInstanceId:
-        "p66rnks1vkgcw2d11pnxw6kb2w",
+      rootForegroundInstanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
       executorInstanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
       selectedActionOrigin: {
         rootPlanInstanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
@@ -258,7 +257,11 @@ describe("selectedChoicesForDecision", () => {
       },
       instances: [
         {
- ...choicePlanFixture("runner.rig_and_coverage", "breaker_code_gate", 6),
+          ...choicePlanFixture(
+            "runner.rig_and_coverage",
+            "breaker_code_gate",
+            6,
+          ),
           instanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
           moduleId: "runner.rig_and_coverage",
           executionState: "executor",
@@ -299,14 +302,24 @@ describe("selectedChoicesForDecision", () => {
       originalType: "agenda",
     };
     expect(
-      selectedChoicesForDecision(input, action, unusedDependencies(), portfolio),
+      selectedChoicesForDecision(
+        input,
+        action,
+        unusedDependencies(),
+        portfolio,
+      ),
     ).toEqual({
       choiceId: "choice_multi",
       selectedOptionIds: ["card_bartmoss", "card_snowball"],
     });
     delete agendaProgram.installedAsRunnerProgram;
     expect(() =>
-      selectedChoicesForDecision(input, action, unusedDependencies(), portfolio),
+      selectedChoicesForDecision(
+        input,
+        action,
+        unusedDependencies(),
+        portfolio,
+      ),
     ).toThrowError("window_origin_missing");
     input.playerView.pendingChoice!.source = `runner_program_trash_before_install:${sourceCardInstanceId}:7:unknown_suffix`;
     expect(() =>
@@ -355,9 +368,7 @@ describe("selectedChoicesForDecision", () => {
           "access",
           targetAgendaId,
           "0",
-          encodeURIComponent(
-            `rt.${targetAgendaId}.${targetAgendaId}`,
-          ),
+          encodeURIComponent(`rt.${targetAgendaId}.${targetAgendaId}`),
           encodeURIComponent(
             `access.agenda_install_as_runner_program:${targetAgendaId}:2`,
           ),
@@ -382,7 +393,9 @@ describe("selectedChoicesForDecision", () => {
         rig: [
           {
             instanceId: retainedProgramId,
-            definitionId: syntheticCardDefinitionId("runner-program-definition"),
+            definitionId: syntheticCardDefinitionId(
+              "runner-program-definition",
+            ),
             known: true,
             type: "program",
             controller: "runner",
@@ -418,8 +431,7 @@ describe("selectedChoicesForDecision", () => {
 
   it("materializes delegated hidden-search memory only for the exact parent need", () => {
     const rootId = "p1p4x83h7yolw2hjtvi0ud06dm";
-    const executorId =
-      "p5s1qdgqrafrs3n2kss1t9ct7m";
+    const executorId = "p5s1qdgqrafrs3n2kss1t9ct7m";
     const needId = "coverage:breaker_code_gate";
     const searchActionId = "rh.sneak_3.sneak_3.install_program";
     const targetCardId = "rent_i_con_3";
@@ -474,7 +486,7 @@ describe("selectedChoicesForDecision", () => {
       executorInstanceId: executorId,
       instances: [
         {
- ...choicePlanFixture("runner.contest_remote", "remote:r2", 6),
+          ...choicePlanFixture("runner.contest_remote", "remote:r2", 6),
           instanceId: rootId,
           moduleId: "runner.contest_remote",
           portfolioRole: "foreground",
@@ -482,7 +494,11 @@ describe("selectedChoicesForDecision", () => {
           openNeedIds: [needId],
         },
         {
- ...choicePlanFixture("runner.rig_and_coverage", "coverage:breaker_code_gate", 6),
+          ...choicePlanFixture(
+            "runner.rig_and_coverage",
+            "coverage:breaker_code_gate",
+            6,
+          ),
           instanceId: executorId,
           moduleId: "runner.rig_and_coverage",
           portfolioRole: "background",
@@ -1293,36 +1309,39 @@ describe("selectedChoicesForDecision", () => {
   it.each([
     { highestSelectable: true, expected: "4" },
     { highestSelectable: false, expected: "3" },
-  ])("ranks selectable random-dice splits when the highest is selectable=$highestSelectable", ({ highestSelectable, expected }) => {
-    const input = inputWithChoice(
-      {
-        kind: "select_option",
-        source:
-          "card_implementation.random_dice_split:generic-source:3:0:1:0:7",
-        minSelections: 1,
-        maxSelections: 1,
-        options: [0, 1, 2, 3].map((gainedCredits) => ({
-          id: String(gainedCredits + 1),
-          label: `${gainedCredits} credits`,
-          value: gainedCredits,
-          ...(gainedCredits === 3 ? { selectable: highestSelectable } : {}),
-        })),
-      },
-      { side: "runner" },
-    );
-    input.playerView.pendingChoice!.visibility = "public";
+  ])(
+    "ranks selectable random-dice splits when the highest is selectable=$highestSelectable",
+    ({ highestSelectable, expected }) => {
+      const input = inputWithChoice(
+        {
+          kind: "select_option",
+          source:
+            "card_implementation.random_dice_split:generic-source:3:0:1:0:7",
+          minSelections: 1,
+          maxSelections: 1,
+          options: [0, 1, 2, 3].map((gainedCredits) => ({
+            id: String(gainedCredits + 1),
+            label: `${gainedCredits} credits`,
+            value: gainedCredits,
+            ...(gainedCredits === 3 ? { selectable: highestSelectable } : {}),
+          })),
+        },
+        { side: "runner" },
+      );
+      input.playerView.pendingChoice!.visibility = "public";
 
-    expect(
-      selectedChoicesForDecision(
-        input,
-        resolveChoiceActionForInput(input),
-        unusedDependencies(),
-      ),
-    ).toEqual({
-      choiceId: "choice_multi",
-      selectedOptionIds: [expected],
-    });
-  });
+      expect(
+        selectedChoicesForDecision(
+          input,
+          resolveChoiceActionForInput(input),
+          unusedDependencies(),
+        ),
+      ).toEqual({
+        choiceId: "choice_multi",
+        selectedOptionIds: [expected],
+      });
+    },
+  );
 
   it("assigns each Security Purge ICE to one visible server", () => {
     const input = inputWithChoice(
@@ -1676,9 +1695,7 @@ describe("selectedChoicesForDecision", () => {
     const sourceAgendaId = "priority-requisition";
     const targetCardId = "credit-blocks";
     const targetDefinitionId = 75;
-    const sourceProfile = corpScoredAgendaFreeRezProfile(
-      424,
-    )!;
+    const sourceProfile = corpScoredAgendaFreeRezProfile(424)!;
     const input = inputWithChoice(
       {
         choiceId: "v162_scored_agenda_free_rez_7",
@@ -1930,7 +1947,11 @@ describe("selectedChoicesForDecision", () => {
       executorInstanceId: instanceId,
       instances: [
         {
- ...choicePlanFixture("corp.hand_and_agenda_management", "test:hand-start-draw", input.playerView.stateVersion),
+          ...choicePlanFixture(
+            "corp.hand_and_agenda_management",
+            "test:hand-start-draw",
+            input.playerView.stateVersion,
+          ),
           instanceId,
           moduleId: "corp.hand_and_agenda_management",
           executionState: "executor",
@@ -2247,7 +2268,10 @@ describe("selectedChoicesForDecision", () => {
       "duplicate modifier ids",
       {
         ...optionalRezQuote(),
-        reductionSourceDefinitionIds: [syntheticCardDefinitionId("modifier-a"), syntheticCardDefinitionId("modifier-a")],
+        reductionSourceDefinitionIds: [
+          syntheticCardDefinitionId("modifier-a"),
+          syntheticCardDefinitionId("modifier-a"),
+        ],
       },
     ],
     [
@@ -2275,7 +2299,10 @@ describe("selectedChoicesForDecision", () => {
   it.each([
     ["option value", { optionValue: "different-card" }],
     ["visible card id", { optionCardId: "different-card" }],
-    ["visible definition", { optionDefinitionId: syntheticCardDefinitionId("different-definition") }],
+    [
+      "visible definition",
+      { optionDefinitionId: syntheticCardDefinitionId("different-definition") },
+    ],
   ])(
     "fails closed for an optional rez with mismatched %s",
     (_label, options) => {
@@ -2578,14 +2605,12 @@ describe("selectedChoicesForDecision", () => {
 
   it("uses the Engine-quoted Corp Trace allocation with the most specialized credits", () => {
     const input = corpTracePaymentInput(2);
-    const action = input.legalActions.find((candidate) => candidate.type === "resolve_choice")!;
+    const action = input.legalActions.find(
+      (candidate) => candidate.type === "resolve_choice",
+    )!;
 
     expect(
-      selectedChoicesForDecision(
-        input,
-        action,
-        unusedDependencies(),
-      ),
+      selectedChoicesForDecision(input, action, unusedDependencies()),
     ).toEqual({
       choiceId: "choice_multi",
       selectedOptionIds: ["trace_pool", "trace_counters"],
@@ -2623,14 +2648,12 @@ describe("selectedChoicesForDecision", () => {
 
   it("fails closed on a malformed Corp Trace payment allocation", () => {
     const input = corpTracePaymentInput(3);
-    const action = input.legalActions.find((candidate) => candidate.type === "resolve_choice")!;
+    const action = input.legalActions.find(
+      (candidate) => candidate.type === "resolve_choice",
+    )!;
 
     expect(() =>
-      selectedChoicesForDecision(
-        input,
-        action,
-        unusedDependencies(),
-      ),
+      selectedChoicesForDecision(input, action, unusedDependencies()),
     ).toThrowError("window_origin_missing");
   });
 
@@ -2714,7 +2737,10 @@ describe("selectedChoicesForDecision", () => {
       {
         side: "runner",
         gripOrHq: [
-          { ...visibleCard("runner_low", "asset"), definitionId: syntheticCardDefinitionId("low") },
+          {
+            ...visibleCard("runner_low", "asset"),
+            definitionId: syntheticCardDefinitionId("low"),
+          },
         ],
       },
     );
@@ -2770,6 +2796,8 @@ function inputWithChoice(
     decisionId: "selected-choice-test:7",
     profileId: "selected-choice-test",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 7,
       timingPoint: "choice.pending",
       winner: null,
@@ -2807,7 +2835,10 @@ function inputWithChoice(
 }
 
 function corpTracePaymentInput(bitAmount: number): AiDecisionInput {
-  const state = createGameAfterSetup({ seed: "corp-trace-payment-choice", traceRulesProfile: "classic_blind" });
+  const state = createGameAfterSetup({
+    seed: "corp-trace-payment-choice",
+    traceRulesProfile: "classic_blind",
+  });
   state.trace = {
     traceId: 1,
     sourceCardInstanceId: state.corp.identity,
@@ -3012,7 +3043,11 @@ function rememberResidentScoreChoiceContinuation(
     executorInstanceId: "pb4o6zfj4sjlu8h0yt4k1k7hs2",
     instances: [
       {
- ...choicePlanFixture("corp.score_agenda", "score-project", priorInput.playerView.stateVersion),
+        ...choicePlanFixture(
+          "corp.score_agenda",
+          "score-project",
+          priorInput.playerView.stateVersion,
+        ),
         instanceId: "pb4o6zfj4sjlu8h0yt4k1k7hs2",
         moduleId: "corp.score_agenda",
         executionState: "executor",
@@ -3040,9 +3075,7 @@ function rememberResidentScoreChoiceContinuation(
 }
 
 function downsizingChoiceBinding(selectedCardInstanceIds: string[]) {
-  const profile = corpScoredAgendaHqShuffleProfile(
-    406,
-  )!;
+  const profile = corpScoredAgendaHqShuffleProfile(406)!;
   return {
     sourceCapabilityId: profile.sourceCapabilityId,
     creditPerAgendaPoint: profile.creditPerAgendaPoint,
@@ -3058,12 +3091,15 @@ function rememberAgendaPurgeDefenseChoice(
     schemaVersion: "resident-plan-portfolio-v2",
     side: "corp",
     stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId:
-      "penw02zfrkklof54c2nuye5att",
+    rootForegroundInstanceId: "penw02zfrkklof54c2nuye5att",
     executorInstanceId: "penw02zfrkklof54c2nuye5att",
     instances: [
       {
- ...choicePlanFixture("corp.defend_servers", "server-defense-portfolio", input.playerView.stateVersion),
+        ...choicePlanFixture(
+          "corp.defend_servers",
+          "server-defense-portfolio",
+          input.playerView.stateVersion,
+        ),
         instanceId: "penw02zfrkklof54c2nuye5att",
         moduleId: "corp.defend_servers",
         executionState: "executor",
@@ -3107,12 +3143,15 @@ function rememberClassicDeflectorDefenseChoice(
     schemaVersion: "resident-plan-portfolio-v2",
     side: "corp",
     stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId:
-      "penw02zfrkklof54c2nuye5att",
+    rootForegroundInstanceId: "penw02zfrkklof54c2nuye5att",
     executorInstanceId: "penw02zfrkklof54c2nuye5att",
     instances: [
       {
- ...choicePlanFixture("corp.defend_servers", "server-defense-portfolio", input.playerView.stateVersion),
+        ...choicePlanFixture(
+          "corp.defend_servers",
+          "server-defense-portfolio",
+          input.playerView.stateVersion,
+        ),
         instanceId: "penw02zfrkklof54c2nuye5att",
         moduleId: "corp.defend_servers",
         executionState: "executor",
@@ -3170,15 +3209,16 @@ function rememberRunnerInstalledCardLiquidationChoice(
     schemaVersion: "resident-plan-portfolio-v2",
     side: "runner",
     stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId:
-      "pf0rzh5qwfe09ph3fb36iwxlpz",
-    executorInstanceId:
-      "pf0rzh5qwfe09ph3fb36iwxlpz",
+    rootForegroundInstanceId: "pf0rzh5qwfe09ph3fb36iwxlpz",
+    executorInstanceId: "pf0rzh5qwfe09ph3fb36iwxlpz",
     instances: [
       {
- ...choicePlanFixture("runner.economy", "installed-card-liquidation:choice_multi", input.playerView.stateVersion),
-        instanceId:
-          "pf0rzh5qwfe09ph3fb36iwxlpz",
+        ...choicePlanFixture(
+          "runner.economy",
+          "installed-card-liquidation:choice_multi",
+          input.playerView.stateVersion,
+        ),
+        instanceId: "pf0rzh5qwfe09ph3fb36iwxlpz",
         moduleId: "runner.economy",
         executionState: "executor",
         moduleState: {
@@ -3219,8 +3259,14 @@ function corpDiscardChoiceInput(): AiDecisionInput {
     {
       side: "corp",
       gripOrHq: [
-        { ...visibleCard("corp_low", "asset"), definitionId: syntheticCardDefinitionId("low") },
-        { ...visibleCard("corp_high", "agenda"), definitionId: syntheticCardDefinitionId("high") },
+        {
+          ...visibleCard("corp_low", "asset"),
+          definitionId: syntheticCardDefinitionId("low"),
+        },
+        {
+          ...visibleCard("corp_high", "agenda"),
+          definitionId: syntheticCardDefinitionId("high"),
+        },
       ],
     },
   );
@@ -3241,8 +3287,14 @@ function corpStrategicPlanningGroupChoiceInput(): AiDecisionInput {
     {
       side: "corp",
       gripOrHq: [
-        { ...visibleCard("corp_low", "asset"), definitionId: syntheticCardDefinitionId("low") },
-        { ...visibleCard("corp_high", "agenda"), definitionId: syntheticCardDefinitionId("high") },
+        {
+          ...visibleCard("corp_low", "asset"),
+          definitionId: syntheticCardDefinitionId("low"),
+        },
+        {
+          ...visibleCard("corp_high", "agenda"),
+          definitionId: syntheticCardDefinitionId("high"),
+        },
       ],
     },
   );
@@ -3263,8 +3315,14 @@ function corpCorporateShuffleChoiceInput(): AiDecisionInput {
     {
       side: "corp",
       gripOrHq: [
-        { ...visibleCard("corp_low", "asset"), definitionId: syntheticCardDefinitionId("low") },
-        { ...visibleCard("corp_high", "agenda"), definitionId: syntheticCardDefinitionId("high") },
+        {
+          ...visibleCard("corp_low", "asset"),
+          definitionId: syntheticCardDefinitionId("low"),
+        },
+        {
+          ...visibleCard("corp_high", "agenda"),
+          definitionId: syntheticCardDefinitionId("high"),
+        },
       ],
     },
   );
@@ -3284,7 +3342,11 @@ function rememberResidentCorpDiscardBinding(
     executorInstanceId: instanceId,
     instances: [
       {
- ...choicePlanFixture("corp.hand_and_agenda_management", "discard-window", input.playerView.stateVersion),
+        ...choicePlanFixture(
+          "corp.hand_and_agenda_management",
+          "discard-window",
+          input.playerView.stateVersion,
+        ),
         instanceId,
         moduleId: "corp.hand_and_agenda_management",
         executionState: "executor",
@@ -3324,7 +3386,11 @@ function rememberResidentRunnerDiscardBinding(
     executorInstanceId: instanceId,
     instances: [
       {
- ...choicePlanFixture("runner.defense_and_recovery", "runner", input.playerView.stateVersion),
+        ...choicePlanFixture(
+          "runner.defense_and_recovery",
+          "runner",
+          input.playerView.stateVersion,
+        ),
         instanceId,
         moduleId: "runner.defense_and_recovery",
         executionState: "executor",
@@ -3361,7 +3427,11 @@ function rememberResidentCorpDrawFilterBinding(
     executorInstanceId: instanceId,
     instances: [
       {
- ...choicePlanFixture("corp.hand_and_agenda_management", "spg-draw-filter", input.playerView.stateVersion),
+        ...choicePlanFixture(
+          "corp.hand_and_agenda_management",
+          "spg-draw-filter",
+          input.playerView.stateVersion,
+        ),
         instanceId,
         moduleId: "corp.hand_and_agenda_management",
         executionState: "executor",
@@ -3401,7 +3471,11 @@ function rememberResidentCorpHqShuffleBinding(
     executorInstanceId: instanceId,
     instances: [
       {
- ...choicePlanFixture("corp.hand_and_agenda_management", "hq-shuffle", input.playerView.stateVersion),
+        ...choicePlanFixture(
+          "corp.hand_and_agenda_management",
+          "hq-shuffle",
+          input.playerView.stateVersion,
+        ),
         instanceId,
         moduleId: "corp.hand_and_agenda_management",
         executionState: "executor",
@@ -3530,7 +3604,9 @@ function optionalRezInput(
           ice: [
             {
               instanceId: "engine-certified-card",
-              definitionId: syntheticCardDefinitionId("engine-certified-definition"),
+              definitionId: syntheticCardDefinitionId(
+                "engine-certified-definition",
+              ),
               known: true,
               type: "ice",
               rezzed: false,
@@ -3642,17 +3718,38 @@ function unusedDependencies(): Parameters<
   };
 }
 
-function choicePlanFixture(moduleId: PlanModuleId, dedupeKey: string, stateVersion: number): PlanInstance {
-  return instantiatePlanProposal({
-    moduleId, moduleVersion: "1", dedupeKey,
-    side: moduleId.startsWith("corp.") ? "corp" : "runner",
-    strategyLineIds: [], executionClass: "bounded_sequence",
-    initialViability: "ready", persistencePolicy: "locked_sequence",
-    retentionPolicy: {
-      blockedStateVersionTtl: 8, dormantStateVersionTtl: 4, completedHistoryStateVersionTtl: 2,
-      abandonWhenTargetMissing: true, protectedWhileNeedOpen: true, protectedWhileCommitted: true,
+function choicePlanFixture(
+  moduleId: PlanModuleId,
+  dedupeKey: string,
+  stateVersion: number,
+): PlanInstance {
+  return instantiatePlanProposal(
+    {
+      moduleId,
+      moduleVersion: "1",
+      dedupeKey,
+      side: moduleId.startsWith("corp.") ? "corp" : "runner",
+      strategyLineIds: [],
+      executionClass: "bounded_sequence",
+      initialViability: "ready",
+      persistencePolicy: "locked_sequence",
+      retentionPolicy: {
+        blockedStateVersionTtl: 8,
+        dormantStateVersionTtl: 4,
+        completedHistoryStateVersionTtl: 2,
+        abandonWhenTargetMissing: true,
+        protectedWhileNeedOpen: true,
+        protectedWhileCommitted: true,
+      },
+      phase: "resolve_bound_choice",
+      milestone: "bound_choice_resolved",
+      moduleState: {},
+      blockers: [],
+      resumeConditions: [],
+      completionConditions: [],
+      abandonmentConditions: [],
+      evidenceRefs: [],
     },
-    phase: "resolve_bound_choice", milestone: "bound_choice_resolved", moduleState: {},
-    blockers: [], resumeConditions: [], completionConditions: [], abandonmentConditions: [], evidenceRefs: [],
-  }, stateVersion);
+    stateVersion,
+  );
 }

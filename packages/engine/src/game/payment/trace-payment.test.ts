@@ -625,6 +625,8 @@ function stateForTrace(
   options: { corpCredits?: number; runnerCredits?: number } = {},
 ): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     randomCounter: 0,
     activeSide: "corp",

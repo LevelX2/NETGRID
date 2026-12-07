@@ -35,8 +35,11 @@ it.each(["run", "corp"] as const)(
     expect(debug.selectedStep?.stepId).toBeTruthy();
     expect(debug.route?.actionId).toBe(d.actionId);
     expect(d.selectedChoices?.choiceId).toBe(state.pendingChoice!.choiceId);
+    const optionIds = d.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(optionIds) || typeof optionIds[0] !== "string")
+      throw Error("Current prevention invocation has no bound option.");
     const option = state.pendingChoice!.options.find(
-      (o) => o.id === d.selectedChoices?.selectedOptionIds?.[0],
+      (o) => o.id === optionIds[0],
     );
     expect(option?.metadata).toMatchObject({
       amount: 2,

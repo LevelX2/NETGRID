@@ -6010,7 +6010,9 @@
         }
       ],
       "winner": null,
-      "agendaPointsToWin": 7
+      "agendaPointsToWin": 7,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8309,7 +8311,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 166,
-      "sideSafePlanningFingerprint": "fnv1a:c004f064"
+      "sideSafePlanningFingerprint": "fnv1a:81506ffb"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_cheap_bag_tricks_1.0.0",

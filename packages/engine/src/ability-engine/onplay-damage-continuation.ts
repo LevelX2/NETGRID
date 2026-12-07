@@ -1,7 +1,7 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { executeOnPlayCardImplementationAbility } from "./card-implementation-runtime-onplay";
-import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
+import { selectedOnPlayBinding } from "./on-play-ability-selection";
 
 export function resumeOnPlayCardImplementationAfterDamage(
   deps: CardImplementationRuntimeDependencies,
@@ -17,10 +17,14 @@ export function resumeOnPlayCardImplementationAfterDamage(
   )
     throw new Error("on_play_damage_window_still_open");
   const definition = deps.definitionFor(state, continuation.sourceCardId);
-  const ability = printedCostOnPlayImplementation(definition);
+  const ability = selectedOnPlayBinding(
+    definition,
+    continuation.originAction,
+  )?.ability;
   const effect = ability?.effects[continuation.damageEffectIndex];
   if (
     definition.id !== continuation.sourceDefinitionId ||
+    continuation.originAction.source !== continuation.sourceCardId ||
     effect?.kind !== "damage" ||
     effect.preventable !== true ||
     continuation.nextEffectIndex !== continuation.damageEffectIndex + 1
@@ -67,10 +71,12 @@ export function resumeOnPlayCardImplementationAfterDamage(
   if (state.pendingFirstDamageRewards && !state.winner) return;
   delete state.pendingOnPlayDamageContinuation;
   if (state.winner) return;
+  const resumed = structuredClone(continuation.originAction);
+  delete resumed.resolvedEffects;
   executeOnPlayCardImplementationAbility(
     deps,
     state,
-    legalAction,
+    resumed,
     definition,
     continuation.sourceCardId,
     {
@@ -79,4 +85,14 @@ export function resumeOnPlayCardImplementationAfterDamage(
       skipLegalityCheck: true,
     },
   );
+  const results = Object.fromEntries(
+    Object.entries(resumed.payload ?? {}).filter(
+      ([key, value]) => value !== continuation.originAction.payload?.[key],
+    ),
+  );
+  legalAction.payload = { ...legalAction.payload, ...results };
+  legalAction.resolvedEffects = [
+    ...(legalAction.resolvedEffects ?? []),
+    ...(resumed.resolvedEffects ?? []),
+  ];
 }

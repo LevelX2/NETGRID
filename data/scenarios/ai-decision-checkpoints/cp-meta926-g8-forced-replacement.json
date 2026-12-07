@@ -2093,7 +2093,9 @@
       "winner": null,
       "agendaPointsToWin": 7,
       "publicEvents": [],
-      "legalActions": []
+      "legalActions": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "legalActions": [
       {

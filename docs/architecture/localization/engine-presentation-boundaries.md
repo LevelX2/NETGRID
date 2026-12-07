@@ -9,7 +9,7 @@ Präsentationskatalog. Kostenfreie Überlastung zeigt keinen fiktiven Creditprei
 Die native gerenderte Regression in DE/EN/FR und beiden Sichten führt
 `apps/web/app/fragment-catcher-presentation.test.tsx`.
 
-Stand: 2026-12-01. Klassifikation des verbleibenden Präsentationsvertrags,
+Stand: 2026-12-06. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 
 | Familie                                                 | Erzeuger und Consumer                                                                     | Einordnung und Entscheidung                                                                                                                                                                                                                                                                                                       |
@@ -450,7 +450,7 @@ Spielbrett werden die öffentlichen Positionen nur während der offenen Ansicht
 und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
 
-## Runner-Zugbeginnreihenfolge
+## Zugbeginnreihenfolge
 
 Runner- und Korp-Zugbeginnwahlen liefern `presentationKey: turn_start_order`.
 Aktionsfläche und nummerierte Angebote zeigen in DE/EN/FR den konkreten
@@ -465,16 +465,46 @@ Nur offenliegende Quellen veröffentlichen ihre Definition; insbesondere
 private verzögerte Agenden behalten ihre verdeckte Identität. Fehlende
 Quellen- oder StateVersion-Bindungen scheitern sichtbar.
 
-Der gemeinsame Chronikformatter zeigt in DE/EN/FR den Runner als wählende
-Seite und die bekannten Quellen, auch wenn die Wahl aus dem Korp-Abwurf
-entsteht. Die Zeile bleibt nach der Chronikfilterung sichtbar. Die normalen
-Credit-Effekte nennen anschließend jede auszahlende Quelle und ihren
-tatsächlichen Ertrag. `lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
+Der gemeinsame Chronikformatter erzeugt für beide Seiten einen eigenen
+öffentlichen Auswahleintrag mit der wählenden Seite und den bekannten Quellen.
+Dieser gehört am Zugwechsel bereits zum beginnenden Zug, auch wenn die Wahl
+im vorherigen Zugende oder Abwurfereignis entsteht. Die eigentliche Zugende-
+beziehungsweise Abwurfmeldung bleibt beim abgeschlossenen Zug. Die native
+Regression `turn-start-order-chronicle.test.tsx` prüft DE/EN/FR aus beiden
+Sichten, offene und aufgelöste Wahlen sowie einen begrenzten Ereignisausschnitt
+mit gespeichertem Zugkontext. Die öffentliche Öffnung bindet
+`turnStartOrderOpened` an Seite und StateVersion; `turnStartOrderResolved`
+bestätigt genau diese Auswahl. Die Chronikprojektion entfernt danach deren
+Frage, auch wenn dasselbe Ereignis bereits eine neue Reihenfolgefrage trägt.
+Andere Ergebnisse desselben Ereignisses bleiben sichtbar. Die normalen
+Credit-Effekte nennen jede auszahlende Quelle und ihren tatsächlichen Ertrag.
+`lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
 Auflösung und ausbleibende Zahlung im gerenderten Panel aus beiden Sichten,
 einschließlich beider getrennt benannten Auszahlungen automatisch aufgelöster
 Lena-Kopien ohne zusätzliche Auswahlmeldung.
 
+Benachbarte, vollständig öffentliche Zugbeginn-Gewinne verschiedener Kopien
+derselben Definition erscheinen als eine Summenzeile mit aufklappbaren
+Einzelereignissen. Die Zusammenfassung liest Beträge und Fortbindungen aus
+`resolvedEffects`, nie aus dem aktuellen Kartenbestand. Sie überschreitet
+weder Zahlungen und andere Wirkungen noch Zug- oder Ereignislücken. Zwischen
+zwei Ereignissen ist zusätzlich die aktuelle gebundene Reihenfolgeauflösung
+erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
+
 ## Semantische Chronikdetails und Regressionen
+
+Zufallsbasierte Brechversuche verwenden ausschließlich den aktuellen
+`randomBreakOutcomeKind`-/`randomBreakOutcomeRoll`-/
+`randomBreakOutcomeSuccess`-/`randomBreakOutcomeDamageAmount`-Vertrag.
+Der gemeinsame Chronikleser validiert das Ergebnis für beide Formatter;
+fehlende Ergebnisdaten werden nicht als erfolgreicher Bruch ausgegeben.
+Die Chronik nennt die lokalisierte Quelle, Zielsubroutine und Würfelzahl.
+Bei einem Fehlschlag steht der tatsächlich aufgelöste Netzwerkschaden aus
+`damageAmount` bereits im Titel; `cardsTrashed` liefert die ergänzende
+Anzahl verschobener Karten. Der einfache Chronikmodus behält damit die
+Schadensfolge. `blink-chronicle.test.tsx` prüft alle sechs nativen Würfe,
+die jeweils tatsächlich auslösende Bastion-Subroutine, Replay und die
+gerenderte DE-/EN-/FR-Chronik aus beiden Spielersichten.
 
 `set_hosted_credit_reservation` veröffentlicht die bekannte Quellenkarte,
 `hostedCreditsReserved` und `hostedCreditsAfter` aus dem ausgeführten Zustand.
@@ -750,3 +780,32 @@ der äußeren Folge. Der normale Chronikformatter löst darüber den lokalisiert
 Kartentitel auf. Ein englischer Quelltitel ist kein Ersatz für diese Bindung.
 Die native Regression für Das lag hier noch prüft die Darstellung in
 DE/EN/FR aus beiden Sichten auch nach der Ersatzwahl.
+
+Zugriffsfallen mit installiertem Runner-Trash veröffentlichen tatsächliche
+Zieldefinitionen, Anzahl und Kartentyp sowohl bei automatischer Auflösung
+als auch nach einer Korp-Auswahl. `chronicle-access-trash.ts` zeigt Quelle,
+veröffentlichte Entwicklungsmarker und sämtliche getrashten Kartennamen im
+Haupteintrag. Offene Wahlen und Auflösungen ohne Ziel bleiben unterscheidbar.
+Das spätere Trashen der Zugriffsquelle darf diesen Effekt weder unterdrücken
+noch doppelt darstellen. `access-program-trash-chronicle.test.tsx` prüft die
+native Experimentelle-KI-Kette mit einem, mehreren und keinen Zielen, beide
+Sichten, DE/EN/FR, einfachen und vollständigen Modus sowie Replay/StateHash.
+
+Schadens- und Tagverhinderung veröffentlichen die bekannte öffentliche Ursache
+getrennt von einer bezahlten Präventionsquelle. Verzicht nennt die tatsächlich
+aufgelöste Folge. Ein ursprüngliches Subroutinenfenster kündigt Schaden an,
+bevor die Verhinderungsentscheidung dessen tatsächliche Menge festlegt;
+es ist kein zweiter Schadenseintritt. Bezahlte Verhinderung nennt Preis,
+Quellenabschaltung bis zur Wartung und tatsächlichen Selbsttrash bereits im
+einfachen Chronikmodus. Die Publisher übernehmen nur die tatsächlich
+bezahlten Ergebnisfelder, keine privaten Optionsquotes.
+
+Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
+Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
+verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen
+öffentlichen `draw_cards`-Ergebnisrecord mit der tatsächlich gezogenen Menge;
+Deck- und Handidentitäten werden dafür nicht ausgewertet oder veröffentlicht.
+`apps/web/app/prevention-draw-outcomes-chronicle.test.tsx` prüft native Zahlung,
+Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
+aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
+Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.

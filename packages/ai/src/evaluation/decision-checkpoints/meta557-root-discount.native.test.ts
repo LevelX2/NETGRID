@@ -234,17 +234,19 @@ describe("pairing 557 current root-rez discount funding", () => {
     if (kind === "unknown_break")
       delete ice.effectiveRezResourceExchangeQuote.runnerBreakUnavailable;
     if (kind === "breakable") {
-      const { runnerBreakUnavailable, ...exchange } =
-        ice.effectiveRezResourceExchangeQuote;
-      assert.equal(
-        runnerBreakUnavailable?.reason,
-        "no_visible_eligible_breaker",
-      );
+      // Controlled quote counterfact, separate from the native execution cases.
+      const effect = ice.effectiveRezResourceExchangeQuote;
       ice.effectiveRezResourceExchangeQuote = {
-        ...exchange,
+        context: effect.context,
+        cardId: effect.cardId,
+        targetServerId: effect.targetServerId,
+        projectedServerId: effect.projectedServerId,
+        expiresAtStateVersion: effect.expiresAtStateVersion,
+        complete: true,
+        hardEndTheRunSubroutineCount: effect.hardEndTheRunSubroutineCount,
         runnerBreak: {
-          breakerCardId: "tampered-breaker",
-          breakerDefinitionId: 1,
+          breakerCardId: "controlled-breaker",
+          breakerDefinitionId: 217,
           requiredCredits: 0,
           pumpCredits: 0,
           breakCredits: 0,

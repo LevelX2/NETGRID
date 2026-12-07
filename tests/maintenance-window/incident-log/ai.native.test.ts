@@ -113,10 +113,13 @@ it.each([0, 20])(
     if (!result.ok) throw Error(JSON.stringify(result.error));
     state = result.state;
     if (credits === 0) {
+      const ownDeckSnapshot = input.ownDeckSnapshot;
+      if (!ownDeckSnapshot)
+        throw Error("Current optional trace fixture has no deck snapshot.");
       const bidInput = buildAiDecisionInput(state, "corp", {
         difficulty: "hard",
         decisionId: "incident-log-bid",
-        ownDeckSnapshot: input.ownDeckSnapshot,
+        ownDeckSnapshot,
       });
       const bid = chooseAiAction(bidInput);
       expect(bid.fallbackUsed).toBe(false);

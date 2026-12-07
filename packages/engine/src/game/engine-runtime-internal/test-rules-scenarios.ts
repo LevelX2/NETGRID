@@ -51,14 +51,6 @@ export function validateDeckDefinition(
       errors.push(`Deck ${deck.id} references unknown card ${entry.id}.`);
       continue;
     }
-    if (
-      runtimePorts.cardHasSubtype(definition, "unique") &&
-      entry.quantity > 1
-    ) {
-      errors.push(
-        `Deck ${deck.id} includes more than one copy of unique card ${entry.id}.`,
-      );
-    }
     if (definition.side !== deck.side)
       errors.push(`Deck ${deck.id} includes wrong-side card ${entry.id}.`);
     if (definition.implementationStatus !== "playable_mvp")

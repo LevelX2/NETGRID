@@ -721,8 +721,12 @@ export function buildRunnerDefenseSignals(params: {
             choiceId: prevention.choice.choiceId,
             stateVersion: input.playerView.stateVersion,
             optionId: prevention.selected.option.id,
-            sourceId: prevention.selected.card.instanceId,
-            sourceIndex: prevention.selected.index,
+            ...(prevention.selected.card
+              ? { sourceId: prevention.selected.card.instanceId }
+              : {}),
+            ...(prevention.selected.index !== undefined
+              ? { sourceIndex: prevention.selected.index }
+              : {}),
             creditCost: prevention.selected.credits,
             poolCreditCost: prevention.selected.poolCreditCost,
             entersMaintenance: prevention.selected.entersMaintenance,

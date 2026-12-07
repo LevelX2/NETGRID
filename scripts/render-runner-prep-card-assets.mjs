@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 // Old-set Preps use the same normal frame, symbols and measured text as new cards.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -20,7 +21,7 @@ import { writeCardFace } from "./lib/corp-card-renderer.mjs";
 import {
   readAuthoringCatalog,
   renderingSourcePaths,
-} from "../tools/set-design-studio/src/authoring-sources.ts";
+} from "../studio/app/src/authoring-sources.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const assetRoot = path.join(root, "data/card-assets/runner-preps");
@@ -173,13 +174,11 @@ if (checkOnly) {
       const face = actual[locale];
       assert.equal(
         face.file,
-        `generated-runner-preps/${actual.printingId}-${locale}-${face.sha256.slice(0, 16)}.png`,
+        `generated-runner-preps/${actual.printingId}-${locale}-${face.sha256.slice(0, 16)}.webp`,
       );
       const bytes = await readFile(path.join(imageRoot, face.file));
       assert.equal(hash(bytes), face.sha256);
-      assert.equal(bytes.readUInt32BE(0), 0x89504e47);
-      assert.equal(bytes.readUInt32BE(16), WIDTH);
-      assert.equal(bytes.readUInt32BE(20), HEIGHT);
+      await validateFullCardImage(bytes);
       assert.ok(face.layout.ruleFont >= 28);
     }
   }
@@ -252,7 +251,7 @@ try {
         });
         const temporary = path.join(
           imageRoot,
-          `generated-runner-preps/${card.id}.png`,
+          `generated-runner-preps/${card.id}.webp`,
         );
         await writeCardFace(
           page,
@@ -261,7 +260,7 @@ try {
         );
         const bytes = await readFile(temporary),
           sha256 = hash(bytes),
-          file = `generated-runner-preps/${card.id}-${sha256.slice(0, 16)}.png`;
+          file = `generated-runner-preps/${card.id}-${sha256.slice(0, 16)}.webp`;
         await rename(temporary, path.join(imageRoot, file));
         record[locale] = {
           file,

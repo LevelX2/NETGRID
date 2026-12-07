@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 
 import {
   type ChronicleCategory,
@@ -56,6 +56,7 @@ export function ChronicleEntry({
   detailMode,
   groupKind,
   onFocusCard,
+  details,
 }: {
   item: ChronicleItem;
   card: ChronicleEntryCard | null;
@@ -64,6 +65,7 @@ export function ChronicleEntry({
   detailMode: ChronicleDetailMode;
   groupKind: ChronicleGroupKind;
   onFocusCard(card: DisplayVisibleCard): void;
+  details?: ReactNode;
 }) {
   const t = useTranslations("Chronicle.entry");
   const cardDetailRequests = useContext(ChronicleCardDetailContext);
@@ -124,7 +126,7 @@ export function ChronicleEntry({
             </span>
           ) : null}
         </div>
-        {showSupportingText && item.description ? (
+        {(showSupportingText || details) && item.description ? (
           <p className="chronicleDescription">
             <ChronicleText
               text={item.description}
@@ -173,6 +175,7 @@ export function ChronicleEntry({
             />
           </p>
         ) : null}
+        {details}
       </div>
     </article>
   );

@@ -223,17 +223,20 @@ export function handleTriggerAbilityExecution(
       throw new Error(
         "Die Runner-Resource deklariert keine Corp-Trash-Ability.",
       );
+    if (corpTrashAbility.trashCannotBePrevented !== true)
+      throw Error("corp_trash_source_prevention_contract_missing");
     if (corpGeneralCreditAvailability(state) < corpTrashAbility.cost.credits)
       throw new Error(
         "Resource-Trash benötigt ausreichend nicht zweckgebundene Credits.",
       );
     host.actions.spendClick(state, "corp");
     host.credits.spend(state, "corp", corpTrashAbility.cost.credits);
-    host.runner.trashInstalledCardToHeap(state, sourceCardId);
+    host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       sourceDefinitionId: definition.id,
       trashCostPaid: corpTrashAbility.cost.credits,
+      trashCannotBePrevented: true,
       trashedCardDefinitionId: definition.id,
       corpCreditsAfter: state.corp.credits,
     };

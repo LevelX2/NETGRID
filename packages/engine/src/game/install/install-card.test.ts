@@ -365,6 +365,8 @@ function minimalState(input: {
   corpHq?: CardInstanceId[];
 }): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     randomCounter: 0,
     activeSide: "runner",

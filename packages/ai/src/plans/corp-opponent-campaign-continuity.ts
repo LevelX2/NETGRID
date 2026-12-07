@@ -32,6 +32,7 @@ export type CorpCampaignDescriptor = {
   targetServerId?: string;
   targetCardInstanceId?: string;
   openingRushOpportunityKey?: string;
+  agendaSafekeeping?: true;
   currentlyAdmitted: boolean;
   evidenceCode: string;
 };
@@ -48,7 +49,7 @@ export function corpCampaignDescriptors(params: {
         : undefined;
     if (
       !openingRush &&
-      (project.terminalScore ||
+      ((project.terminalScore && !project.safekeeping) ||
         project.sameTurnCloseout ||
         !project.agendaInstanceId)
     ) {
@@ -68,6 +69,7 @@ export function corpCampaignDescriptors(params: {
       rootPlanInstanceId: root.instanceId,
       originStateVersion: root.createdAtStateVersion,
       milestoneId: project.phase,
+      ...(project.safekeeping ? { agendaSafekeeping: true as const } : {}),
       ...(project.serverId && project.serverId !== "new_remote"
         ? { targetServerId: project.serverId }
         : {}),
@@ -137,11 +139,15 @@ export function reconcileCorpCampaignContinuity(params: {
       (previousIdentity !== undefined && previousIdentity !== identity)
     ) {
       throw new PlanResolutionFailure("invalid_plan_identity", {
-        side: "corp", stateVersion: params.input.playerView.stateVersion,
+        side: "corp",
+        stateVersion: params.input.playerView.stateVersion,
         timingPoint: params.input.playerView.timingPoint,
-        legalActionTypes: params.input.legalActions.map((action) => action.type),
+        legalActionTypes: params.input.legalActions.map(
+          (action) => action.type,
+        ),
         owner: "plan_registry",
-        removalCondition: "Bind every campaign reference to one canonical owner and objective before reconciliation.",
+        removalCondition:
+          "Bind every campaign reference to one canonical owner and objective before reconciliation.",
       });
     }
     identityById.set(campaign.campaignId, identity);
@@ -157,10 +163,12 @@ export function reconcileCorpCampaignContinuity(params: {
   );
   const campaignIds = [
     ...new Set([...descriptorById.keys(), ...previousById.keys()]),
-  ].sort((left, right) => compareCampaignIdentities(
-    (descriptorById.get(left) ?? previousById.get(left))!.identity,
-    (descriptorById.get(right) ?? previousById.get(right))!.identity,
-  ));
+  ].sort((left, right) =>
+    compareCampaignIdentities(
+      (descriptorById.get(left) ?? previousById.get(left))!.identity,
+      (descriptorById.get(right) ?? previousById.get(right))!.identity,
+    ),
+  );
   return campaignIds
     .map((campaignId) => {
       const descriptor = descriptorById.get(campaignId);
@@ -170,10 +178,13 @@ export function reconcileCorpCampaignContinuity(params: {
         publicEvents,
         descriptor,
         previous,
+        params.descriptors,
       );
     })
     .filter((campaign): campaign is ResidentCorpCampaign => campaign !== null)
-    .sort((left, right) => compareCampaignIdentities(left.identity, right.identity));
+    .sort((left, right) =>
+      compareCampaignIdentities(left.identity, right.identity),
+    );
 }
 
 /**
@@ -214,13 +225,23 @@ function reconcileCampaign(
   publicEvents: readonly PublicGameEvent[],
   descriptor: CorpCampaignDescriptor | undefined,
   previous: ResidentCorpCampaign | undefined,
+  currentDescriptors: readonly CorpCampaignDescriptor[],
 ): ResidentCorpCampaign | null {
   if (!descriptor && !previous) return null;
   const stateVersion = input.playerView.stateVersion;
+  // Origin preserves custody identity until this exact agenda/fort ends. Each
+  // current Score signal separately certifies holding or a funded conversion.
+  const retainedSafekeeping =
+    previous?.origin.agendaSafekeeping === true &&
+    previous.origin.targetCardInstanceId === descriptor?.targetCardInstanceId &&
+    previous.origin.targetServerId === descriptor?.targetServerId;
   const origin = descriptor
     ? {
         rootPlanInstanceId: descriptor.rootPlanInstanceId,
         moduleId: descriptor.moduleId,
+        ...(descriptor.agendaSafekeeping || retainedSafekeeping
+          ? { agendaSafekeeping: true as const }
+          : {}),
         ...(descriptor.targetServerId
           ? { targetServerId: descriptor.targetServerId }
           : {}),
@@ -314,7 +335,12 @@ function reconcileCampaign(
     descriptorCurrentlyAdmitted: descriptor?.currentlyAdmitted === true,
   });
 
-  const terminal = visibleTerminalStatus(input, base);
+  const terminal =
+    !descriptor &&
+    previous &&
+    (previous.status === "completed" || previous.status === "abandoned")
+      ? { status: previous.status, reasonCode: previous.requote.reasonCode }
+      : visibleTerminalStatus(input, base, currentDescriptors);
   const compromised = base.publicOutcomes.some(
     (outcome) =>
       outcome.kind === "remote_compromised" &&
@@ -734,6 +760,7 @@ function isPublicAccessEvent(event: PublicGameEvent): boolean {
 function visibleTerminalStatus(
   input: AiDecisionInput,
   campaign: ResidentCorpCampaign,
+  currentDescriptors: readonly CorpCampaignDescriptor[],
 ):
   | {
       status: "completed" | "abandoned";
@@ -753,6 +780,31 @@ function visibleTerminalStatus(
     };
   }
   const targetServerId = campaign.origin.targetServerId;
+  if (
+    campaign.origin.moduleId === "corp.score_agenda" &&
+    targetCardInstanceId &&
+    input.playerView.servers.some(
+      (server) =>
+        server.root.some(
+          (card) =>
+            card.known &&
+            card.type === "agenda" &&
+            card.instanceId === targetCardInstanceId,
+        ) &&
+        currentDescriptors.some(
+          (descriptor) =>
+            descriptor.moduleId === "corp.score_agenda" &&
+            descriptor.campaignId !== campaign.campaignId &&
+            descriptor.targetCardInstanceId === targetCardInstanceId &&
+            descriptor.targetServerId === server.id,
+        ),
+    )
+  ) {
+    return {
+      status: "abandoned",
+      reasonCode: "campaign_agenda_installed_by_another_score_plan",
+    };
+  }
   if (
     isRemoteServerId(targetServerId) &&
     !input.playerView.servers.some((server) => server.id === targetServerId)

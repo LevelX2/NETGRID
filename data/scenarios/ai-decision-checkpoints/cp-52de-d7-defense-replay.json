@@ -687,7 +687,9 @@
             "cardId": "c3gd"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1047,7 +1049,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 8,
-      "sideSafePlanningFingerprint": "fnv1a:3e241f7e"
+      "sideSafePlanningFingerprint": "fnv1a:d81f8b09"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_cheap_bag_tricks_1.0.0",

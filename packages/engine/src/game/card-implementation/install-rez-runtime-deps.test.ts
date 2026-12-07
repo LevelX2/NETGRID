@@ -18,6 +18,8 @@ const programId = "program" as CardInstanceId;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 10,
     pendingChoice: undefined,
     randomCounter: 0,

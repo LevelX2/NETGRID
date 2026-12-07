@@ -1,5 +1,7 @@
 "use client";
 
+import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
+import { publicCardTitle } from "../../app/public-card-presentation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   BookOpen,
@@ -13,6 +15,10 @@ import {
   UserRound,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
+import type { DeckFormatReport } from "@netgrid/decks";
+import type { RulesFormatId } from "@netgrid/shared";
+import { DeckFormatBadges } from "./DeckFormatBadges";
+import { localizedDeckValidationIssues } from "../../i18n/deck-validation";
 
 import {
   RANDOM_STANDARD_DECK_SOURCE,
@@ -32,6 +38,7 @@ export type DeckSlotSide = "runner" | "corp";
 type DeckSlotLocalDeck = {
   deckId: string;
   name: string;
+  formatReports?: DeckFormatReport[];
 };
 
 type DeckPublicMetadataSummary = {
@@ -42,6 +49,9 @@ type DeckSlotOption = {
   value: string;
   label: string;
   random?: boolean;
+  formats?: DeckFormatReport[];
+  disabled?: boolean;
+  reason?: string;
 };
 
 function DeckSlotPicker({
@@ -67,6 +77,7 @@ function DeckSlotPicker({
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState({ standard: true, personal: true });
+  const [showNonMatching, setShowNonMatching] = useState(false);
   const selectedStandard = standardOptions.find(
     (option) => option.value === value,
   );
@@ -90,7 +101,9 @@ function DeckSlotPicker({
     if (!visible) return;
     const buttons = Array.from(
       menuRef.current!.querySelectorAll("button"),
-    ).filter((button) => button.getClientRects().length > 0);
+    ).filter(
+      (button) => !button.disabled && button.getClientRects().length > 0,
+    );
     (
       buttons.find(
         (button) => button.getAttribute("aria-pressed") === "true",
@@ -127,7 +140,9 @@ function DeckSlotPicker({
         event.preventDefault();
         const buttons = Array.from(
           menuRef.current!.querySelectorAll("button"),
-        ).filter((button) => button.getClientRects().length > 0);
+        ).filter(
+          (button) => !button.disabled && button.getClientRects().length > 0,
+        );
         const current = buttons.findIndex(
           (button) => button === document.activeElement,
         );
@@ -163,7 +178,14 @@ function DeckSlotPicker({
         }}
       >
         <SelectedIcon size={16} aria-hidden="true" />
-        <span id={`${id}-value`}>{selected?.label ?? t("chooseDeck")}</span>
+        <span className="deckSlotName" id={`${id}-value`}>
+          {selected?.label ?? t("chooseDeck")}
+        </span>
+        {!selected?.random ? (
+          <DeckFormatBadges
+            {...(selected?.formats ? { reports: selected.formats } : {})}
+          />
+        ) : null}
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       <div
@@ -174,6 +196,14 @@ function DeckSlotPicker({
         aria-label={label}
         hidden={!visible}
       >
+        <label className="deckSlotFilter">
+          <input
+            type="checkbox"
+            checked={showNonMatching}
+            onChange={(event) => setShowNonMatching(event.target.checked)}
+          />
+          {t("showNonMatching")}
+        </label>
         {(["standard", "personal"] as const).map((group) => {
           const GroupIcon = group === "standard" ? Layers : UserRound;
           const options =
@@ -203,29 +233,46 @@ function DeckSlotPicker({
                 aria-labelledby={`${id}-${group}-heading`}
                 hidden={!expanded[group]}
               >
-                {options.map((option) => {
-                  const Icon = option.random ? Dices : GroupIcon;
-                  return (
-                    <button
-                      className="deckSlotOption"
-                      key={option.value}
-                      type="button"
-                      data-deck-value={option.value}
-                      aria-pressed={option.value === value}
-                      onClick={() => {
-                        onSelect(option.value);
-                        close();
-                      }}
-                    >
-                      <Icon size={16} aria-hidden="true" />
-                      <span>{option.label}</span>
-                      {option.value === value ? (
-                        <Check size={15} aria-hidden="true" />
-                      ) : null}
-                    </button>
-                  );
-                })}
-                {options.length === 0 ? (
+                {options
+                  .filter((option) => showNonMatching || !option.disabled)
+                  .map((option) => {
+                    const Icon = option.random ? Dices : GroupIcon;
+                    return (
+                      <button
+                        className="deckSlotOption"
+                        key={option.value}
+                        type="button"
+                        data-deck-value={option.value}
+                        aria-pressed={option.value === value}
+                        disabled={option.disabled}
+                        title={option.reason}
+                        onClick={() => {
+                          onSelect(option.value);
+                          close();
+                        }}
+                      >
+                        <Icon size={16} aria-hidden="true" />
+                        <span className="deckSlotName">
+                          {option.label}
+                          {option.disabled ? (
+                            <small>{option.reason}</small>
+                          ) : null}
+                        </span>
+                        {!option.random ? (
+                          <DeckFormatBadges
+                            {...(option.formats
+                              ? { reports: option.formats }
+                              : {})}
+                          />
+                        ) : null}
+                        {option.value === value ? (
+                          <Check size={15} aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                {options.filter((option) => showNonMatching || !option.disabled)
+                  .length === 0 ? (
                   <p className="deckSlotEmpty">{t("noPersonalDecks")}</p>
                 ) : null}
               </div>
@@ -233,11 +280,18 @@ function DeckSlotPicker({
           );
         })}
       </div>
+      {selected?.disabled ? (
+        <small className="deckSlotProblem" role="status">
+          {selected.reason}
+        </small>
+      ) : null}
     </div>
   );
 }
 
 export function DeckSlotSelect({
+  rulesFormatId,
+  requireAiSupported = false,
   label,
   side,
   snapshots,
@@ -252,6 +306,8 @@ export function DeckSlotSelect({
   onOpenStandardDeck,
   onOpenLocalDeck,
 }: {
+  rulesFormatId: RulesFormatId | undefined;
+  requireAiSupported?: boolean;
   label: string;
   side: DeckSlotSide;
   snapshots: DeckSlotSnapshot[];
@@ -267,6 +323,30 @@ export function DeckSlotSelect({
   onOpenLocalDeck?(deckId: string): void;
 }) {
   const t = useTranslations("Decks.selection");
+  const issueT = useTranslations("Decks.issues");
+  const cardPresentations = useCatalogCardPresentations();
+  const cardTitle = (id: number) => publicCardTitle(id, cardPresentations);
+  const eligibility = (reports?: DeckFormatReport[]) => {
+    const report = reports?.find(
+      (entry) => entry.rulesFormatId === rulesFormatId,
+    );
+    const eligible = Boolean(
+      report?.playable && (!requireAiSupported || report.aiPlayable),
+    );
+    const reasons = report
+      ? localizedDeckValidationIssues(report.validation, issueT, cardTitle)
+      : [];
+    return {
+      disabled: !eligible,
+      reason: !report
+        ? t("checkingFormats")
+        : (reasons[0] ??
+          (requireAiSupported && !report.aiPlayable
+            ? t("notAiSupported")
+            : "")),
+      ...(reports ? { formats: reports } : {}),
+    };
+  };
   const SideIcon = side === "runner" ? Cable : Building2;
   const sideLabel = t(`side.${side}`);
   const selectId = useId();
@@ -348,15 +428,20 @@ export function DeckSlotSelect({
               value: "random:standard",
               label: t("randomStandard"),
               random: true,
+              disabled: !snapshots.some(
+                (snapshot) => !eligibility(snapshot.formatReports).disabled,
+              ),
             },
             ...snapshots.map((snapshot) => ({
               value: snapshot.deckSnapshotId,
               label: t("standard", { name: snapshot.name }),
+              ...eligibility(snapshot.formatReports),
             })),
           ]}
           personalOptions={localDecks.map((deck) => ({
             value: `local:${deck.deckId}`,
             label: t("personal", { name: deck.name }),
+            ...eligibility(deck.formatReports),
           }))}
         />
         {guideControl ? (
@@ -366,10 +451,13 @@ export function DeckSlotSelect({
             type="button"
             disabled={disabled || guideControl.disabled}
             title={t(`guide.${guideControl.status}`)}
+            aria-label={t(`guide.${guideControl.status}`)}
             onClick={() => setGuideOpen(true)}
           >
             <BookOpen size={15} aria-hidden="true" />
-            {t(`guide.${guideControl.status}`)}
+            <span className="deckSlotActionText">
+              {t(`guide.${guideControl.status}`)}
+            </span>
           </button>
         ) : null}
         {selectedStandardDeckId && onOpenStandardDeck ? (
@@ -378,10 +466,11 @@ export function DeckSlotSelect({
             type="button"
             disabled={disabled}
             title={t("openOnTable")}
+            aria-label={t("openOnTable")}
             onClick={() => onOpenStandardDeck(selectedStandardDeckId)}
           >
             <Move size={15} aria-hidden="true" />
-            {t("openOnTable")}
+            <span className="deckSlotActionText">{t("openOnTable")}</span>
           </button>
         ) : null}
         {selectedPersonalDeckId && onOpenLocalDeck ? (
@@ -390,10 +479,11 @@ export function DeckSlotSelect({
             type="button"
             disabled={disabled}
             title={t("editOnTable")}
+            aria-label={t("editOnTable")}
             onClick={() => onOpenLocalDeck(selectedPersonalDeckId)}
           >
             <Move size={15} aria-hidden="true" />
-            {t("editOnTable")}
+            <span className="deckSlotActionText">{t("editOnTable")}</span>
           </button>
         ) : null}
       </div>

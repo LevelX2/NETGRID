@@ -31,6 +31,10 @@ import { withCorpSameTurnScoreDefenseReserve } from "./score-reserve-restoration
 import { withCorpFirstAdvanceRezFunding } from "./score-first-advance-timing";
 import { withCorpDeferredAdvanceBudget } from "./score-deferred-advance-window";
 import {
+  withCorpAgendaSafekeeping,
+  corpSafekeepingProjectsWithoutAdvance,
+} from "./agenda-safekeeping";
+import {
   corpShorterTerminalScoreRouteDominates,
   corpWinningScoreSiblingDominates,
 } from "./score-terminal-route-dominance";
@@ -605,7 +609,18 @@ export function reconcileCorpScoreProjects({
         ),
         centralDefenseAllocation,
       ),
+    )
+    .map((project) =>
+      withCorpAgendaSafekeeping(input, project, candidates, previous),
     );
+  scoreProjects.push(
+    ...corpSafekeepingProjectsWithoutAdvance(
+      input,
+      scoreProjects,
+      candidates,
+      previous,
+    ),
+  );
   const deferredLastClickScoreProject =
     corpKnownDeferredLastClickScoreProject(scoreProjects);
   const exactLastClickLiquidityHeadAvailable =

@@ -20,7 +20,6 @@ import {
   DECK_TABLE_LIBRARY_WIDTH_MAX,
   DECK_TABLE_LIBRARY_WIDTH_MIN,
   DECK_TABLE_LIBRARY_WIDTH_STEP,
-  DECK_TABLE_MAX_COPIES_PER_CARD,
   DECK_TABLE_OVERLAP_MAX,
   DECK_TABLE_OVERLAP_MIN,
   DECK_TABLE_OVERLAP_STEP,
@@ -60,6 +59,7 @@ type CatalogCardDetail = CatalogCardSummary & {
 };
 
 export function DeckTableBoard({
+  copyFillTarget,
   layout,
   deckName,
   deckSide,
@@ -98,6 +98,7 @@ export function DeckTableBoard({
   onSetPileSortMode,
   onToggleSelectionMode,
 }: {
+  copyFillTarget: number | null;
   layout: DeckTableLayout;
   deckName: string;
   deckSide: Side;
@@ -135,7 +136,11 @@ export function DeckTableBoard({
     targetOrder?: number,
   ): void;
   onRenamePile(pileId: string, name: string): void;
-  onRemoveCard(pileId: string, cardId: CardDefinitionId, sourceOrder: number): void;
+  onRemoveCard(
+    pileId: string,
+    cardId: CardDefinitionId,
+    sourceOrder: number,
+  ): void;
   onArrangeDeck(mode: DeckTableArrangeMode): void;
   onInsertPileAt(pileId: string): void;
   onSave(): void;
@@ -325,6 +330,26 @@ export function DeckTableBoard({
       <div className="deckTableGrid">
         {layout.piles.map((pile) => (
           <DeckTablePileView
+            copyFillTarget={copyFillTarget}
+            copiesToFill={(cardId) =>
+              copyFillTarget === null
+                ? 0
+                : Math.max(
+                    0,
+                    copyFillTarget -
+                      layout.piles.reduce(
+                        (sum, pile) =>
+                          sum +
+                          pile.entries
+                            .filter((entry) => entry.cardId === cardId)
+                            .reduce(
+                              (count, entry) => count + entry.quantity,
+                              0,
+                            ),
+                        0,
+                      ),
+                  )
+            }
             activeMenuKey={activeMenuKey}
             cardDetailsById={cardDetailsById}
             cardLookup={cardLookup}
@@ -354,6 +379,8 @@ export function DeckTableBoard({
 }
 
 function DeckTablePileView({
+  copyFillTarget,
+  copiesToFill,
   pile,
   showName,
   cardLookup,
@@ -376,6 +403,8 @@ function DeckTablePileView({
   onSetPileSortMode,
 }: {
   pile: DeckTablePile;
+  copyFillTarget: number | null;
+  copiesToFill(cardId: CardDefinitionId): number;
   showName: boolean;
   cardLookup: Map<CardDefinitionId, CatalogCardSummary>;
   cardDetailsById: Record<string, CatalogCardDetail>;
@@ -405,7 +434,11 @@ function DeckTablePileView({
   ): void;
   onInsertPileAt(pileId: string): void;
   onRenamePile(pileId: string, name: string): void;
-  onRemoveCard(pileId: string, cardId: CardDefinitionId, sourceOrder: number): void;
+  onRemoveCard(
+    pileId: string,
+    cardId: CardDefinitionId,
+    sourceOrder: number,
+  ): void;
   onSelectPile(pileId: string): void;
   onSetPileSortMode(pileId: string, sortMode: DeckTablePileSortMode): void;
 }) {
@@ -636,19 +669,21 @@ function DeckTablePileView({
                     >
                       {t("copy")}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onDuplicateCard(
-                          pile.id,
-                          entry.cardId,
-                          entry.order,
-                          DECK_TABLE_MAX_COPIES_PER_CARD,
-                        )
-                      }
-                    >
-                      {t("upToThree")}
-                    </button>
+                    {copyFillTarget !== null ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onDuplicateCard(
+                            pile.id,
+                            entry.cardId,
+                            entry.order,
+                            copiesToFill(entry.cardId),
+                          )
+                        }
+                      >
+                        {t("upToLimit", { maximum: copyFillTarget })}
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() =>

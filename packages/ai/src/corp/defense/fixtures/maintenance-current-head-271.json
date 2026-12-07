@@ -23683,7 +23683,9 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 36
+    "turnSerial": 36,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "ownDeckSnapshot": {
     "deckSnapshotId": "mw-c22-floodgate-maintenance-countertrial-p10-r3-reservefix-20261129-a:c22_floodgate_mumie_candidate_20261128:simulation",

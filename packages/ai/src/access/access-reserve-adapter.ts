@@ -1,6 +1,7 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 
 export type AccessReserveEconomyPosture = {
+  minimumCreditFloor: number;
   desiredCreditReserve: number;
   creditReservePolicy?: {
     reserveDrivers?: readonly string[];
@@ -9,6 +10,7 @@ export type AccessReserveEconomyPosture = {
 };
 
 export type AccessReserveQuote = {
+  minimumCreditFloor?: number;
   desiredCreditReserve: number;
   source: "runner_economy_posture" | "remote_phase_policy";
   evidence: string[];
@@ -25,10 +27,12 @@ export function quoteAccessReserve(params: {
       Math.floor(params.economyPosture.desiredCreditReserve),
     );
     return {
+      minimumCreditFloor: params.economyPosture.minimumCreditFloor,
       desiredCreditReserve,
       source: "runner_economy_posture",
       evidence: [
         "access_reserve_source:runner_economy_posture",
+        `access_reserve_minimum:${params.economyPosture.minimumCreditFloor}`,
         `access_reserve_desired:${desiredCreditReserve}`,
         ...(params.economyPosture.creditReservePolicy?.reserveDrivers ?? [])
           .slice(0, 6)

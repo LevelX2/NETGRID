@@ -10,6 +10,8 @@ import {
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     matchId: "match_1",
     stateVersion: 4,
     activeSide: "corp",

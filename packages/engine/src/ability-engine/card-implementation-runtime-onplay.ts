@@ -508,6 +508,7 @@ export function executeOnPlayCardImplementationAbility(
       state.pendingOnPlayDamageContinuation = {
         sourceCardId: cardId,
         sourceDefinitionId: definition.id,
+        originAction,
         damageEffectIndex: result.suspendedAtEffectIndex,
         nextEffectIndex: result.suspendedAtEffectIndex + 1,
         creditGainOrdinal: result.creditGainOrdinal,

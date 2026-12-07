@@ -20,6 +20,8 @@ const CARD_ID = "counter_card" as CardInstanceId;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     runner: { rig: { programs: [], hardware: [], resources: [] } },
     corp: { servers: [], scoreArea: [] },
     cardInstances: {

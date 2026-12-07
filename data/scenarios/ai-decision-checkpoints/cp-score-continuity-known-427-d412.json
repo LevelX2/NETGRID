@@ -14521,7 +14521,9 @@
         }
       ],
       "winner": null,
-      "agendaPointsToWin": 7
+      "agendaPointsToWin": 7,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -17324,7 +17326,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 411,
-      "sideSafePlanningFingerprint": "fnv1a:ee440238"
+      "sideSafePlanningFingerprint": "fnv1a:7ed72c17"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_ivory_bastion_1.1.0",

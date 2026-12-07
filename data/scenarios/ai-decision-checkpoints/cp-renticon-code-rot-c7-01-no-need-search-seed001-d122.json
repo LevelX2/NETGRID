@@ -140,7 +140,7 @@
   },
   "engine": {
     "stateVersion": 122,
-    "stateHash": "fnv1a:cdcc911e",
+    "stateHash": "fnv1a:8f7cbd6b",
     "testOnlyGameState": {
       "matchId": "selfplay:ai-renticon-code-rot-20260718-001",
       "baseline": {
@@ -10242,7 +10242,9 @@
       "turnSerial": 19,
       "temporaryProgramInstallReturns": [],
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -14145,5 +14147,6 @@
         "runner_development_funding:card:c2ea"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:cdcc911e"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

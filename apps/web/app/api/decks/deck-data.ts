@@ -13,6 +13,8 @@ import {
   createDeckSnapshot,
   validateDeckSnapshot,
   validateEditableDeck,
+  CLASSIC_FORMAT_PROFILES,
+  validateClassicFormats,
   type DeckFormatProfile,
   type DeckSnapshot,
   type DeckTemplate,
@@ -24,31 +26,18 @@ import {
   matchCardPoolIncludes,
   testCardsEnabledFromEnvironment,
   type ApiMatchCardPool,
+  type RulesFormatId,
 } from "@netgrid/shared";
 import { createRuntimeCardsById } from "../card-pool-runtime";
 
 const profiles = [
   ...(profilesData.profiles as DeckFormatProfile[]),
   ...(profilesData130.profiles as DeckFormatProfile[]),
+  ...CLASSIC_FORMAT_PROFILES,
 ];
 const profile =
   profiles.find((candidate) => candidate.profileId === "local-demo-v0.8") ??
   profiles[0]!;
-const privateLocalProfile = profiles.find(
-  (candidate) => candidate.profileId === "netgrid_private_local_v1",
-);
-const classicPlaytestProfile = profiles.find(
-  (candidate) =>
-    candidate.profileId === "netgrid_private_local_classic_playtest_v1",
-);
-const proteusPlaytestProfile = profiles.find(
-  (candidate) =>
-    candidate.profileId === "netgrid_private_local_proteus_playtest_v1",
-);
-const classicProteusPlaytestProfile = profiles.find(
-  (candidate) =>
-    candidate.profileId === "netgrid_private_local_classic_proteus_playtest_v1",
-);
 const templates = templatesData.templates as DeckTemplate[];
 const snapshots = snapshotsData.snapshots as DeckSnapshot[];
 
@@ -80,11 +69,17 @@ export function deckSnapshotsResponse() {
 
 export function deckValidationResponse(
   deck: EditableDeck,
-  options: { matchCardPool?: ApiMatchCardPool } = {},
+  options: {
+    matchCardPool?: ApiMatchCardPool;
+    rulesFormatId?: RulesFormatId;
+    snapshot?: boolean;
+  } = {},
 ) {
-  const deckForValidation = deckForMatchCardPool(deck, options.matchCardPool);
+  const deckForValidation = deck;
   const selectedProfile = profiles.find(
-    (candidate) => candidate.profileId === deckForValidation.formatProfileId,
+    (candidate) =>
+      candidate.profileId ===
+      (options.rulesFormatId ?? deckForValidation.formatProfileId),
   );
   if (!selectedProfile) {
     return safeDeckPayload({
@@ -109,43 +104,19 @@ export function deckValidationResponse(
   const validation = validateEditableDeck(deckForValidation, context);
   return safeDeckPayload({
     validation,
-    snapshot: validation.ok
-      ? createDeckSnapshot(deckForValidation, context, {
-          rulesBaselineId: rulesBaselineForDeck(deckForValidation),
-        })
-      : null,
+    formats: validateClassicFormats(deck, {
+      cardsById: availableCardsById(),
+      ...(options.matchCardPool
+        ? { matchCardPool: options.matchCardPool }
+        : {}),
+    }),
+    snapshot:
+      validation.ok && options.snapshot !== false
+        ? createDeckSnapshot(deckForValidation, context, {
+            rulesBaselineId: rulesBaselineForDeck(deckForValidation),
+          })
+        : null,
   });
-}
-
-function deckForMatchCardPool(
-  deck: EditableDeck,
-  matchCardPool: ApiMatchCardPool | undefined,
-): EditableDeck {
-  if (!matchCardPool) return deck;
-  const selectedProfile = profileForMatchCardPool(matchCardPool);
-  if (!selectedProfile) return deck;
-  return {
-    ...deck,
-    cardPoolSnapshotId: selectedProfile.cardPoolSnapshotId,
-    ...(selectedProfile.cardPoolVersion
-      ? { cardPoolVersion: selectedProfile.cardPoolVersion }
-      : {}),
-    formatProfileId: selectedProfile.profileId,
-    ...(selectedProfile.version
-      ? { formatProfileVersion: selectedProfile.version }
-      : {}),
-  };
-}
-
-function profileForMatchCardPool(
-  matchCardPool: ApiMatchCardPool,
-): DeckFormatProfile | undefined {
-  const classic = matchCardPoolIncludes(matchCardPool, "classic");
-  const proteus = matchCardPoolIncludes(matchCardPool, "proteus");
-  if (classic && proteus) return classicProteusPlaytestProfile;
-  if (classic) return classicPlaytestProfile;
-  if (proteus) return proteusPlaytestProfile;
-  return privateLocalProfile;
 }
 
 function safeDeckPayload(payload: unknown) {
@@ -176,18 +147,24 @@ function contextForProfile(
   matchCardPool?: ApiMatchCardPool,
 ): DeckValidationContext {
   const cards = availableCardsById();
-  const cardsById = matchCardPool
-    ? Object.fromEntries(
-        Object.entries(cards).filter(([, card]) => {
-          return (
-            card.setId === "system" ||
-            card.setId === TEST_CARD_SET_ID ||
-            matchCardPoolIncludes(matchCardPool, card.setId)
-          );
-        }),
-      )
-    : cards;
-  return { cardsById, profile: deckProfile };
+  return {
+    cardsById: cards,
+    profile: deckProfile,
+    ...(matchCardPool ? { matchCardPool } : {}),
+  };
+}
+
+export function deckFormatComparison(
+  decks: EditableDeck[],
+  matchCardPool?: ApiMatchCardPool,
+) {
+  const cardsById = availableCardsById();
+  return decks.map((deck) =>
+    validateClassicFormats(deck, {
+      cardsById,
+      ...(matchCardPool ? { matchCardPool } : {}),
+    }),
+  );
 }
 
 function availableCardsById(): DeckValidationContext["cardsById"] {

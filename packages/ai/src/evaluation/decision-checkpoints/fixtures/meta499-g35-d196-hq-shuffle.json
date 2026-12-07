@@ -6585,7 +6585,9 @@
           "expiresAtStateVersion": 195,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8767,7 +8769,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 195,
-      "sideSafePlanningFingerprint": "fnv1a:227c23a0"
+      "sideSafePlanningFingerprint": "fnv1a:ce255f77"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_universal_fast_advance_1.1.0",

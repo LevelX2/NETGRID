@@ -76,9 +76,7 @@ describe("runner Shell Traders pipeline signals", () => {
     });
 
     expect(
-      signals(input, [
-        coverageGap("wall-gap", "breaker_wall", "r1", "P2"),
-      ]),
+      signals(input, [coverageGap("wall-gap", "breaker_wall", "r1", "P2")]),
     ).toEqual([
       expect.objectContaining({
         pipelineId: "shell-source:dwarf",
@@ -100,16 +98,11 @@ describe("runner Shell Traders pipeline signals", () => {
 
   it("holds the last counter when completion would trash another required breaker", () => {
     const source = shellTraders();
-    const prepared = card(
-      "cyfermaster-prepared",
-      228,
-      "program",
-      {
-        installCost: 4,
-        memoryCost: 1,
-        counters: { shell: 1 },
-      },
-    );
+    const prepared = card("cyfermaster-prepared", 228, "program", {
+      installCost: 4,
+      memoryCost: 1,
+      counters: { shell: 1 },
+    });
     const dwarf = card("dwarf-installed", 233, "program", {
       installCost: 3,
       memoryCost: 1,
@@ -176,9 +169,7 @@ describe("runner Shell Traders pipeline signals", () => {
     });
 
     expect(
-      signals(input, [
-        coverageGap("wall-gap", "breaker_wall", "r2", "P2"),
-      ]),
+      signals(input, [coverageGap("wall-gap", "breaker_wall", "r2", "P2")]),
     ).toEqual([
       expect.objectContaining({
         phase: "hold",
@@ -272,12 +263,7 @@ describe("runner Shell Traders pipeline signals", () => {
 
   it("prepares a useful non-coverage target at full hand capacity", () => {
     const source = shellTraders();
-    const target = card(
-      "rd-interface",
-      351,
-      "hardware",
-      { installCost: 4 },
-    );
+    const target = card("rd-interface", 351, "hardware", { installCost: 4 });
     const action = shellAction(
       "prepare-rd-interface",
       source.instanceId,
@@ -312,15 +298,10 @@ describe("runner Shell Traders pipeline signals", () => {
 
   it("rejects a zero-counter preparation that can never reach a last-counter removal", () => {
     const source = shellTraders();
-    const target = card(
-      "zero-cost-program",
-      247,
-      "program",
-      {
-        installCost: 0,
-        memoryCost: 1,
-      },
-    );
+    const target = card("zero-cost-program", 247, "program", {
+      installCost: 0,
+      memoryCost: 1,
+    });
     const action = shellAction(
       "prepare-zero-cost-program",
       source.instanceId,
@@ -455,6 +436,8 @@ function runnerInput(
   const input: AiDecisionInput = {
     side: "runner",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "runner",
       stateVersion: 7,
       timingPoint: "runner_action.main",
@@ -580,12 +563,7 @@ describe("Shell Traders hosted-program displacement", () => {
       memoryCost: 1,
       hostedOn: host.instanceId,
     });
-    const filler = card(
-      "installer",
-      287,
-      "program",
-      { memoryCost: 1 },
-    );
+    const filler = card("installer", 287, "program", { memoryCost: 1 });
     const target = card("target", 228, "program", {
       memoryCost: 1,
     });

@@ -224,11 +224,7 @@ describe("localized action presentation", () => {
   );
 
   it.each([
-    [
-      "de",
-      "Marionette: 1 Credit zahlen",
-      "Marionette: nach HQ zurücknehmen",
-    ],
+    ["de", "Marionette: 1 Credit zahlen", "Marionette: nach HQ zurücknehmen"],
     ["en", "Marionette: pay 1 credit", "Marionette: return to HQ"],
     ["fr", "Marionette : payer 1 crédit", "Marionette : reprendre en HQ"],
   ] as const)(
@@ -501,25 +497,37 @@ describe("localized action presentation", () => {
             ? "Install in Remote 3 (replace asset)"
             : "Installer dans Serveur distant 3 (remplacer l’actif)",
       );
-      const nodeReplacement = legalAction("corp", "install_card", "node", "Node installieren", {
-        cardId: "node",
-        serverId: "r3",
-        placement: "root",
-        rootReplacement: "asset_to_asset",
-        replacedRootCardId: "old-node",
-        replacedRootCardTitle: "Rockerboy Promotion",
-        replacedRootCardPosition: 2,
-      });
+      const nodeReplacement = legalAction(
+        "corp",
+        "install_card",
+        "node",
+        "Node installieren",
+        {
+          cardId: "node",
+          serverId: "r3",
+          placement: "root",
+          rootReplacement: "asset_to_asset",
+          replacedRootCardId: "old-node",
+          replacedRootCardTitle: "Rockerboy Promotion",
+          replacedRootCardPosition: 2,
+        },
+      );
       const replacementLabel =
         locale === "de"
           ? "In Remote 3 (Rockerboy Promotion ersetzen, als 2. Karte installiert)"
           : locale === "en"
             ? "Install in Remote 3 (replace Rockerboy Promotion, installed as card 2)"
             : "Installer dans Serveur distant 3 (remplacer Rockerboy Promotion, ordre d’installation 2)";
-      expect(contextualCardActionLabelWithoutCatalog(nodeReplacement, undefined, locale))
-        .toBe(replacementLabel);
-      expect(actionButtonLabelWithoutCatalog(nodeReplacement, undefined, locale))
-        .toBe(replacementLabel);
+      expect(
+        contextualCardActionLabelWithoutCatalog(
+          nodeReplacement,
+          undefined,
+          locale,
+        ),
+      ).toBe(replacementLabel);
+      expect(
+        actionButtonLabelWithoutCatalog(nodeReplacement, undefined, locale),
+      ).toBe(replacementLabel);
     },
   );
 
@@ -917,14 +925,23 @@ describe("localized action presentation", () => {
       const scored: NonNullable<PlayerView["pendingChoice"]> = {
         ...choice("corp"),
         kind: "select_option" as const,
-        source: "card_implementation.score_install_hq_ice_on_distinct_forts:agenda",
+        source:
+          "card_implementation.score_install_hq_ice_on_distinct_forts:agenda",
         sourceCardInstanceId: "agenda",
         presentationKey: "corp_scored_ice_install" as const,
         prompt: "RAW ENGINE PROMPT",
-        options: [{
-          id: "install_0", value: "hq-ice", label: "RAW ENGINE OPTION",
-          metadata: { cardTitle: "Wall of Static", creditCost: 1, targetServerId: "hq" },
-        }],
+        options: [
+          {
+            id: "install_0",
+            value: "hq-ice",
+            label: "RAW ENGINE OPTION",
+            metadata: {
+              cardTitle: "Wall of Static",
+              creditCost: 1,
+              targetServerId: "hq",
+            },
+          },
+        ],
       };
       const archives: NonNullable<PlayerView["pendingChoice"]> = {
         ...choice("corp"),
@@ -933,7 +950,11 @@ describe("localized action presentation", () => {
         presentationKey: "corp_archives_root_rez" as const,
         prompt: "RAW ENGINE PROMPT",
         options: [
-          { id: "rez", label: "RAW ENGINE OPTION", metadata: { cardTitle: "Sterdroid", creditCost: 3 } },
+          {
+            id: "rez",
+            label: "RAW ENGINE OPTION",
+            metadata: { cardTitle: "Sterdroid", creditCost: 3 },
+          },
           { id: "decline", label: "RAW ENGINE OPTION" },
         ],
       };
@@ -953,7 +974,12 @@ describe("localized action presentation", () => {
         prompt: "RAW ENGINE PROMPT",
         options: [
           { id: "access", value: "access", label: "RAW ENGINE OPTION" },
-          { id: "gain_credits", value: 4, label: "RAW ENGINE OPTION", metadata: { amount: 4 } },
+          {
+            id: "gain_credits",
+            value: 4,
+            label: "RAW ENGINE OPTION",
+            metadata: { amount: 4 },
+          },
         ],
       };
       const choices = [scored, archives, payment, cashout];
@@ -974,37 +1000,82 @@ describe("localized action presentation", () => {
         expect(typeof offered.options[0]!.id).toBe("number");
         expect(choicePromptPresentationLabel(offered, locale)).toBe(prompt);
         for (let index = 0; index < pending.options.length; index += 1)
-          expect(choiceOptionPresentationLabel(offered, offered.options[index]!, locale))
-            .toBe(choiceOptionPresentationLabel(pending, pending.options[index]!, locale));
+          expect(
+            choiceOptionPresentationLabel(
+              offered,
+              offered.options[index]!,
+              locale,
+            ),
+          ).toBe(
+            choiceOptionPresentationLabel(
+              pending,
+              pending.options[index]!,
+              locale,
+            ),
+          );
       }
-      expect(choiceOptionPresentationLabel(scored, scored.options[0]!, locale))
-        .toContain("Wall of Static");
-      expect(choiceOptionPresentationLabel(archives, archives.options[0]!, locale))
-        .toContain("Sterdroid");
-      expect(choiceOptionPresentationLabel(payment, payment.options[0]!, locale))
-        .toBe("On Standby");
-      const gain = choiceOptionPresentationLabel(cashout, cashout.options[1]!, locale);
+      expect(
+        choiceOptionPresentationLabel(scored, scored.options[0]!, locale),
+      ).toContain("Wall of Static");
+      expect(
+        choiceOptionPresentationLabel(archives, archives.options[0]!, locale),
+      ).toContain("Sterdroid");
+      expect(
+        choiceOptionPresentationLabel(payment, payment.options[0]!, locale),
+      ).toBe("On Standby");
+      const gain = choiceOptionPresentationLabel(
+        cashout,
+        cashout.options[1]!,
+        locale,
+      );
       expect(gain).toContain("4");
-      expect(gain).toContain(locale === "de" ? "Credits" : locale === "en" ? "credits" : "crédits");
-      expect(choiceOptionPresentationLabel(cashout, cashout.options[0]!, locale))
-        .toBe(locale === "de" ? "Regulär zugreifen" : locale === "en" ? "Access normally" : "Effectuer les accès normaux");
+      expect(gain).toContain(
+        locale === "de" ? "Credits" : locale === "en" ? "credits" : "crédits",
+      );
+      expect(
+        choiceOptionPresentationLabel(cashout, cashout.options[0]!, locale),
+      ).toBe(
+        locale === "de"
+          ? "Regulär zugreifen"
+          : locale === "en"
+            ? "Access normally"
+            : "Effectuer les accès normaux",
+      );
       expect(choices).toEqual(before);
     },
   );
 
   it("does not invent a price or target for incomplete maintenance choice data", () => {
-    const scored = { ...choice("corp"), presentationKey: "corp_scored_ice_install" as const };
-    const cashout = { ...choice("runner"), presentationKey: "successful_run_credit_replacement" as const };
+    const scored = {
+      ...choice("corp"),
+      presentationKey: "corp_scored_ice_install" as const,
+    };
+    const cashout = {
+      ...choice("runner"),
+      presentationKey: "successful_run_credit_replacement" as const,
+    };
     for (const locale of ["de", "en", "fr"]) {
-      expect(choiceOptionPresentationLabel(scored, { id: "install_0", label: "raw" }, locale))
-        .toBe("[missing choice option: corp_scored_ice_install/install_0]");
-      expect(choiceOptionPresentationLabel(cashout, { id: "gain_credits", label: "raw" }, locale))
-        .toBe("[missing choice option: successful_run_credit_replacement/gain_credits]");
+      expect(
+        choiceOptionPresentationLabel(
+          scored,
+          { id: "install_0", label: "raw" },
+          locale,
+        ),
+      ).toBe("[missing choice option: corp_scored_ice_install/install_0]");
+      expect(
+        choiceOptionPresentationLabel(
+          cashout,
+          { id: "gain_credits", label: "raw" },
+          locale,
+        ),
+      ).toBe(
+        "[missing choice option: successful_run_credit_replacement/gain_credits]",
+      );
     }
   });
 
   it.each([
-    ["de", "Keine passende Base-Link-Karte", "nur 0 Credits bieten"],
+    ["de", "Keine passende Basis-Link-Karte", "nur 0 Credits bieten"],
     ["en", "No suitable Base Link card", "only bid 0 credits"],
     ["fr", "Aucune carte de liaison de base", "miser que 0 crédit"],
   ])("explains the Classic zero-only bid in %s", (locale, reason, limit) => {
@@ -1176,7 +1247,7 @@ describe("localized action presentation", () => {
         visibility: "public",
       };
       expect(choicePromptPresentationLabel(choice, locale)).toContain(
-        "The Shell Traders",
+        locale === "de" ? "Die Muschelhändler" : "The Shell Traders",
       );
       expect(
         choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
@@ -2287,6 +2358,7 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(iceModifierBadgesForServer(server)).toEqual([
       {
         key: "tesseract-additional-subroutine",
+        sourceDefinitionId: 582,
         shortLabel: "+Sub",
         ariaLabel:
           "Tesseract Fort Construction: zusätzliche Subroutine auf diesem ICE",
@@ -3139,10 +3211,16 @@ describe("V1.0.5 action board UI helpers", () => {
         const installations = [older, middle, newest].map(concealed);
         expect(order(installations)).toEqual(["third", "second", "first"]);
         expect(
-          order([concealed(older), { ...middle, rezzed: true }, concealed(newest)]),
+          order([
+            concealed(older),
+            { ...middle, rezzed: true },
+            concealed(newest),
+          ]),
         ).toEqual(["third", "first", "second"]);
         expect(installations.map((entry) => entry.instanceId)).toEqual([
-          "first", "second", "third",
+          "first",
+          "second",
+          "third",
         ]);
       }
     },
@@ -3159,11 +3237,16 @@ describe("V1.0.5 action board UI helpers", () => {
     };
     const newerUpgrade = card("u2", "Second upgrade", "upgrade");
     const cards = [
-      openUpgrade, openAgenda, newerUpgrade, { instanceId: "back", known: false },
+      openUpgrade,
+      openAgenda,
+      newerUpgrade,
+      { instanceId: "back", known: false },
     ];
     for (const viewer of ["corp", "runner"] as const) {
       const order = (server: "r1" | "hq" | "rd" | "archives") =>
-        corpRootCardsForDisplay(viewer, server, cards).map((entry) => entry.instanceId);
+        corpRootCardsForDisplay(viewer, server, cards).map(
+          (entry) => entry.instanceId,
+        );
       expect(order("r1")).toEqual(["a", "back", "u2", "u"]);
       for (const central of ["hq", "rd", "archives"] as const) {
         expect(order(central)).toEqual(["u", "a", "u2", "back"]);
@@ -4854,15 +4937,29 @@ describe("V1.0.6 resource and card-display helpers", () => {
     const tooltip =
       "2× Chester Mix: Die Kosten der Korp, ICE vor diesem Server zu installieren, sind um 4 Credits reduziert.";
     expect(chips).toMatchObject([
-      { label: "ICE-Install −4", tone: "cost_reduction", ariaLabel: tooltip, tooltip },
+      {
+        label: "ICE-Install −4",
+        tone: "cost_reduction",
+        ariaLabel: tooltip,
+        tooltip,
+      },
       {
         label: "ICE-Install +3",
-        tooltip: expect.stringContaining("Restrictive Net Zoning + Zusatzquelle"),
+        tooltip: expect.stringContaining(
+          "Restrictive Net Zoning + Zusatzquelle",
+        ),
       },
-      { label: "ICE-Install −2", tooltip: expect.stringContaining("Chester Mix:") },
+      {
+        label: "ICE-Install −2",
+        tooltip: expect.stringContaining("Chester Mix:"),
+      },
     ]);
     expect(serverStatusChips([secondChester])).toMatchObject([
-      { key: chips[0]!.key, label: "ICE-Install −2", tooltip: serverStatusTooltip(secondChester) },
+      {
+        key: chips[0]!.key,
+        label: "ICE-Install −2",
+        tooltip: serverStatusTooltip(secondChester),
+      },
     ]);
     expect(serverStatusChips([])).toEqual([]);
   });
@@ -6205,7 +6302,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           multiBreakSubroutines: true,
         },
         "run.encounter_ice",
-        { subroutineIndexes: [0,1] },
+        { subroutineIndexes: [0, 1] },
       ),
       legalAction(
         "runner",
@@ -6469,7 +6566,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         choiceKind: "select_option",
       },
       "run.encounter_ice",
-      { subroutineIndexes: [0,1] },
+      { subroutineIndexes: [0, 1] },
     );
 
     expect(runWindowActions(running, [choiceAction])).toEqual([choiceAction]);
@@ -7621,7 +7718,10 @@ function legalAction(
   label: string,
   payload?: LegalAction["payload"],
   timingPoint: LegalAction["timingPoint"] = "corp_action.main",
-  encounter: Pick<LegalAction, "subroutineIndexes" | "payOrEndRunSubroutineIndexes"> = {},
+  encounter: Pick<
+    LegalAction,
+    "subroutineIndexes" | "payOrEndRunSubroutineIndexes"
+  > = {},
 ): LegalAction {
   return {
     actionId: `${side}.${type}.${source}.${payload?.serverId ?? ""}.${payload?.cardId ?? ""}`,
@@ -7688,6 +7788,8 @@ function choice(side: Side): NonNullable<PlayerView["pendingChoice"]> {
 function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
   return {
     side,
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     timingPoint: "runner_action.main",
     activeSide: side,

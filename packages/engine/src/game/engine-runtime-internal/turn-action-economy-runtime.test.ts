@@ -7,6 +7,8 @@ import {
 
 function state(clicks: number): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     runner: {
       clicks,
       rig: { programs: [], hardware: [], resources: [] },

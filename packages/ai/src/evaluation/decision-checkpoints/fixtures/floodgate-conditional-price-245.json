@@ -2113,7 +2113,9 @@
         "c3bp",
         "c3va"
       ]
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "actorContext": {
     "difficulty": "hard",
