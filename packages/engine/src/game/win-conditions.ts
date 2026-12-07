@@ -23,6 +23,7 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
     state.gameEndReason ??= "unknown";
+    delete state.pendingChoice;
     return state.winner;
   }
   const runnerPoints = agendaPoints(state, "runner");
@@ -38,6 +39,7 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.gameEndReason = "agenda_points";
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
+    delete state.pendingChoice;
   }
   return state.winner;
 }
