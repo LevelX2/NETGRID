@@ -12,7 +12,10 @@ import {
   cardActionMenuVerticalPosition,
   cardActionTooltipPosition,
 } from "../../app/card-action-menu-ui";
-import { cardActionModePresentation } from "../../app/action-board-ui";
+import {
+  actionButtonLabel,
+  cardActionModePresentation,
+} from "../../app/action-board-ui";
 import { normalAdvancePresentationActions } from "../../app/normal-advance-actions";
 import type { LegalAction } from "../../lib/presented-player-view";
 import type { VisibleCard } from "@netgrid/shared";
@@ -155,6 +158,9 @@ export function CardActionsPopover({
           const repair =
             iceRepairSelection && iceCounterRepairGroupKey(action) !== null;
           const reservation = action.type === "set_hosted_credit_reservation";
+          const runEvent =
+            action.type === "play_event" &&
+            action.payload?.runnerEventRun === true;
           const mode = cardActionModePresentation(
             action,
             presentations,
@@ -172,7 +178,12 @@ export function CardActionsPopover({
               )
             : localizedCardCapabilityActionHelp(action, locale);
           const fullLabel =
-            mode?.tooltip ?? (help ? `${actionLabel}. ${help}` : actionLabel);
+            mode?.tooltip ??
+            (runEvent
+              ? actionButtonLabel(action, presentations, locale)
+              : help
+                ? `${actionLabel}. ${help}`
+                : actionLabel);
           return (
             <OverflowAwareActionButton
               action={action}
@@ -185,7 +196,7 @@ export function CardActionsPopover({
               type="button"
               label={fullLabel}
               displayLabel={actionLabel}
-              {...(mode || help ? { tooltipLabel: fullLabel } : {})}
+              {...(mode || help || runEvent ? { tooltipLabel: fullLabel } : {})}
               aria-describedby={
                 tooltip?.actionId === action.actionId ? tooltipId : undefined
               }

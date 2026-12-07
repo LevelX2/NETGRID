@@ -1,5 +1,9 @@
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
 import {
+  hasAccessInstalledTrashResult,
+  isAccessInstalledTrashPayload,
+} from "./chronicle-access-trash";
+import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
 } from "./card-definition-id";
@@ -184,7 +188,8 @@ export function chronicleAccessOutcomePlan(
       total: Math.max(number, effectiveAccessCount ?? number),
       ...(serverLabel ? { serverLabel } : {}),
     };
-    suppressedAccessEventIds.add(pendingAccess.eventId);
+    if (!hasAccessInstalledTrashResult(accessPayload))
+      suppressedAccessEventIds.add(pendingAccess.eventId);
     pendingAccess = undefined;
   }
 
@@ -6090,6 +6095,13 @@ export function formatChronicleEffectItems(
     (effect) =>
       !(
         translate &&
+        hasAccessInstalledTrashResult(payload) &&
+        effect.kind === "trash_card" &&
+        effect.reason === "access_effect" &&
+        effect.sourceDefinitionId === payload.ambushDefinitionId
+      ) &&
+      !(
+        translate &&
         isAdvancementPlacementEffect(effect) &&
         (payload.advancementCounterChoiceResolved === true ||
           payload.normalAdvanceOutcomes !== undefined)
@@ -6884,6 +6896,7 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    isAccessInstalledTrashPayload(payload) ||
     payload.corpRdReorderDrawResolved === true ||
     payload.corpRdReorderDrawPending === true ||
     payload.creditAccessReplacementChoiceOpened === true ||

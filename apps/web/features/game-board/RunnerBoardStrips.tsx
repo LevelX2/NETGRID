@@ -343,6 +343,7 @@ export function RunnerRigStrip({
                           const displayCard = enrichVisibleCard(
                             rigCard,
                             cardDetailsById,
+                            view,
                           );
                           return (
                             <CardView
