@@ -9,7 +9,10 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import { applyAction } from "../apply-action";
-import { getPlayerView } from "../player-view";
+import {
+  projectCurrentPlayerView,
+  selectCurrentPlayerView,
+} from "../player-view";
 
 /** Mechanical fact composition outside LegalAction enumeration. */
 export function quoteCorpActionRisk(
@@ -57,13 +60,15 @@ function projectCorpActionRisk(
     return { ...binding, complete: false, reason: "information_boundary" };
   if (after.pendingChoice || after.pendingCorpCreditGainReplacement)
     return { ...binding, complete: false, reason: "pending_resolution" };
+  // This branch owns its new state. Its continuations use the actions and knowledge below.
   const {
     legalActions: _actions,
     publicEvents: _events,
     ...projectedView
-  } = getPlayerView(after, "corp", { publicEventLimit: 0 });
-  const knownBefore = sourceKnowledge ??
-    knownCards(getPlayerView(state, "corp", { publicEventLimit: 0 }));
+  } = projectCurrentPlayerView(after, "corp", { publicEventLimit: 0 });
+  const knownBefore =
+    sourceKnowledge ??
+    selectCurrentPlayerView(state, "corp", { publicEventLimit: 0 }, knownCards);
   const knownAfter = new Map<string, VisibleCard["definitionId"]>();
   for (const card of visibleCards(projectedView)) {
     if (!card.known) continue;

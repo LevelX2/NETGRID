@@ -8,6 +8,7 @@ import {
   withEngineFactFrameForState,
 } from "../index";
 import { DEMO_DECKS, type GameState } from "@netgrid/shared";
+import { findCurrentLegalAction } from "./legal-actions";
 import {
   invalidateEngineFactFrame,
   readEngineFactInFrame,
@@ -105,6 +106,25 @@ it("releases facts after each synchronous frame and invalidates a changed native
     expect(read().nativeRevision).toBe(2);
   });
   withEngineFactFrame(() => expect(read().nativeRevision).toBe(3));
+});
+
+it("isolates single-offer reads before and after the frame is populated", () => {
+  const state = mainState();
+  const expected = getLegalActions(state, "corp").find(
+    (offer) => offer.type === "advance_card",
+  )!;
+  withEngineFactFrame(() => {
+    for (let read = 0; read < 2; read += 1) {
+      const selected = findCurrentLegalAction(state, "corp", expected.actionId)!;
+      expect(selected).toEqual(expected);
+      selected.costs.push({ credits: 999 });
+    }
+    expect(getLegalActions(state, "corp")).toContainEqual(expected);
+    state.corp.credits = 0;
+    expect(
+      findCurrentLegalAction(state, "corp", expected.actionId),
+    ).toBeUndefined();
+  });
 });
 
 it("invalidates in-place edits to history, hidden zones and ordered records at the same StateVersion", () => {

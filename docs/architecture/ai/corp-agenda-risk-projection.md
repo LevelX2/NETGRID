@@ -20,7 +20,12 @@ Projektionsoptionen wiederverwendet. Zurückgegebene Daten sind getrennte
 Kopien; eine Änderung auch ohne neue StateVersion erzeugt neue Fakten.
 Hostwechsel invalidieren den Frame, und nach dem Aufruf bleibt kein Cache
 für die nächste Entscheidung bestehen. applyAction behält seine erneute
-Prüfung gegen die aktuellen nativen Angebote.
+Prüfung gegen die aktuellen nativen Angebote. Dazu entnimmt die Engine
+dem Aktionssatz eine getrennte Kopie des gewählten Angebots. Für den
+Vergleich des Kartenwissens liest sie aus der Corp-Sicht die bekannten
+Kartenidentitäten. Auf einem frisch simulierten Folgezustand erzeugt die
+Risikoprüfung einmal die reguläre Corp-Sicht und gibt das daraus bestimmte
+Kartenwissen an die Fortsetzungen dieses Zweigs weiter.
 
 Die Identität wird durch einen vollständigen strukturellen Snapshot geprüft.
 Primitive Werte und geordnete Schlüssel werden festgehalten; mutable
@@ -778,3 +783,63 @@ Das feste Deckprofil ist ein kleiner, klar abgrenzbarer Kandidat.
 Für die wahrnehmbare Dauer von Corp-Entscheidungen haben die vielen
 Risikoprojektionen innerhalb eines Eingabeaufbaus Vorrang. Besonders die
 im CPU-Profil ausgewiesenen Kopien der Spielersichten bieten einen Ansatz.
+
+### Risikoprüfung und anschließende Zugwahl nach einem Credit
+
+Am 7. Dezember 2026 wurden dieselben zwölf Credit-Folgestellungen gegen
+den Quellstand `7d958ddd0` verglichen. Jede Variante lief in einem eigenen
+Node.js-Prozess (24.22.3 unter Windows). Je Stellung gab es zwei
+Aufwärmpaare und zwölf Messpaare mit wechselnder Ausführungsreihenfolge.
+Die Stellung, das eigene Deck, das KI-Profil und die Chronik vor dem Credit
+waren je Paar gleich. Jede Zeitmessung begann mit leerem KI-Planungsspeicher.
+Gemessen wurde vom Eintritt in `buildAiDecisionInput` bis zur Rückkehr aus
+`chooseAiAction` mit den nativen Abfragen für Bestrafung und Trace-Gebote.
+Die Datenbank, die Übertragung zum Worker und die Browserdarstellung lagen
+außerhalb dieses Zeitfensters.
+
+| Konzern, sechs Stellungen | Bisher | Optimiert | Ersparnis im Messpaar |
+|---|---:|---:|---:|
+| Vollständige KI-Eingabe aufbauen | 140,2 ms | 121,9 ms | 18,9 ms (13 %) |
+| Darin enthaltene Risikoprojektionen ermitteln und an die Angebote binden | 105,0 ms | 84,6 ms | 16,6 ms (17 %) |
+| Nächste Aktion aus der fertigen Eingabe wählen | 45,0 ms | 37,2 ms | 5,6 ms (15 %) |
+| Eingabeaufbau und Wahl zusammen | 201,5 ms | 172,9 ms | 24,3 ms (13 %) |
+
+Die beiden Zeitspalten zeigen jeweils den Median je Stellung und danach den
+Median über die sechs Stellungen. Die letzte Spalte verwendet dieselbe
+Gewichtung für die innerhalb eines Messpaars bestimmten Differenzen und
+Prozentsätze. Die Gesamtdauer wurde je Durchlauf direkt gemessen. Die
+Risikozeile stammt aus einem separaten Paarlauf, unmittelbar nach Ermittlung
+der aktuellen Corp-Sicht. Der Gesamtgewinn reichte je Corp-Stellung von
+17,6 bis 39,6 ms. Alle 72 Corp-Messpaare waren im Gesamtpfad schneller.
+Bei den sechs Runner-Stellungen betrug die gepaarte Ersparnis für Eingabe
+und Wahl zusammen 0,4 ms (1,5 %).
+
+Das CPU-Profil zeigte wiederholte Vollkopien der Corp-Sicht und der Liste
+legaler Aktionen sowie wiederholtes Serialisieren derselben Angebote für die
+Planung. Liegt die aktuelle Liste im Faktenframe vor, kopiert die Engine
+bei der Prüfung einer gewählten Aktion nur das betreffende native Angebot.
+Die isolierte Nachheransicht eines simulierten
+Zweigs lässt sich unmittelbar für die Sichtbarkeitsprüfung und seine
+Fortsetzungen verwenden. Bei der Zugwahl teilen sich Zustands- und
+Aktionsfingerprint die einmal kanonisch aufbereitete Angebotsliste.
+Die KI bewertet weiterhin alle bisherigen Varianten.
+[Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts) ·
+[Planungskennungen](../../../packages/ai/src/plans/turn-planning-contracts.ts)
+
+In allen zwölf Ausgangsstellungen stimmten die vollständige KI-Eingabe,
+die Entscheidung samt Diagnose, das ausgeführte Ereignis und der
+StateHash danach mit dem Referenzstand überein. Auch der Hash des
+Ausgangszustands und die Prüfung auf verdeckte Informationen wurden
+einbezogen. In einem zweiten Kontrolllauf erhielt die Zugwahl wie bei der
+Worker-Übergabe jeweils eine strukturierte Kopie ihrer Eingabe. Die
+gewählte Aktion wurde nativ ausgeführt und die KI traf mit fortgeführter
+Chronik und vorhandenem Planungsspeicher die nächste Entscheidung.
+Auch diese zwölf zusätzlichen Eingaben, Entscheidungen, Ereignisse und
+Folgezustände stimmten mit der Referenz überein.
+
+Von 515 thematischen Engine- und KI-Tests bestanden 514. Der Test zur
+Abgrenzung von Zugriffsschaden und Tag-Bestrafung scheiterte auf dem
+Kandidaten und in einem separaten Lauf auf `7d958ddd0` mit derselben
+fehlenden Planabdeckung. Die Typprüfungen für Engine und KI sowie die
+Prüfungen für Quellstruktur, KI-Hinweise und Paketgrenzen bestanden.
+[Betroffener Planungstest](../../../packages/ai/src/runtime/plan-first-live-runtime.test.ts)
