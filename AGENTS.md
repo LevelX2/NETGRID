@@ -199,6 +199,12 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Kartenquellen und Werkzeuginstallationen bleiben bei allgemeinem Cleanup
   unangetastet. Worktrees nur nach geprüftem Eigentümer- und Integrationsstand
   entfernen, niemals allein wegen Name oder Alter.
+- Nach jedem `git worktree remove` die Git-Abmeldung und den bisherigen
+  Verzeichnispfad prüfen. Besteht der Rest ausschließlich aus Ordnern und
+  pnpm-Verknüpfungen, deren Ziele alle innerhalb dieses entfernten Worktrees
+  liegen, ihn im selben Arbeitsgang ohne `-Force` beseitigen. Das Fehlen des
+  Pfads prüfen und blockierte Reste nach der Löschlistenregel übergeben.
+  Siehe [pnpm-Reste nach der Worktree-Entfernung](docs/runbooks/netgrid-cleanup.md#pnpm-reste-nach-der-worktree-entfernung).
 - Die zentrale KI-Evidence-Registry und ihre Backups sind kein temporärer
   Analysebestand. Benötigte Baselines, offene Nachweise und finale Berichte
   erhalten; Paarungsberichte gehören nach `docs/Berichte/`. Duplikate erst
