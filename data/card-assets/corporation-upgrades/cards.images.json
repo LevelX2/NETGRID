@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
+  "frameSHA256": "ed58c2848730ac38571c678a3366b0836fa1acfe2b1f7d9a04830d0463070322",
   "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
   "cards": [
     {
@@ -339,15 +339,15 @@
       "header": { "rezCost": 0, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_358_dr-dreff.png",
-        "sha256": "371687cd6e19f813290a8883c7c4c87ccb18cda95ea0e346a6a78711847764e8"
+        "sha256": "5ac075e7f9af67167d4fa70070ae63bf4c4db4d7bfdc4c3cf0d5e16bb43cc9cd"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_358_dr-dreff.webp",
-        "sha256": "12212d3c23745402848daffb3099ea5621a135d6845440c5801b9d52d67e308a"
+        "sha256": "9681364c0e8b0a5c4ca79b1d27d0ff99e9bc9924d67c4c02bc828cfdfafe69e8"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-en-62bb326485c5279f.webp",
-        "sha256": "62bb326485c5279f9ddcdca49b6a69694248b2402a95dcb7762e7703077d6235",
+        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-en-24606c57374b5ca5.webp",
+        "sha256": "24606c57374b5ca5a3af25b0405d160be20ae89a728c4bc80a820285cd6083f0",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -512,15 +512,15 @@
       "header": { "rezCost": 0, "trashCost": 1 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_363_olivia-salazar.png",
-        "sha256": "1a6c497ff17a58afa00603156fe7ecf952b6ea6d8ebcefc3254059add55310b1"
+        "sha256": "6318ba44a5fd3142747f176f1ae49fc46faa4d6b6336f804aa1628b29072561f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_363_olivia-salazar.webp",
-        "sha256": "95bbad270491db4c7415124305e32041c53be6e6b1771c5bb5df8c45c2a11e72"
+        "sha256": "94c98ea568dda8b21afe425f4f038a9ebeba282146ce007aaad824a39abc0b33"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-en-5dafb95f35b633ef.webp",
-        "sha256": "5dafb95f35b633ef4ddc77c03b304702e309bc1d6bde1fca319a3bc432f76ad3",
+        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-en-4aa7d0d6c1cd9e24.webp",
+        "sha256": "4aa7d0d6c1cd9e240e89731fdfd450cb610a0cb69e2e851fe402476a0da2d0c1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
