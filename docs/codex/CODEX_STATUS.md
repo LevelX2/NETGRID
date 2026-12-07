@@ -1057,65 +1057,30 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die sortierte Population der 11 ungeprüften IDs wurde mit Xorshift64*,
   unverzerrter Bereichsziehung und Fisher-Yates gemischt;
   Seed `3362646488361934767`, erste fünf Einträge.
-  Die reine Prüfung liegt im Worktree `card-generics-audit-round22-20261207`.
-  Sie enthält keine Produktionskorrekturen und keine Main-Integration.
-  Alle fünf CardSpecs verwenden gemeinsame Engine-Mechaniken und deklarative
-  Parameter; neue Karten-ID-/Namenszweige wurden nicht gefunden. Moditrennung,
-  geordnete Auszahlung/Trace-Fortsetzung, Wartung, Erst-Erfolgsfenster und
-  tatsächlicher Tagempfang funktionieren in den geprüften Enginefällen.
-  Offen sind vier konkrete KI-Befunde:
-  **P1 – Offene Rechnung, tödlicher freiwilliger Tagempfang:**
-  `runner/run-window/run-window-tag-credits.ts` bewertet den aktuellen
-  allgemeinen Schadenszustand und nominelle Auszahlung/Bereinigung, statt die
-  Folge des gewählten Tagempfangs. Nativ gewählter HQ-Run, eine Handkarte,
-  vier Anfangsaktionen und eine gewertete Notfallvollmacht 724: Die KI nimmt
-  den Tag, stirbt an zwei Net-Schaden und erhält keine vier Credits. Ohne 724
-  ergibt derselbe gebundene Kopf einen Tag und vier Credits. Die Engine setzt
-  die Reihenfolge korrekt um. Der Run-Owner muss den tatsächlichen Empfang,
-  seine aktuellen Schadens-/Vermeidungsfolgen und den erst danach möglichen
-  Ertrag über gemeinsame Engine-Fakten bewerten.
-  **P2 – Offene Rechnung, fehlende funktionale Setup-Semantik:**
-  Der generierte Hint enthält weder Funktionswirkungen noch Funktionssignale
-  für `optional_tags_for_credits`. Die native Handbewertung klassifiziert die
-  Karte zwar allgemein als `economy_engine`, meldet aber als Engine-Art `none`,
-  leere Ausgaben und keine Aktivierungsvoraussetzungen. Der vorhandene
-  Erfolgs-Ertrags-Investitionspfad erhält so keine mechanische Eingabe.
-  Benötigt wird eine gemeinsame typisierte, bedingte Austauschsemantik mit
-  erstem Erfolg pro eigenem Zug, Tagempfang, Folgekosten und finanziertem Run;
-  der Ertrag darf vor Empfang oder mehrfach im selben Zug nicht liquide zählen.
-  **P2 – Bauchredner, Wartungskosten ohne Verlust der Pfadfunktion:**
-  `runner/run-window/run-window-trace-continuation.ts` wählt den Linkbonus
-  anhand der sichtbaren Trace-Lücke, ohne den danach deaktivierten Breaker
-  gegen den bekannten Restpfad zu bewerten. Nativ gewählter HQ-Run, zunächst
-  verdeckter Hunter außen, offenes Roadblock innen, vier Runner-Credits und
-  zwei Corp-Credits vor Hunters Rez: Die echte gebundene KI-Choice überlastet
-  Bauchredner. Mit identischen Nullgeboten erreicht der Kontrollzweig ohne
-  Wartung nach bezahltem Break den Zugriff; der gewählte Wartungszweig besitzt
-  keinen Break und endet an Roadblock. Beide Zweige validieren mit Replay.
-  Benötigt wird der gemeinsame Vergleich der vollständig bezahlten Reaktion
-  einschließlich deaktivierter Funktionen, Gebotsreserve und verbleibendem Run.
-  **P1 – Einsatzprotokoll, fehlende Geld-/Trace-Vorbereitung in Punish:**
-  Die Fähigkeit wird als Tracequelle erkannt. Die gemeinsame Punish-Routenquote
-  akzeptiert für `trace_tag` bislang nur einen einzelnen Effekt und deckt den
-  geordneten Credit-Präfix mit bedingter optionaler Trace-Folge noch nicht ab.
-  Die spätere Choice über `corp.punish_campaign` ist
-  korrekt gebunden, ersetzt aber diese vorgelagerte Bewertung nicht. Native
-  volle Konkurrenzangebote, HQ nur 728/727, zwei Corp-Credits, Runner ohne
-  Credits/Tags und mit zwei Handkarten nach einem Runversuch: Die KI verbraucht
-  727 im Geldmodus. Der legale Kontrollweg 728, Trace mit Nullgeboten, 727 im
-  Schadensmodus gewinnt sofort bei zwei verbleibenden Corp-Credits; Replay
-  und Zustandsprüfung bestehen. Gemeinsame Quellen-/Effektprojektion und
-  Punish-Routen müssen Präfix, aktuelle Auslösebedingung, optionale Choice,
-  Gebot und anschließenden Schaden bis zum bezahlten Kopf zusammenführen.
-  Für Schleiereule und Außendienstbudgets getrennte Modi ergibt sich kein
-  zusätzlicher eigener Mechanikbefund; die Kombinationslücke betrifft den
-  gemeinsamen Punish-Vorbereitungspfad von Einsatzprotokoll.
-  19 vorhandene KI-, 60 Engine-/Integrations- und 15 UI-Fälle bestehen
-  (16 Dateien). Die UI-Fälle rendern die wirkliche Chronik in DE/EN/FR aus
-  beiden Sichten. Hinzu kommen die beschriebenen nativen Gegenproben; sie
-  sind keine Selbstspiel- oder Balance-Evidence. Auch Root-Kartentests laufen
-  über den aktuellen Workspace-Testpfad regulär mit. Die grünen vorhandenen
-  Fälle belegen die fehlenden Setup-/Kosten-/Empfangsvergleiche nicht.
+  Die vier Befunde der Stichprobe sind im eigenen Arbeitsbranch generisch
+  korrigiert und durch native KI-, Engine-/Replay-, Chronik- und DTO-Gegenfälle
+  abgesichert. Typverträge und Generik-/Architekturgrenzen sind geprüft. Die Änderungen bleiben bis zur gesonderten Freigabe außerhalb
+  von Main; der aktuelle Main-Eingangsstand wurde im Arbeitsbranch übernommen.
+  Offene Rechnung erhält aus dem CardSpec die typisierte bedingte Austausch-
+  und Erst-Erfolgssemantik. Setup, einfacher Run-Payoff und tatsächliche
+  Choice teilen Engine-Receipt-, Schadens-, Ertrags- und Bereinigungsfakten.
+  Tödlicher Empfang und automatische Tagvermeidung erzeugen keinen
+  behaupteten Ertrag. Die normalen höherwertigen Zugriffe dürfen einen
+  registrierten Aufbauplan weiterhin verdrängen; kontrollierte Fortsetzungen
+  sind in den Tests ausdrücklich von freier Planwahl getrennt.
+  Bauchredner bewertet vollständige native Quellenkosten, gemeinsam nötige
+  Linkzahlungen, Gebotsreserve und den verbleibenden Breakerpfad. Sofortiges
+  Überleben hat Vorrang vor Zugriff. Die Engine liefert die noch offenen
+  Subroutinen; die KI setzt keine unsichtbaren Indizes voraus.
+  Einsatzprotokoll verwendet den gemeinsamen geordneten Punish-Präfix:
+  wirkliche Auszahlung, optionale Trace, Gebot und anschließender Schaden.
+  Anfangsgeld und Bruttoausgaben sind getrennt; die native Nullgeld-Gegenprobe
+  finanziert erst die Quelle. Neue Reaktions-/Informationsgrenzen bleiben
+  explizit unbekannt, fehlende Bindungen scheitern strukturiert.
+  Regeln, Grenzen und aktuelle Nachweise führen der
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#freiwilliger-tagempfang-gegen-credit-ertrag)
+  und der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#freiwilliger-tag-trace-nach-einer-auszahlung).
   Die vorherige Korrekturrunde 644/691/652/701/709 verwendet ebenfalls
   deklarative CardSpecs und gemeinsame Engine-Owner.
   Maultiers optionale Subroutine bewertet jetzt die tatsächliche sofortige

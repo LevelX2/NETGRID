@@ -1,4 +1,9 @@
-import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
+import { currentTagCreditExchangeQuote } from "../../actions/runner-tag-credit-exchange-quote";
+import { assessTagCreditExchange } from "../run-window/tag-credit-exchange-assessment";
+import {
+  actionClickCost,
+  nonNegativeActionCreditCost,
+} from "../../runtime/action-cost";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentRunnerInstallOption } from "../../actions/current-runner-install-option";
 import {
@@ -24,7 +29,6 @@ import {
   persistentDevelopmentActionProjection,
 } from "../../actions/persistent-development-action";
 import { randomBreakOrDamageRiskProfileForDefinitionId } from "../../actions/risk-action-projection";
-import { actionClickCost } from "../../runtime/action-cost";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import {
   RUNNER_HAND_DEVELOPMENT_EVALUATION_SCHEMA_VERSION,
@@ -657,6 +661,33 @@ function evaluateHandCard(
         : []),
     ];
 
+  if (context.signals.structuredEffects?.some((e) => e.tagCreditExchange)) {
+    const q = context.legalAction
+      ? currentTagCreditExchangeQuote(context.legalAction)
+      : undefined;
+    activationPrerequisites.push({
+      kind: "first_successful_run",
+      satisfied: q?.eligible === true,
+    });
+    const runClickCosts = params.input.legalActions
+      .filter((a) => a.type === "start_run")
+      .map(actionClickCost);
+    activationPrerequisites.push({
+      kind: "safe_tag_receipt",
+      satisfied: !!(
+        q?.complete &&
+        context.legalAction &&
+        runClickCosts.length &&
+        assessTagCreditExchange(
+          q,
+          q.after.own.credits,
+          params.input.playerView.own.clicks -
+            actionClickCost(context.legalAction) -
+            Math.min(...runClickCosts),
+        )
+      ),
+    });
+  }
   return {
     schemaVersion: RUNNER_HAND_DEVELOPMENT_EVALUATION_SCHEMA_VERSION,
     cardInstanceId: card.instanceId,

@@ -116,6 +116,15 @@ export function sanitizeCurrentCorpPunishQuoteSet(
       })),
       totalClicks: route.totalClicks,
       totalActionCredits: route.totalActionCredits,
+      ...(route.creditFlow
+        ? {
+            creditFlow: {
+              sourceStepId: route.creditFlow.sourceStepId,
+              creditGain: route.creditFlow.creditGain,
+              requiredStartingCredits: route.creditFlow.requiredStartingCredits,
+            },
+          }
+        : {}),
       ...(route.traceBid
         ? {
             traceBid: {
@@ -288,6 +297,7 @@ function validCorpPunishRouteQuote(
   if (
     !nonNegativeInteger(route.totalClicks) ||
     !nonNegativeInteger(route.totalActionCredits) ||
+    !validCreditFlow(route) ||
     !validOrderedPunishSteps(route, quoteSet, view) ||
     route.steps.reduce((sum, step) => sum + step.clicks, 0) !==
       route.totalClicks ||
@@ -813,5 +823,32 @@ function isCorpPunishRouteIncompleteReason(
     value === "trash_prevention_quote_incomplete" ||
     value === "damage_prevention_quote_incomplete" ||
     value === "future_state_transition_unavailable"
+  );
+}
+
+function validCreditFlow(route: CorpPunishRouteQuote): boolean {
+  const flow = route.creditFlow;
+  if (flow === undefined) return true;
+  if (
+    !Array.isArray(route.steps) ||
+    !route.responsePaymentEnvelope ||
+    !flow ||
+    typeof flow !== "object"
+  )
+    return false;
+  const head = route.steps[0];
+  return (
+    route.complete &&
+    head?.kind === "trace_tag" &&
+    flow.sourceStepId === head.stepId &&
+    nonNegativeInteger(flow.creditGain) &&
+    nonNegativeInteger(flow.requiredStartingCredits) &&
+    flow.requiredStartingCredits ===
+      Math.max(
+        head.credits,
+        route.totalActionCredits +
+          route.responsePaymentEnvelope.corpResponseCredits.maximum -
+          flow.creditGain,
+      )
   );
 }

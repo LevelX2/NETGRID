@@ -1,3 +1,4 @@
+import { runnerTagCreditRunPayoff } from "./runtime/runner-tag-credit-run-payoff";
 import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
 import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -956,6 +957,18 @@ function evaluateRunnerRunTarget(
       (params.input.playerView.run
         ? params.input.playerView.run.position?.kind === "ice"
         : visibleServerIce.length > 0),
+    runnerTagCreditRunPayoff(
+      params.input,
+      projection.action,
+      creditsAfterRun,
+      path.canReachAccess &&
+        !path.maintenanceSourceIds?.length &&
+        !path.runEndTrashSourceIds?.length &&
+        !path.visibleIceRunHazards?.length &&
+        visibleServerIce.every(
+          (c) => c.known && c.rezzed && c.effectiveRunQuote,
+        ),
+    ),
   );
   const runActionPayoff = runActionPayoffForTarget(
     params.input,
@@ -3173,16 +3186,21 @@ function installedRunPayoffForTarget(
   targetKind: RunnerRunTargetKind,
   creditsAfterKnownPath: number,
   hasPassedIceOnSuccess: boolean,
+  receiptCreditPayoff = 0,
 ): RunnerInstalledRunPayoff {
   const values = {
     immediateAccessValue: 0,
     futureSetupValue: 0,
     purgeTaxValue: 0,
-    economyValue: 0,
+    economyValue: receiptCreditPayoff * 8,
     riskPenalty: 0,
   };
   let multiaccessAvailable = false;
-  const evidence = new Set<string>();
+  const evidence = new Set<string>(
+    receiptCreditPayoff > 0
+      ? [`run_tag_credit_receipt_net:${receiptCreditPayoff}`]
+      : [],
+  );
   for (const card of input.playerView.own.rig ?? []) {
     if (card.known === false) continue;
     if (!card.definitionId) continue;

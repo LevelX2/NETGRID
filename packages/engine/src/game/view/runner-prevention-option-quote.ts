@@ -1,3 +1,4 @@
+import { remainingEncounterIceQuote } from "./runner-run-continuation-board";
 import type {
   ChoiceOption,
   ChoiceRequest,
@@ -141,21 +142,9 @@ export function runnerPreventionOptionQuote(
     view.run?.phase === "encounter_ice"
       ? view.run.encounteredIce?.instanceId
       : undefined;
-  const current = currentId ? iceView(currentId) : undefined;
-  if (current?.effectiveRunQuote) {
-    if (!state.run) throw Error("runner_prevention_quote_encounter_unbound");
-    const resolved = new Set([
-      ...state.run.resolvedSubroutineIndexes,
-      ...state.run.brokenSubroutineIndexes,
-      ...(state.run.ignoredSubroutineIndexes ?? []),
-    ]);
-    current.effectiveRunQuote = {
-      ...current.effectiveRunQuote,
-      subroutines: current.effectiveRunQuote.subroutines.filter(
-        (_, index) => !resolved.has(index),
-      ),
-    };
-  }
+  const current = currentId
+    ? remainingEncounterIceQuote(state, iceView(currentId))
+    : undefined;
   return {
     ...binding,
     complete: true,

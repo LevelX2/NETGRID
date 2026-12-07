@@ -1,3 +1,4 @@
+import { currentTagCreditExchangeQuote } from "./actions/runner-tag-credit-exchange-quote";
 import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
 import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
 import { sanitizeCorpRunStartOptionQuote } from "./actions/corp-run-start-option-quote";
@@ -1335,7 +1336,28 @@ function sanitizePlayerView(
           trace: {
             ...traceWithoutBoost,
             ...(startBoostQuote ? { startBoostQuote } : {}),
-            ...(startReactionQuote ? { startReactionQuote } : {}),
+            ...(startReactionQuote
+              ? {
+                  startReactionQuote: {
+                    ...startReactionQuote,
+                    linkPayments: startReactionQuote.linkPayments.complete
+                      ? {
+                          complete: true,
+                          options: startReactionQuote.linkPayments.options.map(
+                            (p) => ({
+                              optionIds: p.optionIds.slice(),
+                              linkBonus: p.linkBonus,
+                              after: sanitizeRunnerRunContinuationBoard(
+                                p.after,
+                                startReactionQuote.stateVersion,
+                              ),
+                            }),
+                          ),
+                        }
+                      : startReactionQuote.linkPayments,
+                  },
+                }
+              : {}),
           },
         }
       : {}),
@@ -4599,6 +4621,39 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       const q = sanitizeRunnerTagActionQuote(action);
       return q ? { runnerTagActionQuote: q } : {};
     })(),
+    ...(() => {
+      const q = currentTagCreditExchangeQuote(action);
+      return q
+        ? {
+            runnerTagCreditExchangeQuote: q.complete
+              ? {
+                  ...q,
+                  after: sanitizeRunnerRunContinuationBoard(
+                    q.after,
+                    q.stateVersion,
+                  ),
+                }
+              : q,
+          }
+        : {};
+    })(),
+    ...(action.runnerTagCreditExchangeRunQuotes
+      ? {
+          runnerTagCreditExchangeRunQuotes:
+            action.runnerTagCreditExchangeRunQuotes.map((raw) => {
+              const q = currentTagCreditExchangeQuote(action, raw)!;
+              return q.complete
+                ? {
+                    ...q,
+                    after: sanitizeRunnerRunContinuationBoard(
+                      q.after,
+                      q.stateVersion,
+                    ),
+                  }
+                : q;
+            }),
+        }
+      : {}),
     ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
     ...(preEncounterInstall
       ? {

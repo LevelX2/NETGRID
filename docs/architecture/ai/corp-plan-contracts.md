@@ -4852,6 +4852,24 @@ Traceeffekt wird nicht als Spielbedingung der vorherigen Geldquelle gelesen.
 Ablehnen mit echten `chooseAiAction`-Entscheidungen, residentem Punish-Step,
 erfolgreichem `applyAction` und deterministischem Replay aus.
 
+Bereits vor diesem Fenster umfasst die gemeinsame Punish-Routenquote den
+nativ bezahlten Credit-Präfix und die tatsächlich verfügbare optionale
+Trace-Fortsetzung. Die Runbedingung wird am echten Übergang geprüft; eine
+fehlende Berechtigung oder vorherige Ertragsersatz-Choice erzeugt keine
+behauptete Tag-/Siegroute. Der Response-Owner bleibt für das wirkliche Gebot
+zuständig.
+
+`creditFlow` trennt erhaltene Credits und erforderliches Anfangsgeld von den
+unveränderten Bruttoausgaben der Route. Der Funding-Owner verwendet das
+Anfangsgeld; Quellpreis und spätere Gebote bleiben an ihren richtigen
+Zeitpunkten zahlbar. Der positive DTO-Leser erhält und validiert diese
+Bindung. Native Regressionen für Einsatzprotokoll führen mit allen normalen
+Konkurrenzaktionen über die tatsächliche optionale Choice und alle drei
+Traceprofile bis zum Schaden aus. Eine zusätzliche Gegenprobe beginnt ohne
+Geld: Erst der echte Finanzierungskopf ermöglicht die Quelle, danach gewinnt
+dieselbe Route. Die Schadenskarte wird dabei nicht vorzeitig als Einkommen
+verbraucht.
+
 ## 9. `corp.ambush_and_bluff`
 
 Kostenlose Zugriffseffekte, die ausschließlich weitere Runs auf das

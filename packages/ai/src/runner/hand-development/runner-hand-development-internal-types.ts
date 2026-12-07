@@ -43,6 +43,7 @@ export type PersistentFunctionalProfile = {
   persistentEngineRepeatable: boolean;
   persistentEngineConsumptionBlockers: RunnerPersistentEngineConsumptionBlocker[];
   persistentIncomePerClick?: number;
+  receiptDependentRunIncome?: true;
   persistentEngineCoverage?: string;
   exclusiveHardwareDeck: boolean;
   functionalCoverage: string[];

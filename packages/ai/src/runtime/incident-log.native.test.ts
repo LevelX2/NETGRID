@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { applyAction } from "../../../engine/src/index";
+import { applyAction, quoteCorpPunishRoute } from "../../../engine/src/index";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
@@ -7,8 +7,17 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../plans/resident-plan-portfolio-memory";
 import { selectedOptionalTrace } from "../corp/punish/optional-trace";
-import { ready, play, corpDeck, assertReplay, choose } from "../../../../tests/maintenance-window/incident-log/fixture";
-import { removeEverywhere } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  ready,
+  play,
+  corpDeck,
+  assertReplay,
+  choose,
+} from "../../../../tests/maintenance-window/incident-log/fixture";
+import {
+  moveCorpCardToHq,
+  removeEverywhere,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each(["none", "aborted"] as const)(
@@ -141,3 +150,146 @@ it.each([0, 20])(
     assertReplay(initial, state);
   },
 );
+
+it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
+  "keeps the damage card and executes the income/optional-Trace/damage route in %s",
+  (profile) => {
+    const initial = ready("aborted", profile).state;
+    initial.corp.credits = 2;
+    initial.runner.credits = 0;
+    for (const id of initial.runner.grip.splice(2)) {
+      initial.runner.stack.push(id);
+      initial.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+    }
+    const damage = moveCorpCardToHq(initial, 727);
+    let kept = false;
+    for (const id of [...initial.corp.hq]) {
+      if (id === damage) continue;
+      if (!kept && initial.cardInstances[id]!.definitionId === 728) {
+        kept = true;
+        continue;
+      }
+      removeEverywhere(initial, id);
+      initial.corp.rd.push(id);
+      initial.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+    }
+    let state = initial;
+    const heads: Array<{ definition: number | undefined; effect: unknown }> =
+      [];
+    for (let step = 0; !state.winner && step < 10; step++) {
+      if (state.activeSide === "runner") {
+        state = choose(state, "bid_0");
+        continue;
+      }
+      const input = buildAiDecisionInput(state, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: {
+          deckSnapshotId: corpDeck.id,
+          side: "corp",
+          cards: corpDeck.cards.map((c) => ({
+            cardId: c.id,
+            quantity: c.quantity,
+          })),
+        },
+      });
+      const decision = chooseAiAction(input, {
+        quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
+      });
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+      const action = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      if (action.type === "play_operation")
+        heads.push({
+          definition: state.cardInstances[action.source]?.definitionId,
+          effect: action.payload?.cardImplementationEffectKind,
+        });
+      if (step === 0) {
+        expect(state.cardInstances[action.source]?.definitionId).toBe(728);
+        expect(
+          decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+        ).toBe("corp.execute_punish_sequence");
+      }
+      if (state.pendingChoice?.source === "card_effect.optional_trace")
+        expect(decision.selectedChoices?.selectedOptionIds).toEqual(["trace"]);
+      const result = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: action.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        ...(decision.selectedChoices
+          ? { selectedChoices: decision.selectedChoices }
+          : {}),
+      });
+      if (!result.ok) throw Error(JSON.stringify(result.error));
+      state = result.state;
+    }
+    expect(heads).toEqual([
+      { definition: 728, effect: undefined },
+      { definition: 727, effect: "damage" },
+    ]);
+    expect(state.winner).toBe("corp");
+    expect(state.corp.credits).toBe(profile === "classic_blind" ? 1 : 2);
+    assertReplay(initial, state);
+  },
+);
+
+it("finances the actual source cost before spending the later income on a lethal route", () => {
+  const initial = ready("aborted").state;
+  initial.corp.credits = 0;
+  initial.runner.credits = 0;
+  for (const id of initial.runner.grip.splice(2)) {
+    initial.runner.stack.push(id);
+    initial.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+  }
+  const damage = moveCorpCardToHq(initial, 727);
+  let kept = false;
+  for (const id of [...initial.corp.hq]) {
+    if (id === damage) continue;
+    if (!kept && initial.cardInstances[id]!.definitionId === 728) {
+      kept = true;
+      continue;
+    }
+    removeEverywhere(initial, id);
+    initial.corp.rd.push(id);
+    initial.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+  }
+  let state = initial;
+  for (let n = 0; !state.winner && n < 12; n++) {
+    if (state.activeSide === "runner") {
+      state = choose(state, "bid_0");
+      continue;
+    }
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: corpDeck.id,
+        side: "corp",
+        cards: corpDeck.cards.map((c) => ({
+          cardId: c.id,
+          quantity: c.quantity,
+        })),
+      },
+    });
+    const decision = chooseAiAction(input, {
+      quoteCorpPunishRoute: (r) => quoteCorpPunishRoute(state, r),
+    });
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    if (n === 0) expect(action.type).toBe("gain_credit");
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      ...(decision.selectedChoices
+        ? { selectedChoices: decision.selectedChoices }
+        : {}),
+    });
+    if (!result.ok) throw Error(JSON.stringify(result.error));
+    state = result.state;
+  }
+  expect(state.winner).toBe("corp");
+  assertReplay(initial, state);
+});

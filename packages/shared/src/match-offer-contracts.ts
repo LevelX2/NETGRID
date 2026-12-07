@@ -153,6 +153,8 @@ export type OfferedLegalAction = Omit<
   | "runnerProgramSwapQuote"
   | "corpIceRezPaymentQuote"
   | "corpIceRezReservePreparationQuote"
+  | "runnerTagCreditExchangeQuote"
+  | "runnerTagCreditExchangeRunQuotes"
 > & {
   actionId: MatchActionId;
   choiceRequirements?: OfferedChoiceRequirement[];

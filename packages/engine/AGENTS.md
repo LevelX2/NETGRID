@@ -70,3 +70,7 @@
   the positive DTO validator. Actor-private counterfactuals never enter normal
   match offers. Bind public trace-final-failure results to the actual trace
   source before its state is cleared; native render tests cover filtering too.
+
+- Receipt-dependent gains share execution's actual receipt, queued first-tag damage and credit-gain owners. Quote installation only after its full native cost/checkpoint, retain first-success eligibility, and expose unsupported responses as unknown. Never quote a nominal payout before lethal damage or avoidance. Counts may vary with the declared post-path budget; no random discard identity is predicted.
+- Trace-source projections execute the real current/following offered cost transitions on clones. The read-only quote module stays separate from Trace mutation; known remaining subroutines come from the Engine's actual resolved/broken packet. Keep survival facts and source-loss facts independent, and retain the normal private-offer boundary.
+- Ordered income prefixes distinguish total spending from the initial liquidity required at each payment. Resolve only the declared optional response through the actual transition; prior run conditions, credit replacement and bid responses keep their native boundaries.

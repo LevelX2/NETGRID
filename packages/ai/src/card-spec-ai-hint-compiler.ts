@@ -620,6 +620,31 @@ function deriveGenericTypedHintOverlay(
   };
   const engine = entry.planning.engine;
   for (const followup of engine.successfulRunFollowups ?? []) {
+    if (followup.kind === "optional_tags_for_credits") {
+      overlay.effects.push({
+        kind: "economy",
+        scope: "runner",
+        timing: "after_successful_run",
+        target: "run.tag_credit_exchange",
+        resource: "credits",
+        amount: followup.creditAmount,
+        repeatable: true,
+        tagCreditExchange: {
+          capabilityId: canonicalCapabilityId(
+            entry.facts.id,
+            followup.capabilityKey,
+          ),
+          tagAmount: followup.tagAmount,
+          creditAmount: followup.creditAmount,
+          timing: followup.timing,
+        },
+      });
+      overlay.functionSignals.push(
+        "economy.successful_run_credit",
+        "tag.self_tag_risk",
+      );
+      continue;
+    }
     if (followup.kind === "runner_pay_or_take_tags") {
       if (
         !Number.isSafeInteger(followup.creditCost) ||

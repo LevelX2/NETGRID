@@ -1,3 +1,4 @@
+import { visibleRunnerTagCreditExchangeQuote } from "./view/runner-tag-credit-exchange-quote";
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
 import { visibleRunnerNormalMaintenancePreparationQuote } from "./view/runner-normal-maintenance-preparation-quote";
@@ -517,6 +518,21 @@ export function buildLegalActions(
       getLegalActions,
     );
     if (tagQuote) action.runnerTagActionQuote = tagQuote;
+    const exchange = visibleRunnerTagCreditExchangeQuote(host.state, action);
+    if (exchange) action.runnerTagCreditExchangeQuote = exchange;
+    if (action.side === "runner" && action.type === "start_run") {
+      const sources = [
+        ...host.state.runner.rig.programs,
+        ...host.state.runner.rig.hardware,
+        ...host.state.runner.rig.resources,
+      ];
+      const quotes = sources
+        .map((id) =>
+          visibleRunnerTagCreditExchangeQuote(host.state, action, id),
+        )
+        .filter((q) => q !== undefined);
+      if (quotes.length) action.runnerTagCreditExchangeRunQuotes = quotes;
+    }
     const maintenanceDraw = visibleRunnerNormalMaintenancePreparationQuote(
       host.state,
       action,

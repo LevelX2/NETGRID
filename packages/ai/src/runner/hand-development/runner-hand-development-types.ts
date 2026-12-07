@@ -70,7 +70,11 @@ export type RunnerHandDevelopmentFundingNeed = {
 };
 
 export type RunnerHandDevelopmentActivationPrerequisite = {
-  kind: "same_turn_access" | "hosted_icebreaker";
+  kind:
+    | "same_turn_access"
+    | "hosted_icebreaker"
+    | "first_successful_run"
+    | "safe_tag_receipt";
   satisfied: boolean;
 };
 
