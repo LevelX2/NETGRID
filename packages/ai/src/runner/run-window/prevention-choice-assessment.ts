@@ -6,7 +6,7 @@ import { currentRunRemainingIce } from "../../runtime/current-encounter";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
 
-/** Assessment service of runner.convert_run_window; never chooses an action or executor. */
+/** Packet assessment shared by the existing Run and Defense owners. */
 export function selectRunnerPreventionOption(
   input: AiDecisionInput,
   options: readonly RunnerPreventionFact[],
@@ -29,12 +29,16 @@ export function selectRunnerPreventionOption(
           rig: q.runnerRig,
           runnerTraceSupportQuote: q.runnerTraceSupportQuote,
         },
-        run: {
-          ...input.playerView.run!,
-          ...(q.currentEncounterIce
-            ? { encounteredIce: q.currentEncounterIce }
-            : {}),
-        },
+        ...(input.playerView.run
+          ? {
+              run: {
+                ...input.playerView.run,
+                ...(q.currentEncounterIce
+                  ? { encounteredIce: q.currentEncounterIce }
+                  : {}),
+              },
+            }
+          : {}),
       },
     };
     const path = [
@@ -81,7 +85,13 @@ export function selectRunnerPreventionOption(
     return {
       fact,
       lethal: damage > q.handCountAfterSourcePayment,
-      pathRank: blocked === undefined ? 1 : blocked ? 2 : 0,
+      pathRank: !input.playerView.run
+        ? 0
+        : blocked === undefined
+          ? 1
+          : blocked
+            ? 2
+            : 0,
       tags,
       value: handValue - 0.5 * (q.poolCreditCost + paidTax) - 0.5 * unavailable,
     };

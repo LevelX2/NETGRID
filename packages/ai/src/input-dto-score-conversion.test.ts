@@ -71,7 +71,10 @@ describe("AI input DTO score-conversion contract", () => {
       input.legalActions[0],
       input.playerView.legalActions[0],
     ]) {
-      expect(projected).toMatchObject({encounterSubroutineIds: ["damage","next-lock"], payload: { encounterFullBreakDamage: 3, unbrokenSubroutineCount: 2 }});
+      expect(projected).toMatchObject({
+        encounterSubroutineIds: ["damage", "next-lock"],
+        payload: { encounterFullBreakDamage: 3, unbrokenSubroutineCount: 2 },
+      });
       expect(projected?.payload).not.toHaveProperty("privateProbe");
     }
   });
@@ -1228,8 +1231,22 @@ describe("AI input DTO score-conversion contract", () => {
       profileId: "runner-encounter-target-dto-test",
     });
 
-    expect(input.legalActions[0]).toMatchObject({subroutineIndexes: [1], payload: { breakerId: "runner-breaker", iceId: "corp-ice", subroutineIndex: 1 }});
-    expect(input.playerView.legalActions[0]).toMatchObject({subroutineIndexes: [1], payload: { breakerId: "runner-breaker", iceId: "corp-ice", subroutineIndex: 1 }});
+    expect(input.legalActions[0]).toMatchObject({
+      subroutineIndexes: [1],
+      payload: {
+        breakerId: "runner-breaker",
+        iceId: "corp-ice",
+        subroutineIndex: 1,
+      },
+    });
+    expect(input.playerView.legalActions[0]).toMatchObject({
+      subroutineIndexes: [1],
+      payload: {
+        breakerId: "runner-breaker",
+        iceId: "corp-ice",
+        subroutineIndex: 1,
+      },
+    });
     expect(input.legalActions[0]?.payload).not.toHaveProperty(
       "privateEncounterProbe",
     );
@@ -1784,6 +1801,8 @@ function playerView(
   const corpIdentity = identity("corp");
   const runnerIdentity = identity("runner");
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     side,
     stateVersion: 1,
     timingPoint: side === "corp" ? "corp_action.main" : "runner_action.main",

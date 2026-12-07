@@ -773,7 +773,9 @@
             "abilityId": "decline_optional_bonus_run"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1275,7 +1277,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 10,
-      "sideSafePlanningFingerprint": "fnv1a:c20f0210"
+      "sideSafePlanningFingerprint": "fnv1a:3ea6945b"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_adb10896_1.1.0",

@@ -115,15 +115,20 @@ export function createDamageCardImplementationRuntimeDeps(
     >[2],
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,
+    sourceController: Parameters<
+      DamageCardImplementationRuntimeDeps["damageRunner"]
+    >[5],
   ): CardEffectDamageResult {
     const request: DamageRequestForCardImplementation = {
       damageId: damageResolutionId(state, sourceDefinitionId),
       damageType,
       amount,
-      source: `operation:${sourceDefinitionId}`,
+      source: `${sourceController}_card:${sourceDefinitionId}`,
       randomSource: ["c", sourceDefinitionId],
     };
     const event = host.damage.createDamageImminentEvent(state, request);
+    event.source = { kind: "card", definitionId: sourceDefinitionId };
+    event.controller = sourceController;
     bindCardEffectEventSource(state, legalAction, sourceDefinitionId, event);
     if (host.damage.openDamageResolutionWindow(state, event, legalAction)) {
       return {

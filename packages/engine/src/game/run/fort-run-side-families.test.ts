@@ -72,6 +72,8 @@ function makeState(): GameState {
   const stealth = "stealth_1" as CardInstanceId;
   const breaker = "breaker_1" as CardInstanceId;
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 12,
     activeSide: "runner",
     phase: "run",

@@ -4,7 +4,7 @@
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "runner",
     "stateVersion": 157,
-    "stateHash": "fnv1a:9a6f16cf",
+    "stateHash": "fnv1a:2030b508",
     "input": {
       "matchId": "match_30a8453cb332a764",
       "side": "runner",
@@ -4881,7 +4881,9 @@
             "expiresAtStateVersion": 157,
             "payload": {}
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -7032,7 +7034,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 157,
-        "sideSafePlanningFingerprint": "fnv1a:a2bf4153"
+        "sideSafePlanningFingerprint": "fnv1a:3f12bd02"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_mit_ansage_der_perfekte_coup_2026_07_09_1.0.0",
@@ -26012,7 +26014,9 @@
       "maxSelections": 3,
       "stateVersion": 157,
       "visibility": "hidden_info_barrier"
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "memoryPrefixProof": {
     "sourceCommit": "00f592d750ce0c72c2d487240d3880516a1a05bd",
@@ -26029,7 +26033,7 @@
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "corp",
     "stateVersion": 38,
-    "stateHash": "fnv1a:725d1bb7",
+    "stateHash": "fnv1a:2b26232a",
     "input": {
       "matchId": "match_219553222d759e81",
       "side": "corp",
@@ -27583,7 +27587,9 @@
             "visibility": "private_to_actor",
             "expiresAtStateVersion": 38
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -28693,7 +28699,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 38,
-        "sideSafePlanningFingerprint": "fnv1a:74b20ed9"
+        "sideSafePlanningFingerprint": "fnv1a:5c1afdd6"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_classic_corp_superserum_control_grid_2026_07_01_1.1.0",
@@ -43237,7 +43243,9 @@
       "accessCount": 1,
       "badPublicityCredits": 0,
       "approachedIceId": "c45"
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "trapdoorPrefixProof": {
     "sourceCommit": "00f592d750ce0c72c2d487240d3880516a1a05bd",
@@ -43248,5 +43256,6 @@
     "checkedStates": 39,
     "originalAppliedPrefix": 38,
     "rngCommands": []
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:9a6f16cf","fnv1a:725d1bb7"],"sourceStateFiles":["data/scenarios/ai-decision-checkpoints/cp-meta562-program-form-and-deflector.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

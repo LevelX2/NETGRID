@@ -300,7 +300,10 @@ describe("counter utility trigger execution", () => {
         testHost(state, {
           dataFortLock: {
             sourceDefinitionId: 106069206,
-            modifier: { corpTrashSourceCost: { clicks: 2, credits: 3 } },
+            modifier: {
+              corpTrashSourceCannotBePrevented: true,
+              corpTrashSourceCost: { clicks: 2, credits: 3 },
+            },
           },
         }),
         action,
@@ -312,7 +315,10 @@ describe("counter utility trigger execution", () => {
       testHost(state, {
         dataFortLock: {
           sourceDefinitionId: 106069206,
-          modifier: { corpTrashSourceCost: { clicks: 2, credits: 3 } },
+          modifier: {
+            corpTrashSourceCannotBePrevented: true,
+            corpTrashSourceCost: { clicks: 2, credits: 3 },
+          },
         },
       }),
       action,
@@ -362,7 +368,10 @@ type HostOptions = {
   };
   dataFortLock?: {
     sourceDefinitionId: number;
-    modifier: { corpTrashSourceCost: { clicks: number; credits: number } };
+    modifier: {
+      corpTrashSourceCannotBePrevented: true;
+      corpTrashSourceCost: { clicks: number; credits: number };
+    };
   };
 };
 

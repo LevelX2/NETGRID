@@ -698,6 +698,8 @@ function inputFor(
   return {
     side,
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side,
       stateVersion: 5,
       timingPoint:
@@ -888,7 +890,10 @@ function runTarget(params: {
 }): RunnerRunTargetEvaluation {
   return {
     schemaVersion: "runner-run-target-evaluation-v1",
-    accessFacts: { knownTargetDefinitionIds: [], trashBudget: "unknown" as const },
+    accessFacts: {
+      knownTargetDefinitionIds: [],
+      trashBudget: "unknown" as const,
+    },
     targetServerId: params.targetServerId,
     targetKind: params.targetKind,
     accessServerId: params.targetServerId,

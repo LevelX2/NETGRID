@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 95,
-    "stateHash": "fnv1a:cd7df3b0",
+    "stateHash": "fnv1a:d2540a45",
     "testOnlyGameState": {
       "matchId": "match_5a1485c2a02842b5",
       "baseline": {
@@ -2758,7 +2758,9 @@
         "fullyBrokenPassedIcePendingId": "c2t3",
         "fullyBrokenPassedIceTrashPendingId": "c2t3",
         "lastPassedIceId": "c2t3"
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -7150,5 +7152,6 @@
         "runner.convert_run_window"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:cd7df3b0"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

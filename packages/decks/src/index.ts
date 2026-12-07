@@ -1,4 +1,10 @@
-import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  matchCardPoolIncludes,
+  type ApiMatchCardPool,
+  type CardDefinitionId,
+  type RulesFormatId,
+} from "@netgrid/shared";
 import type { CatalogCard, CatalogStatusKey } from "@netgrid/catalog";
 import {
   createDeckValidationIssue,
@@ -34,6 +40,7 @@ export {
 } from "./standard-deck-guides";
 
 export type DeckSide = "runner" | "corp";
+export * from "./classic-formats";
 
 export type DeckCardEntry = {
   cardId: CardDefinitionId;
@@ -43,10 +50,12 @@ export type DeckCardEntry = {
 export function isDeckCardEntry(value: unknown): value is DeckCardEntry {
   if (!value || typeof value !== "object") return false;
   const entry = value as Partial<DeckCardEntry>;
-  return isCardDefinitionId(entry.cardId) &&
+  return (
+    isCardDefinitionId(entry.cardId) &&
     typeof entry.quantity === "number" &&
     Number.isSafeInteger(entry.quantity) &&
-    entry.quantity > 0;
+    entry.quantity > 0
+  );
 }
 
 export class DeckCardIdentifierError extends Error {
@@ -92,22 +101,35 @@ export type DeckTableLayout = {
 export function isDeckTableLayout(value: unknown): value is DeckTableLayout {
   if (!value || typeof value !== "object") return false;
   const layout = value as Partial<DeckTableLayout>;
-  return layout.schemaVersion === "deck-table-layout-v0.1" &&
+  return (
+    layout.schemaVersion === "deck-table-layout-v0.1" &&
     typeof layout.showPileNames === "boolean" &&
     Array.isArray(layout.piles) &&
-    layout.piles.every((pile) =>
-      pile &&
-      typeof pile.id === "string" &&
-      (pile.name === undefined || typeof pile.name === "string") &&
-      Number.isFinite(pile.order) &&
-      (pile.sortMode === undefined || [
-        "free", "name", "type", "install", "rez", "trash", "cost", "strength", "agenda",
-      ].includes(pile.sortMode)) &&
-      Array.isArray(pile.entries) &&
-      pile.entries.every((entry: DeckTableLayoutEntry) =>
-        isDeckCardEntry(entry) && Number.isFinite(entry.order),
-      )
-    );
+    layout.piles.every(
+      (pile) =>
+        pile &&
+        typeof pile.id === "string" &&
+        (pile.name === undefined || typeof pile.name === "string") &&
+        Number.isFinite(pile.order) &&
+        (pile.sortMode === undefined ||
+          [
+            "free",
+            "name",
+            "type",
+            "install",
+            "rez",
+            "trash",
+            "cost",
+            "strength",
+            "agenda",
+          ].includes(pile.sortMode)) &&
+        Array.isArray(pile.entries) &&
+        pile.entries.every(
+          (entry: DeckTableLayoutEntry) =>
+            isDeckCardEntry(entry) && Number.isFinite(entry.order),
+        ),
+    )
+  );
 }
 
 export type EditableDeck = {
@@ -148,7 +170,12 @@ export type DeckFormatProfile = {
   cardPoolVersion?: string;
   rulesBaselineIds: string[];
   allowedCardStatuses: CatalogStatusKey[];
-  maxCopiesPerCard: number;
+  rulesFormatId?: RulesFormatId;
+  copyPolicy?:
+    | { kind: "unlimited" }
+    | { kind: "per_deck_cards"; cardsPerCopy: number };
+  bannedCardIds?: CardDefinitionId[];
+  maxCopiesPerCard?: number;
   copyLimit?: {
     defaultLimit: number;
     exceptions?: Array<{
@@ -166,6 +193,7 @@ export type DeckFormatProfile = {
       | "points_minimum"
       | "density_range"
       | "local_profile"
+      | "classic_minimum"
       | "official_size_range";
     missingDataPolicy: "block" | "warn";
     minimumAgendaPoints?: { corp: number };
@@ -255,6 +283,8 @@ export type DeckSnapshot = {
 export type DeckValidationContext = {
   cardsById: Record<string, CatalogCard>;
   profile: DeckFormatProfile;
+  matchCardPool?: ApiMatchCardPool;
+  requireAiSupported?: boolean;
 };
 
 export type DeckImportResult =
@@ -328,6 +358,18 @@ export function validateDeckSnapshot(
     },
     context,
   );
+  if (
+    context.profile.rulesFormatId &&
+    (snapshot.formatProfileId !== context.profile.profileId ||
+      snapshot.formatProfileVersion !== context.profile.version)
+  ) {
+    validation.errors.push(
+      "Snapshot does not bind the selected format revision.",
+    );
+    validation.issues.push(
+      createDeckValidationIssue("format_profile_version_mismatch", {}),
+    );
+  }
   if (!snapshot.immutable) {
     validation.errors.push("Deck snapshot must be immutable.");
     validation.issues.push(
@@ -335,6 +377,24 @@ export function validateDeckSnapshot(
     );
   }
   const expectedHash = computeDeckHash(snapshot);
+  if (
+    snapshot.publicMetadata.side !== snapshot.side ||
+    snapshot.publicMetadata.identityCardId !== snapshot.identityCardId ||
+    snapshot.publicMetadata.deckName !== snapshot.name ||
+    snapshot.publicMetadata.cardPoolSnapshotId !==
+      snapshot.cardPoolSnapshotId ||
+    snapshot.publicMetadata.cardPoolVersion !== snapshot.cardPoolVersion ||
+    snapshot.publicMetadata.formatProfileId !== snapshot.formatProfileId ||
+    snapshot.publicMetadata.formatProfileVersion !==
+      snapshot.formatProfileVersion
+  ) {
+    validation.errors.push(
+      "Deck snapshot public metadata does not match its bound content.",
+    );
+    validation.issues.push(
+      createDeckValidationIssue("snapshot_metadata_mismatch", {}),
+    );
+  }
   if (
     snapshot.deckHash !== expectedHash ||
     snapshot.publicMetadata.deckHash !== expectedHash
@@ -352,6 +412,19 @@ export function createDeckSnapshot(
   context: DeckValidationContext,
   options: { snapshotId?: string; rulesBaselineId?: string } = {},
 ): DeckSnapshot {
+  // A draft's preference is not its legality. Freeze the explicitly selected context.
+  if (context.profile.rulesFormatId)
+    deck = {
+      ...deck,
+      cardPoolSnapshotId: context.profile.cardPoolSnapshotId,
+      ...(context.matchCardPool
+        ? { cardPoolVersion: context.matchCardPool }
+        : {}),
+      formatProfileId: context.profile.profileId,
+      ...(context.profile.version
+        ? { formatProfileVersion: context.profile.version }
+        : {}),
+    };
   const validation = validateEditableDeck(deck, context);
   const snapshot: DeckSnapshot = {
     deckSnapshotId: options.snapshotId ?? `${deck.deckId}_snapshot_v0_6`,
@@ -457,9 +530,15 @@ export function importDeck(
   )
     return { ok: false, errors: ["Deck Pflichtfelder fehlen."] };
   if (!deck.cards.every(isDeckCardEntry))
-    return { ok: false, errors: ["Deck enthält eine ungültige Karten-ID oder Kartenanzahl."] };
+    return {
+      ok: false,
+      errors: ["Deck enthält eine ungültige Karten-ID oder Kartenanzahl."],
+    };
   if (deck.tableLayout !== undefined && !isDeckTableLayout(deck.tableLayout))
-    return { ok: false, errors: ["Deck enthält eine ungültige Tischanordnung."] };
+    return {
+      ok: false,
+      errors: ["Deck enthält eine ungültige Tischanordnung."],
+    };
   const cards = normalizeCards(deck.cards);
   if (!cards.every(isDeckCardEntry))
     return { ok: false, errors: ["Deck enthält eine ungültige Kartenanzahl."] };
@@ -496,7 +575,9 @@ export function importDeck(
       ...(typeof deck.notes === "string"
         ? { notes: deck.notes.slice(0, 500) }
         : {}),
-      ...(deck.tableLayout === undefined ? {} : { tableLayout: deck.tableLayout }),
+      ...(deck.tableLayout === undefined
+        ? {}
+        : { tableLayout: deck.tableLayout }),
     },
     warnings: [],
   };
@@ -551,13 +632,17 @@ function validateDeckLike(
   };
   if (!deck.name.trim())
     addError("deck_name_required", "Deck name is required.", {});
-  if (deck.cardPoolSnapshotId !== context.profile.cardPoolSnapshotId)
+  if (
+    !context.profile.rulesFormatId &&
+    deck.cardPoolSnapshotId !== context.profile.cardPoolSnapshotId
+  )
     addError(
       "card_pool_mismatch",
       "Deck card pool does not match format profile.",
       {},
     );
   if (
+    !context.profile.rulesFormatId &&
     context.profile.cardPoolVersion &&
     deck.cardPoolVersion &&
     deck.cardPoolVersion !== context.profile.cardPoolVersion
@@ -567,13 +652,17 @@ function validateDeckLike(
       "Deck card pool version does not match format profile.",
       {},
     );
-  if (deck.formatProfileId !== context.profile.profileId)
+  if (
+    !context.profile.rulesFormatId &&
+    deck.formatProfileId !== context.profile.profileId
+  )
     addError(
       "format_profile_unsupported",
       "Deck format profile is not supported.",
       {},
     );
   if (
+    !context.profile.rulesFormatId &&
     context.profile.version &&
     deck.formatProfileVersion &&
     deck.formatProfileVersion !== context.profile.version
@@ -624,18 +713,35 @@ function validateDeckLike(
     }
   }
 
-  let totalCards = 0;
+  const totalCards = cards.reduce((sum, entry) => sum + entry.quantity, 0);
+  const quantitiesByRuleCard = new Map<CardDefinitionId, number>();
+  for (const entry of cards) {
+    const ruleId =
+      context.cardsById[entry.cardId]?.engineCardId ?? entry.cardId;
+    quantitiesByRuleCard.set(
+      ruleId,
+      (quantitiesByRuleCard.get(ruleId) ?? 0) + entry.quantity,
+    );
+  }
   let agendaPoints = 0;
   let influenceSpent = 0;
   for (const entry of cards) {
-    totalCards += entry.quantity;
     const card = context.cardsById[entry.cardId];
     if (!Number.isInteger(entry.quantity) || entry.quantity <= 0)
       addError("invalid_quantity", `Invalid quantity for ${entry.cardId}.`, {
         cardId: entry.cardId,
       });
-    const copyLimit = copyLimitForEntry(entry, card, context.profile);
-    if (entry.quantity > copyLimit)
+    const copyLimit = copyLimitForEntry(
+      entry,
+      card,
+      context.profile,
+      totalCards,
+    );
+    if (
+      copyLimit !== null &&
+      (quantitiesByRuleCard.get(card?.engineCardId ?? entry.cardId) ?? 0) >
+        copyLimit
+    )
       addError(
         "too_many_copies",
         `Too many copies of ${entry.cardId}; maximum is ${copyLimit}.`,
@@ -647,6 +753,37 @@ function validateDeckLike(
       });
       continue;
     }
+    if (
+      context.profile.bannedCardIds?.includes(card.engineCardId ?? entry.cardId)
+    )
+      addError(
+        "card_banned",
+        `Card ${entry.cardId} is banned in this format.`,
+        { cardId: entry.cardId },
+      );
+    if (card.type === "identity")
+      addError(
+        "identity_in_deck",
+        `Identity ${entry.cardId} is not a deck card.`,
+        { cardId: entry.cardId },
+      );
+    if (
+      context.matchCardPool &&
+      card.setId !== "system" &&
+      card.setId !== "testset" &&
+      !matchCardPoolIncludes(context.matchCardPool, card.setId)
+    )
+      addError(
+        "card_outside_pool",
+        `Card ${entry.cardId} is outside the selected pool.`,
+        { cardId: entry.cardId },
+      );
+    if (context.requireAiSupported && !card.statuses.ai_supported)
+      addError(
+        "card_not_ai_supported",
+        `Card ${entry.cardId} is not AI supported.`,
+        { cardId: entry.cardId },
+      );
     if (card.side !== deck.side)
       addError("wrong_side_card", `Wrong-side card ${entry.cardId}.`, {
         cardId: entry.cardId,
@@ -724,9 +861,10 @@ function validateDeckLike(
       context.profile.minimumDeckCards[deck.side],
     officialAgendaRange ? 40 : 0,
   );
-  const minimumAgendaPoints =
-    context.profile.agenda?.minimumAgendaPoints?.corp ??
-    context.profile.minimumAgendaPoints.corp;
+  const minimumAgendaPoints = agendaPointBounds(
+    totalCards,
+    context.profile,
+  ).minimum;
   if (totalCards < minimumDeckCards)
     addError(
       "minimum_deck_size",
@@ -827,21 +965,48 @@ function withErrorCodes(result: DeckValidationResult): DeckValidationResult {
   return result;
 }
 
+export function deckCopyLimit(
+  profile: DeckFormatProfile,
+  totalCards: number,
+): number | null {
+  if (profile.copyPolicy?.kind === "unlimited") return null;
+  if (profile.copyPolicy?.kind === "per_deck_cards")
+    return Math.floor(totalCards / profile.copyPolicy.cardsPerCopy);
+  const limit = profile.copyLimit?.defaultLimit ?? profile.maxCopiesPerCard;
+  if (limit === undefined) throw new Error("deck_copy_policy_missing");
+  return limit;
+}
+
+export function agendaPointBounds(
+  totalCards: number,
+  profile: DeckFormatProfile,
+): { minimum: number; maximum: number | null } {
+  if (profile.agenda?.policy === "classic_minimum")
+    return { minimum: 2 * Math.ceil(totalCards / 5), maximum: null };
+  if (profile.agenda?.policy === "official_size_range") {
+    const minimum = 2 * Math.floor(totalCards / 5) + 2;
+    return { minimum, maximum: minimum + 1 };
+  }
+  return {
+    minimum:
+      profile.agenda?.minimumAgendaPoints?.corp ??
+      profile.minimumAgendaPoints.corp,
+    maximum: null,
+  };
+}
+
 function copyLimitForEntry(
   entry: DeckCardEntry,
   card: CatalogCard | undefined,
   profile: DeckFormatProfile,
-): number {
+  totalCards: number,
+): number | null {
   const exception = profile.copyLimit?.exceptions?.find(
     (candidate) =>
       candidate.cardId === entry.cardId ||
       (candidate.title && candidate.title === card?.title),
   );
-  return (
-    exception?.limit ??
-    profile.copyLimit?.defaultLimit ??
-    profile.maxCopiesPerCard
-  );
+  return exception?.limit ?? deckCopyLimit(profile, totalCards);
 }
 
 function influenceCostForCard(
@@ -879,11 +1044,11 @@ function normalizeCards(cards: DeckCardEntry[]): DeckCardEntry[] {
   for (const entry of cards) {
     if (!entry || !isCardDefinitionId(entry.cardId))
       throw new DeckCardIdentifierError();
-    if (!Number.isFinite(entry.quantity)) continue;
-    byId.set(
-      entry.cardId,
-      (byId.get(entry.cardId) ?? 0) + Math.floor(entry.quantity),
-    );
+    if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0)
+      throw new DeckCardIdentifierError();
+    byId.set(entry.cardId, (byId.get(entry.cardId) ?? 0) + entry.quantity);
+    if (!Number.isSafeInteger(byId.get(entry.cardId)))
+      throw new DeckCardIdentifierError();
   }
   return [...byId.entries()]
     .filter(([, quantity]) => quantity > 0)

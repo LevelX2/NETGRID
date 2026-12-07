@@ -29,6 +29,25 @@ festen Parallelprozesse oder mehr als ein Worker je Shard werden erst nach
 einer dokumentierten Laufzeit-, RAM- und Stabilitätsmessung zum neuen Standard.
 
 Tests mit Timeout oder abgebrochene Prozesse gelten nicht als bestanden.
+`check:test-discovery` vergleicht physische Pakettestdateien mit der
+Dateiliste von `vitest list --filesOnly --json`. Eine statische Erkennung
+einzelner Testfälle ist dafür ungeeignet: Reguläre Testmodule können ihre
+nativen Fälle aus gemeinsamen Modulen importieren. Die Regression prüft
+Dateierkennung und tatsächliche Ausführung eines solchen Importtests;
+Produktionskopien unter `data/local/` bleiben ausgeschlossen.
+
+Chroniktests berücksichtigen die tatsächliche Creditdarstellung: Münzsymbole
+tragen Betrag und Einheit als zugänglichen Namen. Für semantische
+Textassertions zuerst `apps/web/test-utils/credit-markup.ts` mit
+`accessibleCreditMarkup` verwenden, bevor HTML-Tags entfernt werden. Das
+bloße Entfernen der Tags verliert die Einheit des Symbols. Zusätzliche
+Assertions prüfen den Betrag in `data-credit-amount`, den lokalisierten
+`aria-label` und den tatsächlichen Zahlungs- oder Ertragszeitpunkt. Fehlende
+Auszahlungen vor dem Ergebnis, bei Verzicht oder bei Flatline bleiben
+eigenständige Gegenfälle. Öffentliche Quelle und tatsächlich gezahlte Kosten
+müssen auch beim Öffnen eines anschließenden Schaden-/Verhinderungsfensters
+aus dem öffentlichen Engine-Ereignis in der sichtbaren Chronik ankommen.
+
 Der paketweite KI-Typecheck einschließlich der Testfixtures benötigt seit
 dem Gesamtlauf vom 31.10.2026 ein Node-Heaplimit von 12 GiB. Der unveränderte
 Prüfumfang umfasst rund 7,63 Millionen JSON-Zeilen; die Messung mit
@@ -223,7 +242,10 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   über das fachliche Verhalten der KI.
 - Ein Zustand nach bezahltem Pumpen oder Brechen muss Credits, nutzbare Pools,
   Breakerstärke, verbleibende Subroutinen und angebotene Aktionen gemeinsam
-  fortschreiben. Budgetgrenzen erhalten einen bezahlbaren und einen nicht
+  fortschreiben. Leere Zählermappen dürfen nach Verbrauch entfallen;
+  Zahlungsnachweise vergleichen die fachlich abgeleitete Verfügbarkeit und
+  echte Zahlungen statt einer fortbestehenden internen Null-Eigenschaft.
+  Budgetgrenzen erhalten einen bezahlbaren und einen nicht
   bezahlbaren Kontrollfall. Bekannte Pfadkosten allein ersetzen keine Reserve
   gegenüber unbekanntem ICE.
 - Fortsetzungstests wenden die gewählte Aktion mit der Engine an und bauen
@@ -231,6 +253,25 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   der residenten Planung einer inzwischen anders gewählten Aktion kombiniert
   werden. Zielwechsel müssen Parent, Step und Route konsistent neu binden;
   Engine-Legalität und Replay bleiben eigene Assertions.
+  Kleine aktuelle Builder halten den Grundzustand bei der Engine und setzen
+  die fachlichen Karten- und Ressourcenbedingungen ausdrücklich. Dadurch
+  müssen zusätzliche Pflichtfelder nicht in vollständigen alten Zuständen
+  nachgetragen werden. Bei erzwungenen Engine-Fenstern bleibt deren aktueller
+  Ausführungsursprung vom dauerhaften Parent im residenten Portfolio getrennt;
+  freiwilliger Zahlungssupport muss an dessen aktuelle Auswahl gebunden bleiben.
+  Suchquellen- und Zielbindungen entstehen aus einem aktuell zugelassenen
+  Suchkopf samt dessen nativen Zahlungsfenstern. Ein gespeicherter älterer
+  Plan ersetzt weder die heutige Parentzulassung noch die Lebensdauerprüfung
+  einer temporären Installation. Handreserve-Gegenfälle vergleichen bei Bedarf
+  identisches Guthaben, Rig und Restaktionen; eine vorherige Installation
+  darf Hand- und Aktionsmangel nicht als dieselbe Ursache erscheinen lassen.
+  Die Zulassung einer vorbereiteten Alternative und ihr Sieg in der globalen
+  Auswahl sind getrennte Nachweise. Ein bereits gedeckter günstigerer Run
+  darf die Auswahl gewinnen. Ein Zielfilter für den Ausführungsnachweis darf
+  die vorher mit vollen Angeboten belegte Hand- und Ressourcenzulassung
+  nicht erst herstellen. Endzugprojektionen werden bis zu ihrem benannten
+  Horizont einschließlich verbleibender Basisaktionen verglichen; ihr
+  Endbetrag ist kein unmittelbarer Kartenertrag.
   Eine Bank-/Vollpfad-Finanzierungszusage wird zusätzlich bis zum tatsächlichen
   Zugriff ausgeführt. Eine passende Auszahlung und ein legaler Runstart
   belegen noch keine ausreichend sparsame Encounter-Ausführung. Tragbarer

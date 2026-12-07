@@ -29,6 +29,15 @@ Es gibt derzeit keine dauerhaft führende monolithische Release-Roadmap. Aktuell
 
 Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebotene `LegalActions` ein; die Engine revalidiert Zustand, Kosten, Ziel, Choice und Legalität vor der Ausführung. Hidden-Info-Schutz, Replay, StateHash und seedbasierter Zufall bleiben verbindliche Grenzen.
 
+Unlimited, Revised Constructed und 1/15 sind als klassische Produktformate
+in Deckbibliothek, beiden Editoren, Auswahl, Lobby und Match gebunden.
+Die gemeinsame Prüfung bewertet jedes Format mit seiner eigenen Policy;
+ungültige Entwürfe bleiben speicherbar und ausgewählte ungültige Listen
+bleiben zur Korrektur sichtbar. Die ursprüngliche Unique-Auflösung erfolgt
+nach Installation und Kosten durch die Wahl der verbleibenden Kopie.
+Regeln, Originalquellen und aktuelle Schnittstellen führt der
+[Formatvertrag](../architecture/deck-library/format-validation.md).
+
 ## Engine und Karten
 
 Die Zusatzsets **Chrysalid Matrix** und **Repeat Intrusion Patterns** sind in
@@ -56,13 +65,17 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **107 reguläre Karten**, einschließlich
-Glühdraht / Hot Wire 1218 (MW-C59).
+Wartungsfenster umfasst jetzt **116 reguläre Karten**. Die sechzehn
+Ergänzungen MW-C52 bis MW-C59 und MW-R50 bis MW-R57 sind mit nativer Engine,
+KI-Anbindung, lokalisierter Chronik, eigenen Illustrationen und vollständigen
+DE-/EN-Kartenbildern umgesetzt. Alle sechzehn Produktionen sind im Studio
+abgeschlossen; die regulären Produktionsprüfungen und die genaue Bindung
+aller 32 Kartenbilder an Entwurf, CardSpec und Spielmanifest sind bestätigt.
 Die ausgewählten 20 Umbenennungen sind in DE/EN umgesetzt; Flechtwerk / Lattice
 behält seinen Namen. 45 Karten erhalten zusätzliche eigene DE-/EN-Stimmungstexte
 bei unveränderter Regelschrift und unveränderten Regelzeilen; zusammen mit den
 sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der aktuelle Bildsatz
-umfasst 214 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
+umfasst 232 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
 führt die bevorzugte Mischung und die Herleitung weiterer Namen aus Funktion
 und Spielwelt.
@@ -1179,7 +1192,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Lastregler 624,
   Keil 630, Rechenzeit zu vermieten 706, Atlas 699 und Falsch zugestellt 693.
   Die Auswahl stammt aus 42 zuvor ungeprüften Karten bei 107 registrierten
-  Wartungsfenster-Karten (Seed `1962496362832987771`, Xorshift64* mit
+  Wartungsfenster-Karten (Seed `1962496362832987771`, Xorshift64\* mit
   Rejection Sampling und Fisher-Yates über die nach Karten-ID sortierte Menge).
   Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Mechaniken.
   Lastregler teilt Encounter-Stärke, verzögerten Verschleiß und gequotierte
@@ -1324,11 +1337,26 @@ einen Run. Die fachliche Voraussetzung dieser Installationserwartung ist
 noch abzugleichen. Daraus wird weder ein bestätigter Produktfehler noch eine
 neue globale Prioritätsregel abgeleitet.
 
-Die breiten Gates sind nicht vollständig neu vermessen. Die zuletzt
-dokumentierte Engine-Baseline umfasst 77 vorbestehende Testfehler.
-Die Gegenprüfung aller im
-aktuellen KI-Integrationslauf fehlgeschlagenen Dateien gegen den unveränderten
-Eingangsstand bestätigt 1.108 vorbestehende Fehler in 258 KI-Testdateien;
+Die breiten Gates sind nicht vollständig grün. Die Gegenprobe der 28 im
+Kartenabschluss fehlgeschlagenen Engine-Dateien gegen `main` (`830f5f700`)
+bestätigt 84 vorbestehende Fehler. Zwei zusätzliche Testbindungen an
+Schadens-ID und explizite Link-Zahlung sind korrigiert; ihre 62 Fälle bestehen.
+Die Gegenprobe der übrigen roten Web-Dateien bestätigt keine zusätzlichen
+Fehler durch die Kartenintegration. Alle 57 Menü-/Chronikfälle der sechzehn
+Karten und 149 Kartenfälle bestehen. Die getrennten Karten-/Katalogbefunde
+zu Stimmungstext, Set-Auswahl und Regeltext bestehen ebenfalls auf `main`.
+Das Paketgrenzengate meldet den bereits auf `main` vorhandenen direkten
+Engine-Import von `visibleBreakerEncounterQuote` in
+`apps/web/features/cards/card-view-model.ts`; dessen Schichtzuordnung bleibt
+offen. Diese Befunde sind keine Freigabe eines vollständig grünen Gesamtgates.
+Der vor den letzten Korrekturen gestartete breite KI-Diagnoselauf meldete
+1.183 Fehler in 352 Dateien. Die Gegenprobe der 15 fachlich angrenzenden roten
+Dateien bestätigt dieselben 46 Fehler bereits auf `main` (`830f5f700`).
+Die abschließenden 134 gezielten KI-Fälle einschließlich der registrierten
+Studiokarten, Verhinderung und Fortsetzungen bestehen; ebenso die vollständige
+Typprüfung und der Web-Build. Der breite Lauf ist damit kein grünes Gesamtgate.
+Eine frühere Gegenprüfung gegen den unveränderten Eingangsstand bestätigte
+1.108 vorbestehende Fehler in 258 KI-Testdateien;
 dies ist eine Gegenprobe der roten Dateien, keine neue vollständige
 Eingangs-Baseline. Häufige Ursachen sind
 unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sowie
@@ -1342,13 +1370,69 @@ und Bedingungen ausdrücklich. Der Kartenstand für Kavitation, Großauftrag
 und Wir kennen deine Freunde besteht die gezielten nativen Regressionen,
 die Typprüfungen von Shared, Engine und KI sowie die Struktur-/Hint-Gates.
 
-Eine aktuelle thematische Runner-Prüfung bestätigt zusätzlich den unveränderten
-Fehler im nativen Test `meta-592-sequential-trace-continuation.native.test.ts`
-(„executes the full second-trace, Chiba and exact original bid sequence twice
-through the Engine“, `r.ok` an Zeile 203). Derselbe Einzeltest scheitert im
-Hauptcheckout ohne die neuen Runner-Quote-/Aufklärungsänderungen. Die übrigen
-264 Tests dieses thematischen Laufs sowie die fokussierten Kartenregressionen
-bestehen; dies ist keine neue vollständige Baseline-Messung.
+Der bekannte native Fehler in
+`runner/run-window/meta-592-sequential-trace-continuation.native.test.ts`
+ist durch einen aktuellen kleinen Engine-Aufbau ersetzt. Dem alten
+Spielzustand fehlten Runhistorie, ICE-Installationsflags und Corp-Entwicklung;
+seine historischen Validierungsclaims und der feste Endhash wurden entfernt.
+Die Datei besteht mit 20 Fällen: 17 vorhandenen Ursprungskontrollen und drei
+nativen Varianten mit jeweils zwei deterministischen Durchläufen. Zwei
+Pocket-Traces behalten den tatsächlichen residenten Run-Parent; Chiba finanziert
+die zweite Originalzahlung nur bei Bedarf. Eigenes ausreichendes Guthaben
+erhält die Quelle. Seed und unbeteiligtes HQ-ICE variieren zusätzlich.
+Die niedrigere Liquidität nach dem echten KI-Runstart ist eine ausdrückliche
+Kontrollannahme; die Replay-Fortsetzung beginnt an diesem aktuellen Fenster.
+Ein erzwungenes Engine-Fenster darf einen eigenen Ausführungsursprung haben,
+ohne den residenten Parent zu ersetzen. Produktives KI-Verhalten wurde dafür
+nicht geändert. Ausgeführt wurde ausschließlich die betroffene Testdatei.
+Die anschließende Meta592-Suchgruppe behebt drei bestätigte Fehler in den
+beiden nativen Tests für Suchquelle und gebundene Handreserve. Ein aktuelles
+kontrolliertes Zustandsmodell ersetzt drei alte Engine-/KI-Snapshots;
+Brett, verdeckte Zonen und öffentlicher Kontext des Reservefalls bleiben
+erhalten. Die fehlenden Zugrecords sind ausdrückliche Modellannahmen.
+Alle Inputs, Quotes und Checkpoints entstehen frisch. Eine temporäre
+Stack-Antwort bindet sich an einen aktuell zugelassenen Remote-Parent und
+wählt das vorgebundene Stack-Ziel statt eines ungeeigneten Heap-Programms.
+Der native Kopf durchläuft auch sein tatsächliches Zahlungsfenster, bevor
+Quellen- und Zielwahl beginnen. Alle 13 beschädigten Bindungen erhalten
+denselben aktuellen positiven Kontrollfall. Die leere-Stack-Gegenprobe
+isoliert die Handreserve zusätzlich bei gleichem Guthaben, Rig und
+Restaktionen. Vier native Varianten mit je zwei Durchläufen prüfen
+Wiederaufnahme, Quellenbindung und Replay; die Heap-Folge führt bis zum
+Zugriff und Runende. Die 19 Fälle der beiden Dateien bestehen. Produktives
+KI-Verhalten wurde dafür nicht geändert; weitere Testdateien liefen nicht.
+Die Meta590-Handreservegruppe bereinigt vier bestätigte Fehler in zwei
+Dateien. Das Finanzierungsmodell deklariert seine aktuellen Zugrecords;
+ein neutraler Broker-Draw trennt den Handgewinn vom zufälligen Ziehen einer
+neuen Breakerantwort. Suchkopf, echte Suchauswahl und die getrennte
+Draw-/Einkommensreserve werden nativ geprüft. Die Endzugquote wird samt
+verbleibendem Basiseinkommen ausgeführt, statt ihren Endbetrag als sofortige
+Kartenauszahlung zu behandeln. Die beiden Untertypfälle verwenden aktuelle
+kleine Engine-Aufbauten mit echter Zugriffsperspektive. Volle Angebote
+belegen die fehlende Handreserve auch nach einer tatsächlich bezahlten
+Konfiguration; eine neutrale Ziehaktion stellt die Zulassung her. Die globale
+Wahl des bereits gedeckten Runs bleibt von der zugelassenen bezahlten
+Alternative getrennt. Nur deren native Ausführung wird nach vollständiger
+Zulassung auf ihren Parent fokussiert; nach Zahlung gelten wieder alle
+Engine-Angebote. Beide Richtungen laufen mit aktuellem Checkpoint und
+Replay bis zum tatsächlichen Runstart. Drei alte Eingabe-/Runtime-Snapshots
+sind ersetzt. Die acht Fälle bestehen; produktives KI-Verhalten wurde
+dafür nicht geändert.
+Der anschließende Meta592-Fall zur künftigen Schadenszahlung ersetzt den
+ungültigen nativen Zustand durch einen kleinen aktuellen Engine-Aufbau.
+Die elf seitensicheren Unit-Zeugen bleiben erhalten und prüfen vor jeder
+Mutation den gültigen positiven Fall. Der aktuelle Run beginnt durch die
+KI mit einem echten Remote-Parent. Die auslösende Fatal-Attractor-Routine
+ist eine ausdrücklich geskriptete legale Voraussetzung; Liquidität und
+Poolbestand am folgenden Fenster sind deklarierte Kontrollbedingungen.
+Zwei positive Varianten mit aktuellem Checkpoint sowie ein Fall ohne
+zahlbaren Brechpfad laufen je zweimal nativ. Eingeschränkte Credits bezahlen
+Banpei vollständig, ohne liquide Credits oder Handkarten zu verlieren;
+der Gegenfall beendet den Run sicher. Prefix und kontrollierte Fortsetzung
+prüfen jeweils ihren tatsächlichen Replay-Hash. Die Datei besteht mit
+14 Fällen. Historische Runtime, Validierungsstempel, Endwerte und die
+feste Sieben-Aktionen-Folge wurden entfernt. Produktives KI-Verhalten
+wurde dafür nicht geändert.
 Der isolierte Runner-Umsetzungsstand besteht die Typprüfungen von Shared,
 Engine, KI und Web sowie 68 fokussierte Engine-/KI- und 71 UI-/Chroniktests.
 Im aktuellen Hauptcheckout bestehen die 68 Kartenregressionen ebenfalls.

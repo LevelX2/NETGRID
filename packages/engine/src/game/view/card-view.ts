@@ -11,6 +11,7 @@ import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-streng
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import { isRemoteServerId } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { resolvedDefinitionFor as effectiveDefinitionFor } from "../state/card-server-lookup";
 import {
   hiddenRunnerResourceSlotId,
   hiddenVisibleCardId,
@@ -1781,7 +1782,7 @@ export function definitionFor(
   id: CardInstanceId,
 ): ResolvedCardDefinition {
   const instance = mustInstance(state.cardInstances, id);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
+  const definition = effectiveDefinitionFor(state, id);
   if (!definition)
     throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
   return definition;

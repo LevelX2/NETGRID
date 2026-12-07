@@ -3368,7 +3368,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 79
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6179,7 +6181,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 79,
-      "sideSafePlanningFingerprint": "fnv1a:ff740199"
+      "sideSafePlanningFingerprint": "fnv1a:5412b254"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_ice_destruction_runner_1.0.0",

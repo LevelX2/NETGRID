@@ -90,6 +90,19 @@ erfüllende Überlastungsbedingung ist kein bereits verfügbarer Mehrfachzugriff
 abgeflachte Kartensignale dürfen daraus keinen sicheren unmittelbaren
 Zugriffsertrag machen. Ein normaler unbedingter Mehrfachzugriff bleibt erhalten.
 
+Ein direkter Run mit unverhinderbarem Schadenspreis gehört weiterhin dem
+Runowner; er benötigt keinen zusätzlichen Finanzierungsparent allein wegen
+seines Selbstschadens. Die LegalAction erhält Schadensmenge und
+Unverhinderbarkeit auch im KI-DTO. Die Runbewertung zieht den gespielten
+Handkartenträger und den Schaden vor ihrem Handpuffer ab; ein sicher
+tödlicher Preis sperrt diese Route. Die aktuelle Schrittprojektion bindet
+den Preis an Action, Quelle und StateVersion und vergisst nach dem zufälligen
+Schadensabwurf die Handidentitäten. Reine On-Play-Runs führen einen exakt
+bekannten Ziehwert von null, damit ihr Kartenverbrauch auch ohne Einkommen
+projizierbar bleibt. Selbstschaden als Finanzierung behält seinen bisherigen
+gebundenen Parent. Der native Run-/Flatline-Test liegt unter
+`tests/maintenance-window/through-the-sparks/ai.native.test.ts`.
+
 Die gemeinsame Runzielquote reicht das aktuelle `traceRulesProfile` an die
 bekannte ICE-Pfadanalyse weiter. Classic darf dort weder die gedruckte
 Trace-Stärke als offene Grundstärke noch bloße Runner-Credits als Link
@@ -2409,8 +2422,11 @@ Die Kartenprojektion führt den optionalen Wartungsnachschub mit dem Timing
 `after_normal_maintenance` und der Bedingung eines abgeschlossenen normalen
 Wartungsvorgangs. Die Metadaten behaupten keinen sofortigen Kartenzuwachs.
 
-Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss gehört
-diesem Owner. `hand-development/normal-maintenance-draw.ts` übernimmt das
+Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss sowie nach
+dem ersten tatsächlich erlittenen Schaden eines Seitenzuges gehört diesem Owner.
+Der Schadensauslöser und seine Quellenbindung bleiben ausschließlich bei der
+Engine; der Plan konsumiert das aktuelle Fenster auch während eines Runs oder
+im Korpzug. `hand-development/normal-maintenance-draw.ts` übernimmt das
 tatsächlich geöffnete Enginefenster mit Quelle, vollständiger Optionsmenge,
 Action-ID und StateVersion als aktuelle Development-Route. Es bindet Ziehen
 bei positivem Engine-gequotetem Handzuwachs und finanzierbaren sichtbaren
@@ -3595,7 +3611,14 @@ Die Semantik erhält auch eine explizite Nullauswahl als bekanntes Ergebnis.
 Fehlende, negative oder gebrochene Mengen bleiben ungültig; der feste Modus
 `amount` verlangt weiterhin eine positive Menge. Auswahl und Bewertung bleiben
 bei `runner.defense_and_recovery` und den vorhandenen Planrouten. Es entsteht
-kein nachträglicher Mengenentscheider. Der akteursseitige DTO benötigt für
+kein nachträglicher Mengenentscheider. Bei einer
+[erst nach vorausgehenden Effekten angebotenen Tagwahl](../card-rules/optional-tag-removal.md)
+bindet derselbe Defense-Owner die größte aktuell angebotene kostenlose
+Reduktion an `choose_tag_removal`, Action, Choice, Quelle und StateVersion.
+Die Hand wird erst nach der tatsächlichen Ziehauflösung beobachtet; die
+Spielaktion behauptet vorher keine gewählte Tagentfernung. Der
+Payloadresolver übernimmt ausschließlich die Bindung des gewählten Steps.
+Der akteursseitige DTO benötigt für
 diese Wirkung ausschließlich das aktuelle semantische Mengenfeld und die
 unveränderte Action-ID; die Engine revalidiert deren vollständiges Angebot.
 
@@ -3675,10 +3698,21 @@ Meat-Schadensersetzung mit Bad-Publicity-Konversion während des Corpzugs,
 auch wenn der aktuelle Schaden noch nicht tödlich wäre. Die side-sichere
 DTO-Projektion erhält deren semantischen Optionstyp; der Defense-Owner
 verifiziert die eigene Quellinstanz und die kanonischen Präventions- und
-Konversionshints, bevor er `replace_damage_from_grip` materialisiert.
+Konversionshints, bevor er `replace_damage` materialisiert.
 Der Resolver übernimmt nur diese aktuelle Bindung. Eine angebotene kostenlose
 vollständige Ersatzwirkung benötigt keinen geratenen Schadenswert aus einem
 technischen Choice-Namen. Unbekannte Ersatzwirkungen bleiben fail-closed.
+
+Die gleiche Phase bindet angebotenen installierten Flatline-Schutz an die
+bekannte eigene Rigquelle. Der DTO erhält dafür den semantischen Optionstyp
+`flatline_replacement_installed`; das aktuelle Engine-Angebot belegt die
+unmittelbare Flatline. Überleben hat Vorrang vor den dauerhaften Hand- und
+Aktionsnachteilen. Gleichzeitige bekannte Grip-Ersatzwirkungen werden vor
+installiertem Schutz gewählt, damit dessen dauerhafte Nachteile vermeidbar
+bleiben. Der bestehende Defense-Owner bewertet und bindet die Option vor
+Auswahl von Step und Route; der Payloadresolver revalidiert ausschließlich
+Quelle, Optionsmenge, Action-ID und StateVersion. Native Prüfungen umfassen
+auch Selbstschaden aus einem Prep, Ausführung, Replay und ungültige Quellen.
 
 Ein angebotenes Backup für installierte, zum Trash bestimmte Programme
 öffnet eine eigene Phase im bestehenden Defense-Owner. Die Engine markiert
@@ -4017,6 +4051,21 @@ Die nativen D153-Fortsetzungen prüfen Bank, Runstart, tatsächlichen Zugriff,
 Handverlust, Ownerbindung und Replay am letzten ICE. Ein ausdrücklich
 kontrollierter Budgetverlust nach finanziertem Runstart prüft denselben
 Parent vor weiterem bekannten ICE und Replay ab diesem aktuellen Snapshot.
+
+Die optionale Tagaufnahme gegen Credits beim ersten eigenen Runerfolg wird
+über `run-window-optional-choices.ts` an den tatsächlichen Runursprung und
+dessen Executor gebunden. `run-window-tag-credits.ts` prüft Quelle, beide
+unabhängigen kanonischen Beträge, aktuelle Choice, Version und vollständige
+Alternativen. Die side-sichere Eingabeprojektion erhält beide Beträge nur
+für das aktuelle, eigene Engine-Angebot. Der vorhandene Owner bewertet die Auszahlung anhand aktuell
+verfügbarer Restaktionen, öffentlicher Grundkosten der Tagbereinigung und
+Schadensgefahr. Fehlende Bereinigungskapazität oder kritische Schadensgefahr
+begründen einen ausdrücklichen Verzicht; mögliche spätere Zugriffsergebnisse
+werden nicht als sichere Finanzierung angenommen. Der Payload-Resolver
+übernimmt ausschließlich die exakt gebundene Auswahl. Die nativen Szenarien
+in `tests/maintenance-window/an-open-tab/ai.native.test.ts` prüfen Annahme
+und Verzicht mit erfolgreicher Engine-Anwendung sowie Root-, Executor-,
+Step-, Action-, Options- und Zustandsbindung.
 
 Der Vergleich vollständiger aktueller Encounterzahlungen erhält die aktive
 Breaker-Abdeckung vor weiterem unbekanntem ICE. Eine billigere Überlastung
@@ -5534,15 +5583,26 @@ nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Paarung 561
 prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
 
-Der isolierte [frühe Trace-Failure-Prototyp](../card-rules/reactive-trace-final-failure-prototype.md)
-ergänzt im eigenen Run ein optionales Fenster vor beiden Zahlungen. Der bereits
-aktive Run-Executor bindet die aktuelle Engine-Quote, Action und Choice an seine
-Root-/Executor-Kette. Er bewertet zunächst ausschließlich mindestens zwei
-automatisch erfolgreiche feste Tags auf einem ungetaggten Runner und erhält
-kostenlose installierte Vermeidung ohne Quellverlust. Andere Folgen und unsichere
-Gebote bleiben strategisch offen. Der Resolver reicht nur die zuvor gebundene
-Option weiter; eine fehlende Ursprungsbindung eröffnet keinen zweiten Chooser.
-Die vier Testkataloghooks sind keine normale Support- oder Poolpromotion.
+Das gemeinsame [Trace-Startfenster](../card-rules/reactive-trace-final-failure-prototype.md)
+bietet endgültiges Scheitern und bezahlte Linkboni vor beiden Zahlungen an.
+Der bereits aktive Run-Executor bindet `startReactionQuote`, Action und Choice
+an seine Root-/Executor-Kette. Außerhalb eines Runs bindet der bestehende
+Ursprung `rules` / `rules.window_resolution` dieselbe Trace-Auswertung.
+Die geschlossene Quote unterscheidet die Kostenarten Selbsttrash und
+Überlastung und enthält bereits bezahlte Linkbeiträge. Endgültiges Scheitern
+wird weiterhin gegen mindestens zwei automatisch erfolgreiche feste Tags
+auf einem ungetaggten Runner eingesetzt; kostenlose installierte Vermeidung
+ohne Quellverlust bleibt erhalten. Linkboni werden nur eingesetzt, wenn sie
+gegen feste Tags oder Net-Schaden die aktuelle sichtbare Linkkapazität über
+die erforderliche Grenze gegen das maximale sichtbare Korpgebot heben.
+Traceprofil, bereits bezahlte Beiträge und noch angebotene Kopien zählen mit;
+automatischer Erfolg und fehlender zusätzlicher Nutzen erhalten die Quelle.
+Unbekannte Erfolgsfolgen bleiben strategisch offen. Der Resolver reicht nur
+die zuvor gebundene Option weiter; eine fehlende Ursprungsbindung eröffnet
+keinen zweiten Chooser. Native Nachweise unter
+`tests/maintenance-window/ventriloquist/` prüfen Nutzung, Verzicht, mehrfache
+Choicefortsetzung, Rules-Ursprung und bestehenden Run-Executor mit Replay.
+Sie belegen keine allgemeine Installationsstrategie oder Balancepartien.
 
 Im Regelfenster zum Beginn des Runner-Zugs kann neben Effekten des Rigs
 eine zuvor im Zugriff verzögerte Agenda-Wertung fällig sein. Die Engine
@@ -6579,8 +6639,14 @@ Tagverhinderung vergleicht alle angebotenen Quellen und Verzicht mit ihrem
 verbleibenden Runbudget und den bekannten unmittelbaren Folgen; den Vertrag
 führt der Abschnitt zur Verhinderungsbewertung weiter unten. Sie optimiert
 keine beliebigen Kombinationen zukünftiger Verhinderungsfenster.
-Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Normale Prävention
-außerhalb eines Runs behält ihren bestehenden Owner.
+Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Überlastungsprävention außerhalb eines eigenen Runs gehört zu
+`runner.defense_and_recovery`, auch im Korpzug. Dessen Phase `prevent_damage`
+verwendet dieselben Engine-Quotes und die gemeinsame Bewertung. Sie bindet
+Quelle, Modus, Menge, Creditpreis, Choice, Action und StateVersion vor dem
+Payloadtransfer. Der generische Pflichtfensterresolver übernimmt diese
+freiwillige Abschaltung nicht. Die native Regression führt
+`tests/maintenance-window/fragment-catcher/ai.native.test.ts`. Normale Prävention
+ohne Abschaltungspreis behält ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
 dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur

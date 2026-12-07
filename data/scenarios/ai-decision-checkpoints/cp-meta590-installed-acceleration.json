@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "corp",
   "stateVersion": 222,
-  "stateHash": "fnv1a:20d56487",
+  "stateHash": "fnv1a:ba7fb71a",
   "input": {
     "matchId": "match_844ba8451db18c20",
     "side": "corp",
@@ -8068,7 +8068,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 222
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10496,7 +10498,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 222,
-      "sideSafePlanningFingerprint": "fnv1a:de8d1ad6"
+      "sideSafePlanningFingerprint": "fnv1a:4258379d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_mr96xg94_1.2.0",
@@ -48071,10 +48073,13 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 32
+    "turnSerial": 32,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "verifiedOriginalPrefix": {
     "checkedStates": 223,
     "applied": 222
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:20d56487"],"sourceStateFiles":["data/scenarios/ai-decision-checkpoints/cp-meta590-installed-acceleration.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

@@ -95,6 +95,7 @@ export type CardInstallCostModifierImplementation = {
 };
 
 export type CardNewDataFortCreationLockModifierImplementation = {
+  corpTrashSourceCannotBePrevented: true;
   kind: "new_data_fort_creation_lock";
   activeWhile: "installed";
   sourceZone: "runner_installed";

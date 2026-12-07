@@ -71,6 +71,7 @@ export type PendingChoiceResolutionHost = {
     resolveCrashEverettDrawChoice: ResolveChoice;
     resolveRunnerDrawSequenceChoice: ResolveChoice;
     resolveNormalMaintenanceDrawChoice?: ResolveChoice;
+    resolveFirstDamageDrawChoice?: ResolveChoice;
     resolveRunnerInstalledMultiTrashChoice: ResolveChoice;
     resolveVirusCounterPreventionChoice: ResolveChoice;
     resolveAdvancementPlacementChoice: ResolveChoice;
@@ -131,6 +132,7 @@ export type PendingChoiceResolutionHost = {
     applyRunnerTraceCounterRunStartEffects: ResumeChoice<boolean>;
   };
   access: {
+    resolveSuccessfulRunTagCredits?: ResolveChoice;
     resumeAccessEffectAfterDamagePrevention: ResumeChoice;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;
@@ -140,6 +142,7 @@ export type PendingChoiceResolutionHost = {
   };
   cardImplementation: {
     resolveHostedCreditWithdrawal?: ResolveChoice;
+    resumeOnPlayAfterDamage: ResumeChoice;
     resumePreventableTrashCostContinuation: ResumeChoice;
     resolveCardImplementationAccessPaymentChoice: ResolveChoice;
     resolveCardImplementationAdvancementDistributionChoice: ResolveChoice;
@@ -152,6 +155,7 @@ export type PendingChoiceResolutionHost = {
     resolveSatelliteMonitorsStartChoice: ResolveChoice;
     resolveRunnerStartOfTurnOrderChoice: ResolveChoice;
     resumeRunnerStartOfTurnOrdering: ResumeChoice;
+    resumeRunnerEndTurnAfterDamage?: ResumeChoice;
   };
   constants: {
     RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE: string;

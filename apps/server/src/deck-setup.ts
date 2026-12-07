@@ -1,3 +1,4 @@
+import { DEFAULT_RULES_FORMAT, type RulesFormatId } from "@netgrid/shared";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { aiDeckPoolData } from "@netgrid/runtime-data/ai-deck-pool";
 import {
@@ -19,6 +20,9 @@ import {
 import {
   buildEngineDeck,
   createDeckSnapshot,
+  classicFormatProfile,
+  CLASSIC_FORMAT_PROFILES,
+  validateEditableDeck,
   validateDeckSnapshot,
   type DeckCardEntry,
   type DeckFormatProfile,
@@ -85,6 +89,7 @@ const cardsById =
 const profiles = [
   ...(profilesData.profiles as DeckFormatProfile[]),
   ...(profilesData130.profiles as DeckFormatProfile[]),
+  ...CLASSIC_FORMAT_PROFILES,
 ];
 const curatedStandardSnapshotBindings = curatedStandardSnapshots();
 const frozenSnapshots = [
@@ -186,7 +191,8 @@ export function standardDeckGuideRefForSnapshot(
   );
   if (
     !binding ||
-    binding.snapshot.deckHash !== snapshot.deckHash ||
+    JSON.stringify(binding.snapshot.cards) !== JSON.stringify(snapshot.cards) ||
+    binding.snapshot.identityCardId !== snapshot.identityCardId ||
     binding.snapshot.sourceDeckId !== snapshot.sourceDeckId ||
     binding.snapshot.side !== snapshot.side
   ) {
@@ -201,15 +207,17 @@ export function resolveDeckSetup(
     seed?: string;
     aiDeckPolicy?: AiDeckPolicy;
     cardPool?: MatchCardPool;
+    rulesFormatId?: RulesFormatId;
     allowTestCards?: boolean;
   } = {},
 ): ResolvedDeckSetup {
   if (options.aiDeckPolicy === "fixed")
     return pairToDeckSetup(
       resolveParticipantPair(
-        fixedDeckInput(options.cardPool),
+        fixedDeckInput(options.cardPool, options.rulesFormatId),
         options.cardPool,
         testCardAvailability(options.allowTestCards),
+        options.rulesFormatId,
       ),
     );
   if (options.aiDeckPolicy === "seeded_random") {
@@ -222,6 +230,7 @@ export function resolveDeckSetup(
             "runner",
             options.cardPool,
             testCardAvailability(options.allowTestCards),
+            options.rulesFormatId,
           ),
           corpDeckSnapshotId: deterministicSnapshotId(
             "corp",
@@ -229,10 +238,12 @@ export function resolveDeckSetup(
             "corp",
             options.cardPool,
             testCardAvailability(options.allowTestCards),
+            options.rulesFormatId,
           ),
         },
         options.cardPool,
         testCardAvailability(options.allowTestCards),
+        options.rulesFormatId,
       ),
     );
   }
@@ -241,6 +252,7 @@ export function resolveDeckSetup(
       input,
       options.cardPool,
       testCardAvailability(options.allowTestCards),
+      options.rulesFormatId,
     ),
   );
 }
@@ -251,8 +263,12 @@ export function resolveParticipantDeckSetup(
     seed: string;
     aiPlayer?: SeriesPlayerSlot;
     aiPlayers?: SeriesPlayerSlot[];
+    aiRequiredSides?: Partial<
+      Record<SeriesPlayerSlot, Array<"runner" | "corp">>
+    >;
     aiDeckPolicy?: AiDeckPolicy;
     cardPool?: MatchCardPool;
+    rulesFormatId?: RulesFormatId;
     allowTestCards?: boolean;
   } = { seed: "default" },
 ): ResolvedParticipantDeckSetup {
@@ -271,9 +287,11 @@ export function resolveParticipantDeckSetup(
         policy,
         options.cardPool,
         testCardAvailability(options.allowTestCards),
+        options.rulesFormatId,
       ),
       options.cardPool,
       testCardAvailability(options.allowTestCards),
+      options.rulesFormatId,
     ),
     player_b: resolveParticipantPair(
       deckInputForPlayer(
@@ -285,14 +303,21 @@ export function resolveParticipantDeckSetup(
         policy,
         options.cardPool,
         testCardAvailability(options.allowTestCards),
+        options.rulesFormatId,
       ),
       options.cardPool,
       testCardAvailability(options.allowTestCards),
+      options.rulesFormatId,
     ),
   };
   for (const aiPlayer of aiPlayers) {
     const aiPair = setup[aiPlayer];
-    if (!participantPairUsesAiSupportedCards(aiPair)) {
+    if (
+      !participantPairUsesAiSupportedCards(
+        aiPair,
+        options.aiRequiredSides?.[aiPlayer],
+      )
+    ) {
       throw new Error("ai_deck_snapshot_not_supported");
     }
     assertAiPairReadiness(aiPair, policy);
@@ -316,12 +341,17 @@ export function deckSetupForParticipants(
 
 export function resolveParticipantDeckPair(
   input: ParticipantDeckPairInput,
-  options: { cardPool?: MatchCardPool; allowTestCards?: boolean } = {},
+  options: {
+    cardPool?: MatchCardPool;
+    allowTestCards?: boolean;
+    rulesFormatId?: RulesFormatId;
+  } = {},
 ): ResolvedParticipantDeckPair {
   return resolveParticipantPair(
     input,
     options.cardPool,
     testCardAvailability(options.allowTestCards),
+    options.rulesFormatId,
   );
 }
 
@@ -338,6 +368,7 @@ function resolveParticipantPair(
   input: ParticipantDeckPairInput,
   cardPool: MatchCardPool | undefined,
   allowTestCards: boolean,
+  rulesFormatId?: RulesFormatId,
 ): ResolvedParticipantDeckPair {
   const runnerSnapshot = resolveSnapshot(
     "runner",
@@ -346,6 +377,7 @@ function resolveParticipantPair(
     DEFAULT_RUNNER_SNAPSHOT_ID,
     cardPool,
     allowTestCards,
+    rulesFormatId,
   );
   const corpSnapshot = resolveSnapshot(
     "corp",
@@ -354,6 +386,7 @@ function resolveParticipantPair(
     DEFAULT_CORP_SNAPSHOT_ID,
     cardPool,
     allowTestCards,
+    rulesFormatId,
   );
   return {
     runnerSnapshot,
@@ -372,9 +405,10 @@ function deckInputForPlayer(
   policy: AiDeckPolicy,
   cardPool: MatchCardPool | undefined,
   allowTestCards: boolean,
+  rulesFormatId?: RulesFormatId,
 ): ParticipantDeckPairInput {
   if (!isAiPlayer) return selected;
-  if (policy === "fixed") return fixedDeckInput(cardPool);
+  if (policy === "fixed") return fixedDeckInput(cardPool, rulesFormatId);
   if (policy === "same_as_participant_a") return participantAInput;
   if (policy === "seeded_random") {
     return {
@@ -384,6 +418,7 @@ function deckInputForPlayer(
         `${player}:runner`,
         cardPool,
         allowTestCards,
+        rulesFormatId,
       ),
       corpDeckSnapshotId: deterministicSnapshotId(
         "corp",
@@ -391,6 +426,7 @@ function deckInputForPlayer(
         `${player}:corp`,
         cardPool,
         allowTestCards,
+        rulesFormatId,
       ),
     };
   }
@@ -408,6 +444,7 @@ function resolveSnapshot(
   fallbackId: string,
   cardPool: MatchCardPool | undefined,
   allowTestCards: boolean,
+  rulesFormatId?: RulesFormatId,
 ): DeckSnapshot {
   const snapshot =
     supplied ??
@@ -436,6 +473,34 @@ function resolveSnapshot(
     (!snapshot.formatProfileVersion || !snapshot.cardPoolVersion)
   )
     throw new Error("deck_snapshot_needs_revalidation");
+  if (rulesFormatId) {
+    if (
+      supplied &&
+      (snapshot.formatProfileId !== rulesFormatId ||
+        snapshot.formatProfileVersion !==
+          classicFormatProfile(rulesFormatId).version)
+    )
+      throw new Error("deck_snapshot_format_mismatch");
+    const target = createDeckSnapshot(
+      {
+        ...snapshot,
+        deckId: snapshot.sourceDeckId,
+        createdAt: "",
+        updatedAt: "",
+      },
+      {
+        cardsById,
+        profile: classicFormatProfile(rulesFormatId),
+        matchCardPool: cardPool ?? "originalset",
+      },
+      {
+        snapshotId: snapshot.deckSnapshotId,
+        rulesBaselineId: snapshot.rulesBaselineId,
+      },
+    );
+    if (!target.validation.ok) throw new Error("deck_snapshot_format_invalid");
+    return target;
+  }
   return structuredClone(snapshot) as DeckSnapshot;
 }
 
@@ -444,8 +509,6 @@ function snapshotAllowedForCardPool(
   cardPool: MatchCardPool,
   allowTestCards: boolean,
 ): boolean {
-  if (!profileAllowedForCardPool(snapshot.formatProfileId, cardPool))
-    return false;
   return [
     snapshot.identityCardId,
     ...snapshot.cards.map((entry) => entry.cardId),
@@ -498,31 +561,41 @@ function deterministicSnapshotId(
   salt: string,
   cardPool?: MatchCardPool,
   allowTestCards = false,
+  rulesFormatId?: RulesFormatId,
 ): string {
-  const candidates = frozenSnapshots
-    .filter(
-      (candidate) =>
-        candidate.side === side &&
-        candidate.validation.ok &&
-        snapshotAllowedForCardPool(
-          candidate,
-          cardPool ?? "originalset",
-          allowTestCards,
-        ) &&
-        aiDeckPool.some(
-          (entry) =>
-            entry.side === side &&
-            entry.snapshotId === candidate.deckSnapshotId &&
-            poolEntryAllowedForCardPool(entry, cardPool ?? "originalset"),
-        ) &&
-        snapshotUsesAiSupportedCards(candidate),
-    )
-    .map((candidate) => candidate.deckSnapshotId)
-    .sort();
-  if (candidates.length === 0)
-    return side === "runner"
-      ? DEFAULT_RUNNER_SNAPSHOT_ID
-      : DEFAULT_CORP_SNAPSHOT_ID;
+  const candidates = rulesFormatId
+    ? automaticStandardSnapshotIds(
+        side,
+        cardPool ?? "originalset",
+        rulesFormatId,
+      )
+    : frozenSnapshots
+        .filter(
+          (candidate) =>
+            candidate.side === side &&
+            candidate.validation.ok &&
+            (!rulesFormatId ||
+              snapshotLegalForFormat(
+                candidate,
+                rulesFormatId,
+                cardPool ?? "originalset",
+              )) &&
+            snapshotAllowedForCardPool(
+              candidate,
+              cardPool ?? "originalset",
+              allowTestCards,
+            ) &&
+            aiDeckPool.some(
+              (entry) =>
+                entry.side === side &&
+                entry.snapshotId === candidate.deckSnapshotId &&
+                poolEntryAllowedForCardPool(entry, cardPool ?? "originalset"),
+            ) &&
+            snapshotUsesAiSupportedCards(candidate),
+        )
+        .map((candidate) => candidate.deckSnapshotId)
+        .sort();
+  if (candidates.length === 0) throw new Error("deck_random_pool_empty");
   const digest = createHash("sha256").update(`${seed}:${salt}`).digest();
   const value = digest.readUInt32BE(0);
   return candidates[value % candidates.length]!;
@@ -530,8 +603,24 @@ function deterministicSnapshotId(
 
 function fixedDeckInput(
   cardPool: MatchCardPool | undefined,
+  rulesFormatId?: RulesFormatId,
 ): ParticipantDeckPairInput {
   const effectivePool = cardPool ?? "originalset";
+  if (rulesFormatId) {
+    const runnerDeckSnapshotId = automaticStandardSnapshotIds(
+      "runner",
+      effectivePool,
+      rulesFormatId,
+    )[0];
+    const corpDeckSnapshotId = automaticStandardSnapshotIds(
+      "corp",
+      effectivePool,
+      rulesFormatId,
+    )[0];
+    if (!runnerDeckSnapshotId || !corpDeckSnapshotId)
+      throw Error("deck_fixed_pool_empty");
+    return { runnerDeckSnapshotId, corpDeckSnapshotId };
+  }
   const hasClassic = cardPoolIncludesClassic(effectivePool);
   const hasProteus = cardPoolIncludesProteus(effectivePool);
   const fixedTag =
@@ -544,12 +633,44 @@ function fixedDeckInput(
           : "fixed_originalset";
   const snapshotIdFor = (side: "runner" | "corp") =>
     aiDeckPool.find(
-      (entry) => entry.side === side && entry.tags.includes(fixedTag),
+      (entry) =>
+        entry.side === side &&
+        entry.tags.includes(fixedTag) &&
+        (!rulesFormatId ||
+          frozenSnapshots.some(
+            (snapshot) =>
+              snapshot.deckSnapshotId === entry.snapshotId &&
+              snapshotLegalForFormat(snapshot, rulesFormatId, effectivePool),
+          )),
     )?.snapshotId;
-  return {
-    runnerDeckSnapshotId: snapshotIdFor("runner") ?? DEFAULT_RUNNER_SNAPSHOT_ID,
-    corpDeckSnapshotId: snapshotIdFor("corp") ?? DEFAULT_CORP_SNAPSHOT_ID,
-  };
+  const runnerDeckSnapshotId = snapshotIdFor("runner"),
+    corpDeckSnapshotId = snapshotIdFor("corp");
+  if (!runnerDeckSnapshotId || !corpDeckSnapshotId)
+    throw new Error("deck_fixed_pool_empty");
+  return { runnerDeckSnapshotId, corpDeckSnapshotId };
+}
+
+/** Product AI policies select current standard lists for this exact rule/pool context. */
+function automaticStandardSnapshotIds(
+  side: "runner" | "corp",
+  cardPool: MatchCardPool,
+  rulesFormatId: RulesFormatId,
+): string[] {
+  const preferred =
+    side === "runner" ? DEFAULT_RUNNER_SNAPSHOT_ID : DEFAULT_CORP_SNAPSHOT_ID;
+  return curatedStandardSnapshotBindings
+    .map((binding) => binding.snapshot)
+    .filter(
+      (snapshot) =>
+        snapshot.side === side &&
+        snapshotUsesAiSupportedCards(snapshot) &&
+        snapshotLegalForFormat(snapshot, rulesFormatId, cardPool),
+    )
+    .map((snapshot) => snapshot.deckSnapshotId)
+    .sort(
+      (a, b) =>
+        Number(b === preferred) - Number(a === preferred) || a.localeCompare(b),
+    );
 }
 
 function poolEntryAllowedForCardPool(
@@ -573,10 +694,12 @@ function snapshotUsesAiSupportedCards(snapshot: DeckSnapshot): boolean {
 
 function participantPairUsesAiSupportedCards(
   pair: ResolvedParticipantDeckPair,
+  sides: Array<"runner" | "corp"> = ["runner", "corp"],
 ): boolean {
-  return (
-    snapshotUsesAiSupportedCards(pair.runnerSnapshot) &&
-    snapshotUsesAiSupportedCards(pair.corpSnapshot)
+  return sides.every((side) =>
+    snapshotUsesAiSupportedCards(
+      side === "runner" ? pair.runnerSnapshot : pair.corpSnapshot,
+    ),
   );
 }
 
@@ -601,4 +724,51 @@ function participantPairUsesSet(
   return [pair.runnerSnapshot, pair.corpSnapshot].some((snapshot) =>
     snapshot.cards.some((entry) => cardsById[entry.cardId]?.setId === setId),
   );
+}
+
+export function snapshotLegalForFormat(
+  snapshot: DeckSnapshot,
+  rulesFormatId: RulesFormatId,
+  matchCardPool: MatchCardPool,
+): boolean {
+  return validateEditableDeck(
+    {
+      ...snapshot,
+      deckId: snapshot.sourceDeckId,
+      createdAt: "",
+      updatedAt: "",
+    },
+    { cardsById, profile: classicFormatProfile(rulesFormatId), matchCardPool },
+  ).ok;
+}
+
+/** An explicit lobby format change re-freezes the same authoritative list. */
+export function rebindSnapshotFormat(
+  snapshot: DeckSnapshot,
+  rulesFormatId: RulesFormatId,
+  matchCardPool: MatchCardPool,
+): DeckSnapshot {
+  const sourceProfile = profiles.find(
+    (profile) => profile.profileId === snapshot.formatProfileId,
+  );
+  if (
+    !sourceProfile ||
+    !validateDeckSnapshot(snapshot, { cardsById, profile: sourceProfile }).ok
+  )
+    throw Error("deck_snapshot_invalid");
+  const target = createDeckSnapshot(
+    {
+      ...snapshot,
+      deckId: snapshot.sourceDeckId,
+      createdAt: "",
+      updatedAt: "",
+    },
+    { cardsById, profile: classicFormatProfile(rulesFormatId), matchCardPool },
+    {
+      snapshotId: snapshot.deckSnapshotId,
+      rulesBaselineId: snapshot.rulesBaselineId,
+    },
+  );
+  if (!target.validation.ok) throw Error("deck_format_invalid");
+  return target;
 }

@@ -14,6 +14,10 @@ import type {
 import { isDamageRandomSource, RandomPurposeCode } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { recordRunnerReceivedTags } from "./tag-receipt";
+import {
+  recordFirstRunnerDamage,
+  openFirstDamageReward,
+} from "./first-damage-rewards";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
@@ -101,6 +105,7 @@ export function doDamage(
     state.timingPoint = "game.checkpoint";
     state.activeSide = "corp";
     delete state.run;
+    recordFirstRunnerDamage(state, request.damageId);
     return summary;
   }
 
@@ -110,11 +115,13 @@ export function doDamage(
     summary.runnerMaxHandSizeAfter = maxHandSize(state, "runner");
   }
   recordRunnerDamageDuringCurrentAction(state, request.runnerActionOrdinal);
+  recordFirstRunnerDamage(state, request.damageId);
   if (request.damageType === "meat" && selected.length > 0 && !state.winner)
     requireDamageCoreHost().reactions?.openPostMeatDamageReactionWindow(
       state,
       summary,
     );
+  openFirstDamageReward(state);
   return summary;
 }
 
@@ -179,7 +186,12 @@ export function restorePdcaReturnContext(
     return;
   state.phase = phase;
   state.timingPoint = timingPoint;
-  state.activeSide = activeSide;
+  if (state.pendingFirstDamageRewards) {
+    state.pendingFirstDamageRewards.returnActiveSide = activeSide;
+    state.activeSide = state.pendingChoice?.side ?? activeSide;
+  } else {
+    state.activeSide = activeSide;
+  }
 }
 
 export function isPhase(value: unknown): value is Phase {
@@ -453,6 +465,7 @@ export function resolveAddTagImminentEvent(
   const amount = numberPayload(event, "amount");
   const tagsAdded = Math.max(0, amount - preventedTags);
   state.runner.tags += tagsAdded;
+  recordPendingTagReceipt(state, String(event.payload.source), tagsAdded);
   recordRunnerReceivedTags(state, tagsAdded);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
@@ -460,6 +473,23 @@ export function resolveAddTagImminentEvent(
     ...(preventedTags > 0 ? { preventedTags } : {}),
     runnerTagsAfter: state.runner.tags,
   };
+}
+
+/** Source-bound mutation result survives prevention and later tag removal. */
+export function recordPendingTagReceipt(
+  state: GameState,
+  source: string,
+  amount: number,
+): void {
+  const pending = state.pendingAddTagContinuation;
+  if (
+    pending?.kind !== "successful_run_tag_credit" ||
+    pending.tagSource !== source
+  )
+    return;
+  if (pending.receivedTags !== undefined)
+    throw Error("tag_receipt_already_resolved");
+  pending.receivedTags = amount;
 }
 
 export function resolveDamageImminentEvent(

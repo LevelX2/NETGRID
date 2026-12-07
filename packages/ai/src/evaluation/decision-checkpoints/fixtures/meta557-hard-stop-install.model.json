@@ -3133,7 +3133,9 @@
       "scoredBlackOpsAgendaThisTurn": false,
       "scoredBlackOpsAgendaLastTurn": false,
       "counterPreventionUsedSourceIdsThisTurn": []
-    }
+    },
+  "rulesFormatId":"unlimited",
+  "rulesFormatRevision":"classic-2026-12-06"
   },
   "actorContext": {
     "ownDeckSnapshot": {

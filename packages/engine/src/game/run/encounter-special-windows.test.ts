@@ -52,6 +52,8 @@ function playerChoice(optionId: string): PlayerAction {
 
 function makeState(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 9,
     activeSide: "runner",
     phase: "run",
@@ -380,8 +382,7 @@ describe("encounter special windows boundary", () => {
 
     expect(actions).toHaveLength(1);
     expect(actions[0]).toMatchObject({
-      actionId:
-        "rx.startup_1.startup_1.364",
+      actionId: "rx.startup_1.startup_1.364",
       side: "runner",
       type: "trigger_ability",
       source: "startup_1",
@@ -477,8 +478,7 @@ describe("encounter special windows boundary", () => {
 
     expect(actions).toHaveLength(1);
     expect(actions[0]).toMatchObject({
-      actionId:
-        "rx.superglue_1.superglue_1.51",
+      actionId: "rx.superglue_1.superglue_1.51",
       side: "runner",
       type: "trigger_ability",
       source: "superglue_1",

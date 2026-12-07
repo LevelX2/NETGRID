@@ -100,7 +100,7 @@
   },
   "engine": {
     "stateVersion": 281,
-    "stateHash": "fnv1a:85badcc7",
+    "stateHash": "fnv1a:866b1216",
     "testOnlyGameState": {
       "matchId": "match_7bfe82501d0fdcb8",
       "baseline": {
@@ -2420,7 +2420,9 @@
       },
       "turnSerial": 36,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -11455,5 +11457,6 @@
         "corp_engine_certified_basic_liquidity_development"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:85badcc7"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

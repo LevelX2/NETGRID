@@ -4796,7 +4796,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 136
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6929,7 +6931,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 136,
-      "sideSafePlanningFingerprint": "fnv1a:992a2686"
+      "sideSafePlanningFingerprint": "fnv1a:29e9166f"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_mp1ddh7c_1.1.0",
@@ -24092,7 +24094,9 @@
           "expiresAtStateVersion": 137,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -26220,7 +26224,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 137,
-      "sideSafePlanningFingerprint": "fnv1a:ae2a7eca"
+      "sideSafePlanningFingerprint": "fnv1a:db067be7"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_mp1ddh7c_1.1.0",

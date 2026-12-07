@@ -298,6 +298,7 @@ export type CardHiddenReplacementLongtailImplementation =
     };
 
 export type CardCorpTrashInstalledRunnerSourceImplementation = {
+  trashCannotBePrevented: true;
   kind: "corp_trash_installed_runner_resource";
   timing: "corp_main";
   cost: { clicks: 1; credits: number };
@@ -578,6 +579,13 @@ export type CardSuccessfulRunFollowupImplementation =
       timing: "after_successful_run_before_first_access";
       creditCost: number;
       tags: number;
+      visibility: "public";
+    }
+  | {
+      kind: "optional_tags_for_credits";
+      timing: "first_successful_run_of_own_turn";
+      tagAmount: number;
+      creditAmount: number;
       visibility: "public";
     }
   | {

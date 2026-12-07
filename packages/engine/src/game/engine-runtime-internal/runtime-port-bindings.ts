@@ -11,6 +11,7 @@ export let turnBasicExecutionHost: RuntimePortGroups["actionRuntimeHosts"]["turn
 export let creditEconomyExecutionHost: RuntimePortGroups["actionRuntimeHosts"]["creditEconomyExecutionHost"];
 export let resolveEndTurnTagIfRunnerReceivedTag: RuntimePortGroups["turnRuntimeResolvers"]["resolveEndTurnTagIfRunnerReceivedTag"];
 export let resumeEndTurnAfterTagPrevention: RuntimePortGroups["turnRuntimeResolvers"]["resumeEndTurnAfterTagPrevention"];
+export let resumeRunnerEndTurnAfterDamage: RuntimePortGroups["turnRuntimeResolvers"]["resumeRunnerEndTurnAfterDamage"];
 export let resolveFieldReporterEndOfRunnerTurn: RuntimePortGroups["turnRuntimeResolvers"]["resolveFieldReporterEndOfRunnerTurn"];
 export let resolveDelayedEndTurnDamageEffects: RuntimePortGroups["turnRuntimeResolvers"]["resolveDelayedEndTurnDamageEffects"];
 export let endTurn: RuntimePortGroups["turnRuntimeResolvers"]["endTurn"];
@@ -441,6 +442,8 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.turnRuntimeResolvers.resolveEndTurnTagIfRunnerReceivedTag;
   resumeEndTurnAfterTagPrevention =
     ports.turnRuntimeResolvers.resumeEndTurnAfterTagPrevention;
+  resumeRunnerEndTurnAfterDamage =
+    ports.turnRuntimeResolvers.resumeRunnerEndTurnAfterDamage;
   resolveFieldReporterEndOfRunnerTurn =
     ports.turnRuntimeResolvers.resolveFieldReporterEndOfRunnerTurn;
   resolveDelayedEndTurnDamageEffects =
@@ -678,7 +681,8 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.cardRuntimeHosts.relativeTraceSubroutinesForCurrentEncounter;
   runCardImplementationActionHost =
     ports.cardRuntimeHosts.runCardImplementationActionHost;
-  runStartCreditLossForServer = ports.cardRuntimeHosts.runStartCreditLossForServer;
+  runStartCreditLossForServer =
+    ports.cardRuntimeHosts.runStartCreditLossForServer;
   runStartTaxForCorpRootAssets =
     ports.cardRuntimeHosts.runStartTaxForCorpRootAssets;
   spendRunnerAccessTrashCredits =
@@ -1087,7 +1091,8 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.lifecycleRuntime.trashRunnerInstalledCardsToHeapBatch;
   returnRunnerInstalledCardToGrip =
     ports.lifecycleRuntime.returnRunnerInstalledCardToGrip;
-  removeRunnerInstalledCardFromGame = ports.lifecycleRuntime.removeRunnerInstalledCardFromGame;
+  removeRunnerInstalledCardFromGame =
+    ports.lifecycleRuntime.removeRunnerInstalledCardFromGame;
   returnRunnerInstalledProgramsToGripForAccess =
     ports.lifecycleRuntime.returnRunnerInstalledProgramsToGripForAccess;
   trashCorpInstalledCardToArchives =

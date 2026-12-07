@@ -3959,7 +3959,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 122
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6321,7 +6323,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 122,
-      "sideSafePlanningFingerprint": "fnv1a:3853319c"
+      "sideSafePlanningFingerprint": "fnv1a:7ab3c669"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_classic_runner_cybernetics_risk_rig_2026_07_01_1.0.0",

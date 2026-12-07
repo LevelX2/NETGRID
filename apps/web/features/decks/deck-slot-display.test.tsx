@@ -21,6 +21,7 @@ describe("personal deck slot display", () => {
             timeZone="Europe/Berlin"
           >
             <DeckSlotSelect
+              rulesFormatId="unlimited"
               label="Runner"
               side="runner"
               source="local"

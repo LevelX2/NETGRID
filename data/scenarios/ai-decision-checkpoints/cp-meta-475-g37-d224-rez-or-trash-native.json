@@ -7247,7 +7247,9 @@
           "expiresAtStateVersion": 223,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -9347,7 +9349,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 223,
-      "sideSafePlanningFingerprint": "fnv1a:75d64ec9"
+      "sideSafePlanningFingerprint": "fnv1a:fe79dedc"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_classic_corp_remote_lab_deflection_2026_07_01_1.2.0",

@@ -22,6 +22,7 @@ import type {
 import type {
   ActivatedCardAbilityImplementation,
   CardTraceSuccessEffectImplementation,
+  TraceEffectImplementation,
 } from "./definition-types";
 
 export type RuntimeEffectCollector = ResolvedGameEffect[];
@@ -133,6 +134,7 @@ export type CardImplementationRuntimeCoreDependencies = {
     sourceDefinitionId: CardDefinition["id"],
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,
+    sourceController: Side,
   ) => CardEffectDamageResult;
   unpreventableDamageRunner: (
     state: GameState,
@@ -148,6 +150,7 @@ export type CardImplementationRuntimeCoreDependencies = {
     sourceDefinitionId: CardDefinition["id"],
     traceLimit: number,
     successEffects: readonly CardTraceSuccessEffectImplementation[],
+    initiation?: Pick<TraceEffectImplementation, "condition" | "optional">,
   ) => Record<string, string | number | boolean>;
   startRun: (
     state: GameState,

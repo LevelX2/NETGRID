@@ -5,9 +5,12 @@ import {
 } from "../corp/hand-management/hq-upgrade-install";
 
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
+import { selectedRunnerUniqueCleanup } from "../runner/hand-development/unique-cleanup";
+import { selectedCorpUniqueCleanup } from "../corp/hand-management/unique-cleanup";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedReserveWithdrawal } from "../corp/hosted-credit-withdrawal-choice";
+import { selectedOptionalTrace } from "../corp/punish/optional-trace";
 import { selectedNormalAdvanceChoice } from "../corp/normal-advance-choice";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
@@ -16,6 +19,7 @@ import {
   selectedMaintenancePreventionOption,
 } from "../runner/run-window/maintenance-prevention-choice";
 import { selectedCorpScoredIceInstallOptions } from "./corp-scored-ice-install-choice";
+import { selectedOnPlayTagRemoval } from "../runner/defense-recovery/on-play-tag-removal";
 import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
@@ -39,8 +43,8 @@ import { runnerDevelopmentSearchChoiceBinding } from "../runner/hand-development
 import { runnerCoverageSearchSourceChoiceBinding } from "../runner/rig-coverage/coverage-bindings";
 import { hasCoverageSearchBinding } from "../runner/rig-coverage/coverage-types";
 import {
-  isRunnerGripDamageReplacementWindow,
-  selectedRunnerGripDamageReplacement,
+  isRunnerDamageReplacementWindow,
+  selectedRunnerDamageReplacement,
 } from "../runner/defense-recovery/grip-damage-replacement";
 import { selectedCorpRdReorderChoice } from "../corp/hand-management/rd-reorder-choice";
 import {
@@ -618,11 +622,17 @@ export function selectedChoicesForDecision(
     );
   if (
     input.side === "runner" &&
-    choice.source === "maintenance.normal_completion_draw"
+    (choice.source === "maintenance.normal_completion_draw" ||
+      choice.source === "damage.first_suffered_draw")
   )
     return resolved(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
+    );
+  if (input.side === "corp" && choice.source === "card_effect.optional_trace")
+    return resolved(
+      selectedOptionalTrace(input, action, currentPortfolio),
+      "resident_optional_trace",
     );
   if (
     input.side === "corp" &&
@@ -639,6 +649,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedNormalAdvanceChoice(input, action, currentPortfolio),
       "resident_normal_advance_reward",
+    );
+  if (input.side === "runner" && choice.source === "runner.on_play_remove_tags")
+    return resolved(
+      selectedOnPlayTagRemoval(input, action, currentPortfolio),
+      "resident_on_play_tag_removal",
     );
   if (
     input.side === "runner" &&
@@ -688,10 +703,10 @@ export function selectedChoicesForDecision(
       selectedRunnerProgramTrashBackup(input, action, currentPortfolio),
       "bound_runner_program_trash_backup",
     );
-  if (isRunnerGripDamageReplacementWindow(input))
+  if (isRunnerDamageReplacementWindow(input))
     return resolved(
-      selectedRunnerGripDamageReplacement(input, action, currentPortfolio),
-      "bound_runner_grip_damage_replacement",
+      selectedRunnerDamageReplacement(input, action, currentPortfolio),
+      "bound_runner_damage_replacement",
     );
   if (choice.source === hqUpgradeSource)
     return resolved(
@@ -927,6 +942,14 @@ export function selectedChoicesForDecision(
         currentPortfolio,
       ),
       "resident_corp_corporate_shuffle_hq",
+    );
+  }
+  if (choice.source === "rules.unique_cleanup") {
+    return resolved(
+      input.side === "runner"
+        ? selectedRunnerUniqueCleanup(input, action, currentPortfolio)
+        : selectedCorpUniqueCleanup(input, action, currentPortfolio),
+      `resident_${input.side}_unique_cleanup`,
     );
   }
   if (choice.kind === "select_cards" && choice.source === "discard_phase") {

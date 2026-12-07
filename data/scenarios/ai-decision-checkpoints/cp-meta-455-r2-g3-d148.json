@@ -4567,7 +4567,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 147
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6789,7 +6791,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 147,
-      "sideSafePlanningFingerprint": "fnv1a:90a56e6d"
+      "sideSafePlanningFingerprint": "fnv1a:5b33885c"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_breaker_lab_2026_05_25_1.1.0",

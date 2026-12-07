@@ -129,6 +129,8 @@ function view(hqIce: VisibleCard[], remoteIce: VisibleCard[]): PlayerView {
   });
   return {
     side: "corp",
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 8,
     timingPoint: "corp_action.main",
     activeSide: "corp",

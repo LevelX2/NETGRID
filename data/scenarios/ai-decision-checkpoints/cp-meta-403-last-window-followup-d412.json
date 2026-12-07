@@ -12568,7 +12568,9 @@
         }
       ],
       "winner": null,
-      "agendaPointsToWin": 7
+      "agendaPointsToWin": 7,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -15165,7 +15167,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 411,
-      "sideSafePlanningFingerprint": "fnv1a:3deca7b4"
+      "sideSafePlanningFingerprint": "fnv1a:497ed789"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_corp_mph465dv_1.1.0:simulation",

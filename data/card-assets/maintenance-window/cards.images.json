@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "a97a0efffc14097586f37f2dd179b4157dbbcdc4036c6e96cb67bf36e90ff4a0",
+  "frameSHA256": "cae766ca68469c211f9c62ef92daaaf6e27142cff8d695ff3e7ccf4895fc21a4",
   "cards": [
     {
       "cardId": 622,
@@ -1795,6 +1795,23 @@
       }
     },
     {
+      "cardId": 728,
+      "printingId": "maintenance_window_mw-c57",
+      "title": {
+        "de": "Einsatzprotokoll",
+        "en": "Incident Log"
+      },
+      "artifactHash": "2244db5fbcdba867a69062479c4d56a09edce7d312f32e7f67f3ab513ad1f7ed",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c57-de-3ef48fc7dd2bde3b.webp",
+        "sha256": "3ef48fc7dd2bde3b9235b057addc5e0702d8c64b9201cc2fe2deb64f142b8667"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c57-en-0072d2aadd514d02.webp",
+        "sha256": "0072d2aadd514d02b353bd9c86b52b25591f5aac0fcec543175003e42b5fe569"
+      }
+    },
+    {
       "cardId": 729,
       "printingId": "maintenance_window_mw-c58",
       "title": {
@@ -1812,6 +1829,125 @@
       }
     },
     {
+      "cardId": 730,
+      "printingId": "maintenance_window_mw-r50",
+      "title": {
+        "de": "Bezahlter Stresstest",
+        "en": "Paid Stress Test"
+      },
+      "artifactHash": "32f961ac296446f2ef7462182b2d7fb87bcac4e8faf6889ab03ab7b6a81f90cc",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r50-de-e1fdf9e4a53f82cc.webp",
+        "sha256": "e1fdf9e4a53f82cc6f7c5bbfc05f70ce60983144a377781e8262857cbd9a0b6a"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r50-en-a2d6774baa8b9df6.webp",
+        "sha256": "a2d6774baa8b9df6128a969dac2340ae5e8a4bbaecfe8c66e23b5fb496ac6bc5"
+      }
+    },
+    {
+      "cardId": 731,
+      "printingId": "maintenance_window_mw-r51",
+      "title": {
+        "de": "Durch die Funken",
+        "en": "Through the Sparks"
+      },
+      "artifactHash": "36d004f72a77a3b857bb2c58cc58763bb8a8c9b266c66769b14682a809574e13",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r51-de-9980aa728aae18ff.webp",
+        "sha256": "9980aa728aae18ffcf12d22ad1f47aeb9b2762eaeec3c853e2db031e07df2133"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r51-en-dc46245109690277.webp",
+        "sha256": "dc462451096902776079af7b88f5f0bbf2d027ad0696835cb3db3f21ecde561c"
+      }
+    },
+    {
+      "cardId": 732,
+      "printingId": "maintenance_window_mw-r52",
+      "title": {
+        "de": "Nachtapotheke",
+        "en": "All-Night Pharmacy"
+      },
+      "artifactHash": "5109886ffe3104a3efb7cfb89c6f462f1a0f769eb4b3763995183e9cab41fd77",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r52-de-fea6aa208b11b486.webp",
+        "sha256": "fea6aa208b11b4865d848838dcbdf5efa017a44c95167aec76404c1330f1a75a"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r52-en-e30e6b87e52430ee.webp",
+        "sha256": "e30e6b87e52430ee8b214582185b81168b942819dd2941a1c2a68b85e104a3a5"
+      }
+    },
+    {
+      "cardId": 733,
+      "printingId": "maintenance_window_mw-r53",
+      "title": {
+        "de": "Splitterfänger",
+        "en": "Fragment Catcher"
+      },
+      "artifactHash": "0db75f08d619496e6ad8c5a030235375628c0b854d7e5f1edf3c0c9dba8f2867",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r53-de-60a6d8653ca3be0a.webp",
+        "sha256": "60a6d8653ca3be0a18dcac78ec66cc229b30ab7e6b38e07c44e6c585134e0115"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r53-en-38012595f3348515.webp",
+        "sha256": "38012595f334851522ca9321526b43628b22fe3f95eaba710354a8bfadbe8b72"
+      }
+    },
+    {
+      "cardId": 734,
+      "printingId": "maintenance_window_mw-r54",
+      "title": {
+        "de": "Offene Rechnung",
+        "en": "An Open Tab"
+      },
+      "artifactHash": "31ddb2f5378b24df2b3a63b197b6d9302df534e17f533c54b8bd8a7506408762",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r54-de-d174336ce1dd31c3.webp",
+        "sha256": "d174336ce1dd31c3ebf6dfd9ba54d4f4a7a874ae2db67a43b1b8e0dc0b9e63b2"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r54-en-fa5d4bad8e0049d0.webp",
+        "sha256": "fa5d4bad8e0049d0f259f52fc11086f6639d06d78d5aa5477e5e058f09d1b27b"
+      }
+    },
+    {
+      "cardId": 1216,
+      "printingId": "maintenance_window_mw-r55",
+      "title": {
+        "de": "Rückkanal",
+        "en": "Return Channel"
+      },
+      "artifactHash": "46f62082d8799690a3e2fba6621752a1246db4c613d34d8a11819d5af362b9f2",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r55-de-dd1961b42468ae1c.webp",
+        "sha256": "dd1961b42468ae1ce149cbff399f69b6dca338516ac912ec489495b3f13965fc"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r55-en-bed422957ca03ac7.webp",
+        "sha256": "bed422957ca03ac70015802f8b4750bb322f0e4d54baccb2d7927f481a58661d"
+      }
+    },
+    {
+      "cardId": 1217,
+      "printingId": "maintenance_window_mw-r56",
+      "title": {
+        "de": "Einen Schritt voraus",
+        "en": "One Step Ahead"
+      },
+      "artifactHash": "275e465cf04e847f5874cce3f9fd8945dcb9b8cce08fc8c0ed22bcea77c485d1",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r56-de-12e4a63e05d1b648.webp",
+        "sha256": "12e4a63e05d1b648d5fe24ee079c4a4a68f5c081505a61c0ff271a11cefa937f"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r56-en-d2756b200984e5c2.webp",
+        "sha256": "d2756b200984e5c2f78e548bf5864ed1eed38343988d801260382b53ecebebef"
+      }
+    },
+    {
       "cardId": 1218,
       "printingId": "maintenance_window_mw-c59",
       "title": {
@@ -1826,6 +1962,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c59-en-6ef78830d9ed5754.webp",
         "sha256": "6ef78830d9ed5754081cf889b5e1304a4e577361564a80735f23fb60f7e9c875"
+      }
+    },
+    {
+      "cardId": 1219,
+      "printingId": "maintenance_window_mw-r57",
+      "title": {
+        "de": "Bauchredner",
+        "en": "Ventriloquist"
+      },
+      "artifactHash": "37da1ca1e266025be15dc26e5a594a6ce8e914a780b449e87a6a10fdb83e670b",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r57-de-f1b0419cd0525415.webp",
+        "sha256": "f1b0419cd0525415c251f7f02882dda3d4b365471a8917085f317f9f4931a3e5"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r57-en-d45307656681a357.webp",
+        "sha256": "d45307656681a35775b1ecb3e8e4fe8a82daa770d2cd6804387dff5b0229b2c3"
       }
     }
   ]

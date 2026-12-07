@@ -62,7 +62,10 @@ describe("decision-local Corp punish route quote input", () => {
             expect.objectContaining({
               kind: "trace_tag",
               sourceCardInstanceId: "netwatch",
-              sourceCapabilityId: canonicalCapabilityId(419, capabilityKey("abilities_activated_corp_main_trace")),
+              sourceCapabilityId: canonicalCapabilityId(
+                419,
+                capabilityKey("abilities_activated_corp_main_trace"),
+              ),
             }),
             expect.objectContaining({ kind: "meat_damage" }),
           ],
@@ -196,13 +199,19 @@ describe("decision-local Corp punish route quote input", () => {
               kind: "tag",
               sourceCardInstanceId: "data-sifters",
               sourceCapabilityBindingKind: "card_spec_capability_key",
-              sourceCapabilityId: canonicalCapabilityId(106, capabilityKey("on_play_tag_after_runner_trashed_node")),
+              sourceCapabilityId: canonicalCapabilityId(
+                106,
+                capabilityKey("on_play_tag_after_runner_trashed_node"),
+              ),
             }),
             expect.objectContaining({
               kind: "meat_damage",
               sourceCardInstanceId: "scorched",
               sourceCapabilityBindingKind: "card_spec_capability_key",
-              sourceCapabilityId: canonicalCapabilityId(514, capabilityKey("abilities_on_play_damage")),
+              sourceCapabilityId: canonicalCapabilityId(
+                514,
+                capabilityKey("abilities_on_play_damage"),
+              ),
             }),
           ],
         }),
@@ -251,7 +260,10 @@ describe("decision-local Corp punish route quote input", () => {
             kind: "trace_tag",
             sourceCardInstanceId: "chance",
             sourceCapabilityBindingKind: "card_spec_capability_key",
-            sourceCapabilityId: canonicalCapabilityId(496, capabilityKey("abilities_on_play_trace")),
+            sourceCapabilityId: canonicalCapabilityId(
+              496,
+              capabilityKey("abilities_on_play_trace"),
+            ),
           }),
           expect.objectContaining({
             kind: "meat_damage",
@@ -284,7 +296,10 @@ describe("decision-local Corp punish route quote input", () => {
             kind: "trace_tag",
             sourceCardInstanceId: "manhunt",
             sourceCapabilityBindingKind: "card_spec_capability_key",
-            sourceCapabilityId: canonicalCapabilityId(108, capabilityKey("on_play_trace_six_tags_by_margin")),
+            sourceCapabilityId: canonicalCapabilityId(
+              108,
+              capabilityKey("on_play_trace_six_tags_by_margin"),
+            ),
           }),
           expect.objectContaining({
             kind: "meat_damage",
@@ -373,7 +388,10 @@ describe("decision-local Corp punish route quote input", () => {
             kind: "other_punish",
             sourceCardInstanceId: "closed-accounts",
             sourceCapabilityBindingKind: "card_spec_capability_key",
-            sourceCapabilityId: canonicalCapabilityId(497, capabilityKey("abilities_on_play_lose_credits")),
+            sourceCapabilityId: canonicalCapabilityId(
+              497,
+              capabilityKey("abilities_on_play_lose_credits"),
+            ),
           }),
         ],
       }),
@@ -443,7 +461,10 @@ describe("decision-local Corp punish route quote input", () => {
             kind: "tag",
             sourceCardInstanceId: "trojan",
             sourceCapabilityBindingKind: "card_spec_capability_key",
-            sourceCapabilityId: canonicalCapabilityId(518, capabilityKey("corp_utility_encounter_tag")),
+            sourceCapabilityId: canonicalCapabilityId(
+              518,
+              capabilityKey("corp_utility_encounter_tag"),
+            ),
             currentLegalActionId: "play-trojan-horse",
           }),
         ],
@@ -473,7 +494,10 @@ describe("decision-local Corp punish route quote input", () => {
     input.playerView.own.gripOrHq = [
       hiddenCard("hidden-data-sifters", DATA_SIFTERS),
       operation("scorched", SCORCHED),
-      operation("unknown-punish", syntheticCardDefinitionId("test-unknown-damage")),
+      operation(
+        "unknown-punish",
+        syntheticCardDefinitionId("test-unknown-damage"),
+      ),
     ];
 
     expect(buildBoundedCorpPunishRouteRequests(input)).toEqual([]);
@@ -539,15 +563,20 @@ describe("decision-local Corp punish route quote input", () => {
         return result;
       };
 
-      expect(() => withDecisionLocalCorpPunishRouteQuotes(input, callback))
-        .toThrow(expect.objectContaining({
+      expect(() =>
+        withDecisionLocalCorpPunishRouteQuotes(input, callback),
+      ).toThrow(
+        expect.objectContaining({
           code: "engine_quote_contract_failed",
           context: expect.objectContaining({
             owner: "rules_contract",
             stateVersion: input.playerView.stateVersion,
-            removalCondition: expect.stringContaining(`corp_punish_quote:${reason}`),
+            removalCondition: expect.stringContaining(
+              `corp_punish_quote:${reason}`,
+            ),
           }),
-        }));
+        }),
+      );
       expect(input).toEqual(before);
       expect(input.playerView.corpPunishRouteQuoteSet).toBeUndefined();
     },
@@ -656,6 +685,8 @@ function punishInput(params: {
     matchId: "punish-callback-match",
     side: "corp",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion,
       turnSerial: 1,

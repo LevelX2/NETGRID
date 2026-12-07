@@ -32,27 +32,15 @@ describe("DeckCapabilityProfile", () => {
     inputView.own.memoryUsed = 3;
     inputView.own.memoryLimit = 4;
     inputView.own.rig = [
-      visibleCard(
-        "codecracker-1",
-        226,
-        "runner",
-        "program",
-        {
-          title: "Codecracker",
-          subtypes: ["icebreaker"],
-          memoryCost: 1,
-        },
-      ),
-      visibleCard(
-        "smc-1",
-        271,
-        "runner",
-        "program",
-        {
-          title: "Self-Modifying Code",
-          memoryCost: 2,
-        },
-      ),
+      visibleCard("codecracker-1", 226, "runner", "program", {
+        title: "Codecracker",
+        subtypes: ["icebreaker"],
+        memoryCost: 1,
+      }),
+      visibleCard("smc-1", 271, "runner", "program", {
+        title: "Self-Modifying Code",
+        memoryCost: 2,
+      }),
       visibleCard("broker-1", 366, "runner", "resource", {
         title: "Broker",
         counterDisplays: [
@@ -133,9 +121,15 @@ describe("DeckCapabilityProfile", () => {
   it("bounds memory tool text signals to exact tokens", () => {
     const inputView = playerView("runner");
     inputView.own.rig = [
-      visibleCard("memory-1", syntheticCardDefinitionId("local_memory_tool"), "runner", "hardware", {
-        title: "Memory Tool",
-      }),
+      visibleCard(
+        "memory-1",
+        syntheticCardDefinitionId("local_memory_tool"),
+        "runner",
+        "hardware",
+        {
+          title: "Memory Tool",
+        },
+      ),
       visibleCard(
         "municipal-1",
         syntheticCardDefinitionId("local_municipal_noise"),
@@ -392,13 +386,9 @@ describe("DeckCapabilityProfile", () => {
   it("recognizes a canonical build action with automatic installment cashout", () => {
     const inputView = playerView("runner");
     inputView.own.rig = [
-      visibleCard(
-        "streetware-1",
-        208,
-        "runner",
-        "resource",
-        { title: "Streetware Distributor" },
-      ),
+      visibleCard("streetware-1", 208, "runner", "resource", {
+        title: "Streetware Distributor",
+      }),
     ];
     const profile = buildDeckCapabilityProfile({
       side: "runner",
@@ -428,28 +418,22 @@ describe("DeckCapabilityProfile", () => {
   it("recognizes an installed finite bank with an automatic initial load and canonical cashout", () => {
     const inputView = playerView("runner");
     inputView.own.rig = [
-      visibleCard(
-        "short-term-contract-1",
-        390,
-        "runner",
-        "resource",
-        {
-          title: "Short-Term Contract",
-          counters: { bit: 6 },
-          counterDisplays: [
-            {
-              id: "stored_credits",
-              amount: 6,
-              displayKind: "stored_credits",
-              label: "Credits",
-              ariaLabel: "6 gespeicherte Credits",
-              counterType: "bit",
-              usageHint: "spendable",
-              creditPool: { kind: "stored_credit" },
-            },
-          ],
-        },
-      ),
+      visibleCard("short-term-contract-1", 390, "runner", "resource", {
+        title: "Short-Term Contract",
+        counters: { bit: 6 },
+        counterDisplays: [
+          {
+            id: "stored_credits",
+            amount: 6,
+            displayKind: "stored_credits",
+            label: "Credits",
+            ariaLabel: "6 gespeicherte Credits",
+            counterType: "bit",
+            usageHint: "spendable",
+            creditPool: { kind: "stored_credit" },
+          },
+        ],
+      }),
     ];
     const profile = buildDeckCapabilityProfile({
       side: "runner",
@@ -491,10 +475,16 @@ describe("DeckCapabilityProfile", () => {
   it("does not infer a Runner credit-bank contract from a deposit phrase", () => {
     const inputView = playerView("runner");
     inputView.own.rig = [
-      visibleCard("capacity-1", syntheticCardDefinitionId("local_capacity_tool"), "runner", "resource", {
-        title: "Bank",
-        rulesText: "Put [3] credits on this card.",
-      }),
+      visibleCard(
+        "capacity-1",
+        syntheticCardDefinitionId("local_capacity_tool"),
+        "runner",
+        "resource",
+        {
+          title: "Bank",
+          rulesText: "Put [3] credits on this card.",
+        },
+      ),
       visibleCard(
         "capacity-noise-1",
         syntheticCardDefinitionId("local_capacity_noise"),
@@ -519,16 +509,10 @@ describe("DeckCapabilityProfile", () => {
   it("requires source evidence before marking search tools legal now", () => {
     const inputView = playerView("runner");
     inputView.own.rig = [
-      visibleCard(
-        "smc-1",
-        271,
-        "runner",
-        "program",
-        {
-          title: "Self-Modifying Code",
-          memoryCost: 2,
-        },
-      ),
+      visibleCard("smc-1", 271, "runner", "program", {
+        title: "Self-Modifying Code",
+        memoryCost: 2,
+      }),
     ];
 
     const labelOnly = buildDeckCapabilityProfile({
@@ -597,9 +581,15 @@ describe("DeckCapabilityProfile", () => {
             title: "Structured Search",
           },
         ),
-        visibleCard("noise-1", syntheticCardDefinitionId("local_noise_tool"), "runner", "program", {
-          title: "Noise Tool",
-        }),
+        visibleCard(
+          "noise-1",
+          syntheticCardDefinitionId("local_noise_tool"),
+          "runner",
+          "program",
+          {
+            title: "Noise Tool",
+          },
+        ),
       ];
 
       const profile = buildDeckCapabilityProfile({
@@ -615,7 +605,9 @@ describe("DeckCapabilityProfile", () => {
         "capability_source:structured",
       );
     } finally {
-      AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_structured_search"));
+      AI_HINTS_BY_CARD.delete(
+        syntheticCardDefinitionId("local_structured_search"),
+      );
       AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_noise_tool"));
     }
   });
@@ -623,10 +615,16 @@ describe("DeckCapabilityProfile", () => {
   it("bounds text-only search access terms to exact tokens", () => {
     const inputView = playerView("runner");
     inputView.own.gripOrHq = [
-      visibleCard("text-search-1", syntheticCardDefinitionId("local_text_search"), "runner", "program", {
-        title: "Local Text Search",
-        rulesText: "Search your stack for a program.",
-      }),
+      visibleCard(
+        "text-search-1",
+        syntheticCardDefinitionId("local_text_search"),
+        "runner",
+        "program",
+        {
+          title: "Local Text Search",
+          rulesText: "Search your stack for a program.",
+        },
+      ),
       visibleCard(
         "searchlight-1",
         syntheticCardDefinitionId("local_searchlight_noise"),
@@ -658,17 +656,11 @@ describe("DeckCapabilityProfile", () => {
   it("uses a reviewed general stack search for breaker access without matching a card title", () => {
     const inputView = playerView("runner");
     inputView.own.gripOrHq = [
-      visibleCard(
-        "boostergang-1",
-        38,
-        "runner",
-        "event",
-        {
-          title: "Boostergang Connections",
-          rulesText:
-            "Trash your hand. Search your stack for as many cards as were successfully trashed in this way and bring them into your hand.",
-        },
-      ),
+      visibleCard("boostergang-1", 38, "runner", "event", {
+        title: "Boostergang Connections",
+        rulesText:
+          "Trash your hand. Search your stack for as many cards as were successfully trashed in this way and bring them into your hand.",
+      }),
     ];
 
     const profile = buildDeckCapabilityProfile({
@@ -763,7 +755,9 @@ describe("DeckCapabilityProfile", () => {
         ]),
       );
     } finally {
-      AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_structured_breaker"));
+      AI_HINTS_BY_CARD.delete(
+        syntheticCardDefinitionId("local_structured_breaker"),
+      );
       AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_noise_breaker"));
     }
   });
@@ -771,10 +765,16 @@ describe("DeckCapabilityProfile", () => {
   it("bounds text-only breaker coverage terms to exact tokens", () => {
     const inputView = playerView("runner");
     inputView.own.rig = [
-      visibleCard("text-fracter-1", syntheticCardDefinitionId("local_text_fracter"), "runner", "program", {
-        title: "Local Text Fracter",
-        rulesText: "Break one ice subroutine.",
-      }),
+      visibleCard(
+        "text-fracter-1",
+        syntheticCardDefinitionId("local_text_fracter"),
+        "runner",
+        "program",
+        {
+          title: "Local Text Fracter",
+          rulesText: "Break one ice subroutine.",
+        },
+      ),
       visibleCard(
         "fracteroid-1",
         syntheticCardDefinitionId("local_fracteroid_noise"),
@@ -868,29 +868,71 @@ describe("DeckCapabilityProfile", () => {
       const inputView = playerView("corp");
       inputView.servers = [
         server("r1", [
-          visibleCard("plan-a", syntheticCardDefinitionId("local_plan_a"), "corp", "operation", {
-            title: "Structured Plan A",
-          }),
-          visibleCard("plan-b", syntheticCardDefinitionId("local_plan_b"), "corp", "upgrade", {
-            title: "Structured Plan B",
-          }),
-          visibleCard("plan-c", syntheticCardDefinitionId("local_plan_c"), "corp", "asset", {
-            title: "Structured Plan C",
-          }),
-          visibleCard("plan-d", syntheticCardDefinitionId("local_plan_d"), "corp", "asset", {
-            title: "Structured Plan D",
-          }),
-          visibleCard("plan-e", syntheticCardDefinitionId("local_plan_e"), "corp", "asset", {
-            title: "Role Noise",
-          }),
-          visibleCard("plan-f", syntheticCardDefinitionId("local_plan_f"), "corp", "asset", {
-            title: "Subtype Ambush",
-            subtypes: ["Ambush"],
-          }),
-          visibleCard("plan-g", syntheticCardDefinitionId("local_plan_g"), "corp", "asset", {
-            title: "Subtype Noise",
-            subtypes: ["ambushish"],
-          }),
+          visibleCard(
+            "plan-a",
+            syntheticCardDefinitionId("local_plan_a"),
+            "corp",
+            "operation",
+            {
+              title: "Structured Plan A",
+            },
+          ),
+          visibleCard(
+            "plan-b",
+            syntheticCardDefinitionId("local_plan_b"),
+            "corp",
+            "upgrade",
+            {
+              title: "Structured Plan B",
+            },
+          ),
+          visibleCard(
+            "plan-c",
+            syntheticCardDefinitionId("local_plan_c"),
+            "corp",
+            "asset",
+            {
+              title: "Structured Plan C",
+            },
+          ),
+          visibleCard(
+            "plan-d",
+            syntheticCardDefinitionId("local_plan_d"),
+            "corp",
+            "asset",
+            {
+              title: "Structured Plan D",
+            },
+          ),
+          visibleCard(
+            "plan-e",
+            syntheticCardDefinitionId("local_plan_e"),
+            "corp",
+            "asset",
+            {
+              title: "Role Noise",
+            },
+          ),
+          visibleCard(
+            "plan-f",
+            syntheticCardDefinitionId("local_plan_f"),
+            "corp",
+            "asset",
+            {
+              title: "Subtype Ambush",
+              subtypes: ["Ambush"],
+            },
+          ),
+          visibleCard(
+            "plan-g",
+            syntheticCardDefinitionId("local_plan_g"),
+            "corp",
+            "asset",
+            {
+              title: "Subtype Noise",
+              subtypes: ["ambushish"],
+            },
+          ),
         ]),
       ];
 
@@ -928,33 +970,87 @@ describe("DeckCapabilityProfile", () => {
             title: "Advance Tool",
           },
         ),
-        visibleCard("corp-score", syntheticCardDefinitionId("local_alpha_score"), "corp", "operation", {
-          title: "Score Support",
-        }),
-        visibleCard("corp-rez", syntheticCardDefinitionId("local_alpha_rez"), "corp", "asset", {
-          title: "Rez Credits",
-        }),
-        visibleCard("corp-tax", syntheticCardDefinitionId("local_alpha_tax"), "corp", "ice", {
-          title: "Tax ICE",
-        }),
-        visibleCard("corp-wall", syntheticCardDefinitionId("local_alpha_wall"), "corp", "ice", {
-          title: "Barrier",
-        }),
-        visibleCard("corp-code-gate", syntheticCardDefinitionId("local_alpha_code_gate"), "corp", "ice", {
-          rulesText: "Code gate.",
-        }),
-        visibleCard("corp-sentry", syntheticCardDefinitionId("local_alpha_sentry"), "corp", "ice", {
-          subtypes: ["Sentry"],
-        }),
-        visibleCard("corp-campaign", syntheticCardDefinitionId("local_alpha_campaign"), "corp", "asset", {
-          title: "Campaign",
-        }),
-        visibleCard("corp-noise", syntheticCardDefinitionId("local_alpha_noise"), "corp", "operation", {
-          title: "Advanceish Scoreish Rezish Creditsish",
-        }),
-        visibleCard("corp-tax-noise", syntheticCardDefinitionId("local_alpha_noise_ice"), "corp", "ice", {
-          title: "Taxi Traceish Payee Loser",
-        }),
+        visibleCard(
+          "corp-score",
+          syntheticCardDefinitionId("local_alpha_score"),
+          "corp",
+          "operation",
+          {
+            title: "Score Support",
+          },
+        ),
+        visibleCard(
+          "corp-rez",
+          syntheticCardDefinitionId("local_alpha_rez"),
+          "corp",
+          "asset",
+          {
+            title: "Rez Credits",
+          },
+        ),
+        visibleCard(
+          "corp-tax",
+          syntheticCardDefinitionId("local_alpha_tax"),
+          "corp",
+          "ice",
+          {
+            title: "Tax ICE",
+          },
+        ),
+        visibleCard(
+          "corp-wall",
+          syntheticCardDefinitionId("local_alpha_wall"),
+          "corp",
+          "ice",
+          {
+            title: "Barrier",
+          },
+        ),
+        visibleCard(
+          "corp-code-gate",
+          syntheticCardDefinitionId("local_alpha_code_gate"),
+          "corp",
+          "ice",
+          {
+            rulesText: "Code gate.",
+          },
+        ),
+        visibleCard(
+          "corp-sentry",
+          syntheticCardDefinitionId("local_alpha_sentry"),
+          "corp",
+          "ice",
+          {
+            subtypes: ["Sentry"],
+          },
+        ),
+        visibleCard(
+          "corp-campaign",
+          syntheticCardDefinitionId("local_alpha_campaign"),
+          "corp",
+          "asset",
+          {
+            title: "Campaign",
+          },
+        ),
+        visibleCard(
+          "corp-noise",
+          syntheticCardDefinitionId("local_alpha_noise"),
+          "corp",
+          "operation",
+          {
+            title: "Advanceish Scoreish Rezish Creditsish",
+          },
+        ),
+        visibleCard(
+          "corp-tax-noise",
+          syntheticCardDefinitionId("local_alpha_noise_ice"),
+          "corp",
+          "ice",
+          {
+            title: "Taxi Traceish Payee Loser",
+          },
+        ),
         visibleCard(
           "corp-ice-type-noise",
           syntheticCardDefinitionId("local_alpha_ice_type_noise"),
@@ -1035,15 +1131,33 @@ describe("DeckCapabilityProfile", () => {
     try {
       const inputView = playerView("runner");
       inputView.own.gripOrHq = [
-        visibleCard("attack-a", syntheticCardDefinitionId("local_runner_attack_a"), "runner", "event", {
-          title: "Attack Plan A",
-        }),
-        visibleCard("attack-b", syntheticCardDefinitionId("local_runner_attack_b"), "runner", "event", {
-          title: "Attack Plan B",
-        }),
-        visibleCard("attack-c", syntheticCardDefinitionId("local_runner_attack_c"), "runner", "hardware", {
-          title: "Attack Plan C",
-        }),
+        visibleCard(
+          "attack-a",
+          syntheticCardDefinitionId("local_runner_attack_a"),
+          "runner",
+          "event",
+          {
+            title: "Attack Plan A",
+          },
+        ),
+        visibleCard(
+          "attack-b",
+          syntheticCardDefinitionId("local_runner_attack_b"),
+          "runner",
+          "event",
+          {
+            title: "Attack Plan B",
+          },
+        ),
+        visibleCard(
+          "attack-c",
+          syntheticCardDefinitionId("local_runner_attack_c"),
+          "runner",
+          "hardware",
+          {
+            title: "Attack Plan C",
+          },
+        ),
         visibleCard(
           "attack-noise",
           syntheticCardDefinitionId("local_runner_attack_noise"),
@@ -1067,36 +1181,44 @@ describe("DeckCapabilityProfile", () => {
         setupToolsKnown: 1,
       });
     } finally {
-      AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_runner_attack_a"));
-      AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_runner_attack_b"));
-      AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_runner_attack_c"));
-      AI_HINTS_BY_CARD.delete(syntheticCardDefinitionId("local_runner_attack_noise"));
+      AI_HINTS_BY_CARD.delete(
+        syntheticCardDefinitionId("local_runner_attack_a"),
+      );
+      AI_HINTS_BY_CARD.delete(
+        syntheticCardDefinitionId("local_runner_attack_b"),
+      );
+      AI_HINTS_BY_CARD.delete(
+        syntheticCardDefinitionId("local_runner_attack_c"),
+      );
+      AI_HINTS_BY_CARD.delete(
+        syntheticCardDefinitionId("local_runner_attack_noise"),
+      );
     }
   });
 
   it("keeps the non-Broker 9D15 deck search and remote-contest capabilities truthful", () => {
     const deckSnapshot = runnerSnapshot([
-      [228,2],
-      [233,2],
-      [251,2],
-      [252,2],
-      [278,1],
-      [286,1],
-      [288,3],
-      [291,3],
-      [293,2],
-      [297,2],
-      [306,2],
-      [307,3],
-      [309,3],
-      [313,2],
-      [318,1],
-      [319,2],
-      [320,3],
-      [326,1],
-      [341,3],
-      [351,2],
-      [357,1],
+      [228, 2],
+      [233, 2],
+      [251, 2],
+      [252, 2],
+      [278, 1],
+      [286, 1],
+      [288, 3],
+      [291, 3],
+      [293, 2],
+      [297, 2],
+      [306, 2],
+      [307, 3],
+      [309, 3],
+      [313, 2],
+      [318, 1],
+      [319, 2],
+      [320, 3],
+      [326, 1],
+      [341, 3],
+      [351, 2],
+      [357, 1],
     ]);
 
     const profile = buildDeckCapabilityProfile({
@@ -1139,18 +1261,8 @@ describe("DeckCapabilityProfile", () => {
   it("removes a breaker from the searchable deck remainder when every copy is known outside", () => {
     const inputView = playerView("runner");
     inputView.own.heapOrArchives = [
-      visibleCard(
-        "codecracker-1",
-        226,
-        "runner",
-        "program",
-      ),
-      visibleCard(
-        "codecracker-2",
-        226,
-        "runner",
-        "program",
-      ),
+      visibleCard("codecracker-1", 226, "runner", "program"),
+      visibleCard("codecracker-2", 226, "runner", "program"),
     ];
 
     const profile = buildDeckCapabilityProfile({
@@ -1177,20 +1289,10 @@ describe("DeckCapabilityProfile", () => {
   it("keeps the exact remaining breaker copy searchable across distinct visible zones", () => {
     const inputView = playerView("runner");
     inputView.own.gripOrHq = [
-      visibleCard(
-        "codecracker-1",
-        226,
-        "runner",
-        "program",
-      ),
+      visibleCard("codecracker-1", 226, "runner", "program"),
     ];
     inputView.own.heapOrArchives = [
-      visibleCard(
-        "codecracker-2",
-        226,
-        "runner",
-        "program",
-      ),
+      visibleCard("codecracker-2", 226, "runner", "program"),
     ];
 
     const profile = buildDeckCapabilityProfile({
@@ -1214,12 +1316,7 @@ describe("DeckCapabilityProfile", () => {
 
   it("counts an instance only once when a side-safe view repeats it", () => {
     const inputView = playerView("runner");
-    const breaker = visibleCard(
-      "codecracker-1",
-      226,
-      "runner",
-      "program",
-    );
+    const breaker = visibleCard("codecracker-1", 226, "runner", "program");
     inputView.own.heapOrArchives = [breaker];
     inputView.specialZones = {
       setAside: [breaker],
@@ -1323,9 +1420,7 @@ describe("DeckCapabilityProfile", () => {
       side: "runner",
       playerView: playerView("runner"),
       legalActions: [],
-      deckSnapshot: runnerSnapshot([
-        [36, 2],
-      ]),
+      deckSnapshot: runnerSnapshot([[36, 2]]),
     });
 
     expect(profile.runner?.searchAccess.tools).not.toEqual(
@@ -1353,6 +1448,8 @@ function runnerSnapshot(
 function playerView(side: Side): PlayerView {
   const opponentSide = side === "runner" ? "corp" : "runner";
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     side,
     activeSide: side,

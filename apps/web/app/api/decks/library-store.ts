@@ -26,9 +26,6 @@ import { resolveNetgridDataRoot } from "@netgrid/card-images/paths";
 import { isCuratedLegacyDeckId } from "../../../features/decks/deck-library-visibility";
 
 const LIBRARY_SCHEMA_VERSION = "netgrid-editable-deck-v1";
-const PRIVATE_LOCAL_PROFILE_ID = "netgrid_private_local_v1";
-const PRIVATE_LOCAL_PROFILE_VERSION = "1.3.0";
-const PRIVATE_LOCAL_CARD_POOL_VERSION = "private-local-onr-v1";
 
 type DeckLibraryFile = {
   schemaVersion: typeof LIBRARY_SCHEMA_VERSION;
@@ -199,23 +196,8 @@ function markRevalidationIfNeeded(deck: EditableDeck): EditableDeck {
   return { ...deck, ...revalidationFields(deck) };
 }
 
-function revalidationFields(deck: EditableDeck): Partial<EditableDeck> {
-  if (deck.formatProfileId !== PRIVATE_LOCAL_PROFILE_ID)
-    return { validationStatus: "needs_revalidation" };
-  if (
-    deck.formatProfileVersion !== PRIVATE_LOCAL_PROFILE_VERSION ||
-    deck.cardPoolVersion !== PRIVATE_LOCAL_CARD_POOL_VERSION
-  ) {
-    return {
-      formatProfileVersion:
-        deck.formatProfileVersion ?? PRIVATE_LOCAL_PROFILE_VERSION,
-      cardPoolVersion: deck.cardPoolVersion ?? PRIVATE_LOCAL_CARD_POOL_VERSION,
-      validationStatus: "needs_revalidation",
-    };
-  }
-  return deck.validationStatus
-    ? { validationStatus: deck.validationStatus }
-    : {};
+function revalidationFields(_deck: EditableDeck): Partial<EditableDeck> {
+  return { validationStatus: "needs_revalidation" };
 }
 
 function isEditableDeck(value: unknown): value is EditableDeck {

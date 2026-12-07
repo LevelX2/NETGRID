@@ -59,6 +59,8 @@ export function playerView(
   const ownSide = side;
   const opponentSide = side === "runner" ? "corp" : "runner";
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     turnSerial: 0,
     side,
@@ -177,7 +179,8 @@ export function bindSyntheticAgendaInstallQuotes(
       input.playerView.timingPoint === "corp_action.main" &&
       action.side === "corp" &&
       action.expiresAtStateVersion === stateVersion &&
-      (action.payload?.corpActionRiskProjectionJson === undefined || options.refreshExisting)
+      (action.payload?.corpActionRiskProjectionJson === undefined ||
+        options.refreshExisting)
     ) {
       action.payload = {
         ...action.payload,
@@ -228,7 +231,10 @@ export function bindSyntheticAgendaInstallQuotes(
     // This hand-built unit model does not declare a native after-state. Keep
     // that information boundary explicit; complete routes are proven by the
     // real-Engine fixtures, never by copying current quotes into a fake future.
-    if (action.payload.corpAgendaInstallRiskProjectionJson === undefined || options.refreshExisting) {
+    if (
+      action.payload.corpAgendaInstallRiskProjectionJson === undefined ||
+      options.refreshExisting
+    ) {
       action.payload.corpAgendaInstallRiskProjectionJson = JSON.stringify({
         schemaVersion: CORP_AGENDA_INSTALL_RISK_VERSION,
         stateVersion,
@@ -239,7 +245,11 @@ export function bindSyntheticAgendaInstallQuotes(
         reason: "information_boundary",
       });
     }
-    if (action.payload.agendaInstallScoreHorizonQuoteSchemaVersion !== undefined && !options.refreshExisting)
+    if (
+      action.payload.agendaInstallScoreHorizonQuoteSchemaVersion !==
+        undefined &&
+      !options.refreshExisting
+    )
       continue;
 
     const actionClicks = action.costs.reduce(
@@ -302,7 +312,8 @@ export function visibleCard(
   const instanceId = String(source);
   return {
     instanceId,
-    definitionId: typeof source === "number" ? source : syntheticCardDefinitionId(source),
+    definitionId:
+      typeof source === "number" ? source : syntheticCardDefinitionId(source),
     title: instanceId,
     owner: side,
     controller: side,
@@ -346,8 +357,8 @@ export function legalAction(
     options.source ?? (type === "end_turn" ? "game_rule" : "basic_action");
   const abilityId = options.payload?.cardImplementationAbilityId;
   const canonicalAbilityId =
-    options.payload?.cardImplementationCapabilityBindingKind === "card_spec_capability_key" &&
-    isCanonicalCapabilityId(abilityId)
+    options.payload?.cardImplementationCapabilityBindingKind ===
+      "card_spec_capability_key" && isCanonicalCapabilityId(abilityId)
       ? abilityId
       : undefined;
   const action: LegalAction = {
@@ -379,11 +390,18 @@ export function legalAction(
       : {}),
   };
   if (options.payload) action.payload = options.payload;
-  if (options.subroutineIndexes) action.subroutineIndexes = options.subroutineIndexes;
-  if (options.payOrEndRunSubroutineIndexes) action.payOrEndRunSubroutineIndexes = options.payOrEndRunSubroutineIndexes;
-  if (options.payOrTrashProgramSubroutineIndexes) action.payOrTrashProgramSubroutineIndexes = options.payOrTrashProgramSubroutineIndexes;
-  if (options.encounterSubroutineIds) action.encounterSubroutineIds = options.encounterSubroutineIds;
-  if (options.encounterRemainingSubroutineIds) action.encounterRemainingSubroutineIds = options.encounterRemainingSubroutineIds;
+  if (options.subroutineIndexes)
+    action.subroutineIndexes = options.subroutineIndexes;
+  if (options.payOrEndRunSubroutineIndexes)
+    action.payOrEndRunSubroutineIndexes = options.payOrEndRunSubroutineIndexes;
+  if (options.payOrTrashProgramSubroutineIndexes)
+    action.payOrTrashProgramSubroutineIndexes =
+      options.payOrTrashProgramSubroutineIndexes;
+  if (options.encounterSubroutineIds)
+    action.encounterSubroutineIds = options.encounterSubroutineIds;
+  if (options.encounterRemainingSubroutineIds)
+    action.encounterRemainingSubroutineIds =
+      options.encounterRemainingSubroutineIds;
   return action;
 }
 

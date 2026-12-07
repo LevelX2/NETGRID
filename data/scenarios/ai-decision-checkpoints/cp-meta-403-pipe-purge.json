@@ -6743,7 +6743,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 188
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -9233,7 +9235,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 188,
-      "sideSafePlanningFingerprint": "fnv1a:05bcf065"
+      "sideSafePlanningFingerprint": "fnv1a:8f1a76a2"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_mph465dv_1.1.0",

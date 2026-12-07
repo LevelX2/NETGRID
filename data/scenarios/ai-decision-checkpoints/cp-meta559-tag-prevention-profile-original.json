@@ -18719,14 +18719,16 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 35
+    "turnSerial": 35,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "native": {
     "schemaVersion": "netgrid-ai-decision-checkpoint-replay-v1",
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "runner",
     "stateVersion": 223,
-    "stateHash": "fnv1a:14d845f4",
+    "stateHash": "fnv1a:13f226b3",
     "input": {
       "matchId": "match_aa8aff1b83995569",
       "side": "runner",
@@ -26892,7 +26894,9 @@
             "visibility": "private_to_actor",
             "expiresAtStateVersion": 223
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -29730,7 +29734,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 223,
-        "sideSafePlanningFingerprint": "fnv1a:f3f80772"
+        "sideSafePlanningFingerprint": "fnv1a:7b44f193"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_inside_forgery_loop_1.0.0",
@@ -37582,5 +37586,6 @@
       "deckConsumersMatchPersistedProjection": true,
       "humanPrivateHandExcluded": true
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:14d845f4"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

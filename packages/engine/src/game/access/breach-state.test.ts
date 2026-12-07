@@ -107,6 +107,8 @@ function makeHost(): BreachStateHost {
     ),
   };
   const state = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     runner: {
       rig: { programs: [], hardware: [], resources: [] },
     },

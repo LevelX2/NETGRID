@@ -158,12 +158,14 @@ describe("card-choice language and compulsory selection audit", () => {
                 ]
               : [
                   {
-                    id:
-                      presentationKey === "normal_maintenance_draw"
-                        ? "draw"
-                        : presentationKey === "corp_hand_archive_recovery"
-                          ? "recover"
-                          : "use",
+                    id: [
+                      "normal_maintenance_draw",
+                      "first_damage_draw",
+                    ].includes(presentationKey)
+                      ? "draw"
+                      : presentationKey === "corp_hand_archive_recovery"
+                        ? "recover"
+                        : "use",
                     label: "",
                     metadata: {
                       amount: 1,

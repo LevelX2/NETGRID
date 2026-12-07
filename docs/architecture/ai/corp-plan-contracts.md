@@ -4702,6 +4702,28 @@ sowie Unabhängigkeit von verdeckten Gripidentitäten und dem Abwurfseed.
 Runner-Selbsttag und die kombinierte Runfolge führen der
 [Runner-Vertrag](runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
 
+### Freiwilliger Tag-Trace nach einer Auszahlung
+
+Das Enginefenster `card_effect.optional_trace` gehört zum bestehenden
+`corp.punish_campaign`. Dessen Signal bindet die aktuelle Quellinstanz,
+Action-ID, Choice-ID, StateVersion und vollständige Optionsmenge an einen
+residenten Step; die Serialisierung übernimmt nur dessen gebundene Auswahl.
+Ein fehlender oder veralteter Plan scheitert sichtbar. Es gibt keinen
+zusätzlichen Chooser und keinen ersatzweisen Pass.
+
+Die Entscheidung berücksichtigt ausschließlich die sichtbare Runner-Link-
+und Zahlungskapazität sowie das aktive Traceprofil. Kostenloser sicherer
+Tracedruck oder ein nach bestehender Gebotsbewertung bezahlbarer sichtbarer
+Nutzen rechtfertigt das Annehmen; andernfalls bleibt die bereits erhaltene
+Liquidität erhalten. Diese P5-Entscheidung behauptet keine lethal Route.
+Sie bindet noch kein Gebot: Nach dem echten Tracestart bewertet der normale
+Traceowner die dann angebotenen Zahlungen erneut. Die Runbedingung auf dem
+Traceeffekt wird nicht als Spielbedingung der vorherigen Geldquelle gelesen.
+
+`tests/maintenance-window/incident-log/ai.native.test.ts` führt Annehmen und
+Ablehnen mit echten `chooseAiAction`-Entscheidungen, residentem Punish-Step,
+erfolgreichem `applyAction` und deterministischem Replay aus.
+
 ## 9. `corp.ambush_and_bluff`
 
 Kostenlose Zugriffseffekte, die ausschließlich weitere Runs auf das

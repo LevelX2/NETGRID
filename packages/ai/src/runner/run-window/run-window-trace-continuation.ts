@@ -1,4 +1,4 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type {
   EngineWindowResolution,
@@ -27,6 +27,33 @@ type TraceChoiceExecutorState = {
   traceSuccessCancelChoiceBinding?: TraceChoiceBinding;
   traceStartFailureChoiceBinding?: TraceChoiceBinding;
 };
+
+/** A trace outside a Run belongs to the existing mandatory Rules executor. */
+export function boundRulesRunnerTraceStartChoices(
+  input: AiDecisionInput,
+  action: LegalAction,
+  origin: EngineWindowResolution["origin"],
+) {
+  const choice = input.playerView.pendingChoice;
+  if (
+    input.side !== "runner" ||
+    input.playerView.run ||
+    !choice?.source.startsWith("trace_start_reaction:")
+  )
+    return undefined;
+  if (
+    origin.rootPlanInstanceId !== "rules" ||
+    origin.leafPlanInstanceId !== "rules.window_resolution" ||
+    origin.side !== "runner" ||
+    origin.stateVersion !== input.playerView.stateVersion ||
+    origin.timingPoint !== input.playerView.timingPoint ||
+    exactCurrentChoiceAction(input, choice) !== action
+  )
+    throw new Error("trace_start_rules_origin_invalid");
+  const selected = planBoundRunnerTraceStartFailureOption(input, choice);
+  if (!selected) throw new Error("trace_start_rules_selection_missing");
+  return { choiceId: choice.choiceId, selectedOptionIds: [selected.optionId] };
+}
 
 export function resolvePlanBoundRunnerTraceStartFailureChoice(
   context: PlanSchedulerContext,
@@ -72,7 +99,11 @@ function resolvePlanBoundRunnerTraceChoice(
     : phase === "start_reaction"
       ? "trace_start_reaction:"
       : "trace_success_cancel:";
-  if (input.side !== "runner" || !choice?.source.startsWith(prefix))
+  if (
+    input.side !== "runner" ||
+    !choice?.source.startsWith(prefix) ||
+    (phase === "start_reaction" && !run)
+  )
     return undefined;
   const executor = previous?.instances.find(
     (instance) =>
@@ -185,7 +216,7 @@ function resolvePlanBoundRunnerTraceChoice(
   };
 }
 
-function planBoundRunnerTraceStartFailureOption(
+export function planBoundRunnerTraceStartFailureOption(
   input: AiDecisionInput,
   choice: NonNullable<AiDecisionInput["playerView"]["pendingChoice"]>,
 ): { optionId: string; sourceCardInstanceId?: string } | undefined {
@@ -214,15 +245,82 @@ function planBoundRunnerTraceStartFailureOption(
     exposure.amount >= 2 &&
     input.playerView.own.tags === 0 &&
     !(avoidance?.cost === 0 && avoidance.trashedSourceIds.length === 0);
-  const selected = use
-    ? q.options.slice().sort((a, b) => a.optionId.localeCompare(b.optionId))[0]
+  const failure = use
+    ? q.options
+        .filter((o) => o.kind === "final_failure")
+        .sort((a, b) => a.optionId.localeCompare(b.optionId))[0]
     : undefined;
+  // The resident Trace owner values the paid shutdown only when its link
+  // closes the visible worst-case gap. Unknown future bids are not guessed.
+  const support = input.playerView.own.runnerTraceSupportQuote;
+  if (!support && q.options.some((option) => option.kind === "link_bonus"))
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map(({ type }) => type),
+      unresolvedActionIds: [q.actionId],
+      owner: "rules_contract",
+      removalCondition:
+        "Supply runnerTraceSupportQuote for the current Trace-start link decision.",
+    });
+  const trace = input.playerView.trace!;
+  const capacity = support
+    ? visibleRunnerTraceSupport(
+        support,
+        input.playerView.own.credits,
+        (input.playerView.run?.runTraceLinkBonus ?? 0) + q.paidLinkBonus,
+        {
+          traceRulesProfile: trace.profile,
+          excludeStealthCredits: traceSupportExcludesStealthCredits(input),
+        },
+      ).runnerTraceCapacity
+    : undefined;
+  const maximum =
+    (trace.profile === "modern_open" ? trace.printedTrace : 0) +
+    trace.visibleOpponentBidCapacity;
+  const required =
+    maximum + (trace.profile === "classic_blind_corp_ties" ? 1 : 0);
+  const links = q.options
+    .filter((o) => o.kind === "link_bonus")
+    .sort((a, b) => a.optionId.localeCompare(b.optionId));
+  const linkTotal = links.reduce(
+    (sum, o) => sum + (o.kind === "link_bonus" ? o.amount : 0),
+    0,
+  );
+  const needsDefense =
+    (exposure.kind === "tags" &&
+      exposure.amount > 0 &&
+      input.playerView.own.tags === 0 &&
+      !(avoidance?.cost === 0 && avoidance.trashedSourceIds.length === 0)) ||
+    (exposure.kind === "net_damage" && exposure.amount > 0);
+  const selected =
+    failure ??
+    (!q.automaticSuccess &&
+    needsDefense &&
+    capacity !== undefined &&
+    capacity < required &&
+    capacity + linkTotal >= required
+      ? links[0]
+      : undefined);
   return selected
     ? {
         optionId: selected.optionId,
         sourceCardInstanceId: selected.sourceCardInstanceId,
       }
     : { optionId: pass.id };
+}
+
+function traceSupportExcludesStealthCredits(input: AiDecisionInput): boolean {
+  return (
+    input.playerView.servers
+      .find(({ id }) => id === input.playerView.run?.attackedServerId)
+      ?.statuses?.some(
+        (status) =>
+          status.kind === "run_payment_restriction" &&
+          status.restriction === "runner_stealth_bit_payment_sources",
+      ) === true
+  );
 }
 
 function planBoundRunnerTraceBaseLinkOption(
@@ -239,14 +337,7 @@ function planBoundRunnerTraceBaseLinkOption(
   );
   const traceRulesProfile = input.playerView.trace?.profile;
   if (!quote || !baseline || traceRulesProfile === undefined) return undefined;
-  const excludeStealthCredits =
-    input.playerView.servers
-      .find(({ id }) => id === input.playerView.run?.attackedServerId)
-      ?.statuses?.some(
-        (status) =>
-          status.kind === "run_payment_restriction" &&
-          status.restriction === "runner_stealth_bit_payment_sources",
-      ) === true;
+  const excludeStealthCredits = traceSupportExcludesStealthCredits(input);
   const capacity = (baseLink: typeof baseline) =>
     visibleRunnerTraceSupport(
       { ...quote, baseLinkOptions: [baseLink] },

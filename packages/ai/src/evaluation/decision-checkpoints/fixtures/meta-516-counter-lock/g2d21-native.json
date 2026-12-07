@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "corp",
   "stateVersion": 20,
-  "stateHash": "fnv1a:338a2ea8",
+  "stateHash": "fnv1a:3b5905b1",
   "input": {
     "matchId": "match_f3b4b5385e9d8610",
     "side": "corp",
@@ -1326,7 +1326,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 20
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -2233,7 +2235,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 20,
-      "sideSafePlanningFingerprint": "fnv1a:a5a248b2"
+      "sideSafePlanningFingerprint": "fnv1a:43600e63"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_neon_guillotine_1.1.0",
@@ -10133,5 +10135,6 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:338a2ea8"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-516-counter-lock/g2d21-engine-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

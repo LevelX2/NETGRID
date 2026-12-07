@@ -53,6 +53,15 @@ Verträge direkt.
 - `doDamage` ist ein Finalresolver. Sein erster Zufallszug darf erst nach allen
   Fenstern stattfinden; dadurch bleiben Seed, `RandomCounter`,
   `RandomDrawRecords`, Replay und StateHash deterministisch.
+- Eine unterbrochene On-Play-Schadensfolge speichert die ursprüngliche
+  `LegalAction` mit ihrer Capability- und Modusbindung in
+  `pendingOnPlayDamageContinuation`. Nach Prevention und einer möglichen
+  Erstschadens-Ziehfolge revalidiert sie diese Bindung und setzt genau deren
+  nächste Effekte fort. In das aktuelle Choice-Ereignis gelangen nur neue
+  Ergebnisse; ursprüngliche Kosten, Effekte und Projektionen werden nicht
+  erneut veröffentlicht. Die reguläre Engine-Regression für
+  Außendienstbudget prüft Teil-/Vollprävention, Replay und einen unzulässigen
+  Moduswechsel während der Fortsetzung.
 - Für jeden Treffer zählt die Handgröße vor dem Abwurf. Übersteigt der
   unverhinderte Schaden diese Größe, wandern alle vorhandenen Handkarten in
   zufälliger Reihenfolge offen in den Heap. Unmittelbar danach gewinnt die
@@ -142,6 +151,69 @@ Native Szenarien liegen in
 `first-tag-receipt-damage`-/`successful-run-tag-planning`-AI-Pakettests. Sichtbare
 Chronik aus beiden Spielersichten:
 `apps/web/app/emergency-mandate-chronicle.test.tsx`.
+
+## Netzschaden als zusätzlicher Spielpreis
+
+Der deklarative On-Play-Kostenvertrag führt
+`additionalUnpreventableNetDamage` unabhängig von `additionalClicks`.
+Der normale Spielowner bezahlt zuerst Spielaktion und Credits und bewegt
+die gespielte Karte aus der Hand. Anschließend bezahlt
+`ability-engine/on-play-damage-cost.ts` den Netzschaden über den bestehenden
+unverhinderbaren Schadensresolver, vor sämtlichen Karteneffekten.
+Die LegalAction projiziert Menge, Schadensart und Unverhinderbarkeit aus
+derselben Kostendeklaration; sie setzt keine Mindesthandgröße voraus.
+
+Die gespielte Karte kann kein Schadensopfer sein. Bei genau ausreichender
+Resthand überlebt der Runner; bei kleinerer Resthand endet das Spiel, ohne
+Runstart oder weitere Karteneffekte. Prävention und Schadensersatz öffnen
+für diesen Preis kein Fenster. Der gemeinsame Finalresolver führt Zufall,
+öffentlichen Schadensnachweis und reguläre Schadenshistorie. Eine Fortsetzung
+der On-Play-Effekte bezahlt den Preis nicht erneut. Runziel, Runlebensdauer,
+Zugriffsmodifikatoren und Root-Zugriffe bleiben bei den normalen Run- und
+Access-Ownern. Ein Runstart ohne tatsächlichen Zählerschaden überschreibt
+einen bereits aufgelösten Schadenspreis nicht mit einem leeren Aggregat.
+Die Chronik zeigt den Preis als eigenen aufgelösten Effekt neben dem
+Runbeginn, einschließlich der Quelle und tatsächlichen Schadensfolge.
+
+## Geordnete On-Play-Effekte
+
+Ein verhinderbarer `damage`-Effekt unterbricht die deklarative On-Play-Folge
+bis zum Abschluss aller Replacement- und Prevention-Fenster. Die
+`pendingOnPlayDamageContinuation` bindet Quellinstanz, Definition,
+Schadenseffekt, nächsten Effekt und Credit-Gain-Ordinal an den gespeicherten
+Zustand. Der bestehende Choice-Owner setzt die Folge über
+`onplay-damage-continuation.ts` fort, ohne Spielkosten, Kartenbewegung oder
+Schaden zu wiederholen. Er übernimmt nur das tatsächliche Schadensresultat
+oder eine ausdrücklich abgeschlossene Ersetzung. Bei Spielende endet die
+Folge; auch der gemeinsame Effektinterpreter führt danach keine weiteren
+Effekte aus. Vollständige Prävention erlaubt die Folge bei null Schaden,
+ohne Schadenszufall oder einen Tatsächlich-Schaden-Auslöser zu erzeugen.
+
+Die Schadenruntime erhält den Controller der Quellkarte ausdrücklich vom
+On-Play- beziehungsweise Activated-Owner. Die Seite der gerade antwortenden
+Choice ist keine Quellenautorität. Runner-Selbstschaden ist deshalb kein
+Korp-Schaden für PDCA. Öffentliche Präventions- und Replacement-Öffnungen
+binden bei einer bekannten Schadensquelle Definition, Schadensart und Menge;
+die Chronik nennt das noch offene Fenster in DE/EN/FR. Private
+Replacement-Quellen werden dabei nicht offengelegt. Ein ausgeführter
+installierter Flatline-Ersatz bleibt auch nach der Chronikfilterung sichtbar:
+Quellentrash, verhinderter Schaden, Handverlust, entfernte Hirnschäden,
+Handlimit, Aktionszahl und dauerhafter Fleischschadenschutz stammen aus dem
+öffentlichen Ergebnis. Verdeckte Handkarten bleiben privat.
+
+Der gemeinsame Vertrag `PendingChoiceResolutionHost` bindet über
+`createPendingChoiceRuntimeHosts` sowohl die On-Play-Fortsetzung als auch die
+unabhängige Hosted-Credit-Entnahme an ihre bestehenden Owner. Im
+Choice-Dispatcher `pending-choice-damage.ts` werden Replacement,
+Event-Modification und PDCA zuerst über den Damage-Owner einschließlich
+anstehender Tag-Schadensreaktionen abgeschlossen. Die On-Play-Fortsetzung
+räumt auch bei Flatline ihre Bindung auf, bevor der Dispatcher wegen Spielende
+abbricht; weitere Effekte und andere Fortsetzungen bleiben dann aus.
+Die getrennten Fensterinvarianten prüfen beide Fortsetzungsarten.
+
+Die nativen Szenarien in `paid-stress-test.test.ts` prüfen Reihenfolge,
+Teil-/Vollprävention, Flatline, Ersetzung, Quellenzuordnung, gespeicherte
+Fortsetzung und Replay; KI und gerenderte Chronik besitzen eigene Szenarien.
 
 ## Ausführbare Strukturgrenzen
 

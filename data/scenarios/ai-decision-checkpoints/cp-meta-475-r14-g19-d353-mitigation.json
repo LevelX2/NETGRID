@@ -9962,7 +9962,9 @@
             "1"
           ]
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -12193,7 +12195,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 352,
-      "sideSafePlanningFingerprint": "fnv1a:2e665488"
+      "sideSafePlanningFingerprint": "fnv1a:dfc411ff"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",

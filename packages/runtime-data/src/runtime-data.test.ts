@@ -166,7 +166,7 @@ describe("product runtime data authority", () => {
         expect(card.title[language].trim()).not.toBe("");
         expect(asset.sha256).toMatch(/^[a-f0-9]{64}$/);
         expect(asset.file).toBe(
-          `generated-maintenance-window/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`,
+          `generated-maintenance-window/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.webp`,
         );
       }
     }

@@ -13,7 +13,11 @@ import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import { withEffectiveRunQuote } from "../effective-run-quote.test-support";
-import { aiInput, legalAction, safeRuntimeRunTarget } from "../semantic-ai-runtime-cutover.test-support";
+import {
+  aiInput,
+  legalAction,
+  safeRuntimeRunTarget,
+} from "../semantic-ai-runtime-cutover.test-support";
 import { runnerRezOrTrashPreparationBeatsImmediateRun } from "../run-analysis/runner-run-preparation";
 import type { ResidentPlanPortfolio } from "../plans/resident-plan-portfolio";
 import {
@@ -395,10 +399,16 @@ describe("Runner targeted ICE disruption plan", () => {
   });
 
   it("only compares preparation against an actually executable alternative run", () => {
-    const action = legalAction("run-other", "runner", "start_run", "Run HQ", { credits: 0, clicks: 1 });
+    const action = legalAction("run-other", "runner", "start_run", "Run HQ", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("runner", [action]);
     input.playerView.opponent.credits = 8;
-    const target = safeRuntimeRunTarget(action.actionId, "hq") as unknown as RunnerRunTargetEvaluation;
+    const target = safeRuntimeRunTarget(
+      action.actionId,
+      "hq",
+    ) as unknown as RunnerRunTargetEvaluation;
     const compare = (overrides: Partial<RunnerRunTargetEvaluation>) =>
       runnerRezOrTrashPreparationBeatsImmediateRun({
         input,
@@ -407,28 +417,46 @@ describe("Runner targeted ICE disruption plan", () => {
         payoffValue: 500,
         runTargets: [{ ...target, score: 800, ...overrides }],
       });
-    expect(compare({ pathPassability: "blocked_unpayable", recommendation: "gain_credits_first" })).toBe(true);
-    expect(compare({ pathPassability: "reachable", recommendation: "run_now" })).toBe(false);
-    expect(compare({ actionId: "stale-run", pathPassability: "reachable", recommendation: "run_now" })).toBe(true);
+    expect(
+      compare({
+        pathPassability: "blocked_unpayable",
+        recommendation: "gain_credits_first",
+      }),
+    ).toBe(true);
+    expect(
+      compare({ pathPassability: "reachable", recommendation: "run_now" }),
+    ).toBe(false);
+    expect(
+      compare({
+        actionId: "stale-run",
+        pathPassability: "reachable",
+        recommendation: "run_now",
+      }),
+    ).toBe(true);
   });
 
   it("requires the current Trace profile before quoting removal that leaves a Trace ICE", () => {
     const ice = withEffectiveRunQuote(blockingIce("trace-wall", "wall", 1), {
       effectiveStrength: 3,
-      subroutines: [{
-        id: "trace",
-        type: "initiate_trace",
-        sourceDefinitionId: 444,
-        sourceTitle: "Trace wall",
-        traceLimit: 2,
-        traceSuccessEffect: { type: "add_tag", amount: 1 },
-      }],
+      subroutines: [
+        {
+          id: "trace",
+          type: "initiate_trace",
+          sourceDefinitionId: 444,
+          sourceTitle: "Trace wall",
+          traceLimit: 2,
+          traceSuccessEffect: { type: "add_tag", amount: 1 },
+        },
+      ],
     });
     const input = planningInput({ ice: [ice, unrezzedIce("hidden")] });
-    expect(() => runnerUnrezzedIceTrashRouteOpeningPayoff(input, "rd"))
-      .toThrowError("invalid_player_view_card_projection");
+    expect(() =>
+      runnerUnrezzedIceTrashRouteOpeningPayoff(input, "rd"),
+    ).toThrowError("invalid_player_view_card_projection");
     input.playerView.traceRulesProfile = "modern_open";
-    expect(() => runnerUnrezzedIceTrashRouteOpeningPayoff(input, "rd")).not.toThrow();
+    expect(() =>
+      runnerUnrezzedIceTrashRouteOpeningPayoff(input, "rd"),
+    ).not.toThrow();
   });
 
   it("recognizes the canonical unrezzed-ICE capability and values the route it opens", () => {
@@ -446,15 +474,13 @@ describe("Runner targeted ICE disruption plan", () => {
       expiresAtStateVersion: 10,
       abilityRef: {
         sourceCardInstanceId: "worm-1",
-        sourceAbilityId:
-          405,
+        sourceAbilityId: 405,
       },
       payload: {
         cardId: "worm-1",
         cardImplementationCapabilityBindingKind: "card_spec_capability_key",
         cardImplementationAbilityKey: "abilities_on_play_trash_unrezzed_ice",
-        cardImplementationAbilityId:
-          405,
+        cardImplementationAbilityId: 405,
       },
     } satisfies LegalAction;
     const [candidate] = buildActionSemanticCandidates({
@@ -656,7 +682,9 @@ function targetedTrashCandidate(): ActionSemanticCandidate {
     actionType: "play_event",
     actorSide: "runner",
     semanticActionType: "play.runner_event",
-    sourceDefinitionId: syntheticCardDefinitionId("runner-targeted-ice-trash-event"),
+    sourceDefinitionId: syntheticCardDefinitionId(
+      "runner-targeted-ice-trash-event",
+    ),
     sourceCardInstanceId: "jettison-1",
     effectTargets: ["pay_rez_cost_to_trash_rezzed_ice"],
     costProfile: {
@@ -672,7 +700,9 @@ function targetedUnrezzedTrashCandidate(): ActionSemanticCandidate {
   return {
     ...targetedTrashCandidate(),
     actionId: "runner.play.worm-1",
-    sourceDefinitionId: syntheticCardDefinitionId("runner-targeted-unrezzed-ice-trash-event"),
+    sourceDefinitionId: syntheticCardDefinitionId(
+      "runner-targeted-unrezzed-ice-trash-event",
+    ),
     sourceCardInstanceId: "worm-1",
     effectTargets: [],
     targetContext: {
@@ -703,16 +733,14 @@ function canonicalForgedCandidate(): ActionSemanticCandidate {
     expiresAtStateVersion: 10,
     abilityRef: {
       sourceCardInstanceId: "forged-1",
-      sourceAbilityId:
-        382,
+      sourceAbilityId: 382,
     },
     payload: {
       cardId: "forged-1",
       cardImplementationCapabilityBindingKind: "card_spec_capability_key",
       cardImplementationAbilityKey:
         "abilities_on_play_corp_choice_rez_or_trash_ice",
-      cardImplementationAbilityId:
-        382,
+      cardImplementationAbilityId: 382,
     },
   } satisfies LegalAction;
   const [candidate] = buildActionSemanticCandidates({
@@ -743,6 +771,8 @@ function planningInput(
     eventTail: [],
     legalActions: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 10,
       timingPoint: "runner_action.main",
       winner: null,
@@ -879,6 +909,8 @@ function targetedChoiceInput(
       },
     ],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 11,
       timingPoint: "runner_action.main",
       winner: null,

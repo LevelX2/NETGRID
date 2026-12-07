@@ -7922,7 +7922,9 @@
         }
       ],
       "winner": null,
-      "agendaPointsToWin": 7
+      "agendaPointsToWin": 7,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -11272,7 +11274,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 213,
-      "sideSafePlanningFingerprint": "fnv1a:52385558"
+      "sideSafePlanningFingerprint": "fnv1a:c422b787"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_tycho_ice_stack_1.1.0",

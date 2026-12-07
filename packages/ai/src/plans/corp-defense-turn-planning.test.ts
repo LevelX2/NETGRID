@@ -151,7 +151,8 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       gap: 2,
       actionIds: ["gain-credits"],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att", parentPlanModuleId: "corp.defend_servers",
+      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanModuleId: "corp.defend_servers",
       parentNeedId: defense.defenseId,
       incrementalDefenseReserve: {
         targetCredits: 7,
@@ -261,7 +262,8 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       gap: 2,
       actionIds: ["gain-credits"],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att", parentPlanModuleId: "corp.defend_servers",
+      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanModuleId: "corp.defend_servers",
       parentNeedId: defense.defenseId,
       incrementalDefenseReserve: {
         targetCredits: 7,
@@ -355,7 +357,8 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       gap: 2,
       actionIds: ["gain-credits"],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att", parentPlanModuleId: "corp.defend_servers",
+      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanModuleId: "corp.defend_servers",
       parentNeedId: defense.defenseId,
       incrementalDefenseReserve: {
         targetCredits: 7,
@@ -864,6 +867,8 @@ function decisionInput(): AiDecisionInput {
     actionNumber: 30,
     eventTail: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 30,
       turnSerial: 4,

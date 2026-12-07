@@ -54,6 +54,8 @@ export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
   "skip",
   "take_credit",
   "take_tag",
+  "take_tags",
+  "trace",
   "use",
 ] as const;
 

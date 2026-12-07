@@ -4300,7 +4300,9 @@
           "expiresAtStateVersion": 117,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6751,7 +6753,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 117,
-      "sideSafePlanningFingerprint": "fnv1a:50f814fc"
+      "sideSafePlanningFingerprint": "fnv1a:ed5b8a79"
     },
     "observedTurnPlanAction": {
       "matchId": "match_757024a15fb8ef47",

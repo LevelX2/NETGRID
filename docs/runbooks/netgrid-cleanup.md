@@ -23,6 +23,14 @@ aller Fälle und höchstens 15 bereite Einträge. Neue Bestandsaufnahmen ersetze
 diese beiden Übersichten. `-PlanPath` erlaubt eine andere Ablage außerhalb der
 Löschkandidaten; beim Ausführen muss derselbe Pfad angegeben werden.
 
+Ausdrückliche Löschvormerkungen abgeschlossener NETGRID-Aufträge
+(KI-Testpflege und Studio-Kartenabschluss) liegen
+zusätzlich unter `%LOCALAPPDATA%/NETGRID/workspace-cleanup/inventory/ai-test-remnants.json`.
+Die Vormerkungen sind auch in `plan.json` und `plan.csv`
+eingetragen. Die zusätzliche Liste erhält den Auftrag über eine neue
+Bestandsaufnahme hinaus; sie wird vor der tatsächlichen Bereinigung manuell
+mit der aktuellen Übersicht abgeglichen und nach erledigter Löschung gepflegt.
+
 ```powershell
 # Liste erzeugen und öffnen:
 & C:\Projekte\NETGRID\scripts\cleanup-netgrid-workspace.ps1
@@ -106,6 +114,26 @@ ignorierte Zusatzdateien, Berichte, Runtime-Daten, Git-Sperren, verschachtelte
 Worktrees oder eingehende Abhängigkeitslinks verhindern die Entfernung.
 Entfernt wird ausschließlich über `git worktree remove` ohne Force; lokale
 und entfernte Branches bleiben erhalten. Verzeichnisreste werden ausgewiesen.
+
+Bei einem ausdrücklich beauftragten Quellenabgleich werden Index und
+Arbeitskopie getrennt mit dem aktuellen, committeten `main` verglichen.
+Abweichende Dateien aus einem früheren Eingabesnapshot sind nicht automatisch
+fehlende Produktänderungen: gemeinsame Owner, verschobene native Regressionen,
+aktuelle Bildmanifestbindungen und inzwischen behobene Befunde mitprüfen.
+Überholte Zwischenstände erst nach dieser Inhaltsprüfung verwerfen. Ein reiner
+Historienabgleich bereits übernommener Änderungen muss denselben Git-Baum wie
+sein aktueller Main-Eingang ergeben; offene fremde Arbeitsdateien werden vor
+und nach der Integration auf Unverändertheit geprüft. Konflikte werden anhand
+der jeweiligen Änderungsabsicht aufgelöst, nicht pauschal durch eine Branchseite.
+
+Ein alter, in einem Entwicklungs-Worktree enthaltener Studio-Betriebsbestand
+benötigt eine eigene Abschlussprüfung. Sind alle Aufträge abgeschlossen oder
+ersetzt, die freigegebenen Karten exakt an die aktuellen CardSpecs gebunden
+und ihre benötigten Originalbilder außerhalb des Worktrees hashgeprüft
+erhalten, können die nicht mehr benötigten alten Prozessdaten und Caches mit
+diesem Worktree entfernt werden. Offene Entwürfe, einzigartige benötigte
+Quellen und die dauerhafte aktive Studio-Datenbank bleiben geschützt.
+
 Bei gemeinsamer Auswahl eines Worktrees und seiner Builddateien deckt die
 Worktree-Entfernung diese Dateien ab; sie werden nicht vorab einzeln gelöscht.
 `node_modules` wird nicht als einzelner Löschkandidat angeboten. Bei einer

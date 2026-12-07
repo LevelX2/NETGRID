@@ -17,6 +17,8 @@ const CARD_ID = "accessed_card" as CardInstanceId;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 2,
     activeSide: "runner",
     phase: "run",

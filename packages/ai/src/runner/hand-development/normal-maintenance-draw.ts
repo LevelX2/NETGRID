@@ -12,11 +12,20 @@ import type {
   RunnerDevelopmentSignal,
 } from "./development-types";
 
-const source = "maintenance.normal_completion_draw";
+const rewardFamilies = {
+  "maintenance.normal_completion_draw": "normalMaintenanceReward",
+  "damage.first_suffered_draw": "firstDamageReward",
+} as const;
 
 function facts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
-  if (input.side !== "runner" || choice?.source !== source) return;
+  if (
+    input.side !== "runner" ||
+    !choice ||
+    !Object.hasOwn(rewardFamilies, choice.source)
+  )
+    return;
+  const source = choice.source as keyof typeof rewardFamilies;
   const action = exactCurrentChoiceAction(input, choice);
   const card = input.playerView.own.rig?.find(
     (c) => c.instanceId === choice.sourceCardInstanceId,
@@ -24,8 +33,9 @@ function facts(input: AiDecisionInput) {
   const reward =
     card?.definitionId === undefined
       ? undefined
-      : planningCardByDefinitionId(card.definitionId)?.engine
-          .normalMaintenanceReward;
+      : planningCardByDefinitionId(card.definitionId)?.engine[
+          rewardFamilies[source]
+        ];
   const option = choice.options.find((o) => o.id === "draw");
   const projection = option?.runnerDrawProjection;
   if (
@@ -48,7 +58,7 @@ function facts(input: AiDecisionInput) {
     )
   )
     throw Error("runner_normal_maintenance_draw_engine_binding_invalid");
-  return { choice, action, card, projection };
+  return { choice, action, card, projection, source };
 }
 
 /** Current hand development only: take real hand growth when visible draw taxes
@@ -74,11 +84,11 @@ export function normalMaintenanceDrawDevelopments(
       input.playerView.own.credits;
   return [
     {
-      developmentId: `normal-maintenance-draw:${f.choice.choiceId}`,
+      developmentId: `optional-reward-draw:${f.choice.choiceId}`,
       targetKind: "capability",
       definitionId: f.card.definitionId!,
       phase: "execute",
-      purposeCode: "resolve_current_normal_maintenance_draw",
+      purposeCode: "resolve_current_optional_reward_draw",
       assignedDomainPlanIds: [],
       duplicateAlreadyInstalled: false,
       affordableOrSupportable: true,
@@ -91,7 +101,7 @@ export function normalMaintenanceDrawDevelopments(
         : "maintenance_draw_no_funded_hand_growth",
       normalMaintenanceDrawChoice: {
         choiceId: f.choice.choiceId,
-        choiceSource: source,
+        choiceSource: f.source,
         actionId: f.action.actionId,
         stateVersion: input.playerView.stateVersion,
         sourceCardId: f.card.instanceId,
@@ -158,7 +168,7 @@ export function selectedNormalMaintenanceDraw(
     binding.actionId !== action.actionId ||
     action.actionId !== f.action.actionId ||
     binding.choiceId !== f.choice.choiceId ||
-    binding.choiceSource !== source ||
+    binding.choiceSource !== f.source ||
     binding.sourceCardId !== f.card.instanceId ||
     !current.signal.actionIds.includes(action.actionId) ||
     !f.choice.options.some(

@@ -6287,7 +6287,9 @@
             "sourceDefinitionId": 703
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8735,7 +8737,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 194,
-      "sideSafePlanningFingerprint": "fnv1a:d877e50c"
+      "sideSafePlanningFingerprint": "fnv1a:59b35fb3"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_mobile_werkstatt_0.2.0",

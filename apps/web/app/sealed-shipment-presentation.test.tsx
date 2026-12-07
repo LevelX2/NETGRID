@@ -1,4 +1,3 @@
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -16,6 +15,7 @@ import {
   installRunnerProgramForTest,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   boardCardActionLabel,
   choiceOptionPresentationLabel,
@@ -93,6 +93,12 @@ it.each(["de", "en", "fr"] as const)(
         );
         const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
         expect(text).toContain(presentations[CARD]!.title);
+        if (["opened", "unaffordable", "paid", "preventing"].includes(mode)) {
+          expect(html).toMatch(/data-credit-amount="2"[^>]*><svg/);
+          expect(html).toContain(
+            `aria-label="${{ de: "2 Credits", en: "2 credits", fr: "2 crédits" }[locale]}"`,
+          );
+        }
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,
         );

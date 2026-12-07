@@ -132,7 +132,7 @@
   },
   "engine": {
     "stateVersion": 210,
-    "stateHash": "fnv1a:91b7f478",
+    "stateHash": "fnv1a:df911dbd",
     "testOnlyGameState": {
       "matchId": "match_e653f50ac25eed22",
       "baseline": {
@@ -3540,7 +3540,9 @@
       "turnSerial": 26,
       "temporaryProgramInstallReturns": [],
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -9346,5 +9348,6 @@
         "corp_layered_remote_ice_staging:remote:strategic-score-remote:new_remote:cc.c2qv.new_remote.c2qv:layers_0:unrezzed_0:rez_gap_0"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:91b7f478"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

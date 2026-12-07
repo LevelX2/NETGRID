@@ -46,6 +46,7 @@ const EXPECTED_FAMILIES = [
   "maintenance",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "firstDamageReward",
   "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
@@ -174,7 +175,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(39);
+    ).toHaveLength(40);
     expect(PROSPECTIVE_CLASS_BY_FAMILY.creditLossRecovery).toBe(
       "requires_engine_quote",
     );

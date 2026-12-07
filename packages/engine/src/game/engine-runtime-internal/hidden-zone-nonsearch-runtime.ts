@@ -348,7 +348,10 @@ export function createHiddenZoneNonSearchRuntime(
     )
       throw new Error("Es ist keine Rez-oder-Trash-Ziel-Choice offen.");
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
-    if (!selectedId || !deps.unrezzedInstalledIceIds(state).includes(selectedId))
+    if (
+      !selectedId ||
+      !deps.unrezzedInstalledIceIds(state).includes(selectedId)
+    )
       throw new Error("Das Ziel ist kein installiertes, ungerezztes ICE.");
     const serverLabel =
       deps.publicServerLabelForCard(state, selectedId) ?? "Server";
@@ -374,7 +377,11 @@ export function createHiddenZoneNonSearchRuntime(
             label: action.label,
             publicLabel: `${choiceTargetLabel} gerezzt`,
             value: optionId,
-            metadata: { cardTitle: choiceTargetLabel, targetCardInstanceId: selectedId, optionKind: "rez" },
+            metadata: {
+              cardTitle: choiceTargetLabel,
+              targetCardInstanceId: selectedId,
+              optionKind: "rez",
+            },
             ...(action.payload?.variableRezKind
               ? {
                   forcedIceRezQuote: projectForcedIceRezOptionQuote(
@@ -393,7 +400,11 @@ export function createHiddenZoneNonSearchRuntime(
           label: `${choiceTargetLabel} trashen`,
           publicLabel: `${choiceTargetLabel} getrasht`,
           value: "trash_ice",
-          metadata: { cardTitle: choiceTargetLabel, targetCardInstanceId: selectedId, optionKind: "trash" },
+          metadata: {
+            cardTitle: choiceTargetLabel,
+            targetCardInstanceId: selectedId,
+            optionKind: "trash",
+          },
         },
       ],
       minSelections: 1,
@@ -1002,13 +1013,7 @@ export function createHiddenZoneNonSearchRuntime(
       throw new Error(
         "Die gewaehlte Karte ist kein Programm oder keine Hardware.",
       );
-    if (
-      deps.isUniqueCard(definition) &&
-      deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-    )
-      throw new Error(
-        "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-      );
+
     if (
       definition.type === "program" &&
       state.runner.memoryUsed + (definition.memoryCost ?? 0) >

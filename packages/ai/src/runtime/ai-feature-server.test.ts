@@ -5,9 +5,7 @@ import { visibleRunnerDrawTaxSourceCount } from "./ai-feature-server";
 
 describe("visibleRunnerDrawTaxSourceCount", () => {
   it("ignores a discarded rezzed tax while retaining a separate installed tax", () => {
-    const input = inputWithRemoteRoot([
-      rootCard(525, { rezzed: true }),
-    ]);
+    const input = inputWithRemoteRoot([rootCard(525, { rezzed: true })]);
     input.playerView.servers.push({
       id: "archives",
       label: "Archives",
@@ -21,9 +19,7 @@ describe("visibleRunnerDrawTaxSourceCount", () => {
   it("counts a known rezzed draw-linked tag source by ontology profile", () => {
     expect(
       visibleRunnerDrawTaxSourceCount(
-        inputWithRemoteRoot([
-          rootCard(525, { rezzed: true }),
-        ]),
+        inputWithRemoteRoot([rootCard(525, { rezzed: true })]),
       ),
     ).toBe(1);
   });
@@ -38,7 +34,9 @@ describe("visibleRunnerDrawTaxSourceCount", () => {
           }),
           rootCard(525, { rezzed: false }),
           rootCard(545, { rezzed: true }),
-          rootCard(syntheticCardDefinitionId("custom-blank-asset"), { rezzed: true }),
+          rootCard(syntheticCardDefinitionId("custom-blank-asset"), {
+            rezzed: true,
+          }),
         ]),
       ),
     ).toBe(0);
@@ -49,6 +47,8 @@ function inputWithRemoteRoot(root: VisibleCard[]): AiDecisionInput {
   return {
     side: "runner",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "runner",
       stateVersion: 1,
       timingPoint: "runner_action.main",

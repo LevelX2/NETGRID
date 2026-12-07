@@ -9144,7 +9144,8 @@
           "install_program",
           "subtype_bad_publicity",
           "subtype_random",
-          "subtype_virus"
+          "subtype_virus",
+          "unique"
         ]
       }
     },
@@ -9640,7 +9641,8 @@
         "requiredMechanics": [
           "activated_ability",
           "install_program",
-          "subtype_virus"
+          "subtype_virus",
+          "unique"
         ]
       }
     },

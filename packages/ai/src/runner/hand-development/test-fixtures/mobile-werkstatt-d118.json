@@ -8216,7 +8216,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 225
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -11175,7 +11177,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 225,
-      "sideSafePlanningFingerprint": "fnv1a:904f4f88"
+      "sideSafePlanningFingerprint": "fnv1a:aef6cd71"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_mobile_werkstatt_0.2.0",

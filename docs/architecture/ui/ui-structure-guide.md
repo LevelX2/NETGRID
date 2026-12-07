@@ -118,6 +118,20 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Run-Preps mit vorgebundenem Fort zeigen im Kartenmenü das konkrete Ziel,
+etwa „Run auf HQ“ oder „Run auf R&D“. Die vollständige Wirkung bleibt im
+Tooltip; Aktions- und Creditkosten behalten ihre eigenen Badges.
+`features/game-board/hand-card-action-targets.test.tsx` prüft dafür die beiden
+nativen und nummerierten Angebote von Nur noch eine Datei in DE/EN/FR.
+
+Installationen vor einer ICE-Begegnung beziehen Quellen-, Programm- und
+Hostnamen aus bekannten Karten der aktuellen PlayerView und der
+Oberflächensprache. Aktionsliste und Runfenster verwenden denselben Formatter;
+Installations- und Programmtrashvarianten sowie Kosten bleiben erhalten.
+`app/pre-encounter-install-presentation.test.tsx` prüft Wechselschacht und
+Störenfried in DE/EN/FR mit nativen und nummerierten Angeboten bei englischer
+Kartensprache sowie fehlende Quellenbindungen.
+
 Die Sprache der Aktionslabels folgt der Oberflächensprache, unabhängig von
 der gewählten Kartenbild- und Regeltextsprache. Kartenspezifische Zuordnungen
 verwenden die kanonische Capability-ID in der gemeinsamen Aktionspräsentation.
@@ -415,6 +429,19 @@ und Replay verwenden dieselbe Darstellung; der autoritative PlayerView bleibt
 unverändert. Verdecktes oder ungerezztes ICE erhält keine Begegnungsvorschau.
 Fehlende oder ungültig gebundene Begegnungsquotes für ein bekanntes gerezztes
 ICE im verbleibenden Run scheitern mit `ice_display_encounter_strength_quote_invalid`.
+
+Installierte aktive Icebreaker verwenden während der aktuellen Begegnung
+`visibleBreakerEncounterQuote` mit der öffentlichen ICE-Geometrie auch für
+ihre Kartenanzeige. Dadurch wird der positionsabhängige Bonus von Tiefenbohrer
+zusammen mit bezahlten Stärkeschüben im Stärke-Badge sichtbar. Gegen andere
+ICE-Sorten und nach Begegnungsende entfällt der jeweilige Beitrag. Die
+Darstellung liest die ursprüngliche Rigkarte aus dem PlayerView, damit eine
+erneute Anreicherung denselben Bonus nicht doppelt zählt. Die gegnerische
+Rigansicht erhält denselben Run-Kontext; Vorschauen zeigen keine aktiven
+Badges. Fehlende gebundene Begegnungsquotes scheitern mit einer konkreten
+Diagnose. `features/cards/breaker-encounter-strength-display.test.tsx` prüft
+äußere und innere Positionen, Pump und Ablauf, Code Gate, beide Sichten,
+DE/EN/FR und die tatsächlich gerenderte Rigansicht.
 
 Über jedem Server zeigt das Spielbrett die Summe seiner sichtbaren Kostenmodifikatoren
 je Kostenart und Richtung. Zwei aktive Chester Mix ergeben ein Badge „ICE-Install −4“.

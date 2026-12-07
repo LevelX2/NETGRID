@@ -12,9 +12,14 @@ import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { assertOnPlayCardImplementationAbilityCanResolve } from "./card-implementation-runtime-legality";
 import { selectedOnPlayBinding } from "./on-play-ability-selection";
-import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
+import {
+  printedCostOnPlayImplementation,
+  cardImplementationConditionMet,
+} from "./card-implementation-runtime-shared";
+import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
 import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
+import { payOnPlayDamageCost } from "./on-play-damage-cost";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has
@@ -32,6 +37,7 @@ export function executeOnPlayCardImplementationAbility(
     creditGainOrdinal: number;
     skipLegalityCheck: true;
     originalActionPayload?: LegalActionPayload;
+    selectedTagAmount?: number;
   },
 ): void {
   const binding = selectedOnPlayBinding(definition, legalAction);
@@ -40,14 +46,64 @@ export function executeOnPlayCardImplementationAbility(
     throw new Error(
       `Kein On-Play-Implementation-Resolver fuer ${definition.id}.`,
     );
-  if (!continuation)
+  if (!continuation) {
     assertOnPlayCardImplementationAbilityCanResolve(deps, state, ability);
+    payOnPlayDamageCost(
+      deps,
+      state,
+      legalAction,
+      definition,
+      cardId,
+      ability,
+      binding.capabilityKey,
+    );
+    if (state.winner) {
+      // The offer described an intended run; no run effect happened after flatline.
+      if (legalAction.payload) delete legalAction.payload.runnerEventRun;
+      return;
+    }
+  }
   let effectSuspended = false;
   let runnerDrawSuspended = false;
+  let damageSuspended = false;
+  let damageResolved = false;
   const effectPayload =
     continuation?.originalActionPayload ?? legalAction.payload;
   let runnerTagsBeforeSuspendedEffect = state.runner.tags;
   const startEffectIndex = continuation?.startEffectIndex ?? 0;
+  const originAction = structuredClone(legalAction);
+  const deferredTagIndex = ability.effects.findIndex(
+    (effect, index) =>
+      index > 0 &&
+      index >= startEffectIndex &&
+      effect.kind === "remove_tags" &&
+      effect.mode === "up_to_amount" &&
+      continuation?.selectedTagAmount === undefined,
+  );
+  const endEffectIndex =
+    deferredTagIndex < 0 ? ability.effects.length : deferredTagIndex;
+  const suspendRunner = (
+    nextEffectIndex: number,
+    creditGainOrdinal: number,
+    stage: "effects" | "tag_choice",
+  ) => {
+    if (
+      state.pendingRunnerOnPlay ||
+      state.turnSerial === undefined ||
+      originAction.type !== "play_event" ||
+      originAction.side !== "runner"
+    )
+      throw Error("runner_on_play_continuation_window_invalid");
+    state.pendingRunnerOnPlay = {
+      sourceCardId: cardId,
+      sourceDefinitionId: definition.id,
+      originAction,
+      turnSerial: state.turnSerial,
+      nextEffectIndex,
+      creditGainOrdinal,
+      stage,
+    };
+  };
   const result = executeCardImplementationEffects(
     state,
     {
@@ -86,6 +142,7 @@ export function executeOnPlayCardImplementationAbility(
         return effectSuspended;
       },
       isEffectSuspended: () =>
+        damageSuspended ||
         effectSuspended ||
         runnerDrawSuspended ||
         Boolean(state.pendingCorpDraw) ||
@@ -94,19 +151,27 @@ export function executeOnPlayCardImplementationAbility(
         const drawn = deps.drawCards(state, side, amount);
         if (
           side === "runner" &&
-          (state.runnerDrawSequence || state.pendingChoice)
+          (state.runnerDrawSequence ||
+            state.pendingChoice ||
+            state.eventModificationWindow)
         )
           runnerDrawSuspended = true;
         return drawn;
       },
-      damageRunner: (damageType, amount) =>
-        deps.damageRunner(
+      damageRunner: (damageType, amount) => {
+        const damage = deps.damageRunner(
           state,
           legalAction,
           definition.id,
           damageType,
           amount,
-        ),
+          deps.mustInstance(state.cardInstances, cardId).controller,
+        );
+        damageResolved = damage.resolved;
+        damageSuspended =
+          !damage.resolved || Boolean(state.pendingFirstDamageRewards);
+        return damage;
+      },
       unpreventableDamageRunner: (damageType, amount) =>
         deps.unpreventableDamageRunner(
           state,
@@ -115,16 +180,29 @@ export function executeOnPlayCardImplementationAbility(
           damageType,
           amount,
         ),
-      startTrace: (sourceCardId, traceLimit, successEffect) => ({
-        ...deps.startTrace(
-          state,
-          legalAction,
-          sourceCardId,
-          definition.id,
-          traceLimit,
-          successEffect,
-        ),
-      }),
+      startTrace: (sourceCardId, traceLimit, successEffect, initiation) => {
+        if (
+          initiation?.condition &&
+          !cardImplementationConditionMet(
+            deps,
+            state,
+            initiation.condition,
+            sourceCardId,
+          )
+        )
+          return {};
+        return {
+          publicPayload: deps.startTrace(
+            state,
+            legalAction,
+            sourceCardId,
+            definition.id,
+            traceLimit,
+            successEffect,
+            initiation,
+          ),
+        };
+      },
       startRun: (serverId, options) =>
         deps.startRun(state, legalAction, serverId, options),
       chosenRunServerId: () =>
@@ -356,14 +434,15 @@ export function executeOnPlayCardImplementationAbility(
           ? deps.removeRunnerTags(
               state,
               "amount",
-              selectedOnPlayTagRemovalAmount(
-                state,
-                {
-                  ...legalAction,
-                  ...(effectPayload ? { payload: effectPayload } : {}),
-                },
-                amount,
-              ),
+              continuation?.selectedTagAmount ??
+                selectedOnPlayTagRemovalAmount(
+                  state,
+                  {
+                    ...legalAction,
+                    ...(effectPayload ? { payload: effectPayload } : {}),
+                  },
+                  amount,
+                ),
             )
           : deps.removeRunnerTags(state, mode, amount),
       avoidNextTag: (amount) => deps.avoidNextTag(state, amount),
@@ -413,14 +492,42 @@ export function executeOnPlayCardImplementationAbility(
       replaceFortCardsFromHq: () =>
         deps.replaceFortCardsFromHq(state, legalAction, cardId, definition.id),
     },
-    ability.effects.slice(startEffectIndex),
+    ability.effects.slice(startEffectIndex, endEffectIndex),
   );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...result.publicPayload,
   };
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
+  if (result.suspendedAtEffectIndex === undefined && deferredTagIndex >= 0)
+    suspendRunner(deferredTagIndex, result.creditGainOrdinal, "tag_choice");
   if (result.suspendedAtEffectIndex !== undefined) {
+    if (damageSuspended) {
+      if (state.pendingOnPlayDamageContinuation)
+        throw new Error("on_play_damage_continuation_already_pending");
+      state.pendingOnPlayDamageContinuation = {
+        sourceCardId: cardId,
+        sourceDefinitionId: definition.id,
+        originAction,
+        damageEffectIndex: result.suspendedAtEffectIndex,
+        nextEffectIndex: result.suspendedAtEffectIndex + 1,
+        creditGainOrdinal: result.creditGainOrdinal,
+        ...(damageResolved ? { damageResolved: true as const } : {}),
+      };
+      return;
+    }
+    if (
+      runnerDrawSuspended &&
+      deferredTagIndex >= 0 &&
+      result.suspendedAtEffectIndex + 1 < ability.effects.length
+    ) {
+      suspendRunner(
+        result.suspendedAtEffectIndex + 1,
+        result.creditGainOrdinal,
+        "effects",
+      );
+      return;
+    }
     if (effectSuspended) {
       state.pendingAddTagContinuation = {
         kind: "card_effect_on_play",

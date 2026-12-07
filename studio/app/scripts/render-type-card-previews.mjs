@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
+import { tsImport } from "tsx/esm/api";
 import { regionRuleNote, ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
 import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
@@ -197,8 +198,9 @@ for (const revision of revisions) {
       "maintenance-window",
     );
     if (printed.cardType === "program") {
-      const { cardSpec } = await import(
-        pathToFileURL(path.join(snapshot.sourceRepository, registration.specPath)).href
+      const { cardSpec } = await tsImport(
+        pathToFileURL(path.join(snapshot.sourceRepository, registration.specPath)).href,
+        import.meta.url,
       );
       if (cardSpec?.identity?.cardDefinitionId !== registration.cardDefinitionId)
         throw Error(`Native Runner profile CardSpec binding differs: ${revision.artifactId}`);

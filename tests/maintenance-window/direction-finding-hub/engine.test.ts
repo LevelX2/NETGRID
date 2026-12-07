@@ -224,11 +224,11 @@ it("suspends and resumes the Runner reaction after overload income without expos
     state.pendingMaintenanceEntryCreditRewards?.suspendedChoice?.source,
   ).toContain("trace_start_reaction:");
   expect(
-    getPlayerView(state, "runner").trace?.startFailureQuote,
+    getPlayerView(state, "runner").trace?.startReactionQuote,
   ).toBeUndefined();
   state = select(state, "redirect_0");
   expect(
-    getPlayerView(state, "runner").trace?.startFailureQuote?.stateVersion,
+    getPlayerView(state, "runner").trace?.startReactionQuote?.stateVersion,
   ).toBe(state.stateVersion);
   state = select(
     state,

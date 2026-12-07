@@ -1095,6 +1095,8 @@ function input(
   const decisionInput = {
     side,
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side,
       stateVersion: 1,
       timingPoint: "corp_discard.discard",

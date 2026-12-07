@@ -27,7 +27,9 @@ export function checkpointDefenseCandidate(
     },
     stateVersion: 60,
     sourceKind: "card",
-    sourceDefinitionId: syntheticCardDefinitionId(`generic-defense-${sourceCardInstanceId}`),
+    sourceDefinitionId: syntheticCardDefinitionId(
+      `generic-defense-${sourceCardInstanceId}`,
+    ),
     sourceCardInstanceId,
     abilityBindingMethod: "unresolved",
     semanticActionType: "install.card",
@@ -250,6 +252,8 @@ export function checkpointDefenseContext(params: {
         };
       }),
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 60,
         timingPoint: "corp_action.main",
         servers: ["hq", "rd", "archives", "r1"].map((serverId) => ({

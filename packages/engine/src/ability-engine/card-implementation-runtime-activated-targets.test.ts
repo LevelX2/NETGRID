@@ -112,8 +112,9 @@ describe("activatedAbilityPayload advancement semantics", () => {
         state,
       ),
     ).toMatchObject({
-      drawCardsAmount: 2,
       cardImplementationEffectKind: "draw_cards",
+      drawCardsRequestedAmount: 2,
+      drawCardsAmount: 2,
     });
     const compound: ActivatedCardAbilityImplementation = {
       ...ability,
@@ -127,10 +128,15 @@ describe("activatedAbilityPayload advancement semantics", () => {
         },
       ],
     };
-    expect(
-      activatedAbilityPayload("source", compound, binding(compound), state)
-        .cardImplementationEffectKind,
-    ).toBeUndefined();
+    const combined = activatedAbilityPayload(
+      "source",
+      compound,
+      binding(compound),
+      state,
+    );
+    expect(combined.drawCardsAmount).toBe(2);
+    expect(combined.cardImplementationEffectKind).toBeUndefined();
+    expect(combined.drawCardsRequestedAmount).toBeUndefined();
   });
 
   it("publishes the exact visible all-available hosted-credit cashout", () => {

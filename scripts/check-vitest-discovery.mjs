@@ -59,7 +59,7 @@ function listedTestFiles(packageDirectory) {
   );
   const output = execFileSync(
     process.execPath,
-    [vitestEntrypoint, "list", "--staticParse", "--json"],
+    [vitestEntrypoint, "list", "--filesOnly", "--json"],
     {
       cwd: packageDirectory,
       encoding: "utf8",

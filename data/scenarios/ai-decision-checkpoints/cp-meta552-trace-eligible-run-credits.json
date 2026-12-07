@@ -3214,7 +3214,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 87
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -5762,7 +5764,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 87,
-          "sideSafePlanningFingerprint": "fnv1a:e9800d97"
+          "sideSafePlanningFingerprint": "fnv1a:9fff196a"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",
@@ -16343,7 +16345,9 @@
               "expiresAtStateVersion": 91,
               "payload": {}
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -18566,7 +18570,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 91,
-          "sideSafePlanningFingerprint": "fnv1a:387c20fa"
+          "sideSafePlanningFingerprint": "fnv1a:faaa7f51"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",

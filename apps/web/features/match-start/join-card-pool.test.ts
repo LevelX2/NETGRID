@@ -24,11 +24,13 @@ describe("invitation-owned deck pool", () => {
       matchId: "match/one",
       status: "pending",
       cardPool,
+      rulesFormatId: "revised_constructed",
+      rulesFormatRevision: "classic-2026-12-06",
     });
     const abort = signal();
     await expect(
       fetchJoinCardPool("match/one", "join-token", abort, fetcher),
-    ).resolves.toBe(cardPool);
+    ).resolves.toEqual({ cardPool, rulesFormatId: "revised_constructed" });
     const [url, init] = vi.mocked(fetcher).mock.calls[0]!;
     expect(String(url)).toContain(
       "/api/matches/match%2Fone/join-info?token=join-token",
@@ -77,10 +79,15 @@ describe("invitation-owned deck pool", () => {
     const fetcher = responder({
       matchId: "one",
       cardPool: "originalset_proteus",
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
     });
-    await expect(fetchJoinCardPool("one", "", signal(), fetcher)).resolves.toBe(
-      "originalset_proteus",
-    );
+    await expect(
+      fetchJoinCardPool("one", "", signal(), fetcher),
+    ).resolves.toEqual({
+      cardPool: "originalset_proteus",
+      rulesFormatId: "unlimited",
+    });
     expect(
       new URL(String(vi.mocked(fetcher).mock.calls[0]![0])).searchParams.has(
         "token",

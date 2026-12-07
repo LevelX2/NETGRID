@@ -8159,7 +8159,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 262
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10742,7 +10744,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 262,
-      "sideSafePlanningFingerprint": "fnv1a:463c2396"
+      "sideSafePlanningFingerprint": "fnv1a:a7e02c8b"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_inside_forgery_loop_1.0.0",

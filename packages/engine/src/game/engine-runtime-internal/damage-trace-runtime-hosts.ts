@@ -169,6 +169,7 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     legalAction?: LegalAction,
   ): boolean {
     return resolveRunnerTraceCounterRunStartEffects(state, legalAction, 0, 0, {
+      damageResolved: false,
       totalDamageAmount: 0,
       totalCardsTrashed: 0,
     });
@@ -202,6 +203,7 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
       continuation.counterEffectIndex,
       continuation.nextCounterOrdinal,
       {
+        damageResolved: true,
         totalDamageAmount: continuation.totalDamageAmount + currentDamage,
         totalCardsTrashed: continuation.totalCardsTrashed + currentCardsTrashed,
       },
@@ -213,7 +215,11 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     legalAction: LegalAction | undefined,
     startEffectIndex: number,
     startCounterOrdinal: number,
-    aggregate: { totalDamageAmount: number; totalCardsTrashed: number },
+    aggregate: {
+      damageResolved: boolean;
+      totalDamageAmount: number;
+      totalCardsTrashed: number;
+    },
   ): boolean {
     const counterEffects = runnerTraceCounterEffectDefinitions();
     for (
@@ -275,13 +281,14 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
           return true;
         }
         const summary = resolveDamageImminentEvent(state, event);
+        aggregate.damageResolved = true;
         aggregate.totalDamageAmount += summary.amount;
         aggregate.totalCardsTrashed += summary.cardsTrashed;
         setDamagePayload(legalAction, summary);
         if (state.winner) return false;
       }
     }
-    if (legalAction && aggregate.totalDamageAmount >= 0) {
+    if (legalAction && aggregate.damageResolved) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         damageResolved: true,

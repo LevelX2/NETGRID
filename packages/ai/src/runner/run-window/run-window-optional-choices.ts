@@ -1,5 +1,6 @@
 import { boundOwner } from "./run-window-choice-origin";
 import { boundRunnerRdReorderChoice } from "./run-window-rd-reorder-choice";
+import { runnerTagCreditSelection } from "./run-window-tag-credits";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { successfulRunTagTollSelection } from "./successful-run-tag-toll";
 import {
@@ -23,6 +24,8 @@ import { runnerPrefersSuccessfulRunCredits } from "../../run-analysis/successful
 
 function family(choice: PendingChoice | undefined) {
   if (choice?.source === "successful_run.tag_toll") return "tag_toll" as const;
+  if (choice?.source === "successful_run.tags_for_credits")
+    return "tag_credit" as const;
   if (choice?.source.startsWith("pre_access.top_rd_reorder_prefix:"))
     return "rd_reorder" as const;
   return choice?.source.startsWith("successful_run.credit_gain_replacement:")
@@ -169,6 +172,8 @@ export function bindRunnerOptionalRunChoice(
   let selectedOptionIds: string[];
   if (family(choice) === "tag_toll") {
     selectedOptionIds = successfulRunTagTollSelection(input, action);
+  } else if (family(choice) === "tag_credit") {
+    selectedOptionIds = runnerTagCreditSelection(input, action);
   } else if (family(choice) === "credit_gain") {
     const gain = choice.options.find((o) => o.id === "gain_credits"),
       amount = gain?.value;

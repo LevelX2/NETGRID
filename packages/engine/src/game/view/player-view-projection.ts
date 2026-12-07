@@ -1,7 +1,6 @@
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
-
-import { traceStartFailureQuote } from "../trace/trace-start-reaction";
+import { traceStartReactionQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
 import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
 import { visibleCorpScoreCreditGainQuotes } from "./visible-corp-score-credit-gain-quote";
@@ -507,7 +506,7 @@ export function buildPlayerViewProjection(
     side === "corp" && traceBidEffect === undefined
       ? visibleCurrentRunLockBidQuote(state, legalActions)
       : undefined;
-  const startFailureQuote = traceStartFailureQuote(state, legalActions, side);
+  const startReactionQuote = traceStartReactionQuote(state, legalActions, side);
   const startBoostQuote = visibleTraceStartBoostQuote(
     state,
     legalActions,
@@ -516,7 +515,7 @@ export function buildPlayerViewProjection(
   const visibleTrace = trace
     ? {
         traceId: trace.traceId,
-        ...(startFailureQuote ? { startFailureQuote } : {}),
+        ...(startReactionQuote ? { startReactionQuote } : {}),
         ...(startBoostQuote ? { startBoostQuote } : {}),
         ...(trace.sourceRunId !== undefined
           ? { sourceRunId: trace.sourceRunId }
@@ -629,6 +628,8 @@ export function buildPlayerViewProjection(
   const tagReceiptDamage =
     side === "runner" ? visibleRunnerTagReceiptDamageQuote(state) : undefined;
   const view: PlayerView = {
+    rulesFormatId: state.rulesFormatId,
+    rulesFormatRevision: state.rulesFormatRevision,
     side,
     ...(tagReceiptDamage
       ? { runnerTagReceiptDamageQuote: tagReceiptDamage }

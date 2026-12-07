@@ -191,9 +191,7 @@ describe("Corp core plan modules", () => {
       corpContext,
     )[0]!;
 
-    expect(proposal.parentInstanceId).toBe(
-      "p6vrrjl5fc78gjet2n25nst7pp",
-    );
+    expect(proposal.parentInstanceId).toBe("p6vrrjl5fc78gjet2n25nst7pp");
     expect(proposal.parentNeedId).toBe(remote.need!.needId);
   });
 
@@ -260,6 +258,8 @@ describe("Corp core plan modules", () => {
         },
       ],
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 10,
         timingPoint: "corp_action.main",
         pendingChoice: {
@@ -285,7 +285,9 @@ describe("Corp core plan modules", () => {
           scoreArea: [
             {
               instanceId: "security-purge-1",
-              definitionId: syntheticCardDefinitionId("corp_onr_v1_216_security-purge"),
+              definitionId: syntheticCardDefinitionId(
+                "corp_onr_v1_216_security-purge",
+              ),
               type: "agenda",
               known: true,
             },
@@ -378,6 +380,8 @@ describe("Corp core plan modules", () => {
         },
       ],
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 11,
         timingPoint: "run.encounter_ice",
         pendingChoice: {
@@ -457,10 +461,12 @@ describe("Corp core plan modules", () => {
     expect(
       corpClassicDeflectorDefenseChoiceSignal(
         input,
-        [{
-          ...candidate(actionId, "resolve_choice", "choice.resolve"),
-          stateVersion: 11,
-        }],
+        [
+          {
+            ...candidate(actionId, "resolve_choice", "choice.resolve"),
+            stateVersion: 11,
+          },
+        ],
         knownCentralAllocation("rd"),
         0,
       ),
@@ -485,10 +491,12 @@ describe("Corp core plan modules", () => {
     expect(
       corpClassicDeflectorDefenseChoiceSignal(
         input,
-        [{
-          ...candidate(actionId, "resolve_choice", "choice.resolve"),
-          stateVersion: 11,
-        }],
+        [
+          {
+            ...candidate(actionId, "resolve_choice", "choice.resolve"),
+            stateVersion: 11,
+          },
+        ],
         knownCentralAllocation("rd"),
         2,
       ),
@@ -513,10 +521,12 @@ describe("Corp core plan modules", () => {
     expect(
       corpClassicDeflectorDefenseChoiceSignal(
         input,
-        [{
-          ...candidate(actionId, "resolve_choice", "choice.resolve"),
-          stateVersion: 11,
-        }],
+        [
+          {
+            ...candidate(actionId, "resolve_choice", "choice.resolve"),
+            stateVersion: 11,
+          },
+        ],
         knownCentralAllocation("rd"),
         3,
       ),
@@ -1400,8 +1410,8 @@ describe("Corp core plan modules", () => {
             gap: 2,
             actionIds: [gainCredit.actionId],
             immediateDefenseConversion: true,
-            parentPlanInstanceId:
-              "penw02zfrkklof54c2nuye5att", parentPlanModuleId: "corp.defend_servers" as const,
+            parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+            parentPlanModuleId: "corp.defend_servers" as const,
             parentNeedId: defense.defenseId,
             incrementalDefenseReserve: {
               targetCredits: 2,
@@ -1997,41 +2007,44 @@ describe("Corp core plan modules", () => {
   it.each([
     { urgentRemote: false, expectedInstall: "install-rd" },
     { urgentRemote: true, expectedInstall: "install-r1" },
-  ])("preserves central allocation unless the remote route has higher urgency: $urgentRemote", ({ urgentRemote, expectedInstall }) => {
-    const actions = ["hq", "rd", "r1"].map((serverId) => ({
-      ...cardAction(`install-${serverId}`, "install.card", "ice-shared"),
-      sourceCardInstanceId: "ice-shared-1",
-      targetContext: targetContext(serverId, "server"),
-    }));
-    const corpContext = context(actions, {
-      centralDefenseAllocation: knownCentralAllocation("rd"),
-      defenseNeeds: actions.map((action) => {
-        const serverId = action.targetContext.selectedTargets[0]!.targetId;
-        return {
-          kind: "generic" as const,
-          defenseId: `install:${serverId}`,
-          serverId,
-          phase: "install_ice" as const,
-          sourceDefinitionIds: [syntheticCardDefinitionId("ice-shared")],
-          urgent: !urgentRemote || serverId === "r1",
-          value: 100,
-          evidenceCode: "engine_certified_global_defense_route",
-        };
-      }),
-    });
-    const module = corpModule("corp.defend_servers");
-    const instance = instantiatePlanProposal(
-      module.discover(corpContext)[0]!,
-      10,
-    );
+  ])(
+    "preserves central allocation unless the remote route has higher urgency: $urgentRemote",
+    ({ urgentRemote, expectedInstall }) => {
+      const actions = ["hq", "rd", "r1"].map((serverId) => ({
+        ...cardAction(`install-${serverId}`, "install.card", "ice-shared"),
+        sourceCardInstanceId: "ice-shared-1",
+        targetContext: targetContext(serverId, "server"),
+      }));
+      const corpContext = context(actions, {
+        centralDefenseAllocation: knownCentralAllocation("rd"),
+        defenseNeeds: actions.map((action) => {
+          const serverId = action.targetContext.selectedTargets[0]!.targetId;
+          return {
+            kind: "generic" as const,
+            defenseId: `install:${serverId}`,
+            serverId,
+            phase: "install_ice" as const,
+            sourceDefinitionIds: [syntheticCardDefinitionId("ice-shared")],
+            urgent: !urgentRemote || serverId === "r1",
+            value: 100,
+            evidenceCode: "engine_certified_global_defense_route",
+          };
+        }),
+      });
+      const module = corpModule("corp.defend_servers");
+      const instance = instantiatePlanProposal(
+        module.discover(corpContext)[0]!,
+        10,
+      );
 
-    expect(
-      module
-        .materialize(instance, {} as never, corpContext)
-        .candidates.map((entry) => entry.candidate.actionId)
-        .sort(),
-    ).toEqual([expectedInstall]);
-  });
+      expect(
+        module
+          .materialize(instance, {} as never, corpContext)
+          .candidates.map((entry) => entry.candidate.actionId)
+          .sort(),
+      ).toEqual([expectedInstall]);
+    },
+  );
 
   it("keeps a non-central route eligible after central allocation", () => {
     const actions = ["hq", "archives"].map((serverId) => ({
@@ -2133,7 +2146,10 @@ describe("Corp core plan modules", () => {
             defenseId: "install:hq",
             serverId: "hq",
             phase: "install_ice",
-            sourceDefinitionIds: [syntheticCardDefinitionId("universal-ice"), syntheticCardDefinitionId("hq-specialist")],
+            sourceDefinitionIds: [
+              syntheticCardDefinitionId("universal-ice"),
+              syntheticCardDefinitionId("hq-specialist"),
+            ],
             urgent: false,
             value: 100,
             evidenceCode: "visible_hq_need",
@@ -2272,7 +2288,10 @@ describe("Corp core plan modules", () => {
             defenseId: "install:r1",
             serverId: "r1",
             phase: "install_ice",
-            sourceDefinitionIds: [syntheticCardDefinitionId("first-ice"), syntheticCardDefinitionId("second-ice")],
+            sourceDefinitionIds: [
+              syntheticCardDefinitionId("first-ice"),
+              syntheticCardDefinitionId("second-ice"),
+            ],
             urgent: false,
             value: 500,
             evidenceCode: "critical_score_remote",
@@ -2282,7 +2301,10 @@ describe("Corp core plan modules", () => {
             defenseId: "install:hq",
             serverId: "hq",
             phase: "install_ice",
-            sourceDefinitionIds: [syntheticCardDefinitionId("first-ice"), syntheticCardDefinitionId("second-ice")],
+            sourceDefinitionIds: [
+              syntheticCardDefinitionId("first-ice"),
+              syntheticCardDefinitionId("second-ice"),
+            ],
             urgent: false,
             value: 60,
             evidenceCode: "ordinary_hq_floor",
@@ -2469,7 +2491,10 @@ describe("Corp core plan modules", () => {
       defenseId: "install:rd",
       serverId: "rd",
       phase: "install_ice",
-      sourceDefinitionIds: [syntheticCardDefinitionId("cheap-ice"), syntheticCardDefinitionId("expensive-ice")],
+      sourceDefinitionIds: [
+        syntheticCardDefinitionId("cheap-ice"),
+        syntheticCardDefinitionId("expensive-ice"),
+      ],
       urgent: false,
       value: 80,
       evidenceCode: "visible_rd_need",
@@ -2691,7 +2716,9 @@ describe("Corp core plan modules", () => {
       });
       const existingSelection = {
         iceInstanceId: "existing-rd-ice",
-        iceDefinitionId: syntheticCardDefinitionId("existing-rd-ice-definition"),
+        iceDefinitionId: syntheticCardDefinitionId(
+          "existing-rd-ice-definition",
+        ),
         credits: selectedCredits,
         source: "engine_rez_cost_quote" as const,
       };
@@ -2787,7 +2814,9 @@ describe("Corp core plan modules", () => {
       });
       const existingSelection = {
         iceInstanceId: "existing-rd-ice",
-        iceDefinitionId: syntheticCardDefinitionId("existing-rd-ice-definition"),
+        iceDefinitionId: syntheticCardDefinitionId(
+          "existing-rd-ice-definition",
+        ),
         credits: 1,
         source: "engine_rez_cost_quote" as const,
       };
@@ -2798,7 +2827,9 @@ describe("Corp core plan modules", () => {
           ? [
               {
                 iceInstanceId: "ghost-rd-ice",
-                iceDefinitionId: syntheticCardDefinitionId("ghost-rd-ice-definition"),
+                iceDefinitionId: syntheticCardDefinitionId(
+                  "ghost-rd-ice-definition",
+                ),
                 credits: 1,
                 source: "engine_rez_cost_quote" as const,
               },
@@ -2980,7 +3011,10 @@ describe("Corp core plan modules", () => {
         defenseId: "install:r1",
         serverId: "r1",
         phase: "install_ice",
-        sourceDefinitionIds: [syntheticCardDefinitionId("first-ice"), syntheticCardDefinitionId("second-ice")],
+        sourceDefinitionIds: [
+          syntheticCardDefinitionId("first-ice"),
+          syntheticCardDefinitionId("second-ice"),
+        ],
         urgent: false,
         value: 500,
         evidenceCode: "critical_score_remote",
@@ -3031,7 +3065,10 @@ describe("Corp core plan modules", () => {
         defenseId: "install:r1",
         serverId: "r1",
         phase: "install_ice",
-        sourceDefinitionIds: [syntheticCardDefinitionId("first-ice"), syntheticCardDefinitionId("second-ice")],
+        sourceDefinitionIds: [
+          syntheticCardDefinitionId("first-ice"),
+          syntheticCardDefinitionId("second-ice"),
+        ],
         urgent: false,
         value: 500,
         evidenceCode: "critical_score_remote",
@@ -3302,9 +3339,7 @@ describe("Corp core plan modules", () => {
       planAssessment,
       corpContext,
     );
-    expect(proposal.parentInstanceId).toBe(
-      "pbdq9qo2j7h919e58ns3d9h9nh",
-    );
+    expect(proposal.parentInstanceId).toBe("pbdq9qo2j7h919e58ns3d9h9nh");
     expect(proposal.parentNeedId).toBe("score-protection:agenda-1:r1");
     expect(materialized.step).toMatchObject({
       stepId: `${instance.instanceId}:develop_score_protection`,
@@ -3406,9 +3441,7 @@ describe("Corp core plan modules", () => {
       corpContext,
     );
 
-    expect(proposal.parentInstanceId).toBe(
-      "p81k7h0zaw0lmfn04r7zb3nnmb",
-    );
+    expect(proposal.parentInstanceId).toBe("p81k7h0zaw0lmfn04r7zb3nnmb");
     expect(proposal.parentNeedId).toBe("score-protection:terminal:r1");
     expect(planAssessment).toMatchObject({
       priorityValidation: { effectiveClass: "P5" },
@@ -3553,9 +3586,7 @@ describe("Corp core plan modules", () => {
       10,
     );
 
-    expect(proposal.parentInstanceId).toBe(
-      "p8d4txvmgrtrabkfrsvn5hwntd",
-    );
+    expect(proposal.parentInstanceId).toBe("p8d4txvmgrtrabkfrsvn5hwntd");
     expect(planAssessment).toMatchObject({
       priorityValidation: { effectiveClass: "P5" },
       evidenceCodes: ["exposed_score_parent_needs_protection"],
@@ -3627,9 +3658,7 @@ describe("Corp core plan modules", () => {
       10,
     );
 
-    expect(proposal.parentInstanceId).toBe(
-      "pdheuk3dmq8en77un04t20mjw8",
-    );
+    expect(proposal.parentInstanceId).toBe("pdheuk3dmq8en77un04t20mjw8");
     expect(planAssessment.evidenceCodes).toEqual([
       "prepared_score_parent_needs_staging_layer",
     ]);
@@ -3820,11 +3849,7 @@ describe("Corp core plan modules", () => {
       ...cardAction("install-rd", "install.card", "rd-ice"),
       targetContext: targetContext("rd", "server"),
     };
-    const rezDataMasons = cardAction(
-      "rez-data-masons",
-      "corp_window.rez",
-      529,
-    );
+    const rezDataMasons = cardAction("rez-data-masons", "corp_window.rez", 529);
     const corpContext = context(
       [installHq, installRd, rezDataMasons],
       {
@@ -3901,11 +3926,7 @@ describe("Corp core plan modules", () => {
       ...cardAction("install-rd", "install.card", "rd-ice"),
       targetContext: targetContext("rd", "server"),
     };
-    const rezDataMasons = cardAction(
-      "rez-data-masons",
-      "corp_window.rez",
-      529,
-    );
+    const rezDataMasons = cardAction("rez-data-masons", "corp_window.rez", 529);
     const corpContext = context(
       [installHq, installRd, rezDataMasons],
       {
@@ -3983,11 +4004,7 @@ describe("Corp core plan modules", () => {
       ...cardAction("install-hq", "install.card", "hq-ice"),
       targetContext: targetContext("hq", "server"),
     };
-    const rezDataMasons = cardAction(
-      "rez-data-masons",
-      "corp_window.rez",
-      529,
-    );
+    const rezDataMasons = cardAction("rez-data-masons", "corp_window.rez", 529);
     const dataMasonsEvidence =
       "corp_rez_data_masons_supports_visible_installed_walls:data-wall";
     const corpContext = context(
@@ -4039,11 +4056,7 @@ describe("Corp core plan modules", () => {
   });
 
   it("falls through a stale urgent window signal to an executable Data Masons P5 route", () => {
-    const rezDataMasons = cardAction(
-      "rez-data-masons",
-      "corp_window.rez",
-      529,
-    );
+    const rezDataMasons = cardAction("rez-data-masons", "corp_window.rez", 529);
     const dataMasonsEvidence =
       "corp_rez_data_masons_supports_visible_installed_walls:data-wall";
     const corpContext = context([rezDataMasons], {
@@ -4269,14 +4282,18 @@ describe("Corp core plan modules", () => {
           delegatedPriorityClass: "P4",
           actionId: "missing-install",
           sourceCardInstanceId: "missing-ice",
-          sourceDefinitionId: syntheticCardDefinitionId("missing-ice-definition"),
+          sourceDefinitionId: syntheticCardDefinitionId(
+            "missing-ice-definition",
+          ),
           effect: "satisfied",
           runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
           totalInstallAndRezCredits: 0,
           projection: knownInstallProjection({
             actionId: "missing-install",
             sourceCardInstanceId: "missing-ice",
-            sourceDefinitionId: syntheticCardDefinitionId("missing-ice-definition"),
+            sourceDefinitionId: syntheticCardDefinitionId(
+              "missing-ice-definition",
+            ),
             targetServerId: "r1",
             effect: "satisfied",
             probability: { numerator: 0, denominator: 1 },
@@ -4493,7 +4510,8 @@ describe("Corp core plan modules", () => {
             needId: "score-support:score-1",
             gap: 5,
             actionIds: ["credit"],
-            parentPlanInstanceId: "p8t7t4bkn4vru76e26fkeg5wic", parentPlanModuleId: "corp.score_agenda" as const,
+            parentPlanInstanceId: "p8t7t4bkn4vru76e26fkeg5wic",
+            parentPlanModuleId: "corp.score_agenda" as const,
             parentNeedId: "score-support:score-1",
             delegatedPriorityClass: "P4",
             urgentForScore: true,
@@ -4663,7 +4681,10 @@ describe("Corp core plan modules", () => {
     (delegatedPriorityClass) => {
       const economy = corpModule("corp.economy");
       const credit = candidate("credit", "gain_credit", "economy.gain_credit");
-      const parentPlanInstanceId = planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: `score-${delegatedPriorityClass}` });
+      const parentPlanInstanceId = planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: `score-${delegatedPriorityClass}`,
+      });
       const corpContext = context([credit], {
         economyNeeds: [
           {
@@ -4721,7 +4742,10 @@ describe("Corp core plan modules", () => {
     const credit = candidate("credit", "gain_credit", "economy.gain_credit");
     const assessmentValue = (gap: number) => {
       const projectId = `score-gap-${gap}`;
-      const parentPlanInstanceId = planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: projectId });
+      const parentPlanInstanceId = planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: projectId,
+      });
       const signal = {
         kind: "parent_funding" as const,
         needId: `score-support:${projectId}`,
@@ -4801,7 +4825,8 @@ describe("Corp core plan modules", () => {
       needId: "score-funding-missing-priority",
       gap: 1,
       actionIds: [credit.actionId],
-      parentPlanInstanceId: "p8t7t4bkn4vru76e26fkeg5wic", parentPlanModuleId: "corp.score_agenda" as const,
+      parentPlanInstanceId: "p8t7t4bkn4vru76e26fkeg5wic",
+      parentPlanModuleId: "corp.score_agenda" as const,
       urgentForScore: true,
       evidenceCode: "incomplete_score_funding",
     };
@@ -4850,11 +4875,7 @@ describe("Corp core plan modules", () => {
     const economy = corpModule("corp.economy");
     const credit = candidate("credit", "gain_credit", "economy.gain_credit");
     const campaign = {
-      ...cardAction(
-        "install-campaign",
-        "install.card",
-        521,
-      ),
+      ...cardAction("install-campaign", "install.card", 521),
       sourceCardInstanceId: "bbs-card",
       targetContext: targetContext("r1", "server"),
     };
@@ -5155,8 +5176,8 @@ describe("Corp core plan modules", () => {
       needId: `score-support:${project.projectId}`,
       gap: 5,
       actionIds: [basicCredit.actionId],
-      parentPlanInstanceId:
-        "pbdq9qo2j7h919e58ns3d9h9nh", parentPlanModuleId: "corp.score_agenda" as const,
+      parentPlanInstanceId: "pbdq9qo2j7h919e58ns3d9h9nh",
+      parentPlanModuleId: "corp.score_agenda" as const,
       parentNeedId: `score-support:${project.projectId}`,
       scoreFundingMilestone: project.fundingMilestone,
       delegatedPriorityClass: "P2" as const,
@@ -5233,8 +5254,8 @@ describe("Corp core plan modules", () => {
         kind: "parent_funding" as const,
         needId: `score-support:${project.projectId}`,
         parentNeedId: `score-support:${project.projectId}`,
-        parentPlanInstanceId:
-          "pbdq9qo2j7h919e58ns3d9h9nh", parentPlanModuleId: "corp.score_agenda" as const,
+        parentPlanInstanceId: "pbdq9qo2j7h919e58ns3d9h9nh",
+        parentPlanModuleId: "corp.score_agenda" as const,
         gap: 5,
         actionIds: [basicCredit.actionId],
         scoreFundingMilestone: milestone,
@@ -5472,7 +5493,8 @@ describe("Corp core plan modules", () => {
       gap: 4,
       actionIds: [basicCredit.actionId],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att", parentPlanModuleId: "corp.defend_servers" as const,
+      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanModuleId: "corp.defend_servers" as const,
       parentNeedId: defenseParent.defenseId,
       parentPriorityClass: "P2" as const,
       incrementalDefenseReserve: {
@@ -5571,8 +5593,7 @@ describe("Corp core plan modules", () => {
     [
       "wrong",
       {
-        parentPlanInstanceId:
-          "p3sjy6onnxlxa4l4aysul1jlr1",
+        parentPlanInstanceId: "p3sjy6onnxlxa4l4aysul1jlr1",
       },
     ],
     ["mismatched gap", { gap: 3 }],
@@ -5698,7 +5719,8 @@ describe("Corp core plan modules", () => {
       gap: Number.POSITIVE_INFINITY,
       actionIds: [basicCredit.actionId],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att", parentPlanModuleId: "corp.defend_servers" as const,
+      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanModuleId: "corp.defend_servers" as const,
       parentNeedId: "install:hq",
       incrementalDefenseReserve: {
         targetCredits: Number.POSITIVE_INFINITY,
@@ -5826,11 +5848,7 @@ describe("Corp core plan modules", () => {
   it("develops one admitted card campaign without treating its action as the need", () => {
     const economy = corpModule("corp.economy");
     const campaign = {
-      ...cardAction(
-        "install-campaign",
-        "install.card",
-        521,
-      ),
+      ...cardAction("install-campaign", "install.card", 521),
       sourceCardInstanceId: "bbs-card",
       targetContext: targetContext("r1", "server"),
     };
@@ -6181,6 +6199,8 @@ function context(
         };
       }),
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 10,
         timingPoint: "corp_action.main",
         servers: [
@@ -6636,9 +6656,10 @@ function cardAction(
   return {
     ...candidate(actionId, "install_card", semanticActionType),
     sourceKind: "card",
-    sourceDefinitionId: typeof sourceDefinition === "number"
-      ? sourceDefinition
-      : syntheticCardDefinitionId(sourceDefinition),
+    sourceDefinitionId:
+      typeof sourceDefinition === "number"
+        ? sourceDefinition
+        : syntheticCardDefinitionId(sourceDefinition),
     sourceCardInstanceId: `${sourceDefinition}-instance`,
   };
 }

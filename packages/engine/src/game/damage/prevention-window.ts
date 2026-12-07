@@ -78,7 +78,16 @@ function eventModificationPublicContext(
   if (event.eventType !== "runner_installed_trash")
     return source?.faceup === true &&
       event.source.definitionId === source.definitionId
-      ? { eventModificationCauseDefinitionId: source.definitionId }
+      ? {
+          eventModificationCauseDefinitionId: source.definitionId,
+          ...(event.eventType === "damage"
+            ? {
+                damagePreventionCauseDefinitionId: source.definitionId,
+                damagePreventionType: damageTypePayload(event),
+                damagePreventionAmount: numberPayload(event, "amount"),
+              }
+            : {}),
+        }
       : {};
   const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
   return {
@@ -90,6 +99,28 @@ function eventModificationPublicContext(
     trashPreventionTargetDefinitionIds: ids
       .filter((id) => state.cardInstances[id]?.faceup === true)
       .map((id) => definitionFor(state, id).id)
+      .join(","),
+  };
+}
+
+function damagePreventionPublicContext(
+  state: GameState,
+  event: ImminentEvent,
+  window: EventModificationWindow,
+): Record<string, unknown> {
+  if (event.eventType !== "damage" || window.kind !== "prevent") return {};
+  return {
+    damageType: damageTypePayload(event),
+    originalAmount: numberPayload(event, "amount"),
+    damagePreventionSourceDefinitionIds: window.candidates
+      .filter(
+        (c) =>
+          c.sourceRef.kind === "card" &&
+          c.sourceRef.instanceId &&
+          state.cardInstances[c.sourceRef.instanceId]?.faceup === true,
+      )
+      .map((c) => c.sourceRef.definitionId)
+      .filter((id) => id !== undefined)
       .join(","),
   };
 }
@@ -138,6 +169,7 @@ export function openEventModificationWindow(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...eventModificationPublicContext(state, event),
+    ...damagePreventionPublicContext(state, event, window),
     eventModificationWindowOpened: true,
     eventModificationKind: window.kind,
     eventModificationWindowId: window.windowId,
@@ -394,6 +426,7 @@ export function resolveEventModificationChoice(
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
     ...eventModificationPublicContext(state, event),
+    ...damagePreventionPublicContext(state, event, window),
     eventModificationWindowId: window.windowId,
     eventModificationKind: window.kind,
     imminentEventId: event.eventId,

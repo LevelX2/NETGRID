@@ -186,6 +186,8 @@ function inputFor(
   return {
     side,
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side,
       stateVersion: 7,
       timingPoint:

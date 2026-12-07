@@ -8658,7 +8658,9 @@
           "expiresAtStateVersion": 249,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10894,7 +10896,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 249,
-      "sideSafePlanningFingerprint": "fnv1a:bfa00359"
+      "sideSafePlanningFingerprint": "fnv1a:514bf00e"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_cheap_bag_tricks_1.0.0",
