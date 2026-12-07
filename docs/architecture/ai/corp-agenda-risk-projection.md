@@ -666,3 +666,115 @@ einschließlich Übergabe und Rückgabe beanspruchte beim Corp-Schritt
 Seiten und der vollständig wieder geladene SQLite-Matchdatensatz waren
 je Stellung identisch. Die Kosten einer menschlichen Aktion führt der
 [Aktionspersistenzvertrag](../maintenance/action-persistence-contract.md#laufzeit-einer-menschlichen-aktion).
+
+### Wiederverwendung nach der Basisaktion „1 Credit nehmen“
+
+Untersucht am 7. Dezember 2026 auf `7d958ddd0`, Node.js 24.22.3 unter
+Windows. Die lokale SQLite-Datenbank lieferte lesend die beiden zuletzt
+gespeicherten Mensch-gegen-KI-Partien je KI-Seite. Von 519 protokollierten
+KI-Aktionen waren 88 einfache Credit-Aktionen. In 61 Fällen hatte dieselbe
+Seite danach noch eine Aktion im Hauptaktionsfenster. Je Partie wurden der
+erste, mittlere und letzte dieser Fälle ausgewählt.
+
+| KI-Seite | Zustandsversionen vor dem Credit, erste Partie | Zweite Partie |
+|---|---|---|
+| Corp | 37, 144, 316 | 64, 100, 120 |
+| Runner | 106, 229, 281 | 61, 62, 81 |
+
+Die Engine führte die angebotene Basisaktion auf Speicherkopien mit dem
+zugewiesenen eigenen Deck aus. Wie in der vorangehenden Messung erhielten
+die Kopien die aktuelle Unlimited-Formatbindung. Alle zwölf nativen
+Folgezustände stimmten in den separat gespeicherten Zustandsfeldern mit der
+jeweiligen Datenbankaufnahme überein. Credits, verbleibende Klicks,
+Zustandsversion und Journal änderten sich. Beim Runner stieg zusätzlich
+die laufende Aktionsnummer. Die sichtbare eigene Hand und die Anordnung
+aller ICE- und Root-Karten blieben in zwölf von zwölf Fällen identisch.
+Die vollständigen Fortansichten enthielten jeweils neue Berechnungen oder
+Zustandsbindungen. Bei Corp an SV 64 stieg das Guthaben von null auf einen
+Credit und die Zahl legaler Angebote von 19 auf 32.
+
+#### Kartensichten und festes Deckprofil
+
+Der Vergleich verwendete die normale KI-Eingabekomposition samt
+seitengebundener Chronik. Ein Versuchsaufbau behielt einzelne native
+Kartensichten der vorherigen Stellung. Er prüfte den übrigen Spielzustand und
+die Journalfortsetzung, erfasste Zugriffe auf veränderliche Felder und gab
+unabhängige Kopien zurück. Erlaubte Aktionen und ihre Folgen wurden weiter
+von der Engine ermittelt. Ein zweiter Versuch übernahm die strategische
+Einordnung des eigenen Decks nach Prüfung von Spielerseite, vollständigen
+Deckdaten und Bindung. Der Vergleich umfasste auch beide Verfahren gemeinsam.
+[KI-Eingabe](../../../packages/ai/src/runtime/ai-decision-input.ts) ·
+[Brettansicht](../../../packages/engine/src/game/view/player-view-projection.ts) ·
+[Deckprofil](../../../packages/ai/src/deck-doctrine-runtime-context.ts)
+
+| Messgröße je Credit-Folgestellung | Corp | Runner |
+|---|---:|---:|
+| Heutiger vollständiger Eingabeaufbau | 159,8 ms | 7,3 ms |
+| Wiederverwendete Aufrufe für Kartensichten | 187 von 187 | 165 von 219 |
+| Aktuelle Brettansicht aus bereits vorliegenden legalen Angeboten aufbauen | 0,31 ms | 0,27 ms |
+| Dieselbe Brettansicht mit Gültigkeitsprüfung und Wiederverwendung aufbauen | 0,45 ms | 0,50 ms |
+| Festes Deckprofil neu ermitteln | 0,76 ms | 0,97 ms |
+| Festes Deckprofil prüfen und aus der gespeicherten Fassung kopieren | 0,33 ms | 0,38 ms |
+
+Für den ganzen Eingabeaufbau gab es zwei Aufwärmrunden und zwölf gepaarte
+Wiederholungen je Stellung und Variante mit wechselnder Reihenfolge. Die
+isolierte Brettansicht wurde nach sechs Aufwärmrunden in 64 Paaren verglichen.
+Die Tabelle verwendet zuerst den Median je Stellung und danach den Median
+der sechs Stellungen je Seite. Speichern und Prüfen wurden der jeweiligen
+Eingabe zugerechnet. Die Zahlen betreffen den Aufbau im Prozess. Die Wahl der
+nächsten Aktion, SQLite-Schreibzeit und Browserdarstellung lagen außerhalb der
+Zeitmessung.
+
+Im direkten Vergleich des kompletten Folgeaufbaus sparte die Übernahme der
+Kartensichten bei Corp im gepaarten Median 1,2 ms. Vier der sechs Stellungen
+waren schneller. Beim Runner kostete sie zusätzlich 0,2 ms, dort waren alle
+sechs Stellungen langsamer. Schon der isolierte Vergleich zeigt, wie wenig
+Zeit die erneute Berechnung der unveränderten Kartensichten beansprucht.
+Beim festen Deckprofil sank die Zeit für den betreffenden Arbeitsschritt in
+allen zwölf Stellungen.
+
+#### Vorausberechnete Folgeansichten nach einem Credit
+
+Bei Corp entfielen je Stellung 74 bis 89 Prozent des heutigen Eingabeaufbaus
+auf die Risikoberechnung für die angebotenen Aktionen. In einem zweiten
+Versuch behielt die Engine die Spielansichten aus der vorausberechneten
+Credit-Fortsetzung über genau eine Entscheidung. Ein Treffer erforderte
+dieselbe Spielerseite, dieselben Projektionsoptionen, dieselben legalen
+Angebote und den vollständig gleichen Spielzustand einschließlich Journal.
+Zustandsversion und Ereignishash dienten zur Suche möglicher Treffer. Der
+Strukturvergleich bestätigte die Gleichheit vor der Ausgabe einer getrennten
+Kopie. Der Anschluss an die bisherige Chronik wurde einmal je Entscheidung
+geprüft, der gemeinsame Journalanfang für jede betrachtete Fortsetzung.
+
+| Partie und Version vor dem Credit | Wiederverwendete Ansichten im Folgeaufbau | Zusätzliche Zeit für Vor- und Folgeaufbau zusammen |
+|---|---:|---:|
+| Corp 1, SV 37 | 4 von 34 | 12,9 ms |
+| Corp 1, SV 144 | 14 von 36 | 3,5 ms |
+| Corp 1, SV 316 | 17 von 30 | 3,5 ms |
+| Corp 2, SV 64 | 5 von 49 | −0,1 ms |
+| Corp 2, SV 100 | 5 von 62 | 10,1 ms |
+| Corp 2, SV 120 | 5 von 53 | 11,4 ms |
+
+Die Zeiten sind die Mediane der zwölf gepaarten Differenzen je Stellung nach
+zwei Aufwärmrunden und mit wechselnder Reihenfolge. 50 von 264 benötigten
+Ansichten waren exakt wiederverwendbar. Bei SV 316 sparte der Folgeaufbau
+allein 4,6 ms. Mit den Kosten der Vorbereitung dauerte das Paar länger.
+Über die sechs Stellungen betrug der zusätzliche Aufwand im Median 6,8 ms.
+Bei den sechs Runner-Stellungen erzeugte der vorausgehende Eingabeaufbau
+jeweils eine Ansicht. Zwischen den Entscheidungen gab es dabei keine exakt
+gleiche vollständige Ansicht.
+
+Alle Verfahren lieferten gegenüber dem aktuellen Code identische vollständige
+KI-Eingaben, nächste Entscheidungen einschließlich Auswahl und StateHashes
+nach ihrer Ausführung. Die Entscheidungsvergleiche begannen jeweils mit
+demselben leeren KI-Planungsspeicher. Bei Kontrollaktionen mit Kartenziehen
+verwarfen beide Versuchsaufbauten die an den Credit gebundene Wiederverwendung.
+Ein abschließender Gegenlauf mit dem unveränderten Quellstand und voller
+Deckbindung bestätigte alle zwölf Eingaben, Entscheidungen und Folgehashes.
+
+Für den gemessenen Normalfall lohnt sich ein allgemeiner Umbau der
+KI-Eingabe zur Fortschreibung von einem Zug zum nächsten derzeit kaum.
+Das feste Deckprofil ist ein kleiner, klar abgrenzbarer Kandidat.
+Für die wahrnehmbare Dauer von Corp-Entscheidungen haben die vielen
+Risikoprojektionen innerhalb eines Eingabeaufbaus Vorrang. Besonders die
+im CPU-Profil ausgewiesenen Kopien der Spielersichten bieten einen Ansatz.
