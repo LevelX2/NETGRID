@@ -9,6 +9,7 @@ import {
   runnerRemoteScoreThreat,
 } from "./run-analysis/runner-visible-economy-facts";
 import { runnerPostRunSelfTagHandSafety } from "./run-analysis/runner-self-tag-safety";
+import { projectSuccessfulRunTagTolls } from "./run-analysis/successful-run-tag-toll";
 import { currentRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
 import {
@@ -728,12 +729,11 @@ function evaluateRunnerRunTarget(
     )
       ? quoteKnownPath(true)
       : undefined;
-  const pathBeforeDamageBudget = probabilisticPath?.canReachAccess
+  const beforeTolls = probabilisticPath?.canReachAccess
     ? probabilisticPath
     : standardPath;
-  if (!quotedPath && pathBeforeDamageBudget.damageBudgetAlternatives?.length) {
-    const { damageBudgetAlternatives, ...selectedPath } =
-      pathBeforeDamageBudget;
+  if (!quotedPath && beforeTolls.damageBudgetAlternatives?.length) {
+    const { damageBudgetAlternatives, ...selectedPath } = beforeTolls;
     // Reuse this same route evaluation and ranking for the producer's bounded
     // alternatives. Every candidate sees the actual action's complete damage,
     // hand, access and credit reserves before the existing owner compares it.
@@ -752,6 +752,19 @@ function evaluateRunnerRunTarget(
       )
       .sort(compareRunnerRunTargets)[0];
   }
+  const tolls = projectSuccessfulRunTagTolls(
+    params.input,
+    targetServerId,
+    beforeTolls,
+    Math.max(
+      0,
+      (params.quotedRunnerGripCount ??
+        params.input.playerView.own.gripOrHq.length) -
+        runActionGripCardCost(params.input, projection),
+    ),
+    projection.successfulRunSelfTags ?? 0,
+  );
+  const pathBeforeDamageBudget = tolls.path;
   const creditsAfterRun = generalCreditsRemainingAfterRun(
     pathBeforeDamageBudget,
     creditsAfterAction,
@@ -784,7 +797,9 @@ function evaluateRunnerRunTarget(
   const projectedGripAfterRunAction = Math.max(
     0,
     (params.quotedRunnerGripCount ??
-      params.input.playerView.own.gripOrHq.length) - runActionGripCost,
+      params.input.playerView.own.gripOrHq.length) -
+      runActionGripCost -
+      tolls.damage,
   );
   const damageProjectionForPath = (quotedPath: KnownRezzedIcePathAssessment) =>
     projectRunnerVisibleIceDamage(params.input, projectedServerIce, {
@@ -973,8 +988,21 @@ function evaluateRunnerRunTarget(
     params.accessOutcomeMemory ??
     deriveObservedRemoteNoProgressAccessMemory(params.input, accessServerId);
   const selfTagHandSafety = runnerPostRunSelfTagHandSafety({
-    input: params.input,
-    projection,
+    input: tolls.consumedSourceIds.length
+      ? {
+          ...params.input,
+          playerView: {
+            ...params.input.playerView,
+            own: {
+              ...params.input.playerView.own,
+              rig: (params.input.playerView.own.rig ?? []).filter(
+                (c) => !tolls.consumedSourceIds.includes(c.instanceId),
+              ),
+            },
+          },
+        }
+      : params.input,
+    projection: { ...projection, successfulRunSelfTags: tolls.tags },
     preservesAgendaAccess:
       runnerRunProjectionPreservesNormalAccess(params.input, projection) &&
       (accessPayoff === "agenda" ||
@@ -1041,6 +1069,15 @@ function evaluateRunnerRunTarget(
     pathPassability = "blocked_by_visible_damage_hand_buffer";
   }
   if (unquotedKnownRezThreat) pathPassability = "unknown_post_rez";
+  if (tolls.fundingGap > 0) pathPassability = "blocked_unpayable";
+  if (
+    tolls.damage >
+    (params.quotedRunnerGripCount ??
+      params.input.playerView.own.gripOrHq.length) -
+      runActionGripCost
+  )
+    pathPassability = "blocked_by_visible_damage_hand_buffer";
+  if (tolls.unknown) pathPassability = "unknown_tag_receipt";
   const unknownUnrezzedIceCount = projectedServerIce.filter(
     (card) => card.rezzed !== true && card.known === false,
   ).length;
@@ -1066,10 +1103,15 @@ function evaluateRunnerRunTarget(
     ...pathRouteQuote,
     fundingGap:
       accessConversionFundingGap === undefined
-        ? pathRouteQuote.fundingGap
-        : Math.max(pathRouteQuote.fundingGap, accessConversionFundingGap),
+        ? Math.max(pathRouteQuote.fundingGap, tolls.fundingGap)
+        : Math.max(
+            pathRouteQuote.fundingGap,
+            accessConversionFundingGap,
+            tolls.fundingGap,
+          ),
     evidence: [
       ...pathRouteQuote.evidence,
+      ...tolls.evidence,
       ...(needsAgendaStealBudget
         ? [
             `run_target_agenda_steal_credit_requirement:${agendaStealCreditRequirement ?? "unknown"}`,
@@ -1467,6 +1509,8 @@ function evaluateRunnerRunTarget(
       `run_action_grip_cost:${runActionGripCost}`,
       `grip_after_run_action:${projectedGripAfterRunAction}`,
       ...(selfTagHandSafety ? [selfTagHandSafety] : []),
+      ...tolls.evidence,
+      ...(tolls.unknown ? [tolls.unknown] : []),
       ...(knownAccessDamageSurvivalCapacityAfterAction !== undefined
         ? [
             `known_remote_access_damage_survival_capacity_after_action:${knownAccessDamageSurvivalCapacityAfterAction}`,
@@ -2678,7 +2722,10 @@ function recommendationForRunTarget(params: {
   rankedAccessTarget?: RankedKnownRemoteAccessCandidate;
   randomBreakOrDamageRiskAssessment?: RandomBreakOrDamageRiskAssessment;
 }): RunnerRunTargetRecommendation {
-  if (params.pathPassability === "unknown_post_rez") return "do_not_run_now";
+  if (
+    ["unknown_post_rez", "unknown_tag_receipt"].includes(params.pathPassability)
+  )
+    return "do_not_run_now";
   if (params.knownAccessDamageSurvivable === false) {
     return "draw_for_damage_buffer";
   }

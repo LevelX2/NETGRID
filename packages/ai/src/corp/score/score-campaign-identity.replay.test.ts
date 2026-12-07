@@ -22,6 +22,14 @@ type Replay = {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+function requiredCampaigns(
+  portfolio: AiRuntimeCheckpointV1["residentPlanPortfolio"],
+) {
+  const campaigns = portfolio?.campaigns;
+  if (!campaigns) throw Error("Missing captured campaign records");
+  return campaigns;
+}
+
 function restore(json: unknown, preserveLiveCommitment = true): Replay {
   const replay = structuredClone(json) as Replay;
   restoreAiRuntimeCheckpoint(
@@ -35,7 +43,7 @@ function restore(json: unknown, preserveLiveCommitment = true): Replay {
 
 it("keeps the dormant prepared agenda campaign when its installation becomes affordable", () => {
   const { input, runtime } = restore(beforeInstallJson);
-  const original = runtime.residentPlanPortfolio!.campaigns!.find(
+  const original = requiredCampaigns(runtime.residentPlanPortfolio).find(
     (campaign) => campaign.origin.targetCardInstanceId === "c41y",
   )!;
   expect(original.identity.objectiveKey).toBe("agenda:c41y:new_remote");
@@ -71,9 +79,9 @@ it.each([true, false])(
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId),
     ).toMatchObject({ type: "advance_card", source: "c41y" });
-    const campaigns = residentPlanPortfolioSnapshot(input)!.campaigns!.filter(
-      (campaign) => campaign.origin.targetCardInstanceId === "c41y",
-    );
+    const campaigns = requiredCampaigns(
+      residentPlanPortfolioSnapshot(input),
+    ).filter((campaign) => campaign.origin.targetCardInstanceId === "c41y");
     expect(campaigns.filter((c) => c.status !== "abandoned")).toHaveLength(1);
     expect(
       campaigns.find((c) => c.origin.rootPlanInstanceId !== owner),

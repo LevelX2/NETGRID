@@ -126,6 +126,7 @@ import {
   runnerPostPassTrashAction,
   runnerRestrictedRunSequenceAction,
   runnerRunPaymentSupportAction,
+  runnerRunPaymentContinuationAction,
   runnerRunRemainderStrengthBoostAction,
   runnerSuccessfulRunBeforeAccessEffectAction,
 } from "./run-window-action-facts";
@@ -155,8 +156,12 @@ function runnerRunPaymentSupportAssessment(
       admissible: false,
       evidenceCodes: ["runner_run_payment_support_cash_target_quote_missing"],
     };
+  // Before funding, the original action is correctly absent from LegalActions.
+  // Its current Engine target still proves the unpaid obligation.
+  const fundsCurrentObligation =
+    original === undefined && cash < Number(cashTarget);
   const validPositivePaymentSource =
-    original !== undefined &&
+    (original !== undefined || fundsCurrentObligation) &&
     ability !== undefined &&
     ability.trashesSource &&
     ability.creditCost > 0 &&
@@ -181,16 +186,21 @@ function runnerRunPaymentSupportAssessment(
     cash - Number(cashTarget) < requiredReserve &&
     cash - Number(cashTarget) + ability.gainCredits - ability.creditCost >=
       requiredReserve;
-  const usePaymentSource = preservesActivationCash || fundsBoundRunReserve;
+  const usePaymentSource =
+    (validPositivePaymentSource && fundsCurrentObligation) ||
+    preservesActivationCash ||
+    fundsBoundRunReserve;
   return {
     admissible: usePaymentSource,
     value: usePaymentSource ? ability.gainCredits - ability.creditCost : 0,
     evidenceCodes: [
-      preservesActivationCash
-        ? "runner_run_payment_support_before_activation_cash_is_spent"
-        : fundsBoundRunReserve
-          ? "runner_run_payment_support_funds_bound_unknown_ice_reserve"
-          : "runner_run_payment_support_activation_cash_preserved",
+      validPositivePaymentSource && fundsCurrentObligation
+        ? "runner_run_payment_support_funds_current_obligation"
+        : preservesActivationCash
+          ? "runner_run_payment_support_before_activation_cash_is_spent"
+          : fundsBoundRunReserve
+            ? "runner_run_payment_support_funds_bound_unknown_ice_reserve"
+            : "runner_run_payment_support_activation_cash_preserved",
     ],
   };
 }
@@ -737,6 +747,13 @@ function runnerRunWindowActionAssessment(
   const paymentSupport = runnerRunPaymentSupportAction(input, candidate);
   if (paymentSupport)
     return runnerRunPaymentSupportAssessment(input, paymentSupport, runOrigin);
+  if (runnerRunPaymentContinuationAction(input, candidate))
+    return {
+      admissible: true,
+      value: 0,
+      binding: "current_window",
+      evidenceCodes: ["runner_run_payment_current_continuation"],
+    };
   const programSearch = runnerRunProgramSearchAssessment(
     input,
     candidate,

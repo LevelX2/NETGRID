@@ -1,8 +1,13 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseAiAction } from "../../../packages/ai/src/index";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { input } from "../repair-reactive-group/ai-fixture";
-import { fixture, receiveTag, apply, replay } from "./fixture";
+import { chooseAiAction } from "../index";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { input } from "../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import {
+  fixture,
+  receiveTag,
+  apply,
+  replay,
+} from "../../../../tests/maintenance-window/emergency-mandate/fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 it("uses the native plan-owned prevention choice and successfully resumes the tag source", () => {
   const before = fixture(2, true);

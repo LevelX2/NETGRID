@@ -26,6 +26,7 @@ export function fixture(
   prevention = false,
   rezzed = true,
   preventionId = 678,
+  preventionQuantity = 1,
 ) {
   let state = createGameAfterSetup({
     seed: "identification-please",
@@ -40,7 +41,7 @@ export function fixture(
       ...DEMO_DECKS.demo_runner_001,
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards,
-        { id: preventionId, quantity: 1 },
+        { id: preventionId, quantity: preventionQuantity },
       ],
     },
   });

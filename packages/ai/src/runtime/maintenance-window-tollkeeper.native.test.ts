@@ -1,18 +1,15 @@
 import { afterEach, expect, it } from "vitest";
-import {
-  hashState,
-  validateGameState,
-} from "../../../packages/engine/src/index";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { hashState, validateGameState } from "../../../engine/src/index";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import {
   apply,
   fixture,
   runnerDeck,
   resolveEncounter,
   assertReplay,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/tollkeeper/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 

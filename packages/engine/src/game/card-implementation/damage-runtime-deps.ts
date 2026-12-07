@@ -1,3 +1,4 @@
+import { bindCardEffectEventSource } from "../damage/card-effect-event-source";
 import type {
   DamageType,
   DamageRandomSource,
@@ -128,6 +129,7 @@ export function createDamageCardImplementationRuntimeDeps(
     const event = host.damage.createDamageImminentEvent(state, request);
     event.source = { kind: "card", definitionId: sourceDefinitionId };
     event.controller = sourceController;
+    bindCardEffectEventSource(state, legalAction, sourceDefinitionId, event);
     if (host.damage.openDamageResolutionWindow(state, event, legalAction)) {
       return {
         resolved: false,

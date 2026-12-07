@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -5155,9 +5155,74 @@ zur Tagvermeidung dienende Wegwerfquelle trägt dabei einen Ersatzwert von
 einem Credit; Quellen mit weiteren Fähigkeiten werden nicht auf diesen Wert
 reduziert. Ohne angebotene Zahlung bleibt die verpflichtende Tagalternative.
 Die Choice-Ausführung übernimmt nur diese gebundene Auswahl. Die nativen
-Szenarien in `tests/maintenance-window/identification-please/ai.native.test.ts`
+Szenarien in `packages/ai/src/runtime/maintenance-window-identification-please.native.test.ts`
 belegen Zahlung und Verzicht trotz Guthaben mit anschließend erfolgreicher
 Engine-Vermeidung; sie behaupten keine umfassende Tagstrategie.
+
+### Örtliche Tagzahlung und erster Tag-Erhalt
+
+Der funktionale Compiler erhält `runner_pay_or_take_tags` als `run_tax` mit
+Capability, Creditpreis und unabhängiger Tagmenge. Corp-Defense konsumiert
+diese Mechanik über die vorhandene funktionale Root-Installations-/Rezquote;
+es entsteht kein weiterer Aufbauplan. HQ-Installation und spätere Rez müssen
+finanziert und im konkreten Fort sinnvoll sein. Bereits ausreichende
+Bad-Publicity-Mittel mindern den belegten Zahlungsdruck.
+
+Am aktuellen Toll-Fenster liefert `runnerRunPaymentQuote` die tatsächliche
+Zahlung durch den bestehenden Engine-Runzahlungsowner: normale, gehostete,
+darunter wiederkehrende, Bad-Publicity- und temporäre Runmittel sowie die
+Nachherfakten. Der Run-Owner vergleicht den bleibenden Ressourcenverbrauch mit
+der vollständig gequoteten installierten Vermeidung. Verfallende Mittel
+rechtfertigen kein Opfer einer Schutzkarte. Quelle, unabhängige Beträge,
+StateVersion, Run, Choice und Option sind gebunden; fehlende oder abweichende
+Fakten scheitern sichtbar.
+
+Eine Zahlung mit Unterstützungsfenster hat noch keinen bezahlten Split.
+Der Run-Owner verwendet eine bereits vollständig gequotete Schutzalternative
+oder öffnet den wirklich angebotenen Zahlungszweig. Das erhaltene ursprüngliche
+Choice-Fenster darf die aktuellen Funding-Actions nicht erneut beanspruchen.
+Die bestehende Zahlungsfortsetzung erhält Root, Executor und genau die gewählte
+Option bis zur Wiederaufnahme; sie erfindet keine zukünftige Zahlung. Mehrere
+aktuelle Unterstützungsquellen werden vom vorhandenen Run-Owner bewertet.
+Der Engine-Credittarget belegt die noch offene Verpflichtung auch dann, wenn
+deren ursprüngliche Action vor der Finanzierung noch nicht angeboten wird.
+Eine gleichzeitig angebotene Rückkehr-Action bleibt in derselben Phase
+klassifiziert, wenn zunächst Finanzierung gewählt wird.
+
+Ein temporärer Funding-Executor ersetzt nicht den gespeicherten Owner der
+suspendierten Choice. Die bezahlbare aktuelle Engine-Fortsetzung belegt deren
+Readiness; die fehlende erneute Start-Run-Action ist dafür kein Blocker. Bei
+Wiederaufnahme werden dessen ursprünglicher Executor und Optionsbindung
+wiederhergestellt. Eine nachfolgende Maut darf an den wirklich abgeschlossenen
+Choice-Step und die lückenlose Ereigniskette desselben Runs anschließen.
+
+Vor Runstart reserviert `run-analysis/successful-run-tag-toll.ts` die sichtbaren
+Erfolgsverpflichtungen auf dem gemeinsamen Restpfad-Ledger. Die Engine liefert
+actor-private, an aktuelle Rig und Zug gebundene Erstempfangspakete mit
+Präventionsgrenzen. Bereits im Pfad verbrauchte Schutzquellen oder zusätzliche
+Antworten bleiben eine ausdrückliche Projektionsgrenze. Mehrere Mautquellen,
+Selbsttags und anschließender Schaden dürfen denselben Erstempfang und dieselben
+Mittel nicht mehrfach verwenden. Der normale Funding-Need und die bestehende
+Runzulassung konsumieren diese Nachherfakten; die allgemeine Hand- und
+Economy-Policy wird dadurch nicht übergangen.
+
+Unmittelbare Selbsttag-Actions erhalten zusätzlich die echte Engine-Projektion
+nach ihren Quellkosten und vor neuen Informationen. Der vorhandene Defense-Owner
+verwirft einen in allen gequoteten Antworten tödlichen Kopf. Fehlende aktuelle
+Quotes sind unbekannt, keine Freigabe. Die Scored-Reaktion allein ist keine
+unbedingte Schadenszustellung im nächsten Korp-Zug.
+
+`runtime/maintenance-window-identification-please.native.test.ts` prüft die
+gebundene normale Zahlung, Schutzverzicht trotz Guthaben, reine und gemischte
+verfallende Mittel sowie native Unterstützungsfortsetzungen mit einer oder
+zwei Quellen und aufeinanderfolgenden Mautquellen. Die
+Bad-Publicity-Gegenfälle sind kontrollierte aktuelle Choices, keine Behauptung
+über deren anfängliche Targetwahl.
+`runtime/successful-run-tag-planning.native.test.ts` beginnt für Corp-Aufbau,
+Run-Funding und Selbsttag-Sicherheit vor dem Aktionskopf mit sämtlichen legalen
+Konkurrenten. Replay und StateHash sichern die ausgeführten Fortsetzungen.
+Die zuständige Corp-Punishstrecke steht im
+[Corp-Vertrag](corp-plan-contracts.md#schaden-beim-ersten-tatsächlichen-tag-erhalt).
 
 ## 9. `runner.expose_information`
 
@@ -6739,3 +6804,42 @@ verfolgen verschachtelte Drawchoices bis zur genau einmaligen Fortsetzung,
 mit Replay, StateHash und Sichtbarkeitsgrenzen. Der Brechstangen-Gegenfall
 wechselt nativ zwischen zwei echten ICE und weist die alte Zielaktion ohne
 weitere Zahlung zurück.
+
+### Vorbereitung bedingter Wartungs-Ziehbelohnungen
+
+Bedingte Ziehbelohnungen nach normaler Wartung bleiben im funktionalen Profil
+von allgemeinem `search_support` getrennt. Rollenwörter wie „ziehen“ ersetzen
+keinen verfügbaren Auslöser. Der bestehende Development-Owner bewertet vor
+der Installation eine aktuelle `runnerNormalMaintenanceDrawQuote` und
+übernimmt ihren gebundenen Reparaturkopf anschließend als Development-Step.
+Eine verbrauchte erste Wartung, fehlende oder nicht finanzierbare normale
+Reparatur, fehlende Aktionen, leerer Stack, unfinanzierte sichtbare Ziehsteuer
+oder fehlende Handkapazität begründen keinen Ziehaufbau.
+
+Die Engine projiziert die tatsächliche Installation über den gemeinsamen
+Action-Übergang. Auf deren Zustand erzeugt und bezahlt der normale Wartungsowner
+die verfügbaren Reparaturen. Die dabei wirklich registrierten Belohnungen
+liefern Quelle und Betrag; derselbe Ziehproduzent wie bei der Ausführung
+ermittelt Bruttozahl, Pflichtdisposition, Handzuwachs und sichtbare Steuern.
+Reparaturpreis und verbleibende normale Credits sind getrennt, damit
+gebundene Wartungsmittel nicht zu frei verfügbaren Mitteln werden. Die
+Quote bindet aktuelle Action, Version, Ziel und bekannte Belohnungsquelle.
+Unterbrochene Installation bleibt ausdrücklich unbekannt.
+
+Die Zählgrenze ist eine freiwillige Belohnung nach normaler Reparatur unter
+der ausdrücklichen Annahme, andere freiwillige Belohnungen abzulehnen. Sie
+verspricht weder eine kumulative Mehrkopienlinie noch künftige Karten oder
+Action-IDs. Ein bestehender redundanter Aufbau wird dadurch nicht automatisch
+aufgewertet. Nach der realen Reparatur bewertet der bestehende Choice-Owner
+jede tatsächlich angebotene Belohnung erneut. Aktuell ausführbare unabhängige
+Kartenfunktionen behalten ihre eigenen Bewertungen.
+
+`normal-maintenance-preparation.native.test.ts` beginnt in der Hand, führt
+Installation, Reparatur und Ziehwahl über echte Plan-/Step-/Routenbindungen
+aus und prüft den ursprünglichen Gegenfall ohne Wartungsverbraucher im
+bekannten Deck. Weitere Fälle decken Erstverbrauch, Budget, Aktionsrest,
+Stack, Steuer, Handkapazität, Ziehersatz, Sichtbarkeit und Quoteabweichungen
+ab. `normal-maintenance-draw.native.test.ts` sichert die getrennten aktuellen
+Wahlen mehrerer aktiver Kopien; die Engine-Quoteregression variiert Beträge
+1, 3 und 5 bis zum tatsächlichen Draw. Beide nativen AI-Dateien gehören zum
+regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.

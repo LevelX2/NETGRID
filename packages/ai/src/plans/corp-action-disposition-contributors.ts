@@ -1247,6 +1247,15 @@ function contributeCorpActionDispositionForCandidate(
       !facts.candidateIsVisibleCorpAgendaInstall(input, candidate));
   if (
     conditionalPunishAction &&
+    (!(
+      candidate.actionType === "activated_card_ability" ||
+      candidate.actionType === "trigger_ability"
+    ) ||
+      candidate.functionalEffects?.some((effect) =>
+        ["damage", "trace", "tag_source", "tag_punish_payoff"].includes(
+          effect.kind,
+        ),
+      ) === true) &&
     candidate.sourceDefinitionId &&
     facts.corpDefinitionSupportsPunishPlan(candidate.sourceDefinitionId) &&
     !domain.ambushes.some((signal) =>
@@ -1435,6 +1444,12 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
         "Bind the draw disposition to its actual current LegalAction.",
     });
   const transition = corpZoneTransitionProjectionStatus(candidate, action);
+  if (transition.status === "unknown")
+    return {
+      ownerModuleId: drawOwner,
+      evidenceCode: transition.evidenceCode,
+      unknown: true,
+    };
   if (transition.status === "malformed")
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: input.side,

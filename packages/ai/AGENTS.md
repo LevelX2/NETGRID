@@ -54,6 +54,39 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Preisableitung und Payload übernehmen die gebundene Invocation ohne
   erneute Fachentscheidung.
 
+- Bei gemischten Karten die aktuelle kanonische Fähigkeit und ihren Auslöser
+  bewerten. Kartenweite Damage-/Tag-/Ambush-Rollen sind kein Auftrag für eine
+  unabhängige Aktivierung. Installationskontext bleibt vom ausführbaren
+  Fähigkeitenkopf getrennt.
+- Bedingte Erträge benötigen vor einer Setup-Ausgabe einen gebundenen,
+  finanzierten Auslöser bis zum abschließenden Installationsfit. Erstverbrauch,
+  Quellenverlust, Handkapazität, Ersatz und Folgesteuern nicht erst im späteren
+  Choice-Resolver prüfen. Neue Aufrufer teilen die vorhandenen Enginequotes
+  und Fachowner; native Regressionen beginnen in der Hand und erhalten legale
+  Konkurrenzaktionen. Ein Quote-Unknown wird nicht durch nominelle Draw-Zahlen
+  oder eine allgemeine Ziehrolle ersetzt.
+
+- Reaktionen auf den ersten tatsächlichen Empfang sind bedingte Payoffs,
+  keine unbedingten Schadensquellen. Empfangsreceipt, Quelle im Punktebereich,
+  vermiedene Tags und normale Schadensprävention getrennt halten. Quote und
+  Runvorbereitung verwenden dieselben Engine-Pakete und denselben Verbrauch;
+  der native Nachweis beginnt vor dem gewählten Tag-/Run-/Selbsttag-Kopf.
+- Optionale Zahlungen vergleichen tatsächlichen dauerhaften Verbrauch mit
+  der Alternative, einschließlich gehosteter, wiederkehrender und verfallender
+  Mittel. Eine angebotene Zahloption allein belegt keinen bezahlten Split.
+  Während einer verschachtelten Zahlung bleibt die ursprüngliche Choice
+  sichtbar, die aktuellen Funding-Actions haben aber Vorrang. Root, Executor
+  und gewählte Option bis zur echten Wiederaufnahme erhalten und nativ prüfen,
+  einschließlich mehrerer Finanzierungsquellen und anschließender weiterer
+  Verpflichtungen. Eine noch unbezahlbare Originalaktion darf fehlen; ihren
+  Bedarf belegt der aktuelle Engine-Credittarget. Alle gleichzeitig angebotenen
+  Finanzierungs- und Rückkehr-Actions brauchen die gemeinsame Phasenzulassung.
+- Kartenregressionen liegen in den regulär entdeckten Paketpfaden; bloße
+  manuelle Root-Testaufrufe sichern keine Workspace-Regression. Tests prüfen
+  fachliche Owner, Wirkung und Zeitpunkt statt zufälliger exakter Aktionsfolgen.
+  Eine eingeschränkte Startaktion oder manuell ausgelöste Wirkung ist als
+  kontrollierte Fortsetzung zu kennzeichnen und belegt keine freie Planwahl.
+
 ## Daten- und Engine-Grenzen
 
 - Ein entdeckter Plan oder `ai_supported`-Hint belegt keine ausführbare Linie. Neue Zusatzpreise müssen den tatsächlichen Plan-Kopf durch Kostenprüfung und Zugrestsuche bis zur nativen Ausführung tragen. Quellenabschaltung und daraus folgende Kapazitätsverluste werden dabei aus aktuellen Engine-Fakten übernommen. Bedingte Engine-Stärken werden weder lokal addiert noch begrenzt. Optionale Ressourcenentscheidungen einschließlich Verzicht sind bewertete Steps des Fachowners; Ausführungsbinder reichen deren unveränderte Auswahl und tatsächliche Kosten weiter.

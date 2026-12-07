@@ -1,5 +1,33 @@
 # Geprüfte lokale NETGRID-Bereinigung
 
+## Codex-Ablehnung vor dem Prozessstart
+
+`CreateProcess ... Rejected(... blocked by policy)` bezeichnet eine
+Befehlsablehnung vor der Ausführung. Daraus folgt keine Diagnose einer
+Windows-Dateisperre, fehlender Dateirechte oder einer Defender-Blockierung.
+
+Codex stuft unter Windows `Remove-Item` und seine Löschaliase mit `-Force`
+als gefährliche Befehle ein; `-Recurse` ist dafür nicht erforderlich. Der
+[Windows-Checker und seine Gegenfälle](https://github.com/openai/codex/blob/cf8dc497b7ccf4fa6c78287ec471bebd935e51e6/codex-rs/shell-command/src/command_safety/windows_dangerous_commands.rs#L291)
+belegen auch die unterschiedliche Behandlung ohne `-Force`.
+Bei `approval_policy = "never"` wird aus diesem Prüfbedarf eine Ablehnung
+statt einer Rückfrage. Diese Prüfung liegt vor der gewöhnlichen
+Sandboxfreigabe; Vollzugriff hebt sie nicht auf. Den Ablauf führt die
+[Befehlsentscheidung](https://github.com/openai/codex/blob/cf8dc497b7ccf4fa6c78287ec471bebd935e51e6/codex-rs/core/src/exec_policy.rs#L891).
+
+Diese Meldung allein belegt kein modellgestütztes Auto-review. Das
+[dokumentierte Auto-review](https://learn.chatgpt.com/docs/sandboxing/auto-review)
+benötigt interaktive Freigaben und den entsprechenden Reviewer. Bei der
+Diagnose effektive Chatberechtigungen, Befehlsregeln und den konkreten
+Aufruf prüfen; eine zusätzliche Nutzerfreigabe im Chat verändert nicht
+automatisch die technische Freigabepolicy.
+
+`-Force` bei normalen Aufräumaufrufen nur verwenden, wenn es konkret nötig
+und freigegeben ist. Ein weniger eingreifender Aufruf ohne `-Force` erhält
+die normalen Dateischutzprüfungen. Auch dann bleiben Eigentümer-, Pfad-,
+Link-, Prozess- und Verwendungsprüfung erforderlich. Weiter blockierte
+Pfade mit der tatsächlich beobachteten Ursache in die Löschliste übernehmen.
+
 ## Wiederverwendbare Bestandsaufnahme
 
 `scripts/cleanup-netgrid-workspace.ps1` erfasst den Hauptcheckout, alle aktuell

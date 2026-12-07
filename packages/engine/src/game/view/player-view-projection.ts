@@ -9,6 +9,7 @@ import { accessProgressForBreach } from "../access/access-progress";
 // ARCH-5R extracts only the read-only PlayerView projection.
 // This module creates no LegalActions, executes no actions, and mutates no
 // GameState. The host passes LegalActions in from the game legal-actions facade.
+import { visibleRunnerTagReceiptDamageQuote } from "./runner-tag-receipt-quote";
 import {
   type GameState,
   type LegalAction,
@@ -624,10 +625,15 @@ export function buildPlayerViewProjection(
       }
     : undefined;
 
+  const tagReceiptDamage =
+    side === "runner" ? visibleRunnerTagReceiptDamageQuote(state) : undefined;
   const view: PlayerView = {
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
     side,
+    ...(tagReceiptDamage
+      ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
+      : {}),
     runnerNextTurnCreditClicks: Math.max(
       0,
       Math.floor(state.runnerActionsPerTurnOverride ?? 4) -

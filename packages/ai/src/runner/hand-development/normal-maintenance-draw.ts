@@ -2,6 +2,7 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import { currentNormalMaintenanceDrawPreparation } from "../../actions/runner-normal-maintenance-draw-facts";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -67,7 +68,7 @@ export function normalMaintenanceDrawDevelopments(
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerDevelopmentSignal[] {
   const f = facts(input);
-  if (!f) return [];
+  if (!f) return normalMaintenanceRepairDevelopments(input, candidates);
   if (
     !candidates.some(
       (c) =>
@@ -108,6 +109,40 @@ export function normalMaintenanceDrawDevelopments(
       },
     },
   ];
+}
+
+/** Restore a current maintenance consumer for its first-completion reward.
+ * This is a Development head, followed by observation and the existing choice
+ * owner; neither installation nor this repair commits a future action ID. */
+function normalMaintenanceRepairDevelopments(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+): RunnerDevelopmentSignal[] {
+  return input.legalActions.flatMap((action) => {
+    if (action.type !== "repair_card") return [];
+    const option = currentNormalMaintenanceDrawPreparation(input, action);
+    const candidate = candidates.find((c) => c.actionId === action.actionId);
+    if (!option || !candidate) return [];
+    return [
+      {
+        developmentId: `normal-maintenance-reward-repair:${action.source}`,
+        targetKind: "capability" as const,
+        definitionId: option.rewardSourceDefinitionId,
+        phase: "execute" as const,
+        purposeCode: "normal_maintenance_funded_draw_repair",
+        assignedDomainPlanIds: [],
+        duplicateAlreadyInstalled: false,
+        affordableOrSupportable: true,
+        semanticActionTypes: [candidate.semanticActionType],
+        actionIds: [action.actionId],
+        priorityClass: "P4" as const,
+        value:
+          option.draw.projectedNetHandDelta * 100 -
+          option.repairCost.credits * 10,
+        evidenceCode: "normal_maintenance_draw_current_funded_repair",
+      },
+    ];
+  });
 }
 
 export function selectedNormalMaintenanceDraw(

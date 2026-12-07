@@ -620,6 +620,34 @@ function deriveGenericTypedHintOverlay(
   };
   const engine = entry.planning.engine;
   for (const followup of engine.successfulRunFollowups ?? []) {
+    if (followup.kind === "runner_pay_or_take_tags") {
+      if (
+        !Number.isSafeInteger(followup.creditCost) ||
+        followup.creditCost < 0 ||
+        !Number.isSafeInteger(followup.tags) ||
+        followup.tags <= 0
+      )
+        throw Error("card_spec_run_tag_toll_amount_invalid");
+      overlay.effects.push({
+        kind: "run_tax",
+        scope: "fort",
+        timing: "after_successful_run",
+        target: "run.pay_or_take_tags",
+        resource: "credits",
+        amount: followup.creditCost,
+        repeatable: true,
+        payOrTakeTags: {
+          capabilityId: canonicalCapabilityId(
+            entry.facts.id,
+            followup.capabilityKey,
+          ),
+          creditCost: followup.creditCost,
+          tags: followup.tags,
+        },
+      });
+      overlay.functionSignals.push("run.pay_or_take_tags", "tax.runner_credit");
+      continue;
+    }
     if (followup.kind !== "corp_root_to_hq") continue;
     const creditCost = followup.costs.find((c) => c.kind === "credit");
     if (!creditCost) throw Error("card_spec_root_to_hq_credit_cost_missing");
@@ -1935,7 +1963,7 @@ function deriveGenericTypedHintOverlay(
     }
   }
 
-  appendScoredAgendaProjection(overlay, engine);
+  appendScoredAgendaProjection(overlay, entry);
   return overlay;
 }
 
@@ -3497,10 +3525,32 @@ function hasScoredRunEndCounterConsumer(
 
 function appendScoredAgendaProjection(
   overlay: GenericTypedHintOverlay,
-  engine: PlanningEntry["planning"]["engine"],
+  entry: PlanningEntry,
 ): void {
+  const engine = entry.planning.engine;
   const scored = engine.scoredAgenda;
   if (scored === undefined) return;
+  if (scored.kind === "first_runner_tag_each_turn_damage") {
+    if (!Number.isSafeInteger(scored.amount) || scored.amount <= 0)
+      throw Error("card_spec_tag_receipt_damage_amount_invalid");
+    overlay.effects.push({
+      kind: "tag_punish_payoff",
+      scope: "runner",
+      timing: "persistent",
+      resource: "damage",
+      target: "tag.first_receipt_each_turn_damage",
+      amount: scored.amount,
+      repeatable: true,
+      firstTagReceiptDamage: {
+        capabilityId: canonicalCapabilityId(
+          entry.facts.id,
+          scored.capabilityKey,
+        ),
+        damageType: scored.damageType,
+      },
+    });
+    overlay.functionSignals.push("tag.first_receipt_each_turn_damage");
+  }
   if (scored.kind === "add_counters_on_score") {
     overlay.functionSignals.push("score.action_counter_bank");
     if (hasScoredRunEndCounterConsumer(engine))

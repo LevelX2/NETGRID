@@ -567,6 +567,9 @@ describe("corp action disposition contributors", () => {
       semanticActionType: "card_ability.activate",
       sourceKind: "card",
       sourceDefinitionId: syntheticCardDefinitionId("trace-tag-source"),
+      functionalEffects: [
+        { kind: "tag_source", scope: "runner", timing: "action", amount: 1 },
+      ],
     } as unknown as ActionSemanticCandidate;
     const facts = {
       ...contributorFacts(),

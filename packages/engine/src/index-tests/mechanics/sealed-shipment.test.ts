@@ -120,6 +120,14 @@ describe("Sealed Shipment", () => {
     const initial = structuredClone(state);
     let final = applyChoice(access(state), "corp", "pay");
     expect(final.pendingAccessEffectDamageContinuation).toBeDefined();
+    expect(
+      final.imminentEvent?.payload.eventModificationCauseDefinitionId,
+    ).toBe(CARD);
+    for (const side of ["corp", "runner"] as const)
+      expect(
+        getPlayerView(final, side).publicEvents.at(-1)?.publicPayload
+          .eventModificationCauseDefinitionId,
+      ).toBe(CARD);
     expect(final.corp.credits).toBe(0);
     const prevention = getPlayerView(
       final,

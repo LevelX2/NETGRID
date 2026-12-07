@@ -287,6 +287,7 @@ export type KnownRezzedIcePathAssessment = {
   /** Exact breaks already paid by this path; never charge their damage again. */
   paidSubroutineBreaks?: Array<{ iceInstanceId: string; subroutineId: string }>;
   visibleBreakCost?: number;
+  successfulRunTollCredits?: number;
   futureClicksLost?: number;
   visibleIceRunHazards?: VisibleIceRunHazard[];
   visibleIceHazardPenalty?: number;

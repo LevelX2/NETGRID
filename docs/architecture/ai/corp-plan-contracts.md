@@ -1,7 +1,7 @@
 # Corp-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -4670,6 +4670,38 @@ Der Punish-Owner gibt die Punkte nur aus, wenn der bestätigte
 Mindestschaden den aktuellen Handpuffer übersteigt. Verdeckte installierte
 Runner-Ressourcen halten den Antwortausgang offen.
 
+### Schaden beim ersten tatsächlichen Tag-Erhalt
+
+Der Compiler projiziert `first_runner_tag_each_turn_damage` als typisierten
+`tag_punish_payoff` mit Capability, unabhängigem Schadenswert und Schadensart.
+Der bestehende Punish-Owner erkennt die Reaktion nur im tatsächlichen eigenen
+Punktebereich. Sie ist weder eine ausführbare Damage-Action noch ein Beleg,
+dass bereits vorhandene Tags den Auslöser verbraucht haben.
+
+Die Engine-Punishquote verwendet den echten Tag-/Trace-Präfix nach dessen
+Quellkosten. Sie hält die normal gebundene Schadensfolge vor Zufallsabwürfen
+an und quotiert die einzelnen Pakete mit demselben Präventionsverbrauch wie
+die Ausführung. Ein verbrauchter Erstempfang, vollständige Tagvermeidung,
+mehrere gewertete Quellen und Damage-Prävention bleiben getrennte Fakten.
+Späterer Schaden derselben Route kann eine zuvor verbrauchte Schutzquelle
+nicht erneut nutzen. Neue Information, nicht modellierte Antworten und
+erschöpfte Projektionsbudgets bleiben ausdrücklich unvollständig.
+
+`runtime/first-tag-receipt-damage.native.test.ts` beginnt vor der tatsächlich
+gewählten Tagoperation mit allen legalen Konkurrenten und dem produktiven
+`quoteCorpPunishRoute`-Provider. Eine beziehungsweise zwei gewertete Quellen
+führen über `corp.execute_punish_sequence` zum nativen Flatline-Ergebnis mit
+Replay/StateHash. Ohne Quelle oder nach verbrauchtem Erstempfang entsteht
+kein terminaler Damage-Beleg. Zusätzliche Tags dürfen unabhängig davon einen
+anderen belegten Punishnutzen haben; ein Aufruf ohne den produktiven
+Quote-Provider ist kein Nachweis für dessen reguläre Entscheidungsstrecke.
+
+Die Engine-Regression `game/view/first-tag-receipt-quotes.test.ts` schützt
+Trace-Gegenwehr, einmaligen Präventionsverbrauch, unveränderten Ausgangsstate
+sowie Unabhängigkeit von verdeckten Gripidentitäten und dem Abwurfseed.
+Runner-Selbsttag und die kombinierte Runfolge führen der
+[Runner-Vertrag](runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
+
 ### Freiwilliger Tag-Trace nach einer Auszahlung
 
 Das Enginefenster `card_effect.optional_trace` gehört zum bestehenden
@@ -5847,3 +5879,43 @@ Die Trash-Fixture von `cycles-for-lease/engine.test.ts` entfernt ihre Quelle
 über `removeFromAllZones` und erhält damit keinen verwaisten
 Installationsreceipt. Der echte nächste Zugabschluss zahlt der entfernten
 Quelle nichts aus und bleibt mit Replay/StateHash gültig.
+
+### Aufrufzuordnung gemischter Zugriffs- und Ziehfähigkeiten
+
+Dispositionen aktivierter Fähigkeiten verwenden die auf den aktuellen
+kanonischen Aufruf gebundenen Effekte. Zugriffsschaden derselben Karte ist
+Kartenzusammenhang und macht eine unabhängige Ziehaktivierung nicht zu einer
+Punish-Route. Installations- und Rezvorbereitung dürfen weiterhin das gesamte
+Funktionsprofil berücksichtigen; eine aktivierte Damage-/Tag-/Trace-Fähigkeit
+behält ihren Punish-Auftrag und ihre Quoteanforderungen.
+
+Reine aktivierte Korp-Ziehaufrufe mit Aktions-, Credit-, Quellenverbrauchs-
+oder Wartungskosten verwenden den bestehenden aktivierten Kostenowner auf
+einer isolierten Kopie. Ein injizierter Engine-Port verbindet das Ergebnis
+mit dem gemeinsamen Zieh-/Zonenproduzenten. Die `corpActivatedDrawQuote`
+bindet aktuelle Fähigkeit, Action, Version, tatsächliche Zahlung,
+Quellenverbrauch und Handgrenze nach Kosten. Die gemeinsame Zonenquote
+unterscheidet eine aus HQ verbrauchte Operation von einer installierten
+Quelle; sie enthält Ziehersatz, Bruttobedarf, Nettoverbrauch und den
+unabhängigen Bruttobedarf des nächsten Pflichtziehens einschließlich Viren.
+Eine offene Kostenreaktion ist ausdrücklich unbekannt und darf auch in der
+gemeinsamen Zulassung nicht durch nominelle Draw-Zahlen ersetzt werden.
+
+`corp.hand_and_agenda_management` verwendet diese Fakten im vorhandenen
+Hand-/Archives-Bewertungsweg. Aktuelles dünnes HQ, positiver passender
+Handzuwachs, vollständige Kosten und Pflichtziehreserve entscheiden über den
+aktuellen Kopf. Quellenverbrauch benötigt einen Mehrertrag gegenüber der
+normalen Ziehaktion und behält einen Erhaltungsverlust im Vergleich. Bereits
+für eine bezahlbare Ambush-Linie gebundene Quellen werden nicht für freiwilligen
+Nachschub verbraucht. Neue private Informationen und Ersatzwahlen bleiben
+Beobachtungsgrenzen; der bestehende Handowner übernimmt ihre tatsächliche Wahl.
+
+`runtime/sealed-shipment.native.test.ts` sichert Zugriff und unabhängige
+Ziehaktivierung derselben Karte. Sie prüft außerdem bestehende reine
+Ziehaufrufer mit zwei Karten und null/einem Credit, Erhalt oder Trash der
+Quelle, ausreichenden und zu kleinen Stapel, Handkapazität, Ambush-Bindung,
+Ziehersatz und Pflichtbruttoreserve. Der nativ ausgewählte Handkopf reicht
+über die echte Ersatzwahl bis zum Ergebnis und Replay/StateHash. Private
+Quotes werden positiv durch den DTO-Leser übernommen und aus nummerierten
+Matchangeboten entfernt. Der allgemeine Dispositionstest hält eine echte
+Tag-Fähigkeit weiterhin im Punish-Owner.

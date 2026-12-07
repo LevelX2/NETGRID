@@ -1,13 +1,13 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseCorpAction } from "../../../packages/ai/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { chooseCorpAction } from "../index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import {
   getLegalActions,
   getPlayerView,
   hashState,
-} from "../../../packages/engine/src/index";
-import { scoreRunnerAgendaForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+} from "../../../engine/src/index";
+import { scoreRunnerAgendaForTest } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   apply,
   corpDeck,
@@ -16,7 +16,7 @@ import {
   runnerMain,
   start,
   visible,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/positional-ice/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 

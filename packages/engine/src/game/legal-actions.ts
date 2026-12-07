@@ -1,4 +1,6 @@
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
+import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
+import { visibleRunnerNormalMaintenanceDrawQuote } from "./view/runner-normal-maintenance-draw-quote";
 import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
 import { projectLegalActionForQuote } from "./action-quote-projection";
 import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
@@ -485,6 +487,19 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const tagQuote = visibleRunnerTagActionQuote(
+      host.state,
+      action,
+      getLegalActions,
+    );
+    if (tagQuote) action.runnerTagActionQuote = tagQuote;
+    const maintenanceDraw = visibleRunnerNormalMaintenanceDrawQuote(
+      host.state,
+      action,
+      () => projectLegalActionForQuote(host.state, action),
+    );
+    if (maintenanceDraw)
+      action.runnerNormalMaintenanceDrawQuote = maintenanceDraw;
     const operationDraw = quoteCorpDrawOperationZoneTransition(
       host.state,
       action,

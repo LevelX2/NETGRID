@@ -15,10 +15,17 @@ import { validPostPassCounterPreparation } from "./actions/post-pass-counter-pre
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
 import { sanitizeRunnerTraceSupportQuote } from "./actions/runner-trace-support-quote";
 import { sanitizeRunnerPreventionOptionQuote } from "./actions/runner-prevention-option-quote";
+import { sanitizeRunnerRunPaymentQuote } from "./actions/runner-run-payment-quote";
+import {
+  sanitizeRunnerTagReceiptDamageQuote,
+  sanitizeRunnerTagActionQuote,
+} from "./actions/runner-tag-receipt-quote";
 import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-exposure-facts";
 import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
 import { validateRunnerActivatedDrawQuote } from "./actions/runner-activated-draw-facts";
+import { validateCorpActivatedDrawQuote } from "./actions/corp-activated-draw-facts";
+import { validateRunnerNormalMaintenanceDrawQuote } from "./actions/runner-normal-maintenance-draw-facts";
 import {
   RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
   corpInstalledCardCostQuote,
@@ -935,13 +942,13 @@ export function buildAiDecisionInputDto(
   const sanitizedPublicEvents = cached
     ? cached.events.slice()
     : params.playerView.publicEvents.map(sanitizePublicGameEvent);
-  const corpRestrictedCreditRouteQuotes =
-    params.corpRestrictedCreditRouteQuotes?.length
-      ? sanitizeCorpRestrictedCreditRouteQuotes(
-          params,
-          params.corpRestrictedCreditRouteQuotes,
-        )
-      : undefined;
+  const corpRestrictedCreditRouteQuotes = params.corpRestrictedCreditRouteQuotes
+    ?.length
+    ? sanitizeCorpRestrictedCreditRouteQuotes(
+        params,
+        params.corpRestrictedCreditRouteQuotes,
+      )
+    : undefined;
   const playerView = sanitizePlayerView(
     params.playerView,
     sanitizedPublicEvents,
@@ -1013,6 +1020,7 @@ function sanitizePlayerView(
   publicEvents: PublicGameEvent[],
   startReactionQuote?: VisibleTraceStartReactionQuote,
 ): PlayerView {
+  const tagReceiptDamage = sanitizeRunnerTagReceiptDamageQuote(view);
   const conditionalRig =
     view.side === "runner" ? view.own.rig : view.opponent.rig;
   for (const ice of [
@@ -1226,6 +1234,10 @@ function sanitizePlayerView(
   return {
     side: view.side,
     stateVersion: view.stateVersion,
+    ...(tagReceiptDamage
+      ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
+      : {}),
+
     rulesFormatId: view.rulesFormatId,
     rulesFormatRevision: view.rulesFormatRevision,
     ...(postPassPreparations
@@ -3978,6 +3990,30 @@ function sanitizeVisibleChoiceRequest(
           );
           return q ? { runnerPreventionQuote: q } : {};
         })(),
+        ...(() => {
+          const q = sanitizeRunnerRunPaymentQuote(
+            option.runnerRunPaymentQuote,
+            {
+              side: playerViewSide,
+              stateVersion: playerViewStateVersion,
+              choiceId: choice.choiceId,
+              optionId: option.id,
+            },
+          );
+          return q
+            ? {
+                runnerRunPaymentQuote: q.complete
+                  ? {
+                      ...q,
+                      after: sanitizeRunnerRunContinuationBoard(
+                        q.after,
+                        q.stateVersion,
+                      ),
+                    }
+                  : q,
+              }
+            : {};
+        })(),
         ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
         ...(option.publicLabel !== undefined
@@ -4464,6 +4500,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const activatedDraw = validateRunnerActivatedDrawQuote(action);
+  const corpActivatedDraw = validateCorpActivatedDrawQuote(action);
+  const maintenanceDraw = validateRunnerNormalMaintenanceDrawQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -4503,6 +4541,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
             : runActionQuote,
         }
       : {}),
+    ...(() => {
+      const q = sanitizeRunnerTagActionQuote(action);
+      return q ? { runnerTagActionQuote: q } : {};
+    })(),
     ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
     ...(preEncounterInstall
       ? {
@@ -4572,6 +4614,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
         }
       : {}),
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
+    ...(corpActivatedDraw ? { corpActivatedDrawQuote: corpActivatedDraw } : {}),
+    ...(maintenanceDraw
+      ? { runnerNormalMaintenanceDrawQuote: maintenanceDraw }
+      : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }

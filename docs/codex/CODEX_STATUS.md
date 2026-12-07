@@ -1029,14 +1029,43 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  624, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640, 642,
-  649, 650, 656, 657, 658, 660, 661, 663, 664, 666, 667, 668, 669, 670, 671,
-  672, 675, 676, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689,
-  693, 695, 696, 698, 699, 700, 702, 703, 705, 706, 707, 708, 710, 711, 712,
-  713, 714, 716, 717, 718, 719, 720, 721, 722 und 1218
-  erfasst. Das sind 70
-  unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
-  jeweiligen aktuellen Planverträge.
+  624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640,
+  641, 642, 649, 650, 653, 655, 656, 657, 658, 660, 661, 662, 663, 664, 666,
+  667, 668, 669, 670, 671, 672, 675, 676, 678, 679, 680, 681, 682, 683, 684,
+  685, 686, 687, 688, 689, 693, 694, 695, 696, 698, 699, 700, 702, 703, 704,
+  705, 706, 707, 708, 710, 711, 712, 713, 714, 716, 717, 718, 719, 720, 721,
+  722, 723, 724, 725 und 1218
+  erfasst. Das sind 80
+  unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus;
+  die jeweiligen aktuellen Planverträge führen die gültigen Mechanikverträge.
+  Die Ziehung vom 07.12.2026 auf Worktree-Stand `be83810a2` ergab in dieser
+  Reihenfolge Bitte ausweisen 725, Ein paar gute Kunden 625, Der Zöllner 704,
+  Schichtwall 655 und Notfallvollmacht 724. Aus den zuvor 32 ungeprüften
+  IDs wurde die sortierte Population mit Xorshift64*, unverzerrter
+  Bereichsziehung und Fisher-Yates gemischt; Seed `17947209303981567466`,
+  erste fünf Einträge. Von 107 registrierten Setkarten bleiben 27 ungeprüft.
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
+  625 verwendet Lifecycle-Creditgewinn und gemeinsame Eindeutigkeit,
+  704 unabhängige gedruckte Verlust-/Runende-Effekte und 655 den gemeinsamen
+  positionsabhängigen Stärkemodifikator einschließlich Engine-Fortquotes.
+  Für diese drei ergibt sich im geprüften Umfang kein neuer Funktionsfehler.
+  Die Korrekturen für 724/725 ergänzen die typisierten funktionalen Hints und
+  die bestehenden Punish-, Defense-, Funding- und Run-Owner. Die Engine quotiert
+  Erstempfangsschaden vor Zufallsabwürfen und den tatsächlichen Verbrauch der
+  aktuellen Runzahlung. Native Regressionen sichern den gewählten Corp-Sieg,
+  Runner-Selbsttag-Sicherheit, vorbereitete Mautkosten und verschachtelte
+  Zahlungsunterstützung mit mehreren Quellen und anschließender erneuter Maut.
+  Die aktuellen Grenzen führen der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#schaden-beim-ersten-tatsächlichen-tag-erhalt)
+  und der
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
+  Die vier veralteten Testannahmen sind bereinigt: 625 prüft den wirklichen
+  Development-Installationskopf, Zahlung, Einzigartigkeit und Einkommen erst am
+  nächsten Runner-Zugbeginn; Positions-ICE-Tests rezzen die automatisch gerezzte
+  Region nicht erneut. Die betroffenen nativen Kartenfälle liegen jetzt unter
+  `packages/ai/src/runtime/` und `packages/engine/src/index-tests/mechanics/`,
+  der Positionskartenvertrag unter `tests/specs/`. Sie werden damit regulär
+  entdeckt. Gemeinsame Root-Fixtures bleiben für Web- und Pakettests erhalten.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
   eine bedingte Development-Bewertung vor der Installation. Der nächste
   Großauftrag teilt die Engine-Ertragsableitung mit dem vorgelagerten
@@ -1136,7 +1165,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Nachschub für die Nachtschicht 628, Du warst nie hier 678, Nachtschwalbe 660
   und Auf Abruf 656. Die Auswahl stammt aus 46 zuvor ungeprüften Karten bei
   106 registrierten Wartungsfenster-Karten (Seed `583581879780859079`,
-  Xorshift64* mit Rejection Sampling und Fisher-Yates). Alle fünf verwenden
+  Xorshift64\* mit Rejection Sampling und Fisher-Yates). Alle fünf verwenden
   deklarative CardSpecs und gemeinsame Engine-Mechaniken. Bei Nachtschwalbe
   und Auf Abruf ergibt sich in den geprüften Breaker-/Wartungs- beziehungsweise
   Wertungs-/Rez-Zahlungspfaden kein neuer funktionaler Befund.
@@ -1204,12 +1233,65 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   `18988ef3e`; die inzwischen gebündelte Vorarbeit bleibt eigenständig.
   Der aktualisierte Integrationsstand besteht 54 gemeinsame native
   Regressionen sowie die Engine-/AI-Struktur- und Paketgrenzprüfungen.
-  Shared-, Cards- und Engine-Typecheck bestehen. Der AI-Typecheck meldet
-  unabhängig von diesen Änderungen drei Fehler im unveränderten
-  `corp/score/score-campaign-identity.replay.test.ts` (Zeilen 26, 35 und 71);
-  seine Fixture verwendet den zu schmalen Eingabetyp und ungeprüfte optionale
-  Kampagnenfelder. Der gemeinsame Patch erzeugt keine weiteren Typfehler.
-  Insgesamt sind jetzt 70 von 107 Karten geprüft, 37 bleiben ungeprüft.
+  Shared-, Cards- und Engine-Typecheck bestehen. Die im anschließenden
+  AI-Typecheck erkannten drei Typfehler der Score-Kampagnen-Replayfixture
+  sind im aktuellen Korrekturworktree durch den vollständigen Eingabetyp und
+  geprüfte Kampagnenzugriffe behoben; ihre nativen Replayfälle bestehen.
+  Die freigegebenen Atlas-/Rechenzeit-Korrekturen und die getrennten Pakete
+  zur Verhinderungs-/Ziehlogik sowie zur lokalen Bereinigung sind nach `main`
+  integriert (`f4433bd3f`). Die neue Stichprobe wird im separaten Branch
+  `codex/card-generics-audit-round16-20261206` geprüft.
+  Die am 06.12.2026 gezogene und am 07.12.2026 abgeschlossene Fünferprüfung
+  umfasst Nachbild 662,
+  Vesper H-4 641, Versiegelte Lieferung 723, Modulwechsel 653 und Wieder am
+  Netz 694. Die Ziehung verwendet die nach ID sortierten 37 verbleibenden
+  Karten bei 107 registrierten Setkarten, Seed `15593564760383864971`,
+  Xorshift64\* mit Rejection Sampling und Fisher-Yates. Die früheren 70 IDs
+  waren ausgeschlossen; es wurde nicht nach fachlichem Ergebnis nachgezogen.
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
+  Nachbild teilt Quellenentfernung und die exakt gebundene offene Heap-Suche
+  mit der bestehenden Coverage-/Development-Planung. Kontrollen mit freier
+  und voller MU erreichen nach tatsächlicher Quellenentfernung die normale
+  Breakerinstallation und den Zugriff samt Agenda-Stehlen. Vesper H-4 erhält
+  seine vier zusätzlichen Handplätze genau einmal über den allgemeinen
+  Modifier und wird nativ als Defense-Unterstützung installiert. Modulwechsel
+  teilt Austausch, normale Installationskosten und die Coverage-Planbindung
+  mit Kestrel; seine dokumentierten strategischen Projektionsgrenzen bleiben
+  ausdrücklich bestehen. In diesen geprüften Pfaden ergibt sich kein neuer
+  funktionaler Befund.
+  Die Korrekturen bleiben im Worktree
+  `codex/card-generics-audit-round16-20261206` bis zur Integrationsfreigabe.
+  Wieder am Netz verwendet einen an tatsächliche Installation, normalen
+  Wartungsabschluss, Kosten und aktuelle Handkapazität gebundenen Aufbau.
+  Ohne finanzierten Verbraucher beziehungsweise bei verbrauchtem Ersttrigger
+  entsteht kein allgemeiner Ziehmotor. Den
+  [Wartungs-Aufbauvertrag](../architecture/ai/runner-plan-contracts.md#vorbereitung-bedingter-wartungs-ziehbelohnungen)
+  führt der Runner-Planvertrag. Versiegelte Lieferung trennt Zugriff und
+  aktuelle Ziehaktivierung nach ihrer kanonischen Fähigkeit. Der bestehende
+  Handowner nutzt dafür den gemeinsamen Zieh-/Zonenproduzenten nach echten
+  Quellenkosten, einschließlich Ersatz und nächster Pflichtbruttoreserve.
+  Den [Aufrufvertrag](../architecture/ai/corp-plan-contracts.md#aufrufzuordnung-gemischter-zugriffs--und-ziehfähigkeiten)
+  führt der Corp-Planvertrag. Reine Ziehaufrufer mit anderen Mengen und Preisen
+  verwenden denselben Pfad. Die veröffentlichte Zugriffsquelle bleibt über
+  das Präventionsfenster bis zum tatsächlichen Ergebnis gebunden; Quelle und
+  bezahlte Credits erscheinen auch im einfachen Chronikmodus in DE/EN/FR
+  aus beiden Sichten. Den
+  [Quellenvertrag](../architecture/localization/engine-presentation-boundaries.md#quellenbindung-bei-zugriffsschaden-und-verhinderung)
+  führt der gemeinsame Präsentationsvertrag. Die Presentation-Regressionen
+  für Lieferung und Kestrel verwenden den vorhandenen zugänglichen
+  Creditsymbol-Adapter. Die Score-Kampagnen-Replayfixture verwendet den
+  tatsächlichen Eingabetyp und prüft optionale Kampagnen vor Zugriff.
+  Neue native Regressionen laufen regulär im AI-Paket und verfolgen Setup,
+  Wartung, Quellenentsorgung, Draw und Choice bis zu Replay/StateHash;
+  fokussierte Engine- und UI-Prüfungen sichern die gemeinsamen Grenzen.
+  Die Erstumsetzungsregeln in AI-/Engine-AGENTS, Primitivvertrag und
+  Implementierungsskill wurden entsprechend präzisiert. Die fokussierte
+  Abschlussprüfung besteht 154 AI-, 90 Engine- und zwölf Webfälle sowie
+  Shared-, Engine- und AI-Typecheck. Struktur, Paketgrenzen, generische
+  Karten-ID-Regeln, Source-Reachability und reguläre Testentdeckung bestehen.
+  Diese Prüfungen sind keine vollständigen Partien und belegen keine
+  allgemeine Spielstärke.
+  Insgesamt sind jetzt 75 von 107 Karten geprüft, 32 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.

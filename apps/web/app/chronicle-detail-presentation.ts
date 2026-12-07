@@ -2065,12 +2065,15 @@ export function chronicleEventDetail(
       (affectedSide !== "runner" && affectedSide !== "corp")
     )
       throw Error("chronicle_damage_window_binding_missing");
+    const damageSource =
+      name(d("eventModificationCauseDefinitionId")) ?? source;
     const sources = titles("damagePreventionSourceDefinitionIds").join(", ");
     const opening =
       s("eventModificationKind") === "prevent" && sources
         ? say(
             "damagePreventionOpened",
             {
+              source: damageSource,
               amount,
               damage: t(`damageType.${damageType}`),
               sources,
@@ -2081,6 +2084,7 @@ export function chronicleEventDetail(
         : say(
             "damageModificationOpened",
             {
+              source: damageSource,
               amount,
               damage: t(`damageType.${damageType}`),
               target: t(`side.${affectedSide}`),

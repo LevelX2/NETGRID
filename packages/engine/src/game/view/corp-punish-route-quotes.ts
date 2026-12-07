@@ -10,8 +10,6 @@ import {
   type CorpPunishRouteQuoteResult,
   type CorpPunishRouteStepQuote,
   type EngineError,
-  type EngineResult,
-  type GameEvent,
   type GameState,
   type LegalAction,
   type TraceId,
@@ -32,7 +30,9 @@ import {
   onPlayAbilityForCapabilityIdentity,
 } from "../../ability-engine/card-capability-binding";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { applyAction } from "../apply-action";
+import { projectLegalActionTransitionForQuote } from "../action-quote-projection";
+import { quoteDamagePacketSequence } from "../damage/damage-packet-quote";
+import { tagDamageReactionEvent } from "../damage/tag-damage-reactions";
 import {
   createDamageImminentEvent,
   createRunnerInstalledTrashImminentEvent,
@@ -40,6 +40,7 @@ import {
 import {
   cardImplementationDamagePreventionCandidates,
   collectEventModificationCandidates,
+  cardImplementationTagPreventionSourceForCandidate,
 } from "../damage/prevention-sources";
 import { getLegalActions } from "../legal-actions";
 import {
@@ -298,12 +299,90 @@ export function quoteCorpPunishRoute(
     }
   }
 
+  const tagOutcomes = traceTagResponse?.publicOutcomeStates ??
+    directTagResponse?.publicOutcomeStates ?? [state];
+  const reactionSequences = tagOutcomes.map(
+    (outcome) =>
+      outcome.pendingTagDamageReactions?.remaining.map((r) =>
+        tagDamageReactionEvent(outcome, r),
+      ) ?? [],
+  );
+  const reactionDamage = reactionSequences.map((packets) => ({
+    net: packets
+      .filter((p) => p.payload.damageType === "net")
+      .reduce((n, p) => n + Number(p.payload.amount), 0),
+    meat: packets
+      .filter((p) => p.payload.damageType === "meat")
+      .reduce((n, p) => n + Number(p.payload.amount), 0),
+    core: packets
+      .filter((p) => p.payload.damageType === "core")
+      .reduce((n, p) => n + Number(p.payload.amount), 0),
+  }));
+  const reactionMinimum = Math.min(
+    ...reactionDamage.map((d) => d.net + d.meat + d.core),
+  );
+  maximumNetDamage += Math.max(...reactionDamage.map((d) => d.net));
+  maximumMeatDamage += Math.max(...reactionDamage.map((d) => d.meat));
+  maximumCoreDamage += Math.max(...reactionDamage.map((d) => d.core));
   const minimumDamage =
-    minimumMeatDamage + minimumNetDamage + minimumCoreDamage;
+    reactionMinimum + minimumMeatDamage + minimumNetDamage + minimumCoreDamage;
   const maximumDamage =
     maximumMeatDamage + maximumNetDamage + maximumCoreDamage;
-  const damageBound =
-    maximumDamage > 0
+  const hasTagDamage = reactionSequences.some((packets) => packets.length > 0);
+  const tagDamageBounds = hasTagDamage
+    ? tagOutcomes.map((outcome, i) => {
+        const later = certifiedSteps.flatMap((step) => {
+          if (
+            step.condition &&
+            conditionStatusAfterPriorSteps(
+              step.condition,
+              outcome.runner.tags,
+              outcome.runner.tags,
+              step.quote.order === 0,
+            ) !== "met"
+          )
+            return [];
+          return step.effects.flatMap((effect) =>
+            effect.kind === "damage"
+              ? [
+                  createDamageImminentEvent(outcome, {
+                    damageId: step.quote.stepId,
+                    damageType: effect.damageType,
+                    amount: effect.amount,
+                    source: step.quote.sourceCardInstanceId,
+                    randomSource: ["c", step.quote.sourceCardDefinitionId],
+                  }),
+                ]
+              : [],
+          );
+        });
+        return quoteDamagePacketSequence(
+          outcome,
+          [...reactionSequences[i]!, ...later],
+          "corp",
+        );
+      })
+    : undefined;
+  if (tagDamageBounds?.some((q) => !q.complete))
+    return {
+      ok: true,
+      quote: incompleteQuote(base, "damage_prevention_quote_incomplete"),
+    };
+  const sequenceDamage = tagDamageBounds?.flatMap((q) =>
+    q.complete
+      ? q.outcomes.map((o) => o.damage.net + o.damage.meat + o.damage.core)
+      : [],
+  );
+  const damageBound: VisibleDamageBound | undefined = sequenceDamage
+    ? {
+        minimumEffectiveDamage: Math.min(...sequenceDamage),
+        prevention: {
+          knowledge: "bounded_public",
+          maximumPreventableDamage: maximumDamage - Math.min(...sequenceDamage),
+          creditCost: { minimum: 0, maximum: state.runner.credits },
+        },
+      }
+    : maximumDamage > 0
       ? visibleDamagePreventionEnvelope(
           state,
           {
@@ -312,8 +391,7 @@ export function quoteCorpPunishRoute(
             core: maximumCoreDamage,
           },
           certifiedSteps,
-          traceTagResponse?.publicOutcomeStates ??
-            directTagResponse?.publicOutcomeStates ?? [state],
+          tagOutcomes,
         )
       : {
           prevention: {
@@ -584,16 +662,12 @@ function certifyExactDirectTagResponse(
     );
   }
   if (!currentHeadAction) return undefined;
-  const played = applyAction(
-    simulationState,
-    {
-      matchId: simulationState.matchId,
-      side: "corp",
-      actionId: currentHeadAction.actionId,
-      clientKnownStateVersion: simulationState.stateVersion,
-    },
-    { publicEventsMode: "latest" },
-  );
+  const played = projectPunishAction(simulationState, {
+    matchId: simulationState.matchId,
+    side: "corp",
+    actionId: currentHeadAction.actionId,
+    clientKnownStateVersion: simulationState.stateVersion,
+  });
   if (!played.ok) return undefined;
   const outcomes = exactTagApplicationOutcomes(played.state);
   if (!outcomes || outcomes.states.length === 0) return undefined;
@@ -688,16 +762,12 @@ function certifyExactTraceTagResponse(
     );
   }
   if (!currentHeadAction) return undefined;
-  const played = applyAction(
-    simulationState,
-    {
-      matchId: simulationState.matchId,
-      side: "corp",
-      actionId: currentHeadAction.actionId,
-      clientKnownStateVersion: simulationState.stateVersion,
-    },
-    { publicEventsMode: "latest" },
-  );
+  const played = projectPunishAction(simulationState, {
+    matchId: simulationState.matchId,
+    side: "corp",
+    actionId: currentHeadAction.actionId,
+    clientKnownStateVersion: simulationState.stateVersion,
+  });
   if (
     !played.ok ||
     played.state.trace?.status !== "corp_bid" ||
@@ -728,16 +798,12 @@ function certifyExactTraceTagResponse(
       traceStep.quote,
     );
     if (!fundedHeadAction) return undefined;
-    const fundedHead = applyAction(
-      fundedSimulationState,
-      {
-        matchId: fundedSimulationState.matchId,
-        side: "corp",
-        actionId: fundedHeadAction.actionId,
-        clientKnownStateVersion: fundedSimulationState.stateVersion,
-      },
-      { publicEventsMode: "latest" },
-    );
+    const fundedHead = projectPunishAction(fundedSimulationState, {
+      matchId: fundedSimulationState.matchId,
+      side: "corp",
+      actionId: fundedHeadAction.actionId,
+      clientKnownStateVersion: fundedSimulationState.stateVersion,
+    });
     if (
       !fundedHead.ok ||
       fundedHead.state.trace?.status !== "corp_bid" ||
@@ -797,7 +863,7 @@ function certifyExactTraceTagResponse(
       traceRulesDefinitionForTrace(afterBid.trace).resolutionMode ===
       "hidden_commit_reveal";
     const corpResponseCredits = exactCorpTracePaymentCredits(
-      blind ? zeroResponse.event : corpChoice.event,
+      blind ? zeroResponse.payload : corpChoice.payload,
       traceId,
       bid.value,
     );
@@ -806,7 +872,7 @@ function certifyExactTraceTagResponse(
       (blind &&
         corpResponseCredits !==
           exactCorpTracePaymentCredits(
-            maximumResponse.event,
+            maximumResponse.payload,
             traceId,
             bid.value,
           ))
@@ -891,15 +957,11 @@ function certifyExactTraceTagResponse(
 }
 
 function exactCorpTracePaymentCredits(
-  event: GameEvent,
+  payload: NonNullable<LegalAction["payload"]>,
   traceId: TraceId,
   bid: number,
 ): number | undefined {
-  const {
-    corpCreditBid,
-    corpBid,
-    traceId: paymentTraceId,
-  } = event.publicPayload;
+  const { corpCreditBid, corpBid, traceId: paymentTraceId } = payload;
   return paymentTraceId === traceId &&
     corpBid === bid &&
     typeof corpCreditBid === "number" &&
@@ -914,7 +976,11 @@ function exactTagApplicationOutcomes(
   state: GameState,
   depth = 0,
 ): { states: GameState[]; usedTagPreventionWindow: boolean } | undefined {
-  if (state.trace !== undefined || depth > 8) return undefined;
+  if (
+    (state.trace !== undefined && !state.pendingTagDamageReactions) ||
+    depth > 8
+  )
+    return undefined;
   const choice = state.pendingChoice;
   if (!choice) {
     return { states: [state], usedTagPreventionWindow: depth > 0 };
@@ -934,6 +1000,17 @@ function exactTagApplicationOutcomes(
   }
   const states: GameState[] = [];
   for (const option of choice.options) {
+    const candidate = state.eventModificationWindow?.candidates.find(
+      (c) => c.candidateId === option.id,
+    );
+    if (
+      candidate?.sourceRef.instanceId &&
+      cardImplementationTagPreventionSourceForCandidate(
+        definitionFor(state, candidate.sourceRef.instanceId),
+        candidate,
+      )?.onAvoid
+    )
+      return undefined;
     const resolved = applyExactChoice(state, "runner", option.id);
     if (!resolved) return undefined;
     const branch = exactTagApplicationOutcomes(resolved.state, depth + 1);
@@ -994,28 +1071,47 @@ function applyExactChoice(
   state: GameState,
   side: "corp" | "runner",
   optionId: string,
-): Extract<EngineResult, { ok: true }> | undefined {
+): Extract<ReturnType<typeof projectPunishAction>, { ok: true }> | undefined {
   const choice = state.pendingChoice;
   if (!choice || choice.side !== side) return undefined;
   const action = getLegalActions(state, side).find(
     (candidate) => candidate.type === "resolve_choice",
   );
   if (!action) return undefined;
-  const result = applyAction(
-    state,
-    {
-      matchId: state.matchId,
-      side,
-      actionId: action.actionId,
-      clientKnownStateVersion: state.stateVersion,
-      selectedChoices: {
-        choiceId: choice.choiceId,
-        selectedOptionIds: [optionId],
-      },
+  const result = projectPunishAction(state, {
+    matchId: state.matchId,
+    side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: {
+      choiceId: choice.choiceId,
+      selectedOptionIds: [optionId],
     },
-    { publicEventsMode: "latest" },
-  );
+  });
   return result.ok ? result : undefined;
+}
+
+/** Execute the real current transition, stopping at captured tag damage.
+ * This prefix carries actual costs/trace receipts, never a speculative event. */
+function projectPunishAction(
+  state: GameState,
+  submission: import("@netgrid/shared").PlayerAction,
+) {
+  const action = getLegalActions(state, submission.side).find(
+    (a) => a.actionId === submission.actionId,
+  );
+  if (!action) return { ok: false as const };
+  const transition = projectLegalActionTransitionForQuote(
+    state,
+    action,
+    submission.selectedChoices,
+    { deferTagDamage: true },
+  );
+  return {
+    ok: true as const,
+    state: transition.state,
+    payload: transition.action.payload ?? {},
+  };
 }
 
 export function corpPunishRouteRequestFingerprint(

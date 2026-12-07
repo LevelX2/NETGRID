@@ -373,6 +373,8 @@ describe("game card implementation runtime deps root", () => {
 
     expect(Object.keys(deps).sort()).toEqual(
       [
+        "bindCorpDrawZoneQuote",
+        "cloneStateForQuote",
         "definitionFor",
         "canStartCorpHandArchiveAbility",
         "startCorpHandArchiveAbility",

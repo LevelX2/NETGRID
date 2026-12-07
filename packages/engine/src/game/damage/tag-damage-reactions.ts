@@ -10,6 +10,45 @@ type Reaction = NonNullable<
   GameState["pendingTagDamageReactions"]
 >["remaining"][number];
 
+const deferredQuotes = new WeakSet<GameState>();
+/** Synchronous, clone-local projection boundary. No runtime/replay flag exists. */
+export function withDeferredTagDamageQuote<T>(
+  state: GameState,
+  run: () => T,
+): T {
+  if (deferredQuotes.has(state))
+    throw Error("tag_damage_quote_scope_reentered");
+  deferredQuotes.add(state);
+  try {
+    return run();
+  } finally {
+    deferredQuotes.delete(state);
+  }
+}
+
+export function tagDamageReactionEvent(
+  state: GameState,
+  reaction: Reaction,
+): ImminentEvent {
+  const event = createDamageImminentEvent(state, {
+    damageId: damageResolutionId(
+      state,
+      reaction.sourceCardId,
+      "first_runner_tag",
+    ),
+    damageType: reaction.damageType,
+    amount: reaction.amount,
+    source: `scored_agenda:${reaction.sourceCardId}`,
+    randomSource: ["c", reaction.sourceDefinitionId],
+  });
+  event.source = {
+    kind: "card",
+    instanceId: reaction.sourceCardId,
+    definitionId: reaction.sourceDefinitionId,
+  };
+  return event;
+}
+
 function publish(
   state: GameState,
   action: LegalAction,
@@ -54,6 +93,7 @@ export function resolveTagDamageReactions(
 ): boolean {
   const pending = state.pendingTagDamageReactions;
   if (!pending) return false;
+  if (deferredQuotes.has(state)) return true;
   if (
     state.pendingChoice ||
     state.imminentEvent ||
@@ -96,22 +136,7 @@ export function resolveTagDamageReactions(
   }
   while (pending.remaining.length && !state.winner) {
     const reaction = pending.remaining.shift()!;
-    const event = createDamageImminentEvent(state, {
-      damageId: damageResolutionId(
-        state,
-        reaction.sourceCardId,
-        "first_runner_tag",
-      ),
-      damageType: reaction.damageType,
-      amount: reaction.amount,
-      source: `scored_agenda:${reaction.sourceCardId}`,
-      randomSource: ["c", reaction.sourceDefinitionId],
-    });
-    event.source = {
-      kind: "card",
-      instanceId: reaction.sourceCardId,
-      definitionId: reaction.sourceDefinitionId,
-    };
+    const event = tagDamageReactionEvent(state, reaction);
     if (openWindow(state, event, action)) {
       pending.resolving = reaction;
       publish(state, action, reaction);
