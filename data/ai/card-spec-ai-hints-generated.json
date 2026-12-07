@@ -5016,7 +5016,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -5163,7 +5163,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -5514,7 +5514,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -5690,7 +5690,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -16667,7 +16667,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -17023,7 +17023,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -18067,7 +18067,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -19214,7 +19214,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -20575,7 +20575,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -21467,7 +21467,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -21996,7 +21996,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -22929,7 +22929,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -23166,7 +23166,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -26514,7 +26514,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -26603,7 +26603,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -26745,7 +26745,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -26890,7 +26890,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -27006,7 +27006,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -27593,7 +27593,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -27690,7 +27690,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -27782,7 +27782,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -27939,7 +27939,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -28045,7 +28045,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -28267,7 +28267,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 5,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -28487,7 +28487,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -29734,7 +29734,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 1,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -52441,7 +52441,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 5,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -52504,7 +52504,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 5,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -53274,7 +53274,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -56740,7 +56740,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 3,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -59457,7 +59457,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],
@@ -59624,7 +59624,7 @@
             "target": "economy.hosted_credit_bank",
             "amount": 2,
             "amountKind": "fixed",
-            "economyMode": "fixed_pool",
+            "economyMode": "restricted_credit",
             "finite": true
           }
         ],

@@ -45,6 +45,11 @@ import {
   createTemporaryProgramInstallPostInstallSideEffectPlan,
 } from "./post-install-side-effects";
 import {
+  completeRevealedStackInstallSourceTrash,
+  publishRevealedStackInstallPrevention,
+  trashRevealedStackInstallSource,
+} from "./revealed-stack-install-trash";
+import {
   buildRunnerProgramInstallMemoryChoice,
   runnerInstalledProgramMemoryCost,
   resolveRunnerProgramInstallMemoryTrashSelection,
@@ -70,6 +75,8 @@ export type HiddenZoneSearchChoiceHandlerHost = {
     | "stateVersion"
     | "temporaryProgramInstallReturns"
     | "run"
+    | "pendingRevealedStackProgramInstall"
+    | "specialZones"
   >;
   cards: {
     definitionFor: (cardId: CardInstanceId) => CardDefinition;
@@ -82,6 +89,10 @@ export type HiddenZoneSearchChoiceHandlerHost = {
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
   };
   shuffleRunnerStack: (purpose: RandomPurpose) => void;
+  trashRunnerInstalledCardWithPrevention: (
+    cardId: CardInstanceId,
+    sourceDefinitionId: CardDefinitionId,
+  ) => boolean;
   spendRunnerCredits: (amount: number) => void;
   installRunnerProgramFromStackWithoutClick: (
     cardId: CardInstanceId,
@@ -220,21 +231,14 @@ export function handleRevealedStackProgramInstallChoice(
   if (!selectedId)
     throw new Error("Es muss genau ein offengelegtes Programm gewählt werden.");
   const sourceCardId = plan.sourceCardId;
-  if (!sourceCardId || !state.runner.rig.programs.includes(sourceCardId))
+  if (!sourceCardId)
     throw new Error(
       "Die offengelegte Stack-Quelle ist nicht mehr installiert.",
     );
-  const sourceMemory = host.cards.runnerProgramUsesMemory(sourceCardId)
-    ? (host.cards.definitionFor(sourceCardId).memoryCost ?? 0)
-    : 0;
-  const deferred = deferHiddenSearchProgramInstallForMemory(
-    host,
-    selectedId,
-    sourceMemory,
-    [sourceCardId],
-  );
+  if (trashRevealedStackInstallSource(host, sourceCardId, selectedId))
+    return { handled: true, stateChanged: true };
+  const deferred = deferHiddenSearchProgramInstallForMemory(host, selectedId);
   if (deferred) return deferred;
-  host.zones.trashRunnerInstalledCardToHeap(sourceCardId);
   const execution = executeFreeProgramInstallPlan({
     plan: createRevealedStackFreeProgramInstallInput(plan),
     callbacks: {
@@ -250,11 +254,15 @@ export function handleRevealedStackProgramInstallChoice(
   });
   if (execution.shuffleNeeded)
     host.shuffleRunnerStack([39, sourceCardId, execution.installedProgramId!]);
+  const selfTrashed = completeRevealedStackInstallSourceTrash(host);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
-    ...buildRevealedStackProgramInstallResolvedPayload(plan, {
-      randomCounterAfter: state.randomCounter,
-    }),
+    ...buildRevealedStackProgramInstallResolvedPayload(
+      { ...plan, selfTrashed },
+      {
+        randomCounterAfter: state.randomCounter,
+      },
+    ),
   };
   return {
     handled: true,
@@ -263,7 +271,7 @@ export function handleRevealedStackProgramInstallChoice(
     resolvedPayload: host.legalAction.payload as HiddenZonePayload,
     shufflePerformed: execution.shuffleNeeded,
     installedCardId: execution.installedProgramId,
-    sourceTrashCardIds: [sourceCardId],
+    sourceTrashCardIds: selfTrashed ? [sourceCardId] : [],
   };
 }
 
@@ -443,7 +451,6 @@ export function handleLookTopStackShowInstallChoice(
   );
   if (
     !sourceCardId ||
-    !state.runner.rig.programs.includes(sourceCardId) ||
     host.cards.definitionFor(sourceCardId as CardInstanceId).id !==
       sourceDefinitionId
   )
@@ -470,17 +477,10 @@ export function handleLookTopStackShowInstallChoice(
     throw new Error("Das gewaehlte Programm ist nicht legal installierbar.");
   const selectedDefinition = host.cards.definitionFor(selectedId);
   const sourceInstanceId = sourceCardId as CardInstanceId;
-  const sourceMemory = host.cards.runnerProgramUsesMemory(sourceInstanceId)
-    ? (host.cards.definitionFor(sourceInstanceId).memoryCost ?? 0)
-    : 0;
-  const deferred = deferHiddenSearchProgramInstallForMemory(
-    host,
-    selectedId,
-    sourceMemory,
-    [sourceInstanceId],
-  );
+  if (trashRevealedStackInstallSource(host, sourceInstanceId, selectedId))
+    return { handled: true, stateChanged: true };
+  const deferred = deferHiddenSearchProgramInstallForMemory(host, selectedId);
   if (deferred) return deferred;
-  host.zones.trashRunnerInstalledCardToHeap(sourceInstanceId);
   const installed = host.install.installRunnerProgramFromZoneWithoutClick(
     selectedId,
     "stack",
@@ -489,11 +489,11 @@ export function handleLookTopStackShowInstallChoice(
   if (!installed)
     throw new Error("Das Programm kann nicht installiert werden.");
   host.shuffleRunnerStack([43, choice.stateVersion]);
+  const selfTrashed = completeRevealedStackInstallSourceTrash(host);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
     hiddenZoneAction: "p3_38_look_top_stack_show_to_corp_then_install_matching",
-    sourceDefinitionId,
     revealCount: topCardsAtReveal.length,
     shownCardDefinitionIds: revealedCardDefinitionIds.join(","),
     revealedCardDefinitionIds: revealedCardDefinitionIds.join(","),
@@ -506,7 +506,7 @@ export function handleLookTopStackShowInstallChoice(
     installed: true,
     installedProgramDefinitionId: selectedDefinition.id,
     installedProgramCount: 1,
-    selfTrashed: true,
+    selfTrashed,
     shufflePerformed: true,
     shuffled: true,
     randomCounterAfter: host.state.randomCounter,
@@ -518,7 +518,7 @@ export function handleLookTopStackShowInstallChoice(
     resolvedPayload: host.legalAction.payload as HiddenZonePayload,
     shufflePerformed: true,
     installedCardId: selectedId,
-    sourceTrashCardIds: [sourceCardId as CardInstanceId],
+    sourceTrashCardIds: selfTrashed ? [sourceCardId as CardInstanceId] : [],
   };
 }
 
@@ -1088,7 +1088,18 @@ function deferHiddenSearchProgramInstallForMemory(
     hiddenZoneBarrier: true,
     installDeferredForMemory: true,
     runnerProgramTrashBeforeInstall: true,
+    ...(host.state.pendingRevealedStackProgramInstall
+      ? {
+          revealedStackInstallStatus: "memory",
+          revealedStackInstallSourceDefinitionId:
+            host.state.pendingRevealedStackProgramInstall.sourceDefinitionId,
+          revealedStackInstallProgramDefinitionId: targetDefinition.id,
+          selfTrashed:
+            host.state.pendingRevealedStackProgramInstall.sourceTrashed!,
+        }
+      : {}),
   };
+  publishRevealedStackInstallPrevention(host.state, host.legalAction);
   return {
     handled: true,
     stateChanged: true,

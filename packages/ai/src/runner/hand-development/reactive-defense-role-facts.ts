@@ -40,7 +40,8 @@ export function runnerReactiveDefenseOutputFacts(
         "counter_economy",
       ].includes(effect.kind) &&
         effect.resource === "credits" &&
-        effect.economyMode !== "bank_load") ||
+        effect.economyMode !== "bank_load" &&
+        effect.economyMode !== "restricted_credit") ||
         effect.kind === "install_discount"),
   );
   const drawOrSearch =

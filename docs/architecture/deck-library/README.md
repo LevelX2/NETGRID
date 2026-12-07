@@ -25,6 +25,25 @@ finanzierbare Nutzung oder Beitrag zum Spielplan erfüllt den Testzweck nicht.
 Diese redaktionelle Prüfung gehört zum Deckumbau und benötigt keinen
 zusätzlichen Freigabeprozess.
 
+## Historische TRQ-Listen
+
+Der Katalog enthält 62 freigegebene Listen aus den 25 Ausgaben von Top Runners’
+Quarterly, zusätzlich zu den bisherigen 60 Standarddecks. Alle haben gebundene
+DE-/EN-Anleitungen. Heft, Seiten und PDF-Hash stehen als `source.periodical`
+bei der Liste; ausgewählte offene Alternativen und die Panzer-Anpassung sind
+explizit ausgewiesen. Nur Panzer Division wird um eine Corporate Downsizing
+auf 45 Karten und 18 Agendapunkte ergänzt. Hohe Kopienzahlen und eigenständige
+Varianten bleiben erhalten. Die bevorzugten Formate verteilen sich auf
+48 Revised Constructed, 13 Unlimited und einmal 1/15; die gemeinsame Prüfung
+ermittelt zusätzlich alle weiteren erfüllten Formate.
+
+Quellenbestand, Regeln und Sichtung führt das
+[Zeitschriften-Runbook](../../runbooks/netrunner-periodical-sources.md).
+Die Anleitungen vermitteln die heutigen kanonischen Wirkungen einschließlich
+Errata; historische Aussagen über geschützte Locks sind keine Regelautorität.
+Eine gültige Liste oder gebundene Anleitung belegt keine gemessene Spielstärke
+und keine vollständige Ausführung ihres Plans durch die KI.
+
 ## Profile für Standarddecks
 
 `scripts/score-standard-decks.ts` erzeugt einen sortierbaren HTML-Bericht mit

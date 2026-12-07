@@ -14,6 +14,76 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceMoveContext(legalAction, context);
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
+  const revealedInstall = legalAction.payload;
+  if (revealedInstall?.revealedStackInstallStatus !== undefined) {
+    if (
+      !["trash_prevention", "memory", "installed"].includes(
+        String(revealedInstall.revealedStackInstallStatus),
+      ) ||
+      !isCardDefinitionId(
+        revealedInstall.revealedStackInstallSourceDefinitionId,
+      ) ||
+      !isCardDefinitionId(
+        revealedInstall.revealedStackInstallProgramDefinitionId,
+      )
+    )
+      throw Error("public_revealed_stack_install_binding_missing");
+    context.revealedStackInstallStatus =
+      revealedInstall.revealedStackInstallStatus;
+    context.revealedStackInstallSourceDefinitionId =
+      revealedInstall.revealedStackInstallSourceDefinitionId;
+    context.revealedStackInstallProgramDefinitionId =
+      revealedInstall.revealedStackInstallProgramDefinitionId;
+    if (
+      revealedInstall.revealedStackInstallBackupSourceDefinitionId !== undefined
+    ) {
+      if (
+        !isCardDefinitionId(
+          revealedInstall.revealedStackInstallBackupSourceDefinitionId,
+        )
+      )
+        throw Error("public_revealed_stack_install_backup_unbound");
+      context.revealedStackInstallBackupSourceDefinitionId =
+        revealedInstall.revealedStackInstallBackupSourceDefinitionId;
+    }
+    if (
+      revealedInstall.revealedStackInstallPreventionSourceDefinitionId !==
+      undefined
+    ) {
+      if (
+        !isCardDefinitionId(
+          revealedInstall.revealedStackInstallPreventionSourceDefinitionId,
+        ) ||
+        !["trashed", "returned", "retained"].includes(
+          String(revealedInstall.revealedStackInstallPreventionDisposition),
+        ) ||
+        !Number.isSafeInteger(
+          revealedInstall.revealedStackInstallPreventedCount,
+        ) ||
+        Number(revealedInstall.revealedStackInstallPreventedCount) < 1
+      )
+        throw Error("public_revealed_stack_install_prevention_unbound");
+      context.revealedStackInstallPreventionSourceDefinitionId =
+        revealedInstall.revealedStackInstallPreventionSourceDefinitionId;
+      context.revealedStackInstallPreventionDisposition =
+        revealedInstall.revealedStackInstallPreventionDisposition;
+      context.revealedStackInstallPreventedCount =
+        revealedInstall.revealedStackInstallPreventedCount;
+      if (
+        revealedInstall.revealedStackInstallPreventionPaidCredits !== undefined
+      ) {
+        if (
+          !Number.isSafeInteger(
+            revealedInstall.revealedStackInstallPreventionPaidCredits,
+          ) ||
+          Number(revealedInstall.revealedStackInstallPreventionPaidCredits) < 0
+        )
+          throw Error("public_revealed_stack_install_prevention_price_invalid");
+        context.revealedStackInstallPreventionPaidCredits =
+          revealedInstall.revealedStackInstallPreventionPaidCredits;
+      }
+    }
+  }
   const replacement = legalAction.payload;
   if (replacement?.accessReplacementDecision !== undefined) {
     const ids = replacement.accessReplacementSourceDefinitionIds;

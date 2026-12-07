@@ -215,6 +215,15 @@ export function cleanupEmptyRemotes(state: GameState): void {
     (serverId) => !remainingServerIds.has(serverId),
   );
   if (collapsedServerIds.length > 0) {
+    const collapsed = new Set(collapsedServerIds);
+    const virusPools = state.purgeableRunnerVirusCounters;
+    if (virusPools?.servers)
+      for (const serverId of collapsedServerIds)
+        delete virusPools.servers[serverId];
+    if (virusPools?.effects)
+      for (const [effectId, effect] of Object.entries(virusPools.effects))
+        if (effect.serverId !== undefined && collapsed.has(effect.serverId))
+          delete virusPools.effects[effectId];
     if (state.turnServerRunRestrictions)
       state.turnServerRunRestrictions = state.turnServerRunRestrictions.filter(
         (entry) => remainingServerIds.has(entry.serverId),

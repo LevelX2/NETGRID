@@ -171,6 +171,16 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Punktabhängige Wertungserträge kommen aus aktuellen Engine-Fakten statt
   lokaler Punkteformeln. Runkosten konsumieren die tatsächliche Zahlungsteilung
   und den frischen Nachherzustand aller verbleibenden Mittel.
+- Zweckgebundene Vorräte behalten ihre Einschränkung auch im Lifecycle-Ladehint.
+  Alle betroffenen Leser konsumieren dieselbe Kennzeichnung. Anfangsfüllung
+  und Auffüllkapazität bleiben unabhängig; Mengengleichheit bindet keine Quellen.
+  Gemischte Funktionen bleiben bis zur aktuellen Ownerzulassung erhalten;
+  eine primäre Speicherrolle darf einen belegten defensiven Zweck nicht
+  verdecken. Gegenfälle erhalten unabhängiges Einkommen und akuten MU-Bedarf.
+  Gebotsobergrenzen sind keine Quellenmessung: Zahlungsbewertung verwendet
+  die aktuellen Engine-Pools auch unter Ausgabengrenzen und Supportangeboten.
+  Native Regressionen prüfen den wirklichen Kopf und bezahlten Verbrauch;
+  eine isolierte spätere Zahlungswahl genügt nicht.
 - Numerische Zielgrenzen reichen durch Hintcompiler, Funktionsprofil und
   Ownerbewertung bis zur vollständigen gebundenen Zielmenge. Ein Resolver
   kopiert nur deren aktuelle Options-IDs; er verkleinert weder die deklarierte

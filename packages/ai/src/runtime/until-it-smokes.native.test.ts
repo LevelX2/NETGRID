@@ -80,15 +80,18 @@ it("resolves the genuine overload choice through its native run owner, applies i
   expect(plan.rootPlanInstanceId).toBe(
     start.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
   );
-  expect(plan.leafExecutorInstanceId).toBe(
-    start.decisionDebug!.planFirstDecision!.leafExecutorInstanceId,
-  );
+  // The initiating central-pressure executor hands the real window to its
+  // convert_run_window child. The root and exact current origin stay bound.
+  expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
   expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
   expect(start.decisionDebug!.planFirstDecision!.route).toMatchObject({
     actionId: start.actionId,
     stateVersion: before.stateVersion,
   });
-  expect(plan.engineWindowAction).toMatchObject({ actionId: action.actionId });
+  expect(plan.route).toMatchObject({
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+  });
   expect(plan.executionOrigin).toMatchObject({
     stateVersion: state.stateVersion,
     windowId: state.pendingChoice!.choiceId,
@@ -116,7 +119,7 @@ it("resolves the genuine overload choice through its native run owner, applies i
     review.decisionDebug?.planFirstDecision?.executionOrigin,
   ).toMatchObject({
     stateVersion: state.stateVersion,
-    rootPlanInstanceId: `run:${state.run!.runId}`,
+    rootPlanInstanceId: plan.rootPlanInstanceId,
   });
   expect(review.selectedChoices).toMatchObject({
     choiceId: state.pendingChoice!.choiceId,

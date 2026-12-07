@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
-  getPlayerView,
   hashState,
   replayEvents,
+  validateGameState,
 } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
@@ -20,7 +21,6 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import type { RunnerExactFundingRouteRequest } from "../../plans/runner-funding-service-contract";
-import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import {
   buildAiDecisionInput,
   type AiDecisionInputWithDeckCapabilities,
@@ -28,7 +28,7 @@ import {
 import { runnerExactFundingRouteContract } from "../../runtime/runner-exact-funding-routes";
 
 function fixture() {
-  return JSON.parse(
+  const saved = JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta569-networking-reserve.json",
@@ -39,13 +39,43 @@ function fixture() {
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
     engineState: GameState;
-    stateHash: string;
   };
+  const validation = validateGameState(saved.engineState);
+  if (!validation.ok) throw Error(JSON.stringify(validation.errors));
+  return saved;
 }
-afterEach(resetResidentPlanPortfolioMemory);
-
+function current(saved: ReturnType<typeof fixture>, state = saved.engineState) {
+  return buildAiDecisionInput(state, "runner", {
+    ownDeckSnapshot: saved.input.ownDeckSnapshot!,
+    difficulty: saved.input.difficulty,
+    profileId: saved.input.profileId,
+  });
+}
+function apply(
+  state: GameState,
+  actionId: string,
+  selectedChoices?: Record<string, unknown>,
+) {
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId,
+    clientKnownStateVersion: state.stateVersion,
+    ...(selectedChoices ? { selectedChoices } : {}),
+  });
+  if (!result.ok) throw Error(result.error.message);
+  return result.state;
+}
+function replay(initial: GameState, final: GameState) {
+  const result = replayEvents(
+    initial,
+    final.eventLog.slice(initial.eventLog.length),
+  );
+  expect(result.ok).toBe(true);
+  if (!result.ok) throw Error("Funding prefix replay rejected");
+  expect(hashState(result.state)).toBe(hashState(final));
+}
 function candidatesFor(input: AiDecisionInputWithDeckCapabilities) {
   return buildActionSemanticCandidates({
     legalActions: input.legalActions,
@@ -58,96 +88,6 @@ function candidatesFor(input: AiDecisionInputWithDeckCapabilities) {
       buildActionCardSemanticProfilesByDefinitionId(),
   });
 }
-
-it("uses the actual draw -> Networking -> credit prefix for 11 credits and the same hand floor", () => {
-  const saved = fixture();
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
-  expect(hashState(saved.engineState)).toBe(saved.stateHash);
-  let state = structuredClone(saved.engineState);
-  for (const [index, type] of [
-    "draw_card",
-    "play_event",
-    "gain_credit",
-  ].entries()) {
-    const input =
-      index === 0
-        ? saved.input
-        : buildAiDecisionInput(state, "runner", {
-            ownDeckSnapshot: saved.input.ownDeckSnapshot!,
-            difficulty: "hard",
-          });
-    input.planningStateIdentity = buildPlanningStateIdentity(input);
-    if (index === 0)
-      restoreAiRuntimeCheckpoint(
-        input,
-        input.ownDeckSnapshot!.deckSnapshotId,
-        saved.runtime,
-      );
-    const before = JSON.stringify(input),
-      result = chooseAiAction(input);
-    expect(JSON.stringify(input)).toBe(before);
-    expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-    const action = input.legalActions.find(
-      (entry) => entry.actionId === result.actionId,
-    )!;
-    expect(action.type).toBe(type);
-    expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "pc7ebuiw5dxhlbzbf1nhcs4p4z",
-      selectedPlan: { moduleId: "runner.economy" },
-      route: { actionId: action.actionId, stateVersion: state.stateVersion },
-    });
-    if (index === 0) {
-      const currentReserve = residentPlanPortfolioSnapshot(
-        input,
-      )!.instances.find(
-        (entry) =>
-          entry.instanceId ===
-          "pc7ebuiw5dxhlbzbf1nhcs4p4z",
-      );
-      expect(currentReserve?.moduleState).toMatchObject({
-        need: {
-          kind: "portfolio_reserve",
-          routeAssessment: {
-            firstStepActionId: action.actionId,
-            handPreparation: {
-              drawCount: 1,
-              projectedEndCredits: 11,
-              projectedEndHand: 3,
-              requiredHandBuffer: 3,
-            },
-          },
-        },
-      });
-    }
-    const applied = applyAction(state, {
-      matchId: state.matchId,
-      side: "runner",
-      actionId: action.actionId,
-      clientKnownStateVersion: state.stateVersion,
-      ...(result.selectedChoices
-        ? { selectedChoices: result.selectedChoices }
-        : {}),
-    });
-    expect(applied.ok).toBe(true);
-    if (!applied.ok) throw Error("Actual Engine rejected reserve prefix");
-    state = applied.state;
-    expect(
-      getPlayerView(state, "runner").own.gripOrHq.length,
-    ).toBeGreaterThanOrEqual(3);
-  }
-  const view = getPlayerView(state, "runner");
-  expect([view.own.credits, view.own.clicks, view.own.gripOrHq.length]).toEqual(
-    [11, 0, 3],
-  );
-  const replay = replayEvents(
-    saved.engineState,
-    state.eventLog.slice(saved.engineState.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  if (!replay.ok) throw Error("Replay rejected");
-  expect(hashState(replay.state)).toBe(hashState(state));
-});
-
 function request(
   input: AiDecisionInputWithDeckCapabilities,
 ): RunnerExactFundingRouteRequest {
@@ -165,41 +105,143 @@ function request(
     reserveDevelopment: { minimumHandBuffer: 3 },
   };
 }
+
+afterEach(resetResidentPlanPortfolioMemory);
+it("uses the actual draw -> Networking -> credit prefix for 11 credits and the same hand floor", () => {
+  const saved = fixture(),
+    initial = structuredClone(saved.engineState);
+  let state = initial;
+  const first = current(saved, state);
+  restoreAiRuntimeCheckpoint(
+    first,
+    first.ownDeckSnapshot!.deckSnapshotId,
+    saved.runtime,
+  );
+  let preparation:
+    | NonNullable<
+        ReturnType<
+          typeof runnerExactFundingRouteContract
+        >["routeAssessment"]["handPreparation"]
+      >
+    | undefined;
+  for (const [index, type] of [
+    "draw_card",
+    "play_event",
+    "gain_credit",
+  ].entries()) {
+    const input = index === 0 ? first : current(saved, state);
+    const before = JSON.stringify(input),
+      decision = chooseAiAction(input);
+    expect(JSON.stringify(input)).toBe(before);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(action.type).toBe(type);
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    const portfolio = residentPlanPortfolioSnapshot(input)!;
+    const root = portfolio.instances.find(
+      (p) => p.instanceId === plan.rootPlanInstanceId,
+    )!;
+    expect(root.moduleId).toBe("runner.economy");
+    expect(plan.leafExecutorInstanceId).toBe(portfolio.executorInstanceId);
+    expect(plan.route).toMatchObject({
+      actionId: action.actionId,
+      stateVersion: state.stateVersion,
+      planInstanceId: plan.leafExecutorInstanceId,
+    });
+    if (index === 0) {
+      const need = (
+        root.moduleState as {
+          need: {
+            kind: string;
+            routeAssessment: ReturnType<
+              typeof runnerExactFundingRouteContract
+            >["routeAssessment"];
+          };
+        }
+      ).need;
+      expect(need.kind).toBe("portfolio_reserve");
+      preparation = need.routeAssessment.handPreparation!;
+      expect(preparation.drawCount).toBe(1);
+      expect(preparation.projectedEndHand).toBeGreaterThanOrEqual(
+        preparation.requiredHandBuffer,
+      );
+      expect(need.routeAssessment.firstStepActionId).toBe(action.actionId);
+    }
+    state = apply(state, action.actionId, decision.selectedChoices);
+    expect(state.runner.grip.length).toBeGreaterThanOrEqual(
+      preparation!.requiredHandBuffer,
+    );
+  }
+  expect(state.runner.credits).toBe(preparation!.projectedEndCredits);
+  expect(state.runner.grip.length).toBe(preparation!.projectedEndHand);
+  expect(state.runner.clicks).toBe(0);
+  replay(initial, state);
+});
+
 it.each([
   "two_clicks",
   "empty_stack",
-  "draw_tax",
+  "draw_cost_drift",
   "stale_draw",
   "foreground_parent",
-    "near_target",
-    "already_funded",
+  "near_target",
+  "already_funded",
 ] as const)("does not certify the prefix with %s", (change) => {
-  const input = fixture().input,
+  const saved = fixture(),
+    positive = current(saved);
+  const positiveRoute = runnerExactFundingRouteContract(
+    positive,
+    candidatesFor(positive),
+    request(positive),
+  );
+  expect(positiveRoute.routeAssessment.handPreparation).toBeDefined();
+  const state = structuredClone(saved.engineState);
+  if (change === "two_clicks") state.runner.clicks = 2;
+  if (change === "empty_stack")
+    for (const id of [...state.runner.stack]) {
+      removeFromAllZones(state, id);
+      Object.assign(state.cardInstances[id]!, {
+        zone: { side: "runner", zone: "heap" },
+        faceup: true,
+      });
+      state.runner.heap.push(id);
+    }
+  const input = current(saved, state),
     demand = request(input);
-  const draw = input.legalActions.find(
-    (action) => action.type === "draw_card",
-  )!;
-  if (change === "two_clicks") {
-    input.playerView.own.clicks = 2;
-    demand.remainingClicks = 2;
+  const draw = input.legalActions.find((a) => a.type === "draw_card");
+  // These two cases deliberately corrupt a previously valid offered fact.
+  if (change === "draw_cost_drift") {
+    expect(draw).toBeDefined();
+    draw!.costs = [{ clicks: 1, credits: 2 }];
   }
-  if (change === "empty_stack") input.playerView.own.stackOrRdCount = 0;
-  if (change === "draw_tax") draw.costs = [{ clicks: 1, credits: 2 }];
-  if (change === "stale_draw") draw.expiresAtStateVersion--;
+  if (change === "stale_draw") {
+    expect(draw).toBeDefined();
+    draw!.expiresAtStateVersion--;
+  }
   if (change === "foreground_parent") demand.purpose = "foreground_plan";
-    if (change === "near_target") demand.targetCredits = 5;
-    if (change === "already_funded") demand.targetCredits = 4;
+  if (change === "near_target")
+    demand.targetCredits = input.playerView.own.credits + 1;
+  if (change === "already_funded")
+    demand.targetCredits = input.playerView.own.credits;
   const route = runnerExactFundingRouteContract(
     input,
     candidatesFor(input),
     demand,
   );
   expect(route.routeAssessment.handPreparation).toBeUndefined();
-  expect(route.routeActionIds).not.toContain(draw.actionId);
+  expect(
+    route.routeActionIds.some(
+      (id) =>
+        input.legalActions.find((a) => a.actionId === id)?.type === "draw_card",
+    ),
+  ).toBe(false);
 });
 
 it("quotes two real draws when a larger final hand floor is required", () => {
-  const input = fixture().input,
+  const saved = fixture(),
+    input = current(saved),
     demand = request(input);
   demand.reserveDevelopment = { minimumHandBuffer: 4 };
   const route = runnerExactFundingRouteContract(
@@ -207,10 +249,25 @@ it("quotes two real draws when a larger final hand floor is required", () => {
     candidatesFor(input),
     demand,
   );
-  expect(route.routeAssessment.handPreparation).toMatchObject({
-    drawCount: 2,
-    projectedEndCredits: 10,
-    projectedEndHand: 4,
-    requiredHandBuffer: 4,
-  });
+  const preparation = route.routeAssessment.handPreparation!;
+  expect(preparation).toMatchObject({ drawCount: 2, requiredHandBuffer: 4 });
+  let state = saved.engineState;
+  const initial = structuredClone(state);
+  for (let n = 0; n < preparation.drawCount; n++) {
+    const draw = current(saved, state).legalActions.find(
+      (a) => a.type === "draw_card",
+    )!;
+    state = apply(state, draw.actionId);
+  }
+  const funding = current(saved, state).legalActions.find(
+    (a) => a.type === "play_event" && a.payload?.gainCreditsAmount,
+  )!;
+  expect(funding).toBeDefined();
+  state = apply(state, funding.actionId);
+  expect(state.runner.grip.length).toBe(preparation.projectedEndHand);
+  expect(state.runner.grip.length).toBeGreaterThanOrEqual(
+    preparation.requiredHandBuffer,
+  );
+  expect(state.runner.credits).toBe(preparation.projectedEndCredits);
+  replay(initial, state);
 });

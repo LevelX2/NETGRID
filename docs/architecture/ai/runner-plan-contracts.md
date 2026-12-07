@@ -2367,6 +2367,13 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Eine begrenzte Stack-Sichtung mit optionaler Übernahme gefilterter
+Nicht-Programmkarten ist ein eigener Suchkopf. Die Aktionssemantik bindet
+ihn an die angebotene kanonische Fähigkeit. Ohne aktuell gebundene
+Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
+Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
+Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
+
 Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
 aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
 erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.
@@ -5726,6 +5733,34 @@ der aktuellen Engine-Choice. Die Engine projiziert den Subroutinenindex
 für die sichtbare, tatsächlich auslösende Begegnungsquelle. Bei direktem
 Schaden stimmen Priorität und Mindest-Link auf dieselbe Flatline-Grenze
 ab. Der Schaden muss die Anzahl der Handkarten überschreiten.
+
+Die gewöhnliche Creditbelastung eines Runnergebots verwendet den aktuellen
+`runnerTraceSupportQuote.traceCreditPool`. Die Differenz zwischen höchstem
+angebotenem Gebot und normalem Guthaben ist dafür kein Ersatz: Eine
+Run-Ausgabengrenze kann die Gebotsmenge verkleinern; optionale Bankunterstützung
+kann sie vergrößern. Beide ändern den vorhandenen Link-Vorrat nicht.
+`actions/runner-trace-bid-cost.ts` liefert diesen gemeinsamen Ressourcenbedarf
+für Blind-Utility und die offene Runbudget-/Tagabwägung. Fehlende Fakten
+scheitern mit einer strukturierten Diagnose. Die Engine behält Quellenwahl,
+Zahlung und Zufall. Die native Regression
+`runtime/trace-bid-restricted-credits.native.test.ts` prüft begrenzte Gebote
+mit null, einem und zwei verbleibenden Credits, den aktuellen Plan-Step,
+Engine-Zufallsauswahl, echte Quellenzahlung und Replay.
+
+Zweckgebundene Link-Vorräte bilden die eigenständige Funktion
+`trace_credit_support`; sie sind weder Basis-Link noch freies Einkommen.
+Der Hint-Compiler erhält die Einschränkung bereits beim Laden des Vorrats
+über Lifecycle-Effekte. Die gemeinsame Funktionsprojektion erhält gleichzeitig
+vorhandene MU und andere unabhängige Ausgaben. Bei sichtbarem Tracebedarf
+und ohne akuten MU-Bedarf bewertet der bestehende Defense-Owner eine solche
+gemischte Speicher-/Linkquelle als defensive Vorbereitung. Ohne sichtbaren
+Tracezweck bleibt die Speicherrolle erhalten; eine akute Speicherlücke behält
+ihren bisherigen Owner. Das garantiert keinen späteren Traceerfolg und
+verändert keine Legalität. Der reguläre native Installationstest in
+`runner/hand-development/trace-defense-functional-coverage.native.test.ts`
+beginnt mit der Handkarte und erhält konkurrierende legale Aktionen. Nach
+echter Zahlung stehen sowohl zusätzliche MU als auch der reale Link-Vorrat
+in den aktuellen Engine-Fakten.
 
 Eine Trace außerhalb eines Runs erhält bei ihrer verpflichtenden Gebotswahl
 den Ursprung `rules` / `rules.window_resolution`. Die exakt gebundene

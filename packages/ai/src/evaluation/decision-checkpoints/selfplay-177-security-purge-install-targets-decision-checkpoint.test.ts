@@ -1,73 +1,79 @@
-import { describe, expect, it } from "vitest";
-import { applyAction, hashGameState, replayEvents } from "@netgrid/engine";
-
+import { afterEach, describe, expect, it } from "vitest";
 import securityPurgeJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-177-security-purge-install-targets-d48.json";
-import { runAiDecisionCheckpoint } from "./checkpoint-runner";
-import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import type { DefenseState } from "../../plans/corp-core-plan-contracts";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  nativeCheckpointPosition,
+  currentNativeDecision,
+  applyNativeDecision,
+  expectNativeReplay,
+} from "./native-checkpoint-position.test-support";
 
-describe("selfplay 177 Security Purge install targets decision checkpoint", () => {
-  it("binds the choice to the current central-defense allocation", () => {
-    const result = runAiDecisionCheckpoint(
-      structuredClone(securityPurgeJson) as unknown as AiDecisionCheckpointV1,
-    );
-
-    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    if (!result.ok) return;
-
-    expect(result.decision).toMatchObject({
-      actionId: "cn",
-      reasonCode: "plan_first.corp.defend_servers",
-      selectedChoices: {
-        choiceId: "choice_agenda_purge_install_targets_47",
-      },
-      decisionDebug: {
-        planKind: "corp.defend_servers",
-      },
-    });
-    const plan = result.decision!.decisionDebug!.planFirstDecision!;
-    const owner = "penw02zfrkklof54c2nuye5att";
-    expect(plan).toMatchObject({
-      rootPlanInstanceId: owner,
-      leafExecutorInstanceId: owner,
-      selectedStep: { planInstanceId: owner },
-      route: {
-        planInstanceId: owner,
-        actionId: result.decision!.actionId,
-        stateVersion: result.input.playerView.stateVersion,
-      },
-    });
-    const selectedIds = result.decision!.selectedChoices!
-      .selectedOptionIds as string[];
-    expect(selectedIds).toHaveLength(1);
-    const option = result.input.playerView.pendingChoice!.options.find(
-      (candidate) => candidate.id === selectedIds[0],
-    )!;
-    expect(option).toBeDefined();
+afterEach(resetResidentPlanPortfolioMemory);
+function allocate(bare?: "hq" | "rd") {
+  const p = nativeCheckpointPosition(securityPurgeJson, (state) => {
+    if (!bare) return;
+    for (const id of [...state.corp.servers.find((s) => s.id === bare)!.ice]) {
+      removeFromAllZones(state, id);
+      state.corp.archives.push(id);
+      Object.assign(state.cardInstances[id]!, {
+        zone: { side: "corp", zone: "archives" },
+        faceup: true,
+        rezzed: false,
+      });
+    }
+  });
+  const result = currentNativeDecision(p.input);
+  expect(result.action.type).toBe("resolve_choice");
+  expect(result.root?.moduleId).toBe("corp.defend_servers");
+  expect(result.executor?.moduleId).toBe("corp.defend_servers");
+  const choice = p.input.playerView.pendingChoice!;
+  expect(result.decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+  const selectedIds = result.decision.selectedChoices!
+    .selectedOptionIds as string[];
+  expect(selectedIds).toHaveLength(choice.minSelections);
+  const allocation = (result.root!.moduleState as DefenseState)
+    .centralAllocation;
+  expect(allocation?.status).toBe("known");
+  if (allocation?.status !== "known")
+    throw Error("Missing native central-defense allocation");
+  const placements = selectedIds.map((selectedId) => {
+    const option = choice.options.find((o) => o.id === selectedId)!;
     expect(option.selectable).not.toBe(false);
     const [iceId, serverId] = String(option.value).split("|");
-    expect(iceId).toBe("cfq");
-    const checkpoint = structuredClone(
-      securityPurgeJson,
-    ) as unknown as AiDecisionCheckpointV1;
-    const initial = checkpoint.engine.testOnlyGameState;
-    initial.eventLog = checkpoint.engine.eventPrefix;
-    const applied = applyAction(initial, {
-      matchId: initial.matchId,
-      side: "corp",
-      actionId: result.selectedAction!.actionId,
-      selectedChoices: result.decision!.selectedChoices!,
-      clientKnownStateVersion: initial.stateVersion,
-    });
-    expect(applied.ok).toBe(true);
-    if (!applied.ok) throw new Error(applied.error.message);
+    if (!bare) expect(serverId).toBe(allocation.selectedServerId);
+    if (bare) expect(serverId).toBe(bare);
     expect(
-      applied.state.corp.servers.find((s) => s.id === serverId)?.ice,
-    ).toContain(iceId);
-    const replay = replayEvents(
-      initial,
-      applied.state.eventLog.slice(initial.eventLog.length),
-    );
-    expect(replay.ok).toBe(true);
-    expect(hashGameState(replay.state)).toBe(hashGameState(applied.state));
+      p.state.corp.servers.find((s) => s.id === serverId)!.ice,
+    ).not.toContain(iceId);
+    expect(option.metadata?.creditCost).toBeGreaterThanOrEqual(0);
+    return {
+      iceId: iceId!,
+      serverId: serverId!,
+      credits: option.metadata!.creditCost!,
+    };
   });
+  const after = applyNativeDecision(p.state, "corp", result.decision);
+  for (const placement of placements)
+    expect(
+      after.corp.servers.find((s) => s.id === placement.serverId)!.ice,
+    ).toContain(placement.iceId);
+  expect(after.corp.credits).toBe(
+    p.state.corp.credits - placements.reduce((sum, p) => sum + p.credits, 0),
+  );
+  for (const server of p.state.corp.servers)
+    for (const oldIce of server.ice)
+      expect(after.corp.servers.find((s) => s.id === server.id)!.ice).toContain(
+        oldIce,
+      );
+  expectNativeReplay(p.state, after);
+}
+describe("selfplay 177 Security Purge install targets decision checkpoint", () => {
+  it("binds the choice to the current central-defense allocation", () =>
+    allocate());
+  it.each(["hq", "rd"] as const)(
+    "allocates the revealed ICE to the currently bare %s central",
+    (bare) => allocate(bare),
+  );
 });
