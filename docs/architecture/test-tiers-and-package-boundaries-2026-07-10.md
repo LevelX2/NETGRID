@@ -191,7 +191,9 @@ Ursprungsschicht behoben.
 Wenn eine gemeinsame Engine-Quote oder Bindung strenger wird, gehören die
 betroffenen Consumer und Test-Fixtures in dieselbe fokussierte Prüfung.
 Ein historischer Input mit Engine-Zustand wird für den positiven Nachweis
-neu aus PlayerView und LegalActions aufgebaut. Fehlt der Zustand, bleibt der
+vollständig mit `buildAiDecisionInput` erzeugt. Nur PlayerView und LegalActions
+auszutauschen lässt private Risiko-, Zahlungs- und Vorbereitungsquotes auf
+einem anderen Zustand stehen. Fehlt der Zustand, bleibt der
 historische Input ein Test des geschlossenen Fehlerpfads. Ein passender mit
 der Engine erzeugter Gegenfall belegt die produktive Fähigkeit.
 Aus ausschließlich sichtbaren Brettfakten neu verfasste Zustandsmodelle
@@ -229,6 +231,13 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
   aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
   Native Einreichungen verwenden die Seite der gebundenen LegalAction.
+- Sichtbare Brettmodelle bilanzieren jede eigene physische Karte genau einmal.
+  Globale Virus-/Fortpools sind keine Kartenzähler. Bereits ausgegebene
+  Agendapunkte, Bonuspunkte, fällige Zugendzahlungen, MU und öffentliche
+  Rigrollen bleiben erhalten. Ist eine frühere Punktverteilung nicht sichtbar,
+  deklariert der aktuelle Kontrollaufbau seine passende Verteilung ausdrücklich.
+  Eine vermeintlich bessere Priorität darf keine zuvor verlorene Primärbedingung
+  verdecken.
 - Mutationsreihen für Kosten-, Quellen- oder Bindungsfehler prüfen zuerst,
   dass derselbe unveränderte positive Fall aktuell akzeptiert wird. Ein
   bereits unbrauchbarer Ausgangsinput darf keine grüne Ablehnungsprüfung
