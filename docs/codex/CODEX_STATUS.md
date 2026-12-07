@@ -1638,6 +1638,11 @@ aus vollständigen Post-Rez-Quoten, der Klickschutz des letzten zertifizierten
 Scorefensters sowie die technische Bewertung bekannter Umlenkungsroutinen
 bei kostenloser Rez-Zielwahl. Die nativen Nachweise umfassen Zahlungen,
 Fortsetzungen, Zugwechsel, Pflichtziehung, tatsächlichen Sieg und Replay.
+Agenda-Abwurfkontrollen prüfen auch die gemeinsame Finanzierung von HQ und
+R&D; einzeln bezahlbare Abwehr reicht dafür nicht. Bankfortsetzungen dürfen
+Marker auszahlen oder direkt zur Agenda übertragen, müssen aber den echten
+Abschluss und die zugesagte Liquidität erreichen. Plan- und Fähigkeitsbindungen
+werden an aktuellen Ownern, Knoten und CardSpecs statt an alten ID-Texten geprüft.
 Der lokale Bericht `docs/Berichte/2026-12-07_KI-Test-Ursachenpflege-Restfaelle.html`
 ordnet alte Fälle ihren aktuellen Nachweisen zu. Es wurde kein neuer
 vollständiger KI-Testlauf zur Ermittlung einer Fehlerzahl gestartet.
