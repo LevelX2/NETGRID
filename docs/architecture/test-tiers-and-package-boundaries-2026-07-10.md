@@ -237,6 +237,12 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   nachgetragen werden. Bei erzwungenen Engine-Fenstern bleibt deren aktueller
   Ausführungsursprung vom dauerhaften Parent im residenten Portfolio getrennt;
   freiwilliger Zahlungssupport muss an dessen aktuelle Auswahl gebunden bleiben.
+  Suchquellen- und Zielbindungen entstehen aus einem aktuell zugelassenen
+  Suchkopf samt dessen nativen Zahlungsfenstern. Ein gespeicherter älterer
+  Plan ersetzt weder die heutige Parentzulassung noch die Lebensdauerprüfung
+  einer temporären Installation. Handreserve-Gegenfälle vergleichen bei Bedarf
+  identisches Guthaben, Rig und Restaktionen; eine vorherige Installation
+  darf Hand- und Aktionsmangel nicht als dieselbe Ursache erscheinen lassen.
   Eine Bank-/Vollpfad-Finanzierungszusage wird zusätzlich bis zum tatsächlichen
   Zugriff ausgeführt. Eine passende Auszahlung und ein legaler Runstart
   belegen noch keine ausreichend sparsame Encounter-Ausführung. Tragbarer

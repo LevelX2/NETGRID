@@ -1,187 +1,230 @@
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
-import fs from "node:fs";
+import assert from "node:assert/strict";
 import { afterEach, expect, it } from "vitest";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+import { getLegalActions, getPlayerView, hashGameState } from "@netgrid/engine";
+import type { PlayerAction } from "@netgrid/shared";
 import {
-  residentPlanPortfolioSnapshot,
-  resetResidentPlanPortfolioMemory,
-} from "../../plans/resident-plan-portfolio-memory";
-afterEach(resetResidentPlanPortfolioMemory);
-it("does not require a fifth card for another R&D run before the bound four-card terminal Remote search (SP-757)", () => {
-  const cp = JSON.parse(
-    fs.readFileSync(
-      new URL(
-        "../../runtime/test-fixtures/meta592-r8-g17-d554-other-run-hand-reserve.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  input.planningStateIdentity = buildPlanningStateIdentity(input);
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot.deckSnapshotId,
-    cp.runtime,
-  );
-  const before = JSON.stringify(input),
-    z = chooseAiAction(input);
-  expect(JSON.stringify(input)).toBe(before);
-  expect(z.fallbackUsed || z.timeoutUsed).toBe(false);
-  expect(referencesDefaultDeckCard(z.actionId, 322)).toBe(true);
-  expect(z.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
-    "runner.rig_and_coverage",
-  );
-  const p = residentPlanPortfolioSnapshot(input)!,
-    gap = p.instances
-      .filter((x) => x.moduleId === "runner.rig_and_coverage")
-      .map((x) => (x.moduleState as any).gap)
-      .find((x) => x.targetRunActionId === "rs.r3");
-  expect(gap.priorityClass).toBe("P2");
-  expect(gap.directSearchActionIds).toContain(z.actionId);
-});
+  exportAiRuntimeCheckpoint,
+  restoreAiRuntimeCheckpoint,
+} from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import {
-  applyAction,
-  getLegalActions,
-  getPlayerView,
-  hashGameState,
-  validateGameState,
-} from "../../../../engine/src/index";
-import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
-it("uses the bound hand reserve through actual Sneak, Heap, Rent and Remote Engine actions twice", () => {
-  const cp = JSON.parse(
-      fs.readFileSync(
-        new URL(
-          "../../runtime/test-fixtures/meta592-r8-g17-d554-other-run-hand-reserve.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    ),
-    origin = cp.engineOrigin,
-    proofs: any[] = [];
-  expect(origin.checkedStates).toBe(554);
-  for (let repeat = 0; repeat < 2; repeat++) {
-    resetResidentPlanPortfolioMemory();
-    let state = structuredClone(origin.state),
-      first = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-    first.planningStateIdentity = buildPlanningStateIdentity(first);
-    restoreAiRuntimeCheckpoint(
-      first,
-      first.ownDeckSnapshot.deckSnapshotId,
-      cp.runtime,
-    );
-    const turn = first.playerView.turnSerial,
-      steps: any[] = [];
-    for (let i = 0; i < 100 && !state.winner; i++) {
-      const side = getLegalActions(state, "runner").length ? "runner" : "corp";
-      const input =
-        i === 0
-          ? first
-          : buildAiDecisionInput(state, side, {
-              difficulty: "hard",
-              ownDeckSnapshot:
-                side === "runner" ? cp.input.ownDeckSnapshot : origin.corpDeck,
-            });
-      if (input.playerView.turnSerial !== turn) break;
-      const before = JSON.stringify(input),
-        z = chooseAiAction(input),
-        a = getLegalActions(state, side).find((a) => a.actionId === z.actionId);
-      expect(JSON.stringify(input)).toBe(before);
-      expect(z.fallbackUsed || z.timeoutUsed).toBe(false);
-      expect(a).toBeDefined();
-      steps.push({
-        sv: state.stateVersion,
-        side,
-        action: a!.actionId,
-        type: a!.type,
-        choices: z.selectedChoices,
-        owner: z.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-      });
-      const r = applyAction(state, {
-        matchId: state.matchId,
-        side,
-        actionId: a!.actionId,
-        clientKnownStateVersion: state.stateVersion,
-        ...(z.selectedChoices ? { selectedChoices: z.selectedChoices } : {}),
-      });
-      expect(r.ok).toBe(true);
-      if (!r.ok) throw Error(r.error.message);
-      state = r.state;
-      expect(validateGameState(state).ok).toBe(true);
-      if (getPlayerView(state, "runner").own.agendaPoints > 5) break;
-    }
-    proofs.push({
-      checkedStates: origin.checkedStates,
-      steps,
-      runnerPoints: getPlayerView(state, "runner").own.agendaPoints,
-      corpPoints: getPlayerView(state, "runner").opponent.agendaPoints,
-      hash: hashGameState(state),
-      winner: state.winner,
-    });
-  }
-  expect(referencesDefaultDeckCard(proofs[0].steps[0].action, 322)).toBe(true);
+  chooseSearchAction,
+  nativeSearchStep,
+  releaseSearchFixtures,
+  searchChoiceIds,
+  searchPosition,
+} from "./meta-592-search.test-support";
+
+afterEach(releaseSearchFixtures);
+
+it("uses the bound four-card Remote floor with an empty Stack and a legal competing R&D Run (SP-757)", () => {
+  const state = searchPosition("heap");
+  const selected = chooseSearchAction(state);
+  expect(selected.input.playerView.own.gripOrHq).toHaveLength(5);
+  expect(selected.input.playerView.own.stackOrRdCount).toBe(0);
   expect(
-    proofs[0].steps.some((s: any) => s.action === "rs.r3"),
+    selected.input.legalActions.some(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    ),
   ).toBe(true);
-  expect(proofs.map((x) => x.runnerPoints)).toEqual([6, 6]);
-  expect(proofs[0].hash).toBe(proofs[1].hash);
+  const run = selected.input.legalActions.find(
+    (a) => a.type === "start_run" && a.payload?.serverId === "r3",
+  );
+  assert.ok(run);
+  expect(selected.action.type).toBe("play_event");
+  expect(state.cardInstances[selected.action.source]!.definitionId).toBe(322);
+  const portfolio = selected.portfolio!;
+  const executor = portfolio.instances.find(
+    (p) => p.instanceId === portfolio.executorInstanceId,
+  )!;
+  const root = portfolio.instances.find(
+    (p) => p.instanceId === portfolio.rootForegroundInstanceId,
+  )!;
+  const gap = (executor.moduleState as any).gap;
+  expect(executor.moduleId).toBe("runner.rig_and_coverage");
+  expect(executor.parentInstanceId).toBe(root.instanceId);
+  expect(root.openNeedIds).toContain(executor.parentNeedId);
+  expect(root.target).toEqual({ kind: "server", id: "r3" });
+  expect(gap.targetRunActionId).toBe(run.actionId);
+  expect(gap.priorityClass).toBe("P2");
+  expect(gap.directSearchActionIds).toContain(selected.action.actionId);
+  nativeSearchStep(state, selected.action, selected.decision.selectedChoices);
 });
 
-it("retains the actual Remote and confirmed damage hand floor when no draw remains", () => {
-  const cp = JSON.parse(
-      fs.readFileSync(
-        new URL(
-          "../../runtime/test-fixtures/meta592-r8-g17-d554-other-run-hand-reserve.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    ),
-    state = structuredClone(cp.engineOrigin.state),
-    card = cp.input.playerView.own.gripOrHq.find(
-      (c: any) => c.definitionId === 191,
-    ),
-    action = getLegalActions(state, "runner").find(
-      (a) => a.type === "install_card" && a.source === card.instanceId,
-    );
-  expect(action).toBeDefined();
-  const r = applyAction(state, {
-    matchId: state.matchId,
-    side: "runner",
-    actionId: action!.actionId,
-    clientKnownStateVersion: state.stateVersion,
-  });
-  expect(r.ok).toBe(true);
-  if (!r.ok) throw Error(r.error.message);
-  expect(validateGameState(r.state).ok).toBe(true);
-  resetResidentPlanPortfolioMemory();
-  const input = buildAiDecisionInput(r.state, "runner", {
-    difficulty: "hard",
-    ownDeckSnapshot: cp.input.ownDeckSnapshot,
-  });
-  expect(input.playerView.own.gripOrHq.length).toBe(4);
-  expect(input.playerView.own.stackOrRdCount).toBe(0);
-  const before = JSON.stringify(input),
-    z = chooseAiAction(input);
-  expect(JSON.stringify(input)).toBe(before);
-  expect(z.fallbackUsed || z.timeoutUsed).toBe(false);
-  expect(referencesDefaultDeckCard(z.actionId, 322)).toBe(false);
-  const p = residentPlanPortfolioSnapshot(input)!,
-    gaps = p.instances
-      .filter((x) => x.moduleId === "runner.rig_and_coverage")
-      .map((x) => (x.moduleState as any).gap);
+it.each([false, true])(
+  "carries the native Heap search into the same Remote Run and access, restored=%s",
+  (restore) => {
+    const hashes: string[] = [];
+    for (let repeat = 0; repeat < 2; repeat++) {
+      const initial = searchPosition("heap");
+      let state = initial;
+      const targetAgenda = state.corp.servers.find((s) => s.id === "r3")!
+        .root[0]!;
+      const turn = state.turnSerial;
+      const commands: PlayerAction[] = [];
+      let sourceChosen = false;
+      let targetChosen = false;
+      let targetRunStarted = false;
+      let rentUsed = false;
+      const first = chooseSearchAction(state);
+      expect(first.action.type).toBe("play_event");
+      expect(state.cardInstances[first.action.source]!.definitionId).toBe(322);
+      const root = first.portfolio!.rootForegroundInstanceId;
+      if (restore) {
+        assert.ok(first.input.ownDeckSnapshot);
+        const checkpoint = exportAiRuntimeCheckpoint(
+          first.input,
+          first.input.ownDeckSnapshot.deckSnapshotId,
+        );
+        releaseAiMatchRuntime(state.matchId);
+        restoreAiRuntimeCheckpoint(
+          first.input,
+          first.input.ownDeckSnapshot.deckSnapshotId,
+          checkpoint,
+          { preserveLiveCommitment: true },
+        );
+      }
+      for (
+        let guard = 0;
+        guard < 48 &&
+        !(state.runner.scoreArea.includes(targetAgenda) && !state.run);
+        guard++
+      ) {
+        expect(state.turnSerial).toBe(turn);
+        const side = getLegalActions(state, "runner").length
+          ? "runner"
+          : "corp";
+        const selected = chooseSearchAction(state, side);
+        if (commands.length === 0)
+          expect(selected.action.actionId).toBe(first.action.actionId);
+        if (side === "runner" && !targetChosen)
+          expect(selected.portfolio?.rootForegroundInstanceId).toBe(root);
+        const choice = selected.input.playerView.pendingChoice;
+        if (
+          choice?.source.startsWith(
+            "p3_38.stack_or_trash_program_install_source:",
+          )
+        ) {
+          expect(selected.decision.selectedChoices?.selectedOptionIds).toEqual([
+            "source_heap",
+          ]);
+          sourceChosen = true;
+        } else if (choice?.source.startsWith("p3_38.")) {
+          const option = choice.options.find(
+            (o) => o.id === searchChoiceIds(selected.decision)[0],
+          );
+          expect(option?.card?.definitionId).toBe(35);
+          targetChosen = true;
+        }
+        if (selected.action.type === "start_run") {
+          expect(sourceChosen && targetChosen).toBe(true);
+          expect(selected.action.payload?.serverId).toBe("r3");
+          expect(state.runner.grip).toHaveLength(4);
+          targetRunStarted = true;
+        }
+        if (state.cardInstances[selected.action.source]?.definitionId === 35)
+          rentUsed = true;
+        const applied = nativeSearchStep(
+          state,
+          selected.action,
+          selected.decision.selectedChoices,
+        );
+        state = applied.state;
+        commands.push(applied.command);
+      }
+      expect(sourceChosen && targetChosen && targetRunStarted && rentUsed).toBe(
+        true,
+      );
+      expect(state.runner.scoreArea).toContain(targetAgenda);
+      expect(state.run).toBeUndefined();
+      expect(getPlayerView(state, "runner").own.agendaPoints).toBeGreaterThan(
+        getPlayerView(initial, "runner").own.agendaPoints,
+      );
+      let replayed = initial;
+      for (const command of commands) {
+        const action = getLegalActions(replayed, command.side).find(
+          (a) => a.actionId === command.actionId,
+        );
+        assert.ok(action);
+        replayed = nativeSearchStep(
+          replayed,
+          action,
+          command.selectedChoices,
+        ).state;
+      }
+      expect(hashGameState(replayed)).toBe(hashGameState(state));
+      hashes.push(hashGameState(state));
+    }
+    expect(hashes[0]).toBe(hashes[1]);
+  },
+);
+
+it("rejects the temporary search after a real installation leaves too little hand and no draw", () => {
+  let state = searchPosition("heap");
+  const positive = chooseSearchAction(state);
+  expect(state.cardInstances[positive.action.source]!.definitionId).toBe(322);
+  const chiba = state.runner.grip.find(
+    (id) => state.cardInstances[id]!.definitionId === 191,
+  )!;
+  const install = getLegalActions(state, "runner").find(
+    (a) => a.type === "install_card" && a.source === chiba,
+  );
+  assert.ok(install);
+  state = nativeSearchStep(state, install).state;
+  const handControl = structuredClone(state);
+  releaseAiMatchRuntime(state.matchId);
+  const selected = chooseSearchAction(state);
+  expect(selected.input.playerView.own.gripOrHq).toHaveLength(4);
+  expect(selected.input.playerView.own.stackOrRdCount).toBe(0);
+  const search = selected.input.legalActions.find(
+    (a) =>
+      a.type === "play_event" &&
+      state.cardInstances[a.source]?.definitionId === 322,
+  );
+  assert.ok(search, "The rejected search must remain legal and payable");
+  expect(selected.action.actionId).not.toBe(search.actionId);
+  const gaps = selected
+    .portfolio!.instances.filter(
+      (p) => p.moduleId === "runner.rig_and_coverage",
+    )
+    .map((p) => (p.moduleState as any).gap);
+  const run = selected.input.legalActions.find(
+    (a) => a.type === "start_run" && a.payload?.serverId === "r3",
+  );
+  assert.ok(run);
+  const gap = gaps.find((g) => g.targetRunActionId === run.actionId);
+  assert.ok(gap, "The bound Remote need must still exist");
+  expect(gap.directSearchActionIds).not.toContain(search.actionId);
   expect(
-    gaps.some(
-      (g) =>
-        g.targetRunActionId === "rs.r3" &&
-        g.recoveryEvidenceCodes?.some((s: string) =>
-          s.endsWith("search_run_and_hand_preparation_do_not_fit"),
-        ),
+    gap.recoveryEvidenceCodes?.some((code: string) =>
+      code.endsWith("search_run_and_hand_preparation_do_not_fit"),
     ),
   ).toBe(true);
+  nativeSearchStep(state, selected.action, selected.decision.selectedChoices);
+  // Isolate the hand floor from the action already spent on installation.
+  // This is an authored comparison, not a draw from the empty Stack.
+  const filler = handControl.runner.heap.find(
+    (id) => handControl.cardInstances[id]!.definitionId === 320,
+  );
+  assert.ok(filler);
+  handControl.runner.heap = handControl.runner.heap.filter(
+    (id) => id !== filler,
+  );
+  handControl.runner.grip.push(filler);
+  handControl.cardInstances[filler]!.zone = { side: "runner", zone: "grip" };
+  expect(handControl.runner.clicks).toBe(state.runner.clicks);
+  expect(handControl.runner.credits).toBe(state.runner.credits);
+  expect(handControl.runner.rig).toEqual(state.runner.rig);
+  expect(handControl.runner.stack).toHaveLength(0);
+  releaseAiMatchRuntime(handControl.matchId);
+  const admitted = chooseSearchAction(handControl);
+  expect(handControl.runner.grip).toHaveLength(5);
+  expect(handControl.cardInstances[admitted.action.source]!.definitionId).toBe(
+    322,
+  );
+  nativeSearchStep(
+    handControl,
+    admitted.action,
+    admitted.decision.selectedChoices,
+  );
 });
