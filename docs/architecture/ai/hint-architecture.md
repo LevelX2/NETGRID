@@ -67,6 +67,18 @@ Hint- und Doctrine-Daten unterstützen den zuständigen Planowner. Die aktuelle
 Ability-, Kosten-, Ziel- und LegalAction-Bindung bleibt Aufgabe der Semantik
 und der Engine; ein Hint allein zertifiziert keinen ausführbaren Step.
 
+Beim Laden eines gehosteten Creditvorrats über Installation, Rez, Wertung oder
+Zugbeginn bleibt eine deklarierte Zweckbindung als `restricted_credit`
+erhalten. Die Lifecycle-Ladung erzeugt dadurch kein allgemeines Einkommen.
+Die unabhängige persistente Nutzungsfunktion bezeichnet weiterhin ihren
+Verwendungszweck, etwa `link`. Gemischte Karten behalten alle Funktionen;
+eine zusätzliche Speicherfunktion darf den aktuellen Tracezweck nicht
+verdecken. Der Compilerregressionstest variiert die Menge und vergleicht
+denselben Ladeeffekt mit und ohne Zweckbindung.
+Der Leser für Tagabbau-Vorräte konsumiert dieselbe ausdrückliche Einschränkung.
+Anfangsfüllung und spätere Auffüllkapazität bleiben unabhängige Mengen;
+Mengengleichheit bindet keinen zusätzlichen unbeschränkten Vorrat an diese Funktion.
+
 Der Compiler projiziert unbedingten öffentlichen Creditgewinn zu Beginn des
 Corp-Zugs als wiederholbares automatisches Einkommen. Bedingte Trigger werden
 dabei nicht zu garantiertem Einkommen. Strategieannotationen bezeichnen die

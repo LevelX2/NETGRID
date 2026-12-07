@@ -7,7 +7,7 @@ import {
   replayEvents,
   validateGameState,
   applyAction,
-} from "../../../packages/engine/src/index";
+} from "../../index";
 import {
   apply,
   fixture,
@@ -15,9 +15,12 @@ import {
   strong,
   placeCorpRoot,
   finishEmptyArchivesRun,
-} from "./fixture";
-import { runnerDeck, corpDeck } from "./fixture";
-import { moveRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+} from "../../../../../tests/maintenance-window/front-money/fixture";
+import {
+  runnerDeck,
+  corpDeck,
+} from "../../../../../tests/maintenance-window/front-money/fixture";
+import { moveRunnerCardToGrip } from "../../test-fixtures/mechanic-smoke-fixtures";
 
 describe("Front Money normal source income and prepaid run", () => {
   it("removes a genuinely prohibited target while keeping other legal run targets", () => {
@@ -43,33 +46,67 @@ describe("Front Money normal source income and prepaid run", () => {
     expect(strong(state, source, "r1")).toBeDefined();
     expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   });
-  it("keeps uniqueness in maintenance and does not admit a second installed copy", () => {
-    let { state, source } = fixture(6);
-    state = finishEmptyArchivesRun(apply(state, strong(state, source)));
-    const duplicate = Object.values(state.cardInstances).find(
-      (c) => c.definitionId === 651 && c.instanceId !== source,
-    )!;
-    state.runner.stack = state.runner.stack.filter(
-      (id) => id !== duplicate.instanceId,
-    );
-    state.runner.heap = state.runner.heap.filter(
-      (id) => id !== duplicate.instanceId,
-    );
-    state.runner.grip = state.runner.grip.filter(
-      (id) => id !== duplicate.instanceId,
-    );
-    state.runner.grip.push(duplicate.instanceId);
-    duplicate.zone = { side: "runner", zone: "grip" };
-    expect(
-      getLegalActions(state, "runner").some(
+  it.each([true, false])(
+    "keeps uniqueness in maintenance through the paid native cleanup, keep old=%s",
+    (keepOld) => {
+      let { state, source } = fixture(6);
+      state = finishEmptyArchivesRun(apply(state, strong(state, source)));
+      const duplicate = Object.values(state.cardInstances).find(
+        (c) => c.definitionId === 651 && c.instanceId !== source,
+      )!;
+      state.runner.stack = state.runner.stack.filter(
+        (id) => id !== duplicate.instanceId,
+      );
+      state.runner.heap = state.runner.heap.filter(
+        (id) => id !== duplicate.instanceId,
+      );
+      state.runner.grip = state.runner.grip.filter(
+        (id) => id !== duplicate.instanceId,
+      );
+      state.runner.grip.push(duplicate.instanceId);
+      duplicate.zone = { side: "runner", zone: "grip" };
+      const before = structuredClone(state);
+      const install = getLegalActions(state, "runner").find(
         (a) => a.type === "install_card" && a.source === duplicate.instanceId,
-      ),
-    ).toBe(false);
-    expect(
-      sourceActions(state, source).find((a) => a.type === "repair_card"),
-    ).toBeDefined();
-    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
-  });
+      )!;
+      state = apply(state, install);
+      expect(state.runner.credits).toBe(before.runner.credits - 4);
+      expect(state.runner.clicks).toBe(before.runner.clicks - 1);
+      expect(state.pendingChoice?.source).toBe("rules.unique_cleanup");
+      const kept = keepOld ? source : duplicate.instanceId;
+      const removed = keepOld ? duplicate.instanceId : source;
+      const option = state.pendingChoice!.options.find(
+        (o) => o.value === kept,
+      )!;
+      const resolve = getLegalActions(state, "runner").find(
+        (a) => a.type === "resolve_choice",
+      )!;
+      const result = applyAction(state, {
+        matchId: state.matchId,
+        side: "runner",
+        actionId: resolve.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        selectedChoices: {
+          choiceId: state.pendingChoice!.choiceId,
+          selectedOptionIds: [option.id],
+        },
+      });
+      if (!result.ok) throw Error(JSON.stringify(result.error));
+      state = result.state;
+      expect(state.runner.rig.resources).toContain(kept);
+      expect(state.runner.rig.resources).not.toContain(removed);
+      expect(state.runner.heap).toContain(removed);
+      expect(state.cardInstances[kept]!.maintenance === true).toBe(keepOld);
+      expect(
+        sourceActions(state, kept).some((a) => a.type === "repair_card"),
+      ).toBe(keepOld);
+      expect(state.pendingChoice).toBeUndefined();
+      expect(
+        replayEvents(before, state.eventLog.slice(before.eventLog.length)),
+      ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
+      expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    },
+  );
   it.each([1, 5])(
     "keeps a mandatory, already-paid run continuation through normal bank support at %i tax",
     (tax) => {

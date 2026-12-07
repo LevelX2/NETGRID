@@ -1814,6 +1814,7 @@ function deriveGenericTypedHintOverlay(
       entry.facts.side,
       effect,
       "install",
+      engine.restrictedHostedCreditSource !== undefined,
     );
   for (const effect of engine.lifecycle?.on_score ?? []) {
     appendHostedCreditLifecycleEffect(
@@ -1821,6 +1822,7 @@ function deriveGenericTypedHintOverlay(
       entry.facts.side,
       effect,
       "when_scored",
+      engine.restrictedHostedCreditSource !== undefined,
     );
     if (effect.kind === "gain_credits") {
       if (
@@ -1848,6 +1850,7 @@ function deriveGenericTypedHintOverlay(
       entry.facts.side,
       effect,
       "on_rez",
+      engine.restrictedHostedCreditSource !== undefined,
     );
   for (const trigger of engine.lifecycle?.start_of_corp_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
@@ -1857,6 +1860,7 @@ function deriveGenericTypedHintOverlay(
         entry.facts.side,
         effect,
         "start_of_turn",
+        engine.restrictedHostedCreditSource !== undefined,
       );
     }
   }
@@ -1993,6 +1997,7 @@ function appendHostedCreditLifecycleEffect(
   side: "runner" | "corp",
   effect: PlanningEffect,
   timing: NonNullable<AiCardHint["effects"]>[number]["timing"],
+  restricted: boolean,
 ): void {
   if (effect.kind === "add_hosted_credits") {
     if (
@@ -2016,7 +2021,7 @@ function appendHostedCreditLifecycleEffect(
               creditsPerGroupGained: effect.amount,
             },
           }),
-      economyMode: "fixed_pool",
+      economyMode: restricted ? "restricted_credit" : "fixed_pool",
       finite: true,
     });
     overlay.functionSignals.push(

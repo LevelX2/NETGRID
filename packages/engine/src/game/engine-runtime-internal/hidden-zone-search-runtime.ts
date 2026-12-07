@@ -14,6 +14,11 @@ import {
   runnerInstalledProgramMemoryCost,
   runnerProgramInstallMemoryReachable,
 } from "../install/runner-program-install-memory";
+import {
+  createRunnerInstalledTrashImminentEvent,
+  openRunnerInstalledTrashPreventionWindow,
+  resolveRunnerInstalledTrashImminentEvent,
+} from "../damage/damage-core";
 
 export function createHiddenZoneSearchRuntime(
   deps: RuntimeDeps,
@@ -40,6 +45,28 @@ export function createHiddenZoneSearchRuntime(
           deps.trashRunnerInstalledCardToHeap(state, cardId),
       },
       shuffleRunnerStack: (purpose) => shuffleRunnerStack(state, purpose),
+      trashRunnerInstalledCardWithPrevention: (cardId, sourceDefinitionId) => {
+        if (
+          openRunnerInstalledTrashPreventionWindow(
+            state,
+            legalAction,
+            [cardId],
+            sourceDefinitionId,
+          )
+        )
+          return true;
+        resolveRunnerInstalledTrashImminentEvent(
+          state,
+          createRunnerInstalledTrashImminentEvent(
+            state,
+            [cardId],
+            String(sourceDefinitionId),
+          ),
+          legalAction,
+          [],
+        );
+        return false;
+      },
       spendRunnerCredits: (amount) =>
         deps.spendCredits(state, "runner", amount),
       installRunnerProgramFromStackWithoutClick: (cardId) =>
