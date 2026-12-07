@@ -15,7 +15,11 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import fixture from "../../runner/hand-development/fixtures/wartungsfenster-test-decks.json";
+import { currentCorpHandPreparationQuote } from "../../actions/corp-hand-preparation-quote";
 import { corpHandArchiveNoNeedDisposition } from "./hand-archive-owner";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { corpHandArchivePreparationSignals } from "./hand-archive-preparation";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 
 const matches = new Set<string>();
 afterEach(() => {
@@ -39,7 +43,7 @@ function apply(
   expect(validateGameState(result.state).ok).toBe(true);
   return result.state;
 }
-function initial(id: number) {
+function initial(id: number, fromHq = false) {
   const matchId = `native-hand-rez-${id}`;
   matches.add(matchId);
   let state = createGameAfterSetup({
@@ -56,10 +60,11 @@ function initial(id: number) {
     .withCorpCredits(10)
     .withRunnerCredits(0)
     .withCorpHqSize(0)
-    .withCorpRemoteRoot("r1", id)
     .withRezzedCorpIceOnServer("hq", 622)
     .withRezzedCorpIceOnServer("rd", 654)
     .withRezzedCorpIceOnServer("archives", 635);
+  if (fromHq) RealEngineFixtureBuilder.forState(state).withCorpCardInHq(id);
+  else RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot("r1", id);
   if (id === 675) {
     for (const card of state.corp.rd.splice(1)) {
       state.corp.archives.push(card);
@@ -195,5 +200,131 @@ it.each(["no_need", "no_function_click", "cannot_pay"])(
     if (mode === "no_function_click") state.corp.clicks = 0;
     if (mode === "cannot_pay") state.corp.credits = 0;
     expect(choose(state).action.type).not.toBe("rez_card");
+  },
+);
+
+it.each([674, 683])(
+  "prepares hand function %s from the actual HQ installation through rez and draw",
+  (id) => {
+    let state = initial(id, true);
+    const before = structuredClone(state);
+    const source = state.corp.hq.find(
+      (card) => state.cardInstances[card]!.definitionId === id,
+    )!;
+    for (const type of ["install_card", "rez_card", "activated_card_ability"]) {
+      const head = choose(state);
+      expect(head.action.type).toBe(type);
+      expect(head.action.source).toBe(source);
+      expect(
+        head.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("corp.hand_and_agenda_management");
+      if (type === "install_card")
+        expect(head.action.corpHandPreparationQuote).toMatchObject({
+          complete: true,
+          handCountAfterPreparation: 0,
+          draw: { sourceCardInstanceId: source },
+        });
+      state = apply(state, head.action, head.decision.selectedChoices);
+    }
+    for (let n = 0; state.pendingChoice && n < 6; n++) {
+      const head = choose(state);
+      state = apply(state, head.action, head.decision.selectedChoices);
+    }
+    expect(state.corp.hq).toHaveLength(1);
+    const replay = replayEvents(
+      before,
+      state.eventLog.slice(before.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);
+it.each([
+  "no_need",
+  "no_function_click",
+  "cannot_rez",
+  "existing_function",
+  "existing_function_after_hq_reduction",
+])("declines HQ preparation without its complete witness: %s", (mode) => {
+  const state = initial(674, true);
+  const source = state.corp.hq[0]!;
+  if (mode === "no_need")
+    for (const id of [628, 663, 684])
+      RealEngineFixtureBuilder.forState(state).withCorpCardInHq(id);
+  if (mode === "no_function_click") state.corp.clicks = 1;
+  if (mode === "cannot_rez") state.corp.credits = 1;
+  if (
+    mode === "existing_function" ||
+    mode === "existing_function_after_hq_reduction"
+  )
+    RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot("r2", 683, 0, {
+      rezzed: true,
+      faceup: true,
+    });
+  if (mode === "existing_function_after_hq_reduction")
+    for (const id of [628, 663])
+      RealEngineFixtureBuilder.forState(state).withCorpCardInHq(id);
+  const head = choose(state);
+  expect(
+    head.action.type === "install_card" && head.action.source === source,
+  ).toBe(false);
+});
+
+it.each(["missing", "version", "source", "mandatory_horizon"])(
+  "rejects broken current HQ preparation bindings: %s",
+  (mode) => {
+    const state = initial(674, true),
+      head = choose(state),
+      action = structuredClone(head.action),
+      q = action.corpHandPreparationQuote!;
+    expect(q.complete).toBe(true);
+    if (!q.complete) throw Error("Expected complete quote");
+    if (mode === "missing") delete action.corpHandPreparationQuote;
+    if (mode === "version") q.stateVersion++;
+    if (mode === "source") q.sourceCardInstanceId = "foreign";
+    if (mode === "mandatory_horizon") q.draw.requiredRdCount++;
+    expect(() => currentCorpHandPreparationQuote(head.input, action)).toThrow(
+      /engine_quote_contract_failed/,
+    );
+  },
+);
+
+it.each([8, 9])(
+  "preserves the published score floor %s after installation and conditional rez",
+  (floor) => {
+    const state = initial(674, true),
+      { input, action } = choose(state),
+      candidates = buildActionSemanticCandidates({
+        legalActions: input.legalActions,
+        observerSide: "corp",
+        stateVersion: state.stateVersion,
+      });
+    // The actual Engine offers are native; this test publishes a controlled Score-owner reserve.
+    const projects = [
+      {
+        projectId: "published-score-reserve",
+        serverId: "r1",
+        fundingMilestone: {
+          kind: "score_credit_milestone",
+          basis: { kind: "score_continuation_floor" },
+          targetCredits: floor,
+          observedCredits: 10,
+          remainingGap: 0,
+          priorityClass: "P3",
+          hardness: "hard",
+          deadline: "next_corp_turn",
+          releaseCondition: "parent_invalidated_or_higher_priority_preemption",
+        },
+      },
+    ] as CorpScoreProjectSignal[];
+    const signals = corpHandArchivePreparationSignals(
+      input,
+      candidates,
+      projects,
+      undefined,
+    );
+    expect(signals.some((s) => s.actionIds?.includes(action.actionId))).toBe(
+      floor === 8,
+    );
   },
 );

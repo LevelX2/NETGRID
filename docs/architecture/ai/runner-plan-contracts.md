@@ -3235,82 +3235,85 @@ Quelle, erhält die zusätzliche Stärke über die Encounter-Grenze und prüft
 Restpfad sowie Root-Reserve mit dem verbleibenden Kreditbudget. Ein separater
 pauschaler Aktionswert darf diese vergleichbaren Zahlungen nicht überstimmen.
 
-### Offene Vorbereitung beschränkter Wartungsguthaben und Installationsrabatte
+### Vorbereitung beschränkter Wartungsguthaben und Installationsrabatte
 
-Die Sonderprüfung auf Stand `bec267774` zeigt zwei verschiedene Lücken vor
-Installation. Die vorhandenen Engine-Primitive bleiben korrekt: Koffer für
-alle Fälle 715 kombiniert `lifecycle.on_install` mit
-`restrictedHostedCreditSource.usableFor: ["normal_maintenance"]`; Dr. Imanis
-Hinterhofwerkstatt 647 verwendet den parametrisierten Modifikator
-`runner_install_cost` für Programme aus Grip. Ein funktionierender späterer
-Zahlungs- oder Rabattweg belegt ihre Vorbereitung noch nicht.
+Endliche Wartungsguthaben und Installationsrabatte erhalten ihren Nutzen im
+bestehenden Development- beziehungsweise Coverage-Owner durch tatsächlich
+finanzierte, aktuell sinnvolle Empfänger. Sie erzeugen weder allgemeines
+Einkommen noch akuten Liquiditätsbedarf. Ein allein aus einer Rollenbezeichnung
+oder neuer Funktionsabdeckung abgeleiteter Installationsbonus genügt nicht.
+Unabhängige echte Einkommensfunktionen einer gemischten Quelle bleiben erhalten.
 
-Bei 715 kompiliert der Hint sowohl den endlichen Vorrat von drei Credits als
-auch dessen Wartungsbindung. `persistentEconomicFunctions` verhindert zu
-Recht allgemeines Einkommen aus diesem beschränkten Guthaben. Es fehlt aber
-die positive, verbrauchergebundene Funktion in
-`persistentFunctionalProfileForCard`: Die funktionale Abdeckung ist leer.
-`roleForCard` erkennt stattdessen über das Wort „bank“ eine `bank_tool`-Rolle;
-bei einem liquiden Credit wird sogar akuter Geldbedarf gemeldet. Die legale
-Installation bleibt in der wirklichen Planentscheidung
-`runner_install_has_no_bound_development_or_specialized_plan`.
+`runnerNormalMaintenancePreparationQuote` verbindet die reale Installation
+mit normaler Reparatur über die vorhandenen Engine-Übergangs- und Zahlungsowner.
+Für eine beschränkte Guthabenquelle enthält sie bezahlte Reparaturpräfixe mit
+höchstens drei verschiedenen Empfängern bei einem Suchbudget von 64 Besuchen.
+Die Quote führt die wirklich verbrauchten Quellencredits, sämtliche Kosten,
+das verbleibende Budget und das vollständig neu abgeleitete Brett weiter.
+Eine bereits durch vorhandene gehostete Mittel ohne liquide Zahlung
+finanzierte Einzelreparatur begründet keinen zusätzlichen Guthabenaufbau.
+Gemeinsame Präfixe berücksichtigen deren tatsächlichen gemeinsamen Verbrauch.
+Mehrere legale Zahlungsteilungen derselben Reparatur bilden einen
+Funktionsplan. Der Owner bindet daraus die aktuelle Route mit dem höchsten
+verbleibenden liquiden Budget und Aktionsrest; Varianten erzeugen keine
+doppelten Planidentitäten. Unterbrochene,
+informationenändernde oder suchbudgetüberschreitende Zweige bleiben explizit
+unbekannt. Eine gebundene `targetRequirements`-Beschreibung eines aktuellen
+Installationsangebots ist für sich keine offene Choice.
 
-Ein nativer Gegenversuch bindet diese Lücke an einen aktuellen Verbraucher:
-715 liegt als einzige Handkarte vor, der Runner hat einen Credit und vier
-Klicks, Panorama 2.0 701 ist in Wartung und Nachschub für die Nachtschicht 694
-ist aktiv. Die normale Wartung für zwei Credits ist zunächst nicht bezahlbar.
-Die KI wählt Ziehen und verwirft die Koffer-Installation. Wird alternativ die
-wirkliche Installation bezahlt, wählt der Development-Owner mit null liquiden
-Credits die durch zwei gehostete Credits finanzierte Wartung und danach die
-Ziehwahl. Es verbleiben ein gehosteter Credit und zwei gezogene Karten.
-Zustandsvalidierung und Replay stimmen. Der manuelle Installationskopf dieses
-Gegenversuchs beweist die ausführbare Folgeroute, keine KI-Aufbauentscheidung.
-Die bereits vorhandenen nativen Zahlungstests und die gerenderte Chronik in
-DE/EN/FR aus beiden Sichten bleiben grün.
+Der bisherige Wartungs-Ziehweg konsumiert dieselbe Vorbereitung einschließlich
+der einmaligen Belohnungsberechtigung, Handkapazität und Ziehsteuer. Coverage
+bewertet restaurierte Breaker anhand des tatsächlichen Nachherbretts und der
+bezahlbaren sichtbaren Pfade. Development bewertet eine restaurierte
+fortgesetzte Derezzfunktion mit derselben Fachbewertung wie eine direkt
+angebotene Reparatur; eine günstigere aktuelle Nutzungsroute verdrängt den
+zusätzlichen Quellenaufbau. Bei mehreren nötigen Reparaturen zählen ihre
+Kosten und abhängigen Rigbeiträge gemeinsam. Eine bereits verbrauchte
+Ziehbelohnung schließt andere sinnvolle Wartungszwecke nicht aus.
 
-Die fehlende Vorbereitung muss die gemeinsame funktionale Bewertung mit den
-vorhandenen Wartungs- und Development-Ownern verbinden: endlichen Vorrat,
-Verwendungsbindung, aktuelle Wartungsverbraucher und deren tatsächlichen
-Nutzen nach der Quellinstallation zusammen quotieren. Installation und
-nutzbare Folgeaktion benötigen gemeinsam Klicks, liquide Anfangszahlung und
-verbleibende Reserven. Bestehende Wartungspools, ausgeschöpfte Ziehbelohnung,
-fehlende Handkapazität und fehlender sinnvoller Verbraucher sind Gegenfälle.
-Das Guthaben wird weder allgemeine Liquidität noch ein neuer eigenständiger
-Kartenplan. Eine bedingte Nachherquote verwendet die gemeinsamen Engine-
-Installations- und Zahlungsowner; erst nach der echten Installation darf die
-KI die neu angebotene Wartungsroute binden.
+Die private Vorbereitung bindet den aktuellen Installationskopf und seine
+StateVersion. Verschachtelte Bretter tragen zusätzlich ihre explizite
+`boardStateVersion` aus dem isolierten Übergang: Dortige Quote-Bindungen werden
+in genau diesem Faktenframe validiert. Wiederverwendbare Funktionsfakten
+enthalten keine zukünftigen Action- oder Run-IDs. Erst nach der echten Aktion
+werden die nächsten LegalActions und Planrouten erneut entdeckt. Positive
+Validatoren, DTO-Projektion und das Entfernen dieser privaten Fakten aus
+nummerierten Spielerangeboten gehören zum selben Vertrag.
 
-Bei 647 ist der Hint `install_discount` mit Betrag eins und Ziel
-`program.install_from_grip_discount` korrekt. Die allgemeine Development-
-Bewertung behandelt diese Funktion jedoch als `economy_engine` und als neue
-Abdeckung mit pauschalem marginalem Nutzen 950. Dieser Wert bleibt sowohl mit
-drei Programmen in Grip als auch ohne Programme in Grip oder Stack erhalten.
-Bei zwei Credits meldet dieselbe Bewertung akuten Wirtschaftsbedarf und ein
-Finanzierungsziel von vier Credits, ohne einen Rabattempfänger zu binden.
-Die nativen Vergleichszustände wählten weiterhin andere Köpfe; ein tatsächlich
-gewählter falscher Installationskopf wurde in dieser Stichprobe nicht belegt.
-Der Befund betrifft die fehlende Nutzen- und Empfängerbewertung, nicht die
-korrekte spätere Engine-Preisreduktion.
+`runnerInstallDiscountQuote` projiziert die tatsächliche Installation einer
+Rabattquelle und begrenzte Präfixe aktuell bekannter Grip-Programminstallationen
+über dieselben Preis-, MU-, Legalitäts- und Übergangsowner. Der Preis ohne die
+neue Quelle stammt aus derselben Engine-Preisableitung; die KI berechnet
+keinen eigenen Rabatt. Höchstens drei Empfänger und 64 Besuche begrenzen den
+Nachweis. Unaufgelöste Antworten, private Informationsänderungen, zusätzliche
+Opfer-/Hostkosten und nicht belegte Fortsetzungen ergeben keinen behaupteten
+Aufbaugewinn.
 
-Eine Korrektur muss im bestehenden Development-Modell einen Installationsrabatt
-an sinnvolle Empfänger und einen begrenzten, finanzierten Aufbauhorizont
-binden. Bekannte gegenwärtige Installationsmöglichkeiten oder ausdrücklich
-bedingte Deckvorbereitung müssen die Ausgaben von zwei Credits und einem
-Klick rechtfertigen; ein Rabatt ist kein Ertrag gegen akuten Geldmangel.
-Empfänger aus Heap oder Stack erhalten keinen behaupteten Grip-Rabatt,
-kostenlose Programme keine Einsparung. Notwendige Coverage, MU, zeitliche
-Reihenfolge und bereits aktive gleichwertige Quellen bleiben maßgeblich.
-Positive und negative native Fälle müssen vor der Installation beginnen und
-die wirkliche Planentscheidung zusätzlich zur lokalen Bewertung prüfen.
+Development verlangt nützliche Empfänger, tatsächliche Einsparung gegenüber
+Quellenpreis und Klickgelegenheit sowie die bestehende Budgetuntergrenze.
+Bereits gleichwertige Breaker und doppelte Coverage zählen nicht mehrfach.
+Fehlende, kostenlose oder erst unbekannt zu ziehende Programme begründen
+keinen Rabattbedarf. Coverage darf dieselbe Vorbereitung für konkret fehlende
+verschiedene Breakerkategorien übernehmen. Der aktuelle Kopf bleibt die
+Installationsaction der Quelle; spätere Programminstallationen werden erst
+in ihren wirklichen Engine-Frames gebunden.
 
-Eine getrennte veraltete Testannahme steht in
-`tests/maintenance-window/basic-native-batch/engine.test.ts`: Der Fall
-„does not discount hardware, resources, stack or heap prices“ erwartet noch,
-dass die zweite einzigartige Werkstatt keine Installationsaction erhält.
-Die aktuelle gemeinsame Eindeutigkeitsregel erlaubt diese bezahlte
-Installation mit anschließender Eindeutigkeitsauflösung. Die Preisprüfungen
-bestehen; diese abschließende Legalitätserwartung ist zu korrigieren, nicht
-die Engine wieder auf das frühere Verbot zurückzustellen.
+Die regulär entdeckten nativen Regressionen
+`hand-development/maintenance-funding-preparation.native.test.ts` und
+`hand-development/install-discount-preparation.native.test.ts` beginnen vor
+der Quelleninstallation. Sie prüfen den tatsächlich gewählten Plan-/Step-/
+Routenkopf, Zahlung und Folgeaktionen, Bedarf und Gegenfälle, beschädigte
+Faktenbindungen sowie deterministisches Replay. Der Koffer 715 wird so für
+Ziehwartung und Breakerwiederherstellung aufgebaut; die Werkstatt 647 für drei
+konkret fehlende und bezahlbare Breaker. Ein manueller alternativer
+Installationskopf ersetzt diese Nachweise nicht.
+
+`packages/engine/src/index-tests/mechanics/runner-program-install-discount.test.ts`
+sichert Preise, Grip-/Stack-/Heap-Grenzen, MU, Hosting und Einzigartigkeit im
+regulären Engine-Paketlauf. Die zweite einzigartige Werkstatt darf normal
+bezahlt installiert werden; erst die gemeinsame Eindeutigkeitsauflösung
+entfernt die nicht behaltene Kopie. Die Engine-Regel benötigt kein früheres
+Installationsverbot.
 
 ## 6. `runner.economy`
 
@@ -6887,7 +6890,7 @@ weitere Zahlung zurück.
 Bedingte Ziehbelohnungen nach normaler Wartung bleiben im funktionalen Profil
 von allgemeinem `search_support` getrennt. Rollenwörter wie „ziehen“ ersetzen
 keinen verfügbaren Auslöser. Der bestehende Development-Owner bewertet vor
-der Installation eine aktuelle `runnerNormalMaintenanceDrawQuote` und
+der Installation eine aktuelle `runnerNormalMaintenancePreparationQuote` und
 übernimmt ihren gebundenen Reparaturkopf anschließend als Development-Step.
 Eine verbrauchte erste Wartung, fehlende oder nicht finanzierbare normale
 Reparatur, fehlende Aktionen, leerer Stack, unfinanzierte sichtbare Ziehsteuer

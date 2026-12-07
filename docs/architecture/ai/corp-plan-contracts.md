@@ -5567,35 +5567,36 @@ Engine-Frame bietet die Aktivierung und ihre privaten Choices an. Die
 Coverage-Registry erlaubt dafür dem Hand-Owner die exakte `corp_window.rez`-
 Route. Rez selbst zieht keine Karte und verschiebt keine Archivkarte.
 
-Diese Vorbereitung beginnt derzeit bei einer bereits installierten Quelle.
-Der passende Funktionsbedarf erzeugt noch keinen Installationsweg aus HQ.
-Eine Installation zum Handabbau belegt deshalb keinen funktionalen Aufbauplan.
-Ebenso bewertet die aktuelle Rezvorbereitung den dünnen HQ-Bestand und den
-Pflichtziehhorizont, nicht die vorsorgliche Bereitstellung einer späteren
-HQ-Zugriffsreaktion. Ein ausführbarer Reaktionsresolver allein schließt diese
-Vorbereitungslücke nicht.
+Für unbedingte Zieh-/Filterfunktionen beginnt der bestehende Hand-Owner
+bereits beim aktuellen Root-Installationsangebot aus HQ.
+`corpHandPreparationQuote` projiziert die tatsächliche Installation und den
+normalen Rez über die nativen Übergangsowner. Sie bindet aktuellen Kopf,
+Quelle und Version, getrennte Installations-/Rezpreise, verbleibende Klicks,
+liquide und allgemein verfügbare Credits, HQ-Kapazität sowie den vollständigen
+ersatzabhängigen Engine-Ziehhorizont. Antworten, neue private Informationen
+oder nicht belegte Fortsetzungen bleiben explizit unbekannt.
 
-Die Sonderprüfung von Aktentresor 674 bestätigt diese offene HQ-Installation
-mit nativen Angeboten auf Stand `bec267774`: Bei zehn Credits, drei Klicks,
-geschützten Zentralforts und ausschließlich dieser Karte im HQ verwirft der
-Hand-Owner die legale Root-Installation mit
-`corp_card_action_has_no_exact_parent_need`. Der gewählte Kopf ist
-Basis-Einkommen. Nach einer alternativ über die Engine ausgeführten
-Installation wählt derselbe Owner den Rez für zwei Credits und anschließend
-die Ein-Klick-Zieh-/Abwurffähigkeit. Auch die tatsächliche HQ-Auswahl vor dem
-ersten Zugriff wird korrekt an diesen Owner gebunden. Diese Folge belegt die
-installierte Funktion und die Lücke vor ihrer Installation; sie ist kein
-Nachweis einer von der KI gewählten Aufbaufolge.
+Maßgeblich ist der dünne HQ-Bestand nach der Installation. Der positive
+Handgewinn muss in die wirkliche Kapazität passen, ein Funktionsklick und die
+volle Pflichtziehreserve müssen erhalten bleiben. Eine bereits aktive
+vergleichbare Funktion verdrängt unnötigen Aufbau auch dann, wenn erst das
+Verlassen des HQ den dünnen Bestand erzeugt. Score-Funding und zentrale
+Rezreserven werden nach dem vollständigen Installations-/Rezpreis geprüft;
+allgemeine Creditpflichten verwenden das nach der Vorbereitung tatsächlich
+verfügbare allgemeine Guthaben. Ein Rabatt oder ein günstiger Installationskopf
+allein rechtfertigt keinen später unbezahlbaren Funktionsweg.
 
-Eine Korrektur gehört in diesen bestehenden Hand-Owner. Sie muss den
-funktionalen Bedarf nach dem Verlassen des HQ, Installation, verbleibende
-Rez- und Funktionskosten, Handkapazität, aktuelle Reserven und den vollständigen
-Engine-Ziehhorizont gemeinsam bewerten. Der aktuelle Kopf bleibt die echte
-Installation; Rez und private Folgechoices werden nach der Anwendung neu
-entdeckt. Gegenfälle ohne Bedarf, ohne vollständiges Budget und mit bereits
-gleichwertiger aktiver Quelle unterscheiden begründete Zurückstellung von
-einem grundsätzlich fehlenden Funktionsweg. Ein Karten-ID-Sonderplan oder
-ein pauschaler Installationsbonus schließt diese Lücke nicht.
+Der aktuelle Plankopf bleibt die native Installation; Rez, Aktivierung und
+private Folgechoices werden nach jedem echten Übergang neu entdeckt und an
+die vorhandene Hand-Route gebunden. `corp-hand-preparation-quote.ts` validiert
+dieselben positiven Fakten auch im DTO-Pfad; nummerierte Spielerangebote
+enthalten diese private Gegenrechnung nicht.
+`hand-management/hand-archive-preparation.native.test.ts` sichert den wirklich
+gewählten Installations-/Rez-/Ziehweg für Aktentresor 674 und Tessa Ried 683,
+Budget und Kapazität, vorhandene Funktionen, defekte Bindungen sowie Replay.
+Der installierte Archivrecyclingweg bleibt beim selben Hand-Owner mit seiner
+eigenen Pflichtziehbewertung. Diese Vorbereitung sagt keine künftige
+HQ-Zugriffsreaktion vor ihrem tatsächlichen Timing zu.
 
 Defense konsumiert `corpRootRezPreparationQuoteJson` als privaten bedingten
 Enginebeleg für lokale ICE-Rezrabatte, zusätzliche Root-Trashpreise und

@@ -4,7 +4,10 @@ import type {
 } from "@netgrid/shared";
 const integer = (v: unknown): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0;
-export function validRunnerRunContinuationBoard(b: RunnerRunContinuationBoard) {
+export function validRunnerRunContinuationBoard(
+  b: RunnerRunContinuationBoard,
+  expectedFrameVersion?: number,
+) {
   return (
     b &&
     Object.keys(b).every((k) =>
@@ -34,6 +37,9 @@ export function validRunnerRunContinuationBoard(b: RunnerRunContinuationBoard) {
     new Set(b.servers.map((s) => s.id)).size === b.servers.length &&
     b.servers.every(
       (s) =>
+        (expectedFrameVersion === undefined ||
+          s.runnerAgendaStealCostQuote?.stateVersion ===
+            expectedFrameVersion) &&
         Array.isArray(s.ice) &&
         Array.isArray(s.root) &&
         s.ice.every(

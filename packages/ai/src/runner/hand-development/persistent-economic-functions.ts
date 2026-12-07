@@ -1,5 +1,14 @@
 import type { AiCardHint } from "../../ai-hints";
 
+export function onlyInstallDiscountFunction(hint: AiCardHint | undefined) {
+  return (
+    !!hint?.effects?.length &&
+    hint.effects.every(
+      (e) => e.kind === "install_discount" && e.scope === "runner",
+    )
+  );
+}
+
 /** Output facts only: a printed maintenance price is never an income provider. */
 export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
   const effects = hint?.effects ?? [];
@@ -27,7 +36,7 @@ export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
   );
   const maintenance =
     hint?.requiredMechanics?.includes("maintenance_state") === true;
-  const generalOutput = income.length > 0 || discounts.length > 0;
+  const generalOutput = income.length > 0;
   const variableOrActionOutput = effects.some(
     (effect) =>
       effect.scope === "runner" &&
@@ -47,7 +56,10 @@ export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
   const permitsGeneralEconomy =
     generalOutput ||
     variableOrActionOutput ||
-    (!typedActivations && !maintenance && !restrictedCreditOutput);
+    (!typedActivations &&
+      !maintenance &&
+      !restrictedCreditOutput &&
+      !onlyInstallDiscountFunction(hint));
   const coverage = [
     ...new Set([
       ...income.map(

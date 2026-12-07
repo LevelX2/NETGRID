@@ -2,7 +2,7 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
-import { currentNormalMaintenanceDrawPreparation } from "../../actions/runner-normal-maintenance-draw-facts";
+import { currentNormalMaintenanceDrawPreparation } from "../../actions/runner-normal-maintenance-preparation-facts";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -118,11 +118,26 @@ function normalMaintenanceRepairDevelopments(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerDevelopmentSignal[] {
-  return input.legalActions.flatMap((action) => {
-    if (action.type !== "repair_card") return [];
-    const option = currentNormalMaintenanceDrawPreparation(input, action);
-    const candidate = candidates.find((c) => c.actionId === action.actionId);
-    if (!option || !candidate) return [];
+  const repairs = input.legalActions
+    .flatMap((action) => {
+      if (action.type !== "repair_card") return [];
+      const option = currentNormalMaintenanceDrawPreparation(input, action);
+      const candidate = candidates.find((c) => c.actionId === action.actionId);
+      if (!option || !candidate) return [];
+      return [{ action, option, candidate }];
+    })
+    .sort(
+      (a, b) =>
+        b.option.creditsAfterRepair - a.option.creditsAfterRepair ||
+        b.option.clicksAfterRepair - a.option.clicksAfterRepair ||
+        a.action.actionId.localeCompare(b.action.actionId),
+    );
+  const targets = new Set<string>();
+  return repairs.flatMap(({ action, option, candidate }) => {
+    // Alternative native payment splits belong to one repair plan, with one
+    // exact current route. Preserve the most remaining usable budget.
+    if (targets.has(action.source)) return [];
+    targets.add(action.source);
     return [
       {
         developmentId: `normal-maintenance-reward-repair:${action.source}`,

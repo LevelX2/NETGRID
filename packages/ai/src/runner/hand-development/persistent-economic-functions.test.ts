@@ -12,14 +12,11 @@ it.each([714, 686, 662])(
   },
 );
 
-it.each([647, 651])(
-  "retains an actual discount or credit output (%i)",
-  (id) => {
-    const result = persistentEconomicFunctions(AI_HINTS_BY_CARD.get(id));
-    expect(result.permitsGeneralEconomy).toBe(true);
-    expect(result.coverage.length).toBeGreaterThan(0);
-  },
-);
+it.each([651])("retains an actual discount or credit output (%i)", (id) => {
+  const result = persistentEconomicFunctions(AI_HINTS_BY_CARD.get(id));
+  expect(result.permitsGeneralEconomy).toBe(true);
+  expect(result.coverage.length).toBeGreaterThan(0);
+});
 
 it("preserves independent real income beside conditional sabotage", () => {
   const sabotage = AI_HINTS_BY_CARD.get(714)!;
@@ -48,4 +45,12 @@ it("does not treat a partial passive hint as the complete activated output catal
     permitsGeneralEconomy: true,
     coverage: [],
   });
+});
+
+it("keeps a pure install discount as conditional coverage, not general income", () => {
+  const result = persistentEconomicFunctions(AI_HINTS_BY_CARD.get(647));
+  expect(result.permitsGeneralEconomy).toBe(false);
+  expect(result.coverage).toEqual([
+    "install_discount:program.install_from_grip_discount",
+  ]);
 });
