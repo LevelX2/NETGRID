@@ -5,6 +5,7 @@ import setAsideProgramTrashChoiceJson from "../../../../../data/scenarios/ai-dec
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { programTrashPosition } from "./program-trash-position.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -22,6 +23,8 @@ describe("selfplay cycle 128 decision checkpoints", () => {
     const capture = structuredClone(
       setAsideProgramTrashChoiceJson,
     ) as ReconstructedDecisionCapture;
+    const position = programTrashPosition(capture.input);
+    capture.input = position.input;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     // Both targets tie on current affordable coverage. Both are canonical
@@ -33,7 +36,8 @@ describe("selfplay cycle 128 decision checkpoints", () => {
       "icebreaker",
     );
     resetResidentPlanPortfolioMemory();
-    restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
+    // The controlled current choice discovers its Defense owner directly;
+    // the historical deck's strategic checkpoint does not describe this model.
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
 
@@ -45,6 +49,9 @@ describe("selfplay cycle 128 decision checkpoints", () => {
       },
     });
     expect(decision.decisionDebug?.fallbackUsed).toBe(false);
+    const after = position.apply((decision.selectedChoices!.selectedOptionIds as string[])[0]!);
+    expect(after.runner.heap).toContain("c7t");
+    expect(after.runner.rig.programs).toContain("c7m");
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       lane: "plan",
       selectionAuthority: "turn_plan_commitment",

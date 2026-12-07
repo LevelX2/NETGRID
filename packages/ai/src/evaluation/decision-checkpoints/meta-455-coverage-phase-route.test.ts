@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r12-g34-d15.json";
 import setupCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r12-control-d8.json";
+import { runnerHandPlanPosition } from "./runner-hand-plan-position.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -46,23 +47,9 @@ it("leaves competing draw events with their development owner before search setu
   ).toBe(true);
 });
 
-it("keeps the admitted search phase on its exact search route when draw events compete", () => {
-  const input = structuredClone(
-    checkpoint.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
-  const runtime = structuredClone(
-    checkpoint.runtime,
-  ) as unknown as AiRuntimeCheckpointV1;
+it("keeps the current Wall search on its exact search route when draw events compete", () => {
+  const { input } = runnerHandPlanPosition(structuredClone(checkpoint.input) as unknown as AiDecisionInputWithDeckCapabilities);
   resetResidentPlanPortfolioMemory();
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot!.deckSnapshotId,
-    runtime,
-  );
-  restoreResidentPlanPortfolioMemorySnapshot(
-    input,
-    runtime.residentPlanPortfolio!,
-  );
   const search = input.legalActions.find(
     (action) =>
       action.payload?.cardImplementationEffectKind === "search_stack_to_grip",
@@ -73,7 +60,7 @@ it("keeps the admitted search phase on its exact search route when draw events c
   const plan = result.decisionDebug?.planFirstDecision;
   expect(plan?.route).toMatchObject({
     actionId: search.actionId,
-    capabilityId: "search_answer_breaker_sentry",
+    capabilityId: "search_answer_breaker_wall",
     stateVersion: input.playerView.stateVersion,
   });
   const portfolio = residentPlanPortfolioSnapshot(input)!;
@@ -86,7 +73,7 @@ it("keeps the admitted search phase on its exact search route when draw events c
     selectedSearchActionId: search.actionId,
     selectedSearchStateVersion: input.playerView.stateVersion,
     gap: {
-      requiredRole: "breaker_sentry",
+      requiredRole: "breaker_wall",
       directSearchChoiceBindings: expect.arrayContaining([
         expect.objectContaining({
           actionId: search.actionId,

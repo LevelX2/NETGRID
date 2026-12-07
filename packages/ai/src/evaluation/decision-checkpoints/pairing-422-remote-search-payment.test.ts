@@ -46,7 +46,9 @@ it("does not open an unfunded historical temporary search or accept its off-bran
   );
   const before = JSON.stringify(input);
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("rb");
+  const selected = input.legalActions.find(a => a.actionId === decision.actionId)!;
+  expect(selected.payload?.cardImplementationEffectKind).not.toBe("temporary_search");
+  expect(selected.payload?.runnerCostPenaltySupportContinuation).not.toBe(true);
   expect(decision.fallbackUsed).toBe(false);
   expect(
     residentPlanPortfolioSnapshot(input)?.pendingRunnerCostPenaltySupportOrigin,

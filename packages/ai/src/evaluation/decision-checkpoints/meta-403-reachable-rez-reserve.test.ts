@@ -107,16 +107,6 @@ describe("meta 403 reachable central rez reserve", () => {
       runtime: AiRuntimeCheckpointV1;
     };
     const { input, runtime } = capture;
-    // Restore the Engine's current explicit debt quote in this older capture.
-    const purge = input.legalActions.find(
-      (action) => action.type === "purge_runner_virus_counters",
-    )!;
-    purge.payload = {
-      ...purge.payload,
-      purgeModel: "future_action_debt",
-      actionDebtAdded: 3,
-      actionCapacityMinimumAvailableActions: 1,
-    };
     resetResidentPlanPortfolioMemory();
     restoreStrategicIntentMemorySnapshot(
       input,

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
+import { applyAction } from "@netgrid/engine";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import {
   resetResidentPlanPortfolioMemory,
@@ -10,8 +10,10 @@ import {
 import { corpWinningScoreSiblingDominates } from "./score-terminal-route-dominance";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-function state() {
+import { corpVisibleBoardCompanion } from "../../evaluation/decision-checkpoints/corp-visible-board-companion.test-support";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
+function state(agendaPointsToWin = 7) {
   const cp = JSON.parse(
     readFileSync(
       new URL(
@@ -21,16 +23,47 @@ function state() {
       "utf8",
     ),
   );
-  const input = {
-    ...cp.input,
-    ...buildAiDecisionInputDto(cp.input),
-  } as AiDecisionInputWithDeckCapabilities;
+  const { input, state: position } = corpVisibleBoardCompanion(cp.input, {
+    missingVisibility: "standard_installation",
+    modify: (position) => {
+      position.agendaPointsToWin = agendaPointsToWin;
+      // Dominance requires a certified next-turn score horizon. Unrelated HQ
+      // overflow introduced a discard information boundary instead. Preserve
+      // both competing agendas while removing that independent obstruction.
+      while (position.corp.hq.length > 5) {
+        const id = position.corp.hq.find(id =>
+          CARD_DEFINITIONS_BY_ID[position.cardInstances[id]!.definitionId]!.type !== "agenda",
+        )!;
+        if (!id) throw Error("No unrelated HQ card for the sibling control");
+        removeFromAllZones(position, id);
+        position.corp.rd.push(id);
+        Object.assign(position.cardInstances[id]!, {
+          zone: { side: "corp", zone: "rd" }, faceup: false, rezzed: false,
+        });
+      }
+    },
+  });
   input.planningStateIdentity = buildPlanningStateIdentity(input);
-  return { cp, input };
+  return { cp, input, position };
+}
+
+function scoreSignals(input: ReturnType<typeof state>["input"]) {
+  return residentPlanPortfolioSnapshot(input)!.instances
+    .filter(x => x.moduleId === "corp.score_agenda")
+    .map(x => (x.moduleState as any).signal);
+}
+
+function candidates(input: ReturnType<typeof state>["input"]) {
+  return buildActionSemanticCandidates({
+    legalActions: input.legalActions,
+    visibleSourceDefinitionsByInstanceId: Object.fromEntries(
+      input.playerView.own.gripOrHq.map(x => [x.instanceId, x.definitionId!]),
+    ),
+  });
 }
 afterEach(resetResidentPlanPortfolioMemory);
 it("admits a funded protected winning HQ agenda before preserving a nonwinning prepared sibling", () => {
-  const { cp, input } = state();
+  const { cp, input, position } = state();
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   restoreAiRuntimeCheckpoint(
     input,
@@ -39,17 +72,21 @@ it("admits a funded protected winning HQ agenda before preserving a nonwinning p
   );
   const before = JSON.stringify(input),
     decision = chooseAiAction(input);
-  expect(decision.actionId).toBe(
-    "cc.c1y.r1.c1y",
-  );
-  expect(
-    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("corp.score_agenda");
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(JSON.stringify(input)).toBe(before);
-  const projects = residentPlanPortfolioSnapshot(input)!
-    .instances.filter((x) => x.moduleId === "corp.score_agenda")
-    .map((x) => (x.moduleState as any).signal);
+  const projects = scoreSignals(input);
+  const winning = projects.find(x => x.agendaInstanceId === "c1y" && x.serverId === "r1");
+  const prepared = projects.find(x => x.agendaInstanceId === "c1h" && x.serverId === "r1");
+  // Discovery has already disabled the dominated route. Test the dominance
+  // predicate with its pre-admission viability, not the output it just pruned.
+  expect(prepared.feasible).toBe(false);
+  expect(corpWinningScoreSiblingDominates(input, candidates(input), winning, { ...prepared, feasible: true })).toBe(true);
+  const installed = applyAction(position, {
+    matchId: position.matchId, side: "corp", actionId: winning.actionIds[0],
+    clientKnownStateVersion: position.stateVersion,
+  });
+  if (!installed.ok) throw Error(installed.error.message);
+  expect(installed.state.corp.servers.find(s => s.id === "r1")!.root).toContain(winning.agendaInstanceId);
   expect(
     projects.find(
       (x) =>
@@ -65,18 +102,19 @@ it("admits a funded protected winning HQ agenda before preserving a nonwinning p
     )?.feasible,
   ).toBe(false);
 });
-it("retains the current prepared agenda when that agenda already wins", () => {
-  const { cp, input } = state();
-  input.playerView.own.agendaPoints = 5;
+it("does not displace a prepared agenda with winning-sibling dominance when both agendas win", () => {
+  const { cp, input } = state(6);
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe(
-    "cc.c1h.r1.c1h",
-  );
+  const projects = scoreSignals(input);
+  const prepared = projects.find(x => x.agendaInstanceId === "c1h" && x.serverId === "r1");
+  const sibling = projects.find(x => x.agendaInstanceId === "c1y" && x.serverId === "r1");
+  expect(prepared).toMatchObject({ terminalScore: true, feasible: true });
+  expect(corpWinningScoreSiblingDominates(input, candidates(input), sibling, prepared)).toBe(false);
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
 });
 

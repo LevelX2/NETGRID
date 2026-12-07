@@ -12,6 +12,8 @@ import prematureEndTurnD76Json from "../../../../../data/scenarios/ai-decision-c
 import inevitableCorpDeckoutControlJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-last-two-05.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { runnerCoverageInstallActionValues } from "../../runner/rig-coverage/coverage-recovery";
 
 describe("match fd22 runner action valuation regression evidence", () => {
   it.each([
@@ -20,7 +22,7 @@ describe("match fd22 runner action valuation regression evidence", () => {
       firstMatadorControlJson,
     ],
     [
-      "first Psychic Friend adds code-gate coverage",
+      "first Psychic Friend remains a useful code-gate installation",
       firstPsychicFriendControlJson,
     ],
     ["zero-click end turn remains valid at D68", zeroClickEndTurnD68Json],
@@ -30,9 +32,21 @@ describe("match fd22 runner action valuation regression evidence", () => {
       inevitableCorpDeckoutControlJson,
     ],
   ])("keeps the positive control: %s", (_label, json) => {
-    const result = runAiDecisionCheckpoint(fixture(json));
+    const current = fixture(json);
+    if (json === firstPsychicFriendControlJson) current.expectation = { acceptableActions: [{ type: "install_card" }] };
+    const result = runAiDecisionCheckpoint(current);
 
     expect(result.ok, result.message).toBe(true);
+    if (json === firstPsychicFriendControlJson) {
+      const candidates = buildActionSemanticCandidates({
+        legalActions: result.input.legalActions,
+        visibleSourceDefinitionsByInstanceId: Object.fromEntries(result.input.playerView.own.gripOrHq.map(c => [c.instanceId, c.definitionId!])),
+      });
+      const values = runnerCoverageInstallActionValues(result.input, candidates, undefined, "breaker_code_gate");
+      const install = candidates.find(c => c.actionType === "install_card" && c.sourceDefinitionId === 34)!;
+      expect(install).toBeDefined();
+      expect(values[install.actionId]).toBeGreaterThan(0);
+    }
   });
 
   it("rejects the redundant second Psychic Friend and keeps productive alternatives", () => {

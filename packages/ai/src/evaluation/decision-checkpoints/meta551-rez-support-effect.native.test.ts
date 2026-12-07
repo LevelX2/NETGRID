@@ -98,15 +98,17 @@ describe("native action ICE rez-support current effect", () => {
     },
   );
   it.each(["stopper"])(
-    "retains the original exact operation and owner in %s",
+    "does not exclude the nonempty stopper as an empty rez-support target in %s",
     (key) => {
-      const { action, observedActionId, result } = decide(key);
-      expect(action.actionId).toBe(observedActionId);
-      expect(
-        result.decisionDebug?.planFirstDecision?.portfolio.find(
-          (instance) => instance.instanceId === result.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-        )?.moduleId,
-      ).toBe("corp.defend_servers");
+      const { input, observedActionId, result } = decide(key);
+      const operation = input.legalActions.find(a => a.actionId === observedActionId)!;
+      expect(operation.type).toBe("play_operation");
+      const server = input.playerView.servers.find(s => s.ice.some(i => i.instanceId === operation.payload?.targetCardId))!;
+      const target = server.ice.find(i => i.instanceId === operation.payload?.targetCardId)!;
+      expect(corpIceRezSupportTargetHasNoCurrentEffect(input, target, server.id)).toBe(false);
+      expect(result.decisionDebug?.planFirstDecision?.dispositions.some(d =>
+        d.actionId === observedActionId && d.evidenceCode.startsWith("corp_rez_support_empty_current_effect:"),
+      )).toBe(false);
     },
   );
   it.each([
@@ -116,11 +118,12 @@ describe("native action ICE rez-support current effect", () => {
     "emptyOverflowInstallment",
     "emptyOverflowTemporary",
   ])(
-    "requires current operation payout quotes instead of adapting the old %s fixture",
+    "requires current operation payout quotes when explicitly removed in %s",
     (key) => {
-      // Current native income positives live in meta584-rez-purpose.native.test.ts.
-      // This captured older input predates operationFreeRezRunQuoteJson.
       const { input } = capture(key);
+      const operations = input.legalActions.filter(a => a.type === "play_operation" && a.payload?.operationFreeRezRunQuoteJson);
+      expect(operations.length).toBeGreaterThan(0);
+      for (const action of operations) delete action.payload!.operationFreeRezRunQuoteJson;
       expect(() => chooseAiAction(input)).toThrowError(
         expect.objectContaining({
           code: "missing_action_semantics",

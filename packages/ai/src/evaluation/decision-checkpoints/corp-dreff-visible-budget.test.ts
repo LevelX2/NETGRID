@@ -1,3 +1,4 @@
+import { beginCorpDevelopmentTurn } from "../../../../engine/src/mechanics/corp-development";
 import { deckSnapshotCardCountsForTest } from "../../deck-snapshot.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -229,6 +230,8 @@ it("already values a BBS pool more highly behind effective protection", () => {
     state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
   }
   state.runner.memoryUsed = 0;
+  state.runnerTurnRunHistory = { current: null, previous: [] };
+  beginCorpDevelopmentTurn(state);
   const open = corpInput(state);
   const payback = (input: ReturnType<typeof corpInput>) =>
     assessCorpEconomyAssetPayback({

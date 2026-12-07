@@ -3,16 +3,24 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "corp",
   "stateVersion": 12,
-  "stateHash": "fnv1a:59e0de57",
+  "stateHash": "fnv1a:6c5541a9",
   "input": {
     "matchId": "match_5336674d1af3095c",
     "side": "corp",
     "playerView": {
       "side": "corp",
-      "runnerNextTurnCreditClicks": 3,
       "stateVersion": 12,
-      "turnSerial": 1,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06",
+      "corpScoreCreditGainQuotes": [],
+      "corpInstalledDrawQuotes": [],
+      "corpMandatoryBaseDrawQuote": {
+        "baseCount": 1,
+        "virusDrawCount": 0
+      },
+      "runnerNextTurnCreditClicks": 3,
       "traceRulesProfile": "modern_open",
+      "turnSerial": 1,
       "timingPoint": "run.approach_ice",
       "activeSide": "corp",
       "phase": "run",
@@ -26,11 +34,16 @@
           "subtypes": [],
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "corp",
           "controller": "corp"
         },
         "credits": 5,
+        "corpFutureFlexibleClicks": [
+          3,
+          3
+        ],
         "clicks": 0,
         "agendaPoints": 0,
         "gripOrHq": [
@@ -46,6 +59,7 @@
             "rulesText": "At the start of each of your turns, gain [1] for each agenda card stored in HQ that you show to Runner.",
             "rezCost": 0,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 3,
             "owner": "corp",
@@ -60,9 +74,10 @@
             "subtypes": [
               "region"
             ],
-            "rulesText": "The difficulty of agendas installed inside this fort is reduced by 1.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+            "rulesText": "The difficulty of agendas installed inside this fort is reduced by 1.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
             "rezCost": 7,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 6,
             "owner": "corp",
@@ -79,6 +94,7 @@
             ],
             "rulesText": "No additional ability.",
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "advancementRequirement": 4,
             "agendaPoints": 4,
@@ -94,9 +110,10 @@
             "subtypes": [
               "advertisement"
             ],
-            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\nA: Take [2] from BBS Whispering Campaign.",
             "rezCost": 0,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 4,
             "owner": "corp",
@@ -116,6 +133,7 @@
             "rulesText": "[Subroutine] Do 1 net damage.\n[Subroutine] The Runner cannot break any subroutines of the next piece of ice encountered during this run.",
             "rezCost": 4,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "strength": 4,
             "owner": "corp",
@@ -139,6 +157,7 @@
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "baseLink": 0,
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "runner",
           "controller": "runner"
@@ -175,6 +194,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 2,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 1,
               "owner": "corp",
@@ -191,6 +211,10 @@
                   "iceInstanceId": "c2s5",
                   "iceDefinitionId": 450,
                   "effectiveStrength": 1,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 1,
                   "subroutines": [
                     {
@@ -204,8 +228,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "hq",
                 "cardId": "c2s5",
+                "targetServerId": "hq",
                 "projectedServerId": "hq",
                 "expiresAtStateVersion": 12,
                 "complete": true,
@@ -244,6 +268,7 @@
               "rulesText": "For half cost, rounded down, rez a piece of ice installed on this fort. Derez that ice at the end of the run. Use this ability only once during each run on this fort.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "trashCost": 1,
               "owner": "corp",
@@ -278,6 +303,12 @@
           "root": []
         }
       ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
       "corpCentralAccessQuotes": [
         {
           "serverId": "hq",
@@ -298,11 +329,11 @@
           "serverBoundEffects": []
         }
       ],
-      "specialZones": {
-        "setAside": [],
-        "removedFromGame": [],
-        "setAsideCount": 0,
-        "removedFromGameCount": 0
+      "corpCurrentCentralAccessQuote": {
+        "stateVersion": 12,
+        "runId": 12,
+        "serverId": "hq",
+        "accessCount": 1
       },
       "run": {
         "runId": 12,
@@ -338,8 +369,6 @@
           "deckHash": "fnv1a:968e74de"
         }
       },
-      "winner": null,
-      "agendaPointsToWin": 7,
       "publicEvents": [
         {
           "eventId": 1,
@@ -730,7 +759,7 @@
           "actionId": "cq.c2s5.hq.c2s5.c3jx",
           "side": "corp",
           "type": "rez_ice",
-          "label": "Olivia Salazar: Data Wall 2.0 für 1 Credit rezzen",
+          "label": "Olivia Salazar: Data Wall 2.0 rezzen",
           "source": "c2s5",
           "timingPoint": "run.approach_ice",
           "costs": [
@@ -767,8 +796,8 @@
           "expiresAtStateVersion": 12
         }
       ],
-      "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "winner": null,
+      "agendaPointsToWin": 7
     },
     "eventTail": [
       {
@@ -1160,7 +1189,7 @@
         "actionId": "cq.c2s5.hq.c2s5.c3jx",
         "side": "corp",
         "type": "rez_ice",
-        "label": "Olivia Salazar: Data Wall 2.0 für 1 Credit rezzen",
+        "label": "Olivia Salazar: Data Wall 2.0 rezzen",
         "source": "c2s5",
         "timingPoint": "run.approach_ice",
         "costs": [
@@ -1212,7 +1241,8 @@
         "aiControllerSchemaVersion": "0.99.0",
         "simulationSchemaVersion": "0.99.0"
       },
-      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
       "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
       "campaignValuePolicyVersion": "campaign-value-policy-v1",
       "cardRegistryRulesContext": {
@@ -1235,11 +1265,11 @@
         "planModuleSetFingerprint": "turn-plan-module-set-v1",
         "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
       },
-      "fingerprint": "fnv1a:697f22b3"
+      "fingerprint": "fnv1a:04eddb8b"
     },
     "planningStateIdentity": {
       "stateVersion": 12,
-      "sideSafePlanningFingerprint": "fnv1a:4444f661"
+      "sideSafePlanningFingerprint": "fnv1a:2923b5a7"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_siren_fortress_1.1.0",
@@ -4534,6 +4564,7 @@
         "run.corp_server_lock": 2,
         "run.lock": 2,
         "score.agenda_difficulty_discount": 2,
+        "score.scored_agenda_action": 2,
         "score.undefined_difficulty_discount": 2,
         "setup.draw": 2,
         "setup.install_discount": 2,
@@ -4810,7 +4841,7 @@
         "anchorlessCards": 0,
         "cardsWithoutRoles": [],
         "roleSignalCount": 224,
-        "functionSignalCount": 111,
+        "functionSignalCount": 113,
         "strategyAnchorCount": 37
       },
       "cardRoles": [
@@ -4825,6 +4856,7 @@
             "score_now"
           ],
           "functionSignals": [
+            "score.scored_agenda_action",
             "setup.draw",
             "zone.shuffle"
           ],
@@ -5426,27 +5458,26 @@
       },
       "blockers": [],
       "transition": {
-        "status": "continued",
-        "reason": "same_primary_strategy",
-        "previousStrategyId": "corp.ice_tax_glacier",
+        "status": "selected",
+        "reason": "initial_strategy_selection",
         "evidence": [
-          "continued:corp.ice_tax_glacier"
+          "selected:corp.ice_tax_glacier"
         ]
       },
       "commitment": {
         "strategyId": "corp.ice_tax_glacier",
-        "decisionsCommitted": 8,
+        "decisionsCommitted": 1,
         "switchMargin": 12,
         "minCommitmentDecisions": 2,
         "evidence": [
-          "commitment_status:continued",
-          "decisions_committed:8",
+          "commitment_status:selected",
+          "decisions_committed:1",
           "switch_margin:12"
         ]
       },
       "strategyPortfolio": {
         "activeStrategyId": "corp.ice_tax_glacier",
-        "activeSelectionReason": "same_primary_strategy",
+        "activeSelectionReason": "initial_strategy_selection",
         "productiveCandidates": [
           {
             "strategyId": "corp.ice_tax_glacier",
@@ -6318,7 +6349,7 @@
           "strategy_portfolio_blocked_count:8",
           "strategy_portfolio_active:corp.ice_tax_glacier",
           "portfolio_active:corp.ice_tax_glacier",
-          "portfolio_transition:same_primary_strategy"
+          "portfolio_transition:initial_strategy_selection"
         ]
       },
       "evidence": [
@@ -6375,7 +6406,7 @@
         "remote_doctrine_score_support_tools:5",
         "remote_doctrine_taxing_ice:2",
         "remote_doctrine_strategic_phase:pressure",
-        "remote_doctrine_strategic_transition:continued",
+        "remote_doctrine_strategic_transition:selected",
         "remote_doctrine_strategic_blockers:0"
       ]
     },
@@ -8644,5 +8675,17 @@
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:402df35a"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-512-causes/g18d13-engine-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:59e0de57"
+    ],
+    "sourceStateFiles": [
+      "packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-512-causes/g18d13-engine-state.json"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "nativeStateFile": "packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-512-causes/g18d13-engine-state.json",
+    "inputBinding": "Whole decision input composed from the paired, validated native position; actor-visible board and resources checked before replacement."
+  }
 }

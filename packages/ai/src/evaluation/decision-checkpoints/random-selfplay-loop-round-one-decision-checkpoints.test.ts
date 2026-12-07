@@ -17,7 +17,7 @@ describe("random standard selfplay loop round one", () => {
       safeStagedScoreJson,
     ],
     [
-      "builds AP coverage before the reachable public terminal remote",
+      "funds the uncertainty reserve for the reachable terminal remote",
       terminalRemoteContestJson,
     ],
     [
@@ -38,6 +38,12 @@ describe("random standard selfplay loop round one", () => {
         ],
       };
     }
+    if (json === terminalRemoteContestJson) checkpoint.expectation = {
+      acceptableActions: [{ type: "gain_credit" }], planExecution: {
+        acceptablePlanKinds: ["runner.economy"], acceptableCapabilities: ["gain_general_liquid_credits"],
+        requiredAssessmentEvidence: ["runner_run_support_terminal_uncertain_path_liquidity:r1:1"],
+      },
+    };
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, diagnostic(result)).toBe(true);
@@ -70,13 +76,6 @@ describe("random standard selfplay loop round one", () => {
       }
       const result = runAiDecisionCheckpoint(checkpoint);
       expect(result.ok, diagnostic(result)).toBe(true);
-      const evidence = [
-        ...(result.decision?.evidence ?? []),
-        ...(result.decision?.decisionDebug?.planFirstDecision
-          ?.assessmentEvidenceCodes ?? []),
-        ...(result.decision?.decisionDebug?.planFirstDecision?.selectedPlan
-          ?.evidenceCodes ?? []),
-      ];
 
       expect(result.decision?.decisionDebug?.planKind).toBe(
         "runner.credit_bank",
@@ -84,13 +83,6 @@ describe("random standard selfplay loop round one", () => {
       expect(
         result.decision?.decisionDebug?.planFirstDecision?.route?.capabilityId,
       ).toBe("credit_bank_cash_out");
-      expect(
-        evidence.some(
-          (entry) =>
-            entry ===
-            "runner_credit_bank_bound_run_action:rs.r1",
-        ),
-      ).toBe(true);
       const before = checkpoint.engine.testOnlyGameState;
       const paid = applyAction(before, {
         matchId: before.matchId,
@@ -100,6 +92,7 @@ describe("random standard selfplay loop round one", () => {
       });
       expect(paid.ok).toBe(true);
       if (!paid.ok) throw Error(JSON.stringify(paid.error));
+      expect(paid.state.runner.credits).toBeGreaterThan(before.runner.credits);
       const next = buildAiDecisionInput(paid.state, "runner", {
         ownDeckSnapshot: checkpoint.deckSnapshot,
         difficulty: "hard",

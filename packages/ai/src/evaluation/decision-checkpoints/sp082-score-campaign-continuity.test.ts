@@ -8,6 +8,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { beginCorpDevelopmentTurn } from "../../../../engine/src/mechanics/corp-development";
 import { sp082KnownProtectionFundingCompanion } from "./sp082-score-campaign.test-support";
 import {
   restoreAiRuntimeCheckpoint,
@@ -66,6 +67,7 @@ function decide(
     state.turnSerial = input.playerView.turnSerial!;
     state.corp.credits = input.playerView.own.credits;
     state.corp.clicks = input.playerView.own.clicks;
+    beginCorpDevelopmentTurn(state);
     input = buildAiDecisionInput(state, "corp", {
       difficulty: input.difficulty,
       profileId: input.profileId,

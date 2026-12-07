@@ -13483,6 +13483,7 @@ describe("authoritative plan-first live runtime", () => {
 
   it("does not treat generic access damage as a tag-punish conversion", () => {
     resetResidentPlanPortfolioMemory();
+    const traceKey = capabilityKey("abilities_activated_corp_main_trace");
     const bloodCatAbility = legalAction(
       "blood-cat-trace",
       "corp",
@@ -13492,7 +13493,10 @@ describe("authoritative plan-first live runtime", () => {
       {
         source: "blood-cat-1",
         payload: {
-          sourceDefinitionId: 522,
+          cardId: "blood-cat-1",
+          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+          cardImplementationAbilityKey: traceKey,
+          cardImplementationAbilityId: canonicalCapabilityId(522, traceKey),
         },
       },
     );
@@ -13505,8 +13509,9 @@ describe("authoritative plan-first live runtime", () => {
       {
         source: "virus-test-site-1",
         payload: {
-          sourceDefinitionId: 560,
+          cardId: "virus-test-site-1",
           serverId: "new_remote",
+          placement: "root",
         },
       },
     );
@@ -13576,10 +13581,19 @@ describe("authoritative plan-first live runtime", () => {
       evidence: ["test_ambush_plan_explicitly_rejected"],
     } satisfies CorpStrategicIntentProfile;
 
-    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
+    const decision = liveContext().chooseSemanticRuntimeAction(input, {});
+    expect(decision).toMatchObject({
       actionId: credit.actionId,
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
+    });
+    expect(
+      decision.decisionDebug?.planFirstDecision?.dispositions,
+    ).toContainEqual({
+      actionId: bloodCatAbility.actionId,
+      disposition: "explicitly_nonproductive",
+      ownerModuleId: "corp.execute_punish_sequence",
+      evidenceCode: "corp_conditional_punish_tag_source_has_no_visible_payoff",
     });
   });
 

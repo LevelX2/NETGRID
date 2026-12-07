@@ -1,3 +1,4 @@
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { beforeEach, expect, it } from "vitest";
 import {
@@ -95,6 +96,8 @@ function fixture(
   ])
     f.withCorpCardInHq(id);
   state.turnSerial = 10;
+  state.runnerTurnRunHistory = { current: null, previous: [] };
+  beginCorpDevelopmentTurn(state);
   state.runner.memoryUsed = 4;
   return state;
 }

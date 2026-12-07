@@ -1,4 +1,5 @@
 import { hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
 
 import cp01Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-mrgsg-01.json";
@@ -28,7 +29,8 @@ describe("match MRGSG exact decision checkpoints", () => {
           rezzed: false,
         };
       }
-      for (const iceId of rnd.ice.splice(0)) {
+      for (const iceId of rnd.ice.slice()) {
+        removeFromAllZones(state, iceId);
         state.corp.hq.push(iceId);
         state.cardInstances[iceId] = {
           ...state.cardInstances[iceId]!,

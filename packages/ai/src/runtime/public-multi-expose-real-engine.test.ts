@@ -150,16 +150,18 @@ it.each([HUNT, REPORT, GUIDE])(
     const current = input(state);
     const before = JSON.stringify(current);
     expect(
-      reconstructBeliefState(current).runnerOpponentModel!.knownPositionMemory,
+      publicInstalledExposures(current.playerView, current.eventTail.find(
+        (entry) => entry.eventId === event.eventId,
+      )!),
     ).toContainEqual(
       expect.objectContaining({
-        zone: "r1",
+        serverId: "r1",
         positionKey: "ice:0",
         definitionId: BLOCKS,
-        sourceEventId: event.eventId,
-        sourceKind: "expose",
       }),
     );
+    expect(current.playerView.servers.find(s => s.id === "r1")!.ice[0])
+      .toMatchObject({ known: true, definitionId: BLOCKS });
     expect(
       runnerExposeInstalledOpportunity(current).unseenPositions,
     ).not.toContainEqual(
@@ -189,17 +191,17 @@ it("keeps aligned observations from different server areas in one actual expose 
     exposedServerIds: "hq,r2",
     exposedPositionKeys: "ice:0,root:0",
   });
-  const memory = reconstructBeliefState(input(state)).runnerOpponentModel!
-    .knownPositionMemory;
+  const current = input(state);
+  const memory = publicInstalledExposures(current.playerView, current.eventTail.at(-1)!);
   expect(memory).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        zone: "hq",
+        serverId: "hq",
         positionKey: "ice:0",
         definitionId: WALL,
       }),
       expect.objectContaining({
-        zone: "r2",
+        serverId: "r2",
         positionKey: "root:0",
         definitionId: FETAL,
       }),
@@ -243,9 +245,10 @@ it("keeps an exposed installed R&D card separate from the hidden deck top", () =
   const state = selectCards(playSource(initial, HUNT), [BLOCKS]);
   const memory = reconstructBeliefState(input(state)).runnerOpponentModel!
     .knownPositionMemory;
-  expect(memory).toContainEqual(
+  const current = input(state);
+  expect(publicInstalledExposures(current.playerView, current.eventTail.at(-1)!)).toContainEqual(
     expect.objectContaining({
-      zone: "rd",
+      serverId: "rd",
       positionKey: "ice:0",
       definitionId: BLOCKS,
     }),

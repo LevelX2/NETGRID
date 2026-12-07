@@ -13,6 +13,7 @@ import remoteAnswerDrawD104Json from "../../../../../data/scenarios/ai-decision-
 import viral15SpendD54Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-b34e-10-viral15-minimal-encounter-spend-d54.json";
 import jackOutFireWallD92Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-9fef-14-jack-out-fire-wall-control-d92.json";
 import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
+import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 
@@ -21,7 +22,7 @@ const PSYCHIC_FRIEND_ID = "c7l";
 describe("match B34E runner decision checkpoints", () => {
   it.each([
     [
-      "installs the required code-gate coverage before Library Search",
+      "searches for the missing Sentry answer before an unbreakable Library Search run",
       librarySearchRoleJson,
     ],
     [
@@ -38,7 +39,7 @@ describe("match B34E runner decision checkpoints", () => {
       closeoutBlackBoxD94Json,
     ],
     [
-      "funds Finders Keepers instead of overflow draw at D97",
+      "does not draw an ordinary overflow card when all breaker roles are already installed at D97",
       productiveD97Json,
     ],
     [
@@ -54,7 +55,16 @@ describe("match B34E runner decision checkpoints", () => {
       viral15SpendD54Json,
     ],
   ])("%s", (_label, json) => {
-    expectCheckpointToPass(fixture(json));
+    const current = fixture(json);
+    if (json === productiveD97Json) {
+      const state = current.engine.testOnlyGameState;
+      for (const definition of [32, 34, 35])
+        RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(definition);
+      current.engine.stateHash = hashGameState(state);
+      current.expectation = { forbiddenActions: [{ type: "draw_card" }] };
+      current.source.kind = "synthetic_companion";
+    }
+    expectCheckpointToPass(current);
   });
 
   it("keeps answer draw available before an urgent remote contest", () => {

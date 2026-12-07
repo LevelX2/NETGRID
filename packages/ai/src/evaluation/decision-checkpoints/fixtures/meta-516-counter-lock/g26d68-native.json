@@ -3,16 +3,19 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 67,
-  "stateHash": "fnv1a:920689a7",
+  "stateHash": "fnv1a:512abea3",
   "input": {
     "matchId": "match_2ccd429501007d7a",
     "side": "runner",
     "playerView": {
       "side": "runner",
-      "runnerNextTurnCreditClicks": 3,
       "stateVersion": 67,
-      "turnSerial": 9,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerPostPassCounterPreparations": [],
+      "runnerNextTurnCreditClicks": 3,
       "traceRulesProfile": "modern_open",
+      "turnSerial": 9,
       "timingPoint": "run.encounter_ice",
       "activeSide": "runner",
       "phase": "run",
@@ -27,6 +30,7 @@
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "baseLink": 0,
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "runner",
           "controller": "runner"
@@ -48,6 +52,7 @@
             "installCost": 4,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -65,6 +70,7 @@
             "installCost": 3,
             "memoryLimitBonus": 2,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -81,6 +87,7 @@
             "rulesText": "Put [1] from the bank on Corolla Speed Chip when it is installed. Use this bit only to pay for using killers during runs. If you use the bit, replace it from the bank at the start of your next turn.",
             "installCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -95,10 +102,11 @@
               "icebreaker",
               "killer"
             ],
-            "rulesText": "[1]: Break sentry subroutine.\n[1]: +1 strength.",
+            "rulesText": "[1]: Break sentry subroutine.\n\n[1]: +1 strength.",
             "installCost": 4,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "strength": 0,
             "owner": "runner",
@@ -121,6 +129,7 @@
               "credits": 5
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -139,6 +148,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -152,9 +162,10 @@
             "subtypes": [
               "position"
             ],
-            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed. When all the bits have been removed, trash Short-Term Contract. A: Take [2] from Short-Term Contract.",
+            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed.\n\nWhen all the bits have been removed, trash Short-Term Contract.\n\nA: Take [2] from Short-Term Contract.",
             "installCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -173,6 +184,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -193,6 +205,7 @@
               "credits": 1
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -211,6 +224,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -228,6 +242,7 @@
             ],
             "rulesText": "A: Do 2 meat damage. Use this ability only if Runner is tagged.",
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "advancementRequirement": 6,
             "agendaPoints": 3,
@@ -245,10 +260,11 @@
             "subtypes": [
               "icebreaker"
             ],
-            "rulesText": "[0]: Break code gate subroutine.\n[1]: +1 strength.",
+            "rulesText": "[0]: Break code gate subroutine.\n\n[1]: +1 strength.",
             "installCost": 2,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "strength": 0,
             "owner": "runner",
@@ -264,6 +280,7 @@
             "rulesText": "Whenever you access cards from R&D, access an additional card from R&D.",
             "installCost": 4,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -300,6 +317,7 @@
           "subtypes": [],
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "corp",
           "controller": "corp"
@@ -319,8 +337,8 @@
           "id": "hq",
           "label": "HQ",
           "runnerAgendaStealCostQuote": {
-            "stateVersion": 67,
             "serverId": "hq",
+            "stateVersion": 67,
             "minimumCreditCost": 0,
             "complete": true
           },
@@ -338,6 +356,7 @@
               "rulesText": "[Subroutine] For the remainder of the run, Runner cannot jack out.\n[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
               "rezCost": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "corp",
@@ -346,6 +365,10 @@
                 "iceInstanceId": "c2v1",
                 "iceDefinitionId": 463,
                 "effectiveStrength": 3,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 0
+                },
                 "encounterStrength": 3,
                 "subroutines": [
                   {
@@ -378,8 +401,8 @@
           "id": "rd",
           "label": "R&D",
           "runnerAgendaStealCostQuote": {
-            "stateVersion": 67,
             "serverId": "rd",
+            "stateVersion": 67,
             "minimumCreditCost": 0,
             "complete": true
           },
@@ -397,6 +420,7 @@
               "rulesText": "[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
               "rezCost": 2,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 5,
               "owner": "corp",
@@ -405,6 +429,10 @@
                 "iceInstanceId": "c2um",
                 "iceDefinitionId": 461,
                 "effectiveStrength": 5,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 1
+                },
                 "encounterStrength": 5,
                 "subroutines": [
                   {
@@ -434,8 +462,8 @@
           "id": "archives",
           "label": "Archives",
           "runnerAgendaStealCostQuote": {
-            "stateVersion": 67,
             "serverId": "archives",
+            "stateVersion": 67,
             "minimumCreditCost": 0,
             "complete": true
           },
@@ -451,9 +479,10 @@
                 "ambush",
                 "sysop"
               ],
-              "rulesText": "Trace 10-If trace is successful, give Runner a tag. Use this ability only when Runner accesses Turbeau Delacroix, and only once during each run on this fort.",
+              "rulesText": "Trace 10 — If trace is successful, give Runner a tag. Use this ability only when Runner accesses Turbeau Delacroix, and only once during each run on this fort.",
               "rezCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "trashCost": 2,
               "owner": "corp",
@@ -466,13 +495,14 @@
               "definitionId": 496,
               "type": "operation",
               "subtypes": [],
-              "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+              "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
               "cost": 2,
               "playCost": {
                 "kind": "fixed",
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -493,6 +523,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -528,6 +559,7 @@
           "rulesText": "[Subroutine] For the remainder of the run, Runner cannot jack out.\n[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
           "rezCost": 3,
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "strength": 3,
           "owner": "corp",
@@ -536,6 +568,10 @@
             "iceInstanceId": "c2v1",
             "iceDefinitionId": 463,
             "effectiveStrength": 3,
+            "iceGeometry": {
+              "kind": "installed",
+              "outerIceCount": 0
+            },
             "encounterStrength": 3,
             "subroutines": [
               {
@@ -562,6 +598,10 @@
           }
         },
         "badPublicityCredits": 0,
+        "afterEncounterJackOut": {
+          "locked": false,
+          "additionalCost": 0
+        },
         "successful": false
       },
       "deckMetadata": {
@@ -586,8 +626,6 @@
           "deckHash": "fnv1a:e5db7d9d"
         }
       },
-      "winner": null,
-      "agendaPointsToWin": 7,
       "publicEvents": [
         {
           "eventId": 1,
@@ -982,6 +1020,8 @@
             "abilityFamily": "run-access",
             "effectKind": "trace",
             "traceStarted": true,
+            "traceId": 13,
+            "traceSourceRunId": 10,
             "traceLimit": 5,
             "effectiveTraceLimit": 5,
             "targets": {
@@ -1019,6 +1059,8 @@
             "sourceDefinitionId": 461,
             "abilityFamily": "trace-tags",
             "effectKind": "trace",
+            "traceId": 13,
+            "choiceId": "13.corp.bid.13",
             "traceStep": "corp_bid",
             "corpBid": 1,
             "traceLimit": 5,
@@ -1049,6 +1091,10 @@
             "sourceDefinitionId": 461,
             "abilityFamily": "trace-tags",
             "effectKind": "trace",
+            "traceId": 13,
+            "traceSourceRunId": 10,
+            "traceSuccessful": true,
+            "choiceId": "13.runner.bid.14",
             "traceStep": "runner_bid",
             "corpBid": 1,
             "traceLimit": 5,
@@ -1081,6 +1127,7 @@
             "result": "continued",
             "encounterContinue": true,
             "encounterWillEndRun": false,
+            "passedIcePosition": 1,
             "actor": "runner",
             "actionType": "continue_run",
             "label": "ICE passieren",
@@ -1396,6 +1443,7 @@
             "abilityFamily": "trace-tags",
             "effectKind": "trace",
             "traceStarted": true,
+            "traceId": 28,
             "traceLimit": 5,
             "effectiveTraceLimit": 5,
             "targets": {
@@ -1421,6 +1469,8 @@
             "sourceDefinitionId": 496,
             "abilityFamily": "trace-tags",
             "effectKind": "trace",
+            "traceId": 28,
+            "choiceId": "28.corp.bid.28",
             "traceStep": "corp_bid",
             "corpBid": 0,
             "traceLimit": 5,
@@ -1451,6 +1501,9 @@
             "sourceDefinitionId": 496,
             "abilityFamily": "trace-tags",
             "effectKind": "trace",
+            "traceId": 28,
+            "traceSuccessful": true,
+            "choiceId": "28.runner.bid.29",
             "traceStep": "runner_bid",
             "corpBid": 0,
             "traceLimit": 5,
@@ -1848,6 +1901,7 @@
             "choiceVisibility": "hidden_info_barrier",
             "redactedKind": "hidden_zone",
             "hiddenZoneAction": "p3_37_search_stack_to_grip",
+            "revealedCount": 1,
             "revealKind": "reveal",
             "abilityFamily": "hidden-zone",
             "abilityId": "p3_37_search_stack_to_grip",
@@ -2428,7 +2482,56 @@
       ],
       "legalActions": [
         {
+          "actionId": "rj.c1e9.c1e9.c1e9.c2v1.292",
+          "side": "runner",
+          "type": "pump_breaker",
+          "label": "Codecracker: Stärke +1",
+          "source": "c1e9",
+          "timingPoint": "run.encounter_ice",
+          "costs": [
+            {
+              "credits": 1
+            }
+          ],
+          "targetRequirements": [
+            {
+              "id": "encounteredIce",
+              "kind": "card",
+              "visibility": "public"
+            },
+            {
+              "id": "subroutine",
+              "kind": "subroutine",
+              "sourceIceRef": "c2v1"
+            }
+          ],
+          "abilityRef": {
+            "sourceCardInstanceId": "c1e9",
+            "sourceAbilityId": 292
+          },
+          "effectRef": "effect.292",
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 67,
+          "payload": {
+            "breakerId": "c1e9",
+            "iceId": "c2v1",
+            "pumpStrengthAmount": 1,
+            "cardId": "c1e9",
+            "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
+            "cardImplementationAbilityId": 292,
+            "cardImplementationAbilityKey": "icebreaker_abilities_increase_strength"
+          }
+        },
+        {
           "actionId": "r5.0,1",
+          "encounterSubroutineIds": [
+            "0",
+            "1"
+          ],
+          "encounterRemainingSubroutineIds": [
+            "0",
+            "1"
+          ],
           "side": "runner",
           "type": "continue_run",
           "label": "Subroutinen auslösen",
@@ -2441,20 +2544,17 @@
           "payload": {
             "encounterContinue": true,
             "unbrokenSubroutineCount": 2,
+            "encounterRemainingSubroutineCount": 2,
             "encounterFullBreakDamage": 0,
             "encounterWillEndRun": false,
             "encounterSourceWillTrashAtEndOfTurn": false,
             "abilityFamily": "run-access",
             "sourceDefinitionId": 463
-          },
-          "encounterSubroutineIds": [
-            "0",
-            "1"
-          ]
+          }
         }
       ],
-      "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "winner": null,
+      "agendaPointsToWin": 7
     },
     "eventTail": [
       {
@@ -4296,7 +4396,56 @@
     ],
     "legalActions": [
       {
+        "actionId": "rj.c1e9.c1e9.c1e9.c2v1.292",
+        "side": "runner",
+        "type": "pump_breaker",
+        "label": "Codecracker: Stärke +1",
+        "source": "c1e9",
+        "timingPoint": "run.encounter_ice",
+        "costs": [
+          {
+            "credits": 1
+          }
+        ],
+        "targetRequirements": [
+          {
+            "id": "encounteredIce",
+            "kind": "card",
+            "visibility": "public"
+          },
+          {
+            "id": "subroutine",
+            "kind": "subroutine",
+            "sourceIceRef": "c2v1"
+          }
+        ],
+        "abilityRef": {
+          "sourceCardInstanceId": "c1e9",
+          "sourceAbilityId": 292
+        },
+        "effectRef": "effect.292",
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 67,
+        "payload": {
+          "breakerId": "c1e9",
+          "iceId": "c2v1",
+          "pumpStrengthAmount": 1,
+          "cardId": "c1e9",
+          "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
+          "cardImplementationAbilityId": 292,
+          "cardImplementationAbilityKey": "icebreaker_abilities_increase_strength"
+        }
+      },
+      {
         "actionId": "r5.0,1",
+        "encounterSubroutineIds": [
+          "0",
+          "1"
+        ],
+        "encounterRemainingSubroutineIds": [
+          "0",
+          "1"
+        ],
         "side": "runner",
         "type": "continue_run",
         "label": "Subroutinen auslösen",
@@ -4309,16 +4458,13 @@
         "payload": {
           "encounterContinue": true,
           "unbrokenSubroutineCount": 2,
+          "encounterRemainingSubroutineCount": 2,
           "encounterFullBreakDamage": 0,
           "encounterWillEndRun": false,
           "encounterSourceWillTrashAtEndOfTurn": false,
           "abilityFamily": "run-access",
           "sourceDefinitionId": 463
-        },
-        "encounterSubroutineIds": [
-          "0",
-          "1"
-        ]
+        }
       }
     ],
     "difficulty": "hard",
@@ -4336,7 +4482,8 @@
         "aiControllerSchemaVersion": "0.99.0",
         "simulationSchemaVersion": "0.99.0"
       },
-      "formatProfileId": "netgrid_private_local_proteus_playtest_v1",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
       "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
       "campaignValuePolicyVersion": "campaign-value-policy-v1",
       "cardRegistryRulesContext": {
@@ -4359,11 +4506,11 @@
         "planModuleSetFingerprint": "turn-plan-module-set-v1",
         "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
       },
-      "fingerprint": "fnv1a:ce3968ab"
+      "fingerprint": "fnv1a:04eddb8b"
     },
     "planningStateIdentity": {
       "stateVersion": 67,
-      "sideSafePlanningFingerprint": "fnv1a:f34cb8eb"
+      "sideSafePlanningFingerprint": "fnv1a:c22b4a26"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rd_express_1.1.0",
@@ -4577,7 +4724,7 @@
             "drawOnly": true,
             "missing": false,
             "bestKnownCards": [
-              "141"
+              141
             ],
             "blockers": [
               "draw_only"
@@ -4592,7 +4739,7 @@
             "drawOnly": false,
             "missing": false,
             "bestKnownCards": [
-              "226"
+              226
             ],
             "blockers": []
           },
@@ -4605,7 +4752,7 @@
             "drawOnly": false,
             "missing": false,
             "bestKnownCards": [
-              "252"
+              252
             ],
             "blockers": [
               "not_installed"
@@ -4659,9 +4806,9 @@
             "drawOnly": false,
             "missing": false,
             "bestKnownCards": [
-              "141",
-              "226",
-              "252"
+              141,
+              226,
+              252
             ],
             "blockers": []
           },
@@ -4863,6 +5010,20 @@
               "reason": "support:economy"
             },
             {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
+            },
+            {
               "cardId": 306,
               "quantity": 3,
               "source": "functionSignal",
@@ -5060,6 +5221,20 @@
               "source": "functionSignal",
               "signal": "economy.recurring",
               "reason": "support:economy"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
             },
             {
               "cardId": 306,
@@ -5436,6 +5611,20 @@
               "reason": "support:economy"
             },
             {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
+            },
+            {
               "cardId": 306,
               "quantity": 3,
               "source": "functionSignal",
@@ -5598,6 +5787,20 @@
               "source": "functionSignal",
               "signal": "economy.recurring",
               "reason": "support:economy"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
             },
             {
               "cardId": 306,
@@ -5767,6 +5970,20 @@
               "source": "functionSignal",
               "signal": "economy.recurring",
               "reason": "support:economy"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
             },
             {
               "cardId": 306,
@@ -5980,6 +6197,20 @@
               "source": "functionSignal",
               "signal": "economy.recurring",
               "reason": "support:economy"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
             },
             {
               "cardId": 306,
@@ -6381,6 +6612,20 @@
               "reason": "support:economy"
             },
             {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
+            },
+            {
               "cardId": 306,
               "quantity": 3,
               "source": "functionSignal",
@@ -6519,6 +6764,20 @@
               "reason": "support:economy"
             },
             {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.recovery",
+              "reason": "support:searchOrDraw"
+            },
+            {
+              "cardId": 301,
+              "quantity": 1,
+              "source": "functionSignal",
+              "signal": "setup.search",
+              "reason": "support:searchOrDraw"
+            },
+            {
               "cardId": 307,
               "quantity": 3,
               "source": "functionSignal",
@@ -6655,7 +6914,8 @@
         "run.rnd": 3,
         "setup.draw": 9,
         "setup.memory": 1,
-        "setup.search": 3,
+        "setup.recovery": 1,
+        "setup.search": 4,
         "tag.removal": 2
       },
       "legacySignalCounts": {
@@ -6726,9 +6986,9 @@
           "actionBased": 3
         },
         "setupProfile": {
-          "search": 3,
+          "search": 4,
           "draw": 9,
-          "recovery": 0,
+          "recovery": 1,
           "installSupport": 0,
           "memoryHandSize": 1
         },
@@ -6850,6 +7110,23 @@
               "provider_card:283",
               "provider_copies:2",
               "provides:runner.economy.recurring_breaker"
+            ]
+          },
+          {
+            "providerId": "runner.provider:301",
+            "cardId": 301,
+            "copies": 1,
+            "capabilities": [
+              "runner.throughput.search"
+            ],
+            "supportCapabilities": [],
+            "persistence": "one_shot",
+            "additivity": "distinct_provider_first",
+            "compatibleDemandIds": [],
+            "evidence": [
+              "provider_card:301",
+              "provider_copies:1",
+              "provides:runner.throughput.search"
             ]
           },
           {
@@ -7025,6 +7302,7 @@
             "providerIds": [
               "runner.provider:161",
               "runner.provider:182",
+              "runner.provider:301",
               "runner.provider:307",
               "runner.provider:326"
             ],
@@ -7039,7 +7317,7 @@
             ],
             "evidence": [
               "engine_line:runner.engine.throughput_until_ready",
-              "provider_count:4",
+              "provider_count:5",
               "coherent:true"
             ]
           }
@@ -7155,8 +7433,8 @@
         ],
         "evidence": [
           "runner_engine_doctrine:own_deck_snapshot_only",
-          "provider_definitions:9",
-          "provider_copies:21",
+          "provider_definitions:10",
+          "provider_copies:22",
           "coherent_engine_lines:3"
         ]
       },
@@ -7195,7 +7473,7 @@
           "finalScore": 83,
           "confidence": "high",
           "anchorEvidenceCount": 6,
-          "supportEvidenceCount": 22,
+          "supportEvidenceCount": 24,
           "supportGaps": []
         },
         {
@@ -7217,7 +7495,7 @@
           "finalScore": 73,
           "confidence": "high",
           "anchorEvidenceCount": 3,
-          "supportEvidenceCount": 21,
+          "supportEvidenceCount": 23,
           "supportGaps": []
         },
         {
@@ -7228,7 +7506,7 @@
           "finalScore": 67,
           "confidence": "high",
           "anchorEvidenceCount": 1,
-          "supportEvidenceCount": 21,
+          "supportEvidenceCount": 23,
           "supportGaps": []
         },
         {
@@ -7239,7 +7517,7 @@
           "finalScore": 65,
           "confidence": "high",
           "anchorEvidenceCount": 0,
-          "supportEvidenceCount": 23,
+          "supportEvidenceCount": 25,
           "supportGaps": []
         },
         {
@@ -7250,7 +7528,7 @@
           "finalScore": 60,
           "confidence": "medium",
           "anchorEvidenceCount": 0,
-          "supportEvidenceCount": 22,
+          "supportEvidenceCount": 24,
           "supportGaps": []
         },
         {
@@ -7261,7 +7539,7 @@
           "finalScore": 55,
           "confidence": "medium",
           "anchorEvidenceCount": 0,
-          "supportEvidenceCount": 19,
+          "supportEvidenceCount": 21,
           "supportGaps": []
         },
         {
@@ -7272,7 +7550,7 @@
           "finalScore": 40,
           "confidence": "medium",
           "anchorEvidenceCount": 0,
-          "supportEvidenceCount": 22,
+          "supportEvidenceCount": 24,
           "supportGaps": []
         },
         {
@@ -7283,7 +7561,7 @@
           "finalScore": 32,
           "confidence": "low",
           "anchorEvidenceCount": 0,
-          "supportEvidenceCount": 21,
+          "supportEvidenceCount": 23,
           "supportGaps": [
             "low_threat_assessment_support"
           ]
@@ -7298,7 +7576,7 @@
         "anchorlessCards": 0,
         "cardsWithoutRoles": [],
         "roleSignalCount": 195,
-        "functionSignalCount": 123,
+        "functionSignalCount": 125,
         "strategyAnchorCount": 25
       },
       "cardRoles": [
@@ -7448,7 +7726,10 @@
           "roles": [
             "recover_cards"
           ],
-          "functionSignals": [],
+          "functionSignals": [
+            "setup.recovery",
+            "setup.search"
+          ],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -7695,27 +7976,48 @@
         "hiddenInfoPolicy": "player_view_only"
       },
       "primaryStrategy": {
-        "strategyId": "runner.interface_closeout",
-        "family": "runner_central_pressure",
+        "strategyId": "runner.run_event_tempo",
+        "family": "runner_tempo",
         "confidence": "high",
         "completeness": "complete",
         "score": {
-          "anchor": 81,
+          "anchor": 70,
           "support": 100,
-          "final": 89
+          "final": 82
         },
         "supportGaps": [],
         "evidence": [
-          "strategy:runner.interface_closeout",
+          "strategy:runner.run_event_tempo",
           "confidence:high",
-          "anchor:81",
+          "anchor:70",
           "support:100",
-          "final:89",
-          "anchor_evidence:9",
-          "support_evidence:19"
+          "final:82",
+          "anchor_evidence:3",
+          "support_evidence:27"
         ]
       },
       "secondaryStrategies": [
+        {
+          "strategyId": "runner.interface_closeout",
+          "family": "runner_central_pressure",
+          "confidence": "high",
+          "completeness": "complete",
+          "score": {
+            "anchor": 81,
+            "support": 100,
+            "final": 89
+          },
+          "supportGaps": [],
+          "evidence": [
+            "strategy:runner.interface_closeout",
+            "confidence:high",
+            "anchor:81",
+            "support:100",
+            "final:89",
+            "anchor_evidence:9",
+            "support_evidence:19"
+          ]
+        },
         {
           "strategyId": "runner.rnd_pressure",
           "family": "runner_central_pressure",
@@ -7734,28 +8036,7 @@
             "support:95",
             "final:83",
             "anchor_evidence:6",
-            "support_evidence:22"
-          ]
-        },
-        {
-          "strategyId": "runner.run_event_tempo",
-          "family": "runner_tempo",
-          "confidence": "high",
-          "completeness": "complete",
-          "score": {
-            "anchor": 70,
-            "support": 100,
-            "final": 82
-          },
-          "supportGaps": [],
-          "evidence": [
-            "strategy:runner.run_event_tempo",
-            "confidence:high",
-            "anchor:70",
-            "support:100",
-            "final:82",
-            "anchor_evidence:3",
-            "support_evidence:27"
+            "support_evidence:24"
           ]
         },
         {
@@ -7776,7 +8057,7 @@
             "support:100",
             "final:73",
             "anchor_evidence:3",
-            "support_evidence:21"
+            "support_evidence:23"
           ]
         },
         {
@@ -7797,11 +8078,11 @@
             "support:95",
             "final:67",
             "anchor_evidence:1",
-            "support_evidence:21"
+            "support_evidence:23"
           ]
         }
       ],
-      "phase": "fund",
+      "phase": "pressure",
       "roleStatuses": [
         {
           "roleId": "runner.breaker.code_gate",
@@ -7851,62 +8132,41 @@
         "targetId": "rd",
         "evidence": [
           "target_source:runtime_context",
-          "target_strategy:runner.interface_closeout",
+          "target_strategy:runner.run_event_tempo",
           "target_legal_run:none"
         ]
       },
       "reserve": {
-        "kind": "credits",
-        "required": 4,
-        "available": 3,
-        "satisfied": false,
+        "kind": "none",
+        "required": 0,
+        "satisfied": true,
         "evidence": [
           "reserve_source:runtime_context",
-          "reserve_family:runner_central_pressure",
-          "reserve_required:4",
-          "reserve_available:3",
-          "relevant_action_min_cost:none"
+          "reserve:none"
         ]
       },
-      "blockers": [
-        {
-          "blockerId": "runner.interface_closeout:reserve_shortfall",
-          "severity": "soft",
-          "reason": "reserve_shortfall",
-          "removalCondition": "reach 4 credits",
-          "evidence": [
-            "reserve_source:runtime_context",
-            "reserve_family:runner_central_pressure",
-            "reserve_required:4",
-            "reserve_available:3",
-            "relevant_action_min_cost:none"
-          ]
-        }
-      ],
+      "blockers": [],
       "transition": {
-        "status": "continued",
-        "reason": "revalidation_not_triggered",
-        "previousStrategyId": "runner.interface_closeout",
+        "status": "selected",
+        "reason": "initial_strategy_selection",
         "evidence": [
-          "continued:runner.interface_closeout",
-          "held_candidate:runner.run_event_tempo",
-          "hold_reason:revalidation_not_triggered"
+          "selected:runner.run_event_tempo"
         ]
       },
       "commitment": {
-        "strategyId": "runner.interface_closeout",
-        "decisionsCommitted": 34,
+        "strategyId": "runner.run_event_tempo",
+        "decisionsCommitted": 1,
         "switchMargin": 12,
         "minCommitmentDecisions": 2,
         "evidence": [
-          "commitment_status:continued",
-          "decisions_committed:34",
+          "commitment_status:selected",
+          "decisions_committed:1",
           "switch_margin:12"
         ]
       },
       "strategyPortfolio": {
-        "activeStrategyId": "runner.interface_closeout",
-        "activeSelectionReason": "revalidation_not_triggered",
+        "activeStrategyId": "runner.run_event_tempo",
+        "activeSelectionReason": "initial_strategy_selection",
         "productiveCandidates": [
           {
             "strategyId": "runner.run_event_tempo",
@@ -7993,7 +8253,7 @@
               "role_bonus:28",
               "target_bonus:0",
               "reserve_bonus:0",
-              "portfolio_candidate:intent_alternate"
+              "portfolio_candidate:intent_active"
             ]
           },
           {
@@ -8085,7 +8345,7 @@
               "role_bonus:28",
               "target_bonus:0",
               "reserve_bonus:-10",
-              "portfolio_candidate:intent_active"
+              "portfolio_candidate:intent_alternate"
             ]
           },
           {
@@ -8782,16 +9042,16 @@
           "strategy_portfolio_productive_count:6",
           "strategy_portfolio_blocked_count:4",
           "strategy_portfolio_active:runner.run_event_tempo",
-          "portfolio_active:runner.interface_closeout",
-          "portfolio_transition:revalidation_not_triggered"
+          "portfolio_active:runner.run_event_tempo",
+          "portfolio_transition:initial_strategy_selection"
         ]
       },
       "evidence": [
         "strategic_intent_state:player_view_only",
         "side:runner",
-        "primary_strategy:runner.interface_closeout",
-        "phase:fund",
-        "blocker_count:1",
+        "primary_strategy:runner.run_event_tempo",
+        "phase:pressure",
+        "blocker_count:0",
         "secondary_strategy_count:4",
         "strategy_portfolio_candidate_count:6",
         "intent_revalidation:none"
@@ -8916,6 +9176,23 @@
             "provider_card:283",
             "provider_copies:2",
             "provides:runner.economy.recurring_breaker"
+          ]
+        },
+        {
+          "providerId": "runner.provider:301",
+          "cardId": 301,
+          "copies": 1,
+          "capabilities": [
+            "runner.throughput.search"
+          ],
+          "supportCapabilities": [],
+          "persistence": "one_shot",
+          "additivity": "distinct_provider_first",
+          "compatibleDemandIds": [],
+          "evidence": [
+            "provider_card:301",
+            "provider_copies:1",
+            "provides:runner.throughput.search"
           ]
         },
         {
@@ -11665,5 +11942,17 @@
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:c643f67a"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-516-counter-lock/g26d68-engine-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:920689a7"
+    ],
+    "sourceStateFiles": [
+      "packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-516-counter-lock/g26d68-engine-state.json"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "nativeStateFile": "packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-516-counter-lock/g26d68-engine-state.json",
+    "inputBinding": "Whole decision input composed from the paired, validated native position; actor-visible board and resources checked before replacement."
+  }
 }

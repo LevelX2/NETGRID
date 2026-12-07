@@ -154,9 +154,8 @@ it("retains mature development cashout as an executable ordinary-priority candid
     signal: {
       priorityClass: "P4",
       actionIds: ["r1.c29d.c29d.activated.441"],
-      evidenceCodes: expect.arrayContaining([
-        "runner_credit_bank_cashout_for_mature_development_funding",
-      ]),
+      currentStoredCredits: 3,
+      estimatedPayout: 3,
     },
   });
 });

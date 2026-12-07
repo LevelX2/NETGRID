@@ -4,6 +4,7 @@ import firstRemoteFixture from "../../../../../data/scenarios/ai-decision-checkp
 import secondRemoteLayerFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-d09-hq-d33.json";
 import terminalAlternateEntryFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p742-g11-d277.json";
 import { afterEach, expect, it } from "vitest";
+import { applyAction } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { allocateCorpCentralDefenseFromAiFacts } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -16,7 +17,7 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-function capturedInput(fixture: unknown) {
+function capturedPosition(fixture: unknown) {
   const capture = structuredClone(fixture) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
@@ -24,16 +25,18 @@ function capturedInput(fixture: unknown) {
   };
   expect(Object.values(capture.validation).every(Boolean)).toBe(true);
   expect(capture.input.playerView.opponent).not.toHaveProperty("gripOrHq");
-  capture.input = corpVisibleBoardCompanion(capture.input, {
+  const position = corpVisibleBoardCompanion(capture.input, {
     missingVisibility: "standard_installation",
-  }).input;
+  });
+  capture.input = position.input;
   restoreAiRuntimeCheckpoint(
     capture.input,
     capture.input.ownDeckSnapshot!.deckSnapshotId,
     capture.runtime,
   );
-  return capture.input;
+  return position;
 }
+const capturedInput = (fixture: unknown) => capturedPosition(fixture).input;
 
 it("retains higher HQ agenda exposure in the concrete installation at D34", () => {
   const input = capturedInput(fixture);
@@ -58,7 +61,7 @@ it.each([
 ] as const)(
   "protects repeated HQ exposure with %s",
   (_label, fixture, ice, recentTurns) => {
-    const input = capturedInput(fixture);
+    const { input, state } = capturedPosition(fixture);
     expect(allocateCorpCentralDefenseFromAiFacts({ input })).toMatchObject({
       selectedServerId: "hq",
       evidence: {
@@ -73,9 +76,19 @@ it.each([
       (entry) => entry.actionId === decision.actionId,
     );
     expect(decision.fallbackUsed).toBe(false);
-    expect(referencesDefaultDeckCard(action?.source, ice)).toBe(true);
+    expect(input.playerView.own.gripOrHq.find(
+      (card) => card.instanceId === action?.source,
+    )?.definitionId).toBe(ice);
     expect(action?.payload?.serverId).toBe("hq");
-    expect(action?.costs).toEqual([{ clicks: 1, credits: 2 }]);
+    const creditCost = action!.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0);
+    const applied = applyAction(state, {
+      matchId: state.matchId, side: "corp", actionId: action!.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.corp.credits).toBe(state.corp.credits - creditCost);
+    expect(applied.state.corp.servers.find(s => s.id === "hq")!.ice)
+      .toContain(action!.source);
     expect(decision.evidence).toContain("plan_priority_class:P3");
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",

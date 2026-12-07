@@ -191,7 +191,9 @@ Ursprungsschicht behoben.
 Wenn eine gemeinsame Engine-Quote oder Bindung strenger wird, gehören die
 betroffenen Consumer und Test-Fixtures in dieselbe fokussierte Prüfung.
 Ein historischer Input mit Engine-Zustand wird für den positiven Nachweis
-neu aus PlayerView und LegalActions aufgebaut. Fehlt der Zustand, bleibt der
+vollständig mit `buildAiDecisionInput` erzeugt. Nur PlayerView und LegalActions
+auszutauschen lässt private Risiko-, Zahlungs- und Vorbereitungsquotes auf
+einem anderen Zustand stehen. Fehlt der Zustand, bleibt der
 historische Input ein Test des geschlossenen Fehlerpfads. Ein passender mit
 der Engine erzeugter Gegenfall belegt die produktive Fähigkeit.
 Aus ausschließlich sichtbaren Brettfakten neu verfasste Zustandsmodelle
@@ -226,9 +228,23 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ausgangszustand vor und nach der Projektion; er verwendet keinen
   historischen Sollhash. Aktions- und StateVersion-Bindungen beziehen sich
   auf das aktuelle Angebot statt auf dessen frühere Serialisierung.
+  Plan-, Routen-, Lease- und Erwartungs-IDs werden gegen ihre tatsächlich
+  gebundenen Owner und Knoten geprüft. Ein Hauptplan und sein ausführender
+  Teilplan müssen nicht dieselbe ID besitzen. Persistierte Fähigkeiten werden
+  über die aktuelle kanonische CardSpec-Zuordnung geprüft; eine bewusst
+  geänderte Fähigkeit muss die bestehende Routenbindung ungültig machen.
+  Festgeschriebene Hashtexte und frühere Instanznamen ersetzen diese
+  Beziehungen nicht.
   Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
   aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
   Native Einreichungen verwenden die Seite der gebundenen LegalAction.
+- Sichtbare Brettmodelle bilanzieren jede eigene physische Karte genau einmal.
+  Globale Virus-/Fortpools sind keine Kartenzähler. Bereits ausgegebene
+  Agendapunkte, Bonuspunkte, fällige Zugendzahlungen, MU und öffentliche
+  Rigrollen bleiben erhalten. Ist eine frühere Punktverteilung nicht sichtbar,
+  deklariert der aktuelle Kontrollaufbau seine passende Verteilung ausdrücklich.
+  Eine vermeintlich bessere Priorität darf keine zuvor verlorene Primärbedingung
+  verdecken.
 - Mutationsreihen für Kosten-, Quellen- oder Bindungsfehler prüfen zuerst,
   dass derselbe unveränderte positive Fall aktuell akzeptiert wird. Ein
   bereits unbrauchbarer Ausgangsinput darf keine grüne Ablehnungsprüfung
@@ -239,6 +255,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   legale Aktionen bestehen und führt den gewählten Kopf nativ aus. Ein
   separater Faktenfall prüft die angebotene und tatsächlich installierte
   Wirkung, ohne dafür eine unbewiesene Prioritätsregel einzuführen.
+  Ein bestimmter Sperrgrund wird am fachlich gebundenen laufenden Vorhaben
+  geprüft. Gefährliche Geschwistervarianten müssen ebenfalls ausgeschlossen
+  bleiben; eine frühere gültige Ablehnung darf dort einen anderen Grund
+  besitzen. Endliche Markerquellen werden mit weiterhin legalen konkurrierenden
+  Empfängern nativ bis zum tatsächlichen Verbrauch verfolgt.
 - Native Budgetgegenfälle ändern den Spielzustand vor der Quotenbildung.
   Eine isoliert geänderte Creditangabe in der `PlayerView` aktualisiert keine
   bereits erzeugten Preis-, Schutz- oder Risikoprojektionen. Die gewählte

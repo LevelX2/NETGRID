@@ -9,10 +9,18 @@
     "side": "corp",
     "playerView": {
       "side": "corp",
-      "runnerNextTurnCreditClicks": 3,
       "stateVersion": 52,
-      "turnSerial": 8,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06",
+      "corpScoreCreditGainQuotes": [],
+      "corpInstalledDrawQuotes": [],
+      "corpMandatoryBaseDrawQuote": {
+        "baseCount": 1,
+        "virusDrawCount": 0
+      },
+      "runnerNextTurnCreditClicks": 3,
       "traceRulesProfile": "modern_open",
+      "turnSerial": 8,
       "timingPoint": "corp_action.main",
       "activeSide": "corp",
       "phase": "corp_action_phase",
@@ -26,11 +34,16 @@
           "subtypes": [],
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "corp",
           "controller": "corp"
         },
         "credits": 13,
+        "corpFutureFlexibleClicks": [
+          3,
+          3
+        ],
         "clicks": 0,
         "agendaPoints": 0,
         "gripOrHq": [
@@ -45,6 +58,7 @@
             ],
             "rulesText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "advancementRequirement": 3,
             "overadvanceThreshold": 2,
@@ -64,6 +78,7 @@
             ],
             "rulesText": "Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.",
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "advancementRequirement": 3,
             "agendaPoints": 2,
@@ -79,8 +94,9 @@
             "subtypes": [
               "asset"
             ],
-            "rulesText": "For every three advancement counters over Project Venice 's difficulty that are on Project Venice when you score it, gain an action during each of your turns.",
+            "rulesText": "For every three advancement counters over Project Venice's difficulty that are on Project Venice when you score it, gain an action during each of your turns.",
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "advancementRequirement": 4,
             "overadvanceThreshold": 3,
@@ -98,8 +114,9 @@
             "subtypes": [
               "gray_ops"
             ],
-            "rulesText": "You lose the following ability as soon as you rez or install any card. A: Gain [2].",
+            "rulesText": "You lose the following ability as soon as you rez or install any card.\n\nA: Gain [2].",
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "advancementRequirement": 4,
             "agendaPoints": 3,
@@ -115,8 +132,9 @@
             "subtypes": [
               "asset"
             ],
-            "rulesText": "For every two advancement counters over Project Zurich 's difficulty that are on Project Zurich when you score it, gain 1 at the start of each of your turns.",
+            "rulesText": "For every two advancement counters over Project Zurich's difficulty that are on Project Zurich when you score it, gain 1 credit at the start of each of your turns.",
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "advancementRequirement": 3,
             "overadvanceThreshold": 2,
@@ -137,9 +155,10 @@
             "subtypes": [
               "advertisement"
             ],
-            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\nA: Take [2] from BBS Whispering Campaign.",
             "rezCost": 0,
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 4,
             "owner": "corp",
@@ -160,6 +179,7 @@
             "rulesText": "[Subroutine] Do 1 brain damage.\n[Subroutine] End the run.",
             "rezCost": 7,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "strength": 3,
             "owner": "corp",
@@ -181,6 +201,7 @@
               "credits": 5
             },
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -201,6 +222,7 @@
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "baseLink": 0,
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "runner",
           "controller": "runner"
@@ -229,6 +251,7 @@
               "credits": 2
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -247,6 +270,7 @@
             "installCost": 2,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -262,10 +286,11 @@
               "killer",
               "noisy"
             ],
-            "rulesText": "[1]: Break sentry subroutine. [1]: +1 strength. The first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.",
+            "rulesText": "[1]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nThe first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.",
             "installCost": 4,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "strength": 2,
             "owner": "runner",
@@ -278,7 +303,7 @@
       "servers": [
         {
           "id": "hq",
-          "label": "HQ",
+          "label": "hq",
           "ice": [
             {
               "instanceId": "c2rx",
@@ -292,6 +317,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 1,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "corp",
@@ -308,6 +334,10 @@
                   "iceInstanceId": "c2rx",
                   "iceDefinitionId": 449,
                   "effectiveStrength": 0,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 0,
                   "subroutines": [
                     {
@@ -321,8 +351,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "hq",
                 "cardId": "c2rx",
+                "targetServerId": "hq",
                 "projectedServerId": "hq",
                 "expiresAtStateVersion": 52,
                 "complete": true,
@@ -348,7 +378,7 @@
         },
         {
           "id": "rd",
-          "label": "R&D",
+          "label": "rd",
           "ice": [
             {
               "instanceId": "chp",
@@ -360,9 +390,10 @@
                 "ap",
                 "sentry"
               ],
-              "rulesText": "*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile. *End the run. Dog Pile has +1 strength for each rezzed piece of ice installed outside it.",
+              "rulesText": "*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile.\n*End the run.\n\nDog Pile has +1 strength for each rezzed piece of ice installed outside it.",
               "rezCost": 5,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "corp",
@@ -371,6 +402,10 @@
                 "iceInstanceId": "chp",
                 "iceDefinitionId": 79,
                 "effectiveStrength": 0,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 0
+                },
                 "encounterStrength": 0,
                 "subroutines": [
                   {
@@ -407,7 +442,7 @@
         },
         {
           "id": "archives",
-          "label": "Archives",
+          "label": "archives",
           "ice": [],
           "root": [
             {
@@ -419,9 +454,10 @@
               "subtypes": [
                 "advertisement"
               ],
-              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\nA: Take [2] from BBS Whispering Campaign.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 4,
               "owner": "corp",
@@ -442,6 +478,7 @@
               "rulesText": "[Subroutine] Do 1 brain damage.\n[Subroutine] End the run.",
               "rezCost": 7,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "corp",
@@ -463,6 +500,7 @@
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -471,7 +509,7 @@
         },
         {
           "id": "r1",
-          "label": "Remote 1",
+          "label": "r1",
           "ice": [
             {
               "instanceId": "c2qm",
@@ -488,6 +526,7 @@
               "rulesText": "[Subroutine] Do 1 brain damage.\n[Subroutine] End the run.",
               "rezCost": 7,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "corp",
@@ -504,6 +543,10 @@
                   "iceInstanceId": "c2qm",
                   "iceDefinitionId": 443,
                   "effectiveStrength": 3,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 3,
                   "subroutines": [
                     {
@@ -528,8 +571,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "r1",
                 "cardId": "c2qm",
+                "targetServerId": "r1",
                 "projectedServerId": "r1",
                 "expiresAtStateVersion": 52,
                 "complete": true,
@@ -563,6 +606,7 @@
               ],
               "rulesText": "A, A: Gain [3].",
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "advancementRequirement": 3,
               "agendaPoints": 2,
@@ -589,6 +633,12 @@
           ]
         }
       ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
       "corpCentralAccessQuotes": [
         {
           "serverId": "hq",
@@ -609,36 +659,24 @@
           "serverBoundEffects": []
         }
       ],
-      "specialZones": {
-        "setAside": [],
-        "removedFromGame": [],
-        "setAsideCount": 0,
-        "removedFromGameCount": 0
-      },
       "deckMetadata": {
         "own": {
           "side": "corp",
           "identityCardId": 3,
-          "deckName": "Fast Advance, Baby",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
-          "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
-          "formatProfileVersion": "1.0.0",
-          "deckHash": "fnv1a:caefaffd"
+          "deckName": "Current Corp board companion",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:standard_standard_corp_mr96xg94_1.2.0"
         },
         "opponent": {
           "side": "runner",
           "identityCardId": 587,
-          "deckName": "Classic Runner - Cybernetics Risk Rig",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1-plus-classic-playtest",
-          "formatProfileId": "netgrid_private_local_classic_playtest_v1",
-          "formatProfileVersion": "1.0.0",
-          "deckHash": "fnv1a:706ee75a"
+          "deckName": "Runner Test Fixture 01 – Run & Steal",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:demo_runner_001"
         }
       },
-      "winner": null,
-      "agendaPointsToWin": 7,
       "publicEvents": [
         {
           "eventId": 1,
@@ -2118,11 +2156,14 @@
           "costs": [],
           "targetRequirements": [],
           "visibility": "private_to_actor",
-          "expiresAtStateVersion": 52
+          "expiresAtStateVersion": 52,
+          "payload": {
+            "corpActionRiskProjectionJson": "{\"schemaVersion\":\"corp-action-risk-v1\",\"stateVersion\":52,\"actionId\":\"c9\",\"complete\":true,\"projectedView\":{\"side\":\"corp\",\"stateVersion\":53,\"rulesFormatId\":\"unlimited\",\"rulesFormatRevision\":\"classic-2026-12-06\",\"corpScoreCreditGainQuotes\":[],\"corpInstalledDrawQuotes\":[],\"corpMandatoryBaseDrawQuote\":{\"baseCount\":1,\"virusDrawCount\":0},\"runnerNextTurnCreditClicks\":3,\"traceRulesProfile\":\"modern_open\",\"turnSerial\":9,\"timingPoint\":\"runner_action.main\",\"activeSide\":\"runner\",\"phase\":\"runner_action_phase\",\"own\":{\"identity\":{\"instanceId\":\"cs\",\"known\":true,\"title\":\"Korp\",\"definitionId\":3,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"},\"credits\":13,\"corpFutureFlexibleClicks\":[3,3],\"clicks\":0,\"agendaPoints\":0,\"gripOrHq\":[{\"instanceId\":\"c2mt\",\"known\":true,\"title\":\"Project Babylon\",\"definitionId\":426,\"type\":\"agenda\",\"subtypes\":[\"black_ops\"],\"rulesText\":\"Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"agenda_points\",\"agendaPoints\":1,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2n9\",\"known\":true,\"title\":\"Security Purge\",\"definitionId\":428,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cen\",\"known\":true,\"title\":\"Project Venice\",\"definitionId\":65,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every three advancement counters over Project Venice's difficulty that are on Project Venice when you score it, gain an action during each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"overadvanceThreshold\":3,\"overadvanceReward\":\"start_of_corp_turn_actions\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2il\",\"known\":true,\"title\":\"Corporate Retreat\",\"definitionId\":407,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"You lose the following ability as soon as you rez or install any card.\\n\\nA: Gain [2].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"agendaPoints\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cet\",\"known\":true,\"title\":\"Project Zurich\",\"definitionId\":66,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every two advancement counters over Project Zurich's difficulty that are on Project Zurich when you score it, gain 1 credit at the start of each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"start_of_corp_turn_credits\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"}],\"stackOrRdCount\":33,\"heapOrArchives\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}],\"scoreArea\":[],\"maxHandSize\":5,\"tags\":0},\"opponent\":{\"identity\":{\"instanceId\":\"c3mg\",\"known\":true,\"title\":\"Runner\",\"definitionId\":587,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"baseLink\":0,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},\"credits\":3,\"clicks\":4,\"agendaPoints\":0,\"tags\":0,\"handCount\":4,\"maxHandSize\":5,\"coreDamage\":0,\"deckCount\":38,\"discardCount\":1,\"discardCards\":[{\"instanceId\":\"c9e\",\"known\":true,\"title\":\"Gypsy™ Schedule Analyzer\",\"definitionId\":42,\"type\":\"event\",\"subtypes\":[],\"rulesText\":\"Make a run on R&D. If run is successful, do not access any cards. Instead, reveal cards one at a time from R&D until you reveal an agenda card or there are no cards left in R&D. Store the agenda, if any, in HQ and shuffle the other revealed cards, if any, into R&D.\",\"cost\":2,\"playCost\":{\"kind\":\"fixed\",\"credits\":2},\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"}],\"scoreArea\":[],\"rig\":[{\"instanceId\":\"c82\",\"known\":true,\"title\":\"Schematics Search Engine\",\"definitionId\":36,\"type\":\"program\",\"subtypes\":[],\"rulesText\":\"Whenever you access cards from HQ, expose all of the Corp's installed cards.\",\"installCost\":2,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},{\"instanceId\":\"c7f\",\"known\":true,\"title\":\"MS-todon\",\"definitionId\":33,\"type\":\"program\",\"subtypes\":[\"icebreaker\",\"killer\",\"noisy\"],\"rulesText\":\"[1]: Break sentry subroutine.\\n\\n[1]: +1 strength.\\n\\nThe first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.\",\"installCost\":4,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":2,\"owner\":\"runner\",\"controller\":\"runner\"}],\"memoryUsed\":2,\"memoryLimit\":4},\"servers\":[{\"id\":\"hq\",\"label\":\"hq\",\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2rx\",\"iceDefinitionId\":449,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"rd\",\"label\":\"rd\",\"ice\":[{\"instanceId\":\"chp\",\"known\":true,\"title\":\"Dog Pile\",\"definitionId\":79,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\"],\"rulesText\":\"*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile.\\n*End the run.\\n\\nDog Pile has +1 strength for each rezzed piece of ice installed outside it.\",\"rezCost\":5,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"chp\",\"iceDefinitionId\":79,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":0,\"damageType\":\"net\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\"}]},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"chp\",\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"archives\",\"label\":\"archives\",\"ice\":[],\"root\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}]},{\"id\":\"r1\",\"label\":\"r1\",\"ice\":[{\"instanceId\":\"c2qm\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2qm\",\"iceDefinitionId\":443,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2qm\",\"iceDefinitionId\":443,\"effectiveStrength\":3,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":7,\"finalCredits\":7,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[{\"instanceId\":\"c2l1\",\"known\":true,\"title\":\"Marine Arcology\",\"definitionId\":418,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"A, A: Gain [3].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"scoreContinuationQuote\":{\"context\":\"installed_agenda\",\"agendaCardId\":\"c2l1\",\"serverId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"remainingAdvancementCounters\":3,\"advancementCreditCostPerCounter\":1,\"advancementClickCostPerCounter\":1,\"scoreActionCreditCost\":0,\"scoreActionClickCost\":0,\"nextCorpTurnGuaranteedFlexibleClicks\":3,\"freeCreditClicksAfterAdvancement\":0,\"certifiedCreditGainFromFreeClicks\":0,\"creditsRequiredBeforeNextCorpTurn\":3,\"terminalScore\":false}}]}],\"specialZones\":{\"setAside\":[],\"removedFromGame\":[],\"setAsideCount\":0,\"removedFromGameCount\":0},\"corpCentralAccessQuotes\":[{\"serverId\":\"hq\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]},{\"serverId\":\"rd\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]}],\"deckMetadata\":{\"own\":{\"side\":\"corp\",\"identityCardId\":3,\"deckName\":\"Current Corp board companion\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:standard_standard_corp_mr96xg94_1.2.0\"},\"opponent\":{\"side\":\"runner\",\"identityCardId\":587,\"deckName\":\"Runner Test Fixture 01 – Run & Steal\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:demo_runner_001\"}},\"winner\":null,\"agendaPointsToWin\":7},\"runnerWindow\":{\"complete\":true,\"additionalActions\":0,\"projectedView\":{\"side\":\"corp\",\"stateVersion\":53,\"rulesFormatId\":\"unlimited\",\"rulesFormatRevision\":\"classic-2026-12-06\",\"corpScoreCreditGainQuotes\":[],\"corpInstalledDrawQuotes\":[],\"corpMandatoryBaseDrawQuote\":{\"baseCount\":1,\"virusDrawCount\":0},\"runnerNextTurnCreditClicks\":3,\"traceRulesProfile\":\"modern_open\",\"turnSerial\":9,\"timingPoint\":\"runner_action.main\",\"activeSide\":\"runner\",\"phase\":\"runner_action_phase\",\"own\":{\"identity\":{\"instanceId\":\"cs\",\"known\":true,\"title\":\"Korp\",\"definitionId\":3,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"},\"credits\":13,\"corpFutureFlexibleClicks\":[3,3],\"clicks\":0,\"agendaPoints\":0,\"gripOrHq\":[{\"instanceId\":\"c2mt\",\"known\":true,\"title\":\"Project Babylon\",\"definitionId\":426,\"type\":\"agenda\",\"subtypes\":[\"black_ops\"],\"rulesText\":\"Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"agenda_points\",\"agendaPoints\":1,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2n9\",\"known\":true,\"title\":\"Security Purge\",\"definitionId\":428,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cen\",\"known\":true,\"title\":\"Project Venice\",\"definitionId\":65,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every three advancement counters over Project Venice's difficulty that are on Project Venice when you score it, gain an action during each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"overadvanceThreshold\":3,\"overadvanceReward\":\"start_of_corp_turn_actions\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2il\",\"known\":true,\"title\":\"Corporate Retreat\",\"definitionId\":407,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"You lose the following ability as soon as you rez or install any card.\\n\\nA: Gain [2].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"agendaPoints\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cet\",\"known\":true,\"title\":\"Project Zurich\",\"definitionId\":66,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every two advancement counters over Project Zurich's difficulty that are on Project Zurich when you score it, gain 1 credit at the start of each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"start_of_corp_turn_credits\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"}],\"stackOrRdCount\":33,\"heapOrArchives\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}],\"scoreArea\":[],\"maxHandSize\":5,\"tags\":0},\"opponent\":{\"identity\":{\"instanceId\":\"c3mg\",\"known\":true,\"title\":\"Runner\",\"definitionId\":587,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"baseLink\":0,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},\"credits\":3,\"clicks\":4,\"agendaPoints\":0,\"tags\":0,\"handCount\":4,\"maxHandSize\":5,\"coreDamage\":0,\"deckCount\":38,\"discardCount\":1,\"discardCards\":[{\"instanceId\":\"c9e\",\"known\":true,\"title\":\"Gypsy™ Schedule Analyzer\",\"definitionId\":42,\"type\":\"event\",\"subtypes\":[],\"rulesText\":\"Make a run on R&D. If run is successful, do not access any cards. Instead, reveal cards one at a time from R&D until you reveal an agenda card or there are no cards left in R&D. Store the agenda, if any, in HQ and shuffle the other revealed cards, if any, into R&D.\",\"cost\":2,\"playCost\":{\"kind\":\"fixed\",\"credits\":2},\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"}],\"scoreArea\":[],\"rig\":[{\"instanceId\":\"c82\",\"known\":true,\"title\":\"Schematics Search Engine\",\"definitionId\":36,\"type\":\"program\",\"subtypes\":[],\"rulesText\":\"Whenever you access cards from HQ, expose all of the Corp's installed cards.\",\"installCost\":2,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},{\"instanceId\":\"c7f\",\"known\":true,\"title\":\"MS-todon\",\"definitionId\":33,\"type\":\"program\",\"subtypes\":[\"icebreaker\",\"killer\",\"noisy\"],\"rulesText\":\"[1]: Break sentry subroutine.\\n\\n[1]: +1 strength.\\n\\nThe first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.\",\"installCost\":4,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":2,\"owner\":\"runner\",\"controller\":\"runner\"}],\"memoryUsed\":2,\"memoryLimit\":4},\"servers\":[{\"id\":\"hq\",\"label\":\"hq\",\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2rx\",\"iceDefinitionId\":449,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"rd\",\"label\":\"rd\",\"ice\":[{\"instanceId\":\"chp\",\"known\":true,\"title\":\"Dog Pile\",\"definitionId\":79,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\"],\"rulesText\":\"*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile.\\n*End the run.\\n\\nDog Pile has +1 strength for each rezzed piece of ice installed outside it.\",\"rezCost\":5,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"chp\",\"iceDefinitionId\":79,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":0,\"damageType\":\"net\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\"}]},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"chp\",\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"archives\",\"label\":\"archives\",\"ice\":[],\"root\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}]},{\"id\":\"r1\",\"label\":\"r1\",\"ice\":[{\"instanceId\":\"c2qm\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2qm\",\"iceDefinitionId\":443,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2qm\",\"iceDefinitionId\":443,\"effectiveStrength\":3,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":7,\"finalCredits\":7,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[{\"instanceId\":\"c2l1\",\"known\":true,\"title\":\"Marine Arcology\",\"definitionId\":418,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"A, A: Gain [3].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"scoreContinuationQuote\":{\"context\":\"installed_agenda\",\"agendaCardId\":\"c2l1\",\"serverId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"remainingAdvancementCounters\":3,\"advancementCreditCostPerCounter\":1,\"advancementClickCostPerCounter\":1,\"scoreActionCreditCost\":0,\"scoreActionClickCost\":0,\"nextCorpTurnGuaranteedFlexibleClicks\":3,\"freeCreditClicksAfterAdvancement\":0,\"certifiedCreditGainFromFreeClicks\":0,\"creditsRequiredBeforeNextCorpTurn\":3,\"terminalScore\":false}}]}],\"specialZones\":{\"setAside\":[],\"removedFromGame\":[],\"setAsideCount\":0,\"removedFromGameCount\":0},\"corpCentralAccessQuotes\":[{\"serverId\":\"hq\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]},{\"serverId\":\"rd\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]}],\"deckMetadata\":{\"own\":{\"side\":\"corp\",\"identityCardId\":3,\"deckName\":\"Current Corp board companion\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:standard_standard_corp_mr96xg94_1.2.0\"},\"opponent\":{\"side\":\"runner\",\"identityCardId\":587,\"deckName\":\"Runner Test Fixture 01 – Run & Steal\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:demo_runner_001\"}},\"winner\":null,\"agendaPointsToWin\":7}},\"agendaInstallContinuations\":[]}"
+          }
         }
       ],
-      "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "winner": null,
+      "agendaPointsToWin": 7
     },
     "eventTail": [
       {
@@ -3603,11 +3644,14 @@
         "costs": [],
         "targetRequirements": [],
         "visibility": "private_to_actor",
-        "expiresAtStateVersion": 52
+        "expiresAtStateVersion": 52,
+        "payload": {
+          "corpActionRiskProjectionJson": "{\"schemaVersion\":\"corp-action-risk-v1\",\"stateVersion\":52,\"actionId\":\"c9\",\"complete\":true,\"projectedView\":{\"side\":\"corp\",\"stateVersion\":53,\"rulesFormatId\":\"unlimited\",\"rulesFormatRevision\":\"classic-2026-12-06\",\"corpScoreCreditGainQuotes\":[],\"corpInstalledDrawQuotes\":[],\"corpMandatoryBaseDrawQuote\":{\"baseCount\":1,\"virusDrawCount\":0},\"runnerNextTurnCreditClicks\":3,\"traceRulesProfile\":\"modern_open\",\"turnSerial\":9,\"timingPoint\":\"runner_action.main\",\"activeSide\":\"runner\",\"phase\":\"runner_action_phase\",\"own\":{\"identity\":{\"instanceId\":\"cs\",\"known\":true,\"title\":\"Korp\",\"definitionId\":3,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"},\"credits\":13,\"corpFutureFlexibleClicks\":[3,3],\"clicks\":0,\"agendaPoints\":0,\"gripOrHq\":[{\"instanceId\":\"c2mt\",\"known\":true,\"title\":\"Project Babylon\",\"definitionId\":426,\"type\":\"agenda\",\"subtypes\":[\"black_ops\"],\"rulesText\":\"Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"agenda_points\",\"agendaPoints\":1,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2n9\",\"known\":true,\"title\":\"Security Purge\",\"definitionId\":428,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cen\",\"known\":true,\"title\":\"Project Venice\",\"definitionId\":65,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every three advancement counters over Project Venice's difficulty that are on Project Venice when you score it, gain an action during each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"overadvanceThreshold\":3,\"overadvanceReward\":\"start_of_corp_turn_actions\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2il\",\"known\":true,\"title\":\"Corporate Retreat\",\"definitionId\":407,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"You lose the following ability as soon as you rez or install any card.\\n\\nA: Gain [2].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"agendaPoints\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cet\",\"known\":true,\"title\":\"Project Zurich\",\"definitionId\":66,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every two advancement counters over Project Zurich's difficulty that are on Project Zurich when you score it, gain 1 credit at the start of each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"start_of_corp_turn_credits\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"}],\"stackOrRdCount\":33,\"heapOrArchives\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}],\"scoreArea\":[],\"maxHandSize\":5,\"tags\":0},\"opponent\":{\"identity\":{\"instanceId\":\"c3mg\",\"known\":true,\"title\":\"Runner\",\"definitionId\":587,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"baseLink\":0,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},\"credits\":3,\"clicks\":4,\"agendaPoints\":0,\"tags\":0,\"handCount\":4,\"maxHandSize\":5,\"coreDamage\":0,\"deckCount\":38,\"discardCount\":1,\"discardCards\":[{\"instanceId\":\"c9e\",\"known\":true,\"title\":\"Gypsy™ Schedule Analyzer\",\"definitionId\":42,\"type\":\"event\",\"subtypes\":[],\"rulesText\":\"Make a run on R&D. If run is successful, do not access any cards. Instead, reveal cards one at a time from R&D until you reveal an agenda card or there are no cards left in R&D. Store the agenda, if any, in HQ and shuffle the other revealed cards, if any, into R&D.\",\"cost\":2,\"playCost\":{\"kind\":\"fixed\",\"credits\":2},\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"}],\"scoreArea\":[],\"rig\":[{\"instanceId\":\"c82\",\"known\":true,\"title\":\"Schematics Search Engine\",\"definitionId\":36,\"type\":\"program\",\"subtypes\":[],\"rulesText\":\"Whenever you access cards from HQ, expose all of the Corp's installed cards.\",\"installCost\":2,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},{\"instanceId\":\"c7f\",\"known\":true,\"title\":\"MS-todon\",\"definitionId\":33,\"type\":\"program\",\"subtypes\":[\"icebreaker\",\"killer\",\"noisy\"],\"rulesText\":\"[1]: Break sentry subroutine.\\n\\n[1]: +1 strength.\\n\\nThe first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.\",\"installCost\":4,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":2,\"owner\":\"runner\",\"controller\":\"runner\"}],\"memoryUsed\":2,\"memoryLimit\":4},\"servers\":[{\"id\":\"hq\",\"label\":\"hq\",\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2rx\",\"iceDefinitionId\":449,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"rd\",\"label\":\"rd\",\"ice\":[{\"instanceId\":\"chp\",\"known\":true,\"title\":\"Dog Pile\",\"definitionId\":79,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\"],\"rulesText\":\"*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile.\\n*End the run.\\n\\nDog Pile has +1 strength for each rezzed piece of ice installed outside it.\",\"rezCost\":5,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"chp\",\"iceDefinitionId\":79,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":0,\"damageType\":\"net\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\"}]},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"chp\",\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"archives\",\"label\":\"archives\",\"ice\":[],\"root\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}]},{\"id\":\"r1\",\"label\":\"r1\",\"ice\":[{\"instanceId\":\"c2qm\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2qm\",\"iceDefinitionId\":443,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2qm\",\"iceDefinitionId\":443,\"effectiveStrength\":3,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":7,\"finalCredits\":7,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[{\"instanceId\":\"c2l1\",\"known\":true,\"title\":\"Marine Arcology\",\"definitionId\":418,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"A, A: Gain [3].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"scoreContinuationQuote\":{\"context\":\"installed_agenda\",\"agendaCardId\":\"c2l1\",\"serverId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"remainingAdvancementCounters\":3,\"advancementCreditCostPerCounter\":1,\"advancementClickCostPerCounter\":1,\"scoreActionCreditCost\":0,\"scoreActionClickCost\":0,\"nextCorpTurnGuaranteedFlexibleClicks\":3,\"freeCreditClicksAfterAdvancement\":0,\"certifiedCreditGainFromFreeClicks\":0,\"creditsRequiredBeforeNextCorpTurn\":3,\"terminalScore\":false}}]}],\"specialZones\":{\"setAside\":[],\"removedFromGame\":[],\"setAsideCount\":0,\"removedFromGameCount\":0},\"corpCentralAccessQuotes\":[{\"serverId\":\"hq\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]},{\"serverId\":\"rd\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]}],\"deckMetadata\":{\"own\":{\"side\":\"corp\",\"identityCardId\":3,\"deckName\":\"Current Corp board companion\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:standard_standard_corp_mr96xg94_1.2.0\"},\"opponent\":{\"side\":\"runner\",\"identityCardId\":587,\"deckName\":\"Runner Test Fixture 01 – Run & Steal\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:demo_runner_001\"}},\"winner\":null,\"agendaPointsToWin\":7},\"runnerWindow\":{\"complete\":true,\"additionalActions\":0,\"projectedView\":{\"side\":\"corp\",\"stateVersion\":53,\"rulesFormatId\":\"unlimited\",\"rulesFormatRevision\":\"classic-2026-12-06\",\"corpScoreCreditGainQuotes\":[],\"corpInstalledDrawQuotes\":[],\"corpMandatoryBaseDrawQuote\":{\"baseCount\":1,\"virusDrawCount\":0},\"runnerNextTurnCreditClicks\":3,\"traceRulesProfile\":\"modern_open\",\"turnSerial\":9,\"timingPoint\":\"runner_action.main\",\"activeSide\":\"runner\",\"phase\":\"runner_action_phase\",\"own\":{\"identity\":{\"instanceId\":\"cs\",\"known\":true,\"title\":\"Korp\",\"definitionId\":3,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"},\"credits\":13,\"corpFutureFlexibleClicks\":[3,3],\"clicks\":0,\"agendaPoints\":0,\"gripOrHq\":[{\"instanceId\":\"c2mt\",\"known\":true,\"title\":\"Project Babylon\",\"definitionId\":426,\"type\":\"agenda\",\"subtypes\":[\"black_ops\"],\"rulesText\":\"Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"agenda_points\",\"agendaPoints\":1,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2n9\",\"known\":true,\"title\":\"Security Purge\",\"definitionId\":428,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cen\",\"known\":true,\"title\":\"Project Venice\",\"definitionId\":65,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every three advancement counters over Project Venice's difficulty that are on Project Venice when you score it, gain an action during each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"overadvanceThreshold\":3,\"overadvanceReward\":\"start_of_corp_turn_actions\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2il\",\"known\":true,\"title\":\"Corporate Retreat\",\"definitionId\":407,\"type\":\"agenda\",\"subtypes\":[\"gray_ops\"],\"rulesText\":\"You lose the following ability as soon as you rez or install any card.\\n\\nA: Gain [2].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":4,\"agendaPoints\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"cet\",\"known\":true,\"title\":\"Project Zurich\",\"definitionId\":66,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"For every two advancement counters over Project Zurich's difficulty that are on Project Zurich when you score it, gain 1 credit at the start of each of your turns.\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"overadvanceThreshold\":2,\"overadvanceReward\":\"start_of_corp_turn_credits\",\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\"}],\"stackOrRdCount\":33,\"heapOrArchives\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}],\"scoreArea\":[],\"maxHandSize\":5,\"tags\":0},\"opponent\":{\"identity\":{\"instanceId\":\"c3mg\",\"known\":true,\"title\":\"Runner\",\"definitionId\":587,\"type\":\"identity\",\"subtypes\":[],\"rulesText\":\"Technische Seitenidentität ohne aktive Fähigkeit.\",\"baseLink\":0,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},\"credits\":3,\"clicks\":4,\"agendaPoints\":0,\"tags\":0,\"handCount\":4,\"maxHandSize\":5,\"coreDamage\":0,\"deckCount\":38,\"discardCount\":1,\"discardCards\":[{\"instanceId\":\"c9e\",\"known\":true,\"title\":\"Gypsy™ Schedule Analyzer\",\"definitionId\":42,\"type\":\"event\",\"subtypes\":[],\"rulesText\":\"Make a run on R&D. If run is successful, do not access any cards. Instead, reveal cards one at a time from R&D until you reveal an agenda card or there are no cards left in R&D. Store the agenda, if any, in HQ and shuffle the other revealed cards, if any, into R&D.\",\"cost\":2,\"playCost\":{\"kind\":\"fixed\",\"credits\":2},\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"}],\"scoreArea\":[],\"rig\":[{\"instanceId\":\"c82\",\"known\":true,\"title\":\"Schematics Search Engine\",\"definitionId\":36,\"type\":\"program\",\"subtypes\":[],\"rulesText\":\"Whenever you access cards from HQ, expose all of the Corp's installed cards.\",\"installCost\":2,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"owner\":\"runner\",\"controller\":\"runner\"},{\"instanceId\":\"c7f\",\"known\":true,\"title\":\"MS-todon\",\"definitionId\":33,\"type\":\"program\",\"subtypes\":[\"icebreaker\",\"killer\",\"noisy\"],\"rulesText\":\"[1]: Break sentry subroutine.\\n\\n[1]: +1 strength.\\n\\nThe first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.\",\"installCost\":4,\"memoryCost\":1,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":2,\"owner\":\"runner\",\"controller\":\"runner\"}],\"memoryUsed\":2,\"memoryLimit\":4},\"servers\":[{\"id\":\"hq\",\"label\":\"hq\",\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2rx\",\"iceDefinitionId\":449,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2rx\",\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"rd\",\"label\":\"rd\",\"ice\":[{\"instanceId\":\"chp\",\"known\":true,\"title\":\"Dog Pile\",\"definitionId\":79,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\"],\"rulesText\":\"*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile.\\n*End the run.\\n\\nDog Pile has +1 strength for each rezzed piece of ice installed outside it.\",\"rezCost\":5,\"rezzed\":true,\"faceup\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"chp\",\"iceDefinitionId\":79,\"effectiveStrength\":0,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":0,\"damageType\":\"net\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":79,\"sourceTitle\":\"Dog Pile\"}]},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"chp\",\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[]},{\"id\":\"archives\",\"label\":\"archives\",\"ice\":[],\"root\":[{\"instanceId\":\"c37y\",\"known\":true,\"title\":\"BBS Whispering Campaign\",\"definitionId\":521,\"type\":\"asset\",\"subtypes\":[\"advertisement\"],\"rulesText\":\"Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\\nA: Take [2] from BBS Whispering Campaign.\",\"rezCost\":0,\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"trashCost\":4,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c2ql\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\"},{\"instanceId\":\"c31p\",\"known\":true,\"title\":\"Accounts Receivable\",\"definitionId\":493,\"type\":\"operation\",\"subtypes\":[\"transactions\"],\"rulesText\":\"Gain [9].\",\"cost\":5,\"playCost\":{\"kind\":\"fixed\",\"credits\":5},\"rezzed\":true,\"faceup\":false,\"advancementCounters\":0,\"owner\":\"corp\",\"controller\":\"corp\"}]},{\"id\":\"r1\",\"label\":\"r1\",\"ice\":[{\"instanceId\":\"c2qm\",\"known\":true,\"title\":\"Cortical Scrub\",\"definitionId\":443,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"brainwipe\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 brain damage.\\n[Subroutine] End the run.\",\"rezCost\":7,\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2qm\",\"iceDefinitionId\":443,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2qm\",\"iceDefinitionId\":443,\"effectiveStrength\":3,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":443,\"sourceTitle\":\"Cortical Scrub\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"baseCredits\":7,\"finalCredits\":7,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"},\"effectiveRezResourceExchangeQuote\":{\"context\":\"installed\",\"cardId\":\"c2qm\",\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":false,\"reason\":\"not_current_approached_ice\"}}],\"root\":[{\"instanceId\":\"c2l1\",\"known\":true,\"title\":\"Marine Arcology\",\"definitionId\":418,\"type\":\"agenda\",\"subtypes\":[\"asset\"],\"rulesText\":\"A, A: Gain [3].\",\"rezzed\":false,\"faceup\":false,\"advancementCounters\":0,\"advancementRequirement\":3,\"agendaPoints\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"scoreContinuationQuote\":{\"context\":\"installed_agenda\",\"agendaCardId\":\"c2l1\",\"serverId\":\"r1\",\"expiresAtStateVersion\":53,\"complete\":true,\"remainingAdvancementCounters\":3,\"advancementCreditCostPerCounter\":1,\"advancementClickCostPerCounter\":1,\"scoreActionCreditCost\":0,\"scoreActionClickCost\":0,\"nextCorpTurnGuaranteedFlexibleClicks\":3,\"freeCreditClicksAfterAdvancement\":0,\"certifiedCreditGainFromFreeClicks\":0,\"creditsRequiredBeforeNextCorpTurn\":3,\"terminalScore\":false}}]}],\"specialZones\":{\"setAside\":[],\"removedFromGame\":[],\"setAsideCount\":0,\"removedFromGameCount\":0},\"corpCentralAccessQuotes\":[{\"serverId\":\"hq\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]},{\"serverId\":\"rd\",\"stateVersion\":53,\"complete\":true,\"effectiveAccessCount\":1,\"isMultiaccess\":false,\"sourceDefinitionIds\":[],\"serverBoundEffects\":[]}],\"deckMetadata\":{\"own\":{\"side\":\"corp\",\"identityCardId\":3,\"deckName\":\"Current Corp board companion\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:standard_standard_corp_mr96xg94_1.2.0\"},\"opponent\":{\"side\":\"runner\",\"identityCardId\":587,\"deckName\":\"Runner Test Fixture 01 – Run & Steal\",\"cardPoolSnapshotId\":\"card-snapshot-0.94\",\"formatProfileId\":\"local-demo-v0.94\",\"deckHash\":\"legacy:demo_runner_001\"}},\"winner\":null,\"agendaPointsToWin\":7}},\"agendaInstallContinuations\":[]}"
+        }
       }
     ],
     "difficulty": "hard",
-    "seed": "meta-ten-20261022-544-r4-011",
+    "seed": "current-corp-visible-board-companion",
     "decisionId": "match_914dae7ab5f05659:52:corp",
     "actionNumber": 52,
     "profileId": "corp-ai-v0.9-hard",
@@ -3621,34 +3665,35 @@
         "aiControllerSchemaVersion": "0.99.0",
         "simulationSchemaVersion": "0.99.0"
       },
-      "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
       "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
       "campaignValuePolicyVersion": "campaign-value-policy-v1",
       "cardRegistryRulesContext": {
         "schemaVersion": "card-registry-context-v1",
         "matchCardDefinitionIds": [],
         "cardRulesAggregateFingerprint": "fnv1a64x2:match-card-rules-v1:5d59947157415dcd",
-        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:edf2d54c7265cfd0",
-        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:1c217f5f525fce23",
+        "cardPoolSnapshotId": "card-snapshot-0.94",
         "engineSchemaVersion": "0.99.0",
         "cardImplementationVersion": "0.99.0",
         "primitiveContractVersion": "card-implementation-primitives-v1",
-        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d"
+        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752"
       },
       "cardRegistryContext": {
         "schemaVersion": "card-registry-context-v1",
-        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d",
+        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752",
         "planningAnnotationsAggregateFingerprint": "fnv1a64x2:match-card-planning-v1:1699fc01e57aaab5",
         "actionSemanticSchemaVersion": "turn-action-semantic-v1",
         "plannerPolicyVersion": "turn-planning-policy-v1",
         "planModuleSetFingerprint": "turn-plan-module-set-v1",
-        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
+        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:5b355545fd1a8551"
       },
-      "fingerprint": "fnv1a:99880efa"
+      "fingerprint": "fnv1a:ffdf3225"
     },
     "planningStateIdentity": {
       "stateVersion": 52,
-      "sideSafePlanningFingerprint": "fnv1a:28e89856"
+      "sideSafePlanningFingerprint": "fnv1a:23e409df"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_mr96xg94_1.2.0",
@@ -7880,7 +7925,7 @@
         "partialCards": 14,
         "anchorlessCards": 0,
         "cardsWithoutRoles": [
-          "407"
+          407
         ],
         "roleSignalCount": 209,
         "functionSignalCount": 132,
@@ -8611,27 +8656,26 @@
       },
       "blockers": [],
       "transition": {
-        "status": "continued",
-        "reason": "same_primary_strategy",
-        "previousStrategyId": "corp.ice_tax_glacier",
+        "status": "selected",
+        "reason": "initial_strategy_selection",
         "evidence": [
-          "continued:corp.ice_tax_glacier"
+          "selected:corp.ice_tax_glacier"
         ]
       },
       "commitment": {
         "strategyId": "corp.ice_tax_glacier",
-        "decisionsCommitted": 29,
+        "decisionsCommitted": 1,
         "switchMargin": 12,
         "minCommitmentDecisions": 2,
         "evidence": [
-          "commitment_status:continued",
-          "decisions_committed:29",
+          "commitment_status:selected",
+          "decisions_committed:1",
           "switch_margin:12"
         ]
       },
       "strategyPortfolio": {
         "activeStrategyId": "corp.ice_tax_glacier",
-        "activeSelectionReason": "same_primary_strategy",
+        "activeSelectionReason": "initial_strategy_selection",
         "productiveCandidates": [
           {
             "strategyId": "corp.ice_tax_glacier",
@@ -9426,7 +9470,7 @@
           "strategy_portfolio_blocked_count:5",
           "strategy_portfolio_active:corp.ice_tax_glacier",
           "portfolio_active:corp.ice_tax_glacier",
-          "portfolio_transition:same_primary_strategy"
+          "portfolio_transition:initial_strategy_selection"
         ]
       },
       "evidence": [
@@ -9486,7 +9530,7 @@
         "remote_doctrine_score_support_tools:6",
         "remote_doctrine_taxing_ice:1",
         "remote_doctrine_strategic_phase:pressure",
-        "remote_doctrine_strategic_transition:continued",
+        "remote_doctrine_strategic_transition:selected",
         "remote_doctrine_strategic_blockers:0"
       ]
     },
@@ -14590,5 +14634,14 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
+  },
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "inputBinding": "Whole current Corp-main input composed by corpVisibleBoardCompanion with the complete declared own inventory and the visible public board; hidden opposing cards are declared test cards. Turn records describe this starting board, not the retained historical context.",
+    "authoredInputs": [
+      [
+        "input"
+      ]
+    ]
   }
 }

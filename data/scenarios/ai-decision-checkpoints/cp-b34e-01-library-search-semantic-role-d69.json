@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 115,
-    "stateHash": "fnv1a:4bd2ff3d",
+    "stateHash": "fnv1a:85854c65",
     "testOnlyGameState": {
       "matchId": "match_b34e724e4cfc0362",
       "baseline": {
@@ -3461,13 +3461,31 @@
         "counterPreventionUsedSourceIdsThisTurn": [],
         "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
-        "pdcaUsedSourceIdsThisTurn": []
+        "pdcaUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": false,
+        "installedIceLastTurn": false
       },
       "turnSerial": 15,
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 15,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c305",
+          "c307",
+          "c30m",
+          "c30n",
+          "c30v",
+          "c3dx"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -7740,7 +7758,14 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rc.c7l.c7l"
+        "type": "draw_card"
+      }
+    ],
+    "forbiddenActions": [
+      {
+        "type": "play_event",
+        "sourceDefinitionId": 43,
+        "targetServerId": "rd"
       }
     ],
     "planExecution": {
@@ -7748,12 +7773,31 @@
         "runner.rig_and_coverage"
       ],
       "acceptableCapabilities": [
-        "install_breaker_code_gate"
-      ],
-      "requiredAssessmentEvidence": [
-        "deck_strategy_open_code_gate_coverage"
+        "draw_for_answer_breaker_sentry"
       ]
-    }
+    },
+    "runTargets": [
+      {
+        "actionId": "rh.c9m.rd.c9m",
+        "pathPassability": "blocked_unbreakable",
+        "recommendation": "do_not_run_now"
+      }
+    ]
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:c8078d96"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:c8078d96",
+      "fnv1a:4bd2ff3d"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model."
+    }
+  }
 }

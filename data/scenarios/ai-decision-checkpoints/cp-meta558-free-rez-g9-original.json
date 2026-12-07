@@ -33674,27 +33674,62 @@
         "r2"
       ],
       "corpStartOfTurnResolvedSourceIds": [],
-      "pdcaUsedSourceIdsThisTurn": []
+      "pdcaUsedSourceIdsThisTurn": [],
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false
     },
     "turnSerial": 56,
     "rulesFormatId": "unlimited",
-    "rulesFormatRevision": "classic-2026-12-06"
+    "rulesFormatRevision": "classic-2026-12-06",
+    "runnerTurnRunHistory": {
+      "current": null,
+      "previous": []
+    },
+    "corpDevelopment": {
+      "turnSerial": 56,
+      "basicAdvanceCount": 0,
+      "continuouslyInstalledCardIds": [
+        "c2md",
+        "c2x9",
+        "c2xa",
+        "c2xb",
+        "c319",
+        "c31a",
+        "c31b",
+        "cdx",
+        "cdz",
+        "ck5",
+        "ck6",
+        "ck7",
+        "clh",
+        "cli",
+        "clj"
+      ]
+    }
   },
   "native": {
     "schemaVersion": "netgrid-ai-decision-checkpoint-replay-v1",
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "corp",
     "stateVersion": 390,
-    "stateHash": "fnv1a:e9d81282",
+    "stateHash": "fnv1a:6a0b61ab",
     "input": {
       "matchId": "match_a0d98caee9c017d0",
       "side": "corp",
       "playerView": {
         "side": "corp",
-        "runnerNextTurnCreditClicks": 3,
         "stateVersion": 390,
-        "turnSerial": 56,
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06",
+        "corpScoreCreditGainQuotes": [],
+        "corpInstalledDrawQuotes": [],
+        "corpMandatoryBaseDrawQuote": {
+          "baseCount": 1,
+          "virusDrawCount": 0
+        },
+        "runnerNextTurnCreditClicks": 3,
         "traceRulesProfile": "modern_open",
+        "turnSerial": 56,
         "timingPoint": "corp_action.main",
         "activeSide": "corp",
         "phase": "corp_action_phase",
@@ -33708,11 +33743,16 @@
             "subtypes": [],
             "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
           },
           "credits": 73,
+          "corpFutureFlexibleClicks": [
+            3,
+            3
+          ],
           "clicks": 0,
           "agendaPoints": 3,
           "gripOrHq": [
@@ -33727,6 +33767,7 @@
               ],
               "rulesText": "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "advancementRequirement": 3,
               "agendaPoints": 3,
@@ -33745,6 +33786,7 @@
               "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
               "rezCost": 0,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 0,
               "owner": "corp",
@@ -33762,6 +33804,7 @@
               "rulesText": "If you pay [4] when Runner accesses TRAP!, it does 3 Net damage and gives Runner a tag, even if TRAP! is not installed. Ignore this effect if Runner accesses it from the Archives. If TRAP! is accessed from R&D, Runner must show it to you.",
               "rezCost": 0,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 0,
               "owner": "corp",
@@ -33778,6 +33821,7 @@
               ],
               "rulesText": "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "advancementRequirement": 3,
               "agendaPoints": 3,
@@ -33796,6 +33840,7 @@
               "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
               "rezCost": 0,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 0,
               "owner": "corp",
@@ -33820,6 +33865,7 @@
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33840,6 +33886,7 @@
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33860,6 +33907,7 @@
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33878,6 +33926,7 @@
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33896,6 +33945,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33914,6 +33964,7 @@
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33932,6 +33983,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33952,6 +34004,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33965,13 +34018,14 @@
               "subtypes": [
                 "transactions"
               ],
-              "rulesText": "Gain 3.",
+              "rulesText": "Gain 3 credits.",
               "cost": 0,
               "playCost": {
                 "kind": "fixed",
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -33990,6 +34044,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34010,6 +34065,7 @@
                 "credits": 3
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34030,6 +34086,7 @@
                 "credits": 3
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34050,6 +34107,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34070,6 +34128,7 @@
                 "credits": 3
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34081,13 +34140,14 @@
               "definitionId": 496,
               "type": "operation",
               "subtypes": [],
-              "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+              "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
               "cost": 2,
               "playCost": {
                 "kind": "fixed",
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34101,13 +34161,14 @@
               "subtypes": [
                 "transactions"
               ],
-              "rulesText": "Gain 3.",
+              "rulesText": "Gain 3 credits.",
               "cost": 0,
               "playCost": {
                 "kind": "fixed",
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34128,6 +34189,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34139,13 +34201,14 @@
               "definitionId": 496,
               "type": "operation",
               "subtypes": [],
-              "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+              "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
               "cost": 2,
               "playCost": {
                 "kind": "fixed",
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -34162,6 +34225,7 @@
               "rulesText": "If you pay [4] when Runner accesses TRAP!, it does 3 Net damage and gives Runner a tag, even if TRAP! is not installed. Ignore this effect if Runner accesses it from the Archives. If TRAP! is accessed from R&D, Runner must show it to you.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "trashCost": 0,
               "owner": "corp",
@@ -34179,6 +34243,7 @@
               "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "trashCost": 0,
               "owner": "corp",
@@ -34197,6 +34262,7 @@
               ],
               "rulesText": "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "advancementRequirement": 3,
               "agendaPoints": 3,
@@ -34218,6 +34284,7 @@
             "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
             "baseLink": 0,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -34243,6 +34310,7 @@
               "installCost": 0,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34261,6 +34329,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34279,6 +34348,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34297,6 +34367,7 @@
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34311,10 +34382,11 @@
                 "icebreaker",
                 "noisy"
               ],
-              "rulesText": "[3]: Break up to four wall subroutines on a single piece of ice. [1]: +1 strength. Whenever you use Pile Driver’s break-walls subroutine, lose a total of [3] from stealth cards.",
+              "rulesText": "[3]: Break up to four wall subroutines on a single piece of ice.\n\n[1]: +1 strength.\n\nWhenever you use Pile Driver’s break-walls subroutine, lose a total of [3] from stealth cards.",
               "installCost": 1,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 7,
               "owner": "runner",
@@ -34334,6 +34406,7 @@
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34352,6 +34425,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34366,10 +34440,11 @@
                 "icebreaker",
                 "noisy"
               ],
-              "rulesText": "[3]: Break up to four wall subroutines on a single piece of ice. [1]: +1 strength. Whenever you use Pile Driver’s break-walls subroutine, lose a total of [3] from stealth cards.",
+              "rulesText": "[3]: Break up to four wall subroutines on a single piece of ice.\n\n[1]: +1 strength.\n\nWhenever you use Pile Driver’s break-walls subroutine, lose a total of [3] from stealth cards.",
               "installCost": 1,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 7,
               "owner": "runner",
@@ -34389,6 +34464,7 @@
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34406,8 +34482,9 @@
                 "ambush",
                 "asset"
               ],
-              "rulesText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 to steal Fetal AI, in addition to any other costs.",
+              "rulesText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 credits to steal Fetal AI, in addition to any other costs.",
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "advancementRequirement": 5,
               "agendaPoints": 3,
@@ -34425,10 +34502,11 @@
               "subtypes": [
                 "icebreaker"
               ],
-              "rulesText": "[2]: Break code gate subroutine.\n[1]: +1 strength.",
+              "rulesText": "[2]: Break code gate subroutine.\n\n[1]: +1 strength.",
               "installCost": 4,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 5,
               "owner": "runner",
@@ -34444,14 +34522,15 @@
                 "icebreaker",
                 "random"
               ],
-              "rulesText": "[1]: Break sentry subroutine. [1]: +1 strength. At the start of each run, roll a die to determine AI Boon’s strength for that run.",
+              "rulesText": "[1]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nAt the start of each run, roll a die to determine AI Boon’s strength for that run.",
               "installCost": 12,
               "memoryCost": 1,
+              "rezzed": true,
+              "faceup": true,
+              "advancementCounters": 0,
               "randomRunStrengthState": {
                 "status": "unresolved"
               },
-              "rezzed": true,
-              "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
             },
@@ -34466,6 +34545,7 @@
               "installCost": 5,
               "memoryCost": 2,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34480,10 +34560,11 @@
                 "icebreaker",
                 "worm"
               ],
-              "rulesText": "[1]: Break wall subroutine.\n[1]: +1 strength.",
+              "rulesText": "[1]: Break wall subroutine.\n\n[1]: +1 strength.",
               "installCost": 6,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "runner",
@@ -34499,10 +34580,11 @@
                 "icebreaker",
                 "worm"
               ],
-              "rulesText": "[1]: Break wall subroutine.\n[1]: +1 strength.",
+              "rulesText": "[1]: Break wall subroutine.\n\n[1]: +1 strength.",
               "installCost": 6,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "runner",
@@ -34517,10 +34599,11 @@
               "subtypes": [
                 "icebreaker"
               ],
-              "rulesText": "[2]: Break code gate subroutine.\n[1]: +1 strength.",
+              "rulesText": "[2]: Break code gate subroutine.\n\n[1]: +1 strength.",
               "installCost": 4,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 5,
               "owner": "runner",
@@ -34540,6 +34623,7 @@
               "installCost": 2,
               "maxHandSizeBonus": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34554,6 +34638,7 @@
               "rulesText": "Whenever you access cards from R&D, access an additional card from R&D.",
               "installCost": 4,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34572,6 +34657,7 @@
               "installCost": 2,
               "maxHandSizeBonus": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34589,6 +34675,7 @@
               "installCost": 5,
               "memoryLimitBonus": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34606,6 +34693,7 @@
               "installCost": 5,
               "memoryLimitBonus": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34624,6 +34712,7 @@
               "installCost": 2,
               "maxHandSizeBonus": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34637,9 +34726,10 @@
               "subtypes": [
                 "bbs"
               ],
-              "rulesText": "A, [1]: Bring the top card from your trash into your hand.",
+              "rulesText": "A, [1]: Bring the top card from your heap into your hand.",
               "installCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34651,9 +34741,10 @@
               "definitionId": 388,
               "type": "resource",
               "subtypes": [],
-              "rulesText": "A: Choose a program or hardware card from your hand. Set that card aside face up, and put a number of Shell counters on it equal to its installation cost. When the last Shell counter on that card has been removed, install that card, at no cost. Remove one Shell counter from one card at the start of each of your turns. [1]: Remove one Shell counter from a card.",
+              "rulesText": "A: Set aside a program or hardware card from your hand face up, with Shell counters equal to its install cost.\n\nWhen the last counter is removed, install it at no cost.\nTurn start: Remove one Shell counter from a card.\n\n[1]: Remove one Shell counter from a card.",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34668,6 +34759,7 @@
               "rulesText": "[T]: Avoid receiving a tag.",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34679,9 +34771,10 @@
               "definitionId": 388,
               "type": "resource",
               "subtypes": [],
-              "rulesText": "A: Choose a program or hardware card from your hand. Set that card aside face up, and put a number of Shell counters on it equal to its installation cost. When the last Shell counter on that card has been removed, install that card, at no cost. Remove one Shell counter from one card at the start of each of your turns. [1]: Remove one Shell counter from a card.",
+              "rulesText": "A: Set aside a program or hardware card from your hand face up, with Shell counters equal to its install cost.\n\nWhen the last counter is removed, install it at no cost.\nTurn start: Remove one Shell counter from a card.\n\n[1]: Remove one Shell counter from a card.",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34693,9 +34786,10 @@
               "definitionId": 388,
               "type": "resource",
               "subtypes": [],
-              "rulesText": "A: Choose a program or hardware card from your hand. Set that card aside face up, and put a number of Shell counters on it equal to its installation cost. When the last Shell counter on that card has been removed, install that card, at no cost. Remove one Shell counter from one card at the start of each of your turns. [1]: Remove one Shell counter from a card.",
+              "rulesText": "A: Set aside a program or hardware card from your hand face up, with Shell counters equal to its install cost.\n\nWhen the last counter is removed, install it at no cost.\nTurn start: Remove one Shell counter from a card.\n\n[1]: Remove one Shell counter from a card.",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34709,9 +34803,10 @@
               "subtypes": [
                 "connection"
               ],
-              "rulesText": "Each of your turns, you may take only one action to use Broker. A: Put [3] from the bank on Broker. A: Take all the bits from Broker.",
+              "rulesText": "Each of your turns, you may take only one action to use Broker.\n\nA: Put [3] from the bank on Broker.\n\nA: Take all the bits from Broker.",
               "installCost": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34725,9 +34820,10 @@
               "subtypes": [
                 "connection"
               ],
-              "rulesText": "Each of your turns, you may take only one action to use Broker. A: Put [3] from the bank on Broker. A: Take all the bits from Broker.",
+              "rulesText": "Each of your turns, you may take only one action to use Broker.\n\nA: Put [3] from the bank on Broker.\n\nA: Take all the bits from Broker.",
               "installCost": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34741,9 +34837,10 @@
               "subtypes": [
                 "connection"
               ],
-              "rulesText": "Each of your turns, you may take only one action to use Broker. A: Put [3] from the bank on Broker. A: Take all the bits from Broker.",
+              "rulesText": "Each of your turns, you may take only one action to use Broker.\n\nA: Put [3] from the bank on Broker.\n\nA: Take all the bits from Broker.",
               "installCost": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -34766,9 +34863,10 @@
                 "subtypes": [
                   "code_gate"
                 ],
-                "rulesText": "*End the run unless Runner pays [1]. Gain [3] when you rez Misleading Access Menus.",
+                "rulesText": "*End the run unless Runner pays [1].\n\nGain [3] when you rez Misleading Access Menus.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 1,
                 "owner": "corp",
@@ -34777,6 +34875,10 @@
                   "iceInstanceId": "ck6",
                   "iceDefinitionId": 90,
                   "effectiveStrength": 1,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 1
+                  },
                   "encounterStrength": 1,
                   "subroutines": [
                     {
@@ -34810,6 +34912,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 3,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 2,
                 "owner": "corp",
@@ -34826,6 +34929,10 @@
                     "iceInstanceId": "c31a",
                     "iceDefinitionId": 491,
                     "effectiveStrength": 2,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 0
+                    },
                     "encounterStrength": 2,
                     "subroutines": [
                       {
@@ -34839,8 +34946,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "hq",
                   "cardId": "c31a",
+                  "targetServerId": "hq",
                   "projectedServerId": "hq",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -34880,6 +34987,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 3,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 2,
                 "owner": "corp",
@@ -34888,6 +34996,10 @@
                   "iceInstanceId": "c319",
                   "iceDefinitionId": 491,
                   "effectiveStrength": 2,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 2
+                  },
                   "encounterStrength": 2,
                   "subroutines": [
                     {
@@ -34917,9 +35029,10 @@
                 "subtypes": [
                   "wall"
                 ],
-                "rulesText": "*End the run unless Runner pays [1]. Gain [3] when you rez Snowbank.",
+                "rulesText": "*End the run unless Runner pays [1].\n\nGain [3] when you rez Snowbank.",
                 "rezCost": 0,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 0,
                 "owner": "corp",
@@ -34936,6 +35049,10 @@
                     "iceInstanceId": "clh",
                     "iceDefinitionId": 96,
                     "effectiveStrength": 0,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 1
+                    },
                     "encounterStrength": 0,
                     "subroutines": [
                       {
@@ -34955,8 +35072,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "rd",
                   "cardId": "clh",
+                  "targetServerId": "rd",
                   "projectedServerId": "rd",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -34989,6 +35106,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 3,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 2,
                 "owner": "corp",
@@ -35005,6 +35123,10 @@
                     "iceInstanceId": "c31b",
                     "iceDefinitionId": 491,
                     "effectiveStrength": 2,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 0
+                    },
                     "encounterStrength": 2,
                     "subroutines": [
                       {
@@ -35018,8 +35140,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "rd",
                   "cardId": "c31b",
+                  "targetServerId": "rd",
                   "projectedServerId": "rd",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35064,6 +35186,7 @@
                   "credits": 5
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35084,6 +35207,7 @@
                   "credits": 5
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35104,6 +35228,7 @@
                   "credits": 5
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35122,6 +35247,7 @@
                   "credits": 2
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35140,6 +35266,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35158,6 +35285,7 @@
                   "credits": 2
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35176,6 +35304,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35196,6 +35325,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35209,13 +35339,14 @@
                 "subtypes": [
                   "transactions"
                 ],
-                "rulesText": "Gain 3.",
+                "rulesText": "Gain 3 credits.",
                 "cost": 0,
                 "playCost": {
                   "kind": "fixed",
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35234,6 +35365,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35254,6 +35386,7 @@
                   "credits": 3
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35274,6 +35407,7 @@
                   "credits": 3
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35294,6 +35428,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35314,6 +35449,7 @@
                   "credits": 3
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35325,13 +35461,14 @@
                 "definitionId": 496,
                 "type": "operation",
                 "subtypes": [],
-                "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+                "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
                 "cost": 2,
                 "playCost": {
                   "kind": "fixed",
                   "credits": 2
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35345,13 +35482,14 @@
                 "subtypes": [
                   "transactions"
                 ],
-                "rulesText": "Gain 3.",
+                "rulesText": "Gain 3 credits.",
                 "cost": 0,
                 "playCost": {
                   "kind": "fixed",
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35372,6 +35510,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35383,13 +35522,14 @@
                 "definitionId": 496,
                 "type": "operation",
                 "subtypes": [],
-                "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+                "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
                 "cost": 2,
                 "playCost": {
                   "kind": "fixed",
                   "credits": 2
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -35406,6 +35546,7 @@
                 "rulesText": "If you pay [4] when Runner accesses TRAP!, it does 3 Net damage and gives Runner a tag, even if TRAP! is not installed. Ignore this effect if Runner accesses it from the Archives. If TRAP! is accessed from R&D, Runner must show it to you.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 0,
                 "owner": "corp",
@@ -35423,6 +35564,7 @@
                 "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 0,
                 "owner": "corp",
@@ -35443,9 +35585,10 @@
                 "subtypes": [
                   "code_gate"
                 ],
-                "rulesText": "*End the run unless Runner pays [1]. Gain [3] when you rez Misleading Access Menus.",
+                "rulesText": "*End the run unless Runner pays [1].\n\nGain [3] when you rez Misleading Access Menus.",
                 "rezCost": 0,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 1,
                 "owner": "corp",
@@ -35462,6 +35605,10 @@
                     "iceInstanceId": "ck5",
                     "iceDefinitionId": 90,
                     "effectiveStrength": 1,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 2
+                    },
                     "encounterStrength": 1,
                     "subroutines": [
                       {
@@ -35481,8 +35628,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "r1",
                   "cardId": "ck5",
+                  "targetServerId": "r1",
                   "projectedServerId": "r1",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35512,9 +35659,10 @@
                 "subtypes": [
                   "code_gate"
                 ],
-                "rulesText": "*End the run unless Runner pays [1]. Gain [3] when you rez Misleading Access Menus.",
+                "rulesText": "*End the run unless Runner pays [1].\n\nGain [3] when you rez Misleading Access Menus.",
                 "rezCost": 0,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 1,
                 "owner": "corp",
@@ -35531,6 +35679,10 @@
                     "iceInstanceId": "ck7",
                     "iceDefinitionId": 90,
                     "effectiveStrength": 1,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 1
+                    },
                     "encounterStrength": 1,
                     "subroutines": [
                       {
@@ -35550,8 +35702,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "r1",
                   "cardId": "ck7",
+                  "targetServerId": "r1",
                   "projectedServerId": "r1",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35581,9 +35733,10 @@
                 "subtypes": [
                   "wall"
                 ],
-                "rulesText": "*End the run unless Runner pays [1]. Gain [3] when you rez Snowbank.",
+                "rulesText": "*End the run unless Runner pays [1].\n\nGain [3] when you rez Snowbank.",
                 "rezCost": 0,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 0,
                 "owner": "corp",
@@ -35600,6 +35753,10 @@
                     "iceInstanceId": "cli",
                     "iceDefinitionId": 96,
                     "effectiveStrength": 0,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 0
+                    },
                     "encounterStrength": 0,
                     "subroutines": [
                       {
@@ -35619,8 +35776,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "r1",
                   "cardId": "cli",
+                  "targetServerId": "r1",
                   "projectedServerId": "r1",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35654,8 +35811,9 @@
                   "ambush",
                   "asset"
                 ],
-                "rulesText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 to steal Fetal AI, in addition to any other costs.",
+                "rulesText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 credits to steal Fetal AI, in addition to any other costs.",
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "advancementRequirement": 5,
                 "agendaPoints": 3,
@@ -35688,6 +35846,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 2,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 2,
                 "owner": "corp",
@@ -35704,6 +35863,10 @@
                     "iceInstanceId": "c2x9",
                     "iceDefinitionId": 473,
                     "effectiveStrength": 2,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 1
+                    },
                     "encounterStrength": 2,
                     "subroutines": [
                       {
@@ -35717,8 +35880,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "r2",
                   "cardId": "c2x9",
+                  "targetServerId": "r2",
                   "projectedServerId": "r2",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35751,6 +35914,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 2,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 2,
                 "owner": "corp",
@@ -35767,6 +35931,10 @@
                     "iceInstanceId": "c2xa",
                     "iceDefinitionId": 473,
                     "effectiveStrength": 2,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 0
+                    },
                     "encounterStrength": 2,
                     "subroutines": [
                       {
@@ -35780,8 +35948,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "r2",
                   "cardId": "c2xa",
+                  "targetServerId": "r2",
                   "projectedServerId": "r2",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35815,6 +35983,7 @@
                 ],
                 "rulesText": "You may rez a piece of ice, at no cost, when you score Priority Requisition.",
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 5,
                 "advancementRequirement": 5,
                 "agendaPoints": 3,
@@ -35863,9 +36032,10 @@
                 "subtypes": [
                   "wall"
                 ],
-                "rulesText": "*End the run unless Runner pays [1]. Gain [3] when you rez Snowbank.",
+                "rulesText": "*End the run unless Runner pays [1].\n\nGain [3] when you rez Snowbank.",
                 "rezCost": 0,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 0,
                 "owner": "corp",
@@ -35882,6 +36052,10 @@
                     "iceInstanceId": "clj",
                     "iceDefinitionId": 96,
                     "effectiveStrength": 0,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 1
+                    },
                     "encounterStrength": 0,
                     "subroutines": [
                       {
@@ -35901,8 +36075,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "r3",
                   "cardId": "clj",
+                  "targetServerId": "r3",
                   "projectedServerId": "r3",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35935,6 +36109,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 2,
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "strength": 2,
                 "owner": "corp",
@@ -35951,6 +36126,10 @@
                     "iceInstanceId": "c2xb",
                     "iceDefinitionId": 473,
                     "effectiveStrength": 2,
+                    "iceGeometry": {
+                      "kind": "installed",
+                      "outerIceCount": 0
+                    },
                     "encounterStrength": 2,
                     "subroutines": [
                       {
@@ -35964,8 +36143,8 @@
                 },
                 "effectiveRezCostQuote": {
                   "context": "installed",
-                  "targetServerId": "r3",
                   "cardId": "c2xb",
+                  "targetServerId": "r3",
                   "projectedServerId": "r3",
                   "expiresAtStateVersion": 390,
                   "complete": true,
@@ -35999,8 +36178,9 @@
                   "ambush",
                   "asset"
                 ],
-                "rulesText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 to steal Fetal AI, in addition to any other costs.",
+                "rulesText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 credits to steal Fetal AI, in addition to any other costs.",
                 "rezzed": false,
+                "faceup": false,
                 "advancementCounters": 0,
                 "advancementRequirement": 5,
                 "agendaPoints": 3,
@@ -36018,28 +36198,6 @@
             ]
           }
         ],
-        "corpCentralAccessQuotes": [
-          {
-            "serverId": "hq",
-            "stateVersion": 390,
-            "complete": true,
-            "effectiveAccessCount": 1,
-            "isMultiaccess": false,
-            "sourceDefinitionIds": [],
-            "serverBoundEffects": []
-          },
-          {
-            "serverId": "rd",
-            "stateVersion": 390,
-            "complete": true,
-            "effectiveAccessCount": 2,
-            "isMultiaccess": true,
-            "sourceDefinitionIds": [
-              351
-            ],
-            "serverBoundEffects": []
-          }
-        ],
         "specialZones": {
           "setAside": [
             {
@@ -36055,6 +36213,7 @@
               "installCost": 5,
               "memoryLimitBonus": 3,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "counters": {
                 "shell": 2
@@ -36082,13 +36241,14 @@
               "definitionId": 313,
               "type": "event",
               "subtypes": [],
-              "rulesText": "Shuffle your hand, trash, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
+              "rulesText": "Shuffle your hand, heap, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
               "cost": 3,
               "playCost": {
                 "kind": "fixed",
                 "credits": 3
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -36100,13 +36260,14 @@
               "definitionId": 313,
               "type": "event",
               "subtypes": [],
-              "rulesText": "Shuffle your hand, trash, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
+              "rulesText": "Shuffle your hand, heap, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
               "cost": 3,
               "playCost": {
                 "kind": "fixed",
                 "credits": 3
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -36115,6 +36276,28 @@
           "setAsideCount": 1,
           "removedFromGameCount": 2
         },
+        "corpCentralAccessQuotes": [
+          {
+            "serverId": "hq",
+            "stateVersion": 390,
+            "complete": true,
+            "effectiveAccessCount": 1,
+            "isMultiaccess": false,
+            "sourceDefinitionIds": [],
+            "serverBoundEffects": []
+          },
+          {
+            "serverId": "rd",
+            "stateVersion": 390,
+            "complete": true,
+            "effectiveAccessCount": 2,
+            "isMultiaccess": true,
+            "sourceDefinitionIds": [
+              351
+            ],
+            "serverBoundEffects": []
+          }
+        ],
         "deckMetadata": {
           "own": {
             "side": "corp",
@@ -36137,8 +36320,6 @@
             "deckHash": "fnv1a:cb03fb93"
           }
         },
-        "winner": null,
-        "agendaPointsToWin": 7,
         "publicEvents": [
           {
             "eventId": 1,
@@ -36595,6 +36776,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "Subroutinen auslösen (Runner zahlt 1 Credit)",
@@ -37958,6 +38140,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -38654,6 +38837,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_92_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 3,
               "amounts": {
@@ -38704,6 +38888,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_93_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 2,
               "amounts": {
@@ -38806,6 +38991,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -39192,6 +39378,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_110_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 1,
               "amounts": {
@@ -39242,6 +39429,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_111_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 0,
               "amounts": {
@@ -39350,6 +39538,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -39743,6 +39932,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_129_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 11,
               "amounts": {
@@ -39793,6 +39983,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_130_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 10,
               "amounts": {
@@ -40129,6 +40320,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_143_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 9,
               "amounts": {
@@ -40179,6 +40371,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_144_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 8,
               "amounts": {
@@ -40482,6 +40675,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_156_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 7,
               "amounts": {
@@ -40532,6 +40726,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_157_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 6,
               "amounts": {
@@ -40929,6 +41124,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_170_c2e9",
               "removedCounterAmount": 1,
               "remainingCounters": 5,
               "amounts": {
@@ -41002,6 +41198,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_172_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 4,
               "amounts": {
@@ -41052,6 +41249,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_173_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 3,
               "amounts": {
@@ -41426,6 +41624,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_186_c2e9",
               "removedCounterAmount": 1,
               "remainingCounters": 2,
               "amounts": {
@@ -41499,6 +41698,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_188_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 1,
               "amounts": {
@@ -41549,6 +41749,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_189_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 0,
               "amounts": {
@@ -41898,6 +42099,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_201_c2e9",
               "removedCounterAmount": 1,
               "remainingCounters": 4,
               "amounts": {
@@ -41971,6 +42173,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_203_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 3,
               "amounts": {
@@ -42021,6 +42224,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_204_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 2,
               "amounts": {
@@ -42406,6 +42610,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_217_c2e9",
               "removedCounterAmount": 1,
               "remainingCounters": 1,
               "amounts": {
@@ -42479,6 +42684,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_219_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 0,
               "amounts": {
@@ -42868,6 +43074,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_231_c2e9",
               "removedCounterAmount": 1,
               "remainingCounters": 0,
               "amounts": {
@@ -45195,6 +45402,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_306_c2e9",
               "removedCounterAmount": 1,
               "remainingCounters": 2,
               "amounts": {
@@ -45268,6 +45476,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_308_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 1,
               "amounts": {
@@ -45318,6 +45527,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_309_c2eb",
               "removedCounterAmount": 0,
               "remainingCounters": 1,
               "amounts": {
@@ -46109,6 +46319,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_337_c2e9",
               "removedCounterAmount": 1,
               "remainingCounters": 3,
               "amounts": {
@@ -46182,6 +46393,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_339_c2ea",
               "removedCounterAmount": 1,
               "remainingCounters": 2,
               "amounts": {
@@ -46232,6 +46444,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_340_c2eb",
               "removedCounterAmount": 1,
               "remainingCounters": 1,
               "amounts": {
@@ -46428,8 +46641,6 @@
               "serverId": "r1",
               "serverLabel": "Remote 1",
               "installPlacement": "root",
-              "rootReplacement": "asset_to_agenda",
-              "replacedRootCardType": "asset",
               "redactedKind": "installed_card",
               "installedPositionKey": "installed-position-v1:ded19fa9",
               "effectKind": "install_card",
@@ -46458,8 +46669,6 @@
               "serverId": "r2",
               "serverLabel": "Remote 2",
               "installPlacement": "root",
-              "rootReplacement": "asset_to_agenda",
-              "replacedRootCardType": "asset",
               "redactedKind": "installed_card",
               "installedPositionKey": "installed-position-v1:4aeb4229",
               "effectKind": "install_card",
@@ -46557,6 +46766,7 @@
               "abilityFamily": "hosting-counters",
               "abilityId": "start_turn_remove_shell_counter",
               "effectKind": "counter_change",
+              "choiceId": "runner_start_delayed_install_352_c2e9",
               "removedCounterAmount": 0,
               "remainingCounters": 1,
               "amounts": {
@@ -47790,6 +48000,7 @@
             "visibility": "public",
             "expiresAtStateVersion": 390,
             "payload": {
+              "corpActionRiskProjectionJson": "{\"schemaVersion\":\"corp-action-risk-v1\",\"stateVersion\":390,\"actionId\":\"cr.c2md.c2md\",\"complete\":false,\"reason\":\"pending_resolution\"}",
               "abilityFamily": "agenda-scoring",
               "cardId": "c2md"
             }
@@ -47804,11 +48015,14 @@
             "costs": [],
             "targetRequirements": [],
             "visibility": "private_to_actor",
-            "expiresAtStateVersion": 390
+            "expiresAtStateVersion": 390,
+            "payload": {
+              "corpActionRiskProjectionJson": "{\"schemaVersion\":\"corp-action-risk-v1\",\"stateVersion\":390,\"actionId\":\"c9\",\"complete\":false,\"reason\":\"pending_resolution\"}"
+            }
           }
         ],
-        "rulesFormatId": "unlimited",
-        "rulesFormatRevision": "classic-2026-12-06"
+        "winner": null,
+        "agendaPointsToWin": 7
       },
       "eventTail": [
         {
@@ -48905,8 +49119,6 @@
             "serverId": "r1",
             "serverLabel": "Remote 1",
             "installPlacement": "root",
-            "rootReplacement": "asset_to_agenda",
-            "replacedRootCardType": "asset",
             "redactedKind": "installed_card",
             "installedPositionKey": "installed-position-v1:ded19fa9",
             "effectKind": "install_card",
@@ -48935,8 +49147,6 @@
             "serverId": "r2",
             "serverLabel": "Remote 2",
             "installPlacement": "root",
-            "rootReplacement": "asset_to_agenda",
-            "replacedRootCardType": "asset",
             "redactedKind": "installed_card",
             "installedPositionKey": "installed-position-v1:4aeb4229",
             "effectKind": "install_card",
@@ -50267,6 +50477,7 @@
           "visibility": "public",
           "expiresAtStateVersion": 390,
           "payload": {
+            "corpActionRiskProjectionJson": "{\"schemaVersion\":\"corp-action-risk-v1\",\"stateVersion\":390,\"actionId\":\"cr.c2md.c2md\",\"complete\":false,\"reason\":\"pending_resolution\"}",
             "abilityFamily": "agenda-scoring",
             "cardId": "c2md"
           }
@@ -50281,7 +50492,10 @@
           "costs": [],
           "targetRequirements": [],
           "visibility": "private_to_actor",
-          "expiresAtStateVersion": 390
+          "expiresAtStateVersion": 390,
+          "payload": {
+            "corpActionRiskProjectionJson": "{\"schemaVersion\":\"corp-action-risk-v1\",\"stateVersion\":390,\"actionId\":\"c9\",\"complete\":false,\"reason\":\"pending_resolution\"}"
+          }
         }
       ],
       "difficulty": "hard",
@@ -50299,7 +50513,8 @@
           "aiControllerSchemaVersion": "0.99.0",
           "simulationSchemaVersion": "0.99.0"
         },
-        "formatProfileId": "netgrid_private_local_proteus_playtest_v1",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
         "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
         "campaignValuePolicyVersion": "campaign-value-policy-v1",
         "cardRegistryRulesContext": {
@@ -50322,11 +50537,21 @@
           "planModuleSetFingerprint": "turn-plan-module-set-v1",
           "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
         },
-        "fingerprint": "fnv1a:ce3968ab"
+        "fingerprint": "fnv1a:04eddb8b"
       },
       "planningStateIdentity": {
         "stateVersion": 390,
-        "sideSafePlanningFingerprint": "fnv1a:4ef751da"
+        "sideSafePlanningFingerprint": "fnv1a:48762c5f"
+      },
+      "observedTurnPlanAction": {
+        "matchId": "match_a0d98caee9c017d0",
+        "side": "corp",
+        "stateVersionBefore": 389,
+        "stateVersionAfter": 390,
+        "actionId": "c2.c2md.c2md",
+        "actionType": "advance_card",
+        "source": "c2md",
+        "boundChoices": []
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_corp_express_shutdown_1.0.0",
@@ -53212,7 +53437,7 @@
           "partialCards": 7,
           "anchorlessCards": 0,
           "cardsWithoutRoles": [
-            "408"
+            408
           ],
           "roleSignalCount": 233,
           "functionSignalCount": 157,
@@ -53583,24 +53808,24 @@
           "hiddenInfoPolicy": "player_view_only"
         },
         "primaryStrategy": {
-          "strategyId": "corp.ambush_bluff",
-          "family": "corp_ambush",
+          "strategyId": "corp.remote_scoring",
+          "family": "corp_scoreline",
           "confidence": "high",
           "completeness": "complete",
           "score": {
-            "anchor": 80,
+            "anchor": 38,
             "support": 100,
-            "final": 88
+            "final": 78
           },
           "supportGaps": [],
           "evidence": [
-            "strategy:corp.ambush_bluff",
+            "strategy:corp.remote_scoring",
             "confidence:high",
-            "anchor:80",
+            "anchor:38",
             "support:100",
-            "final:88",
-            "anchor_evidence:8",
-            "support_evidence:18"
+            "final:78",
+            "anchor_evidence:2",
+            "support_evidence:34"
           ]
         },
         "secondaryStrategies": [
@@ -53626,6 +53851,27 @@
             ]
           },
           {
+            "strategyId": "corp.ambush_bluff",
+            "family": "corp_ambush",
+            "confidence": "high",
+            "completeness": "complete",
+            "score": {
+              "anchor": 80,
+              "support": 100,
+              "final": 88
+            },
+            "supportGaps": [],
+            "evidence": [
+              "strategy:corp.ambush_bluff",
+              "confidence:high",
+              "anchor:80",
+              "support:100",
+              "final:88",
+              "anchor_evidence:8",
+              "support_evidence:18"
+            ]
+          },
+          {
             "strategyId": "corp.damage_kill",
             "family": "corp_damage_kill",
             "confidence": "high",
@@ -53645,86 +53891,67 @@
               "anchor_evidence:6",
               "support_evidence:16"
             ]
-          },
-          {
-            "strategyId": "corp.remote_scoring",
-            "family": "corp_scoreline",
-            "confidence": "high",
-            "completeness": "complete",
-            "score": {
-              "anchor": 38,
-              "support": 100,
-              "final": 78
-            },
-            "supportGaps": [],
-            "evidence": [
-              "strategy:corp.remote_scoring",
-              "confidence:high",
-              "anchor:38",
-              "support:100",
-              "final:78",
-              "anchor_evidence:2",
-              "support_evidence:34"
-            ]
           }
         ],
-        "phase": "enable",
+        "phase": "closeout",
         "roleStatuses": [
           {
-            "roleId": "corp.punish_window",
-            "status": "in_deck_unseen",
+            "roleId": "corp.score_window",
+            "status": "active",
             "source": "player_view",
             "evidence": [
-              "runner_tags:0",
-              "legal_punish_payoff:false",
-              "legal_tag_source:false",
-              "blocked_payoff_missing_tag:false"
+              "legal_score:true",
+              "legal_advance:false",
+              "remote_with_agenda:true"
             ]
           }
         ],
         "targetVector": {
-          "kind": "damage",
+          "kind": "scoreline",
           "evidence": [
             "target_source:runtime_context",
-            "target_strategy:corp.ambush_bluff",
-            "semantic_punish_actions:0",
-            "deck_complete_tag_damage_line:true"
+            "target_strategy:corp.remote_scoring",
+            "legal_score:true",
+            "legal_advance:false",
+            "scoreline_feasible:true",
+            "scoreline_max_reachable_points:18"
           ]
         },
         "reserve": {
-          "kind": "none",
-          "required": 0,
+          "kind": "credits",
+          "required": 5,
+          "available": 73,
           "satisfied": true,
           "evidence": [
             "reserve_source:runtime_context",
-            "reserve:none"
+            "reserve_family:corp_scoreline",
+            "reserve_required:5",
+            "reserve_available:73",
+            "relevant_action_min_cost:0"
           ]
         },
         "blockers": [],
         "transition": {
-          "status": "continued",
-          "reason": "revalidation_not_triggered",
-          "previousStrategyId": "corp.ambush_bluff",
+          "status": "selected",
+          "reason": "initial_strategy_selection",
           "evidence": [
-            "continued:corp.ambush_bluff",
-            "held_candidate:corp.remote_scoring",
-            "hold_reason:revalidation_not_triggered"
+            "selected:corp.remote_scoring"
           ]
         },
         "commitment": {
-          "strategyId": "corp.ambush_bluff",
-          "decisionsCommitted": 161,
+          "strategyId": "corp.remote_scoring",
+          "decisionsCommitted": 1,
           "switchMargin": 12,
           "minCommitmentDecisions": 2,
           "evidence": [
-            "commitment_status:continued",
-            "decisions_committed:161",
+            "commitment_status:selected",
+            "decisions_committed:1",
             "switch_margin:12"
           ]
         },
         "strategyPortfolio": {
-          "activeStrategyId": "corp.ambush_bluff",
-          "activeSelectionReason": "revalidation_not_triggered",
+          "activeStrategyId": "corp.remote_scoring",
+          "activeSelectionReason": "initial_strategy_selection",
           "productiveCandidates": [
             {
               "strategyId": "corp.remote_scoring",
@@ -53788,7 +54015,7 @@
                 "scoreline_feasible:true",
                 "scoreline_total_agenda_points:21",
                 "scoreline_max_reachable_points:18",
-                "portfolio_candidate:intent_alternate"
+                "portfolio_candidate:intent_active"
               ]
             },
             {
@@ -54033,7 +54260,7 @@
                 "role_bonus:2",
                 "target_bonus:18",
                 "reserve_bonus:0",
-                "portfolio_candidate:intent_active"
+                "portfolio_candidate:intent_alternate"
               ]
             }
           ],
@@ -54525,15 +54752,15 @@
             "strategy_portfolio_productive_count:5",
             "strategy_portfolio_blocked_count:8",
             "strategy_portfolio_active:corp.remote_scoring",
-            "portfolio_active:corp.ambush_bluff",
-            "portfolio_transition:revalidation_not_triggered"
+            "portfolio_active:corp.remote_scoring",
+            "portfolio_transition:initial_strategy_selection"
           ]
         },
         "evidence": [
           "strategic_intent_state:player_view_only",
           "side:corp",
-          "primary_strategy:corp.ambush_bluff",
-          "phase:enable",
+          "primary_strategy:corp.remote_scoring",
+          "phase:closeout",
           "blocker_count:0",
           "secondary_strategy_count:3",
           "strategy_portfolio_candidate_count:5",
@@ -54548,30 +54775,30 @@
           "strategicIntentState": "strategic_intent_state_v1",
           "plannerEffect": "plan_portfolio"
         },
-        "dependency": "supporting",
+        "dependency": "primary",
         "purposes": [
           "mixed",
           "scoreline",
           "ambush_bluff"
         ],
-        "protectionTarget": "score_window",
+        "protectionTarget": "taxing",
         "buildTiming": "prebuild",
         "investmentBudget": {
           "maxTargetRemotes": 1,
-          "maxIceBeforePayload": 2,
+          "maxIceBeforePayload": 3,
           "backgroundActionsPerTurn": 1,
-          "targetRecoveryTurns": 1
+          "targetRecoveryTurns": 2
         },
         "confidence": "high",
         "evidence": [
           "remote_doctrine_source:side_safe_own_deck_only",
-          "remote_doctrine_active_strategy:corp.ambush_bluff",
-          "remote_doctrine_primary_lines:ambush",
+          "remote_doctrine_active_strategy:corp.remote_scoring",
+          "remote_doctrine_primary_lines:remote_scoring|ambush",
           "remote_doctrine_supported_lines:remote_scoring|ambush",
           "remote_doctrine_capability_lines:ambush|remote_scoring",
-          "remote_doctrine_dependency:supporting",
+          "remote_doctrine_dependency:primary",
           "remote_doctrine_purposes:mixed|scoreline|ambush_bluff",
-          "remote_doctrine_protection:score_window",
+          "remote_doctrine_protection:taxing",
           "remote_doctrine_timing:prebuild",
           "remote_doctrine_confidence:high",
           "remote_doctrine_strategy:corp.ambush_bluff:anchor=80:final=88:runtime=productive",
@@ -54581,8 +54808,8 @@
           "remote_doctrine_ambush_tools:3",
           "remote_doctrine_score_support_tools:3",
           "remote_doctrine_taxing_ice:0",
-          "remote_doctrine_strategic_phase:enable",
-          "remote_doctrine_strategic_transition:continued",
+          "remote_doctrine_strategic_phase:closeout",
+          "remote_doctrine_strategic_transition:selected",
           "remote_doctrine_strategic_blockers:0"
         ]
       },
@@ -54595,7 +54822,7 @@
           "strategicIntentState": "strategic_intent_state_v1",
           "plannerEffect": "runtime_projection"
         },
-        "primaryWinIntent": "corp.punish_runner",
+        "primaryWinIntent": "corp.score_agendas",
         "scorePlan": [
           "corp.fast_advance_scoreline",
           "corp.remote_scoreline",
@@ -54642,10 +54869,10 @@
           "corp_remote_protection_tools:4",
           "corp_bank_tools:0",
           "strategic_intent_state:present",
-          "strategic_state_primary:corp.ambush_bluff",
-          "strategic_state_phase:enable",
+          "strategic_state_primary:corp.remote_scoring",
+          "strategic_state_phase:closeout",
           "strategic_state_blocker_count:0",
-          "strategic_state_target:damage",
+          "strategic_state_target:scoreline",
           "score_plan:corp.fast_advance_scoreline|corp.remote_scoreline|corp.rush_scoreline",
           "defense_plan:corp.ice_tax_glacier|corp.remote_protect",
           "economy_plan:corp.rez_reserve",
@@ -60672,5 +60899,20 @@
     "checkedStates": 391,
     "originalAppliedPrefix": 390
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:406e9523"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:406e9523",
+      "fnv1a:e9d81282"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model."
+    }
+  }
 }

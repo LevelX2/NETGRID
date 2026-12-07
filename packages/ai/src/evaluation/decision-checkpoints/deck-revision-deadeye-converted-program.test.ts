@@ -9,13 +9,16 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../input-dto";
+import { programTrashPosition } from "./program-trash-position.test-support";
+
+function currentPosition() {
+  return programTrashPosition(structuredClone(checkpoint.input) as unknown as AiDecisionInputWithDeckCapabilities);
+}
 
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("resolves the real Deadeye window with the converted agenda in the complete legal program set", () => {
-  const input = structuredClone(
-    checkpoint.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const { input, state, apply } = currentPosition();
   input.planningRulesContext = buildPlanningRulesContext({
     rulesBaseline: CURRENT_RULES_BASELINE,
     formatProfileId: "program-trash-contract-test",
@@ -43,14 +46,16 @@ it("resolves the real Deadeye window with the converted agenda in the complete l
     rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
     leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
   });
+  const after = apply((decision.selectedChoices!.selectedOptionIds as string[])[0]!);
+  expect(after.runner.heap).toContain("c1e9");
+  expect(after.runner.rig.programs).toContain("c1y");
+  expect(state.runner.rig.programs).toContain("c1e9");
 });
 
 it.each(["missing_role", "wrong_controller", "stale_choice", "missing_option"])(
   "keeps the exact target and state binding fail-closed for %s",
   (fault) => {
-    const input = structuredClone(
-      checkpoint.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    const { input } = currentPosition();
     const converted = input.playerView.opponent.rig!.find(
       (card) => card.installedAsRunnerProgram,
     )!;

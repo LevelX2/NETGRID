@@ -105,7 +105,7 @@ it("discovers the quoted terminal HQ need even when nominal central allocation s
     selectedServerId: "rd",
     evidence: { hq: { threat: "terminal" } },
   });
-  expect(corpTerminalCentralRezReserveSignals(input, allocation, [])).toEqual([
+  expect(corpTerminalCentralRezReserveSignals(input, allocation, [], [])).toEqual([
     expect.objectContaining({
       serverId: "hq",
       phase: "fund_rez_reserve",
@@ -142,7 +142,7 @@ it.each([
     corpTerminalCentralRezReserveSignals(
       input,
       allocateCorpCentralDefenseFromAiFacts({ input }),
-      [],
+      [], [],
     ),
   ).toEqual([]);
 });
@@ -160,7 +160,7 @@ it("uses the current threat facts instead of treating every central as terminal"
           rd: { ...allocation.evidence.rd, threat: "material" },
         },
       },
-      [],
+      [], [],
     ),
   ).toEqual([]);
 });

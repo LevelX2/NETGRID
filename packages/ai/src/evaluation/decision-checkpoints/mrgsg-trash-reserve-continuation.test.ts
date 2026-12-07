@@ -1,4 +1,5 @@
 import { applyAction, hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import type { AiDecision, GameState } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import cp01Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-mrgsg-01.json";
@@ -22,7 +23,8 @@ describe("MRGSG recurring draw-tax removal and reserve recovery", () => {
     const remote = state.corp.servers.find(
       (server) => server.id === "r1",
     )!;
-    for (const cardId of remote.ice.splice(0)) {
+    for (const cardId of remote.ice.slice()) {
+      removeFromAllZones(state, cardId);
       state.corp.rd.push(cardId);
       state.cardInstances[cardId] = {
         ...state.cardInstances[cardId]!,

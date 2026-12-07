@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { scoreRouteExposure } from "../../corp/score/score-route-risk";
-import { corpFreeRezBoardCompanion } from "../corp-free-rez-board.test-support";
+import {
+  corpFreeRezBoardCompanion,
+  currentCorpBoardPosition,
+} from "../corp-free-rez-board.test-support";
 import { applyAction } from "@netgrid/engine";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import {
@@ -52,22 +55,17 @@ function decide(index: number) {
 }
 
 function currentOperationCompanion(input: AiDecisionInputWithDeckCapabilities) {
-  const copy = structuredClone(input);
-  return copy.legalActions.some(
-    (action) =>
-      action.type === "play_operation" && action.payload?.xValue !== undefined,
-  )
-    ? corpFreeRezBoardCompanion(copy, 107).input
-    : copy;
+  return currentCorpBoardPosition(input).input;
 }
 
 describe("match 41df Corp scoring", () => {
   beforeEach(() => resetResidentPlanPortfolioMemory());
 
   it.each([127, 172, 176, 210])(
-    "rejects the incomplete historical preparation horizon at D%i",
+    "rejects a missing public preparation horizon at D%i",
     (index) => {
       const replay = capture(index);
+      delete replay.input.playerView.runnerNextTurnCreditClicks;
       expect(
         replay.input.playerView.runnerNextTurnCreditClicks,
       ).toBeUndefined();

@@ -17,6 +17,7 @@ import {
   traceCorpBaseStrength,
 } from "@netgrid/engine";
 import type { PublicHeapBreakerPreparation } from "./corp-public-heap-breaker-preparation";
+import { conditionalBreakerStrengthModifier } from "../actions/conditional-breaker-strength-facts";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type LegalAction,
@@ -108,6 +109,7 @@ export type CorpScoreReserve = Readonly<{
 export type CorpFundedScoreProtectionIceInput = CorpScoreProtectionIceInput &
   Readonly<{
     effectiveRezCostQuote?: VisibleCorpRezCostQuote;
+    effectivePostRezRunQuote?: NonNullable<VisibleCard["effectivePostRezRunQuote"]>;
   }>;
 
 export type CorpSelectedRezCost = Readonly<{
@@ -175,6 +177,8 @@ export type UnknownCorpFundedScoreProtectionAssessment =
         | "missing_rez_cost_quote"
         | "incomplete_rez_cost_quote"
         | "rez_cost_quote_drift"
+        | "missing_post_rez_run_quote"
+        | "post_rez_run_quote_drift"
         | "unsupported_mandatory_rez_cost"
         | "unsupported_variable_rez_effect"
         | "search_space_exceeded"
@@ -381,6 +385,8 @@ type CompleteRezQuoteRead =
         | "missing_rez_cost_quote"
         | "incomplete_rez_cost_quote"
         | "rez_cost_quote_drift"
+        | "missing_post_rez_run_quote"
+        | "post_rez_run_quote_drift"
         | "unsupported_mandatory_rez_cost"
         | "unsupported_variable_rez_effect";
     }>;
@@ -1612,7 +1618,7 @@ function readCompleteFundedRezQuote(
   ice: CorpFundedScoreProtectionIceInput,
   input: Pick<
     CorpBestFundedScoreProtectionInput,
-    "targetServerId" | "observedAtStateVersion"
+    "targetServerId" | "observedAtStateVersion" | "runnerRig"
   >,
 ): CompleteRezQuoteRead {
   const quote = ice.effectiveRezCostQuote;
@@ -1636,7 +1642,29 @@ function readCompleteFundedRezQuote(
   ) {
     return { status: "unknown", reason: "rez_cost_quote_drift" };
   }
-  const options = fundedRezOptionsForQuote(ice, quote);
+  let projectedIce = ice;
+  if (quote.context === "installed" && quote.costKind === "fixed") {
+    const post = ice.effectivePostRezRunQuote;
+    if (post) {
+      if (
+        post.context !== "installed_post_rez" || !post.complete ||
+        post.cardId !== ice.instanceId || post.iceDefinitionId !== ice.definitionId ||
+        post.targetServerId !== input.targetServerId ||
+        post.projectedServerId !== input.targetServerId ||
+        post.expiresAtStateVersion !== input.observedAtStateVersion ||
+        post.effectiveRunQuote.iceInstanceId !== ice.instanceId ||
+        post.effectiveRunQuote.iceDefinitionId !== ice.definitionId
+      ) return { status: "unknown", reason: "post_rez_run_quote_drift" };
+      // Price and encounter effects describe the same native rez projection.
+      // Retain every Engine fact, including conditional breaker contributions.
+      projectedIce = { ...ice, effectiveRunQuote: post.effectiveRunQuote };
+    } else if (
+      !ice.effectiveRunQuote && input.runnerRig.some(
+        (card) => card.known && conditionalBreakerStrengthModifier(card.definitionId),
+      )
+    ) return { status: "unknown", reason: "missing_post_rez_run_quote" };
+  }
+  const options = fundedRezOptionsForQuote(projectedIce, quote);
   if (!options) {
     return {
       status: "unknown",
