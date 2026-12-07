@@ -79,7 +79,41 @@ export function applyCardImplementationEffectSemantics(
       ],
     };
   }
-  if (isCanonicalRunnerDrawAction(candidate, action)) {
+  const runnerActivation = canonicalRunnerMainActivation(candidate, action);
+  const [runnerEffect] = runnerActivation?.effects ?? [];
+  if (
+    runnerActivation?.effects.length === 1 &&
+    runnerEffect?.kind === "look_top_stack_take_matching" &&
+    runnerEffect.allowedTypes.length > 0 &&
+    !runnerEffect.allowedTypes.includes("program")
+  ) {
+    return {
+      ...candidate,
+      semanticActionType: "search.filtered_stack_to_grip",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      actionTacticSignals: [
+        ...new Set([...candidate.actionTacticSignals, "setup.search"]),
+      ],
+      evidence: [
+        ...candidate.evidence,
+        "Canonical Runner activation inspects the stack for filtered non-program cards without guaranteeing acquisition",
+      ],
+    };
+  }
+  if (
+    runnerActivation &&
+    runnerActivation.effects.length > 0 &&
+    runnerActivation.effects.every(
+      (effect) =>
+        effect.kind === "draw_cards" &&
+        (effect.recipient === "controller" || effect.recipient === "runner"),
+    ) &&
+    runnerDrawProjectionFor(action) !== undefined
+  ) {
     return {
       ...candidate,
       semanticActionType: "draw.card",
@@ -241,11 +275,11 @@ export function applyCardImplementationEffectSemantics(
   };
 }
 
-/** Classify the exact offered capability, never the card's aggregate draw hint. */
-function isCanonicalRunnerDrawAction(
+/** Use the offered activation's effects independently of the card's aggregate hints. */
+function canonicalRunnerMainActivation(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
-): boolean {
+) {
   const source = action.payload?.cardId;
   if (
     action.side !== "runner" ||
@@ -259,26 +293,17 @@ function isCanonicalRunnerDrawAction(
     source.length === 0 ||
     source !== action.source ||
     source !== action.abilityRef?.sourceCardInstanceId ||
-    source !== candidate.sourceCardInstanceId ||
-    runnerDrawProjectionFor(action) === undefined
+    source !== candidate.sourceCardInstanceId
   )
-    return false;
+    return undefined;
   const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
-  if (card?.side !== "runner") return false;
-  const ability = card.engine.abilities?.find(
+  if (card?.side !== "runner") return undefined;
+  return card.engine.abilities?.find(
     (entry) =>
+      entry.kind === "activated" &&
+      entry.timing === "runner_main" &&
       canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey) ===
-      candidate.abilityId,
-  );
-  return (
-    ability?.kind === "activated" &&
-    ability.timing === "runner_main" &&
-    ability.effects.length > 0 &&
-    ability.effects.every(
-      (effect) =>
-        effect.kind === "draw_cards" &&
-        (effect.recipient === "controller" || effect.recipient === "runner"),
-    )
+        candidate.abilityId,
   );
 }
 

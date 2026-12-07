@@ -1,99 +1,124 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import type { GameState } from "@netgrid/shared";
 import {
-  applyAction,
-  hashGameState,
-  hashState,
-  replayEvents,
-} from "@netgrid/engine";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+  buildAiDecisionInput,
+  type AiDecisionInputWithDeckCapabilities,
+} from "../../runtime/ai-decision-input";
+import {
+  restoreAiRuntimeCheckpoint,
+  type AiRuntimeCheckpointV1,
+} from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-const load = () =>
-  JSON.parse(
+import {
+  scoreCheckpointDecision,
+  applyScoreCheckpointDecision,
+  expectScoreCheckpointReplay,
+} from "../score/score-checkpoint.native.test-support";
+
+function position() {
+  const saved = JSON.parse(
     readFileSync(
       new URL("./test-fixtures/progress-before-capacity.json", import.meta.url),
       "utf8",
     ),
-  );
-const gate =
-  "cc.c2xb.hq.c2xb.1";
-function choose(
-  f: ReturnType<typeof load>,
-  order: "original" | "reverse" | "gate_first" = "original",
-) {
-  const input: AiDecisionInputWithDeckCapabilities = {
-    ...f.checkpoint.input,
-    ...buildAiDecisionInputDto(f.checkpoint.input),
+  ) as {
+    state: GameState;
+    checkpoint: {
+      input: AiDecisionInputWithDeckCapabilities;
+      runtime: AiRuntimeCheckpointV1;
+    };
   };
-  if (order === "reverse") input.legalActions.reverse();
-  if (order === "gate_first")
-    input.legalActions.sort(
-      (a, b) => Number(b.actionId === gate) - Number(a.actionId === gate),
-    );
-  input.planningStateIdentity = buildPlanningStateIdentity(input);
-  const before = JSON.stringify(input);
+  const input = buildAiDecisionInput(saved.state, "corp", {
+    ownDeckSnapshot: saved.checkpoint.input.ownDeckSnapshot!,
+    difficulty: "hard",
+  });
+  const gate = input.playerView.own.gripOrHq.find(
+    (c) => c.type === "ice" && c.subtypes?.includes("code_gate"),
+  )!;
+  expect(gate).toBeDefined();
+  const install = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === gate.instanceId &&
+      a.payload?.serverId === "hq",
+  )!;
+  expect(install).toBeDefined();
+  const installCredits = install.costs.reduce(
+    (sum, cost) => sum + (cost.credits ?? 0),
+    0,
+  );
+  expect(install.payload).toMatchObject({
+    postInstallRezQuoteComplete: true,
+    postInstallRezQuoteCardId: gate.instanceId,
+    postInstallRezQuoteTargetServerId: "hq",
+    postInstallRezQuoteExpiresAtStateVersion: saved.state.stateVersion,
+  });
+  const rezCredits = install.payload!.postInstallRezQuoteFinalCredits;
+  expect(Number.isSafeInteger(rezCredits)).toBe(true);
+  expect(input.playerView.own.credits).toBeGreaterThanOrEqual(
+    installCredits + Number(rezCredits),
+  );
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
-    f.checkpoint.runtime,
+    saved.checkpoint.runtime,
   );
-  const d = chooseAiAction(input);
-  expect(JSON.stringify(input)).toBe(before);
-  expect(d.fallbackUsed).not.toBe(true);
-  expect(d.timeoutUsed).not.toBe(true);
-  return { input, d };
+  return { state: saved.state, input, gate, install };
 }
+function choose(order: "original" | "reverse" | "gate_first" = "original") {
+  const p = position();
+  if (order === "reverse") p.input.legalActions.reverse();
+  if (order === "gate_first")
+    p.input.legalActions.sort(
+      (a, b) =>
+        Number(b.actionId === p.install.actionId) -
+        Number(a.actionId === p.install.actionId),
+    );
+  const before = structuredClone(p.input);
+  const result = scoreCheckpointDecision(p.input);
+  expect(p.input).toEqual(before);
+  expect(result.action.actionId).toBe(p.install.actionId);
+  expect(result.root.moduleId).toBe("corp.defend_servers");
+  expect(result.executor.moduleId).toBe("corp.defend_servers");
+  expect(result.plan.selectedPlan).toMatchObject({
+    moduleId: "corp.defend_servers",
+    phase: "defense",
+    executionState: "executor",
+  });
+  return { ...p, ...result };
+}
+
 afterEach(resetResidentPlanPortfolioMemory);
 describe("Native defensive progress before zero-tax capacity release", () => {
   it.each(["original", "reverse", "gate_first"] as const)(
     "prefers the funded Code Gate under %s offer order",
     (order) => {
-      const f = load();
-      expect(
-        Object.values(f.checkpoint.validation).every((v) => v === true),
-      ).toBe(true);
-      expect(f.provenance.checkedOriginalStates).toBe(84);
-      expect(hashGameState(f.state)).toBe(f.checkpoint.stateHash);
-      const { input, d } = choose(f, order);
-      expect(d.actionId).toBe(gate);
-      expect(d.decisionDebug?.planFirstDecision?.selectedPlan).toMatchObject({
-        moduleId: "corp.defend_servers",
-        phase: "defense",
-        executionState: "executor",
-      });
-      expect(d.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-        "penw02zfrkklof54c2nuye5att",
-      );
-      expect(input.playerView.stateVersion).toBe(83);
-      expect(input.legalActions.some((a) => a.actionId === d.actionId)).toBe(
-        true,
-      );
+      choose(order);
     },
   );
-  it("executes the same native bound install and preserves deterministic replay", () => {
-    const f = load(),
-      { d } = choose(f);
-    expect(d.actionId).toBe(gate);
-    const r = applyAction(f.state, {
-      matchId: f.state.matchId,
-      side: "corp",
-      actionId: d.actionId!,
-      clientKnownStateVersion: 83,
-      ...(d.selectedChoices ? { selectedChoices: d.selectedChoices } : {}),
-    });
-    expect(r.ok).toBe(true);
-    if (!r.ok) throw Error(r.error.message);
-    expect(r.state.corp.credits).toBe(5);
-    const replay = replayEvents(
-      f.state,
-      r.state.eventLog.slice(f.state.eventLog.length),
+  it("executes the current bound defense install and preserves deterministic replay", () => {
+    const p = choose();
+    const after = applyScoreCheckpointDecision(p.state, p.decision);
+    expect(
+      after.corp.servers.find((s) => s.id === p.install.payload?.serverId)!.ice,
+    ).toContain(p.gate.instanceId);
+    expect(after.corp.hq).not.toContain(p.gate.instanceId);
+    expect(after.corp.credits).toBe(
+      p.state.corp.credits -
+        p.install.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
     );
-    expect(replay.ok).toBe(true);
-    if (!replay.ok) throw Error("Replay failed");
-    expect(hashState(replay.state)).toBe(hashState(r.state));
+    expect(after.corp.clicks).toBe(
+      p.state.corp.clicks -
+        p.install.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+    );
+    // Native progress must retain the pre-existing protection, rather than
+    // consuming a click on unrelated capacity release.
+    for (const server of p.state.corp.servers)
+      for (const ice of server.ice)
+        expect(
+          after.corp.servers.find((s) => s.id === server.id)!.ice,
+        ).toContain(ice);
+    expectScoreCheckpointReplay(p.state, after);
   });
 });

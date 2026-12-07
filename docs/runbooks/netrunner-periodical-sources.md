@@ -1,6 +1,6 @@
 # Top Runners’ Quarterly als lokale Strategiequelle
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 Die [Arasaka-Übersicht](https://www.arasaka.de/content/articles/trq/trq.html)
 erschließt 25 nummerierte Ausgaben von 1997 bis 2026 und zusätzlich die
@@ -20,6 +20,9 @@ erschienener Strategieartikel.
 - [Quell-URLs, Größen, SHA-256 und Extraktionsdiagnosen](../source/PrivateScans/top-runners-quarterly/archive-manifest.json)
 - [Bestands-, Prüfsummen- und Renderingnachweis](../source/PrivateScans/top-runners-quarterly/verification.json)
 - [Lokale Erstanalyse und Index der 22 Strategiefolgen](../Berichte/Top-Runners-Quarterly-Erstanalyse-2026-12-06.html)
+- [Vollständige Decksichtung und Übernahmevorschlag](../Berichte/TRQ-Decksichtung-2026-12-07.html):
+  62 Listenpositionen, alle drei Formatprüfungen, konkrete Kartenlisten und
+  Variantenvergleich; [strukturierter Nachweis](../Berichte/TRQ-Decksichtung-2026-12-07.json).
 - [Originalbeiträge zur Unique-Auflösung und französischem 1/15](../source/PrivateScans/classic-format-rules/evidence.json):
   vier unveränderte Digests mit vollständig erschlossenen Einzelbeiträgen,
   Datums-/Autorenbindung und SHA-256.
@@ -81,5 +84,49 @@ führt Regeln, Unique-Auflösung, Prüfung, Oberflächen und Snapshotbindung.
 Die Sammlung dient als Quelle für
 Spielpläne und
 Gegenspiel; aktuelle CardSpecs und Regelverträge führen weiterhin die
-tatsächlichen Kartenwirkungen. Die erste Sichtung enthält keine neuen
-Testpartien oder vollständige Prüfung aller Decklisten.
+tatsächlichen Kartenwirkungen.
+
+## Stand der vollständigen Decksichtung
+
+Die 25 nummerierten Ausgaben enthalten 62 vollständige Listenpositionen:
+60 feste Listen und zwei mit ausdrücklich offener Geldkartenwahl. Nach
+Bindung dieser Wahl erfüllen 61 Unlimited, 51 zusätzlich Revised Constructed
+und eine zusätzlich 1/15. Die veröffentlichten Mengen von Panzer Division
+ergeben nur 44 Karten und 16 Agendapunkte; eine zusätzliche Corporate
+Downsizing ergibt eine gültige 45-Karten-Fassung mit 18 Punkten. Diese
+Anpassung ist ein gesonderter Vorschlag und kein Befund der Originalquelle.
+Die AI-Advisor-Nachdrucke, einzelne Kartenkerne und Turnier-Häufigkeitstabellen
+werden nicht zusätzlich als Decklisten gezählt.
+
+Die freigegebene Übernahme umfasst alle 62 Listen: 32 Korp- und 30
+Runnerdecks. Sie liegen im Standarddeck-Katalog mit DE-/EN-Anleitungen vor;
+zusammen mit den bisherigen 60 Listen enthält die Bibliothek 122 Standarddecks.
+Die bevorzugte Zuordnung der neuen Listen ist 48 Revised Constructed,
+13 Unlimited und einmal 1/15. Jede Liste wird weiterhin unabhängig für alle
+drei Formate geprüft; die bevorzugte Zuordnung schränkt ihre Verwendbarkeit
+in anderen erfüllten Formaten nicht ein.
+
+Die Mengen bleiben einschließlich hoher Kopienzahlen erhalten. Panzer Division
+enthält die ausdrücklich genehmigte zusätzliche Corporate Downsizing;
+Psycho Tycho bindet seine offene Geldwahl an vier Efficiency Experts,
+Poison Pill Tokyo-Chiba an fünf Night Shift. `source.periodical` bindet bei
+jeder Liste Heft, Seiten und PDF-SHA-256 sowie gegebenenfalls Anpassung oder
+gewählte Alternative. Das Präfix `TRQ` und die Heftnummer unterscheiden die
+historischen Namen und Varianten in der Bibliothek.
+
+Die drei Mystery-Box-Listen sind eingeschlossen. Der gemeinsame
+Revealed-Stack-Installationspfad öffnet für den Selbsttrash das vorhandene
+Trash-Prevention-/Replacement-Fenster. Joan of Arc und Umbrella Policy können
+die Box retten; Backup Drive kann ihr Trashziel ersetzen. Anschließend wird
+genau das zuvor gewählte Programm kostenlos installiert. Eine erhaltene Box
+verbraucht weiterhin MU und ist erst im nächsten Run erneut verwendbar.
+Native Regressionen prüfen Schutz, Verzicht, Joan-Rückgabe, Backup,
+Speicherbereinigung, Fortsetzung, Replay/StateHash und sichtbare Chronik in
+DE/EN/FR aus beiden Sichten. Ein gesonderter kontrollierter KI-Test prüft die
+Antwortfortsetzung, nicht die freie Wahl des historischen Kombinationsplans.
+
+Precision Bribery/Time to Collect und HYHADIARS sind formal legale historische
+Kandidaten, ihre Anleitungen müssen aber die heutigen allgemeinen Errata
+beachten; die alten geschützten Locks gelten so nicht mehr. Die Prüfung
+bestätigt Format, Kartenpool und Kartenstatus, enthält jedoch keine neue
+Selbstspielserie oder vollständige Abnahme der Deck-KI und Spielstärke.

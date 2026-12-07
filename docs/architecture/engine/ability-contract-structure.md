@@ -373,3 +373,23 @@ Währung, Aktion und Quellenzustand werden vor Bezahlung erneut geprüft.
 Mindestzahl offener Ressourcen und genau einem Ziel. Die vorhandene Multi-Trash-
 Choice und die normalen Prevention-Fenster lösen sie auf. Die getrennte
 getaggte Ressourcenfamilie behält ihre Tagbedingung und ihre bisherigen Grenzen.
+
+## Enthüllte Stack-Installation und Selbsttrash
+
+`game/hidden-zone/revealed-stack-install-trash.ts` bindet nach der Programmwahl
+Quelle, Run und ursprüngliche Choice in `pendingRevealedStackProgramInstall`.
+Der Selbsttrash nutzt das gemeinsame Installed-Trash-Fenster und dessen
+Finalresolver. Nach Schutz, Verzicht oder Backup-Zielersatz wird dieselbe
+Auswahl genau einmal fortgesetzt. Die tatsächliche Quellposition entscheidet
+über freigewordene MU; eine erhaltene Box bleibt speicherpflichtig. Benötigte
+Speicherbereinigung nutzt die bestehende Hidden-Search-Installationschoice,
+ohne Quelle erneut zu trashen, Programmauswahl zu öffnen oder Kosten zu zahlen.
+Die Nutzungssperre bleibt an Quelle und aktuellen Run gebunden.
+
+Der private Fortsetzungszustand wird nicht projiziert. Öffentliche Ereignisse
+tragen nur die zuvor enthüllten Definitionen, den aktuellen Installationsstatus
+und tatsächliche Schutz-, Zahlungs- oder Backup-Folgen. Schutzreceipts werden
+vor On-install-Effekten gebunden, damit diese den verursachenden Schutz und
+seine Kosten nicht überschreiben. Nach einer MU-Unterbrechung wird der bereits
+veröffentlichte Schutz nicht nochmals als neue Zahlung erzählt.
+`mystery-box-trash-prevention.test.ts` prüft die native Auflösung und Replay.

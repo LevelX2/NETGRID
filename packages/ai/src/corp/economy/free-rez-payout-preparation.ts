@@ -38,7 +38,9 @@ export function corpFreeRezPayoutPreparation(
   const defenseFunding =
     signal.immediateDefenseConversion &&
     signal.incrementalDefenseReserve &&
-    signal.parentPlanInstanceId === "penw02zfrkklof54c2nuye5att";
+    signal.parentPlanModuleId === "corp.defend_servers" &&
+    typeof signal.parentPlanInstanceId === "string" &&
+    signal.parentPlanInstanceId.length > 0;
   // This reserve pays for already installed ICE before the next Runner turn.
   // Setup may not use more actions before reaching it than the Basic route.
   const exactTerminalDefenseReserve =

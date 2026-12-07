@@ -19,6 +19,7 @@ import { createAiHintsByCard, type AiCardHint } from "../ai-hints";
 import { classifyTagPunishPayoffFromOntology } from "../tag-punish-ontology-consumer";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { selectableChoiceOptions } from "./choice-option";
+import { runnerTraceBidOrdinaryCreditDemand } from "../actions/runner-trace-bid-cost";
 
 type PendingChoice = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
@@ -277,7 +278,10 @@ function bidUtility(input: {
   effectiveTraceLimit: number;
   maximumRunnerStrength?: number | undefined;
 }): number {
-  const cashCost = Math.max(0, input.bid - input.specializedCapacity);
+  const cashCost =
+    input.input.side === "runner"
+      ? runnerTraceBidOrdinaryCreditDemand(input.input, input.bid)
+      : Math.max(0, input.bid - input.specializedCapacity);
   const creditsAfter = Math.max(
     0,
     input.input.playerView.own.credits - cashCost,

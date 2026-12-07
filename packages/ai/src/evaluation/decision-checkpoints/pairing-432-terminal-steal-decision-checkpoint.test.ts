@@ -16,7 +16,7 @@ it("preserves the nonterminal score owner while funding equal-cost exposure alte
   // The persisted D464 capture contains the selected portfolio. Restore the
   // preceding D463 checkpoint's portfolio instead (last updated at D458),
   // while retaining D464's exact side-safe input and LegalActions.
-  const capture = structuredClone(captureJson) as {
+  const capture = structuredClone(captureJson) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
@@ -28,10 +28,15 @@ it("preserves the nonterminal score owner while funding equal-cost exposure alte
   );
   const decision = chooseAiAction(capture.input);
   const agenda = "c2i5";
-  const root = planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: `agenda:${agenda}:r1` });
-  const funding = planInstanceIdForProposal({ moduleId: "corp.economy", dedupeKey: `score-support:agenda:${agenda}:r1` });
-  const fundingAction =
-    "ci.c33r.c33r.616";
+  const root = planInstanceIdForProposal({
+    moduleId: "corp.score_agenda",
+    dedupeKey: `agenda:${agenda}:r1`,
+  });
+  const funding = planInstanceIdForProposal({
+    moduleId: "corp.economy",
+    dedupeKey: `score-support:agenda:${agenda}:r1`,
+  });
+  const fundingAction = "ci.c33r.c33r.616";
   expect(decision).toMatchObject({
     actionId: fundingAction,
     fallbackUsed: false,
@@ -97,9 +102,7 @@ it("preserves the nonterminal score owner while funding equal-cost exposure alte
   });
   expect(
     portfolio.instances.find(
-      (plan) =>
-        plan.instanceId ===
-        "pa259nwrj5iy1ei7hkibktm0rb",
+      (plan) => plan.instanceId === "pa259nwrj5iy1ei7hkibktm0rb",
     )?.moduleState,
   ).toMatchObject({
     kind: "score",
