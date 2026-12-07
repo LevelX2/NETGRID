@@ -8088,7 +8088,7 @@ function aiDecisionTraceFor(
         : {}),
     };
   }
-  const beliefState = beliefCaptureFor(record, state, side);
+  const beliefState = beliefCaptureFromInput(record, state, side, decisionInput);
   traceJson.historicalAudit = historicalAuditFor(
     state,
     snapshot,
@@ -8926,6 +8926,23 @@ function beliefCaptureFor(
     ownDeckSnapshot: assertRecordAiDeckSnapshotForRuntime(record, side),
     expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
   });
+  return beliefCaptureFromInput(record, state, side, input);
+}
+
+function beliefCaptureFromInput(
+  record: StoredMatch,
+  state: GameState,
+  side: Side,
+  input: AiDecisionInputWithDeckCapabilities,
+): AiDecisionBeliefCapture {
+  if (
+    input.matchId !== state.matchId ||
+    record.match.matchId !== state.matchId ||
+    input.side !== side ||
+    input.playerView.side !== side ||
+    input.playerView.stateVersion !== state.stateVersion
+  )
+    throw new Error("ai_trace_belief_input_binding_mismatch");
   const belief = reconstructBeliefState(input);
   const runnerModel =
     side === "runner" ? belief.runnerOpponentModel : undefined;
