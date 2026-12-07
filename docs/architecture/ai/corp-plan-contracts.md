@@ -5575,6 +5575,28 @@ Pflichtziehhorizont, nicht die vorsorgliche Bereitstellung einer späteren
 HQ-Zugriffsreaktion. Ein ausführbarer Reaktionsresolver allein schließt diese
 Vorbereitungslücke nicht.
 
+Die Sonderprüfung von Aktentresor 674 bestätigt diese offene HQ-Installation
+mit nativen Angeboten auf Stand `bec267774`: Bei zehn Credits, drei Klicks,
+geschützten Zentralforts und ausschließlich dieser Karte im HQ verwirft der
+Hand-Owner die legale Root-Installation mit
+`corp_card_action_has_no_exact_parent_need`. Der gewählte Kopf ist
+Basis-Einkommen. Nach einer alternativ über die Engine ausgeführten
+Installation wählt derselbe Owner den Rez für zwei Credits und anschließend
+die Ein-Klick-Zieh-/Abwurffähigkeit. Auch die tatsächliche HQ-Auswahl vor dem
+ersten Zugriff wird korrekt an diesen Owner gebunden. Diese Folge belegt die
+installierte Funktion und die Lücke vor ihrer Installation; sie ist kein
+Nachweis einer von der KI gewählten Aufbaufolge.
+
+Eine Korrektur gehört in diesen bestehenden Hand-Owner. Sie muss den
+funktionalen Bedarf nach dem Verlassen des HQ, Installation, verbleibende
+Rez- und Funktionskosten, Handkapazität, aktuelle Reserven und den vollständigen
+Engine-Ziehhorizont gemeinsam bewerten. Der aktuelle Kopf bleibt die echte
+Installation; Rez und private Folgechoices werden nach der Anwendung neu
+entdeckt. Gegenfälle ohne Bedarf, ohne vollständiges Budget und mit bereits
+gleichwertiger aktiver Quelle unterscheiden begründete Zurückstellung von
+einem grundsätzlich fehlenden Funktionsweg. Ein Karten-ID-Sonderplan oder
+ein pauschaler Installationsbonus schließt diese Lücke nicht.
+
 Defense konsumiert `corpRootRezPreparationQuoteJson` als privaten bedingten
 Enginebeleg für lokale ICE-Rezrabatte, zusätzliche Root-Trashpreise und
 Runstart-ICE-Bewegung. Quelle, aktuelle Action, Version sowie Root- und
