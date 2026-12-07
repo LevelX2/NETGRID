@@ -1,6 +1,11 @@
 import type { GameState } from "@netgrid/shared";
+import {
+  captureEngineFactSnapshot,
+  matchesEngineFactSnapshot,
+  type EngineFactSnapshot,
+} from "./engine-fact-snapshot";
 
-type FactEntry = { snapshot: string; values: Map<string, unknown> };
+type FactEntry = { snapshot: EngineFactSnapshot; values: Map<string, unknown> };
 let activeFrame: WeakMap<GameState, FactEntry> | undefined;
 
 /** Synchronous, decision-local reuse of native facts; never a supplied quote. */
@@ -27,15 +32,15 @@ export function readEngineFactInFrame<T>(
   produce: () => T,
 ): T {
   if (!activeFrame) return produce();
-  const snapshot = JSON.stringify(state);
   let entry = activeFrame.get(state);
-  if (!entry || entry.snapshot !== snapshot) {
-    entry = { snapshot, values: new Map() };
+  if (!entry || !matchesEngineFactSnapshot(state, entry.snapshot)) {
+    entry = { snapshot: captureEngineFactSnapshot(state), values: new Map() };
     activeFrame.set(state, entry);
   }
+  const snapshot = entry.snapshot;
   if (entry.values.has(key)) return structuredClone(entry.values.get(key) as T);
   const value = produce();
-  if (JSON.stringify(state) !== snapshot)
+  if (!matchesEngineFactSnapshot(state, snapshot))
     throw new Error("engine_fact_producer_mutated_source_state");
   entry.values.set(key, structuredClone(value));
   return value;

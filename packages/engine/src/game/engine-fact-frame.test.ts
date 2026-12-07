@@ -105,3 +105,47 @@ it("releases facts after each synchronous frame and invalidates a changed native
   });
   withEngineFactFrame(() => expect(read().nativeRevision).toBe(3));
 });
+
+it("invalidates in-place edits to history, hidden zones and ordered records at the same StateVersion", () => {
+  const state = mainState();
+  const version = state.stateVersion;
+  let calls = 0;
+  const read = () => readEngineFactInFrame(state, "revision", () => ++calls);
+  withEngineFactFrame(() => {
+    expect(read()).toBe(1);
+    expect(read()).toBe(1);
+    // Simulate a faulty owner ignoring the readonly event contract.
+    const payload = state.eventLog[0]!.publicPayload as Record<string, unknown>;
+    payload.source = "changed-in-place";
+    expect(read()).toBe(2);
+    state.eventLog.reverse();
+    expect(read()).toBe(3);
+    state.corp.rd.reverse();
+    expect(read()).toBe(4);
+    const first = Object.keys(state.cardInstances)[0]!;
+    const instance = state.cardInstances[first]!;
+    delete state.cardInstances[first];
+    state.cardInstances[first] = instance;
+    expect(read()).toBe(5);
+    expect(state.stateVersion).toBe(version);
+  });
+});
+
+it("rejects a producer that mutates a nested source and never stores its result", () => {
+  const state = mainState();
+  withEngineFactFrame(() => {
+    expect(() =>
+      readEngineFactInFrame(state, "mutation", () => {
+        const payload = state.eventLog[0]!.publicPayload as Record<
+          string,
+          unknown
+        >;
+        payload.source = "producer-mutated-history";
+        return "must-not-be-cached";
+      }),
+    ).toThrow("engine_fact_producer_mutated_source_state");
+    expect(readEngineFactInFrame(state, "mutation", () => "fresh")).toBe(
+      "fresh",
+    );
+  });
+});

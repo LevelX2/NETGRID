@@ -13,7 +13,7 @@ import type {
   AddCurrentEncounterIceStrengthEffectImplementation,
 } from "./definition-types";
 import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
-import { CARD_IMPLEMENTATIONS } from "../card-implementations/registry";
+import { INSTALLED_ICE_COUNTER_SEMANTICS } from "./installed-ice-counter-semantics";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 
 /** Counter semantics belong to the declaration, never to live source copies. */
@@ -28,38 +28,9 @@ export function installedIceCounterStrength(
       !isCurrentTemporaryIceEncounter(state, iceId))
   )
     return 0;
-  const byType = new Map<CounterType, number>();
-  const register = (type: CounterType, amount: number) => {
-    const existing = byType.get(type);
-    if (existing !== undefined && existing !== amount)
-      throw Error("ICE_COUNTER_STRENGTH_CONFLICT");
-    byType.set(type, amount);
-  };
-  for (const implementation of CARD_IMPLEMENTATIONS) {
-    const postPass = implementation.runnerUtilityLongtail;
-    if (postPass?.kind === "add_counters_to_fully_broken_passed_ice")
-      register(postPass.counterType, postPass.counterEffect.amountPerCounter);
-    const entry = implementation.iceEncounter;
-    if (entry?.kind === "optional_counter_for_subroutine")
-      register(entry.counterType, entry.counterEffect.amountPerCounter);
-    if (entry?.kind === "optional_strength_with_encounter_end_counter") {
-      const counter = entry.effect.encounterEndCounter;
-      register(counter.counterType, counter.counterEffect.amountPerCounter);
-    }
-    for (const ability of implementation.abilities ?? []) {
-      for (const effect of ability.effects) {
-        if (
-          effect.kind !== "add_current_encounter_ice_strength" ||
-          !effect.encounterEndCounter
-        )
-          continue;
-        const { counterType, counterEffect } = effect.encounterEndCounter;
-        register(counterType, counterEffect.amountPerCounter);
-      }
-    }
-  }
-  return [...byType].reduce(
-    (sum, [type, amount]) => sum + (instance.counters?.[type] ?? 0) * amount,
+  return INSTALLED_ICE_COUNTER_SEMANTICS.reduce(
+    (sum, { counterType, amountPerCounter }) =>
+      sum + (instance.counters?.[counterType] ?? 0) * amountPerCounter,
     0,
   );
 }
@@ -86,40 +57,12 @@ export function applyDeclaredIceCounterMinimum(
   strength: number,
 ): number {
   let result = strength;
-  for (const implementation of CARD_IMPLEMENTATIONS) {
-    const postPass = implementation.runnerUtilityLongtail;
-    if (
-      postPass?.kind === "add_counters_to_fully_broken_passed_ice" &&
-      (counters?.[postPass.counterType] ?? 0) > 0
-    )
-      result = Math.max(result, postPass.counterEffect.minimumStrength);
-    const entry = implementation.iceEncounter;
-    if (
-      entry?.kind === "optional_counter_for_subroutine" &&
-      (counters?.[entry.counterType] ?? 0) > 0
-    )
-      result = Math.max(result, entry.counterEffect.minimumStrength);
-    if (
-      entry?.kind === "optional_strength_with_encounter_end_counter" &&
-      (counters?.[entry.effect.encounterEndCounter.counterType] ?? 0) > 0
-    )
-      result = Math.max(
-        result,
-        entry.effect.encounterEndCounter.counterEffect.minimumStrength,
-      );
-    for (const ability of implementation.abilities ?? []) {
-      for (const effect of ability.effects) {
-        if (
-          effect.kind === "add_current_encounter_ice_strength" &&
-          effect.encounterEndCounter &&
-          (counters?.[effect.encounterEndCounter.counterType] ?? 0) > 0
-        )
-          result = Math.max(
-            result,
-            effect.encounterEndCounter.counterEffect.minimumStrength,
-          );
-      }
-    }
+  for (const {
+    counterType,
+    minimumStrength,
+  } of INSTALLED_ICE_COUNTER_SEMANTICS) {
+    if ((counters?.[counterType] ?? 0) > 0)
+      result = Math.max(result, minimumStrength);
   }
   return result;
 }
