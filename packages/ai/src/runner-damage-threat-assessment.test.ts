@@ -20,6 +20,15 @@ import {
 } from "./runner-damage-threat-assessment";
 
 describe("runnerDamageThreatAssessment", () => {
+  it("recognizes complete damage tokens across action separators and case", () => {
+    const types = ["APPLY_NET", "effect-Core", "damage2", "score", "internet"];
+    const events = types.map((type, i) => ({ ...event(type, i + 1, {}), type }));
+    const result = runnerDamageThreatAssessment(input({
+      handCount: 3, stateVersion: 8, events,
+    }));
+    expect(result.deckBelief.attemptedCorpDamageEvents).toBe(2);
+  });
+
   const retiredDamageCards = () => [
     card({
       definitionId: 558,

@@ -1,31 +1,68 @@
-/** Exact snapshots of Engine data, including ordered keys and mutable history.
- * Strings are retained as values instead of repeatedly escaping the complete
- * event journal. No source object or array is retained as a trusted revision. */
+import type { GameJournalEvent } from "@netgrid/shared";
+
+type ImmutableEventSnapshot = { readonly event: GameJournalEvent };
+const immutableEvents = new WeakMap<object, ImmutableEventSnapshot>();
+
+/** Speculative transitions copy the journal array but share prior events.
+ * Only detached, recursively frozen event data may be compared by identity. */
+export function copyFactFrameHistory(
+  history: GameJournalEvent[],
+): GameJournalEvent[] {
+  const copy = structuredClone(history);
+  for (const event of copy) {
+    freezeEventData(event);
+    immutableEvents.set(event, { event });
+  }
+  return copy;
+}
+
+function freezeEventData(value: unknown): void {
+  if (value === null || typeof value !== "object") {
+    snapshotPrimitive(value);
+    return;
+  }
+  // structuredClone has normalized ordinary records, including cross-realm data.
+  if (
+    !Array.isArray(value) &&
+    Object.prototype.toString.call(value) !== "[object Object]"
+  )
+    throw new Error("engine_fact_snapshot_value_invalid");
+  if (Object.isFrozen(value)) return;
+  Object.freeze(value);
+  for (const child of Object.values(value)) freezeEventData(child);
+}
+
+/** Exact snapshots retain ordered keys and include mutable history. */
 export type EngineFactSnapshot =
   | undefined
   | null
   | boolean
   | number
   | string
+  | ImmutableEventSnapshot
   | {
       arrayLength: number | undefined;
       keys: string[];
       values: EngineFactSnapshot[];
     };
 
+function snapshotPrimitive(value: unknown) {
+  if (
+    value === undefined ||
+    value === null ||
+    typeof value === "boolean" ||
+    typeof value === "number" ||
+    typeof value === "string"
+  )
+    return value;
+  throw new Error("engine_fact_snapshot_value_invalid");
+}
+
 export function captureEngineFactSnapshot(value: unknown): EngineFactSnapshot {
-  if (value === null || typeof value !== "object") {
-    if (
-      value === undefined ||
-      value === null ||
-      typeof value === "boolean" ||
-      typeof value === "number" ||
-      typeof value === "string"
-    )
-      return value;
-    throw new Error("engine_fact_snapshot_value_invalid");
-  }
+  if (value === null || typeof value !== "object") return snapshotPrimitive(value);
   const record = value as Record<string, unknown>;
+  const immutable = immutableEvents.get(record);
+  if (immutable) return immutable;
   const keys = Object.keys(record);
   return {
     arrayLength: Array.isArray(value) ? value.length : undefined,
@@ -40,6 +77,7 @@ export function matchesEngineFactSnapshot(
 ): boolean {
   if (snapshot === null || typeof snapshot !== "object")
     return Object.is(value, snapshot);
+  if ("event" in snapshot) return value === snapshot.event;
   if (value === null || typeof value !== "object") return false;
   if (snapshot.arrayLength === undefined) {
     if (Array.isArray(value)) return false;

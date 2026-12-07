@@ -29,12 +29,7 @@ import {
 } from "../card-implementations/registry";
 import type { CardAgendaDifficultyModifierImplementation } from "./definition-types";
 
-export function icebreakerStrengthModifierFromDeclarativeCounters(
-  state: GameState,
-  breakerId: CardInstanceId,
-): number {
-  const instance = state.cardInstances[breakerId];
-  if (!instance) return 0;
+function compileIcebreakerStrengthCounterModifiers() {
   const modifiersByCounterType = new Map<CounterType, number>();
   for (const implementation of CARD_IMPLEMENTATIONS) {
     for (const capability of [
@@ -54,7 +49,19 @@ export function icebreakerStrengthModifierFromDeclarativeCounters(
       }
     }
   }
-  return [...modifiersByCounterType].reduce(
+  return [...modifiersByCounterType];
+}
+
+const icebreakerStrengthCounterModifiers =
+  compileIcebreakerStrengthCounterModifiers();
+
+export function icebreakerStrengthModifierFromDeclarativeCounters(
+  state: GameState,
+  breakerId: CardInstanceId,
+): number {
+  const instance = state.cardInstances[breakerId];
+  if (!instance) return 0;
+  return icebreakerStrengthCounterModifiers.reduce(
     (sum, [counterType, amountPerCounter]) =>
       sum +
       Math.max(0, Math.floor(instance.counters?.[counterType] ?? 0)) *
