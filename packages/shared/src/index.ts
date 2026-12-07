@@ -31,6 +31,7 @@ export type {
 export type {
   RunnerPostPassDerezQuote,
   RunnerPostPassDerezOutcome,
+  RunnerPostPassDerezPreparationFacts,
 } from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export * from "./rules-format";
@@ -124,6 +125,7 @@ export type {
   ApiAccountStatisticsPeriod,
   ApiAiPacingMode,
   ApiAiTurnPresentationState,
+  ApiChronicleDeltaMessage,
   ApiClientGameMode,
   ApiConnectionQuality,
   ApiCreateMatchResponse,
@@ -160,9 +162,17 @@ export type {
   ApiSeriesResultSummary,
   ApiSeriesStatus,
   ApiServerMessage,
+  ApiServerWireMessage,
   ApiServicePayload,
   ApiSidePayload,
 } from "./api-contracts";
+export {
+  SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  applyMatchChronicleDelta,
+  buildMatchChronicleDelta,
+  matchChronicleCursor,
+  type MatchChronicleCursor,
+} from "./match-chronicle";
 export {
   CORE_DEMO_DECK_IDS,
   DEMO_DECK_IDS,
@@ -3710,7 +3720,9 @@ export type LegalAction = EncounterActionTargets & {
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
-  runnerNormalMaintenanceDrawQuote?: import("./runner-normal-maintenance-draw-quote").RunnerNormalMaintenanceDrawQuote;
+  runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
+  corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
+  runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
@@ -3989,7 +4001,8 @@ export type CorpZoneTransitionProjection = {
 
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
-export type { RunnerNormalMaintenanceDrawQuote } from "./runner-normal-maintenance-draw-quote";
+export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
+export type { RunnerMaintenanceFundingOption } from "./runner-normal-maintenance-preparation-quote";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {

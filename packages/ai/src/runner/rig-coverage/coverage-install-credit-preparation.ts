@@ -7,6 +7,8 @@ import {
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { RunnerCoverageGapSignal } from "../../plans/runner-coverage-contracts";
 import { technicalIdCompare } from "../../runtime/runtime-identifiers";
+import { admittedInstallDiscountPreparation } from "../hand-development/install-discount-development";
+import { persistentFunctionalProfileForCard } from "../hand-development/runner-persistent-install-evaluation";
 
 /** Coverage owns this preparation only for its already selected hand answer.
  * The next install is rematerialized from new LegalActions after setup. */
@@ -52,6 +54,29 @@ export function runnerCoverageInstallCreditPreparation(
   const preparations: NonNullable<
     RunnerCoverageGapSignal["installCreditPreparation"]
   >[] = [];
+  const installedCoverage = new Set(
+    (input.playerView.own.rig ?? [])
+      .filter((c) => !c.maintenance)
+      .flatMap(
+        (c) =>
+          persistentFunctionalProfileForCard(c, c.rulesText ?? "")
+            .breakerCoverage,
+      ),
+  );
+  const usefulDiscountReceivers = new Set(
+    input.playerView.own.gripOrHq
+      .filter(
+        (c) =>
+          c.type === "program" &&
+          persistentFunctionalProfileForCard(
+            c,
+            c.rulesText ?? "",
+          ).breakerCoverage.some(
+            (coverage) => !installedCoverage.has(coverage),
+          ),
+      )
+      .map((c) => c.instanceId),
+  );
   for (const {
     action,
     clicks: setupClicks,
@@ -61,6 +86,32 @@ export function runnerCoverageInstallCreditPreparation(
       (card) => card.instanceId === action.source,
     );
     if (!source || source.definitionId === gap.handAnswerDefinitionId) continue;
+    const discount = admittedInstallDiscountPreparation(
+      input,
+      action,
+      usefulDiscountReceivers,
+    );
+    const discountTarget = discount?.receivers
+      .map((r) =>
+        input.playerView.own.gripOrHq.find((c) => c.instanceId === r.cardId),
+      )
+      .find((c) => c?.definitionId === gap.handAnswerDefinitionId);
+    if (
+      discount &&
+      discountTarget &&
+      action.runnerInstallDiscountQuote?.complete
+    ) {
+      preparations.push({
+        actionId: action.actionId,
+        sourceCardInstanceId: source.instanceId,
+        targetCardInstanceId: discountTarget.instanceId,
+        targetDefinitionId: discountTarget.definitionId!,
+        savedLiquidCredits:
+          discount.savedCredits -
+          action.runnerInstallDiscountQuote.sourceCost.credits,
+        stateVersion: input.playerView.stateVersion,
+      });
+    }
     const pool = visibleRunnerInitialProgramInstallCredits(source);
     if (pool <= 0) continue;
     for (const {

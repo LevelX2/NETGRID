@@ -20,8 +20,8 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
 import {
   currentNormalMaintenanceDrawPreparation,
-  validateRunnerNormalMaintenanceDrawQuote,
-} from "../../actions/runner-normal-maintenance-draw-facts";
+  validateRunnerNormalMaintenancePreparationQuote,
+} from "../../actions/runner-normal-maintenance-preparation-facts";
 import { normalMaintenanceDrawDevelopments } from "./normal-maintenance-draw";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
@@ -79,7 +79,7 @@ it("declines the original hand setup when the complete declared deck has no main
   const install = input.legalActions.find(
     (a) => a.source === source && a.type === "install_card",
   )!;
-  expect(install.runnerNormalMaintenanceDrawQuote).toMatchObject({
+  expect(install.runnerNormalMaintenancePreparationQuote).toMatchObject({
     complete: true,
     options: [],
   });
@@ -234,7 +234,7 @@ it.each([false, true])(
     const action = input.legalActions.find(
       (a) => a.source === f.source && a.type === "install_card",
     )!;
-    const q = validateRunnerNormalMaintenanceDrawQuote(action)!;
+    const q = validateRunnerNormalMaintenancePreparationQuote(action)!;
     expect(q.complete).toBe(true);
     if (!q.complete) throw Error("Missing complete preparation");
     expect(q.options[0]).toMatchObject({
@@ -249,9 +249,9 @@ it.each([false, true])(
     });
     expect(
       JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "runner"))),
-    ).not.toContain("runnerNormalMaintenanceDrawQuote");
+    ).not.toContain("runnerNormalMaintenancePreparationQuote");
     expect(() =>
-      validateRunnerNormalMaintenanceDrawQuote({
+      validateRunnerNormalMaintenancePreparationQuote({
         ...action,
         actionId: "stale",
       }),
@@ -262,7 +262,7 @@ it.each([false, true])(
       ...missingQuote.playerView.legalActions,
     ])
       if (offered.actionId === action.actionId)
-        delete offered.runnerNormalMaintenanceDrawQuote;
+        delete offered.runnerNormalMaintenancePreparationQuote;
     expect(() =>
       evaluateRunnerHandDevelopment({ input: missingQuote }),
     ).toThrow(PlanResolutionFailure);
@@ -275,13 +275,15 @@ it.each([false, true])(
     ).toThrow(PlanResolutionFailure);
     const privateQuote = {
       ...action,
-      runnerNormalMaintenanceDrawQuote: {
+      runnerNormalMaintenancePreparationQuote: {
         ...q,
         privateUnlistedCard: "must-not-cross-dto",
       },
     };
     expect(
-      JSON.stringify(validateRunnerNormalMaintenanceDrawQuote(privateQuote)),
+      JSON.stringify(
+        validateRunnerNormalMaintenancePreparationQuote(privateQuote),
+      ),
     ).not.toContain("must-not-cross-dto");
     expect(
       normalMaintenanceDrawDevelopments({ ...input, legalActions: [] }, []),

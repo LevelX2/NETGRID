@@ -1,5 +1,8 @@
 import { isRemoteServerId } from "@netgrid/shared";
-import { onlyNormalMaintenanceDraw } from "../../actions/runner-normal-maintenance-draw-facts";
+import {
+  onlyNormalMaintenanceDraw,
+  providesNormalMaintenanceFunding,
+} from "../../actions/runner-normal-maintenance-preparation-facts";
 import { sortedUnique } from "../../runtime/collection";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { visibleRunnerThreat } from "../visible-runner-threat";
@@ -340,6 +343,9 @@ export function persistentFunctionalProfileForCard(
         ? economicFunctions.coverage
         : ["economy_engine"]
       : []),
+    ...economicFunctions.coverage.filter((coverage) =>
+      coverage.startsWith("install_discount:"),
+    ),
     ...(corpIceInstallTax ? ["corp_ice_install_tax"] : []),
     ...(actionEconomy ? ["action_economy"] : []),
     ...(accessSupport ? ["access_support"] : []),
@@ -347,6 +353,9 @@ export function persistentFunctionalProfileForCard(
     ...(searchSupport ? ["search_support"] : []),
     ...(onlyNormalMaintenanceDraw(hint?.effects)
       ? ["normal_maintenance_draw"]
+      : []),
+    ...(providesNormalMaintenanceFunding(hint?.effects)
+      ? ["normal_maintenance_funding"]
       : []),
     ...(absoluteNonStackable ? ["absolute_link"] : []),
   ]);

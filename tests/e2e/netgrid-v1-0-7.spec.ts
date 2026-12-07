@@ -253,7 +253,10 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         server.send(frame);
       });
       server.onMessage((frame) => {
-        if (holdUpdate && JSON.parse(String(frame)).type === "state_update") {
+        if (
+          holdUpdate &&
+          ["state_update", "state_update_delta"].includes(JSON.parse(String(frame)).type)
+        ) {
           releaseUpdate = () => client.send(frame);
           return;
         }

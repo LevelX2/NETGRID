@@ -1,4 +1,10 @@
-import type { ApiServerMessage, MatchActionSubmission } from "@netgrid/shared";
+import {
+  applyMatchChronicleDelta,
+  type ApiServerMessage,
+  type ApiServerWireMessage,
+  type ApiSidePayload,
+  type MatchActionSubmission,
+} from "@netgrid/shared";
 import type { SessionInfo } from "../../app/session-recovery";
 import { normalizeWebSocketUrl } from "../../lib/client-api";
 import type { ConnectionState } from "../app-shell/AppShell";
@@ -61,7 +67,14 @@ export function openMatchConnection(
   let joined = false;
   let settled = false;
   let pendingAction: PendingAction | undefined;
-  let latestState: { matchVersion: number; stateVersion: number } | undefined;
+  let latestState: ApiSidePayload | undefined;
+  let resync:
+    | {
+        requestedVersion: number;
+        newestVersion: number;
+        timer: ReturnType<typeof setTimeout>;
+      }
+    | undefined;
   const clearPendingAction = () => {
     if (!pendingAction) return;
     pendingAction = undefined;
@@ -73,7 +86,7 @@ export function openMatchConnection(
       latestState &&
       latestState.matchVersion >
         pendingAction.submission.clientKnownMatchVersion &&
-      latestState.stateVersion >= pendingAction.stateVersionAfter
+      latestState.playerView.stateVersion >= pendingAction.stateVersionAfter
     )
       clearPendingAction();
   };
@@ -88,21 +101,38 @@ export function openMatchConnection(
   };
   const fail = () => {
     joined = false;
+    clearTimeout(resync?.timer);
     clearPendingAction();
     options.setConnection("offline");
     if (!settled && options.reconnecting)
       options.notice("reconnectServerFailed");
     settle();
   };
-  const rejectJoin = (message: ApiServerMessage) => {
+  const rejectConnection = (message: ApiServerMessage) => {
     fail();
     options.onMessage(message);
     disposed = true;
     socket.close();
   };
+  const sendFullStateRequest = () =>
+    socket.send(JSON.stringify({ type: "request_state_update", payload: {} }));
+  const requestFullState = (matchVersion: number) => {
+    options.setConnection("connecting");
+    resync = {
+      requestedVersion: matchVersion,
+      newestVersion: matchVersion,
+      timer: setTimeout(() => {
+        rejectConnection({
+          type: "error",
+          payload: { code: "server_operation_failed" },
+        });
+      }, 10_000),
+    };
+    sendFullStateRequest();
+  };
   joinTimer = setTimeout(() => {
     if (!disposed && !joined)
-      rejectJoin({ type: "error", payload: { code: "not_joined" } });
+      rejectConnection({ type: "error", payload: { code: "not_joined" } });
   }, 10_000);
   socket.onopen = () => {
     if (disposed) return;
@@ -130,15 +160,37 @@ export function openMatchConnection(
   };
   socket.onmessage = (event) => {
     if (disposed) return;
-    const message = JSON.parse(event.data as string) as ApiServerMessage;
+    let message = JSON.parse(event.data as string) as ApiServerWireMessage;
+    if (message.type === "state_update_delta") {
+      if (!matchesSession(message.payload)) return;
+      if (resync) {
+        resync.newestVersion = Math.max(
+          resync.newestVersion,
+          message.payload.matchVersion,
+        );
+        return;
+      }
+      if (
+        latestState &&
+        message.payload.matchVersion <= latestState.matchVersion
+      )
+        return;
+      const payload =
+        latestState && applyMatchChronicleDelta(latestState, message);
+      if (!payload) {
+        requestFullState(message.payload.matchVersion);
+        return;
+      }
+      message = { type: "state_update", payload };
+    }
     if (message.type === "match_joined") {
       if (!message.payload || !matchesSession(message.payload)) {
-        rejectJoin({ type: "error", payload: { code: "wrong_session" } });
+        rejectConnection({ type: "error", payload: { code: "wrong_session" } });
         return;
       }
       if (!joined) {
         joined = true;
-        options.setConnection("online");
+        if (!resync) options.setConnection("online");
         if (!settled && options.reconnecting)
           options.notice("reconnectCompleted");
         settle();
@@ -146,15 +198,31 @@ export function openMatchConnection(
       return;
     }
     if (message.type === "error" && !joined) {
-      rejectJoin(message);
+      rejectConnection(message);
       return;
     }
-    if (message.type === "state_update" && matchesSession(message.payload)) {
-      const { matchVersion, playerView } = message.payload;
-      if (!latestState || matchVersion >= latestState.matchVersion) {
-        latestState = { matchVersion, stateVersion: playerView.stateVersion };
-        releaseAcceptedAction();
+    if (message.type === "state_update" || message.type === "lobby_update") {
+      if (!matchesSession(message.payload)) return;
+      if (resync && message.payload.matchVersion < resync.newestVersion) {
+        if (resync.requestedVersion < resync.newestVersion) {
+          resync.requestedVersion = resync.newestVersion;
+          sendFullStateRequest();
+        }
+        return;
       }
+      if (
+        latestState &&
+        message.payload.matchVersion < latestState.matchVersion
+      )
+        return;
+      latestState =
+        message.type === "state_update" ? message.payload : undefined;
+      if (resync) {
+        clearTimeout(resync.timer);
+        resync = undefined;
+        if (joined) options.setConnection("online");
+      }
+      if (message.type === "state_update") releaseAcceptedAction();
     }
     if (
       message.type === "action_receipt" &&
@@ -180,7 +248,7 @@ export function openMatchConnection(
     options.onMessage(message);
   };
   const isJoined = () =>
-    !disposed && joined && socket.readyState === socket.OPEN;
+    !disposed && joined && !resync && socket.readyState === socket.OPEN;
   const send = (type: string, payload: unknown) => {
     if (!isJoined()) {
       options.notice("serverOffline");
@@ -197,7 +265,8 @@ export function openMatchConnection(
         pendingAction ||
         !matchesSession(submission) ||
         latestState?.matchVersion !== submission.clientKnownMatchVersion ||
-        latestState.stateVersion !== submission.clientKnownStateVersion ||
+        latestState.playerView.stateVersion !==
+          submission.clientKnownStateVersion ||
         !send("submit_action", submission)
       )
         return false;
@@ -209,6 +278,7 @@ export function openMatchConnection(
       if (disposed) return;
       disposed = true;
       joined = false;
+      clearTimeout(resync?.timer);
       clearPendingAction();
       options.setConnection("offline");
       settle();
@@ -218,6 +288,7 @@ export function openMatchConnection(
       disposed = true;
       joined = false;
       clearPendingAction();
+      clearTimeout(resync?.timer);
       clearTimeout(joinTimer);
       socket.close();
     },
