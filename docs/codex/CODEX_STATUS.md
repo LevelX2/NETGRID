@@ -1105,8 +1105,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Installations- und Gebotsfälle bestehen danach. Der Gesamt-Shardlauf wurde
   nach diesem begrenzten Leserfix nicht wiederholt; der gesamte KI-Stand
   wird ausdrücklich nicht als grün ausgewiesen.
-  Die vorige Korrekturrunde 648/726 ist unter `1b1f4e644` nach Main übernommen.
-  Diese neue Runde bleibt im eigenen Worktree bis zur gesonderten Main-Freigabe.
+  Die Korrekturrunde 648/726 ist unter `1b1f4e644`, die freigegebene Runde
+  651/733/1216/677/692 unter `272524ce8` nach Main übernommen.
   Der unveränderte Eingangsstand wählt bei Match 8b16 D47 und D50 ebenfalls
   `rs.rd` statt der vorhandenen Installations-/Finanzierungserwartungen.
   Diese beiden unabhängig nachgeprüften Baselinefälle gehören nicht zu den
