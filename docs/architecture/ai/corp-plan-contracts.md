@@ -1113,6 +1113,17 @@ veraltete Pakete behaupten keinen Schutz und unterdrücken den Draw nicht.
 `corp-economy/conditional-defense-draw.native.test.ts` prüft den nativen
 Dr.-Keen-Fall, einen finanzierbaren Runner-Bruch und beide Bindungsfehler.
 
+Die Reserve für ein inneres ICE im laufenden Run konsumiert ebenfalls das
+vollständige Post-Rez-Paket. Die Engine darf eine feste, lifecycle- und
+modifierfreie innere Schicht ausdrücklich unter
+`unrezzedOuterContinuation` quotieren, solange die bezeichneten äußeren ICE
+ungerezzt bleiben. Run-ID, physische Zwischenpositionen und StateVersion
+werden beim Reserveverbrauch erneut gebunden. Diese marginale Fortsetzung
+ist keine gemeinsame Rez-Zusage; der Funded-Protection-Dienst für gleichzeitige
+Rez-Teilmengen übernimmt sie nicht. Die native Fortsetzungsregression prüft
+Ablehnen des äußeren Rez, Bewegung, tatsächlichen inneren Rez und Begegnung
+gegen die vorausgehende Quote sowie Run- und Outer-Drift durch das KI-DTO.
+
 Die Schutzprojektion berücksichtigt öffentliche Shell-Vorbereitungen einschließlich
 Engine-geprüfter freier Host-Kapazität und Stärkeänderung. Für die kommende
 Runner-Phase liefert die Engine `runnerNextTurnCreditClicks`: Basisklicks abzüglich

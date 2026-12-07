@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { boundInstalledPostRezIce } from "../../actions/installed-post-rez-ice";
 import { buildCorpIceDensityProfile } from "../../runtime/corp-economy/corp-ice-density";
 import {
   assessCorpScoreProtection,
@@ -29,8 +30,14 @@ export function corpStartDrawDefenseSearchServerId(
   if (!density.remainingIceCount) return undefined;
 
   // Give the installed path every current ICE, irrespective of rez affordability.
+  const projectedIce = server.ice.map((ice) =>
+    boundInstalledPostRezIce(ice, server, input.playerView),
+  );
+  if (projectedIce.some((ice) => ice === undefined)) return undefined;
   const strongestInstalledPath = assessCorpScoreProtection({
-    serverIce: server.ice.map((ice) => ({ ...ice, rezzed: true })),
+    serverIce: projectedIce.filter(
+      (ice): ice is NonNullable<typeof ice> => ice !== undefined,
+    ),
     runnerRig: opponent.rig,
     runnerCredits: opponent.credits,
     maximumRunnerAccessSuccessProbability: fullAccessProbability,
