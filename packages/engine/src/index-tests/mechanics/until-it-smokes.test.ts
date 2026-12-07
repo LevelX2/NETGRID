@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GameState } from "@netgrid/shared";
+import { RUNNER_RUN_START_EXPOSURE_SOURCE, type GameState } from "@netgrid/shared";
 import {
   applyAction,
   getLegalActions,
@@ -52,9 +52,7 @@ describe("Until It Smokes: overload during the bound central run", () => {
       expect(state.runner.credits).toBe(19);
       expect(state.runner.clicks).toBe(before.runner.clicks - 1);
       expect(state.run?.accessCount).toBe(1);
-      expect(state.pendingChoice?.source).toContain(
-        "runner_run_start.expose_ice:",
-      );
+      expect(state.pendingChoice?.source).toBe(RUNNER_RUN_START_EXPOSURE_SOURCE);
       for (const side of ["runner", "corp"] as const) {
         const view = JSON.stringify(getPlayerView(state, side));
         const events = JSON.stringify(

@@ -1513,7 +1513,12 @@ export type AdvancementDistributionParameters = {
   sameServerAsSource?: true;
 };
 
+export { RUNNER_RUN_START_EXPOSURE_SOURCE } from "./runner-run-start-exposure";
+export type { RunnerRunStartExposureChoice } from "./runner-run-start-exposure";
+
 export type ChoiceRequest = {
+  source: string;
+  runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
   /** Exact actor receipt for the temporary Runner purge-preservation window. */
   virusPurgePreservation?: {
     originActionId: string;
@@ -1548,12 +1553,10 @@ export type ChoiceRequest = {
   };
   choiceId: string;
   side: Side;
-  source: string;
   sourceCardInstanceId?: CardInstanceId;
   sourceCardDefinitionId?: CardDefinitionId;
   continuation?: ChoiceContinuation;
   prompt: string;
-  runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
   presentationKey?: ChoicePresentationKey;
   kind: ChoiceKind;
   options: ChoiceOption[];
