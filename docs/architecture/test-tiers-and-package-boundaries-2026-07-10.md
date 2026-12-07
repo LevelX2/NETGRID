@@ -291,6 +291,14 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Zusatzaktionen bleiben Bruttoverbrauch, Erzeugung und verbleibender
   Verbrauch ursprünglicher Aktionen getrennt. Ungültige Kosten werden erst
   nach einer erfolgreichen Prüfung derselben aktuellen Engine-Quote mutiert.
+- Behalteprüfungen kontrollieren die fachlich entscheidende Karte in der
+  tatsächlichen Resthand und im Abwurf, statt eine vollständige historische
+  Abwurfgruppe festzuschreiben. Kreditgrenzen entstehen im Engine-Zustand
+  vor der neuen Input-Komposition; alle Varianten führen die Choice nativ
+  aus. Wird der Behaltewert mit einem späteren Score begründet, prüft ein
+  positiver Begleitfall den echten Seitenwechsel, Pflichtdraw und die frisch
+  geplante Wertung. Der Draw darf dabei kein neues Scoring-Werkzeug einführen,
+  das den Nutzen der zuvor behaltenen Kombination verdeckt.
 - Ein Nachweis für eine vollständig gebundene Run-Fortsetzung lässt die KI
   den Run selbst beginnen und trägt den residenten Parent samt Risikovertrag
   durch die Folgeschritte. Ein manuell begonnenes Fenster ohne diesen Parent
