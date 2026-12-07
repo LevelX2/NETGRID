@@ -1444,18 +1444,19 @@ Hauptcheckout. Die laufende Weboberfläche liefert wieder HTTP 200 ohne
 fehlenden Manifest-Import. Die aktuelle Web-Typprüfung besteht einschließlich
 des normalen Entwicklungs-Chronikpfads.
 
-Die thematische Kartenprüfung bestätigt außerdem einen unabhängigen
-Altfehler: `repair-reactive-group/ai.native.test.ts` wählt im Pit-Crew-Fall
-eine andere Reparaturquelle als erwartet. Der Einzeltest scheitert identisch
-im Hauptcheckout ohne die Tessa-/Auszahlungsänderungen. Die neuen
-Kartenregressionen sowie die Typprüfungen von Shared, Engine, KI und Web bestehen.
+Auf `76d891699` sind von 196 versionierten Testdateien unter
+`tests/maintenance-window/` elf über statische Importe der regulären
+Pakettests oder der Root-Tests unter `tests/specs/` erreichbar. Der oben
+genannte Corrosion-Fall gehört zu den übrigen 185 und scheitert im gezielten
+Lauf weiterhin an der erwarteten Installation. Der Pit-Crew-Fall in
+`repair-reactive-group/ai.native.test.ts` und die drei regulären Fälle in
+`packages/ai/src/corp/defense/start-run-redirect-install.test.ts` bestehen.
 
-Weitere offene Testpflege betrifft die drei Fälle in
-`packages/ai/src/corp/defense/start-run-redirect-install.test.ts` scheitern
-auch am unveränderten Eingangsstand mit derselben Diagnose: Ihr Testaufbau
-ändert `turnSerial`, ohne den zugehörigen `corpDevelopment`-Datensatz
-nachzuführen. Die neuen Rez-Vorbereitungs- und Zustandskostenregressionen
-sind davon unabhängig und bestehen.
+Der lokale Root-Dateifilter für `tests/specs` fand am 7. Dezember fünf
+Originaldateien und 40 Dateien aus Studiojob-Kopien. Mit auf
+`tests/specs/` begrenztem Suchverzeichnis erschienen die fünf Originale.
+Den Prüfumfang und die Befehle führt der [Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
+
 Die aktuellen Nachbild-/Ressourcen-Trash-Fälle, der Wiedereinbau in
 `tests/maintenance-window/corp-functions/asset.native.test.ts` sowie die nativen ICE-Grenzen
 in `corp-functions/ice.native.test.ts` und die Defense-Aufbauten in

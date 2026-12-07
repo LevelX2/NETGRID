@@ -1,6 +1,6 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-07-10
+Stand: 2026-12-07
 
 ## Verbindliche Teststufen
 
@@ -35,6 +35,24 @@ einzelner Testfälle ist dafür ungeeignet: Reguläre Testmodule können ihre
 nativen Fälle aus gemeinsamen Modulen importieren. Die Regression prüft
 Dateierkennung und tatsächliche Ausführung eines solchen Importtests;
 Produktionskopien unter `data/local/` bleiben ausgeschlossen.
+
+Der reguläre Workspace-Test startet die Pakettests und danach die Root-Fälle
+unter `tests/specs/`. Der Discovery-Check durchsucht dafür die einzelnen
+Workspace-Pakete unter `apps/` und `packages/`. Eine Testdatei unter
+`tests/maintenance-window/` läuft im Paket mit, wenn ein dort entdecktes
+Testmodul sie importiert. Ein Beispiel ist der
+[Einstieg für zehn KI-Kartentests](../../packages/ai/src/runtime/maintenance-window-studio-cards.native.test.ts).
+Ein erfolgreicher Discovery-Check lässt die Abdeckung der übrigen Root-Dateien
+offen. Bei der Zuordnung zählen die tatsächlich registrierten Dateien und
+Fälle. Gemeinsam genutzte Fixtures können am bisherigen Ort bleiben.
+
+Die [Root-Konfiguration](../../vitest.config.ts) durchsucht den Arbeitsbaum.
+Ein Pfadfilter wie `tests/specs` trifft lokal auch gleichnamige Pfade in
+erhaltenen Arbeitskopien unter `studio/data/jobs/`. Welche Dateien der
+reguläre Aufruf auswählt, zeigt
+`corepack pnpm exec vitest list tests/specs --filesOnly --json`.
+Bei einer gezielten Gegenprobe beschränkt `--dir tests/specs` beziehungsweise
+`--dir tests/maintenance-window` die Suche auf die Originaldateien.
 
 Chroniktests berücksichtigen die tatsächliche Creditdarstellung: Münzsymbole
 tragen Betrag und Einheit als zugänglichen Namen. Für semantische
@@ -353,32 +371,31 @@ eine unabhängige Baseline-Abweichung vorliegt.
 
 ## Abhängigkeitsrichtung
 
-`corepack pnpm check:package-boundaries` prüft die produktiven TypeScript- und
-JavaScript-Dateien fail-closed gegen folgende Schichten:
+Der [Paketgrenzencheck](../../scripts/check-package-boundaries.mjs) legt fest,
+welche anderen NETGRID-Pakete eine Schicht direkt importieren darf.
 
-```text
-shared
-  ↑
-catalog    engine
-  ↑          ↑
-decks ───────┘
-  ↑
-ai
-```
+| Paket | Erlaubte direkte NETGRID-Abhängigkeiten |
+| --- | --- |
+| `shared`, `runtime-data` | keine |
+| `cards` | `shared` |
+| `catalog` | `cards` (Katalogdaten über `cards/server`), `runtime-data`, `shared` |
+| `card-images` | `catalog` |
+| `decks` | `catalog`, `shared` |
+| `engine` | `cards/engine`, `shared` |
+| `ai` | `cards/planning`, `catalog`, `decks`, `engine`, `runtime-data`, `shared` |
 
-- `shared` importiert kein anderes NETGRID-Paket.
-- `catalog` importiert nur `shared`.
-- `decks` importiert nur `catalog` und `shared`.
-- `engine` importiert nur `shared`.
-- `ai` importiert nur `catalog`, `decks`, `engine` und `shared`.
-- Normale Webclient-Module importieren weder `engine` noch `ai` direkt.
-  Server-Routen und das ausdrücklich isolierte Tutorial bleiben ausgenommen.
+Normale Webclient-Module erhalten Spielinformationen über die Sicht der
+jeweiligen Seite. Der Guard sperrt direkte Engine-, KI- und Katalogimporte
+und erlaubt für Kartenspezifikationen den Einstieg `@netgrid/cards/public`.
+Nur die beiden im Guard benannten Tutorialmodule dürfen die Engine im
+Webclient direkt laden. Für Web-API-Routen gelten eigene Regeln, darunter
+`@netgrid/ai/catalog` für KI-Hinweise in den Kartenrouten.
 
-Der Check untersucht nur versionierte Produktionsdateien. Tests dürfen für
-Vertrags- und Integrationsprüfungen breiter importieren. Neue Pakete müssen
-vor ihrer Aufnahme eine explizite Richtung in diesem Dokument und im Gate
-erhalten; unbekannte NETGRID-Imports innerhalb einer geregelten Schicht
-schlagen fehl.
+Der Check durchsucht Quelldateien unter `packages/`, `apps/server/src/` und
+`apps/web/` und prüft die Paketmanifeste auf Abhängigkeitszyklen. Dateien mit
+der Endung `.test.*` oder `.spec.*` sind von der Importprüfung ausgenommen.
+Neue Pakete erhalten vor ihrer Aufnahme eine explizite Abhängigkeitsrichtung
+im Vertrag und im Gate.
 
 `corepack pnpm check:package-boundaries:selftest` belegt mit positiven und
 negativen Beispielen, dass erlaubte Imports passieren und verbotene Shared-
