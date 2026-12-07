@@ -857,13 +857,20 @@ export function runnerUnboundCentralDirectRunDispositionEvidence(
   const candidate = candidates.find(
     (entry) =>
       entry.actionId === evaluation.actionId &&
-      entry.semanticActionType === "run.start" &&
+      (entry.semanticActionType === "run.start" ||
+        entry.semanticActionType === "run.make_run") &&
       entry.runProjectionSummary?.serverId === evaluation.targetServerId,
   );
+  const startsDirectRun =
+    (legalAction?.type === "start_run" &&
+      candidate?.semanticActionType === "run.start") ||
+    (legalAction?.type === "activated_card_ability" &&
+      candidate?.semanticActionType === "run.make_run" &&
+      evaluation.runActionProjection.structure === "direct_start_run");
   if (
     !candidate ||
-    legalAction?.type !== "start_run" ||
-    legalAction.payload?.serverId !== evaluation.targetServerId ||
+    !startsDirectRun ||
+    legalAction?.payload?.serverId !== evaluation.targetServerId ||
     evaluation.accessServerId !== evaluation.targetServerId
   ) {
     return undefined;

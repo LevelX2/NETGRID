@@ -134,6 +134,17 @@ Geschwisterroute hebt ihn nicht auf. Die native Paarung-1010-Regression prüft
 eine Mehrzugriffs-Aktivierung neben einem Credit-plus-Run, die erhaltene
 finanzierte Route und die eindeutige Dispositionszuständigkeit.
 
+Entsteht für eine Zentralroute kein Drucksignal, prüft derselbe Owner den
+aktuellen gequoteten Run trotzdem auf Nichtproduktivität. Das gilt für
+Basisruns und aktivierte Kartenfähigkeiten mit kanonischem
+`direct_start_run` gleichermaßen. Eine durch ihre eigene Vorabreserve
+abgelehnte Kartenrun-Variante bleibt damit ausdrücklich beim Zentralowner;
+eine finanzierte Geschwisterroute wird dadurch nicht ausgeschlossen. Action,
+projiziertes Ziel und tatsächliches Zugriffsziel müssen exakt übereinstimmen.
+Die native Regression in `unbound-card-run-disposition.native.test.ts` prüft
+den unbekannten ICE-Pfad im letzten Klick, die volle KI-Auswahl mit legalen
+Konkurrenzaktionen und die anschließende Engine-Anwendung.
+
 Die Zugriffskadenz bindet Karten- und Choice-Runs über den öffentlichen
 `ResolvedGameEffect.start_run`, normale Runaktionen über ihren primären
 `start_run`-Vertrag. Bei einer Umleitung zählt das tatsächliche Zugriffsziel,
