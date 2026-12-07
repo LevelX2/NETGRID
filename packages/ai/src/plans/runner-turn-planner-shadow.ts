@@ -115,6 +115,7 @@ export function buildRunnerTurnPlannerShadow(
 
 export function prepareRunnerTurnPlanner(params: {
   input: AiDecisionInput;
+  actionSet?: PlanningActionSet;
   context: PlanSchedulerContext;
   registry: SidePlanRegistry;
   runtimeResult: Extract<PlanSchedulerResult, { lane: "plan" }>;
@@ -132,7 +133,10 @@ export function prepareRunnerTurnPlanner(params: {
     return undefined;
   }
 
-  const actionSet = new PlanningActionSet(input.legalActions);
+  const actionSet = PlanningActionSet.forActions(
+    input.legalActions,
+    params.actionSet,
+  );
   const enumeration = enumerateCurrentPlanSchedulerRoutes({
     context: params.context,
     registry: params.registry,

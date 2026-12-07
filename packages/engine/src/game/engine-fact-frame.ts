@@ -36,23 +36,37 @@ export function invalidateEngineFactFrame(): void {
 
 /** Exact state equality, including hidden zones and history, prevents reuse
  * between different hypothetical outcomes at the same StateVersion. Results
- * are isolated from callers, including the first reader. */
+ * are isolated from callers, including the first reader. A pure selector
+ * lets a reader copy just the part of the stored fact it needs. */
 export function readEngineFactInFrame<T>(
   state: GameState,
   key: string,
   produce: () => T,
-): T {
-  if (!activeFrame) return produce();
+): T;
+export function readEngineFactInFrame<T, R>(
+  state: GameState,
+  key: string,
+  produce: () => T,
+  select: (value: T) => R,
+): R;
+export function readEngineFactInFrame<T, R>(
+  state: GameState,
+  key: string,
+  produce: () => T,
+  select: (value: T) => T | R = (value) => value,
+): T | R {
+  if (!activeFrame) return select(produce());
   let entry = activeFrame.get(state);
   if (!entry || !matchesEngineFactSnapshot(state, entry.snapshot)) {
     entry = { snapshot: captureEngineFactSnapshot(state), values: new Map() };
     activeFrame.set(state, entry);
   }
   const snapshot = entry.snapshot;
-  if (entry.values.has(key)) return structuredClone(entry.values.get(key) as T);
+  if (entry.values.has(key))
+    return structuredClone(select(entry.values.get(key) as T));
   const value = produce();
   if (!matchesEngineFactSnapshot(state, snapshot))
     throw new Error("engine_fact_producer_mutated_source_state");
   entry.values.set(key, structuredClone(value));
-  return value;
+  return select(value);
 }

@@ -174,6 +174,24 @@ export function configureLegalActionGenerationHost(
 }
 
 export function getLegalActions(state: GameState, side: Side): LegalAction[] {
+  return readLegalActions(state, side, (offers) => offers);
+}
+
+export function findCurrentLegalAction(
+  state: GameState,
+  side: Side,
+  actionId: LegalAction["actionId"],
+): LegalAction | undefined {
+  return readLegalActions(state, side, (offers) =>
+    offers.find((offer) => offer.actionId === actionId),
+  );
+}
+
+function readLegalActions<T>(
+  state: GameState,
+  side: Side,
+  select: (offers: LegalAction[]) => T,
+): T {
   if (!defaultHostFactory)
     throw new Error("LegalAction-Host ist nicht initialisiert.");
   const hostFactory = defaultHostFactory;
@@ -181,6 +199,7 @@ export function getLegalActions(state: GameState, side: Side): LegalAction[] {
     state,
     JSON.stringify(["legal", typeof side, side]),
     () => buildLegalActions(hostFactory(state), side),
+    select,
   );
 }
 
