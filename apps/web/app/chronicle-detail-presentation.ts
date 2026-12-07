@@ -2677,6 +2677,50 @@ export function chronicleEventDetail(
       detail("agendaStealDelayedDescription"),
       "agenda",
     );
+  const tracePaymentVisible =
+    b("traceBidsRevealed") !== false ||
+    s("traceRulesProfile") === "modern_open";
+  if (tracePaymentVisible && b("traceLinkPaymentChoiceOpened") === true)
+    return say(
+      "traceLinkPaymentOpened",
+      {
+        source:
+          name(d("traceLinkPaymentSourceDefinitionId")) ?? t("card.unknown"),
+      },
+      undefined,
+      "danger",
+    );
+  if (
+    tracePaymentVisible &&
+    s("traceStep") === "runner_bid_payment" &&
+    !s("traceLinkCreditPayments")
+  )
+    return say(
+      "traceLinkPaymentAllocated",
+      {
+        source:
+          name(d("traceLinkPaymentSourceDefinitionId")) ?? t("card.unknown"),
+        amount: known(n("traceLinkPaymentAmount")),
+      },
+      undefined,
+      "danger",
+    );
+  if (
+    s("traceStep") === "post_bid_link" &&
+    n("postBidTraceLinkDelta") !== undefined &&
+    b("traceSuccessful") === undefined
+  )
+    return say(
+      "tracePostBidLinkPaid",
+      {
+        source:
+          name(d("postBidTraceLinkSourceDefinitionId")) ?? t("card.unknown"),
+        amount: n("postBidTraceLinkDelta")!,
+        paid: known(n("postBidTraceLinkCostPaid")),
+      },
+      undefined,
+      "danger",
+    );
   if (action === "resolve_choice" && s("traceStep") === "base_link")
     return say(
       b("baseLinkUsed") === true ? "baseLinkUsed" : "baseLinkDeclined",
@@ -3316,8 +3360,9 @@ export function chronicleEventSupplement(
       (effect.kind === "take_hosted_credits" &&
         n("hostedCreditsTaken") !== undefined) ||
       (effect.kind === "add_hosted_credits" &&
+        n("hostedCreditsAdded") !== undefined &&
         action !== "install_card" &&
-        n("hostedCreditsAdded") !== undefined)
+        s("drawInstallStatus") !== "installed")
     )
       continue;
     const sourceCardResult =
@@ -4003,6 +4048,17 @@ export function chronicleEffectDetail(
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
   if (effect.kind === "bad_publicity")
     return say("badPublicityGained", {}, "danger");
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "start_of_turn" &&
+    (effect.counterType === "bit" || effect.counterType === "recurring_credit")
+  ) {
+    const added = n("addedCounterAmount");
+    const total = n("remainingCounters");
+    if (added === undefined || total === undefined)
+      throw Error("chronicle_recurring_credit_result_missing");
+    return say("hostedRefilled", { amount: added, total }, "economy");
+  }
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
     if (effect.counterMutation)
       return say("counterMutationResult", {

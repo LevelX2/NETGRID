@@ -6122,6 +6122,13 @@ export function choiceOptionPresentationLabel(
           amount: numericValue,
         });
       break;
+    case "trace_link_payment":
+      if (Number.isSafeInteger(numericValue))
+        return actionPresentationText(locale, "choicePayCredits", {
+          amount: numericValue,
+          credits: creditLabel(numericValue),
+        });
+      break;
     case "trace_post_bid_link": {
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceDoNotUsePostBidLink");
@@ -6835,6 +6842,16 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptTraceStartReaction");
     case "trace_corp_payment":
       return actionPresentationText(locale, "choicePromptTraceCorpPayment");
+    case "trace_link_payment": {
+      const card = publicCardTitle(
+        choice.sourceCardDefinitionId,
+        cardPresentationsById,
+      );
+      if (!card) throw Error("trace_link_payment_source_missing");
+      return actionPresentationText(locale, "choicePromptTraceLinkPayment", {
+        card,
+      });
+    }
     case "trace_post_bid_link":
       return actionPresentationText(locale, "choicePromptTracePostBidLink");
     case "trace_success_cancel":

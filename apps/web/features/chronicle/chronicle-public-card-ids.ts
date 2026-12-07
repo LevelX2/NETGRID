@@ -1,11 +1,18 @@
-import { isCardDefinitionId, type CardDefinitionId, type PublicGameEvent } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  type CardDefinitionId,
+  type PublicGameEvent,
+} from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../../app/card-definition-id";
+import { traceLinkPaymentSources } from "../../app/trace-link-payment-chronicle";
 
 export function publicChronicleCardDefinitionIds(
   event: PublicGameEvent,
 ): CardDefinitionId[] {
   const ids = new Set<CardDefinitionId>();
   collectPublicCardDefinitionIds(event.publicPayload, ids);
+  for (const source of traceLinkPaymentSources(event.publicPayload))
+    ids.add(source.sourceDefinitionId);
   return Array.from(ids);
 }
 

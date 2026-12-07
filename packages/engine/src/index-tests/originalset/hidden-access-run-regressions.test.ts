@@ -2177,6 +2177,10 @@ describe("Originalset Spotcheck 2026-05-15 Virus/Link/Archives Nachtest", () => 
         ?.label,
     ).toBe("3 Gesamtbid");
     state = applyChoice(state, "runner", "bid_3");
+    expect(state.pendingChoice?.source).toBe(
+      `trace_runner_bid_payment:${state.trace!.traceId}:${pkId}`,
+    );
+    state = applyChoice(state, "runner", "bid_3");
     expect(pkId && cardCounterAmount(state, pkId, "bit")).toBe(0);
     expect(state.runner.credits).toBe(0);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({

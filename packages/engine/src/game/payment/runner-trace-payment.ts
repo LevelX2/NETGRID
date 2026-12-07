@@ -40,6 +40,12 @@ export type RunnerTracePaymentQuote = {
 };
 
 export type RunnerTracePaymentReceipt = {
+  sourcePayments: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    remaining: number;
+  }>;
   traceLinkCreditsSpent: number;
   bonusTraceLinkCreditsSpent: number;
   runnerCreditsSpent: number;
@@ -243,8 +249,15 @@ export function quotePostBidLinkPayment(
   deps: RunnerTracePaymentDependencies,
   state: GameState,
   amount: number,
+  traceLinkSelections?: RunnerTraceLinkCreditSelection[],
 ): RunnerTracePaymentQuote {
-  return quoteRunnerTracePayment(deps, state, "post_bid_link", amount);
+  return quoteRunnerTracePayment(
+    deps,
+    state,
+    "post_bid_link",
+    amount,
+    traceLinkSelections,
+  );
 }
 
 function selectedTraceLinkBreakdowns(
@@ -411,7 +424,21 @@ export function assertPostBidLinkPaymentQuoteValid(
     );
   if (!isValidPaymentAmount(quote.amount))
     throw new Error("Die Post-Bid-Link-Kosten sind ungueltig.");
-  const current = quotePostBidLinkPayment(deps, state, quote.amount);
+  const current = quotePostBidLinkPayment(
+    deps,
+    state,
+    quote.amount,
+    quote.breakdown
+      .filter((entry) => entry.kind === "runner_trace_link_credit")
+      .map((entry) => {
+        if (!entry.sourceCardInstanceId)
+          throw new Error("Trace-Link-Zahlungsquelle fehlt.");
+        return {
+          sourceCardInstanceId: entry.sourceCardInstanceId,
+          amount: entry.amount,
+        };
+      }),
+  );
   if (!current.canPay)
     throw new Error("Der Runner kann den Link-Bid nicht bezahlen.");
   if (!runnerQuoteMatchesCurrent(quote, current))
@@ -436,6 +463,7 @@ function payRunnerTracePaymentQuote(
   state: GameState,
   quote: RunnerTracePaymentQuote,
 ): RunnerTracePaymentReceipt {
+  const sources = deps.runnerTraceLinkCreditSources(state);
   deps.recordRunActionSpendingCapSpend(state, quote.amount);
   deps.recordRunnerRunCreditSpend(state, quote.amount);
   for (const entry of quote.breakdown) {
@@ -450,6 +478,15 @@ function payRunnerTracePaymentQuote(
   }
   deps.spendRunnerCredits(state, quote.normalCreditsToPay);
   return {
+    sourcePayments: sources.map((source) => ({
+      sourceCardInstanceId: source.sourceCardInstanceId,
+      sourceDefinitionId: source.sourceDefinitionId,
+      amount:
+        quote.breakdown.find(
+          (entry) => entry.sourceCardInstanceId === source.sourceCardInstanceId,
+        )?.amount ?? 0,
+      remaining: deps.hostedPaymentCredits(state, source.sourceCardInstanceId),
+    })),
     traceLinkCreditsSpent: quote.traceLinkCreditsToPay,
     bonusTraceLinkCreditsSpent: quote.bonusTraceLinkCreditsToPay,
     runnerCreditsSpent: quote.normalCreditsToPay,
@@ -484,7 +521,7 @@ export function payPostBidLinkPaymentQuote(
 export function runnerTracePaymentPublicPayload(
   receipt: RunnerTracePaymentReceipt,
 ): NonNullable<LegalAction["payload"]> {
-  return receipt.traceLinkCreditsSpent > 0
+  return receipt.sourcePayments.length > 0
     ? {
         traceLinkCreditsSpent: receipt.traceLinkCreditsSpent,
         ...(receipt.bonusTraceLinkCreditsSpent > 0
@@ -493,6 +530,7 @@ export function runnerTracePaymentPublicPayload(
         runnerCreditsSpent: receipt.runnerCreditsSpent,
         traceLinkCreditSourceDefinitionIds:
           receipt.sourceDefinitionIds.join(","),
+        traceLinkCreditPayments: JSON.stringify(receipt.sourcePayments),
       }
     : {};
 }
@@ -500,12 +538,5 @@ export function runnerTracePaymentPublicPayload(
 export function postBidLinkPaymentPublicPayload(
   receipt: RunnerTracePaymentReceipt,
 ): NonNullable<LegalAction["payload"]> {
-  return receipt.traceLinkCreditsSpent > 0
-    ? {
-        traceLinkCreditsSpent: receipt.traceLinkCreditsSpent,
-        runnerCreditsSpent: receipt.runnerCreditsSpent,
-        traceLinkCreditSourceDefinitionIds:
-          receipt.sourceDefinitionIds.join(","),
-      }
-    : {};
+  return runnerTracePaymentPublicPayload(receipt);
 }

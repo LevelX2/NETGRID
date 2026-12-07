@@ -1,4 +1,5 @@
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
+import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
 import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
@@ -1189,6 +1190,12 @@ function formatSemanticChronicleEvent(
     delete result.cardText;
     result.cardDetailLines = [];
   }
+  const tracePayment = traceLinkPaymentChronicle(
+    payload,
+    context.cardPresentationsById,
+    translate,
+  );
+  if (tracePayment) result.title = `${result.title} ${tracePayment}`;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -6918,6 +6925,10 @@ export function shouldSuppressChronicleEventItem(
     payload.optionalTraceOffered === true ||
     payload.optionalTraceDecision === "trace" ||
     payload.optionalTraceDecision === "decline" ||
+    (isCardDefinitionId(payload.traceLinkPaymentSourceDefinitionId) &&
+      (payload.traceLinkPaymentChoiceOpened === true ||
+        typeof payload.traceLinkPaymentAmount === "number")) ||
+    typeof payload.traceLinkCreditPayments === "string" ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
