@@ -62,6 +62,7 @@ import { assessHostedBreakerDevelopment } from "./hosted-breaker-development";
 import { applyMaintenanceFundingEvaluations } from "./maintenance-funding-development";
 import { applyInstallDiscountEvaluations } from "./install-discount-development";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
+import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
 
 export {
   RUNNER_HAND_DEVELOPMENT_EVALUATION_SCHEMA_VERSION,
@@ -524,7 +525,7 @@ function evaluateHandCard(
   const rigDemandBinding = runnerRigDemandBindingForCard(params, card);
   const prospectiveRecoveryInfrastructure =
     doctrineSupportsProspectiveRecoveryInfrastructure(params, context);
-  const initialDevelopmentRole = roleForCard(context);
+  const initialDevelopmentRole = roleForCard(context, params);
   const initialAvailability = availabilityForCard(
     context,
     initialDevelopmentRole,
@@ -544,6 +545,7 @@ function evaluateHandCard(
     initialDevelopmentRole,
     initialPersistentInstallEvaluation,
     context,
+    params,
   );
   const availability =
     developmentRole === initialDevelopmentRole
@@ -708,6 +710,7 @@ function roleAdjustedByPersistentInstall(
   role: RunnerHandDevelopmentRole,
   evaluation: RunnerPersistentInstallEvaluation | undefined,
   context: CardContext,
+  params: EvaluateRunnerHandDevelopmentParams,
 ): RunnerHandDevelopmentRole {
   if (
     role === "duplicate_or_low_value" &&
@@ -718,7 +721,7 @@ function roleAdjustedByPersistentInstall(
   ) {
     // The typed marginal assessment has established additive utility. The
     // initial same-definition shortcut must not veto it again downstream.
-    return roleForCard({ ...context, duplicateInstalled: false });
+    return roleForCard({ ...context, duplicateInstalled: false }, params);
   }
   if (
     role === "duplicate_or_low_value" &&
@@ -902,7 +905,10 @@ function reactiveDefenseRole(
     : "defense_support";
 }
 
-function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
+function roleForCard(
+  context: CardContext,
+  params: EvaluateRunnerHandDevelopmentParams,
+): RunnerHandDevelopmentRole {
   const text = context.signals.text;
   // The opponent's mandatory draw is pressure, not our own draw/search.
   if (runnerEffectsProvideCorpForcedDraw(context.signals.structuredEffects))
@@ -936,7 +942,26 @@ function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
   if (runnerEffectsProvideBreakerCredits(context.signals.structuredEffects)) {
     return "economy_engine";
   }
-  if (looksLikeMemorySupport(context.card, text)) return "memory_support";
+  if (looksLikeMemorySupport(context.card, text)) {
+    const outputs = runnerReactiveDefenseOutputFacts(
+      context.signals.structuredEffects,
+    );
+    // Spare MU does not erase the independent current defensive purpose of a
+    // restricted Link pool. An acute MU demand keeps its existing Rig owner.
+    if (
+      runnerTraceDefenseFunctionalCoverage(
+        context.signals.structuredEffects,
+      ).includes("trace_credit_support") &&
+      visibleRunnerTraceThreat(params.input) &&
+      currentNeedForCard(params, context, "memory_support") !== "acute" &&
+      outputs &&
+      !outputs.economy &&
+      !outputs.drawOrSearch &&
+      !outputs.actionEconomy
+    )
+      return "defense_support";
+    return "memory_support";
+  }
   if (looksLikeRunEvent(context.card, context.card.rulesText ?? text))
     return "run_event";
   if (runnerEffectsProvideEncounterIceDerez(context.signals.structuredEffects))

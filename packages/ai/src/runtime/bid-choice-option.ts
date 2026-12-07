@@ -12,6 +12,7 @@ import { quoteRunnerRunPath } from "./runner-run-plan-path-quote";
 import type { RunnerRunIceEncounterQuote } from "./runner-run-plan-types";
 import { type LatestTraceContext } from "./trace-context";
 import { visibleTraceSuccessEffect } from "./trace-bid-assessment";
+import { runnerTraceBidOrdinaryCreditDemand } from "../actions/runner-trace-bid-cost";
 
 type PendingChoice = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
@@ -182,17 +183,22 @@ function runnerRunBudgetPreservingBidOption(
   );
   if (!minimumLosingBid) return undefined;
   const basicTagCleanupCost = tagAmount * 2;
-  if (
-    credits - minimumLosingBid.amount <
-    remainingCost + reserve + basicTagCleanupCost
-  ) {
+  const losingCash = runnerTraceBidOrdinaryCreditDemand(
+    input,
+    minimumLosingBid.amount,
+  );
+  const winningCash = runnerTraceBidOrdinaryCreditDemand(
+    input,
+    selected.amount,
+  );
+  if (credits - losingCash < remainingCost + reserve + basicTagCleanupCost) {
     return undefined;
   }
   const cleanupClickOpportunityCost = tagAmount;
-  const winningBidPremium = selected.amount - minimumLosingBid.amount;
+  const winningBidPremium = winningCash - losingCash;
   const cleanupEconomicCost = basicTagCleanupCost + cleanupClickOpportunityCost;
   const selectedPreservesRunBudget =
-    credits - selected.amount >= remainingCost + reserve;
+    credits - winningCash >= remainingCost + reserve;
   if (selectedPreservesRunBudget && winningBidPremium <= cleanupEconomicCost) {
     return undefined;
   }
@@ -243,7 +249,11 @@ function knownRemainingRunCashCost(
   if (remainingIce.some((ice) => !ice.known || ice.rezzed === false)) {
     return undefined;
   }
-  const afterEncounter = quoteRunnerRunPath(input, plan, "after_current_encounter");
+  const afterEncounter = quoteRunnerRunPath(
+    input,
+    plan,
+    "after_current_encounter",
+  );
   const quotesByIceId = new Map(
     afterEncounter.iceQuotes.map((quote) => [quote.iceRef.instanceId, quote]),
   );
