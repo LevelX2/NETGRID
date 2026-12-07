@@ -11,6 +11,46 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { exactCurrentRunFollowupStoppingRez } from "./corp-defense-score-reserve";
 
 afterEach(resetResidentPlanPortfolioMemory);
+it("keeps the native off-fort rez facts while another fort is under attack", () => {
+  let { state, iceId } = conditionalRigProjectionFixture(1, 1, false);
+  state.cardInstances[iceId]!.rezzed = false;
+  putCorpIceOnServer(state, "rd", 589);
+  state.corp.credits = 10;
+  state.runner.credits = 0;
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+  );
+  const before = getPlayerView(state, "corp")
+    .servers.find((s) => s.id === "hq")!
+    .ice.find((c) => c.instanceId === iceId)!.effectivePostRezRunQuote!;
+  expect(before).toMatchObject({ complete: true, targetServerId: "hq" });
+  if (!before.complete) throw Error("Missing off-fort native projection");
+  state = apply(state, "corp", (a) => a.type === "decline_rez");
+  state = apply(state, "runner", (a) => a.type === "jack_out");
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  state = apply(
+    state,
+    "corp",
+    (a) => a.type === "rez_ice" && a.source === iceId,
+  );
+  const actual = getPlayerView(state, "corp")
+    .servers.find((s) => s.id === "hq")!
+    .ice.find((c) => c.instanceId === iceId)!.effectiveRunQuote!;
+  expect(actual.encounterStrength).toBe(
+    before.effectiveRunQuote.encounterStrength,
+  );
+  expect(actual.subroutines).toEqual(before.effectiveRunQuote.subroutines);
+  expect(actual.conditionalIcebreakerStrength!.contributions).toEqual(
+    before.effectiveRunQuote.conditionalIcebreakerStrength!.contributions,
+  );
+});
+
 function fixture(corpCredits = 10) {
   let { state, iceId, corpDeck } = conditionalRigProjectionFixture(1, 1, false);
   state.cardInstances[iceId]!.rezzed = false;

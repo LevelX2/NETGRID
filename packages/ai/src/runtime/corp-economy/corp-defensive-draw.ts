@@ -448,11 +448,19 @@ export function corpMissingConcreteDefenseDrawNeed(
     }
   }
   for (const preparation of installedRezPreparations) {
+    const remainingCreditCapacity = basicFunding
+      ? Math.floor(
+          Math.max(0, input.playerView.own.clicks - preparation.clickCost) /
+            exactLegalActionClickCost(basicFunding)!,
+        ) * (basicFunding.payload!.gainCreditsAmount as number)
+      : 0;
     if (
       preparation.targetServerId !== target.serverId ||
       preparation.bank.expiresAtStateVersion !==
         input.playerView.stateVersion ||
-      preparation.remainingGeneralCreditGap !== 0 ||
+      !nonNegativeSafeInteger(preparation.clickCost) ||
+      !nonNegativeSafeInteger(preparation.remainingGeneralCreditGap) ||
+      preparation.remainingGeneralCreditGap > remainingCreditCapacity ||
       !input.legalActions.some(
         (head) =>
           head.actionId === preparation.actionId &&

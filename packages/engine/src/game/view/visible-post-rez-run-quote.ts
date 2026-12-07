@@ -53,8 +53,8 @@ const gainOnRezFields = {
  * Quotes the run-facing state of one ICE without mutating GameState. Fixed
  * rez, an exactly bound x-strength LegalAction and the actual branch of a
  * free-rez operation can be projected. Other choice-dependent rez states
- * remain incomplete. During an active run a later fixed layer requires an
- * explicit bypass or unrezzed-outer continuation binding.
+ * remain incomplete. Later layers on the attacked fort require an explicit
+ * continuation binding; other forts retain their conditional board quotes.
  */
 export function visibleCorpIcePostRezRunQuote(
   state: GameState,
@@ -137,6 +137,7 @@ export function projectCorpIcePostRezRunState(
     : fixedInnerUnrezzedOuterContinuation(state, iceId, server.id);
   if (
     state.run &&
+    state.run.attackedServerId === server.id &&
     !isCurrentApproachedIce(state, iceId, server.id) &&
     !bypassContinuation &&
     !unrezzedOuterContinuation
