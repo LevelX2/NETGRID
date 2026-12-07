@@ -1284,6 +1284,22 @@ Kontrollannahme; die Replay-Fortsetzung beginnt an diesem aktuellen Fenster.
 Ein erzwungenes Engine-Fenster darf einen eigenen Ausführungsursprung haben,
 ohne den residenten Parent zu ersetzen. Produktives KI-Verhalten wurde dafür
 nicht geändert. Ausgeführt wurde ausschließlich die betroffene Testdatei.
+Die anschließende Meta592-Suchgruppe behebt drei bestätigte Fehler in den
+beiden nativen Tests für Suchquelle und gebundene Handreserve. Ein aktuelles
+kontrolliertes Zustandsmodell ersetzt drei alte Engine-/KI-Snapshots;
+Brett, verdeckte Zonen und öffentlicher Kontext des Reservefalls bleiben
+erhalten. Die fehlenden Zugrecords sind ausdrückliche Modellannahmen.
+Alle Inputs, Quotes und Checkpoints entstehen frisch. Eine temporäre
+Stack-Antwort bindet sich an einen aktuell zugelassenen Remote-Parent und
+wählt das vorgebundene Stack-Ziel statt eines ungeeigneten Heap-Programms.
+Der native Kopf durchläuft auch sein tatsächliches Zahlungsfenster, bevor
+Quellen- und Zielwahl beginnen. Alle 13 beschädigten Bindungen erhalten
+denselben aktuellen positiven Kontrollfall. Die leere-Stack-Gegenprobe
+isoliert die Handreserve zusätzlich bei gleichem Guthaben, Rig und
+Restaktionen. Vier native Varianten mit je zwei Durchläufen prüfen
+Wiederaufnahme, Quellenbindung und Replay; die Heap-Folge führt bis zum
+Zugriff und Runende. Die 19 Fälle der beiden Dateien bestehen. Produktives
+KI-Verhalten wurde dafür nicht geändert; weitere Testdateien liefen nicht.
 Der isolierte Runner-Umsetzungsstand besteht die Typprüfungen von Shared,
 Engine, KI und Web sowie 68 fokussierte Engine-/KI- und 71 UI-/Chroniktests.
 Im aktuellen Hauptcheckout bestehen die 68 Kartenregressionen ebenfalls.
