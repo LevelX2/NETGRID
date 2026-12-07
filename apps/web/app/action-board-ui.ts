@@ -5710,6 +5710,16 @@ export function choiceOptionPresentationLabel(
         );
       break;
     case "extra_draw":
+      if (
+        typeof option.value === "number" &&
+        Number.isSafeInteger(option.value) &&
+        option.value >= 0 &&
+        metadata?.amount === option.value
+      )
+        return actionPresentationText(locale, "choiceDrawAmount", {
+          amount: option.value,
+          cards: actionPresentationNoun(locale, "card", option.value),
+        });
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceDrawAdditionalCard");
       break;
@@ -6880,6 +6890,8 @@ export function choicePromptPresentationLabel(
     case "expose_prevention":
       return actionPresentationText(locale, "choicePromptExposePrevention");
     case "extra_draw":
+      if (choice.options.every((o) => typeof o.value === "number"))
+        return actionPresentationText(locale, "choicePromptDrawAmount");
       return actionPresentationText(locale, "choicePromptExtraDraw");
     case "free_rez_ice":
       return actionPresentationText(locale, "choicePromptFreeRezIce");

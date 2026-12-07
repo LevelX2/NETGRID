@@ -259,6 +259,7 @@ export function DeckListCard({
   cardId,
   detail,
   quantity,
+  selected,
   onIncrement,
   onDecrement,
   onRemove,
@@ -268,6 +269,7 @@ export function DeckListCard({
   cardId: CardDefinitionId;
   detail: DeckBuilderDetail | undefined;
   quantity: number;
+  selected: boolean;
   onIncrement(): void;
   onDecrement(): void;
   onRemove(): void;
@@ -285,7 +287,7 @@ export function DeckListCard({
       card={card}
       detail={detail}
       cardId={cardId}
-      className="deckListCard"
+      className={`deckListCard ${selected ? "selected" : ""}`}
       onSelect={onSelect}
     >
       <DeckCardThumb
