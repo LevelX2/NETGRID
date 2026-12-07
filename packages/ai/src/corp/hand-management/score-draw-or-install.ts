@@ -12,6 +12,7 @@ import {
 } from "../defense/scored-ice-install";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 import type { HandState } from "./hand-management-plan-module";
+import { validateCorpDrawChoiceQuote } from "../../actions/corp-draw-choice-quote";
 
 export const scoreBuildPrefix = "scored_agenda.draw_or_install:";
 
@@ -50,6 +51,13 @@ function facts(input: AiDecisionInput, action: LegalAction) {
     return fail();
   const draw = choice.options.find((o) => o.id === "draw");
   if (draw?.value !== "draw" || draw.metadata?.amount !== spec.drawCount)
+    return fail();
+  const drawQuote = validateCorpDrawChoiceQuote(choice, draw);
+  if (
+    !drawQuote ||
+    drawQuote.nextMandatoryBaseDrawCount !==
+      input.playerView.corpMandatoryBaseDrawQuote?.baseCount
+  )
     return fail();
   const installs = choice.options
     .filter((o) => o.id !== "draw")
@@ -92,9 +100,10 @@ function facts(input: AiDecisionInput, action: LegalAction) {
       o.metadata?.targetServerId,
       o.metadata?.creditCost,
       o.metadata?.secondaryAmount,
+      o.corpDrawChoiceQuote,
     ]),
   );
-  return { choice, source, drawCount: spec.drawCount, installs, fingerprint };
+  return { choice, source, drawQuote, installs, fingerprint };
 }
 
 export function corpScoreBuildChoiceSignal(
@@ -126,9 +135,9 @@ export function corpScoreBuildChoiceSignal(
   )
     throw Error("score_build_hand_facts_missing");
   const drawFits =
-    own.gripOrHq.length + f.drawCount <= own.maxHandSize &&
-    own.stackOrRdCount > f.drawCount;
-  const avoidDeckout = own.stackOrRdCount <= f.drawCount;
+    own.gripOrHq.length + f.drawQuote.netRdConsumption <= own.maxHandSize &&
+    own.stackOrRdCount >= f.drawQuote.requiredRdCount;
+  const avoidDeckout = own.stackOrRdCount < f.drawQuote.requiredRdCount;
   const ice = drawFits
     ? undefined
     : selectScoredHqIceInstall(

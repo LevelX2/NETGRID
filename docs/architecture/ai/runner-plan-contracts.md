@@ -3725,6 +3725,33 @@ Der akteursseitige DTO benötigt für
 diese Wirkung ausschließlich das aktuelle semantische Mengenfeld und die
 unveränderte Action-ID; die Engine revalidiert deren vollständiges Angebot.
 
+Bereits vor dem Ausspielen darf derselbe Defense-Owner eine spätere kostenlose
+Tagwahl vorbereiten. Die vorhandene `RunnerDrawTaxQuote` quotiert dafür den
+bezahlten geordneten Ressourcenpräfix und trägt `deferredTagRemoval` mit
+Höchstmenge, Modus und Effektposition. Die Engine verwendet ihre bestehenden
+Zahlungs-, Ressourcen- und Drawproduzenten. Der unterstützte Fall ist ein
+abschließender optionaler On-Play-Effekt nach direkten Ressourcenwirkungen;
+andere Reihenfolgen, Aufrufer und unterbrochene Zahlungen bleiben explizit
+unbekannt. Der Nativeffekt und seine spätere Auswahl werden nicht simuliert.
+
+`deferred-tag-removal.ts` lässt im bestehenden `clear_tags`-Step nur aktuelle,
+bezahlbare Angebote mit vorhandenen Tags und ohne zusätzlich prognostizierte
+Ziehsteuer-Tags zu. Die Vorbereitung erhält eine eigene gebundene Faktenzeile;
+sie wird nicht als sofortige `tag.remove`-Semantik oder bereits vollzogene
+Tagänderung verbucht. Der Step kennt nur die dazu passenden aktuellen
+Aktionstypen und IDs. Nach jedem wirklichen Draw beziehungsweise jeder Antwort
+bindet `choose_tag_removal` die frische Enginewahl. Ein leerer Stack schließt
+die nützliche Tagwahl nicht aus. Fehlende, veraltete oder widersprüchliche
+Quotes scheitern geschlossen mit strukturierter Diagnose.
+
+`packages/ai/src/runtime/one-step-ahead.native.test.ts` beginnt für diese
+Vorbereitung in der Hand und durchläuft auch den DTO-Pfad. Native Gegenfälle
+prüfen mehrere Tags, leeren Stack, privaten Ziehersatz, unfinanzierte Steuern,
+fehlenden Bedarf und Quote-Drift. Die gefundene sichere Präfixroute wird bis
+zur wirklichen Entfernung ausgeführt. Eine zusätzliche kontrollierte
+Fortsetzung prüft die bezahlten Ziehsteuern; sie beansprucht keinen frei
+gewählten Spielkopf gegenüber einer günstigeren vorhandenen Tagaktion.
+
 Eine freiwillige Informationsroute kann entfallen, wenn genau dieser Run den bekannten, mit
 der Hand nicht abfangbaren Gegenschlag auslöst. Unmittelbare Siegoptionen
 und konkrete Agenda- oder Scorefenster behalten ihre eigene Zuständigkeit.

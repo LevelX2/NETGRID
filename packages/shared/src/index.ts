@@ -21,7 +21,11 @@ import type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counte
 export type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
 import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
 import type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
-export type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
+export type {
+  CorpInstalledDrawQuote,
+  CorpDrawCountFacts,
+} from "./corp-installed-draw-quote";
+export type { CorpDrawChoiceQuote } from "./corp-draw-choice-quote";
 import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type {
@@ -1337,6 +1341,8 @@ export type CorpForcedIceRezChoiceQuote = {
 };
 
 export type ChoiceOption = {
+  /** Actor-private replacement-aware count facts for one current draw option. */
+  corpDrawChoiceQuote?: import("./corp-draw-choice-quote").CorpDrawChoiceQuote;
   /** Actor-private ordinary install route offered by a paid card effect. */
   runnerInstallAction?: LegalAction;
   /** Actor-private bounded draw facts for an exact optional draw offer. */

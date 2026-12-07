@@ -1,4 +1,5 @@
 import { onPlayTagRemovalBinding } from "./on-play-tag-removal";
+import { currentDeferredTagRemovalPreparation } from "./deferred-tag-removal";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { currentMaintenancePreventionSelection } from "../run-window/maintenance-prevention-choice";
 import { runnerDamageReplacementBinding } from "./grip-damage-replacement";
@@ -359,6 +360,15 @@ export function buildRunnerDefenseSignals(params: {
   );
   const tagClearTargetCredits = 2;
   const tags = input.playerView.own.tags;
+  const deferredTagRemovalPreparations = input.legalActions.flatMap(
+    (action) => {
+      const preparation = currentDeferredTagRemovalPreparation(input, action);
+      return preparation &&
+        candidates.some((c) => c.actionId === action.actionId)
+        ? [preparation]
+        : [];
+    },
+  );
   const bankTagClearFunding = quoteRunnerTagClearBankFunding(input, candidates);
   const taggedDamageBufferRequired =
     tags > 0 &&
@@ -383,6 +393,7 @@ export function buildRunnerDefenseSignals(params: {
         }).routeAssessment
       : undefined;
   const completeTagClearAvailable =
+    deferredTagRemovalPreparations.some((p) => p.removableTags === tags) ||
     bankTagClearFunding !== undefined ||
     (tags > 0 &&
       candidates.some(
@@ -544,11 +555,12 @@ export function buildRunnerDefenseSignals(params: {
         ...endTurnBuffer,
         evidence: ["runner_visible_tag_punish_requires_clear_funding"],
       }).routeActionIds;
-  const directTagClearAvailable = candidates.some(
-    (candidate) =>
-      candidate.semanticActionType === "tag.remove" &&
-      !confirmedDamageTaxedDrawActionIdSet.has(candidate.actionId),
-  );
+  const directTagClearAvailable =
+    candidates.some(
+      (candidate) =>
+        candidate.semanticActionType === "tag.remove" &&
+        !confirmedDamageTaxedDrawActionIdSet.has(candidate.actionId),
+    ) || deferredTagRemovalPreparations.length > 0;
   const handCapacityDeferredForTagClear =
     !preserveAgainstNextCorpTurn && exactNextCorpTurnDamage > handSize
       ? defenseSupportInstallActionIds.filter((id) => {
@@ -714,6 +726,9 @@ export function buildRunnerDefenseSignals(params: {
       : undefined;
   const tagRemovalBinding = onPlayTagRemovalBinding(input);
   const defense: RunnerDefenseSignals = {
+    ...(deferredTagRemovalPreparations.length
+      ? { deferredTagRemovalPreparations }
+      : {}),
     ...(prevention
       ? {
           maintenancePreventionChoice: {

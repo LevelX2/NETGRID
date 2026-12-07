@@ -20,6 +20,7 @@ import { runnerProgramTrashQuote } from "./runner-program-trash-quote";
 import { runnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 import { runnerRunPaymentOptionQuote } from "./runner-run-payment-quote";
 import { corpIceInstallChoiceQuote } from "./corp-ice-install-choice-quote";
+import { corpDrawChoiceQuote } from "./corp-draw-choice-quote";
 
 export function visibleChoice(
   state: GameState,
@@ -96,6 +97,7 @@ export function visibleChoice(
                     : {}),
       kind: choice.kind,
       options: choice.options.map((option) => {
+        const drawChoiceQuote = corpDrawChoiceQuote(state, choice, option);
         const iceInstallQuote = corpIceInstallChoiceQuote(
           state,
           choice,
@@ -192,6 +194,7 @@ export function visibleChoice(
           ...(choice.side === "runner" && option.runnerDrawProjection
             ? { runnerDrawProjection: { ...option.runnerDrawProjection } }
             : {}),
+          ...(drawChoiceQuote ? { corpDrawChoiceQuote: drawChoiceQuote } : {}),
           ...(option.metadata
             ? {
                 metadata: {
