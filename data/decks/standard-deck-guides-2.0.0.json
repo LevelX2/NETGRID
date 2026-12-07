@@ -6243,7 +6243,7 @@
       "sourceDeckHash": "standard-deck:55ef2260",
       "sourceAnalysisHash": "deck-analysis:591a70e7",
       "sourceAnalysisInputHash": "deck-analysis-input:d609d282",
-      "reviewedAt": "2026-12-04",
+      "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": ["runner.search.breaker", "runner.rig_first"],
         "secondaryStrategyIds": [],
@@ -6252,11 +6252,11 @@
       "contentByLocale": {
         "en": {
           "summary": "A 45-card workshop with 43 Maintenance Window cards. Cavitation and Dr. Keen's Diagnosis turn worn ICE into cheaper repeat runs; overload and normal maintenance support central multiaccess.",
-          "deckIdea": "Crowbar, Tuning Fork and Bodyguard cover walls, code gates and sentries with two copies each. After fully breaking and passing a rezzed ICE, Cavitation can pay two credits to place two wear counters on it. On later encounters the ICE loses strength and Dr. Keen's Diagnosis adds two strength to every active installed breaker. All at Once provides repeatable central multiaccess, with Pit Crew, For the Next Breakdown and Back Online supporting normal maintenance.",
+          "deckIdea": "Crowbar, Tuning Fork and Bodyguard cover walls, code gates and sentries with two copies each. After fully breaking and passing a rezzed ICE, Cavitation can pay two credits to place two wear counters on it. On later encounters the ICE loses strength and Dr. Keen's Diagnosis adds two strength to every active installed breaker. Panorama 2.0 provides repeatable central multiaccess, with Pit Crew, For the Next Breakdown and Back Online supporting normal maintenance.",
           "gamePlan": {
             "opening": "Establish Lena Pays on Time and Front Money, and use Just a Small Favor for cash and a replacement card. Temple Microcode Outlet finds a missing breaker; Ariadne’s Thread finds non-icebreaker support. Look What Turned Up draws two and can install a program or hardware at normal credit cost without another action. Keep enough cash for the first run instead of spending everything on support.",
-            "midgame": "Build the three-breaker suite, then add Cavitation and Dr. Keen's Diagnosis when the two-credit counter payment leaves enough for the remaining run. Kestrel M-2 raises base memory from four to six, enough for those five programs plus All at Once; each Buffer Core adds another MU and three finite breaker credits. Use ordinary breaks when overloading Crowbar would leave another wall unanswered.",
-            "endgame": "Use All at Once for three stored-card accesses on the chosen HQ or R&D. Maintain it between runs: an active Pit Crew reduces its normal maintenance to one action and one credit, For the Next Breakdown can fund that credit, and Back Online can draw two cards on your first normal maintenance of the turn. Until It Smokes provides another three-access run when a regular ability actually overloads an installed card during that run before success."
+            "midgame": "Build the three-breaker suite, then add Cavitation and Dr. Keen's Diagnosis when the two-credit counter payment leaves enough for the remaining run. Kestrel M-2 raises base memory from four to six, enough for those five programs plus Panorama 2.0; each Buffer Core adds another MU and three finite breaker credits. Use ordinary breaks when overloading Crowbar would leave another wall unanswered.",
+            "endgame": "Use Panorama 2.0 for three stored-card accesses on the chosen HQ or R&D. Maintain it between runs: an active Pit Crew reduces its normal maintenance to one action and one credit, For the Next Breakdown can fund that credit, and Back Online can draw two cards on your first normal maintenance of the turn. Until It Smokes provides another three-access run when a regular ability actually overloads an installed card during that run before success."
           },
           "keyCards": [
             {
@@ -6276,7 +6276,7 @@
             },
             {
               "cardId": 701,
-              "title": "All at Once",
+              "title": "Panorama 2.0",
               "role": "Overloads before starting an HQ or R&D run with two additional stored-card accesses on success at the chosen fort."
             },
             {
@@ -6295,22 +6295,22 @@
             "Lena Pays on Time pays only after a turn in which you began a run, including failed runs. Compare that one-credit income with the actual run cost; Front Money provides two credits per action without requiring a run.",
             "Cavitation requires every subroutine to have been broken in that encounter. It does not reward bypassing and does not make the first break cheaper. Use its payment on ICE you expect to encounter again; against scored Running on Borrowed Time, that wear can also enable an extra end-the-run subroutine.",
             "With base memory, three breakers leave room for only one support program. Add Kestrel M-2 or Buffer Core before installing further support; overloaded programs still consume MU. Kestrel’s swaps still pay installation credits.",
-            "Crowbar’s overload retains the normal strength comparison and leaves Crowbar inactive; its paid, bound break still resolves. A later wall needs another active breaker. Until It Smokes counts this in-run overload; All at Once overloads before its run and cannot satisfy that condition.",
+            "Crowbar’s overload retains the normal strength comparison and leaves Crowbar inactive; its paid, bound break still resolves. A later wall needs another active breaker. Until It Smokes counts this in-run overload; Panorama 2.0 overloads before its run and cannot satisfy that condition.",
             "Pit Crew’s batch ability and Kestrel’s swaps are not normal maintenance and do not trigger Back Online. The batch pays full printed maintenance credits, without the passive discount or For the Next Breakdown’s reserve; normal maintenance uses those supports.",
             "Reserve seven credits before playing For Services Rendered. Not every credit is interchangeable: Buffer Core funds in-run breaker abilities, while For the Next Breakdown funds only normal maintenance. Crash Cart and Cover Your Tracks provide limited damage and tag protection."
           ],
           "weaknesses": [
             "Repeated runs need a working economy and enough memory. Installation, the first full break and Cavitation’s payment come before future savings; the Corp can repair the wear.",
-            "Until It Smokes is conditional, and overloading a breaker can expose you to another ICE of the same family. All at Once is the independent multiaccess route; protection against tags and damage is limited."
+            "Until It Smokes is conditional, and overloading a breaker can expose you to another ICE of the same family. Panorama 2.0 is the independent multiaccess route; protection against tags and damage is limited."
           ]
         },
         "de": {
           "summary": "Eine Werkstatt mit 45 Karten, davon 43 aus Wartungsfenster. Kavitation und Dr. Keens Diagnose verbilligen wiederholte Runs gegen verschlissenes ICE; Überlastung und normale Wartung tragen zentrale Mehrfachzugriffe.",
-          "deckIdea": "Brechstange, Stimmgabel und Leibwächter decken Walls, Code Gates und Sentrys mit je zwei Exemplaren ab. Nach vollständigem Brechen und Passieren eines gerezzten ICE legt Kavitation für zwei Credits zwei Verschleißmarker darauf. Bei späteren Begegnungen sinkt dessen Stärke und Dr. Keens Diagnose gibt allen aktiven installierten Breakern zwei zusätzliche Stärke. Alles auf einmal liefert wiederholbare zentrale Mehrfachzugriffe; Boxenteam, Für den nächsten Ausfall und Wieder am Netz unterstützen die normale Wartung.",
+          "deckIdea": "Brechstange, Stimmgabel und Leibwächter decken Walls, Code Gates und Sentrys mit je zwei Exemplaren ab. Nach vollständigem Brechen und Passieren eines gerezzten ICE legt Kavitation für zwei Credits zwei Verschleißmarker darauf. Bei späteren Begegnungen sinkt dessen Stärke und Dr. Keens Diagnose gibt allen aktiven installierten Breakern zwei zusätzliche Stärke. Panorama 2.0 liefert wiederholbare zentrale Mehrfachzugriffe; Boxenteam, Für den nächsten Ausfall und Wieder am Netz unterstützen die normale Wartung.",
           "gamePlan": {
             "opening": "Baue Lena zahlt pünktlich und Vorschuss auf; Nur eine Kleinigkeit liefert Geld und eine Ersatzkarte. Temple Microcode Outlet findet den fehlenden Breaker, Ariadnes Faden ein Hilfsprogramm ohne Icebreaker-Subtyp. Das lag hier noch zieht zwei Karten und kann ein Programm oder eine Hardware zu normalen Creditkosten ohne weitere Aktion installieren. Behalte Geld für den ersten Run, statt alles in Unterstützung zu investieren.",
-            "midgame": "Baue die drei Breaker auf und ergänze Kavitation und Dr. Keens Diagnose, wenn nach der Zwei-Credit-Zahlung genug für den restlichen Run bleibt. Kestrel M-2 erhöht den Grundspeicher von vier auf sechs MU: Das genügt für diese fünf Programme und Alles auf einmal. Jeder Pufferkern ergänzt eine MU und drei endliche Breakercredits. Brich normal, wenn Brechstanges Überlastung einen weiteren Wall unbeantwortet ließe.",
-            "endgame": "Nutze Alles auf einmal für drei Zugriffe auf gespeicherte Karten im gewählten HQ oder F&E. Warte es zwischen Runs: Ein aktives Boxenteam senkt die normale Wartung auf eine Aktion und einen Credit, Für den nächsten Ausfall kann diesen Credit bezahlen und Wieder am Netz zieht auf Wunsch zwei Karten bei der ersten normalen Wartung deines Zugs. Bis es raucht ermöglicht einen weiteren Run mit drei Zugriffen, wenn eine reguläre Fähigkeit während dieses Runs vor dessen Erfolg eine installierte eigene Karte tatsächlich überlastet."
+            "midgame": "Baue die drei Breaker auf und ergänze Kavitation und Dr. Keens Diagnose, wenn nach der Zwei-Credit-Zahlung genug für den restlichen Run bleibt. Kestrel M-2 erhöht den Grundspeicher von vier auf sechs MU: Das genügt für diese fünf Programme und Panorama 2.0. Jeder Pufferkern ergänzt eine MU und drei endliche Breakercredits. Brich normal, wenn Brechstanges Überlastung einen weiteren Wall unbeantwortet ließe.",
+            "endgame": "Nutze Panorama 2.0 für drei Zugriffe auf gespeicherte Karten im gewählten HQ oder F&E. Warte es zwischen Runs: Ein aktives Boxenteam senkt die normale Wartung auf eine Aktion und einen Credit, Für den nächsten Ausfall kann diesen Credit bezahlen und Wieder am Netz zieht auf Wunsch zwei Karten bei der ersten normalen Wartung deines Zugs. Bis es raucht ermöglicht einen weiteren Run mit drei Zugriffen, wenn eine reguläre Fähigkeit während dieses Runs vor dessen Erfolg eine installierte eigene Karte tatsächlich überlastet."
           },
           "keyCards": [
             {
@@ -6330,7 +6330,7 @@
             },
             {
               "cardId": 701,
-              "title": "All at Once",
+              "title": "Panorama 2.0",
               "role": "Überlastet vor einem Run auf HQ oder F&E und gewährt bei Erfolg auf dem gewählten Fort zwei zusätzliche Zugriffe auf gespeicherte Karten."
             },
             {
@@ -6349,13 +6349,13 @@
             "Lena zahlt pünktlich zahlt nur nach einem Zug mit begonnenem Run; auch fehlgeschlagene Runs zählen. Vergleiche den einen Credit mit den tatsächlichen Runkosten. Vorschuss liefert ohne Runbedingung zwei Credits pro Aktion.",
             "Kavitation verlangt sämtliche gebrochenen Subroutinen derselben Begegnung. Umgehen genügt nicht; der erste Bruch wird dadurch nicht billiger. Bezahle für ICE, dem du voraussichtlich erneut begegnen wirst. Gegen gewerteten Betrieb auf Verschleiß kann dieser Verschleiß auch eine zusätzliche Runende-Subroutine ermöglichen.",
             "Mit dem Grundspeicher lassen drei Breaker nur Platz für ein Hilfsprogramm. Installiere vor weiterer Unterstützung Kestrel M-2 oder Pufferkern; überlastete Programme belegen weiterhin MU. Kestrels Wechsel bezahlen weiterhin Installationscredits.",
-            "Brechstanges Überlastung verlangt ausreichende Stärke und schaltet sie ab; der bezahlte gebundene Gesamtbruch wird dennoch aufgelöst. Für einen späteren Wall brauchst du einen weiteren aktiven Breaker. Bis es raucht zählt diese Überlastung im Run; Alles auf einmal überlastet vor seinem Run und erfüllt die Bedingung nicht.",
+            "Brechstanges Überlastung verlangt ausreichende Stärke und schaltet sie ab; der bezahlte gebundene Gesamtbruch wird dennoch aufgelöst. Für einen späteren Wall brauchst du einen weiteren aktiven Breaker. Bis es raucht zählt diese Überlastung im Run; Panorama 2.0 überlastet vor seinem Run und erfüllt die Bedingung nicht.",
             "Boxenteams Sammelaktion und Kestrels Wechsel sind keine normale Wartung und lösen Wieder am Netz nicht aus. Die Sammelaktion bezahlt volle gedruckte Wartungscredits ohne passiven Rabatt und ohne den Vorrat von Für den nächsten Ausfall. Normale Wartung nutzt diese Unterstützung.",
             "Halte vor Für geleistete Dienste sieben Credits bereit. Pufferkern bezahlt nur Breakerfähigkeiten in Runs, Für den nächsten Ausfall nur normale Wartung. Notfallwagen und Spurenverwischung bieten begrenzten Schutz gegen Schaden und Tags."
           ],
           "weaknesses": [
             "Wiederholte Runs brauchen Einkommen und genug Speicher. Installation, erster vollständiger Bruch und Kavitationszahlung kommen vor späteren Einsparungen; die Korp kann den Verschleiß reparieren.",
-            "Bis es raucht bleibt bedingt; ein überlasteter Breaker kann eine Lücke gegen weiteres ICE derselben Sorte öffnen. Alles auf einmal liefert den unabhängigen Mehrfachzugriff. Tag- und Schadensschutz sind begrenzt."
+            "Bis es raucht bleibt bedingt; ein überlasteter Breaker kann eine Lücke gegen weiteres ICE derselben Sorte öffnen. Panorama 2.0 liefert den unabhängigen Mehrfachzugriff. Tag- und Schadensschutz sind begrenzt."
           ]
         }
       }
@@ -6364,9 +6364,9 @@
       "standardDeckId": "standard_corp_geplanter_verschleiss",
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:d18a309b",
-      "sourceAnalysisHash": "deck-analysis:27f50bb0",
+      "sourceAnalysisHash": "deck-analysis:b4b2cc3d",
       "sourceAnalysisInputHash": "deck-analysis-input:6f65bb7b",
-      "reviewedAt": "2026-12-04",
+      "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
           "corp.remote_scoring",
@@ -6491,9 +6491,9 @@
       "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis",
       "sourceDeckVersion": "0.4.0",
       "sourceDeckHash": "standard-deck:40c64b19",
-      "sourceAnalysisHash": "deck-analysis:0587a056",
+      "sourceAnalysisHash": "deck-analysis:0816b7c3",
       "sourceAnalysisInputHash": "deck-analysis-input:e5cc3084",
-      "reviewedAt": "2026-12-05",
+      "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
           "corp.fast_advance",
@@ -6506,11 +6506,11 @@
       },
       "contentByLocale": {
         "de": {
-          "summary": "45 Karten, 20 Agendapunkte und 14 Walls. Örtliche ICE-Rabatte finanzieren schnelle Wertungen mit zwei Vorfertigungslinien; drei Personalabbau und drei Nachtschicht erleichtern den Spielfluss. 28 Karten stammen aus Wartungsfenster.",
-          "deckIdea": "Kalibrierstation und Chester Mix bauen günstige Wall-Verteidigung auf. Das gesparte Geld ermöglicht schnelle Agenda-Wertungen: Personalabbau und Der nächste Großauftrag benötigen drei Entwicklungsmarker und können mit Systematischer Stellenabbau noch im Installationszug gewertet werden. Experimentelle KI bedroht den Wallbreaker als angenommener Zugriffsköder. Alle ICE bleiben Walls. Zwei Vorfertigungslinien beschleunigen normale Entwicklungen im Wertungsfort. Eine Linie ermöglicht eine 3/x-Agenda aus HQ in drei Aktionen, zwei aktive Linien schaffen sie in zwei Aktionen. Jede Linie kostet vorher drei Rezkredits; jeder Zusatzmarker kostet einen Credit.",
+          "summary": "45 Karten, 20 Agendapunkte und 14 Walls. Örtliche ICE-Rabatte finanzieren schnelle Wertungen mit zwei Exemplaren von Linie Neun; drei Personalabbau und drei Nachtschicht erleichtern den Spielfluss. 28 Karten stammen aus Wartungsfenster.",
+          "deckIdea": "Kalibrierstation und Chester Mix bauen günstige Wall-Verteidigung auf. Das gesparte Geld ermöglicht schnelle Agenda-Wertungen: Personalabbau und Der nächste Großauftrag benötigen drei Entwicklungsmarker und können mit Systematischer Stellenabbau noch im Installationszug gewertet werden. Experimentelle KI bedroht den Wallbreaker als angenommener Zugriffsköder. Alle ICE bleiben Walls. Zwei Exemplare von Linie Neun beschleunigen normale Entwicklungen im Wertungsfort. Eine Linie ermöglicht eine 3/x-Agenda aus HQ in drei Aktionen, zwei aktive Linien schaffen sie in zwei Aktionen. Jede Linie kostet vorher drei Rezkredits; jeder Zusatzmarker kostet einen Credit.",
           "gamePlan": {
             "opening": "Wirtschaft und bezahlbare Walls halten. Bedrohte Zentralen zunächst knapp absichern und einen Wertungsfort mit Kalibrierstation oder Chester Mix aufbauen. Sicherheit zahlt sich aus bevorzugt nach einer ungerezzten ICE-Installation spielen; Nachtschicht liefert zwei Credits und eine Karte.",
-            "midgame": "Vorfertigungslinien im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und drei Entwicklungscredits. Zwei Linien ermöglichen auch Anlaufreserve aus HQ für drei Aktionen und vier Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Drei Personalabbau erhöhen den Anteil schneller 3/2-Wertungen und können weitere HQ-Agenden für Geld nach R&D zurückmischen. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
+            "midgame": "Exemplare von Linie Neun im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und drei Entwicklungscredits. Zwei Linien ermöglichen auch Anlaufreserve aus HQ für drei Aktionen und vier Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Drei Personalabbau erhöhen den Anteil schneller 3/2-Wertungen und können weitere HQ-Agenden für Geld nach R&D zurückmischen. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
             "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Anlaufreserve finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf verschlissenem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
           },
           "keyCards": [
@@ -6541,7 +6541,7 @@
             },
             {
               "cardId": 722,
-              "title": "Prefabrication Line",
+              "title": "Line Nine",
               "role": "Nach der ersten normalen Entwicklung im eigenen Zug auf diesem Fort einen Credit für einen Zusatzmarker bezahlen. Kopien wirken gemeinsam; vor dem Anlass rezzen. Auch Experimentelle KI kann zwei Marker mit einer einzigen Entwicklung erhalten."
             }
           ],
@@ -6562,11 +6562,11 @@
           ]
         },
         "en": {
-          "summary": "45 cards, 20 agenda points and 14 Walls. Local ICE discounts fund fast scores with two Prefabrication Lines; three Corporate Downsizing and three Night Shift improve access to scoring and economy. 28 cards come from Maintenance Window.",
-          "deckIdea": "Calibration Station and Chester Mix build affordable Wall protection. Savings finance fast scores: Corporate Downsizing and The Next Big Contract require three advancement counters and can be scored on their installation turn with Systematic Layoffs. Experimental AI threatens the Wallbreaker as an access ambush. All ICE remain Walls. Two Prefabrication Lines accelerate basic advancement on the scoring fort. One line finishes a 3/x agenda from HQ in three actions; two active lines need two actions. Each line first costs three credits to rez, and each extra counter costs one credit.",
+          "summary": "45 cards, 20 agenda points and 14 Walls. Local ICE discounts fund fast scores with two copies of Line Nine; three Corporate Downsizing and three Night Shift improve access to scoring and economy. 28 cards come from Maintenance Window.",
+          "deckIdea": "Calibration Station and Chester Mix build affordable Wall protection. Savings finance fast scores: Corporate Downsizing and The Next Big Contract require three advancement counters and can be scored on their installation turn with Systematic Layoffs. Experimental AI threatens the Wallbreaker as an access ambush. All ICE remain Walls. Two copies of Line Nine accelerate basic advancement on the scoring fort. One line finishes a 3/x agenda from HQ in three actions; two active lines need two actions. Each line first costs three credits to rez, and each extra counter costs one credit.",
           "gamePlan": {
             "opening": "Keep economy and affordable Walls. Cover pressured centrals lightly and develop a scoring fort with Calibration Station or Chester Mix. Play Security Pays after installing unrezzed ICE when possible; Night Shift provides two credits and one card.",
-            "midgame": "Build Prefabrication Lines on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and three advancement credits with two active lines. Two lines also finish Startup Reserve from HQ in three actions for four advancement credits. Earlier rez costs are additional. Three Corporate Downsizing increase access to fast 3/2 scores and can shuffle other HQ agendas into R&D for credits. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
+            "midgame": "Build copies of Line Nine on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and three advancement credits with two active lines. Two lines also finish Startup Reserve from HQ in three actions for four advancement credits. Earlier rez costs are additional. Three Corporate Downsizing increase access to fast 3/2 scores and can shuffle other HQ agendas into R&D for credits. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
             "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. Startup Reserve funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to worn ICE. Balance restored strength against losing that bonus subroutine before repairing."
           },
           "keyCards": [
@@ -6597,7 +6597,7 @@
             },
             {
               "cardId": 722,
-              "title": "Prefabrication Line",
+              "title": "Line Nine",
               "role": "Pay one credit for one extra counter after the first basic advancement on this fort in your turn. Copies stack; rez before the trigger. Experimental AI can also gain two counters with a single basic advancement."
             }
           ],

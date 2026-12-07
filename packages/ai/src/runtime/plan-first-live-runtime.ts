@@ -2173,6 +2173,16 @@ export function runnerActionDispositions(
       );
       continue;
     }
+    if (candidate.semanticActionType === "search.filtered_stack_to_grip") {
+      if (!developmentOwnedActionIds.has(candidate.actionId)) {
+        add(
+          candidate.actionId,
+          "runner.develop_board_and_hand",
+          "runner_filtered_stack_search_has_no_bound_acquisition_route",
+        );
+      }
+      continue;
+    }
     if (
       runnerCandidateIsRemoteExposePreparation(input, candidate) &&
       !remotePreparationActionIds.has(candidate.actionId)

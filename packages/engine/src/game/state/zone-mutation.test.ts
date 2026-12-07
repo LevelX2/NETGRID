@@ -4,6 +4,7 @@ import {
   type CardInstanceId,
   type CorpServer,
   type GameState,
+  PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
 } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -236,4 +237,47 @@ describe("zone-mutation", () => {
     expect(current.corp.servers.map((server) => server.id)).toContain("r1");
     expect(current.spyCountersByServer?.r2).toBeUndefined();
   });
+
+  it.each([0, 2])(
+    "removes only collapsed-fort virus pools and effects, including a %i-counter bucket",
+    (amount) => {
+      const current = state();
+      const counterType = PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES[0]!;
+      const retained = current.corp.servers[0]!;
+      const empty = createRemote(current);
+      current.purgeableRunnerVirusCounters = {
+        corp: { [counterType]: 4 },
+        servers: {
+          [empty.id]: { [counterType]: amount },
+          [retained.id]: { [counterType]: 3 },
+        },
+        effects: {
+          collapsed: { counterType, amount: 2, serverId: empty.id },
+          retained: { counterType, amount: 3, serverId: retained.id },
+          global: { counterType, amount: 1 },
+        },
+      };
+      current.run = { attackedServerId: empty.id } as NonNullable<
+        GameState["run"]
+      >;
+      cleanupEmptyRemotes(current);
+      expect(current.purgeableRunnerVirusCounters?.servers?.[empty.id]).toEqual(
+        { [counterType]: amount },
+      );
+      expect(
+        current.purgeableRunnerVirusCounters?.effects?.collapsed,
+      ).toBeDefined();
+      delete current.run;
+      cleanupEmptyRemotes(current);
+      expect(current.corp.servers.some((s) => s.id === empty.id)).toBe(false);
+      expect(current.purgeableRunnerVirusCounters).toEqual({
+        corp: { [counterType]: 4 },
+        servers: { [retained.id]: { [counterType]: 3 } },
+        effects: {
+          retained: { counterType, amount: 3, serverId: retained.id },
+          global: { counterType, amount: 1 },
+        },
+      });
+    },
+  );
 });

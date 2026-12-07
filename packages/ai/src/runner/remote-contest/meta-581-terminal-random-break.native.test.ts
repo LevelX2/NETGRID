@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
-import { applyAction, hashGameState } from "@netgrid/engine";
-import type { GameState } from "@netgrid/shared";
+import { applyAction, hashGameState, validateGameState } from "@netgrid/engine";
+import type { GameState, RandomDrawRecord } from "@netgrid/shared";
+import { isRemoteServerId } from "@netgrid/shared";
+import { createRandomDraw } from "../../../../engine/src/game/state/draw-random";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import {
@@ -10,15 +14,15 @@ import {
 } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import {
   resetResidentPlanPortfolioMemory,
-  restoreResidentPlanPortfolioMemorySnapshot,
+  residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import {
   buildAiDecisionInput,
   type AiDecisionInputWithDeckCapabilities,
 } from "../../runtime/ai-decision-input";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { terminalRandomBreakRescueForRun } from "./remote-contest-random-break-rescue";
+
 function fixture() {
   return JSON.parse(
     readFileSync(
@@ -33,85 +37,95 @@ function fixture() {
     runner: {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
-      stateHash: string;
-      validation: Record<string, boolean>;
     };
-    provenance: { checkedStates: number };
   };
 }
-afterEach(resetResidentPlanPortfolioMemory);
-function direct(input: AiDecisionInputWithDeckCapabilities) {
-  const d = chooseAiAction(input);
-  if (d.selectionKind !== undefined && d.selectionKind !== "direct")
-    throw Error("Expected direct runner decision");
-  return d;
+function position(modify?: (state: GameState) => void, seed?: string) {
+  const f = fixture();
+  if (seed !== undefined) f.state.seed = seed;
+  modify?.(f.state);
+  const validation = validateGameState(f.state);
+  if (!validation.ok) throw Error(JSON.stringify(validation.errors));
+  const input = current(f, f.state);
+  restoreAiRuntimeCheckpoint(
+    input,
+    input.ownDeckSnapshot!.deckSnapshotId,
+    f.runner.runtime,
+  );
+  return { f, input };
+}
+function current(f: ReturnType<typeof fixture>, state: GameState) {
+  return buildAiDecisionInput(state, "runner", {
+    difficulty: f.runner.input.difficulty,
+    profileId: f.runner.input.profileId,
+    ownDeckSnapshot: f.runner.input.ownDeckSnapshot!,
+  });
 }
 function evaluation(input: AiDecisionInputWithDeckCapabilities) {
+  const server = input.playerView.servers.find(
+    (s) => isRemoteServerId(s.id) && s.root.length > 0,
+  )!;
+  expect(server).toBeDefined();
   return evaluateRunnerRunTargets({
     input,
     actionCandidates: buildActionSemanticCandidates(input),
     deckCapabilities: input.ownDeckCapabilities!,
     strategicIntent: input.ownRunnerStrategicIntent!,
-  }).find((e) => e.targetServerId === "r1")!;
+  }).find((e) => e.targetServerId === server.id)!;
 }
+
+afterEach(resetResidentPlanPortfolioMemory);
 function play(seed?: string) {
   resetResidentPlanPortfolioMemory();
-  const f = fixture(),
-    cp = f.runner;
-  expect(f.provenance.checkedStates).toBe(408);
-  expect(hashGameState(f.state)).toBe(cp.stateHash);
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  cp.input.planningStateIdentity = buildPlanningStateIdentity(cp.input);
-  restoreAiRuntimeCheckpoint(
-    cp.input,
-    cp.input.ownDeckSnapshot!.deckSnapshotId,
-    cp.runtime,
-  );
-  restoreResidentPlanPortfolioMemorySnapshot(
-    cp.input,
-    cp.runtime.residentPlanPortfolio!,
-  );
-  let state = seed ? { ...f.state, seed } : f.state;
-  const initial = state;
+  const { f, input: first } = position(undefined, seed);
+  const rescue = terminalRandomBreakRescueForRun(first, evaluation(first))!;
+  expect(rescue).toBeDefined();
+  let state = f.state;
+  const initial = structuredClone(state);
+  let rootId: string | undefined, draw: RandomDrawRecord | undefined;
   const steps: {
-    action: string;
+    type: string;
     after: string;
     command: Parameters<typeof applyAction>[1];
   }[] = [];
   for (let n = 0; n < 18 && !state.winner; n++) {
-    const input =
-      n === 0
-        ? cp.input
-        : buildAiDecisionInput(state, "runner", {
-            difficulty: cp.input.difficulty,
-            profileId: cp.input.profileId,
-            ownDeckSnapshot: cp.input.ownDeckSnapshot!,
-          });
+    const input = n === 0 ? first : current(f, state);
     const unchanged = JSON.stringify(input),
-      decision = direct(input);
+      decision = chooseAiAction(input);
     expect(JSON.stringify(input)).toBe(unchanged);
-    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     const action = input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     )!;
     expect(action).toBeDefined();
+    const plan = decision.decisionDebug!.planFirstDecision!;
     if (n === 0) {
-      expect(action.actionId).toBe("rs.r1");
+      expect(action).toMatchObject({
+        type: "start_run",
+        payload: { serverId: rescue.serverId },
+      });
+      rootId = plan.rootPlanInstanceId;
       expect(
-        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+        residentPlanPortfolioSnapshot(input)!.instances.find(
+          (p) => p.instanceId === rootId,
+        )?.moduleId,
       ).toBe("runner.contest_remote");
-      expect(
-        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-      ).toBe("p1p4xezjcxov79rno40lq3f7rv");
     }
     if (action.type === "break_subroutine") {
-      expect(action.payload?.subroutineIndex).toBe(1);
-      expect(action.payload?.targetIceDefinitionId).toBe(
-        79,
+      const target = input.playerView.servers
+        .find((s) => s.id === rescue.serverId)!
+        .ice.find((c) => c.instanceId === rescue.targetIceInstanceId)!;
+      const stopIndex = target.effectiveRunQuote!.subroutines.findIndex(
+        (s) => s.id === rescue.targetSubroutineId,
       );
-      expect(
-        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-      ).toBe("p1p4xezjcxov79rno40lq3f7rv");
+      expect(stopIndex).toBeGreaterThanOrEqual(0);
+      expect(target.effectiveRunQuote!.subroutines[stopIndex]!.type).toBe(
+        "end_the_run",
+      );
+      expect(action.source).toBe(rescue.breakerInstanceId);
+      expect(action.payload?.subroutineIndex).toBe(stopIndex);
+      expect(state.run?.encounteredIceId).toBe(rescue.targetIceInstanceId);
+      expect(plan.rootPlanInstanceId).toBe(rootId);
       expect(JSON.stringify(decision.decisionDebug)).toContain(
         "runner_bound_terminal_random_break_last_chance",
       );
@@ -126,14 +140,14 @@ function play(seed?: string) {
         : {}),
     };
     const result = applyAction(state, command);
-    expect(result.ok).toBe(true);
     if (!result.ok) throw Error(result.error.message);
     if (action.type === "break_subroutine") {
       const dice = result.state.randomDrawRecords
         .slice(state.randomDrawRecords.length)
-        .filter((draw) => draw.purpose[0] === 20);
+        .filter((r) => r.purpose[0] === 20);
       expect(dice).toHaveLength(1);
-      const roll = Math.floor(dice[0]!.value * 6) + 1;
+      draw = dice[0]!;
+      const roll = Math.floor(draw.value * 6) + 1;
       expect(result.event.publicPayload).toMatchObject({
         randomBreakOutcomeRoll: roll,
         randomBreakOutcomeSuccess: roll >= 4,
@@ -141,37 +155,56 @@ function play(seed?: string) {
       });
     }
     state = result.state;
-    steps.push({
-      action: action.actionId,
-      after: hashGameState(state),
-      command,
-    });
+    steps.push({ type: action.type, after: hashGameState(state), command });
   }
-  expect(state.winner).toBeTruthy();
-  expect(
-    steps.filter((s) => s.action.startsWith("r3")),
-  ).toHaveLength(1);
+  expect(draw).toBeDefined();
+  expect(steps.filter((s) => s.type === "break_subroutine")).toHaveLength(1);
+  const success = Math.floor(draw!.value * 6) + 1 >= 4;
+  expect(state.winner).toBe(success ? "runner" : "corp");
   let replay = initial;
-  for (const s of steps) {
-    const r = applyAction(replay, s.command);
-    expect(r.ok).toBe(true);
-    if (!r.ok) throw Error(r.error.message);
-    replay = r.state;
-    expect(hashGameState(replay)).toBe(s.after);
+  for (const step of steps) {
+    const result = applyAction(replay, step.command);
+    if (!result.ok) throw Error(result.error.message);
+    replay = result.state;
+    expect(hashGameState(replay)).toBe(step.after);
   }
   expect(hashGameState(replay)).toBe(hashGameState(state));
-  return state.winner;
+  return { winner: state.winner, draw: draw!, success };
 }
+
 it("attempts the bound last chance under the original seed and follows the current deterministic die", () => {
-  expect(play()).toBe("runner");
+  play();
 }, 30000);
-it("preserves a real winning branch and honest backfire losses over 24 separate Engine dice", () => {
-  const winners = Array.from({ length: 24 }, (_, i) =>
-    play("meta581-r4-terminal-counter-" + i),
-  );
-  expect(winners.filter((s) => s === "runner")).toHaveLength(10);
-  expect(winners.filter((s) => s === "corp")).toHaveLength(14);
+it("covers real success and backfire with two Engine-bound dice controls", () => {
+  const probe = play();
+  for (const success of [false, true]) {
+    let seed: string | undefined;
+    for (let n = 0; n < 128; n++) {
+      const candidate = `terminal-break-native-control-${n}`;
+      const draw = createRandomDraw(
+        candidate,
+        probe.draw.purpose,
+        probe.draw.counter,
+        "engine",
+      );
+      if (Math.floor(draw.value * 6) + 1 >= 4 === success) {
+        seed = candidate;
+        break;
+      }
+    }
+    if (seed === undefined)
+      throw Error(
+        "No current deterministic seed for the requested native dice branch",
+      );
+    const result = play(seed);
+    expect(result.success).toBe(success);
+    expect(result.draw.value).toBe(
+      createRandomDraw(seed, probe.draw.purpose, probe.draw.counter, "engine")
+        .value,
+    );
+  }
 }, 30000);
+
 it.each([
   "nonterminal",
   "stack",
@@ -185,40 +218,82 @@ it.each([
   "stable-answer",
   "alternative-recovery-action",
   "missing-rig-fact",
-])("does not admit a last-chance override for %s", (kind) => {
-  const input = fixture().runner.input,
-    e = evaluation(input);
-  expect(terminalRandomBreakRescueForRun(input, e)).toBeDefined();
-  if (kind === "nonterminal") input.playerView.opponent.agendaPoints = 0;
-  if (kind === "stack") input.playerView.own.stackOrRdCount = 1;
-  if (kind === "hand")
-    input.playerView.own.gripOrHq = [input.playerView.own.rig![0]!];
-  if (kind === "tag") input.playerView.own.tags = 1;
+] as const)("does not admit a last-chance override for %s", (kind) => {
+  const positive = position(),
+    baseline = evaluation(positive.input);
+  const proof = terminalRandomBreakRescueForRun(positive.input, baseline)!;
+  expect(proof).toBeDefined();
+  const { f, input } = position((state) => {
+    if (kind === "nonterminal") {
+      state.corpBonusAgendaPoints = 0;
+      for (const id of [...state.corp.scoreArea]) {
+        removeFromAllZones(state, id);
+        Object.assign(state.cardInstances[id]!, {
+          zone: { side: "corp", zone: "archives" },
+          faceup: true,
+          rezzed: false,
+        });
+        state.corp.archives.push(id);
+      }
+    }
+    if (kind === "stack" || kind === "hand") {
+      const id = state.runner.heap.find(
+        (id) => state.cardInstances[id]!.owner === "runner",
+      )!;
+      expect(id).toBeDefined();
+      removeFromAllZones(state, id);
+      state.cardInstances[id]!.zone = {
+        side: "runner",
+        zone: kind === "stack" ? "stack" : "grip",
+      };
+      state.cardInstances[id]!.faceup = false;
+      state.runner[kind === "stack" ? "stack" : "grip"].push(id);
+    }
+    if (kind === "tag") state.runner.tags = 1;
+    if (kind === "unfunded") state.runner.credits = 0;
+    if (kind === "alternative-recovery-action")
+      RealEngineFixtureBuilder.forState(state).withRunnerResourceInstalled(377);
+  });
+  const e = evaluation(input);
+  const ice = input.playerView.servers
+    .find((s) => s.id === proof.serverId)!
+    .ice.find((c) => c.instanceId === proof.targetIceInstanceId)!;
+  // Deliberate consumer-fact invalidations start from a valid native proof.
   if (kind === "missing-rig-fact") delete input.playerView.own.rig;
-  const ice = input.playerView.servers.find((s) => s.id === "r1")!
-    .ice[1]!;
   if (kind === "unknown-ice") ice.known = false;
   if (kind === "positive-damage")
-    ice.effectiveRunQuote!.subroutines[0]!.amount = 1;
+    ice.effectiveRunQuote!.subroutines.find(
+      (s) => s.type === "do_damage",
+    )!.amount = 1;
   if (kind === "two-stops")
     ice.effectiveRunQuote!.subroutines.push({
-      ...ice.effectiveRunQuote!.subroutines[1]!,
+      ...ice.effectiveRunQuote!.subroutines.find(
+        (s) => s.type === "end_the_run",
+      )!,
       id: "second_stop",
     });
-  if (kind === "unfunded") input.playerView.own.credits = 0;
   if (kind === "stale-action")
     input.legalActions.find((a) => a.actionId === e.actionId)!
       .expiresAtStateVersion++;
   if (kind === "stable-answer")
     e.randomBreakOrDamageRiskAssessment!.stableCoverageAvailable = true;
   if (kind === "alternative-recovery-action") {
+    const bbs = input.playerView.own.rig!.find((c) => c.definitionId === 377)!;
     const recovery = input.legalActions.find(
-      (a) => a.type === "activated_card_ability",
+      (a) => a.source === bbs.instanceId,
     )!;
-    recovery.payload = {
-      ...recovery.payload,
-      effectKind: "move_top_trash_to_grip",
-    };
+    expect(recovery).toBeDefined();
+    const applied = applyAction(f.state, {
+      matchId: f.state.matchId,
+      side: "runner",
+      actionId: recovery.actionId,
+      clientKnownStateVersion: f.state.stateVersion,
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.runner.grip).toHaveLength(1);
+    expect(applied.state.runner.heap).toHaveLength(
+      f.state.runner.heap.length - 1,
+    );
   }
   expect(terminalRandomBreakRescueForRun(input, e)).toBeUndefined();
 });

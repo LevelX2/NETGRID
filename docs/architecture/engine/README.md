@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
@@ -38,6 +38,11 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 - Replay, StateHash und Zufall bleiben deterministisch.
 - Kartenspezifische Autorenwahrheit liegt in der CardSpec; Engine-Verträge interpretieren deren mechanische Projektion generisch.
 - Fehlende oder mehrdeutige Bindungen scheitern fail-closed statt durch Legacy-Fallbacks kaschiert zu werden.
+- Entfernt `game/state/zone-mutation.ts` ein leeres Remote, entfernt derselbe
+  Übergang dessen fortgebundene Einträge und Wirkungen aus
+  `purgeableRunnerVirusCounters`.
+  Pools anderer Forts sowie Corp- und spielweite Pools bleiben erhalten.
+  Das aktuell angegriffene Fort bleibt bis zum regulären Run-Cleanup bestehen.
 
 ## Klassische Formate und Unique
 
