@@ -1,7 +1,6 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import type { PublicGameEvent, Side, VisibleCard } from "@netgrid/shared";
 import type { PlayerView } from "../../lib/presented-player-view";
-import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 
 import {
   catalogSetDetailLabel,
@@ -38,7 +37,9 @@ export type DisplayVisibleCard = VisibleCard & {
 type CardDisplayContext = Pick<PlayerView, "run" | "servers"> &
   Partial<Pick<PlayerView, "own" | "opponent">>;
 
-export function visibleKnownCardIds(view: PlayerView | undefined): CardDefinitionId[] {
+export function visibleKnownCardIds(
+  view: PlayerView | undefined,
+): CardDefinitionId[] {
   if (!view) return [];
   const cards = [
     ...view.own.gripOrHq,
@@ -153,35 +154,14 @@ function currentBreakerEncounterStrength(
     return undefined;
   const ice = context.run.encounteredIce;
   if (!ice?.known || !ice.definitionId) return undefined;
-  const iceQuote = ice.effectiveRunQuote;
+  const encounter = card.currentBreakerEncounter;
   if (
-    !iceQuote ||
-    !ice.subtypes ||
-    iceQuote.iceInstanceId !== ice.instanceId ||
-    iceQuote.iceDefinitionId !== ice.definitionId
+    !encounter ||
+    encounter.iceInstanceId !== ice.instanceId ||
+    !Number.isSafeInteger(encounter.strength)
   )
-    throw new Error("breaker_display_encounter_ice_quote_invalid");
-  const quote = visibleBreakerEncounterQuote({
-    breakerDefinitionId: card.definitionId!,
-    breakerInstanceId: card.instanceId,
-    breakerStrength: card.strength,
-    ...(card.selectedTargetCardId !== undefined
-      ? { selectedTargetCardId: card.selectedTargetCardId }
-      : {}),
-    ...(card.selectedSubtype !== undefined
-      ? { selectedSubtype: card.selectedSubtype }
-      : {}),
-    ...(card.randomRunStrengthState !== undefined
-      ? { randomRunStrengthState: card.randomRunStrengthState }
-      : {}),
-    iceDefinitionId: ice.definitionId,
-    iceInstanceId: ice.instanceId,
-    iceSubtypes: ice.subtypes,
-    iceGeometry: iceQuote.iceGeometry,
-    subroutines: iceQuote.subroutines,
-  });
-  if (!quote) throw new Error("breaker_display_encounter_strength_quote_invalid");
-  return quote.effectiveStrength;
+    throw new Error("breaker_display_encounter_strength_quote_invalid");
+  return encounter.strength;
 }
 
 function remainingIceEncounterStrength(
@@ -277,7 +257,8 @@ export function iceStrengthBadgeValue(
     typeof card.strength !== "number" ||
     options.preview ||
     options.forceCardBack ||
-    (card.printedStrength !== null && card.encounterStrengthModifier === undefined)
+    (card.printedStrength !== null &&
+      card.encounterStrengthModifier === undefined)
   ) {
     return null;
   }

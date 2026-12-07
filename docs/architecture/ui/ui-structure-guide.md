@@ -430,9 +430,11 @@ unverändert. Verdecktes oder ungerezztes ICE erhält keine Begegnungsvorschau.
 Fehlende oder ungültig gebundene Begegnungsquotes für ein bekanntes gerezztes
 ICE im verbleibenden Run scheitern mit `ice_display_encounter_strength_quote_invalid`.
 
-Installierte aktive Icebreaker verwenden während der aktuellen Begegnung
-`visibleBreakerEncounterQuote` mit der öffentlichen ICE-Geometrie auch für
-ihre Kartenanzeige. Dadurch wird der positionsabhängige Bonus von Tiefenbohrer
+Die Engine veröffentlicht für installierte aktive Icebreaker in der
+sichtbaren Begegnung `VisibleCard.currentBreakerEncounter` mit ICE-Instanz
+und effektiver Stärke. Die Anzeige liest diesen gebundenen Wert. Die
+Berechnung verwendet dieselbe Stärkefunktion wie die Begegnungsquote und
+berücksichtigt die für die Spielseite sichtbare Geometrie. Dadurch wird der positionsabhängige Bonus von Tiefenbohrer
 zusammen mit bezahlten Stärkeschüben im Stärke-Badge sichtbar. Gegen andere
 ICE-Sorten und nach Begegnungsende entfällt der jeweilige Beitrag. Die
 Darstellung liest die ursprüngliche Rigkarte aus dem PlayerView, damit eine
@@ -442,6 +444,12 @@ Badges. Fehlende gebundene Begegnungsquotes scheitern mit einer konkreten
 Diagnose. `features/cards/breaker-encounter-strength-display.test.tsx` prüft
 äußere und innere Positionen, Pump und Ablauf, Code Gate, beide Sichten,
 DE/EN/FR und die tatsächlich gerenderte Rigansicht.
+
+Vollständige Rig-Vorschauen der Engine verwenden dieselbe Projektion für den
+erwarteten Folgezustand. Beim Löschen eines Programms prüft der native Test
+die Vorschau gegen das tatsächlich verbleibende Rig, jeweils für PlayerView
+und KI-Eingabe. Die KI verwendet für ihren Zielvergleich Grundstärke und
+Begegnungsquote. Der zusätzliche Anzeigewert gehört zur PlayerView.
 
 Über jedem Server zeigt das Spielbrett die Summe seiner sichtbaren Kostenmodifikatoren
 je Kostenart und Richtung. Zwei aktive Chester Mix ergeben ein Badge „ICE-Install −4“.

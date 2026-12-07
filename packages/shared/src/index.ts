@@ -5667,6 +5667,9 @@ export type VisibleCard = {
     | "start_of_corp_turn_credits";
   strength?: number;
   strengthModifier?: number;
+  /** Effective strength against this visible encounter only. The strength field
+   * remains available as the base for projections against other ICE. */
+  currentBreakerEncounter?: { iceInstanceId: CardInstanceId; strength: number };
   /** Current ICE encounter modifier, already included in strength; expires at encounter end. */
   encounterStrengthModifier?: number;
   /** Engine-quoted strength after an encounter pump resets. Present only when

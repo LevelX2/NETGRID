@@ -1343,10 +1343,9 @@ Die Gegenprobe der übrigen roten Web-Dateien bestätigt keine zusätzlichen
 Fehler durch die Kartenintegration. Alle 57 Menü-/Chronikfälle der sechzehn
 Karten und 149 Kartenfälle bestehen. Die getrennten Karten-/Katalogbefunde
 zu Stimmungstext, Set-Auswahl und Regeltext bestehen ebenfalls auf `main`.
-Das Paketgrenzengate meldet den bereits auf `main` vorhandenen direkten
-Engine-Import von `visibleBreakerEncounterQuote` in
-`apps/web/features/cards/card-view-model.ts`; dessen Schichtzuordnung bleibt
-offen. Diese Befunde sind keine Freigabe eines vollständig grünen Gesamtgates.
+Die Engine liefert die an das aktuelle ICE gebundene Icebreaker-Stärke
+in beiden Spielersichten. Die Webanzeige liest diese Projektion.
+Der [UI-Vertrag](../architecture/ui/ui-structure-guide.md) führt Anzeige und Regression.
 Der vor den letzten Korrekturen gestartete breite KI-Diagnoselauf meldete
 1.183 Fehler in 352 Dateien. Die Gegenprobe der 15 fachlich angrenzenden roten
 Dateien bestätigt dieselben 46 Fehler bereits auf `main` (`830f5f700`).
