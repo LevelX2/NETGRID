@@ -2343,6 +2343,13 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Eine begrenzte Stack-Sichtung mit optionaler Übernahme gefilterter
+Nicht-Programmkarten ist ein eigener Suchkopf. Die Aktionssemantik bindet
+ihn an die angebotene kanonische Fähigkeit. Ohne aktuell gebundene
+Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
+Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
+Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
+
 Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
 aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
 erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.
