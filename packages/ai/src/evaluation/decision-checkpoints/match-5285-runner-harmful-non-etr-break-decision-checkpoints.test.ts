@@ -1,120 +1,191 @@
-import { describe, expect, it } from "vitest";
-import { applyAction } from "@netgrid/engine";
-import type { AiDecision, GameState } from "@netgrid/shared";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
-import { encounterRunRemainderEffectAssessment } from "../../runtime/runner-run-remainder-effect-assessment";
-import { currentEncounterUnbrokenSubroutineIndexes } from "../../runtime/current-encounter";
-
+import { afterEach, describe, expect, it } from "vitest";
+import type { GameState } from "@netgrid/shared";
 import harmfulNonEtrBreakJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-5285-140-harmful-non-etr-break.json";
-import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
-import { runAiDecisionCheckpoint } from "./checkpoint-runner";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { selectAiDecisionSideForState } from "../../runtime/ai-decision-input";
+import { encounterRunRemainderEffectAssessment } from "../../runtime/runner-run-remainder-effect-assessment";
+import {
+  currentEncounteredIceCard,
+  currentEncounterUnbrokenSubroutineIndexes,
+  currentRunRemainingIce,
+} from "../../runtime/current-encounter";
+import { currentRunFuturePathAssessment } from "../../runtime/runner-future-path-assessment";
+import { creditsToBreakVisibleSubroutinesWithBreaker } from "../../visible-run-analysis";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import {
+  nativeCheckpointPosition,
+  checkpointInput,
+  currentNativeDecision,
+  applyNativeDecision,
+  expectNativeReplay,
+} from "./native-checkpoint-position.test-support";
+
+afterEach(resetResidentPlanPortfolioMemory);
+function start() {
+  const p = nativeCheckpointPosition(harmfulNonEtrBreakJson);
+  const selected = currentNativeDecision(p.input);
+  expect(selected.action.type).toBe("start_run");
+  expect(selected.root?.moduleId).toBe("runner.contest_remote");
+  expect(selected.executor?.instanceId).toBe(selected.root!.instanceId);
+  const state = applyNativeDecision(p.state, "runner", selected.decision);
+  return { ...p, selected, running: state };
+}
+function encounter() {
+  const p = start();
+  const input = checkpointInput(p.running, p.checkpoint);
+  expect(input.playerView.run?.phase).toBe("encounter_ice");
+  const effectIndexes = currentEncounteredIceCard(
+    input,
+  )!.effectiveRunQuote!.subroutines.flatMap((s, i) =>
+    s.type === "set_next_encounter_unless_fully_break_damage" ? [i] : [],
+  );
+  expect(effectIndexes.length).toBeGreaterThan(0);
+  const assessment = encounterRunRemainderEffectAssessment(input);
+  expect(assessment.deferredFullBreakSubroutineIndexes).toEqual(effectIndexes);
+  expect(assessment.mustBreak).toBe(false);
+  return { ...p, input, effectIndexes };
+}
+function cheaperCurrentSource(
+  state: GameState,
+  checkpoint: Parameters<typeof checkpointInput>[1],
+) {
+  const run = state.run!;
+  if (run.position?.kind !== "ice") throw Error("Missing current encounter");
+  const server = state.corp.servers.find((s) => s.id === run.attackedServerId)!;
+  const currentId = run.encounteredIceId!;
+  const current = state.cardInstances[currentId]!;
+  const nextId = server.ice[run.position.iceIndex - 1]!;
+  const donor = state.corp.servers.find(
+    (s) =>
+      s.id !== server.id &&
+      s.ice.some(
+        (id) =>
+          state.cardInstances[id]!.definitionId === current.definitionId &&
+          state.cardInstances[id]!.rezzed,
+      ),
+  )!;
+  const replacementId = donor.ice.find(
+    (id) =>
+      state.cardInstances[id]!.definitionId === current.definitionId &&
+      state.cardInstances[id]!.rezzed,
+  )!;
+  expect(replacementId).toBeDefined();
+  const donorIndex = donor.ice.indexOf(replacementId);
+  removeFromAllZones(state, nextId);
+  removeFromAllZones(state, replacementId);
+  server.ice.unshift(replacementId);
+  donor.ice.splice(donorIndex, 0, nextId);
+  state.cardInstances[replacementId]!.zone = {
+    side: "corp",
+    zone: "serverIce",
+    serverId: server.id,
+  };
+  state.cardInstances[nextId]!.zone = {
+    side: "corp",
+    zone: "serverIce",
+    serverId: donor.id,
+  };
+  run.position = {
+    kind: "ice",
+    serverId: server.id,
+    iceIndex: server.ice.indexOf(currentId),
+  };
+  // Declared physical strength control, quoted by the Engine. The inner
+  // source has no further encounter target and may otherwise be passed.
+  current.strengthModifier -= currentEncounteredIceCard(
+    checkpointInput(state, checkpoint),
+  )!.effectiveRunQuote!.effectiveStrength;
+}
 
 describe("match 5285 runner harmful non-ETR break decision checkpoint", () => {
   it("keeps terminal remote contest ownership with a payable full-break continuation", () => {
-    const result = runAiDecisionCheckpoint(
-      structuredClone(harmfulNonEtrBreakJson) as unknown as AiDecisionCheckpointV1,
+    const p = encounter();
+    const target = evaluateRunnerRunTargets({
+      input: checkpointInput(p.state, p.checkpoint),
+    }).find((t) => t.actionId === p.selected.action.actionId)!;
+    expect(target.pathPassability).toBe("reachable");
+    expect(target.creditsAfterRun).toBeGreaterThanOrEqual(0);
+    expect(p.running.run?.attackedServerId).toBe(
+      p.selected.action.payload?.serverId,
     );
-
-    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    expect(result.decision?.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      selectedStep: {
-        planInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      },
-    });
   });
 
-  it("executes the quoted ten-credit route and preserves the hand and run owner through access", () => {
-    const checkpoint = structuredClone(
-      harmfulNonEtrBreakJson,
-    ) as unknown as AiDecisionCheckpointV1;
-    const start = runAiDecisionCheckpoint(checkpoint);
-    expect(start.ok, start.message).toBe(true);
-    let state = checkpoint.engine.testOnlyGameState;
-    state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
-    const rootId =
-      start.decision!.decisionDebug!.planFirstDecision!.selectedPlan!
-        .instanceId;
-    const originalGrip = [...state.runner.grip];
-    state = applyDecision(state, start.decision!);
-    const breaks: Array<{ iceId: unknown; index: unknown }> = [];
+  it("executes the currently quoted route and preserves the hand and run owner through actual access", () => {
+    const p = start();
+    const quote = evaluateRunnerRunTargets({ input: p.input }).find(
+      (t) => t.actionId === p.selected.action.actionId,
+    )!;
+    expect(quote).toBeDefined();
+    expect(quote.pathCost).toBeGreaterThan(0);
+    const server = p.input.playerView.servers.find(
+      (s) => s.id === p.selected.action.payload?.serverId,
+    )!;
+    const fullBreakTarget = server.ice[0]!;
+    const requiredIndexes = fullBreakTarget.effectiveRunQuote!.subroutines.map(
+      (_, i) => i,
+    );
+    const originalGrip = [...p.state.runner.grip];
+    let state = p.running;
     let creditsSpent = 0;
     let reachedAccess = false;
-    for (let index = 0; index < 20; index += 1) {
-      const input = nextInput(state, checkpoint);
-      if (breaks.length === 1) {
-        expect([...currentEncounterUnbrokenSubroutineIndexes(input)]).toEqual([
-          1,
-        ]);
+    const broken = new Set<number>();
+    for (let step = 0; step < 24 && !reachedAccess; step++) {
+      expect(selectAiDecisionSideForState(state).side).toBe("runner");
+      const input = checkpointInput(state, p.checkpoint);
+      if (
+        broken.size > 0 &&
+        state.run?.encounteredIceId === fullBreakTarget.instanceId
+      ) {
+        expect([...currentEncounterUnbrokenSubroutineIndexes(input)]).toEqual(
+          requiredIndexes.filter((i) => !broken.has(i)),
+        );
         const incomplete = structuredClone(input);
-        for (const action of incomplete.legalActions) {
+        for (const action of incomplete.legalActions)
           if (action.payload?.encounterContinue === true)
             delete action.encounterSubroutineIds;
-        }
         expect(() =>
           currentEncounterUnbrokenSubroutineIndexes(incomplete),
         ).toThrow("missing_action_semantics");
       }
-      const decision = chooseAiAction(input);
-      const action = input.legalActions.find(
-        (candidate) => candidate.actionId === decision.actionId,
-      )!;
-      expect(action).toBeDefined();
-      expect(action.expiresAtStateVersion).toBe(state.stateVersion);
-      expect(decision.fallbackUsed).toBe(false);
-      if (input.legalActions.length > 1) {
-        const selected = decision.decisionDebug!.planFirstDecision!;
-        expect(selected.selectedPlan).toMatchObject({
-          moduleId: "runner.convert_run_window",
-          parentInstanceId: rootId,
-        });
-        expect(selected.selectedStep).toMatchObject({
-          planInstanceId: selected.selectedPlan!.instanceId,
-          parentInstanceId: rootId,
-        });
-        const portfolio = residentPlanPortfolioSnapshot(input)!;
-        expect(portfolio.executorInstanceId).toBe(
-          selected.selectedPlan!.instanceId,
+      const next = currentNativeDecision(input);
+      if (next.plan.lane === "plan") {
+        expect(next.root?.instanceId).toBe(p.selected.root!.instanceId);
+        expect(next.executor?.moduleId).toBe("runner.convert_run_window");
+        expect(next.executor?.parentInstanceId).toBe(
+          p.selected.root!.instanceId,
         );
-        expect(portfolio.turnPlanExecutionLease?.currentBinding.actionId).toBe(
-          action.actionId,
-        );
-        const cursor = portfolio.turnPlanCommitment!.cursor;
+        expect(
+          next.portfolio!.turnPlanExecutionLease?.currentBinding.actionId,
+        ).toBe(next.action.actionId);
+        const commitment = next.portfolio!.turnPlanCommitment!;
+        const cursor = commitment.cursor;
         const node =
-          portfolio.turnPlanCommitment!.phases[cursor.phaseIndex]!.nodes[
-            cursor.nodeIndex
-          ]!;
-        expect(portfolio.turnPlanExecutionLease?.routeKey).toBe(
+          commitment.phases[cursor.phaseIndex]!.nodes[cursor.nodeIndex]!;
+        expect(next.portfolio!.turnPlanExecutionLease?.routeKey).toBe(
           node.invocation.routeKey,
         );
       }
-      if (action.type === "access_card") {
-        reachedAccess = true;
-        break;
-      }
-      creditsSpent += action.costs.reduce(
+      creditsSpent += next.action.costs.reduce(
         (sum, cost) => sum + (cost.credits ?? 0),
         0,
       );
-      if (action.type === "break_subroutine")
-        breaks.push({
-          iceId: action.payload?.iceId,
-          index: action.payload?.subroutineIndex,
-        });
-      state = applyDecision(state, decision);
+      if (next.action.type === "break_subroutine") {
+        expect(next.action.payload?.iceId).toBe(fullBreakTarget.instanceId);
+        broken.add(Number(next.action.payload?.subroutineIndex));
+      }
+      const before = state;
+      state = applyNativeDecision(state, "runner", next.decision);
+      expect(state.stateVersion).toBeGreaterThan(before.stateVersion);
       expect(state.runner.grip).toEqual(originalGrip);
       expect(state.winner).toBeNull();
+      reachedAccess = next.action.type === "access_card";
     }
     expect(reachedAccess).toBe(true);
-    expect(creditsSpent).toBe(10);
-    expect(state.runner.credits).toBe(14);
-    expect(breaks).toEqual([
-      { iceId: "c2r9", index: 0 },
-      { iceId: "c2r9", index: 1 },
-    ]);
+    expect([...broken].sort((a, b) => a - b)).toEqual(requiredIndexes);
+    expect(creditsSpent).toBe(quote.pathCost);
+    expect(state.runner.credits).toBe(quote.creditsAfterRun);
+    expectNativeReplay(p.state, state);
   });
 
   it.each([
@@ -124,79 +195,70 @@ describe("match 5285 runner harmful non-ETR break decision checkpoint", () => {
     "unaffordable",
     "source_cheaper",
     "breaking_prohibited",
-  ])("revalidates the complete live continuation: %s", (kind) => {
-    const checkpoint = structuredClone(
-      harmfulNonEtrBreakJson,
-    ) as unknown as AiDecisionCheckpointV1;
-    const start = runAiDecisionCheckpoint(checkpoint);
-    const state = applyDecision(
-      checkpoint.engine.testOnlyGameState,
-      start.decision!,
-    );
-    const input = nextInput(state, checkpoint);
-    const next = input.playerView.servers.find(
-      (server) => server.id === "r1",
-    )!.ice[0]!;
-    if (kind === "unknown") {
-      next.known = false;
-      next.rezzed = false;
-      delete next.definitionId;
-      delete next.effectiveRunQuote;
-    }
-    if (kind === "missing_quote") delete next.effectiveRunQuote;
-    if (kind === "unaffordable") {
-      input.playerView.own.credits = 0;
-      input.playerView.own.rig = [];
-    }
-    if (kind === "source_cheaper")
-      next.effectiveRunQuote!.subroutines.push(
-        ...Array.from({ length: 20 }, (_, index) => ({
-          id: `harmless-${index}`,
-          type: "corp_gain_credit" as const,
-          amount: 1,
-        })),
-      );
-    if (kind === "breaking_prohibited")
-      input.playerView.run!.nextEncounterNoBreakSubroutines = true;
+  ] as const)("revalidates the complete live continuation: %s", (kind) => {
+    const p = encounter();
+    let input = p.input;
     if (kind === "missing_quote") {
+      input = structuredClone(input);
+      delete currentRunRemainingIce(input).at(-1)!.effectiveRunQuote;
       expect(() => encounterRunRemainderEffectAssessment(input)).toThrow(
         "missing its authoritative effective run quote",
       );
       return;
     }
+    const state = structuredClone(p.running);
+    const nextId = currentRunRemainingIce(p.input).at(-1)!.instanceId;
+    if (kind === "unknown")
+      Object.assign(state.cardInstances[nextId]!, {
+        rezzed: false,
+        faceup: false,
+      });
+    if (kind === "unaffordable") state.runner.credits = 0;
+    if (kind === "source_cheaper") cheaperCurrentSource(state, p.checkpoint);
+    if (kind === "breaking_prohibited")
+      state.run!.nextEncounterNoBreakSubroutines = true;
+    input = checkpointInput(state, p.checkpoint);
+    if (kind === "unknown")
+      expect(currentRunRemainingIce(input).at(-1)!.known).toBe(false);
+    if (kind === "unaffordable")
+      expect(input.playerView.own.rig?.map((c) => c.instanceId)).toEqual(
+        p.input.playerView.own.rig?.map((c) => c.instanceId),
+      );
     const assessment = encounterRunRemainderEffectAssessment(input);
     expect(assessment.deferredFullBreakSubroutineIndexes).toEqual(
-      kind === "known" ? [0] : [],
+      kind === "known" ? p.effectIndexes : [],
     );
     if (kind === "known") expect(assessment.mustBreak).toBe(false);
-    if (kind === "source_cheaper") expect(assessment.mustBreak).toBe(true);
+    if (kind === "source_cheaper") {
+      const path = currentRunFuturePathAssessment(input);
+      expect(path.blocked).toBe(false);
+      const currentBreak = input.legalActions.find(
+        (a) => a.type === "break_subroutine",
+      )!;
+      expect(currentBreak).toBeDefined();
+      const next = currentRunRemainingIce(input).at(-1)!;
+      const quote = next.effectiveRunQuote!;
+      const fullBreakCosts = (input.playerView.own.rig ?? []).flatMap(
+        (breaker) => {
+          const fullBreak = creditsToBreakVisibleSubroutinesWithBreaker(
+            breaker,
+            { ...next, strength: quote.effectiveStrength },
+            quote.subroutines,
+            breaker.strength,
+            quote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+          );
+          return fullBreak ? [fullBreak.cost] : [];
+        },
+      );
+      expect(fullBreakCosts.length).toBeGreaterThan(0);
+      const futureFullBreakCost = Math.min(...fullBreakCosts);
+      expect(futureFullBreakCost).toBeLessThanOrEqual(
+        input.playerView.own.credits,
+      );
+      expect(
+        currentBreak.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+      ).toBeLessThan(futureFullBreakCost);
+      expect(assessment.mustBreak).toBe(true);
+    }
   });
 });
-
-function nextInput(state: GameState, checkpoint: AiDecisionCheckpointV1) {
-  return buildAiDecisionInput(state, "runner", {
-    difficulty: checkpoint.difficulty,
-    profileId: checkpoint.profileId,
-    decisionId: `${checkpoint.source.decisionScopeId ?? state.matchId}:${state.stateVersion}:runner`,
-    actionNumber: state.stateVersion,
-    ownDeckSnapshot: checkpoint.deckSnapshot,
-    eventTail: state.eventLog,
-  });
-}
-
-function applyDecision(state: GameState, decision: AiDecision): GameState {
-  if (!decision.actionId)
-    throw new Error("Checkpoint decision has no action ID.");
-  const result = applyAction(state, {
-    matchId: state.matchId,
-    side: "runner",
-    actionId: decision.actionId,
-    clientKnownStateVersion: state.stateVersion,
-    idempotencyKey: `checkpoint-5285:${state.stateVersion}`,
-    ...(decision.selectedChoices
-      ? { selectedChoices: decision.selectedChoices }
-      : {}),
-  });
-  if (!result.ok) throw new Error(result.error.message);
-  return result.state;
-}
