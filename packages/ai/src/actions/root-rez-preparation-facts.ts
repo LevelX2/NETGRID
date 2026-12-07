@@ -105,6 +105,15 @@ export function currentRootRezPreparationFacts(
           integer(m.amount) &&
           m.amount > 0,
       );
+    const toll =
+      engine &&
+      closed(engine, [
+        "schemaVersion",
+        "characteristics",
+        "successfulRunFollowups",
+      ]) &&
+      engine.successfulRunFollowups?.length === 1 &&
+      engine.successfulRunFollowups[0]?.kind === "runner_pay_or_take_tags";
     if (
       (action.type === "rez_card" ||
         (optionId !== undefined &&
@@ -116,7 +125,7 @@ export function currentRootRezPreparationFacts(
               ),
           )) ||
         (action.type === "install_card" &&
-          discount &&
+          (discount || toll) &&
           action.payload?.placement === "root" &&
           input.playerView.servers.some(
             (s) => s.id === action.payload?.serverId,
@@ -126,7 +135,7 @@ export function currentRootRezPreparationFacts(
       source?.known &&
       !source.maintenance &&
       (action.type === "resolve_choice" || !source.rezzed) &&
-      (discount || movement || protection)
+      (discount || movement || protection || toll)
     )
       return fail();
     return;
@@ -209,7 +218,9 @@ export function currentRootRezPreparationFacts(
           ? ["reason"]
           : q.kind === "local_root_trash_tax"
             ? ["receivers"]
-            : ["capabilityKey", "activationCredits", "donors"]),
+            : q.kind === "successful_run_tag_toll"
+              ? ["capabilityKey", "creditCost", "tags"]
+              : ["capabilityKey", "activationCredits", "donors"]),
     ]) ||
     !input.legalActions.includes(action) ||
     !actionMatchesCurrentDecision(input, action) ||
@@ -272,6 +283,24 @@ export function currentRootRezPreparationFacts(
         "unsupported_install_costs",
         "installation_not_payable",
       ].includes(q.reason)
+    )
+      return fail();
+    return { quote: q, source, server };
+  }
+  if (q.kind === "successful_run_tag_toll") {
+    const rule = planningCardByDefinitionId(
+      source.definitionId!,
+    )?.engine.successfulRunFollowups?.find(
+      (f) => f.capabilityKey === q.capabilityKey,
+    );
+    if (
+      !rule ||
+      rule.kind !== "runner_pay_or_take_tags" ||
+      !integer(q.creditCost) ||
+      !integer(q.tags) ||
+      q.tags === 0 ||
+      q.creditCost !== rule.creditCost ||
+      q.tags !== rule.tags
     )
       return fail();
     return { quote: q, source, server };

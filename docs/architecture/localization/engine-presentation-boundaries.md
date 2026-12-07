@@ -727,7 +727,6 @@ Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
 aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
 Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.
 
-
 ### Quellenbindung bei Zugriffsschaden und Verhinderung
 
 Ein regelkonform veröffentlichter Zugriffseffekt bindet seine tatsächliche

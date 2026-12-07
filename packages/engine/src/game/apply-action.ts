@@ -1,4 +1,5 @@
 import { configureActionQuoteProjector } from "./action-quote-projection";
+import { withDeferredTagDamageQuote } from "./damage/tag-damage-reactions";
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { invalidateEngineFactFrame } from "./engine-fact-frame";
 import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
@@ -57,7 +58,7 @@ export function configureApplyActionCoreHost(
   configureCorpRepairOperationQuoteExecutor(host?.actions.performAction);
   configureActionQuoteProjector(
     host
-      ? (state, action, choices) => {
+      ? (state, action, choices, options) => {
           const submission: PlayerAction = {
             matchId: state.matchId,
             side: action.side,
@@ -76,13 +77,18 @@ export function configureApplyActionCoreHost(
           if (choiceError)
             throw Error(`action_quote_choice_invalid:${choiceError}`);
           const next = cloneGameStateForAction(state);
-          performLegalActionTransition(
-            host,
-            next,
-            structuredClone(action),
-            submission,
-          );
-          return next;
+          const projectedAction = structuredClone(action);
+          const transition = () =>
+            performLegalActionTransition(
+              host,
+              next,
+              projectedAction,
+              submission,
+            );
+          if (options?.deferTagDamage)
+            withDeferredTagDamageQuote(next, transition);
+          else transition();
+          return { state: next, action: projectedAction };
         }
       : undefined,
   );

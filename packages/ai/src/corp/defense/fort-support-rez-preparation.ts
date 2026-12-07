@@ -62,7 +62,30 @@ export function assessCorpFortSupportPreparation(
   let value = 0,
     expense = setupCredits,
     receiverId: string | undefined;
-  if (q.kind === "local_ice_rez_discount") {
+  if (q.kind === "successful_run_tag_toll") {
+    const run = input.playerView.run;
+    if (
+      run &&
+      (run.attackedServerId !== server.id || run.successful || run.breach)
+    )
+      return [];
+    const need =
+      server.id === "rd"
+        ? input.playerView.own.stackOrRdCount > 0
+        : server.id === "hq"
+          ? input.playerView.own.gripOrHq.some((c) => c.type === "agenda")
+          : server.root.some((c) => c.known && c.type === "agenda");
+    if (!need || q.creditCost === 0) return [];
+    const expiring = run
+      ? (run.badPublicityCredits ?? 0) +
+        (run.runnerRunTemporaryCredits?.remaining ?? 0)
+      : (input.playerView.runnerNextRunBadPublicityCredits ?? 0);
+    const usefulPrice = Math.max(0, q.creditCost - expiring);
+    if (usefulPrice === 0) return [];
+    // Conditional access deterrence, not a promise of future tags or a win.
+    value = 110 + Math.min(60, usefulPrice * 20 + q.tags * 5) - expense * 5;
+    receiverId = server.id;
+  } else if (q.kind === "local_ice_rez_discount") {
     const selected = corpPreferredRezDiscountSubtype(input, server, q);
     const currentNeed =
       server.id === "rd"

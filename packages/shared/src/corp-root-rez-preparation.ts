@@ -34,6 +34,13 @@ export type CorpRootRezPreparationQuote = {
   iceOrder: CardInstanceId[];
 } & (
   | {
+      kind: "successful_run_tag_toll";
+      sourceRezCredits: number;
+      capabilityKey: string;
+      creditCost: number;
+      tags: number;
+    }
+  | {
       kind: "unavailable";
       sourceRezCredits: null;
       reason:

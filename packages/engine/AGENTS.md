@@ -46,3 +46,12 @@
 - Activated pure-draw callers reuse the same replacement and mandatory-horizon producer as printed draw operations after paying the actual activation costs. Distinguish installed source consumption from HQ consumption and recompute passive hand capacity after payment. Interrupted cost responses stay explicitly unknown in every consumer.
 - Conditional maintenance-reward setup projects the actual installation and normal repair through their execution owners, including restricted payment and first-completion tracking. Quote one declared optional reward boundary rather than promising later actions or hidden draws. Tests begin before setup and vary the reward independently of the repair price.
 - A publicly disclosed access source is bound to the imminent event before prevention suspends execution. Preserve that exact cause through pass and prevention without changing physical face-up/rez state. Undisclosed facedown sources remain private; the Chronicle reads the canonical public cause and the actual payment even in simple mode.
+
+- First-receipt damage quotes share the execution receipt, captured sources and
+  packet events. Stop before hidden damage discards; retain real per-turn and
+  source-payment consumption across packets. A projection scope never becomes
+  a serialized playable state, future action or fabricated event.
+- Current payment quotes bind the real action/choice and distinguish durable,
+  recurring and expiring funds. An open support response has no asserted paid
+  split. Preserve the original choice during support and resume exactly once;
+  actor-private counterfactuals stay out of public and numbered offers.

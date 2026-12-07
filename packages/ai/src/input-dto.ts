@@ -15,6 +15,11 @@ import { validPostPassCounterPreparation } from "./actions/post-pass-counter-pre
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
 import { sanitizeRunnerTraceSupportQuote } from "./actions/runner-trace-support-quote";
 import { sanitizeRunnerPreventionOptionQuote } from "./actions/runner-prevention-option-quote";
+import { sanitizeRunnerRunPaymentQuote } from "./actions/runner-run-payment-quote";
+import {
+  sanitizeRunnerTagReceiptDamageQuote,
+  sanitizeRunnerTagActionQuote,
+} from "./actions/runner-tag-receipt-quote";
 import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-exposure-facts";
 import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
@@ -1005,6 +1010,7 @@ function sanitizePlayerView(
   publicEvents: PublicGameEvent[],
   startFailureQuote?: VisibleTraceStartFailureQuote,
 ): PlayerView {
+  const tagReceiptDamage = sanitizeRunnerTagReceiptDamageQuote(view);
   const conditionalRig =
     view.side === "runner" ? view.own.rig : view.opponent.rig;
   for (const ice of [
@@ -1218,6 +1224,9 @@ function sanitizePlayerView(
   return {
     side: view.side,
     stateVersion: view.stateVersion,
+    ...(tagReceiptDamage
+      ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
+      : {}),
     ...(postPassPreparations
       ? {
           runnerPostPassCounterPreparations: postPassPreparations.map((q) => ({
@@ -3943,6 +3952,30 @@ function sanitizeVisibleChoiceRequest(
           );
           return q ? { runnerPreventionQuote: q } : {};
         })(),
+        ...(() => {
+          const q = sanitizeRunnerRunPaymentQuote(
+            option.runnerRunPaymentQuote,
+            {
+              side: playerViewSide,
+              stateVersion: playerViewStateVersion,
+              choiceId: choice.choiceId,
+              optionId: option.id,
+            },
+          );
+          return q
+            ? {
+                runnerRunPaymentQuote: q.complete
+                  ? {
+                      ...q,
+                      after: sanitizeRunnerRunContinuationBoard(
+                        q.after,
+                        q.stateVersion,
+                      ),
+                    }
+                  : q,
+              }
+            : {};
+        })(),
         ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
         ...(option.publicLabel !== undefined
@@ -4453,6 +4486,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
             : runActionQuote,
         }
       : {}),
+    ...(() => {
+      const q = sanitizeRunnerTagActionQuote(action);
+      return q ? { runnerTagActionQuote: q } : {};
+    })(),
     ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
     ...(preEncounterInstall
       ? {

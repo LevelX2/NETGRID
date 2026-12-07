@@ -4,7 +4,7 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
-} from "../../../packages/engine/src/index";
+} from "../../index";
 import {
   TOLLKEEPER,
   apply,
@@ -13,7 +13,7 @@ import {
   breakSubroutine,
   resolveEncounter,
   assertReplay,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/tollkeeper/fixture";
 
 describe("The Tollkeeper: independent credit loss and run barrier", () => {
   it.each([0, 1, 2])(

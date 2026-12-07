@@ -34,6 +34,14 @@ export type {
 } from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 import type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
+import type { RunnerRunPaymentQuote } from "./runner-run-payment-quote";
+import type { RunnerTagReceiptDamageQuote } from "./runner-tag-receipt-quote";
+export type {
+  RunnerTagReceiptDamageQuote,
+  RunnerTagActionQuote,
+} from "./runner-tag-receipt-quote";
+export { runnerTagReceiptRigBinding } from "./runner-tag-receipt-quote";
+export type { RunnerRunPaymentQuote } from "./runner-run-payment-quote";
 export type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 export {
   CORP_ACTION_RISK_VERSION,
@@ -1450,6 +1458,7 @@ export type TemporaryProgramInstallReturn = {
 };
 
 export type VisibleChoiceOption = ChoiceOption & {
+  runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerPreventionQuote?: RunnerPreventionOptionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
@@ -3602,6 +3611,7 @@ export type LegalAction = EncounterActionTargets & {
   runnerPreEncounterInstallQuote?: import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
   runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
+  runnerTagActionQuote?: import("./runner-tag-receipt-quote").RunnerTagActionQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
@@ -5713,6 +5723,8 @@ export type VisibleTraceState = {
 };
 
 export type PlayerView = {
+  /** Runner-private conditional first-receipt facts; no future tag is promised. */
+  runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
   /** Public baseline next-turn clicks available for credits, reserving one run.
    * Excludes optional income, extra-action cards and unseen draws. */
   runnerNextTurnCreditClicks?: number;

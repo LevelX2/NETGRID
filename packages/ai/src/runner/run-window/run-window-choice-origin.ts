@@ -24,6 +24,12 @@ export function boundOwner(
   const ongoing =
     state?.kind === "run_window" &&
     state.signal?.windowId === `run:${run?.runId}`;
+  const completedChoice = previous?.runnerOptionalRunChoice;
+  const continuedChoice =
+    completedChoice?.runId === run?.runId &&
+    completedChoice?.stateVersion === previous?.stateVersion &&
+    completedChoice?.rootPlanInstanceId === root?.instanceId &&
+    completedChoice?.executorInstanceId === executor?.instanceId;
   const events = (input.eventTail ?? []).filter(
     (e) =>
       previous &&
@@ -39,7 +45,7 @@ export function boundOwner(
     root.side !== "runner" ||
     executor.side !== "runner" ||
     executor.executionState !== "executor" ||
-    (!started && !ongoing) ||
+    (!started && !ongoing && !continuedChoice) ||
     events.length === 0 ||
     events[0]?.stateVersionBefore !== previous.stateVersion ||
     events.at(-1)?.stateVersionAfter !== input.playerView.stateVersion ||

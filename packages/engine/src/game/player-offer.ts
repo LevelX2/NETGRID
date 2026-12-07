@@ -84,6 +84,7 @@ function offerChoiceOption(
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     corpRunStartOptionQuote: _corpRunStartOptionQuote,
     runnerPreventionQuote: _runnerPreventionQuote,
+    runnerRunPaymentQuote: _runnerRunPaymentQuote,
     ...facts
   } = option;
   const presentation = choiceOptionPresentationForEngineKey(engineKey);
@@ -122,6 +123,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
     run,
     servers,
     corpPunishRouteQuoteSet: _corpPunishRouteQuoteSet,
+    runnerTagReceiptDamageQuote: _runnerTagReceiptDamageQuote,
     ...facts
   } = view;
   const choice = pendingChoice && offerChoice(pendingChoice);
@@ -173,6 +175,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         corpRootToHqQuote: _corpRootToHqQuote,
         corpDrawHorizonQuote: _corpDrawHorizonQuote,
         corpRootInstallOptionQuotes: _corpRootInstallOptionQuotes,
+        runnerTagActionQuote: _runnerTagActionQuote,
         corpAccessRecoveryQuote: _corpAccessRecoveryQuote,
         runnerPrepaidRunQuote: _runnerPrepaidRunQuote,
         maintenanceIncomeRepairQuote: _maintenanceIncomeRepairQuote,

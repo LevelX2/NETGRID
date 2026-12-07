@@ -31,12 +31,11 @@ import {
   setDamagePayload,
 } from "./damage-event-resolution";
 import {
-  applyRuntimeDamagePreventionCost,
+  payDamagePreventionCandidate,
   applyRuntimeTagPreventionCost,
   applyRuntimeTrashPreventionCost,
   collectEventModificationCandidates,
   damagePreventionSourceForEventCandidate,
-  registerDamagePreventionUsage,
   revalidateDamagePreventionCandidateSource,
   revalidateTagPreventionCandidateSource,
   revalidateTrashPreventionCandidateSource,
@@ -1056,17 +1055,7 @@ export function resolveEventModificationChoice(
   )
     throw new Error("Die gewählte Damage-Prevention-Menge ist nicht legal.");
   const finalAmount = Math.max(0, originalAmount - preventedAmount);
-  registerDamagePreventionUsage(state, candidate, preventedAmount);
-  if (
-    candidate.candidateId.startsWith("run_damage_prevent_") &&
-    state.run?.damagePreventionPool
-  ) {
-    state.run.damagePreventionPool.remaining = Math.max(
-      0,
-      Math.floor(state.run.damagePreventionPool.remaining) - preventedAmount,
-    );
-  }
-  const preventionCostPayload = applyRuntimeDamagePreventionCost(
+  const preventionCostPayload = payDamagePreventionCandidate(
     state,
     candidate,
     preventedAmount,

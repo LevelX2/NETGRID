@@ -966,7 +966,16 @@ export function corpConditionalPunishTagSourceHasNoVisiblePayoff(
   if (exactTagSource !== true) return false;
   return ![...visibleOwnDefinitionIds(input)].some((definitionId) => {
     const profile = getStructuredTagPunishProfileForCard(definitionId);
-    return profile?.payoff === true && profile.requiresRunnerTagged;
+    return (
+      profile?.payoff === true &&
+      (profile.requiresRunnerTagged ||
+        (input.playerView.own.scoreArea.some(
+          (card) => card.definitionId === definitionId,
+        ) &&
+          AI_HINTS_BY_CARD.get(definitionId)?.effects?.some(
+            (effect) => effect.firstTagReceiptDamage,
+          )))
+    );
   });
 }
 

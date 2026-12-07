@@ -4670,43 +4670,37 @@ Der Punish-Owner gibt die Punkte nur aus, wenn der bestätigte
 Mindestschaden den aktuellen Handpuffer übersteigt. Verdeckte installierte
 Runner-Ressourcen halten den Antwortausgang offen.
 
-### Offener Befund: Schaden beim ersten Tag-Erhalt
+### Schaden beim ersten tatsächlichen Tag-Erhalt
 
-Die Sonderprüfung vom 07.12.2026 auf `be83810a2` belegt einen übersehenen
-unmittelbaren Sieg mit Notfallvollmacht (724). Der deklarative
-`first_runner_tag_each_turn_damage`-Effekt ist im Engine-Tagreceipt und der
-normalen Schadensfortsetzung umgesetzt, erreicht aber nicht das funktionale
-KI-Hintprofil und die Punish-Planbildung.
+Der Compiler projiziert `first_runner_tag_each_turn_damage` als typisierten
+`tag_punish_payoff` mit Capability, unabhängigem Schadenswert und Schadensart.
+Der bestehende Punish-Owner erkennt die Reaktion nur im tatsächlichen eigenen
+Punktebereich. Sie ist weder eine ausführbare Damage-Action noch ein Beleg,
+dass bereits vorhandene Tags den Auslöser verbraucht haben.
 
-Die kontrollierte native Gegenprobe verwendet die bestehende
-`emergency-mandate/fixture.ts` mit Seed `emergency-mandate`, Korp-Hauptphase,
-einem Korp-Credit, drei Klicks, einem bereits vorhandenen Runner-Tag und einer
-Runner-Handkarte. In HQ liegt ausschließlich die legale Tagoperation 499;
-der Runner hat in diesem Seitenzug noch keinen Tag erhalten und besitzt
-keine Prävention. Mit einer gewerteten Notfallvollmacht gewinnt die echte
-Operation sofort durch zwei Netzschaden. Ohne gewertete Quelle gewinnt
-dieselbe Operation nicht. Beide Fortsetzungen erfüllen Replay und StateHash.
+Die Engine-Punishquote verwendet den echten Tag-/Trace-Präfix nach dessen
+Quellkosten. Sie hält die normal gebundene Schadensfolge vor Zufallsabwürfen
+an und quotiert die einzelnen Pakete mit demselben Präventionsverbrauch wie
+die Ausführung. Ein verbrauchter Erstempfang, vollständige Tagvermeidung,
+mehrere gewertete Quellen und Damage-Prävention bleiben getrennte Fakten.
+Späterer Schaden derselben Route kann eine zuvor verbrauchte Schutzquelle
+nicht erneut nutzen. Neue Information, nicht modellierte Antworten und
+erschöpfte Projektionsbudgets bleiben ausdrücklich unvollständig.
 
-Die tatsächliche KI-Entscheidung zieht in beiden Fällen eine Karte über
-`corp.defend_servers`. Die Tagoperation wird ausdrücklich als
-`explicitly_nonproductive` mit
-`corp_conditional_punish_tag_source_has_no_visible_payoff` verworfen.
-`corpConditionalPunishTagSourceHasNoVisiblePayoff` erkennt nur die bisherigen
-strukturierten Payoffs; `appendScoredAgendaProjection` erzeugt für diese neue
-Reaktion noch keinen Effekt. Ein gewählter Präventionskopf nach manuell
-ausgelöstem Schaden belegt deshalb nicht den vorgelagerten Punish-Kopf.
+`runtime/first-tag-receipt-damage.native.test.ts` beginnt vor der tatsächlich
+gewählten Tagoperation mit allen legalen Konkurrenten und dem produktiven
+`quoteCorpPunishRoute`-Provider. Eine beziehungsweise zwei gewertete Quellen
+führen über `corp.execute_punish_sequence` zum nativen Flatline-Ergebnis mit
+Replay/StateHash. Ohne Quelle oder nach verbrauchtem Erstempfang entsteht
+kein terminaler Damage-Beleg. Zusätzliche Tags dürfen unabhängig davon einen
+anderen belegten Punishnutzen haben; ein Aufruf ohne den produktiven
+Quote-Provider ist kein Nachweis für dessen reguläre Entscheidungsstrecke.
 
-Die generische Korrektur muss den Scored-Auslöser mit unabhängiger Menge und
-Schadensart durch Compiler und Funktionsprofil führen und den bestehenden
-Punish-Owner mit tatsächlichen Engine-Folgen der aktuellen Tagaktion
-versorgen. Erster positiver Tag-Erhalt im Seitenzug, bereits verbrauchter
-Auslöser, mehrere gewertete Exemplare, vollständige Tagvermeidung und normale
-Damage-Prävention bleiben getrennte Fakten. Vorhandene Tags allein belegen
-keinen verbrauchten Auslöser. Dieselben Fakten werden auch für Runner-Selbsttag
-und Runfolgen benötigt; ihre richtige Bewertung ist durch diesen Corp-Fall
-noch nicht nachgewiesen. Die Pflicht-Tagwahl von
-[Bitte ausweisen](runner-plan-contracts.md#offener-befund-örtliche-tagzahlung-mit-verfallenden-runmitteln)
-gehört in diese kombinierte Regression.
+Die Engine-Regression `game/view/first-tag-receipt-quotes.test.ts` schützt
+Trace-Gegenwehr, einmaligen Präventionsverbrauch, unveränderten Ausgangsstate
+sowie Unabhängigkeit von verdeckten Gripidentitäten und dem Abwurfseed.
+Runner-Selbsttag und die kombinierte Runfolge führen der
+[Runner-Vertrag](runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
 
 ## 9. `corp.ambush_and_bluff`
 
@@ -5863,7 +5857,6 @@ Die Trash-Fixture von `cycles-for-lease/engine.test.ts` entfernt ihre Quelle
 über `removeFromAllZones` und erhält damit keinen verwaisten
 Installationsreceipt. Der echte nächste Zugabschluss zahlt der entfernten
 Quelle nichts aus und bleibt mit Replay/StateHash gültig.
-
 
 ### Aufrufzuordnung gemischter Zugriffs- und Ziehfähigkeiten
 

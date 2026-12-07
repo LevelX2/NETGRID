@@ -6,11 +6,11 @@ import {
   hashState,
   replayEvents,
   validateGameState,
-} from "../../../packages/engine/src/index";
+} from "../../index";
 import type {
   GameState,
   VisibleCorpIcePostInstallFortRunQuote,
-} from "../../../packages/shared/src/index";
+} from "../../../../shared/src/index";
 import {
   apply,
   handCard,
@@ -21,7 +21,7 @@ import {
   runnerMain,
   start,
   visible,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/positional-ice/fixture";
 
 function replayMatches(initial: GameState, state: GameState) {
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
@@ -240,14 +240,7 @@ it.each([
   "recomputes %i in the actual run-start Switchyard move and outermost encounter",
   (definitionId, before, after) => {
     const source = install(main(), 652, "new_remote");
-    let state = apply(
-      source.state,
-      offer(
-        source.state,
-        "corp",
-        (a) => a.type === "rez_card" && a.source === source.id,
-      ),
-    );
+    let state = source.state; // Regions are already rezzed by installation.
     const passed = install(state, 491, source.serverId),
       donor = install(passed.state, definitionId, "new_remote");
     state = donor.state;

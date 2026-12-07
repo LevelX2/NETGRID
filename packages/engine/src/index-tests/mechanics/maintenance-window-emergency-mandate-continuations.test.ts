@@ -5,7 +5,7 @@ import {
   installRunnerResourceForTest,
   putCorpRootInRemote,
   removeEverywhere,
-} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+} from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   fixture,
   apply,
@@ -14,11 +14,8 @@ import {
   replay,
   receiveTag,
   accessTag,
-} from "./fixture";
-import {
-  getLegalActions,
-  getPlayerView,
-} from "../../../packages/engine/src/index";
+} from "../../../../../tests/maintenance-window/emergency-mandate/fixture";
+import { getLegalActions, getPlayerView } from "../../index";
 
 it("keeps an accessed agenda and its public damage source bound through prevention and stealing", () => {
   const before = fixture(1, true);
