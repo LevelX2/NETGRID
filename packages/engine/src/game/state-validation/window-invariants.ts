@@ -300,6 +300,25 @@ export function validateChoiceContinuations(
   errors: string[],
   state: GameState,
 ): void {
+  const install = state.pendingRevealedStackProgramInstall;
+  if (install) {
+    if (
+      state.run?.runId !== install.runId ||
+      state.cardInstances[install.sourceCardId]?.definitionId !==
+        install.sourceDefinitionId ||
+      install.choice.side !== "runner" ||
+      !install.choice.options.some(
+        (option) => option.value === install.selectedProgramId,
+      ) ||
+      !state.runner.stack.includes(install.selectedProgramId) ||
+      !state.pendingChoice ||
+      (install.trashResolved && typeof install.sourceTrashed !== "boolean") ||
+      (!install.trashResolved && install.sourceTrashed !== undefined)
+    )
+      errors.push(
+        "Revealed-stack installation requires its bound run, source, selected stack program and pending response.",
+      );
+  }
   if (state.pendingChoice) {
     if (
       state.pendingChoice.source.startsWith("p3_34.distribute_advancement:") ||
