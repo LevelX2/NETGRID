@@ -4118,6 +4118,12 @@ eine andere Prioritätsfrist oder ein konkurrierender erreichbarer Burst tragen
 diesen Nachweis nicht. Die Reserve bleibt vor dem nächsten Runnerzug verfügbar;
 eine wichtige gegenwärtige Installation wird dadurch nicht neu nachrangig.
 
+Economy erkennt diesen Support an `parentPlanModuleId: corp.defend_servers`
+und übernimmt die übergebene Parentinstanz und den offenen Need unverändert.
+Der opake Wert einer Planinstanz ist kein Nachweis ihrer fachlichen
+Zuständigkeit. Ein fremder Owner oder eine fehlende Parentbindung öffnet
+keinen kostenlosen Defense-Aufbaupfad.
+
 Defense prüft die Ausführbarkeit seines zertifizierten Fundingkopfs über den
 bestehenden Economy-Routenvertrag. Ein kostenloser Rez-Vorbereitungskopf ist
 noch kein liquides Einkommen, aber eine ausführbare gebundene Vorbereitung;

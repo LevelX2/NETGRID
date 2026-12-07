@@ -238,6 +238,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
   aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
   Native Einreichungen verwenden die Seite der gebundenen LegalAction.
+  Zufallsregressionen prüfen die Wirkung des tatsächlichen `RandomDrawRecord`
+  und dessen deterministische Wiederholung. Benötigt ein Test beide
+  Ergebniszweige, werden passende Seeds mit dem aktuellen Engine-Producer
+  gebunden. Eine festgeschriebene Gewinnverteilung über eine Seedliste ist
+  kein Nachweis der Brech-, Schadens- oder Zugriffsregel.
 - Sichtbare Brettmodelle bilanzieren jede eigene physische Karte genau einmal.
   Globale Virus-/Fortpools sind keine Kartenzähler. Bereits ausgegebene
   Agendapunkte, Bonuspunkte, fällige Zugendzahlungen, MU und öffentliche
@@ -357,7 +362,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   nativen Installation. Eine zweite Quelle, die nur den Kaufpreis erreicht,
   ist ein Gegenfall zur vollständigen Finanzierung. Bindungs-Negativfälle
   haben jeweils eine erfolgreiche Positivkontrolle; andere Zugbudgets werden
-  vor der neuen Engine-Quotenbildung hergestellt. Zulassung einer Bankroute
+  vor der neuen Engine-Quotenbildung hergestellt. Direkte Semantic-Proben
+  übernehmen die aktuelle sichtbare Zuordnung der Karteninstanzen und die
+  Funktionsprofile des produktiven Candidate-Builders. Ein bereits an der
+  fehlenden Quelldefinition abgebrochener Pfad belegt keine Frist- oder
+  Zielablehnung. Zulassung einer Bankroute
   bedeutet keinen Vorrang vor allen anderen Parents eines umfangreichen
   historischen Bretts.
 - Bedingte Schadenseffekte erhalten einen sicher auslösenden und einen sicher
@@ -374,6 +383,14 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   kann zulässig nur partielle Sicherheit bewerten; daraus folgt kein Fehler
   des Vollpfad-Owners. Budgetgegenfälle prüfen die tatsächliche vollständige
   Erreichbarkeit, statt sämtliche nützlichen Teilaktionen zu verbieten.
+- Run-Fortsetzungen unterscheiden den normalen Pfadpreis vom Preis eines
+  erzwungenen vollständigen Bruchs für eine bedingte Nachwirkung. Kosten-
+  Gegenfälle stellen reale ICE-, Stärke- und Guthabenzustände vor der
+  Inputbildung her; nachträglich erfundene Subroutinen belegen keinen nativen
+  Kostenvergleich. Ein Zugriffsnachweis wendet die Zugriffsaktion tatsächlich
+  an und prüft aktuelle Zahlung, erhaltene Hand, Parentbindung und Replay.
+  Zieltests variieren den wirklichen Schutzbedarf; ein allgemeiner
+  Allokationsrang allein ist kein vollständiger Zielnachweis.
 - Berichtstests simulieren nur so viele Entscheidungen, wie ihre angeforderten
   Snapshots benötigen. Funktionale Vollspieltests erhalten ein explizites
   Zeitfenster mit Abstand zur gemessenen Laufzeit. Trigger, Legalität,

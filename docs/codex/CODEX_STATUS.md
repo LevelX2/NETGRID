@@ -1083,7 +1083,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   beziehungsweise `tests/specs`-Pfaden. Gemeinsame Fixtures bleiben erhalten.
   Die veraltete Unique-Erwartung prüft die bezahlte zweite Installation und
   beide echten Bereinigungswege. Keine Karten-ID steuert neue Produktivlogik.
-  Die freigegebene vorige Runde ist unter `272524ce8` nach Main übernommen;
+  Die Korrekturrunde 648/726 ist unter `1b1f4e644`, die freigegebene vorige
+  Runde 651/733/1216/677/692 unter `272524ce8` nach Main übernommen;
   diese neue Korrekturrunde bleibt bis zur gesonderten Freigabe im eigenen Worktree.
   Die thematische Korrekturprüfung besteht mit 192 KI-, 90 Engine-, 69 UI-
   und sechs CardSpec-Fällen. Der abschließende Main-Abgleich und die erneute
