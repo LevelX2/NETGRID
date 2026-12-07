@@ -1,57 +1,91 @@
-import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
-import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
-import { chooseAiAction } from "../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../input-dto";
-import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
-import { resetResidentPlanPortfolioMemory, restoreResidentPlanPortfolioMemorySnapshot } from "../plans/resident-plan-portfolio-memory";
-import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
+import { getLegalActions, hashGameState } from "@netgrid/engine";
+import {
+  counterBuffer577,
+  decision577,
+  native577Step,
+  release577Fixtures,
+  replay577,
+} from "./meta-577.native.test-support";
 
-afterEach(resetResidentPlanPortfolioMemory);
-describe("SP-723 persistent counter deferral during the survival hand buffer", () => {
-  it.each([[2, 176, 1, 2], [25, 28, 2, 5]])(
-    "keeps the exact G%i D%i survival draw with %i cards and %i tags executable",
-    (game, decision, handSize, tags) => {
-      const fixture = JSON.parse(readFileSync(new URL(
-        "./test-fixtures/meta-577-g" + game + "-counter-hand-buffer.json", import.meta.url,
-      ), "utf8"));
-      const { checkpoint: cp, state, provenance } = fixture;
-      expect(Object.values(cp.validation).every(v => v === true)).toBe(true);
-      expect(provenance.checkedStates).toBe(decision);
-      expect(provenance.eachPrefixHashMatches).toBe(true);
-      expect(provenance.legalActionsEachPrefixMatch).toBe(true);
-      expect(hashGameState(state)).toBe(cp.stateHash);
-      const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) } as AiDecisionInputWithDeckCapabilities;
-      input.planningStateIdentity = buildPlanningStateIdentity(input);
-      expect(input.playerView.own.gripOrHq).toHaveLength(handSize);
-      expect(input.playerView.own.tags).toBe(tags);
-      expect(input.playerView.own.credits).toBe(1);
-      expect(input.playerView.own.clicks).toBe(4);
-      const counter = input.legalActions.find(a => a.payload?.runnerAbility === "remove_runner_trace_counter")!;
-      expect(counter).toBeDefined();
-      expect(getLegalActions(state, "runner").map(a => a.actionId).sort()).toEqual(input.legalActions.map(a => a.actionId).sort());
-      restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, cp.runtime);
-      restoreResidentPlanPortfolioMemorySnapshot(input, cp.runtime.residentPlanPortfolio);
-      const chosen = chooseAiAction(input);
-      expect(chosen.actionId).toBe("r8");
-      expect(chosen.fallbackUsed).toBe(false);
-      const plan = chosen.decisionDebug?.planFirstDecision;
-      expect(plan?.leafExecutorInstanceId).toBe("p1gzjb6yfcv4zbzow512kexs33");
-      expect(plan?.selectedPlan?.phase).toBe("build_hand_buffer");
-      expect(plan?.route?.actionId).toBe(chosen.actionId);
-      expect(plan?.route?.stateVersion).toBe(state.stateVersion);
-      expect(plan?.turnPlanning?.coverage).toMatchObject({ status: "pass", coveragePercent: 100, missingActionIds: [], conflictingActionIds: [] });
-      const applied = applyAction(state, {
-        matchId: state.matchId, side: "runner", actionId: chosen.actionId!,
-        clientKnownStateVersion: state.stateVersion,
+afterEach(release577Fixtures);
+describe("persistent counter deferral while the survival hand buffer is incomplete", () => {
+  it.each([
+    { hand: 1, tags: 2, restored: false },
+    { hand: 2, tags: 5, restored: false },
+    { hand: 2, tags: 5, restored: true },
+  ])(
+    "draws before removing the affordable counter with $hand cards and $tags tags (restored: $restored)",
+    ({ hand, tags, restored }) => {
+      const state = counterBuffer577(hand, tags),
+        before = hashGameState(state);
+      const removal = getLegalActions(state, "runner").find(
+        (a) => a.payload?.runnerAbility === "remove_runner_trace_counter",
+      );
+      expect(removal).toBeDefined();
+      const chosen = decision577(state, restored);
+      expect(chosen.action).toMatchObject({
+        type: "draw_card",
+        source: "basic_action",
       });
-      if (!applied.ok) throw Error(applied.error.message);
-      expect(applied.state.runner.grip).toHaveLength(handSize + 1);
-      expect(applied.state.runner.credits).toBe(1);
-      expect(applied.state.runner.clicks).toBe(3);
-      expect(applied.state.cardInstances[applied.state.runner.identity]?.counters?.trace_tag_counter).toBe(1);
-      expect(hashGameState(state)).toBe(cp.stateHash);
+      expect(
+        chosen.decision.decisionDebug?.planFirstDecision?.selectedPlan?.phase,
+      ).toBe("build_hand_buffer");
+      expect(
+        chosen.decision.decisionDebug?.planFirstDecision?.turnPlanning
+          ?.coverage,
+      ).toMatchObject({
+        status: "pass",
+        missingActionIds: [],
+        conflictingActionIds: [],
+      });
+      const after = native577Step(
+        state,
+        chosen.action,
+        chosen.decision.selectedChoices,
+      );
+      expect(after.runner.grip).toHaveLength(hand + 1);
+      expect(after.runner.credits).toBe(state.runner.credits);
+      expect(after.runner.clicks).toBe(state.runner.clicks - 1);
+      expect(
+        after.cardInstances[after.runner.identity]!.counters?.trace_tag_counter,
+      ).toBe(1);
+      expect(
+        getLegalActions(after, "runner").some(
+          (a) => a.payload?.runnerAbility === "remove_runner_trace_counter",
+        ),
+      ).toBe(true);
+      expect(hashGameState(state)).toBe(before);
+      replay577(state, after);
     },
   );
+  it("uses the sufficient hand buffer for actual cleanup instead of more buffer draws", () => {
+    const state = counterBuffer577(5, 2);
+    let after = state;
+    for (
+      let steps = 0;
+      steps < 4 &&
+      after.runner.tags === state.runner.tags &&
+      after.cardInstances[after.runner.identity]!.counters
+        ?.trace_tag_counter === 1;
+      steps++
+    ) {
+      const chosen = decision577(after);
+      expect(
+        chosen.decision.decisionDebug?.planFirstDecision?.selectedPlan?.phase,
+      ).not.toBe("build_hand_buffer");
+      after = native577Step(
+        after,
+        chosen.action,
+        chosen.decision.selectedChoices,
+      );
+      expect(after.runner.grip).toEqual(state.runner.grip);
+    }
+    expect(
+      after.runner.tags < state.runner.tags ||
+        after.cardInstances[after.runner.identity]!.counters
+          ?.trace_tag_counter !== 1,
+    ).toBe(true);
+    replay577(state, after);
+  });
 });
