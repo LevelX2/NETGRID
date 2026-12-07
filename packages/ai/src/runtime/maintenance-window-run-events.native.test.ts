@@ -1,8 +1,13 @@
 import * as engineCards from "@netgrid/cards/engine";
 import * as planningCards from "@netgrid/cards/planning";
 import { afterEach, expect, it, vi } from "vitest";
-import type { GameState, AiDecision } from "@netgrid/shared";
+import {
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
+  type AiDecision,
+  type GameState,
+} from "@netgrid/shared";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import { buildAiDecisionInputDto } from "../input-dto";
 import {
   apply,
   onrV1Game,
@@ -211,10 +216,21 @@ it("retains the real income-run plan through paid run-start exposure and both ex
     source: "front_money",
   });
   let state = execute(f.state, d);
-  expect(state.pendingChoice?.source).toContain("runner_run_start.expose_ice:");
+  expect(state.pendingChoice?.source).toBe(RUNNER_RUN_START_EXPOSURE_SOURCE);
   const root = d.decisionDebug!.planFirstDecision!.rootPlanInstanceId;
   const choiceInput = input(state),
     expose = chooseAiAction(choiceInput);
+  const receipt = buildAiDecisionInputDto(choiceInput).playerView.pendingChoice?.runnerRunStartExposure;
+  expect(receipt).toMatchObject({
+    runId: state.run!.runId,
+    stateVersion: state.stateVersion,
+    sourceCardInstanceId: f.id,
+  });
+  const foreignRun = structuredClone(choiceInput);
+  foreignRun.playerView.pendingChoice!.runnerRunStartExposure!.runId++;
+  expect(() => buildAiDecisionInputDto(foreignRun)).toThrow(
+    "run_start_exposure_quote_binding_invalid",
+  );
   expect(expose.selectedChoices?.selectedOptionIds).toHaveLength(2);
   expect(expose.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     root,
@@ -413,7 +429,7 @@ it("declines paid run-start information that is already known while preserving i
     for (const id of server.ice) f.state.cardInstances[id]!.faceup = true;
   const first = chooseAiAction(input(f.state)),
     state = execute(f.state, first);
-  expect(state.pendingChoice?.source).toContain("runner_run_start.expose_ice:");
+  expect(state.pendingChoice?.source).toBe(RUNNER_RUN_START_EXPOSURE_SOURCE);
   const decision = chooseAiAction(input(state));
   expect(decision.selectedChoices?.selectedOptionIds).toEqual([]);
   const next = execute(state, decision);

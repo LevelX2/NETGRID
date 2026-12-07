@@ -589,6 +589,10 @@ Quellenwartung erhalten und benutzt für jedes Ziel den bestehenden
 Expose-, Prevention- und Ansichtsowner. Erst danach geht derselbe Run weiter;
 es entstehen weder ein weiterer Runclick noch zusätzliche Ausstiegsfenster.
 Angebote verwenden öffentliche Fortpositionen und verdecken interne Ziel-IDs.
+Die Choice trägt die feste Familie `runner_run_start.expose_ice`. Ihr
+typisierter Beleg bindet Run, Fort, Quellinstanz, Fähigkeit, Preis,
+Auswahlgrenzen und Zustandsversion. Bei der Auflösung gleicht die Engine
+diese Angaben mit dem aktuellen Spielzustand ab.
 
 Ein reiner MakeRun-Effekt kann eine negative ganzzahlige
 `encounterIceStrengthDelta` tragen. Seine tatsächliche Runner-Quelleninstanz

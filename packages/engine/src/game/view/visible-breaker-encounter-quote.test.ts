@@ -1,8 +1,60 @@
 import { describe, expect, it } from "vitest";
+import type { VisibleCard, VisibleEffectiveIceRunQuote } from "@netgrid/shared";
 import {
   visibleBreakerEncounterQuote,
   visibleBreakerCoverageQuote,
+  withCurrentBreakerEncounter,
 } from "./visible-breaker-encounter-quote";
+
+it("binds only the visible active breaker and distinguishes absent from temporary ICE geometry", () => {
+  const breaker: VisibleCard = {
+    instanceId: "breaker",
+    known: true,
+    definitionId: 664,
+    type: "program",
+    rezzed: true,
+    subtypes: ["icebreaker"],
+    strength: 1,
+  };
+  const ice: VisibleCard = {
+    instanceId: "ice",
+    known: true,
+    definitionId: 70,
+    subtypes: ["wall"],
+  };
+  const quote: VisibleEffectiveIceRunQuote = {
+    iceInstanceId: ice.instanceId,
+    iceDefinitionId: 70,
+    effectiveStrength: 3,
+    subroutines: [],
+  };
+  expect(() => withCurrentBreakerEncounter(breaker, ice, quote)).toThrow(
+    "breaker_display_encounter_strength_quote_invalid",
+  );
+  expect(() =>
+    withCurrentBreakerEncounter(breaker, ice, {
+      ...quote,
+      iceInstanceId: "foreign",
+    }),
+  ).toThrow("breaker_display_encounter_ice_quote_invalid");
+  expect(
+    withCurrentBreakerEncounter(breaker, ice, {
+      ...quote,
+      iceGeometry: { kind: "temporary" },
+    }).currentBreakerEncounter,
+  ).toEqual({ iceInstanceId: ice.instanceId, strength: 1 });
+  expect(
+    withCurrentBreakerEncounter(
+      breaker,
+      { instanceId: "hidden", known: false },
+      undefined,
+    ),
+  ).toBe(breaker);
+  expect(
+    withCurrentBreakerEncounter({ ...breaker, maintenance: true }, ice, quote)
+      .currentBreakerEncounter,
+  ).toBeUndefined();
+});
 
 describe("visibleBreakerEncounterQuote", () => {
   it("preserves negative public breaker strength after counter penalties", () => {

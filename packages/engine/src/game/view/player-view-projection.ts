@@ -37,11 +37,10 @@ import {
   visibleCorpIdentityCard,
   visibleFreeNetOrCoreDamagePreventionRemaining,
   visibleOwnCard,
-  visibleOwnCardForViewer,
-  visibleRunnerRigCardForViewer,
   visibleSpecialZones,
 } from "./card-view";
 import { visibleChoice } from "./choice-view";
+import { visibleEncounterForSide, visibleRunnerRig } from "./visible-runner-rig";
 import { visibleCorpAdvancePlanQuote } from "./visible-corp-advance-plan-quote";
 import {
   publicRunFollowupOpportunity,
@@ -57,7 +56,6 @@ import { visibleCorpEncounterDefenseQuotes } from "./visible-corp-encounter-defe
 import { visibleCorpPassTaxRezQuote } from "./visible-pass-tax-rez-quote";
 import { visibleCorpTraceIceRezQuotes } from "./visible-trace-ice-rez-quote";
 import {
-  visibleEffectiveEncounteredIceRunQuote,
   visibleEffectiveIceRunQuote,
 } from "./visible-run-quote";
 import {
@@ -294,18 +292,10 @@ export function buildPlayerViewProjection(
     };
   });
 
-  const encounteredIce = state.run?.encounteredIceId
-    ? visibleCorpCard(state, state.run.encounteredIceId, side, "ice")
-    : undefined;
-  const encounteredIceRunQuote =
-    state.run?.encounteredIceId && encounteredIce
-      ? visibleEffectiveEncounteredIceRunQuote(
-          state,
-          state.run.encounteredIceId,
-          encounteredIce,
-        )
-      : undefined;
+  const encounter = visibleEncounterForSide(state, side);
+  const { ice: encounteredIce, quote: encounteredIceRunQuote } = encounter;
   const followupRunOpportunity = publicRunFollowupOpportunity(state);
+  const runnerRig = visibleRunnerRig(state, side, encounter);
   const pendingSequenceRunCount = publicPendingSequenceRunCount(state);
   const approachedIce = state.run?.approachIceExposeViewingIceId
     ? visibleCorpCard(
@@ -668,11 +658,7 @@ export function buildPlayerViewProjection(
           scoreArea: state.runner.scoreArea.map((id) =>
             visibleOwnCard(state, id),
           ),
-          rig: [
-            ...state.runner.rig.programs,
-            ...state.runner.rig.hardware,
-            ...state.runner.rig.resources,
-          ].map((id) => visibleOwnCardForViewer(state, id, side)),
+          rig: runnerRig,
           memoryUsed: state.runner.memoryUsed,
           memoryLimit: runnerMemoryLimit(state),
           maxHandSize: maxHandSize(state, "runner"),
@@ -762,11 +748,7 @@ export function buildPlayerViewProjection(
           scoreArea: state.runner.scoreArea.map((id) =>
             visibleOwnCard(state, id),
           ),
-          rig: [
-            ...state.runner.rig.programs,
-            ...state.runner.rig.hardware,
-            ...state.runner.rig.resources,
-          ].map((id) => visibleRunnerRigCardForViewer(state, id, side)),
+          rig: runnerRig,
           memoryUsed: state.runner.memoryUsed,
           memoryLimit: runnerMemoryLimit(state),
         },

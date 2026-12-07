@@ -1,11 +1,11 @@
 import { afterEach, expect, it } from "vitest";
-import type { GameState } from "../../../packages/shared/src/index";
-import { chooseAiAction } from "../../../packages/ai/src/index";
-import { buildActionSemanticCandidates } from "../../../packages/ai/src/action-semantic-candidate";
-import { boundCurrentStepProjection } from "../../../packages/ai/src/plans/turn-projection";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { fixture, eventId, apply, assertReplay } from "./fixture";
+import type { GameState } from "../../../shared/src/index";
+import { chooseAiAction } from "../index";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { boundCurrentStepProjection } from "../plans/turn-projection";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { fixture, eventId, apply, assertReplay } from "../../../../tests/maintenance-window/through-the-sparks/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: GameState) {

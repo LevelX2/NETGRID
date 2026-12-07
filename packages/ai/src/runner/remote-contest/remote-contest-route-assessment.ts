@@ -177,14 +177,15 @@ export function bindRunnerRemoteRunActionAssessments(
       signal.marginalValue > 0 &&
       !lacksDifferentialPayoff &&
       evaluation.prerunReserveQuote?.status !== "blocked" &&
-      (terminalRemoteContestIsDirectlyMandatory ||
-        (specialRouteMembership
-          ? preferredActionIds.has(evaluation.actionId)
-          : irrecoverableScoreThreatContest ||
-            (evaluation.pathPassability === "reachable" &&
-              evaluation.score > 0 &&
-              fundingSupport === undefined &&
-              directRunRouteReady)));
+      (!specialRouteMembership ||
+        preferredActionIds.has(evaluation.actionId)) &&
+      (specialRouteMembership ||
+        terminalRemoteContestIsDirectlyMandatory ||
+        irrecoverableScoreThreatContest ||
+        (evaluation.pathPassability === "reachable" &&
+          evaluation.score > 0 &&
+          fundingSupport === undefined &&
+          directRunRouteReady));
     const evidenceCodes = executable
       ? [
           `runner_remote_run_variant_executable:${signal.serverId}:${evaluation.actionId}`,
