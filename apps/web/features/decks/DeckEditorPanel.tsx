@@ -77,6 +77,7 @@ import {
   DeckTableLibraryCard,
 } from "./DeckBuilderCards";
 import { DeckCardThumb } from "./DeckCardThumb";
+import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { DeckMetadataLine } from "./DeckSelectionControls";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
@@ -2035,6 +2036,12 @@ export function DeckEditorPanel({
                   <div
                     className="deckLibraryList"
                     aria-busy={catalogStatus === "loading"}
+                    onKeyDown={(event) =>
+                      handleCardListKeyDown(
+                        event,
+                        ":scope > .deckLibraryCard, :scope > .deckTableLibraryCard",
+                      )
+                    }
                   >
                     {libraryCards.map((card, index) =>
                       deckEditorMode === "table" ? (
@@ -2249,7 +2256,12 @@ export function DeckEditorPanel({
                           {t("editOnTable")}
                         </button>
                       </div>
-                      <div className="deckCardList">
+                      <div
+                        className="deckCardList"
+                        onKeyDown={(event) =>
+                          handleCardListKeyDown(event, ":scope > .deckListCard")
+                        }
+                      >
                         {deckRows.map((row, index) => {
                           const group = deckBuilderCardGroup(row.card);
                           const previousGroup =
@@ -2272,6 +2284,10 @@ export function DeckEditorPanel({
                                     : undefined
                                 }
                                 quantity={row.entry.quantity}
+                                selected={
+                                  previewCard?.catalogCardId ===
+                                  row.entry.cardId
+                                }
                                 onIncrement={() =>
                                   onUpdateQuantity(
                                     row.entry.cardId,

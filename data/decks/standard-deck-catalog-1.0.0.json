@@ -3,7 +3,7 @@
   "catalogId": "netgrid-standard-decks-1.0.0",
   "version": "1.0.0",
   "status": "active",
-  "curatedAt": "2026-12-04",
+  "curatedAt": "2026-12-07",
   "decks": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -6842,6 +6842,4907 @@
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_mauerwerk_zum_werkspreis",
         "sourceDeckVersion": "0.4.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq04_a5_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 4 – Psycho Tycho",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 432,
+          "quantity": 5
+        },
+        {
+          "cardId": 520,
+          "quantity": 5
+        },
+        {
+          "cardId": 512,
+          "quantity": 8
+        },
+        {
+          "cardId": 494,
+          "quantity": 8
+        },
+        {
+          "cardId": 456,
+          "quantity": 10
+        },
+        {
+          "cardId": 449,
+          "quantity": 10
+        },
+        {
+          "cardId": 502,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ04-a5-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 4,
+          "pages": [2],
+          "pdfSha256": "6a07c2ee213e804242c7972783fa5a79595dc06f1813ac2bf763c10f11d69273",
+          "selectedAlternative": "4 Efficiency Experts"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq05_a4_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 5 – Precision Bribery / Time to Collect – Panet",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 204,
+          "quantity": 4
+        },
+        {
+          "cardId": 211,
+          "quantity": 5
+        },
+        {
+          "cardId": 377,
+          "quantity": 3
+        },
+        {
+          "cardId": 306,
+          "quantity": 4
+        },
+        {
+          "cardId": 321,
+          "quantity": 4
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        },
+        {
+          "cardId": 195,
+          "quantity": 1
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 217,
+          "quantity": 1
+        },
+        {
+          "cardId": 250,
+          "quantity": 1
+        },
+        {
+          "cardId": 315,
+          "quantity": 5
+        },
+        {
+          "cardId": 291,
+          "quantity": 7
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        },
+        {
+          "cardId": 345,
+          "quantity": 2
+        },
+        {
+          "cardId": 328,
+          "quantity": 2
+        },
+        {
+          "cardId": 373,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ05-a4-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 5,
+          "pages": [2],
+          "pdfSha256": "7e9500c379f7c5636e204d25f876123fa4e54232658ad7d56afe7005c24e203f"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq06_a4_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 6 – Classic Tag ’n’ Bag",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 422,
+          "quantity": 3
+        },
+        {
+          "cardId": 493,
+          "quantity": 10
+        },
+        {
+          "cardId": 519,
+          "quantity": 9
+        },
+        {
+          "cardId": 513,
+          "quantity": 8
+        },
+        {
+          "cardId": 108,
+          "quantity": 9
+        },
+        {
+          "cardId": 522,
+          "quantity": 2
+        },
+        {
+          "cardId": 106,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ06-a4-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 6,
+          "pages": [2],
+          "pdfSha256": "8a1ce8d478aebdd64b070db6163ae68e7bec70129cca106fb6825008caef5913"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq07_a5_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 7 – Bozomatic",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 285,
+          "quantity": 1
+        },
+        {
+          "cardId": 158,
+          "quantity": 1
+        },
+        {
+          "cardId": 145,
+          "quantity": 1
+        },
+        {
+          "cardId": 224,
+          "quantity": 5
+        },
+        {
+          "cardId": 287,
+          "quantity": 8
+        },
+        {
+          "cardId": 250,
+          "quantity": 2
+        },
+        {
+          "cardId": 234,
+          "quantity": 1
+        },
+        {
+          "cardId": 245,
+          "quantity": 1
+        },
+        {
+          "cardId": 213,
+          "quantity": 5
+        },
+        {
+          "cardId": 281,
+          "quantity": 2
+        },
+        {
+          "cardId": 157,
+          "quantity": 3
+        },
+        {
+          "cardId": 307,
+          "quantity": 12
+        },
+        {
+          "cardId": 329,
+          "quantity": 7
+        },
+        {
+          "cardId": 313,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ07-a5-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 7,
+          "pages": [2],
+          "pdfSha256": "326503298ed48179689ac079a89627d38526c67f88eaa42ae8244473b70232d7"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq08_a5_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 8 – Rent-to-Own – Grundfassung",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 408,
+          "quantity": 6
+        },
+        {
+          "cardId": 109,
+          "quantity": 12
+        },
+        {
+          "cardId": 508,
+          "quantity": 3
+        },
+        {
+          "cardId": 563,
+          "quantity": 6
+        },
+        {
+          "cardId": 73,
+          "quantity": 10
+        },
+        {
+          "cardId": 99,
+          "quantity": 4
+        },
+        {
+          "cardId": 459,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ08-a5-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 8,
+          "pages": [3],
+          "pdfSha256": "9ff5d9fe149b3053d186c9b8f2d40ba508b9b593c3a712ebfff39d9bf56477ec"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq09_a3_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 9 – HYHADIARS – David Liu",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 380,
+          "quantity": 11
+        },
+        {
+          "cardId": 291,
+          "quantity": 7
+        },
+        {
+          "cardId": 345,
+          "quantity": 4
+        },
+        {
+          "cardId": 217,
+          "quantity": 1
+        },
+        {
+          "cardId": 250,
+          "quantity": 1
+        },
+        {
+          "cardId": 157,
+          "quantity": 1
+        },
+        {
+          "cardId": 367,
+          "quantity": 4
+        },
+        {
+          "cardId": 174,
+          "quantity": 2
+        },
+        {
+          "cardId": 306,
+          "quantity": 2
+        },
+        {
+          "cardId": 377,
+          "quantity": 2
+        },
+        {
+          "cardId": 211,
+          "quantity": 3
+        },
+        {
+          "cardId": 186,
+          "quantity": 3
+        },
+        {
+          "cardId": 196,
+          "quantity": 2
+        },
+        {
+          "cardId": 373,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ09-a3-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 9,
+          "pages": [2],
+          "pdfSha256": "9e0a90e3ff105d13f518c2f994ce21faa77717a3a2efde6dc6e86a4e258fc282"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq10_a3_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 10 – ASD / Corp War – Jens Kreutzer",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 401,
+          "quantity": 3
+        },
+        {
+          "cardId": 408,
+          "quantity": 5
+        },
+        {
+          "cardId": 494,
+          "quantity": 5
+        },
+        {
+          "cardId": 516,
+          "quantity": 5
+        },
+        {
+          "cardId": 493,
+          "quantity": 10
+        },
+        {
+          "cardId": 501,
+          "quantity": 1
+        },
+        {
+          "cardId": 111,
+          "quantity": 1
+        },
+        {
+          "cardId": 456,
+          "quantity": 3
+        },
+        {
+          "cardId": 468,
+          "quantity": 2
+        },
+        {
+          "cardId": 459,
+          "quantity": 1
+        },
+        {
+          "cardId": 449,
+          "quantity": 4
+        },
+        {
+          "cardId": 477,
+          "quantity": 1
+        },
+        {
+          "cardId": 435,
+          "quantity": 1
+        },
+        {
+          "cardId": 433,
+          "quantity": 1
+        },
+        {
+          "cardId": 440,
+          "quantity": 1
+        },
+        {
+          "cardId": 73,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ10-a3-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 10,
+          "pages": [2],
+          "pdfSha256": "370684363b51c10c9581f9b8b06e8314e5e70be3f246229c2ce18273a24ae840"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq10_a3_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 10 – ASD / Corp War – Yves Savonet",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 401,
+          "quantity": 3
+        },
+        {
+          "cardId": 408,
+          "quantity": 5
+        },
+        {
+          "cardId": 494,
+          "quantity": 7
+        },
+        {
+          "cardId": 516,
+          "quantity": 6
+        },
+        {
+          "cardId": 502,
+          "quantity": 10
+        },
+        {
+          "cardId": 456,
+          "quantity": 4
+        },
+        {
+          "cardId": 93,
+          "quantity": 4
+        },
+        {
+          "cardId": 459,
+          "quantity": 2
+        },
+        {
+          "cardId": 449,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ10-a3-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 10,
+          "pages": [2],
+          "pdfSha256": "370684363b51c10c9581f9b8b06e8314e5e70be3f246229c2ce18273a24ae840"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq11_a3_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 11 – Big Dig – Chris Patterson",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 396,
+          "quantity": 7
+        },
+        {
+          "cardId": 380,
+          "quantity": 4
+        },
+        {
+          "cardId": 312,
+          "quantity": 1
+        },
+        {
+          "cardId": 291,
+          "quantity": 8
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        },
+        {
+          "cardId": 345,
+          "quantity": 3
+        },
+        {
+          "cardId": 226,
+          "quantity": 1
+        },
+        {
+          "cardId": 259,
+          "quantity": 1
+        },
+        {
+          "cardId": 214,
+          "quantity": 1
+        },
+        {
+          "cardId": 144,
+          "quantity": 1
+        },
+        {
+          "cardId": 254,
+          "quantity": 1
+        },
+        {
+          "cardId": 205,
+          "quantity": 10
+        },
+        {
+          "cardId": 203,
+          "quantity": 1
+        },
+        {
+          "cardId": 196,
+          "quantity": 1
+        },
+        {
+          "cardId": 211,
+          "quantity": 2
+        },
+        {
+          "cardId": 373,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ11-a3-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 11,
+          "pages": [2],
+          "pdfSha256": "5adb4731cf25e39847c84645cd30e1c57c57ac6597185ec1ad1e69607116c9f1"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq11_a3_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 11 – Big Dig – modernisierte Fassung",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 396,
+          "quantity": 10
+        },
+        {
+          "cardId": 380,
+          "quantity": 2
+        },
+        {
+          "cardId": 312,
+          "quantity": 1
+        },
+        {
+          "cardId": 291,
+          "quantity": 10
+        },
+        {
+          "cardId": 345,
+          "quantity": 5
+        },
+        {
+          "cardId": 35,
+          "quantity": 2
+        },
+        {
+          "cardId": 180,
+          "quantity": 1
+        },
+        {
+          "cardId": 205,
+          "quantity": 13
+        },
+        {
+          "cardId": 203,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ11-a3-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 11,
+          "pages": [3],
+          "pdfSha256": "5adb4731cf25e39847c84645cd30e1c57c57ac6597185ec1ad1e69607116c9f1"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq12_a4_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 12 – The World Would Swing If I Were King",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 68,
+          "quantity": 6
+        },
+        {
+          "cardId": 512,
+          "quantity": 3
+        },
+        {
+          "cardId": 509,
+          "quantity": 1
+        },
+        {
+          "cardId": 515,
+          "quantity": 3
+        },
+        {
+          "cardId": 502,
+          "quantity": 2
+        },
+        {
+          "cardId": 493,
+          "quantity": 6
+        },
+        {
+          "cardId": 501,
+          "quantity": 1
+        },
+        {
+          "cardId": 534,
+          "quantity": 1
+        },
+        {
+          "cardId": 521,
+          "quantity": 1
+        },
+        {
+          "cardId": 560,
+          "quantity": 1
+        },
+        {
+          "cardId": 578,
+          "quantity": 2
+        },
+        {
+          "cardId": 563,
+          "quantity": 1
+        },
+        {
+          "cardId": 564,
+          "quantity": 1
+        },
+        {
+          "cardId": 574,
+          "quantity": 1
+        },
+        {
+          "cardId": 579,
+          "quantity": 1
+        },
+        {
+          "cardId": 473,
+          "quantity": 2
+        },
+        {
+          "cardId": 478,
+          "quantity": 3
+        },
+        {
+          "cardId": 444,
+          "quantity": 3
+        },
+        {
+          "cardId": 450,
+          "quantity": 2
+        },
+        {
+          "cardId": 480,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ12-a4-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 12,
+          "pages": [2],
+          "pdfSha256": "7048ab5694602633b619a46f41c47fbc34a8a9a34f895cb028f3e8a68ac71888"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq13_a4_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 13 – Masochism Rules",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 166,
+          "quantity": 9
+        },
+        {
+          "cardId": 396,
+          "quantity": 9
+        },
+        {
+          "cardId": 291,
+          "quantity": 9
+        },
+        {
+          "cardId": 345,
+          "quantity": 6
+        },
+        {
+          "cardId": 383,
+          "quantity": 3
+        },
+        {
+          "cardId": 377,
+          "quantity": 2
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        },
+        {
+          "cardId": 328,
+          "quantity": 3
+        },
+        {
+          "cardId": 347,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ13-a4-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 13,
+          "pages": [2],
+          "pdfSha256": "5738cd760d23be61944ee6994522229a883e8e586273fc64683e62b125952dd8"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq13_a4_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 13 – The Big Hurt",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 166,
+          "quantity": 10
+        },
+        {
+          "cardId": 320,
+          "quantity": 17
+        },
+        {
+          "cardId": 291,
+          "quantity": 10
+        },
+        {
+          "cardId": 345,
+          "quantity": 10
+        },
+        {
+          "cardId": 377,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ13-a4-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 13,
+          "pages": [3],
+          "pdfSha256": "5738cd760d23be61944ee6994522229a883e8e586273fc64683e62b125952dd8"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq14_a4_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 14 – The Nasty Code Gate Deck",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 412,
+          "quantity": 4
+        },
+        {
+          "cardId": 432,
+          "quantity": 3
+        },
+        {
+          "cardId": 400,
+          "quantity": 1
+        },
+        {
+          "cardId": 532,
+          "quantity": 4
+        },
+        {
+          "cardId": 560,
+          "quantity": 1
+        },
+        {
+          "cardId": 521,
+          "quantity": 1
+        },
+        {
+          "cardId": 562,
+          "quantity": 3
+        },
+        {
+          "cardId": 567,
+          "quantity": 2
+        },
+        {
+          "cardId": 564,
+          "quantity": 1
+        },
+        {
+          "cardId": 90,
+          "quantity": 8
+        },
+        {
+          "cardId": 434,
+          "quantity": 10
+        },
+        {
+          "cardId": 468,
+          "quantity": 3
+        },
+        {
+          "cardId": 459,
+          "quantity": 2
+        },
+        {
+          "cardId": 477,
+          "quantity": 1
+        },
+        {
+          "cardId": 89,
+          "quantity": 1
+        },
+        {
+          "cardId": 441,
+          "quantity": 1
+        },
+        {
+          "cardId": 493,
+          "quantity": 3
+        },
+        {
+          "cardId": 508,
+          "quantity": 3
+        },
+        {
+          "cardId": 506,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ14-a4-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 14,
+          "pages": [2],
+          "pdfSha256": "9361256cc5f4fa8129cd28478afe2ac04233650966b94a8012b16e4c1d2f73f4"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq14_a5_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 14 – Faked Hit – Alpha / 14 Mantis",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 166,
+          "quantity": 10
+        },
+        {
+          "cardId": 383,
+          "quantity": 14
+        },
+        {
+          "cardId": 380,
+          "quantity": 10
+        },
+        {
+          "cardId": 381,
+          "quantity": 8
+        },
+        {
+          "cardId": 360,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ14-a5-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 14,
+          "pages": [5],
+          "pdfSha256": "9361256cc5f4fa8129cd28478afe2ac04233650966b94a8012b16e4c1d2f73f4"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq14_a5_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 14 – The Seventh Time Was a Mistake – Fixer",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 166,
+          "quantity": 12
+        },
+        {
+          "cardId": 380,
+          "quantity": 11
+        },
+        {
+          "cardId": 383,
+          "quantity": 9
+        },
+        {
+          "cardId": 381,
+          "quantity": 9
+        },
+        {
+          "cardId": 311,
+          "quantity": 3
+        },
+        {
+          "cardId": 345,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ14-a5-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 14,
+          "pages": [5],
+          "pdfSha256": "9361256cc5f4fa8129cd28478afe2ac04233650966b94a8012b16e4c1d2f73f4"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq14_a5_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 14 – The Seventh Time – Alpha / 9 Mantis",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 166,
+          "quantity": 12
+        },
+        {
+          "cardId": 380,
+          "quantity": 11
+        },
+        {
+          "cardId": 383,
+          "quantity": 9
+        },
+        {
+          "cardId": 381,
+          "quantity": 9
+        },
+        {
+          "cardId": 360,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ14-a5-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 14,
+          "pages": [6],
+          "pdfSha256": "9361256cc5f4fa8129cd28478afe2ac04233650966b94a8012b16e4c1d2f73f4"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq14_a5_4",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 14 – Neato-chism from Chiba",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 166,
+          "quantity": 12
+        },
+        {
+          "cardId": 396,
+          "quantity": 11
+        },
+        {
+          "cardId": 381,
+          "quantity": 9
+        },
+        {
+          "cardId": 311,
+          "quantity": 7
+        },
+        {
+          "cardId": 187,
+          "quantity": 4
+        },
+        {
+          "cardId": 345,
+          "quantity": 1
+        },
+        {
+          "cardId": 346,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ14-a5-4",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 14,
+          "pages": [6],
+          "pdfSha256": "9361256cc5f4fa8129cd28478afe2ac04233650966b94a8012b16e4c1d2f73f4"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq15_a3_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 15 – Proto-TagMe",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 165,
+          "quantity": 8
+        },
+        {
+          "cardId": 296,
+          "quantity": 4
+        },
+        {
+          "cardId": 291,
+          "quantity": 9
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        },
+        {
+          "cardId": 345,
+          "quantity": 1
+        },
+        {
+          "cardId": 153,
+          "quantity": 1
+        },
+        {
+          "cardId": 248,
+          "quantity": 1
+        },
+        {
+          "cardId": 137,
+          "quantity": 1
+        },
+        {
+          "cardId": 281,
+          "quantity": 1
+        },
+        {
+          "cardId": 234,
+          "quantity": 1
+        },
+        {
+          "cardId": 155,
+          "quantity": 1
+        },
+        {
+          "cardId": 142,
+          "quantity": 1
+        },
+        {
+          "cardId": 144,
+          "quantity": 1
+        },
+        {
+          "cardId": 271,
+          "quantity": 2
+        },
+        {
+          "cardId": 335,
+          "quantity": 1
+        },
+        {
+          "cardId": 333,
+          "quantity": 3
+        },
+        {
+          "cardId": 339,
+          "quantity": 1
+        },
+        {
+          "cardId": 301,
+          "quantity": 1
+        },
+        {
+          "cardId": 315,
+          "quantity": 3
+        },
+        {
+          "cardId": 179,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ15-a3-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 15,
+          "pages": [2],
+          "pdfSha256": "577c86bbb8b8abdb9c893c5fc9f2ae59c4790071b10d067d68054fd5afd912e2"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq15_a3_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 15 – Generic TagMe",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 165,
+          "quantity": 13
+        },
+        {
+          "cardId": 296,
+          "quantity": 1
+        },
+        {
+          "cardId": 291,
+          "quantity": 8
+        },
+        {
+          "cardId": 313,
+          "quantity": 1
+        },
+        {
+          "cardId": 345,
+          "quantity": 1
+        },
+        {
+          "cardId": 264,
+          "quantity": 1
+        },
+        {
+          "cardId": 259,
+          "quantity": 1
+        },
+        {
+          "cardId": 33,
+          "quantity": 1
+        },
+        {
+          "cardId": 234,
+          "quantity": 1
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 156,
+          "quantity": 1
+        },
+        {
+          "cardId": 144,
+          "quantity": 1
+        },
+        {
+          "cardId": 358,
+          "quantity": 2
+        },
+        {
+          "cardId": 351,
+          "quantity": 1
+        },
+        {
+          "cardId": 56,
+          "quantity": 1
+        },
+        {
+          "cardId": 333,
+          "quantity": 3
+        },
+        {
+          "cardId": 339,
+          "quantity": 2
+        },
+        {
+          "cardId": 337,
+          "quantity": 1
+        },
+        {
+          "cardId": 326,
+          "quantity": 3
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ15-a3-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 15,
+          "pages": [3],
+          "pdfSha256": "577c86bbb8b8abdb9c893c5fc9f2ae59c4790071b10d067d68054fd5afd912e2"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq15_a3_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 15 – TagMe / Rush Hour",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 165,
+          "quantity": 14
+        },
+        {
+          "cardId": 291,
+          "quantity": 8
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        },
+        {
+          "cardId": 345,
+          "quantity": 1
+        },
+        {
+          "cardId": 217,
+          "quantity": 2
+        },
+        {
+          "cardId": 250,
+          "quantity": 2
+        },
+        {
+          "cardId": 234,
+          "quantity": 1
+        },
+        {
+          "cardId": 144,
+          "quantity": 1
+        },
+        {
+          "cardId": 271,
+          "quantity": 5
+        },
+        {
+          "cardId": 180,
+          "quantity": 6
+        },
+        {
+          "cardId": 159,
+          "quantity": 2
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ15-a3-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 15,
+          "pages": [3],
+          "pdfSha256": "577c86bbb8b8abdb9c893c5fc9f2ae59c4790071b10d067d68054fd5afd912e2"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq15_a3_4",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 15 – TagMe / Bad Publicity",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 165,
+          "quantity": 15
+        },
+        {
+          "cardId": 291,
+          "quantity": 8
+        },
+        {
+          "cardId": 313,
+          "quantity": 3
+        },
+        {
+          "cardId": 345,
+          "quantity": 1
+        },
+        {
+          "cardId": 217,
+          "quantity": 3
+        },
+        {
+          "cardId": 250,
+          "quantity": 3
+        },
+        {
+          "cardId": 271,
+          "quantity": 2
+        },
+        {
+          "cardId": 152,
+          "quantity": 2
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 170,
+          "quantity": 5
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        },
+        {
+          "cardId": 335,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ15-a3-4",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 15,
+          "pages": [3],
+          "pdfSha256": "577c86bbb8b8abdb9c893c5fc9f2ae59c4790071b10d067d68054fd5afd912e2"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq16_a2_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 16 – Greyhound Demolition Derby",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 432,
+          "quantity": 5
+        },
+        {
+          "cardId": 525,
+          "quantity": 10
+        },
+        {
+          "cardId": 551,
+          "quantity": 8
+        },
+        {
+          "cardId": 493,
+          "quantity": 12
+        },
+        {
+          "cardId": 108,
+          "quantity": 8
+        },
+        {
+          "cardId": 512,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ16-a2-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 16,
+          "pages": [2],
+          "pdfSha256": "a609cecd7704557ab5bd845598cd587f131421d9e33bbb1c513c1f337d9513cd"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq16_a2_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 16 – Greyhound Shocker Derby",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 422,
+          "quantity": 3
+        },
+        {
+          "cardId": 525,
+          "quantity": 10
+        },
+        {
+          "cardId": 551,
+          "quantity": 8
+        },
+        {
+          "cardId": 493,
+          "quantity": 13
+        },
+        {
+          "cardId": 108,
+          "quantity": 9
+        },
+        {
+          "cardId": 27,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ16-a2-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 16,
+          "pages": [3],
+          "pdfSha256": "a609cecd7704557ab5bd845598cd587f131421d9e33bbb1c513c1f337d9513cd"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq16_a2_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 16 – GreyOps Demolition Derby",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 411,
+          "quantity": 6
+        },
+        {
+          "cardId": 525,
+          "quantity": 9
+        },
+        {
+          "cardId": 551,
+          "quantity": 8
+        },
+        {
+          "cardId": 493,
+          "quantity": 11
+        },
+        {
+          "cardId": 108,
+          "quantity": 8
+        },
+        {
+          "cardId": 512,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ16-a2-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 16,
+          "pages": [4],
+          "pdfSha256": "a609cecd7704557ab5bd845598cd587f131421d9e33bbb1c513c1f337d9513cd"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq16_a6_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 16 – Panzer Division",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 73,
+          "quantity": 14
+        },
+        {
+          "cardId": 109,
+          "quantity": 14
+        },
+        {
+          "cardId": 6,
+          "quantity": 3
+        },
+        {
+          "cardId": 418,
+          "quantity": 3
+        },
+        {
+          "cardId": 406,
+          "quantity": 3
+        },
+        {
+          "cardId": 559,
+          "quantity": 4
+        },
+        {
+          "cardId": 579,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ16-a6-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 16,
+          "pages": [7],
+          "pdfSha256": "a609cecd7704557ab5bd845598cd587f131421d9e33bbb1c513c1f337d9513cd",
+          "adaptation": "+1 Corporate Downsizing; 45 cards, 18 agenda points"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq17_a2_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 17 – Preying Mantis / Poisoned Water Supply – Chiba",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 383,
+          "quantity": 15
+        },
+        {
+          "cardId": 175,
+          "quantity": 7
+        },
+        {
+          "cardId": 380,
+          "quantity": 9
+        },
+        {
+          "cardId": 234,
+          "quantity": 1
+        },
+        {
+          "cardId": 322,
+          "quantity": 3
+        },
+        {
+          "cardId": 381,
+          "quantity": 8
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ17-a2-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 17,
+          "pages": [3],
+          "pdfSha256": "229b73b222c6aa7f875ffbf76aa4b2ac913b460df6412cdc181095160ae7f36b"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq17_a2_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 17 – Preying Mantis / Poisoned Water Supply – misc.for-sale",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 383,
+          "quantity": 22
+        },
+        {
+          "cardId": 234,
+          "quantity": 4
+        },
+        {
+          "cardId": 175,
+          "quantity": 6
+        },
+        {
+          "cardId": 166,
+          "quantity": 1
+        },
+        {
+          "cardId": 307,
+          "quantity": 15
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        },
+        {
+          "cardId": 312,
+          "quantity": 1
+        },
+        {
+          "cardId": 369,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ17-a2-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 17,
+          "pages": [4],
+          "pdfSha256": "229b73b222c6aa7f875ffbf76aa4b2ac913b460df6412cdc181095160ae7f36b"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq18_a3_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 18 – Rio Reiser",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 90,
+          "quantity": 4
+        },
+        {
+          "cardId": 473,
+          "quantity": 3
+        },
+        {
+          "cardId": 93,
+          "quantity": 1
+        },
+        {
+          "cardId": 459,
+          "quantity": 2
+        },
+        {
+          "cardId": 96,
+          "quantity": 2
+        },
+        {
+          "cardId": 490,
+          "quantity": 1
+        },
+        {
+          "cardId": 487,
+          "quantity": 1
+        },
+        {
+          "cardId": 74,
+          "quantity": 1
+        },
+        {
+          "cardId": 103,
+          "quantity": 1
+        },
+        {
+          "cardId": 454,
+          "quantity": 1
+        },
+        {
+          "cardId": 73,
+          "quantity": 2
+        },
+        {
+          "cardId": 418,
+          "quantity": 1
+        },
+        {
+          "cardId": 432,
+          "quantity": 2
+        },
+        {
+          "cardId": 408,
+          "quantity": 2
+        },
+        {
+          "cardId": 67,
+          "quantity": 2
+        },
+        {
+          "cardId": 132,
+          "quantity": 4
+        },
+        {
+          "cardId": 570,
+          "quantity": 4
+        },
+        {
+          "cardId": 579,
+          "quantity": 3
+        },
+        {
+          "cardId": 575,
+          "quantity": 4
+        },
+        {
+          "cardId": 564,
+          "quantity": 1
+        },
+        {
+          "cardId": 571,
+          "quantity": 1
+        },
+        {
+          "cardId": 124,
+          "quantity": 1
+        },
+        {
+          "cardId": 508,
+          "quantity": 1
+        },
+        {
+          "cardId": 500,
+          "quantity": 3
+        },
+        {
+          "cardId": 501,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ18-a3-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 18,
+          "pages": [4],
+          "pdfSha256": "faf0f1eab809d27b45695b96752fd4336a47fb578eaab7e264e151a9ca1dab84"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq18_a3_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 18 – B-Veil, Inc.",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 90,
+          "quantity": 3
+        },
+        {
+          "cardId": 473,
+          "quantity": 3
+        },
+        {
+          "cardId": 459,
+          "quantity": 1
+        },
+        {
+          "cardId": 450,
+          "quantity": 3
+        },
+        {
+          "cardId": 74,
+          "quantity": 3
+        },
+        {
+          "cardId": 79,
+          "quantity": 3
+        },
+        {
+          "cardId": 73,
+          "quantity": 1
+        },
+        {
+          "cardId": 416,
+          "quantity": 4
+        },
+        {
+          "cardId": 400,
+          "quantity": 2
+        },
+        {
+          "cardId": 67,
+          "quantity": 1
+        },
+        {
+          "cardId": 132,
+          "quantity": 2
+        },
+        {
+          "cardId": 521,
+          "quantity": 2
+        },
+        {
+          "cardId": 526,
+          "quantity": 2
+        },
+        {
+          "cardId": 128,
+          "quantity": 4
+        },
+        {
+          "cardId": 579,
+          "quantity": 2
+        },
+        {
+          "cardId": 575,
+          "quantity": 1
+        },
+        {
+          "cardId": 564,
+          "quantity": 2
+        },
+        {
+          "cardId": 118,
+          "quantity": 2
+        },
+        {
+          "cardId": 124,
+          "quantity": 2
+        },
+        {
+          "cardId": 508,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ18-a3-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 18,
+          "pages": [5],
+          "pdfSha256": "faf0f1eab809d27b45695b96752fd4336a47fb578eaab7e264e151a9ca1dab84"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq18_a3_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 18 – Post-Classic Rio / Siren",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 90,
+          "quantity": 10
+        },
+        {
+          "cardId": 456,
+          "quantity": 3
+        },
+        {
+          "cardId": 15,
+          "quantity": 2
+        },
+        {
+          "cardId": 449,
+          "quantity": 4
+        },
+        {
+          "cardId": 79,
+          "quantity": 2
+        },
+        {
+          "cardId": 5,
+          "quantity": 5
+        },
+        {
+          "cardId": 400,
+          "quantity": 4
+        },
+        {
+          "cardId": 422,
+          "quantity": 1
+        },
+        {
+          "cardId": 132,
+          "quantity": 5
+        },
+        {
+          "cardId": 579,
+          "quantity": 5
+        },
+        {
+          "cardId": 575,
+          "quantity": 3
+        },
+        {
+          "cardId": 564,
+          "quantity": 5
+        },
+        {
+          "cardId": 118,
+          "quantity": 1
+        },
+        {
+          "cardId": 124,
+          "quantity": 2
+        },
+        {
+          "cardId": 582,
+          "quantity": 2
+        },
+        {
+          "cardId": 501,
+          "quantity": 6
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ18-a3-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 18,
+          "pages": [5],
+          "pdfSha256": "faf0f1eab809d27b45695b96752fd4336a47fb578eaab7e264e151a9ca1dab84"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq19_a2_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 19 – The Short Stack – Original",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 291,
+          "quantity": 10
+        },
+        {
+          "cardId": 345,
+          "quantity": 6
+        },
+        {
+          "cardId": 380,
+          "quantity": 9
+        },
+        {
+          "cardId": 360,
+          "quantity": 4
+        },
+        {
+          "cardId": 347,
+          "quantity": 3
+        },
+        {
+          "cardId": 251,
+          "quantity": 1
+        },
+        {
+          "cardId": 148,
+          "quantity": 2
+        },
+        {
+          "cardId": 253,
+          "quantity": 1
+        },
+        {
+          "cardId": 238,
+          "quantity": 1
+        },
+        {
+          "cardId": 144,
+          "quantity": 1
+        },
+        {
+          "cardId": 288,
+          "quantity": 2
+        },
+        {
+          "cardId": 180,
+          "quantity": 1
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        },
+        {
+          "cardId": 318,
+          "quantity": 1
+        },
+        {
+          "cardId": 329,
+          "quantity": 1
+        },
+        {
+          "cardId": 335,
+          "quantity": 1
+        },
+        {
+          "cardId": 357,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ19-a2-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 19,
+          "pages": [2],
+          "pdfSha256": "ba6978ccbb49e17c654a67716f85aba38a20cf5eba3ec7add7c94e9179f1b4cb"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq19_a2_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 19 – The Short Stack Mark 2",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 291,
+          "quantity": 10
+        },
+        {
+          "cardId": 345,
+          "quantity": 6
+        },
+        {
+          "cardId": 320,
+          "quantity": 12
+        },
+        {
+          "cardId": 380,
+          "quantity": 3
+        },
+        {
+          "cardId": 35,
+          "quantity": 1
+        },
+        {
+          "cardId": 343,
+          "quantity": 1
+        },
+        {
+          "cardId": 148,
+          "quantity": 2
+        },
+        {
+          "cardId": 253,
+          "quantity": 1
+        },
+        {
+          "cardId": 238,
+          "quantity": 1
+        },
+        {
+          "cardId": 288,
+          "quantity": 2
+        },
+        {
+          "cardId": 180,
+          "quantity": 1
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        },
+        {
+          "cardId": 318,
+          "quantity": 1
+        },
+        {
+          "cardId": 329,
+          "quantity": 1
+        },
+        {
+          "cardId": 335,
+          "quantity": 1
+        },
+        {
+          "cardId": 357,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ19-a2-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 19,
+          "pages": [3],
+          "pdfSha256": "ba6978ccbb49e17c654a67716f85aba38a20cf5eba3ec7add7c94e9179f1b4cb"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq20_a2_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 20 – Basic Namatoki Poison Pill",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 62,
+          "quantity": 4
+        },
+        {
+          "cardId": 400,
+          "quantity": 1
+        },
+        {
+          "cardId": 424,
+          "quantity": 2
+        },
+        {
+          "cardId": 560,
+          "quantity": 5
+        },
+        {
+          "cardId": 521,
+          "quantity": 7
+        },
+        {
+          "cardId": 540,
+          "quantity": 2
+        },
+        {
+          "cardId": 573,
+          "quantity": 5
+        },
+        {
+          "cardId": 569,
+          "quantity": 1
+        },
+        {
+          "cardId": 120,
+          "quantity": 1
+        },
+        {
+          "cardId": 517,
+          "quantity": 4
+        },
+        {
+          "cardId": 473,
+          "quantity": 4
+        },
+        {
+          "cardId": 15,
+          "quantity": 2
+        },
+        {
+          "cardId": 465,
+          "quantity": 2
+        },
+        {
+          "cardId": 435,
+          "quantity": 1
+        },
+        {
+          "cardId": 69,
+          "quantity": 1
+        },
+        {
+          "cardId": 470,
+          "quantity": 3
+        },
+        {
+          "cardId": 436,
+          "quantity": 3
+        },
+        {
+          "cardId": 466,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ20-a2-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 20,
+          "pages": [2],
+          "pdfSha256": "198af4546e7faa26c1a3b70d499bb39b2442e12ffef2c0418c5e0c829a217128"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq20_a2_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 20 – Basic Siren–Namatoki Poison Pill",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 407,
+          "quantity": 6
+        },
+        {
+          "cardId": 560,
+          "quantity": 5
+        },
+        {
+          "cardId": 549,
+          "quantity": 8
+        },
+        {
+          "cardId": 132,
+          "quantity": 3
+        },
+        {
+          "cardId": 573,
+          "quantity": 3
+        },
+        {
+          "cardId": 508,
+          "quantity": 2
+        },
+        {
+          "cardId": 473,
+          "quantity": 3
+        },
+        {
+          "cardId": 464,
+          "quantity": 2
+        },
+        {
+          "cardId": 459,
+          "quantity": 1
+        },
+        {
+          "cardId": 449,
+          "quantity": 2
+        },
+        {
+          "cardId": 465,
+          "quantity": 2
+        },
+        {
+          "cardId": 457,
+          "quantity": 2
+        },
+        {
+          "cardId": 476,
+          "quantity": 2
+        },
+        {
+          "cardId": 435,
+          "quantity": 2
+        },
+        {
+          "cardId": 460,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ20-a2-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 20,
+          "pages": [3],
+          "pdfSha256": "198af4546e7faa26c1a3b70d499bb39b2442e12ffef2c0418c5e0c829a217128"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq20_a2_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 20 – Poison Pill – Olivia / Misleading",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 417,
+          "quantity": 6
+        },
+        {
+          "cardId": 560,
+          "quantity": 5
+        },
+        {
+          "cardId": 132,
+          "quantity": 3
+        },
+        {
+          "cardId": 573,
+          "quantity": 3
+        },
+        {
+          "cardId": 575,
+          "quantity": 2
+        },
+        {
+          "cardId": 508,
+          "quantity": 2
+        },
+        {
+          "cardId": 90,
+          "quantity": 10
+        },
+        {
+          "cardId": 464,
+          "quantity": 2
+        },
+        {
+          "cardId": 459,
+          "quantity": 1
+        },
+        {
+          "cardId": 449,
+          "quantity": 2
+        },
+        {
+          "cardId": 465,
+          "quantity": 2
+        },
+        {
+          "cardId": 457,
+          "quantity": 2
+        },
+        {
+          "cardId": 476,
+          "quantity": 2
+        },
+        {
+          "cardId": 435,
+          "quantity": 2
+        },
+        {
+          "cardId": 460,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ20-a2-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 20,
+          "pages": [3],
+          "pdfSha256": "198af4546e7faa26c1a3b70d499bb39b2442e12ffef2c0418c5e0c829a217128"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq20_a2_4",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 20 – Poison Pill – Tokyo-Chiba Infighting",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 417,
+          "quantity": 6
+        },
+        {
+          "cardId": 560,
+          "quantity": 5
+        },
+        {
+          "cardId": 132,
+          "quantity": 3
+        },
+        {
+          "cardId": 573,
+          "quantity": 3
+        },
+        {
+          "cardId": 583,
+          "quantity": 3
+        },
+        {
+          "cardId": 508,
+          "quantity": 2
+        },
+        {
+          "cardId": 507,
+          "quantity": 5
+        },
+        {
+          "cardId": 473,
+          "quantity": 2
+        },
+        {
+          "cardId": 464,
+          "quantity": 2
+        },
+        {
+          "cardId": 459,
+          "quantity": 2
+        },
+        {
+          "cardId": 449,
+          "quantity": 2
+        },
+        {
+          "cardId": 465,
+          "quantity": 2
+        },
+        {
+          "cardId": 457,
+          "quantity": 2
+        },
+        {
+          "cardId": 476,
+          "quantity": 2
+        },
+        {
+          "cardId": 435,
+          "quantity": 2
+        },
+        {
+          "cardId": 460,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ20-a2-4",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 20,
+          "pages": [4],
+          "pdfSha256": "198af4546e7faa26c1a3b70d499bb39b2442e12ffef2c0418c5e0c829a217128",
+          "selectedAlternative": "5 Night Shift"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq20_a2_5",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 20 – Poison Pill – Corporate Negotiating Center",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 418,
+          "quantity": 9
+        },
+        {
+          "cardId": 560,
+          "quantity": 5
+        },
+        {
+          "cardId": 132,
+          "quantity": 3
+        },
+        {
+          "cardId": 526,
+          "quantity": 4
+        },
+        {
+          "cardId": 573,
+          "quantity": 3
+        },
+        {
+          "cardId": 508,
+          "quantity": 3
+        },
+        {
+          "cardId": 473,
+          "quantity": 3
+        },
+        {
+          "cardId": 464,
+          "quantity": 2
+        },
+        {
+          "cardId": 459,
+          "quantity": 1
+        },
+        {
+          "cardId": 449,
+          "quantity": 2
+        },
+        {
+          "cardId": 465,
+          "quantity": 2
+        },
+        {
+          "cardId": 457,
+          "quantity": 2
+        },
+        {
+          "cardId": 476,
+          "quantity": 2
+        },
+        {
+          "cardId": 435,
+          "quantity": 2
+        },
+        {
+          "cardId": 460,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ20-a2-5",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 20,
+          "pages": [4],
+          "pdfSha256": "198af4546e7faa26c1a3b70d499bb39b2442e12ffef2c0418c5e0c829a217128"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq21_a2_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 21 – HQ Attack / Bit Denial – Frisco Del Rosario",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 380,
+          "quantity": 10
+        },
+        {
+          "cardId": 291,
+          "quantity": 7
+        },
+        {
+          "cardId": 251,
+          "quantity": 2
+        },
+        {
+          "cardId": 155,
+          "quantity": 1
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 271,
+          "quantity": 1
+        },
+        {
+          "cardId": 317,
+          "quantity": 1
+        },
+        {
+          "cardId": 330,
+          "quantity": 4
+        },
+        {
+          "cardId": 194,
+          "quantity": 2
+        },
+        {
+          "cardId": 325,
+          "quantity": 1
+        },
+        {
+          "cardId": 321,
+          "quantity": 4
+        },
+        {
+          "cardId": 292,
+          "quantity": 3
+        },
+        {
+          "cardId": 306,
+          "quantity": 2
+        },
+        {
+          "cardId": 385,
+          "quantity": 2
+        },
+        {
+          "cardId": 345,
+          "quantity": 2
+        },
+        {
+          "cardId": 301,
+          "quantity": 1
+        },
+        {
+          "cardId": 361,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ21-a2-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 21,
+          "pages": [3],
+          "pdfSha256": "014ba5d4906b2699456a2334d0a80696f52ca382a539f513ebdd86518745bc50"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq21_a2_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 21 – HQ Attack / Bit Denial – Erwin Wagner",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 380,
+          "quantity": 11
+        },
+        {
+          "cardId": 291,
+          "quantity": 9
+        },
+        {
+          "cardId": 217,
+          "quantity": 1
+        },
+        {
+          "cardId": 155,
+          "quantity": 2
+        },
+        {
+          "cardId": 156,
+          "quantity": 1
+        },
+        {
+          "cardId": 271,
+          "quantity": 3
+        },
+        {
+          "cardId": 317,
+          "quantity": 4
+        },
+        {
+          "cardId": 325,
+          "quantity": 1
+        },
+        {
+          "cardId": 298,
+          "quantity": 1
+        },
+        {
+          "cardId": 292,
+          "quantity": 2
+        },
+        {
+          "cardId": 323,
+          "quantity": 3
+        },
+        {
+          "cardId": 385,
+          "quantity": 2
+        },
+        {
+          "cardId": 367,
+          "quantity": 1
+        },
+        {
+          "cardId": 204,
+          "quantity": 1
+        },
+        {
+          "cardId": 377,
+          "quantity": 1
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ21-a2-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 21,
+          "pages": [3],
+          "pdfSha256": "014ba5d4906b2699456a2334d0a80696f52ca382a539f513ebdd86518745bc50"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq21_a2_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 21 – Bit Denial – Boostergang Connections",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 380,
+          "quantity": 11
+        },
+        {
+          "cardId": 291,
+          "quantity": 11
+        },
+        {
+          "cardId": 38,
+          "quantity": 7
+        },
+        {
+          "cardId": 217,
+          "quantity": 2
+        },
+        {
+          "cardId": 250,
+          "quantity": 2
+        },
+        {
+          "cardId": 157,
+          "quantity": 2
+        },
+        {
+          "cardId": 317,
+          "quantity": 4
+        },
+        {
+          "cardId": 367,
+          "quantity": 4
+        },
+        {
+          "cardId": 329,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ21-a2-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 21,
+          "pages": [5],
+          "pdfSha256": "014ba5d4906b2699456a2334d0a80696f52ca382a539f513ebdd86518745bc50"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq22_a3_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 22 – Golden Loop – The Duelist",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 414,
+          "quantity": 6
+        },
+        {
+          "cardId": 413,
+          "quantity": 6
+        },
+        {
+          "cardId": 401,
+          "quantity": 6
+        },
+        {
+          "cardId": 524,
+          "quantity": 6
+        },
+        {
+          "cardId": 516,
+          "quantity": 4
+        },
+        {
+          "cardId": 493,
+          "quantity": 5
+        },
+        {
+          "cardId": 521,
+          "quantity": 3
+        },
+        {
+          "cardId": 459,
+          "quantity": 3
+        },
+        {
+          "cardId": 477,
+          "quantity": 3
+        },
+        {
+          "cardId": 73,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ22-a3-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 22,
+          "pages": [2],
+          "pdfSha256": "57db918c3488cd02e4023b72f77fe9539e7a9006607750ad974f7e167ddf4194"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq22_a3_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 22 – Golden Loop – Improved",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 414,
+          "quantity": 6
+        },
+        {
+          "cardId": 413,
+          "quantity": 6
+        },
+        {
+          "cardId": 401,
+          "quantity": 6
+        },
+        {
+          "cardId": 516,
+          "quantity": 7
+        },
+        {
+          "cardId": 493,
+          "quantity": 8
+        },
+        {
+          "cardId": 521,
+          "quantity": 3
+        },
+        {
+          "cardId": 459,
+          "quantity": 3
+        },
+        {
+          "cardId": 15,
+          "quantity": 3
+        },
+        {
+          "cardId": 435,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ22-a3-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 22,
+          "pages": [3],
+          "pdfSha256": "57db918c3488cd02e4023b72f77fe9539e7a9006607750ad974f7e167ddf4194"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq22_a3_4",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 22 – Golden Loop – Tag ’n’ Bag",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 414,
+          "quantity": 6
+        },
+        {
+          "cardId": 413,
+          "quantity": 6
+        },
+        {
+          "cardId": 401,
+          "quantity": 6
+        },
+        {
+          "cardId": 516,
+          "quantity": 6
+        },
+        {
+          "cardId": 493,
+          "quantity": 9
+        },
+        {
+          "cardId": 518,
+          "quantity": 4
+        },
+        {
+          "cardId": 514,
+          "quantity": 4
+        },
+        {
+          "cardId": 513,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ22-a3-4",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 22,
+          "pages": [3],
+          "pdfSha256": "57db918c3488cd02e4023b72f77fe9539e7a9006607750ad974f7e167ddf4194"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq22_a3_5",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 22 – Golden Loop – Net Damage",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 414,
+          "quantity": 6
+        },
+        {
+          "cardId": 413,
+          "quantity": 6
+        },
+        {
+          "cardId": 401,
+          "quantity": 6
+        },
+        {
+          "cardId": 516,
+          "quantity": 7
+        },
+        {
+          "cardId": 493,
+          "quantity": 7
+        },
+        {
+          "cardId": 552,
+          "quantity": 13
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ22-a3-5",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 22,
+          "pages": [3],
+          "pdfSha256": "57db918c3488cd02e4023b72f77fe9539e7a9006607750ad974f7e167ddf4194"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq22_a3_6",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 22 – Golden Loop – Slow Advance",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 414,
+          "quantity": 6
+        },
+        {
+          "cardId": 413,
+          "quantity": 6
+        },
+        {
+          "cardId": 401,
+          "quantity": 6
+        },
+        {
+          "cardId": 493,
+          "quantity": 10
+        },
+        {
+          "cardId": 17,
+          "quantity": 8
+        },
+        {
+          "cardId": 15,
+          "quantity": 3
+        },
+        {
+          "cardId": 435,
+          "quantity": 3
+        },
+        {
+          "cardId": 447,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ22-a3-6",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 22,
+          "pages": [4],
+          "pdfSha256": "57db918c3488cd02e4023b72f77fe9539e7a9006607750ad974f7e167ddf4194"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq23_a2_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 23 – Ice Destruction – Christopher Fitzgerald",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 321,
+          "quantity": 4
+        },
+        {
+          "cardId": 292,
+          "quantity": 2
+        },
+        {
+          "cardId": 298,
+          "quantity": 2
+        },
+        {
+          "cardId": 377,
+          "quantity": 3
+        },
+        {
+          "cardId": 306,
+          "quantity": 4
+        },
+        {
+          "cardId": 323,
+          "quantity": 3
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 385,
+          "quantity": 4
+        },
+        {
+          "cardId": 311,
+          "quantity": 2
+        },
+        {
+          "cardId": 307,
+          "quantity": 3
+        },
+        {
+          "cardId": 309,
+          "quantity": 5
+        },
+        {
+          "cardId": 320,
+          "quantity": 5
+        },
+        {
+          "cardId": 390,
+          "quantity": 2
+        },
+        {
+          "cardId": 373,
+          "quantity": 4
+        },
+        {
+          "cardId": 399,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ23-a2-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 23,
+          "pages": [3, 4],
+          "pdfSha256": "f377e0c1b3ff55829a103739518c26792baa4a174c4b6cca2e96f7f91a32204a"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq23_a2_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 23 – Virtually Breakerless – Richard Cripe",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 321,
+          "quantity": 9
+        },
+        {
+          "cardId": 292,
+          "quantity": 2
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        },
+        {
+          "cardId": 377,
+          "quantity": 1
+        },
+        {
+          "cardId": 306,
+          "quantity": 9
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 385,
+          "quantity": 9
+        },
+        {
+          "cardId": 156,
+          "quantity": 1
+        },
+        {
+          "cardId": 142,
+          "quantity": 1
+        },
+        {
+          "cardId": 217,
+          "quantity": 1
+        },
+        {
+          "cardId": 250,
+          "quantity": 1
+        },
+        {
+          "cardId": 257,
+          "quantity": 1
+        },
+        {
+          "cardId": 369,
+          "quantity": 2
+        },
+        {
+          "cardId": 389,
+          "quantity": 1
+        },
+        {
+          "cardId": 313,
+          "quantity": 3
+        },
+        {
+          "cardId": 335,
+          "quantity": 1
+        },
+        {
+          "cardId": 356,
+          "quantity": 1
+        },
+        {
+          "cardId": 339,
+          "quantity": 2
+        },
+        {
+          "cardId": 333,
+          "quantity": 1
+        },
+        {
+          "cardId": 328,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ23-a2-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 23,
+          "pages": [4],
+          "pdfSha256": "f377e0c1b3ff55829a103739518c26792baa4a174c4b6cca2e96f7f91a32204a"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq23_a2_3",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 23 – Informed Ice Destruction – Jens Kreutzer",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 321,
+          "quantity": 4
+        },
+        {
+          "cardId": 292,
+          "quantity": 5
+        },
+        {
+          "cardId": 298,
+          "quantity": 1
+        },
+        {
+          "cardId": 377,
+          "quantity": 2
+        },
+        {
+          "cardId": 306,
+          "quantity": 4
+        },
+        {
+          "cardId": 207,
+          "quantity": 2
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 385,
+          "quantity": 2
+        },
+        {
+          "cardId": 156,
+          "quantity": 1
+        },
+        {
+          "cardId": 142,
+          "quantity": 1
+        },
+        {
+          "cardId": 221,
+          "quantity": 1
+        },
+        {
+          "cardId": 330,
+          "quantity": 1
+        },
+        {
+          "cardId": 319,
+          "quantity": 1
+        },
+        {
+          "cardId": 325,
+          "quantity": 1
+        },
+        {
+          "cardId": 341,
+          "quantity": 1
+        },
+        {
+          "cardId": 150,
+          "quantity": 1
+        },
+        {
+          "cardId": 257,
+          "quantity": 1
+        },
+        {
+          "cardId": 366,
+          "quantity": 3
+        },
+        {
+          "cardId": 388,
+          "quantity": 1
+        },
+        {
+          "cardId": 270,
+          "quantity": 1
+        },
+        {
+          "cardId": 304,
+          "quantity": 2
+        },
+        {
+          "cardId": 311,
+          "quantity": 1
+        },
+        {
+          "cardId": 307,
+          "quantity": 1
+        },
+        {
+          "cardId": 245,
+          "quantity": 1
+        },
+        {
+          "cardId": 356,
+          "quantity": 2
+        },
+        {
+          "cardId": 154,
+          "quantity": 1
+        },
+        {
+          "cardId": 373,
+          "quantity": 1
+        },
+        {
+          "cardId": 399,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ23-a2-3",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 23,
+          "pages": [4, 5],
+          "pdfSha256": "f377e0c1b3ff55829a103739518c26792baa4a174c4b6cca2e96f7f91a32204a"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq23_a2_4",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 23 – Rough Ice Destruction – Richard Cripe",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 321,
+          "quantity": 7
+        },
+        {
+          "cardId": 292,
+          "quantity": 4
+        },
+        {
+          "cardId": 179,
+          "quantity": 1
+        },
+        {
+          "cardId": 377,
+          "quantity": 1
+        },
+        {
+          "cardId": 306,
+          "quantity": 4
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 385,
+          "quantity": 4
+        },
+        {
+          "cardId": 217,
+          "quantity": 1
+        },
+        {
+          "cardId": 250,
+          "quantity": 1
+        },
+        {
+          "cardId": 253,
+          "quantity": 1
+        },
+        {
+          "cardId": 257,
+          "quantity": 1
+        },
+        {
+          "cardId": 320,
+          "quantity": 3
+        },
+        {
+          "cardId": 369,
+          "quantity": 2
+        },
+        {
+          "cardId": 389,
+          "quantity": 1
+        },
+        {
+          "cardId": 182,
+          "quantity": 2
+        },
+        {
+          "cardId": 291,
+          "quantity": 4
+        },
+        {
+          "cardId": 313,
+          "quantity": 3
+        },
+        {
+          "cardId": 213,
+          "quantity": 1
+        },
+        {
+          "cardId": 234,
+          "quantity": 1
+        },
+        {
+          "cardId": 144,
+          "quantity": 1
+        },
+        {
+          "cardId": 328,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ23-a2-4",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 23,
+          "pages": [6],
+          "pdfSha256": "f377e0c1b3ff55829a103739518c26792baa4a174c4b6cca2e96f7f91a32204a"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq23_a2_5",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 23 – You Really Don’t Need Ice",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 321,
+          "quantity": 2
+        },
+        {
+          "cardId": 292,
+          "quantity": 2
+        },
+        {
+          "cardId": 377,
+          "quantity": 3
+        },
+        {
+          "cardId": 306,
+          "quantity": 4
+        },
+        {
+          "cardId": 323,
+          "quantity": 2
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 385,
+          "quantity": 5
+        },
+        {
+          "cardId": 217,
+          "quantity": 1
+        },
+        {
+          "cardId": 250,
+          "quantity": 1
+        },
+        {
+          "cardId": 309,
+          "quantity": 8
+        },
+        {
+          "cardId": 366,
+          "quantity": 2
+        },
+        {
+          "cardId": 291,
+          "quantity": 8
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        },
+        {
+          "cardId": 399,
+          "quantity": 1
+        },
+        {
+          "cardId": 373,
+          "quantity": 2
+        },
+        {
+          "cardId": 360,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ23-a2-5",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 23,
+          "pages": [7],
+          "pdfSha256": "f377e0c1b3ff55829a103739518c26792baa4a174c4b6cca2e96f7f91a32204a"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq23_a3_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 23 – Golden Loop – Corporate Negotiating Center",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 414,
+          "quantity": 6
+        },
+        {
+          "cardId": 413,
+          "quantity": 6
+        },
+        {
+          "cardId": 401,
+          "quantity": 6
+        },
+        {
+          "cardId": 526,
+          "quantity": 8
+        },
+        {
+          "cardId": 516,
+          "quantity": 4
+        },
+        {
+          "cardId": 478,
+          "quantity": 4
+        },
+        {
+          "cardId": 459,
+          "quantity": 4
+        },
+        {
+          "cardId": 433,
+          "quantity": 3
+        },
+        {
+          "cardId": 435,
+          "quantity": 4
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ23-a3-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 23,
+          "pages": [8],
+          "pdfSha256": "f377e0c1b3ff55829a103739518c26792baa4a174c4b6cca2e96f7f91a32204a"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq24_p3l_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 24 – Pre-Classic Wall Deck – Daniel Schneider",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 431,
+          "quantity": 5
+        },
+        {
+          "cardId": 414,
+          "quantity": 3
+        },
+        {
+          "cardId": 529,
+          "quantity": 6
+        },
+        {
+          "cardId": 572,
+          "quantity": 5
+        },
+        {
+          "cardId": 521,
+          "quantity": 5
+        },
+        {
+          "cardId": 548,
+          "quantity": 2
+        },
+        {
+          "cardId": 512,
+          "quantity": 2
+        },
+        {
+          "cardId": 444,
+          "quantity": 9
+        },
+        {
+          "cardId": 477,
+          "quantity": 2
+        },
+        {
+          "cardId": 81,
+          "quantity": 2
+        },
+        {
+          "cardId": 99,
+          "quantity": 2
+        },
+        {
+          "cardId": 480,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ24-p3L-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 24,
+          "pages": [3],
+          "pdfSha256": "3df3f068f218df5ceaee6a54d39e4c3615cad832bed10e05d67cec1e887126ee"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq24_p4r_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 24 – Post-Classic Wall Deck – Michael Nock",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 431,
+          "quantity": 3
+        },
+        {
+          "cardId": 421,
+          "quantity": 3
+        },
+        {
+          "cardId": 427,
+          "quantity": 1
+        },
+        {
+          "cardId": 529,
+          "quantity": 4
+        },
+        {
+          "cardId": 572,
+          "quantity": 2
+        },
+        {
+          "cardId": 24,
+          "quantity": 2
+        },
+        {
+          "cardId": 561,
+          "quantity": 2
+        },
+        {
+          "cardId": 563,
+          "quantity": 2
+        },
+        {
+          "cardId": 521,
+          "quantity": 4
+        },
+        {
+          "cardId": 504,
+          "quantity": 3
+        },
+        {
+          "cardId": 508,
+          "quantity": 3
+        },
+        {
+          "cardId": 450,
+          "quantity": 4
+        },
+        {
+          "cardId": 81,
+          "quantity": 2
+        },
+        {
+          "cardId": 15,
+          "quantity": 2
+        },
+        {
+          "cardId": 474,
+          "quantity": 1
+        },
+        {
+          "cardId": 481,
+          "quantity": 1
+        },
+        {
+          "cardId": 71,
+          "quantity": 1
+        },
+        {
+          "cardId": 490,
+          "quantity": 1
+        },
+        {
+          "cardId": 99,
+          "quantity": 1
+        },
+        {
+          "cardId": 12,
+          "quantity": 2
+        },
+        {
+          "cardId": 16,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ24-p4R-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 24,
+          "pages": [4],
+          "pdfSha256": "3df3f068f218df5ceaee6a54d39e4c3615cad832bed10e05d67cec1e887126ee"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq24_p5l_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 24 – Post-Classic Wall Deck – Jens Kreutzer",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 431,
+          "quantity": 3
+        },
+        {
+          "cardId": 406,
+          "quantity": 3
+        },
+        {
+          "cardId": 418,
+          "quantity": 2
+        },
+        {
+          "cardId": 529,
+          "quantity": 4
+        },
+        {
+          "cardId": 572,
+          "quantity": 2
+        },
+        {
+          "cardId": 24,
+          "quantity": 2
+        },
+        {
+          "cardId": 561,
+          "quantity": 2
+        },
+        {
+          "cardId": 524,
+          "quantity": 2
+        },
+        {
+          "cardId": 530,
+          "quantity": 4
+        },
+        {
+          "cardId": 507,
+          "quantity": 4
+        },
+        {
+          "cardId": 102,
+          "quantity": 3
+        },
+        {
+          "cardId": 91,
+          "quantity": 2
+        },
+        {
+          "cardId": 474,
+          "quantity": 1
+        },
+        {
+          "cardId": 475,
+          "quantity": 2
+        },
+        {
+          "cardId": 481,
+          "quantity": 2
+        },
+        {
+          "cardId": 490,
+          "quantity": 1
+        },
+        {
+          "cardId": 99,
+          "quantity": 1
+        },
+        {
+          "cardId": 468,
+          "quantity": 1
+        },
+        {
+          "cardId": 12,
+          "quantity": 2
+        },
+        {
+          "cardId": 9,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ24-p5L-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 24,
+          "pages": [5],
+          "pdfSha256": "3df3f068f218df5ceaee6a54d39e4c3615cad832bed10e05d67cec1e887126ee"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq24_p6l_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 24 – Anti-Pile Driver Wall Deck with Sandstorm",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 409,
+          "quantity": 4
+        },
+        {
+          "cardId": 416,
+          "quantity": 4
+        },
+        {
+          "cardId": 529,
+          "quantity": 6
+        },
+        {
+          "cardId": 24,
+          "quantity": 3
+        },
+        {
+          "cardId": 561,
+          "quantity": 2
+        },
+        {
+          "cardId": 563,
+          "quantity": 4
+        },
+        {
+          "cardId": 504,
+          "quantity": 2
+        },
+        {
+          "cardId": 521,
+          "quantity": 6
+        },
+        {
+          "cardId": 450,
+          "quantity": 4
+        },
+        {
+          "cardId": 94,
+          "quantity": 6
+        },
+        {
+          "cardId": 99,
+          "quantity": 1
+        },
+        {
+          "cardId": 12,
+          "quantity": 4
+        },
+        {
+          "cardId": 16,
+          "quantity": 2
+        },
+        {
+          "cardId": 473,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ24-p6L-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 24,
+          "pages": [6],
+          "pdfSha256": "3df3f068f218df5ceaee6a54d39e4c3615cad832bed10e05d67cec1e887126ee"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq24_p6r_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 24 – Con-Crete Walls – Minotaur",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 418,
+          "quantity": 4
+        },
+        {
+          "cardId": 421,
+          "quantity": 5
+        },
+        {
+          "cardId": 529,
+          "quantity": 4
+        },
+        {
+          "cardId": 518,
+          "quantity": 3
+        },
+        {
+          "cardId": 514,
+          "quantity": 3
+        },
+        {
+          "cardId": 132,
+          "quantity": 1
+        },
+        {
+          "cardId": 565,
+          "quantity": 1
+        },
+        {
+          "cardId": 506,
+          "quantity": 1
+        },
+        {
+          "cardId": 521,
+          "quantity": 4
+        },
+        {
+          "cardId": 89,
+          "quantity": 6
+        },
+        {
+          "cardId": 439,
+          "quantity": 1
+        },
+        {
+          "cardId": 449,
+          "quantity": 4
+        },
+        {
+          "cardId": 444,
+          "quantity": 4
+        },
+        {
+          "cardId": 81,
+          "quantity": 1
+        },
+        {
+          "cardId": 71,
+          "quantity": 1
+        },
+        {
+          "cardId": 469,
+          "quantity": 1
+        },
+        {
+          "cardId": 468,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ24-p6R-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 24,
+          "pages": [6],
+          "pdfSha256": "3df3f068f218df5ceaee6a54d39e4c3615cad832bed10e05d67cec1e887126ee"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq25_p3r_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 25 – The Toughest-Walls Fortress – Unlimited",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 431,
+          "quantity": 4
+        },
+        {
+          "cardId": 400,
+          "quantity": 3
+        },
+        {
+          "cardId": 529,
+          "quantity": 4
+        },
+        {
+          "cardId": 132,
+          "quantity": 2
+        },
+        {
+          "cardId": 547,
+          "quantity": 1
+        },
+        {
+          "cardId": 561,
+          "quantity": 1
+        },
+        {
+          "cardId": 121,
+          "quantity": 1
+        },
+        {
+          "cardId": 567,
+          "quantity": 1
+        },
+        {
+          "cardId": 493,
+          "quantity": 9
+        },
+        {
+          "cardId": 105,
+          "quantity": 4
+        },
+        {
+          "cardId": 512,
+          "quantity": 2
+        },
+        {
+          "cardId": 469,
+          "quantity": 1
+        },
+        {
+          "cardId": 15,
+          "quantity": 1
+        },
+        {
+          "cardId": 94,
+          "quantity": 2
+        },
+        {
+          "cardId": 474,
+          "quantity": 1
+        },
+        {
+          "cardId": 481,
+          "quantity": 1
+        },
+        {
+          "cardId": 91,
+          "quantity": 1
+        },
+        {
+          "cardId": 490,
+          "quantity": 2
+        },
+        {
+          "cardId": 99,
+          "quantity": 2
+        },
+        {
+          "cardId": 16,
+          "quantity": 1
+        },
+        {
+          "cardId": 9,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ25-p3R-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 25,
+          "pages": [3],
+          "pdfSha256": "e2e67f2aa2a724fa71eed10361b1090e7249893d8040472486de4475d7f5ba7f"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_trq25_p4l_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 25 – The Toughest-Walls Fortress – 1/15",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "one_fifteenth",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 431,
+          "quantity": 3
+        },
+        {
+          "cardId": 400,
+          "quantity": 3
+        },
+        {
+          "cardId": 416,
+          "quantity": 1
+        },
+        {
+          "cardId": 529,
+          "quantity": 3
+        },
+        {
+          "cardId": 132,
+          "quantity": 2
+        },
+        {
+          "cardId": 538,
+          "quantity": 3
+        },
+        {
+          "cardId": 523,
+          "quantity": 2
+        },
+        {
+          "cardId": 547,
+          "quantity": 1
+        },
+        {
+          "cardId": 561,
+          "quantity": 1
+        },
+        {
+          "cardId": 121,
+          "quantity": 1
+        },
+        {
+          "cardId": 567,
+          "quantity": 1
+        },
+        {
+          "cardId": 502,
+          "quantity": 3
+        },
+        {
+          "cardId": 493,
+          "quantity": 3
+        },
+        {
+          "cardId": 105,
+          "quantity": 3
+        },
+        {
+          "cardId": 512,
+          "quantity": 2
+        },
+        {
+          "cardId": 469,
+          "quantity": 1
+        },
+        {
+          "cardId": 15,
+          "quantity": 1
+        },
+        {
+          "cardId": 94,
+          "quantity": 2
+        },
+        {
+          "cardId": 474,
+          "quantity": 1
+        },
+        {
+          "cardId": 481,
+          "quantity": 1
+        },
+        {
+          "cardId": 91,
+          "quantity": 1
+        },
+        {
+          "cardId": 490,
+          "quantity": 2
+        },
+        {
+          "cardId": 99,
+          "quantity": 2
+        },
+        {
+          "cardId": 16,
+          "quantity": 1
+        },
+        {
+          "cardId": 9,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ25-p4L-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 25,
+          "pages": [4],
+          "pdfSha256": "e2e67f2aa2a724fa71eed10361b1090e7249893d8040472486de4475d7f5ba7f"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq16_a6_2",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 16 – The Best Things Are Free",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 255,
+          "quantity": 6
+        },
+        {
+          "cardId": 250,
+          "quantity": 4
+        },
+        {
+          "cardId": 226,
+          "quantity": 3
+        },
+        {
+          "cardId": 286,
+          "quantity": 2
+        },
+        {
+          "cardId": 249,
+          "quantity": 1
+        },
+        {
+          "cardId": 151,
+          "quantity": 3
+        },
+        {
+          "cardId": 231,
+          "quantity": 1
+        },
+        {
+          "cardId": 281,
+          "quantity": 8
+        },
+        {
+          "cardId": 223,
+          "quantity": 5
+        },
+        {
+          "cardId": 224,
+          "quantity": 7
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 216,
+          "quantity": 1
+        },
+        {
+          "cardId": 222,
+          "quantity": 1
+        },
+        {
+          "cardId": 142,
+          "quantity": 1
+        },
+        {
+          "cardId": 240,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ16-a6-2",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 16,
+          "pages": [7],
+          "pdfSha256": "a609cecd7704557ab5bd845598cd587f131421d9e33bbb1c513c1f337d9513cd"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq25_p2r_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 25 – Stealthy Mystery Box",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 255,
+          "quantity": 4
+        },
+        {
+          "cardId": 223,
+          "quantity": 9
+        },
+        {
+          "cardId": 150,
+          "quantity": 3
+        },
+        {
+          "cardId": 257,
+          "quantity": 1
+        },
+        {
+          "cardId": 250,
+          "quantity": 1
+        },
+        {
+          "cardId": 358,
+          "quantity": 5
+        },
+        {
+          "cardId": 351,
+          "quantity": 1
+        },
+        {
+          "cardId": 333,
+          "quantity": 2
+        },
+        {
+          "cardId": 398,
+          "quantity": 5
+        },
+        {
+          "cardId": 388,
+          "quantity": 1
+        },
+        {
+          "cardId": 369,
+          "quantity": 4
+        },
+        {
+          "cardId": 391,
+          "quantity": 2
+        },
+        {
+          "cardId": 364,
+          "quantity": 1
+        },
+        {
+          "cardId": 309,
+          "quantity": 5
+        },
+        {
+          "cardId": 305,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ25-p2R-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 25,
+          "pages": [2],
+          "pdfSha256": "e2e67f2aa2a724fa71eed10361b1090e7249893d8040472486de4475d7f5ba7f"
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_trq25_p3l_1",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "TRQ 25 – Silence Sucks",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 255,
+          "quantity": 5
+        },
+        {
+          "cardId": 146,
+          "quantity": 5
+        },
+        {
+          "cardId": 145,
+          "quantity": 1
+        },
+        {
+          "cardId": 224,
+          "quantity": 3
+        },
+        {
+          "cardId": 257,
+          "quantity": 2
+        },
+        {
+          "cardId": 254,
+          "quantity": 1
+        },
+        {
+          "cardId": 274,
+          "quantity": 1
+        },
+        {
+          "cardId": 262,
+          "quantity": 1
+        },
+        {
+          "cardId": 236,
+          "quantity": 1
+        },
+        {
+          "cardId": 234,
+          "quantity": 1
+        },
+        {
+          "cardId": 356,
+          "quantity": 4
+        },
+        {
+          "cardId": 398,
+          "quantity": 8
+        },
+        {
+          "cardId": 369,
+          "quantity": 4
+        },
+        {
+          "cardId": 200,
+          "quantity": 2
+        },
+        {
+          "cardId": 205,
+          "quantity": 1
+        },
+        {
+          "cardId": 307,
+          "quantity": 8
+        },
+        {
+          "cardId": 313,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "TRQ25-p3L-1",
+        "sourceDeckVersion": "trq-reviewed-2026-12-07",
+        "periodical": {
+          "title": "Top Runners’ Quarterly",
+          "issue": 25,
+          "pages": [3],
+          "pdfSha256": "e2e67f2aa2a724fa71eed10361b1090e7249893d8040472486de4475d7f5ba7f"
+        }
       }
     }
   ]

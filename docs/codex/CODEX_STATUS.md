@@ -2,6 +2,18 @@
 
 Stand: 2026-12-07
 
+## TRQ-Standarddecks und Wundertüte
+
+Die Bibliothek enthält 122 Standarddecks: 60 bisherige und 62 freigegebene
+TRQ-Listen mit DE-/EN-Anleitungen, Quellenbindung und historischen Mengen.
+Panzer Division enthält die genehmigte zusätzliche Corporate Downsizing
+(45 Karten, 18 Agendapunkte). Der gemeinsame Mystery-Box-Installationspfad
+verarbeitet Trashschutz, Backup-Zielersatz und anschließende MU-Bereinigung
+vor der Fortsetzung desselben gewählten Programms. Die drei davon abhängigen
+Listen sind enthalten. Quellen und Abgrenzung stehen im
+[Zeitschriften-Runbook](../runbooks/netrunner-periodical-sources.md), die
+Kuration in der [Deckbibliothek](../architecture/deck-library/README.md).
+
 ## Einstieg
 
 Für den aktuellen Projektstand gelten in dieser Reihenfolge:

@@ -6,6 +6,10 @@ import type {
 } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 import { resumeTagDamageReactions } from "../damage/damage-core";
+import {
+  publishPendingRevealedStackInstall,
+  resumeRevealedStackInstallAfterTrash,
+} from "../hidden-zone/revealed-stack-install-trash";
 
 export function resolveReplacementChoiceAndResume(
   host: PendingChoiceResolutionHost,
@@ -28,12 +32,14 @@ export function tryResolveDamageChoice(
   const state = host.state;
   const source = choice.source;
   if (source.startsWith("v120.event_modification")) {
+    publishPendingRevealedStackInstall(state, legalAction);
     host.replacement.resolveEventModificationChoice(
       state,
       legalAction,
       playerAction,
     );
     if (resumeTagDamageBeforeContinuations(host, legalAction)) return true;
+    resumeRevealedStackInstallAfterTrash(host, legalAction);
     if (
       !state.pendingChoice &&
       !state.eventModificationWindow &&
