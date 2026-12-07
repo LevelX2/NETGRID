@@ -12,6 +12,7 @@ import {
   unresolvedChoiceFailure,
 } from "../../runtime/plan-bound-choice-contract";
 
+import { assessEncounterSubroutineAugmentation } from "./encounter-augmentation-subroutine";
 import { assessEncounterAugmentationStrength } from "./encounter-augmentation-strength";
 
 const source = "ice_encounter.optional_counter_subroutine";
@@ -88,15 +89,9 @@ export function corpEncounterAugmentationSignal(
     f.effect.kind === "optional_strength_with_encounter_end_counter"
       ? assessEncounterAugmentationStrength(input, f.action)
       : undefined;
-  const target = strength
-    ? strength.productive
-    : (input.playerView.opponent.rig ?? []).some(
-        (c) =>
-          c.known &&
-          c.faceup === true &&
-          c.controller === "runner" &&
-          (c.type === "program" || c.installedAsRunnerProgram !== undefined),
-      );
+  const assessment =
+    strength ?? assessEncounterSubroutineAugmentation(input, f.action);
+  const target = assessment.productive;
   return {
     kind: "generic",
     defenseId: `encounter-augmentation:${f.choice.choiceId}`,
@@ -106,11 +101,7 @@ export function corpEncounterAugmentationSignal(
     actionIds: [f.action.actionId],
     urgent: true,
     value: 1000,
-    evidenceCode: strength
-      ? `corp_encounter_augmentation_strength_${strength.reason}`
-      : target
-        ? "corp_encounter_augmentation_public_program_threat"
-        : "corp_encounter_augmentation_preserve_strength_without_target",
+    evidenceCode: `corp_encounter_augmentation_${assessment.reason}`,
     choiceResolution: {
       kind: "encounter_augmentation",
       choiceId: f.choice.choiceId,

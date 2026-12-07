@@ -616,6 +616,13 @@ export function buildLegalActions(
               choiceId: host.state.pendingChoice!.choiceId,
               optionId: option.id,
             },
+            (projected, sourceId) => {
+              if (!defaultHostFactory)
+                throw Error("root_preparation_rez_host_missing");
+              defaultHostFactory(projected).actions.rezCorpRootForQuote(
+                sourceId,
+              );
+            },
           );
           return q ? [q] : [];
         });
@@ -683,6 +690,12 @@ export function buildLegalActions(
       host.state,
       action,
       () => projectCurrentCardPreparationForQuote(host.state, action),
+      undefined,
+      (projected, sourceId) => {
+        if (!defaultHostFactory)
+          throw Error("root_preparation_rez_host_missing");
+        defaultHostFactory(projected).actions.rezCorpRootForQuote(sourceId);
+      },
     );
     const sacrifice = quoteCorpAdvancementSacrifice(
       host.state,

@@ -317,6 +317,7 @@ export function resolveTraceStartReaction(
     traceResolvedBeforePayments: true,
     traceFinalFailureSourceCardId: candidate.cardId,
     traceFinalFailureSourceDefinitionId: candidate.definitionId,
+    traceReactionTargetDefinitionId: trace.sourceDefinitionId,
   };
   trace.successful = false;
   host.finishUnsuccessfully(trace);

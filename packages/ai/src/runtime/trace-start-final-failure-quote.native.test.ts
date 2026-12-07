@@ -1,16 +1,19 @@
 import { afterEach, expect, it } from "vitest";
+import { getPlayerView, getLegalActions } from "../../../engine/src/index";
+import { currentTraceStartFailureQuote } from "../actions/trace-start-failure-facts";
+import { buildAiDecisionInputDto } from "../input-dto";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { resolvePlanBoundRunnerTraceStartFailureChoice } from "../runner/run-window/run-window-trace-continuation";
+import { selectedRunnerTraceStartFailureOptionId } from "../runner/run-window/run-window-trace-start-failure-binding";
+import type { PlanSchedulerContext } from "../plans/plan-scheduler";
 import {
-  getPlayerView,
-  getLegalActions,
-} from "../../../packages/engine/src/index";
-import { currentTraceStartFailureQuote } from "../../../packages/ai/src/actions/trace-start-failure-facts";
-import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { resolvePlanBoundRunnerTraceStartFailureChoice } from "../../../packages/ai/src/runner/run-window/run-window-trace-continuation";
-import { selectedRunnerTraceStartFailureOptionId } from "../../../packages/ai/src/runner/run-window/run-window-trace-start-failure-binding";
-import type { PlanSchedulerContext } from "../../../packages/ai/src/plans/plan-scheduler";
-import { fixture, beginRun } from "./fixture";
-import { input, nativeBoundTrace } from "./ai-fixture";
+  fixture,
+  beginRun,
+} from "../../../../tests/maintenance-window/reactive-trace/fixture";
+import {
+  input,
+  nativeBoundTrace,
+} from "../../../../tests/maintenance-window/reactive-trace/ai-fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 
 const mutations: Record<string, (i: any) => void> = {

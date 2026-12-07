@@ -1,0 +1,129 @@
+import type { AiDecisionInput, CorpBoardRunProjection } from "@netgrid/shared";
+import {
+  assessCorpScoreProtection,
+  compareExactProbabilities,
+} from "../../runtime/corp-score-protection-assessment";
+import { currentRunEncounterPath } from "../../run-analysis/current-run-path-context";
+import { visibleRunnerRunOnlyCredits } from "../../run-analysis/visible-run-credit-budget";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { corpRedirectServerExposure } from "./server-exposure";
+import { sameStructure } from "./current-encounter-strength-quote";
+
+/** Shared Defense assessment of Engine-recomputed boards. Geometry, passive
+ * receivers and Rig changes retain the same current-run resource budget. */
+export function assessCorpBoardProtectionDelta(
+  input: AiDecisionInput,
+  beforeBoard: CorpBoardRunProjection,
+  afterBoard: CorpBoardRunProjection,
+  targetServerId: string,
+): { known: true; gain: number } | { known: false; reason: string } {
+  const q = { before: beforeBoard, after: afterBoard, targetServerId };
+  const fail = (): never => {
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      owner: "rules_contract",
+      removalCondition:
+        "Supply a current bound whole-board Engine projection for Defense.",
+    });
+  };
+  let gain = 0;
+  for (const before of q.before.servers) {
+    const exposure = corpRedirectServerExposure(
+      input,
+      before.id,
+      undefined,
+      [],
+    );
+    if (exposure <= 0) continue;
+    const after = q.after.servers.find((s) => s.id === before.id)!;
+    // An unchanged unrelated fort has no protection delta, even if its next rez
+    // is unknown. Every changed receiver still requires a complete assessment.
+    if (
+      before.id !== q.targetServerId &&
+      sameStructure(before, after) &&
+      sameStructure(q.before.runnerRig, q.after.runnerRig)
+    )
+      continue;
+    if (before.ice.some((c) => c.rezzed !== true))
+      return { known: false, reason: "future_rez_unresolved" };
+    const assess = (board: typeof q.before, fort: typeof before) =>
+      assessCorpScoreProtection({
+        serverIce:
+          before.id === q.targetServerId
+            ? currentRunEncounterPath(
+                input,
+                fort.id,
+                fort.ice,
+                fort.ice.length - 1,
+              )
+            : fort.ice,
+        serverRoot: fort.root,
+        runnerRig: board.runnerRig,
+        runnerCredits: input.playerView.opponent.credits,
+        runnerRunOnlyCredits:
+          before.id === q.targetServerId
+            ? input.playerView.run
+              ? visibleRunnerRunOnlyCredits(input.playerView.run)
+              : (input.playerView.runnerNextRunBadPublicityCredits ?? 0)
+            : 0,
+        runnerPreparationCreditClicks: 0,
+        maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+      });
+    const a = assess(q.before, before),
+      b = assess(q.after, after);
+    if (a.knowledge !== "known" || b.knowledge !== "known")
+      return {
+        known: false,
+        reason:
+          a.knowledge === "unknown"
+            ? a.unknownReason
+            : b.knowledge === "unknown"
+              ? b.unknownReason
+              : "unresolved_path",
+      };
+    const comparison = compareExactProbabilities(
+      b.runnerAccessSuccessProbability,
+      a.runnerAccessSuccessProbability,
+    );
+    if (comparison === undefined) return fail();
+    if (comparison > 0) {
+      const contentsFor = (id: string) =>
+        id === "hq"
+          ? input.playerView.own.gripOrHq
+          : q.before.servers.find((s) => s.id === id)!.root;
+      const contents = contentsFor(before.id);
+      const terminal = (cards: typeof contents) =>
+        cards.some(
+          (c) =>
+            c.known &&
+            c.type === "agenda" &&
+            typeof c.agendaPoints === "number" &&
+            c.agendaPoints + input.playerView.opponent.agendaPoints >=
+              input.playerView.agendaPointsToWin,
+        );
+      // Preserve agenda donors; preventing an actual current terminal theft
+      // precedes a possible later theft at the donor.
+      // Non-agenda exposure remains part of the same weighted comparison.
+      const currentTerminalTarget =
+        input.playerView.run?.attackedServerId === q.targetServerId &&
+        terminal(contentsFor(q.targetServerId));
+      if (
+        contents.some((c) => c.known && c.type === "agenda") &&
+        !currentTerminalTarget
+      )
+        return { known: true, gain: 0 };
+      gain -= exposure * 100000;
+    }
+    if (comparison < 0) gain += exposure * 100000;
+    else if (a.runnerAccessSuccessProbability.numerator > 0) {
+      const tax =
+        a.runnerCreditsRemainingOnBestAccessPath -
+        b.runnerCreditsRemainingOnBestAccessPath;
+      gain += exposure * tax * 8;
+    }
+  }
+  return { known: true, gain: Math.max(0, gain) };
+}
