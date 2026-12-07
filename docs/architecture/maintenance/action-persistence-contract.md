@@ -166,3 +166,75 @@ Rezzen und Zugriff lagen bereits die Ausgangswerte für die Spieleruhr unter
 1 ms. Die serialisierten Nachrichten und der vollständig wieder geladene
 Datensatz einschließlich Quittung, Snapshot und Ereignisverlauf waren für
 alle fünf Aktionen vor und nach der Änderung identisch.
+
+## Zehn parallele Partien Mensch gegen Mensch
+
+Messung vom 7. Dezember 2026 auf Windows mit einem Intel Core i5-14500,
+Node 24.22.3 und Stand `d197031d3`. Ein separater Clientprozess hielt 20
+WebSockets zu einer lokalen Serverinstanz mit einer gemeinsamen SQLite-Datei
+offen. Je zwei Clients spielten eine Partie ohne Zeitlimit. Gemessen wurde
+vom Absenden einer angebotenen Aktion bis zum Empfang und Einlesen der
+Quittung und der neuen Spielersicht auf beiden Seiten. Internetlaufzeit und
+Browser-Rendering liegen außerhalb dieser Messstrecke.
+
+Für den direkten Vergleich wurden dieselben zehn Stellungen verwendet. Neun
+stammten aus gespeicherten Spielen (Zustandsversion 87 bis 350), eine aus
+einer frisch erzeugten Eröffnung. Enthalten waren Credit, Installation,
+ICE-Rezzen, Kartenzugriff, Pflichtziehen, Entwicklung, Runstart und Zugende.
+Nach einem Aufwärmdurchlauf folgten pro Muster acht Gruppen mit wechselnder
+Sendereihenfolge. Die 95-%-Werte beziehen sich jeweils auf 80 Aktionen.
+
+| Eintreffen der zehn Aktionen | Median | 95 % innerhalb von | Langsamste Aktion |
+|---|---:|---:|---:|
+| Nächste Aktion nach beiden Antworten | 13,1 ms | 23,8 ms | 26,6 ms |
+| Eine Aktion alle 500 ms | 14,4 ms | 26,2 ms | 36,4 ms |
+| Eine Aktion alle 50 ms | 13,2 ms | 27,0 ms | 35,5 ms |
+| Alle zehn gleichzeitig | 82,0 ms | 149,6 ms | 161,9 ms |
+
+In einem zweiten Lauf spielten die zehn Partien jeweils 20 Aktionen ohne
+Zurücksetzen weiter. Alle 250 ms war reihum eine Partie am Zug. Insgesamt
+liefen 200 Aktionen aus 19 Aktionstypen, darunter 17 Auswahlauflösungen.
+Der Median lag bei 18,1 ms, 95 % waren innerhalb von 39,6 ms bestätigt,
+die langsamste Aktion nach 53,1 ms. Beim Absenden war die vorherige Aktion
+jedes Mal bereits auf beiden Clients angekommen. In den beiden Läufen
+stimmten alle 520 gemessenen Quittungen mit dem unabhängig über die Engine
+ermittelten Zustandshash überein. Die Quittungen und die jeweiligen
+Endstände wurden auch in SQLite geprüft.
+
+Die letzte Antwort einer gleichzeitigen Zehnergruppe kam im Median nach
+149,9 ms, spätestens nach 162,2 ms. `withMatchLock` sperrt pro Partie.
+Engine, Spieleruhren, beide Projektionen, WebSocket-Serialisierung und der
+synchrone SQLite-Pfad der Partien teilen sich jedoch einen Node-Hauptthread.
+Ein HTTP-Aufruf von `/health`, fünf Millisekunden nach Beginn einer
+Zehnergruppe angesetzt, brauchte im Median 138,4 ms. Bei verbundenen,
+ruhenden Partien waren es 1,1 ms. Das zeigt, wie ein Aktionsstoß auch andere
+Anfragen verzögert.
+
+Beim gleichzeitigen Eintreffen entfielen je Aktion im Mittel 2,5 ms auf
+das Laden samt Hydration, 2,8 ms auf den Delta-Speicherpfad samt Transaktion,
+2,4 ms auf die Spieleruhr, 2,7 ms auf den Aufbau beider Spielersichten und
+1,0 ms auf deren Angebotsumwandlung, Serialisierung und Übergabe an die
+Sockets. Die verbleibende Zeit umfasst unter anderem die Engine-Aktion.
+
+In einem separaten A/B-Versuch wechselte eine Testinstanz zwischen dem
+bestehenden SQLite-Pfad und der Wiederverwendung vorbereiteter
+SQL-Anweisungen auf der Match-Verbindung. Nach zwei Aufwärmpaaren wurden
+16 Paare aus je zwei gleichzeitigen Zehnergruppen mit wechselnder
+Variantenreihenfolge gemessen.
+Die Variante verwendete 21 Anweisungen wieder. Für die letzte Antwort sank
+der Median von 135,9 auf 131,1 ms. Im direkten Paarvergleich betrug der
+mediane Vorteil 3,2 ms pro Zehnergruppe, in 12 von 16 Paaren war die
+Variante schneller. Alle 320 Testaktionen lieferten die erwarteten
+Quittungen und gespeicherten Zustände. Für diesen Lastfall hat eine solche
+Änderung entsprechend geringe Priorität.
+
+Die Quittung und beide Aktualisierungen umfassten im Mittel zusammen
+149 kB JSON pro Aktion. In den 20 Spielersichten eines Vergleichsdurchlaufs
+waren 1.424 von 1.444 Chronikereignissen bytegleich mit einem Ereignis der
+jeweiligen vorherigen Spielersicht. Diese Wiederholungen belegten
+1.024.617 von 1.490.607 Bytes, also 68,7 % der Zustandsnachrichten.
+Ein gezielter Ansatz ist, verbundenen Clients bei bekannter
+Vorgängerversion nur die hinzugekommenen, für ihre Seite freigegebenen
+Chronikereignisse zu senden. Einstieg, Reconnect, Undo und Versionslücken
+benötigen weiterhin eine vollständige, konsistente Sicht. Der messbare
+Gewinn an Antwortzeit ist mit demselben Lastmuster separat zu prüfen.

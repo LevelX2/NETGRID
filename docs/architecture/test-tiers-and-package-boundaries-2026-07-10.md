@@ -307,6 +307,30 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Zusatzaktionen bleiben Bruttoverbrauch, Erzeugung und verbleibender
   Verbrauch ursprünglicher Aktionen getrennt. Ungültige Kosten werden erst
   nach einer erfolgreichen Prüfung derselben aktuellen Engine-Quote mutiert.
+- Behalteprüfungen kontrollieren die fachlich entscheidende Karte in der
+  tatsächlichen Resthand und im Abwurf, statt eine vollständige historische
+  Abwurfgruppe festzuschreiben. Kreditgrenzen entstehen im Engine-Zustand
+  vor der neuen Input-Komposition; alle Varianten führen die Choice nativ
+  aus. Wird der Behaltewert mit einem späteren Score begründet, prüft ein
+  positiver Begleitfall den echten Seitenwechsel, Pflichtdraw und die frisch
+  geplante Wertung. Der Draw darf dabei kein neues Scoring-Werkzeug einführen,
+  das den Nutzen der zuvor behaltenen Kombination verdeckt.
+- Bank-Finanzierungsproben tragen den vollständigen Zielbestand einschließlich
+  der Installationsreserve durch Auszahlung und erneute Ownerwahl bis zur
+  nativen Installation. Eine zweite Quelle, die nur den Kaufpreis erreicht,
+  ist ein Gegenfall zur vollständigen Finanzierung. Bindungs-Negativfälle
+  haben jeweils eine erfolgreiche Positivkontrolle; andere Zugbudgets werden
+  vor der neuen Engine-Quotenbildung hergestellt. Zulassung einer Bankroute
+  bedeutet keinen Vorrang vor allen anderen Parents eines umfangreichen
+  historischen Bretts.
+- Bedingte Schadenseffekte erhalten einen sicher auslösenden und einen sicher
+  nicht auslösenden nativen Fall. Veröffentlichung, Einkommenserkennung,
+  tatsächlicher Schaden, Preis und Quellenverlust bleiben getrennte Aussagen.
+  Determinismus vergleicht aktuelle RNG-Records und Replay; eine feste Zahl
+  zusätzlicher Zufallsziehungen darf weitere zufällige Schadensfolgen nicht
+  ausschließen. Dauerhafte Marker bleiben während eines Überlebensdraws
+  verfügbar; ein ausreichender Handpuffer wird durch echte anschließende
+  Bereinigung statt eine festgeschriebene erste Cleanup-Aktion abgesichert.
 - Ein Nachweis für eine vollständig gebundene Run-Fortsetzung lässt die KI
   den Run selbst beginnen und trägt den residenten Parent samt Risikovertrag
   durch die Folgeschritte. Ein manuell begonnenes Fenster ohne diesen Parent
