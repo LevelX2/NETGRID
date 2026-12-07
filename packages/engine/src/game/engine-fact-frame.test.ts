@@ -5,6 +5,7 @@ import {
   getLegalActions,
   getPlayerView,
   withEngineFactFrame,
+  withEngineFactFrameForState,
 } from "../index";
 import { DEMO_DECKS, type GameState } from "@netgrid/shared";
 import {
@@ -148,4 +149,34 @@ it("rejects a producer that mutates a nested source and never stores its result"
       "fresh",
     );
   });
+});
+
+it("isolates shared forecast history while checking reordered, replaced and appended events", () => {
+  const state = mainState();
+  const first = state.eventLog[0]!;
+  const detail = { nested: [1] };
+  state.eventLog[0] = Object.freeze({ ...first, privatePayload: { corp: { detail } } });
+  withEngineFactFrameForState(state, (source) => {
+    const copied = source.eventLog[0]!;
+    const frozen = copied.privatePayload!.corp!.detail as typeof detail;
+    expect(() => frozen.nested.push(2)).toThrow(TypeError);
+    detail.nested.push(2);
+    expect(frozen.nested).toEqual([1]);
+
+    const next = { ...source, eventLog: source.eventLog.slice() };
+    let reads = 0;
+    const read = () => readEngineFactInFrame(next, "revision", () => ++reads);
+    expect(read()).toBe(1);
+    expect(read()).toBe(1);
+    next.eventLog.reverse();
+    expect(read()).toBe(2);
+    next.eventLog.push(structuredClone(first));
+    expect(read()).toBe(3);
+    const payload = next.eventLog.at(-1)!.publicPayload as Record<string, unknown>;
+    payload.source = "appended event changed";
+    expect(read()).toBe(4);
+    next.eventLog[0] = { ...copied, type: "replaced" };
+    expect(read()).toBe(5);
+  });
+  expect(detail.nested).toEqual([1, 2]);
 });

@@ -1,10 +1,10 @@
 import { afterEach, expect, it } from "vitest";
-import { applyAction, getPlayerView } from "../../../packages/engine/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { selectedDefenseEncounterAugmentation } from "../../../packages/ai/src/corp/defense/encounter-augmentation";
-import { fixture, corpDeck, assertReplay, strength } from "./fixture";
+import { applyAction, getPlayerView } from "../../../engine/src/index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
+import { fixture, corpDeck, assertReplay, strength } from "../../../../tests/maintenance-window/hot-wire/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([

@@ -17,6 +17,15 @@ export function quoteCorpActionRisk(
   action: LegalAction,
   options: { includeAgendaContinuations?: boolean } = {},
 ): CorpActionRiskProjection | undefined {
+  return projectCorpActionRisk(state, action, options.includeAgendaContinuations);
+}
+
+function projectCorpActionRisk(
+  state: GameState,
+  action: LegalAction,
+  includeAgendaContinuations?: boolean,
+  sourceKnowledge?: ReadonlyMap<string, VisibleCard["definitionId"]>,
+): CorpActionRiskProjection | undefined {
   if (action.side !== "corp" || action.timingPoint !== "corp_action.main")
     return undefined;
   const binding = {
@@ -53,22 +62,15 @@ export function quoteCorpActionRisk(
     publicEvents: _events,
     ...projectedView
   } = getPlayerView(after, "corp", { publicEventLimit: 0 });
-  // Both frames derive native facts. The decision-local Engine fact frame
-  // can reuse this exact observed state without reusing a changed projection.
-  const knownBefore = new Map(
-    visibleCards(
-      getPlayerView(state, "corp", { publicEventLimit: 0 }),
-    )
-      .filter((card) => card.known)
-      .map((card) => [card.instanceId, card.definitionId]),
-  );
-  if (
-    visibleCards(projectedView).some(
-      (card) =>
-        card.known && knownBefore.get(card.instanceId) !== card.definitionId,
-    )
-  )
-    return { ...binding, complete: false, reason: "information_boundary" };
+  const knownBefore = sourceKnowledge ??
+    knownCards(getPlayerView(state, "corp", { publicEventLimit: 0 }));
+  const knownAfter = new Map<string, VisibleCard["definitionId"]>();
+  for (const card of visibleCards(projectedView)) {
+    if (!card.known) continue;
+    if (knownBefore.get(card.instanceId) !== card.definitionId)
+      return { ...binding, complete: false, reason: "information_boundary" };
+    knownAfter.set(card.instanceId, card.definitionId);
+  }
   const agendaInstallContinuations: CorpAgendaRiskContinuation[] = [];
   let runnerWindow: CorpRunnerWindowRiskProjection;
   if (action.type === "end_turn") {
@@ -79,7 +81,9 @@ export function quoteCorpActionRisk(
         : { complete: false, reason: "runner_window_not_reached" };
   } else {
     const end = _actions.find((item) => item.type === "end_turn");
-    const closing = end ? quoteCorpActionRisk(after, end) : undefined;
+    const closing = end
+      ? projectCorpActionRisk(after, end, false, knownAfter)
+      : undefined;
     runnerWindow =
       closing?.complete && closing.runnerWindow.complete
         ? {
@@ -107,7 +111,7 @@ export function quoteCorpActionRisk(
       )
     : undefined;
   const fundingPrefix = projectedView.own.credits > state.corp.credits;
-  if (options.includeAgendaContinuations && (preparationIce || fundingPrefix)) {
+  if (includeAgendaContinuations && (preparationIce || fundingPrefix)) {
     for (const followup of _actions) {
       if (
         followup.type !== "install_card" ||
@@ -119,7 +123,9 @@ export function quoteCorpActionRisk(
         )
       )
         continue;
-      const continuation = quoteCorpActionRisk(after, followup);
+      const continuation = projectCorpActionRisk(
+        after, followup, false, knownAfter,
+      );
       if (!continuation)
         throw new Error("native_corp_risk_continuation_missing");
       const costs = {
@@ -165,7 +171,7 @@ export function quoteCorpActionRisk(
     complete: true,
     projectedView,
     runnerWindow,
-    ...(options.includeAgendaContinuations
+    ...(includeAgendaContinuations
       ? { agendaInstallContinuations }
       : {}),
   };
@@ -175,6 +181,14 @@ function sameOrder(left: readonly string[], right: readonly string[]) {
   return (
     left.length === right.length &&
     left.every((id, index) => id === right[index])
+  );
+}
+
+function knownCards(view: PlayerView) {
+  return new Map(
+    visibleCards(view)
+      .filter((card) => card.known)
+      .map((card) => [card.instanceId, card.definitionId]),
   );
 }
 

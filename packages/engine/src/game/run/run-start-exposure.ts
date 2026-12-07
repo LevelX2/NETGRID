@@ -3,7 +3,13 @@ import {
   engineCardByDefinitionId,
 } from "@netgrid/cards/engine";
 import type { CardFortRunWindowImplementation } from "@netgrid/cards/engine";
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import {
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
+  type GameState,
+  type LegalAction,
+  type PlayerAction,
+  type RunnerRunStartExposureChoice,
+} from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { hiddenVisibleCardId } from "../view/hidden-card-slot";
 import {
@@ -160,7 +166,7 @@ export function advanceRunnerRunStartExposure(
     state.activeSide = "runner";
     state.pendingChoice = {
       choiceId: `runner_run_start_expose_${run.runId}_${state.stateVersion + 1}`,
-      source: `runner_run_start.expose_ice:${run.runId}:${source.sourceCardId}:${state.stateVersion + 1}`,
+      source: RUNNER_RUN_START_EXPOSURE_SOURCE,
       sourceCardInstanceId: source.sourceCardId,
       sourceCardDefinitionId: source.sourceDefinitionId,
       side: "runner",
@@ -193,7 +199,7 @@ export function advanceRunnerRunStartExposure(
           creditCost: rule.costs[0].amount,
         },
       })),
-    };
+    } satisfies RunnerRunStartExposureChoice;
     action.payload = {
       ...action.payload,
       hiddenZoneBarrier: true,
@@ -232,8 +238,7 @@ export function resolveRunnerRunStartExposureChoice(
     action.side !== "runner" ||
     state.activeSide !== "runner" ||
     action.type !== "resolve_choice" ||
-    choice.source !==
-      `runner_run_start.expose_ice:${run.runId}:${source.sourceCardId}:${state.stateVersion}` ||
+    choice.source !== RUNNER_RUN_START_EXPOSURE_SOURCE ||
     choice.stateVersion !== state.stateVersion ||
     choice.sourceCardInstanceId !== source.sourceCardId ||
     choice.sourceCardDefinitionId !== source.sourceDefinitionId ||

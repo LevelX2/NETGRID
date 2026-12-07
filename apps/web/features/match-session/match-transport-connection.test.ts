@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
   ApiServerMessage,
+  ApiServerWireMessage,
+  ApiChronicleDeltaMessage,
   ApiSidePayload,
   MatchActionSubmission,
 } from "@netgrid/shared";
@@ -25,7 +27,7 @@ class TestSocket {
     this.readyState = 1;
     this.onopen?.();
   }
-  receive(message: ApiServerMessage) {
+  receive(message: ApiServerWireMessage) {
     this.onmessage?.({ data: JSON.stringify(message) });
   }
 }
@@ -62,14 +64,48 @@ const joined: ApiServerMessage = {
 function stateUpdate(
   matchVersion: number,
   stateVersion: number,
-): ApiServerMessage {
+): Extract<ApiServerMessage, { type: "state_update" }> {
   return {
     type: "state_update",
     payload: {
       ...joined.payload,
       matchVersion,
-      playerView: { stateVersion },
+      playerView: {
+        stateVersion,
+        publicEvents: [chronicleEvent(stateVersion)],
+      },
     } as ApiSidePayload,
+  };
+}
+
+function chronicleEvent(version: number) {
+  return {
+    eventId: version + 1,
+    stateVersionBefore: version - 1,
+    stateVersionAfter: version,
+    stateHashAfter: "hash-" + version,
+    type: "gain_credit",
+    publicPayload: {},
+  };
+}
+
+function deltaUpdate(
+  matchVersion: number,
+  version: number,
+): ApiChronicleDeltaMessage {
+  const {
+    playerView: { publicEvents, ...playerView },
+    ...rest
+  } = stateUpdate(matchVersion, version).payload;
+  return {
+    type: "state_update_delta",
+    payload: { ...rest, playerView },
+    chronicle: {
+      previousEventId: version,
+      previousStateHash: "hash-" + (version - 1),
+      previousEventCount: 1,
+      event: publicEvents[0]!,
+    },
   };
 }
 
@@ -88,6 +124,104 @@ const receipt = {
 };
 
 describe("authenticated match transport", () => {
+  it("takes the socket offline if a requested full view never arrives", () => {
+    vi.useFakeTimers();
+    try {
+      const f = fixture();
+      f.socket.open();
+      f.socket.receive(joined);
+      f.socket.receive(deltaUpdate(5, 8));
+      vi.advanceTimersByTime(10_000);
+      expect(f.connection.isJoined()).toBe(false);
+      expect(f.options.setConnection).toHaveBeenLastCalledWith("offline");
+      expect(f.options.onMessage).toHaveBeenLastCalledWith({
+        type: "error", payload: { code: "server_operation_failed" },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("keeps actions blocked when newer deltas overtake the requested snapshot", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive(deltaUpdate(5, 8));
+    f.socket.receive(deltaUpdate(6, 9));
+    f.socket.receive(stateUpdate(5, 8));
+    f.socket.receive(stateUpdate(5, 8));
+    expect(f.connection.isJoined()).toBe(false);
+    expect(f.options.onMessage).not.toHaveBeenCalled();
+    expect(f.socket.sent.map((s) => JSON.parse(s).type)).toEqual([
+      "join_match",
+      "request_state_update",
+      "request_state_update",
+    ]);
+    f.socket.receive(stateUpdate(6, 9));
+    expect(f.connection.isJoined()).toBe(true);
+    expect(f.options.onMessage).toHaveBeenLastCalledWith(stateUpdate(6, 9));
+    f.connection.dispose();
+  });
+  it("releases a submitted action after its receipt and reconstructed view, and ignores repeated or older deltas", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(stateUpdate(4, 7));
+    f.socket.receive(joined);
+    expect(f.connection.submitAction(submission)).toBe(true);
+    f.socket.receive({ type: "action_receipt", payload: receipt });
+    const delta = deltaUpdate(5, 8);
+    f.socket.receive(delta);
+    expect(f.options.onMessage).toHaveBeenLastCalledWith({
+      type: "state_update",
+      payload: {
+        ...delta.payload,
+        playerView: {
+          ...delta.payload.playerView,
+          publicEvents: [chronicleEvent(7), chronicleEvent(8)],
+        },
+      },
+    });
+    expect(f.options.setActionPending).toHaveBeenLastCalledWith(false);
+    const delivered = f.options.onMessage.mock.calls.length;
+    f.socket.receive(delta);
+    f.socket.receive(deltaUpdate(4, 7));
+    expect(f.options.onMessage).toHaveBeenCalledTimes(delivered);
+    f.connection.dispose();
+  });
+
+  it.each([
+    "missing",
+    "version gap",
+    "different history",
+    "incomplete history",
+  ] as const)(
+    "loads one full view on a %s base and resumes after an authoritative rewind",
+    (reason) => {
+      const f = fixture();
+      f.socket.open();
+      if (reason !== "missing") f.socket.receive(stateUpdate(4, 7));
+      f.socket.receive(joined);
+      const delta = deltaUpdate(reason === "version gap" ? 6 : 5, 8);
+      if (reason === "different history")
+        delta.chronicle.previousStateHash = "another-history";
+      if (reason === "incomplete history") delta.chronicle.previousEventCount++;
+      const delivered = f.options.onMessage.mock.calls.length;
+      f.socket.receive(delta);
+      f.socket.receive(delta);
+      expect(f.options.onMessage).toHaveBeenCalledTimes(delivered);
+      expect(f.connection.submitAction(submission)).toBe(false);
+      expect(f.socket.sent.map((s) => JSON.parse(s).type)).toEqual([
+        "join_match",
+        "request_state_update",
+      ]);
+      f.socket.receive(stateUpdate(9, 3));
+      f.socket.receive(deltaUpdate(10, 4));
+      expect(
+        f.options.onMessage.mock.lastCall?.[0].payload.playerView.publicEvents,
+      ).toEqual([chronicleEvent(3), chronicleEvent(4)]);
+      expect(f.connection.isJoined()).toBe(true);
+      f.connection.dispose();
+    },
+  );
   it.each([false, true])(
     "ignores late acknowledgements after deliberately closing a connection (joined=%s)",
     (alreadyJoined) => {

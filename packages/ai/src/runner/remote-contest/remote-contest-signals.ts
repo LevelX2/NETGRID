@@ -958,13 +958,31 @@ export function buildRunnerRemoteContestSignals({
       ) {
         return [];
       }
-      const coverageSupport = coverageGaps.find(
-        (gap) =>
-          gap.targetServerId === server.id &&
-          gap.requesterModuleId === "runner.contest_remote" &&
-          gap.requesterNeedId === gap.gapId,
+      const coverageSupportFor = (evaluation: RunnerRunTargetEvaluation) =>
+        coverageGaps.find(
+          (gap) =>
+            gap.targetServerId === server.id &&
+            gap.targetRunActionId === evaluation.actionId &&
+            gap.requesterModuleId === "runner.contest_remote" &&
+            gap.requesterNeedId === gap.gapId,
+        );
+      // A certified hypothetical path may include an unperformed Rig step.
+      // Keep that exact need open; another current run variant may still
+      // execute without it, but cannot lend its readiness to this variant.
+      const directRunEvaluations = knownAgendaRunEvaluations.filter(
+        (evaluation) => coverageSupportFor(evaluation) === undefined,
       );
-      const preferredRunActionIds = knownAgendaRunEvaluations.map(
+      const coverageSupport =
+        directRunEvaluations.length > 0
+          ? undefined
+          : knownAgendaRunEvaluations
+              .map(coverageSupportFor)
+              .find((gap) => gap !== undefined);
+      const preferredEvaluations =
+        directRunEvaluations.length > 0
+          ? directRunEvaluations
+          : knownAgendaRunEvaluations;
+      const preferredRunActionIds = preferredEvaluations.map(
         (evaluation) => evaluation.actionId,
       );
       return [
@@ -973,7 +991,7 @@ export function buildRunnerRemoteContestSignals({
           serverId: server.id,
           purpose: "contest" as const,
           knownAgendaThreat: true,
-          reachable: !forgoUnsafeRunCapacity,
+          reachable: !forgoUnsafeRunCapacity && directRunEvaluations.length > 0,
           marginalValue: 1_000,
           evidenceCode: forgoUnsafeRunCapacity
             ? "runner_restricted_run_capacity_below_required_hand_buffer"
@@ -982,7 +1000,7 @@ export function buildRunnerRemoteContestSignals({
           preferredRunActionIds,
           accessCommitment: accessCommitmentForEvaluation(
             input,
-            knownAgendaRunEvaluations[0]!,
+            preferredEvaluations[0]!,
           ),
         },
       ];

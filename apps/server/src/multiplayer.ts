@@ -6,7 +6,6 @@ import {
 } from "@netgrid/shared";
 import { rebindSnapshotFormat, snapshotLegalForFormat } from "./deck-setup";
 import {
-  isCardDefinitionId,
   isMatchEventId,
   type CardDefinitionId,
   type MatchEventId,
@@ -45,11 +44,9 @@ import {
   type RunnerOpponentModel,
 } from "@netgrid/ai";
 import { assertAiInputIsSideSafe } from "@netgrid/ai/product-simulation";
-import {
-  gamebookMessages,
-  type GamebookLocale,
-  type GamebookMessages,
-} from "./gamebook-localization";
+import { renderGamebook } from "./gamebook-export";
+import type { GamebookLocale } from "./gamebook-localization";
+import { handFor, sideValue, stringValue } from "./match-state-readers";
 import { buildEngineDeck, type DeckSnapshot } from "@netgrid/decks";
 import {
   applyAction,
@@ -75,7 +72,6 @@ import {
   AI_DECISION_DEBUG_SCHEMA_VERSION,
   CURRENT_RULES_BASELINE,
   isApiMatchCardPool,
-  isRemoteServerId,
   sanitizeAiDecisionDebug,
   type ApiAiPacingMode,
   type ApiAiTurnPresentationState,
@@ -5155,7 +5151,18 @@ export class MultiplayerService {
         version: "gamebook-v1",
         exportedAt: this.now(),
         locale,
-        markdown: renderGamebook(record, locale),
+        markdown: renderGamebook(
+          {
+            gameState: record.gameState,
+            stateSnapshots: record.stateSnapshots,
+            participantNames: {
+              runner: publicDisplayNameForSide(record, "runner"),
+              corp: publicDisplayNameForSide(record, "corp"),
+            },
+            result: record.resultSnapshot ?? matchResultSnapshotFor(record),
+          },
+          locale,
+        ),
       },
     };
   }
@@ -6051,15 +6058,16 @@ export class MultiplayerService {
       return false;
     const nowMs = Date.parse(nowIso);
     if (!Number.isFinite(nowMs)) return false;
-    const owner = decision?.side ?? this.playerClockDecisionOwner(record);
-    if (!owner) {
+    const currentDecision = decision ?? this.playerClockDecision(record.gameState);
+    if (!currentDecision) {
       delete clock.activity;
       return false;
     }
+    const owner = currentDecision.side;
     const key = this.playerClockActivityKey(
-      record,
+      record.gameState,
       owner,
-      decision?.legalActions,
+      currentDecision.legalActions,
     );
     const usesVisibility = humanPlayerClockSide(record.match.mode) === owner;
     const visibilityExpired =
@@ -6094,42 +6102,35 @@ export class MultiplayerService {
     return false;
   }
 
-  private playerClockDecisionOwner(record: StoredMatch): Side | undefined {
-    if (!record.gameState || record.match.status !== "active") return undefined;
-    const runnerActions = getLegalActions(record.gameState, "runner");
-    const corpActions = getLegalActions(record.gameState, "corp");
-    if (runnerActions.length > 0 && corpActions.length === 0) return "runner";
-    if (corpActions.length > 0 && runnerActions.length === 0) return "corp";
-    const pendingChoiceSide = record.gameState.pendingChoice?.side;
-    if (pendingChoiceSide === "runner" || pendingChoiceSide === "corp")
-      return pendingChoiceSide;
-    if (runnerActions.length > 0 && record.gameState.activeSide === "runner")
-      return "runner";
-    if (corpActions.length > 0 && record.gameState.activeSide === "corp")
-      return "corp";
-    return undefined;
+  private playerClockDecision(state: GameState) {
+    const offers = {
+      runner: getLegalActions(state, "runner"),
+      corp: getLegalActions(state, "corp"),
+    };
+    const choiceSide = state.pendingChoice?.side;
+    let side: Side;
+    if (offers.runner.length && !offers.corp.length) side = "runner";
+    else if (offers.corp.length && !offers.runner.length) side = "corp";
+    else if (choiceSide === "runner" || choiceSide === "corp") side = choiceSide;
+    else if (offers[state.activeSide].length) side = state.activeSide;
+    else return undefined;
+    return { side, legalActions: offers[side] };
   }
 
   private playerClockActivityKey(
-    record: StoredMatch,
+    state: GameState,
     owner: Side,
-    legalActions?: readonly LegalAction[],
+    legalActions: readonly LegalAction[],
   ): string {
-    const state = record.gameState;
-    const actions = state
-      ? (legalActions ?? getLegalActions(state, owner))
-          .map((action) => action.actionId)
-          .sort()
-          .join(",")
-      : "";
-    const choice = state?.pendingChoice
+    const actions = legalActions.map((action) => action.actionId).sort().join(",");
+    const choice = state.pendingChoice
       ? `${state.pendingChoice.choiceId}:${state.pendingChoice.side}:${state.pendingChoice.stateVersion}`
       : "none";
     return [
-      state?.stateVersion ?? "no_state",
+      state.stateVersion,
       owner,
-      state?.phase ?? "unknown",
-      state?.timingPoint ?? "unknown",
+      state.phase,
+      state.timingPoint,
       choice,
       actions,
     ].join("|");
@@ -6679,19 +6680,11 @@ export class MultiplayerService {
 
   private async runAiStep(record: StoredMatch): Promise<AiStepResult> {
     const state = record.gameState;
-    if (
-      !state ||
-      record.match.status !== "active" ||
-      state.winner ||
-      !this.aiControllableSide(record)
-    )
+    if (!state || record.match.status !== "active" || state.winner)
       return { ok: false, code: "ai_no_action" };
-    const side = selectAiDecisionSideForState(state).side;
-    if (!side) return { ok: false, code: "ai_no_action" };
-    if (!this.isAiSide(record, side))
+    const { side, legalActions } = selectAiDecisionSideForState(state);
+    if (!side || !this.isAiSide(record, side) || legalActions.length === 0)
       return { ok: false, code: "ai_no_action" };
-    const legalActions = getLegalActions(state, side);
-    if (legalActions.length === 0) return { ok: false, code: "ai_no_action" };
     const clockDecision = { side, legalActions };
     // A timeout is itself the terminal transition for this step.
     if (this.syncPlayerClock(record, this.now(), clockDecision))
@@ -9657,10 +9650,6 @@ function isRdLabel(label: string | undefined): boolean {
   return normalized.includes("r&d") || normalized.includes("f&e");
 }
 
-function sideValue(value: unknown): Side | undefined {
-  return value === "runner" || value === "corp" ? value : undefined;
-}
-
 function isReplayPerspective(value: unknown): value is ReplayPerspective {
   return value === "runner" || value === "corp" || value === "local_analysis";
 }
@@ -9672,10 +9661,6 @@ function fnv1a(value: string): string {
     hash = Math.imul(hash, 0x01000193);
   }
   return (hash >>> 0).toString(16).padStart(8, "0");
-}
-
-function stringValue(value: unknown): string | undefined {
-  return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
 function isHiddenInfoBarrier(event: GameEvent): boolean {
@@ -10525,325 +10510,6 @@ function clone<T>(value: T): T {
   return structuredClone(value) as T;
 }
 
-function renderGamebook(record: StoredMatch, locale: GamebookLocale): string {
-  const messages = gamebookMessages(locale);
-  const lines = [`# ${messages.title}`, ""];
-  const result = record.resultSnapshot ?? matchResultSnapshotFor(record);
-  lines.push(
-    `## ${messages.participantsHeading}`,
-    "",
-    `**${messages.side("runner")}:** ${publicDisplayNameForSide(record, "runner")}`,
-    `**${messages.side("corp")}:** ${publicDisplayNameForSide(record, "corp")}`,
-    "",
-  );
-  const initial = record.stateSnapshots.find(
-    (snapshot) => snapshot.snapshotId === INITIAL_STATE_SNAPSHOT_ID,
-  )?.gameState;
-  if (initial) {
-    lines.push(`## ${messages.setupHeading}`, "");
-    lines.push(
-      `**${messages.side("corp")} – ${messages.openingHand}:** ${cardNames(initial, initial.corp.hq).join(", ")}`,
-      "",
-    );
-    lines.push(
-      `**${messages.side("runner")} – ${messages.firstOpeningHand}:** ${cardNames(initial, initial.runner.grip).join(", ")}`,
-      "",
-    );
-  }
-  const turns: Record<Side, number> = { corp: 0, runner: 0 };
-  let activeSide: Side | undefined;
-  for (const event of record.gameState.eventLog) {
-    const payload = event.publicPayload;
-    const side = sideValue(payload.actor);
-    if (!side) continue;
-    const before = gamebookStateBefore(record, event);
-    const after = gamebookStateAfter(record, event);
-    if (
-      event.type === "resolve_choice" &&
-      gamebookRecordValue(payload, "setupStep")
-    ) {
-      const decision = stringValue(payload.setupDecision);
-      if (decision === "mulligan" && after) {
-        lines.push(
-          messages.mulligan(side),
-          "",
-          `**${messages.side(side)} – ${messages.newOpeningHand}:** ${cardNames(after, handFor(after, side)).join(", ")}`,
-          "",
-        );
-      } else if (decision === "keep") {
-        lines.push(messages.keepsOpeningHand(side), "");
-      }
-      continue;
-    }
-    const actionStart = gamebookNumberValue(payload.turnActionOrdinalStart);
-    const actionEnd = gamebookNumberValue(payload.turnActionOrdinalEnd);
-    const startsTurn =
-      activeSide === undefined ||
-      (side !== activeSide &&
-        (event.type === "mandatory_draw" || actionStart === 1));
-    if (startsTurn) {
-      activeSide = side;
-      turns[side] += 1;
-      if (before) {
-        lines.push(
-          `## ${messages.turnHeading(side, turns[side])}`,
-          "",
-          `**${messages.handAtTurnStart}:** ${cardNames(before, handFor(before, side)).join(", ")}`,
-          gamebookCredits(before, messages),
-          "",
-        );
-      }
-    }
-    if (actionStart !== undefined) {
-      const actionLabel = messages.actionLabel(actionStart, actionEnd);
-      lines.push(
-        `### ${actionLabel} – ${gamebookActionTitle(event, messages, before)}`,
-        "",
-      );
-    }
-    const description = gamebookEventDescription(
-      event,
-      messages,
-      before,
-      after,
-      activeSide,
-    );
-    if (description) lines.push(description, "");
-  }
-  if (result) {
-    lines.push(
-      `## ${messages.finalResultHeading}`,
-      "",
-      `**${messages.winnerField}:** ${gamebookWinnerLabel(result.winner, result, messages)}`,
-      `**${messages.finalScoreField}:** ${messages.finalScore(result.runner.agendaPoints, result.corp.agendaPoints)}`,
-      `**${messages.endedByField}:** ${messages.resultReason(result.reason)}`,
-      gamebookCredits(record.gameState, messages),
-      "",
-    );
-  }
-  return `${lines.join("\n")}\n`;
-}
-
-function cardNames(state: GameState, ids: readonly string[]): string[] {
-  return ids.map((id) => {
-    const definitionId = state.cardInstances[id]?.definitionId;
-    return definitionId
-      ? (CARD_DEFINITIONS_BY_ID[definitionId]?.title ?? String(definitionId))
-      : id;
-  });
-}
-
-function gamebookStateBefore(
-  record: StoredMatch,
-  event: GameEvent,
-): GameState | undefined {
-  const snapshotId =
-    event.stateVersionAfter === 0
-      ? INITIAL_STATE_SNAPSHOT_ID
-      : preActionStateSnapshotId(event.stateVersionAfter);
-  return (
-    record.stateSnapshots.find((snapshot) => snapshot.snapshotId === snapshotId)
-      ?.gameState ??
-    record.stateSnapshots.find(
-      (snapshot) => snapshot.stateVersion === event.stateVersionBefore,
-    )?.gameState
-  );
-}
-
-function gamebookStateAfter(
-  record: StoredMatch,
-  event: GameEvent,
-): GameState | undefined {
-  return (
-    record.stateSnapshots.find(
-      (snapshot) =>
-        snapshot.snapshotId ===
-        preActionStateSnapshotId(event.stateVersionAfter + 1),
-    )?.gameState ??
-    (record.gameState.stateVersion === event.stateVersionAfter
-      ? record.gameState
-      : undefined)
-  );
-}
-
-function handFor(state: GameState, side: Side): string[] {
-  return side === "corp" ? state.corp.hq : state.runner.grip;
-}
-
-function creditsFor(state: GameState, side: Side): number {
-  return side === "corp" ? state.corp.credits : state.runner.credits;
-}
-
-function gamebookCredits(state: GameState, messages: GamebookMessages): string {
-  return messages.credits(state.runner.credits, state.corp.credits);
-}
-
-function gamebookWinnerLabel(
-  winner: Side | "draw",
-  result: ApiMatchResultSnapshot,
-  messages: GamebookMessages,
-): string {
-  if (winner === "draw") return messages.winner("draw");
-  const player = winner === "runner" ? result.runner : result.corp;
-  return messages.winner(winner, player.displayName);
-}
-
-function gamebookActionTitle(
-  event: GameEvent,
-  messages: GamebookMessages,
-  before?: GameState,
-): string {
-  const title = cardTitleForEvent(event, before);
-  if (event.type === "start_run")
-    return messages.runAction(
-      stringValue(event.publicPayload.serverLabel) ?? messages.unknownServer,
-    );
-  if (title) {
-    if (event.type === "install_card") return messages.installAction(title);
-    if (event.type === "play_event" || event.type === "play_operation")
-      return messages.playAction(title);
-    if (event.type === "rez_card" || event.type === "rez_ice")
-      return messages.rezAction(title);
-    return title;
-  }
-  return messages.unknownAction(event.type);
-}
-
-function gamebookEventDescription(
-  event: GameEvent,
-  messages: GamebookMessages,
-  before?: GameState,
-  after?: GameState,
-  turnSide?: Side,
-): string | undefined {
-  const side = sideValue(event.publicPayload.actor);
-  if (!side) return undefined;
-  const actor = messages.actorPrefix(side, side === turnSide);
-  const title = cardTitleForEvent(event, before);
-  const creditStatus = after ? ` ${gamebookCredits(after, messages)}` : "";
-  if (event.type === "mandatory_draw" || event.type === "draw_card") {
-    const drawn = before && after ? addedCards(before, after, side) : [];
-    return `${messages.draws(actor, drawn)}${creditStatus}`;
-  }
-  if (event.type === "install_card") {
-    const server =
-      stringValue(event.publicPayload.serverLabel) ??
-      serverForEvent(event, messages);
-    const placement = stringValue(event.publicPayload.installPlacement);
-    const position =
-      title && after
-        ? installedPosition(after, title, placement, messages)
-        : undefined;
-    return `${messages.installs(actor, title ?? messages.unknownCard, server, position)}${creditStatus}`;
-  }
-  if (event.type === "play_event" || event.type === "play_operation") {
-    const effects = resolvedEffectText(event.publicPayload, messages);
-    return `${messages.plays(actor, title ?? messages.unknownCard, effects)}${creditStatus}`;
-  }
-  if (event.type === "start_run")
-    return `${messages.startsRun(actor, stringValue(event.publicPayload.serverLabel) ?? messages.unknownServer)}${creditStatus}`;
-  if (event.type === "access_card")
-    return `${messages.accesses(actor, title ?? messages.unknownCard)}${creditStatus}`;
-  if (event.type === "end_turn")
-    return `${messages.endsTurn(actor)}${creditStatus}`;
-  if (event.type === "advance_card") {
-    const advanced = before && after ? advancedCard(before, after) : undefined;
-    return `${messages.advances(actor, advanced?.count ?? 1, advanced?.title ?? title ?? messages.unknownCard)}${creditStatus}`;
-  }
-  if (event.type === "score_agenda")
-    return `${messages.scores(actor, title ?? messages.unknownAgenda)}${creditStatus}`;
-  return `${messages.unknownEvent(actor, event.type)}${creditStatus}`;
-}
-
-function cardTitleForEvent(
-  event: GameEvent,
-  before?: GameState,
-): string | undefined {
-  const direct = stringValue(event.publicPayload.title);
-  if (direct) return direct;
-  const definitionId = event.publicPayload.cardDefinitionId;
-  if (isCardDefinitionId(definitionId))
-    return CARD_DEFINITIONS_BY_ID[definitionId]?.title;
-  const side = sideValue(event.publicPayload.actor);
-  const privatePayload = side ? event.privatePayload?.[side] : undefined;
-  const source =
-    privatePayload && gamebookRecordValue(privatePayload, "legalAction")
-      ? stringValue(
-          (privatePayload.legalAction as Record<string, unknown>).source,
-        )
-      : undefined;
-  const sourceDefinitionId =
-    source && before?.cardInstances[source]?.definitionId;
-  return sourceDefinitionId
-    ? CARD_DEFINITIONS_BY_ID[sourceDefinitionId]?.title
-    : undefined;
-}
-
-function serverForEvent(
-  event: GameEvent,
-  messages: GamebookMessages,
-): string | undefined {
-  const side = sideValue(event.publicPayload.actor);
-  const privatePayload = side ? event.privatePayload?.[side] : undefined;
-  const payload =
-    privatePayload && gamebookRecordValue(privatePayload, "legalAction")
-      ? (privatePayload.legalAction as Record<string, unknown>).payload
-      : undefined;
-  const serverId =
-    payload && gamebookRecordValue(payload, "serverId")
-      ? stringValue((payload as Record<string, unknown>).serverId)
-      : undefined;
-  if (!serverId) return undefined;
-  if (serverId === "new_remote") return messages.newRemote;
-  if (serverId === "rd") return "R&D";
-  if (serverId === "hq") return "HQ";
-  if (serverId === "archives") return "Archives";
-  return isRemoteServerId(serverId) ? `Remote ${serverId.slice(1)}` : serverId;
-}
-
-function installedPosition(
-  state: GameState,
-  title: string,
-  placement?: string,
-  messages?: GamebookMessages,
-): string | undefined {
-  const candidate = Object.entries(state.cardInstances).find(
-    ([, card]) =>
-      CARD_DEFINITIONS_BY_ID[card.definitionId]?.title === title &&
-      (card.zone.zone === "serverIce" || card.zone.zone === "serverRoot"),
-  );
-  if (!candidate) return undefined;
-  const zone = candidate[1].zone;
-  if (zone.zone !== "serverIce" && zone.zone !== "serverRoot") return undefined;
-  const serverState = state.corp.servers.find(
-    (item) => item.id === zone.serverId,
-  );
-  if (!serverState) return undefined;
-  if (placement === "ice")
-    return messages?.icePosition(serverState.ice.indexOf(candidate[0]) + 1);
-  return messages?.remoteArea;
-}
-
-function advancedCard(
-  before: GameState,
-  after: GameState,
-): { title: string; count: number } | undefined {
-  for (const [instanceId, afterCard] of Object.entries(after.cardInstances)) {
-    const beforeCard = before.cardInstances[instanceId];
-    if (
-      !beforeCard ||
-      afterCard.advancementCounters <= beforeCard.advancementCounters
-    )
-      continue;
-    return {
-      title:
-        CARD_DEFINITIONS_BY_ID[afterCard.definitionId]?.title ?? "eine Karte",
-      count: afterCard.advancementCounters - beforeCard.advancementCounters,
-    };
-  }
-  return undefined;
-}
-
 /**
  * Developer-inspector-only snapshot of the acting AI's current hand.  It is
  * built at the diagnostic boundary and is never attached to PlayerViews,
@@ -10898,40 +10564,6 @@ function developerAiPrivateHandPreview(
     visibility: "developer_inspector_not_persisted",
     cards,
   };
-}
-
-function addedCards(before: GameState, after: GameState, side: Side): string[] {
-  const beforeHand = new Set(handFor(before, side));
-  return cardNames(
-    after,
-    handFor(after, side).filter((id) => !beforeHand.has(id)),
-  );
-}
-
-function resolvedEffectText(
-  payload: Record<string, unknown>,
-  messages: GamebookMessages,
-): string | undefined {
-  const gained = gamebookNumberValue(payload.gainedCredits);
-  return gained !== undefined
-    ? messages.gainsCredits(sideValue(payload.actor) ?? "corp", gained)
-    : undefined;
-}
-
-function gamebookRecordValue(
-  value: unknown,
-  key: string,
-): value is Record<string, unknown> {
-  return (
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
-    key in value
-  );
-}
-
-function gamebookNumberValue(value: unknown): number | undefined {
-  return typeof value === "number" ? value : undefined;
 }
 
 function cloneGameStateWithoutEventLog(gameState: GameState): GameState {

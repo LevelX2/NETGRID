@@ -2,7 +2,12 @@ import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
-import type { AiDecisionInput, VisibleChoiceRequest } from "@netgrid/shared";
+import {
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
+  type AiDecisionInput,
+  type PlayerView,
+  type VisibleChoiceRequest,
+} from "@netgrid/shared";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -11,18 +16,17 @@ import {
 export function isRunnerRunStartExposureChoice(input: AiDecisionInput) {
   return (
     input.side === "runner" &&
-    input.playerView.pendingChoice?.source.startsWith(
-      "runner_run_start.expose_ice:",
-    ) === true
+    input.playerView.pendingChoice?.source === RUNNER_RUN_START_EXPOSURE_SOURCE
   );
 }
 /** Price and capability are bound before a plan compares paying with declining. */
 export function validateRunnerRunStartExposureQuote(
   choice: VisibleChoiceRequest,
+  run: PlayerView["run"],
 ) {
   const q = choice.runnerRunStartExposure;
   if (!q) {
-    if (choice.source.startsWith("runner_run_start.expose_ice:"))
+    if (choice.source === RUNNER_RUN_START_EXPOSURE_SOURCE)
       throw Error("run_start_exposure_quote_missing");
     return;
   }
@@ -43,8 +47,10 @@ export function validateRunnerRunStartExposureQuote(
     q.stateVersion !== choice.stateVersion ||
     q.sourceCardInstanceId !== choice.sourceCardInstanceId ||
     q.sourceDefinitionId !== choice.sourceCardDefinitionId ||
-    choice.source !==
-      `runner_run_start.expose_ice:${q.runId}:${q.sourceCardInstanceId}:${q.stateVersion}` ||
+    choice.source !== RUNNER_RUN_START_EXPOSURE_SOURCE ||
+    !run ||
+    run.runId !== q.runId ||
+    run.attackedServerId !== q.serverId ||
     !rule ||
     rule.kind !== "expose_unrezzed_ice_at_run_start" ||
     rule.costs[0]?.amount !== q.creditCost ||
@@ -72,7 +78,7 @@ export function validateRunnerRunStartExposureQuote(
 export function currentRunnerRunStartExposureFacts(input: AiDecisionInput) {
   if (!isRunnerRunStartExposureChoice(input)) return;
   const choice = input.playerView.pendingChoice!,
-    q = validateRunnerRunStartExposureQuote(choice),
+    q = validateRunnerRunStartExposureQuote(choice, input.playerView.run),
     action = exactCurrentChoiceAction(input, choice),
     run = input.playerView.run;
   const source = input.playerView.own.rig?.find(
@@ -82,10 +88,7 @@ export function currentRunnerRunStartExposureFacts(input: AiDecisionInput) {
   if (
     !q ||
     !action ||
-    !run ||
-    run.runId !== q.runId ||
-    run.attackedServerId !== q.serverId ||
-    run.phase !== "approach_ice" ||
+    run?.phase !== "approach_ice" ||
     q.stateVersion !== input.playerView.stateVersion ||
     !source?.known ||
     source.maintenance ||

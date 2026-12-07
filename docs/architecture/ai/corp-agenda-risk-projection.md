@@ -426,7 +426,7 @@ daraus nicht abgeleitet.
 
 Messstand: 2026-12-07, Node.js 24.22.3 unter Windows.
 Die folgenden Werte stammen aus gespeicherten menschlichen Partien und
-isolierten Speicherkopien. SQLite wurde ausschließlich lesend geöffnet.
+isolierten Speicherkopien. Die primäre SQLite-Datei wurde ausschließlich lesend geöffnet.
 Die älteren Positionen enthalten noch keine aktuelle Formatbindung;
 ausschließlich ihre flüchtigen Messkopien wurden ausdrücklich an Unlimited
 und die aktuelle Regelrevision gebunden. Dies ist eine Neuquotierung mit
@@ -605,3 +605,64 @@ gebundenen Positionen ohne Profiler wiederholt; Call-Counts und CPU-Profile
 werden separat erhoben. Zeitmessungen beeinflussen keine Entscheidung.
 Die bisherigen Stichproben belegen den Corp-Engpass; sie begründen keine
 allgemeine Laufzeitzusage für sämtliche Runner- oder Choice-Positionen.
+
+### Weitere Messung mit Entscheidungsworker und SQLite
+
+Für die Messung vom 7. Dezember 2026 dient `bec267774` als Vergleichsstand.
+Im CPU-Profil der Corp-Stellung an SV 348 entfielen über vier Eingabeaufbauten
+und Entscheidungen rund 600 ms allein auf den rekursiven Faktenvergleich.
+Jede hypothetische Fortsetzung trägt dieselben früheren Ereignisse. Im
+Corp-Hauptaktionsfenster stellt die Engine dafür einmal pro Entscheidung
+eine abgetrennte, tief eingefrorene Kopie bereit. Bei diesen Ereignissen
+beweist die Referenz die Gleichheit. Die Reihenfolge, hinzugekommene
+Ereignisse und der übrige Zustand werden weiterhin strukturell geprüft.
+Der Live-Verlauf bleibt im Besitz des Aufrufers. Im entsprechenden Profil
+nach der Änderung entfielen auf den rekursiven Faktenvergleich noch 74 ms.
+
+Die Risikoquote gibt bei einer Fortsetzung die aus der unmittelbaren
+Vorgängersicht bekannten Karten intern weiter. Die Informationsgrenze wird
+an jedem Übergang neu geprüft. Fort-Expose- und Icebreaker-Counterregeln
+werden aus dem festen Katalog einmal aufgelöst. Die tatsächlichen Counter
+liest die Engine aus der jeweiligen Stellung. Der Runner erkennt die bisherigen
+Schadensbegriffe in Ereignissen und Kartentexten ohne temporäre Wortlisten.
+Die Planung verwendet für ihre Sortierung die bereits kanonisierten Angebote.
+
+Die folgenden Mediane verwenden dieselben Stellungen und eine feste
+Serverzeit. Der erste Durchlauf je Stellung diente zum Aufwärmen. Der
+isolierte KI-Schritt verwendet detaillierte Traces. Der zweite Messpfad
+verwendet `advance_ai` mit einem warmen Entscheidungsworker, deaktiviertem
+Trace, Spieleruhr, eigener SQLite-Datei und beiden serialisierten
+WebSocket-Nachrichten. Die Messung endet an der Socket-Ausgabe. Transport,
+Browserdarstellung und Präsentationspause folgen darauf.
+
+| Stellung | KI-Eingabe vorher → nachher | KI-Schritt mit detailliertem Trace vorher → nachher |
+|---|---:|---:|
+| Corp, SV 348 | 534 → 301 ms | 651 → 402 ms |
+| Corp, SV 100 | 163 → 112 ms | 203 → 150 ms |
+| Corp, SV 178 | 236 → 186 ms | 314 → 255 ms |
+| Runner, SV 281 | 18 → 18 ms | 69 → 67 ms |
+
+Die Tabelle verwendet fünf gemessene Wiederholungen je Stand. SHA-256-Vergleiche
+über die vollständige Eingabe, die Entscheidung einschließlich Debugdaten,
+das native Aktionsergebnis, den detaillierten Trace, die Ereignisse, den
+Zustand mit Historie und das Planportfolio ergaben für jede Stellung Gleichheit.
+An SV 348 enthält die KI-Eingabe weiterhin 5,42 MB JSON. Ihr Aufbau
+beansprucht mit 301 ms den größten Teil der 402 ms Rechenzeit.
+Im separaten CPU-Profil der vier Wiederholungen belegte `structuredClone`
+228 ms. Davon entfielen 85 ms auf Corp-Sichten im Faktenframe der
+Risikoprojektion und 74 ms auf Kopien für native Aktionsübergänge.
+Die Kopien der projizierten Sichten sind damit ein konkreter Ansatzpunkt
+für weitere Arbeit. Eine weitere Wiederverwendung muss die Isolation zwischen
+den alternativen Fortsetzungen und zwischen beiden Spielerseiten bewahren.
+
+| Normaler KI-Serverschritt mit SQLite | Vorher | Nachher | Änderung |
+|---|---:|---:|---:|
+| Corp, SV 348 | 751,8 ms | 507,4 ms | −32,5 % |
+| Runner, SV 281 | 89,1 ms | 83,2 ms | −6,7 % |
+
+Auch hier wurden fünf Wiederholungen je Stand gemessen. Der Workeraufruf
+einschließlich Übergabe und Rückgabe beanspruchte beim Corp-Schritt
+111 bzw. 119 ms, beim Runner-Schritt 47 bzw. 45 ms. Die Nachrichten beider
+Seiten und der vollständig wieder geladene SQLite-Matchdatensatz waren
+je Stellung identisch. Die Kosten einer menschlichen Aktion führt der
+[Aktionspersistenzvertrag](../maintenance/action-persistence-contract.md#laufzeit-einer-menschlichen-aktion).

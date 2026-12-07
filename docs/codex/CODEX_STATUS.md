@@ -1361,13 +1361,26 @@ unveränderten Zeitlimit. Parametervarianten binden Planung, native Capability
 und bezahlte Fortsetzung an dieselbe Testfassung; die zusätzlichen
 Ziehsteuer-/Begegnungsfälle werden regulär im KI-Paket entdeckt.
 
-Ein Testbefund bleibt offen:
-`tests/maintenance-window/basic-native-batch/ai.native.test.ts` erwartet in
-`retains actual discounted install facts through the native Runner owner and application`
-eine Corrosion-Installation; der aktuelle native Kopf beginnt stattdessen
-einen Run. Die fachliche Voraussetzung dieser Installationserwartung ist
-noch abzugleichen. Daraus wird weder ein bestätigter Produktfehler noch eine
-neue globale Prioritätsregel abgeleitet.
+Der Corrosion-Test prüft den realen Rabatt von Rig Doctor in zwei Stellungen.
+Bei offenen Zentralservern beginnt der Runner einen Druck-Run. Bei einem
+bekannten Wall-ICE vor HQ installiert der Coverage-Plan Corrosion für zwei
+Credits. Beide Entscheidungen verwenden das vollständige legale Angebot und
+werden bis zur Ausführung und zum Replay geprüft.
+
+Der vollständige Lauf von `test:root` am 7. Dezember 2026 umfasst 196
+Dateien und 1.669 Fälle. 1.657 bestehen. Die 12 Fehler in zehn Dateien
+treten mit denselben Diagnosen bereits auf dem Ausgangsstand `76d891699`
+auf. Dazu zählen die erwartete Setliste in `tests/specs/phase1-artifacts.test.ts`,
+die Formatfixture in `tests/maintenance-window/catalog.native.test.ts` und
+Kartenfälle zu Unique, Reparatur und Zahlung. Die beiden Fälle zur
+Rig-Vorschau nach Programmentfernung bestehen im vollständigen Lauf.
+
+Zwei weitere Gegenproben auf `main` (`d197031d3`) zeigen denselben offenen
+Stand im Engine-Paket. Die 14 Fälle in
+`post-install-rez-composition-background-variants.test.ts` stoppen gemeinsam
+am erwarteten Fixture-Hash. `check:icebreaker-run-semantics` zählt 65 aktive
+Icebreaker bei einem Sollbestand von 60. Der native Test der strukturierten
+Break-Fähigkeiten für alle aktiven Icebreaker besteht.
 
 Die breiten Gates sind nicht vollständig grün. Die Gegenprobe der 28 im
 Kartenabschluss fehlgeschlagenen Engine-Dateien gegen `main` (`830f5f700`)
@@ -1377,10 +1390,9 @@ Die Gegenprobe der übrigen roten Web-Dateien bestätigt keine zusätzlichen
 Fehler durch die Kartenintegration. Alle 57 Menü-/Chronikfälle der sechzehn
 Karten und 149 Kartenfälle bestehen. Die getrennten Karten-/Katalogbefunde
 zu Stimmungstext, Set-Auswahl und Regeltext bestehen ebenfalls auf `main`.
-Das Paketgrenzengate meldet den bereits auf `main` vorhandenen direkten
-Engine-Import von `visibleBreakerEncounterQuote` in
-`apps/web/features/cards/card-view-model.ts`; dessen Schichtzuordnung bleibt
-offen. Diese Befunde sind keine Freigabe eines vollständig grünen Gesamtgates.
+Die Engine liefert die an das aktuelle ICE gebundene Icebreaker-Stärke
+in beiden Spielersichten. Die Webanzeige liest diese Projektion.
+Der [UI-Vertrag](../architecture/ui/ui-structure-guide.md) führt Anzeige und Regression.
 Der vor den letzten Korrekturen gestartete breite KI-Diagnoselauf meldete
 1.183 Fehler in 352 Dateien. Die Gegenprobe der 15 fachlich angrenzenden roten
 Dateien bestätigt dieselben 46 Fehler bereits auf `main` (`830f5f700`).
@@ -1476,18 +1488,12 @@ Hauptcheckout. Die laufende Weboberfläche liefert wieder HTTP 200 ohne
 fehlenden Manifest-Import. Die aktuelle Web-Typprüfung besteht einschließlich
 des normalen Entwicklungs-Chronikpfads.
 
-Die thematische Kartenprüfung bestätigt außerdem einen unabhängigen
-Altfehler: `repair-reactive-group/ai.native.test.ts` wählt im Pit-Crew-Fall
-eine andere Reparaturquelle als erwartet. Der Einzeltest scheitert identisch
-im Hauptcheckout ohne die Tessa-/Auszahlungsänderungen. Die neuen
-Kartenregressionen sowie die Typprüfungen von Shared, Engine, KI und Web bestehen.
+Die regulären Paket- und Root-Tests entdecken die ursprünglichen
+Wartungsfenster-Suiten jeweils an einem Ort. KI- und Engine-Suiten mit
+eigenem Paketeinstieg liegen direkt dort. Die übrigen Settests laufen
+über `test:root`. Suchpfade und Ausschlüsse führt der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
 
-Weitere offene Testpflege betrifft die drei Fälle in
-`packages/ai/src/corp/defense/start-run-redirect-install.test.ts` scheitern
-auch am unveränderten Eingangsstand mit derselben Diagnose: Ihr Testaufbau
-ändert `turnSerial`, ohne den zugehörigen `corpDevelopment`-Datensatz
-nachzuführen. Die neuen Rez-Vorbereitungs- und Zustandskostenregressionen
-sind davon unabhängig und bestehen.
 Die aktuellen Nachbild-/Ressourcen-Trash-Fälle, der Wiedereinbau in
 `tests/maintenance-window/corp-functions/asset.native.test.ts` sowie die nativen ICE-Grenzen
 in `corp-functions/ice.native.test.ts` und die Defense-Aufbauten in

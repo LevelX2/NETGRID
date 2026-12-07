@@ -1,6 +1,7 @@
 import type { GameState } from "@netgrid/shared";
 import {
   captureEngineFactSnapshot,
+  copyFactFrameHistory,
   matchesEngineFactSnapshot,
   type EngineFactSnapshot,
 } from "./engine-fact-snapshot";
@@ -17,6 +18,16 @@ export function withEngineFactFrame<T>(read: () => T): T {
   } finally {
     activeFrame = undefined;
   }
+}
+
+/** Owns the journal prefix shared by hypothetical transitions during this read. */
+export function withEngineFactFrameForState<T>(
+  state: GameState,
+  read: (source: GameState) => T,
+): T {
+  return withEngineFactFrame(() =>
+    read({ ...state, eventLog: copyFactFrameHistory(state.eventLog) }),
+  );
 }
 
 export function invalidateEngineFactFrame(): void {

@@ -1,11 +1,27 @@
+import type {
+  CanonicalCapabilityId,
+  CardDefinitionId,
+  CardInstanceId,
+  ChoiceRequest,
+  RunId,
+} from "./index";
+import type { ServerId } from "./server-ids";
+
+export const RUNNER_RUN_START_EXPOSURE_SOURCE = "runner_run_start.expose_ice";
+
+export type RunnerRunStartExposureChoice = ChoiceRequest & {
+  source: typeof RUNNER_RUN_START_EXPOSURE_SOURCE;
+  runnerRunStartExposure: RunnerRunStartExposureQuote;
+};
+
 export type RunnerRunStartExposureQuote = {
   schemaVersion: 1;
-  runId: number;
+  runId: RunId;
   stateVersion: number;
-  sourceCardInstanceId: string;
-  sourceDefinitionId: number;
-  sourceAbilityId: number;
-  serverId: string;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceAbilityId: CanonicalCapabilityId;
+  serverId: Exclude<ServerId, "new_remote">;
   creditCost: number;
   minTargets: number;
   maxTargets: number;

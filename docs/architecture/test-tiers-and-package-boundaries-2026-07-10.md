@@ -1,6 +1,6 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-07-10
+Stand: 2026-12-07
 
 ## Verbindliche Teststufen
 
@@ -28,13 +28,29 @@ bewussten Fallback `corepack pnpm test:ai:shards:serial`. Mehr als die drei
 festen Parallelprozesse oder mehr als ein Worker je Shard werden erst nach
 einer dokumentierten Laufzeit-, RAM- und Stabilitätsmessung zum neuen Standard.
 
-Tests mit Timeout oder abgebrochene Prozesse gelten nicht als bestanden.
-`check:test-discovery` vergleicht physische Pakettestdateien mit der
-Dateiliste von `vitest list --filesOnly --json`. Eine statische Erkennung
-einzelner Testfälle ist dafür ungeeignet: Reguläre Testmodule können ihre
-nativen Fälle aus gemeinsamen Modulen importieren. Die Regression prüft
-Dateierkennung und tatsächliche Ausführung eines solchen Importtests;
-Produktionskopien unter `data/local/` bleiben ausgeschlossen.
+Der Workspace-Test führt die Pakettests und über `test:root` die Vitest-Fälle
+unter `tests/` mit einem Worker aus. Dazu gehören die setübergreifenden
+Kartentests, die Setverzeichnisse und `tests/specs/`. Der engere
+Vertragstest verwendet `--dir tests/specs`. Die Browserfälle in `tests/e2e/`
+gehören zu Playwright. Die [Root-Konfiguration](../../vitest.config.ts)
+schließt lokale Daten und Studiojob-Kopien aus.
+
+`pnpm test` startet Discovery, Pakettests und Root-Tests als selbstständige
+Prüfungen. Auch bei einem Paketfehler läuft die Root-Suite an. Der
+Gesamtbefehl meldet jede fehlgeschlagene Gruppe und endet mit Fehlerstatus.
+Ein kleiner Test-Workspace prüft den normalen pnpm-Einstieg mit absichtlich
+roten Paket-, Discovery- und Root-Tests sowie einem vollständig grünen Lauf.
+
+`check:test-discovery` vergleicht die physischen Testdateien jeder Testsuite
+mit der Ausgabe von `vitest list --filesOnly --json`. Der Check übernimmt
+die Auswahlargumente aus dem jeweiligen Paket-Testbefehl und aus `test:root`.
+Fehlende, zusätzliche und mehrfach registrierte Dateien machen den Check rot.
+Jede Testdatei hat einen eigenen Einstieg. Gemeinsame Fixtures und
+Fallmodule lassen sich importieren. Die Selbsttests prüfen sowohl die
+Ausführung eines importierten Fallmoduls als auch die Diagnose bei einem
+Import einer separat registrierten Suite, einem eingeschränkten Suchpfad
+oder einem fehlenden Testbefehl. Abgebrochene Prozesse und
+Tests mit Timeout bleiben fehlgeschlagene Läufe.
 
 Chroniktests berücksichtigen die tatsächliche Creditdarstellung: Münzsymbole
 tragen Betrag und Einheit als zugänglichen Namen. Für semantische
@@ -84,7 +100,7 @@ kein Fehler wird dabei ignoriert. Discovery und Spec-Tests laufen auch nach
 einem Paketfehler, sofern die Installation erfolgreich war. Der unveränderte
 Gesamtcheck `Test suite` wird nur grün, wenn beide Gruppen erfolgreich sind.
 So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
-Serverdiagnose. Lokale Testbefehle und die AI-Workergrenze bleiben unverändert.
+Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
 Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`
 explizit aus: Ein negativer pnpm-Filter würde dessen rekursives `test`-Script
 sonst mit auswählen und die AI-Suite unbeabsichtigt nochmals starten.
@@ -230,6 +246,22 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Verdrängung einer zugelassenen Alternative und deren schon vorher fehlende
   Finanzierung sind getrennte fachliche Fälle. Ein Vergleich bereits
   zugelassener Routen behauptet keine neue Zulassung bei unbekanntem Schutz.
+- Bezahlte Breakervorbereitung wird bis zum Zugriff im selben Zug verfolgt;
+  ein späterer Sieg nach Geldaufnahme oder Zugwechsel belegt keine aktuelle
+  Konversion. Der Gegenfall mit sofort nutzbarem Bypass behält seine legale
+  Konkurrenzroute und prüft die Zulassung jeder einzelnen Run-Action.
+  Mischbudgets prüfen den tatsächlich bezahlten Bruch und die verbleibenden
+  allgemeinen Mittel einschließlich einer weiterhin unbezahlbaren Stealgebühr.
+- Native Zugriffsschaden- und Aufklärungsmodelle betreten ihr Reaktionsfenster
+  über echte Engine-Aktionen. Der Zugriffsschadenfall benennt den kontrollierten
+  Runner-Eintritt und führt den KI-Rez bis zum Schaden sowie den folgenden
+  finanzierten Punish-Kopf aus. Ein Aufklärungstest darf nur für den initialen
+  Event-Eintritt das Angebot einschränken, um dessen echte Parentbindung zu
+  erzeugen; danach gelten vollständige aktuelle Angebote. Das belegt die
+  Reaktion und Fortsetzung desselben Runs, keine freie Eventpriorität im
+  Hauptfenster. Verdecktes ICE wird vor dem Aufdecken über die aktuelle
+  Fortposition geprüft, nach dem Aufdecken über seine tatsächlich sichtbare
+  Definition. Ein fehlender Run-Ursprung muss trotz gültigen Fensters scheitern.
 - Erwartungsfelder sind geschlossen und unbekannte Schlüssel scheitern als
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
@@ -291,6 +323,30 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Zusatzaktionen bleiben Bruttoverbrauch, Erzeugung und verbleibender
   Verbrauch ursprünglicher Aktionen getrennt. Ungültige Kosten werden erst
   nach einer erfolgreichen Prüfung derselben aktuellen Engine-Quote mutiert.
+- Behalteprüfungen kontrollieren die fachlich entscheidende Karte in der
+  tatsächlichen Resthand und im Abwurf, statt eine vollständige historische
+  Abwurfgruppe festzuschreiben. Kreditgrenzen entstehen im Engine-Zustand
+  vor der neuen Input-Komposition; alle Varianten führen die Choice nativ
+  aus. Wird der Behaltewert mit einem späteren Score begründet, prüft ein
+  positiver Begleitfall den echten Seitenwechsel, Pflichtdraw und die frisch
+  geplante Wertung. Der Draw darf dabei kein neues Scoring-Werkzeug einführen,
+  das den Nutzen der zuvor behaltenen Kombination verdeckt.
+- Bank-Finanzierungsproben tragen den vollständigen Zielbestand einschließlich
+  der Installationsreserve durch Auszahlung und erneute Ownerwahl bis zur
+  nativen Installation. Eine zweite Quelle, die nur den Kaufpreis erreicht,
+  ist ein Gegenfall zur vollständigen Finanzierung. Bindungs-Negativfälle
+  haben jeweils eine erfolgreiche Positivkontrolle; andere Zugbudgets werden
+  vor der neuen Engine-Quotenbildung hergestellt. Zulassung einer Bankroute
+  bedeutet keinen Vorrang vor allen anderen Parents eines umfangreichen
+  historischen Bretts.
+- Bedingte Schadenseffekte erhalten einen sicher auslösenden und einen sicher
+  nicht auslösenden nativen Fall. Veröffentlichung, Einkommenserkennung,
+  tatsächlicher Schaden, Preis und Quellenverlust bleiben getrennte Aussagen.
+  Determinismus vergleicht aktuelle RNG-Records und Replay; eine feste Zahl
+  zusätzlicher Zufallsziehungen darf weitere zufällige Schadensfolgen nicht
+  ausschließen. Dauerhafte Marker bleiben während eines Überlebensdraws
+  verfügbar; ein ausreichender Handpuffer wird durch echte anschließende
+  Bereinigung statt eine festgeschriebene erste Cleanup-Aktion abgesichert.
 - Ein Nachweis für eine vollständig gebundene Run-Fortsetzung lässt die KI
   den Run selbst beginnen und trägt den residenten Parent samt Risikovertrag
   durch die Folgeschritte. Ein manuell begonnenes Fenster ohne diesen Parent
@@ -353,32 +409,31 @@ eine unabhängige Baseline-Abweichung vorliegt.
 
 ## Abhängigkeitsrichtung
 
-`corepack pnpm check:package-boundaries` prüft die produktiven TypeScript- und
-JavaScript-Dateien fail-closed gegen folgende Schichten:
+Der [Paketgrenzencheck](../../scripts/check-package-boundaries.mjs) legt fest,
+welche anderen NETGRID-Pakete eine Schicht direkt importieren darf.
 
-```text
-shared
-  ↑
-catalog    engine
-  ↑          ↑
-decks ───────┘
-  ↑
-ai
-```
+| Paket | Erlaubte direkte NETGRID-Abhängigkeiten |
+| --- | --- |
+| `shared`, `runtime-data` | keine |
+| `cards` | `shared` |
+| `catalog` | `cards` (Katalogdaten über `cards/server`), `runtime-data`, `shared` |
+| `card-images` | `catalog` |
+| `decks` | `catalog`, `shared` |
+| `engine` | `cards/engine`, `shared` |
+| `ai` | `cards/planning`, `catalog`, `decks`, `engine`, `runtime-data`, `shared` |
 
-- `shared` importiert kein anderes NETGRID-Paket.
-- `catalog` importiert nur `shared`.
-- `decks` importiert nur `catalog` und `shared`.
-- `engine` importiert nur `shared`.
-- `ai` importiert nur `catalog`, `decks`, `engine` und `shared`.
-- Normale Webclient-Module importieren weder `engine` noch `ai` direkt.
-  Server-Routen und das ausdrücklich isolierte Tutorial bleiben ausgenommen.
+Normale Webclient-Module erhalten Spielinformationen über die Sicht der
+jeweiligen Seite. Der Guard sperrt direkte Engine-, KI- und Katalogimporte
+und erlaubt für Kartenspezifikationen den Einstieg `@netgrid/cards/public`.
+Nur die beiden im Guard benannten Tutorialmodule dürfen die Engine im
+Webclient direkt laden. Für Web-API-Routen gelten eigene Regeln, darunter
+`@netgrid/ai/catalog` für KI-Hinweise in den Kartenrouten.
 
-Der Check untersucht nur versionierte Produktionsdateien. Tests dürfen für
-Vertrags- und Integrationsprüfungen breiter importieren. Neue Pakete müssen
-vor ihrer Aufnahme eine explizite Richtung in diesem Dokument und im Gate
-erhalten; unbekannte NETGRID-Imports innerhalb einer geregelten Schicht
-schlagen fehl.
+Der Check durchsucht Quelldateien unter `packages/`, `apps/server/src/` und
+`apps/web/` und prüft die Paketmanifeste auf Abhängigkeitszyklen. Dateien mit
+der Endung `.test.*` oder `.spec.*` sind von der Importprüfung ausgenommen.
+Neue Pakete erhalten vor ihrer Aufnahme eine explizite Abhängigkeitsrichtung
+im Vertrag und im Gate.
 
 `corepack pnpm check:package-boundaries:selftest` belegt mit positiven und
 negativen Beispielen, dass erlaubte Imports passieren und verbotene Shared-

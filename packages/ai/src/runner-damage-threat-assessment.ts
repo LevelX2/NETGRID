@@ -581,14 +581,8 @@ export type RunnerKnownAccessDamageJackOutAssessment = {
   evidenceCode: string;
 };
 
-const DAMAGE_TOKENS = new Set([
-  "brain",
-  "core",
-  "damage",
-  "flatline",
-  "meat",
-  "net",
-]);
+const DAMAGE_TOKEN =
+  /(?:^|[^a-z0-9])(?:brain|core|damage|flatline|meat|net)(?:$|[^a-z0-9])/;
 
 const RECENT_DAMAGE_STATE_DISTANCE = 8;
 const RECENT_DAMAGE_TURN_DISTANCE = 1;
@@ -1362,7 +1356,7 @@ function publicEventCanBeCorpDamage(event: PublicGameEvent): boolean {
   ) {
     return true;
   }
-  return damageTokensIncludeAny(damageTokens([event.type, payload.actionType]));
+  return containsDamageToken(event.type) || containsDamageToken(payload.actionType);
 }
 
 function recentResolvedCorpDamageEvidence(
@@ -1595,9 +1589,7 @@ function visibleCardShowsDamageSourceFallback(card: VisibleCard): boolean {
   if (card.known === false) return false;
   const text = `${card.title ?? ""} ${card.rulesText ?? ""}`.toLowerCase();
   if (/\b(?:prevent|avoid|reduce)\b.{0,48}\bdamage\b/.test(text)) return false;
-  return damageTokensIncludeAny(
-    damageTokens([card.title, card.rulesText]),
-  );
+  return containsDamageToken(card.title) || containsDamageToken(card.rulesText);
 }
 
 function serverHasRunnerExposureRisk(
@@ -1627,17 +1619,6 @@ function eventVersion(event: PublicGameEvent): number {
       : 0;
 }
 
-function damageTokens(values: readonly unknown[]): string[] {
-  return values
-    .filter((value): value is string => typeof value === "string")
-    .flatMap((value) =>
-      value
-        .toLowerCase()
-        .split(/[^a-z0-9]+/)
-        .filter(Boolean),
-    );
-}
-
-function damageTokensIncludeAny(tokens: readonly string[]): boolean {
-  return tokens.some((token) => DAMAGE_TOKENS.has(token));
+function containsDamageToken(value: unknown): boolean {
+  return typeof value === "string" && DAMAGE_TOKEN.test(value.toLowerCase());
 }

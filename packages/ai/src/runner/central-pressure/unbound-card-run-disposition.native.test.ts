@@ -13,7 +13,10 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { toRunnerTurn } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { runnerCentralRunDispositions } from "./central-pressure-dispositions";
+import {
+  runnerCentralRunDispositions,
+  runnerDirectCentralRunDispositions,
+} from "./central-pressure-dispositions";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -87,6 +90,38 @@ it("retains a genuinely funded activated multiaccess route", () => {
       evidenceCode: "native_funded_run", runActionIds: [evaluation.actionId] }],
     forgoUnsafeRunCapacity: false, independentlyOwnedActionIds: new Set(), existingDispositions: [],
   })).toEqual([]);
+});
+
+it("classifies an inactive direct run once and preserves active or previously assigned runs", () => {
+  const { candidates, input } = nativeRun();
+  const direct = candidates.find((candidate) =>
+    candidate.semanticActionType === "run.start" && candidate.runProjectionSummary?.serverId === "rd",
+  )!;
+  expect(direct).toBeDefined();
+  const params = {
+    candidates: [direct, direct], legalActions: input.legalActions, signals: [], runTargets: [],
+    admissibleRunWindowActionIds: new Set<string>(), existingDispositions: [],
+  };
+  const inactive = runnerDirectCentralRunDispositions(params);
+  expect(inactive.dispositions).toEqual([{
+    actionId: direct.actionId, ownerModuleId: "runner.pressure_central",
+    disposition: "explicitly_nonproductive", evidenceCode: "runner_central_run_missing_exact_target_projection:rd",
+  }]);
+  expect(runnerDirectCentralRunDispositions({
+    ...params, existingDispositions: inactive.dispositions,
+  }).dispositions).toEqual([]);
+  expect(runnerDirectCentralRunDispositions({
+    ...params, admissibleRunWindowActionIds: new Set([direct.actionId]),
+  }).dispositions).toEqual([]);
+  const active = runnerDirectCentralRunDispositions({
+    ...params, signals: [{
+      pressureId: "central:rd", serverId: "rd", purpose: "access", priorityClass: "P4",
+      strategyLineIds: [], reachable: true, marginalValue: 1, evidenceCode: "funded",
+      runActionIds: [direct.actionId],
+    }],
+  });
+  expect(active.dispositions).toEqual([]);
+  expect(active.activeRunActionIds.has(direct.actionId)).toBe(true);
 });
 
 it("keeps exact exclusions owned without duplicating an existing disposition", () => {

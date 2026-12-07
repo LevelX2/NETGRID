@@ -9,6 +9,7 @@ import {
   resolveEncounterAugmentation,
 } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
+import { RUNNER_RUN_START_EXPOSURE_SOURCE } from "@netgrid/shared";
 import {
   UNIQUE_CLEANUP_SOURCE,
   resolveUniqueCheckpoint,
@@ -98,6 +99,13 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (
+    state.pendingChoice?.source === RUNNER_RUN_START_EXPOSURE_SOURCE ||
+    state.pendingChoice?.runnerRunStartExposure !== undefined
+  ) {
+    resolveRunnerRunStartExposureChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice?.source === UNIQUE_CLEANUP_SOURCE) {
     resolveUniqueCheckpoint(
       state,
@@ -131,10 +139,6 @@ function resolvePendingChoiceDomain(
         };
       },
     );
-    return;
-  }
-  if (state.pendingChoice?.source.startsWith("runner_run_start.expose_ice:")) {
-    resolveRunnerRunStartExposureChoice(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice?.source === "corp_start.hosted_credit_withdrawal") {

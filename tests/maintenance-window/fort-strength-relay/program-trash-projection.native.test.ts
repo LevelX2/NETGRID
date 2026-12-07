@@ -142,7 +142,13 @@ it.each([
         .ice[0]!.effectiveRunQuote!.effectiveStrength,
     ).toBe(afterStrength);
     const after = getPlayerView(result.state, "corp");
-    expect(quote.runnerRig).toEqual(after.opponent.rig);
+    const nativeQuote = getPlayerView(before, "corp").pendingChoice!.options.find(
+      (option) => option.value === target.instanceId,
+    )!.runnerProgramTrashQuote!;
+    if (nativeQuote.status !== "complete") throw Error("expected complete Engine projection");
+    expect(nativeQuote.runnerRig).toEqual(after.opponent.rig);
+    expect(nativeQuote.runnerRig.some((card) => card.currentBreakerEncounter)).toBe(true);
+    expect(quote.runnerRig).toEqual(actor(result.state).playerView.opponent.rig);
     for (const server of quote.servers) {
       expect(server.root.map((card) => card.instanceId)).toEqual(
         result.state.corp.servers.find((s) => s.id === server.id)!.root,

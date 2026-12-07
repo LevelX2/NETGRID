@@ -1,9 +1,8 @@
 import type { CorpBoardRunProjection, GameState } from "@netgrid/shared";
-import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
+import { visibleRunnerRig } from "./visible-runner-rig";
 import {
   visibleCorpArchives,
   visibleCorpCard,
-  visibleRunnerRigCardForViewer,
 } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 
@@ -12,9 +11,7 @@ export function corpBoardRunProjection(
   state: GameState,
 ): CorpBoardRunProjection {
   return {
-    runnerRig: runnerInstalledCardIds(state).map((id) =>
-      visibleRunnerRigCardForViewer(state, id, "corp"),
-    ),
+    runnerRig: visibleRunnerRig(state, "corp"),
     servers: state.corp.servers.map((server) => ({
       id: server.id,
       root:

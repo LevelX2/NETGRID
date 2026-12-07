@@ -368,14 +368,17 @@ import {
 import { visibleGuestDecks } from "../features/decks/deck-library-visibility";
 import {
   RANDOM_STANDARD_DECK_SOURCE,
-  randomStandardSnapshotForSlot,
-  resolveDeckSlotSelection,
+  type DeckSlotSelection,
   type DeckSlotSource,
 } from "../features/decks/deck-slot-selection";
 import {
   buildMatchStartDeckPayload,
   usesSecondaryDeckSelection,
 } from "../features/match-start/deck-selection-payload";
+import {
+  matchDeckSlotIsEligible,
+  resolveMatchDeckPair,
+} from "../features/match-start/resolve-match-deck-pair";
 import { attachStandardDeckGuides } from "../features/decks/standard-deck-guide-ui";
 import {
   enrichVisibleCard,
@@ -2689,61 +2692,44 @@ export default function Page() {
             aiDeckPolicyUsesPrimaryDeckSlots &&
             (humanAiSideSelection === "random" ||
               humanAiSideSelection !== side)))));
-  const slotEligible = (
-    side: Side,
-    source: DeckSlotSource,
-    snapshotId: string,
-    localId: string,
-    secondary = false,
-  ) => {
-    if (!selectionRulesFormat || selectionCardPool === undefined) return false;
-    const fits = (deck: (typeof formatInputs)[number]) => {
-      const report = formatComparison
-        .reportsFor(deck)
-        ?.find((entry) => entry.rulesFormatId === selectionRulesFormat);
-      return Boolean(
-        report?.playable &&
-        (!slotNeedsAi(side, secondary) || report.aiPlayable),
-      );
-    };
-    const snapshots = side === "runner" ? runnerSnapshots : corpSnapshots;
-    if (source === "random_standard") return snapshots.some(fits);
-    const deck =
-      source === "local"
-        ? localDecks.find(
-            (entry) => entry.deckId === localId && entry.side === side,
-          )
-        : snapshots.find((entry) => entry.deckSnapshotId === snapshotId);
-    return Boolean(deck && fits(deck));
+  const primaryDeckSlots = {
+    runner: {
+      source: runnerDeckSource,
+      selectedSnapshotId: selectedRunnerSnapshotId,
+      selectedLocalDeckId: selectedRunnerLocalDeckId,
+    },
+    corp: {
+      source: corpDeckSource,
+      selectedSnapshotId: selectedCorpSnapshotId,
+      selectedLocalDeckId: selectedCorpLocalDeckId,
+    },
   };
+  const secondaryDeckSlots = {
+    runner: {
+      source: participantBRunnerDeckSource,
+      selectedSnapshotId: selectedParticipantBRunnerSnapshotId,
+      selectedLocalDeckId: selectedParticipantBRunnerLocalDeckId,
+    },
+    corp: {
+      source: participantBCorpDeckSource,
+      selectedSnapshotId: selectedParticipantBCorpSnapshotId,
+      selectedLocalDeckId: selectedParticipantBCorpLocalDeckId,
+    },
+  };
+  const matchDeckCatalog = {
+    snapshots: { runner: runnerSnapshots, corp: corpSnapshots },
+    localDecks: matchStartLocalDecks,
+    rulesFormatId: selectionRulesFormat,
+  };
+  const slotEligible = (side: Side, slot: DeckSlotSelection, secondary = false) =>
+    selectionCardPool !== undefined &&
+    matchDeckSlotIsEligible(matchDeckCatalog, side, slot, slotNeedsAi(side, secondary));
   const primaryDecksEligible =
-    slotEligible(
-      "runner",
-      runnerDeckSource,
-      selectedRunnerSnapshotId,
-      selectedRunnerLocalDeckId,
-    ) &&
-    slotEligible(
-      "corp",
-      corpDeckSource,
-      selectedCorpSnapshotId,
-      selectedCorpLocalDeckId,
-    );
+    slotEligible("runner", primaryDeckSlots.runner) &&
+    slotEligible("corp", primaryDeckSlots.corp);
   const secondaryDecksEligible =
-    slotEligible(
-      "runner",
-      participantBRunnerDeckSource,
-      selectedParticipantBRunnerSnapshotId,
-      selectedParticipantBRunnerLocalDeckId,
-      true,
-    ) &&
-    slotEligible(
-      "corp",
-      participantBCorpDeckSource,
-      selectedParticipantBCorpSnapshotId,
-      selectedParticipantBCorpLocalDeckId,
-      true,
-    );
+    slotEligible("runner", secondaryDeckSlots.runner, true) &&
+    slotEligible("corp", secondaryDeckSlots.corp, true);
   const deckSelectionInvalid =
     ((gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots) &&
       !primaryDecksEligible) ||
@@ -4556,135 +4542,27 @@ export default function Page() {
       matchFormat: effectiveStartMatchFormat,
       aiDeckPolicy,
       testSetupMode,
-      primaryDecks: await deckPairPayload(
-        runnerDeckSource,
-        selectedRunnerSnapshotId,
-        selectedRunnerLocalDeckId,
-        corpDeckSource,
-        selectedCorpSnapshotId,
-        selectedCorpLocalDeckId,
-        matchSeed,
-        "participant_a",
-      ),
+      primaryDecks: await deckPairPayload("participant_a", matchSeed),
       ...(useSecondaryDeckSlots
-        ? {
-            secondaryDecks: await deckPairPayload(
-              participantBRunnerDeckSource,
-              selectedParticipantBRunnerSnapshotId,
-              selectedParticipantBRunnerLocalDeckId,
-              participantBCorpDeckSource,
-              selectedParticipantBCorpSnapshotId,
-              selectedParticipantBCorpLocalDeckId,
-              matchSeed,
-              "participant_b",
-            ),
-          }
+        ? { secondaryDecks: await deckPairPayload("participant_b", matchSeed) }
         : {}),
     });
   }
 
-  async function deckPairPayload(
-    runnerSource: DeckSlotSource,
-    runnerSnapshotId: string,
-    runnerLocalDeckId: string,
-    corpSource: DeckSlotSource,
-    corpSnapshotId: string,
-    corpLocalDeckId: string,
-    randomSeed: string,
-    slotOwner: "participant_a" | "participant_b",
+  function deckPairPayload(
+    participant: "participant_a" | "participant_b",
+    matchSeed: string,
   ) {
-    return {
-      ...(await deckSidePayload(
-        "runner",
-        runnerSource,
-        runnerSnapshotId,
-        runnerLocalDeckId,
-        randomSeed,
-        `${slotOwner}:runner`,
-      )),
-      ...(await deckSidePayload(
-        "corp",
-        corpSource,
-        corpSnapshotId,
-        corpLocalDeckId,
-        randomSeed,
-        `${slotOwner}:corp`,
-      )),
-    };
-  }
-
-  async function deckSidePayload(
-    side: Side,
-    source: DeckSlotSource,
-    snapshotId: string,
-    localDeckId: string,
-    randomSeed: string,
-    slotKey: string,
-  ) {
-    const snapshots = side === "runner" ? runnerSnapshots : corpSnapshots;
-    const sideLocalDecks = matchStartLocalDecks.filter(
-      (candidate) => candidate.side === side,
-    );
-    const selection = resolveDeckSlotSelection({
-      source,
-      selectedSnapshotId: snapshotId,
-      selectedLocalDeckId: localDeckId,
-      snapshots,
-      localDecks: sideLocalDecks,
+    const secondary = participant === "participant_b";
+    return resolveMatchDeckPair({
+      participant,
+      seed: matchSeed,
+      slots: secondary ? secondaryDeckSlots : primaryDeckSlots,
+      ...matchDeckCatalog,
+      savedFingerprints: savedDeckFingerprints,
+      needsAi: (side) => slotNeedsAi(side, secondary),
+      validateLocalDeck: validateDeckForMatch,
     });
-    if (!selection)
-      throw new Error(
-        `Kein matchstartfähiges ${sideLabel(side)}-Deck verfügbar.`,
-      );
-    if (selection.source === RANDOM_STANDARD_DECK_SOURCE) {
-      const randomSnapshot = randomStandardSnapshotForSlot({
-        snapshots: snapshots.filter((snapshot) => {
-          const report = snapshot.formatReports?.find(
-            (entry) => entry.rulesFormatId === selectionRulesFormat,
-          );
-          return (
-            report?.playable &&
-            (!slotNeedsAi(side, slotKey.startsWith("participant_b")) ||
-              report.aiPlayable)
-          );
-        }),
-        seed: randomSeed,
-        slotKey,
-      });
-      if (!randomSnapshot)
-        throw new Error(
-          `Kein zufälliges ${sideLabel(side)}-Standard-Deck verfügbar.`,
-        );
-      return side === "runner"
-        ? { runnerDeckSnapshotId: randomSnapshot.deckSnapshotId }
-        : { corpDeckSnapshotId: randomSnapshot.deckSnapshotId };
-    }
-    if (selection.source === "local") {
-      const deck = sideLocalDecks.find(
-        (candidate) => candidate.deckId === selection.localDeckId,
-      )!;
-      if (savedDeckFingerprints[deck.deckId] !== deckFingerprint(deck))
-        throw new Error(
-          `Bitte speichere das ${sideLabel(side)}-Deck vor dem Matchstart.`,
-        );
-      const snapshot = await validateDeckForMatch(deck);
-      return side === "runner"
-        ? { runnerDeckSnapshot: snapshot }
-        : { corpDeckSnapshot: snapshot };
-    }
-    const selected = snapshots.find(
-      (snapshot) => snapshot.deckSnapshotId === selection.snapshotId,
-    );
-    if (
-      !selected?.formatReports?.some(
-        (report) =>
-          report.rulesFormatId === selectionRulesFormat && report.playable,
-      )
-    )
-      throw new Error(noticeT("deckNotReady"));
-    return side === "runner"
-      ? { runnerDeckSnapshotId: selection.snapshotId }
-      : { corpDeckSnapshotId: selection.snapshotId };
   }
 
   const refreshAccountRejoinablePublicMatchIds = async () => {
@@ -4873,14 +4751,8 @@ export default function Page() {
     let deckPayload: Record<string, unknown>;
     try {
       deckPayload = await deckPairPayload(
-        participantBRunnerDeckSource,
-        selectedParticipantBRunnerSnapshotId,
-        selectedParticipantBRunnerLocalDeckId,
-        participantBCorpDeckSource,
-        selectedParticipantBCorpSnapshotId,
-        selectedParticipantBCorpLocalDeckId,
-        normalizeMatchSeed(seed),
         "participant_b",
+        normalizeMatchSeed(seed),
       );
     } catch {
       setNotice(noticeT("deckNotReady"));

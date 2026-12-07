@@ -2,6 +2,8 @@ import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinitionId,
   type CardInstanceId,
+  type VisibleCard,
+  type VisibleEffectiveIceRunQuote,
   type VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
 import {
@@ -290,6 +292,48 @@ function assertResolvedRandomRunStrengthConsistency(params: {
       "Aufgeloeste zufaellige Breakerstaerke stimmt nicht mit der sichtbaren Staerke ueberein.",
     );
   }
+}
+
+export function withCurrentBreakerEncounter(
+  card: VisibleCard,
+  ice: VisibleCard | undefined,
+  quote: VisibleEffectiveIceRunQuote | undefined,
+): VisibleCard {
+  if (
+    !ice?.known ||
+    !card.known ||
+    card.type !== "program" ||
+    !card.subtypes?.includes("icebreaker") ||
+    !card.rezzed ||
+    card.maintenance ||
+    card.strength === undefined
+  )
+    return card;
+  if (
+    card.definitionId === undefined ||
+    ice.definitionId === undefined ||
+    !ice.subtypes ||
+    !quote ||
+    quote.iceInstanceId !== ice.instanceId ||
+    quote.iceDefinitionId !== ice.definitionId
+  )
+    throw new Error("breaker_display_encounter_ice_quote_invalid");
+  const strength = effectiveStrength({
+    breakerDefinitionId: card.definitionId,
+    breakerStrength: card.strength,
+    ...(card.selectedTargetCardId !== undefined
+      ? { selectedTargetCardId: card.selectedTargetCardId }
+      : {}),
+    iceInstanceId: ice.instanceId,
+    iceSubtypes: ice.subtypes,
+    iceGeometry: quote.iceGeometry,
+  });
+  if (strength === undefined || !Number.isSafeInteger(strength))
+    throw new Error("breaker_display_encounter_strength_quote_invalid");
+  return {
+    ...card,
+    currentBreakerEncounter: { iceInstanceId: ice.instanceId, strength },
+  };
 }
 
 function effectiveStrength(params: {

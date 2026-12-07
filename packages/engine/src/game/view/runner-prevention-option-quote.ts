@@ -17,6 +17,7 @@ import {
   definitionFor,
 } from "../damage/damage-runtime-context";
 import { visibleCorpCard, visibleRunnerRigCardForViewer } from "./card-view";
+import { visibleRunnerRig } from "./visible-runner-rig";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
 import { maxHandSize } from "../../ability-engine/effective-values";
@@ -167,11 +168,7 @@ export function runnerPreventionOptionQuote(
     grossDrawCount: draw.projectedGrossDrawCount,
     netDrawHandDelta: draw.projectedNetHandDelta,
     visibleDrawTaxSourceCount: draw.visibleDrawTaxSourceCount,
-    runnerRig: [
-      ...projected.runner.rig.programs,
-      ...projected.runner.rig.hardware,
-      ...projected.runner.rig.resources,
-    ].map((id) => visibleRunnerRigCardForViewer(projected, id, "runner")),
+    runnerRig: visibleRunnerRig(projected, "runner"),
     runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(projected),
     servers: projected.corp.servers.map((server) => {
       const current = view.servers.find((s) => s.id === server.id);
