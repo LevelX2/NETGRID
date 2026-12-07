@@ -246,6 +246,22 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Verdrängung einer zugelassenen Alternative und deren schon vorher fehlende
   Finanzierung sind getrennte fachliche Fälle. Ein Vergleich bereits
   zugelassener Routen behauptet keine neue Zulassung bei unbekanntem Schutz.
+- Bezahlte Breakervorbereitung wird bis zum Zugriff im selben Zug verfolgt;
+  ein späterer Sieg nach Geldaufnahme oder Zugwechsel belegt keine aktuelle
+  Konversion. Der Gegenfall mit sofort nutzbarem Bypass behält seine legale
+  Konkurrenzroute und prüft die Zulassung jeder einzelnen Run-Action.
+  Mischbudgets prüfen den tatsächlich bezahlten Bruch und die verbleibenden
+  allgemeinen Mittel einschließlich einer weiterhin unbezahlbaren Stealgebühr.
+- Native Zugriffsschaden- und Aufklärungsmodelle betreten ihr Reaktionsfenster
+  über echte Engine-Aktionen. Der Zugriffsschadenfall benennt den kontrollierten
+  Runner-Eintritt und führt den KI-Rez bis zum Schaden sowie den folgenden
+  finanzierten Punish-Kopf aus. Ein Aufklärungstest darf nur für den initialen
+  Event-Eintritt das Angebot einschränken, um dessen echte Parentbindung zu
+  erzeugen; danach gelten vollständige aktuelle Angebote. Das belegt die
+  Reaktion und Fortsetzung desselben Runs, keine freie Eventpriorität im
+  Hauptfenster. Verdecktes ICE wird vor dem Aufdecken über die aktuelle
+  Fortposition geprüft, nach dem Aufdecken über seine tatsächlich sichtbare
+  Definition. Ein fehlender Run-Ursprung muss trotz gültigen Fensters scheitern.
 - Erwartungsfelder sind geschlossen und unbekannte Schlüssel scheitern als
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
