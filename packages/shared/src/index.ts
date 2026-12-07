@@ -1,3 +1,8 @@
+export type {
+  RunnerTagCreditExchangeQuote,
+  RunnerTagCreditExchangeBudget,
+  RunnerTagCreditExchangeOutcome,
+} from "./runner-tag-credit-exchange-quote";
 import type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
@@ -3768,6 +3773,8 @@ export type LegalAction = EncounterActionTargets & {
   runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
   runnerTagActionQuote?: import("./runner-tag-receipt-quote").RunnerTagActionQuote;
+  runnerTagCreditExchangeQuote?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote;
+  runnerTagCreditExchangeRunQuotes?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote[];
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
@@ -5636,6 +5643,12 @@ export type CorpPunishRouteQuote = {
   totalClicks: number;
   /** Fixed credits paid by the ordered LegalAction sequence itself. */
   totalActionCredits: number;
+  /** Ordered deterministic income before the first Trace bid, never before its source cost. */
+  creditFlow?: {
+    sourceStepId: string;
+    creditGain: number;
+    requiredStartingCredits: number;
+  };
   tagTrigger: CorpPunishRouteTagTriggerQuote;
   /** Exact bid certified for a trace head, independent of its normal credit cost. */
   traceBid?: { sourceStepId: string; amount: number };
@@ -5809,6 +5822,23 @@ export type VisibleTraceStartReactionQuote = {
   actionId: string;
   choiceId: string;
   beforeBothPayments: true;
+  successOutcome:
+    | { complete: false; reason: "response_required" }
+    | { complete: true; allOutcomesFlatline: boolean };
+  /** Actor-private full source-cost projections of current offered link payments. */
+  linkPayments:
+    | {
+        complete: false;
+        reason: "projection_budget_exhausted" | "source_response_required";
+      }
+    | {
+        complete: true;
+        options: Array<{
+          optionIds: string[];
+          linkBonus: number;
+          after: import("./runner-run-continuation-board").RunnerRunContinuationBoard;
+        }>;
+      };
   paidLinkBonus: number;
   automaticSuccess: boolean;
   /** Exact public fixed effect; all other payoffs deliberately remain open. */

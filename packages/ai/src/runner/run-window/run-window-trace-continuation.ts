@@ -1,3 +1,4 @@
+import { selectTraceStartLinkPayment } from "./trace-start-link-assessment";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type {
@@ -281,13 +282,6 @@ export function planBoundRunnerTraceStartFailureOption(
     trace.visibleOpponentBidCapacity;
   const required =
     maximum + (trace.profile === "classic_blind_corp_ties" ? 1 : 0);
-  const links = q.options
-    .filter((o) => o.kind === "link_bonus")
-    .sort((a, b) => a.optionId.localeCompare(b.optionId));
-  const linkTotal = links.reduce(
-    (sum, o) => sum + (o.kind === "link_bonus" ? o.amount : 0),
-    0,
-  );
   const needsDefense =
     (exposure.kind === "tags" &&
       exposure.amount > 0 &&
@@ -299,9 +293,8 @@ export function planBoundRunnerTraceStartFailureOption(
     (!q.automaticSuccess &&
     needsDefense &&
     capacity !== undefined &&
-    capacity < required &&
-    capacity + linkTotal >= required
-      ? links[0]
+    capacity < required
+      ? selectTraceStartLinkPayment(input, q, required)
       : undefined);
   return selected
     ? {

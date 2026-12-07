@@ -5320,6 +5320,51 @@ Szenarien in `packages/ai/src/runtime/maintenance-window-identification-please.n
 belegen Zahlung und Verzicht trotz Guthaben mit anschließend erfolgreicher
 Engine-Vermeidung; sie behaupten keine umfassende Tagstrategie.
 
+### Freiwilliger Tagempfang gegen Credit-Ertrag
+
+`optional_tags_for_credits` behält Capability, unabhängige Tag-/Creditbeträge
+und den ersten erfolgreichen Run des eigenen Zugs als typisierten
+`tagCreditExchange`-Effekt. Er ist ein bedingter wiederholbarer
+Erfolgs-Engine-Ertrag, kein Selbsttag beim Installieren und kein sofortiges
+Einkommen. Zusätzliche Kopien sind kumulative Quellen.
+
+Die gemeinsame private `RunnerTagCreditExchangeQuote` bindet eine bezahlte
+Installation, einen aktuellen einfachen Run oder die tatsächliche
+Erfolgs-Choice. Installation und ihre Checkpoints laufen nativ auf einem
+Clone. Der gemeinsame Receipt-Quoter verwendet wirkliche Tagvermeidung und
+die eingefrorenen Erstempfangspakete; die count-only Schadensquote verbraucht
+Prävention über deren Kostenowner. Erst eine überlebte vollständige Receipt
+ruft denselben Credit-Gain-Owner wie die Ausführung auf. Automatische
+Vermeidung bedeutet null Ertrag; neue Tagantworten und Schadensersatz bleiben
+explizit unvollständig. Kein Abwurfseed und keine künftige Kartenidentität
+werden vorausgesagt. Version, Quelle, Capability, Choice und Zahlen werden im
+positiven DTO-Vertrag gebunden; nummerierte Angebote enthalten diese Quotes
+nicht.
+
+Run-Choice und Development teilen `assessTagCreditExchange`. Es berücksichtigt
+wirkliche Nachher-Credits, verbleibende Hand und bezahlbare Bereinigung. Der
+Development-Owner benötigt einen bekannten, finanzierten nützlichen
+Zentralrun nach der Installation. Verschleiß-, Trash- und neue Gefahrenpfade
+werden dabei nicht stillschweigend mit der alten Receipt-Quote bewertet.
+Die Quote umfasst das aktuelle Guthaben und höchstens 32 kleinere
+Nachherbudgets; ein fehlendes Budget ist keine behauptete sichere Zahlung.
+Der begrenzte Horizont umfasst höchstens vier eigene Züge mit höchstens einer
+Zahlung pro Quelle und Zug, einschließlich Installations- und
+Tagbereinigungsgelegenheiten. Diese Amortisation ist kein heutiges Guthaben.
+Die vorhandene Reserve-/Fundingzulassung und höherwertige Konkurrenzrouten
+bleiben entscheidungswirksam.
+
+Der einfache Run-Payoff liest dieselben installierten Quellenquotes als
+Untergrenze eines unabhängig finanzierbaren optionalen Ertrags. Kopien werden
+nicht blind summiert. Nach jedem echten Empfang wird die nächste Choice mit
+dem aktuellen Erstempfang, Guthaben und verbleibenden Aktionen neu bewertet.
+`runtime/an-open-tab.native.test.ts` belegt freie native Run-/Choice-Köpfe,
+rechtzeitigen Verzicht bei tödlichem Erstempfang, sichere Gegenfälle,
+registrierte Aufbau-/Fundingpläne und eine separat als kontrolliert benannte
+bezahlte Installationsfortsetzung. Die gemessene normale Handstellung
+bevorzugt den höherwertigen direkten Zugriff; sie ist kein Nachweis einer
+allgemein bevorzugten Installation.
+
 ### Örtliche Tagzahlung und erster Tag-Erhalt
 
 Der funktionale Compiler erhält `runner_pay_or_take_tags` als `run_tax` mit
@@ -5773,28 +5818,30 @@ prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
 
 Das gemeinsame [Trace-Startfenster](../card-rules/reactive-trace-final-failure-prototype.md)
-bietet endgültiges Scheitern und bezahlte Linkboni vor beiden Zahlungen an.
-Der bereits aktive Run-Executor bindet `startReactionQuote`, Action und Choice
-an seine Root-/Executor-Kette. Außerhalb eines Runs bindet der bestehende
-Ursprung `rules` / `rules.window_resolution` dieselbe Trace-Auswertung.
-Die geschlossene Quote unterscheidet die Kostenarten Selbsttrash und
-Überlastung und enthält bereits bezahlte Linkbeiträge. Endgültiges Scheitern
-wird weiterhin gegen mindestens zwei automatisch erfolgreiche feste Tags
-auf einem ungetaggten Runner eingesetzt; kostenlose installierte Vermeidung
-ohne Quellverlust bleibt erhalten. Linkboni werden nur eingesetzt, wenn sie
-gegen feste Tags oder Net-Schaden die aktuelle sichtbare Linkkapazität über
-die erforderliche Grenze gegen das maximale sichtbare Korpgebot heben.
-Traceprofil, bereits bezahlte Beiträge und noch angebotene Kopien zählen mit;
-automatischer Erfolg und fehlender zusätzlicher Nutzen erhalten die Quelle.
-Unbekannte Erfolgsfolgen bleiben strategisch offen. Die öffentliche endgültige Beendigung bindet die tatsächliche Tracequelle
-und den bezahlten Selbsttrash vor dem Entfernen des Tracezustands. Chronikfilter
-und Formatter zeigen diese Fakten in DE/EN/FR in beiden Sichten und Modi.
-Der Resolver reicht nur
-die zuvor gebundene Option weiter; eine fehlende Ursprungsbindung eröffnet
-keinen zweiten Chooser. Native Nachweise unter
-`tests/maintenance-window/ventriloquist/` prüfen Nutzung, Verzicht, mehrfache
-Choicefortsetzung, Rules-Ursprung und bestehenden Run-Executor mit Replay.
-Sie belegen keine allgemeine Installationsstrategie oder Balancepartien.
+bindet endgültiges Scheitern und Linkzahlungen vor beiden Geboten an den
+bestehenden Run-Executor beziehungsweise außerhalb eines Runs an Rules.
+Endgültiges Scheitern behält seine begrenzte Bewertung gegen mindestens zwei
+automatisch erfolgreiche feste Tags; kostenlose Vermeidung bleibt erhalten.
+
+Linkzahlungen stammen aus vollständigen nativen Quellenübergängen samt
+Checkpoint. Höchstens sechs aktuelle Quellen werden in ihren nichtleeren
+Teilmengen gequotet; weitere Quellen oder neue Antworten sind explizit
+unvollständig. Die Engine liefert das frische Rig, abhängige Fortfakten und
+das verbleibende aktuelle Subroutinenpaket. Der Run-Owner reserviert den
+nötigen gewöhnlichen Gebotsanteil, prüft die gemeinsam benötigten Beiträge
+und erhält einen noch benötigten Breaker. Ein aufgegebener fester Trace wird
+separat mit demselben Receipt-/Schadensowner quotiert: unmittelbares Überleben
+geht vor weiterem Zugriff. Neue Informationen bleiben Grenzen der Projektion.
+
+Fachentscheidung und Resolver behalten Root, Executor, aktuelle Action,
+Choice, Quelle und Version. Die lesende Quote-Erzeugung liegt getrennt von
+Trace-Mutationen; sie schafft keine zweite Ausführungsautorität. Die
+öffentlichen Ergebnisse nennen Tracequelle, bezahlten Selbsttrash oder
+Wartung und tatsächliche Folge in DE/EN/FR. Native Regressionen in
+`runtime/ventriloquist.native.test.ts` prüfen erhaltenen Restpfad, einen
+nützlichen Ersatzdecoder, Gebotsreserve und Überleben; die kontrollierte
+HQ-Invocation behauptet keine freie Wahl dieses Runstarts. Die allgemeinen
+Trace-/Replay-/DTO-Gegenfälle bleiben separat abgesichert.
 
 Im Regelfenster zum Beginn des Runner-Zugs kann neben Effekten des Rigs
 eine zuvor im Zugriff verzögerte Agenda-Wertung fällig sein. Die Engine

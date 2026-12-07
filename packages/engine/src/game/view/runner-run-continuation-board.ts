@@ -1,4 +1,8 @@
-import type { GameState, RunnerRunContinuationBoard } from "@netgrid/shared";
+import type {
+  GameState,
+  VisibleCard,
+  RunnerRunContinuationBoard,
+} from "@netgrid/shared";
 import {
   maxHandSize,
   runnerMemoryLimit,
@@ -71,5 +75,36 @@ export function visibleRunnerRunContinuationBoard(
         return { ...card, ...(quote ? { effectiveRunQuote: quote } : {}) };
       }),
     })),
+  };
+}
+
+/** Authoritative unresolved encounter packet after an additional in-flight
+ * subroutine. Reused by prevention and paid trace-source projections. */
+export function remainingEncounterIceQuote(
+  state: GameState,
+  card: VisibleCard,
+  additionalResolved?: number,
+): VisibleCard {
+  const run = state.run;
+  if (
+    !run ||
+    run.encounteredIceId !== card.instanceId ||
+    !card.effectiveRunQuote
+  )
+    return card;
+  const resolved = new Set([
+    ...run.resolvedSubroutineIndexes,
+    ...run.brokenSubroutineIndexes,
+    ...(run.ignoredSubroutineIndexes ?? []),
+    ...(additionalResolved === undefined ? [] : [additionalResolved]),
+  ]);
+  return {
+    ...card,
+    effectiveRunQuote: {
+      ...card.effectiveRunQuote,
+      subroutines: card.effectiveRunQuote.subroutines.filter(
+        (_, index) => !resolved.has(index),
+      ),
+    },
   };
 }

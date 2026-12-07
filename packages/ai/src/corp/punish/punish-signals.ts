@@ -597,7 +597,9 @@ function quotedPunishSignal(
   const fundingGap = actionable
     ? Math.max(
         0,
-        route.responsePaymentEnvelope.totalCorpCredits.maximum -
+        (route.creditFlow
+          ? route.creditFlow.requiredStartingCredits
+          : route.responsePaymentEnvelope.totalCorpCredits.maximum) -
           input.playerView.own.credits,
       )
     : 0;

@@ -212,6 +212,24 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Runfenster ersetzt diesen Nachweis nicht. Aktuelle Niederlagenabwehr und
   mögliche spätere Spendergefahr werden nach ihrem tatsächlichen Zeitpunkt bewertet.
 
+- Empfangsabhängige Erträge erhalten bereits vor Setup und Runstart dieselben
+  Engine-Fakten wie die tatsächliche Choice: Quellkosten, Erstempfangsstatus,
+  Tagvermeidung, vorgezogener Schaden und erst danach mögliche Auszahlung.
+  Nomineller Ertrag oder eine allgemeine Schadensrolle ersetzen diesen Pfad
+  nicht. Ein bereits verbrauchter Erst-Erfolg und zusätzliche Kopien bleiben
+  eigenständige Bedingungen; eine Zahlung pro eigenem Zug wird nicht pro Run
+  multipliziert. Neue Antworten bleiben ausdrücklich unbekannt.
+- Optionale Trace-Quellenkosten verwenden vollständige native Übergänge und
+  Checkpoints. Gemeinsam benötigte Quellen, verlorene Funktionen, verbleibende
+  Subroutinen und die Gebotsreserve gehören in denselben Runvergleich.
+  Unmittelbares Überleben hat Vorrang vor Zugriff. Unsichtbare Engine-Indizes
+  werden nicht im KI-Input vorausgesetzt; der Engine-Producer liefert das
+  noch offene Begegnungspaket.
+- Geordnete Geld-/Trace-Präfixe führen reale Bruttoausgaben und nötiges
+  Anfangsgeld getrennt. Spätere Einnahmen zahlen keine früheren Quellkosten.
+  Eine funktionierende optionale Trace-Choice ersetzt weder die vorherige
+  Routenbewertung noch den nativen Finanzierungs- und Schadensnachweis.
+
 ## Pflichtnachweis für KI-Fixes
 
 - Dieselben fachlichen Nachweise gelten bereits bei der Erstumsetzung einer

@@ -1,4 +1,5 @@
-import { basicTagActionCosts } from "@netgrid/engine";
+import { currentTagCreditExchangeQuote } from "../../actions/runner-tag-credit-exchange-quote";
+import { assessTagCreditExchange } from "./tag-credit-exchange-assessment";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { unresolvedChoiceFailure } from "../../runtime/plan-bound-choice-contract";
@@ -53,14 +54,21 @@ export function runnerTagCreditSelection(
       action,
       "The run owner requires the exact source, canonical exchange and current options.",
     );
-  const cleanup = basicTagActionCosts().removeTag;
-  const totalTags = own.tags + tags;
-  const threat = runnerDamageThreatAssessment(input);
-  // Current capacity and public base-rule costs only; no promise of future access outcomes.
-  const recoverable =
-    own.clicks >= totalTags * cleanup.clicks &&
-    own.credits + gain >= totalTags * cleanup.credits;
-  const worthwhile = gain > tags * cleanup.credits;
-  const critical = threat.flatlineRisk.level === "critical";
-  return [recoverable && worthwhile && !critical ? "take_tags" : "decline"];
+  const q = currentTagCreditExchangeQuote(action);
+  if (
+    !q ||
+    q.context !== "current_successful_run_exchange" ||
+    q.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+    q.choice?.choiceId !== choice.choiceId ||
+    q.stateVersion !== input.playerView.stateVersion
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "The run owner requires the current receipt and damage quote for this exact exchange.",
+    );
+  const outcome = assessTagCreditExchange(q, own.credits, own.clicks);
+  const critical =
+    runnerDamageThreatAssessment(input).flatlineRisk.level === "critical";
+  return [outcome && !critical ? "take_tags" : "decline"];
 }

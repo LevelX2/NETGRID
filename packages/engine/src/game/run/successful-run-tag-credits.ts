@@ -182,16 +182,7 @@ export function resumeSuccessfulRunTagCredits(
     throw Error("successful_run_tag_credit_receipt_missing_or_stale");
   delete state.pendingAddTagContinuation;
   const received = pending.receivedTags!;
-  const gain =
-    received === pending.tagAmount && !state.winner
-      ? credits(state, "runner", pending.creditAmount, {
-          kind: "card_effect",
-          sourceDefinitionId: pending.sourceDefinitionId,
-          sourceCardId: pending.sourceCardId,
-          gainOrdinal: 1,
-          reason: "successful_run_received_tags",
-        })
-      : undefined;
+  const gain = gainTagReceiptCredits(state, pending, received);
   resultPayload(
     action,
     pending,
@@ -206,4 +197,24 @@ export function resumeSuccessfulRunTagCredits(
     runnerCreditsAfter: state.runner.credits,
   };
   if (!state.winner) resume();
+}
+
+/** Shared receipt-dependent payout for execution and count-only planning. */
+export function gainTagReceiptCredits(
+  state: GameState,
+  offer: Pick<
+    Offer,
+    "tagAmount" | "creditAmount" | "sourceCardId" | "sourceDefinitionId"
+  >,
+  received: number,
+) {
+  return received === offer.tagAmount && !state.winner
+    ? credits(state, "runner", offer.creditAmount, {
+        kind: "card_effect",
+        sourceDefinitionId: offer.sourceDefinitionId,
+        sourceCardId: offer.sourceCardId,
+        gainOrdinal: 1,
+        reason: "successful_run_received_tags",
+      })
+    : undefined;
 }

@@ -28,6 +28,7 @@ export const corpDeck = {
     ...DEMO_DECKS.demo_corp_001.cards,
     { id: CARD, quantity: 3 },
     { id: 449, quantity: 1 },
+    { id: 727, quantity: 1 },
   ],
 };
 export function fixture(

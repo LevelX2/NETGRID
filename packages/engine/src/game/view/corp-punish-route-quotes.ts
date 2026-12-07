@@ -72,6 +72,8 @@ type CertifiedTraceTagResponse = {
   traceLimit: number;
   bid: number;
   corpResponseCredits: number;
+  /** Actual deterministic credit prefix before the first Trace response. */
+  sourceCreditGain: number;
   runnerResponseCredits: number;
   minimumTagAmount: number;
   maximumTagAmount: number;
@@ -440,6 +442,21 @@ export function quoteCorpPunishRoute(
       steps: certifiedSteps.map(({ quote }) => quote),
       totalClicks,
       totalActionCredits,
+      ...(traceTagResponse &&
+      head.effects.some((e) => e.kind === "gain_credits")
+        ? {
+            creditFlow: {
+              sourceStepId: head.quote.stepId,
+              creditGain: traceTagResponse.sourceCreditGain,
+              requiredStartingCredits: Math.max(
+                head.quote.credits,
+                totalActionCredits +
+                  corpResponseCredits -
+                  traceTagResponse.sourceCreditGain,
+              ),
+            },
+          }
+        : {}),
       ...(traceTagResponse
         ? {
             traceBid: {
@@ -718,9 +735,11 @@ function certifyExactTraceTagResponse(
   );
   if (traceSteps.length !== 1 || traceSteps[0] !== steps[0]) return undefined;
   const traceStep = traceSteps[0]!;
-  const traceEffect = traceStep.effects[0];
+  const traceEffect = traceStep.effects.find(
+    (effect) => effect.kind === "trace",
+  );
   if (
-    traceStep.effects.length !== 1 ||
+    !supportedEffects("trace_tag", traceStep.effects).ok ||
     traceEffect?.kind !== "trace" ||
     traceEffect.onSuccess.length !== 1
   ) {
@@ -768,6 +787,11 @@ function certifyExactTraceTagResponse(
     actionId: currentHeadAction.actionId,
     clientKnownStateVersion: simulationState.stateVersion,
   });
+  if (played.ok) {
+    const started = startOptionalTraceForQuote(played.state);
+    if (!started) return undefined;
+    played.state = started;
+  }
   if (
     !played.ok ||
     played.state.trace?.status !== "corp_bid" ||
@@ -804,6 +828,11 @@ function certifyExactTraceTagResponse(
       actionId: fundedHeadAction.actionId,
       clientKnownStateVersion: fundedSimulationState.stateVersion,
     });
+    if (fundedHead.ok) {
+      const started = startOptionalTraceForQuote(fundedHead.state);
+      if (!started) return undefined;
+      fundedHead.state = started;
+    }
     if (
       !fundedHead.ok ||
       fundedHead.state.trace?.status !== "corp_bid" ||
@@ -945,6 +974,10 @@ function certifyExactTraceTagResponse(
     traceLimit: traceEffect.traceLimit,
     bid,
     corpResponseCredits,
+    sourceCreditGain:
+      played.state.corp.credits -
+      simulationState.corp.credits +
+      traceStep.quote.credits,
     runnerResponseCredits,
     minimumTagAmount,
     maximumTagAmount,
@@ -954,6 +987,19 @@ function certifyExactTraceTagResponse(
       maximumResponseOutcomes.usedTagPreventionWindow,
     publicOutcomeStates: responseOutcomes,
   };
+}
+
+/** Resolve only the declared optional trace at the end of the actual paid prefix.
+ * Investment replacements and unmet effect conditions remain unknown. */
+function startOptionalTraceForQuote(state: GameState): GameState | undefined {
+  const choice = state.pendingChoice;
+  if (choice?.source !== "card_effect.optional_trace") return state;
+  if (
+    choice.side !== "corp" ||
+    !choice.options.some((o) => o.id === "trace" && o.value === "trace")
+  )
+    return undefined;
+  return applyExactChoice(state, "corp", "trace")?.state;
 }
 
 function exactCorpTracePaymentCredits(
@@ -1711,6 +1757,24 @@ function supportedEffects(
     return tagEffects.length === 1 && supportedAuxiliaryEffects
       ? { ok: true }
       : { ok: false, reason: "source_effects_unsupported" };
+  }
+  if (requestedKind === "trace_tag" && effects.length > 1) {
+    const trace = effects.at(-1);
+    if (
+      trace?.kind !== "trace" ||
+      effects
+        .slice(0, -1)
+        .some(
+          (e) =>
+            e.kind !== "gain_credits" ||
+            e.recipient !== "controller" ||
+            e.condition !== undefined ||
+            !Number.isSafeInteger(e.amount) ||
+            e.amount <= 0,
+        )
+    )
+      return { ok: false, reason: "source_effects_unsupported" };
+    return supportedEffects(requestedKind, [trace]);
   }
   if (effects.length !== 1) {
     return { ok: false, reason: "source_effects_unsupported" };
