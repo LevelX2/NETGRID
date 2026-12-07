@@ -1087,8 +1087,11 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Runde 651/733/1216/677/692 unter `272524ce8` nach Main übernommen;
   diese neue Korrekturrunde bleibt bis zur gesonderten Freigabe im eigenen Worktree.
   Die thematische Korrekturprüfung besteht mit 192 KI-, 90 Engine-, 69 UI-
-  und sechs CardSpec-Fällen. Der abschließende Main-Abgleich und die erneute
-  Prüfung der gemeinsamen Typoberflächen folgen vor der Übergabe.
+  und sechs CardSpec-Fällen. Der aktuelle Main-Stand ist in den Worktree
+  übernommen; die neuen Korrekturen bleiben außerhalb von Main. Engine-Typecheck,
+  Struktur, Erreichbarkeit, Kartenabstraktion, Paketgrenzen, Testentdeckung,
+  Hintreproduzierbarkeit und Hintmetadaten bestehen. Eigene temporäre
+  Auswahl-/Spezifikationsexporte sind nach Metadatenabgleich entfernt.
   Der letzte vollständige KI-Shardvergleich der vorigen Runde lief auf
   `1b1f4e644`: 170 unabhängig bestätigte Eingangsfehler und drei anschließend
   korrigierte Tagvorrats-Rückwirkungen. Er belegt keinen vollständig grünen
@@ -1100,8 +1103,13 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   im unveränderten Eingangsstand an fehlendem `withdrawalMaximum` bei
   410/523/538/556. Die neuen Referenzänderungen betreffen ausschließlich
   die Zweckbindung der Vorräte; diese unabhängige Lücke bleibt ausgewiesen.
-  Der KI-Typecheck meldet außerdem den unveränderten
-  Tuple-Cast der gespeicherten Testposition `pairing-432-terminal-steal`.
+  Der frühere Tuple-Cast ist durch die übernommene Main-Korrektur bereinigt.
+  Der abschließende KI-Typecheck meldet zwei Fehler in der unverändert aus Main
+  übernommenen `runner/hand-development/filtered-stack-search.native.test.ts`:
+  Zeile 108 übergibt eine möglicherweise fehlende Action-ID; Zeile 110 liest
+  das nicht deklarierte Feld `AiDecision.selectedTargets`. Die eigene
+  Kartenkorrektur enthält keine weiteren Typmeldungen. Dieser unabhängige
+  Main-Testfehler bleibt außerhalb der Stichprobe offen.
   Die separat bestätigten bestehenden Erwartungen der gespeicherten
   Mobile-Werkstatt-Fälle D118/119 bleiben außerhalb dieser Kartenkorrekturen
   offen: Der unveränderte Vergleichsstand wählt dort ebenfalls `rs.r2`.

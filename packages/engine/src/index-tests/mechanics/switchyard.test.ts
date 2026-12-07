@@ -206,7 +206,7 @@ it.each([
       f.state.cardInstances[f.iceId]!.zone = {
         side: "corp",
         zone: "serverIce",
-        serverId: f.targetId,
+        serverId: server(f.state, f.targetId).id,
       };
     }
     if (drift === "donor moved elsewhere") {
