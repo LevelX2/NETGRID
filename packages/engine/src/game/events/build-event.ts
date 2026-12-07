@@ -1,4 +1,5 @@
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { pendingCorpDrawPublicResultContext } from "../hidden-zone/corp-draw-public-result";
 import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
   runnerMaintenancePayment,
@@ -143,6 +144,7 @@ export function buildEventWithHost(
             );
     }
   }
+  Object.assign(actionContext, pendingCorpDrawPublicResultContext(state));
   let resolvedEffects: PublicResolvedGameEffect[] | undefined =
     legalAction.resolvedEffects?.map((effect, effectId) => ({
       ...effect,

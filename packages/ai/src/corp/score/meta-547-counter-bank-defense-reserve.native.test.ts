@@ -1,55 +1,159 @@
-import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it } from 'vitest';
-import { chooseAiAction } from '../../ai-runtime-public-entrypoints';
-import { buildAiDecisionInputDto } from '../../input-dto';
-import type { AiDecisionInputWithDeckCapabilities } from '../../runtime/ai-decision-input';
-import { restoreAiRuntimeCheckpoint, type AiRuntimeCheckpointV1 } from '../../evaluation/decision-checkpoints/runtime-checkpoint';
-import { resetResidentPlanPortfolioMemory } from '../../plans/resident-plan-portfolio-memory';
-import { corpVisibleBoardCompanion } from '../../evaluation/decision-checkpoints/corp-visible-board-companion.test-support';
-import { corpFundedCentralProtectionReserve } from '../defense/corp-server-protection-reserve';
-import { applyAction } from '@netgrid/engine';
-function fixture(game: number, decision: number) {
-  const saved = JSON.parse(readFileSync(new URL('../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-547-r1-g' + game + '-d' + decision + '.json', import.meta.url), 'utf8')) as {input: AiDecisionInputWithDeckCapabilities; runtime: AiRuntimeCheckpointV1; validation: Record<string,boolean>};
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
-  const input = {...saved.input, ...buildAiDecisionInputDto(saved.input)};
-  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, saved.runtime);
-  return input;
-}
+import { afterEach, describe, expect, it } from "vitest";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
+import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
+import {
+  scoreCheckpoint,
+  scoreCheckpointDecision,
+  applyScoreCheckpointDecision,
+  expectScoreCheckpointReplay,
+} from "./score-checkpoint.native.test-support";
+
 afterEach(resetResidentPlanPortfolioMemory);
-describe('counter-bank preparation preserves current Defense funding', () => {
-  it.each([
-    [265, "c2.c3gd.c3gd", 'advance_counter_bank'],
-    [275, "cc.c2id.new_remote.c2id", 'install_agenda_from_counter_bank'],
-  ])('preserves the actual funded bank/score head D%s', (decision, expectedAction, phase) => {
-    if (decision === 265) {
-      const { state, input } = corpVisibleBoardCompanion(fixture(1, decision));
+
+describe("counter-bank preparation preserves current Defense funding", () => {
+  it.each([265, 275])(
+    "preserves the actual funded bank/score head D%s",
+    (decisionNumber) => {
+      const { state, input } = scoreCheckpoint(
+        `cp-meta-547-r1-g1-d${decisionNumber}`,
+      );
+      const banks = input.playerView.servers
+        .flatMap((s) => s.root)
+        .filter(
+          (card) =>
+            card.counterBankPreparationQuote?.sourceCardId === card.instanceId,
+        );
+      expect(banks.length).toBeGreaterThan(0);
+      const counters = banks.map(
+        (card) => card.counterBankPreparationQuote!.advancementCounters,
+      );
+      if (decisionNumber === 265)
+        expect(counters.every((n) => n === 0)).toBe(true);
+      else expect(Math.max(...counters)).toBeGreaterThan(0);
       const reserve = corpFundedCentralProtectionReserve(input);
-      const result = chooseAiAction(input);
-      const action = input.legalActions.find(a => a.actionId === result.actionId)!;
-      expect(action.type).toBe('install_card');
-      expect(input.playerView.own.gripOrHq.find(c => c.instanceId === action.source)?.type).toBe('agenda');
-      expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe('corp.score_agenda');
-      const installed = applyAction(state, { matchId: state.matchId, side: 'corp', actionId: action.actionId,
-        clientKnownStateVersion: state.stateVersion });
-      if (!installed.ok) throw Error(installed.error.message);
-      expect(installed.state.corp.credits).toBeGreaterThanOrEqual(reserve);
-      expect(installed.state.corp.servers.flatMap(s => s.root)).toContain(action.source);
-      expect(result.fallbackUsed || result.timeoutUsed).toBe(false);
-      return;
-    }
-    const input=fixture(1, decision), result=chooseAiAction(input);
-    expect(result).toMatchObject({actionId:expectedAction,fallbackUsed:false,timeoutUsed:false,decisionDebug:{planFirstDecision:{selectedPlan:{phase},route:{stateVersion:input.playerView.stateVersion,actionId:expectedAction}}}});
+      const { decision, action, root } = scoreCheckpointDecision(input);
+      expect(action.type).toBe("install_card");
+      const agenda = input.playerView.own.gripOrHq.find(
+        (c) => c.instanceId === action.source,
+      )!;
+      expect(agenda.type).toBe("agenda");
+      expect(root.moduleId).toBe("corp.score_agenda");
+      const installed = applyScoreCheckpointDecision(state, decision);
+      expect(installed.corp.credits).toBe(
+        state.corp.credits - actionCreditCost(action),
+      );
+      expect(installed.corp.clicks).toBe(
+        state.corp.clicks - actionClickCost(action),
+      );
+      expect(installed.corp.credits).toBeGreaterThanOrEqual(reserve);
+      expect(installed.corp.servers.flatMap((s) => s.root)).toContain(
+        agenda.instanceId,
+      );
+      for (const bank of banks)
+        expect(
+          installed.cardInstances[bank.instanceId]!.advancementCounters,
+        ).toBe(state.cardInstances[bank.instanceId]!.advancementCounters);
+      expectScoreCheckpointReplay(state, installed);
+    },
+  );
+
+  it("keeps the exact immediate payout for the terminal central rez reserve", () => {
+    const { state, input } = scoreCheckpoint("cp-meta-547-r1-g5-d315");
+    const { decision, action, root, executor } = scoreCheckpointDecision(input);
+    const bank = input.playerView.servers
+      .flatMap((s) => s.root)
+      .find((c) => c.instanceId === action.source)!;
+    expect(bank.counterBankPreparationQuote).toBeDefined();
+    expect(root.moduleId).toBe("corp.defend_servers");
+    expect(executor.moduleId).toBe("corp.economy");
+    expect(executor.parentInstanceId).toBe(root.instanceId);
+    expect(action).toMatchObject({
+      type: "activated_card_ability",
+      payload: {
+        cardImplementationAdvancementCounterCost:
+          bank.counterBankPreparationQuote!.cashout.advancementCounterCost,
+        gainCreditsAmount: bank.counterBankPreparationQuote!.cashout.creditGain,
+      },
+    });
+    expect(actionClickCost(action)).toBe(0);
+    const after = applyScoreCheckpointDecision(state, decision);
+    expect(after.corp.credits).toBe(
+      state.corp.credits +
+        bank.counterBankPreparationQuote!.cashout.creditGain -
+        actionCreditCost(action),
+    );
+    expect(after.cardInstances[bank.instanceId]!.advancementCounters).toBe(
+      bank.advancementCounters! -
+        bank.counterBankPreparationQuote!.cashout.advancementCounterCost,
+    );
+    const next = buildAiDecisionInput(after, "corp", {
+      ownDeckSnapshot: input.ownDeckSnapshot!,
+      difficulty: input.difficulty,
+      profileId: input.profileId,
+    });
+    const newlyFunded = next.playerView.servers
+      .filter((s) => s.id === "hq" || s.id === "rd")
+      .flatMap((s) => s.ice)
+      .filter((ice) => {
+        const quote = ice.effectiveRezCostQuote;
+        return (
+          !ice.rezzed &&
+          quote?.complete &&
+          quote.finalCredits > state.corp.credits &&
+          quote.finalCredits <= after.corp.credits
+        );
+      });
+    expect(newlyFunded.length).toBeGreaterThan(0);
+    for (const ice of newlyFunded)
+      expect(ice.effectiveRezCostQuote?.expiresAtStateVersion).toBe(
+        after.stateVersion,
+      );
+    expectScoreCheckpointReplay(state, after);
   });
-  it('keeps the exact immediate payout for the terminal central rez reserve', () => {
-    const input = fixture(5, 315), result = chooseAiAction(input);
-    expect(result).toMatchObject({fallbackUsed:false, timeoutUsed:false, decisionDebug:{planFirstDecision:{rootPlanInstanceId:"penw02zfrkklof54c2nuye5att", route:{stateVersion:314, actionId:result.actionId, semanticActionType:'economy.gain_credit'}}}});
-    expect(input.legalActions.find(a=>a.actionId===result.actionId)).toMatchObject({type:'activated_card_ability',source:"c3ge",payload:{cardImplementationAdvancementCounterCost:1,gainCreditsAmount:1}});
-  });
-  it('does not immediately spend the funded fifth credit buying the same counter back', () => {
-    const input = fixture(5, 316), result = chooseAiAction(input);
-    expect(result).toMatchObject({fallbackUsed:false, timeoutUsed:false, decisionDebug:{planFirstDecision:{route:{stateVersion:315,actionId:result.actionId}}}});
-    expect(result.actionId).not.toBe("c2.c3ge.c3ge");
-    expect(input.legalActions.find(a=>a.actionId===result.actionId)).toMatchObject({type:'install_card', source:"c2id", payload:{serverId:'r1'}});
-    expect(result.decisionDebug?.planFirstDecision).toMatchObject({rootPlanInstanceId:"p1akxp87x0kfphcrnyh93oonfz",route:{semanticActionType:'install.card'}});
+
+  it("does not immediately spend the funded fifth credit buying the same counter back", () => {
+    const { state, input } = scoreCheckpoint("cp-meta-547-r1-g5-d316");
+    const bank = input.playerView.servers
+      .flatMap((s) => s.root)
+      .find(
+        (c) => c.counterBankPreparationQuote?.sourceCardId === c.instanceId,
+      )!;
+    expect(bank.counterBankPreparationQuote!.advancementCounters).toBe(0);
+    const fundedCentralIce = input.playerView.servers
+      .filter((s) => s.id === "hq" || s.id === "rd")
+      .flatMap((s) => s.ice)
+      .flatMap((ice) => {
+        const quote = ice.effectiveRezCostQuote;
+        return !ice.rezzed &&
+          quote?.complete &&
+          quote.finalCredits === input.playerView.own.credits
+          ? [{ ice, credits: quote.finalCredits }]
+          : [];
+      });
+    expect(fundedCentralIce.length).toBeGreaterThan(0);
+    const repurchases = input.legalActions.filter(
+      (a) => a.type === "advance_card" && a.source === bank.instanceId,
+    );
+    expect(repurchases.length).toBeGreaterThan(0);
+    for (const purchase of repurchases)
+      expect(
+        input.playerView.own.credits - actionCreditCost(purchase),
+      ).toBeLessThan(fundedCentralIce[0]!.credits);
+    const { decision, action, root } = scoreCheckpointDecision(input);
+    expect(repurchases.some((a) => a.actionId === action.actionId)).toBe(false);
+    expect(action.type).toBe("install_card");
+    expect(
+      input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)
+        ?.type,
+    ).toBe("agenda");
+    expect(root.moduleId).toBe("corp.score_agenda");
+    const after = applyScoreCheckpointDecision(state, decision);
+    expect(after.corp.credits).toBeGreaterThanOrEqual(
+      fundedCentralIce[0]!.credits,
+    );
+    expect(after.corp.servers.flatMap((s) => s.root)).toContain(action.source);
+    expectScoreCheckpointReplay(state, after);
   });
 });

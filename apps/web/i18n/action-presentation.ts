@@ -340,6 +340,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  choiceDrawAmount: "Draw {amount} {cards}",
+  choicePromptDrawAmount: "How many cards do you want to draw?",
   choiceReplaceRootPosition: " (replace root card {position})",
   choicePromptCorpArchivesRootRez:
     "Rez the newly installed card at normal cost?",
@@ -927,6 +929,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Du darfst ein weiteres Upgrade aus HQ auf demselben Fort zu normalen Kosten installieren. Ziehe danach 1 Karte.",
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
+  choiceDrawAmount: "{amount} {cards} ziehen",
+  choicePromptDrawAmount: "Wie viele Karten möchtest du ziehen?",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
   choicePromptCorpArchivesRootRez:
     "Die soeben installierte Karte zu normalen Kosten rezzen?",
@@ -1519,6 +1523,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Vous pouvez installer une autre extension du QG dans le même fort au coût normal. Puis piochez 1 carte.",
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
+  choiceDrawAmount: "Piocher {amount} {cards}",
+  choicePromptDrawAmount: "Combien de cartes voulez-vous piocher ?",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
   choicePromptCorpArchivesRootRez:
     "Activer la carte qui vient d'être installée à son coût normal ?",
