@@ -1,3 +1,7 @@
+import {
+  captureSuccessfulRunTagCredits,
+  openSuccessfulRunTagCredits,
+} from "./successful-run-tag-credits";
 import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 import { creditGainPublicPayload } from "../economy/credit-gain";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -199,8 +203,15 @@ export function enterAccessFromSuccessfulRun(
   )
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
+  captureSuccessfulRunTagCredits(host.state);
   recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
   captureSuccessfulRunTagTolls(host.state);
+  if (openSuccessfulRunTagCredits(host.state, legalAction))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   if (
     startCorpShuffleRunnerGripAfterSuccessfulRunChoice(host, run, legalAction)
   )

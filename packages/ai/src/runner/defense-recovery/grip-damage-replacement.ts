@@ -11,25 +11,35 @@ type ReplacementOption = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
 >["options"][number];
 
-function gripReplacementSource(
-  input: AiDecisionInput,
-  option: ReplacementOption,
-) {
+function replacementSource(input: AiDecisionInput, option: ReplacementOption) {
   const kind = option.metadata?.optionKind;
   const flatline = kind === "flatline_replacement_from_grip";
   const meat = kind === "play_identity_donor";
-  if (!flatline && !meat) return;
+  const installed = kind === "flatline_replacement_installed";
+  if (!flatline && !meat && !installed) return;
   if (meat && input.playerView.activeSide !== "corp") return;
-  const prefix = flatline
-    ? "flatline_tag_replacement_from_grip_"
-    : "grip_meat_damage_replacement_";
-  const card = input.playerView.own.gripOrHq.find(
-    (c) => c.known && option.id === `${prefix}${c.instanceId}`,
+  const prefix = installed
+    ? "installed_flatline_prevention_"
+    : flatline
+      ? "flatline_tag_replacement_from_grip_"
+      : "grip_meat_damage_replacement_";
+  const sources = installed
+    ? (input.playerView.own.rig ?? [])
+    : input.playerView.own.gripOrHq;
+  const card = sources.find(
+    (c) =>
+      c.known &&
+      (!installed || c.instanceId === option.metadata?.sourceCardInstanceId) &&
+      option.id === `${prefix}${c.instanceId}`,
   );
   const hint = card?.definitionId
     ? AI_HINTS_BY_CARD.get(card.definitionId)
     : undefined;
   if (!card?.definitionId || option.metadata?.amount !== 1) return;
+  // The Engine offers this semantic option only against an actual flatline.
+  // Survival takes precedence over its permanent hand/action penalties.
+  if (installed)
+    return { card, replacementKind: "installed_flatline_prevention" as const };
   const supported = flatline
     ? hint?.effects?.some(
         (e) =>
@@ -56,7 +66,7 @@ function gripReplacementSource(
   };
 }
 
-export function isRunnerGripDamageReplacementWindow(
+export function isRunnerDamageReplacementWindow(
   input: AiDecisionInput,
 ): boolean {
   const choice = input.playerView.pendingChoice;
@@ -65,30 +75,38 @@ export function isRunnerGripDamageReplacementWindow(
     choice.options.some(
       (option) =>
         option.selectable !== false &&
-        ["flatline_replacement_from_grip", "play_identity_donor"].includes(
-          String(option.metadata?.optionKind),
-        ),
+        [
+          "flatline_replacement_from_grip",
+          "flatline_replacement_installed",
+          "play_identity_donor",
+        ].includes(String(option.metadata?.optionKind)),
     )
   );
 }
 
-export function runnerGripDamageReplacementBinding(
+const replacementPriority = {
+  flatline_to_tag: 0,
+  prevent_meat_add_bad_publicity: 1,
+  installed_flatline_prevention: 2,
+} as const;
+
+export function runnerDamageReplacementBinding(
   input: AiDecisionInput,
-): RunnerDefenseSignals["gripDamageReplacementBinding"] {
+): RunnerDefenseSignals["damageReplacementBinding"] {
   const choice = input.playerView.pendingChoice;
-  if (!choice || !isRunnerGripDamageReplacementWindow(input)) return;
+  if (!choice || !isRunnerDamageReplacementWindow(input)) return;
   const action = input.legalActions.find((a) => a.type === "resolve_choice");
   if (!action) return;
   const eligible = choice.options
     .filter((option) => option.selectable !== false)
     .flatMap((option) => {
-      const source = gripReplacementSource(input, option);
+      const source = replacementSource(input, option);
       return source ? [{ option, ...source }] : [];
     })
     .sort(
       (a, b) =>
-        Number(a.replacementKind !== "flatline_to_tag") -
-          Number(b.replacementKind !== "flatline_to_tag") ||
+        replacementPriority[a.replacementKind] -
+          replacementPriority[b.replacementKind] ||
         a.card.instanceId.localeCompare(b.card.instanceId),
     );
   const selected = eligible[0];
@@ -103,7 +121,7 @@ export function runnerGripDamageReplacementBinding(
     throw unresolvedChoiceFailure(
       input,
       action,
-      "Bind grip damage replacement to the current Engine window, exact own source and offered option before payload resolution.",
+      "Bind damage replacement to the current Engine window, exact own source and offered option before payload resolution.",
     );
   }
   return {
@@ -118,7 +136,7 @@ export function runnerGripDamageReplacementBinding(
   };
 }
 
-export function selectedRunnerGripDamageReplacement(
+export function selectedRunnerDamageReplacement(
   input: AiDecisionInput,
   action: LegalAction,
   portfolio: ResidentPlanPortfolio | undefined,
@@ -129,9 +147,13 @@ export function selectedRunnerGripDamageReplacement(
       i.moduleId === "runner.defense_and_recovery",
   );
   const state = executor?.moduleState as DefenseState | undefined;
-  const binding = state?.signals.gripDamageReplacementBinding;
+  const binding = state?.signals.damageReplacementBinding;
   const choice = input.playerView.pendingChoice;
-  const source = input.playerView.own.gripOrHq.find(
+  const sources =
+    binding?.replacementKind === "installed_flatline_prevention"
+      ? (input.playerView.own.rig ?? [])
+      : input.playerView.own.gripOrHq;
+  const source = sources.find(
     (c) =>
       c.known &&
       c.instanceId === binding?.sourceCardInstanceId &&
@@ -140,12 +162,10 @@ export function selectedRunnerGripDamageReplacement(
   const option = choice?.options.find(
     (o) => o.id === binding?.selectedOptionId && o.selectable !== false,
   );
-  const currentSource = option
-    ? gripReplacementSource(input, option)
-    : undefined;
+  const currentSource = option ? replacementSource(input, option) : undefined;
   if (
     portfolio?.stateVersion !== input.playerView.stateVersion ||
-    state?.phase !== "replace_damage_from_grip" ||
+    state?.phase !== "replace_damage" ||
     !binding ||
     input.side !== "runner" ||
     choice?.side !== "runner" ||
@@ -167,7 +187,7 @@ export function selectedRunnerGripDamageReplacement(
     throw unresolvedChoiceFailure(
       input,
       action,
-      "Complete grip damage replacement only from the exact current defense plan, source, state and selected option.",
+      "Complete damage replacement only from the exact current defense plan, source, state and selected option.",
     );
   }
   return [binding.selectedOptionId];

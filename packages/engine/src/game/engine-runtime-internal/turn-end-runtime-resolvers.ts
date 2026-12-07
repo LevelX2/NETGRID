@@ -33,6 +33,7 @@ type TurnEndRuntimeResolvers = Pick<
   | "resolveDelayedEndTurnDamageEffects"
   | "endTurn"
   | "resumeEndTurnAfterTagPrevention"
+  | "resumeRunnerEndTurnAfterDamage"
   | "resolveTemporaryProgramInstallReturns"
   | "resolveCorpObligationEndOfTurn"
   | "startDiscardPhase"
@@ -120,16 +121,25 @@ export function createTurnEndRuntimeResolvers(
       throw new Error(
         "Verhinderbarer verzögerter Schaden ist nicht implementiert.",
       );
-    const damageSummaries = dueEffects.map((effect, index) => ({
-      effect,
-      summary: doDamage(state, {
+    const damageSummaries: Array<{
+      effect: (typeof dueEffects)[number];
+      summary: ReturnType<typeof doDamage>;
+    }> = [];
+    for (const [index, effect] of dueEffects.entries()) {
+      const summary = doDamage(state, {
         damageId: `runner.end.delayed_damage.${state.stateVersion}.${index}.${effect.sourceCardInstanceId}`,
         damageType: effect.damageType,
         amount: effect.amount,
         source: `runner_end:${effect.sourceDefinitionId}:${effect.sourceCardInstanceId}`,
-        randomSource: ["c", effect.sourceDefinitionId, effect.sourceCardInstanceId],
-      }),
-    }));
+        randomSource: [
+          "c",
+          effect.sourceDefinitionId,
+          effect.sourceCardInstanceId,
+        ],
+      });
+      damageSummaries.push({ effect, summary });
+      if (state.winner || state.pendingFirstDamageRewards) break;
+    }
     const totalDamage = damageSummaries.reduce(
       (sum, entry) => sum + entry.summary.amount,
       0,
@@ -148,10 +158,10 @@ export function createTurnEndRuntimeResolvers(
       damageAmount: totalDamage,
       cardsTrashed: totalCardsTrashed,
       flatline: damageSummaries.some((entry) => entry.summary.flatline),
-      sourceDefinitionId: dueEffects[0]!.sourceDefinitionId,
-      sourceCount: dueEffects.length,
-      sourceCardInstanceIds: dueEffects
-        .map((effect) => effect.sourceCardInstanceId)
+      sourceDefinitionId: damageSummaries[0]!.effect.sourceDefinitionId,
+      sourceCount: damageSummaries.length,
+      sourceCardInstanceIds: damageSummaries
+        .map(({ effect }) => effect.sourceCardInstanceId)
         .sort()
         .join(","),
       delayedDamageResolutionCount: damageSummaries.length,
@@ -179,7 +189,7 @@ export function createTurnEndRuntimeResolvers(
       })),
     ];
     flags.delayedEndTurnEffects = (flags.delayedEndTurnEffects ?? []).filter(
-      (effect) => effect.kind !== "damage",
+      (effect) => !damageSummaries.some((entry) => entry.effect === effect),
     );
   }
 
@@ -233,15 +243,27 @@ export function createTurnEndRuntimeResolvers(
       // and starts automatic end-of-turn processing.
       if (resolvedOptionalSource) return;
       resolveFieldReporterEndOfRunnerTurn(state, legalAction);
-      resolveDelayedEndTurnDamageEffects(state, legalAction);
-      resolveDelayedCorpInstalledTrashAtEndOfRunnerTurn(state, legalAction);
-      if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
-      resolveTemporaryProgramInstallReturns(state, legalAction);
-      finishEndTurnAfterTagPrevention(state, side, legalAction);
+      resumeRunnerEndTurnAfterDamage(state, legalAction);
       return;
     }
     if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
     finishEndTurnAfterTagPrevention(state, side, legalAction);
+  }
+
+  function resumeRunnerEndTurnAfterDamage(
+    state: GameState,
+    legalAction: LegalAction,
+  ): void {
+    resolveDelayedEndTurnDamageEffects(state, legalAction);
+    if (state.winner) return;
+    if (state.pendingFirstDamageRewards) {
+      state.pendingFirstDamageRewards.resumeTurn = "runner_end";
+      return;
+    }
+    resolveDelayedCorpInstalledTrashAtEndOfRunnerTurn(state, legalAction);
+    if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
+    resolveTemporaryProgramInstallReturns(state, legalAction);
+    finishEndTurnAfterTagPrevention(state, "runner", legalAction);
   }
 
   function finishEndTurnAfterTagPrevention(
@@ -600,6 +622,7 @@ export function createTurnEndRuntimeResolvers(
     resolveDelayedEndTurnDamageEffects,
     endTurn,
     resumeEndTurnAfterTagPrevention,
+    resumeRunnerEndTurnAfterDamage,
     resolveTemporaryProgramInstallReturns,
     resolveCorpObligationEndOfTurn,
     startDiscardPhase,

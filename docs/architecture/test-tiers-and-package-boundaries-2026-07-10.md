@@ -29,6 +29,25 @@ festen Parallelprozesse oder mehr als ein Worker je Shard werden erst nach
 einer dokumentierten Laufzeit-, RAM- und Stabilitätsmessung zum neuen Standard.
 
 Tests mit Timeout oder abgebrochene Prozesse gelten nicht als bestanden.
+`check:test-discovery` vergleicht physische Pakettestdateien mit der
+Dateiliste von `vitest list --filesOnly --json`. Eine statische Erkennung
+einzelner Testfälle ist dafür ungeeignet: Reguläre Testmodule können ihre
+nativen Fälle aus gemeinsamen Modulen importieren. Die Regression prüft
+Dateierkennung und tatsächliche Ausführung eines solchen Importtests;
+Produktionskopien unter `data/local/` bleiben ausgeschlossen.
+
+Chroniktests berücksichtigen die tatsächliche Creditdarstellung: Münzsymbole
+tragen Betrag und Einheit als zugänglichen Namen. Für semantische
+Textassertions zuerst `apps/web/test-utils/credit-markup.ts` mit
+`accessibleCreditMarkup` verwenden, bevor HTML-Tags entfernt werden. Das
+bloße Entfernen der Tags verliert die Einheit des Symbols. Zusätzliche
+Assertions prüfen den Betrag in `data-credit-amount`, den lokalisierten
+`aria-label` und den tatsächlichen Zahlungs- oder Ertragszeitpunkt. Fehlende
+Auszahlungen vor dem Ergebnis, bei Verzicht oder bei Flatline bleiben
+eigenständige Gegenfälle. Öffentliche Quelle und tatsächlich gezahlte Kosten
+müssen auch beim Öffnen eines anschließenden Schaden-/Verhinderungsfensters
+aus dem öffentlichen Engine-Ereignis in der sichtbaren Chronik ankommen.
+
 Der paketweite KI-Typecheck einschließlich der Testfixtures benötigt seit
 dem Gesamtlauf vom 31.10.2026 ein Node-Heaplimit von 12 GiB. Der unveränderte
 Prüfumfang umfasst rund 7,63 Millionen JSON-Zeilen; die Messung mit
@@ -243,6 +262,13 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   einer temporären Installation. Handreserve-Gegenfälle vergleichen bei Bedarf
   identisches Guthaben, Rig und Restaktionen; eine vorherige Installation
   darf Hand- und Aktionsmangel nicht als dieselbe Ursache erscheinen lassen.
+  Die Zulassung einer vorbereiteten Alternative und ihr Sieg in der globalen
+  Auswahl sind getrennte Nachweise. Ein bereits gedeckter günstigerer Run
+  darf die Auswahl gewinnen. Ein Zielfilter für den Ausführungsnachweis darf
+  die vorher mit vollen Angeboten belegte Hand- und Ressourcenzulassung
+  nicht erst herstellen. Endzugprojektionen werden bis zu ihrem benannten
+  Horizont einschließlich verbleibender Basisaktionen verglichen; ihr
+  Endbetrag ist kein unmittelbarer Kartenertrag.
   Eine Bank-/Vollpfad-Finanzierungszusage wird zusätzlich bis zum tatsächlichen
   Zugriff ausgeführt. Eine passende Auszahlung und ein legaler Runstart
   belegen noch keine ausreichend sparsame Encounter-Ausführung. Tragbarer

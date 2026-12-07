@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 ## Einstieg
 
@@ -65,13 +65,17 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **107 reguläre Karten**, einschließlich
-Glühdraht / Hot Wire 1218 (MW-C59).
+Wartungsfenster umfasst jetzt **116 reguläre Karten**. Die sechzehn
+Ergänzungen MW-C52 bis MW-C59 und MW-R50 bis MW-R57 sind mit nativer Engine,
+KI-Anbindung, lokalisierter Chronik, eigenen Illustrationen und vollständigen
+DE-/EN-Kartenbildern umgesetzt. Alle sechzehn Produktionen sind im Studio
+abgeschlossen; die regulären Produktionsprüfungen und die genaue Bindung
+aller 32 Kartenbilder an Entwurf, CardSpec und Spielmanifest sind bestätigt.
 Die ausgewählten 20 Umbenennungen sind in DE/EN umgesetzt; Flechtwerk / Lattice
 behält seinen Namen. 45 Karten erhalten zusätzliche eigene DE-/EN-Stimmungstexte
 bei unveränderter Regelschrift und unveränderten Regelzeilen; zusammen mit den
 sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der aktuelle Bildsatz
-umfasst 214 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
+umfasst 232 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
 führt die bevorzugte Mischung und die Herleitung weiterer Namen aus Funktion
 und Spielwelt.
@@ -1251,11 +1255,26 @@ einen Run. Die fachliche Voraussetzung dieser Installationserwartung ist
 noch abzugleichen. Daraus wird weder ein bestätigter Produktfehler noch eine
 neue globale Prioritätsregel abgeleitet.
 
-Die breiten Gates sind nicht vollständig neu vermessen. Die zuletzt
-dokumentierte Engine-Baseline umfasst 77 vorbestehende Testfehler.
-Die Gegenprüfung aller im
-aktuellen KI-Integrationslauf fehlgeschlagenen Dateien gegen den unveränderten
-Eingangsstand bestätigt 1.108 vorbestehende Fehler in 258 KI-Testdateien;
+Die breiten Gates sind nicht vollständig grün. Die Gegenprobe der 28 im
+Kartenabschluss fehlgeschlagenen Engine-Dateien gegen `main` (`830f5f700`)
+bestätigt 84 vorbestehende Fehler. Zwei zusätzliche Testbindungen an
+Schadens-ID und explizite Link-Zahlung sind korrigiert; ihre 62 Fälle bestehen.
+Die Gegenprobe der übrigen roten Web-Dateien bestätigt keine zusätzlichen
+Fehler durch die Kartenintegration. Alle 57 Menü-/Chronikfälle der sechzehn
+Karten und 149 Kartenfälle bestehen. Die getrennten Karten-/Katalogbefunde
+zu Stimmungstext, Set-Auswahl und Regeltext bestehen ebenfalls auf `main`.
+Das Paketgrenzengate meldet den bereits auf `main` vorhandenen direkten
+Engine-Import von `visibleBreakerEncounterQuote` in
+`apps/web/features/cards/card-view-model.ts`; dessen Schichtzuordnung bleibt
+offen. Diese Befunde sind keine Freigabe eines vollständig grünen Gesamtgates.
+Der vor den letzten Korrekturen gestartete breite KI-Diagnoselauf meldete
+1.183 Fehler in 352 Dateien. Die Gegenprobe der 15 fachlich angrenzenden roten
+Dateien bestätigt dieselben 46 Fehler bereits auf `main` (`830f5f700`).
+Die abschließenden 134 gezielten KI-Fälle einschließlich der registrierten
+Studiokarten, Verhinderung und Fortsetzungen bestehen; ebenso die vollständige
+Typprüfung und der Web-Build. Der breite Lauf ist damit kein grünes Gesamtgate.
+Eine frühere Gegenprüfung gegen den unveränderten Eingangsstand bestätigte
+1.108 vorbestehende Fehler in 258 KI-Testdateien;
 dies ist eine Gegenprobe der roten Dateien, keine neue vollständige
 Eingangs-Baseline. Häufige Ursachen sind
 unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sowie
@@ -1300,6 +1319,23 @@ Restaktionen. Vier native Varianten mit je zwei Durchläufen prüfen
 Wiederaufnahme, Quellenbindung und Replay; die Heap-Folge führt bis zum
 Zugriff und Runende. Die 19 Fälle der beiden Dateien bestehen. Produktives
 KI-Verhalten wurde dafür nicht geändert; weitere Testdateien liefen nicht.
+Die Meta590-Handreservegruppe bereinigt vier bestätigte Fehler in zwei
+Dateien. Das Finanzierungsmodell deklariert seine aktuellen Zugrecords;
+ein neutraler Broker-Draw trennt den Handgewinn vom zufälligen Ziehen einer
+neuen Breakerantwort. Suchkopf, echte Suchauswahl und die getrennte
+Draw-/Einkommensreserve werden nativ geprüft. Die Endzugquote wird samt
+verbleibendem Basiseinkommen ausgeführt, statt ihren Endbetrag als sofortige
+Kartenauszahlung zu behandeln. Die beiden Untertypfälle verwenden aktuelle
+kleine Engine-Aufbauten mit echter Zugriffsperspektive. Volle Angebote
+belegen die fehlende Handreserve auch nach einer tatsächlich bezahlten
+Konfiguration; eine neutrale Ziehaktion stellt die Zulassung her. Die globale
+Wahl des bereits gedeckten Runs bleibt von der zugelassenen bezahlten
+Alternative getrennt. Nur deren native Ausführung wird nach vollständiger
+Zulassung auf ihren Parent fokussiert; nach Zahlung gelten wieder alle
+Engine-Angebote. Beide Richtungen laufen mit aktuellem Checkpoint und
+Replay bis zum tatsächlichen Runstart. Drei alte Eingabe-/Runtime-Snapshots
+sind ersetzt. Die acht Fälle bestehen; produktives KI-Verhalten wurde
+dafür nicht geändert.
 Der isolierte Runner-Umsetzungsstand besteht die Typprüfungen von Shared,
 Engine, KI und Web sowie 68 fokussierte Engine-/KI- und 71 UI-/Chroniktests.
 Im aktuellen Hauptcheckout bestehen die 68 Kartenregressionen ebenfalls.

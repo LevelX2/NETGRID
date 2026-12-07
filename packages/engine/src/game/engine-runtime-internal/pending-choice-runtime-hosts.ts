@@ -1,4 +1,8 @@
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
+import {
+  resolveSuccessfulRunTagCredits,
+  resumeSuccessfulRunTagCredits,
+} from "../run/successful-run-tag-credits";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
@@ -8,6 +12,7 @@ import {
   resumeSuccessfulRunTagToll,
 } from "../run/successful-run-tag-toll";
 import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
+import { resolveFirstDamageDrawChoice } from "../damage/first-damage-rewards";
 import {
   finishCorpHandArchiveDraw,
   resolveCorpHandArchiveChoice,
@@ -56,6 +61,7 @@ import {
   resumeActivatedCardImplementationAfterPaidCostCleanup,
   resumeCardImplementationLifecycleAfterCreditGain,
   resumeOnPlayCardImplementationAfterDraw,
+  resumeOnPlayCardImplementationAfterDamage,
   resumeOnPlayCardImplementationAfterCreditGain,
   resumeOnPlayCardImplementationAfterTagPrevention,
 } from "../../ability-engine/card-implementation-runtime";
@@ -84,6 +90,7 @@ import {
   applyCorpStartOfTurnEffects,
   openCorpStartTurnRestrictedActionOffers,
   resumeEndTurnAfterTagPrevention,
+  resumeRunnerEndTurnAfterDamage,
   resumeRunnerDrawSequenceAfterTagPrevention,
   resumeStartOfTurnAfterTagPrevention,
   resolveFortCapacityCleanupChoice,
@@ -601,6 +608,14 @@ export function createPendingChoiceRuntimeHosts(
           corpHandArchiveResumeHost(state, legalAction).beforeAccess,
         );
         return;
+      case "successful_run_tag_credit":
+        resumeSuccessfulRunTagCredits(state, legalAction, () => {
+          enterAccessFromSuccessfulRun(
+            deps.runAccessTransitionHost(state),
+            legalAction,
+          );
+        });
+        return;
       case "successful_run_access_replacement":
         resumeSuccessfulRunAccessReplacementAfterTagPrevention(
           deps.runAccessTransitionHost(state),
@@ -890,6 +905,11 @@ export function createPendingChoiceRuntimeHosts(
         resolveStrategicPlanningGroupDrawChoice,
         resolveCrashEverettDrawChoice: deps.resolveCrashEverettDrawChoice,
         resolveRunnerDrawSequenceChoice: deps.resolveRunnerDrawSequenceChoice,
+        resolveFirstDamageDrawChoice: (state, action, playerAction) =>
+          resolveFirstDamageDrawChoice(state, action, playerAction, {
+            drawRunnerCards: deps.drawRunnerCards,
+            applyRunnerDrawSummaryPayload: deps.applyRunnerDrawSummaryPayload,
+          }),
         resolveNormalMaintenanceDrawChoice: (state, action, playerAction) =>
           resolveNormalMaintenanceDrawChoice(state, action, playerAction, {
             drawRunnerCards: deps.drawRunnerCards,
@@ -1222,6 +1242,18 @@ export function createPendingChoiceRuntimeHosts(
             playerAction,
           );
         },
+        resolveSuccessfulRunTagCredits: (state, legalAction, playerAction) =>
+          resolveSuccessfulRunTagCredits(
+            state,
+            legalAction,
+            playerAction,
+            () => {
+              enterAccessFromSuccessfulRun(
+                deps.runAccessTransitionHost(state),
+                legalAction,
+              );
+            },
+          ),
         resolveSuccessfulRunCreditReplacementChoice: (
           state,
           legalAction,
@@ -1261,6 +1293,12 @@ export function createPendingChoiceRuntimeHosts(
             action,
             deps.selectedChoiceIds(playerAction.selectedChoices),
           ),
+        resumeOnPlayAfterDamage: (state, legalAction) =>
+          resumeOnPlayCardImplementationAfterDamage(
+            deps.cardImplementationRuntimeDeps,
+            state,
+            legalAction,
+          ),
         resumePreventableTrashCostContinuation,
         resolveCardImplementationAccessPaymentChoice,
         resolveCardImplementationAdvancementDistributionChoice:
@@ -1269,6 +1307,7 @@ export function createPendingChoiceRuntimeHosts(
           deps.resolveCardImplementationMoveAdvancementChoice,
       },
       turn: {
+        resumeRunnerEndTurnAfterDamage,
         resolveCorpStartOfTurnOrderChoice:
           deps.resolveCorpStartOfTurnOrderChoice,
         resolveCorpStartOfTurnRezChoice: deps.resolveCorpStartOfTurnRezChoice,

@@ -9,6 +9,7 @@ export type {
   CardImplementationRuntimeDependencies,
   RuntimeEffectCollector,
 } from "./card-implementation-runtime-dependency-types";
+export { resumeOnPlayCardImplementationAfterDamage } from "./onplay-damage-continuation";
 export type { ImmediateLifecycle } from "./card-implementation-runtime-lifecycle-immediate";
 export { canPlayPrintedCostOnPlayImplementation } from "./card-implementation-runtime-legality";
 export {

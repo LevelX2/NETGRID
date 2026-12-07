@@ -3929,6 +3929,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       );
       state = applyChoice(state, "corp", "bid_0");
       state = applyChoice(state, "runner", "bid_3");
+      expect(state.pendingChoice?.source).toBe(
+        `trace_runner_bid_payment:${state.trace!.traceId}:${deckId}`,
+      );
+      state = applyChoice(state, "runner", "bid_3");
       expect(cardCounterAmount(state, deckId, "bit")).toBe(0);
       expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
         traceLinkCreditsSpent: 3,

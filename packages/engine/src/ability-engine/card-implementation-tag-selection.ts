@@ -19,7 +19,6 @@ export function onPlayTagRemovalSelections(
   if (
     optional.length !== 1 ||
     effects!.filter((entry) => entry.kind === "remove_tags").length !== 1 ||
-    effects![0] !== effect ||
     effect.kind !== "remove_tags" ||
     effect.recipient !== "runner" ||
     typeof effect.amount !== "number" ||
@@ -37,6 +36,8 @@ export function onPlayTagRemovalSelections(
         owner: "onPlayTagRemovalSelections",
       },
     );
+  // A later optional effect is decided only after all preceding effects finish.
+  if (effects![0] !== effect) return [{ selected: false }];
   const maximum = Math.min(state.runner.tags, effect.amount);
   return Array.from({ length: maximum + 1 }, (_, index) => ({
     selected: true,

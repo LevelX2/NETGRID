@@ -51,7 +51,7 @@ export function bindRunnerCentralSelfTagProtection(params: {
     defense.reactionReserveNeed ||
     defense.persistentHazardCounterRemovalAvailable ||
     defense.persistentHazardCounterFundingNeed ||
-    defense.gripDamageReplacementBinding ||
+    defense.damageReplacementBinding ||
     defense.discardChoiceBinding ||
     defense.nextCorpTurnCapacityInstallActionIds?.length ||
     (defense.defenseSupportInstallActionIds?.length ?? 0) > 0
@@ -214,7 +214,10 @@ export function bindRunnerCentralSelfTagProtection(params: {
   if (!need) return { centralPressure, defense };
   return {
     centralPressure: centralPressure.map((parent) =>
-      planInstanceIdForProposal({ moduleId: "runner.pressure_central", dedupeKey: parent.pressureId }) === need.parentPlanInstanceId
+      planInstanceIdForProposal({
+        moduleId: "runner.pressure_central",
+        dedupeKey: parent.pressureId,
+      }) === need.parentPlanInstanceId
         ? {
             ...parent,
             reachable: false,

@@ -1,5 +1,15 @@
 import type { RunnerFundingRouteAssessment } from "../../plans/runner-funding-contracts";
 
+export type OnPlayTagRemovalBinding = {
+  actionId: string;
+  choiceId: string;
+  stateVersion: number;
+  sourceCardInstanceId: string;
+  sourceDefinitionId: number;
+  selectedOptionId: string;
+  optionIds: string[];
+};
+
 export type RunnerSelfTagPreventionNeed = {
   needId: string;
   parentPlanInstanceId: string;
@@ -23,7 +33,23 @@ export type RunnerProgramTrashBackupBinding = {
   selectedOptionIds: string[];
 };
 
+/** Exact Engine option shared by the Run and Defense prevention owners. */
+export type RunnerPreventionChoiceBinding = {
+  actionId: string;
+  choiceId: string;
+  stateVersion: number;
+  optionId: string;
+  sourceId?: string;
+  sourceIndex?: number;
+  creditCost: number;
+  poolCreditCost: number;
+  entersMaintenance: boolean;
+  drawAmount: number;
+};
+
 export type RunnerDefenseSignals = {
+  maintenancePreventionChoice?: RunnerPreventionChoiceBinding;
+  onPlayTagRemovalBinding?: OnPlayTagRemovalBinding;
   programTrashBackupBinding?: RunnerProgramTrashBackupBinding;
   selfTagPreventionNeed?: RunnerSelfTagPreventionNeed;
   activeTags: number;
@@ -58,13 +84,16 @@ export type RunnerDefenseSignals = {
   forgoExhaustedStandardCapacity?: boolean;
   forgoTerminalDeckPressureCapacity?: boolean;
   discardChoiceBinding?: RunnerDiscardChoiceBinding;
-  gripDamageReplacementBinding?: {
+  damageReplacementBinding?: {
     actionId: string;
     choiceId: string;
     stateVersion: number;
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
-    replacementKind: "flatline_to_tag" | "prevent_meat_add_bad_publicity";
+    replacementKind:
+      | "flatline_to_tag"
+      | "prevent_meat_add_bad_publicity"
+      | "installed_flatline_prevention";
     selectedOptionId: string;
     optionIds: string[];
   };
@@ -120,6 +149,7 @@ export type DefenseState = {
   kind: "defense";
   phase:
     | "clear_tags"
+    | "choose_tag_removal"
     | "fund_tag_clear"
     | "clear_persistent_hazard_counter"
     | "fund_persistent_hazard_counter"
@@ -128,7 +158,7 @@ export type DefenseState = {
     | "build_hand_buffer"
     | "build_reaction_reserve"
     | "discard_window"
-    | "replace_damage_from_grip"
+    | "replace_damage"
     | "back_up_trashed_programs"
     | "forgo_unsafe_run"
     | "forgo_exhausted_options"

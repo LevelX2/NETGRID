@@ -32,7 +32,7 @@ import {
 import { runnerRemoteRunDispositions } from "../runner/remote-contest/remote-contest-dispositions";
 import { runnerCentralRunDispositions } from "../runner/central-pressure/central-pressure-dispositions";
 import { bindRunnerCentralSelfTagProtection } from "../runner/central-pressure/self-tag-protection-preparation";
-import { isRunnerGripDamageReplacementWindow } from "../runner/defense-recovery/grip-damage-replacement";
+import { isRunnerDamageReplacementWindow } from "../runner/defense-recovery/grip-damage-replacement";
 import { isRunnerProgramTrashBackupWindow } from "../runner/defense-recovery/program-trash-backup";
 import { corpOptionalStartDrawSignal } from "../corp/hand-management/hand-start-draw";
 import {
@@ -413,6 +413,7 @@ import {
   resolvePlanBoundRunnerRunStartOrderChoice,
 } from "../runner/run-window/run-window-start-continuation";
 import {
+  boundRulesRunnerTraceStartChoices,
   resolvePlanBoundRunnerTraceBaseLinkChoice,
   resolvePlanBoundRunnerTraceStartFailureChoice,
   resolvePlanBoundRunnerTraceSuccessCancelChoice,
@@ -1433,7 +1434,8 @@ function runnerTransientPlanSignals(
     defense.handSize < defense.minimumHandBuffer ||
     defense.forgoUnsafeRunCapacity ||
     defense.discardChoiceBinding !== undefined ||
-    defense.gripDamageReplacementBinding !== undefined ||
+    defense.damageReplacementBinding !== undefined ||
+    defense.maintenancePreventionChoice !== undefined ||
     defense.programTrashBackupBinding !== undefined ||
     defense.reactionReserveNeed !== undefined ||
     defense.persistentHazardCounterRemovalAvailable ||
@@ -2665,11 +2667,17 @@ export function runnerActionDispositions(
     ...(domain.defense.discardChoiceBinding
       ? [domain.defense.discardChoiceBinding.actionId]
       : []),
+    ...(domain.defense.onPlayTagRemovalBinding
+      ? [domain.defense.onPlayTagRemovalBinding.actionId]
+      : []),
     ...(domain.defense.programTrashBackupBinding
       ? [domain.defense.programTrashBackupBinding.actionId]
       : []),
-    ...(domain.defense.gripDamageReplacementBinding
-      ? [domain.defense.gripDamageReplacementBinding.actionId]
+    ...(domain.defense.damageReplacementBinding
+      ? [domain.defense.damageReplacementBinding.actionId]
+      : []),
+    ...(domain.defense.maintenancePreventionChoice
+      ? [domain.defense.maintenancePreventionChoice.actionId]
       : []),
     ...domain.creditBanks.flatMap((signal) => signal.actionIds),
     ...(domain.recurringEconomy ?? []).flatMap((signal) => signal.actionIds),
@@ -4276,7 +4284,7 @@ function resolveEngineWindow(
   )
     return undefined;
   if (
-    isRunnerGripDamageReplacementWindow(context.input) ||
+    isRunnerDamageReplacementWindow(context.input) ||
     isRunnerProgramTrashBackupWindow(context.input)
   )
     return undefined;
@@ -4389,7 +4397,13 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
     context.input.playerView.pendingChoice?.source ===
-      "runner.draw_then_optional_grip_install"
+      "card_effect.optional_trace" ||
+    context.input.playerView.pendingChoice?.source ===
+      "damage.first_suffered_draw" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.draw_then_optional_grip_install" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_remove_tags"
   ) {
     return undefined;
   }
@@ -4512,7 +4526,8 @@ function decisionFromScheduler(
   const pendingChoice = input.playerView.pendingChoice;
   const boundTraceChoices =
     result.lane === "engine_window"
-      ? (boundCorpSubroutineModeTraceChoices(
+      ? (boundRulesRunnerTraceStartChoices(input, action, result.origin) ??
+        boundCorpSubroutineModeTraceChoices(
           input,
           action,
           result.origin,

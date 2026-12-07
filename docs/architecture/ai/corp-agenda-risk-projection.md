@@ -523,7 +523,8 @@ nativen Angebote, Quoteinhalte und ihre Revalidierung bestehen.
 ### Kontrollierter Vergleich der Umsetzung
 
 Für die Umsetzung wurde unmittelbar vor dem Patch ein neuer Ausgangsstand
-gegen `b419fd47b` vermessen. Ausgang und Kandidat verwenden dieselben vier
+gegen `b419fd47b` vermessen. Der vermessene Kandidat ist `3b11fe4a4`, vor
+dem anschließenden Main-Abgleich. Ausgang und Kandidat verwenden dieselben vier
 Positionen, dieselbe ausdrücklich gesetzte Formatbindung, vorbereitete
 Chronik, frische Match-Runtimes und je einen Aufwärmlauf sowie drei
 Messwiederholungen. Die Werte sind Mediane ohne Profiler. Der vollständige
@@ -548,29 +549,35 @@ alle Positionen und kein Nachweis veränderter Spielstärke.
 
 ### Regressionen und bekannte Grenzen der Gates
 
-247 unterschiedliche fokussierte Prüfungen bestehen: vollständiger
+Am vermessenen Kandidaten bestehen 247 unterschiedliche fokussierte Prüfungen: vollständiger
 Engine-Faktenvergleich und Countersemantiken, DTO-Filterung und unabhängige
 Kopien, kanonische Actions und Fingerprints, native Karten-/Risikopfade sowie
 Trace-, Snapshot- und Quote-Bindungen des Servers. Engine- und Server-Typecheck,
 `check:ai`, Engine-Quellstruktur und Test-Discovery bestehen ebenfalls.
 
-Der vollständige Lauf `test:ai:shards` umfasst 10.987 Tests in 1.291 Dateien:
+Der vollständige Lauf `test:ai:shards` dieses Kandidaten umfasst 10.987 Tests in 1.291 Dateien:
 9.803 bestehen, 1.184 scheitern in 351 Dateien. Sämtliche Fehlfälle wurden
 anschließend sowohl mit dem Kandidaten als auch mit den unveränderten
 Produktionsquellen von `b419fd47b` ausgeführt. Beide Kontrollläufe ergeben
 dieselben 1.184 Fehler und dieselbe zusätzlich erfasste bestandene Prüfung.
 Auch die vollständigen Fehlerdiagnosen stimmen überein; normalisiert wurden
 ausschließlich Quellzeilen und Spalten in Stackframes. Damit wurde keine
-zusätzliche Fehlregression beobachtet; der breite KI-Gesamtstand ist weiterhin
-nicht grün.
+zusätzliche Fehlregression beobachtet. Daraus folgt keine neue grüne
+Gesamtbaseline nach zwischenzeitlichen Main-Korrekturen.
 
-Der AI-Typecheck meldet drei bereits im Ausgangsstand vorhandene Typfehler in
-`corp/score/score-campaign-identity.replay.test.ts`: fehlender
-`ownDeckSnapshot` am Replay-Input und ungesicherte optionale Kampagnenlisten.
-Das Paketgrenzengate meldet den ebenfalls unveränderten direkten Engine-Import
-in `apps/web/features/cards/card-view-model.ts:4`. Diese Quellen und die
-zugehörigen Typ-/Grenzverträge wurden mit `b419fd47b` abgeglichen; sie gehören
-nicht zum Laufzeitpatch.
+Der Main-Abgleich erhält die dort weiterentwickelte `startReactionQuote` bei
+einmaliger DTO-Aufbereitung. Auf dem kombinierten Stand bestehen 216 gezielte
+Prüfungen zu DTO, kanonischen Actions, Kampagnenbindung, Engine-Faktenframe,
+Countersemantiken, nativen Server-Traces und der neuen Trace-Reaktion.
+AI-, Engine- und Server-Typechecks sowie `check:ai`, Engine-Quellstruktur und
+Test-Discovery bestehen. Die zuvor drei Typfehler in
+`corp/score/score-campaign-identity.replay.test.ts` sind durch die bereits
+vorhandenen Main-Testkorrekturen behoben.
+
+Das Paketgrenzengate meldet weiterhin den unveränderten direkten Engine-Import
+in `apps/web/features/cards/card-view-model.ts:4`. Quelle und Grenzvertrag
+wurden mit `b419fd47b` abgeglichen; diese bekannte Abweichung gehört nicht
+zum Laufzeitpatch.
 
 ### Serverantworten und wahrgenommene Zugdauer
 

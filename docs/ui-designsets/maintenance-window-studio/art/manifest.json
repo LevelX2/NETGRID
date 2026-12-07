@@ -1653,6 +1653,132 @@
       "sha256": "1510971100846aa23811eeb5cc6057f80bdb5db093e42f3d5078f7d19173d36a",
       "promptFile": "mw-c56-field-operations-budget-v1.prompt.txt",
       "brief": "Eine einzelne Hand im anthrazitfarbenen Anzug hält einen unbeschrifteten Keramik-Kupfer-Creditwafer zwischen einer offenen Messingschale mit weiteren Wafern und einem geschlossenen gepanzerten Außendienstkoffer. Ein dunkler Schutzhandschuh auf dem Koffer und ein einzelner bernsteinfarbener Ortungspunkt auf einem unbeschrifteten Stadtmodell deuten einen Zugriff auf eine bereits lokalisierte Person an. Die Szene zeigt die noch offene Mittelverwendung; weder Auszahlung und Angriff zugleich noch bereits zugefügten Schaden. Regennasse Drahtglasfenster, geordnete Konzernarchitektur, Schieferblau und Indigo-/Petroltiefen, abgegriffene Keramik, Kupfer und begrenztes Bernsteinlicht führen die eigene gemalte Konzern-Noir-Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Gesichter, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest und Typvariantenmanifest war keine eigene Illustration für Außendienstbudget / Field Operations Budget oder den früheren Namen Hausbesuch vorhanden. Neue Originalillustration, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt; die tatsächliche PNG unverändert über copy_image in den Checkout übernommen. Der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht durch ihre Pixelmaße geringfügig vom mathematisch exakten Seitenverhältnis ab. Komposition für das Operations-Bildfenster von 676 × 528 Pixeln mit natürlicher Umgebung in der oberen Titelzone geplant. Wafer, Hand, Geldschale, beide Kofferverschlüsse und Ortungspunkt beim späteren Zuschnitt gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Operationsrahmen stehen aus."
+    },
+    {
+      "id": "mw-r51-through-the-sparks-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-615eaec2-ad02-4e75-ac6e-e85bdb01ce2f",
+      "title": {
+        "de": "Durch die Funken",
+        "en": "Through the Sparks"
+      },
+      "artifactHash": "36d004f72a77a3b857bb2c58cc58763bb8a8c9b266c66769b14682a809574e13",
+      "status": "draft",
+      "file": "mw-r51-through-the-sparks-v1.png",
+      "sha256": "23f480ff2da6f3fdbc52906379cd9dc4ecc143bb8fefccc28828479ef988282d",
+      "promptFile": "mw-r51-through-the-sparks-v1.prompt.txt",
+      "brief": "Ein kahlköpfiger Runner in abgetragener olivgrüner Feldjacke setzt einen Keramik-Kupfer-Datenstecker in einen funkenüberschlagenen Konzernanschluss. Neben seinem aktiven Cyberdeck zerfällt ein Fragment des eigenen türkisfarbenen Datenstroms an der Neuralverbindung. Der frühe persönliche Datenverlust steht vor dem noch offenen Angriff: Hinter dem Anschluss führt eine breiter werdende Datenbahn in ein tiefes Konzernarchiv. Kein bereits geborgener Datenbestand, kein ausgeschaltetes Zusatzmodul und keine Wartung. Indigo-/Petroltiefen, regennasse Industriearchitektur, abgegriffene Keramik, oxidiertes Kupfer, begrenzte bernsteinfarbene Funken und sichtbarer Acryl-/Gouacheauftrag führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den zugehörigen Bilddateien war keine eigene Illustration für Durch die Funken / Through the Sparks vorhanden. Neue Originalillustration, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt; die tatsächliche PNG unverändert über copy_image in den Checkout übernommen. Der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Komposition für das Prep-Bildfenster von 676 × 528 Pixeln mit natürlicher Architektur oberhalb der Handlung geplant. Vollständigen Kopf, beide Hände, Stecker, Funken, Neuralverbindung, Datenfragment und Archivöffnung beim endgültigen Zuschnitt erhalten; insbesondere den Abstand des Kopfes zur Titelüberlagerung prüfen. Endgültiger Zuschnitt und Prüfung im vollständigen DE-/EN-Prep-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-r57-ventriloquist-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-91cb2122-ed20-47b4-beba-00a6fd808a76",
+      "title": {
+        "de": "Bauchredner",
+        "en": "Ventriloquist"
+      },
+      "artifactHash": "37da1ca1e266025be15dc26e5a594a6ce8e914a780b449e87a6a10fdb83e670b",
+      "status": "draft",
+      "file": "mw-r57-ventriloquist-v1.png",
+      "sha256": "33c21a453f7ccc7358a09e9b4c49bdcb5ddf06676bf7ab45feb83babaac0f86a",
+      "promptFile": "mw-r57-ventriloquist-v1.prompt.txt",
+      "brief": "Ein künstliches Decoder-Avatar aus abgegriffener elfenbeinfarbener Keramik und Kupferspulen projiziert aus seinem geöffneten mechanischen Mund eine zweite, räumlich versetzte cyanfarbene Stimme. Geflochtene Lichtfäden verbinden beide Masken; ein bernsteinfarbener Ortungsstrahl trifft die Projektion. Die geschlossene Sicherheitsöffnung bleibt intakt: Das Motiv zeigt Traceabwehr ohne garantierten Misserfolg. Glühende Halsspule, wenig Kühlungsdampf und dunkle Schaltfenster deuten die Überlastung des weiter installierten Programms an. Gemalter Cyberpunk und industrielle Netzmetapher mit Schieferblau, Indigo-/Petroltiefen, sichtbarem Acryl-/Gouacheauftrag und begrenztem Bernsteinlicht. Keine Menschen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten lokalen Dateien war keine eigene Illustration für Bauchredner / Ventriloquist vorhanden. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und für zusätzliche natürliche Umgebung oberhalb der Motivgruppe damit überarbeitet. Die ausgewählte tatsächliche PNG wurde mit copy_image übernommen; der genaue abschließende Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image lieferte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden geprüft. Originalformat 1672 × 941 Pixel, nahezu 16:9 mit geringfügiger werkzeugbedingter Abweichung vom exakten Verhältnis. Für das Standard-Icebreaker-Bildfenster von 676 × 528 Pixeln sind beide Masken, Mundverbindung, Halsspule und untere Decoderfortsätze mittig und unterhalb der oberen Titelzone angelegt. Beim endgültigen Zuschnitt diese Merkmale gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Rahmen stehen aus. Ausdrücklich an die aktuelle Kartenrevision gebunden."
+    },
+    {
+      "id": "mw-r53-fragment-catcher-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-532faa47-4268-4162-a8f3-1a963c1067a9",
+      "title": {
+        "de": "Splitterfänger",
+        "en": "Fragment Catcher"
+      },
+      "artifactHash": "0db75f08d619496e6ad8c5a030235375628c0b854d7e5f1edf3c0c9dba8f2867",
+      "status": "draft",
+      "file": "mw-r53-fragment-catcher-v1.png",
+      "sha256": "1cd407df8bcc52eec02055de8bc8aabfda672a8a3f8daa8edf1a63c9ea3e2be0",
+      "promptFile": "mw-r53-fragment-catcher-v1.prompt.txt",
+      "brief": "Eine tragbare, abgeschirmte Fragmentkassette liegt auf einer gebrauchten Runnerwerkbank. Hinter dem eingelassenen Sichtfenster halten einzelne Fächer cyanfarbene Datenwafer; seitlich fangen überlappende Kupfer-Keramik-Schutzlamellen einen begrenzten violettweißen Splitterimpuls ab. Eine angeschwärzte Lamelle, lokales Bernsteinlicht und wenig Kühlungsdampf verbinden zusätzliche Speicherreserve mit vorübergehendem Schutz und anschließender Wartung. Abgegriffenes olivgraues Gehäuse, Keramik, oxidiertes Kupfer, Schieferblau und Indigo-/Petroltiefen mit sichtbarem Acryl-/Gouacheauftrag führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten lokalen Bilddateien war keine eigene Illustration für Splitterfänger / Fragment Catcher vorhanden. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und für mehr natürliche Raumtiefe oberhalb des Geräts damit überarbeitet. Die ausgewählte tatsächliche PNG wurde mit copy_image in den Checkout übernommen; der genaue abschließende Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image lieferte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Das Gerät ist mittig und mit zusätzlicher Umgebung oberhalb der Griffe für das Hardware-Standardbildfenster von 676 × 528 Pixeln angelegt. Beim endgültigen Zuschnitt beide Griffe, Speicherfächer, Schutzlamellen und Splitterkontakt gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Hardwarerahmen stehen aus. Ausdrücklich an die aktuelle Kartenrevision gebunden."
+    },
+    {
+      "id": "mw-c57-incident-log-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-c3f15bed-caa2-4104-b244-2b8c62bf5aea",
+      "title": {
+        "de": "Einsatzprotokoll",
+        "en": "Incident Log"
+      },
+      "artifactHash": "2244db5fbcdba867a69062479c4d56a09edce7d312f32e7f67f3ab513ad1f7ed",
+      "status": "draft",
+      "file": "mw-c57-incident-log-v1.png",
+      "sha256": "ff5b48fa9aa7b915c4e892386209458b941c8e7c7220af6d1992af8e83ed313d",
+      "promptFile": "mw-c57-incident-log-v1.prompt.txt",
+      "brief": "Ein offenes mechanisches Vorfallsregister mit kupfernen Ringen und durchscheinenden Keramik-Datenblättern steht auf einem Konzern-Abrechnungstisch. Unbeschriftete Creditwafer im Ausgabefach zeigen die bereits verfügbaren Einnahmen. Eine gespeicherte cyanfarbene Verbindungsspur, eine bernsteinfarbene Abtastlinse und ein aufrechter Handhebel deuten die freiwillige anschließende Verfolgung an; weder ein gefangener Runner noch eine garantierte Markierung wird gezeigt. Abgegriffene Keramik, oxidiertes Kupfer, Messing, Graphitstahl, Indigo-/Petroltiefen und sichtbarer Acryl-/Gouacheauftrag führen die vorhandene gemalte Konzern-Noir-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten lokalen Dateien war keine eigene Illustration für Einsatzprotokoll / Incident Log oder den früheren Namen Adressabgleich vorhanden. Neue Originalillustration für die aktuelle freigegebene Kartenrevision, ausdrücklich über cardId und artifactHash gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert über copy_image in den Checkout übernommen; der genaue Erzeugungsprompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image lieferte die lokale Datei als kleine Vorschau. PNG-Signatur, Abmessungen sowie SHA-256 von Werkzeugquelle und Checkoutdatei wurden gelesen; beide Dateien sind bytegleich. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Die Szene reicht mit natürlicher Archivarchitektur bis zum oberen Rand; das Hauptmotiv liegt unterhalb der geplanten Titelzone. Beim endgültigen Zuschnitt für das Operations-Bildfenster von 676 × 528 Pixeln die seitlichen Registerkanten, Creditwafer, Ringschiene, Datenspule, Abtastlinse und den Handhebel gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Operationsrahmen stehen aus."
+    },
+    {
+      "id": "mw-r54-an-open-tab-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-f257f16f-73a3-4ecf-9b64-09f1fb54f196",
+      "title": {
+        "de": "Offene Rechnung",
+        "en": "An Open Tab"
+      },
+      "artifactHash": "31ddb2f5378b24df2b3a63b197b6d9302df534e17f533c54b8bd8a7506408762",
+      "status": "draft",
+      "file": "mw-r54-an-open-tab-v1.png",
+      "sha256": "e315cf4276f05dce054e5225b20269b349bdfde4bce9c766c5c41d2cffe46b79",
+      "promptFile": "mw-r54-an-open-tab-v1.prompt.txt",
+      "brief": "Ein Runner nimmt nach erfolgreicher Datenbeschaffung unbeschriftete Keramik-Kupfer-Creditwafer aus einer offenen Ausgabeschale entgegen und bestätigt gleichzeitig mit seinem Daumen eine zuordenbare Abrechnung. Ein einzelner bernsteinfarbener Lichtfaden verbindet den Daumenkontakt mit der kupfernen Aufzeichnungsspule; die geborgene cyanfarbene Datenkapsel bleibt neben dem Cyberdeck erhalten. Die freiwillig angenommene Auszahlung hinterlässt eine Spur, ohne die Zugriffe zu ersetzen. Zwei Hände mit rostroten Lederärmeln, abgegriffene Technik, regennasses Drahtglas, Indigo-/Petroltiefen und begrenztes Bernsteinlicht führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten lokalen Bilddateien war keine eigene Illustration für Offene Rechnung / An Open Tab vorhanden. Deshalb neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert über copy_image in den Checkout übernommen. Der genaue Erzeugungsprompt ist separat gespeichert. Ausdrücklich über cardId und artifactHash an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur und Abmessungen der Zieldatei wurden gelesen. Der SHA-256 des vollständigen Werkzeugbildes und der kopierten Zieldatei stimmt überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Industriearchitektur reicht bis zum oberen Rand; die entscheidende Handlung liegt unterhalb der geplanten Titelzone. Beim endgültigen Zuschnitt für das Ressourcen-Bildfenster von 676 × 528 Pixeln beide Hände, Auszahlung, Daumenkontakt, Aufzeichnungsspule und Datenkapsel gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Ressourcenrahmen stehen aus."
+    },
+    {
+      "id": "mw-r50-paid-stress-test-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-b163ed81-8ba0-4c0d-820d-2df95581a503",
+      "title": {
+        "de": "Bezahlter Stresstest",
+        "en": "Paid Stress Test"
+      },
+      "artifactHash": "32f961ac296446f2ef7462182b2d7fb87bcac4e8faf6889ab03ab7b6a81f90cc",
+      "status": "draft",
+      "file": "mw-r50-paid-stress-test-v1.png",
+      "sha256": "7fceaf1309175373cc28396fb44b2e40b7e830f2aa88ca78cafaea2e86d18b7b",
+      "promptFile": "mw-r50-paid-stress-test-v1.prompt.txt",
+      "brief": "Ein älterer Runner mit grauen langen Zöpfen und rostroter Arbeitsjacke betätigt freiwillig den Hebel eines technischen Belastungstests. Ein violettweißer Impuls zerlegt cyanfarbene Datenfäden in der sichtbaren Verbindung zwischen seiner neuralen Schnittstelle und dem Kupfer-Keramik-Testgerät. Unbeschriftete Creditwafer warten hinter der transparenten Ausgabeklappe als feste Vergütung; keine Auszahlung vor dem Test. Indigo-/Petroltiefen, regennasse Drahtglasfenster, abgegriffene Technik, begrenztes Bernsteinlicht und sichtbarer Acryl-/Gouacheauftrag führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten lokalen Bilddateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und für zusätzliche natürliche Raumtiefe oberhalb der Motivgruppe damit überarbeitet. Die ausgewählte tatsächliche PNG wurde unverändert über copy_image in den Checkout übernommen; der exakte abschließende Prompt ist separat gespeichert. Ausdrücklich über cardId und artifactHash an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde visuell geprüft; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Industriearchitektur reicht bis zum oberen Rand; Kopf, Hände, Testverbindung und Vergütung liegen tiefer in der mittleren Motivgruppe. Komposition für das Prep-Standardbildfenster von 676 × 528 Pixeln vorbereitet. Beim endgültigen Zuschnitt vollständigen Kopf, Zöpfe, beide Hände, Hebel, Neuralverbindung, Impuls und Ausgabeklappe gemeinsam erhalten. Endgültiger Zuschnitt und Prüfung im vollständigen DE-/EN-Prep-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-r52-all-night-pharmacy-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-717fcd78-634a-413a-8025-c49489f49da7",
+      "title": {
+        "de": "Nachtapotheke",
+        "en": "All-Night Pharmacy"
+      },
+      "artifactHash": "5109886ffe3104a3efb7cfb89c6f462f1a0f769eb4b3763995183e9cab41fd77",
+      "status": "draft",
+      "file": "mw-r52-all-night-pharmacy-v1.png",
+      "sha256": "6d9c1466f3e2bc8f0d0e2ee15dbfd99c61c57ee990861c4da8d21f3c8a880f7a",
+      "promptFile": "mw-r52-all-night-pharmacy-v1.prompt.txt",
+      "brief": "Eine nachts geöffnete Apotheke unter einem regennassen Versorgungsviadukt: Ein älterer kahlköpfiger Apotheker mit weißem Schnurrbart reicht einem jungen Runner mit langem schwarzem Pferdeschwanz und rostrotem Regenumhang ein Kupfertablett mit unbeschrifteten Versorgungspäckchen, einer Bernsteinflasche und sauberem Verband. Geplanter Einkauf und Notversorgung nach einem überstandenen Treffer, ohne Schadensprävention oder wundersame Heilung. Warme Ausgabe, mintfarbene Schubladen, oxidiertes Kupfer, Indigo-/Petrolnacht und sichtbarer Acryl-/Gouacheauftrag führen die eigene Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten lokalen Dateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert über copy_image übernommen und über cardId und artifactHash ausdrücklich an die aktuelle freigegebene Kartenrevision gebunden. Der genaue Erzeugungsprompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. SHA-256 des vollständigen Werkzeugbildes und der Checkoutdatei stimmen überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Viaduktarchitektur, Vordach und Leitungen reichen bis zum oberen Rand; Köpfe und Übergabe liegen unterhalb der geplanten Titelzone. Beim endgültigen Zuschnitt für das Ressourcen-Bildfenster von 676 × 528 Pixeln beide Köpfe, Hände, Tablett und charakteristische Apothekenvorräte gemeinsam erhalten. Endgültiger Zuschnitt und Prüfung im vollständigen DE-/EN-Ressourcenrahmen stehen aus."
+    },
+    {
+      "id": "mw-r55-return-channel-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-b23aba34-64c2-470a-b731-799bbfb2150e",
+      "title": {
+        "de": "Rückkanal",
+        "en": "Return Channel"
+      },
+      "artifactHash": "46f62082d8799690a3e2fba6621752a1246db4c613d34d8a11819d5af362b9f2",
+      "status": "draft",
+      "file": "mw-r55-return-channel-v1.png",
+      "sha256": "ad4b8b1670333d8bf7c1a80444cf85182704e6e778533e32a1fa2309703456da",
+      "promptFile": "mw-r55-return-channel-v1.prompt.txt",
+      "brief": "Ein flaches Leitungsmodul aus abgegriffenem Graphitstahl erweitert ein Runner-Rig. Sichtbare cyanfarbene Speicherwafer, eine kupferne Rückleitung zwischen Keramiksockeln und zwei getrennte bernsteinfarbene Reservezellen verbinden zusätzlichen Speicher mit einem begrenzten wiederkehrenden Vorrat für Linkzahlungen bei Traces. Normale Funktion ohne Schadensschutz, Überlastung oder allgemeine Geldauszahlung. Kühles Fensterlicht, warmes Arbeitslicht, oxidiertes Kupfer, Keramik, Schieferblau und sichtbarer Acryl-/Gouacheauftrag führen die eigene industrielle Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten lokalen Bilddateien war keine eigene Illustration für Rückkanal / Return Channel vorhanden. Deshalb neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert über copy_image in den zugewiesenen Checkout übernommen. Der genaue Erzeugungsprompt ist separat gespeichert. Ausdrücklich über cardId und artifactHash an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Checkoutdatei wurden gelesen; der SHA-256 des vollständigen Werkzeugbildes und der kopierten Datei stimmt überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Werkstattarchitektur reicht bis zum oberen Rand; das Hauptmotiv liegt unterhalb der geplanten Titelzone. Beim endgültigen Zuschnitt für das Hardware-Standardbildfenster von 676 × 528 Pixeln die vollständige Modulfront mit Speicherwafern, beide Reservezellen, Rückleitung, Keramiksockel und Verbindung zum Rig gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Hardwarerahmen stehen aus."
+    },
+    {
+      "id": "mw-r56-one-step-ahead-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-49990e79-dbf3-41bd-83c0-fbe1ab3fb349",
+      "title": {
+        "de": "Einen Schritt voraus",
+        "en": "One Step Ahead"
+      },
+      "artifactHash": "275e465cf04e847f5874cce3f9fd8945dcb9b8cce08fc8c0ed22bcea77c485d1",
+      "status": "draft",
+      "file": "mw-r56-one-step-ahead-v1.png",
+      "sha256": "1fbdeb88806bec23073943aca305be68656d8db59068ba5a9241a8c64972bf8b",
+      "promptFile": "mw-r56-one-step-ahead-v1.prompt.txt",
+      "brief": "Ein Runner mit schulterlangem graumeliertem Haar und senfgelbem Regenumhang verlässt einen regennassen Datenübergabepunkt mit drei cyanfarbenen Datenwafern in seiner kupferbeschlagenen Tasche. Hinter ihm prüft ein gelenkiger Überwachungssensor die bereits leere Nische; ein einzelner unbeschrifteter Ortungsgegenstand liegt auf ihrem Sims. Der knappe zeitliche Vorsprung verbindet neue Informationen mit einer verlorenen Spur, ohne Schadensschutz oder einen Angriff auf die Überwachung zu behaupten. Indigo-/Petrolnacht, warmes Bernsteinlicht, abgegriffenes Kupfer, nasses Mauerwerk und sichtbarer Acryl-/Gouacheauftrag führen die eigene Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Hauptmanifest, Typvariantenmanifest und passend benannte lokale Dateien enthielten keine eigene Illustration dieser Karte. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert über copy_image in den zugewiesenen Checkout übernommen. Der genaue Erzeugungsprompt ist separat gespeichert. Über cardId und artifactHash ausdrücklich an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen; der SHA-256 des vollständigen Werkzeugbildes und der Checkoutdatei stimmt überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den angefragten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Der Kopf beginnt ungefähr bei 21 Prozent der Bildhöhe statt der im Prompt gewünschten oberen 30-Prozent-Freizone; die natürliche Architektur reicht bis zum oberen Rand. Die aktuelle Prep-Titelplatte reicht innerhalb des Bildfensters ungefähr bis 14 Prozent der Bildhöhe, sodass im Rohbild zusätzlicher Abstand verbleibt; eine Prüfung mit aufgelegtem Rahmen wird hier nicht behauptet. Für das Standard-Prep-Bildfenster von 676 × 528 Pixeln einen nach rechts versetzten Ausschnitt prüfen, der Kopf, beide Hände, Tasche mit Datenwafern und den rechts stehenden Überwachungssensor gemeinsam erhält. Ein mittiger Zuschnitt könnte den Sensor seitlich anschneiden. Endgültiger Zuschnitt und Sichtprüfung im vollständigen DE-/EN-Prep-Rahmen stehen aus."
     }
   ]
 }

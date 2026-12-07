@@ -234,6 +234,7 @@ export function resolvePrintedDamageSubroutine(
   return {
     handled: true,
     damageSummary: summary,
+    suspended: !!host.state.pendingChoice,
     damageType,
     damageAmount,
     stateChanged: true,
@@ -361,6 +362,7 @@ export function resolvePrintedRandomDamageSubroutine(
   return {
     handled: true,
     damageSummary: summary,
+    suspended: !!host.state.pendingChoice,
     dieRoll,
     damageType,
     damageAmount,
@@ -486,6 +488,7 @@ export function startTraceFromPrintedSubroutine(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       traceStarted: true,
+      traceStartReactionOpened: state.trace?.status === "start_reaction",
       traceId,
       traceSourceRunId: run.runId,
       sourceCardId: sourceCardInstanceId,

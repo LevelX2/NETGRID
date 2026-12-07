@@ -14,55 +14,55 @@ import { input, nativeBoundTrace } from "./ai-fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 
 const mutations: Record<string, (i: any) => void> = {
-  missing: (i) => delete i.playerView.trace.startFailureQuote,
-  extra: (i) => (i.playerView.trace.startFailureQuote.hiddenHand = []),
-  state: (i) => i.playerView.trace.startFailureQuote.stateVersion++,
-  run: (i) => i.playerView.trace.startFailureQuote.runId++,
-  trace: (i) => i.playerView.trace.startFailureQuote.traceId++,
+  missing: (i) => delete i.playerView.trace.startReactionQuote,
+  extra: (i) => (i.playerView.trace.startReactionQuote.hiddenHand = []),
+  state: (i) => i.playerView.trace.startReactionQuote.stateVersion++,
+  run: (i) => i.playerView.trace.startReactionQuote.runId++,
+  trace: (i) => i.playerView.trace.startReactionQuote.traceId++,
   trace_source: (i) =>
-    (i.playerView.trace.startFailureQuote.traceSourceCardInstanceId =
+    (i.playerView.trace.startReactionQuote.traceSourceCardInstanceId =
       "foreign"),
   trace_definition: (i) =>
-    (i.playerView.trace.startFailureQuote.traceSourceDefinitionId = 48),
-  routine: (i) => i.playerView.trace.startFailureQuote.sourceSubroutineIndex++,
-  action: (i) => (i.playerView.trace.startFailureQuote.actionId = "foreign"),
-  choice: (i) => (i.playerView.trace.startFailureQuote.choiceId = "foreign"),
+    (i.playerView.trace.startReactionQuote.traceSourceDefinitionId = 48),
+  routine: (i) => i.playerView.trace.startReactionQuote.sourceSubroutineIndex++,
+  action: (i) => (i.playerView.trace.startReactionQuote.actionId = "foreign"),
+  choice: (i) => (i.playerView.trace.startReactionQuote.choiceId = "foreign"),
   payment_started: (i) => (i.playerView.trace.corpBidCommitted = true),
   amount_selected: (i) => (i.playerView.trace.corpBid = 0),
   final_result: (i) =>
-    (i.playerView.trace.startFailureQuote.finalResult = "successful"),
+    (i.playerView.trace.startReactionQuote.finalResult = "successful"),
   precedence: (i) =>
-    (i.playerView.trace.startFailureQuote.automaticSuccess = false),
+    (i.playerView.trace.startReactionQuote.automaticSuccess = false),
   exposure_unknown: (i) =>
-    (i.playerView.trace.startFailureQuote.successExposure.future = []),
+    (i.playerView.trace.startReactionQuote.successExposure.future = []),
   exposure_nan: (i) =>
-    (i.playerView.trace.startFailureQuote.successExposure.amount = NaN),
+    (i.playerView.trace.startReactionQuote.successExposure.amount = NaN),
   exposure_infinite: (i) =>
-    (i.playerView.trace.startFailureQuote.successExposure.amount = Infinity),
+    (i.playerView.trace.startReactionQuote.successExposure.amount = Infinity),
   exposure_fraction: (i) =>
-    (i.playerView.trace.startFailureQuote.successExposure.amount = 1.5),
+    (i.playerView.trace.startReactionQuote.successExposure.amount = 1.5),
   exposure_negative: (i) =>
-    (i.playerView.trace.startFailureQuote.successExposure.amount = -1),
+    (i.playerView.trace.startReactionQuote.successExposure.amount = -1),
   option_extra: (i) =>
-    (i.playerView.trace.startFailureQuote.options[0].future = {
+    (i.playerView.trace.startReactionQuote.options[0].future = {
       kind: "ignore",
     }),
   option_cost: (i) =>
-    (i.playerView.trace.startFailureQuote.options[0].creditCost = 1),
+    (i.playerView.trace.startReactionQuote.options[0].creditCost = 1),
   option_no_trash: (i) =>
-    (i.playerView.trace.startFailureQuote.options[0].trashSource = false),
+    (i.playerView.trace.startReactionQuote.options[0].trashSource = false),
   option_definition: (i) =>
-    (i.playerView.trace.startFailureQuote.options[0].sourceDefinitionId = 48),
+    (i.playerView.trace.startReactionQuote.options[0].sourceDefinitionId = 48),
   option_index: (i) =>
-    (i.playerView.trace.startFailureQuote.options[0].abilityIndex = -1),
+    (i.playerView.trace.startReactionQuote.options[0].abilityIndex = -1),
   option_index_binding: (i) =>
-    i.playerView.trace.startFailureQuote.options[0].abilityIndex++,
+    i.playerView.trace.startReactionQuote.options[0].abilityIndex++,
   option_duplicate: (i) =>
-    i.playerView.trace.startFailureQuote.options.push({
-      ...i.playerView.trace.startFailureQuote.options[0],
+    i.playerView.trace.startReactionQuote.options.push({
+      ...i.playerView.trace.startReactionQuote.options[0],
     }),
   option_source: (i) =>
-    (i.playerView.trace.startFailureQuote.options[0].sourceCardInstanceId =
+    (i.playerView.trace.startReactionQuote.options[0].sourceCardInstanceId =
       "foreign"),
   source_controller: (i) =>
     (i.playerView.own.rig.find((c: any) => c.definitionId === 644).controller =
@@ -101,12 +101,12 @@ it("clones the closed current quote and does not mutate view, offers or input", 
     i = input(state),
     before = structuredClone(i);
   const quote = currentTraceStartFailureQuote(i.playerView, i.legalActions)!;
-  expect(quote).toEqual(i.playerView.trace!.startFailureQuote);
+  expect(quote).toEqual(i.playerView.trace!.startReactionQuote);
   quote.options[0]!.optionId = "changed";
   expect(i).toEqual(before);
   expect(
-    buildAiDecisionInputDto(i).playerView.trace!.startFailureQuote,
-  ).toEqual(before.playerView.trace!.startFailureQuote);
+    buildAiDecisionInputDto(i).playerView.trace!.startReactionQuote,
+  ).toEqual(before.playerView.trace!.startReactionQuote);
 });
 it.each([
   "missing",
@@ -161,7 +161,7 @@ it("separates Owner choice from exact Step/Action/Option payload completion", ()
       portfolio,
     ),
   ).toEqual([
-    current.playerView.trace!.startFailureQuote!.options[0]!.optionId,
+    current.playerView.trace!.startReactionQuote!.options[0]!.optionId,
   ]);
   for (const change of [
     (s: any) => (s.choiceId = "foreign"),
@@ -204,12 +204,12 @@ it("never exports Runner-private capability choices to a Corp actor", () => {
   expect(
     currentTraceStartFailureQuote(view, getLegalActions(state, "corp")),
   ).toBeUndefined();
-  const runnerQuote = getPlayerView(state, "runner").trace?.startFailureQuote;
+  const runnerQuote = getPlayerView(state, "runner").trace?.startReactionQuote;
   if (!runnerQuote)
     throw Error(
       "actual Runner-private quote required by the wrong-side control",
     );
   const bad = structuredClone(view);
-  bad.trace!.startFailureQuote = runnerQuote;
+  bad.trace!.startReactionQuote = runnerQuote;
   expect(() => currentTraceStartFailureQuote(bad, [])).toThrow(/wrong_side/);
 });

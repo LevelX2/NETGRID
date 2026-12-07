@@ -94,11 +94,43 @@ function resumeTagDamageBeforeContinuations(
 ): boolean {
   const state = host.state;
   const suspended = resumeTagDamageReactions(state, legalAction);
+  if (suspended) return true;
+  resumeOnPlayDamageIfReady(host, state, legalAction);
   // The access owner records the completed damage and clears its continuation
   // even when that damage already ended the run. It never executes later steps
   // after a winner, so terminal finalization must still reach that owner.
   if (state.winner) resumeAccessDamageIfReady(host, state, legalAction);
   return suspended || Boolean(state.winner);
+}
+
+function resumeOnPlayDamageIfReady(
+  host: PendingChoiceResolutionHost,
+  state: GameState,
+  legalAction: LegalAction,
+): void {
+  const continuation = state.pendingOnPlayDamageContinuation;
+  if (!continuation) return;
+  const completedDamageBeforeReward =
+    !!state.pendingFirstDamageRewards &&
+    !continuation.damageResolved &&
+    legalAction.payload?.damageResolved === true;
+  if (
+    (state.pendingChoice && !completedDamageBeforeReward) ||
+    state.eventModificationWindow ||
+    state.replacementWindow
+  )
+    return;
+  host.cardImplementation.resumeOnPlayAfterDamage(state, legalAction);
+}
+
+export function resumeDamageContinuations(
+  host: PendingChoiceResolutionHost,
+  legalAction: LegalAction,
+): void {
+  resumeOnPlayDamageIfReady(host, host.state, legalAction);
+  resumeRunStartDamageIfReady(host, host.state, legalAction);
+  resumeDamageFollowupIfReady(host, host.state, legalAction);
+  resumeAccessDamageIfReady(host, host.state, legalAction);
 }
 
 function resumeDamageFollowupIfReady(
@@ -132,11 +164,16 @@ function resumeAccessDamageIfReady(
   state: GameState,
   legalAction: LegalAction,
 ): void {
+  const continuation = state.pendingAccessEffectDamageContinuation;
+  if (!continuation) return;
+  const completedDamageBeforeReward =
+    !!state.pendingFirstDamageRewards &&
+    !continuation.damageResolved &&
+    legalAction.payload?.damageResolved === true;
   if (
-    state.pendingChoice ||
+    (state.pendingChoice && !completedDamageBeforeReward) ||
     state.eventModificationWindow ||
-    state.replacementWindow ||
-    !state.pendingAccessEffectDamageContinuation
+    state.replacementWindow
   )
     return;
   host.access.resumeAccessEffectAfterDamagePrevention(state, legalAction);

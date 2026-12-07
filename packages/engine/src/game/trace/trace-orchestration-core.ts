@@ -36,6 +36,7 @@ import {
   payRunnerTraceBidQuote,
   postBidLinkPaymentPublicPayload,
   quoteRunnerTraceBidPayment,
+  quotePostBidLinkPayment,
   quoteCorpTraceBidPayment,
   closeRunnerCostPenaltySupportWindowForPayment,
   openRunnerCostPenaltySupportWindow,
@@ -57,6 +58,7 @@ import {
   openTraceStartReaction,
   resolveTraceStartReaction,
   openRunnerTraceStartReaction,
+  traceStartLinkBonus,
 } from "./trace-start-reaction";
 import {
   openTraceStartBoost,
@@ -250,6 +252,7 @@ export function startTraceFromOperation(
   }
   const publicPayload = {
     traceStarted: true,
+    traceStartReactionOpened: state.trace?.status === "start_reaction",
     traceId,
     sourceCardId: sourceCardInstanceId,
     sourceDefinitionId,
@@ -845,7 +848,11 @@ function resolveTraceBaseLinkChoice(
       candidate.sourceCardInstanceId,
       legalAction,
     );
-  const runnerLink = calculateRunnerLinkCore(host) + candidate.baseLinkValue;
+  const runnerLink =
+    calculateRunnerLinkCore(host) +
+    candidate.baseLinkValue +
+    (state.run?.runTraceLinkBonus ?? 0) +
+    traceStartLinkBonus(trace);
   const nextTrace = {
     ...trace,
     baseLinkSourceId: candidate.sourceCardInstanceId,
@@ -1135,13 +1142,15 @@ function startRunnerBidPaymentChoice(
   trace: CurrentTrace,
   bid: number,
   legalAction: LegalAction,
+  postBidLinkSourceId?: CardInstanceId,
 ): boolean {
   if (bid <= 0) return false;
   const sourceCardInstanceIds = runnerTraceLinkPaymentSourceIds(host);
-  if (sourceCardInstanceIds.length <= 1) return false;
+  if (sourceCardInstanceIds.length === 0) return false;
   host.state.trace = {
     ...trace,
     runnerBidPaymentSelection: {
+      ...(postBidLinkSourceId ? { postBidLinkSourceId } : {}),
       bid,
       sourceCardInstanceIds,
       sourceIndex: 0,
@@ -1159,8 +1168,13 @@ function startRunnerBidPaymentChoice(
     traceValue:
       trace.traceValue ?? traceCorpBaseStrength(trace) + (trace.corpBid ?? 0),
     runnerLink: trace.runnerLink ?? calculateRunnerLink(host),
-    runnerBid: bid,
+    ...(postBidLinkSourceId
+      ? { traceStep: "post_bid_link" }
+      : { runnerBid: bid }),
     traceLinkPaymentChoiceOpened: true,
+    traceLinkPaymentSourceDefinitionId: host.cards.definitionFor(
+      sourceCardInstanceIds[0]!,
+    ).id,
   };
   return true;
 }
@@ -1171,7 +1185,12 @@ function resolveTraceRunnerBidPaymentChoice(
   playerAction: PlayerAction,
 ): void {
   const { state } = host;
-  const trace = requireTracePhase(state, "runner_bid");
+  const trace = requireTracePhase(
+    state,
+    state.trace?.runnerBidPaymentSelection?.postBidLinkSourceId
+      ? "post_bid_link"
+      : "runner_bid",
+  );
   const selection = trace.runnerBidPaymentSelection;
   if (!selection)
     throw new Error("Es ist keine Runner-Trace-Zahlungswahl offen.");
@@ -1200,7 +1219,7 @@ function resolveTraceRunnerBidPaymentChoice(
     traceId: trace.traceId,
     traceStep: "runner_bid_payment",
     sourceDefinitionId: trace.sourceDefinitionId,
-    runnerBid: selection.bid,
+    ...(!selection.postBidLinkSourceId ? { runnerBid: selection.bid } : {}),
     ...(sourceDefinitionId
       ? { traceLinkPaymentSourceDefinitionId: sourceDefinitionId }
       : {}),
@@ -1215,6 +1234,25 @@ function resolveTraceRunnerBidPaymentChoice(
     runnerBidPaymentSelection: _finishedRunnerBidPaymentSelection,
     ...finishedTrace
   } = nextTrace;
+  if (selection.postBidLinkSourceId) {
+    const candidate = postBidTraceLinkCandidates(host, trace).find(
+      (item) => item.cardId === selection.postBidLinkSourceId,
+    );
+    if (!candidate || candidate.creditCost !== selection.bid)
+      throw new Error(
+        "Die gebundene Post-Bid-Link-Quelle ist nicht mehr legal.",
+      );
+    const quote = quotePostBidLinkPayment(
+      host.payment.runnerTracePaymentDeps,
+      state,
+      selection.bid,
+      nextSelection.allocations,
+    );
+    state.trace = finishedTrace;
+    delete state.pendingChoice;
+    finishTracePostBidLink(host, legalAction, finishedTrace, candidate, quote);
+    return;
+  }
   const quote = quoteRunnerTraceBidPayment(
     host.payment.runnerTracePaymentDeps,
     state,
@@ -1350,6 +1388,10 @@ function resolveTracePostBidLinkChoice(
 ): void {
   const { state } = host;
   const trace = requireTracePhase(state, "post_bid_link");
+  if (isRunnerBidPaymentChoice(state.pendingChoice)) {
+    resolveTraceRunnerBidPaymentChoice(host, legalAction, playerAction);
+    return;
+  }
   const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
   if (selected !== "pass") {
     const option = state.pendingChoice?.options.find(
@@ -1364,76 +1406,97 @@ function resolveTracePostBidLinkChoice(
     );
     if (!candidate)
       throw new Error("Diese Post-Bid-Link-Quelle ist nicht legal.");
+    if (
+      startRunnerBidPaymentChoice(
+        host,
+        trace,
+        candidate.creditCost,
+        legalAction,
+        candidate.cardId,
+      )
+    )
+      return;
     const paymentQuote = assertPostBidLinkPaymentValid(
       host.payment.runnerTracePaymentDeps,
       state,
       candidate.creditCost,
     );
-    const paymentReceipt = payPostBidLinkPaymentQuote(
-      host.payment.runnerTracePaymentDeps,
-      state,
-      paymentQuote,
-    );
-    const paymentPayload = postBidLinkPaymentPublicPayload(paymentReceipt);
-    const sourceCostPayload = payTraceSourceCost(
-      host,
-      candidate.cardId,
-      candidate,
-      legalAction,
-    );
-    if (state.run)
-      host.run.markTraceLinkForceJackOutAfterEncounter(
-        candidate.cardId,
-        legalAction,
-      );
-    const nextTrace = {
-      ...trace,
-      runnerLink: (trace.runnerLink ?? 0) + candidate.linkDelta,
-      runnerStrength: (trace.runnerStrength ?? 0) + candidate.linkDelta,
-      postBidLinkBonus: (trace.postBidLinkBonus ?? 0) + candidate.linkDelta,
-      postBidLinkSourceIds: [
-        ...(trace.postBidLinkSourceIds ?? []),
-        candidate.cardId,
-      ],
-      ...(candidate.rewardCreditsOnAvoidTrace
-        ? {
-            traceAvoidRewardUsages: [
-              ...(trace.traceAvoidRewardUsages ?? []),
-              {
-                sourceCardInstanceId: candidate.cardId,
-                sourceDefinitionId: candidate.definitionId,
-                amount: candidate.rewardCreditsOnAvoidTrace,
-                timing: "trace_post_bid_link_window" as const,
-              },
-            ],
-          }
-        : {}),
-    };
-    delete state.pendingChoice;
-    state.trace = nextTrace;
-    const opensNext = startTracePostBidLinkChoice(host, nextTrace);
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      traceId: trace.traceId,
-      traceStep: "post_bid_link",
-      eventModificationDecision: "apply",
-      sourceDefinitionId: candidate.definitionId,
-      postBidTraceLinkSourceDefinitionId: candidate.definitionId,
-      postBidTraceLinkCostPaid: candidate.creditCost,
-      ...paymentPayload,
-      ...sourceCostPayload,
-      postBidTraceLinkDelta: candidate.linkDelta,
-      postBidTraceLinkBonus: nextTrace.postBidLinkBonus ?? 0,
-      runnerLink: nextTrace.runnerLink ?? 0,
-      runnerStrength: nextTrace.runnerStrength ?? 0,
-      postBidTraceLinkChoiceOpened: opensNext,
-    };
-    if (opensNext) return;
-    completeTraceAfterPostBidLink(host, nextTrace, legalAction);
+    finishTracePostBidLink(host, legalAction, trace, candidate, paymentQuote);
     return;
   }
   delete state.pendingChoice;
   completeTraceAfterPostBidLink(host, trace, legalAction);
+}
+
+function finishTracePostBidLink(
+  host: TraceOrchestrationHost,
+  legalAction: LegalAction,
+  trace: CurrentTrace,
+  candidate: TracePostBidLinkCandidate,
+  paymentQuote: RunnerTracePaymentQuote,
+): void {
+  const { state } = host;
+  const paymentReceipt = payPostBidLinkPaymentQuote(
+    host.payment.runnerTracePaymentDeps,
+    state,
+    paymentQuote,
+  );
+  const paymentPayload = postBidLinkPaymentPublicPayload(paymentReceipt);
+  const sourceCostPayload = payTraceSourceCost(
+    host,
+    candidate.cardId,
+    candidate,
+    legalAction,
+  );
+  if (state.run)
+    host.run.markTraceLinkForceJackOutAfterEncounter(
+      candidate.cardId,
+      legalAction,
+    );
+  const nextTrace = {
+    ...trace,
+    runnerLink: (trace.runnerLink ?? 0) + candidate.linkDelta,
+    runnerStrength: (trace.runnerStrength ?? 0) + candidate.linkDelta,
+    postBidLinkBonus: (trace.postBidLinkBonus ?? 0) + candidate.linkDelta,
+    postBidLinkSourceIds: [
+      ...(trace.postBidLinkSourceIds ?? []),
+      candidate.cardId,
+    ],
+    ...(candidate.rewardCreditsOnAvoidTrace
+      ? {
+          traceAvoidRewardUsages: [
+            ...(trace.traceAvoidRewardUsages ?? []),
+            {
+              sourceCardInstanceId: candidate.cardId,
+              sourceDefinitionId: candidate.definitionId,
+              amount: candidate.rewardCreditsOnAvoidTrace,
+              timing: "trace_post_bid_link_window" as const,
+            },
+          ],
+        }
+      : {}),
+  };
+  delete state.pendingChoice;
+  state.trace = nextTrace;
+  const opensNext = startTracePostBidLinkChoice(host, nextTrace);
+  legalAction.payload = {
+    ...(legalAction.payload ?? {}),
+    traceId: trace.traceId,
+    traceStep: "post_bid_link",
+    eventModificationDecision: "apply",
+    sourceDefinitionId: candidate.definitionId,
+    postBidTraceLinkSourceDefinitionId: candidate.definitionId,
+    postBidTraceLinkCostPaid: candidate.creditCost,
+    ...paymentPayload,
+    ...sourceCostPayload,
+    postBidTraceLinkDelta: candidate.linkDelta,
+    postBidTraceLinkBonus: nextTrace.postBidLinkBonus ?? 0,
+    runnerLink: nextTrace.runnerLink ?? 0,
+    runnerStrength: nextTrace.runnerStrength ?? 0,
+    postBidTraceLinkChoiceOpened: opensNext,
+  };
+  if (opensNext) return;
+  completeTraceAfterPostBidLink(host, nextTrace, legalAction);
 }
 
 function completeTraceAfterPostBidLink(
@@ -1853,7 +1916,12 @@ function isRunnerBidPaymentChoice(choice: ChoiceRequest | undefined): boolean {
 
 function openRunnerBidPaymentChoice(host: TraceOrchestrationHost): void {
   const { state } = host;
-  const trace = requireTracePhase(state, "runner_bid");
+  const trace = requireTracePhase(
+    state,
+    state.trace?.runnerBidPaymentSelection?.postBidLinkSourceId
+      ? "post_bid_link"
+      : "runner_bid",
+  );
   const selection = trace.runnerBidPaymentSelection;
   if (!selection)
     throw new Error("Es ist keine Runner-Trace-Zahlungswahl offen.");
@@ -1880,7 +1948,9 @@ function openRunnerBidPaymentChoice(host: TraceOrchestrationHost): void {
     0,
   );
   const runnerCredits = Math.max(0, Math.floor(state.runner.credits));
-  const supportCredits = runnerCostPenaltySupportCreditCapacity(state);
+  const supportCredits = selection.postBidLinkSourceId
+    ? 0
+    : runnerCostPenaltySupportCreditCapacity(state);
   const maxAmount = Math.min(available, remainingBid);
   const options = Array.from({ length: maxAmount + 1 }, (_, amount) => amount)
     .filter(
@@ -1900,7 +1970,10 @@ function openRunnerBidPaymentChoice(host: TraceOrchestrationHost): void {
     choiceId: `${trace.traceId}.runner.bid_payment.${sourceCardInstanceId}.${state.stateVersion + 1}`,
     side: "runner",
     source: `trace_runner_bid_payment:${trace.traceId}:${sourceCardInstanceId}`,
-    prompt: `${sourceDefinition.title} fuer Runner Link-Bid nutzen (bisher ${selectedSoFar}/${selection.bid} Gesamtbid)`,
+    prompt: `${sourceDefinition.title} für Linkzahlung nutzen (bisher ${selectedSoFar}/${selection.bid} Credits)`,
+    presentationKey: "trace_link_payment",
+    sourceCardInstanceId,
+    sourceCardDefinitionId: sourceDefinition.id,
     kind: "bid_amount",
     options,
     minSelections: 1,
@@ -1972,7 +2045,8 @@ export function calculateRunnerLink(host: TraceOrchestrationHost): number {
     0,
     Math.floor(state.run?.runTraceLinkBonus ?? 0),
   );
-  const effectiveLink = link + runTraceLinkBonus;
+  const effectiveLink =
+    link + runTraceLinkBonus + traceStartLinkBonus(state.trace);
   if (!Number.isInteger(effectiveLink) || effectiveLink < 0)
     throw new Error("Runner-Link ist ungueltig.");
   return effectiveLink;

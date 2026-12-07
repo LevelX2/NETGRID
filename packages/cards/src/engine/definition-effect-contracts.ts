@@ -708,6 +708,10 @@ export type CardTraceSuccessEffectImplementation =
 export type TraceEffectImplementation = {
   kind: "trace";
   traceLimit: number;
+  /** Evaluated at this effect, never as a restriction on playing the card. */
+  condition?: { kind: "runner_attempted_run_last_turn"; minimumRuns: number };
+  /** A separate decision before the ordinary trace lifecycle; must be the final effect. */
+  optional?: true;
   additionalPlayCostPerTraceLimitPointAboveZero?: number;
   onSuccess: readonly CardTraceSuccessEffectImplementation[];
   onFailure?: readonly CardTraceSuccessEffectImplementation[];

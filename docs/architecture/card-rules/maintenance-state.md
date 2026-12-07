@@ -152,6 +152,32 @@ Wartung im gerenderten ChroniclePanel in DE/EN/FR aus beiden Sichten. Öffentlic
 Ergebnisse nennen Quelle, Fort, Positionen, Betrag und Abschaltung; geheime
 Empfängeridentitäten bleiben privat.
 
+## Überlastung als Schadensprävention
+
+`damagePreventionSources` kann `enter_maintenance` als Zusatzpreis eines
+einzelnen bevorstehenden Schadenspakets verwenden. Ein Creditpreis von null
+verlangt keine zusätzlichen Credits; ohne `activeOnlyDuring` gilt das
+Verhinderungsfenster auch außerhalb eines Runs und im gegnerischen Zug.
+`amountMode: up_to` bindet die gewählte positive Menge an das aktuelle
+Paket. Verzicht bezahlt nichts; ungenutzte Prävention wird nicht gespeichert.
+Weitere aktive Kopien dürfen das verbleibende Paket unabhängig verhindern.
+
+Die Abschaltung entfernt passive Handgrößenboni sofort, verursacht jedoch
+keinen sofortigen Handabwurf. Die schon bezahlte Prävention wird trotz
+inaktiver Quelle vollständig aufgelöst. Schadensarten und Unverhinderbarkeit
+bleiben beim Schadensowner; Wartung, Zonenwechsel und normale
+Handgrößenprüfung verwenden ihre bisherigen Owner.
+
+Öffentliche Ereignisse unterscheiden Auswahlbeginn, Verzicht, tatsächlich
+verhinderten Betrag, Restschaden und bezahlte Abschaltung. Solange weitere
+Prävention offen ist, wird der Rest nicht als bereits erlittener Schaden
+dargestellt. Listen verfügbarer Quellen nennen ausschließlich offen liegende
+Karten; verdeckte Hand- und Quellenidentitäten bleiben privat.
+Native Szenarien und Replay liegen unter
+`tests/maintenance-window/fragment-catcher/`; die gerenderte DE-/EN-/FR-Chronik
+aus beiden Sichten prüft
+`apps/web/app/fragment-catcher-presentation.test.tsx`.
+
 ## Wiederherstellung und Zustandsdauer
 
 Die normale Wartung ist nur bei installierter überlasteter Karte im eigenen

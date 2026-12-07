@@ -280,10 +280,7 @@
       "closeOptions": "Optionen schließen",
       "close": "Schließen"
     },
-    "confirmationDialog": {
-      "eyebrow": "Bestätigung",
-      "cancel": "Abbrechen"
-    },
+    "confirmationDialog": { "eyebrow": "Bestätigung", "cancel": "Abbrechen" },
     "topbar": {
       "answerUndo": "Zurücknahme beantworten",
       "requestUndo": "Zurücknahme anfragen",
@@ -1302,9 +1299,7 @@
     "activeSpecialFilters": "{count, plural, one {# Spezialfilter aktiv} other {# Spezialfilter aktiv}}",
     "noSpecialFilters": "Keine Spezialfilter aktiv",
     "resetSpecialFilters": "Spezialfilter zurücksetzen",
-    "setPicker": {
-      "withoutSet": "Ohne {set}"
-    },
+    "setPicker": { "withoutSet": "Ohne {set}" },
     "side": "Seite",
     "all": "Alle",
     "none": "Keine",
@@ -1383,10 +1378,7 @@
       "cost": "Kosten: {cost}",
       "newRemote": "Neues Remote"
     },
-    "choices": {
-      "discardTitle": "Abwerfen",
-      "discard": "Abwerfen"
-    },
+    "choices": { "discardTitle": "Abwerfen", "discard": "Abwerfen" },
     "panel": {
       "setup": "Setup",
       "choicePaused": "Die Kartenwahl wird wieder geöffnet, sobald die Verbindung steht.",
@@ -2273,6 +2265,7 @@
       "range": "Aktionen {start} bis {end} in diesem Zug"
     },
     "trace": {
+      "linkSourcePaid": "{source}: {amount} Credits für die Linkerhöhung bezahlt; {remaining} Credits verbleiben.",
       "blindBidYou": "{subject}: ein verdecktes Trace-Gebot abgegeben.",
       "blindBidOther": "{subject}: ein verdecktes Trace-Gebot abgegeben.",
       "bidYou": "{subject}: im Trace {amount, plural, one {# Credit} other {# Credits}} geboten.",
@@ -2319,9 +2312,7 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": {
-      "cardPosition": "Karte {number} von {total}"
-    },
+    "access": { "cardPosition": "Karte {number} von {total}" },
     "socialEngineering": {
       "result": "Social Engineering: Runner {hidden} Credits, Korp {guess} Credits geraten – {outcome}.",
       "correct": "richtig geraten",
@@ -2471,9 +2462,9 @@
       "corpEffect": "Korp-Effekt"
     },
     "damageType": {
-      "net": "Net Damage",
-      "meat": "Meat Damage",
-      "core": "Core Damage",
+      "net": "Netzwerkschaden",
+      "meat": "Fleischschaden",
+      "core": "Hirnschaden",
       "unknown": "Schaden"
     },
     "outcome": {
@@ -2544,9 +2535,21 @@
       "normalAdvanceOpened": "{source}: Korp wählt, ob sie {cost, plural, one {# Credit} other {# Credits}} für {amount, plural, one {# zusätzlichen Entwicklungsmarker} other {# zusätzliche Entwicklungsmarker}} auf {target} bezahlt.",
       "normalAdvancePaid": "{source}: Korp bezahlt {cost, plural, one {# Credit} other {# Credits}} und legt zusätzliche Entwicklungsmarker: {placements}.",
       "normalAdvanceDeclined": "{source}: Korp verzichtet auf zusätzliche Entwicklungsmarker auf {target}.",
+      "tagCredit_opened": "{source}: Der Runner darf {tags, plural, one {# Tag} other {# Tags}} nehmen und erhält bei tatsächlichem Erhalt {credits, plural, one {# Credit} other {# Credits}}. Die Zugriffe bleiben erhalten.",
+      "tagCredit_pending": "{source}: Der Runner hat die Tagaufnahme gewählt; der Creditgewinn ist noch nicht aufgelöst.",
+      "tagCredit_declined": "{source}: Der Runner verzichtet auf Tags und Credits.",
+      "tagCredit_received": "{source}: Der Runner hat {tags, plural, one {# Tag} other {# Tags}} erhalten und {credits, plural, one {# Credit} other {# Credits}} bekommen.",
+      "tagCredit_avoided": "{source}: Nach Tagvermeidung hat der Runner {tags, plural, one {# Tag} other {# Tags}} erhalten und {credits, plural, one {# Credit} other {# Credits}} bekommen.",
+      "firstDamageDraw_opened": "{source}: Nach dem ersten erlittenen Schaden dieses Zugs wählt der Runner, ob er {amount, plural, one {# Karte} other {# Karten}} zieht.",
+      "firstDamageDraw_declined": "{source}: Runner verzichtet nach dem Schaden auf das Ziehen.",
+      "firstDamageDraw_pending": "{source}: Runner hat nach dem Schaden bisher {amount, plural, one {# Karte} other {# Karten}} gezogen; Ziehfolge noch offen.",
+      "firstDamageDraw_completed": "{source}: Runner hat nach dem Schaden {amount, plural, one {# Karte} other {# Karten}} gezogen.",
       "normalMaintenanceDraw_opened": "Wartung an {target} abgeschlossen. {source}: Runner wählt, ob er {amount} Karten zieht.",
       "normalMaintenanceDraw_declined": "{source}: Nach der Wartung an {target} auf das Ziehen verzichtet.",
       "normalMaintenanceDraw_pending": "{source}: Nach der Wartung an {target} bisher {amount} Karten gezogen; Ziehfolge noch offen.",
+      "onPlayTagsOffered": "{source}: Der Runner darf jetzt bis zu {amount} {amount, plural, one {Tag} other {Tags}} kostenlos entfernen.",
+      "onPlayTagsDeclined": "{subject}: durch {source} keine Tags entfernt; {remaining} {remaining, plural, one {Tag bleibt} other {Tags bleiben}}.",
+      "onPlayTagsRemoved": "{subject}: durch {source} {amount} {amount, plural, one {Tag} other {Tags}} entfernt; {remaining} {remaining, plural, one {Tag bleibt} other {Tags bleiben}}.",
       "drawInstall_drawing": "{source}: bisher {amount} Karten gezogen; der Ziehvorgang wird fortgesetzt.",
       "drawInstall_offered": "{source}: {amount} Karten gezogen. Der Runner darf jetzt ein Programm oder Hardware aus seiner Hand installieren.",
       "drawInstall_unavailable": "{source}: {amount} Karten gezogen; keine Installation möglich.",
@@ -2620,6 +2623,9 @@
       "archivesBottomStarted": "Mit {source} eine offene Nichtagenda aus dem Archiv zum Unterlegen unter F&E auswählen.",
       "archivesBottom": "{subject}: mit {source} {target} offen aus dem Archiv unter F&E gelegt.",
       "traceFinalFailure": "{subject}: den Trace mit {source} vor den Geboten erfolglos beendet.",
+      "traceStartLink": "{subject}: {source} überlastet; +{amount} Link für den Trace von {target} (insgesamt +{total}). Fähigkeiten bis zur Wartung abgeschaltet.",
+      "traceStartPassed": "{subject}: keine weitere Reaktion; den Trace von {target} mit den Geboten fortsetzen.",
+      "traceStartedWithReaction": "{subject}: durch {source} Trace mit Stärke {strength} gestartet; Runner wählt seine Reaktion vor beiden Geboten.",
       "aiBoon": "AI Boon würfelt {roll}; Grundstärke für diesen Run: {strength}.",
       "dieResult": "Wurf {roll}",
       "actionNumber": "Aktion {number}",
@@ -2796,12 +2802,16 @@
       "installActions": "{subject}: mit {source} {actions} Installationsaktionen erhalten; {credits} temporäre Installationscredits, {remaining} {remaining, select, 1 {Aktion} other {Aktionen}} übrig.",
       "agendaStealDelayed": "{subject}: {card} in {server} wegen Bizarre Encryption Scheme noch nicht gestohlen.",
       "agendaStealDelayedDescription": "Die Agenda bleibt im Fort; ihre Wertung ist bis zum Beginn des nächsten Runner-Zugs verzögert.",
+      "traceLinkPaymentOpened": "{subject}: Zahlungsanteil von {source} für die Linkerhöhung wählen.",
+      "traceLinkPaymentAllocated": "{subject}: {amount} Credits von {source} für die Linkzahlung ausgewählt; Zahlung noch offen.",
+      "tracePostBidLinkPaid": "{subject}: {source} für +{amount} Link genutzt; {paid} Credits bezahlt.",
       "baseLinkUsed": "{subject}: {card} als Base Link {link} genutzt, {paid} {paid, select, 1 {Credit} other {Credits}} bezahlt; Runner-Link {total}.",
       "baseLinkDeclined": "{subject}: keine Base-Link-Karte genutzt; Runner-Link {total}.",
       "traceStarted": "{subject}: durch {source} Trace mit Stärke {strength} gestartet.",
       "virusPurge": "{subject}: {count} Virus-Counter entfernt; Kosten: 3 Aktionen, 0 Credits.",
       "virusPurgeDebt": "{subject}: {count} Runner-Virus-Counter entfernt; Aktionsschuld: {debt} {debt, select, 1 {Aktion} other {Aktionen}}.",
       "forgoDebt": "{subject}: Aktion ausgesetzt; noch {remaining} {remaining, select, 1 {Aktion} other {Aktionen}} Schuld.",
+      "hostedRefilled": "{source}: {amount} Credits aufgefüllt; jetzt {total} Credits auf der Karte.",
       "hostedRemaining": "Auf der Karte bleiben {amount, plural, one {# Credit} other {# Credits}}.",
       "unknown": "unbekannt",
       "randomBreakSuccess": "{subject}: mit {source} nach Wurf {roll} Subroutine {number} von {ice} gebrochen.",
@@ -2854,9 +2864,16 @@
       "declined": "verzichtet",
       "installedCardSacrificePaid": "{source}: {card} in {server} als Kosten getrasht und {amount, plural, one {# Credit} other {# Credits}} bezahlt.",
       "sourceTrashed": "{source} wurde getrasht.",
+      "damagePreventionOpened": "{source}: Der Runner entscheidet, ob er {amount} {damage} mit {sources} verhindert.",
+      "damagePreventionOverloaded": "{source} überlastet: {prevented} {damage} für den Runner verhindert; {final} bleiben.",
+      "damagePreventionPending": "Weitere Prävention ist noch offen; der verbleibende Schaden wird danach aufgelöst.",
+      "damageReplacementOpened": "{source}: Auswahl zum Ersetzen von {amount} {damage} am Runner offen.",
+      "installedFlatlinePrevention": "{subject}: {source} getrasht; {prevented} {damage} verhindert, {grip} Handkarten getrasht und {core} Hirnschaden entfernt. Maximale Handgröße: {handSize}; {actions} Aktionen pro Zug. Fleischschaden wird dauerhaft verhindert.",
+      "damagePreventionDeclinedPending": "Der Runner verzichtet auf Prävention durch {sources}; {amount} {damage} bleiben.",
       "preventionCreditsPaid": "{amount, plural, one {# Credit bezahlt.} other {# Credits bezahlt.}}",
       "preventionMaintenance": "{source} ist bis zur Wartung abgeschaltet.",
       "damagePreventionDeclined": "{subject}: Auf Schadensverhinderung verzichtet; durch {source} {amount} {damage} erhalten.",
+      "damagePreventionDeclinedWithSources": "{subject}: Auf Prävention durch {sources} verzichtet; durch {source} {amount} {damage} erhalten.",
       "tagPreventionDeclined": "{subject}: Auf Tag-Vermeidung verzichtet; durch {source} {final} {final, select, 1 {Tag} other {Tags}} erhalten.",
       "subroutineDamageWindow": "{source}: Subroutine {number} eröffnet ein Schadensfenster für {amount} {damage}.",
       "damagePrevention": "{subject}: mit {source} {prevented} Schaden verhindert; {final} Schaden bleibt übrig.",
@@ -3018,6 +3035,8 @@
       "counter_bit": "Bit-Counter",
       "counter_doppelganger": "Doppelganger-Counter",
       "counter_data_raven": "Data-Raven-Counter",
+      "optionalTraceOffered": "{subject}: {source} bietet einen freiwilligen Trace {strength} gegen den Runner an.",
+      "optionalTraceDeclined": "{subject}: durch {source} auf den Trace verzichtet.",
       "uniqueCleanup": "{subject}: Unique-Regel für {card} aufgelöst; eine Kopie behalten und {count} weitere getrasht."
     }
   },

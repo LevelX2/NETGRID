@@ -1,5 +1,14 @@
 # Präsentation an Engine- und Servergrenzen
 
+Schadensprävention mit Überlastung nennt Auswahlbeginn, bekannte Quellen,
+Schadensart, tatsächliche Prävention, Rest und Abschaltung. Noch offene
+Prävention ersetzt die vorgezogene Schadensbehauptung eines Subroutineneintrags;
+weitere unabhängige Effekte bleiben sichtbar. Quelle und lokalisierter
+Kartenname stammen aus strukturierten öffentlichen Fakten beziehungsweise dem
+Präsentationskatalog. Kostenfreie Überlastung zeigt keinen fiktiven Creditpreis.
+Die native gerenderte Regression in DE/EN/FR und beiden Sichten führt
+`apps/web/app/fragment-catcher-presentation.test.tsx`.
+
 Stand: 2026-12-06. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 
@@ -51,6 +60,16 @@ privat. `field-operations-budget-presentation.test.tsx` prüft beide Sichten,
 alle Spielmodi, offene, teilweise und vollständig verhinderte Pakete sowie
 die native und nummerierte Aktionsdarstellung.
 
+Die spätere freiwillige On-Play-Tagentfernung verwendet `on_play_remove_tags`
+für Prompt und Mengenoptionen einschließlich ausdrücklichem Verzicht.
+`tagRemovalStatus` bindet Auswahlbeginn und Ergebnis an die öffentliche Quelle.
+DE/EN/FR nennen die tatsächliche Entfernung und verbleibende Tags; vorherige
+Ziehsteuer und Ziehersatz behalten ihre eigenen Einträge. Die gerenderte
+Regression `one-step-ahead-presentation.test.tsx` prüft beide Sichten und
+native sowie nummerierte Angebote. Gemeinsame Ziehersatzmeldungen nennen
+auch außerhalb einer Installations- oder Wartungsfortsetzung die tatsächliche
+Ablage beziehungsweise Rücklage anstelle einer allgemeinen Auswahlmeldung.
+
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
 Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die
@@ -95,6 +114,13 @@ erreichbar. Die Engine bietet nach einer weiteren Runneraktion erneut
 eine Reaktion an, sofern weiterhin eine zulässige Fähigkeit vorhanden ist.
 Die Darstellung liest die strukturierten Aktionsdaten auch im nummerierten
 Matchangebot und verändert weder die Aktion noch ihre Auflösung.
+
+Reine aktivierte Ziehfähigkeiten projizieren `cardImplementationEffectKind: draw_cards`
+und `drawCardsRequestedAmount` aus ihrem einzelnen deklarativen Effekt. Die gemeinsame
+Aktionspräsentation nennt diese Ziehzahl in DE/EN/FR ohne eigene Karten-ID oder
+zusätzliche Kartenübersetzung. Kleine Stapel und Ziehersatz verändern die Quote,
+nicht die beschriebene Fähigkeit; zusammengesetzte Effekte erhalten kein reines
+Ziehlabel. Native und nummerierte Angebote behalten denselben Vertrag.
 
 Die freiwillige Handinstallation nach dem Ziehen verwendet
 `runner_draw_install` und actor-private normale Installationsangebote.
@@ -228,6 +254,16 @@ gebunden.
 
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 
+Freiwillige Traces verwenden `optional_trace` als Promptkey und die
+strukturierten Optionspräsentationen `trace` und `decline`. Der Tracewert
+bleibt als öffentliche Metadaten auch im nummerierten Matchangebot erhalten.
+Der Dialog erklärt in DE/EN/FR, dass erst nach Zustimmung Gebote folgen.
+Die Chronik zeigt Angebot samt bereits erfolgter Auszahlung, ausdrückliche
+Ablehnung, tatsächlichen Tracestart und reguläres Ergebnis. Der gemeinsame
+Filter darf die Entscheidung nicht als allgemeines Auswahlereignis ausblenden.
+Die native Renderprüfung aus beiden Sichten liegt in
+`apps/web/app/incident-log-presentation.test.tsx`.
+
 Die HQ-Agenda-Auswahl von Corporate Downsizing verwendet den Deskriptor
 `scored_agenda_hq_shuffle_credits`. Die Engine projiziert den Creditfaktor aus
 der gebundenen Fortsetzung als `hqAgendaShuffleCreditsPresentation` in die
@@ -244,6 +280,14 @@ diese Karte. Indiscriminate Response Teams abgeschlossene Wahl veröffentlicht
 `interventionDecision`; ihre Chronik bleibt sichtbar und nennt die tatsächlich
 eingemischte und nachgezogene Kartenanzahl oder den ausdrücklichen Verzicht.
 Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
+
+Die optionale Ziehfolge nach dem ersten erlittenen Schaden verwendet
+`first_damage_draw` für Prompt und Optionen. `firstDamageDraw*` bindet
+öffentliche Quelle, Auswahlbeginn, tatsächliche Ziehzahl und Verzicht.
+Die Chronik ergänzt diese Ergebnisse zum auslösenden Schaden und zu
+unterbrechenden Ziehsteuern oder Ziehersatz; deren Folgen bleiben sichtbar.
+`first-damage-draw-presentation.test.tsx` prüft native Abläufe und nummerierte
+Choices in DE/EN/FR sowie das gerenderte Panel aus beiden Spielersichten.
 
 Die optionale Ziehfolge nach normaler Wartung verwendet
 `normal_maintenance_draw` für Prompt und beide Optionen. Native und nummerierte
@@ -293,6 +337,22 @@ native und nummerierte Angebote verwenden denselben Pfad. Die gerenderte
 Regression `apps/web/app/sealed-shipment-presentation.test.tsx` prüft diese
 Darstellung und die Zugriffsergebnisse aus beiden Spielersichten.
 
+## Linkzahlungen und wiederkehrende Vorräte
+
+`trace_link_payment` zeigt die aktuelle bekannte Zahlungsquelle und ihre
+angebotenen Beträge in DE/EN/FR. Die Chronik unterscheidet Auswahlbeginn,
+vorläufige Quellenanteile und den vollständigen Zahlungsbeleg
+`traceLinkCreditPayments`. Erst die erfolgreiche Zahlung nennt verbrauchte
+Credits und Restbestand je Kopie; ein leer bezahlter Vorrat bleibt sichtbar.
+Blind-Anteile erscheinen erst nach dem Reveal. Die normalen Installations-
+und Zugbeginnereignisse nennen Erstbefüllung beziehungsweise tatsächlich
+ergänzte Credits auch im einfachen Chronikmodus. Das gilt auch bei Installationen
+aus Zieheffekten (`drawInstallStatus: installed`): Der gemeinsame
+`chronicleEventSupplement`-Owner behält den zusammengeführten
+`add_hosted_credits`-Beleg trotz `hostedCreditsAdded` im Installationsergebnis.
+Der native Nachweis aus beiden Spielersichten steht in
+`apps/web/app/return-channel-chronicle.test.tsx`.
+
 ## Bezahlter Mehrfachbruch
 
 Die Chronik liest Einzel- und Mehrfachbruch aus den öffentlichen
@@ -339,6 +399,19 @@ technische Diagnose und Karteninhalt falsch behandeln und wird nicht eingeführt
 Regeln, LegalActions, Sichtbarkeit, RNG, Match-StateHash und Replay bleiben
 unberührt. Snapshot-Validierungsmetadaten sind keine zweite Regelautorität;
 aktuelle V0-Fixtures dürfen bei einer Vertragsumstellung neu erzeugt werden.
+
+## Freiwillige Tags gegen Credits nach Runerfolg
+
+`successful_run_tags_for_credits` präsentiert die beiden unabhängigen
+Engine-Beträge und den Verzicht im nativen sowie im nummerierten Angebot.
+Die öffentliche Runprojektion überträgt ausschließlich Quellenidentität,
+Angebotsbeträge, Auflösungsstatus und tatsächlich erhaltene Tags und Credits.
+Auswahlbeginn, Annahme mit offenem Vermeidungsfenster, Verzicht, Vermeidung
+und Auszahlung bleiben in der Chronik sichtbar. Eine folgende Kopie darf im
+selben Ereignis ihr neues Angebot nennen. Karten aus den noch ausstehenden
+Zugriffen bleiben verdeckt. Die gerenderte Regression
+`apps/web/app/an-open-tab-presentation.test.tsx` prüft DE/EN/FR aus beiden
+Spielersichten; die Karte selbst besitzt nur ihre gebundenen DE-/EN-Texte.
 
 ## Örtliche Rücknahme nach Runerfolg
 

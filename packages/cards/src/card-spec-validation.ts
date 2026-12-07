@@ -107,6 +107,7 @@ const ENGINE_KEY_LIST = [
   "maintenance",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "firstDamageReward",
   "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
@@ -233,6 +234,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "rezTargetBinding",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "firstDamageReward",
   "normalAdvanceReward",
   "printedSubroutines",
   "relativeIce",
@@ -481,10 +483,11 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires optional paid counters after first own root basic Advance per fort",
       );
   }
-  if (engine.normalMaintenanceReward !== undefined) {
-    const path = "$cardSpec.engine.normalMaintenanceReward";
+  for (const key of ["normalMaintenanceReward", "firstDamageReward"] as const) {
+    if (engine[key] === undefined) continue;
+    const path = "$cardSpec.engine." + key;
     const reward = closedObject(
-      engine.normalMaintenanceReward,
+      engine[key],
       new Set([
         "capabilityKey",
         "abilityKey",
@@ -505,7 +508,10 @@ export function assertCardSpecContract(spec: CardSpec): void {
     if (
       identity.side !== "runner" ||
       reward.availability !== "runner_installed" ||
-      reward.trigger !== "first_own_normal_maintenance_completed" ||
+      reward.trigger !==
+        (key === "normalMaintenanceReward"
+          ? "first_own_normal_maintenance_completed"
+          : "first_runner_damage_suffered_each_turn") ||
       reward.optional !== true ||
       reward.visibility !== "public" ||
       effect.kind !== "draw_cards" ||
@@ -875,6 +881,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertActivatedMaintenanceCosts(engine);
   assertTraceSuccessCancelEffects(engine.abilities);
   assertTraceStartFailureEffects(engine.abilities);
+  assertTraceInitiationEffects(engine.abilities, identity.side);
   assertCurrentEncounterIceStrengthEffects(engine.abilities, identity.side);
   if (engine.relativeIce !== undefined) {
     const relative = engine.relativeIce as Record<string, unknown>;
@@ -2024,6 +2031,55 @@ function assertTraceSuccessCancelEffects(value: unknown): void {
   }
 }
 
+function assertTraceInitiationEffects(value: unknown, side: unknown): void {
+  if (value === undefined) return;
+  for (const [index, ability] of denseArray(
+    value,
+    "$cardSpec.engine.abilities",
+  ).entries()) {
+    const a = ability as Record<string, unknown>;
+    const effects = Array.isArray(a.effects) ? a.effects : [];
+    for (const [effectIndex, raw] of effects.entries()) {
+      const effect = raw as Record<string, unknown>;
+      if (
+        effect.kind !== "trace" ||
+        (effect.optional === undefined && effect.condition === undefined)
+      )
+        continue;
+      const path = `$cardSpec.engine.abilities[${index}].effects[${effectIndex}]`;
+      if (side !== "corp" || !["on_play", "activated"].includes(String(a.kind)))
+        invalid(
+          path,
+          "trace initiation options require a Corp on-play or activated ability",
+        );
+      if (
+        effect.optional !== undefined &&
+        (effect.optional !== true || effectIndex !== effects.length - 1)
+      )
+        invalid(
+          path,
+          "optional trace must be the final effect; continuation after a trace is not supported",
+        );
+      if (effect.condition !== undefined) {
+        const condition = closedObject(
+          effect.condition,
+          new Set(["kind", "minimumRuns"]),
+          `${path}.condition`,
+        );
+        if (
+          condition.kind !== "runner_attempted_run_last_turn" ||
+          !Number.isSafeInteger(condition.minimumRuns) ||
+          Number(condition.minimumRuns) <= 0
+        )
+          invalid(
+            `${path}.condition`,
+            "requires a positive run count in the last Runner turn",
+          );
+      }
+    }
+  }
+}
+
 function assertTraceStartFailureEffects(value: unknown): void {
   if (value === undefined) return;
   for (const [index, ability] of denseArray(
@@ -2077,7 +2133,8 @@ function assertTraceStartFailureEffects(value: unknown): void {
     );
     if (
       (effects[0] as Record<string, unknown>).kind ===
-      "increase_trace_base_strength"
+        "increase_trace_base_strength" ||
+      (effects[0] as Record<string, unknown>).kind === "increase_trace_link"
     ) {
       const effect = closedObject(
         effects[0],
@@ -2093,7 +2150,9 @@ function assertTraceStartFailureEffects(value: unknown): void {
       )
         invalid(
           path,
-          "trace-start strength requires own overload and a positive public bonus",
+          effect.kind === "increase_trace_base_strength"
+            ? "trace-start strength requires own overload and a positive public bonus"
+            : "trace-start link requires own overload and a positive public contribution",
         );
       continue;
     }

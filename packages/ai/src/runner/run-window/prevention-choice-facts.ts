@@ -48,7 +48,6 @@ export function runnerPreventionChoiceFacts(input: AiDecisionInput) {
     );
   };
   if (
-    !input.playerView.run ||
     choice.kind !== "select_option" ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1
@@ -67,7 +66,8 @@ export function runnerPreventionChoiceFacts(input: AiDecisionInput) {
         },
         (c) => c,
       );
-      if (!q?.complete) return fail();
+      if (!q?.complete || (!input.playerView.run && q.eventType !== "damage"))
+        return fail();
       const card =
         q.sourceCardInstanceId === null
           ? undefined
@@ -91,6 +91,9 @@ export function runnerPreventionChoiceFacts(input: AiDecisionInput) {
           option.metadata.sourceCardInstanceId !== q.sourceCardInstanceId) ||
         (option.metadata?.preventionSourceIndex !== undefined &&
           option.metadata.preventionSourceIndex !== q.sourceIndex) ||
+        (entersMaintenance &&
+          q.eventType === "damage" &&
+          option.metadata?.preventionSourceIndex !== q.sourceIndex) ||
         (option.metadata?.creditCost !== undefined &&
           option.metadata.creditCost !== q.creditCost) ||
         (option.metadata?.amount !== undefined &&

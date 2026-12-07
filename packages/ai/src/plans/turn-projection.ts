@@ -809,7 +809,13 @@ export function boundCurrentStepProjection(
     (payload.xValue === undefined ||
       (payload.xValue === damage.amount && cost.xValue === payload.xValue)) &&
     extras.every((field) =>
-      ["damageType", "damageAmount", "xValue"].includes(field),
+      [
+        "damageType",
+        "damageAmount",
+        "xValue",
+        "preventableDamage",
+        "unpreventableDamage",
+      ].includes(field),
     )
   ) {
     const selfDamageOutcome = currentSelfDamageOutcome(

@@ -582,6 +582,13 @@ export type CardSuccessfulRunFollowupImplementation =
       visibility: "public";
     }
   | {
+      kind: "optional_tags_for_credits";
+      timing: "first_successful_run_of_own_turn";
+      tagAmount: number;
+      creditAmount: number;
+      visibility: "public";
+    }
+  | {
       kind: "corp_root_to_hq";
       timing: "after_successful_run_before_first_access";
       target: "other_own_agenda_or_node_in_source_root";

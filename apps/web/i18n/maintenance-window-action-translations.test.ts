@@ -50,8 +50,8 @@ const capabilities = cards.flatMap((card) =>
 // per-card dictionary row. Retain the explicit placement-language cases here.
 const presentationCapabilities = capabilities.filter(
   ({ card, entry, capabilityId }) =>
-    Object.values(CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS).some(
-      (catalog) => Object.hasOwn(catalog, capabilityId),
+    Object.values(CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS).some((catalog) =>
+      Object.hasOwn(catalog, capabilityId),
     ) ||
     engineCardByDefinitionId(card.cardDefinitionId)?.engine.abilities?.some(
       (ability) =>
@@ -89,6 +89,76 @@ describe("Maintenance Window action languages", () => {
       const ability = engineCardByDefinitionId(card.cardDefinitionId)
         ?.engine.abilities?.filter((ability) => ability.kind === "activated")
         .find((ability) => ability.capabilityKey === entry.capabilityKey);
+      const draw =
+        ability?.effects.length === 1 ? ability.effects[0] : undefined;
+      if (
+        draw?.kind === "draw_cards" &&
+        (draw.recipient === "controller" || draw.recipient === card.side)
+      ) {
+        const source = `card:${card.cardDefinitionId}`;
+        const overload = ability!.costs.some(
+          (cost) => cost.kind === "enter_maintenance",
+        );
+        const action: LegalAction = {
+          actionId: `capability:${capabilityId}`,
+          side: card.side,
+          type: "activated_card_ability",
+          label: entry.actionLabel,
+          source,
+          timingPoint: "runner_action.main",
+          costs: overload ? [{ maintenanceSourceCardId: source }] : [],
+          targetRequirements: [],
+          visibility: "public",
+          expiresAtStateVersion: 7,
+          abilityRef: {
+            sourceCardInstanceId: source,
+            sourceAbilityId: capabilityId,
+          },
+          payload: {
+            cardImplementationAbilityId: capabilityId,
+            cardImplementationEffectKind: "draw_cards",
+            drawCardsRequestedAmount: draw.amount,
+            drawCardsAmount: 0,
+          },
+        };
+        const before = structuredClone(action);
+        for (const [locale, prefix, label] of [
+          [
+            "de",
+            "Überlasten: ",
+            `Ziehe ${draw.amount} ${draw.amount === 1 ? "Karte" : "Karten"}`,
+          ],
+          [
+            "en",
+            "Overload: ",
+            `Draw ${draw.amount} ${draw.amount === 1 ? "card" : "cards"}`,
+          ],
+          [
+            "fr",
+            "Surcharger: ",
+            `Piocher ${draw.amount} ${draw.amount === 1 ? "carte" : "cartes"}`,
+          ],
+        ] as const) {
+          const expected = (overload ? prefix : "") + label;
+          expect(actionButtonLabel(action, undefined, locale)).toBe(expected);
+          expect(contextualCardActionLabel(action, undefined, locale)).toBe(
+            expected,
+          );
+        }
+        expect(action).toEqual(before);
+        expect(() =>
+          localizedCardCapabilityActionLabel(
+            {
+              ...action,
+              payload: {
+                cardImplementationEffectKind: "draw_cards",
+              },
+            },
+            "en",
+          ),
+        ).toThrow("card_action_draw_amount_missing");
+        return;
+      }
       const placement = ability?.effects.find(
         (effect) =>
           effect.kind === "distribute_advancement_counters" &&
@@ -225,8 +295,7 @@ describe("Maintenance Window action languages", () => {
       (entry) =>
         entry.type === "activated_card_ability" && entry.source === relayId,
     );
-    if (!action)
-      throw new Error("Helix R-4's credit action was not offered");
+    if (!action) throw new Error("Helix R-4's credit action was not offered");
     const original = structuredClone(view);
     for (const [locale, list, menu] of [
       ["de", "Helix R-4: Erhalte 2 Credits", "Erhalte 2 Credits"],

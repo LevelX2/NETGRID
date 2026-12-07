@@ -1,4 +1,5 @@
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
+import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
 import {
   hasAccessInstalledTrashResult,
   isAccessInstalledTrashPayload,
@@ -1195,6 +1196,12 @@ function formatSemanticChronicleEvent(
     delete result.cardText;
     result.cardDetailLines = [];
   }
+  const tracePayment = traceLinkPaymentChronicle(
+    payload,
+    context.cardPresentationsById,
+    translate,
+  );
+  if (tracePayment) result.title = `${result.title} ${tracePayment}`;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -6094,6 +6101,15 @@ export function formatChronicleEffectItems(
   const displayedEffects = effects.filter(
     (effect) =>
       !(
+        payload.eventModificationWindowOpened === true &&
+        payload.imminentEventType === "damage" &&
+        typeof payload.damagePreventionSourceDefinitionIds === "string" &&
+        payload.damagePreventionSourceDefinitionIds.length > 0 &&
+        effect.kind === "resolve_subroutine" &&
+        effect.subroutineType === "do_damage" &&
+        effect.sourceDefinitionId === payload.sourceDefinitionId
+      ) &&
+      !(
         translate &&
         hasAccessInstalledTrashResult(payload) &&
         effect.kind === "trash_card" &&
@@ -6906,12 +6922,24 @@ export function shouldSuppressChronicleEventItem(
     payload.traceBoostDecision !== undefined ||
     payload.traceBoostOfferedSourceDefinitionId !== undefined ||
     payload.hostedCreditWithdrawal !== undefined ||
+    payload.optionalTraceOffered === true ||
+    payload.optionalTraceDecision === "trace" ||
+    payload.optionalTraceDecision === "decline" ||
+    (isCardDefinitionId(payload.traceLinkPaymentSourceDefinitionId) &&
+      (payload.traceLinkPaymentChoiceOpened === true ||
+        typeof payload.traceLinkPaymentAmount === "number")) ||
+    typeof payload.traceLinkCreditPayments === "string" ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
     payload.normalAdvanceOutcomes !== undefined ||
+    payload.tagCreditOpenedSourceDefinitionId !== undefined ||
+    payload.tagCreditStatus !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
+    payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
+    payload.firstDamageDrawStatus !== undefined ||
+    payload.tagRemovalStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||
     payload.tagTollOpenedDefinitionId !== undefined ||
     payload.tagTollStatus !== undefined ||
@@ -6934,7 +6962,10 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
-    payload.imminentEventType === "runner_installed_trash" &&
+    (payload.imminentEventType === "runner_installed_trash" ||
+      (payload.imminentEventType === "damage" &&
+        typeof payload.damagePreventionSourceDefinitionIds === "string" &&
+        payload.damagePreventionSourceDefinitionIds.length > 0)) &&
     (payload.eventModificationWindowOpened === true ||
       typeof payload.eventModificationDecision === "string")
   )
@@ -6958,6 +6989,8 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   if (actionType === "resolve_choice") {
     if (
+      typeof payload.traceStartLinkAmount === "number" ||
+      payload.traceStartReactionPassed === true ||
       typeof payload.subroutineModeSelected === "string" ||
       typeof payload.payOrEndRunSubroutinePayment === "number" ||
       payload.rezSubtypeChosen === true ||
@@ -6968,7 +7001,8 @@ export function shouldSuppressChronicleEventItem(
       payload.hiddenZoneAction === "archives_bottom" ||
       payload.runStartExposeChoice === true ||
       typeof payload.conditionalAccessBonusApplied === "boolean" ||
-      payload.creditGainReplacement !== undefined
+      payload.creditGainReplacement !== undefined ||
+      payload.flatlineReplacementAbility === "installed_flatline_prevention"
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;
@@ -9071,6 +9105,10 @@ function shouldMergeCardResolverEffect(
   if (!effect) return false;
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
+  // A run-start title names the run only; other resolved effects need their
+  // own visible entries instead of being suppressed as merged play results.
+  if (actionType === "play_event" && payload.runnerEventRun === true)
+    return false;
   const activatedCardAbility =
     actionType === "activated_card_ability" &&
     stringValue(payload.cardImplementationAbility) === "activated";

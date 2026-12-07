@@ -42,6 +42,7 @@ import {
   type CorpPunishCampaignSignal,
 } from "./punish-types";
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
+import { optionalTraceSignals } from "./optional-trace";
 
 export function punishSignals(
   input: AiDecisionInput,
@@ -50,6 +51,8 @@ export function punishSignals(
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): CorpPunishCampaignSignal[] {
+  const optionalTrace = optionalTraceSignals(input, candidates);
+  if (optionalTrace.length > 0) return optionalTrace;
   const quoted = quotedPunishSignals(input, candidates, previous);
   const preparationAndTrash = mergeStablePunishRoots(
     preparationAndResourceTrashSignals(

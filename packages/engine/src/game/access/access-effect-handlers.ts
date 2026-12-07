@@ -1,7 +1,4 @@
-import type {
-  CardInstanceId,
-  LegalAction,
-} from "@netgrid/shared";
+import type { CardInstanceId, LegalAction } from "@netgrid/shared";
 import {
   cardImplementationAccessZone,
   executeCardImplementationAccessEffectSteps,
@@ -278,7 +275,7 @@ export function resumeAccessEffectAfterDamagePrevention(
     legalAction.payload?.damageResolved === true &&
     legalAction.payload.flatline === true;
   if (
-    host.state.pendingChoice ||
+    (host.state.pendingChoice && !host.state.pendingFirstDamageRewards) ||
     host.state.replacementWindow ||
     host.state.eventModificationWindow ||
     (!flatlineEndedRun &&
@@ -304,34 +301,38 @@ export function resumeAccessEffectAfterDamagePrevention(
   )
     throw new Error("Die Access-Damage-Fortsetzung ist veraltet.");
 
+  if (!continuation.damageResolved) {
+    setAccessEffectBasePayload(
+      legalAction,
+      definition,
+      accessZone,
+      effect,
+      false,
+    );
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: accessEffectId(
+          definition,
+          continuation.sourceCardId,
+          continuation.damageStepIndex,
+          damageStep.kind,
+        ),
+        kind: "damage",
+        visibility: damageStep.visibility,
+        side: "runner",
+        amount: Number(legalAction.payload?.damageAmount ?? 0),
+        damageType: damageStep.damageType,
+        cardsTrashed: Number(legalAction.payload?.cardsTrashed ?? 0),
+        reason: "access_effect",
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      },
+    ];
+    continuation.damageResolved = true;
+  }
+  if (host.state.pendingChoice) return;
   delete host.state.pendingAccessEffectDamageContinuation;
-  setAccessEffectBasePayload(
-    legalAction,
-    definition,
-    accessZone,
-    effect,
-    false,
-  );
-  legalAction.resolvedEffects = [
-    ...(legalAction.resolvedEffects ?? []),
-    {
-      effectId: accessEffectId(
-        definition,
-        continuation.sourceCardId,
-        continuation.damageStepIndex,
-        damageStep.kind,
-      ),
-      kind: "damage",
-      visibility: damageStep.visibility,
-      side: "runner",
-      amount: Number(legalAction.payload?.damageAmount ?? 0),
-      damageType: damageStep.damageType,
-      cardsTrashed: Number(legalAction.payload?.cardsTrashed ?? 0),
-      reason: "access_effect",
-      sourceDefinitionId: definition.id,
-      sourceTitle: definition.title,
-    },
-  ];
   if (host.state.winner) return;
   executeCardImplementationAccessEffectSteps(
     host,

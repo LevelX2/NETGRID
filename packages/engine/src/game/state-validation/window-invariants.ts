@@ -1,3 +1,8 @@
+import {
+  ON_PLAY_TAG_CHOICE,
+  runnerOnPlayBinding,
+  runnerOnPlayTagMaximum,
+} from "../../ability-engine/runner-onplay-continuation-state";
 import { assertAdvancementDistributionBinding } from "../choices/advancement-distribution-binding";
 import {
   isDamageRandomSource,
@@ -77,6 +82,36 @@ export function validatePendingDrawAndPayment(
         errors.push("Pending card-effect Runner draw capability is invalid.");
       }
     }
+  }
+  if (state.pendingRunnerOnPlay) {
+    try {
+      const { pending } = runnerOnPlayBinding(state);
+      if (pending.stage === "tag_choice") {
+        const maximum = runnerOnPlayTagMaximum(state);
+        const choice = state.pendingChoice;
+        if (
+          pending.selectedTagAmount !== undefined ||
+          choice?.source !== ON_PLAY_TAG_CHOICE ||
+          choice.sourceCardInstanceId !== pending.sourceCardId ||
+          choice.sourceCardDefinitionId !== pending.sourceDefinitionId ||
+          choice.side !== "runner" ||
+          choice.minSelections !== 1 ||
+          choice.maxSelections !== 1 ||
+          choice.options.length !== maximum + 1 ||
+          choice.options.some(
+            (o, i) =>
+              o.value !== maximum - i || o.id !== `remove_${maximum - i}`,
+          )
+        )
+          throw Error("runner_on_play_tag_options_invalid");
+      }
+    } catch (error) {
+      errors.push(
+        `Runner on-play continuation requires its paid source, current effect and exact choice: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  } else if (state.pendingChoice?.source === ON_PLAY_TAG_CHOICE) {
+    errors.push("Runner tag-removal choice requires its on-play continuation.");
   }
   const drawInstall = state.pendingRunnerDrawInstall;
   if (drawInstall) {
@@ -380,6 +415,37 @@ export function validateChoiceContinuations(
     )
       errors.push(
         "Tag damage reactions require their bound damage window and receipt.",
+      );
+  }
+  const onPlayDamage = state.pendingOnPlayDamageContinuation;
+  if (onPlayDamage) {
+    if (
+      !onPlayDamage.originAction ||
+      onPlayDamage.originAction.source !== onPlayDamage.sourceCardId ||
+      !["play_operation", "play_event"].includes(
+        onPlayDamage.originAction.type,
+      ) ||
+      state.cardInstances[onPlayDamage.sourceCardId]?.definitionId !==
+        onPlayDamage.sourceDefinitionId ||
+      !Number.isSafeInteger(onPlayDamage.damageEffectIndex) ||
+      onPlayDamage.damageEffectIndex < 0 ||
+      onPlayDamage.nextEffectIndex !== onPlayDamage.damageEffectIndex + 1 ||
+      !Number.isSafeInteger(onPlayDamage.creditGainOrdinal) ||
+      onPlayDamage.creditGainOrdinal < 0
+    )
+      errors.push(
+        "On-play damage continuation has an invalid source or effect binding.",
+      );
+    if (
+      !state.pendingChoice ||
+      (onPlayDamage.damageResolved === true
+        ? !state.pendingFirstDamageRewards
+        : state.imminentEvent?.eventType !== "damage") ||
+      (onPlayDamage.damageResolved !== undefined &&
+        onPlayDamage.damageResolved !== true)
+    )
+      errors.push(
+        "On-play damage continuation requires its damage choice or completed-damage reward.",
       );
   }
   if (
