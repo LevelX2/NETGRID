@@ -35,6 +35,14 @@ export type {
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export * from "./rules-format";
 import type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
+import type { RunnerRunPaymentQuote } from "./runner-run-payment-quote";
+import type { RunnerTagReceiptDamageQuote } from "./runner-tag-receipt-quote";
+export type {
+  RunnerTagReceiptDamageQuote,
+  RunnerTagActionQuote,
+} from "./runner-tag-receipt-quote";
+export { runnerTagReceiptRigBinding } from "./runner-tag-receipt-quote";
+export type { RunnerRunPaymentQuote } from "./runner-run-payment-quote";
 export type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 export {
   CORP_ACTION_RISK_VERSION,
@@ -1460,6 +1468,7 @@ export type TemporaryProgramInstallReturn = {
 };
 
 export type VisibleChoiceOption = ChoiceOption & {
+  runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerPreventionQuote?: RunnerPreventionOptionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
@@ -3698,11 +3707,14 @@ export type LegalAction = EncounterActionTargets & {
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
+  runnerNormalMaintenanceDrawQuote?: import("./runner-normal-maintenance-draw-quote").RunnerNormalMaintenanceDrawQuote;
+  corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
   runnerPreEncounterInstallQuote?: import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
   runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
+  runnerTagActionQuote?: import("./runner-tag-receipt-quote").RunnerTagActionQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
@@ -3973,6 +3985,8 @@ export type CorpZoneTransitionProjection = {
 };
 
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
+export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
+export type { RunnerNormalMaintenanceDrawQuote } from "./runner-normal-maintenance-draw-quote";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {
@@ -5816,6 +5830,9 @@ export type VisibleTraceState = {
 };
 
 export type PlayerView = {
+  /** Runner-private conditional first-receipt facts; no future tag is promised. */
+  runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
+
   rulesFormatId: import("./rules-format").RulesFormatId;
   rulesFormatRevision: string;
   /** Public baseline next-turn clicks available for credits, reserving one run.

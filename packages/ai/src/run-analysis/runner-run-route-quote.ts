@@ -59,7 +59,9 @@ export function quoteRunnerRunRoute(params: {
     0,
     params.path.visibleIceHazardAvoidanceCost ?? 0,
   );
-  const knownCost = Math.max(0, params.path.visibleBreakCost ?? 0);
+  const knownCost =
+    Math.max(0, params.path.visibleBreakCost ?? 0) +
+    (params.path.successfulRunTollCredits ?? 0);
   const baseKnownCost = Math.max(0, knownCost - paidHazardAvoidance);
   const accessGuaranteeCosts = hazards
     .filter((hazard) => hazard.preventsAccess)

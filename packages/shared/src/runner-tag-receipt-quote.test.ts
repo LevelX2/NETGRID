@@ -1,0 +1,68 @@
+import { expect, it } from "vitest";
+import { runnerTagReceiptRigBinding } from "./runner-tag-receipt-quote";
+import type { CounterDisplay } from "./index";
+
+it("binds mechanical counters independently of labels and DTO property order", () => {
+  const first: CounterDisplay = {
+    id: "net",
+    amount: 2,
+    displayKind: "damage_prevention",
+    label: "English",
+    ariaLabel: "English prevention",
+  };
+  const second: CounterDisplay = {
+    ariaLabel: "Deutsche Prävention",
+    label: "Deutsch",
+    displayKind: "damage_prevention",
+    amount: 2,
+    id: "net",
+  };
+  const card = { instanceId: "rig-source", definitionId: 273 };
+  expect(
+    runnerTagReceiptRigBinding([{ ...card, counterDisplays: [first] }]),
+  ).toBe(runnerTagReceiptRigBinding([{ ...card, counterDisplays: [second] }]));
+  expect(
+    runnerTagReceiptRigBinding([{ ...card, counterDisplays: [first] }]),
+  ).not.toBe(
+    runnerTagReceiptRigBinding([
+      { ...card, counterDisplays: [{ ...second, amount: 1 }] },
+    ]),
+  );
+});
+it("keeps source identity, shutdown and tap changes in the binding", () => {
+  const card = { instanceId: "rig-source", definitionId: 273 },
+    original = runnerTagReceiptRigBinding([card]);
+  for (const change of [
+    { instanceId: "other" },
+    { definitionId: 373 },
+    { maintenance: true as const },
+    { tapped: true as const },
+  ])
+    expect(runnerTagReceiptRigBinding([{ ...card, ...change }])).not.toBe(
+      original,
+    );
+});
+it("binds a displayed pool mechanically after positive DTO reconstruction", () => {
+  const card = { instanceId: "rig-source", definitionId: 273 };
+  const pool: NonNullable<CounterDisplay["creditPool"]> = {
+    capacity: 2,
+    kind: "recurring_credit",
+  };
+  const display: CounterDisplay = {
+    id: "cash",
+    amount: 2,
+    displayKind: "recurring_credit",
+    label: "Cash",
+    ariaLabel: "Cash",
+    creditPool: pool,
+  };
+  const reconstructed = {
+    ...display,
+    creditPool: { kind: pool.kind, capacity: 2 },
+  };
+  expect(
+    runnerTagReceiptRigBinding([{ ...card, counterDisplays: [display] }]),
+  ).toBe(
+    runnerTagReceiptRigBinding([{ ...card, counterDisplays: [reconstructed] }]),
+  );
+});

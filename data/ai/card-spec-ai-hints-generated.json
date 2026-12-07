@@ -57352,6 +57352,27 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "tag_punish_payoff",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "damage",
+            "target": "tag.first_receipt_each_turn_damage",
+            "amount": 2,
+            "repeatable": true,
+            "firstTagReceiptDamage": {
+              "capabilityId": 881,
+              "damageType": "net"
+            }
+          }
+        ],
+        "functionSignals": ["tag.first_receipt_each_turn_damage"],
+        "actionTacticSignals": [
+          "effect:tag_punish_payoff",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
         "conditions": [
           { "kind": "requires_score_window" },
           { "kind": "requires_scored_agenda" }
@@ -57385,6 +57406,24 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "run_tax",
+            "scope": "fort",
+            "timing": "after_successful_run",
+            "target": "run.pay_or_take_tags",
+            "resource": "credits",
+            "amount": 2,
+            "repeatable": true,
+            "payOrTakeTags": { "capabilityId": 887, "creditCost": 2, "tags": 1 }
+          }
+        ],
+        "functionSignals": ["run.pay_or_take_tags", "tax.runner_credit"],
+        "actionTacticSignals": [
+          "effect:run_tax",
+          "effect_scope:fort",
+          "effect_timing:after_successful_run"
+        ],
         "conditions": [{ "kind": "requires_successful_run" }],
         "costProfile": { "credits": 2 },
         "riskTags": ["successful_run"],

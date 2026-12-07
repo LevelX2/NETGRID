@@ -1,4 +1,8 @@
-import { CapabilityIdentityError, planningCardByDefinitionId, parseCanonicalCapabilityId } from "@netgrid/cards/planning";
+import {
+  CapabilityIdentityError,
+  planningCardByDefinitionId,
+  parseCanonicalCapabilityId,
+} from "@netgrid/cards/planning";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
@@ -10,6 +14,7 @@ import { runnerRunHasExactUrgency } from "../../run-analysis/runner-plan-run-fun
 import { runnerDrawTaxLiabilityProjection } from "../../runtime/runner-draw-tax-liability-score";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { runnerNextCorpTurnThreat } from "./next-corp-turn-punish";
+import { sanitizeRunnerTagActionQuote } from "../../actions/runner-tag-receipt-quote";
 
 export function runnerDefenseSupportDispositions(
   defense: RunnerDefenseSignals,
@@ -89,6 +94,9 @@ export function runnerDefenseSafetyDispositions(params: {
   const preserveKnownDrawBuffer =
     signals.nextCorpTurnGripPreservation === true &&
     runnerNextCorpTurnThreat(input)?.keepKnownDrawBuffer === true;
+  result.push(
+    ...runnerImmediateTagDamageDispositions(input, alreadyClassifiedActionIds),
+  );
   if (
     signals.optionalRunEnablesNextCorpPunish ||
     signals.nextCorpTurnGripPreservation
@@ -200,6 +208,65 @@ export function runnerDefenseSafetyDispositions(params: {
   return result;
 }
 
+/** Immediate receipt safety remains with the existing Defense owner. */
+export function runnerImmediateTagDamageDispositions(
+  input: AiDecisionInput,
+  classified: ReadonlySet<string>,
+): PlanActionDisposition[] {
+  return input.legalActions.flatMap<PlanActionDisposition>((action) => {
+    const quote = sanitizeRunnerTagActionQuote(action);
+    if (classified.has(action.actionId)) return [];
+    const source = [
+      ...input.playerView.own.gripOrHq,
+      ...(input.playerView.own.rig ?? []),
+    ].find((c) => c.known && c.instanceId === action.source);
+    const ability =
+      source?.definitionId &&
+      planningCardByDefinitionId(source.definitionId)?.engine.abilities?.find(
+        (a) => a.capabilityKey === action.payload?.cardImplementationAbilityKey,
+      );
+    const receiptRelevant =
+      input.playerView.runnerTagReceiptDamageQuote?.packets.length &&
+      ability &&
+      "effects" in ability &&
+      ability.effects?.some(
+        (e) => e.kind === "add_tags" && e.recipient === "runner",
+      );
+    if (!quote)
+      return receiptRelevant
+        ? [
+            {
+              actionId: action.actionId,
+              ownerModuleId: "runner.defense_and_recovery",
+              disposition: "assessment_unknown",
+              evidenceCode: "runner_tag_receipt_projection_missing",
+            },
+          ]
+        : [];
+    if (!source || source.definitionId !== quote.sourceDefinitionId)
+      throw Error("runner_tag_action_quote_current_source_invalid");
+    if (!quote.complete)
+      return [
+        {
+          actionId: action.actionId,
+          ownerModuleId: "runner.defense_and_recovery" as const,
+          disposition: "assessment_unknown" as const,
+          evidenceCode: `runner_tag_receipt_projection_unknown:${quote.reason}`,
+        },
+      ];
+    return quote.allOutcomesFlatline
+      ? [
+          {
+            actionId: action.actionId,
+            ownerModuleId: "runner.defense_and_recovery" as const,
+            disposition: "explicitly_nonproductive" as const,
+            evidenceCode: "runner_immediate_tag_receipt_flatline",
+          },
+        ]
+      : [];
+  });
+}
+
 export function runnerNextCorpTurnGripBlocksAction(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -297,17 +364,18 @@ function isBoundSingleSearchToGripPlay(
   }
   try {
     const capability = parseCanonicalCapabilityId(abilityId);
-    if (capability.cardDefinitionId !== sourceDefinitionId ||
-        capability.capabilityKey !== abilityKey) return false;
+    if (
+      capability.cardDefinitionId !== sourceDefinitionId ||
+      capability.capabilityKey !== abilityKey
+    )
+      return false;
   } catch (error) {
     if (error instanceof CapabilityIdentityError) return false;
     throw error;
   }
   const ability = planningCardByDefinitionId(
     sourceDefinitionId,
-  )?.engine.abilities?.find(
-    (entry) => entry.capabilityKey === abilityKey,
-  );
+  )?.engine.abilities?.find((entry) => entry.capabilityKey === abilityKey);
   return (
     ability?.kind === "on_play" &&
     ability.effects.length === 1 &&

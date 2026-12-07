@@ -809,3 +809,29 @@ Deck- und Handidentitäten werden dafür nicht ausgewertet oder veröffentlicht.
 Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
 aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
 Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.
+
+### Quellenbindung bei Zugriffsschaden und Verhinderung
+
+Ein regelkonform veröffentlichter Zugriffseffekt bindet seine tatsächliche
+Quelle bereits beim Erzeugen des Schadensereignisses. Der gemeinsame Binder
+prüft die aktuelle Zugriffsinstanz, Definition und Phase gegen den öffentlichen
+Zugriffskontext. Er hält die Ursache im ImminentEvent fest, ohne die physische
+Karte zu rezzen oder dauerhaft aufzudecken. Nicht veröffentlichte verdeckte
+Quellen erhalten dadurch keine öffentliche Definition. Fehlende oder
+abweichende Zugriffsbindungen scheitern sichtbar.
+
+Das Verhinderungsfenster projiziert die gebundene bekannte Ursache als
+`eventModificationCauseDefinitionId`. Sie bleibt über Verzicht und tatsächliche
+Verhinderung erhalten, unabhängig von der Quelle der Prävention. Der gemeinsame
+Chronikleser verwendet diese Ursache schon im Öffnungseintrag. Eine bereits
+bezahlte Zugriffszahlung bleibt auch im einfachen Chronikmodus sichtbar;
+eine angekündigte Schadensmenge wird nicht als erlittener Schaden dargestellt.
+
+Die native Engine-Regressionsprüfung von Versiegelte Lieferung hält die
+ungerezzte Quelle, Zahlung und Fortsetzung samt Replay/StateHash fest.
+`game/damage/card-effect-event-source.test.ts` prüft verdeckte und falsch
+gebundene Quellen. `sealed-shipment-presentation.test.tsx` rendert Öffnung,
+Zahlung, Verzicht, Präventionsfenster und tatsächliches Ergebnis in DE/EN/FR
+aus beiden Sichten. Diese und die Kestrel-/Programmaustauschregression
+normalisieren Creditsymbole über den bestehenden zugänglichen
+`test-utils/credit-markup.ts`-Helfer; Mengen- und Quellenassertionen bleiben erhalten.

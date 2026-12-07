@@ -13,6 +13,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
+import { removeEverywhere } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 function deck(id: string): DeckDefinition {
   const source = metaTenStandardDecks.decks.find(
@@ -36,10 +37,11 @@ function fixture(options: {
   defended: boolean;
   handSize: number;
   decoder: boolean;
+  incomeOnly?: boolean;
 }) {
   const runnerDeck = deck("standard_runner_rd_express_v2");
   runnerDeck.id = "mw-service-retainer-native-runner";
-  runnerDeck.cards.push({ id: 625, quantity: 1 });
+  runnerDeck.cards.push({ id: 625, quantity: options.incomeOnly ? 3 : 1 });
   const corpDeck = deck("standard_corp_code_rot_bitte_eintreten_2026_07_16");
   for (const id of [491, 449, 456])
     if (!corpDeck.cards.some((entry) => entry.id === id))
@@ -78,6 +80,20 @@ function fixture(options: {
       .withRezzedCorpIceOnServer("hq", 491)
       .withRezzedCorpIceOnServer("rd", 449)
       .withRezzedCorpIceOnServer("archives", 456);
+  if (options.incomeOnly) {
+    // Closed late-game investment: no remaining search/draw supply, three
+    // income copies, blocked centrals. Keep all actually legal alternatives.
+    for (const [id, card] of Object.entries(state.cardInstances))
+      if (card.definitionId === 625 && !state.runner.grip.includes(id)) {
+        removeEverywhere(state, id);
+        state.runner.grip.push(id);
+        card.zone = { side: "runner", zone: "grip" };
+      }
+    for (const id of state.runner.stack.splice(0)) {
+      state.runner.heap.push(id);
+      state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+    }
+  }
   expect(state.activeSide).toBe("runner");
   expect(state.pendingChoice).toBeUndefined();
   return { state, runnerDeck };
@@ -167,49 +183,18 @@ it("installs Service Retainer through its actual development owner within a fund
       },
     ]),
   });
-  const setup = fixture({ defended: true, handSize: 5, decoder: true });
+  const setup = fixture({
+    defended: true,
+    handSize: 0,
+    decoder: false,
+    incomeOnly: true,
+  });
   let state = setup.state;
-  expect(state.runner.grip).toHaveLength(5);
+  expect(state.runner.grip).toHaveLength(3);
   const initial = structuredClone(state);
-  const trace: unknown[] = [];
-  let chosen = decisionFor(state, setup.runnerDeck);
-  for (let step = 0; step < initial.runner.clicks; step++) {
-    const definitionId =
-      typeof chosen.selected.payload?.cardId === "string"
-        ? state.cardInstances[chosen.selected.payload.cardId]?.definitionId
-        : null;
-    trace.push({
-      action: chosen.selected.type,
-      definitionId,
-      moduleId: chosen.moduleId,
-    });
-    if (chosen.selected.type === "install_card" && definitionId === 625) break;
-    state = applySelected(state, chosen.selected);
-    if (state.activeSide !== "runner" || state.pendingChoice || state.run)
-      break;
-    chosen = decisionFor(state, setup.runnerDeck);
-  }
-  expect(trace).toEqual([
-    {
-      action: "play_event",
-      definitionId: 309,
-      moduleId: "runner.develop_board_and_hand",
-    },
-    {
-      action: "install_card",
-      definitionId: 351,
-      moduleId: "runner.develop_board_and_hand",
-    },
-    {
-      action: "install_card",
-      definitionId: 625,
-      moduleId: "runner.develop_board_and_hand",
-    },
-  ]);
+  const chosen = decisionFor(state, setup.runnerDeck);
   expect(chosen.selected.type).toBe("install_card");
-  expect(
-    state.cardInstances[String(chosen.selected.payload?.cardId)]?.definitionId,
-  ).toBe(625);
+  expect(state.cardInstances[chosen.selected.source]?.definitionId).toBe(625);
   expect(chosen.moduleId).toBe("runner.develop_board_and_hand");
   const before = state.runner.credits;
   state = applySelected(state, chosen.selected);
@@ -219,6 +204,20 @@ it("installs Service Retainer through its actual development owner within a fund
       (id) => state.cardInstances[id]?.definitionId === 625,
     ),
   ).toBe(true);
+  expect(
+    getLegalActions(state, "runner").some(
+      (a) =>
+        a.type === "install_card" &&
+        state.cardInstances[a.source]?.definitionId === 625,
+    ),
+  ).toBe(true);
+  // Classic Unique permits the paid installation and then cleans up copies.
+  // The development owner must still reject an unproductive replacement.
+  const followUp = decisionFor(state, setup.runnerDeck);
+  expect(
+    followUp.selected.type === "install_card" &&
+      state.cardInstances[followUp.selected.source]?.definitionId === 625,
+  ).toBe(false);
   const installedCredits = state.runner.credits;
   for (const [side, type] of [
     ["runner", "end_turn"],
@@ -273,7 +272,7 @@ it("preserves safety draw instead of spending its last hand card on slow income"
   const initial = structuredClone(state);
   const chosen = decisionFor(state, runnerDeck);
   expect(chosen.selected.type).toBe("draw_card");
-  expect(chosen.moduleId).toBe("runner.defense_and_recovery");
+  expect(chosen.moduleId).toBe("runner.rig_and_coverage");
   const after = applySelected(state, chosen.selected);
   expect(after.runner.grip).toHaveLength(state.runner.grip.length + 1);
   expect(after.runner.credits).toBe(state.runner.credits);

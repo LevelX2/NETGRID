@@ -645,6 +645,25 @@ export function registerDamagePreventionUsage(
     (usage[candidate.sourceRef.instanceId] ?? 0) + preventedAmount;
 }
 
+/** Full payment and per-turn/run consumption, shared by execution and quotes. */
+export function payDamagePreventionCandidate(
+  state: GameState,
+  candidate: EventModificationCandidate,
+  amount: number,
+): Record<string, unknown> {
+  revalidateDamagePreventionCandidateSource(state, candidate);
+  registerDamagePreventionUsage(state, candidate, amount);
+  if (
+    candidate.candidateId.startsWith("run_damage_prevent_") &&
+    state.run?.damagePreventionPool
+  )
+    state.run.damagePreventionPool.remaining = Math.max(
+      0,
+      state.run.damagePreventionPool.remaining - amount,
+    );
+  return applyRuntimeDamagePreventionCost(state, candidate, amount);
+}
+
 export function applyRuntimeDamagePreventionCost(
   state: GameState,
   candidate: EventModificationCandidate,

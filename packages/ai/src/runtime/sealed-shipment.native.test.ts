@@ -1,8 +1,26 @@
-import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import {
+  applyAction,
+  buildMatchPlayerOffer,
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
 import { beforeEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { validateCorpActivatedDrawQuote } from "../actions/corp-activated-draw-facts";
+import {
+  apply,
+  putCorpIceOnServer,
+  putCorpRootInRemote,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
+import { corpHandArchiveFunctionSignals } from "../corp/hand-management/hand-archive-owner";
+import { corpActionZoneTransitionProjectionStatus } from "../actions/action-economy-projection";
 import {
   access,
   corpDeck,
@@ -67,5 +85,305 @@ it.each([false, true])(
     );
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(result.state));
+  },
+);
+
+function drawInput(
+  state: ReturnType<typeof fixture>["state"],
+  deck = corpDeck,
+) {
+  return buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    eventTail: state.eventLog,
+    ownDeckSnapshot: {
+      deckSnapshotId: "sealed-shipment",
+      side: "corp",
+      cards: deck.cards.map((c) => ({ cardId: c.id, quantity: c.quantity })),
+    },
+  });
+}
+
+it.each([723, 533, 534])(
+  "uses native pure activated draw %s under Hand with its own amount and full cost",
+  (cardId) => {
+    const deck = {
+      ...corpDeck,
+      cards: [
+        ...corpDeck.cards,
+        { id: 449, quantity: 1 },
+        { id: 491, quantity: 1 },
+        { id: 533, quantity: 1 },
+      ],
+    };
+    const f = fixture(
+      { rezzed: cardId === 723, runnerTurn: false, credits: 10 },
+      deck,
+    );
+    const state = f.state,
+      source = cardId === 723 ? f.source : putCorpRootInRemote(state, cardId);
+    state.cardInstances[source]!.rezzed = true;
+    state.cardInstances[source]!.faceup = true;
+    for (const [serverId, definitionId] of [
+      ["hq", 449],
+      ["rd", 491],
+    ] as const) {
+      const ice = putCorpIceOnServer(state, serverId, definitionId);
+      state.cardInstances[ice]!.faceup = true;
+      state.cardInstances[ice]!.rezzed = true;
+    }
+    for (const id of state.corp.hq.splice(0)) {
+      state.corp.rd.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+    }
+    const before = structuredClone(state);
+    const input = drawInput(state, deck);
+    const draw = input.legalActions.find(
+      (a) => a.source === source && a.type === "activated_card_ability",
+    )!;
+    const amount = cardId === 723 ? 3 : 2;
+    expect(draw.corpActivatedDrawQuote).toMatchObject({
+      complete: true,
+      cost: {
+        clicks: 1,
+        credits: cardId === 534 ? 1 : 0,
+        consumesSource: cardId === 723,
+      },
+    });
+    expect(draw.payload).toMatchObject({
+      corpZoneTransitionProjectionSourceHqConsumptionCount: 0,
+      corpZoneTransitionProjectionNetHqDelta: amount,
+    });
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: state.stateVersion,
+      visibleSourceDefinitionsByInstanceId:
+        visibleSourceDefinitionsByInstanceId(input.playerView),
+      cardSemanticProfilesByDefinitionId:
+        buildActionCardSemanticProfilesByDefinitionId(),
+    });
+    const semantic = candidates.find((c) => c.actionId === draw.actionId)!;
+    expect(semantic.functionalEffects?.some((e) => e.kind === "damage")).toBe(
+      false,
+    );
+    expect(
+      semantic.conditions.some((c) => c.kind === "requires_accessed_card"),
+    ).toBe(false);
+    if (cardId === 723) {
+      expect(
+        semantic.cardContextFunctionalEffects?.some((e) => e.kind === "damage"),
+      ).toBe(true);
+      const reserved = {
+        sourceInstanceId: source,
+        affordableOrSupportable: true,
+        phase: "trigger",
+      } as NonNullable<
+        Parameters<typeof corpHandArchiveFunctionSignals>[2]
+      >[number];
+      expect(
+        corpHandArchiveFunctionSignals(input, candidates, [reserved]).some(
+          (s) => s.actionIds?.includes(draw.actionId),
+        ),
+      ).toBe(false);
+    }
+    const decision = chooseAiAction(input);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(decision.actionId).toBe(draw.actionId);
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(plan.selectedPlan?.moduleId).toBe("corp.hand_and_agenda_management");
+    expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
+    expect(plan.executionOrigin?.stateVersion).toBe(state.stateVersion);
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: decision.actionId!,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    expect(result.state.corp.hq).toHaveLength(amount);
+    expect(result.state.corp.archives.includes(source)).toBe(cardId === 723);
+    expect(result.state.corp.credits).toBe(
+      state.corp.credits - (cardId === 534 ? 1 : 0),
+    );
+    expect(result.state.corp.clicks).toBe(state.corp.clicks - 1);
+    expect(
+      replayEvents(before, result.state.eventLog.slice(before.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(result.state));
+    const offered = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+    expect(JSON.stringify(offered)).not.toContain("corpActivatedDrawQuote");
+    expect(() =>
+      validateCorpActivatedDrawQuote({ ...draw, actionId: "drift" }),
+    ).toThrow();
+    expect(() =>
+      validateCorpActivatedDrawQuote({ ...draw, costs: [{ clicks: 2 }] }),
+    ).toThrow();
+    const interrupted = {
+      ...draw,
+      corpActivatedDrawQuote: {
+        ...draw.corpActivatedDrawQuote!,
+        complete: false as const,
+        reason: "activation_cost_response_required" as const,
+        privateUnlistedCard: "must-not-cross-dto",
+      },
+    };
+    expect(corpActionZoneTransitionProjectionStatus(interrupted).status).toBe(
+      "unknown",
+    );
+    expect(
+      JSON.stringify(validateCorpActivatedDrawQuote(interrupted)),
+    ).not.toContain("must-not-cross-dto");
+    const unknownInput = structuredClone(input);
+    for (const offered of [
+      ...unknownInput.legalActions,
+      ...unknownInput.playerView.legalActions,
+    ])
+      if (offered.actionId === draw.actionId)
+        offered.corpActivatedDrawQuote = interrupted.corpActivatedDrawQuote;
+    resetResidentPlanPortfolioMemory();
+    const unknownDecision = chooseAiAction(unknownInput);
+    expect(unknownDecision.fallbackUsed || unknownDecision.timeoutUsed).toBe(
+      false,
+    );
+    expect(unknownDecision.actionId).not.toBe(draw.actionId);
+    expect(
+      unknownDecision.decisionDebug?.planFirstDecision?.dispositions,
+    ).toContainEqual(
+      expect.objectContaining({
+        actionId: draw.actionId,
+        disposition: "assessment_unknown",
+        evidenceCode: "corp_activated_draw_cost_response_required",
+      }),
+    );
+  },
+);
+
+it.each(["deckout", "mandatory_horizon", "full_hq"] as const)(
+  "keeps the source when activated draw conflicts with %s",
+  (mode) => {
+    const { state, source } = fixture({
+      rezzed: true,
+      runnerTurn: false,
+      credits: 10,
+    });
+    if (mode !== "full_hq") {
+      for (const id of state.corp.hq.splice(0)) {
+        state.corp.rd.push(id);
+        state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+      }
+      for (const id of state.corp.rd.splice(mode === "deckout" ? 2 : 3)) {
+        state.corp.archives.push(id);
+        state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+        state.cardInstances[id]!.faceup = true;
+      }
+    }
+    const input = drawInput(state);
+    const draw = getLegalActions(state, "corp").find(
+      (a) => a.source === source && a.type === "activated_card_ability",
+    )!;
+    const decision = chooseAiAction(input);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(decision.actionId).not.toBe(draw.actionId);
+  },
+);
+
+it.each([7, 8])(
+  "retains the independent next mandatory gross draw after replacement with %s R&D cards",
+  (remaining) => {
+    const deck = {
+      ...corpDeck,
+      cards: [
+        ...corpDeck.cards,
+        { id: 449, quantity: 1 },
+        { id: 491, quantity: 1 },
+        { id: 29, quantity: 1 },
+      ],
+    };
+    const { state, source } = fixture(
+      { rezzed: true, runnerTurn: false, credits: 10 },
+      deck,
+    );
+    for (const [serverId, definitionId] of [
+      ["hq", 449],
+      ["rd", 491],
+    ] as const) {
+      const id = putCorpIceOnServer(state, serverId, definitionId);
+      state.cardInstances[id]!.faceup = true;
+      state.cardInstances[id]!.rezzed = true;
+    }
+    const replacement = putCorpRootInRemote(state, 29);
+    state.cardInstances[replacement]!.faceup = true;
+    state.cardInstances[replacement]!.rezzed = true;
+    state.purgeableRunnerVirusCounters = {
+      corp: { skivviss: remaining === 7 ? 3 : 0 },
+    };
+    state.corp.clicks = 2;
+    for (const id of state.corp.hq.splice(0)) {
+      state.corp.rd.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+    }
+    for (const id of state.corp.rd.splice(remaining)) {
+      state.corp.archives.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+      state.cardInstances[id]!.faceup = true;
+    }
+    const input = drawInput(state, deck);
+    const draw = input.legalActions.find(
+      (a) => a.source === source && a.type === "activated_card_ability",
+    )!;
+    expect(draw.payload).toMatchObject({
+      corpZoneTransitionProjectionGrossDrawCount: 4,
+      corpZoneTransitionProjectionNetRdConsumption: 3,
+      corpZoneTransitionProjectionMandatoryBaseDrawCountAfter:
+        remaining === 7 ? 4 : 1,
+      corpZoneTransitionProjectionMandatoryGrossDrawCountAfter:
+        remaining === 7 ? 5 : 2,
+      corpZoneTransitionProjectionMandatoryVirusDrawCountAfter:
+        remaining === 7 ? 3 : 0,
+    });
+    const decision = chooseAiAction(input);
+    if (remaining === 7) {
+      const candidates = buildActionSemanticCandidates({
+        legalActions: input.legalActions,
+        observerSide: "corp",
+        stateVersion: state.stateVersion,
+        visibleSourceDefinitionsByInstanceId:
+          visibleSourceDefinitionsByInstanceId(input.playerView),
+        cardSemanticProfilesByDefinitionId:
+          buildActionCardSemanticProfilesByDefinitionId(),
+      });
+      expect(
+        corpHandArchiveFunctionSignals(input, candidates).some((s) =>
+          s.actionIds?.includes(draw.actionId),
+        ),
+      ).toBe(false);
+      expect(decision.actionId).not.toBe(draw.actionId);
+      return;
+    }
+    expect(decision.actionId).toBe(draw.actionId);
+    const initial = structuredClone(state);
+    let final = apply(state, "corp", (a) => a.actionId === decision.actionId);
+    expect(final.pendingChoice?.source).toMatch(
+      /^card_implementation\.strategic_planning_group_draw:/,
+    );
+    const next = chooseAiAction(drawInput(final, deck));
+    expect(next.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+      "corp.hand_and_agenda_management",
+    );
+    const result = applyAction(final, {
+      matchId: final.matchId,
+      side: "corp",
+      actionId: next.actionId!,
+      clientKnownStateVersion: final.stateVersion,
+      selectedChoices: next.selectedChoices!,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    final = result.state;
+    expect(final.corp.hq).toHaveLength(3);
+    expect(final.corp.rd).toHaveLength(5);
+    expect(
+      replayEvents(initial, final.eventLog.slice(initial.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(final));
   },
 );

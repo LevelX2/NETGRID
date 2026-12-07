@@ -1,14 +1,14 @@
 import { expect, it } from "vitest";
-import { createRuntimeCardSnapshot } from "../../../packages/catalog/src/index";
+import { createRuntimeCardSnapshot } from "../../../../catalog/src/index";
 import {
   applyAction,
   getLegalActions,
   getPlayerView,
   hashState,
-} from "../../../packages/engine/src/index";
-import { addRezzedCorpIceForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
-import { openSuccessfulRunTagToll } from "../../../packages/engine/src/game/run/successful-run-tag-toll";
-import { getPublicCardView } from "../../../packages/cards/src/server/index";
+} from "../../index";
+import { addRezzedCorpIceForTest } from "../../test-fixtures/index-test-helpers";
+import { openSuccessfulRunTagToll } from "../../game/run/successful-run-tag-toll";
+import { getPublicCardView } from "../../../../cards/src/server/index";
 import {
   fixture,
   run,
@@ -18,7 +18,7 @@ import {
   assertReplay,
   finishRun,
   IDENTIFICATION,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/identification-please/fixture";
 
 it("binds the approved bilingual card and normal discovery", () => {
   const card = getPublicCardView(IDENTIFICATION)!;

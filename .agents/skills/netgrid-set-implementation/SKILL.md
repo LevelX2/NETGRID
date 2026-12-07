@@ -130,3 +130,27 @@ und Aufbauanschluss. Betrag, Quellenfort und aktuelle historische Zulässigkeit
 bleiben getrennt von einer begrenzten künftigen Amortisation. Prüfe HQ,
 Installation, Rez und wirkliche Zahlung sowie den Verzicht bei fehlendem
 Schutz oder Geld. Ein bestandener Zugbeginn-Reihenfolgetest genügt dafür nicht.
+
+Bei gemischten Karten jeden aktuellen Fähigkeitenaufruf getrennt vom
+Kartenkontext prüfen. Zugriffsschaden rechtfertigt keinen Punish-Ausschluss
+einer unabhängigen Ziehaktivierung. Kosten-, Ersatz-, Verbrauchs- und
+Pflichtziehquotes gelten für den weiteren Aufrufer ebenso wie für die
+bereits unterstützte Operation; Quellen-Selbsttrash erhält seinen echten
+Erhaltungsverlust und verbraucht keine HQ-Karte. Bestehende Quellenbindungen
+anderer Pläne bleiben wirksam.
+
+Bedingte Ziehbelohnungen behalten den Auslöser bis in Funktionsprofil und
+Installationsfit. Prüfe vor dem Setup einen finanzierten normalen Verbraucher,
+Erstverbrauch, Aktionen, Folgesteuern und Handkapazität über die tatsächlichen
+Engine-Übergänge. Ein aktueller Choice-Test ersetzt den Handkartenstart nicht.
+Der native Nachweis enthält den sinnvoll ausgeführten Aufbau und den
+bezahlbaren Verzicht bei fehlendem Auslöser. Zusätzliche Kopien dürfen nur mit
+belegtem marginalem Nutzen aufgewertet werden; eine Quote für eine einzelne
+freiwillige Belohnung beweist keine kumulative Zukunftslinie.
+
+Eine durch Zugriff bereits veröffentlichte Quelle muss auch beim echten
+Verhinderungsfenster und nach dessen Wahl in der Chronik gebunden bleiben.
+Physischer Rez-/Aufdeckzustand ersetzt keinen Ereignisbeleg. Prüfe Quelle,
+Zahlung und tatsächliche Folge im einfachen Modus in DE/EN/FR aus beiden
+Sichten. Assertions für Creditsymbole verwenden den vorhandenen zugänglichen
+Präsentationsadapter und verlieren dabei keine Mengenprüfung.

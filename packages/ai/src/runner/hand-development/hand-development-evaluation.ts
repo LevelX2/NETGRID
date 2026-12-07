@@ -1,4 +1,5 @@
 import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentRunnerInstallOption } from "../../actions/current-runner-install-option";
 import {
   runnerVisibleSearchCoverageNeed,
@@ -181,6 +182,10 @@ import {
 } from "../../runner-canonical-hint-semantics";
 
 import { successfulRunStrengthCounter } from "./strategic-support-development";
+import {
+  currentNormalMaintenanceDrawPreparation,
+  onlyNormalMaintenanceDraw,
+} from "../../actions/runner-normal-maintenance-draw-facts";
 import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
 import { persistentEconomicFunctions } from "./persistent-economic-functions";
 
@@ -222,7 +227,11 @@ export function evaluateRunnerHandDevelopment(
     .filter((card) => card.known !== false)
     .map((card): RunnerHandDevelopmentEvaluation => {
       const { context, investment } = cardFacts(card);
-      const evaluation = evaluateHandCard(params, context);
+      const evaluation = maintenanceRewardEvaluation(
+        params.input,
+        context,
+        evaluateHandCard(params, context),
+      );
       if (!investment) return evaluation;
       if (!investment.admitted)
         return {
@@ -289,6 +298,74 @@ export function evaluateRunnerHandDevelopment(
       left.developmentRole.localeCompare(right.developmentRole) ||
       left.cardInstanceId.localeCompare(right.cardInstanceId),
   );
+}
+
+/** Conditional reward setup competes inside Development using a current,
+ * fully paid repair witness. The general draw/search label is no readiness proof. */
+function maintenanceRewardEvaluation(
+  input: AiDecisionInput,
+  context: CardContext,
+  evaluation: RunnerHandDevelopmentEvaluation,
+): RunnerHandDevelopmentEvaluation {
+  if (!onlyNormalMaintenanceDraw(context.signals.structuredEffects))
+    return evaluation;
+  if (
+    context.legalAction &&
+    input.playerView.timingPoint === "runner_action.main" &&
+    !input.playerView.run &&
+    !input.playerView.pendingChoice &&
+    !context.legalAction.runnerNormalMaintenanceDrawQuote
+  )
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [context.legalAction.type],
+      unresolvedActionIds: [context.legalAction.actionId],
+      owner: "action_semantics",
+      removalCondition:
+        "Supply the Engine's conditional normal-maintenance preparation quote before valuing setup.",
+    });
+  const option =
+    context.legalAction &&
+    currentNormalMaintenanceDrawPreparation(input, context.legalAction);
+  const admitted =
+    !!option &&
+    (evaluation.persistentInstallEvaluation?.reservePenalty ?? 0) > -900 &&
+    evaluation.persistentInstallEvaluation?.duplicateRole !==
+      "redundant_duplicate" &&
+    evaluation.availability !== "missing_mu";
+  const value = admitted
+    ? 560 +
+      option.draw.projectedNetHandDelta * 30 -
+      option.repairCost.credits * 10
+    : 0;
+  return {
+    ...evaluation,
+    currentNeed: admitted ? "useful_now" : "none",
+    deferReason: admitted ? "none" : "no_current_need",
+    priority: value,
+    ...(evaluation.persistentInstallEvaluation
+      ? {
+          persistentInstallEvaluation: {
+            ...evaluation.persistentInstallEvaluation,
+            finalInstallFit: admitted ? value : -900,
+            evidence: [
+              ...evaluation.persistentInstallEvaluation.evidence,
+              admitted
+                ? "normal_maintenance_draw_funded_repair"
+                : "normal_maintenance_draw_no_funded_repair",
+            ],
+          },
+        }
+      : {}),
+    evidence: [
+      ...evaluation.evidence,
+      admitted
+        ? "normal_maintenance_draw_funded_repair"
+        : "normal_maintenance_draw_no_funded_repair",
+    ],
+  };
 }
 
 function applyRunnerHandRetentionCounterfactuals(

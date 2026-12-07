@@ -1,3 +1,4 @@
+import { bindCardEffectEventSource } from "./card-effect-event-source";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -90,6 +91,7 @@ export function resolveDamageOperation(
     randomSource: ["c", source],
   };
   const event = createDamageImminentEvent(state, request);
+  bindCardEffectEventSource(state, legalAction, source, event);
   if (openDamageResolutionWindow(state, event, legalAction)) return true;
   const summary = resolveDamageImminentEvent(state, event);
   setDamagePayload(legalAction, summary);

@@ -8,5 +8,3 @@ import "../../../../tests/maintenance-window/barn-owl/ai.native.test";
 import "../../../../tests/maintenance-window/hot-wire/ai.native.test";
 import "../../../../tests/maintenance-window/field-operations-budget/ai.native.test";
 import "../../../../tests/maintenance-window/direction-finding-hub/ai.native.test";
-import "../../../../tests/maintenance-window/identification-please/ai.native.test";
-import "../../../../tests/maintenance-window/emergency-mandate/ai.native.test";

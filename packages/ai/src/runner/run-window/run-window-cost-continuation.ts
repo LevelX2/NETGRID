@@ -161,6 +161,46 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       bindRunnerEventInstallChoiceEngineContinuation(input, result, pending);
       bindRunnerDevelopmentSearchEngineContinuation(input, result, pending);
       result.portfolio.stateVersion = input.playerView.stateVersion;
+      const optional = result.portfolio.runnerOptionalRunChoice;
+      if (
+        optional &&
+        optional.actionId === selectedAction?.actionId &&
+        optional.choiceId === input.playerView.pendingChoice?.choiceId &&
+        optional.rootPlanInstanceId === pending.rootPlanInstanceId &&
+        optional.executorInstanceId === pending.executorInstanceId &&
+        result.portfolio.executorInstanceId !== pending.executorInstanceId
+      ) {
+        // Funding may temporarily use the run-window child. The suspended
+        // choice returns to the exact original executor, retaining its option.
+        const original = result.portfolio.instances.find(
+          (p) => p.instanceId === pending.executorInstanceId,
+        );
+        if (
+          !original ||
+          original.side !== "runner" ||
+          !actionMatchesCurrentDecision(input, selectedAction)
+        )
+          throw Error("runner_optional_payment_original_executor_missing");
+        // Readiness is proved by the still-current suspended Engine choice,
+        // not by re-offering the earlier run-start action during its own run.
+        original.viability = "ready";
+        original.blockers = [];
+        original.evidenceRefs = [
+          ...original.evidenceRefs,
+          {
+            code: `current_engine_payment_continuation:${optional.choiceId}:${input.playerView.stateVersion}`,
+            source: "visible_state",
+          },
+        ];
+        delete result.portfolio.turnPlanExecutionLease;
+        delete result.portfolio.turnPlanCommitment;
+        result.portfolio = selectResidentPlanPortfolioExecutor({
+          portfolio: result.portfolio,
+          selectedExecutorInstanceId: pending.executorInstanceId,
+          timingPoint: input.playerView.timingPoint,
+          reason: "executor_selected",
+        });
+      }
       restorePaidRunnerServerExecutor(input, result, pending, selectedAction);
       rebindMaintenancePreventionAfterPaymentSupport(
         input,
@@ -473,6 +513,19 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
           "Use Runner payment support only while preserving the exact original plan action and current Engine support-window id.",
       });
     }
+    const optional = previous?.runnerOptionalRunChoice;
+    if (
+      optional &&
+      optional.actionId === pending.originalActionId &&
+      optional.choiceId === pending.sourceStepId &&
+      optional.choiceId === input.playerView.pendingChoice?.choiceId &&
+      optional.runId === input.playerView.run?.runId &&
+      optional.rootPlanInstanceId === pending.rootPlanInstanceId &&
+      optional.executorInstanceId === pending.executorInstanceId &&
+      result.portfolio.rootForegroundInstanceId === pending.rootPlanInstanceId
+    ) {
+      result.portfolio.runnerOptionalRunChoice = structuredClone(optional);
+    }
     preserveSelectedRunnerDevelopmentSearchAcrossPaymentStep(
       input,
       result,
@@ -628,6 +681,40 @@ function rebaseSelectedRunnerImmediateChoiceOriginForPaymentStep(
   >,
 ): void {
   const selectedOrigin = previous?.selectedActionOrigin;
+  const optional = previous?.runnerOptionalRunChoice;
+  if (
+    optional &&
+    optional.actionId === pending.originalActionId &&
+    optional.choiceId === pending.sourceStepId &&
+    optional.choiceId === input.playerView.pendingChoice?.choiceId &&
+    optional.runId === input.playerView.run?.runId &&
+    optional.stateVersion === pending.selectedAtStateVersion &&
+    optional.rootPlanInstanceId === pending.rootPlanInstanceId &&
+    optional.executorInstanceId === pending.executorInstanceId &&
+    previous?.rootForegroundInstanceId === pending.rootPlanInstanceId &&
+    (previous.executorInstanceId === pending.executorInstanceId ||
+      previous.instances.some(
+        (p) =>
+          p.instanceId === previous.executorInstanceId &&
+          p.moduleId === "runner.convert_run_window" &&
+          p.parentInstanceId === pending.rootPlanInstanceId,
+      )) &&
+    input.playerView.stateVersion === previous.stateVersion + 1 &&
+    result.origin.rootPlanInstanceId === pending.rootPlanInstanceId &&
+    result.origin.leafPlanInstanceId === pending.executorInstanceId
+  ) {
+    // The suspended current choice, rather than the earlier run-start action,
+    // owns this payment. Preserve its exact selected option until it resumes.
+    result.portfolio!.runnerOptionalRunChoice = structuredClone(optional);
+    if (
+      selectedOrigin?.immediateChoicePolicy === "resolve_runner_run_start_order"
+    )
+      result.portfolio!.selectedActionOrigin = {
+        ...structuredClone(selectedOrigin),
+        continuedThroughStateVersion: input.playerView.stateVersion,
+      };
+    return;
+  }
   if (!selectedOrigin) return;
   const exactOrigin =
     previous.side === "runner" &&

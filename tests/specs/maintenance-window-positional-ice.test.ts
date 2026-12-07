@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import { assertCardSpecContract } from "../../../packages/cards/src/index";
-import { getPublicCardView } from "../../../packages/cards/src/server/index";
-import { cardSpec as monitor } from "../../../packages/cards/src/specs/maintenance-window/mw_c13_monitor-lizard.card-spec";
-import { cardSpec as wall } from "../../../packages/cards/src/specs/maintenance-window/mw_c14_layered-wall.card-spec";
-import { planningCardWithFactsByDefinitionId } from "../../../packages/cards/src/planning/index";
-import { deriveCardSpecAiHint } from "../../../packages/ai/src/card-spec-ai-hint-compiler";
+import { assertCardSpecContract } from "../../packages/cards/src/index";
+import { getPublicCardView } from "../../packages/cards/src/server/index";
+import { cardSpec as monitor } from "../../packages/cards/src/specs/maintenance-window/mw_c13_monitor-lizard.card-spec";
+import { cardSpec as wall } from "../../packages/cards/src/specs/maintenance-window/mw_c14_layered-wall.card-spec";
+import { planningCardWithFactsByDefinitionId } from "../../packages/cards/src/planning/index";
+import { deriveCardSpecAiHint } from "../../packages/ai/src/card-spec-ai-hint-compiler";
 
 it.each([
   [

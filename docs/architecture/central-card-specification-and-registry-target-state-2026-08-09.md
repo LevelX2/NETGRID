@@ -187,6 +187,24 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Bedingte Erträge behalten ihren strukturierten Auslöser bis in Rollenbildung,
+funktionale Überlappung und abschließenden Installationsfit. Vor einer Ausgabe
+muss der zuständige Plan einen aktuellen oder begrenzt vorbereiteten,
+vollständig finanzierten Auslöser belegen. Erstverbrauch, tatsächliche
+Quellenkosten, Folgesteuern und Handkapazität gehören in diesen Nachweis.
+Installation und Folgeschritt verwenden die bestehenden Übergangsowner;
+private Zählquotes nennen Annahme und Beobachtungsgrenze und enthalten keine
+künftigen Action-IDs. Ein bereits aufgestellter Resolver beweist diesen Aufbau nicht.
+
+Bei gemischten Karten sind aktueller Fähigkeitenaufruf und Kartenkontext
+verschiedene Fakten. Ein Zugriffseffekt verleiht einer anderen Aktivierung
+keinen Damage-, Tag- oder Ambush-Auftrag. Neue Aufrufarten derselben Wirkung
+übernehmen deren vorhandene Kosten-, Ersatz-, Verbrauchs- und Folgequotes;
+Quellen-Selbsttrash macht eine installierte Karte nicht zum HQ-Verbrauch.
+Der ursprüngliche Fachowner bewertet Quellenverlust und bestehende Bindungen.
+Die Erstumsetzung prüft beide Funktionen getrennt, einen weiteren erlaubten
+Aufrufer und einen grundsätzlich legalen Gegenfall über den echten Planweg.
+
 Runbeginn-Schübe mit Quellenabschaltung projizieren den tatsächlichen
 Engine-Übergang und verwenden denselben Ganzbrett-Produzenten wie andere
 Zustandskosten. Die Bewertung umfasst die verlorene Quellensperre und den

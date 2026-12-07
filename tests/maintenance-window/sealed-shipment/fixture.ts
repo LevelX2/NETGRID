@@ -29,10 +29,11 @@ export const runnerDeck = {
 
 export function fixture(
   options: { rezzed?: boolean; credits?: number; runnerTurn?: boolean } = {},
+  deck = corpDeck,
 ) {
   let state = createGameAfterSetup({
     seed: "sealed-shipment",
-    corpDeck,
+    corpDeck: deck,
     runnerDeck,
   });
   state = apply(state, "corp", (action) => action.type === "mandatory_draw");
