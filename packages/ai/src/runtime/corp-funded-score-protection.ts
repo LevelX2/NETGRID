@@ -109,7 +109,9 @@ export type CorpScoreReserve = Readonly<{
 export type CorpFundedScoreProtectionIceInput = CorpScoreProtectionIceInput &
   Readonly<{
     effectiveRezCostQuote?: VisibleCorpRezCostQuote;
-    effectivePostRezRunQuote?: NonNullable<VisibleCard["effectivePostRezRunQuote"]>;
+    effectivePostRezRunQuote?: NonNullable<
+      VisibleCard["effectivePostRezRunQuote"]
+    >;
   }>;
 
 export type CorpSelectedRezCost = Readonly<{
@@ -1645,24 +1647,34 @@ function readCompleteFundedRezQuote(
   let projectedIce = ice;
   if (quote.context === "installed" && quote.costKind === "fixed") {
     const post = ice.effectivePostRezRunQuote;
+    // This service composes simultaneous rez subsets. A declared skip of outer
+    // layers belongs exclusively to the current-run continuation owner.
+    if (post?.complete && post.unrezzedOuterContinuation)
+      return { status: "unknown", reason: "post_rez_run_quote_drift" };
     if (post) {
       if (
-        post.context !== "installed_post_rez" || !post.complete ||
-        post.cardId !== ice.instanceId || post.iceDefinitionId !== ice.definitionId ||
+        post.context !== "installed_post_rez" ||
+        !post.complete ||
+        post.cardId !== ice.instanceId ||
+        post.iceDefinitionId !== ice.definitionId ||
         post.targetServerId !== input.targetServerId ||
         post.projectedServerId !== input.targetServerId ||
         post.expiresAtStateVersion !== input.observedAtStateVersion ||
         post.effectiveRunQuote.iceInstanceId !== ice.instanceId ||
         post.effectiveRunQuote.iceDefinitionId !== ice.definitionId
-      ) return { status: "unknown", reason: "post_rez_run_quote_drift" };
+      )
+        return { status: "unknown", reason: "post_rez_run_quote_drift" };
       // Price and encounter effects describe the same native rez projection.
       // Retain every Engine fact, including conditional breaker contributions.
       projectedIce = { ...ice, effectiveRunQuote: post.effectiveRunQuote };
     } else if (
-      !ice.effectiveRunQuote && input.runnerRig.some(
-        (card) => card.known && conditionalBreakerStrengthModifier(card.definitionId),
+      !ice.effectiveRunQuote &&
+      input.runnerRig.some(
+        (card) =>
+          card.known && conditionalBreakerStrengthModifier(card.definitionId),
       )
-    ) return { status: "unknown", reason: "missing_post_rez_run_quote" };
+    )
+      return { status: "unknown", reason: "missing_post_rez_run_quote" };
   }
   const options = fundedRezOptionsForQuote(projectedIce, quote);
   if (!options) {

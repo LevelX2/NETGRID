@@ -8,7 +8,11 @@ import {
 } from "./mechanic-smoke-fixtures";
 
 /** Controlled current-rules board; all Runner installations are native. */
-export function conditionalRigProjectionFixture(strain = 1, copies = 1) {
+export function conditionalRigProjectionFixture(
+  strain = 1,
+  copies = 1,
+  withBreaker = true,
+) {
   const runnerDeck = {
     ...DEMO_DECKS.demo_runner_001,
     cards: [
@@ -32,7 +36,7 @@ export function conditionalRigProjectionFixture(strain = 1, copies = 1) {
   state.runner.credits = 40;
   state.runner.clicks = 12;
   for (const definition of [
-    710,
+    ...(withBreaker ? [710] : []),
     ...Array.from({ length: copies }, () => 713),
   ]) {
     const id = moveRunnerCardCopyToGrip(state, definition);
@@ -47,5 +51,5 @@ export function conditionalRigProjectionFixture(strain = 1, copies = 1) {
   state.cardInstances[iceId]!.rezzed = true;
   state.cardInstances[iceId]!.counters = { strain };
   const targetId = moveRunnerCardCopyToGrip(state, 711);
-  return { state, targetId, iceId, runnerDeck };
+  return { state, targetId, iceId, runnerDeck, corpDeck };
 }

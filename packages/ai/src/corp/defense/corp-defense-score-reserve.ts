@@ -1,4 +1,5 @@
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { boundInstalledPostRezIce } from "../../actions/installed-post-rez-ice";
 import { visibleRunnerRunOnlyCredits } from "../../run-analysis/visible-run-credit-budget";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import type {
@@ -341,19 +342,14 @@ function assessProtectionAfterRezzing(
   rezzedIceId: string,
   runnerRunOnlyCredits: number,
 ): KnownCorpScoreProtectionAssessment | undefined {
+  const source = ice.find((card) => card.instanceId === rezzedIceId);
+  const projected =
+    source && boundInstalledPostRezIce(source, server, input.playerView);
+  if (!projected) return undefined;
   const result = assessCorpScoreProtection({
-    serverIce: ice.map((card) => ({
-      instanceId: card.instanceId,
-      known: card.known,
-      ...(card.definitionId ? { definitionId: card.definitionId } : {}),
-      ...(card.rezzed !== undefined ? { rezzed: card.rezzed } : {}),
-      ...(card.strength !== undefined ? { strength: card.strength } : {}),
-      ...(card.subtypes ? { subtypes: card.subtypes } : {}),
-      ...(card.effectiveRunQuote
-        ? { effectiveRunQuote: card.effectiveRunQuote }
-        : {}),
-      ...(card.instanceId === rezzedIceId ? { rezzed: true } : {}),
-    })),
+    serverIce: ice.map((card) =>
+      card.instanceId === rezzedIceId ? projected : card,
+    ),
     serverRoot: server.root,
     runnerRunOnlyCredits,
     runnerRig: input.playerView.opponent.rig ?? [],
