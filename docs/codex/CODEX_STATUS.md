@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 ## Einstieg
 
@@ -1267,9 +1267,14 @@ Das Paketgrenzengate meldet den bereits auf `main` vorhandenen direkten
 Engine-Import von `visibleBreakerEncounterQuote` in
 `apps/web/features/cards/card-view-model.ts`; dessen Schichtzuordnung bleibt
 offen. Diese Befunde sind keine Freigabe eines vollständig grünen Gesamtgates.
-Die Gegenprüfung aller im
-aktuellen KI-Integrationslauf fehlgeschlagenen Dateien gegen den unveränderten
-Eingangsstand bestätigt 1.108 vorbestehende Fehler in 258 KI-Testdateien;
+Der vor den letzten Korrekturen gestartete breite KI-Diagnoselauf meldete
+1.183 Fehler in 352 Dateien. Die Gegenprobe der 15 fachlich angrenzenden roten
+Dateien bestätigt dieselben 46 Fehler bereits auf `main` (`830f5f700`).
+Die abschließenden 134 gezielten KI-Fälle einschließlich der registrierten
+Studiokarten, Verhinderung und Fortsetzungen bestehen; ebenso die vollständige
+Typprüfung und der Web-Build. Der breite Lauf ist damit kein grünes Gesamtgate.
+Eine frühere Gegenprüfung gegen den unveränderten Eingangsstand bestätigte
+1.108 vorbestehende Fehler in 258 KI-Testdateien;
 dies ist eine Gegenprobe der roten Dateien, keine neue vollständige
 Eingangs-Baseline. Häufige Ursachen sind
 unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sowie
