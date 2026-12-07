@@ -22,10 +22,14 @@ Hostwechsel invalidieren den Frame, und nach dem Aufruf bleibt kein Cache
 für die nächste Entscheidung bestehen. applyAction behält seine erneute
 Prüfung gegen die aktuellen nativen Angebote.
 
-Eine lokale Vergleichsmessung mit 29 Angeboten und sieben Forts ergab rund
-6,0 Sekunden ohne beziehungsweise 1,7 Sekunden mit dieser Wiederverwendung.
-Der vollständige KI-Input war bytegleich, beide Spielzustände unverändert.
-Das ist eine begrenzte Laufzeitmessung, keine Spielstärkemessung.
+Die Identität wird durch einen vollständigen strukturellen Snapshot geprüft.
+Primitive Werte und geordnete Schlüssel werden festgehalten; mutable
+Quellobjekte und Historieneinträge gelten nicht aufgrund ihrer Referenz als
+unverändert. Damit entfällt die wiederholte JSON-Escapierung der gesamten
+Historie, während auch Änderungen ohne neue StateVersion erkannt werden.
+
+Den kontrollierten Vorher-/Nachhervergleich einschließlich der Trace-Kosten
+führt [Laufzeit und Optimierungsansätze](#laufzeit-und-optimierungsansätze).
 Die native Regression in
 [engine-fact-frame.test.ts](../../../packages/engine/src/game/engine-fact-frame.test.ts)
 prüft aktuelle Zahlungsfähigkeit, Kopienisolation, Seitentrennung,
@@ -417,3 +421,180 @@ prüfen insbesondere:
 Diese Prüfungen sind native Funktions- und Regressionsnachweise. Eine veränderte
 Selbstspiel-Siegquote oder eine Vorhersage des gegnerischen Angriffsziels wird
 daraus nicht abgeleitet.
+
+## Laufzeit und Optimierungsansätze
+
+Messstand: 2026-12-07, Node.js 24.22.3 unter Windows.
+Die folgenden Werte stammen aus gespeicherten menschlichen Partien und
+isolierten Speicherkopien. SQLite wurde ausschließlich lesend geöffnet.
+Die älteren Positionen enthalten noch keine aktuelle Formatbindung;
+ausschließlich ihre flüchtigen Messkopien wurden ausdrücklich an Unlimited
+und die aktuelle Regelrevision gebunden. Dies ist eine Neuquotierung mit
+aktuellem Code, kein historischer Replay- oder Spielstärkevergleich.
+
+### Eingabekomposition und Trace
+
+Im Ausgangsstand besaß `MultiplayerService.runAiStep` bereits den vollständigen
+gebundenen `decisionInput`. `aiDecisionTraceFor` rief trotzdem über
+`beliefCaptureFor` erneut `buildAiDecisionInput` auf. Dadurch entstanden
+sämtliche Agenda-Risikoquotes ein zweites Mal. Sowohl `summary` als auch
+`detailed` nahmen diesen Pfad.
+
+Zwei isolierte Aufrufe des vollständigen Serviceschritts an SV 348 mit
+In-Memory-Storage dauerten im vorhandenen Modus `detailed` jeweils rund
+3,60 Sekunden. Mit `off` waren es 1,73 beziehungsweise 1,84 Sekunden.
+Die Kosten außerhalb des ersten Eingabeaufbaus, der Entscheidung und der
+Engine-Ausführung betrugen dabei 1,73–1,78 Sekunden gegenüber 40–43 ms.
+Die Modusänderung erfolgte ausschließlich in den Messkopien.
+SQLite-Schreibkosten und Netzwerk sind damit nicht gemessen.
+
+Die aktuelle Erfolgs-Capture verwendet über `beliefCaptureFromInput` genau
+die Eingabe der ausgeführten Entscheidung. Match, Seite und StateVersion
+werden vor der Belief-Ableitung geprüft. Sie erzeugt keine zweite native
+Aktions- und Risikoquotierung. Der bestehende eigenständige Diagnosepfad für
+fehlgeschlagene Versuche bleibt separat. Die Regression
+`apps/server/src/ai-trace-input-reuse.native.test.ts` prüft für `summary`
+und `detailed` sechs echte Schritte, genau einen Eingabeaufbau je Schritt,
+Belief-Signatur, Checkpointbindung und die tatsächliche historische Aktion.
+Gegenfälle mit falschem Match, Actor oder StateVersion scheitern vor der
+Persistenz; gespeicherter Spielzustand und Traces bleiben unverändert.
+
+### Multiplikatoren innerhalb einer Eingabekomposition
+
+Die folgenden separaten Instrumentierungen des **Ausgangsstands**
+`a343eb0f3` betreffen einen Eingabeaufbau an SV 348 mit 17 aktuellen Angeboten,
+vier Forts und drei HQ-Agenden:
+
+- Die native Risikoquote führt 68 `applyAction`-Aufrufe aus, einschließlich
+  Zugenden und Agenda-Fortsetzungen. `getPlayerView` wird 127-mal und
+  `getLegalActions` 132-mal aufgerufen. Die Quote-Payloads enthalten insgesamt
+  63 projizierte Views und 18 Agenda-Fortsetzungen.
+- `readEngineFactInFrame` prüft die exakte Zustandsidentität durch wiederholte
+  vollständige Serialisierung. 387 Zustandsserialisierungen erzeugten zusammen
+  rund 227 Millionen JSON-Zeichen und kosteten rund 717 ms. Der Ausgangszustand
+  umfasst mit Historie 581.239 Zeichen, ohne Historie 31.509 Zeichen.
+  Die Historie bleibt fachlich notwendig; ihre Entfernung ist keine zulässige
+  Optimierung. Die Instrumentierung ließ die erzeugte Eingabe unverändert.
+- `installedIceCounterStrength` lief 4.168-mal und
+  `applyDeclaredIceCounterMinimum` 3.998-mal. Beide durchsuchen jeweils
+  `CARD_IMPLEMENTATIONS`, obwohl die deklarativen Countersemantiken innerhalb
+  des Prozesses unverändert sind. Aktuelle Markerstände und Stärkebeiträge
+  bleiben davon getrennte zustandsabhängige Fakten.
+- `buildAiDecisionInputDto` sanitisiert die Aktionsmenge sowohl in der
+  PlayerView als auch als Top-Level-Feld. Eingebettete Projektionen werden
+  dabei erneut geparst und serialisiert. Die Instrumentierung erfasste
+  127 Sanitizeraufrufe für PlayerViews.
+- `canonicalLegalActionSemantics` sortiert mittels `compareCanonical`.
+  Jeder Vergleich serialisiert beide Kandidaten erneut, einschließlich
+  umfangreicher Quote-Payloads. Im CPU-Profil der Entscheidung an SV 348
+  entfielen rund 78 ms auf diesen Vergleichspfad.
+
+Zusätzlich zur Trace-Wiederverwendung sind folgende Optimierungen umgesetzt:
+
+1. `engine-fact-snapshot.ts` erfasst den vollständigen Zustand einmal pro
+   Faktenrevision und vergleicht danach strukturell. Geordnete Schlüssel,
+   Arrays, versteckte Zonen und vollständige Historie gehören dazu. Die
+   Invalidierung bei Mutation ohne neue StateVersion, Hostwechseln, anderer
+   Seite oder anderen Projektionsoptionen sowie die Kopienisolation bleiben
+   erhalten. Auch eine Mutation innerhalb eines Fact-Producers scheitert
+   weiterhin sichtbar.
+2. `installed-ice-counter-semantics.ts` indiziert Counterbeträge und
+   Stärkeböden einmal aus der festen kanonischen Registry. Widersprüchliche
+   Beträge scheitern mit `ICE_COUNTER_STRENGTH_CONFLICT`. Pro ICE werden
+   ausschließlich aktuelle Counterstände gelesen; die eigentliche Stärke
+   bleibt eine aktuelle Engine-Ableitung.
+3. `buildAiDecisionInputDto` sanitisiert dieselbe native Aktionsmenge einmal
+   und erzeugt für die zweite Oberfläche eine unabhängige Kopie. Damit
+   entfallen wiederholtes Parsen, Validieren und Serialisieren derselben
+   eingebetteten Risikoquotes. Tatsächlich verschiedene Eingabemengen
+   bleiben getrennt geprüft. Das Ausgabeformat und die vollständigen Fakten
+   sind unverändert.
+4. `canonicalLegalActionSemantics` berechnet den kanonischen Sortierschlüssel
+   einmal je Action. Die Sortierung verwendet weiterhin denselben
+   `localeCompare`-Vergleich; kanonische Werte und Fingerprints bleiben gleich.
+
+`buildPlayerViewProjection` leitet unter anderem Advance-, Encounter- und
+Rez-Fakten aus LegalActions ab. Diese Angebote sind daher auch dann nötig,
+wenn eine übergeordnete Risikoquote anschließend die Actionliste verwirft.
+Eine weitere Verkleinerung der Projektionen benötigt einen eigenen
+vollständigen Faktenvertrag. Die vorliegende Optimierung lässt sämtliche
+nativen Angebote, Quoteinhalte und ihre Revalidierung bestehen.
+
+### Kontrollierter Vergleich der Umsetzung
+
+Für die Umsetzung wurde unmittelbar vor dem Patch ein neuer Ausgangsstand
+gegen `b419fd47b` vermessen. Ausgang und Kandidat verwenden dieselben vier
+Positionen, dieselbe ausdrücklich gesetzte Formatbindung, vorbereitete
+Chronik, frische Match-Runtimes und je einen Aufwärmlauf sowie drei
+Messwiederholungen. Die Werte sind Mediane ohne Profiler. Der vollständige
+Serviceschritt verwendet In-Memory-Storage, `detailed`-Trace und die
+Entscheidung im selben Prozess; Workerübergabe, SQLite und UI-Pacing sind
+ausgeschlossen.
+
+| Position | Input vorher → nachher | Entscheidung vorher → nachher | Serviceschritt vorher → nachher |
+| --- | ---: | ---: | ---: |
+| `match_f7501615770b2533`, SV 348 | 1.850 → 655 ms | 184 → 118 ms | 3.465 → 766 ms |
+| `match_f7501615770b2533`, SV 100 | 368 → 188 ms | 44 → 39 ms | 857 → 216 ms |
+| `match_4ecd0c4751ab6ff6`, SV 178 | 495 → 249 ms | 98 → 62 ms | 1.107 → 331 ms |
+| `match_1bb4e52e316eb3b4`, SV 281 | 19 → 14 ms | 47 → 46 ms | 106 → 71 ms |
+
+Für jede Position und Wiederholung wurden die vollständigen JSON-Ausgaben
+mit SHA-256 verglichen: KI-Eingabe, vollständige Entscheidung einschließlich
+Debugdaten, EngineResult, vollständiger Trace, öffentliche Ereignisse,
+Folgezustand und residentes Planportfolio. Alle Vergleiche sind identisch;
+auch die Quellzustände bleiben unverändert. Die Corp-Serviceschritte sind in
+diesen Stichproben um rund 70–78 Prozent verkürzt. Dies ist keine Zusage für
+alle Positionen und kein Nachweis veränderter Spielstärke.
+
+### Regressionen und bekannte Grenzen der Gates
+
+247 unterschiedliche fokussierte Prüfungen bestehen: vollständiger
+Engine-Faktenvergleich und Countersemantiken, DTO-Filterung und unabhängige
+Kopien, kanonische Actions und Fingerprints, native Karten-/Risikopfade sowie
+Trace-, Snapshot- und Quote-Bindungen des Servers. Engine- und Server-Typecheck,
+`check:ai`, Engine-Quellstruktur und Test-Discovery bestehen ebenfalls.
+
+Der vollständige Lauf `test:ai:shards` umfasst 10.987 Tests in 1.291 Dateien:
+9.803 bestehen, 1.184 scheitern in 351 Dateien. Sämtliche Fehlfälle wurden
+anschließend sowohl mit dem Kandidaten als auch mit den unveränderten
+Produktionsquellen von `b419fd47b` ausgeführt. Beide Kontrollläufe ergeben
+dieselben 1.184 Fehler und dieselbe zusätzlich erfasste bestandene Prüfung.
+Auch die vollständigen Fehlerdiagnosen stimmen überein; normalisiert wurden
+ausschließlich Quellzeilen und Spalten in Stackframes. Damit wurde keine
+zusätzliche Fehlregression beobachtet; der breite KI-Gesamtstand ist weiterhin
+nicht grün.
+
+Der AI-Typecheck meldet drei bereits im Ausgangsstand vorhandene Typfehler in
+`corp/score/score-campaign-identity.replay.test.ts`: fehlender
+`ownDeckSnapshot` am Replay-Input und ungesicherte optionale Kampagnenlisten.
+Das Paketgrenzengate meldet den ebenfalls unveränderten direkten Engine-Import
+in `apps/web/features/cards/card-view-model.ts:4`. Diese Quellen und die
+zugehörigen Typ-/Grenzverträge wurden mit `b419fd47b` abgeglichen; sie gehören
+nicht zum Laufzeitpatch.
+
+### Serverantworten und wahrgenommene Zugdauer
+
+Der Server besitzt zwei Entscheidungsworker. `runAiStep` baut den Input
+jedoch vor der Workerübergabe synchron im Hauptthread auf; auch die
+Trace-Capture läuft dort. Zusätzliche Entscheidungsworker beschleunigen
+diese beiden Abschnitte nicht. Drei Aufrufe eines bereits gestarteten Workers
+an SV 348 dauerten 336, 220 und 226 ms einschließlich Übergabe und Rückgabe.
+Der separat gemessene erste Workerstart dauerte 12,9 Sekunden. Dies sind
+einmalige Initialisierungskosten eines Workers, keine Kosten jedes KI-Schritts.
+
+Eine native Fortsetzung des Ausgangsstands von SV 348 bis zum nächsten
+Runner-Hauptfenster umfasste vier Corp-Schritte und benötigte rund 4,07 Sekunden allein für
+Eingaben, Entscheidungen und Ausführung, ohne Trace oder UI-Wartezeit.
+`aiPacingDelayMs` wartet im normalen Modus zusätzlich mindestens 650 ms
+je Schritt, bei sichtbarer Meldung gegebenenfalls länger; ohne Meldung sind
+es im schnellen Modus 120 ms. Diese Produktwartezeit ist getrennt von der
+Rechenzeit zu behandeln. Die Debugvorbereitung verwendet eine gecachte
+Entscheidung für die spätere Ausführung. Die erfolgreiche Trace-Erfassung
+verwendet jetzt deren gebundene Eingabe ohne erneute Eingabekomposition.
+
+Für spätere Optimierungen sind Load, Input, Workerwartezeit/Entscheidung,
+Apply, Trace, Save und UI-Pacing getrennt zu messen. Zuerst werden dieselben
+gebundenen Positionen ohne Profiler wiederholt; Call-Counts und CPU-Profile
+werden separat erhoben. Zeitmessungen beeinflussen keine Entscheidung.
+Die bisherigen Stichproben belegen den Corp-Engpass; sie begründen keine
+allgemeine Laufzeitzusage für sämtliche Runner- oder Choice-Positionen.
