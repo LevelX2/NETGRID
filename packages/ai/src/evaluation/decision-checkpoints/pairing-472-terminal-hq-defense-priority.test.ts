@@ -8,6 +8,10 @@ import {
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../index";
 import { restoreStrategicIntentMemorySnapshot } from "../../strategic-intent-memory";
+import { applyAction } from "@netgrid/engine";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { addCorpActionDebt } from "../../../../engine/src/game/turn/turn-basic-execution";
 
 type CapturedCheckpoint = {
   input: AiDecisionInputWithDeckCapabilities;
@@ -76,6 +80,16 @@ describe("pairing 472: exact terminal central-defense ownership", () => {
 
   it("preserves the HQ priority after the actual forgo and defensive draw sequence", () => {
     const first = checkpoint(108);
+    const position = corpVisibleBoardCompanion(first.input, {
+      missingVisibility: "standard_installation",
+      modify: state => {
+        addCorpActionDebt(state, { amount: 1, reason: "controlled_forgo_before_hq_defense", source: "test" });
+        const agenda = state.corp.rd.find(id => state.cardInstances[id]!.definitionId === 415)!;
+        if (!agenda) throw Error("Missing controlled mandatory-draw target");
+        state.corp.rd = [agenda, ...state.corp.rd.filter(id => id !== agenda)];
+      },
+    });
+    first.input = position.input;
     restore(first);
     const forgo = chooseAiAction(first.input, {
       persistTacticalPlanMemory: false,
@@ -83,7 +97,13 @@ describe("pairing 472: exact terminal central-defense ownership", () => {
     expect(forgo.actionId).toBe("ca");
     expect(forgo.fallbackUsed || forgo.timeoutUsed).toBe(false);
 
-    const draw = chooseAiAction(checkpoint(109).input, {
+    const applied = applyAction(position.state, {
+      matchId: position.state.matchId, side: "corp", actionId: forgo.actionId!,
+      clientKnownStateVersion: position.state.stateVersion,
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    const drawInput = buildAiDecisionInput(applied.state, "corp", { ownDeckSnapshot: first.input.ownDeckSnapshot! });
+    const draw = chooseAiAction(drawInput, {
       persistTacticalPlanMemory: false,
     });
     expect(draw).toMatchObject({
@@ -95,6 +115,11 @@ describe("pairing 472: exact terminal central-defense ownership", () => {
       "penw02zfrkklof54c2nuye5att",
     );
 
-    expectTerminalHqClosure(checkpoint(110).input);
+    const drawn = applyAction(applied.state, {
+      matchId: applied.state.matchId, side: "corp", actionId: draw.actionId!,
+      clientKnownStateVersion: applied.state.stateVersion,
+    });
+    if (!drawn.ok) throw Error(drawn.error.message);
+    expectTerminalHqClosure(buildAiDecisionInput(drawn.state, "corp", { ownDeckSnapshot: first.input.ownDeckSnapshot! }));
   });
 });

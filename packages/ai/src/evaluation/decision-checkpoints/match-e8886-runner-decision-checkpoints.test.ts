@@ -35,7 +35,15 @@ describe("match E8886 runner decision checkpoints", () => {
   });
 
   it("classifies a fully known and exactly funded R&D path as runnable without requiring it to win central target selection", () => {
-    expectCheckpointToPass(fixture(fundedRdTargetEvaluationJson));
+    const current = fixture(fundedRdTargetEvaluationJson);
+    // The test concerns the current known ICE and the exact payment, not a
+    // memory assembled from unrelated historic run events.
+    current.engine.eventPrefix = [];
+    current.engine.testOnlyGameState.eventLog = [];
+    current.engine.stateHash = hashGameState(current.engine.testOnlyGameState);
+    current.source.kind = "synthetic_companion";
+    current.expectation.runTargets![0]!.recommendation = "run_now";
+    expectCheckpointToPass(current);
   });
 
   it("keeps Livewire's Contacts as real economy", () => {

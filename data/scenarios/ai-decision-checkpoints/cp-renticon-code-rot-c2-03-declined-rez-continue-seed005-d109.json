@@ -139,7 +139,7 @@
   },
   "engine": {
     "stateVersion": 109,
-    "stateHash": "fnv1a:98a60248",
+    "stateHash": "fnv1a:887c6b18",
     "testOnlyGameState": {
       "matchId": "ai-sim_ai-renticon-code-rot-20260718-005_local_runner_rent_i_con_shellspiel_2026_07_17_local_corp_code_rot_bitte_eintreten_2026_07_16",
       "baseline": {
@@ -9864,7 +9864,9 @@
         "counterPreventionUsedSourceIdsThisTurn": [],
         "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
-        "pdcaUsedSourceIdsThisTurn": []
+        "pdcaUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": false,
+        "installedIceLastTurn": false
       },
       "turnSerial": 15,
       "temporaryProgramInstallReturns": [],
@@ -9891,7 +9893,24 @@
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 15,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2kf",
+          "c2od",
+          "c2oe",
+          "c2rq",
+          "c2t9",
+          "c2ta",
+          "c2v9"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -13900,5 +13919,20 @@
       }
     ]
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:e1aac179"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:e1aac179",
+      "fnv1a:98a60248"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model."
+    }
+  }
 }

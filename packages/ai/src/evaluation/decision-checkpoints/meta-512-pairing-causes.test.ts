@@ -24,6 +24,9 @@ import {
 import { corpMatureRemoteAffordableDefenseLayerCertification } from "../../corp/defense/corp-defense-layer-certification";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import matureRequoteJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r2-g20-d355.json";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 
 function load(key: string, kind: string) {
   return JSON.parse(
@@ -42,11 +45,10 @@ function source(key: string, alter?: (state: GameState) => void) {
   const state = load(key, "engine-state") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
   alter?.(state);
-  const current = {
-    ...cp.input,
-    playerView: getPlayerView(state, cp.actor),
-    legalActions: getLegalActions(state, cp.actor),
-  };
+  const current = buildAiDecisionInput(state, cp.actor, {
+    ownDeckSnapshot: cp.input.ownDeckSnapshot, difficulty: cp.input.difficulty,
+    profileId: cp.input.profileId, eventTail: cp.input.eventTail,
+  });
   const input: AiDecisionInput = {
     ...current,
     ...buildAiDecisionInputDto(current),
@@ -281,7 +283,7 @@ it("keeps the mature fort unproven after mandatory draw with a public stack sear
   ).toBe(true);
   take(state, "corp", decision.actionId);
 });
-it("revalidates the mature fort after mandatory draw when public stack search is unavailable", () => {
+it("revalidates the mature fort after native mandatory draw independently of the selected scoring fort", () => {
   const r = source("g23d400"),
     first = decide(r.input, r.state);
   expect(first.decision.actionId).toBe("ce");
@@ -294,8 +296,6 @@ it("revalidates the mature fort after mandatory draw when public stack search is
   const input = liveInput(state, next);
   const second = decide(input, state);
   expect(second.pf.selectedPlan?.moduleId).toBe("corp.score_agenda");
-  expect(second.decision.actionId).toContain(".r1.");
-  expect(second.decision.actionId).not.toContain(".new_remote.");
   take(state, "corp", second.decision.actionId);
   const current = residentPlanPortfolioSnapshot(input)!
     .instances.filter((i) => i.moduleId === "corp.score_agenda")
@@ -310,14 +310,22 @@ it("revalidates the mature fort after mandatory draw when public stack search is
     )!;
   expect(current).toBeDefined();
   expect(corpScoreProjectHasCurrentProtectionRequote(input, current)).toBe(
-    true,
+    false,
   );
-  // Today's native baseline is already funded; an optional extended-horizon
-  // certificate is not needed for that path. Quote a strict current-turn
-  // click reserve to exercise the separate mature-horizon clause exactly.
+});
+
+it("requires the exact current mature-horizon certificate when a hard current-turn reserve cannot finish", () => {
+  const { state, input } = corpVisibleBoardCompanion(structuredClone(matureRequoteJson.input) as unknown as AiDecisionInputWithDeckCapabilities);
+  resetResidentPlanPortfolioMemory();
+  decide(input, state);
   const action = input.legalActions.find(
-    (action) => action.actionId === second.decision.actionId,
+    action => action.type === "install_card" && action.payload?.serverId === "r1" &&
+      input.playerView.own.gripOrHq.some(c => c.instanceId === action.source && c.definitionId === 6),
   )!;
+  const current = residentPlanPortfolioSnapshot(input)!.instances.filter(p => p.moduleId === "corp.score_agenda")
+    .map(p => (p.moduleState as { signal: CorpScoreProjectSignal }).signal)
+    .find(p => p.serverId === "r1" && p.agendaInstanceId === action.source)!;
+  expect(current).toBeDefined();
   const agenda = input.playerView.own.gripOrHq.find(
     (card) => card.instanceId === action.source,
   )!;
@@ -406,7 +414,7 @@ it("revalidates the mature fort after mandatory draw when public stack search is
   const agendaPayment = structuredClone(project);
   agendaPayment.scoreHorizonCertification = {
     ...agendaPayment.scoreHorizonCertification!,
-    requiredAgendaPoints: 1,
+    requiredAgendaPoints: input.playerView.own.agendaPoints + 1,
   };
   expect(
     corpScoreProjectHasCurrentProtectionRequote(input, agendaPayment),

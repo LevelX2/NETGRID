@@ -11,6 +11,8 @@ import {
 } from "./runtime-checkpoint";
 import { corpIceRezSupportOperationHasPositiveCurrentIncome } from "../../corp/defense/corp-defense-rez-support-facts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { applyAction } from "@netgrid/engine";
 function capture(key: string) {
   const data = JSON.parse(
     readFileSync(
@@ -79,7 +81,7 @@ it.each(["g5d43", "g29d124"])(
     });
   },
 );
-it.each(["g6d278", "g7d68", "g25d18", "g3d82", "g13d54"])(
+it.each(["g6d278", "g7d68", "g25d18"])(
   "preserves the exact useful income or urgent Defense conversion: %s",
   (key) => {
     const { input, observedActionId } = capture(key);
@@ -98,6 +100,23 @@ it.each(["g6d278", "g7d68", "g25d18", "g3d82", "g13d54"])(
     ).toBe(input.playerView.stateVersion);
   },
 );
+
+it.each(["g3d82", "g13d54"])("executes actual positive liquidity before optional rez preparation: %s", key => {
+  const saved = capture(key);
+  const { state, input } = corpVisibleBoardCompanion(saved.input);
+  resetResidentPlanPortfolioMemory();
+  const decision = chooseAiAction(input);
+  const action = input.legalActions.find(a => a.actionId === decision.actionId)!;
+  expect(action.type).toBe("play_operation");
+  expect(action.actionId).not.toBe(saved.observedActionId);
+  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.economy");
+  const result = applyAction(state, { matchId: state.matchId, side: "corp", actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion });
+  if (!result.ok) throw Error(result.error.message);
+  expect(result.state.corp.credits).toBeGreaterThan(state.corp.credits);
+  expect(result.state.corp.archives).toContain(action.source);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+});
 
 it("separates actual positive payout from a same-source counter variant with no net gain", () => {
   const { input, observedActionId } = capture("g6d278");

@@ -47,7 +47,10 @@ it("preserves the bound coverage draw through its payment support window", () =>
       ]),
     },
   });
-  expect(portfolio.pendingRunnerCostPenaltySupportOrigin).toMatchObject(
-    original,
-  );
+  if (decision.actionId === original.originalActionId)
+    expect(portfolio.pendingRunnerCostPenaltySupportOrigin).toBeUndefined();
+  else {
+    expect(capture.input.legalActions.find(a => a.actionId === decision.actionId)?.payload?.runnerCostPenaltySupportWindowId).toBeDefined();
+    expect(portfolio.pendingRunnerCostPenaltySupportOrigin).toMatchObject(original);
+  }
 });

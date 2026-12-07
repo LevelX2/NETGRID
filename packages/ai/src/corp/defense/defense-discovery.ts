@@ -1064,6 +1064,7 @@ export function buildCorpDefenseProtectionSignals({
     input,
     centralDefenseAllocation,
     candidates,
+    scoreProjects,
   );
   const terminalRezPreparations = terminalRezReserveSignals.flatMap((need) =>
     need.targetIceInstanceId && need.rezReserveNeed

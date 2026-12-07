@@ -30,7 +30,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       keepScoreRemoteOpenJson,
     ],
     [
-      "draws toward concrete defense for an exposed agenda",
+      "takes the currently certified comparable contested score window",
       minimizeAgendaRiskJson,
     ],
     [
@@ -157,7 +157,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId: "cc.c2il.r1.c2il",
+            type: "install_card", targetServerId: "r1",
           },
         ],
         planExecution: {

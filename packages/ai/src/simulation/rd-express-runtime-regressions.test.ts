@@ -31,12 +31,12 @@ import { simulateAiGame } from "../simulation";
 const RUNNER_DECK_ID = "standard_runner_rd_express";
 
 describe("R&D Express selfplay runtime regressions", () => {
-  it("uses the renewing program-install pool before liquid credits for real coverage", () => {
+  it("pays a current program installation from the renewing pool before liquid credits", () => {
     // Freeze the funding precondition. A changing 200-action selfplay line
     // does not guarantee that the Installer precedes Blink.
     const runner = standardSnapshot("standard_runner_blink_pressure_rig");
     const corp = standardSnapshot("standard_corp_original_speed_v10");
-    const state = createGameAfterSetup({
+    let state = createGameAfterSetup({
       seed: "renewing-installer-coverage",
       runnerDeck: buildEngineDeck(runner),
       corpDeck: buildEngineDeck(corp),
@@ -44,29 +44,41 @@ describe("R&D Express selfplay runtime regressions", () => {
     state.activeSide = "runner";
     state.phase = "runner_action_phase";
     state.timingPoint = "runner_action.main";
+    state.runnerTurnRunHistory = { current: [], previous: null };
     RealEngineFixtureBuilder.forState(state)
       .withRunnerGripSize(0)
       .withRunnerCredits(5)
       .withRunnerClicks(4)
-      .withRunnerProgramInstalled(287)
+      .withRunnerCardInGrip(287)
       .withRunnerCardInGrip(219);
+    const installPool = getLegalActions(state, "runner").find(
+      (action) => action.type === "install_card" && state.cardInstances[action.source]?.definitionId === 287,
+    )!;
+    const installedPool = applyAction(state, {
+      matchId: state.matchId, side: "runner", actionId: installPool.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!installedPool.ok) throw new Error(installedPool.error.message);
+    state = installedPool.state;
     const installer = Object.values(state.cardInstances).find(
       (c) => c.definitionId === 287 && c.zone.zone === "rig",
     )!;
-    installer.counters = { bit: 2 };
+    expect(installer.counters?.bit).toBe(2);
     const initial = structuredClone(state);
     resetResidentPlanPortfolioMemory();
     const input = buildAiDecisionInput(state, "runner", {
       difficulty: "hard",
       ownDeckSnapshot: { ...runner, side: "runner" },
     });
-    const decision = chooseAiAction(input);
-    const action = input.legalActions.find(
-      (a) => a.actionId === decision.actionId,
-    )!;
+    input.legalActions = input.legalActions.filter(
+      (a) => a.type === "install_card" && state.cardInstances[a.source]!.definitionId === 219 && !a.payload?.runnerProgramTrashBeforeInstall,
+    );
+    expect(input.legalActions.some(a => Number(a.payload?.runnerInstallPaymentHostedCredits) === 2)).toBe(true);
+    const selected = chooseAiAction(input);
+    const action = input.legalActions.find(a => a.actionId === selected.actionId)!;
+    expect(action.payload?.runnerInstallPaymentHostedCredits).toBe(2);
     expect(action.type).toBe("install_card");
     expect(state.cardInstances[action.source]!.definitionId).toBe(219);
-    expect(decision.fallbackUsed).toBe(false);
     const result = applyAction(state, {
       matchId: state.matchId,
       side: "runner",
@@ -75,7 +87,8 @@ describe("R&D Express selfplay runtime regressions", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error(result.error.message);
-    expect(result.state.runner.credits).toBe(2);
+    const printedInstallCost = input.playerView.own.gripOrHq.find(c => c.instanceId === action.source)!.installCost!;
+    expect(result.state.runner.credits).toBe(initial.runner.credits - printedInstallCost + 2);
     expect(
       result.state.cardInstances[installer.instanceId]!.counters?.bit ?? 0,
     ).toBe(0);

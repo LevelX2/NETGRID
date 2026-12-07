@@ -9,10 +9,18 @@
     "side": "corp",
     "playerView": {
       "side": "corp",
-      "runnerNextTurnCreditClicks": 3,
       "stateVersion": 237,
-      "turnSerial": 30,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06",
+      "corpScoreCreditGainQuotes": [],
+      "corpInstalledDrawQuotes": [],
+      "corpMandatoryBaseDrawQuote": {
+        "baseCount": 1,
+        "virusDrawCount": 0
+      },
+      "runnerNextTurnCreditClicks": 3,
       "traceRulesProfile": "modern_open",
+      "turnSerial": 30,
       "timingPoint": "corp_action.main",
       "activeSide": "corp",
       "phase": "corp_action_phase",
@@ -26,11 +34,16 @@
           "subtypes": [],
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "corp",
           "controller": "corp"
         },
         "credits": 7,
+        "corpFutureFlexibleClicks": [
+          3,
+          3
+        ],
         "clicks": 2,
         "agendaPoints": 4,
         "gripOrHq": [
@@ -48,6 +61,7 @@
               "credits": 0
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -64,6 +78,7 @@
             "rulesText": "[Subroutine] Do 2 net damage.\n[Subroutine] Do 2 net damage.\n[Subroutine] End the run.\n[Subroutine] End the run.",
             "rezCost": 13,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "strength": 6,
             "owner": "corp",
@@ -83,6 +98,7 @@
             "rulesText": "[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] End the run.",
             "rezCost": 14,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "strength": 6,
             "owner": "corp",
@@ -97,9 +113,10 @@
             "subtypes": [
               "gray_ops"
             ],
-            "rulesText": "A: Put [3] from the bank on Department of Truth Enhancement. A: Take all the bits from Department of Truth Enhancement.",
+            "rulesText": "A: Put [3] from the bank on Department of Truth Enhancement.\nA: Take all the bits from Department of Truth Enhancement.",
             "rezCost": 2,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 1,
             "owner": "corp",
@@ -114,9 +131,10 @@
             "subtypes": [
               "advertisement"
             ],
-            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\nA: Take [2] from BBS Whispering Campaign.",
             "rezCost": 0,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 4,
             "owner": "corp",
@@ -139,6 +157,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -157,6 +176,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -177,6 +197,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -195,6 +216,7 @@
               "credits": 12
             },
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -213,6 +235,7 @@
               "credits": 0
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -230,6 +253,7 @@
             ],
             "rulesText": "Gain [5] when you score Hostile Takeover.",
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "advancementRequirement": 3,
             "agendaPoints": 1,
@@ -247,6 +271,7 @@
             ],
             "rulesText": "A: Do 1 meat damage. Use this ability only if Runner is tagged.",
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "advancementRequirement": 4,
             "agendaPoints": 3,
@@ -268,6 +293,7 @@
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "baseLink": 0,
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "runner",
           "controller": "runner"
@@ -296,6 +322,7 @@
               "credits": 5
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -307,13 +334,14 @@
             "definitionId": 301,
             "type": "event",
             "subtypes": [],
-            "rulesText": "Search your trash for a card and bring it into your hand.",
+            "rulesText": "Search your heap for a card and bring it into your hand.",
             "cost": 2,
             "playCost": {
               "kind": "fixed",
               "credits": 2
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -332,6 +360,7 @@
               "credits": 2
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -350,6 +379,7 @@
               "credits": 5
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -367,6 +397,7 @@
             ],
             "rulesText": "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "advancementRequirement": 3,
             "agendaPoints": 3,
@@ -385,10 +416,11 @@
               "icebreaker",
               "killer"
             ],
-            "rulesText": "Snowball has +1 strength for each subroutine it has broken during a run, until the end of that run.\n[1]: Break sentry subroutine.\n[1]: +1 strength.",
+            "rulesText": "Snowball has +1 strength for each subroutine it has broken during a run, until the end of that run.\n\n[1]: Break sentry subroutine.\n\n[1]: +1 strength.",
             "installCost": 10,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "strength": 0,
             "owner": "runner",
@@ -404,10 +436,11 @@
               "icebreaker",
               "worm"
             ],
-            "rulesText": "[0]: Break wall subroutine.\n[3]: +1 strength.",
+            "rulesText": "[0]: Break wall subroutine.\n\n[3]: +1 strength.",
             "installCost": 4,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "strength": 2,
             "owner": "runner",
@@ -426,6 +459,7 @@
             "installCost": 3,
             "memoryLimitBonus": 2,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -439,9 +473,10 @@
             "subtypes": [
               "vehicle"
             ],
-            "rulesText": "Put [2] from the bank on Armored Road Home when it is installed. Use these bits only to pay for removing tags. If you use any of these bits, replace them from the bank at the start of your next turn. [T]: Prevent up to 3 meat damage.",
+            "rulesText": "Put [2] from the bank on Armored Road Home when it is installed. Use these bits only to pay for removing tags. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n[T]: Prevent up to 3 meat damage.",
             "installCost": 2,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "counters": {
               "bit": 2
@@ -485,6 +520,7 @@
             "installCost": 1,
             "maxHandSizeBonus": 2,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -496,9 +532,10 @@
             "definitionId": 388,
             "type": "resource",
             "subtypes": [],
-            "rulesText": "A: Choose a program or hardware card from your hand. Set that card aside face up, and put a number of Shell counters on it equal to its installation cost. When the last Shell counter on that card has been removed, install that card, at no cost. Remove one Shell counter from one card at the start of each of your turns. [1]: Remove one Shell counter from a card.",
+            "rulesText": "A: Set aside a program or hardware card from your hand face up, with Shell counters equal to its install cost.\n\nWhen the last counter is removed, install it at no cost.\nTurn start: Remove one Shell counter from a card.\n\n[1]: Remove one Shell counter from a card.",
             "installCost": 0,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -512,9 +549,10 @@
             "subtypes": [
               "connection"
             ],
-            "rulesText": "Each of your turns, you may take only one action to use Broker. A: Put [3] from the bank on Broker. A: Take all the bits from Broker.",
+            "rulesText": "Each of your turns, you may take only one action to use Broker.\n\nA: Put [3] from the bank on Broker.\n\nA: Take all the bits from Broker.",
             "installCost": 3,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -528,9 +566,10 @@
             "subtypes": [
               "connection"
             ],
-            "rulesText": "Each of your turns, you may take only one action to use Broker. A: Put [3] from the bank on Broker. A: Take all the bits from Broker.",
+            "rulesText": "Each of your turns, you may take only one action to use Broker.\n\nA: Put [3] from the bank on Broker.\n\nA: Take all the bits from Broker.",
             "installCost": 3,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "counters": {
               "bit": 3
@@ -561,9 +600,10 @@
             "subtypes": [
               "position"
             ],
-            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed. When all the bits have been removed, trash Short-Term Contract. A: Take [2] from Short-Term Contract.",
+            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed.\n\nWhen all the bits have been removed, trash Short-Term Contract.\n\nA: Take [2] from Short-Term Contract.",
             "installCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "counters": {
               "bit": 2
@@ -592,9 +632,10 @@
             "definitionId": 396,
             "type": "resource",
             "subtypes": [],
-            "rulesText": "Gain [2] at the start of each of your turns. Trash Top Runners' Conference when you make a run.",
+            "rulesText": "Gain [2] at the start of each of your turns.\n\nTrash Top Runners' Conference when you make a run.",
             "installCost": 0,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -606,7 +647,7 @@
       "servers": [
         {
           "id": "hq",
-          "label": "HQ",
+          "label": "hq",
           "ice": [
             {
               "instanceId": "c2rx",
@@ -620,6 +661,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "corp",
@@ -628,6 +670,10 @@
                 "iceInstanceId": "c2rx",
                 "iceDefinitionId": 449,
                 "effectiveStrength": 0,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 4
+                },
                 "encounterStrength": 0,
                 "subroutines": [
                   {
@@ -661,6 +707,7 @@
               "rulesText": "[Subroutine] Trace 3 - If trace is successful, give Runner a tag.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "corp",
@@ -669,6 +716,10 @@
                 "iceInstanceId": "c2t9",
                 "iceDefinitionId": 455,
                 "effectiveStrength": 3,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 3
+                },
                 "encounterStrength": 3,
                 "subroutines": [
                   {
@@ -708,6 +759,7 @@
               "rulesText": "[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] End the run.",
               "rezCost": 14,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 6,
               "owner": "corp",
@@ -724,6 +776,10 @@
                   "iceInstanceId": "c2vp",
                   "iceDefinitionId": 466,
                   "effectiveStrength": 6,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 2
+                  },
                   "encounterStrength": 6,
                   "subroutines": [
                     {
@@ -770,8 +826,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "hq",
                 "cardId": "c2vp",
+                "targetServerId": "hq",
                 "projectedServerId": "hq",
                 "expiresAtStateVersion": 237,
                 "complete": true,
@@ -804,6 +860,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 3,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 2,
               "owner": "corp",
@@ -820,6 +877,10 @@
                   "iceInstanceId": "c319",
                   "iceDefinitionId": 491,
                   "effectiveStrength": 2,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 1
+                  },
                   "encounterStrength": 2,
                   "subroutines": [
                     {
@@ -833,8 +894,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "hq",
                 "cardId": "c319",
+                "targetServerId": "hq",
                 "projectedServerId": "hq",
                 "expiresAtStateVersion": 237,
                 "complete": true,
@@ -867,6 +928,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 3,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 2,
               "owner": "corp",
@@ -883,6 +945,10 @@
                   "iceInstanceId": "c31a",
                   "iceDefinitionId": 491,
                   "effectiveStrength": 2,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 2,
                   "subroutines": [
                     {
@@ -896,8 +962,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "hq",
                 "cardId": "c31a",
+                "targetServerId": "hq",
                 "projectedServerId": "hq",
                 "expiresAtStateVersion": 237,
                 "complete": true,
@@ -932,6 +998,7 @@
               "rulesText": "The cost to install ice on this fort is reduced by [2].",
               "rezCost": 0,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 3,
               "owner": "corp",
@@ -949,6 +1016,7 @@
               "rulesText": "The cost to install ice on this fort is reduced by [2].",
               "rezCost": 0,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 3,
               "owner": "corp",
@@ -958,7 +1026,7 @@
         },
         {
           "id": "rd",
-          "label": "R&D",
+          "label": "rd",
           "ice": [
             {
               "instanceId": "c2th",
@@ -972,6 +1040,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "corp",
@@ -980,6 +1049,10 @@
                 "iceInstanceId": "c2th",
                 "iceDefinitionId": 456,
                 "effectiveStrength": 0,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 1
+                },
                 "encounterStrength": 0,
                 "subroutines": [
                   {
@@ -1014,6 +1087,7 @@
               "rulesText": "[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.",
               "rezCost": 1,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "corp",
@@ -1030,6 +1104,10 @@
                   "iceInstanceId": "c2yt",
                   "iceDefinitionId": 480,
                   "effectiveStrength": 3,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 3,
                   "subroutines": [
                     {
@@ -1041,6 +1119,7 @@
                       "sourceDefinitionId": 480,
                       "sourceTitle": "Shock.r",
                       "unbrokenRunEffect": {
+                        "preventsFutureBreaking": true,
                         "preventsJackOut": true
                       }
                     }
@@ -1049,8 +1128,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "rd",
                 "cardId": "c2yt",
+                "targetServerId": "rd",
                 "projectedServerId": "rd",
                 "expiresAtStateVersion": 237,
                 "complete": true,
@@ -1076,7 +1155,7 @@
         },
         {
           "id": "archives",
-          "label": "Archives",
+          "label": "archives",
           "ice": [],
           "root": [
             {
@@ -1093,6 +1172,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -1111,6 +1191,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -1131,6 +1212,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -1149,6 +1231,7 @@
                 "credits": 12
               },
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -1167,6 +1250,7 @@
                 "credits": 0
               },
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -1175,7 +1259,7 @@
         },
         {
           "id": "r1",
-          "label": "Remote 1",
+          "label": "r1",
           "ice": [
             {
               "instanceId": "c2ry",
@@ -1189,6 +1273,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 1,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "corp",
@@ -1205,6 +1290,10 @@
                   "iceInstanceId": "c2ry",
                   "iceDefinitionId": 449,
                   "effectiveStrength": 0,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 1
+                  },
                   "encounterStrength": 0,
                   "subroutines": [
                     {
@@ -1218,8 +1307,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "r1",
                 "cardId": "c2ry",
+                "targetServerId": "r1",
                 "projectedServerId": "r1",
                 "expiresAtStateVersion": 237,
                 "complete": true,
@@ -1252,6 +1341,7 @@
               "rulesText": "[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.",
               "rezCost": 2,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 5,
               "owner": "corp",
@@ -1268,6 +1358,10 @@
                   "iceInstanceId": "c2om",
                   "iceDefinitionId": 434,
                   "effectiveStrength": 5,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 5,
                   "subroutines": [
                     {
@@ -1285,8 +1379,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "r1",
                 "cardId": "c2om",
+                "targetServerId": "r1",
                 "projectedServerId": "r1",
                 "expiresAtStateVersion": 237,
                 "complete": true,
@@ -1318,9 +1412,10 @@
               "subtypes": [
                 "gray_ops"
               ],
-              "rulesText": "A: Put [3] from the bank on Department of Truth Enhancement. A: Take all the bits from Department of Truth Enhancement.",
+              "rulesText": "A: Put [3] from the bank on Department of Truth Enhancement.\nA: Take all the bits from Department of Truth Enhancement.",
               "rezCost": 2,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "trashCost": 1,
               "owner": "corp",
@@ -1329,6 +1424,12 @@
           ]
         }
       ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
       "corpCentralAccessQuotes": [
         {
           "serverId": "hq",
@@ -1349,87 +1450,24 @@
           "serverBoundEffects": []
         }
       ],
-      "specialZones": {
-        "setAside": [
-          {
-            "instanceId": "c275",
-            "known": true,
-            "title": "Tycho Mem Chip",
-            "definitionId": 356,
-            "type": "hardware",
-            "subtypes": [
-              "chip"
-            ],
-            "rulesText": "Provides +3 MU.",
-            "installCost": 5,
-            "memoryLimitBonus": 3,
-            "rezzed": true,
-            "advancementCounters": 0,
-            "counters": {
-              "shell": 2
-            },
-            "counterDisplays": [
-              {
-                "id": "shell",
-                "amount": 2,
-                "displayKind": "shell",
-                "label": "Shell-Counter",
-                "ariaLabel": "2 Shell-Counter",
-                "counterType": "shell",
-                "usageHint": "status_marker"
-              }
-            ],
-            "owner": "runner",
-            "controller": "runner"
-          }
-        ],
-        "removedFromGame": [
-          {
-            "instanceId": "c1xl",
-            "known": true,
-            "title": "MIT West Tier",
-            "definitionId": 313,
-            "type": "event",
-            "subtypes": [],
-            "rulesText": "Shuffle your hand, trash, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
-            "cost": 3,
-            "playCost": {
-              "kind": "fixed",
-              "credits": 3
-            },
-            "rezzed": true,
-            "advancementCounters": 0,
-            "owner": "runner",
-            "controller": "runner"
-          }
-        ],
-        "setAsideCount": 1,
-        "removedFromGameCount": 1
-      },
       "deckMetadata": {
         "own": {
           "side": "corp",
           "identityCardId": 3,
-          "deckName": "Rent to Own War Engine",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1",
-          "formatProfileId": "netgrid_private_local_v1",
-          "formatProfileVersion": "1.3.0",
-          "deckHash": "fnv1a:c4cea9f5"
+          "deckName": "Current Corp board companion",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:standard_standard_corp_rent_to_own_war_engine_1.1.0"
         },
         "opponent": {
           "side": "runner",
           "identityCardId": 587,
-          "deckName": "Deep Market Engine",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1",
-          "formatProfileId": "netgrid_private_local_v1",
-          "formatProfileVersion": "1.3.0",
-          "deckHash": "fnv1a:968e74de"
+          "deckName": "Runner Test Fixture 01 – Run & Steal",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:demo_runner_001"
         }
       },
-      "winner": null,
-      "agendaPointsToWin": 7,
       "publicEvents": [
         {
           "eventId": 1,
@@ -8257,9 +8295,12 @@
             "serverId": "new_remote",
             "placement": "ice",
             "postInstallRezQuoteCardId": "c311",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "new_remote",
             "postInstallRezQuoteProjectedServerId": "r2",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.new_remote.c311\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c311\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.new_remote.c311\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c311.new_remote.c311\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"credits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":6,\"creditsBeforeSourceRez\":13,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":true,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8274,7 +8315,7 @@
           "actionId": "cc.c311.hq.c311.5",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor HQ installieren",
+          "label": "ICE vor hq installieren",
           "source": "c311",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8294,9 +8335,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 5,
             "postInstallRezQuoteCardId": "c311",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "hq",
             "postInstallRezQuoteProjectedServerId": "hq",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.hq.c311.5\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":5},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},{\"instanceId\":\"c2t9\",\"known\":true,\"faceup\":true,\"title\":\"Fetch 4.0.1\",\"definitionId\":455,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 3 - If trace is successful, give Runner a tag.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t9\",\"iceDefinitionId\":455,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":4},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":3,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":455,\"sourceTitle\":\"Fetch 4.0.1\"}]}},{\"instanceId\":\"c2vp\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vp\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vp\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":3},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2vp\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c319\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c319\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c319\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c319\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c31a\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c31a\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c31a\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c31a\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c311\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.hq.c311.5\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c311\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2vp\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8311,7 +8355,7 @@
           "actionId": "cc.c311.rd.c311.2",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor R&D installieren",
+          "label": "ICE vor rd installieren",
           "source": "c311",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8331,9 +8375,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 2,
             "postInstallRezQuoteCardId": "c311",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "rd",
             "postInstallRezQuoteProjectedServerId": "rd",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.rd.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2th\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2th\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2yt\",\"known\":true,\"faceup\":false,\"title\":\"Shock.r\",\"definitionId\":480,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\",\"stun\"],\"rulesText\":\"[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2yt\",\"iceDefinitionId\":480,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2yt\",\"iceDefinitionId\":480,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_lock\",\"breakTags\":[\"stun\"],\"sourceDefinitionId\":480,\"sourceTitle\":\"Shock.r\",\"unbrokenRunEffect\":{\"preventsFutureBreaking\":true,\"preventsJackOut\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2yt\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c311\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.rd.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c311\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2yt\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8348,7 +8395,7 @@
           "actionId": "cc.c311.archives.c311.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Archives installieren",
+          "label": "ICE vor archives installieren",
           "source": "c311",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8367,9 +8414,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c311",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "archives",
             "postInstallRezQuoteProjectedServerId": "archives",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.archives.c311.0\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c311\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.archives.c311.0\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c311.archives.c311.0\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"credits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":6,\"creditsBeforeSourceRez\":13,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":true,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8384,7 +8434,7 @@
           "actionId": "cc.c311.r1.c311.2",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Remote 1 installieren",
+          "label": "ICE vor r1 installieren",
           "source": "c311",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8404,9 +8454,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 2,
             "postInstallRezQuoteCardId": "c311",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "r1",
             "postInstallRezQuoteProjectedServerId": "r1",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.r1.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ry\",\"known\":true,\"faceup\":false,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ry\",\"iceDefinitionId\":449,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ry\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2ry\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2om\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2om\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2om\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2om\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c311\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.r1.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c311\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ry\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8436,9 +8489,12 @@
             "serverId": "new_remote",
             "placement": "ice",
             "postInstallRezQuoteCardId": "c2vq",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "new_remote",
             "postInstallRezQuoteProjectedServerId": "r2",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.new_remote.c2vq\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c2vq\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.new_remote.c2vq\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2vq.new_remote.c2vq\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"credits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":7,\"creditsBeforeSourceRez\":14,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":true,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8453,7 +8509,7 @@
           "actionId": "cc.c2vq.hq.c2vq.5",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor HQ installieren",
+          "label": "ICE vor hq installieren",
           "source": "c2vq",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8473,9 +8529,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 5,
             "postInstallRezQuoteCardId": "c2vq",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "hq",
             "postInstallRezQuoteProjectedServerId": "hq",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.hq.c2vq.5\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":5},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},{\"instanceId\":\"c2t9\",\"known\":true,\"faceup\":true,\"title\":\"Fetch 4.0.1\",\"definitionId\":455,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 3 - If trace is successful, give Runner a tag.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t9\",\"iceDefinitionId\":455,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":4},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":3,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":455,\"sourceTitle\":\"Fetch 4.0.1\"}]}},{\"instanceId\":\"c2vp\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vp\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vp\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":3},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2vp\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c319\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c319\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c319\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c319\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c31a\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c31a\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c31a\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c31a\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2vq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.hq.c2vq.5\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c2vq\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2vp\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8490,7 +8549,7 @@
           "actionId": "cc.c2vq.rd.c2vq.2",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor R&D installieren",
+          "label": "ICE vor rd installieren",
           "source": "c2vq",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8510,9 +8569,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 2,
             "postInstallRezQuoteCardId": "c2vq",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "rd",
             "postInstallRezQuoteProjectedServerId": "rd",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.rd.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2th\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2th\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2yt\",\"known\":true,\"faceup\":false,\"title\":\"Shock.r\",\"definitionId\":480,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\",\"stun\"],\"rulesText\":\"[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2yt\",\"iceDefinitionId\":480,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2yt\",\"iceDefinitionId\":480,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_lock\",\"breakTags\":[\"stun\"],\"sourceDefinitionId\":480,\"sourceTitle\":\"Shock.r\",\"unbrokenRunEffect\":{\"preventsFutureBreaking\":true,\"preventsJackOut\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2yt\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2vq\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.rd.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c2vq\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2yt\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8527,7 +8589,7 @@
           "actionId": "cc.c2vq.archives.c2vq.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Archives installieren",
+          "label": "ICE vor archives installieren",
           "source": "c2vq",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8546,9 +8608,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c2vq",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "archives",
             "postInstallRezQuoteProjectedServerId": "archives",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.archives.c2vq.0\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2vq\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.archives.c2vq.0\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2vq.archives.c2vq.0\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"credits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":7,\"creditsBeforeSourceRez\":14,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":true,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8563,7 +8628,7 @@
           "actionId": "cc.c2vq.r1.c2vq.2",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Remote 1 installieren",
+          "label": "ICE vor r1 installieren",
           "source": "c2vq",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8583,9 +8648,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 2,
             "postInstallRezQuoteCardId": "c2vq",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "r1",
             "postInstallRezQuoteProjectedServerId": "r1",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.r1.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ry\",\"known\":true,\"faceup\":false,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ry\",\"iceDefinitionId\":449,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ry\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2ry\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2om\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2om\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2om\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2om\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2vq\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.r1.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c2vq\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ry\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 237,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -8619,6 +8687,29 @@
           }
         },
         {
+          "actionId": "cc.c39y.r1.c39x.c39y",
+          "side": "corp",
+          "type": "install_card",
+          "label": "Karte in r1 installieren",
+          "source": "c39y",
+          "timingPoint": "corp_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 237,
+          "payload": {
+            "serverId": "r1",
+            "placement": "root",
+            "rootReplacement": "asset_to_asset",
+            "effectKind": "install_card",
+            "cardId": "c39y"
+          }
+        },
+        {
           "actionId": "cc.c37y.new_remote.c37y",
           "side": "corp",
           "type": "install_card",
@@ -8641,10 +8732,33 @@
           }
         },
         {
+          "actionId": "cc.c37y.r1.c39x.c37y",
+          "side": "corp",
+          "type": "install_card",
+          "label": "Karte in r1 installieren",
+          "source": "c37y",
+          "timingPoint": "corp_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 237,
+          "payload": {
+            "serverId": "r1",
+            "placement": "root",
+            "rootReplacement": "asset_to_asset",
+            "effectKind": "install_card",
+            "cardId": "c37y"
+          }
+        },
+        {
           "actionId": "cp.c3hh.hq.c3hh",
           "side": "corp",
           "type": "rez_card",
-          "label": "Karte in HQ rezzen",
+          "label": "Karte in hq rezzen",
           "source": "c3hh",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8666,7 +8780,7 @@
           "actionId": "cp.c3hi.hq.c3hi",
           "side": "corp",
           "type": "rez_card",
-          "label": "Karte in HQ rezzen",
+          "label": "Karte in hq rezzen",
           "source": "c3hi",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8688,7 +8802,7 @@
           "actionId": "c1.c39x.c39x.activated.641",
           "side": "corp",
           "type": "activated_card_ability",
-          "label": "Department of Truth Enhancement: 3 Credits auf die Karte legen",
+          "label": "Place 3 credits on this card",
           "source": "c39x",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -8707,6 +8821,7 @@
             "hostedCreditBankCycleQuoteJson": "{\"schemaVersion\":\"corp-hosted-credit-bank-cycle-quote-v1\",\"actionId\":\"c1.c39x.c39x.activated.641\",\"sourceCardInstanceId\":\"c39x\",\"sourceDefinitionId\":530,\"sourceServerId\":\"r1\",\"stateVersion\":237,\"headKind\":\"load\",\"loadAbilityId\":641,\"cashoutAbilityId\":642,\"currentCredits\":7,\"currentClicks\":2,\"currentHostedCredits\":0,\"setupCreditCost\":0,\"loadCredits\":3,\"loadExecutions\":1,\"totalClickCost\":2,\"cashoutCredits\":3,\"netLiquidCreditGain\":3,\"baselineLiquidCreditGain\":2,\"extraLiquidCredits\":1}",
             "cardImplementationAddsHostedCredits": true,
             "hostedCreditAddAmount": 3,
+            "cardImplementationAbilityTiming": "corp_main",
             "cardId": "c39x",
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 641,
@@ -8726,8 +8841,8 @@
           "expiresAtStateVersion": 237
         }
       ],
-      "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "winner": null,
+      "agendaPointsToWin": 7
     },
     "eventTail": [
       {
@@ -11041,9 +11156,12 @@
           "serverId": "new_remote",
           "placement": "ice",
           "postInstallRezQuoteCardId": "c311",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "new_remote",
           "postInstallRezQuoteProjectedServerId": "r2",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.new_remote.c311\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c311\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.new_remote.c311\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c311.new_remote.c311\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"credits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":6,\"creditsBeforeSourceRez\":13,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":true,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11058,7 +11176,7 @@
         "actionId": "cc.c311.hq.c311.5",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor HQ installieren",
+        "label": "ICE vor hq installieren",
         "source": "c311",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11078,9 +11196,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 5,
           "postInstallRezQuoteCardId": "c311",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "hq",
           "postInstallRezQuoteProjectedServerId": "hq",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.hq.c311.5\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":5},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},{\"instanceId\":\"c2t9\",\"known\":true,\"faceup\":true,\"title\":\"Fetch 4.0.1\",\"definitionId\":455,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 3 - If trace is successful, give Runner a tag.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t9\",\"iceDefinitionId\":455,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":4},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":3,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":455,\"sourceTitle\":\"Fetch 4.0.1\"}]}},{\"instanceId\":\"c2vp\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vp\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vp\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":3},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2vp\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c319\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c319\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c319\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c319\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c31a\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c31a\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c31a\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c31a\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c311\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.hq.c311.5\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c311\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2vp\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11095,7 +11216,7 @@
         "actionId": "cc.c311.rd.c311.2",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor R&D installieren",
+        "label": "ICE vor rd installieren",
         "source": "c311",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11115,9 +11236,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 2,
           "postInstallRezQuoteCardId": "c311",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "rd",
           "postInstallRezQuoteProjectedServerId": "rd",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.rd.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2th\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2th\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2yt\",\"known\":true,\"faceup\":false,\"title\":\"Shock.r\",\"definitionId\":480,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\",\"stun\"],\"rulesText\":\"[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2yt\",\"iceDefinitionId\":480,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2yt\",\"iceDefinitionId\":480,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_lock\",\"breakTags\":[\"stun\"],\"sourceDefinitionId\":480,\"sourceTitle\":\"Shock.r\",\"unbrokenRunEffect\":{\"preventsFutureBreaking\":true,\"preventsJackOut\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2yt\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c311\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.rd.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c311\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2yt\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11132,7 +11256,7 @@
         "actionId": "cc.c311.archives.c311.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Archives installieren",
+        "label": "ICE vor archives installieren",
         "source": "c311",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11151,9 +11275,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c311",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "archives",
           "postInstallRezQuoteProjectedServerId": "archives",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.archives.c311.0\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c311\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.archives.c311.0\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c311\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c311.archives.c311.0\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"credits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":6,\"creditsBeforeSourceRez\":13,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c311\",\"known\":true,\"faceup\":true,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11168,7 +11295,7 @@
         "actionId": "cc.c311.r1.c311.2",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Remote 1 installieren",
+        "label": "ICE vor r1 installieren",
         "source": "c311",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11188,9 +11315,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 2,
           "postInstallRezQuoteCardId": "c311",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "r1",
           "postInstallRezQuoteProjectedServerId": "r1",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c311.r1.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c311\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ry\",\"known\":true,\"faceup\":false,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ry\",\"iceDefinitionId\":449,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ry\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2ry\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2om\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2om\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2om\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2om\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c311\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Ice\",\"definitionId\":490,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] Do 2 net damage.\\n[Subroutine] Do 2 net damage.\\n[Subroutine] End the run.\\n[Subroutine] End the run.\",\"rezCost\":13,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c311\",\"iceDefinitionId\":490,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":2,\"damageType\":\"net\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":490,\"sourceTitle\":\"Wall of Ice\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c311\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":13,\"finalCredits\":13,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c311.r1.c311.2\",\"cardId\":\"c311\",\"iceDefinitionId\":490,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c311\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ry\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11220,9 +11350,12 @@
           "serverId": "new_remote",
           "placement": "ice",
           "postInstallRezQuoteCardId": "c2vq",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "new_remote",
           "postInstallRezQuoteProjectedServerId": "r2",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.new_remote.c2vq\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c2vq\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.new_remote.c2vq\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2vq.new_remote.c2vq\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":237,\"credits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":7,\"creditsBeforeSourceRez\":14,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":true,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11237,7 +11370,7 @@
         "actionId": "cc.c2vq.hq.c2vq.5",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor HQ installieren",
+        "label": "ICE vor hq installieren",
         "source": "c2vq",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11257,9 +11390,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 5,
           "postInstallRezQuoteCardId": "c2vq",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "hq",
           "postInstallRezQuoteProjectedServerId": "hq",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.hq.c2vq.5\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2rx\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2rx\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":5},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},{\"instanceId\":\"c2t9\",\"known\":true,\"faceup\":true,\"title\":\"Fetch 4.0.1\",\"definitionId\":455,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 3 - If trace is successful, give Runner a tag.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t9\",\"iceDefinitionId\":455,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":4},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":3,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":455,\"sourceTitle\":\"Fetch 4.0.1\"}]}},{\"instanceId\":\"c2vp\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vp\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vp\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":3},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2vp\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c319\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c319\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c319\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c319\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c31a\",\"known\":true,\"faceup\":false,\"title\":\"Wall of Static\",\"definitionId\":491,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":3,\"rezzed\":false,\"advancementCounters\":0,\"strength\":2,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c31a\",\"iceDefinitionId\":491,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c31a\",\"iceDefinitionId\":491,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":2,\"encounterStrength\":2,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":491,\"sourceTitle\":\"Wall of Static\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c31a\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":3,\"finalCredits\":3,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2vq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.hq.c2vq.5\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2rx\",\"c2t9\",\"c2vp\",\"c319\",\"c31a\",\"c2vq\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2vp\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11274,7 +11410,7 @@
         "actionId": "cc.c2vq.rd.c2vq.2",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor R&D installieren",
+        "label": "ICE vor rd installieren",
         "source": "c2vq",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11294,9 +11430,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 2,
           "postInstallRezQuoteCardId": "c2vq",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "rd",
           "postInstallRezQuoteProjectedServerId": "rd",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.rd.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2th\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2th\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2yt\",\"known\":true,\"faceup\":false,\"title\":\"Shock.r\",\"definitionId\":480,\"type\":\"ice\",\"subtypes\":[\"ap\",\"sentry\",\"stun\"],\"rulesText\":\"[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":3,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2yt\",\"iceDefinitionId\":480,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2yt\",\"iceDefinitionId\":480,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":3,\"encounterStrength\":3,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_lock\",\"breakTags\":[\"stun\"],\"sourceDefinitionId\":480,\"sourceTitle\":\"Shock.r\",\"unbrokenRunEffect\":{\"preventsFutureBreaking\":true,\"preventsJackOut\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2yt\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2vq\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.rd.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2th\",\"c2yt\",\"c2vq\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2yt\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11311,7 +11450,7 @@
         "actionId": "cc.c2vq.archives.c2vq.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Archives installieren",
+        "label": "ICE vor archives installieren",
         "source": "c2vq",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11330,9 +11469,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c2vq",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "archives",
           "postInstallRezQuoteProjectedServerId": "archives",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.archives.c2vq.0\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2vq\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.archives.c2vq.0\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2vq\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2vq.archives.c2vq.0\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":237,\"credits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":7,\"requiredAdditionalCredits\":7,\"creditsBeforeSourceRez\":14,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":true,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11347,7 +11489,7 @@
         "actionId": "cc.c2vq.r1.c2vq.2",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Remote 1 installieren",
+        "label": "ICE vor r1 installieren",
         "source": "c2vq",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11367,9 +11509,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 2,
           "postInstallRezQuoteCardId": "c2vq",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "r1",
           "postInstallRezQuoteProjectedServerId": "r1",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2vq.r1.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c2vq\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ry\",\"known\":true,\"faceup\":false,\"title\":\"Data Wall\",\"definitionId\":449,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ry\",\"iceDefinitionId\":449,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ry\",\"iceDefinitionId\":449,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":2},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":449,\"sourceTitle\":\"Data Wall\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2ry\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2om\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2om\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2om\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2om\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2vq\",\"known\":true,\"faceup\":false,\"title\":\"Liche\",\"definitionId\":466,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] Do 1 core damage.\\n[Subroutine] End the run.\",\"rezCost\":14,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2vq\",\"iceDefinitionId\":466,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"2\",\"type\":\"do_damage\",\"amount\":1,\"damageType\":\"core\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"3\",\"type\":\"end_the_run\",\"sourceDefinitionId\":466,\"sourceTitle\":\"Liche\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2vq\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"complete\":true,\"baseCredits\":14,\"finalCredits\":14,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"modifier_dependency\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2vq.r1.c2vq.2\",\"cardId\":\"c2vq\",\"iceDefinitionId\":466,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":237,\"iceOrder\":[\"c2ry\",\"c2om\",\"c2vq\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ry\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 237,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -11403,6 +11548,29 @@
         }
       },
       {
+        "actionId": "cc.c39y.r1.c39x.c39y",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in r1 installieren",
+        "source": "c39y",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 237,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "rootReplacement": "asset_to_asset",
+          "effectKind": "install_card",
+          "cardId": "c39y"
+        }
+      },
+      {
         "actionId": "cc.c37y.new_remote.c37y",
         "side": "corp",
         "type": "install_card",
@@ -11425,10 +11593,33 @@
         }
       },
       {
+        "actionId": "cc.c37y.r1.c39x.c37y",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in r1 installieren",
+        "source": "c37y",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 237,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "rootReplacement": "asset_to_asset",
+          "effectKind": "install_card",
+          "cardId": "c37y"
+        }
+      },
+      {
         "actionId": "cp.c3hh.hq.c3hh",
         "side": "corp",
         "type": "rez_card",
-        "label": "Karte in HQ rezzen",
+        "label": "Karte in hq rezzen",
         "source": "c3hh",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11450,7 +11641,7 @@
         "actionId": "cp.c3hi.hq.c3hi",
         "side": "corp",
         "type": "rez_card",
-        "label": "Karte in HQ rezzen",
+        "label": "Karte in hq rezzen",
         "source": "c3hi",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11472,7 +11663,7 @@
         "actionId": "c1.c39x.c39x.activated.641",
         "side": "corp",
         "type": "activated_card_ability",
-        "label": "Department of Truth Enhancement: 3 Credits auf die Karte legen",
+        "label": "Place 3 credits on this card",
         "source": "c39x",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -11491,6 +11682,7 @@
           "hostedCreditBankCycleQuoteJson": "{\"schemaVersion\":\"corp-hosted-credit-bank-cycle-quote-v1\",\"actionId\":\"c1.c39x.c39x.activated.641\",\"sourceCardInstanceId\":\"c39x\",\"sourceDefinitionId\":530,\"sourceServerId\":\"r1\",\"stateVersion\":237,\"headKind\":\"load\",\"loadAbilityId\":641,\"cashoutAbilityId\":642,\"currentCredits\":7,\"currentClicks\":2,\"currentHostedCredits\":0,\"setupCreditCost\":0,\"loadCredits\":3,\"loadExecutions\":1,\"totalClickCost\":2,\"cashoutCredits\":3,\"netLiquidCreditGain\":3,\"baselineLiquidCreditGain\":2,\"extraLiquidCredits\":1}",
           "cardImplementationAddsHostedCredits": true,
           "hostedCreditAddAmount": 3,
+          "cardImplementationAbilityTiming": "corp_main",
           "cardId": "c39x",
           "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
           "cardImplementationAbilityId": 641,
@@ -11511,7 +11703,7 @@
       }
     ],
     "difficulty": "hard",
-    "seed": "meta-ten-20261031-576-r3-013",
+    "seed": "current-corp-visible-board-companion",
     "decisionId": "match_d36b453c19263158:237:corp",
     "actionNumber": 237,
     "profileId": "corp-ai-v0.9-hard",
@@ -11525,34 +11717,35 @@
         "aiControllerSchemaVersion": "0.99.0",
         "simulationSchemaVersion": "0.99.0"
       },
-      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
       "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
       "campaignValuePolicyVersion": "campaign-value-policy-v1",
       "cardRegistryRulesContext": {
         "schemaVersion": "card-registry-context-v1",
         "matchCardDefinitionIds": [],
         "cardRulesAggregateFingerprint": "fnv1a64x2:match-card-rules-v1:5d59947157415dcd",
-        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:edf2d54c7265cfd0",
-        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:1c217f5f525fce23",
+        "cardPoolSnapshotId": "card-snapshot-0.94",
         "engineSchemaVersion": "0.99.0",
         "cardImplementationVersion": "0.99.0",
         "primitiveContractVersion": "card-implementation-primitives-v1",
-        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d"
+        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752"
       },
       "cardRegistryContext": {
         "schemaVersion": "card-registry-context-v1",
-        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d",
+        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752",
         "planningAnnotationsAggregateFingerprint": "fnv1a64x2:match-card-planning-v1:1699fc01e57aaab5",
         "actionSemanticSchemaVersion": "turn-action-semantic-v1",
         "plannerPolicyVersion": "turn-planning-policy-v1",
         "planModuleSetFingerprint": "turn-plan-module-set-v1",
-        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
+        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:5b355545fd1a8551"
       },
-      "fingerprint": "fnv1a:697f22b3"
+      "fingerprint": "fnv1a:ffdf3225"
     },
     "planningStateIdentity": {
       "stateVersion": 237,
-      "sideSafePlanningFingerprint": "fnv1a:2cb4b0f7"
+      "sideSafePlanningFingerprint": "fnv1a:13c9c553"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_rent_to_own_war_engine_1.1.0",
@@ -15218,7 +15411,7 @@
         "partialCards": 11,
         "anchorlessCards": 0,
         "cardsWithoutRoles": [
-          "408"
+          408
         ],
         "roleSignalCount": 192,
         "functionSignalCount": 128,
@@ -15793,27 +15986,26 @@
       },
       "blockers": [],
       "transition": {
-        "status": "continued",
-        "reason": "same_primary_strategy",
-        "previousStrategyId": "corp.tag_trace_punish",
+        "status": "selected",
+        "reason": "initial_strategy_selection",
         "evidence": [
-          "continued:corp.tag_trace_punish"
+          "selected:corp.tag_trace_punish"
         ]
       },
       "commitment": {
         "strategyId": "corp.tag_trace_punish",
-        "decisionsCommitted": 111,
+        "decisionsCommitted": 1,
         "switchMargin": 12,
         "minCommitmentDecisions": 2,
         "evidence": [
-          "commitment_status:continued",
-          "decisions_committed:111",
+          "commitment_status:selected",
+          "decisions_committed:1",
           "switch_margin:12"
         ]
       },
       "strategyPortfolio": {
         "activeStrategyId": "corp.tag_trace_punish",
-        "activeSelectionReason": "same_primary_strategy",
+        "activeSelectionReason": "initial_strategy_selection",
         "productiveCandidates": [
           {
             "strategyId": "corp.tag_trace_punish",
@@ -16616,7 +16808,7 @@
           "strategy_portfolio_blocked_count:8",
           "strategy_portfolio_active:corp.tag_trace_punish",
           "portfolio_active:corp.tag_trace_punish",
-          "portfolio_transition:same_primary_strategy"
+          "portfolio_transition:initial_strategy_selection"
         ]
       },
       "evidence": [
@@ -28467,5 +28659,14 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
+  },
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "inputBinding": "Whole current Corp-main input composed by corpVisibleBoardCompanion with the complete declared own inventory and the visible public board; hidden opposing cards are declared test cards. Turn records describe this starting board, not the retained historical context.",
+    "authoredInputs": [
+      [
+        "input"
+      ]
+    ]
   }
 }

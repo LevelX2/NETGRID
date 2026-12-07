@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 
 import knownDamageAmbushJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-f5d27033-01-known-damage-ambush-jack-out.json";
 import marginalMemoryInstallJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-f5d27033-02-marginal-memory-install-yield.json";
@@ -10,6 +11,7 @@ import visiblePayoffRunJson from "../../../../../data/scenarios/ai-decision-chec
 import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 
 describe("match F5D27033 runner flatline-risk checkpoints", () => {
   it.each([
@@ -56,7 +58,8 @@ describe("match F5D27033 runner flatline-risk checkpoints", () => {
     const remote = state.corp.servers.find(
       (server) => server.id === "r1",
     )!;
-    for (const id of remote.ice) {
+    for (const id of remote.ice.slice()) {
+      removeFromAllZones(state, id);
       state.corp.archives.push(id);
       Object.assign(state.cardInstances[id]!, {
         zone: { side: "corp", zone: "archives" },
@@ -64,7 +67,6 @@ describe("match F5D27033 runner flatline-risk checkpoints", () => {
         rezzed: false,
       });
     }
-    remote.ice = [];
     state.cardInstances[remote.root[0]!]!.faceup = true;
     checkpoint.source.kind = "synthetic_companion";
     checkpoint.engine.stateHash = hashGameState(state);
@@ -77,15 +79,21 @@ describe("match F5D27033 runner flatline-risk checkpoints", () => {
     expectCheckpointToPass(checkpoint);
   });
 
-  it("still installs the useful breaker with a funded reaction reserve", () => {
+  it("uses the reachable paid-off R&D run once the reaction reserve is funded", () => {
     const checkpoint = fixture(visiblePayoffRunJson);
     checkpoint.engine.testOnlyGameState.runner.credits = 10;
     checkpoint.source.kind = "synthetic_companion";
     checkpoint.engine.stateHash = hashGameState(
       checkpoint.engine.testOnlyGameState,
     );
-    checkpoint.expectation = structuredClone(visiblePayoffRunJson.expectation);
-    expectCheckpointToPass(checkpoint);
+    checkpoint.expectation = { acceptableActions: [{ actionId: "rs.rd" }], planExecution: {
+      acceptablePlanKinds: ["runner.pressure_central"], acceptableCapabilities: ["pressure_rd_access"],
+    } };
+    const result = runAiDecisionCheckpoint(checkpoint);
+    expect(result.ok, result.message).toBe(true);
+    expect(evaluateRunnerRunTargets({ input: result.input }).find(t => t.actionId === "rs.rd")).toMatchObject({
+      pathPassability: "reachable", recommendation: "run_now",
+    });
   });
 });
 

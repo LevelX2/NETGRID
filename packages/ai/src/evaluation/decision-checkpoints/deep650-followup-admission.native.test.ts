@@ -71,7 +71,7 @@ it("does not spend three future actions purging two Thought counters below their
   expect(cp.stateVersion).toBe(186);
   expect(cp.historical.root).toBe(planInstanceIdForProposal({ moduleId: "corp.respond_to_virus_pressure", dedupeKey: "visible-virus-pressure" }));
   expect(input.playerView.own.identity.counterDisplays).toContainEqual(
-    expect.objectContaining({ counterType: "thought", amount: 2 }),
+    expect.objectContaining({ id: "runner_virus_corp_thought", counterType: "thought", amount: 2 }),
   );
   expect(result.actionId).not.toBe(cp.historical.actionId);
 });

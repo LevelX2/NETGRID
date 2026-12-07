@@ -340,9 +340,22 @@ export function buildCorpEconomySignals({
   // A real payout reached by the current funding sequence remains its child.
   // An independent copy of that same current head must not discard its Need.
   return economyNeeds.filter(
-    (signal) =>
-      signal.kind !== "convert_visible_card_payout" ||
-      !signal.actionIds.includes(currentHead),
+    (signal) => {
+      if (signal.kind === "convert_visible_card_payout")
+        return !signal.actionIds.includes(currentHead);
+      // Several score projects may quote the same liquid-credit action. An
+      // equal-priority alias is not a new task and must not steal an active,
+      // revalidated funding sequence. Different heads and urgent needs remain
+      // available to the scheduler; an invalidated old Need reached no branch
+      // above and is released normally.
+      return !(
+        signal.kind === "parent_funding" &&
+        signal !== continuingFunding &&
+        signal.parentPlanInstanceId !== continuingFunding.parentPlanInstanceId &&
+        signal.delegatedPriorityClass === continuingFunding.delegatedPriorityClass &&
+        signal.fundingRouteAssessment?.headActionId === currentHead
+      );
+    },
   );
 }
 

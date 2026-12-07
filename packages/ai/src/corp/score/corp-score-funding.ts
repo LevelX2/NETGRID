@@ -3,10 +3,40 @@ import {
   CorpScoreProjectSignal,
 } from "../../plans/corp-score-contracts";
 import type { PriorityClass } from "../../plans/plan-assessment";
+import type { AiDecisionInput } from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
   corpScorePriorityClass,
   knownScoreProtectionFundingGap,
 } from "./corp-score-priority";
+
+/** A certified last score window may need every remaining normal action.
+ * It does not claim zero-click income or reserve actions it can spare. */
+export function corpLastDrawScoreConsumesCurrentClicks(
+  input: AiDecisionInput,
+  signal: CorpScoreProjectSignal,
+  candidates: readonly ActionSemanticCandidate[],
+): boolean {
+  const futureClicks = input.playerView.own.corpFutureFlexibleClicks?.[0];
+  const remaining = signal.conversion?.remainingAdvancementClicks;
+  if (!signal.lastDrawScoreSurvival || !signal.terminalScore || !signal.feasible ||
+      signal.protectionNeed?.observedAtStateVersion !== input.playerView.stateVersion ||
+      !Number.isSafeInteger(futureClicks) || Number(futureClicks) < 0 ||
+      !Number.isSafeInteger(remaining) || Number(remaining) < 0 ||
+      input.playerView.own.clicks <= 0 ||
+      !["install_agenda", "advance_agenda"].includes(signal.phase)) return false;
+  const actionType = signal.phase === "install_agenda" ? "install_card" : "advance_card";
+  const heads = candidates.filter(c => c.actionType === actionType &&
+    c.sourceCardInstanceId === signal.agendaInstanceId &&
+    (signal.actionIds === undefined || signal.actionIds.includes(c.actionId)) &&
+    input.legalActions.some(a => a.actionId === c.actionId &&
+      a.expiresAtStateVersion === input.playerView.stateVersion &&
+      (actionType !== "install_card" || a.payload?.serverId === signal.serverId)),
+  );
+  const clicks = heads.length === 1 ? heads[0]!.costProfile.clickCost : undefined;
+  return Number.isSafeInteger(clicks) && Number(clicks) >= 0 &&
+    Math.max(0, Number(clicks) + Number(remaining) - Number(futureClicks)) === input.playerView.own.clicks;
+}
 
 export function corpScoreFundingMilestone(
   signal: CorpScoreProjectSignal,

@@ -71,14 +71,16 @@ describe("match f291a822 HQ defense allocation", () => {
     });
   });
 
-  it("rejects the historical install offer without inventing its missing current encounter quote", () => {
+  it("rejects an install offer with its current encounter quote explicitly removed", () => {
     const capture = structuredClone(
       d43CaptureJson,
-    ) as ReconstructedDecisionCapture;
+    ) as unknown as ReconstructedDecisionCapture;
     const offer = capture.input.legalActions.find(
       (action) => action.actionId === INSTALL_MISLEADING_ACCESS_MENUS_ON_HQ,
     )!;
-    expect(offer.payload?.postInstallEffectiveRunQuoteJson).toBeUndefined();
+    expect(offer.payload?.postInstallEffectiveRunQuoteJson).toBeDefined();
+    delete offer.payload!.postInstallEffectiveRunQuoteJson;
+    delete offer.payload!.postInstallRezQuoteDomain;
     expect(capture.validation.humanPrivateHandExcluded).toBe(true);
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
@@ -111,7 +113,7 @@ describe("match f291a822 HQ defense allocation", () => {
 function currentEncounterQuoteCompanion(): ReconstructedDecisionCapture {
   const capture = structuredClone(
     d43CaptureJson,
-  ) as ReconstructedDecisionCapture;
+  ) as unknown as ReconstructedDecisionCapture;
   const offer = capture.input.legalActions.find(
     (action) => action.actionId === INSTALL_MISLEADING_ACCESS_MENUS_ON_HQ,
   )!;

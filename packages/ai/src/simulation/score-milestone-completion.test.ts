@@ -1,3 +1,4 @@
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { expect, it } from "vitest";
 import {
@@ -60,6 +61,7 @@ it("finishes Corporate Coup's five-advance campaign before the second Runner win
     .withRezzedCorpIceOnServer("hq", CRYSTAL_WALL)
     .withRezzedCorpIceOnServer("rd", WALL_OF_STATIC)
     .withRezzedCorpIceOnServer("r1", FIRE_WALL);
+  beginCorpDevelopmentTurn(state);
   const initial = structuredClone(state);
   resetResidentPlanPortfolioMemory();
   const coup = state.corp.hq.find(

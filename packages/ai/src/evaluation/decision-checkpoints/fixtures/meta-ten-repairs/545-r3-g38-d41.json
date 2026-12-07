@@ -9,10 +9,18 @@
     "side": "corp",
     "playerView": {
       "side": "corp",
-      "runnerNextTurnCreditClicks": 3,
       "stateVersion": 40,
-      "turnSerial": 4,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06",
+      "corpScoreCreditGainQuotes": [],
+      "corpInstalledDrawQuotes": [],
+      "corpMandatoryBaseDrawQuote": {
+        "baseCount": 1,
+        "virusDrawCount": 0
+      },
+      "runnerNextTurnCreditClicks": 3,
       "traceRulesProfile": "modern_open",
+      "turnSerial": 4,
       "timingPoint": "corp_action.main",
       "activeSide": "corp",
       "phase": "corp_action_phase",
@@ -26,11 +34,16 @@
           "subtypes": [],
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "corp",
           "controller": "corp"
         },
         "credits": 6,
+        "corpFutureFlexibleClicks": [
+          3,
+          3
+        ],
         "clicks": 3,
         "agendaPoints": 0,
         "gripOrHq": [
@@ -50,6 +63,7 @@
               "credits": 6
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -66,6 +80,7 @@
             "rulesText": "When Runner accesses Dedicated Response Team, it does 3 meat damage. Ignore this effect unless Runner is tagged.",
             "rezCost": 1,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 2,
             "owner": "corp",
@@ -86,6 +101,7 @@
             "rulesText": "[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.",
             "rezCost": 8,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "strength": 6,
             "owner": "corp",
@@ -107,6 +123,7 @@
               "credits": 6
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -123,6 +140,7 @@
             "rulesText": "[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.",
             "rezCost": 2,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "strength": 5,
             "owner": "corp",
@@ -142,6 +160,7 @@
               "credits": 2
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -163,6 +182,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -183,6 +203,7 @@
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "baseLink": 0,
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "runner",
           "controller": "runner"
@@ -211,6 +232,7 @@
               "credits": 0
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -229,6 +251,7 @@
               "credits": 3
             },
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -246,10 +269,11 @@
               "icebreaker",
               "worm"
             ],
-            "rulesText": "[0]: Break wall subroutine. [1]: +1 strength",
+            "rulesText": "[0]: Break wall subroutine.\n\n[1]: +1 strength",
             "installCost": 3,
             "memoryCost": 1,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "strength": 0,
             "owner": "runner",
@@ -262,7 +286,7 @@
       "servers": [
         {
           "id": "hq",
-          "label": "HQ",
+          "label": "hq",
           "ice": [
             {
               "instanceId": "c2ul",
@@ -277,6 +301,7 @@
               "rulesText": "[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
               "rezCost": 2,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "strength": 5,
               "owner": "corp",
@@ -293,6 +318,10 @@
                   "iceInstanceId": "c2ul",
                   "iceDefinitionId": 461,
                   "effectiveStrength": 5,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 5,
                   "subroutines": [
                     {
@@ -311,8 +340,8 @@
               },
               "effectiveRezCostQuote": {
                 "context": "installed",
-                "targetServerId": "hq",
                 "cardId": "c2ul",
+                "targetServerId": "hq",
                 "projectedServerId": "hq",
                 "expiresAtStateVersion": 40,
                 "complete": true,
@@ -338,7 +367,7 @@
         },
         {
           "id": "rd",
-          "label": "R&D",
+          "label": "rd",
           "ice": [
             {
               "instanceId": "c2s5",
@@ -352,6 +381,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 2,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 1,
               "owner": "corp",
@@ -360,6 +390,10 @@
                 "iceInstanceId": "c2s5",
                 "iceDefinitionId": 450,
                 "effectiveStrength": 1,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 0
+                },
                 "encounterStrength": 1,
                 "subroutines": [
                   {
@@ -385,7 +419,7 @@
         },
         {
           "id": "archives",
-          "label": "Archives",
+          "label": "archives",
           "ice": [],
           "root": [
             {
@@ -402,6 +436,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "owner": "corp",
               "controller": "corp"
@@ -410,7 +445,7 @@
         },
         {
           "id": "r1",
-          "label": "Remote 1",
+          "label": "r1",
           "ice": [],
           "root": [
             {
@@ -422,9 +457,10 @@
               "subtypes": [
                 "asset"
               ],
-              "rulesText": "After each trace attempt, whether successful or not, put 1 from the bank on Hacker Tracker Central. During a trace attempt, each bit you spend from Hacker Tracker Central increases by 1 both your trace value and your trace limit.",
+              "rulesText": "After each trace attempt, whether successful or not, put 1 credit from the bank on Hacker Tracker Central. During a trace attempt, each bit you spend from Hacker Tracker Central increases by 1 both your trace value and your trace limit.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "trashCost": 2,
               "owner": "corp",
@@ -433,6 +469,12 @@
           ]
         }
       ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
       "corpCentralAccessQuotes": [
         {
           "serverId": "hq",
@@ -453,36 +495,24 @@
           "serverBoundEffects": []
         }
       ],
-      "specialZones": {
-        "setAside": [],
-        "removedFromGame": [],
-        "setAsideCount": 0,
-        "removedFromGameCount": 0
-      },
       "deckMetadata": {
         "own": {
           "side": "corp",
           "identityCardId": 3,
-          "deckName": "Cheap Bag of Tricks",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1",
-          "formatProfileId": "netgrid_private_local_v1",
-          "formatProfileVersion": "1.3.0",
-          "deckHash": "fnv1a:4c9684be"
+          "deckName": "Current Corp board companion",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:standard_standard_corp_cheap_bag_tricks_1.0.0"
         },
         "opponent": {
           "side": "runner",
           "identityCardId": 587,
-          "deckName": "R&D Express",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1-plus-proteus-playtest",
-          "formatProfileId": "netgrid_private_local_proteus_playtest_v1",
-          "formatProfileVersion": "1.0.0",
-          "deckHash": "fnv1a:5cffa7b2"
+          "deckName": "Runner Test Fixture 01 – Run & Steal",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:demo_runner_001"
         }
       },
-      "winner": null,
-      "agendaPointsToWin": 7,
       "publicEvents": [
         {
           "eventId": 1,
@@ -1642,7 +1672,7 @@
           "actionId": "cc.c3id.hq.c3id",
           "side": "corp",
           "type": "install_card",
-          "label": "Karte in HQ installieren",
+          "label": "Karte in hq installieren",
           "source": "c3id",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1664,7 +1694,7 @@
           "actionId": "cc.c3id.rd.c3id",
           "side": "corp",
           "type": "install_card",
-          "label": "Karte in R&D installieren",
+          "label": "Karte in rd installieren",
           "source": "c3id",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1686,7 +1716,7 @@
           "actionId": "cc.c3id.r1.c3id",
           "side": "corp",
           "type": "install_card",
-          "label": "Karte in Remote 1 installieren",
+          "label": "Karte in r1 installieren",
           "source": "c3id",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1723,9 +1753,12 @@
             "serverId": "new_remote",
             "placement": "ice",
             "postInstallRezQuoteCardId": "c2px",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "new_remote",
             "postInstallRezQuoteProjectedServerId": "r2",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.new_remote.c2px\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c2px\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.new_remote.c2px\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.new_remote.c2px\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":2,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1740,7 +1773,7 @@
           "actionId": "cc.c2px.hq.c2px.1",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor HQ installieren",
+          "label": "ICE vor hq installieren",
           "source": "c2px",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1760,9 +1793,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 1,
             "postInstallRezQuoteCardId": "c2px",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "hq",
             "postInstallRezQuoteProjectedServerId": "hq",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.hq.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ul\",\"known\":true,\"faceup\":false,\"title\":\"Hunter\",\"definitionId\":461,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 5 - If trace is successful, give Runner a tag.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ul\",\"iceDefinitionId\":461,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ul\",\"iceDefinitionId\":461,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":5,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":461,\"sourceTitle\":\"Hunter\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2ul\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2px\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.hq.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2px\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ul\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1777,7 +1813,7 @@
           "actionId": "cc.c2px.rd.c2px.1",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor R&D installieren",
+          "label": "ICE vor rd installieren",
           "source": "c2px",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1797,9 +1833,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 1,
             "postInstallRezQuoteCardId": "c2px",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "rd",
             "postInstallRezQuoteProjectedServerId": "rd",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.rd.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2px\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.rd.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.rd.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":3,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1814,7 +1853,7 @@
           "actionId": "cc.c2px.archives.c2px.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Archives installieren",
+          "label": "ICE vor archives installieren",
           "source": "c2px",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1833,9 +1872,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c2px",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "archives",
             "postInstallRezQuoteProjectedServerId": "archives",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.archives.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2px\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.archives.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.archives.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":2,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1850,7 +1892,7 @@
           "actionId": "cc.c2px.r1.c2px.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Remote 1 installieren",
+          "label": "ICE vor r1 installieren",
           "source": "c2px",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1869,9 +1911,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c2px",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "r1",
             "postInstallRezQuoteProjectedServerId": "r1",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.r1.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2px\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.r1.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.r1.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":2,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1901,9 +1946,12 @@
             "serverId": "new_remote",
             "placement": "ice",
             "postInstallRezQuoteCardId": "c2ol",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "new_remote",
             "postInstallRezQuoteProjectedServerId": "r2",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.new_remote.c2ol\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c2ol\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.new_remote.c2ol\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.new_remote.c2ol\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":6,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1918,7 +1966,7 @@
           "actionId": "cc.c2ol.hq.c2ol.1",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor HQ installieren",
+          "label": "ICE vor hq installieren",
           "source": "c2ol",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1938,9 +1986,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 1,
             "postInstallRezQuoteCardId": "c2ol",
+            "postInstallRezQuoteDomain": "joint_rez_composition",
             "postInstallRezQuoteTargetServerId": "hq",
             "postInstallRezQuoteProjectedServerId": "hq",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.hq.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ul\",\"known\":true,\"faceup\":false,\"title\":\"Hunter\",\"definitionId\":461,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 5 - If trace is successful, give Runner a tag.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ul\",\"iceDefinitionId\":461,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ul\",\"iceDefinitionId\":461,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":5,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":461,\"sourceTitle\":\"Hunter\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2ul\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2ol\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.hq.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2ol\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ul\"}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1955,7 +2006,7 @@
           "actionId": "cc.c2ol.rd.c2ol.1",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor R&D installieren",
+          "label": "ICE vor rd installieren",
           "source": "c2ol",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1975,9 +2026,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 1,
             "postInstallRezQuoteCardId": "c2ol",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "rd",
             "postInstallRezQuoteProjectedServerId": "rd",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.rd.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2ol\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.rd.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.rd.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":3,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1992,7 +2046,7 @@
           "actionId": "cc.c2ol.archives.c2ol.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Archives installieren",
+          "label": "ICE vor archives installieren",
           "source": "c2ol",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -2011,9 +2065,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c2ol",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "archives",
             "postInstallRezQuoteProjectedServerId": "archives",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.archives.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2ol\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.archives.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.archives.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":6,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -2028,7 +2085,7 @@
           "actionId": "cc.c2ol.r1.c2ol.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Remote 1 installieren",
+          "label": "ICE vor r1 installieren",
           "source": "c2ol",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -2047,9 +2104,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c2ol",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "r1",
             "postInstallRezQuoteProjectedServerId": "r1",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.r1.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2ol\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.r1.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.r1.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":6,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 40,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -2073,8 +2133,8 @@
           "expiresAtStateVersion": 40
         }
       ],
-      "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "winner": null,
+      "agendaPointsToWin": 7
     },
     "eventTail": [
       {
@@ -3235,7 +3295,7 @@
         "actionId": "cc.c3id.hq.c3id",
         "side": "corp",
         "type": "install_card",
-        "label": "Karte in HQ installieren",
+        "label": "Karte in hq installieren",
         "source": "c3id",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3257,7 +3317,7 @@
         "actionId": "cc.c3id.rd.c3id",
         "side": "corp",
         "type": "install_card",
-        "label": "Karte in R&D installieren",
+        "label": "Karte in rd installieren",
         "source": "c3id",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3279,7 +3339,7 @@
         "actionId": "cc.c3id.r1.c3id",
         "side": "corp",
         "type": "install_card",
-        "label": "Karte in Remote 1 installieren",
+        "label": "Karte in r1 installieren",
         "source": "c3id",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3316,9 +3376,12 @@
           "serverId": "new_remote",
           "placement": "ice",
           "postInstallRezQuoteCardId": "c2px",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "new_remote",
           "postInstallRezQuoteProjectedServerId": "r2",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.new_remote.c2px\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c2px\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.new_remote.c2px\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.new_remote.c2px\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":2,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3333,7 +3396,7 @@
         "actionId": "cc.c2px.hq.c2px.1",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor HQ installieren",
+        "label": "ICE vor hq installieren",
         "source": "c2px",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3353,9 +3416,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 1,
           "postInstallRezQuoteCardId": "c2px",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "hq",
           "postInstallRezQuoteProjectedServerId": "hq",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.hq.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ul\",\"known\":true,\"faceup\":false,\"title\":\"Hunter\",\"definitionId\":461,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 5 - If trace is successful, give Runner a tag.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ul\",\"iceDefinitionId\":461,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ul\",\"iceDefinitionId\":461,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":5,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":461,\"sourceTitle\":\"Hunter\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2ul\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2px\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.hq.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2px\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ul\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3370,7 +3436,7 @@
         "actionId": "cc.c2px.rd.c2px.1",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor R&D installieren",
+        "label": "ICE vor rd installieren",
         "source": "c2px",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3390,9 +3456,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 1,
           "postInstallRezQuoteCardId": "c2px",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "rd",
           "postInstallRezQuoteProjectedServerId": "rd",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.rd.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2px\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.rd.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.rd.c2px.1\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":3,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3407,7 +3476,7 @@
         "actionId": "cc.c2px.archives.c2px.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Archives installieren",
+        "label": "ICE vor archives installieren",
         "source": "c2px",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3426,9 +3495,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c2px",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "archives",
           "postInstallRezQuoteProjectedServerId": "archives",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.archives.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2px\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.archives.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.archives.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":2,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3443,7 +3515,7 @@
         "actionId": "cc.c2px.r1.c2px.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Remote 1 installieren",
+        "label": "ICE vor r1 installieren",
         "source": "c2px",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3462,9 +3534,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c2px",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "r1",
           "postInstallRezQuoteProjectedServerId": "r1",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2px.r1.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2px\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":8,\"finalCredits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2px.r1.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2px\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":false,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":false,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2px.r1.c2px.0\",\"cardId\":\"c2px\",\"iceDefinitionId\":440,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"credits\":8,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":2,\"creditsBeforeSourceRez\":8,\"creditsAfterSourceRez\":0,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2px\",\"known\":true,\"faceup\":true,\"title\":\"Cinderella\",\"definitionId\":440,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"firestarter\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.\",\"rezCost\":8,\"rezzed\":true,\"advancementCounters\":0,\"strength\":6,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2px\",\"iceDefinitionId\":440,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":6,\"encounterStrength\":6,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":6,\"traceSuccessEffect\":{\"type\":\"end_run_trash_hardware_and_unpreventable_meat_damage\",\"amount\":2},\"sourceDefinitionId\":440,\"sourceTitle\":\"Cinderella\"}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3494,9 +3569,12 @@
           "serverId": "new_remote",
           "placement": "ice",
           "postInstallRezQuoteCardId": "c2ol",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "new_remote",
           "postInstallRezQuoteProjectedServerId": "r2",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.new_remote.c2ol\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r2\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r2\",\"cardId\":\"c2ol\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.new_remote.c2ol\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.new_remote.c2ol\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r2\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":6,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3511,7 +3589,7 @@
         "actionId": "cc.c2ol.hq.c2ol.1",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor HQ installieren",
+        "label": "ICE vor hq installieren",
         "source": "c2ol",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3531,9 +3609,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 1,
           "postInstallRezQuoteCardId": "c2ol",
+          "postInstallRezQuoteDomain": "joint_rez_composition",
           "postInstallRezQuoteTargetServerId": "hq",
           "postInstallRezQuoteProjectedServerId": "hq",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.hq.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ul\",\"known\":true,\"faceup\":false,\"title\":\"Hunter\",\"definitionId\":461,\"type\":\"ice\",\"subtypes\":[\"bloodhound\",\"sentry\"],\"rulesText\":\"[Subroutine] Trace 5 - If trace is successful, give Runner a tag.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ul\",\"iceDefinitionId\":461,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ul\",\"iceDefinitionId\":461,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"initiate_trace\",\"traceLimit\":5,\"traceSuccessEffect\":{\"type\":\"add_tag\",\"amount\":1},\"sourceDefinitionId\":461,\"sourceTitle\":\"Hunter\"}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2ul\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2ol\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.hq.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ul\",\"c2ol\"],\"complete\":false,\"reason\":\"other_ice_unrezzed\",\"unavailableIceId\":\"c2ul\"}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3548,7 +3629,7 @@
         "actionId": "cc.c2ol.rd.c2ol.1",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor R&D installieren",
+        "label": "ICE vor rd installieren",
         "source": "c2ol",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3568,9 +3649,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 1,
           "postInstallRezQuoteCardId": "c2ol",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "rd",
           "postInstallRezQuoteProjectedServerId": "rd",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.rd.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2ol\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.rd.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2s5\",\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.rd.c2ol.1\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":3,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2s5\",\"known\":true,\"faceup\":true,\"title\":\"Data Wall 2.0\",\"definitionId\":450,\"type\":\"ice\",\"subtypes\":[\"wall\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":1,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2s5\",\"iceDefinitionId\":450,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":1,\"encounterStrength\":1,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":450,\"sourceTitle\":\"Data Wall 2.0\"}]}},{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3585,7 +3669,7 @@
         "actionId": "cc.c2ol.archives.c2ol.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Archives installieren",
+        "label": "ICE vor archives installieren",
         "source": "c2ol",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3604,9 +3688,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c2ol",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "archives",
           "postInstallRezQuoteProjectedServerId": "archives",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.archives.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2ol\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.archives.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.archives.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":6,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3621,7 +3708,7 @@
         "actionId": "cc.c2ol.r1.c2ol.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Remote 1 installieren",
+        "label": "ICE vor r1 installieren",
         "source": "c2ol",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -3640,9 +3727,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c2ol",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "r1",
           "postInstallRezQuoteProjectedServerId": "r1",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2ol.r1.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2ol\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"complete\":true,\"baseCredits\":2,\"finalCredits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"unmodeled_card_mechanics\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2ol.r1.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"iceOrder\":[\"c2ol\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":false,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":false,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2ol.r1.c2ol.0\",\"cardId\":\"c2ol\",\"iceDefinitionId\":434,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":40,\"credits\":2,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":6,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":6,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ol\",\"known\":true,\"faceup\":true,\"title\":\"Ball and Chain\",\"definitionId\":434,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.\",\"rezCost\":2,\"rezzed\":true,\"advancementCounters\":0,\"strength\":5,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ol\",\"iceDefinitionId\":434,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":5,\"encounterStrength\":5,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_run_encounter_tax\",\"amount\":2,\"sourceDefinitionId\":434,\"sourceTitle\":\"Ball and Chain\",\"unbrokenRunEffect\":{\"addsFutureEncounterCost\":2}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 40,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -3667,7 +3757,7 @@
       }
     ],
     "difficulty": "hard",
-    "seed": "meta-ten-20261022-545-r3-038",
+    "seed": "current-corp-visible-board-companion",
     "decisionId": "match_5274cea558174f7e:40:corp",
     "actionNumber": 40,
     "profileId": "corp-ai-v0.9-hard",
@@ -3681,34 +3771,35 @@
         "aiControllerSchemaVersion": "0.99.0",
         "simulationSchemaVersion": "0.99.0"
       },
-      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
       "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
       "campaignValuePolicyVersion": "campaign-value-policy-v1",
       "cardRegistryRulesContext": {
         "schemaVersion": "card-registry-context-v1",
         "matchCardDefinitionIds": [],
         "cardRulesAggregateFingerprint": "fnv1a64x2:match-card-rules-v1:5d59947157415dcd",
-        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:edf2d54c7265cfd0",
-        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:1c217f5f525fce23",
+        "cardPoolSnapshotId": "card-snapshot-0.94",
         "engineSchemaVersion": "0.99.0",
         "cardImplementationVersion": "0.99.0",
         "primitiveContractVersion": "card-implementation-primitives-v1",
-        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d"
+        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752"
       },
       "cardRegistryContext": {
         "schemaVersion": "card-registry-context-v1",
-        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d",
+        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752",
         "planningAnnotationsAggregateFingerprint": "fnv1a64x2:match-card-planning-v1:1699fc01e57aaab5",
         "actionSemanticSchemaVersion": "turn-action-semantic-v1",
         "plannerPolicyVersion": "turn-planning-policy-v1",
         "planModuleSetFingerprint": "turn-plan-module-set-v1",
-        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
+        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:5b355545fd1a8551"
       },
-      "fingerprint": "fnv1a:697f22b3"
+      "fingerprint": "fnv1a:ffdf3225"
     },
     "planningStateIdentity": {
       "stateVersion": 40,
-      "sideSafePlanningFingerprint": "fnv1a:8836d81a"
+      "sideSafePlanningFingerprint": "fnv1a:e7fdd7ee"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_cheap_bag_tricks_1.0.0",
@@ -9155,7 +9246,7 @@
           "trace": 7,
           "tag": 2,
           "damage": 2,
-          "programTrash": "unknown",
+          "programTrash": 2,
           "futureEncounter": 1,
           "taxRunCost": 18
         },
@@ -9370,7 +9461,7 @@
         "partialCards": 24,
         "anchorlessCards": 0,
         "cardsWithoutRoles": [
-          "407"
+          407
         ],
         "roleSignalCount": 287,
         "functionSignalCount": 185,
@@ -10338,46 +10429,46 @@
         "hiddenInfoPolicy": "player_view_only"
       },
       "primaryStrategy": {
-        "strategyId": "corp.ice_tax_glacier",
-        "family": "corp_ice_tax",
+        "strategyId": "corp.tag_trace_punish",
+        "family": "corp_tag_trace_punish",
         "confidence": "high",
         "completeness": "complete",
         "score": {
-          "anchor": 87,
-          "support": 95,
+          "anchor": 86,
+          "support": 100,
           "final": 92
         },
         "supportGaps": [],
         "evidence": [
-          "strategy:corp.ice_tax_glacier",
+          "strategy:corp.tag_trace_punish",
           "confidence:high",
-          "anchor:87",
-          "support:95",
+          "anchor:86",
+          "support:100",
           "final:92",
-          "anchor_evidence:20",
-          "support_evidence:48"
+          "anchor_evidence:14",
+          "support_evidence:33"
         ]
       },
       "secondaryStrategies": [
         {
-          "strategyId": "corp.tag_trace_punish",
-          "family": "corp_tag_trace_punish",
+          "strategyId": "corp.ice_tax_glacier",
+          "family": "corp_ice_tax",
           "confidence": "high",
           "completeness": "complete",
           "score": {
-            "anchor": 86,
-            "support": 100,
+            "anchor": 87,
+            "support": 95,
             "final": 92
           },
           "supportGaps": [],
           "evidence": [
-            "strategy:corp.tag_trace_punish",
+            "strategy:corp.ice_tax_glacier",
             "confidence:high",
-            "anchor:86",
-            "support:100",
+            "anchor:87",
+            "support:95",
             "final:92",
-            "anchor_evidence:14",
-            "support_evidence:33"
+            "anchor_evidence:20",
+            "support_evidence:48"
           ]
         },
         {
@@ -10488,65 +10579,65 @@
           ]
         }
       ],
-      "phase": "pressure",
+      "phase": "enable",
       "roleStatuses": [
         {
-          "roleId": "corp.ice_defense",
-          "status": "visible",
-          "source": "capability",
+          "roleId": "corp.punish_window",
+          "status": "in_deck_unseen",
+          "source": "player_view",
           "evidence": [
-            "legal_install_ice:true",
-            "visible_ice:2",
-            "ice_known:21"
+            "runner_tags:0",
+            "legal_punish_payoff:false",
+            "legal_tag_source:false",
+            "blocked_payoff_missing_tag:false"
           ]
         }
       ],
       "targetVector": {
-        "kind": "coverage",
+        "kind": "tag",
         "evidence": [
           "target_source:runtime_context",
-          "target_strategy:corp.ice_tax_glacier",
-          "visible_ice:2"
+          "target_strategy:corp.tag_trace_punish",
+          "runner_tags:0",
+          "semantic_punish_actions:0",
+          "deck_complete_tag_damage_line:true"
         ]
       },
       "reserve": {
         "kind": "credits",
-        "required": 5,
+        "required": 6,
         "available": 6,
         "satisfied": true,
         "evidence": [
           "reserve_source:runtime_context",
-          "reserve_family:corp_ice_tax",
-          "reserve_required:5",
+          "reserve_family:corp_tag_trace_punish",
+          "reserve_required:6",
           "reserve_available:6",
-          "relevant_action_min_cost:0"
+          "relevant_action_min_cost:none"
         ]
       },
       "blockers": [],
       "transition": {
-        "status": "continued",
-        "reason": "revalidation_not_triggered",
-        "previousStrategyId": "corp.ice_tax_glacier",
+        "status": "selected",
+        "reason": "initial_strategy_selection",
         "evidence": [
-          "continued:corp.ice_tax_glacier",
-          "held_candidate:corp.tag_trace_punish",
-          "hold_reason:revalidation_not_triggered"
+          "selected:corp.tag_trace_punish"
         ]
       },
       "commitment": {
-        "strategyId": "corp.ice_tax_glacier",
-        "decisionsCommitted": 15,
+        "strategyId": "corp.tag_trace_punish",
+        "decisionsCommitted": 1,
         "switchMargin": 12,
         "minCommitmentDecisions": 2,
         "evidence": [
-          "commitment_status:continued",
-          "decisions_committed:15",
+          "commitment_status:selected",
+          "decisions_committed:1",
           "switch_margin:12"
         ]
       },
       "strategyPortfolio": {
-        "activeStrategyId": "corp.ice_tax_glacier",
-        "activeSelectionReason": "revalidation_not_triggered",
+        "activeStrategyId": "corp.tag_trace_punish",
+        "activeSelectionReason": "initial_strategy_selection",
         "productiveCandidates": [
           {
             "strategyId": "corp.tag_trace_punish",
@@ -10607,7 +10698,7 @@
               "role_bonus:2",
               "target_bonus:18",
               "reserve_bonus:4",
-              "portfolio_candidate:intent_alternate"
+              "portfolio_candidate:intent_active"
             ]
           },
           {
@@ -10727,7 +10818,7 @@
               "role_bonus:12",
               "target_bonus:4",
               "reserve_bonus:4",
-              "portfolio_candidate:intent_active"
+              "portfolio_candidate:intent_alternate"
             ]
           },
           {
@@ -11401,15 +11492,15 @@
           "strategy_portfolio_productive_count:8",
           "strategy_portfolio_blocked_count:6",
           "strategy_portfolio_active:corp.tag_trace_punish",
-          "portfolio_active:corp.ice_tax_glacier",
-          "portfolio_transition:revalidation_not_triggered"
+          "portfolio_active:corp.tag_trace_punish",
+          "portfolio_transition:initial_strategy_selection"
         ]
       },
       "evidence": [
         "strategic_intent_state:player_view_only",
         "side:corp",
-        "primary_strategy:corp.ice_tax_glacier",
-        "phase:pressure",
+        "primary_strategy:corp.tag_trace_punish",
+        "phase:enable",
         "blocker_count:0",
         "secondary_strategy_count:6",
         "strategy_portfolio_candidate_count:8",
@@ -11475,7 +11566,7 @@
         "strategicIntentState": "strategic_intent_state_v1",
         "plannerEffect": "runtime_projection"
       },
-      "primaryWinIntent": "corp.tax_and_score",
+      "primaryWinIntent": "corp.punish_runner",
       "scorePlan": [
         "corp.fast_advance_scoreline",
         "corp.remote_scoreline",
@@ -11525,10 +11616,10 @@
         "corp_remote_protection_tools:22",
         "corp_bank_tools:5",
         "strategic_intent_state:present",
-        "strategic_state_primary:corp.ice_tax_glacier",
-        "strategic_state_phase:pressure",
+        "strategic_state_primary:corp.tag_trace_punish",
+        "strategic_state_phase:enable",
         "strategic_state_blocker_count:0",
-        "strategic_state_target:coverage",
+        "strategic_state_target:tag",
         "score_plan:corp.fast_advance_scoreline|corp.remote_scoreline|corp.rush_scoreline",
         "defense_plan:corp.ice_tax_glacier|corp.remote_protect",
         "economy_plan:corp.asset_economy|corp.rez_reserve",
@@ -15009,5 +15100,14 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
+  },
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "inputBinding": "Whole current Corp-main input composed by corpVisibleBoardCompanion with the complete declared own inventory and the visible public board; hidden opposing cards are declared test cards. Turn records describe this starting board, not the retained historical context.",
+    "authoredInputs": [
+      [
+        "input"
+      ]
+    ]
   }
 }

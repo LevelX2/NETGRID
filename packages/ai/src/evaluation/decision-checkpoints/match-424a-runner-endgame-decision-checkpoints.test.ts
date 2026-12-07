@@ -1,4 +1,5 @@
 import { applyAction, getLegalActions, getPlayerView, hashGameState } from "@netgrid/engine";
+import { eventModificationChoice } from "../../../../engine/src/game/damage/prevention-window";
 import { describe, expect, it } from "vitest";
 
 import forceShieldJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-424a-01-force-shield-vs-krash.json";
@@ -12,6 +13,7 @@ import firstDamagePreventionJson from "../../../../../data/scenarios/ai-decision
 import discardPathToolsJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-424a-09-discard-path-tools.json";
 import secondDamagePreventionJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-424a-10-force-shield-damage-prevention.json";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 
@@ -37,6 +39,12 @@ describe("match 424A runner endgame decision checkpoints", () => {
     const checkpoint = fixture(forceShieldJson);
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+    const executor = result.decision!.decisionDebug!.planFirstDecision!.selectedPlan!;
+    expect(residentPlanPortfolioSnapshot(result.input)!.instances.find(
+      (instance) => instance.instanceId === executor.instanceId,
+    )!.moduleState).toMatchObject({
+      gap: { targetServerId: "rd", requiredRole: "breaker_wall" },
+    });
   });
 
   it("gives a legally installed second shield its separate two-point prevention capacity", () => {
@@ -69,7 +77,21 @@ describe("match 424A runner endgame decision checkpoints", () => {
   });
 
   it("trashes Fall Guy to avoid the historical Hunter tag", () => {
-    expectCheckpointToPass(fixture(fallGuyTagAvoidanceJson));
+    const checkpoint = currentDamagePreventionFixture(fallGuyTagAvoidanceJson);
+    const result = runAiDecisionCheckpoint(checkpoint);
+    expect(result.ok, result.message).toBe(true);
+    const state = checkpoint.engine.testOnlyGameState;
+    const applied = applyAction(state, {
+      matchId: state.matchId, side: "runner",
+      actionId: result.selectedAction!.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: result.decision!.selectedChoices!,
+    });
+    if (!applied.ok) throw new Error(applied.error.message);
+    expect(applied.state.runner.tags).toBe(state.runner.tags);
+    expect(applied.state.runner.heap.some(
+      (id) => applied.state.cardInstances[id]!.definitionId === 373,
+    )).toBe(true);
   });
 
   it.each([
@@ -209,26 +231,21 @@ function currentDamagePreventionFixture(value: unknown): AiDecisionCheckpointV1 
     const { imminentEvent, eventModificationWindow, pendingChoice } =
       checkpoint.engine.testOnlyGameState;
     if (
-      imminentEvent?.eventType !== "damage" ||
-      eventModificationWindow?.kind !== "prevent" ||
+      !imminentEvent ||
+      !["damage", "add_tag"].includes(imminentEvent.eventType) ||
+      !eventModificationWindow ||
       eventModificationWindow.side !== "runner" ||
-      pendingChoice?.source !== "v120.event_modification.prevent" ||
+      !pendingChoice ||
+      !["v120.event_modification.prevent", "v120.event_modification.avoid"]
+        .includes(pendingChoice.source) ||
       pendingChoice.side !== "runner"
     ) {
       throw new Error("Missing captured Runner damage prevention window");
     }
-    for (const option of pendingChoice.options) {
-      if (option.id === "pass") continue;
-      const candidate = eventModificationWindow.candidates.find(
-        ({ candidateId, eventId }) =>
-          candidateId === option.id && eventId === imminentEvent.eventId,
-      );
-      const amount = candidate?.preventAmount;
-      if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0) {
-        throw new Error("Missing captured damage prevention amount");
-      }
-      option.metadata = { optionKind: "prevent_damage", amount };
-    }
+    checkpoint.engine.testOnlyGameState.pendingChoice = eventModificationChoice(
+      checkpoint.engine.testOnlyGameState, eventModificationWindow,
+      imminentEvent, checkpoint.engine.testOnlyGameState.stateVersion,
+    );
     checkpoint.source.kind = "synthetic_companion";
     checkpoint.source.findingId += "-CURRENT-CHOICE-METADATA";
   });

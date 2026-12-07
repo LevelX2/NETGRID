@@ -4,16 +4,20 @@
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "runner",
     "stateVersion": 597,
-    "stateHash": "fnv1a:b80f731c",
+    "stateHash": "fnv1a:95ae47c5",
     "input": {
       "matchId": "match_dc8b20f89c2cb521",
       "side": "runner",
       "playerView": {
         "side": "runner",
-        "runnerNextTurnCreditClicks": 3,
         "stateVersion": 597,
-        "turnSerial": 73,
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06",
+        "runnerPostPassCounterPreparations": [],
+        "runnerNextTurnCreditClicks": 3,
+        "runnerNextRunBadPublicityCredits": 1,
         "traceRulesProfile": "modern_open",
+        "turnSerial": 73,
         "timingPoint": "runner_action.main",
         "activeSide": "runner",
         "phase": "runner_action_phase",
@@ -28,6 +32,7 @@
             "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
             "baseLink": 0,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -45,13 +50,14 @@
               "subtypes": [
                 "bad_publicity"
               ],
-              "rulesText": "Make a run. Give the Corp 1 Bad Publicity point for each advertisement you trash during the run. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "Make a run. Give the Corp 1 Bad Publicity point for each advertisement you trash during the run. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
               "cost": 2,
               "playCost": {
                 "kind": "fixed",
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -65,9 +71,10 @@
               "subtypes": [
                 "hidden"
               ],
-              "rulesText": "[4], [T]: Access two additional cards from HQ. Use this ability only when accessing cards from HQ. Hidden resources are installed face down, but are put into the trash face up.",
+              "rulesText": "[4], [T]: Access two additional cards from HQ. Use this ability only when accessing cards from HQ.\n\n(Hidden resources are installed face down and enter the heap face up.)",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -81,10 +88,11 @@
               "subtypes": [
                 "icebreaker"
               ],
-              "rulesText": "[0]: Break code gate subroutine.\n[1]: +1 strength.",
+              "rulesText": "[0]: Break code gate subroutine.\n\n[1]: +1 strength.",
               "installCost": 2,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "runner",
@@ -101,10 +109,11 @@
                 "random",
                 "virus"
               ],
-              "rulesText": "After each successful run on HQ, give the Corp a Scaldan counter. Each Scaldan counter forces the Corp to roll a die at the start of each of its turns. On a 5 or a 6, the Corp gains 1 Bad Publicity point. The Corp may remove all Virus counters at any time, but must then forgo its next three actions. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "After each successful run on HQ, give the Corp a Scaldan counter. Each Scaldan counter forces the Corp to roll a die at the start of each of its turns. On a 5 or a 6, the Corp gains 1 Bad Publicity point.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -121,13 +130,14 @@
               "subtypes": [
                 "bad_publicity"
               ],
-              "rulesText": "Play only if you have at least two connections in play. Trash two connections. Give the Corp 1 Bad Publicity point. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "Play only if you have at least two connections in play. Trash two connections. Give the Corp 1 Bad Publicity point. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
               "cost": 4,
               "playCost": {
                 "kind": "fixed",
                 "credits": 4
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -148,6 +158,7 @@
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -162,9 +173,10 @@
                 "bad_publicity",
                 "hidden"
               ],
-              "rulesText": "[3], [T]: Cancel the effect of a successful trace. Give the Corp 1 Bad Publicity point if the trace would have had an effect other than or in addition to giving you any tags. Hidden resources are installed face down, but are put into the trash face up. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "[3], [T]: Cancel a successful trace’s effect. If it would have any effect other than or in addition to giving you tags, give the Corp 1 Bad Publicity point.\n\n(Hidden resources are installed face down and enter the heap face up. With 7 or more Bad Publicity points, the Corp loses even if it also meets victory conditions.)",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -183,6 +195,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -196,9 +209,10 @@
               "subtypes": [
                 "hidden"
               ],
-              "rulesText": "[1], [T]: Gain [4]. You may use this ability whenever you pay any cost or penalty. Hidden resources are installed face down, but are put into the trash face up.",
+              "rulesText": "[1], [T]: Gain [4]. You may use this ability whenever you pay any cost or penalty.\n\n(Hidden resources are installed face down and enter the heap face up.)",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -212,10 +226,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on R&D, give the Corp a Highlighter counter. Each Highlighter counter after the first allows you to access an additional card from R&D whenever you access cards from R&D. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on R&D, give the Corp a Highlighter counter. Each Highlighter counter after the first allows you to access an additional card from R&D whenever you access cards from R&D.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -236,6 +251,7 @@
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -249,10 +265,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -266,10 +283,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -283,10 +301,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on HQ, give the Corp a Crumble counter. Two or more Crumble counters allow you trash, at no cost, any cards accessed from HQ, even if the cards cannot normally be trashed. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on HQ, give the Corp a Crumble counter. Two or more Crumble counters allow you trash, at no cost, any cards accessed from HQ, even if the cards cannot normally be trashed.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -300,9 +319,10 @@
               "subtypes": [
                 "hidden"
               ],
-              "rulesText": "[5], [T]: Search your stack for a program, and install that program, if you can. Shuffle your stack afterwards. You may use this ability during an encounter with a piece of ice. Hidden resources are installed face down, but are put into the trash face up.",
+              "rulesText": "[5], [T]: Search your stack for a program, and install that program, if you can. Shuffle your stack afterwards. You may use this ability during an encounter with a piece of ice.\n\n(Hidden resources are installed face down and enter the heap face up.)",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -317,9 +337,10 @@
                 "hidden",
                 "sabotage"
               ],
-              "rulesText": "[T]: Trash, at no cost, all cards installed in a subsidiary data fort, even if they cannot normally be trashed. Use this ability only when you have just successfully made a run on that fort, and before accessing cards from that fort. Hidden resources are installed face down, but are put into the trash face up.",
+              "rulesText": "[T]: Immediately after a successful run on a subsidiary data fort, before access, trash all cards in that fort’s root at no cost, even if they cannot normally be trashed.\n\n(Hidden resources are installed face down and enter the heap face up.)",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -333,10 +354,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on R&D, give the Corp a Highlighter counter. Each Highlighter counter after the first allows you to access an additional card from R&D whenever you access cards from R&D. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on R&D, give the Corp a Highlighter counter. Each Highlighter counter after the first allows you to access an additional card from R&D whenever you access cards from R&D.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -350,10 +372,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on Archives, HQ, or R&D, put a Socket counter in that data fort. Socket counter from Archives, Socket counter from HQ, and Socket counter from R&D: Give the Corp a Pipe counter. Each Pipe counter causes the Corp to forgo an action at the start of each of its turns. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on Archives, HQ, or R&D, put a Socket counter in that data fort. Socket counter from Archives, Socket counter from HQ, and Socket counter from R&D: Give the Corp a Pipe counter. Each Pipe counter causes the Corp to forgo an action at the start of each of its turns.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -368,9 +391,10 @@
                 "bbs",
                 "position"
               ],
-              "rulesText": "Take [1] from Streetware Distributor, if it has any bits, at the start of each of your turns. A: Put [3] from the bank on Streetware Distributor.",
+              "rulesText": "Take [1] from Streetware Distributor, if it has any bits, at the start of each of your turns.\n\nA: Put [3] from the bank on Streetware Distributor.",
               "installCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -385,9 +409,10 @@
                 "hidden",
                 "sabotage"
               ],
-              "rulesText": "[T]: The Corp loses [3]. Use this ability immediately after a successful run on HQ. Hidden resources are installed face down, but are put into the trash face up.",
+              "rulesText": "[T]: The Corp loses [3]. Use this ability immediately after a successful run on HQ.\n\n(Hidden resources are installed face down and enter the heap face up.)",
               "installCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -408,6 +433,7 @@
                 "credits": 4
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -426,6 +452,7 @@
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -444,6 +471,7 @@
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -457,10 +485,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on Archives, HQ, or R&D, put a Socket counter in that data fort. Socket counter from Archives, Socket counter from HQ, and Socket counter from R&D: Give the Corp a Pipe counter. Each Pipe counter causes the Corp to forgo an action at the start of each of its turns. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on Archives, HQ, or R&D, put a Socket counter in that data fort. Socket counter from Archives, Socket counter from HQ, and Socket counter from R&D: Give the Corp a Pipe counter. Each Pipe counter causes the Corp to forgo an action at the start of each of its turns.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -474,13 +503,14 @@
               "subtypes": [
                 "bad_publicity"
               ],
-              "rulesText": "Give the Corp 1 Bad Publicity point. Take 2 brain damage. This damage cannot be prevented. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "Give the Corp 1 Bad Publicity point. Take 2 brain damage. This damage cannot be prevented. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
               "cost": 5,
               "playCost": {
                 "kind": "fixed",
                 "credits": 5
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -494,13 +524,14 @@
               "subtypes": [
                 "bad_publicity"
               ],
-              "rulesText": "Play only if you made a successful run on both HQ and R&D this turn. Give the Corp 1 Bad Publicity point. Give the Corp 1 additional Bad Publicity point if you liberated or trashed any Black Ops cards during those runs. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "Play only if you made a successful run on both HQ and R&D this turn. Give the Corp 1 Bad Publicity point. Give the Corp 1 additional Bad Publicity point if you liberated or trashed any Black Ops cards during those runs. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
               "cost": 2,
               "playCost": {
                 "kind": "fixed",
                 "credits": 2
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -514,13 +545,14 @@
               "subtypes": [
                 "bad_publicity"
               ],
-              "rulesText": "Do not play Identity Donor as an action; instead, play it during the Corp's turn when you would suffer meat damage. Prevent that meat damage and give the Corp 2 Bad Publicity points. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "Do not play Identity Donor as an action; instead, play it during the Corp's turn when you would suffer meat damage. Prevent that meat damage and give the Corp 2 Bad Publicity points. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
               "cost": 0,
               "playCost": {
                 "kind": "fixed",
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -534,13 +566,14 @@
               "subtypes": [
                 "bad_publicity"
               ],
-              "rulesText": "Make a run. If run is successful, the Corp gives you two tags, and you give the Corp 1 Bad Publicity point for each black ice you encountered during the run, 1 for each Black Ops card the Corp rezzed during the run, and 1 for each Black Ops agenda you liberated during the run. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "Make a run. If successful, take two tags and give the Corp 1 Bad Publicity per black ice encountered, 1 per Black Ops card it rezzed, and 1 per Black Ops agenda you liberated during the run.\n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
               "cost": 0,
               "playCost": {
                 "kind": "fixed",
                 "credits": 0
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -556,10 +589,11 @@
                 "random",
                 "virus"
               ],
-              "rulesText": "After each successful run on HQ, give the Corp a Scaldan counter. Each Scaldan counter forces the Corp to roll a die at the start of each of its turns. On a 5 or a 6, the Corp gains 1 Bad Publicity point. The Corp may remove all Virus counters at any time, but must then forgo its next three actions. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "After each successful run on HQ, give the Corp a Scaldan counter. Each Scaldan counter forces the Corp to roll a die at the start of each of its turns. On a 5 or a 6, the Corp gains 1 Bad Publicity point.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -573,13 +607,14 @@
               "subtypes": [
                 "bad_publicity"
               ],
-              "rulesText": "Play only if you have at least two connections in play. Trash two connections. Give the Corp 1 Bad Publicity point. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+              "rulesText": "Play only if you have at least two connections in play. Trash two connections. Give the Corp 1 Bad Publicity point. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
               "cost": 4,
               "playCost": {
                 "kind": "fixed",
                 "credits": 4
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -598,6 +633,7 @@
                 "credits": 12
               },
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -612,10 +648,11 @@
                 "icebreaker",
                 "worm"
               ],
-              "rulesText": "[1]: Break wall subroutine.\n[1]: +1 strength.",
+              "rulesText": "[1]: Break wall subroutine.\n\n[1]: +1 strength.",
               "installCost": 6,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 3,
               "owner": "runner",
@@ -634,6 +671,7 @@
               ],
               "rulesText": "No additional ability.",
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "advancementRequirement": 4,
               "agendaPoints": 4,
@@ -651,6 +689,7 @@
               ],
               "rulesText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "advancementRequirement": 3,
               "overadvanceThreshold": 2,
@@ -670,10 +709,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on HQ, give the Corp a Tax counter. Every two Tax counters cause the Corp to lose [1] at the start of each of its turns. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on HQ, give the Corp a Tax counter. Every two Tax counters cause the Corp to lose [1] at the start of each of its turns.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -687,10 +727,11 @@
               "subtypes": [
                 "virus"
               ],
-              "rulesText": "After each successful run on HQ, give the Corp a Vienna counter. Each Vienna counter allows you to access an additional card from HQ whenever you access cards from HQ. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+              "rulesText": "After each successful run on HQ, give the Corp a Vienna counter. Each Vienna counter allows you to access an additional card from HQ whenever you access cards from HQ.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
               "installCost": 3,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -704,10 +745,11 @@
               "subtypes": [
                 "icebreaker"
               ],
-              "rulesText": "2 credits: Break ice subroutine.\n2 credits: +1 strength.",
+              "rulesText": "2 credits: Break ice subroutine.\n\n2 credits: +1 strength.",
               "installCost": 0,
               "memoryCost": 1,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "runner",
@@ -722,9 +764,10 @@
               "subtypes": [
                 "base_link"
               ],
-              "rulesText": "[0]: Base link 2. [3]: +1 link. Gain [1] whenever you successfully use Back Door to Rivals to avoid a trace. Use only one base link card for each trace attempt made against you.",
+              "rulesText": "[0]: Base link 2.\n\n[3]: +1 link. Gain [1] whenever you successfully use Back Door to Rivals to avoid a trace.\n\n(Use only one base link card for each trace attempt made against you.)",
               "installCost": 2,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "owner": "runner",
               "controller": "runner"
@@ -738,9 +781,10 @@
               "subtypes": [
                 "hidden"
               ],
-              "rulesText": "[T]: Prevent 2 meat damage. Hidden resources are installed face down, but are put into the trash face up.",
+              "rulesText": "[T]: Prevent 2 meat damage.\n\n(Hidden resources are installed face down and enter the heap face up.)",
               "installCost": 0,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "concealed": true,
               "hiddenRunnerResource": true,
@@ -756,9 +800,10 @@
               "subtypes": [
                 "hidden"
               ],
-              "rulesText": "[4], [T]: Access two additional cards from R&D. Use this ability only when accessing cards from R&D. Hidden resources are installed face down, but are put into the trash face up.",
+              "rulesText": "[4], [T]: Access two additional cards from R&D. Use this ability only when accessing cards from R&D.\n\n(Hidden resources are installed face down and enter the heap face up.)",
               "installCost": 0,
               "rezzed": false,
+              "faceup": false,
               "advancementCounters": 0,
               "concealed": true,
               "hiddenRunnerResource": true,
@@ -820,9 +865,8 @@
             "subtypes": [],
             "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
-            "owner": "corp",
-            "controller": "corp",
             "counterDisplays": [
               {
                 "id": "bad_publicity",
@@ -833,7 +877,9 @@
                 "counterType": "bad_publicity",
                 "usageHint": "status_marker"
               }
-            ]
+            ],
+            "owner": "corp",
+            "controller": "corp"
           },
           "credits": 7,
           "clicks": 0,
@@ -855,6 +901,7 @@
               ],
               "rulesText": "Each source of meat damage inflicts +1 meat damage.",
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "advancementRequirement": 4,
               "agendaPoints": 3,
@@ -870,8 +917,9 @@
               "subtypes": [
                 "gray_ops"
               ],
-              "rulesText": "You may choose to draw an additional card at the start of each of your turns. [A]: Draw two cards.",
+              "rulesText": "You may choose to draw an additional card at the start of each of your turns.\n\nAction: Draw two cards.",
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "advancementRequirement": 4,
               "agendaPoints": 3,
@@ -885,8 +933,8 @@
             "id": "hq",
             "label": "HQ",
             "runnerAgendaStealCostQuote": {
-              "stateVersion": 597,
               "serverId": "hq",
+              "stateVersion": 597,
               "minimumCreditCost": 0,
               "complete": true
             },
@@ -904,6 +952,7 @@
                 "rulesText": "[Subroutine] Trace 3 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
                 "rezCost": 4,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 3,
                 "owner": "corp",
@@ -912,6 +961,10 @@
                   "iceInstanceId": "c2xy",
                   "iceDefinitionId": 476,
                   "effectiveStrength": 3,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 2
+                  },
                   "encounterStrength": 3,
                   "subroutines": [
                     {
@@ -950,8 +1003,8 @@
             "id": "rd",
             "label": "R&D",
             "runnerAgendaStealCostQuote": {
-              "stateVersion": 597,
               "serverId": "rd",
+              "stateVersion": 597,
               "minimumCreditCost": 0,
               "complete": true
             },
@@ -968,6 +1021,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 1,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 1,
                 "owner": "corp",
@@ -976,6 +1030,10 @@
                   "iceInstanceId": "c2z9",
                   "iceDefinitionId": 482,
                   "effectiveStrength": 1,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 2
+                  },
                   "encounterStrength": 1,
                   "subroutines": [
                     {
@@ -1006,8 +1064,8 @@
             "id": "archives",
             "label": "Archives",
             "runnerAgendaStealCostQuote": {
-              "stateVersion": 597,
               "serverId": "archives",
+              "stateVersion": 597,
               "minimumCreditCost": 0,
               "complete": true
             },
@@ -1029,6 +1087,7 @@
                   "credits": 5
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1045,6 +1104,7 @@
                 "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 0,
                 "owner": "corp",
@@ -1062,6 +1122,7 @@
                 "rulesText": "For half cost, rounded down, rez a piece of ice installed on this fort. Derez that ice at the end of the run. Use this ability only once during each run on this fort.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 1,
                 "owner": "corp",
@@ -1079,6 +1140,7 @@
                 "rulesText": "When Runner accesses Dedicated Response Team, it does 3 meat damage. Ignore this effect unless Runner is tagged.",
                 "rezCost": 1,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 2,
                 "owner": "corp",
@@ -1096,6 +1158,7 @@
                 "rulesText": "A, [3]: Add two advancement counters to an installed card that can be advanced.",
                 "rezCost": 2,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 1,
                 "owner": "corp",
@@ -1110,9 +1173,10 @@
                 "subtypes": [
                   "advertisement"
                 ],
-                "rulesText": "Put [15] from the bank on Rockerboy Promotion when you rez it. When all the bits have been removed, trash Rockerboy Promotion. A: Take [3] from Rockerboy Promotion.",
+                "rulesText": "Put [15] from the bank on Rockerboy Promotion when you rez it. When all the bits have been removed, trash Rockerboy Promotion.\nA: Take [3] from Rockerboy Promotion.",
                 "rezCost": 4,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 3,
                 "owner": "corp",
@@ -1127,9 +1191,10 @@
                 "subtypes": [
                   "advertisement"
                 ],
-                "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+                "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\nA: Take [2] from BBS Whispering Campaign.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 4,
                 "owner": "corp",
@@ -1144,9 +1209,10 @@
                 "subtypes": [
                   "advertisement"
                 ],
-                "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+                "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\nA: Take [2] from BBS Whispering Campaign.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 4,
                 "owner": "corp",
@@ -1168,6 +1234,7 @@
                   "credits": 6
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1184,6 +1251,7 @@
                 "rulesText": "You may advance Shattered Remains before and after you rez it. When Runner accesses Shattered Remains, trash one piece of hardware for each advancement counter on it.",
                 "rezCost": 2,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 0,
                 "owner": "corp",
@@ -1196,13 +1264,14 @@
                 "definitionId": 496,
                 "type": "operation",
                 "subtypes": [],
-                "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+                "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
                 "cost": 2,
                 "playCost": {
                   "kind": "fixed",
                   "credits": 2
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1216,13 +1285,14 @@
                 "subtypes": [
                   "transactions"
                 ],
-                "rulesText": "Gain 3.",
+                "rulesText": "Gain 3 credits.",
                 "cost": 0,
                 "playCost": {
                   "kind": "fixed",
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1241,6 +1311,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1259,6 +1330,7 @@
                   "credits": 0
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1277,6 +1349,7 @@
                   "credits": 2
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1290,9 +1363,10 @@
                 "subtypes": [
                   "advertisement"
                 ],
-                "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+                "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign.\nA: Take [2] from BBS Whispering Campaign.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 4,
                 "owner": "corp",
@@ -1314,6 +1388,7 @@
                   "credits": 6
                 },
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "owner": "corp",
                 "controller": "corp"
@@ -1327,9 +1402,10 @@
                 "subtypes": [
                   "ambush"
                 ],
-                "rulesText": "You may advance Vacant Soulkiller before and after you rez it. When Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
+                "rulesText": "You may advance Vacant Soulkiller before and after you rez it.\nWhen Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
                 "rezCost": 2,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "trashCost": 0,
                 "owner": "corp",
@@ -1341,8 +1417,8 @@
             "id": "r1",
             "label": "Remote 1",
             "runnerAgendaStealCostQuote": {
-              "stateVersion": 597,
               "serverId": "r1",
+              "stateVersion": 597,
               "minimumCreditCost": 0,
               "complete": true
             },
@@ -1372,8 +1448,8 @@
             "id": "r2",
             "label": "Remote 2",
             "runnerAgendaStealCostQuote": {
-              "stateVersion": 597,
               "serverId": "r2",
+              "stateVersion": 597,
               "minimumCreditCost": 0,
               "complete": true
             },
@@ -1396,6 +1472,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 3,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 3,
                 "owner": "corp",
@@ -1404,6 +1481,10 @@
                   "iceInstanceId": "c2yd",
                   "iceDefinitionId": 478,
                   "effectiveStrength": 3,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 3
+                  },
                   "encounterStrength": 3,
                   "subroutines": [
                     {
@@ -1427,6 +1508,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 0,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 0,
                 "owner": "corp",
@@ -1435,6 +1517,10 @@
                   "iceInstanceId": "c2ti",
                   "iceDefinitionId": 456,
                   "effectiveStrength": 0,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 2
+                  },
                   "encounterStrength": 0,
                   "subroutines": [
                     {
@@ -1458,6 +1544,7 @@
                 "rulesText": "[Subroutine] End the run.",
                 "rezCost": 2,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 2,
                 "owner": "corp",
@@ -1466,6 +1553,10 @@
                   "iceInstanceId": "c2x9",
                   "iceDefinitionId": 473,
                   "effectiveStrength": 2,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 1
+                  },
                   "encounterStrength": 2,
                   "subroutines": [
                     {
@@ -1491,6 +1582,7 @@
                 "rulesText": "[Subroutine] End the run, and Runner forgoes his or her next action.",
                 "rezCost": 7,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 4,
                 "owner": "corp",
@@ -1499,6 +1591,10 @@
                   "iceInstanceId": "c2zh",
                   "iceDefinitionId": 483,
                   "effectiveStrength": 4,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 0
+                  },
                   "encounterStrength": 4,
                   "subroutines": [
                     {
@@ -1540,8 +1636,8 @@
             "id": "r3",
             "label": "Remote 3",
             "runnerAgendaStealCostQuote": {
-              "stateVersion": 597,
               "serverId": "r3",
+              "stateVersion": 597,
               "minimumCreditCost": 0,
               "complete": true
             },
@@ -1571,8 +1667,8 @@
             "id": "r4",
             "label": "Remote 4",
             "runnerAgendaStealCostQuote": {
-              "stateVersion": 597,
               "serverId": "r4",
+              "stateVersion": 597,
               "minimumCreditCost": 0,
               "complete": true
             },
@@ -1590,6 +1686,7 @@
                 "rulesText": "[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
                 "rezCost": 2,
                 "rezzed": true,
+                "faceup": true,
                 "advancementCounters": 0,
                 "strength": 5,
                 "owner": "corp",
@@ -1598,6 +1695,10 @@
                   "iceInstanceId": "c2ul",
                   "iceDefinitionId": 461,
                   "effectiveStrength": 5,
+                  "iceGeometry": {
+                    "kind": "installed",
+                    "outerIceCount": 1
+                  },
                   "encounterStrength": 5,
                   "subroutines": [
                     {
@@ -1652,8 +1753,6 @@
             "deckHash": "fnv1a:4c9684be"
           }
         },
-        "winner": null,
-        "agendaPointsToWin": 7,
         "publicEvents": [
           {
             "eventId": 1,
@@ -2470,6 +2569,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 28,
+              "traceSourceRunId": 26,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -2507,6 +2608,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 28,
+              "choiceId": "28.corp.bid.28",
               "traceStep": "corp_bid",
               "corpBid": 3,
               "traceLimit": 3,
@@ -2537,6 +2640,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 28,
+              "choiceId": "28.runner.bid.29",
               "traceStep": "runner_bid",
               "corpBid": 3,
               "traceLimit": 3,
@@ -2572,6 +2677,9 @@
               "hiddenRunnerResourceRevealed": true,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 28,
+              "traceSourceRunId": 26,
+              "traceSuccessful": true,
               "traceStep": "trace_success_cancel",
               "runnerCreditsAfter": 2,
               "amounts": {
@@ -2601,6 +2709,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -3101,6 +3210,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 50,
+              "traceSourceRunId": 48,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -3138,6 +3249,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 50,
+              "choiceId": "50.corp.bid.50",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -3168,6 +3281,10 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 50,
+              "traceSourceRunId": 48,
+              "traceSuccessful": false,
+              "choiceId": "50.runner.bid.51",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -3198,6 +3315,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -4051,6 +4169,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 88,
+              "traceSourceRunId": 87,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -4088,6 +4208,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 88,
+              "choiceId": "88.corp.bid.88",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -4118,6 +4240,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 88,
+              "choiceId": "88.base_link.89",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -4151,6 +4275,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 88,
+              "choiceId": "88.runner.bid.90",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -4181,6 +4307,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 88,
+              "traceSourceRunId": 87,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -4217,6 +4346,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -5233,6 +5363,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 133,
+              "traceSourceRunId": 132,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -5270,6 +5402,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 133,
+              "choiceId": "133.corp.bid.133",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5300,6 +5434,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 133,
+              "choiceId": "133.base_link.134",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5333,6 +5469,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 133,
+              "choiceId": "133.runner.bid.135",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5363,6 +5501,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 133,
+              "traceSourceRunId": 132,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5399,6 +5540,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -5789,6 +5931,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 152,
+              "traceSourceRunId": 151,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -5826,6 +5970,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 152,
+              "choiceId": "152.corp.bid.152",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5856,6 +6002,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 152,
+              "choiceId": "152.base_link.153",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5889,6 +6037,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 152,
+              "choiceId": "152.runner.bid.154",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5919,6 +6069,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 152,
+              "traceSourceRunId": 151,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -5955,6 +6108,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -6409,6 +6563,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 174,
+              "traceSourceRunId": 173,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -6446,6 +6602,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 174,
+              "choiceId": "174.corp.bid.174",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -6476,6 +6634,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 174,
+              "choiceId": "174.base_link.175",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -6509,6 +6669,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 174,
+              "choiceId": "174.runner.bid.176",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -6539,6 +6701,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 174,
+              "traceSourceRunId": 173,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -6575,6 +6740,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -7196,6 +7362,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 202,
+              "traceSourceRunId": 201,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -7233,6 +7401,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 202,
+              "choiceId": "202.corp.bid.202",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7263,6 +7433,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 202,
+              "choiceId": "202.base_link.203",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7296,6 +7468,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 202,
+              "choiceId": "202.runner.bid.204",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7326,6 +7500,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 202,
+              "traceSourceRunId": 201,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7362,6 +7539,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -7624,6 +7802,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_215",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -7830,6 +8009,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 225,
+              "traceSourceRunId": 224,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -7867,6 +8048,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 225,
+              "choiceId": "225.corp.bid.225",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7897,6 +8080,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 225,
+              "choiceId": "225.base_link.226",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7930,6 +8115,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 225,
+              "choiceId": "225.runner.bid.227",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7960,6 +8147,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 225,
+              "traceSourceRunId": 224,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -7996,6 +8186,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -8281,6 +8472,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_238",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -8484,6 +8676,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 248,
+              "traceSourceRunId": 246,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -8521,6 +8715,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 248,
+              "choiceId": "248.corp.bid.248",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -8551,6 +8747,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 248,
+              "choiceId": "248.base_link.249",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -8584,6 +8782,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 248,
+              "choiceId": "248.runner.bid.250",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -8614,6 +8814,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 248,
+              "traceSourceRunId": 246,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -8650,6 +8853,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -8970,6 +9174,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_263",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -9247,6 +9452,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -9454,6 +9660,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_283",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -9709,6 +9916,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 294,
+              "traceSourceRunId": 293,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -9746,6 +9955,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 294,
+              "choiceId": "294.corp.bid.294",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -9776,6 +9987,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 294,
+              "choiceId": "294.base_link.295",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -9809,6 +10022,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 294,
+              "choiceId": "294.runner.bid.296",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -9839,6 +10054,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 294,
+              "traceSourceRunId": 293,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -9875,6 +10093,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -10082,6 +10301,8 @@
               "abilityFamily": "run-access",
               "effectKind": "trace",
               "traceStarted": true,
+              "traceId": 305,
+              "traceSourceRunId": 304,
               "traceLimit": 3,
               "effectiveTraceLimit": 3,
               "targets": {
@@ -10119,6 +10340,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 305,
+              "choiceId": "305.corp.bid.305",
               "traceStep": "corp_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -10149,6 +10372,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 305,
+              "choiceId": "305.base_link.306",
               "traceStep": "base_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -10182,6 +10407,8 @@
               "sourceDefinitionId": 476,
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 305,
+              "choiceId": "305.runner.bid.307",
               "traceStep": "runner_bid",
               "corpBid": 0,
               "traceLimit": 3,
@@ -10212,6 +10439,9 @@
               "redactedKind": "choice",
               "abilityFamily": "trace-tags",
               "effectKind": "trace",
+              "traceId": 305,
+              "traceSourceRunId": 304,
+              "traceSuccessful": false,
               "traceStep": "post_bid_link",
               "corpBid": 0,
               "traceLimit": 3,
@@ -10248,6 +10478,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -10448,6 +10679,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_315",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -10701,6 +10933,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_327",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -10992,6 +11225,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_339",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -11298,6 +11532,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_351",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -11561,6 +11796,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_362",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -11830,6 +12066,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_373",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -12129,6 +12366,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_385",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -12448,6 +12686,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_397",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -12764,6 +13003,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_409",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -13051,6 +13291,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_421",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -13353,6 +13594,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_433",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -13643,6 +13885,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_445",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -13930,6 +14173,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_457",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -14248,6 +14492,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_470",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -14538,6 +14783,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_482",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -14947,6 +15193,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 1,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -15204,6 +15451,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_506",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -15494,6 +15742,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_518",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -15781,6 +16030,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_530",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -16099,6 +16349,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_543",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -16420,6 +16671,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 5,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -16598,6 +16850,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 4,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -16738,6 +16991,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 3,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -16908,6 +17162,7 @@
               "result": "continued",
               "encounterContinue": true,
               "encounterWillEndRun": false,
+              "passedIcePosition": 2,
               "actor": "runner",
               "actionType": "continue_run",
               "label": "ICE passieren",
@@ -16978,6 +17233,7 @@
             "stateHashAfter": "fnv1a:ae3fdae5",
             "visibilityClass": "public",
             "publicPayload": {
+              "passedIcePosition": 1,
               "actor": "corp",
               "actionType": "decline_rez",
               "label": "ICE nicht rezzen",
@@ -17240,6 +17496,7 @@
               "label": "Choice wurde beantwortet.",
               "cardDefinitionId": 411,
               "sourceDefinitionId": 411,
+              "choiceId": "scored_agenda_start_draw_choice_c2jh_591",
               "targets": {
                 "sourceDefinitionId": 411,
                 "cardDefinitionId": 411,
@@ -17446,6 +17703,7 @@
               "serverId": "hq",
               "runnerEventRun": true,
               "cardId": "c14p",
+              "drawCardsAmount": 0,
               "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
               "cardImplementationAbilityId": 246,
               "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -17475,6 +17733,7 @@
               "serverId": "rd",
               "runnerEventRun": true,
               "cardId": "c14p",
+              "drawCardsAmount": 0,
               "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
               "cardImplementationAbilityId": 246,
               "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -17504,6 +17763,7 @@
               "serverId": "archives",
               "runnerEventRun": true,
               "cardId": "c14p",
+              "drawCardsAmount": 0,
               "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
               "cardImplementationAbilityId": 246,
               "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -17533,6 +17793,7 @@
               "serverId": "r1",
               "runnerEventRun": true,
               "cardId": "c14p",
+              "drawCardsAmount": 0,
               "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
               "cardImplementationAbilityId": 246,
               "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -17562,6 +17823,7 @@
               "serverId": "r2",
               "runnerEventRun": true,
               "cardId": "c14p",
+              "drawCardsAmount": 0,
               "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
               "cardImplementationAbilityId": 246,
               "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -17591,6 +17853,7 @@
               "serverId": "r3",
               "runnerEventRun": true,
               "cardId": "c14p",
+              "drawCardsAmount": 0,
               "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
               "cardImplementationAbilityId": 246,
               "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -17620,6 +17883,7 @@
               "serverId": "r4",
               "runnerEventRun": true,
               "cardId": "c14p",
+              "drawCardsAmount": 0,
               "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
               "cardImplementationAbilityId": 246,
               "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -17902,8 +18166,8 @@
             "expiresAtStateVersion": 597
           }
         ],
-        "rulesFormatId": "unlimited",
-        "rulesFormatRevision": "classic-2026-12-06"
+        "winner": null,
+        "agendaPointsToWin": 7
       },
       "eventTail": [
         {
@@ -19903,6 +20167,7 @@
             "serverId": "hq",
             "runnerEventRun": true,
             "cardId": "c14p",
+            "drawCardsAmount": 0,
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 246,
             "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -19932,6 +20197,7 @@
             "serverId": "rd",
             "runnerEventRun": true,
             "cardId": "c14p",
+            "drawCardsAmount": 0,
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 246,
             "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -19961,6 +20227,7 @@
             "serverId": "archives",
             "runnerEventRun": true,
             "cardId": "c14p",
+            "drawCardsAmount": 0,
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 246,
             "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -19990,6 +20257,7 @@
             "serverId": "r1",
             "runnerEventRun": true,
             "cardId": "c14p",
+            "drawCardsAmount": 0,
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 246,
             "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -20019,6 +20287,7 @@
             "serverId": "r2",
             "runnerEventRun": true,
             "cardId": "c14p",
+            "drawCardsAmount": 0,
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 246,
             "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -20048,6 +20317,7 @@
             "serverId": "r3",
             "runnerEventRun": true,
             "cardId": "c14p",
+            "drawCardsAmount": 0,
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 246,
             "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -20077,6 +20347,7 @@
             "serverId": "r4",
             "runnerEventRun": true,
             "cardId": "c14p",
+            "drawCardsAmount": 0,
             "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
             "cardImplementationAbilityId": 246,
             "cardImplementationAbilityKey": "on_play_run_with_advertisement_bad_publicity"
@@ -20374,7 +20645,8 @@
           "aiControllerSchemaVersion": "0.99.0",
           "simulationSchemaVersion": "0.99.0"
         },
-        "formatProfileId": "netgrid_private_local_proteus_playtest_v1",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
         "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
         "campaignValuePolicyVersion": "campaign-value-policy-v1",
         "cardRegistryRulesContext": {
@@ -20397,11 +20669,11 @@
           "planModuleSetFingerprint": "turn-plan-module-set-v1",
           "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
         },
-        "fingerprint": "fnv1a:ce3968ab"
+        "fingerprint": "fnv1a:04eddb8b"
       },
       "planningStateIdentity": {
         "stateVersion": 597,
-        "sideSafePlanningFingerprint": "fnv1a:af709311"
+        "sideSafePlanningFingerprint": "fnv1a:365e4eaa"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",
@@ -20657,89 +20929,6 @@
                 "coverage:subtype_limited",
                 "coverage:universal"
               ]
-            },
-            {
-              "cardId": 170,
-              "title": "Identity Donor",
-              "coverage": [
-                "ap"
-              ],
-              "risks": [],
-              "restrictions": [],
-              "quantityKnownInDeck": 0,
-              "locations": [
-                "discarded"
-              ],
-              "confidence": "low",
-              "evidence": [
-                "capability_source:text_fallback",
-                "text_fallback:transition_only",
-                "breaker_profile:low",
-                "coverage:ap"
-              ]
-            },
-            {
-              "cardId": 187,
-              "title": "Back Door to Netwatch",
-              "coverage": [
-                "trace"
-              ],
-              "installCost": 0,
-              "risks": [],
-              "restrictions": [],
-              "quantityKnownInDeck": 0,
-              "locations": [
-                "discarded"
-              ],
-              "confidence": "low",
-              "evidence": [
-                "capability_source:text_fallback",
-                "text_fallback:transition_only",
-                "breaker_profile:low",
-                "coverage:trace"
-              ]
-            },
-            {
-              "cardId": 188,
-              "title": "Back Door to Rivals",
-              "coverage": [
-                "trace"
-              ],
-              "installCost": 2,
-              "risks": [],
-              "restrictions": [],
-              "quantityKnownInDeck": 0,
-              "locations": [
-                "installed"
-              ],
-              "confidence": "low",
-              "evidence": [
-                "capability_source:text_fallback",
-                "text_fallback:transition_only",
-                "breaker_profile:low",
-                "coverage:trace"
-              ]
-            },
-            {
-              "cardId": 190,
-              "title": "Bolt-Hole",
-              "coverage": [
-                "ap"
-              ],
-              "installCost": 0,
-              "risks": [],
-              "restrictions": [],
-              "quantityKnownInDeck": 0,
-              "locations": [
-                "installed"
-              ],
-              "confidence": "low",
-              "evidence": [
-                "capability_source:text_fallback",
-                "text_fallback:transition_only",
-                "breaker_profile:low",
-                "coverage:ap"
-              ]
             }
           ],
           "breakerCoverageMatrix": {
@@ -20753,8 +20942,8 @@
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "233",
-                "251"
+                233,
+                251
               ],
               "blockers": []
             },
@@ -20767,8 +20956,8 @@
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "226",
-                "251"
+                226,
+                251
               ],
               "blockers": []
             },
@@ -20781,7 +20970,7 @@
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "251"
+                251
               ],
               "blockers": []
             },
@@ -20790,14 +20979,11 @@
               "inDeckKnown": false,
               "inHand": false,
               "installed": true,
-              "inHeapOrArchives": true,
               "searchableNow": false,
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "251",
-                "170",
-                "190"
+                251
               ],
               "blockers": []
             },
@@ -20806,14 +20992,11 @@
               "inDeckKnown": false,
               "inHand": false,
               "installed": true,
-              "inHeapOrArchives": true,
               "searchableNow": false,
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "251",
-                "187",
-                "188"
+                251
               ],
               "blockers": []
             },
@@ -20826,7 +21009,7 @@
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "251"
+                251
               ],
               "blockers": []
             },
@@ -20840,9 +21023,9 @@
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "226",
-                "233",
-                "251"
+                226,
+                233,
+                251
               ],
               "blockers": []
             },
@@ -20855,7 +21038,7 @@
               "drawOnly": false,
               "missing": false,
               "bestKnownCards": [
-                "251"
+                251
               ],
               "blockers": []
             }
@@ -20930,7 +21113,7 @@
         "evidence": [
           "capability_source_priority:structured>roles>visible_board>text_fallback",
           "deck_snapshot:present",
-          "runner_breaker_inventory:7",
+          "runner_breaker_inventory:3",
           "runner_search_tools:1"
         ]
       },
@@ -20974,6 +21157,13 @@
                 "source": "functionSignal",
                 "signal": "setup.search",
                 "reason": "support:searchOrDraw"
+              },
+              {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
               },
               {
                 "cardId": 188,
@@ -21212,6 +21402,13 @@
                 "reason": "support:searchOrDraw"
               },
               {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
+              },
+              {
                 "cardId": 188,
                 "quantity": 1,
                 "source": "functionSignal",
@@ -21408,6 +21605,13 @@
                 "reason": "support:defense"
               },
               {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
+              },
+              {
                 "cardId": 188,
                 "quantity": 1,
                 "source": "functionSignal",
@@ -21554,6 +21758,13 @@
                 "source": "functionSignal",
                 "signal": "setup.search",
                 "reason": "support:searchOrDraw"
+              },
+              {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
               },
               {
                 "cardId": 188,
@@ -21793,6 +22004,13 @@
                 "reason": "support:searchOrDraw"
               },
               {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
+              },
+              {
                 "cardId": 188,
                 "quantity": 1,
                 "source": "functionSignal",
@@ -21981,6 +22199,13 @@
                 "source": "functionSignal",
                 "signal": "setup.search",
                 "reason": "support:searchOrDraw"
+              },
+              {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
               },
               {
                 "cardId": 188,
@@ -22193,6 +22418,13 @@
                 "source": "cardHint",
                 "signal": "cardType:event",
                 "reason": "support:eventDensity"
+              },
+              {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
               },
               {
                 "cardId": 188,
@@ -22444,6 +22676,13 @@
                 "reason": "support:searchOrDraw"
               },
               {
+                "cardId": 187,
+                "quantity": 1,
+                "source": "functionSignal",
+                "signal": "defense.trace_defense",
+                "reason": "support:defense"
+              },
+              {
                 "cardId": 188,
                 "quantity": 1,
                 "source": "functionSignal",
@@ -22537,12 +22776,11 @@
           "breaker.universal": 1,
           "breaker.wall": 1,
           "condition.during_hq_run": 1,
-          "corp.bad_publicity_pressure": 3,
-          "corp.bad_publicity_self_damage_cost": 2,
+          "corp.bad_publicity_pressure": 7,
           "damage.payoff": 2,
           "defense.damage_prevention": 2,
           "defense.meat_damage_prevention": 2,
-          "defense.trace_defense": 1,
+          "defense.trace_defense": 2,
           "draw.controller_draw": 1,
           "economy.action": 1,
           "economy.action_credit": 1,
@@ -22561,6 +22799,7 @@
           "risk.random_outcome": 2,
           "risk.self_tag": 2,
           "risk.self_trash": 5,
+          "risk.trash_own_installed_cards": 2,
           "run.any_server": 7,
           "run.ends_run_after_effect": 2,
           "run.event_tempo": 5,
@@ -22685,7 +22924,7 @@
           },
           "defenseProfile": {
             "tag": 0,
-            "trace": 1,
+            "trace": 2,
             "damage": 2,
             "programTrash": "unknown"
           }
@@ -23053,7 +23292,7 @@
             "finalScore": 89,
             "confidence": "high",
             "anchorEvidenceCount": 13,
-            "supportEvidenceCount": 14,
+            "supportEvidenceCount": 15,
             "supportGaps": []
           },
           {
@@ -23064,7 +23303,7 @@
             "finalScore": 88,
             "confidence": "high",
             "anchorEvidenceCount": 14,
-            "supportEvidenceCount": 14,
+            "supportEvidenceCount": 15,
             "supportGaps": []
           },
           {
@@ -23075,7 +23314,7 @@
             "finalScore": 82,
             "confidence": "high",
             "anchorEvidenceCount": 3,
-            "supportEvidenceCount": 26,
+            "supportEvidenceCount": 27,
             "supportGaps": []
           },
           {
@@ -23086,7 +23325,7 @@
             "finalScore": 81,
             "confidence": "high",
             "anchorEvidenceCount": 10,
-            "supportEvidenceCount": 14,
+            "supportEvidenceCount": 15,
             "supportGaps": [
               "low_memory_support"
             ]
@@ -23099,7 +23338,7 @@
             "finalScore": 68,
             "confidence": "high",
             "anchorEvidenceCount": 1,
-            "supportEvidenceCount": 14,
+            "supportEvidenceCount": 15,
             "supportGaps": []
           },
           {
@@ -23121,7 +23360,7 @@
             "finalScore": 62,
             "confidence": "medium",
             "anchorEvidenceCount": 2,
-            "supportEvidenceCount": 15,
+            "supportEvidenceCount": 16,
             "supportGaps": []
           },
           {
@@ -23132,7 +23371,7 @@
             "finalScore": 60,
             "confidence": "medium",
             "anchorEvidenceCount": 0,
-            "supportEvidenceCount": 16,
+            "supportEvidenceCount": 17,
             "supportGaps": []
           },
           {
@@ -23156,7 +23395,7 @@
             "finalScore": 51,
             "confidence": "medium",
             "anchorEvidenceCount": 0,
-            "supportEvidenceCount": 14,
+            "supportEvidenceCount": 15,
             "supportGaps": [
               "low_memory_support"
             ]
@@ -23171,7 +23410,7 @@
           "anchorlessCards": 0,
           "cardsWithoutRoles": [],
           "roleSignalCount": 174,
-          "functionSignalCount": 141,
+          "functionSignalCount": 146,
           "strategyAnchorCount": 32
         },
         "cardRoles": [
@@ -23435,6 +23674,7 @@
               "bad_publicity_closeout"
             ],
             "functionSignals": [
+              "corp.bad_publicity_pressure",
               "damage.payoff"
             ],
             "strategyAnchors": [],
@@ -23501,7 +23741,8 @@
               "event"
             ],
             "functionSignals": [
-              "corp.bad_publicity_self_damage_cost"
+              "corp.bad_publicity_pressure",
+              "risk.trash_own_installed_cards"
             ],
             "strategyAnchors": [],
             "warnings": []
@@ -23575,6 +23816,7 @@
               "trace_defense"
             ],
             "functionSignals": [
+              "defense.trace_defense",
               "risk.self_trash"
             ],
             "strategyAnchors": [],
@@ -23843,27 +24085,60 @@
           "hiddenInfoPolicy": "player_view_only"
         },
         "primaryStrategy": {
-          "strategyId": "runner.interface_closeout",
+          "strategyId": "runner.rnd_pressure",
           "family": "runner_central_pressure",
-          "confidence": "high",
+          "confidence": "medium",
           "completeness": "complete",
           "score": {
-            "anchor": 82,
-            "support": 100,
-            "final": 89
+            "anchor": 44,
+            "support": 78,
+            "final": 58
           },
           "supportGaps": [],
           "evidence": [
-            "strategy:runner.interface_closeout",
-            "confidence:high",
-            "anchor:82",
-            "support:100",
-            "final:89",
-            "anchor_evidence:13",
-            "support_evidence:14"
+            "portfolio_candidate:runtime_context",
+            "strategy:runner.search.breaker",
+            "runtime_status:productive",
+            "final:58",
+            "anchor:44",
+            "selection_score:116",
+            "role_bonus:54",
+            "target_bonus:4",
+            "reserve_bonus:0",
+            "runtime_transition:runner_setup_complete",
+            "runtime_transition_from:runner.search.breaker",
+            "runtime_transition_to:runner.rnd_pressure",
+            "runtime_transition_matchpoint:true",
+            "runtime_transition_bonus:52",
+            "breaker_architecture:hybrid",
+            "breaker_minimum_coverage_complete:true",
+            "breaker_distinct_high_confidence_count:3",
+            "breaker_optional_development:226|233",
+            "breaker_optional_searchable:none"
           ]
         },
         "secondaryStrategies": [
+          {
+            "strategyId": "runner.interface_closeout",
+            "family": "runner_central_pressure",
+            "confidence": "high",
+            "completeness": "complete",
+            "score": {
+              "anchor": 82,
+              "support": 100,
+              "final": 89
+            },
+            "supportGaps": [],
+            "evidence": [
+              "strategy:runner.interface_closeout",
+              "confidence:high",
+              "anchor:82",
+              "support:100",
+              "final:89",
+              "anchor_evidence:13",
+              "support_evidence:15"
+            ]
+          },
           {
             "strategyId": "runner.hq_pressure",
             "family": "runner_central_pressure",
@@ -23882,7 +24157,7 @@
               "support:93",
               "final:88",
               "anchor_evidence:14",
-              "support_evidence:14"
+              "support_evidence:15"
             ]
           },
           {
@@ -23903,30 +24178,7 @@
               "support:100",
               "final:82",
               "anchor_evidence:3",
-              "support_evidence:26"
-            ]
-          },
-          {
-            "strategyId": "runner.rnd_pressure",
-            "family": "runner_central_pressure",
-            "confidence": "high",
-            "completeness": "partial",
-            "score": {
-              "anchor": 80,
-              "support": 83,
-              "final": 81
-            },
-            "supportGaps": [
-              "low_memory_support"
-            ],
-            "evidence": [
-              "strategy:runner.rnd_pressure",
-              "confidence:high",
-              "anchor:80",
-              "support:83",
-              "final:81",
-              "anchor_evidence:10",
-              "support_evidence:14"
+              "support_evidence:27"
             ]
           },
           {
@@ -23947,7 +24199,7 @@
               "support:95",
               "final:68",
               "anchor_evidence:1",
-              "support_evidence:14"
+              "support_evidence:15"
             ]
           },
           {
@@ -23989,7 +24241,7 @@
               "support:97",
               "final:62",
               "anchor_evidence:2",
-              "support_evidence:15"
+              "support_evidence:16"
             ]
           },
           {
@@ -24066,8 +24318,9 @@
           "targetId": "rd",
           "evidence": [
             "target_source:runtime_context",
-            "target_strategy:runner.interface_closeout",
-            "target_legal_run:hq|rd|archives|r1|r2|r3|r4"
+            "target_strategy:runner.rnd_pressure",
+            "target_legal_run:hq|rd|archives",
+            "runner_setup_complete_pressure_transition:true"
           ]
         },
         "reserve": {
@@ -24085,29 +24338,26 @@
         },
         "blockers": [],
         "transition": {
-          "status": "continued",
-          "reason": "revalidation_not_triggered",
-          "previousStrategyId": "runner.interface_closeout",
+          "status": "selected",
+          "reason": "initial_strategy_selection",
           "evidence": [
-            "continued:runner.interface_closeout",
-            "held_candidate:runner.rnd_pressure",
-            "hold_reason:revalidation_not_triggered"
+            "selected:runner.rnd_pressure"
           ]
         },
         "commitment": {
-          "strategyId": "runner.interface_closeout",
-          "decisionsCommitted": 339,
+          "strategyId": "runner.rnd_pressure",
+          "decisionsCommitted": 1,
           "switchMargin": 12,
           "minCommitmentDecisions": 2,
           "evidence": [
-            "commitment_status:continued",
-            "decisions_committed:339",
+            "commitment_status:selected",
+            "decisions_committed:1",
             "switch_margin:12"
           ]
         },
         "strategyPortfolio": {
-          "activeStrategyId": "runner.interface_closeout",
-          "activeSelectionReason": "revalidation_not_triggered",
+          "activeStrategyId": "runner.rnd_pressure",
+          "activeSelectionReason": "initial_strategy_selection",
           "productiveCandidates": [
             {
               "strategyId": "runner.rnd_pressure",
@@ -24209,7 +24459,7 @@
                 "breaker_distinct_high_confidence_count:3",
                 "breaker_optional_development:226|233",
                 "breaker_optional_searchable:none",
-                "portfolio_candidate:intent_alternate"
+                "portfolio_candidate:intent_active"
               ]
             },
             {
@@ -24301,7 +24551,7 @@
                 "role_bonus:54",
                 "target_bonus:10",
                 "reserve_bonus:4",
-                "portfolio_candidate:intent_active"
+                "portfolio_candidate:intent_alternate"
               ]
             },
             {
@@ -24903,14 +25153,14 @@
             "strategy_portfolio_productive_count:8",
             "strategy_portfolio_blocked_count:1",
             "strategy_portfolio_active:runner.rnd_pressure",
-            "portfolio_active:runner.interface_closeout",
-            "portfolio_transition:revalidation_not_triggered"
+            "portfolio_active:runner.rnd_pressure",
+            "portfolio_transition:initial_strategy_selection"
           ]
         },
         "evidence": [
           "strategic_intent_state:player_view_only",
           "side:runner",
-          "primary_strategy:runner.interface_closeout",
+          "primary_strategy:runner.rnd_pressure",
           "phase:pressure",
           "blocker_count:0",
           "secondary_strategy_count:7",
@@ -25144,7 +25394,7 @@
           "strategy_score:runner.rnd_pressure:anchor=80:support=83:final=81:runtime=productive",
           "deck_capabilities:present",
           "deck_capability_confidence:high",
-          "deck_capability_runner_breakers:7",
+          "deck_capability_runner_breakers:3",
           "deck_capability_runner_search_tools:1",
           "deck_capability_runner_bank_tools:1",
           "execution_style:runner.run_event_tempo",
@@ -72581,11 +72831,43 @@
       "corpStartOfTurnResolvedSourceIds": [
         "c2jh"
       ],
-      "pdcaUsedSourceIdsThisTurn": []
+      "pdcaUsedSourceIdsThisTurn": [],
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false
     },
     "turnSerial": 73,
     "rulesFormatId": "unlimited",
-    "rulesFormatRevision": "classic-2026-12-06"
+    "rulesFormatRevision": "classic-2026-12-06",
+    "runnerTurnRunHistory": {
+      "current": [],
+      "previous": []
+    },
+    "corpDevelopment": {
+      "turnSerial": 73,
+      "basicAdvanceCount": 0,
+      "continuouslyInstalledCardIds": [
+        "c2kt",
+        "c2ot",
+        "c2r1",
+        "c2rx",
+        "c2s6",
+        "c2sm",
+        "c2th",
+        "c2ti",
+        "c2tp",
+        "c2ul",
+        "c2v9",
+        "c2wl",
+        "c2x1",
+        "c2x9",
+        "c2xx",
+        "c2xy",
+        "c2yd",
+        "c2z9",
+        "c2zh",
+        "c319"
+      ]
+    }
   },
   "provenance": {
     "sourceCommit": "742a7de9230a94e249140c9cad0d168386d32c81",
@@ -72927,5 +73209,20 @@
       ]
     }
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:e9fe308e"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:e9fe308e",
+      "fnv1a:b80f731c"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model."
+    }
+  }
 }

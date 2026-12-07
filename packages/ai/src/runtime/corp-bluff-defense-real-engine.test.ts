@@ -1,3 +1,4 @@
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { beforeEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -60,6 +61,8 @@ function fixture(ice = DOG, credits = 6) {
     .withRunnerCredits(6)
     .withRunnerProgramInstalled(151);
   state.turnSerial = 12;
+  state.runnerTurnRunHistory = { current: null, previous: [] };
+  beginCorpDevelopmentTurn(state);
   return state;
 }
 function input(state: GameState, side: Side = "corp") {
@@ -94,6 +97,7 @@ function startRun(state: GameState) {
   state.phase = "runner_action_phase";
   state.timingPoint = "runner_action.main";
   state.runner.clicks = 4;
+  state.runnerTurnRunHistory.current = [];
   return act(
     state,
     "runner",

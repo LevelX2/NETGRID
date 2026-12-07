@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 
 import priorityWreckD49Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-9fef-01-priority-wreck-spend-d49.json";
@@ -34,10 +35,13 @@ describe("match 9FEF runner decision checkpoints", () => {
     ["F02 prepares the current Jettison window at D26", jettisonWindowD26Json],
     ["F02 retains Jettison during the D34 discard", retainJettisonD34Json],
     ["F03 targets useful Corp servers with RNZ at D66", rnzTargetD66Json],
-    ["F03 builds the liquid reserve at D159", noLateRnzD159Json],
+    [
+      "F03 avoids the unproductive late RNZ investment at D159",
+      noLateRnzD159Json,
+    ],
     ["F04 funds the current remote access at D88", probeNotFundingD88Json],
     [
-      "F05 follows the current HQ pressure route at D95",
+      "F05 reassesses R&D after its known top was invalidated at D95",
       rdAfterKnownTopInvalidatedD95Json,
     ],
     ["F06 certifies the zero-cost HQ probe at D109", hqProbeD109Json],
@@ -117,7 +121,8 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
     // second Remote that now has an executable higher-priority contest.
     const state = checkpoint.engine.testOnlyGameState;
     const remote = state.corp.servers.find((server) => server.id === "r2")!;
-    for (const id of remote.root) {
+    for (const id of remote.root.slice()) {
+      removeFromAllZones(state, id);
       state.corp.hq.push(id);
       Object.assign(state.cardInstances[id]!, {
         zone: { side: "corp", zone: "hq" },

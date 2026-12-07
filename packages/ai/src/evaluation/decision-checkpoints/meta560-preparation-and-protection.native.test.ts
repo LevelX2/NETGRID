@@ -437,7 +437,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       corpTerminalCentralRezReserveSignals(
         counterInput,
         allocateCorpCentralDefenseFromAiFacts({ input: counterInput }),
-        candidates(counterInput),
+        candidates(counterInput), [],
       ),
     ).toContainEqual(
       expect.objectContaining({

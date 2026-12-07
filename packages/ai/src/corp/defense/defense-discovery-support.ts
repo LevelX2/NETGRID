@@ -29,7 +29,7 @@ import {
   isCorpInstallServerId,
 } from "../../runtime/visible-action-facts";
 import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agenda-facts";
-import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
+import { assessCorpSpendAgainstScoreFundingMilestones, corpLastDrawScoreConsumesCurrentClicks } from "../score/corp-score-funding";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { corpInstalledIceHasFreeFullBreak } from "./corp-free-full-break";
 import { corpCandidateProjectsCardDraw } from "../../runtime/corp-draw-action-facts";
@@ -160,6 +160,7 @@ export function corpTerminalCentralRezReserveSignals(
   input: AiDecisionInput,
   centralDefenseAllocation: CorpCentralDefenseAllocation | undefined,
   candidates: readonly ActionSemanticCandidate[],
+  scoreProjects: readonly CorpScoreProjectSignal[],
 ): CorpGenericDefenseSignal[] {
   if (
     input.side !== "corp" ||
@@ -171,7 +172,8 @@ export function corpTerminalCentralRezReserveSignals(
   }
   return (["hq", "rd"] as const).flatMap((serverId) =>
     centralDefenseAllocation.evidence[serverId].threat === "terminal"
-      ? corpTerminalServerRezReserveSignals(input, serverId, candidates)
+      ? corpTerminalServerRezReserveSignals(input, serverId, candidates,
+          scoreProjects.some(project => corpLastDrawScoreConsumesCurrentClicks(input, project, candidates)))
       : [],
   );
 }
@@ -180,6 +182,7 @@ function corpTerminalServerRezReserveSignals(
   input: AiDecisionInput,
   serverId: "hq" | "rd",
   candidates: readonly ActionSemanticCandidate[],
+  preserveNormalClicks: boolean,
 ): CorpGenericDefenseSignal[] {
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId,
@@ -239,7 +242,7 @@ function corpTerminalServerRezReserveSignals(
     )[0];
   if (!reserveCandidate) return [];
   if (
-    input.playerView.own.clicks === 0 &&
+    (input.playerView.own.clicks === 0 || preserveNormalClicks) &&
     !input.legalActions.some((action) => {
       const quote = validateCorpIceRezReservePreparation(action);
       return (

@@ -11,12 +11,11 @@ import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test
 describe("match e676 exact decision checkpoints", () => {
   it.each([
     [
-      "funds the Tycho score line while preserving its protection requirement",
+      "keeps Tycho protected while converting available ICE into needed R&D defense",
       unsafeTychoJson,
       [
-        "plan_module:corp.economy",
-        "plan_step_capability:develop_or_convert_corp_economy",
-        "plan_assessment_evidence:corp_score_protection_required:r1",
+        "plan_module:corp.defend_servers",
+        "plan_step_capability:allocate_server_defense",
       ],
     ],
     [

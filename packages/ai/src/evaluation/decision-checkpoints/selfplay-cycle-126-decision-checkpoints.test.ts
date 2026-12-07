@@ -17,7 +17,7 @@ type ReconstructedDecisionCapture = {
 };
 
 describe("selfplay cycle 126 decision checkpoints", () => {
-  it("ends score-protection backstop staging after two layers without inventing another remote", () => {
+  it("searches for genuinely missing defense without treating two installed layers as funded protection", () => {
     const capture = structuredClone<unknown>(
       boundedScoreProtectionStagingJson,
     ) as ReconstructedDecisionCapture;
@@ -32,7 +32,7 @@ describe("selfplay cycle 126 decision checkpoints", () => {
     );
 
     expect(selectedAction).toMatchObject({
-      type: "gain_credit",
+      type: "draw_card",
       source: "basic_action",
     });
     expect(selectedAction?.actionId).not.toBe(
@@ -43,19 +43,16 @@ describe("selfplay cycle 126 decision checkpoints", () => {
     );
     expect(decision.decisionDebug?.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId:
-        "p37orq2bskzwy1ftnnx6qa79pq",
-      leafExecutorInstanceId:
-        "p37orq2bskzwy1ftnnx6qa79pq",
+      selectedPlan: { moduleId: "corp.defend_servers" },
       route: {
         actionId: selectedAction?.actionId,
-        actionType: "gain_credit",
-        capabilityId: "develop_or_convert_corp_economy",
+        actionType: "draw_card",
+        capabilityId: "allocate_server_defense",
       },
     });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
-        "plan_assessment_evidence:corp_non_strategic_residual_capacity_use",
+        "plan_assessment_evidence:corp_missing_concrete_defense_draw:hq",
       ]),
     );
   });

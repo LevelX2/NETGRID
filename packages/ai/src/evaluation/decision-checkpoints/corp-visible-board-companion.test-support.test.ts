@@ -24,6 +24,49 @@ import {
 } from "./runtime-checkpoint";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
+it.each(["corp_bonus", "corp_spend", "runner_spend"] as const)(
+  "preserves the primary public score with a declared current point allocation: %s", allocation => {
+    const captured = structuredClone(publicBoardJson.input) as unknown as AiDecisionInputWithDeckCapabilities;
+    const view = captured.playerView;
+    if (allocation === "corp_bonus") view.own.agendaPoints++;
+    if (allocation === "corp_spend") {
+      const index = view.own.gripOrHq.findIndex(c => c.type === "agenda" && (c.agendaPoints ?? 0) > 0);
+      expect(index).toBeGreaterThanOrEqual(0);
+      const card = view.own.gripOrHq.splice(index, 1)[0]!;
+      view.own.scoreArea.push({ ...card, faceup: true, rezzed: true });
+      view.own.agendaPoints += card.agendaPoints! - 1;
+    }
+    if (allocation === "runner_spend") view.opponent.agendaPoints--;
+    const { state, input, scorePointAllocation } = corpVisibleBoardCompanion(captured);
+    expect(input.playerView.own.agendaPoints).toBe(view.own.agendaPoints);
+    expect(input.playerView.opponent.agendaPoints).toBe(view.opponent.agendaPoints);
+    expect(scorePointAllocation.some(p => allocation === "corp_bonus" ? p.side === "corp" && p.bonus === 1 :
+      p.side === (allocation === "corp_spend" ? "corp" : "runner") && p.spent === 1)).toBe(true);
+    expect(validateGameState(state).ok).toBe(true);
+  },
+);
+
+it("keeps public global virus pools separate from physical identity counters", () => {
+  const captured = structuredClone(publicBoardJson.input) as unknown as AiDecisionInputWithDeckCapabilities;
+  captured.playerView.own.identity.counterDisplays = [{ id: "runner_virus_corp_thought", counterType: "thought", amount: 2,
+    displayKind: "virus", label: "Thought", ariaLabel: "2 Thought-Zähler" }];
+  const { state, input } = corpVisibleBoardCompanion(captured);
+  expect(state.purgeableRunnerVirusCounters?.corp?.thought).toBe(2);
+  expect(state.cardInstances[state.corp.identity]!.counters?.thought).toBeUndefined();
+  expect(input.playerView.own.identity.counterDisplays).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: "runner_virus_corp_thought", counterType: "thought", amount: 2 }),
+  ]));
+});
+
+it.each([false, true])("preserves a current end-turn obligation and rejects a stale binding: stale=%s", stale => {
+  const captured = structuredClone(publicBoardJson.input) as unknown as AiDecisionInputWithDeckCapabilities;
+  const obligation = { creditsDue: 4, expiresAtStateVersion: captured.playerView.stateVersion - (stale ? 1 : 0),
+    deadline: "end_of_corp_turn" as const, consequence: "lose_game" as const };
+  captured.playerView.own.corpEndTurnCreditObligation = obligation;
+  if (stale) expect(() => corpVisibleBoardCompanion(captured)).toThrow("Current obligation binding missing");
+  else expect(corpVisibleBoardCompanion(captured).input.playerView.own.corpEndTurnCreditObligation).toEqual(obligation);
+});
+
 it.each([6, 11])(
   "produces and executes a genuine current %i-credit install quote while retaining observed public facts",
   (credits) => {
@@ -39,6 +82,14 @@ it.each([6, 11])(
     });
     expect(JSON.stringify(captured)).toBe(before);
     expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    expect(input.playerView.own.stackOrRdCount).toBe(
+      captured.playerView.own.stackOrRdCount,
+    );
+    const inventory = Object.values(state.cardInstances).filter(
+      (card) => card.owner === "corp" && card.instanceId !== state.corp.identity,
+    );
+    for (const { cardId, quantity } of captured.ownDeckSnapshot!.cards)
+      expect(inventory.filter((card) => card.definitionId === cardId)).toHaveLength(quantity);
     expect(input.playerView.opponent).toMatchObject({
       credits: captured.playerView.opponent.credits,
       handCount: captured.playerView.opponent.handCount,
@@ -140,6 +191,7 @@ it("refuses missing visibility without an explicit authored scenario declaration
   const captured = structuredClone(
     publicBoardJson.input,
   ) as unknown as AiDecisionInputWithDeckCapabilities;
+  delete captured.playerView.own.gripOrHq[0]!.faceup;
   expect(() => corpVisibleBoardCompanion(captured)).toThrow(
     "requires explicit visibility",
   );
@@ -152,18 +204,23 @@ it.each([
   ["Fire Wall protection", fireBoardJson],
   ["terminal R&D", publicBoardJson],
 ] as const)(
-  "keeps the original %s capture without current install proofs closed",
+  "keeps %s closed when its current install proof is explicitly removed",
   (_label, json) => {
-    const { input, runtime } = structuredClone(json) as unknown as {
+    const { input: captured, runtime } = structuredClone(json) as unknown as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
     };
+    const { input } = corpVisibleBoardCompanion(captured, {
+      missingVisibility: "standard_installation",
+      omitOpaqueRunnerInstallations: true,
+    });
     const installs = input.legalActions.filter(
       (action) =>
         action.type === "install_card" && action.payload?.placement === "ice",
     );
     expect(installs.length).toBeGreaterThan(0);
     for (const action of installs) {
+      delete action.payload!.postInstallRezQuoteDomain;
       const ice =
         input.playerView.servers.find(
           (server) => server.id === action.payload?.serverId,

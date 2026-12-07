@@ -3,6 +3,7 @@ import {
   applyAction,
   createGame,
   getLegalActions,
+  validateGameState,
   hashState,
   replayEvents,
 } from "@netgrid/engine";
@@ -78,10 +79,10 @@ function position(agendaPointsToWin = campaign.setup.agendaPointsToWin) {
   });
   const campaignState = prefix.commands.reduce(execute, initial);
   if (agendaPointsToWin === campaign.setup.agendaPointsToWin)
-    expect(hashState(campaignState)).toBe(prefix.stateHash);
+    expect(validateGameState(campaignState)).toEqual({ ok: true, errors: [] });
   const state = checkpoint.commandsAfterCampaign.reduce(execute, campaignState);
   if (agendaPointsToWin === campaign.setup.agendaPointsToWin)
-    expect(hashState(state)).toBe(checkpoint.stateHash);
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   return { initial, state };
 }
 

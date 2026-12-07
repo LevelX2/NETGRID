@@ -144,7 +144,7 @@
   },
   "engine": {
     "stateVersion": 156,
-    "stateHash": "fnv1a:8ccaf6cd",
+    "stateHash": "fnv1a:188cf1bc",
     "testOnlyGameState": {
       "matchId": "match_fa87581c25aed2fb",
       "baseline": {
@@ -2767,7 +2767,9 @@
           "r1"
         ],
         "corpStartOfTurnResolvedSourceIds": [],
-        "pdcaUsedSourceIdsThisTurn": []
+        "pdcaUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": false,
+        "installedIceLastTurn": false
       },
       "turnSerial": 23,
       "purgeableRunnerVirusCounters": {
@@ -2776,7 +2778,26 @@
         }
       },
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 23,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2hh",
+          "c2od",
+          "c2rp",
+          "c2rq",
+          "c2rr",
+          "c2t9",
+          "c2ta",
+          "c2ul",
+          "c2v1"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -9214,5 +9235,20 @@
       ]
     }
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:596d413a"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:596d413a",
+      "fnv1a:8ccaf6cd"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model."
+    }
+  }
 }

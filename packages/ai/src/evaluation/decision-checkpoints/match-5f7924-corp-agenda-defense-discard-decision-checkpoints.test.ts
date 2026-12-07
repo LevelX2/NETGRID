@@ -119,18 +119,23 @@ function expectScoreProtectionDevelopmentContinuation(
   let { input, decision: second } = nextDecision(state, checkpoint);
   if (additionalActions > 0) {
     expect(second.actionId).toBe("cc.c2v3.r1.c2v3.1");
+    const current = second.decisionDebug!.planFirstDecision!;
     expect(second.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p4uxobi3f0rweudonfbsy9zy2w",
-      selectedPlan: { moduleId: "corp.defend_servers" },
+      selectedPlan: {
+        moduleId: "corp.defend_servers",
+        parentInstanceId: current.rootPlanInstanceId,
+      },
     });
+    expect(current.portfolio.find((p) => p.instanceId === current.rootPlanInstanceId)!
+      .moduleId).toBe("corp.score_agenda");
     state = applyDecision(state, second);
     ({ input, decision: second } = nextDecision(state, checkpoint));
   }
   expectLongScoreHorizonDeferral(input, second);
   const firstPlan = first.decision!.decisionDebug!.planFirstDecision!;
-  expect(firstPlan.selectedPlan?.parentInstanceId).toBe(
-    "pbb2zrbk6mdxuh717p2tkx6ies",
-  );
+  expect(firstPlan.selectedPlan?.parentInstanceId).toBe(firstPlan.rootPlanInstanceId);
+  expect(firstPlan.portfolio.find((p) => p.instanceId === firstPlan.rootPlanInstanceId)!
+    .moduleId).toBe("corp.score_agenda");
   expect(
     first.selectedAction?.payload?.postInstallRezQuoteProjectedServerId,
   ).toBe("r1");

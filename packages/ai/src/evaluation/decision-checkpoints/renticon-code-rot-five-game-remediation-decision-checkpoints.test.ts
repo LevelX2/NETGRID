@@ -1,4 +1,5 @@
 import { applyAction, hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
 
 import deadFirstSeed002Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-renticon-code-rot-c1-01-dead-first-ice-seed002-d5.json";
@@ -71,8 +72,9 @@ describe("Rent-I-Con versus CODE ROT five-game remediation checkpoints", () => {
       const checkpoint = mutateFixture(matchpointSeed004Json, (candidate) => {
         const state = candidate.engine.testOnlyGameState;
         const rd = state.corp.servers.find((server) => server.id === "rd")!;
-        const removed = rd.ice.splice(layerCount);
+        const removed = rd.ice.slice(layerCount);
         for (const id of removed) {
+          removeFromAllZones(state, id);
           state.corp.hq.push(id);
           Object.assign(state.cardInstances[id]!, {
             zone: { side: "corp", zone: "hq" },

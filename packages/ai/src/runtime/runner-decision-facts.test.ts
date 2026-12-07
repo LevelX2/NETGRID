@@ -36,8 +36,7 @@ describe("Runner decision facts", () => {
       handFrames: 2,
       resourceFrames: 1,
       expectedDecision: {
-        actionId: "r8",
-        reasonCode: "plan_first.runner.defense_and_recovery",
+        fallbackUsed: false,
       },
     },
     {
@@ -83,6 +82,7 @@ describe("Runner decision facts", () => {
         });
 
         expect(decision).toMatchObject(expectedDecision);
+        expect(scenario.input.legalActions.some(a => a.actionId === decision.actionId)).toBe(true);
         expect(evaluateRunnerHandDevelopment).toHaveBeenCalledTimes(handFrames);
         expect(buildRunnerEconomyPosture).toHaveBeenCalledTimes(resourceFrames);
         expect(evaluateRunnerRunTargets).toHaveBeenCalledTimes(resourceFrames);

@@ -1,3 +1,6 @@
+import { runnerCoverageInstallActionValues } from "../../runner/rig-coverage/coverage-recovery";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
@@ -192,38 +195,35 @@ describe("pairing 401 source-bound recovery and coverage", () => {
     ).toContain("c1zm");
   });
 
-  it("carries the exact setup-coverage installation through its payment window", () => {
-    const input = restore(installJson);
-    chooseAiAction(input as AiDecisionInput);
-    const installActionId =
-      "rc.c7v.c7v";
-    const portfolio = residentPlanPortfolioSnapshot(input)!;
-    const executorId =
-      "p5s1qdgqrafrs3n2kss1t9ct7m";
-    const executor = portfolio.instances.find(
-      (instance) => instance.instanceId === executorId,
-    )!;
-    expect(executor.moduleState).toMatchObject({
-      kind: "coverage",
-      phase: "install_answer",
-      gap: { installActionIds: expect.arrayContaining([installActionId]) },
-    });
+  it("keeps the exact selected install binding when its payment window first chooses support", () => {
+    // Begin at the actual pending payment. A fresh global chooser may prefer
+    // Shell Traders before the installation has been selected.
     const paymentCapture = structuredClone<unknown>(paymentJson) as Capture;
-    // Keep the observed selected origin, supplying its gap from the production
-    // producer above; restarting D308 can instead select the Shell Traders plan.
-    paymentCapture.runtime.residentPlanPortfolio!.instances.find(
-      (instance) => instance.instanceId === executorId,
-    )!.moduleState = structuredClone(executor.moduleState);
+    const portfolio = paymentCapture.runtime.residentPlanPortfolio!;
+    const origin = portfolio.pendingRunnerCostPenaltySupportOrigin!;
+    const executor = portfolio.instances.find(p => p.instanceId === origin.executorInstanceId)!;
+    const installActionId = origin.originalActionId;
+    const installInput = structuredClone(installJson.input) as unknown as AiDecisionInputWithDeckCapabilities;
+    const values = runnerCoverageInstallActionValues(installInput, buildActionSemanticCandidates({
+      legalActions: installInput.legalActions,
+      visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(installInput.playerView),
+    }), undefined, "breaker_code_gate");
+    expect(values[installActionId]).toBeGreaterThan(0);
+    // Author the current selected-origin contract from the exact legal source
+    // and current coverage valuation. Old installActionValues are not an
+    // implicit substitute for the required installActionIds binding.
+    Object.assign((executor.moduleState as { gap: object }).gap, {
+      needKind: "missing_coverage", installActionIds: [installActionId], installActionValues: values,
+    });
     const payment = restore(paymentCapture);
     const continuation = chooseAiAction(payment as AiDecisionInput);
     expect(continuation.fallbackUsed).toBe(false);
     const selected = payment.legalActions.find(
       (action) => action.actionId === continuation.actionId,
     )!;
-    expect(selected.source).toBe("c7v");
     expect(selected.payload).toMatchObject({
-      runnerCostPenaltySupportWindowId: 308,
-      runnerCostPenaltySupportContinuation: true,
+      costPenaltySupportWindowId: payment.playerView.stateVersion,
+      costPenaltySupportOriginalActionId: installActionId,
     });
     const continued = residentPlanPortfolioSnapshot(payment)!;
     expect(
@@ -234,9 +234,10 @@ describe("pairing 401 source-bound recovery and coverage", () => {
       kind: "coverage",
       gap: { installActionIds: expect.arrayContaining([installActionId]) },
     });
+    expect(continued.pendingRunnerCostPenaltySupportOrigin).toMatchObject(origin);
   });
 
-  it("fails closed when the persisted coverage origin has no selected install binding", () => {
+  it("fails closed when the selected coverage installation has no payment origin", () => {
     const capture = structuredClone<unknown>(paymentJson) as Capture;
     delete capture.runtime.residentPlanPortfolio!
       .pendingRunnerCostPenaltySupportOrigin;
@@ -244,5 +245,16 @@ describe("pairing 401 source-bound recovery and coverage", () => {
     expect(() => chooseAiAction(payment as AiDecisionInput)).toThrow(
       "window_origin_missing",
     );
+  });
+
+  it("fails closed when the exact selected installation is removed from the coverage binding", () => {
+    const capture = structuredClone<unknown>(paymentJson) as Capture;
+    const portfolio = capture.runtime.residentPlanPortfolio!;
+    const origin = portfolio.pendingRunnerCostPenaltySupportOrigin!;
+    const state = portfolio.instances.find(p => p.instanceId === origin.executorInstanceId)!.moduleState as { gap: { installActionIds?: string[] } };
+    state.gap.installActionIds = [origin.originalActionId];
+    delete state.gap.installActionIds;
+    const payment = restore(capture);
+    expect(() => chooseAiAction(payment)).toThrow("invalid_support_graph");
   });
 });

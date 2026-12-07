@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 import advanceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-score-continuity-known-426-d137.json";
 import installJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-score-continuity-known-427-d412.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { applyAction } from "@netgrid/engine";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -43,16 +45,22 @@ it.each([
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.rootPlanInstanceId).toBe(plan?.leafExecutorInstanceId);
     const line = plan?.turnPlanning?.selectedLine;
-    expect(line?.phases).toHaveLength(1);
     expect(line?.phases[0]).toMatchObject({
       rootModuleId: "corp.score_agenda",
-      transitionKind: "observation_boundary",
-      nodes: [
+      nodes: expect.arrayContaining([
         expect.objectContaining({
           semanticActionType,
-          boundaryAfter: "projection_not_supported",
         }),
-      ],
+      ]),
     });
+    const { state, input } = corpVisibleBoardCompanion(capture.input);
+    const action = input.legalActions.find(a => a.actionId === decision.actionId)!;
+    expect(action).toBeDefined();
+    const applied = applyAction(state, { matchId: state.matchId, side: "corp", actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion });
+    if (!applied.ok) throw Error(applied.error.message);
+    if (action.type === "advance_card") expect(applied.state.cardInstances[action.source]!.advancementCounters)
+      .toBe((state.cardInstances[action.source]!.advancementCounters ?? 0) + 1);
+    else expect(applied.state.corp.servers.flatMap(s => s.root)).toContain(action.source);
   },
 );

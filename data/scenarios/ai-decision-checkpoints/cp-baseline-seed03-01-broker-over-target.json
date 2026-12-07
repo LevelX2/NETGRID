@@ -123,7 +123,7 @@
   },
   "engine": {
     "stateVersion": 270,
-    "stateHash": "fnv1a:c043cf82",
+    "stateHash": "fnv1a:d1ba2e90",
     "testOnlyGameState": {
       "matchId": "ai-sim_ai-behavior-baseline-v1-03_local_realistic_runner_blink_pressure_rig_snapshot_v1_local_realistic_corp_cheap_bag_tricks_snapshot_v1",
       "baseline": {
@@ -19651,13 +19651,41 @@
         "counterPreventionUsedSourceIdsThisTurn": [],
         "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
-        "pdcaUsedSourceIdsThisTurn": []
+        "pdcaUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": false,
+        "installedIceLastTurn": false
       },
       "turnSerial": 39,
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 39,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2l9",
+          "c2ol",
+          "c2p9",
+          "c2rx",
+          "c2s5",
+          "c2s6",
+          "c2sl",
+          "c2sm",
+          "c2th",
+          "c2ul",
+          "c2v9",
+          "c2x9",
+          "c2xx",
+          "c2yd",
+          "c2zh",
+          "c3kt"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -26599,5 +26627,20 @@
       }
     ]
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:eae4efbd"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:eae4efbd",
+      "fnv1a:c043cf82"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model."
+    }
+  }
 }
