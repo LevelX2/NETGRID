@@ -1406,7 +1406,9 @@ Eingangs-Baseline. Häufige Ursachen sind
 unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sowie
 `corpTurnFlags.installedIceThisTurn` und `installedIceLastTurn`. Daneben bestehen
 abweichende Registry-/Resolver-Erwartungen und weitere ältere Verhaltensfälle.
-Die betroffenen Zustände und Erwartungen benötigen eine eigene Ursachenpflege.
+Diese Zahlen beschreiben historische Diagnoseeingänge. Die bekannten
+Restbereiche sind anschließend gezielt ursachenbezogen bearbeitet worden;
+sie liefern keinen aktuellen Fehlerzähler der vollständigen Suite.
 Neue Quote-Verträge werden in betroffenen gespeicherten Testmodellen mit
 Engine-abgeleiteten Fakten nachgeführt; fehlende Quotes erhalten keinen
 produktiven Ersatzpfad. Aktuelle Zustandsmodelle deklarieren ihre Turnrecords
@@ -1633,6 +1635,25 @@ Konkrete Einstiege sind
 Die fokussierten Regressionen des
 [Markerplatzierungsvertrags](../architecture/card-rules/advancement-counter-placement.md)
 sowie die betroffenen Typ-, Struktur-, Hint- und Lokalisierungsgates bestehen.
+
+Die restliche bekannte KI-Testbereinigung verwendet vollständig aktuelle
+Engine-Eingaben und ausdrücklich deklarierte Kontrollstellungen. Historische
+Sollhashes, feste globale Aktionsköpfe und zufällige Folgespiele ersetzen keine
+Prüfung der tatsächlichen Kosten, Coverage, Schutzchancen, Zahlungsquellen und
+Ownerbindungen. Auch Bonus-/ausgegebene Agendapunkte, globale Viruspools und
+Zugendpflichten bleiben in den Modellen erhalten. Negative Bindungsfälle
+beginnen beim gültigen aktuellen Gegenfall und entfernen genau den geprüften
+Nachweis.
+
+Produktiv korrigiert sind die Kontinuität eines noch offenen Score-Funding-
+Needs bei gleichwertigen Alias-Köpfen, die Weitergabe bedingter Breakerstärke
+aus vollständigen Post-Rez-Quoten, der Klickschutz des letzten zertifizierten
+Scorefensters sowie die technische Bewertung bekannter Umlenkungsroutinen
+bei kostenloser Rez-Zielwahl. Die nativen Nachweise umfassen Zahlungen,
+Fortsetzungen, Zugwechsel, Pflichtziehung, tatsächlichen Sieg und Replay.
+Der lokale Bericht `docs/Berichte/2026-12-07_KI-Test-Ursachenpflege-Restfaelle.html`
+ordnet alte Fälle ihren aktuellen Nachweisen zu. Es wurde kein neuer
+vollständiger KI-Testlauf zur Ermittlung einer Fehlerzahl gestartet.
 
 ## Dokumentationsregel
 
