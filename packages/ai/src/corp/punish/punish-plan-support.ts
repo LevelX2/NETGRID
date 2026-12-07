@@ -81,6 +81,11 @@ export function punishMaterialization(
 }
 
 function punishCapability(signal: CorpPunishCampaignSignal) {
+  if (signal.optionalTraceChoice)
+    return {
+      capabilityId: "resolve_optional_trace",
+      semanticActionTypes: ["choice.resolve"],
+    };
   if (signal.routeContract?.currentHeadActionId) {
     return {
       capabilityId: `execute_punish_route:${signal.routeContract.routeId}:${signal.routeContract.currentHeadStepId ?? "head"}`,

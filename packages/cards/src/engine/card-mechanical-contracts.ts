@@ -115,6 +115,14 @@ export type CardMechanicalDefinition = {
     effect: { kind: "draw_cards"; amount: number };
     visibility: "public";
   };
+  /** Optional per-copy draw after the first actual Runner damage event of either turn. */
+  firstDamageReward?: {
+    availability: "runner_installed";
+    trigger: "first_runner_damage_suffered_each_turn";
+    optional: true;
+    effect: { kind: "draw_cards"; amount: number };
+    visibility: "public";
+  };
   /** Per-copy paid placement after the first own basic Advance inside a fort. */
   normalAdvanceReward?: {
     availability: "corp_installed";
@@ -233,6 +241,7 @@ export type CardMechanicalDefinition = {
   unique?: {
     kind: "unique_by_title";
     controller: "runner" | "corp";
+    onlyInFormats?: readonly import("@netgrid/shared").RulesFormatId[];
   };
 };
 
@@ -303,6 +312,7 @@ type AddressableMechanicalFamilyKey =
   | "rezTargetBinding"
   | "maintenanceEntryCreditReward"
   | "normalMaintenanceReward"
+  | "firstDamageReward"
   | "normalAdvanceReward"
   | "printedSubroutines"
   | "relativeIce"
@@ -352,6 +362,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "maintenance"
     | "maintenanceEntryCreditReward"
     | "normalMaintenanceReward"
+    | "firstDamageReward"
     | "normalAdvanceReward"
     | "modifiers"
     | "selfStealCosts"

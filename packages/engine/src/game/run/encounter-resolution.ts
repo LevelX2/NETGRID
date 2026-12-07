@@ -543,7 +543,11 @@ export function resolvePostEncounterNetDamage(
       options.setDamagePayload(
         aggregateDamageSummaries(options.damageSummaries),
       );
-      return { handled: true, stateChanged: true };
+      return {
+        handled: true,
+        suspended: !!host.state.pendingChoice,
+        stateChanged: true,
+      };
     }
   }
   return { handled: Boolean(run.fatalDamageActiveForEncounter) };

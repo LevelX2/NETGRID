@@ -1,4 +1,9 @@
 "use client";
+import {
+  RULES_FORMAT_IDS,
+  RULES_FORMAT_PRESENTATION,
+  type RulesFormatId,
+} from "@netgrid/shared";
 
 import { Activity, Bot, Flag, Link2 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
@@ -16,6 +21,8 @@ import {
 import { CardSetPicker } from "../cards/CardSetPicker";
 
 export function MatchStartChoiceSections({
+  rulesFormatId,
+  onRulesFormat,
   playMode,
   matchFormat,
   seriesGamesPlanned,
@@ -25,6 +32,8 @@ export function MatchStartChoiceSections({
   onSeriesGamesPlanned,
   onMatchCardPool,
 }: {
+  rulesFormatId: RulesFormatId;
+  onRulesFormat(format: RulesFormatId): void;
   playMode: PlayMode;
   matchFormat: MatchFormatSelection;
   seriesGamesPlanned: MatchStartSeriesGames;
@@ -120,7 +129,28 @@ export function MatchStartChoiceSections({
         ) : null}
       </section>
       <section className="matchStartSection" aria-label={t("cardPool")}>
-        <p className="eyebrow">{t("cardPool")}</p>
+        <div className="matchRulesFormatRow">
+          <p className="eyebrow">{t("cardPool")}</p>
+          <label>
+            {t("rulesFormat")}
+            <select
+              value={rulesFormatId}
+              onChange={(event) =>
+                onRulesFormat(event.target.value as RulesFormatId)
+              }
+              data-testid="rules-format-select"
+            >
+              {RULES_FORMAT_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {RULES_FORMAT_PRESENTATION[id].symbol ===
+                  RULES_FORMAT_PRESENTATION[id].name
+                    ? RULES_FORMAT_PRESENTATION[id].name
+                    : `${RULES_FORMAT_PRESENTATION[id].symbol} ${RULES_FORMAT_PRESENTATION[id].name}`}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <CardSetPicker
           variant="compact"
           selection={Object.fromEntries(

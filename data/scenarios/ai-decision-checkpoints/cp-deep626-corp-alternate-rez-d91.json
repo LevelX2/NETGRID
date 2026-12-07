@@ -3399,7 +3399,9 @@
             "cardId": "c3ge"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5636,7 +5638,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 90,
-      "sideSafePlanningFingerprint": "fnv1a:395fedc0"
+      "sideSafePlanningFingerprint": "fnv1a:325b52c1"
     },
     "observedTurnPlanAction": {
       "matchId": "match_61f5282fe4fcbcc1",

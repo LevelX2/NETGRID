@@ -409,6 +409,7 @@ export type ApiLobbyChatMessage = {
 };
 
 export type ApiMatchStartLobbyPayload = {
+  rulesFormatId: import("./rules-format").RulesFormatId;
   hostReady: boolean;
   joinerReady: boolean;
   countdownSeconds: 3 | 5 | 10;

@@ -4506,7 +4506,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 118
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7105,7 +7107,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 118,
-      "sideSafePlanningFingerprint": "fnv1a:11de3e6e"
+      "sideSafePlanningFingerprint": "fnv1a:0ece414b"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_corp_hidden_node_control_2026_05_25_1.0.0",

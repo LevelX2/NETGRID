@@ -280,10 +280,7 @@
       "closeOptions": "Close options",
       "close": "Close"
     },
-    "confirmationDialog": {
-      "eyebrow": "Confirmation",
-      "cancel": "Cancel"
-    },
+    "confirmationDialog": { "eyebrow": "Confirmation", "cancel": "Cancel" },
     "topbar": {
       "answerUndo": "Respond to undo request",
       "requestUndo": "Request undo",
@@ -449,7 +446,11 @@
         "draw": "Draw",
         "abandoned": "Abandoned"
       },
-      "opponentKind": { "account": "Account", "guest": "Guest", "ai": "AI" },
+      "opponentKind": {
+        "account": "Account",
+        "guest": "Guest",
+        "ai": "AI"
+      },
       "matchMode": {
         "human_vs_human": "Human vs human",
         "human_runner_vs_corp_ai": "Runner vs Corp AI",
@@ -477,7 +478,10 @@
         "active": "Active",
         "finished": "Completed"
       },
-      "view": { "detailed": "Detailed", "compact": "Compact" },
+      "view": {
+        "detailed": "Detailed",
+        "compact": "Compact"
+      },
       "loading": "Loading public games …",
       "empty": {
         "all": "No public games found.",
@@ -487,8 +491,15 @@
       },
       "lastUpdated": "Last updated: {date}",
       "updated": "Updated {date}",
-      "status": { "open": "Open", "active": "Active", "finished": "Completed" },
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "status": {
+        "open": "Open",
+        "active": "Active",
+        "finished": "Completed"
+      },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "winner": "Winner",
       "versus": "versus",
       "participantsPreparing": "Preparing participants",
@@ -604,7 +615,11 @@
       "seriesCorpLine": "{name} as Corp {agenda} AP / {match} MP",
       "matchId": "Match ID",
       "missingMatchId": "missing – result data incomplete",
-      "identity": { "account": "Account", "ai": "AI", "guest": "Guest" },
+      "identity": {
+        "account": "Account",
+        "ai": "AI",
+        "guest": "Guest"
+      },
       "identityAria": "Identity: {label}",
       "identityTitle": {
         "account": "Signed-in account",
@@ -641,7 +656,10 @@
       "restoreSession": "Restore session",
       "activeLocalSession": "Active local session",
       "match": "Match {id}",
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "notConnected": "not connected",
       "reconnectActiveHelp": "Reconnect active local session",
       "noReconnectToken": "No reconnect token is available for this session.",
@@ -716,7 +734,8 @@
       "repeatHelp": "Sides and selected decks stay the same in every game.",
       "seriesAriaLabel": "Games in the match series",
       "gameCount": "{count, plural, one {# game} other {# games}}",
-      "cardPool": "Card pool"
+      "cardPool": "Card pool",
+      "rulesFormat": "Rules format"
     },
     "catalogStatus": {
       "staleTitle": "The standard deck catalog could not be updated",
@@ -797,7 +816,10 @@
           "human_vs_ai": "Human vs AI",
           "ai_vs_ai": "AI vs AI"
         },
-        "side": { "runner": "Runner", "corp": "Corp" },
+        "side": {
+          "runner": "Runner",
+          "corp": "Corp"
+        },
         "sideRandom": "Side will be randomized",
         "startsAs": "You start as {side}",
         "yourSideRandom": "Your side will be randomized",
@@ -821,7 +843,8 @@
           "same_as_participant_a": "Simulation decks: same as first selection"
         },
         "cardPoolLabel": "Card pool: {sets}"
-      }
+      },
+      "deckSelectionInvalid": "The selected decks do not yet meet the rules format or playability requirements."
     },
     "advanced": {
       "title": "Advanced options",
@@ -877,7 +900,10 @@
       "waitingForOpponent": "Waiting for opponent",
       "terminalStatus": "Terminal match status",
       "readyLobby": "Ready-check lobby",
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "sideRandomized": "Side will be randomized at start",
       "startsAs": "You start as {side}",
       "matchCreated": "Match created",
@@ -964,19 +990,27 @@
         "online": "Participant connected",
         "unstable": "Connection unstable",
         "offline": "Waiting for connection"
-      }
+      },
+      "rulesFormat": "Rules format",
+      "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details."
     }
   },
   "Decks": {
     "selection": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "sideArea": "{side} area",
       "randomStandard": "Random standard deck",
       "standard": "{name}",
       "personal": "{name}",
-      "groups": { "standard": "Standard decks", "personal": "My decks" },
+      "groups": {
+        "standard": "Standard decks",
+        "personal": "My decks"
+      },
       "chooseDeck": "Choose a deck",
-      "noPersonalDecks": "No personal decks available for this selection.",
+      "noPersonalDecks": "No matching decks",
       "openOnTable": "View on deck table",
       "editOnTable": "Edit on deck table",
       "guide": {
@@ -984,7 +1018,10 @@
         "stale": "Guide must be updated",
         "invalid": "Guide must be updated",
         "missing": "Guide not available yet"
-      }
+      },
+      "showNonMatching": "Show non-matching decks",
+      "checkingFormats": "Format validation is pending or unavailable",
+      "notAiSupported": "This deck is not fully supported by the AI."
     },
     "agendaStatus": {
       "loading": "loading",
@@ -992,7 +1029,8 @@
       "missing": "{count} missing",
       "title": "Agenda minimum calculated for {count} cards.",
       "minimum": "Agenda points / min. {minimum}",
-      "points": "{points} / {minimum} agenda points"
+      "points": "{points} / {minimum} agenda points",
+      "unknownRule": "Unknown format rule"
     },
     "validation": {
       "valid": "Valid",
@@ -1085,9 +1123,9 @@
         "agenda": "Agenda points"
       },
       "copy": "Copy",
-      "upToThree": "Fill to 3",
       "remove": "Remove",
-      "dropCard": "Drop card here"
+      "dropCard": "Drop card here",
+      "upToLimit": "Fill to {maximum}"
     },
     "editor": {
       "standardLoading": "Loading standard decks",
@@ -1131,7 +1169,10 @@
       "all": "All",
       "showDeck": "Show deck",
       "noLocalDeck": "No local deck",
-      "sideValue": { "runner": "Runner", "corp": "Corp" },
+      "sideValue": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "selectPreviewCard": "Select a card to preview.",
       "cardLibrary": "Card library",
       "librarySummary": "{visible} of {total} visible valid {side} cards",
@@ -1221,7 +1262,29 @@
       "runner_agenda_points": "The Runner deck contains agenda points.",
       "snapshot_not_immutable": "The deck snapshot is not immutable.",
       "snapshot_hash_mismatch": "The deck snapshot checksum does not match.",
-      "forbidden_payload": "The deck data contains prohibited fields."
+      "forbidden_payload": "The deck data contains prohibited fields.",
+      "card_banned": "Card {cardId} is banned in this format.",
+      "identity_in_deck": "Technical side anchor {cardId} is not a deck card.",
+      "card_outside_pool": "Card {cardId} is outside the selected card pool.",
+      "card_not_ai_supported": "Card {cardId} is not supported by the AI yet.",
+      "snapshot_metadata_mismatch": "The public deck metadata does not match the bound deck snapshot."
+    },
+    "formats": {
+      "formats": "Rules formats",
+      "preferred": "Preferred format – select to change",
+      "pending": "Checking",
+      "valid": "Valid",
+      "invalid": "Invalid",
+      "unverifiable": "Cannot verify",
+      "unavailable": "Format legal, but not technically playable",
+      "details": "Results and reasons",
+      "error": "Format validation failed.",
+      "rules": {
+        "unlimited": "At least 45 cards and unlimited copies. Corp: at least 18 agenda points at 45 cards, 20 at 46–50; no additional agenda-point ceiling.",
+        "revised_constructed": "Unlimited copies. Tycho Extension and Enterprise, Inc., Shields are banned; Scaldan and Viral Pipeline gain Unique. Its own agenda minimum follows the original rulebook.",
+        "one_fifteenth": "At most one copy per full 15 deck cards: three at 45–59, four at 60–74. No additional Revised bans; its own classical agenda minimum."
+      },
+      "generalErrata": "In all three formats, the Corp-paid trashing of Code Viral Cache and Precision Bribery cannot be prevented."
     }
   },
   "Catalog": {
@@ -1236,13 +1299,14 @@
     "activeSpecialFilters": "{count, plural, one {# special filter active} other {# special filters active}}",
     "noSpecialFilters": "No special filters active",
     "resetSpecialFilters": "Reset special filters",
-    "setPicker": {
-      "withoutSet": "Without {set}"
-    },
+    "setPicker": { "withoutSet": "Without {set}" },
     "side": "Side",
     "all": "All",
     "none": "None",
-    "sideValue": { "runner": "Runner", "corp": "Corp" },
+    "sideValue": {
+      "runner": "Runner",
+      "corp": "Corp"
+    },
     "status": {
       "imported": "Imported",
       "validated": "Validated",
@@ -1314,15 +1378,18 @@
       "cost": "Cost: {cost}",
       "newRemote": "New remote"
     },
-    "choices": {
-      "discardTitle": "Discard",
-      "discard": "Discard"
-    },
+    "choices": { "discardTitle": "Discard", "discard": "Discard" },
     "panel": {
       "setup": "Setup",
       "choicePaused": "The card choice will reopen once the connection is restored.",
-      "side": { "runner": "Runner", "corp": "Corp" },
-      "sideAi": { "runner": "Runner AI", "corp": "Corp AI" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
+      "sideAi": {
+        "runner": "Runner AI",
+        "corp": "Corp AI"
+      },
       "sideDecision": "{side} decision",
       "newRemote": "New remote",
       "runnerMulligan": "Runner is deciding on the opening hand.",
@@ -1361,7 +1428,10 @@
       "baseRule": "Game rule",
       "resetOrder": "Reset order",
       "order": {
-        "deck": { "rd": "R&D", "stack": "Stack" },
+        "deck": {
+          "rd": "R&D",
+          "stack": "Stack"
+        },
         "position": "Selection position {position}",
         "takeToGrip": "Selection position 1: take into the grip",
         "targetSlot": "Target slot {position}: {target}",
@@ -1572,7 +1642,11 @@
       "move": "Move notification",
       "hiddenCard": "Facedown card",
       "queued": "{count, plural, one {# more notification} other {# more notifications}}",
-      "actor": { "runner": "Runner", "corp": "Corp", "game": "Game" },
+      "actor": {
+        "runner": "Runner",
+        "corp": "Corp",
+        "game": "Game"
+      },
       "singleAction": "{number}. {actor} action",
       "actionRange": "{actor} actions {start}–{end}"
     }
@@ -1605,7 +1679,11 @@
         "corp": "Corp victory",
         "draw": "Draw"
       },
-      "motifCaption": { "runner": "Runner", "corp": "Corp", "draw": "Draw" },
+      "motifCaption": {
+        "runner": "Runner",
+        "corp": "Corp",
+        "draw": "Draw"
+      },
       "format": {
         "single_game": "Single game",
         "rules_match": "Standard game",
@@ -1653,7 +1731,10 @@
   },
   "Board": {
     "clock": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "expired": "{side} expired",
       "deciding": "{side} is deciding",
       "paused": "Player clock paused",
@@ -1675,7 +1756,10 @@
       "removed": "Removed from the game"
     },
     "status": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "tagHelp": "Tags identify the Runner. Many tags enable stronger follow-up actions by the Corp against the Runner or their resources.",
       "coreDamageHelp": "Core damage is permanent damage to the Runner. It reduces the maximum hand size and is caused by effects that explicitly deal core damage.",
       "deciding": "Deciding",
@@ -1689,7 +1773,10 @@
       "collapse": "Collapse {label}"
     },
     "resources": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "ai": "{side} AI",
       "opponent": "Opponent",
       "you": "You",
@@ -1706,7 +1793,10 @@
       "agendaHelp": "Agenda points decide the game: the Corp scores agendas and the Runner steals agendas."
     },
     "counters": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "sideCounters": "{side} counters",
       "serverCounters": "{server} counters",
       "serverStatus": "{server} status"
@@ -1755,7 +1845,10 @@
       "showBacks": "Show facedown cards as card backs"
     },
     "run": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "viewedIce": "Viewed ICE",
       "visibleIce": "Visible ICE",
       "hiddenIce": "Facedown ICE",
@@ -1808,8 +1901,15 @@
       "emptyHq": "No cards in HQ."
     },
     "page": {
-      "side": { "runner": "Runner", "corp": "Corp" },
-      "winnerSide": { "runner": "Runner", "corp": "Corp", "draw": "Draw" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
+      "winnerSide": {
+        "runner": "Runner",
+        "corp": "Corp",
+        "draw": "Draw"
+      },
       "gameEnded": "Game ended",
       "noMatch": "No match",
       "connected": "Connected",
@@ -2068,7 +2168,10 @@
     "backToGames": "Back to games",
     "controls": "Replay controls",
     "perspective": "Perspective",
-    "side": { "runner": "Runner", "corp": "Corp" },
+    "side": {
+      "runner": "Runner",
+      "corp": "Corp"
+    },
     "toStart": "Go to start",
     "previous": "Previous",
     "pause": "Pause",
@@ -2080,7 +2183,11 @@
     "speed": "Speed",
     "loading": "Loading replay …",
     "board": {
-      "side": { "runner": "Runner", "corp": "Corp", "draw": "Draw" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp",
+        "draw": "Draw"
+      },
       "runnerArea": "Runner area",
       "wins": "wins.",
       "stateTitle": "Replay state",
@@ -2112,7 +2219,10 @@
       "expandGroup": "Expand {group}",
       "collapseGroup": "Collapse {group}"
     },
-    "side": { "runner": "Runner", "corp": "Corp" },
+    "side": {
+      "runner": "Runner",
+      "corp": "Corp"
+    },
     "actor": {
       "you": "You",
       "corp": "The Corp",
@@ -2147,12 +2257,15 @@
       "newRemote": "a new remote",
       "remote": "Remote"
     },
-    "card": { "unknown": "a card" },
+    "card": {
+      "unknown": "a card"
+    },
     "actionUse": {
       "single": "Action {start} this turn",
       "range": "Actions {start} through {end} this turn"
     },
     "trace": {
+      "linkSourcePaid": "{source}: paid {amount} credits to increase link; {remaining} credits remain.",
       "blindBidYou": "{subject}: submitted a hidden trace bid.",
       "blindBidOther": "{subject}: submitted a hidden trace bid.",
       "bidYou": "{subject}: bid {amount, plural, one {# credit} other {# credits}} in the trace.",
@@ -2199,9 +2312,7 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": {
-      "cardPosition": "Card {number} of {total}"
-    },
+    "access": { "cardPosition": "Card {number} of {total}" },
     "socialEngineering": {
       "result": "Social Engineering: Runner hid {hidden} credits, Corp guessed {guess} credits – {outcome}.",
       "correct": "correct guess",
@@ -2424,9 +2535,21 @@
       "normalAdvanceOpened": "{source}: the Corp chooses whether to pay {cost, plural, one {# credit} other {# credits}} for {amount, plural, one {# additional advancement counter} other {# additional advancement counters}} on {target}.",
       "normalAdvancePaid": "{source}: the Corp pays {cost, plural, one {# credit} other {# credits}} and places additional advancement counters: {placements}.",
       "normalAdvanceDeclined": "{source}: the Corp declines additional advancement counters on {target}.",
+      "tagCredit_opened": "{source}: the Runner may take {tags, plural, one {# tag} other {# tags}} to gain {credits, plural, one {# credit} other {# credits}} if received. Accesses are retained.",
+      "tagCredit_pending": "{source}: the Runner chose to take the tags; the credit gain has not resolved.",
+      "tagCredit_declined": "{source}: the Runner declines the tags and credits.",
+      "tagCredit_received": "{source}: the Runner received {tags, plural, one {# tag} other {# tags}} and gained {credits, plural, one {# credit} other {# credits}}.",
+      "tagCredit_avoided": "{source}: after tag avoidance, the Runner received {tags, plural, one {# tag} other {# tags}} and gained {credits, plural, one {# credit} other {# credits}}.",
+      "firstDamageDraw_opened": "{source}: after the first damage suffered this turn, the Runner chooses whether to draw {amount, plural, one {# card} other {# cards}}.",
+      "firstDamageDraw_declined": "{source}: the Runner declined the draw after suffering damage.",
+      "firstDamageDraw_pending": "{source}: the Runner has drawn {amount, plural, one {# card} other {# cards}} after damage so far; draw sequence still pending.",
+      "firstDamageDraw_completed": "{source}: the Runner drew {amount, plural, one {# card} other {# cards}} after suffering damage.",
       "normalMaintenanceDraw_opened": "Maintenance on {target} completed. {source}: the Runner chooses whether to draw {amount} cards.",
       "normalMaintenanceDraw_declined": "{source}: declined the draw after maintenance on {target}.",
       "normalMaintenanceDraw_pending": "{source}: drew {amount} cards so far after maintenance on {target}; draw sequence still pending.",
+      "onPlayTagsOffered": "{source}: the Runner may now remove up to {amount} {amount, plural, one {tag} other {tags}} for free.",
+      "onPlayTagsDeclined": "{subject}: removed no tags through {source}; {remaining} {remaining, plural, one {tag remains} other {tags remain}}.",
+      "onPlayTagsRemoved": "{subject}: removed {amount} {amount, plural, one {tag} other {tags}} through {source}; {remaining} {remaining, plural, one {tag remains} other {tags remain}}.",
       "drawInstall_drawing": "{source}: drew {amount} cards so far; the draw continues.",
       "drawInstall_offered": "{source}: drew {amount} cards. The Runner may now install a program or hardware from their hand.",
       "drawInstall_unavailable": "{source}: drew {amount} cards; no installation is available.",
@@ -2500,6 +2623,9 @@
       "archivesBottomStarted": "Choose a face-up non-agenda from Archives to put under R&D with {source}.",
       "archivesBottom": "{subject}: placed the face-up {target} from Archives at the bottom of R&D with {source}.",
       "traceFinalFailure": "{subject}: ended the trace unsuccessfully with {source} before bids.",
+      "traceStartLink": "{subject}: overloaded {source}; +{amount} link for the trace from {target} (+{total} total). Abilities inactive until maintenance.",
+      "traceStartPassed": "{subject}: no further reaction; continue the trace from {target} with bids.",
+      "traceStartedWithReaction": "{subject}: started a trace with strength {strength} through {source}; Runner chooses a reaction before either bid.",
       "aiBoon": "AI Boon rolls {roll}; base strength for this run: {strength}.",
       "dieResult": "Roll {roll}",
       "actionNumber": "Action {number}",
@@ -2541,6 +2667,13 @@
       "securityPurgeTargets": "The Corp now chooses destination servers for the ICE found.",
       "securityPurgeReview": "The Runner reviews the revealed cards; the effect continues after confirmation.",
       "securityPurgeResolved": "Installed and rezzed: {cards}. Trashed face up: {trash}.",
+      "accessTrashOpened": "Accessed {source}: the Corp chooses {count, plural, one {# installed Runner card} other {# installed Runner cards}} to trash.",
+      "accessTrashCounters": " ({count, plural, one {# advancement counter} other {# advancement counters}})",
+      "accessTrashNone": "{source}{counters} triggered on access: no installed Runner cards trashed.",
+      "accessTrashResolved": "{source}{counters} triggered on access: trashed {targets} ({cards}).",
+      "accessTrashTargets_program": "{count, plural, one {# program} other {# programs}}",
+      "accessTrashTargets_hardware": "{count, plural, one {# hardware card} other {# hardware cards}}",
+      "accessTrashTargets_daemon": "{count, plural, one {# daemon} other {# daemons}}",
       "ambushPaymentUnavailable": "{subject}: accessed {source}; the Corp cannot afford the required {amount} credits. No access effect.",
       "ambushPaymentOffered": "{subject}: accessed {source}; {corp} decides whether to pay {amount} credits for its access effect.",
       "ambushPaid": "{subject}: paid {amount} {amount, select, 1 {credit} other {credits}} for the access effect of {source}.",
@@ -2669,12 +2802,16 @@
       "installActions": "{subject}: gained {actions} installation actions with {source}; {credits} temporary installation credits, {remaining} {remaining, select, 1 {action} other {actions}} remain.",
       "agendaStealDelayed": "{subject}: has not yet stolen {card} in {server} because of Bizarre Encryption Scheme.",
       "agendaStealDelayedDescription": "The agenda remains in the fort; scoring is delayed until the start of the next Runner turn.",
+      "traceLinkPaymentOpened": "{subject}: choose the contribution from {source} to the link increase.",
+      "traceLinkPaymentAllocated": "{subject}: selected {amount} credits from {source} for the link payment; payment still pending.",
+      "tracePostBidLinkPaid": "{subject}: used {source} for +{amount} link; paid {paid} credits.",
       "baseLinkUsed": "{subject}: used {card} as base link {link}, paid {paid} {paid, select, 1 {credit} other {credits}}; Runner link {total}.",
       "baseLinkDeclined": "{subject}: did not use a base-link card; Runner link {total}.",
       "traceStarted": "{subject}: started a trace with strength {strength} through {source}.",
       "virusPurge": "{subject}: removed {count} virus counters; cost: 3 actions, 0 credits.",
       "virusPurgeDebt": "{subject}: removed {count} Runner virus counters; action debt: {debt} {debt, select, 1 {action} other {actions}}.",
       "forgoDebt": "{subject}: forfeited an action; {remaining} {remaining, select, 1 {action} other {actions}} of debt remain.",
+      "hostedRefilled": "{source}: replenished {amount} credits; now {total} credits on the card.",
       "hostedRemaining": "{amount, plural, one {# credit remains} other {# credits remain}} on the card.",
       "unknown": "unknown",
       "randomBreakSuccess": "{subject}: broke subroutine {number} on {ice} with {source} after rolling {roll}.",
@@ -2727,9 +2864,16 @@
       "declined": "declined",
       "installedCardSacrificePaid": "{source}: trashed {card} in {server} as a cost and paid {amount, plural, one {# credit} other {# credits}}.",
       "sourceTrashed": "{source} was trashed.",
+      "damagePreventionOpened": "{source}: The Runner chooses whether to prevent {amount} {damage} with {sources}.",
+      "damagePreventionOverloaded": "{source} overloaded: prevented {prevented} {damage} to the Runner; {final} remains.",
+      "damagePreventionPending": "Further prevention is pending; the remaining damage resolves afterwards.",
+      "damageReplacementOpened": "{source}: replacement choice open for {amount} {damage} to the Runner.",
+      "installedFlatlinePrevention": "{subject}: trashed {source}; prevented {prevented} {damage}, trashed {grip} cards from grip and removed {core} core damage. Maximum hand size: {handSize}; {actions} actions per turn. Meat damage is permanently prevented.",
+      "damagePreventionDeclinedPending": "The Runner declines prevention with {sources}; {amount} {damage} remains.",
       "preventionCreditsPaid": "{amount, plural, one {# credit paid.} other {# credits paid.}}",
       "preventionMaintenance": "{source} is inactive until maintained.",
       "damagePreventionDeclined": "{subject}: declined damage prevention; took {amount} {damage} from {source}.",
+      "damagePreventionDeclinedWithSources": "{subject}: declined prevention from {sources}; took {amount} {damage} from {source}.",
       "tagPreventionDeclined": "{subject}: declined tag avoidance; received {final} {final, select, 1 {tag} other {tags}} from {source}.",
       "subroutineDamageWindow": "{source}: subroutine {number} opens a damage window for {amount} {damage}.",
       "damagePrevention": "{subject}: prevented {prevented} damage with {source}; {final} damage remains.",
@@ -2890,7 +3034,10 @@
       "counter_spy": "Spy counters",
       "counter_bit": "Bit counters",
       "counter_doppelganger": "Doppelganger counters",
-      "counter_data_raven": "Data-Raven counters"
+      "counter_data_raven": "Data-Raven counters",
+      "optionalTraceOffered": "{subject}: {source} offers an optional Trace {strength} against the Runner.",
+      "optionalTraceDeclined": "{subject}: declined the trace from {source}.",
+      "uniqueCleanup": "{subject}: resolved Unique for {card}; kept one copy and trashed {count} others."
     }
   },
   "Errors": {
@@ -2946,7 +3093,8 @@
     "unauthorized": "The session is not valid.",
     "undoBlocked": "This action cannot be undone because of hidden information.",
     "undoNotAvailable": "Undo is not available for this action.",
-    "wrongSession": "This session may not perform this action."
+    "wrongSession": "This session may not perform this action.",
+    "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details."
   },
   "CardSets": {
     "title": "Sets",

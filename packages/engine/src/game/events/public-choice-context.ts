@@ -1,4 +1,9 @@
-import { isTraceId, type GameState, type LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isTraceId,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
 
@@ -166,9 +171,8 @@ export function applyPublicChoiceContext(
       isTraceId(legalAction.payload?.traceId) &&
       legalAction.payload?.traceStarted !== true &&
       (legalAction.payload?.traceStep === "corp_bid" ||
-        legalAction.payload?.traceStep === "runner_bid") &&
-      legalAction.payload?.corpTracePaymentChoiceOpened !== true &&
-      legalAction.payload?.traceLinkPaymentChoiceOpened !== true &&
+        legalAction.payload?.traceStep === "runner_bid" ||
+        legalAction.payload?.traceStep === "runner_bid_payment") &&
       !traceBidsRevealed;
     if (isTraceId(legalAction.payload?.traceId)) {
       context.traceRulesProfile = traceRulesProfile;
@@ -185,12 +189,15 @@ export function applyPublicChoiceContext(
       "traceBaseLinkSourceDefinitionId",
       "traceBaseLinkCostPaid",
       "baseLinkValue",
+      "traceLinkPaymentChoiceOpened",
+      "corpTracePaymentChoiceOpened",
       "traceLinkPaymentSourceDefinitionId",
       "traceLinkPaymentAmount",
       "traceLinkCreditsSpent",
       "bonusTraceLinkCreditsSpent",
       "runnerCreditsSpent",
       "traceLinkCreditSourceDefinitionIds",
+      "traceLinkCreditPayments",
       "corpCreditBid",
       "fortTraceBitPoolSpent",
       "fortTraceBitPoolRemaining",
@@ -224,6 +231,7 @@ export function applyPublicChoiceContext(
       "sourceDefinitionId",
       "originalAmount",
       "preventedAmount",
+      "damagePreventionSourceDefinitionIds",
       "preventedTags",
       "preventedTrashCount",
       "preventedPublicCardDefinitionIds",
@@ -338,6 +346,7 @@ export function applyPublicChoiceContext(
       "bonusTraceLinkCreditsSpent",
       "runnerCreditsSpent",
       "traceLinkCreditSourceDefinitionIds",
+      "traceLinkCreditPayments",
       "runnerStrength",
       "postBidTraceLinkChoiceOpened",
       "postBidTraceLinkSourceDefinitionId",
@@ -346,6 +355,13 @@ export function applyPublicChoiceContext(
       "postBidTraceLinkBonus",
       "traceEffectCanceled",
       "traceResolvedBeforePayments",
+      "traceStartReactionPassed",
+      "traceStartLinkSourceCardId",
+      "traceStartLinkSourceDefinitionId",
+      "traceReactionTargetDefinitionId",
+      "traceStartLinkAmount",
+      "traceStartLinkTotal",
+      "sourceEnteredMaintenance",
       "traceFinalFailureSourceCardId",
       "traceFinalFailureSourceDefinitionId",
       "traceBoostDecision",
@@ -410,6 +426,12 @@ export function applyPublicChoiceContext(
         context.trashedCardDefinitionIds =
           legalAction.payload.trashedCardDefinitionIds;
       }
+    }
+    if (legalAction.payload?.uniqueCleanupResolved === true) {
+      context.uniqueCleanupResolved = true;
+      context.uniqueCleanupCount = legalAction.payload.uniqueCleanupCount;
+      if (isCardDefinitionId(legalAction.payload.uniqueDefinitionId))
+        context.uniqueDefinitionId = legalAction.payload.uniqueDefinitionId;
     }
   }
 }

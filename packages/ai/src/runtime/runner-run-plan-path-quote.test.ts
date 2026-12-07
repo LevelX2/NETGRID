@@ -56,7 +56,11 @@ describe("runner run plan path quote", () => {
       legalActions: [],
     });
 
-    const quote = quoteRunnerRunPath(input, runPlan(), "after_current_encounter");
+    const quote = quoteRunnerRunPath(
+      input,
+      runPlan(),
+      "after_current_encounter",
+    );
     expect(quote.iceQuotes.map(({ iceRef }) => iceRef.instanceId)).toEqual([
       "later-ice",
     ]);
@@ -210,7 +214,9 @@ describe("runner run plan path quote", () => {
   it("uses visible public ICE trace caps and encounter-only trace credits", () => {
     const cappedTrace = quoteRunnerRunPath(
       runnerEncounterInput({
-        iceDefinitionId: syntheticCardDefinitionId("onr_proteus_024_homing-missile"),
+        iceDefinitionId: syntheticCardDefinitionId(
+          "onr_proteus_024_homing-missile",
+        ),
         iceTitle: "Homing Missile",
         iceStrength: 5,
         credits: 15,
@@ -293,7 +299,9 @@ describe("runner run plan path quote", () => {
     );
     const washedUp = quoteRunnerRunPath(
       runnerEncounterInput({
-        iceDefinitionId: syntheticCardDefinitionId("onr_proteus_039_washed-up-solo-construct"),
+        iceDefinitionId: syntheticCardDefinitionId(
+          "onr_proteus_039_washed-up-solo-construct",
+        ),
         iceTitle: "Washed-Up Solo Construct",
         iceStrength: 2,
         credits: 1,
@@ -515,7 +523,7 @@ describe("runner run plan path quote", () => {
         breakAction({
           actionId: "pile-driver-break-both",
           costs: [{ credits: 3 }],
-          subroutineIndexes: [0,1],
+          subroutineIndexes: [0, 1],
         }),
         breakAction({
           actionId: "pile-driver-break-etr",
@@ -918,6 +926,8 @@ function runnerEncounterInput(params: {
   return {
     side: "runner",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 86,
       traceRulesProfile: "modern_open",
       side: "runner",
@@ -988,7 +998,8 @@ function runnerEncounterInput(params: {
       expect(action.payload?.unbrokenSubroutineCount).toBe(ids.length);
       return {
         ...action,
-        payload: {...action.payload}, encounterSubroutineIds: ids,
+        payload: { ...action.payload },
+        encounterSubroutineIds: ids,
       };
     }),
     difficulty: "normal",
@@ -1009,6 +1020,8 @@ function runnerServerMovementInput(params: {
   return {
     side: "runner",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 167,
       side: "runner",
       activeSide: "runner",
@@ -1091,10 +1104,7 @@ function visibleIce(params: {
     title: params.iceTitle,
     definitionId: params.iceDefinitionId,
     type: "ice",
-    subtypes:
-      params.iceDefinitionId === 465
-        ? ["wall"]
-        : ["code_gate"],
+    subtypes: params.iceDefinitionId === 465 ? ["wall"] : ["code_gate"],
     rezzed: true,
     strength: params.iceStrength,
   };
@@ -1284,11 +1294,15 @@ function breakAction(params: {
     actionId: params.actionId ?? "break-codecracker",
     source: breakerId,
     costs: params.costs,
-    ...(params.subroutineIndexes ? { subroutineIndexes: params.subroutineIndexes } : {}),
+    ...(params.subroutineIndexes
+      ? { subroutineIndexes: params.subroutineIndexes }
+      : {}),
     payload: {
       breakerId,
       iceId: "ice-1",
-      ...(!params.subroutineIndexes ? { subroutineIndex: params.subroutineIndex ?? 0 } : {}),
+      ...(!params.subroutineIndexes
+        ? { subroutineIndex: params.subroutineIndex ?? 0 }
+        : {}),
     },
   });
 }
@@ -1327,7 +1341,9 @@ function action(
     source: params.source,
     timingPoint: "run.encounter",
     costs: params.costs,
-    ...(params.subroutineIndexes ? { subroutineIndexes: params.subroutineIndexes } : {}),
+    ...(params.subroutineIndexes
+      ? { subroutineIndexes: params.subroutineIndexes }
+      : {}),
     targetRequirements: [],
     visibility: "public",
     expiresAtStateVersion: 86,

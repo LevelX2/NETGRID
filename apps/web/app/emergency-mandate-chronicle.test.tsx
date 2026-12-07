@@ -81,12 +81,16 @@ it.each(["de", "en", "fr"] as const)(
           expect(html).toMatch(
             /gesamten Schaden|prevents all damage|prévient tous/,
           );
-          expect(html).toMatch(/2.*(?:Netzschaden|net damage|réseau)/i);
+          expect(html).toContain(
+            `2 ${messages[locale].Chronicle.damageType.net}`,
+          );
         }
         if (kind === "replaced")
           expect(html).toMatch(/wurde ersetzt|was replaced|ont été remplacés/);
         if (kind === "actual")
-          expect(html).toMatch(/2.*(?:Netzschaden|net damage|réseau)/i);
+          expect(html).toContain(
+            `2 ${messages[locale].Chronicle.damageType.net}`,
+          );
         expect(html).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|undefined|MISSING_MESSAGE/,
         );

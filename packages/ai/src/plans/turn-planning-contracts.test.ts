@@ -15,6 +15,8 @@ import {
   buildCanonicalLegalActionInvocation,
   buildPlanningRulesContext,
   buildPlanningStateIdentity,
+  buildSemanticActionSetFingerprint,
+  canonicalTurnPlanningSerialize,
   PLAN_COMMITMENT_PRECEDENCE,
   TURN_PLAN_EVALUATION_REGISTRY,
   TURN_PLAN_EVALUATION_REGISTRY_VERSION,
@@ -28,6 +30,46 @@ import {
 } from "./turn-planning-contracts";
 
 describe("turn planning contracts", () => {
+  it("keeps canonical action ordering and fingerprints with large quote payloads", () => {
+    const base = decisionInput().legalActions[0]!;
+    const actions = ["z", "ä", "A", "a", "2", "10"].map((source) => ({
+      ...base,
+      actionId: `offered-${source}`,
+      source,
+      payload: {
+        quote: JSON.stringify({ text: `Quoted \"${source}\"`.repeat(1000) }),
+      },
+    }));
+    const expected = actions
+      .map((action) => ({
+        side: action.side,
+        type: action.type,
+        source: action.source,
+        timingPoint: action.timingPoint,
+        costs: action.costs,
+        targetRequirements: action.targetRequirements,
+        choiceRequirements: [],
+        resolvedEffects: [],
+        visibility: action.visibility,
+        payload: action.payload,
+      }))
+      .sort((left, right) =>
+        canonicalTurnPlanningSerialize(left).localeCompare(
+          canonicalTurnPlanningSerialize(right),
+        ),
+      );
+    const fingerprint = turnPlanningFingerprint(
+      "semantic-action-set",
+      expected,
+    );
+    expect(buildSemanticActionSetFingerprint(actions)).toBe(fingerprint);
+    expect(buildSemanticActionSetFingerprint(actions.slice().reverse())).toBe(
+      fingerprint,
+    );
+    actions[0]!.payload.quote += "changed";
+    expect(buildSemanticActionSetFingerprint(actions)).not.toBe(fingerprint);
+  });
+
   it("binds the complete rules and planner policy independently of state", () => {
     const first = rulesContext();
     const second = rulesContext();
@@ -190,7 +232,10 @@ describe("turn planning contracts", () => {
       sourceCardInstanceId: "corp_ice_1",
       sourceAbilityBinding: {
         kind: "card_spec_capability_key",
-        sourceAbilityId: canonicalCapabilityId(14, capabilityKey("subroutine_paid_deflect_to_data_fort")),
+        sourceAbilityId: canonicalCapabilityId(
+          14,
+          capabilityKey("subroutine_paid_deflect_to_data_fort"),
+        ),
       },
       boundTargets: [
         {
@@ -649,6 +694,8 @@ function decisionInput(): AiDecisionInput {
   return {
     side: "corp",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 10,
       activeSide: "corp",

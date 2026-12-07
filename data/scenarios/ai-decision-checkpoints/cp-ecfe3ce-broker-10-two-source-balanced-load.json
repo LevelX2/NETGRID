@@ -116,7 +116,7 @@
   },
   "engine": {
     "stateVersion": 332,
-    "stateHash": "fnv1a:efa54269",
+    "stateHash": "fnv1a:405f9e62",
     "testOnlyGameState": {
       "matchId": "match_ecfe3ce373a56823",
       "baseline": {
@@ -3366,7 +3366,9 @@
       },
       "turnSerial": 47,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -14175,5 +14177,6 @@
         "runner_credit_bank_cashout_for_click_efficient_liquidity"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:efa54269"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

@@ -242,7 +242,10 @@ export function createCardLifecycleRuntimeHosts(
       },
       lifecycle: {
         executeOnInstall: (legalAction, definition, cardId) => {
-          if (cardImplementationForDefinitionId(definition.id)?.rezTargetBinding) delete state.cardInstances[cardId]!.selectedSubtype;
+          if (
+            cardImplementationForDefinitionId(definition.id)?.rezTargetBinding
+          )
+            delete state.cardInstances[cardId]!.selectedSubtype;
           executeCardImplementationLifecycleEffects(
             deps.cardImplementationRuntimeDeps,
             state,
@@ -595,13 +598,7 @@ export function createCardLifecycleRuntimeHosts(
       throw new Error(
         "Nur Programme koennen vor der Installation Programmtrash oeffnen.",
       );
-    if (
-      deps.isUniqueCard(definition) &&
-      deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-    )
-      throw new Error(
-        "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-      );
+
     if (
       deps.availableRunnerProgramInstallCredits(state) <
       runnerInstallCreditCost(state, sourceCardId)
@@ -706,10 +703,12 @@ export function createCardLifecycleRuntimeHosts(
     const preEncounterWithoutAction =
       continuation.preEncounterInstallOriginActionId !== undefined;
     const granted = state.pendingRunnerDrawInstall;
-    const grantInstall = granted?.stage === "installing" &&
+    const grantInstall =
+      granted?.stage === "installing" &&
       granted.installAction?.actionId === continuation.originActionId &&
       granted.installAction.payload?.cardId === sourceCardId;
-    const withoutAction = preEncounterWithoutAction || swapInstall || grantInstall;
+    const withoutAction =
+      preEncounterWithoutAction || swapInstall || grantInstall;
     if (
       preEncounterWithoutAction &&
       (!preEncounterInstall ||
@@ -730,13 +729,7 @@ export function createCardLifecycleRuntimeHosts(
       throw new Error(
         "Nur Programme koennen ueber diese Choice installiert werden.",
       );
-    if (
-      deps.isUniqueCard(definition) &&
-      deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-    )
-      throw new Error(
-        "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-      );
+
     if (
       deps.availableRunnerProgramInstallCredits(state) <
       runnerInstallCreditCost(state, sourceCardId)
@@ -816,7 +809,9 @@ export function createCardLifecycleRuntimeHosts(
       ...(continuation.selectedSubtype
         ? { selectedSubtype: continuation.selectedSubtype }
         : {}),
-      ...(grantInstall ? { gripInstallOriginActionId: granted.originActionId } : {}),
+      ...(grantInstall
+        ? { gripInstallOriginActionId: granted.originActionId }
+        : {}),
       ...(swapInstall && swap
         ? { runnerProgramSwapOriginActionId: swap.originActionId }
         : {}),

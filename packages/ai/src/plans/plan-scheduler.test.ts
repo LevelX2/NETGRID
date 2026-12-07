@@ -84,7 +84,8 @@ describe("shared plan scheduler", () => {
   it("rejects an assessment bound to another resident plan", () => {
     const action = candidate("corp-credit", "corp");
     const drifted = module("corp", "corp.economy", "P5", action);
-    drifted.assess = () => assessment("p3260cqcpd55zebb0q6jxqe90w", "corp", "P1");
+    drifted.assess = () =>
+      assessment("p3260cqcpd55zebb0q6jxqe90w", "corp", "P1");
     const registry = createSidePlanRegistry({
       side: "corp",
       priorityPolicy: CORP_PLAN_PRIORITY_POLICY,
@@ -119,7 +120,10 @@ describe("shared plan scheduler", () => {
     if (result.lane === "plan") {
       expect(result.route.head.actionId).toBe(`${side}-credit`);
       expect(result.portfolio.executorInstanceId).toBe(
-        planInstanceIdForProposal({ moduleId: `${side}.economy`, dedupeKey: "general" }),
+        planInstanceIdForProposal({
+          moduleId: `${side}.economy`,
+          dedupeKey: "general",
+        }),
       );
     }
   });
@@ -256,9 +260,13 @@ describe("shared plan scheduler", () => {
 
       expect(continued.lease).toEqual(selected.lease);
       expect(continued.head).toEqual(selected.head);
-      expect(continued.selectedPlanInstanceId).toBe(selected.selectedPlanInstanceId);
+      expect(continued.selectedPlanInstanceId).toBe(
+        selected.selectedPlanInstanceId,
+      );
       expect(continued.commitment).toEqual(selected.commitment);
-      expect(currentStepSearch).toHaveBeenCalledExactlyOnceWith(selected.head.candidateId);
+      expect(currentStepSearch).toHaveBeenCalledExactlyOnceWith(
+        selected.head.candidateId,
+      );
       expect(finish).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           lines: [expect.objectContaining({ steps: [expect.anything()] })],
@@ -279,7 +287,10 @@ describe("shared plan scheduler", () => {
       resolvePreparedTurnPlannerCutover({
         ...fixture,
         portfolio,
-        prepared: { ...prepared, heads: [...prepared.heads, possibleInterrupt] },
+        prepared: {
+          ...prepared,
+          heads: [...prepared.heads, possibleInterrupt],
+        },
       });
       expect(currentStepSearch).not.toHaveBeenCalled();
       expect(finish).toHaveBeenCalledExactlyOnceWith();
@@ -343,8 +354,8 @@ describe("shared plan scheduler", () => {
       if (!result.ok) throw new Error(result.error.message);
       return result.state;
     }
-    const deck = (
-      plannerNativeInput("corp_real_basic_economy_draw")
+    const deck = plannerNativeInput(
+      "corp_real_basic_economy_draw",
     )?.ownDeckSnapshot;
     if (!deck) throw new Error("Expected a real Corp deck snapshot.");
     const inputFor = (state: typeof initial) =>
@@ -1954,13 +1965,20 @@ describe("shared plan scheduler", () => {
   });
 });
 
-let plannerNativeInputs: Map<string, AiDecisionInputWithDeckCapabilities> | undefined;
+let plannerNativeInputs:
+  | Map<string, AiDecisionInputWithDeckCapabilities>
+  | undefined;
 
 /** These tests modify independent copies of native inputs, not the native
  * scenario states. Build the unchanged 53-scenario source once per file. */
-function plannerNativeInput(scenarioId: string): AiDecisionInputWithDeckCapabilities {
+function plannerNativeInput(
+  scenarioId: string,
+): AiDecisionInputWithDeckCapabilities {
   plannerNativeInputs ??= new Map(
-    buildRealEngineDecisionCorpusScenarios().map((entry) => [entry.scenarioId, entry.input]),
+    buildRealEngineDecisionCorpusScenarios().map((entry) => [
+      entry.scenarioId,
+      entry.input,
+    ]),
   );
   const input = plannerNativeInputs.get(scenarioId);
   if (!input) throw new Error(`Missing native planner fixture ${scenarioId}.`);
@@ -1979,9 +1997,7 @@ function turnPlannerFixture(
       : actionType === "gain_credit"
         ? "runner_real_low_credits"
         : "runner_real_empty_hand_draw";
-  const inputForCase =
-    sourceInput ??
-    plannerNativeInput(scenarioId);
+  const inputForCase = sourceInput ?? plannerNativeInput(scenarioId);
   const action = inputForCase?.legalActions.find(
     (entry) => entry.type === actionType,
   );
@@ -2198,6 +2214,8 @@ function context(
         costs: [],
       })),
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 10,
         timingPoint: `${side}_action.main`,
         own: { clicks: 0 },

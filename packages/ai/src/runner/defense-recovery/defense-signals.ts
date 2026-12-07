@@ -1,5 +1,7 @@
+import { onPlayTagRemovalBinding } from "./on-play-tag-removal";
 import { type AiDecisionInput } from "@netgrid/shared";
-import { runnerGripDamageReplacementBinding } from "./grip-damage-replacement";
+import { currentMaintenancePreventionSelection } from "../run-window/maintenance-prevention-choice";
+import { runnerDamageReplacementBinding } from "./grip-damage-replacement";
 import { runnerProgramTrashBackupBinding } from "./program-trash-backup";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -703,11 +705,39 @@ export function buildRunnerDefenseSignals(params: {
           evidenceCode: "runner_damage_locked_hand_reaction_reserve",
         }
       : undefined;
-  const gripDamageReplacementBinding =
-    runnerGripDamageReplacementBinding(input);
+  const damageReplacementBinding = runnerDamageReplacementBinding(input);
   const programTrashBackupBinding = runnerProgramTrashBackupBinding(input);
+  // The Defense owner evaluates the actual packet outside an own Run.
+  const prevention =
+    !input.playerView.run || input.playerView.activeSide !== "runner"
+      ? currentMaintenancePreventionSelection(input)
+      : undefined;
+  const tagRemovalBinding = onPlayTagRemovalBinding(input);
   const defense: RunnerDefenseSignals = {
+    ...(prevention
+      ? {
+          maintenancePreventionChoice: {
+            actionId: prevention.action.actionId,
+            choiceId: prevention.choice.choiceId,
+            stateVersion: input.playerView.stateVersion,
+            optionId: prevention.selected.option.id,
+            ...(prevention.selected.card
+              ? { sourceId: prevention.selected.card.instanceId }
+              : {}),
+            ...(prevention.selected.index !== undefined
+              ? { sourceIndex: prevention.selected.index }
+              : {}),
+            creditCost: prevention.selected.credits,
+            poolCreditCost: prevention.selected.poolCreditCost,
+            entersMaintenance: prevention.selected.entersMaintenance,
+            drawAmount: prevention.selected.drawAmount,
+          },
+        }
+      : {}),
     ...(programTrashBackupBinding ? { programTrashBackupBinding } : {}),
+    ...(tagRemovalBinding
+      ? { onPlayTagRemovalBinding: tagRemovalBinding }
+      : {}),
     activeTags: input.playerView.own.tags,
     visibleTagPunish: input.playerView.own.tags > 0,
     persistentHazardCounterRemovalAvailable,
@@ -780,7 +810,7 @@ export function buildRunnerDefenseSignals(params: {
     forgoExhaustedStandardCapacity,
     forgoTerminalDeckPressureCapacity,
     ...(discardChoiceBinding ? { discardChoiceBinding } : {}),
-    ...(gripDamageReplacementBinding ? { gripDamageReplacementBinding } : {}),
+    ...(damageReplacementBinding ? { damageReplacementBinding } : {}),
     ...(tagClearFundingNeed ? { tagClearFundingNeed } : {}),
     ...(persistentHazardCounterFundingNeed
       ? { persistentHazardCounterFundingNeed }

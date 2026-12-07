@@ -1120,13 +1120,7 @@ function installDelayedPreparedCardForFree(
     throw new Error(
       "The Shell Traders installiert nur Programme oder Hardware.",
     );
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-  )
-    throw new Error(
-      "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-    );
+
   if (
     definition.type === "program" &&
     !delayedInstallCanInstallPreparedCardForFree(
@@ -1210,11 +1204,7 @@ function delayedInstallCanInstallPreparedCardForFree(
     return false;
   if (definition.type !== "program" && definition.type !== "hardware")
     return false;
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-  )
-    return false;
+
   return (
     definition.type !== "program" ||
     (hostOnCardId
@@ -1269,15 +1259,7 @@ function delayedInstallCanResolveFinalCounter(
   if (delayedInstallCanInstallPreparedCardForFree(host, cardId, definition))
     return true;
   if (definition.type !== "program") return false;
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition(
-      host.state,
-      "runner",
-      definition.id,
-    )
-  )
-    return false;
+
   if (allowHosting && delayedInstallHostIds(host, definition, true).length > 0)
     return true;
   const reclaimableMemory = host.state.runner.rig.programs.reduce(
@@ -1306,11 +1288,7 @@ function delayedInstallCanPrepareTarget(
   const definition = host.cards.definitionFor(state, cardId);
   if (definition.type !== "program" && definition.type !== "hardware")
     return false;
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-  )
-    return false;
+
   if (
     delayedInstallCounterCost(definition) === 0 &&
     definition.type === "program" &&

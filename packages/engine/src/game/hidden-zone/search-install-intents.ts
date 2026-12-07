@@ -29,7 +29,6 @@ export type SearchInstallIntent = {
 
 export type SearchInstallExecutionPlan = SearchInstallIntent & {
   canPay: boolean;
-  uniqueBlocked: boolean;
   needsMemory: boolean;
   shouldOpenMemoryChoice: boolean;
   canAttemptInstall: boolean;
@@ -84,7 +83,6 @@ export function resolvePaidStackProgramInstallIntent(input: {
   availableInstallCredits: number;
   runnerMemoryUsed: number;
   runnerMemoryLimit: number;
-  uniqueBlocked: boolean;
   sourceDefinitionId: CardDefinitionId;
 }): SearchInstallExecutionPlan {
   const selection = resolvePaidStackProgramInstallSelection({
@@ -116,10 +114,9 @@ export function resolvePaidStackProgramInstallIntent(input: {
     freeInstall: false,
     temporaryReturnNeeded: false,
     canPay,
-    uniqueBlocked: input.uniqueBlocked,
     needsMemory,
-    shouldOpenMemoryChoice: canPay && !input.uniqueBlocked && needsMemory,
-    canAttemptInstall: canPay && !input.uniqueBlocked,
+    shouldOpenMemoryChoice: canPay && needsMemory,
+    canAttemptInstall: canPay,
   };
 }
 
@@ -337,9 +334,6 @@ export function buildPaidStackProgramInstallResolvedPayload(
     searchDestination: input.installed ? "runner_rig" : "runner_stack",
     shuffled: plan.shuffleNeeded,
     installed: input.installed,
-    ...(plan.uniqueBlocked
-      ? { installBlockedReason: "unique_already_installed" }
-      : {}),
     ...(!plan.canPay ? { installBlockedReason: "insufficient_credits" } : {}),
   };
 }

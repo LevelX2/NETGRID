@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 ## Start und Isolation
 
@@ -16,6 +16,7 @@ NETGRID/studio/
   data/studio.sqlite   Aufträge, Entwürfe, Freigaben, Ergebnisse und Verlauf
   data/jobs/<id>/      dauerhafte Produktionsdateien und benötigte Nachweise
   data/card-previews/  veröffentlichte Kartenproben
+  data/card-previews/manual/ erhaltene manuelle Bildproben
   data/sdk-input-sources/ gebundene Worker-Eingaben
   logs/                Controllerlogs
   cache/               entbehrliche lokale Ausgaben
@@ -55,6 +56,23 @@ Setstand geprüft und dorthin übernommen. Während des Laufs findet kein
 laufender Abgleich mit `main` statt. Der Gesamtstand wird nach Abschluss
 integriert; eine frühere Zwischenintegration benötigt einen ausdrücklichen
 Nutzerauftrag.
+
+Nach vollständiger Umsetzung den Controller ohne aktive Aufgaben anhalten,
+die Studiodaten sichern und den Setstand mit dem aktuellen `main` prüfen und
+lokal integrieren. Anschließend die Studiofassung aus `main` bereitstellen
+und den Controller mit `-SourceRepository C:/Projekte/NETGRID` starten.
+Implementierungsanzeige und Kartenproben gegen diesen integrierten Stand
+prüfen, bevor der saubere, vollständig integrierte Set-Worktree entfernt wird.
+Die abgeschlossenen Aufträge behalten ihre ursprüngliche Repositorybindung
+als Nachweis; für sie wird kein `rebind_production_repository` ausgeführt.
+Aufträge, Freigaben, Produktionsdateien und Kartenproben liegen weiter im
+zentralen Studioverzeichnis.
+
+Nach `git worktree remove` auch das physische Verzeichnis prüfen. Bei einer
+eigenen pnpm-Installation kann Git leere Paketverzeichnisse mit gebrochenen
+internen Junctions zurücklassen. Vor dem Entfernen dieser Links sämtliche
+Ziele auf den eigenen Worktree begrenzen und verbleibende echte Dateien
+prüfen; anschließend die leeren Verzeichnisse von innen nach außen entfernen.
 
 Für einen ausdrücklich beauftragten Zielwechsel laufender Karten zuerst die
 betroffenen Aufträge pausieren und aktive Arbeit auslaufen lassen. Frühere

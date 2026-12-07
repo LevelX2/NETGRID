@@ -7634,7 +7634,9 @@
                 "0"
               ]
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -10057,7 +10059,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 228,
-          "sideSafePlanningFingerprint": "fnv1a:5136ece6"
+          "sideSafePlanningFingerprint": "fnv1a:de323885"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_mp48400s_1.0.0",
@@ -24882,7 +24884,9 @@
                 "0"
               ]
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -27208,7 +27212,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 246,
-          "sideSafePlanningFingerprint": "fnv1a:60615aa6"
+          "sideSafePlanningFingerprint": "fnv1a:2d446f3b"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_mp48400s_1.0.0",

@@ -18,7 +18,9 @@ export type OnPlayCardAbilityCostImplementation =
   | "printed"
   | {
       kind: "printed";
-      additionalClicks: 1;
+      additionalClicks: 0 | 1;
+      /** Runner damage paid after the played card leaves grip, before its effects. */
+      additionalUnpreventableNetDamage?: number;
     };
 
 export type CardConditionImplementation =

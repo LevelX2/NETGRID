@@ -1,7 +1,7 @@
 # Trace-Regelprofilvertrag
 
 Status: aktueller NETGRID-Regelvertrag
-Stand: 2026-08-28
+Stand: 2026-12-06
 
 ## Geltungsbereich
 
@@ -135,6 +135,35 @@ Der technische Profilvertrag führt deshalb die Achse `runnerLinkSpendMode`:
 Damit bleiben Payment-Betrag und regelwirksamer Linkzuwachs im Classic-Profil
 getrennte Größen.
 
+## Bedingter freiwilliger Trace nach vorangehenden Effekten
+
+Ein Corp-Traceeffekt in einer On-Play- oder aktivierten Fähigkeit kann
+`condition: { kind: "runner_attempted_run_last_turn", minimumRuns }` tragen.
+Diese Bedingung wird erst an diesem Effekt geprüft. Sie beschränkt weder
+die Spielbarkeit noch vorhergehende Effekte derselben Fähigkeit. Der
+vorhandene Zähler führt begonnene Runs im letzten abgeschlossenen Runnerzug,
+einschließlich erfolgloser und abgebrochener Runs.
+
+`optional: true` öffnet vor dem eigentlichen Tracestart genau eine öffentliche
+Corp-Auswahl `card_effect.optional_trace`. Vorherige Auszahlungen sind zu
+diesem Zeitpunkt abgeschlossen und normal verfügbar. Ablehnen startet keinen
+Trace und löst keine Tracebeginn-Reaktionen aus. Annehmen startet denselben
+generischen Lifecycle mit allen Profil-, Zahlungs-, Link- und Tagregeln.
+Mehrere qualifizierende Runs vervielfachen den einzelnen Traceeffekt nicht.
+
+Die serialisierbare Fortsetzung bindet Quelle, Erfolgsfolge, Tracewert,
+ursprüngliche Aktion und aktuelle StateVersion. Derzeit muss ein freiwilliger
+Trace der letzte Effekt seiner Fähigkeit sein; ungebundene Folgeeffekte werden
+im CardSpec-Vertrag und Interpreter sichtbar abgewiesen. Die Auswahl ist kein
+Gebot. KI-Policy liegt im vorhandenen Punish-Owner; die tatsächliche Gebotswahl
+verwendet anschließend das neue Enginefenster.
+
+Native Szenarien einschließlich Replay, Ablehnen, Profilgleichständen und
+KI-Ausführung: `tests/maintenance-window/incident-log/`. Die gerenderte
+DE-/EN-/FR-Prüfung führt
+`apps/web/app/incident-log-presentation.test.tsx`: native und nummerierte
+Auswahlangebote, Auszahlung, Ablehnen, Start und Ergebnis aus beiden Sichten.
+
 ## Trace Limit, Strength und Payment-Quellen
 
 `printedTrace`, `effectiveTraceLimit`, `corpBidMax`, `corpBid`,
@@ -164,6 +193,41 @@ finalen Vergleich. Modern erreicht dasselbe Fenster nach dem sichtbaren
 sequenziellen Payment; Blind erreicht es erst nach dem gemeinsamen Reveal.
 Der wiederholbare Link-Modifikator einer im Classic-Profil gewählten
 Base-Link-Karte wird dort nicht ein zweites Mal angeboten.
+
+## Freiwillige Runner-Linkquellen
+
+Installierte aktive Quellen mit `usableFor: increase_link` finanzieren nur
+zulässige Linkzahlungen. Sie erzeugen weder Basislink noch ein neues
+Linkfenster. Auch bei genau einer Quelle wählt der Runner ihren Anteil
+einschließlich null; der Rest kommt aus zulässigen weiteren Quellen.
+Die bestehende Quellenwahl bindet das bereits gewählte Gesamtgebot. Für eine
+gedruckte Post-Bid-Linkfähigkeit bindet sie zusätzlich
+`runnerBidPaymentSelection.postBidLinkSourceId` und führt dieselbe Fähigkeit
+erst nach vollständiger Zahlungsvalidierung aus. Beträge, Quellenaktivität,
+Vorrat, Runlimit und Fähigkeitenkosten werden vor der ersten Abbuchung erneut
+geprüft; Quellenverlust oder ungültige Beträge verursachen keine Teilzahlung.
+Die reine Trace-Antwortprojektion berücksichtigt dieselben freiwilligen
+Aufteilungen auch bei einer einzelnen Quelle.
+
+Wiederkehrende Runner-Linkquellen besitzen jeweils einen eigenen Vorrat.
+Installation befüllt ihn über den deklarierten Lifecycle;
+`refill_to_capacity_if_used` mit `start_of_runner_turn` ergänzt am
+Runnerzugbeginn nur die fehlende Menge. Runende und Korpzugbeginn füllen nicht
+auf. Der MU-Bonus einer Hardware bleibt vom Vorratsstand unabhängig.
+
+Der öffentliche Zahlungsbeleg `traceLinkCreditPayments` enthält je verwendbarer
+Quelle ihre Instanz, Definition, den tatsächlich bezahlten Betrag und den
+Restvorrat. Eine bei dieser Zahlung vollständig geleerte Quelle bleibt im Beleg enthalten.
+Nullanteile sind ausdrücklich erlaubt. Auch beim Nullgebot erfasst die
+öffentliche Chronik-Kartensammlung diese Belegquellen für den Replay-Katalog;
+sie verlangt keinen positiven Verbrauch als Voraussetzung für den Kartentitel.
+Blind-Gebote und vorläufige
+Quellenanteile bleiben bis zum gemeinsamen Reveal privat. Die gemeinsame
+Choice-Präsentation `trace_link_payment` sowie die Chronik in DE/EN/FR verwenden
+die gebundenen bekannten Quellen und die ausgeführten Beträge.
+`tests/maintenance-window/return-channel/` prüft native Zahlung, Grenzen,
+Post-Bid-Fortsetzung, KI-Auflösung und Replay; die gerenderte Chronikprüfung
+liegt in `apps/web/app/return-channel-chronicle.test.tsx`.
 
 ## Hidden Information, Events und Replay
 

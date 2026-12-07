@@ -18,17 +18,32 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
-  if (p?.creditAccessReplacementChoiceOpened === true || p?.creditAccessReplacementDeclined === true ||
-      (p?.accessReplacement === "optional_runner_gain_credits" && p.accessSkipped === true)) {
+  if (
+    p?.creditAccessReplacementChoiceOpened === true ||
+    p?.creditAccessReplacementDeclined === true ||
+    (p?.accessReplacement === "optional_runner_gain_credits" &&
+      p.accessSkipped === true)
+  ) {
     const serverLabel = publicServerLabel(state, p.serverId);
-    if (!isCardDefinitionId(p.sourceDefinitionId) || typeof p.serverId !== "string" || !serverLabel)
+    if (
+      !isCardDefinitionId(p.sourceDefinitionId) ||
+      typeof p.serverId !== "string" ||
+      !serverLabel
+    )
       throw Error("public_credit_access_replacement_unbound");
     context.sourceDefinitionId = p.sourceDefinitionId;
     context.serverId = p.serverId;
     context.serverLabel = serverLabel;
-    for (const key of ["creditAccessReplacementChoiceOpened", "creditAccessReplacementAmount",
-      "creditAccessReplacementDeclined", "accessReplacement", "accessSkipped", "gainedCredits"])
-      if (["number", "boolean", "string"].includes(typeof p[key])) context[key] = p[key];
+    for (const key of [
+      "creditAccessReplacementChoiceOpened",
+      "creditAccessReplacementAmount",
+      "creditAccessReplacementDeclined",
+      "accessReplacement",
+      "accessSkipped",
+      "gainedCredits",
+    ])
+      if (["number", "boolean", "string"].includes(typeof p[key]))
+        context[key] = p[key];
   }
   if (
     legalAction.type === "access_card" &&
@@ -197,6 +212,45 @@ export function applyPublicRunContinuationContext(
   context: Record<string, unknown>,
 ): void {
   const payload = legalAction.payload;
+  if (
+    payload?.tagCreditOpenedSourceDefinitionId !== undefined ||
+    payload?.tagCreditStatus !== undefined
+  ) {
+    for (const key of [
+      "tagCreditOpenedSourceDefinitionId",
+      "tagCreditSourceDefinitionId",
+    ]) {
+      const value = payload[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_tag_credit_source_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "tagCreditOfferedTags",
+      "tagCreditOfferedCredits",
+      "tagCreditReceivedTags",
+      "tagCreditGainedCredits",
+    ]) {
+      const value = payload[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_tag_credit_amount_invalid");
+        context[key] = value;
+      }
+    }
+    if (payload.tagCreditStatus !== undefined) {
+      if (
+        !isCardDefinitionId(payload.tagCreditSourceDefinitionId) ||
+        !["declined", "pending", "received", "avoided"].includes(
+          String(payload.tagCreditStatus),
+        )
+      )
+        throw Error("public_tag_credit_result_invalid");
+      context.tagCreditStatus = payload.tagCreditStatus;
+    }
+  }
   const rootChoice = state.pendingChoice;
   if (
     rootChoice?.source === "successful_run.tag_toll" &&

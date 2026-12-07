@@ -7801,7 +7801,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 238
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -10235,7 +10237,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 238,
-          "sideSafePlanningFingerprint": "fnv1a:57bb21ef"
+          "sideSafePlanningFingerprint": "fnv1a:877cf33c"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_krashkurs_clown_kreditmaschine_2026_07_11_1.0.0",
@@ -25405,7 +25407,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 239
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -27878,7 +27882,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 239,
-          "sideSafePlanningFingerprint": "fnv1a:5a224eba"
+          "sideSafePlanningFingerprint": "fnv1a:1a0a09a3"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_krashkurs_clown_kreditmaschine_2026_07_11_1.0.0",
@@ -40716,7 +40720,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 240
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -43197,7 +43203,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 240,
-          "sideSafePlanningFingerprint": "fnv1a:8619f047"
+          "sideSafePlanningFingerprint": "fnv1a:b8601534"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_krashkurs_clown_kreditmaschine_2026_07_11_1.0.0",

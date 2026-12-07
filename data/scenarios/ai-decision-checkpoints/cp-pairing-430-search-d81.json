@@ -3445,7 +3445,9 @@
           "expiresAtStateVersion": 80,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5666,7 +5668,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 80,
-      "sideSafePlanningFingerprint": "fnv1a:bf4cdb2d"
+      "sideSafePlanningFingerprint": "fnv1a:ff02253e"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_stealth_interface_starter_1.0.0",

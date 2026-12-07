@@ -153,6 +153,8 @@ function makeHost(
     { id: "archives", kind: "archives", ice: [], root: [] },
   ] as unknown as CorpServer[];
   const state = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 7,
     phase: "run",
     timingPoint: "run.successful",
@@ -1090,9 +1092,7 @@ describe("run end cleanup", () => {
     });
 
     recordFortBoundBreakerUsage(fixture.host, "dupre", false);
-    expect(fixture.state.cardInstances.dupre?.selectedServerId).toBe(
-      "r1",
-    );
+    expect(fixture.state.cardInstances.dupre?.selectedServerId).toBe("r1");
     expect(fixture.state.cardInstances.dupre?.counters?.power).toBe(0);
 
     const result = handleRunEndCleanup(
@@ -1102,9 +1102,7 @@ describe("run end cleanup", () => {
     );
 
     expect(result.placedCounters).toBe(1);
-    expect(fixture.state.cardInstances.dupre?.selectedServerId).toBe(
-      "r1",
-    );
+    expect(fixture.state.cardInstances.dupre?.selectedServerId).toBe("r1");
     expect(fixture.state.cardInstances.dupre?.counters?.power).toBe(1);
   });
 
@@ -1126,9 +1124,7 @@ describe("run end cleanup", () => {
     );
 
     expect(result.placedCounters).toBeUndefined();
-    expect(fixture.state.cardInstances.dupre?.selectedServerId).toBe(
-      "r1",
-    );
+    expect(fixture.state.cardInstances.dupre?.selectedServerId).toBe("r1");
     expect(fixture.state.cardInstances.dupre?.counters?.power).toBe(0);
   });
 

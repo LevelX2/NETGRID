@@ -15077,7 +15077,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 423
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -17589,7 +17591,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 423,
-      "sideSafePlanningFingerprint": "fnv1a:4d708a0b"
+      "sideSafePlanningFingerprint": "fnv1a:310127e2"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_tycho_ice_stack_1.1.0",

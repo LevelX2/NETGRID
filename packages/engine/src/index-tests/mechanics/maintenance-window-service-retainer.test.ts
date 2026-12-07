@@ -96,6 +96,11 @@ describe("Maintenance Window pilot: Service Retainer", () => {
         (card) => card.instanceId === installed,
       )?.definitionId,
     ).toBe(SERVICE_RETAINER);
+    expect(
+      getPlayerView(state, "runner").own.rig?.find(
+        (card) => card.instanceId === installed,
+      )?.subtypes,
+    ).toContain("unique");
     for (let cycle = 0; cycle < 2; cycle++) {
       const runnerCredits = state.runner.credits;
       const corpCredits = state.corp.credits;
@@ -107,7 +112,7 @@ describe("Maintenance Window pilot: Service Retainer", () => {
     }
     replayMatches(initial, state);
   });
-  it("does not offer a second unique copy and rejects its stale preinstallation action", () => {
+  it("offers a second Unique copy, rejects a stale offer and resolves the current installation", () => {
     let state = fixture("mw-service-retainer-unique");
     const initial = structuredClone(state);
     const offers = getLegalActions(state, "runner").filter(
@@ -128,7 +133,7 @@ describe("Maintenance Window pilot: Service Retainer", () => {
           state.cardInstances[action.payload.cardId]?.definitionId ===
             SERVICE_RETAINER,
       ),
-    ).toHaveLength(0);
+    ).toHaveLength(1);
     const stale = applyAction(state, {
       matchId: state.matchId,
       side: "runner",
@@ -136,6 +141,12 @@ describe("Maintenance Window pilot: Service Retainer", () => {
       clientKnownStateVersion: oldVersion,
     });
     expect(stale.ok).toBe(false);
+    const oldId = state.runner.rig.resources.find(
+      (id) => state.cardInstances[id]!.definitionId === SERVICE_RETAINER,
+    )!;
+    state = install(state);
+    expect(state.pendingChoice?.source).toBe("rules.unique_cleanup");
+    state = applyChoices(state, "runner", [`keep_${oldId}`]);
     expect(
       state.runner.rig.resources.filter(
         (id) => state.cardInstances[id]?.definitionId === SERVICE_RETAINER,

@@ -25,6 +25,7 @@ import {
 import { activatedAbilityBindingForPersistedIdentity } from "./card-capability-binding";
 import { markCardImplementationAbilityLimitUsed } from "./card-implementation-ability-limits";
 import { requireSubroutineProvenance } from "./subroutine-provenance";
+import { cardImplementationConditionMet } from "./card-implementation-runtime-shared";
 import {
   maintenanceRepairAbilityWithPayment,
   maintenanceRepairEffect,
@@ -317,6 +318,7 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
           damageType,
           amount,
+          sourceBeforeCosts.controller,
         ),
       unpreventableDamageRunner: (damageType, amount) =>
         deps.unpreventableDamageRunner(
@@ -326,16 +328,29 @@ export function resolveActivatedCardImplementationAbility(
           damageType,
           amount,
         ),
-      startTrace: (sourceCardId, traceLimit, successEffect) => ({
-        ...deps.startTrace(
-          state,
-          legalAction,
-          sourceCardId,
-          match.definition.id,
-          traceLimit,
-          successEffect,
-        ),
-      }),
+      startTrace: (sourceCardId, traceLimit, successEffect, initiation) => {
+        if (
+          initiation?.condition &&
+          !cardImplementationConditionMet(
+            deps,
+            state,
+            initiation.condition,
+            sourceCardId,
+          )
+        )
+          return {};
+        return {
+          publicPayload: deps.startTrace(
+            state,
+            legalAction,
+            sourceCardId,
+            match.definition.id,
+            traceLimit,
+            successEffect,
+            initiation,
+          ),
+        };
+      },
       startRun: (serverId, options) =>
         deps.startRun(state, legalAction, serverId, options),
       endRun: (successful) => deps.finishRun(state, legalAction, successful),

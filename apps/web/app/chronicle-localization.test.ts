@@ -632,7 +632,9 @@ describe("semantic chronicle localization", () => {
       expect(JSON.stringify(hidden)).not.toContain("The Shell Traders");
       for (const target of targets)
         expect(JSON.stringify(hidden)).not.toContain(target);
-      expect(hidden.every((item) => item.cardDefinitionId === undefined)).toBe(true);
+      expect(hidden.every((item) => item.cardDefinitionId === undefined)).toBe(
+        true,
+      );
     },
   );
 
@@ -703,8 +705,7 @@ describe("semantic chronicle localization", () => {
       };
       const ended = event("end_turn", {
         corpInstalledCardsTrashedAtTurnEnd: 2,
-        corpInstalledCardTrashAtTurnEndDefinitionIds:
-          "17,17",
+        corpInstalledCardTrashAtTurnEndDefinitionIds: "17,17",
       });
       const expected = {
         de: "Puzzle wurde am Ende des Zuges getrasht.",
@@ -859,7 +860,9 @@ describe("semantic chronicle localization", () => {
     (amount, de, en, fr) => {
       const gained = event("gain_credits", { amount });
       const items = (["de", "en", "fr"] as const).map((locale) =>
-        formatChronicleEvent(gained, "runner", { translate: translate(locale) }),
+        formatChronicleEvent(gained, "runner", {
+          translate: translate(locale),
+        }),
       );
       expect(items.map((item) => item.title)).toEqual([de, en, fr]);
       expect(new Set(items.map((item) => item.category)).size).toBe(1);
@@ -984,8 +987,7 @@ describe("semantic chronicle localization", () => {
       successfulRunRunnerCreditGain: 1,
       gainedCredits: 1,
       karlSuccessfulRunCreditGain: 1,
-      karlSuccessfulRunSourceDefinitionIds:
-        "378",
+      karlSuccessfulRunSourceDefinitionIds: "378",
       runnerCreditsAfter: 6,
       aiReasonCode: "plan_first.runner.pressure_central",
     });
@@ -1618,7 +1620,8 @@ describe("semantic chronicle localization", () => {
     expect(continued.title).toBe("Du: Run auf R&D fortgesetzt.");
     expect(accessItem.title).toBe("Du: auf Fetal AI in R&D zugegriffen.");
     expect(damageItem).toMatchObject({
-      title: "Du: 2 Net Damage durch Fetal AI erlitten und dadurch flatlined.",
+      title:
+        "Du: 2 Netzwerkschaden durch Fetal AI erlitten und dadurch flatlined.",
       category: "danger",
       importance: "critical",
       visibility: "public",
@@ -1860,9 +1863,7 @@ describe("semantic chronicle localization", () => {
     expect(firstAccessItem.title).toBe(
       "Die Runner-KI: Karte 1 von 2: in R&D auf Project Babylon zugegriffen.",
     );
-    expect(plan.suppressedAccessEventIds).toEqual(
-      new Set([100, 102]),
-    );
+    expect(plan.suppressedAccessEventIds).toEqual(new Set([100, 102]));
     expect(stolenItem.title).toBe(
       "Die Runner-KI: Karte 1 von 2: in R&D auf Project Babylon zugegriffen und die Agenda gestohlen.",
     );

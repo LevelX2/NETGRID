@@ -29,6 +29,19 @@ export function applyPublicCardAbilityContext(
     context.accessReplacementDecision = replacement.accessReplacementDecision;
     context.accessReplacementSourceDefinitionIds = ids;
   }
+  const tags = legalAction.payload;
+  if (tags?.tagRemovalStatus !== undefined) {
+    if (
+      !isCardDefinitionId(tags.tagRemovalSourceDefinitionId) ||
+      !["offered", "resolved"].includes(String(tags.tagRemovalStatus)) ||
+      !Number.isSafeInteger(tags.tagRemovalMaximum) ||
+      Number(tags.tagRemovalMaximum) < 0
+    )
+      throw Error("public_on_play_tag_choice_binding_invalid");
+    context.tagRemovalStatus = tags.tagRemovalStatus;
+    context.tagRemovalSourceDefinitionId = tags.tagRemovalSourceDefinitionId;
+    context.tagRemovalMaximum = tags.tagRemovalMaximum;
+  }
   const drawInstall = legalAction.payload;
   if (drawInstall?.drawInstallStatus !== undefined) {
     if (
@@ -132,6 +145,45 @@ export function applyPublicCardAbilityContext(
           };
         },
       );
+    }
+  }
+  const damageDraw = legalAction.payload;
+  if (
+    damageDraw?.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
+    damageDraw?.firstDamageDrawStatus !== undefined
+  ) {
+    for (const key of [
+      "firstDamageDrawOpenedSourceDefinitionId",
+      "firstDamageDrawSourceDefinitionId",
+    ] as const) {
+      const value = damageDraw[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_first_damage_identity_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "firstDamageDrawOfferedAmount",
+      "firstDamageDrawnCount",
+    ] as const) {
+      const value = damageDraw[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_first_damage_count_invalid");
+        context[key] = value;
+      }
+    }
+    if (damageDraw.firstDamageDrawDecision === true)
+      context.firstDamageDrawDecision = true;
+    if (damageDraw.firstDamageDrawStatus !== undefined) {
+      if (
+        !["declined", "pending", "completed"].includes(
+          String(damageDraw.firstDamageDrawStatus),
+        )
+      )
+        throw Error("public_first_damage_status_invalid");
+      context.firstDamageDrawStatus = damageDraw.firstDamageDrawStatus;
     }
   }
   const maintenance = legalAction.payload;

@@ -4331,7 +4331,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 131
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6658,7 +6660,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 131,
-      "sideSafePlanningFingerprint": "fnv1a:68a9ccaa"
+      "sideSafePlanningFingerprint": "fnv1a:14904f4d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_deep_market_engine_1.0.0",

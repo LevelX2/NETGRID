@@ -528,11 +528,8 @@ export function temporaryProgramInstallableProgramIds(
     zone === "heap" ? host.state.runner.heap : host.state.runner.stack;
   return source.filter((cardId) => {
     const definition = host.cards.definitionFor(cardId);
-    const uniqueBlocked =
-      host.cards.isUniqueRunnerDefinitionInstalled(definition);
     return (
       definition.type === "program" &&
-      !uniqueBlocked &&
       host.install.canInstallRunnerProgramFromZone(cardId, zone, "free")
     );
   });

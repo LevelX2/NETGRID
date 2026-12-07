@@ -1,4 +1,5 @@
 "use client";
+import type { RulesFormatId } from "@netgrid/shared";
 
 import {
   BadgeCheck,
@@ -54,10 +55,13 @@ const FIREFOX_DISABLED_STATE_RESET_PROPS = { autoComplete: "off" } as const;
 type MatchStartLocalDeck = {
   deckId: string;
   name: string;
+  formatReports?: import("@netgrid/decks").DeckFormatReport[];
   side: "runner" | "corp";
 };
 
 export function MatchHostConsole({
+  deckSelectionInvalid,
+  rulesFormatId,
   playMode,
   matchFormat,
   seriesGamesPlanned,
@@ -106,6 +110,7 @@ export function MatchHostConsole({
   visibleDeckMetadataEntries,
   onPlayMode,
   onMatchFormat,
+  onRulesFormat,
   onSeriesGamesPlanned,
   onMatchCardPool,
   onTraceRulesProfile,
@@ -140,6 +145,8 @@ export function MatchHostConsole({
   onSelectedParticipantBRunnerLocalDeckId,
   onSelectedParticipantBCorpLocalDeckId,
 }: {
+  deckSelectionInvalid: boolean;
+  rulesFormatId: RulesFormatId;
   playMode: PlayMode;
   matchFormat: MatchFormatSelection;
   seriesGamesPlanned: MatchStartSeriesGames;
@@ -190,6 +197,7 @@ export function MatchHostConsole({
     metadata: { deckName: string } | undefined;
   }>;
   onPlayMode(mode: PlayMode): void;
+  onRulesFormat(format: RulesFormatId): void;
   onMatchFormat(format: MatchFormatSelection): void;
   onSeriesGamesPlanned(games: MatchStartSeriesGames): void;
   onMatchCardPool(cardPool: MatchCardPoolSelection): void;
@@ -306,6 +314,8 @@ export function MatchHostConsole({
         </label>
       </section>
       <MatchStartChoiceSections
+        rulesFormatId={rulesFormatId}
+        onRulesFormat={onRulesFormat}
         playMode={playMode}
         matchFormat={matchFormat}
         seriesGamesPlanned={seriesGamesPlanned}
@@ -364,6 +374,13 @@ export function MatchHostConsole({
             onRetry={onReloadStandardDeckCatalog}
           />
           <DeckSlotSelect
+            rulesFormatId={rulesFormatId}
+            requireAiSupported={
+              gameMode === "ai_vs_ai" ||
+              (isHumanVsAi &&
+                matchFormat === "rules_match" &&
+                humanAiSideSelection !== "runner")
+            }
             label={
               gameMode === "ai_vs_ai"
                 ? t("aiRunnerDeck", {
@@ -386,6 +403,13 @@ export function MatchHostConsole({
             onOpenLocalDeck={onOpenLocalDeck}
           />
           <DeckSlotSelect
+            rulesFormatId={rulesFormatId}
+            requireAiSupported={
+              gameMode === "ai_vs_ai" ||
+              (isHumanVsAi &&
+                matchFormat === "rules_match" &&
+                humanAiSideSelection !== "corp")
+            }
             label={
               gameMode === "ai_vs_ai"
                 ? t("aiCorpDeck", {
@@ -422,9 +446,13 @@ export function MatchHostConsole({
         onClick={onCreateMatch}
         data-testid="create-match"
         {...FIREFOX_DISABLED_STATE_RESET_PROPS}
-        disabled={standardDeckCatalogBlocksStart}
+        disabled={standardDeckCatalogBlocksStart || deckSelectionInvalid}
         title={
-          standardDeckCatalogBlocksStart ? t("catalogBlocksStart") : undefined
+          standardDeckCatalogBlocksStart
+            ? t("catalogBlocksStart")
+            : deckSelectionInvalid
+              ? t("deckSelectionInvalid")
+              : undefined
         }
       >
         {gameMode === "ai_vs_ai" ? <Bot size={16} /> : <UserPlus size={16} />}
@@ -435,6 +463,7 @@ export function MatchHostConsole({
             : t("createMatch")}
       </button>
       <MatchStartAdvancedOptions
+        rulesFormatId={rulesFormatId}
         useSecondaryDeckSlots={usesSecondaryDeckSelection({
           playMode,
           matchFormat,

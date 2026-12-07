@@ -7515,7 +7515,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 210
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10397,7 +10399,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 210,
-      "sideSafePlanningFingerprint": "fnv1a:07a317cb"
+      "sideSafePlanningFingerprint": "fnv1a:bb1e2556"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_ivory_bastion_1.1.0",
@@ -41360,7 +41362,9 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 26
+    "turnSerial": 26,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "enginePrefixProof": {
     "checkedStates": 211,

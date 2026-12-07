@@ -79,6 +79,8 @@ it.each([
       side: "runner",
       legalActions: [fund, draw, run],
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 9,
         timingPoint: "runner_action.main",
         own: {

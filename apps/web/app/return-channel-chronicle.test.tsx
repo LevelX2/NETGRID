@@ -1,0 +1,282 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getLegalActions, getPlayerView } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { createTranslator } from "use-intl/core";
+import { expect, it } from "vitest";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
+import {
+  amount,
+  apply,
+  beginTrace,
+  endTurn,
+  fixture,
+  offer,
+  runnerBid,
+  select,
+} from "../../../tests/maintenance-window/return-channel/fixture";
+import {
+  add as addDrawCard,
+  choose as chooseDrawInstall,
+  fixture as drawInstallFixture,
+  installOption,
+  play as playDrawInstall,
+} from "../../../tests/maintenance-window/look-what-turned-up/fixture";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
+import {
+  choicePromptPresentationLabel,
+  choiceOptionPresentationLabel,
+} from "./action-board-ui";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+const messages = { de, en, fr };
+it.each(["de", "en", "fr"] as const)(
+  "renders intermediate allocations and printed post-bid Link payments in %s",
+  (locale) => {
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const f = fixture(2);
+    const opened = runnerBid(beginTrace(f.state), 2);
+    const allocated = amount(opened, 1);
+    const paid = amount(allocated, 1);
+    const zeroBid = runnerBid(beginTrace(f.state), 0);
+    const zeroBidIds = publicChronicleCardDefinitionIds(
+      getPlayerView(zeroBid, "runner").publicEvents.at(-1)!,
+    );
+    expect(zeroBidIds).toContain(1216);
+    const linkFixture = fixture(1, "modern_open", false, true);
+    let link = amount(beginTrace(linkFixture.state), 0);
+    link = select(link, "pass");
+    link = amount(link, 0);
+    link = select(
+      link,
+      link.pendingChoice!.options.find((o) => o.value === linkFixture.link)!.id,
+    );
+    const linkPaid = amount(link, 1);
+    for (const side of ["corp", "runner"] as const) {
+      const render = (state: typeof opened) =>
+        accessibleCreditMarkup(
+          renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={getPlayerView(state, side).publicEvents.slice(-1)}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={
+                  state === zeroBid
+                    ? Object.fromEntries(
+                        zeroBidIds.map((id) => [id, presentations[id]!]),
+                      )
+                    : presentations
+                }
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        ).replace(/<[^>]*>/g, "");
+      expect(render(zeroBid)).toContain(presentations[1216]!.title);
+      const allocationText = render(allocated);
+      expect(allocationText).toContain(presentations[1216]!.title);
+      expect(allocationText).toMatch(/1.*(Credit|credit|crédit)/);
+      expect(allocationText).not.toMatch(/bezahlt|paid|payés/);
+      const paidText = render(paid);
+      expect(
+        paidText.split(presentations[1216]!.title).length - 1,
+      ).toBeGreaterThanOrEqual(2);
+      const linkText = render(linkPaid);
+      expect(render(link)).toContain(presentations[1216]!.title);
+      expect(linkText).toContain(presentations[215]!.title);
+      expect(linkText).toContain(presentations[1216]!.title);
+      expect(linkText).toMatch(/Link|link|liaison/);
+      for (const text of [allocationText, paidText, linkText])
+        expect(text).not.toMatch(
+          /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
+        );
+    }
+  },
+);
+it.each(["de", "en", "fr"] as const)(
+  "renders actual install, allocation, payment and refill in %s for both sides",
+  (locale) => {
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const f = fixture();
+    const opened = runnerBid(beginTrace(f.state), 2);
+    const choice = getPlayerView(opened, "runner").pendingChoice!;
+    expect(
+      choicePromptPresentationLabel(choice, locale, presentations),
+    ).toContain(presentations[1216]!.title);
+    for (const option of choice.options) {
+      const label = choiceOptionPresentationLabel(
+        choice,
+        option,
+        locale,
+        presentations,
+      );
+      expect(label).toMatch(/Credit|credit|crédit/);
+      expect(label).not.toContain("missing");
+    }
+    for (const contribution of [0, 1, 2]) {
+      const paid = amount(opened, contribution);
+      const render = (
+        state: typeof paid,
+        side: "corp" | "runner",
+        from: number,
+      ) =>
+        accessibleCreditMarkup(
+          renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={getPlayerView(state, side).publicEvents.slice(from)}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        ).replace(/<[^>]*>/g, "");
+      for (const side of ["corp", "runner"] as const) {
+        const installText = render(f.state, side, f.initial.eventLog.length);
+        expect(installText).toContain(presentations[1216]!.title);
+        expect(installText).toMatch(/2.*(Credit|credit|crédit)/);
+        const openingText = render(opened, side, opened.eventLog.length - 1);
+        expect(openingText).toContain(presentations[1216]!.title);
+        expect(openingText).toMatch(/Link|link|liaison/);
+        const paidText = render(paid, side, paid.eventLog.length - 1);
+        expect(paidText).toContain(presentations[1216]!.title);
+        expect(paidText).toContain(
+          {
+            de: `${contribution} Credits für die Linkerhöhung bezahlt; ${2 - contribution} Credits verbleiben`,
+            en: `paid ${contribution} credits to increase link; ${2 - contribution} credits remain`,
+            fr: `${contribution} crédits payés pour augmenter la liaison ; ${2 - contribution} crédits restants`,
+          }[locale],
+        );
+        expect(paidText).not.toMatch(
+          /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
+        );
+      }
+      let state = paid;
+      for (let i = 0; state.run && i < 10; i++) {
+        const side = state.pendingChoice?.side ?? state.activeSide;
+        const actions = getLegalActions(state, side);
+        const action =
+          actions.find((a) => a.type === "jack_out") ??
+          actions.find((a) => a.type === "continue_run");
+        if (!action) throw Error("Run completion action missing");
+        state = apply(state, action);
+      }
+      state = endTurn(state);
+      state = apply(
+        state,
+        offer(state, "corp", (a) => a.type === "mandatory_draw"),
+      );
+      const before = state.eventLog.length;
+      state = endTurn(state);
+      for (const side of ["corp", "runner"] as const) {
+        const text = render(state, side, before);
+        if (contribution > 0) {
+          expect(text).toContain(presentations[1216]!.title);
+          expect(text).toMatch(
+            new RegExp(contribution + ".*(Credit|credit|crédit)"),
+          );
+        } else expect(text).not.toContain(presentations[1216]!.title);
+        for (const hidden of [...state.corp.hq, ...state.runner.grip])
+          expect(text).not.toContain(hidden);
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "keeps hosted credits visible after a native draw-effect installation in %s for both sides",
+  (locale) => {
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
+    const initial = drawInstallFixture();
+    addDrawCard(initial, 1216, "return_channel", "stack");
+    const opened = playDrawInstall(initial);
+    const installed = chooseDrawInstall(opened, [
+      installOption(opened, "return_channel"),
+    ]);
+    expect(installed.cardInstances.return_channel!.counters?.bit).toBe(2);
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(installed, side).publicEvents.slice(-2);
+      expect(events.at(-1)!.publicPayload).toMatchObject({
+        drawInstallStatus: "installed",
+        drawInstallSourceDefinitionId: 719,
+        drawInstallTargetDefinitionId: 1216,
+        drawInstallCredits: 3,
+        hostedCreditsAdded: 2,
+        hostedCreditsAfter: 2,
+      });
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={events}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={presentations}
+            displayMode="text-card"
+            detailMode="simple"
+            cardLanguage="en"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      );
+      const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+      expect(text).toContain(
+        translate("details.drawInstall_installed", {
+          source: presentations[719]!.title,
+          target: presentations[1216]!.title,
+          amount: 2,
+          credits: 3,
+        }),
+      );
+      const credited = translate("details.mergedHosted", {
+        source: presentations[1216]!.title,
+        amount: 2,
+      });
+      // The credit result appears once; separate counter entries remain valid.
+      expect(text.split(credited)).toHaveLength(2);
+    }
+  },
+);

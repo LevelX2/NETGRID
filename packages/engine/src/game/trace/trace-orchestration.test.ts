@@ -340,16 +340,17 @@ describe("trace orchestration", () => {
       actionFor("corp", "resolve_choice"),
       playerChoice("bid_3"),
     );
-    const allocationOption = state.pendingChoice?.options.find((option) => option.value === poolId);
-    if (!allocationOption) throw new Error("Krumz allocation option missing.");
-    resolveTraceChoice(
-      host,
-      actionFor("corp", "resolve_choice"),
-      {
-        ...playerChoice(allocationOption.id),
-        selectedChoices: { selectedOptionIds: [allocationOption.id], selectedOptionAmounts: [1] },
-      },
+    const allocationOption = state.pendingChoice?.options.find(
+      (option) => option.value === poolId,
     );
+    if (!allocationOption) throw new Error("Krumz allocation option missing.");
+    resolveTraceChoice(host, actionFor("corp", "resolve_choice"), {
+      ...playerChoice(allocationOption.id),
+      selectedChoices: {
+        selectedOptionIds: [allocationOption.id],
+        selectedOptionAmounts: [1],
+      },
+    });
 
     expect(state.corp.credits).toBe(3);
     expect(pools.get(poolId)).toBe(1);
@@ -611,8 +612,7 @@ describe("trace orchestration", () => {
     });
     expect(state.pendingChoice).toMatchObject({
       source: `trace_runner_bid_payment:1:${linkAId}`,
-      prompt:
-        "link_a_definition fuer Runner Link-Bid nutzen (bisher 0/8 Gesamtbid)",
+      prompt: "link_a_definition für Linkzahlung nutzen (bisher 0/8 Credits)",
     });
     expect(state.pendingChoice?.options.map((option) => option.label)).toEqual([
       "1 Link-Bit (1/8 Gesamtbid)",
@@ -638,8 +638,7 @@ describe("trace orchestration", () => {
     expect(hostedCredits.get(linkBId)).toBe(2);
     expect(state.pendingChoice).toMatchObject({
       source: `trace_runner_bid_payment:1:${linkBId}`,
-      prompt:
-        "link_b_definition fuer Runner Link-Bid nutzen (bisher 3/8 Gesamtbid)",
+      prompt: "link_b_definition für Linkzahlung nutzen (bisher 3/8 Credits)",
     });
     expect(state.pendingChoice?.options.map((option) => option.label)).toEqual([
       "0 Link-Bits (3/8 Gesamtbid)",
@@ -988,6 +987,8 @@ function minimalState(input: {
   runnerResources?: CardInstanceId[];
 }): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     traceRulesProfile: input.traceRulesProfile ?? "modern_open",
     stateVersion: 1,
     randomCounter: 0,

@@ -171,6 +171,8 @@ function makeHost(
     } as CardInstance["zone"]);
   }
   const state = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 3,
     phase: "run",
     timingPoint: "run.successful",
@@ -818,8 +820,7 @@ describe("successful run interventions", () => {
         candidate.payload?.cardImplementationEffectKind === "corp_lose_credits",
     );
     expect(action?.payload).toMatchObject({
-      cardImplementationAbilityId:
-        257,
+      cardImplementationAbilityId: 257,
       cardImplementationAbilityKey:
         "hq_success_reveal_trash_source_corp_lose_three",
       cardImplementationPrimitiveKind: "successful_run_before_access_effect",

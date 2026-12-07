@@ -16795,5 +16795,7 @@
     "corpStartOfTurnResolvedSourceIds": [],
     "pdcaUsedSourceIdsThisTurn": []
   },
-  "turnSerial": 32
+  "turnSerial": 32,
+  "rulesFormatId": "unlimited",
+  "rulesFormatRevision": "classic-2026-12-06"
 }

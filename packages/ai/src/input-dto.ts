@@ -39,7 +39,7 @@ import { currentRunStartIceStrengthTarget } from "./actions/run-start-ice-streng
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
-import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
+import type { VisibleTraceStartReactionQuote } from "@netgrid/shared";
 import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
 import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
 import { currentCorpDrawHorizonQuote } from "./actions/corp-draw-horizon-facts";
@@ -416,6 +416,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerInstalledMultiTrashOrdering",
   "runnerInstalledMultiTrashTargetCount",
   "damageCannotBePrevented",
+  "preventableDamage",
+  "unpreventableDamage",
   "damageRecipient",
   "damageType",
   "damageAmount",
@@ -930,7 +932,7 @@ export function buildAiDecisionInputDto(
   params: BuildAiDecisionInputDtoParams,
 ): AiDecisionInput {
   assertActorSideContract(params);
-  const startFailureQuote = currentTraceStartFailureQuote(
+  const startReactionQuote = currentTraceStartFailureQuote(
     params.playerView,
     params.legalActions,
   );
@@ -940,31 +942,39 @@ export function buildAiDecisionInputDto(
   const sanitizedPublicEvents = cached
     ? cached.events.slice()
     : params.playerView.publicEvents.map(sanitizePublicGameEvent);
+  const corpRestrictedCreditRouteQuotes = params.corpRestrictedCreditRouteQuotes
+    ?.length
+    ? sanitizeCorpRestrictedCreditRouteQuotes(
+        params,
+        params.corpRestrictedCreditRouteQuotes,
+      )
+    : undefined;
+  const playerView = sanitizePlayerView(
+    params.playerView,
+    sanitizedPublicEvents,
+    startReactionQuote,
+  );
   return {
     ...(params.matchId !== undefined ? { matchId: params.matchId } : {}),
-    ...(params.corpRestrictedCreditRouteQuotes?.length
-      ? {
-          corpRestrictedCreditRouteQuotes:
-            sanitizeCorpRestrictedCreditRouteQuotes(
-              params,
-              params.corpRestrictedCreditRouteQuotes,
-            ),
-        }
+    ...(corpRestrictedCreditRouteQuotes
+      ? { corpRestrictedCreditRouteQuotes }
       : {}),
     side: params.side,
-    playerView: sanitizePlayerView(
-      params.playerView,
-      sanitizedPublicEvents,
-      startFailureQuote,
-    ),
+    playerView,
     eventTail: sanitizeEventTail(
       params.playerView.publicEvents,
       sanitizedPublicEvents,
       params.eventTail,
     ),
-    legalActions: deferredNormalAdvanceActions(params.legalActions).map(
-      sanitizeLegalAction,
-    ),
+    // Both surfaces normally originate from the exact same native offer set.
+    // Preserve independent caller-owned copies without parsing every embedded
+    // Engine projection a second time. Distinct source sets remain distinct.
+    legalActions:
+      params.legalActions === params.playerView.legalActions
+        ? structuredClone(playerView.legalActions)
+        : deferredNormalAdvanceActions(params.legalActions).map(
+            sanitizeLegalAction,
+          ),
     difficulty: params.difficulty,
     seed: params.seed,
     decisionId: params.decisionId,
@@ -1008,7 +1018,7 @@ function sanitizeEventTail(
 function sanitizePlayerView(
   view: PlayerView,
   publicEvents: PublicGameEvent[],
-  startFailureQuote?: VisibleTraceStartFailureQuote,
+  startReactionQuote?: VisibleTraceStartReactionQuote,
 ): PlayerView {
   const tagReceiptDamage = sanitizeRunnerTagReceiptDamageQuote(view);
   const conditionalRig =
@@ -1227,6 +1237,9 @@ function sanitizePlayerView(
     ...(tagReceiptDamage
       ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
       : {}),
+
+    rulesFormatId: view.rulesFormatId,
+    rulesFormatRevision: view.rulesFormatRevision,
     ...(postPassPreparations
       ? {
           runnerPostPassCounterPreparations: postPassPreparations.map((q) => ({
@@ -1306,7 +1319,7 @@ function sanitizePlayerView(
       ? {
           trace: {
             ...view.trace,
-            ...(startFailureQuote ? { startFailureQuote } : {}),
+            ...(startReactionQuote ? { startReactionQuote } : {}),
           },
         }
       : {}),
@@ -3275,6 +3288,29 @@ function sanitizeVisibleChoiceRequest(
         servers,
       );
       if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.source === "successful_run.tags_for_credits" &&
+        option.id === "take_tags"
+      ) {
+        const tagAmount = option.metadata?.tagAmount;
+        const creditAmount = option.metadata?.creditAmount;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !isNonEmptyString(choice.sourceCardInstanceId) ||
+          !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+          value !== "take_tags" ||
+          typeof tagAmount !== "number" ||
+          !Number.isSafeInteger(tagAmount) ||
+          tagAmount <= 0 ||
+          typeof creditAmount !== "number" ||
+          !Number.isSafeInteger(creditAmount) ||
+          creditAmount <= 0
+        )
+          throw Error("invalid_successful_run_tag_credit_metadata");
+        metadata = { tagAmount, creditAmount };
+      }
+      if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
         (choice.source === "ice_encounter.optional_counter_subroutine" ||
@@ -3664,6 +3700,7 @@ function sanitizeVisibleChoiceRequest(
         choice.side === "runner" &&
         choice.source === "v121.replacement.damage" &&
         (option.metadata?.optionKind === "flatline_replacement_from_grip" ||
+          option.metadata?.optionKind === "flatline_replacement_installed" ||
           option.metadata?.optionKind === "play_identity_donor" ||
           option.metadata?.optionKind === "do_not_replace")
       ) {
@@ -3852,7 +3889,8 @@ function sanitizeVisibleChoiceRequest(
       const normalDraw =
         playerViewSide === "runner" &&
         choice.side === "runner" &&
-        choice.source === "maintenance.normal_completion_draw" &&
+        (choice.source === "maintenance.normal_completion_draw" ||
+          choice.source === "damage.first_suffered_draw") &&
         option.id === "draw";
       let runnerDrawProjection: typeof option.runnerDrawProjection;
       if (normalDraw) {
@@ -4025,6 +4063,23 @@ function sanitizeChoiceContinuation(
     value.createdAtStateVersion !== stateVersion
   ) {
     return undefined;
+  }
+  if (
+    value.family === "optional_trace" &&
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    value.sourceCardInstanceId === sourceCardInstanceId &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId &&
+    Number.isSafeInteger(value.traceLimit) &&
+    value.traceLimit >= 0 &&
+    value.successEffect.type === "add_tag" &&
+    Number.isSafeInteger(value.successEffect.amount) &&
+    value.successEffect.amount > 0
+  ) {
+    return {
+      ...value,
+      successEffect: { type: "add_tag", amount: value.successEffect.amount },
+    };
   }
   if (
     value.family === "corp_advancement_counter" &&

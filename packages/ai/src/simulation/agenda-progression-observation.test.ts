@@ -12,6 +12,8 @@ function board(
   runnerScores: CardInstanceId[] = [],
 ): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     cardInstances: Object.fromEntries(
       Object.entries(counters).map(([id, advancementCounters]) => [
         id,

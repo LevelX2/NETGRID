@@ -6,12 +6,7 @@ import { corpHandDispositionScore } from "./hand-disposition-score";
 
 describe("Corp hand disposition score", () => {
   it("can return an agenda to R&D when HQ is flooded", () => {
-    const agenda = card(
-      "agenda-1",
-      400,
-      "agenda",
-      2,
-    );
+    const agenda = card("agenda-1", 400, "agenda", 2);
     const input = corpInput([
       agenda,
       { ...agenda, instanceId: "agenda-2" },
@@ -37,12 +32,7 @@ describe("Corp hand disposition score", () => {
   });
 
   it("protects a matchpoint agenda despite agenda flood", () => {
-    const agenda = card(
-      "agenda-1",
-      400,
-      "agenda",
-      2,
-    );
+    const agenda = card("agenda-1", 400, "agenda", 2);
     const input = corpInput(
       [
         agenda,
@@ -66,16 +56,17 @@ describe("Corp hand disposition score", () => {
   });
 
   it("prices immediate R&D exposure more strongly for shuffle than bottom", () => {
-    const agenda = card(
-      "agenda-1",
-      400,
-      "agenda",
-      2,
+    const agenda = card("agenda-1", 400, "agenda", 2);
+    const input = corpInput(
+      [
+        agenda,
+        card("other", syntheticCardDefinitionId("simple_asset"), "asset"),
+      ],
+      {
+        hqIce: 2,
+        rdIce: 0,
+      },
     );
-    const input = corpInput([agenda, card("other", syntheticCardDefinitionId("simple_asset"), "asset")], {
-      hqIce: 2,
-      rdIce: 0,
-    });
     const shuffle = corpHandDispositionScore({
       input,
       card: agenda,
@@ -96,12 +87,7 @@ describe("Corp hand disposition score", () => {
   });
 
   it("preserves a card bound to the current plan", () => {
-    const agenda = card(
-      "agenda-1",
-      400,
-      "agenda",
-      2,
-    );
+    const agenda = card("agenda-1", 400, "agenda", 2);
     const input = corpInput([
       agenda,
       { ...agenda, instanceId: "agenda-2" },
@@ -143,6 +129,8 @@ function corpInput(
     actionNumber: 1,
     profileId: "standard",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 12,
       timingPoint: "corp_action.main",

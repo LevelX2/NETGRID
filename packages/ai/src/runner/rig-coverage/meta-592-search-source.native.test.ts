@@ -1,107 +1,192 @@
-import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
 import { afterEach, expect, it } from "vitest";
-import {
-  applyAction,
-  hashGameState,
-  getPlayerView,
-  validateGameState,
-} from "@netgrid/engine";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { getPlayerView, hashGameState } from "@netgrid/engine";
 import type { PlayerAction } from "@netgrid/shared";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
-import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import {
-  resetResidentPlanPortfolioMemory,
-  residentPlanPortfolioSnapshot,
-} from "../../plans/resident-plan-portfolio-memory";
+  exportAiRuntimeCheckpoint,
+  restoreAiRuntimeCheckpoint,
+} from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { runnerCoverageSearchSourceChoiceBinding } from "./coverage-bindings";
-function read(name: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL("../../runtime/test-fixtures/" + name + ".json", import.meta.url),
-      "utf8",
-    ),
+import {
+  chooseSearchAction,
+  nativeSearchStep,
+  releaseSearchFixtures,
+  searchChoiceIds,
+  searchInput,
+  searchPosition,
+} from "./meta-592-search.test-support";
+
+function preparedSourceChoice(credits = 59, restore = false) {
+  const initial = searchPosition("stack", credits);
+  let selected = chooseSearchAction(initial);
+  expect(selected.action.type).toBe("play_event");
+  expect(initial.cardInstances[selected.action.source]!.definitionId).toBe(322);
+  const portfolio = selected.portfolio;
+  assert.ok(portfolio);
+  const executor = portfolio.instances.find(
+    (instance) => instance.instanceId === portfolio.executorInstanceId,
   );
-}
-function original() {
-  const cp = read("meta592-r3-g29-d070"),
-    input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  input.planningStateIdentity = buildPlanningStateIdentity(input);
-  return { cp, input };
-}
-afterEach(resetResidentPlanPortfolioMemory);
-it("keeps the Stack-bound Rent-I-Con target through the real source and target Engine choices", () => {
-  const { cp, input } = original();
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  restoreAiRuntimeCheckpoint(
+  const root = portfolio.instances.find(
+    (instance) => instance.instanceId === portfolio.rootForegroundInstanceId,
+  );
+  expect(executor?.moduleId).toBe("runner.rig_and_coverage");
+  expect(root?.target).toEqual({ kind: "server", id: "r3" });
+  expect(executor?.parentInstanceId).toBe(root?.instanceId);
+  expect(root?.openNeedIds).toContain(executor?.parentNeedId);
+  if (restore) {
+    assert.ok(selected.input.ownDeckSnapshot);
+    const checkpoint = exportAiRuntimeCheckpoint(
+      selected.input,
+      selected.input.ownDeckSnapshot.deckSnapshotId,
+    );
+    releaseAiMatchRuntime(initial.matchId);
+    restoreAiRuntimeCheckpoint(
+      selected.input,
+      selected.input.ownDeckSnapshot.deckSnapshotId,
+      checkpoint,
+      { preserveLiveCommitment: true },
+    );
+    const resumed = chooseSearchAction(initial);
+    expect(resumed.action.actionId).toBe(selected.action.actionId);
+    expect(resumed.portfolio?.rootForegroundInstanceId).toBe(root?.instanceId);
+    expect(resumed.portfolio?.executorInstanceId).toBe(executor?.instanceId);
+    selected = resumed;
+  }
+  let applied = nativeSearchStep(
+    initial,
+    selected.action,
+    selected.decision.selectedChoices,
+  );
+  const prefixCommands = [applied.command];
+  // The actual search first passes through its exclusive payment window.
+  // Keep the freshly selected coverage parent through those native steps.
+  for (
+    let guard = 0;
+    guard < 8 &&
+    !applied.state.pendingChoice?.source.startsWith(
+      "p3_38.stack_or_trash_program_install_source:",
+    );
+    guard++
+  ) {
+    expect(applied.state.runnerCostPenaltySupportWindow).toBeDefined();
+    selected = chooseSearchAction(applied.state);
+    expect(selected.portfolio?.rootForegroundInstanceId).toBe(root!.instanceId);
+    expect(selected.portfolio?.executorInstanceId).toBe(executor!.instanceId);
+    applied = nativeSearchStep(
+      applied.state,
+      selected.action,
+      selected.decision.selectedChoices,
+    );
+    prefixCommands.push(applied.command);
+  }
+  expect(applied.state.pendingChoice?.source).toMatch(
+    /^p3_38\.stack_or_trash_program_install_source:/,
+  );
+  const input = searchInput(applied.state);
+  const heapOption = input.playerView.pendingChoice!.options.find(
+    (option) => option.id === "source_heap" && option.value === "heap",
+  );
+  assert.ok(heapOption, "The competing Heap source must actually be offered");
+  expect(heapOption.selectable).not.toBe(false);
+  expect(input.legalActions[0]!.choiceRequirements![0]!.optionIds).toContain(
+    heapOption.id,
+  );
+  const binding = runnerCoverageSearchSourceChoiceBinding(
     input,
-    input.ownDeckSnapshot.deckSnapshotId,
-    cp.runtime,
+    selected.portfolio,
   );
-  let state = read("meta592-r3-g29-engine").state,
-    current = input;
-  const commands: PlayerAction[] = [];
-  const root = cp.runtime.residentPlanPortfolio.rootForegroundInstanceId;
-  for (const n of [0, 1]) {
-    const before = JSON.stringify(current),
-      decision = chooseAiAction(current),
-      pf = residentPlanPortfolioSnapshot(current)!;
-    if (!decision.actionId) throw Error("Missing selected LegalAction");
-    const selectedOptionIds = decision.selectedChoices?.selectedOptionIds as string[] | undefined;
-    expect(JSON.stringify(current)).toBe(before);
-    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-    expect(pf.rootForegroundInstanceId).toBe(root);
-    expect(pf.executorInstanceId).toBe(root);
-    if (n === 0)
-      expect(decision.selectedChoices?.selectedOptionIds).toEqual([
-        "source_stack",
-      ]);
-    else
+  expect(binding).toMatchObject({
+    actionId: input.legalActions[0]!.actionId,
+    optionId: "source_stack",
+    origin: {
+      rootPlanInstanceId: root!.instanceId,
+      leafPlanInstanceId: executor!.instanceId,
+      stateVersion: applied.state.stateVersion,
+    },
+  });
+  return {
+    initial,
+    state: applied.state,
+    prefixCommands,
+    input,
+    portfolio: selected.portfolio!,
+    root: root!.instanceId,
+    executor: executor!.instanceId,
+  };
+}
+
+afterEach(releaseSearchFixtures);
+it.each([
+  { credits: 59, restore: false },
+  { credits: 62, restore: true },
+])(
+  "keeps the Stack-bound answer despite a competing Heap program: %j",
+  ({ credits, restore }) => {
+    const hashes: string[] = [];
+    for (let repeat = 0; repeat < 2; repeat++) {
+      const prepared = preparedSourceChoice(credits, restore);
+      let state = prepared.state;
+      const commands: PlayerAction[] = [...prepared.prefixCommands];
       expect(
-        current.playerView.pendingChoice!.options.find(
-          (o: any) => o.id === selectedOptionIds?.[0],
-        )?.card?.definitionId,
-      ).toBe(35);
-    const command: PlayerAction = {
-      matchId: state.matchId,
-      side: "runner",
-      actionId: decision.actionId,
-      clientKnownStateVersion: state.stateVersion,
-      ...(decision.selectedChoices
-        ? { selectedChoices: decision.selectedChoices }
-        : {}),
-    };
-    const result = applyAction(state, command);
-    if (!result.ok) throw Error(JSON.stringify(result.error));
-    state = result.state;
-    commands.push(structuredClone(command));
-    current = buildAiDecisionInput(state, "runner", {
-      difficulty: "hard",
-      ownDeckSnapshot: input.ownDeckSnapshot,
-    });
-    current.planningStateIdentity = buildPlanningStateIdentity(current);
-  }
-  expect(
-    getPlayerView(state, "runner").own.rig?.some(
-      (c) => c.definitionId === 35,
-    ),
-  ).toBe(true);
-  expect(
-    getPlayerView(state, "runner").own.rig?.some(
-      (c) => c.definitionId === 223,
-    ),
-  ).toBe(false);
-  expect(validateGameState(state).ok).toBe(true);
-  let replayed = read("meta592-r3-g29-engine").state;
-  for (const command of commands) {
-    const result = applyAction(replayed, command);
-    if (!result.ok) throw Error(JSON.stringify(result.error));
-    replayed = result.state;
-  }
-  expect(hashGameState(state)).toBe(hashGameState(replayed));
-});
+        state.runner.heap.some(
+          (id) => state.cardInstances[id]!.definitionId === 223,
+        ),
+      ).toBe(true);
+      expect(
+        state.runner.heap.some(
+          (id) => state.cardInstances[id]!.definitionId === 35,
+        ),
+      ).toBe(false);
+      for (const stage of ["source", "target"] as const) {
+        const selected = chooseSearchAction(state);
+        expect(selected.portfolio?.rootForegroundInstanceId).toBe(
+          prepared.root,
+        );
+        expect(selected.portfolio?.executorInstanceId).toBe(prepared.executor);
+        if (stage === "source") {
+          expect(selected.decision.selectedChoices?.selectedOptionIds).toEqual([
+            "source_stack",
+          ]);
+        } else {
+          const option = selected.input.playerView.pendingChoice!.options.find(
+            (candidate) =>
+              candidate.id === searchChoiceIds(selected.decision)[0],
+          );
+          expect(option?.card?.definitionId).toBe(35);
+        }
+        const applied = nativeSearchStep(
+          state,
+          selected.action,
+          selected.decision.selectedChoices,
+        );
+        state = applied.state;
+        commands.push(applied.command);
+      }
+      const view = getPlayerView(state, "runner");
+      expect(view.own.rig?.some((card) => card.definitionId === 35)).toBe(true);
+      expect(view.own.rig?.some((card) => card.definitionId === 223)).toBe(
+        false,
+      );
+      let replayed = prepared.initial;
+      for (const command of commands) {
+        const selectedAction = searchInput(replayed).legalActions.find(
+          (a) => a.actionId === command.actionId,
+        );
+        assert.ok(selectedAction);
+        replayed = nativeSearchStep(
+          replayed,
+          selectedAction,
+          command.selectedChoices,
+        ).state;
+      }
+      expect(hashGameState(replayed)).toBe(hashGameState(state));
+      hashes.push(hashGameState(state));
+    }
+    expect(hashes[0]).toBe(hashes[1]);
+  },
+);
+
 it.each([
   "wrong_source",
   "stale_choice",
@@ -116,34 +201,49 @@ it.each([
   "invalid_search_version",
   "wrong_root",
   "unavailable_heap_target",
-])("rejects an unbound source choice: %s", (variant) => {
-  const { cp, input } = original(),
-    portfolio = cp.runtime.residentPlanPortfolio,
-    executor = portfolio.instances.find(
-      (p: any) => p.instanceId === portfolio.executorInstanceId,
-    ),
-    state = executor.moduleState,
-    choice = input.playerView.pendingChoice!,
-    binding = state.gap.directSearchChoiceBindings[0];
-  if (variant === "wrong_source") choice.sourceCardInstanceId = "other";
-  if (variant === "stale_choice") choice.stateVersion--;
-  if (variant === "wrong_action")
-    input.legalActions[0].choiceRequirements[0].choiceId = "other";
-  if (variant === "wrong_option_value")
-    choice.options.find((o: any) => o.id === "source_stack").value = "heap";
-  if (variant === "unselectable_stack")
-    choice.options.find((o: any) => o.id === "source_stack").selectable = false;
-  if (variant === "missing_target") delete binding.targetDefinitionId;
-  if (variant === "duplicate_binding")
-    state.gap.directSearchChoiceBindings.push(structuredClone(binding));
-  if (variant === "missing_state") delete executor.moduleState;
-  if (variant === "missing_search_action") delete state.selectedSearchActionId;
-  if (variant === "missing_search_version") delete state.selectedSearchStateVersion;
-  if (variant === "invalid_search_version") state.selectedSearchStateVersion = Number.NaN;
-  if (variant === "wrong_root") portfolio.rootForegroundInstanceId = "other";
-  if (variant === "unavailable_heap_target")
-    binding.targetCardInstanceId = "absent-program";
-  expect(() =>
-    runnerCoverageSearchSourceChoiceBinding(input, portfolio),
-  ).toThrow(/invalid_support_graph/);
-});
+])(
+  "rejects a broken current source binding after its positive control: %s",
+  (variant) => {
+    const prepared = preparedSourceChoice();
+    const input = structuredClone(prepared.input);
+    const portfolio = structuredClone(prepared.portfolio);
+    const executor = portfolio.instances.find(
+      (instance) => instance.instanceId === portfolio.executorInstanceId,
+    )!;
+    const state = executor.moduleState as any;
+    const choice = input.playerView.pendingChoice!;
+    const binding = state.gap.directSearchChoiceBindings.find(
+      (candidate: any) => candidate.actionId === state.selectedSearchActionId,
+    );
+    expect(
+      runnerCoverageSearchSourceChoiceBinding(input, portfolio)?.optionId,
+    ).toBe("source_stack");
+    if (variant === "wrong_source") choice.sourceCardInstanceId = "other";
+    if (variant === "stale_choice") choice.stateVersion--;
+    if (variant === "wrong_action")
+      input.legalActions[0]!.choiceRequirements![0]!.choiceId = "other";
+    if (variant === "wrong_option_value")
+      choice.options.find((option) => option.id === "source_stack")!.value =
+        "heap";
+    if (variant === "unselectable_stack")
+      choice.options.find(
+        (option) => option.id === "source_stack",
+      )!.selectable = false;
+    if (variant === "missing_target") delete binding.targetDefinitionId;
+    if (variant === "duplicate_binding")
+      state.gap.directSearchChoiceBindings.push(structuredClone(binding));
+    if (variant === "missing_state") delete executor.moduleState;
+    if (variant === "missing_search_action")
+      delete state.selectedSearchActionId;
+    if (variant === "missing_search_version")
+      delete state.selectedSearchStateVersion;
+    if (variant === "invalid_search_version")
+      state.selectedSearchStateVersion = Number.NaN;
+    if (variant === "wrong_root") portfolio.rootForegroundInstanceId = "other";
+    if (variant === "unavailable_heap_target")
+      binding.targetCardInstanceId = "absent-program";
+    expect(() =>
+      runnerCoverageSearchSourceChoiceBinding(input, portfolio),
+    ).toThrow(/invalid_support_graph/);
+  },
+);

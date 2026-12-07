@@ -8531,7 +8531,9 @@
             "cardId": "c22i"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10792,7 +10794,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 278,
-      "sideSafePlanningFingerprint": "fnv1a:05818f71"
+      "sideSafePlanningFingerprint": "fnv1a:86fec8e4"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_mit_ansage_der_perfekte_coup_2026_07_09_1.0.0",

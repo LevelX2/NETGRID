@@ -785,6 +785,8 @@ function playerView(action: LegalAction): PlayerView {
     },
   };
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     side: "corp",
     stateVersion: 12,
     timingPoint: "corp_action.main",

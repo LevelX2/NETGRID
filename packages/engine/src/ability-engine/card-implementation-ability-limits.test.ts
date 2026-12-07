@@ -15,6 +15,8 @@ const SOURCE_B = "source_b" as CardInstanceId;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     activeSide: "runner",
     phase: "runner_action_phase",

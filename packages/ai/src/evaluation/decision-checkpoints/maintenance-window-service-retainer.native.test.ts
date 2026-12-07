@@ -210,6 +210,13 @@ it("installs Service Retainer through its actual development owner within a fund
         a.type === "install_card" &&
         state.cardInstances[a.source]?.definitionId === 625,
     ),
+  ).toBe(true);
+  // Classic Unique permits the paid installation and then cleans up copies.
+  // The development owner must still reject an unproductive replacement.
+  const followUp = decisionFor(state, setup.runnerDeck);
+  expect(
+    followUp.selected.type === "install_card" &&
+      state.cardInstances[followUp.selected.source]?.definitionId === 625,
   ).toBe(false);
   const installedCredits = state.runner.credits;
   for (const [side, type] of [

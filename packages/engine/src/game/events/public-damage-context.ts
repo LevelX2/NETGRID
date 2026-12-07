@@ -45,9 +45,24 @@ export function applyPublicDamageContext(
     for (const key of [
       "imminentDamageAmount",
       "imminentDamageType",
+      "damageType",
+      "originalAmount",
+      "damagePreventionSourceDefinitionIds",
       "trashPreventionCauseDefinitionId",
       "trashPreventionTargetCount",
       "trashPreventionTargetDefinitionIds",
+    ])
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
+  if (
+    legalAction.payload?.eventModificationWindowOpened === true ||
+    legalAction.payload?.replacementWindowOpened === true
+  ) {
+    for (const key of [
+      "damagePreventionCauseDefinitionId",
+      "damagePreventionType",
+      "damagePreventionAmount",
     ])
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];

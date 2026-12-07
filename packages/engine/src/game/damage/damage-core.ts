@@ -8,6 +8,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import {
+  recordPendingTagReceipt,
   addTagPublicContextFromPayload,
   createAddTagImminentEvent,
   createDamageImminentEvent,
@@ -99,7 +100,7 @@ export function resolveDamageOperation(
     payload.baseDamageAmount = event.payload.baseDamageAmount;
   if (typeof event.payload.damageAmountModifier === "number")
     payload.damageAmountModifier = event.payload.damageAmountModifier;
-  return false;
+  return !!state.pendingChoice;
 }
 
 export function addRunnerTagsWithPrevention(
@@ -123,7 +124,10 @@ export function addRunnerTagsWithPrevention(
       runnerTagsAfter: state.runner.tags,
       tagAvoidanceCreditsAfter: state.runnerTagAvoidanceCredits,
     };
-    if (remainingTags <= 0) return false;
+    if (remainingTags <= 0) {
+      recordPendingTagReceipt(state, String(source), 0);
+      return false;
+    }
     const remainingEvent = createAddTagImminentEvent(
       state,
       remainingTags,

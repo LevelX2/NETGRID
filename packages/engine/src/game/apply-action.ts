@@ -32,6 +32,7 @@ import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
 import { trashEmptyRunnerCreditSources } from "./payment/runner-hosted-credit-lifecycle";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
+import { resumeFirstDamageRewards } from "./damage/first-damage-rewards";
 import { resumeNormalAdvanceRewards } from "./turn/normal-advance-rewards";
 import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
 import { configureCorpRepairOperationQuoteExecutor } from "./corp-repair-operation-quote-projection";
@@ -205,6 +206,7 @@ function performLegalActionTransition(
       next.runnerDrawSequence.originActionId = legalAction.actionId;
     }
     trashEmptyRunnerCreditSources(next, legalAction);
+    resumeFirstDamageRewards(next, legalAction);
     resumeNormalMaintenanceRewards(next, legalAction);
     resumeNormalAdvanceRewards(next, legalAction);
     resumeRunnerDrawInstall(next, legalAction);
@@ -213,11 +215,13 @@ function performLegalActionTransition(
   });
   checkWinConditions(next);
   next.stateVersion = before + 1;
+  const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
+  delete next.choiceContinuationOriginAction;
   if (next.pendingChoice) {
     next.pendingChoice.stateVersion = next.stateVersion;
     const continuation = choiceContinuation(
       next.pendingChoice,
-      legalAction,
+      choiceOrigin,
       next,
     );
     if (continuation) next.pendingChoice.continuation = continuation;
@@ -303,6 +307,22 @@ function choiceContinuation(
   state: GameState,
 ): NonNullable<GameState["pendingChoice"]>["continuation"] | undefined {
   const archives = choice.continuation;
+  if (choice.source === "card_effect.optional_trace") {
+    if (
+      archives?.family !== "optional_trace" ||
+      archives.originActionId !== legalAction.actionId ||
+      archives.createdAtStateVersion !== choice.stateVersion ||
+      archives.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+      archives.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
+      state.cardInstances[archives.sourceCardInstanceId]?.definitionId !==
+        archives.sourceCardDefinitionId ||
+      choice.side !== "corp" ||
+      choice.kind !== "select_option" ||
+      choice.visibility !== "public"
+    )
+      throw Error("optional_trace_continuation_invalid");
+    return archives;
+  }
   if (choice.source === "corp.rez_ice_subtype") {
     const instance =
       choice.sourceCardInstanceId &&

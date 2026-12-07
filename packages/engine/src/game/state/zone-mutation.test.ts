@@ -49,6 +49,8 @@ function state(): GameState {
     root: [CORP_ASSET],
   };
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     runnerTurnRunHistory: { current: [], previous: null },
     runner: {
       grip: [RUNNER_PROGRAM],
@@ -225,19 +227,13 @@ describe("zone-mutation", () => {
       successful: false,
     } as unknown as NonNullable<GameState["run"]>;
     cleanupEmptyRemotes(current);
-    expect(current.corp.servers.map((server) => server.id)).toContain(
-      "r2",
-    );
+    expect(current.corp.servers.map((server) => server.id)).toContain("r2");
 
     delete current.run;
     current.spyCountersByServer = { r2: 1 };
     cleanupEmptyRemotes(current);
-    expect(current.corp.servers.map((server) => server.id)).not.toContain(
-      "r2",
-    );
-    expect(current.corp.servers.map((server) => server.id)).toContain(
-      "r1",
-    );
+    expect(current.corp.servers.map((server) => server.id)).not.toContain("r2");
+    expect(current.corp.servers.map((server) => server.id)).toContain("r1");
     expect(current.spyCountersByServer?.r2).toBeUndefined();
   });
 });

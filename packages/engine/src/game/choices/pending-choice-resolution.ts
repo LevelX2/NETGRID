@@ -1,3 +1,5 @@
+import { ON_PLAY_TAG_CHOICE } from "../../ability-engine/runner-onplay-continuation-state";
+import { resolveOnPlayTagChoice } from "./on-play-tag-removal";
 import {
   NORMAL_ADVANCE_REWARD_SOURCE,
   resolveNormalAdvanceReward,
@@ -7,6 +9,12 @@ import {
   resolveEncounterAugmentation,
 } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
+import {
+  UNIQUE_CLEANUP_SOURCE,
+  resolveUniqueCheckpoint,
+} from "../checkpoints/unique-checkpoint";
+import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
+import { resumeCorpArchivesRootRezAfterUnique } from "../install/corp-archives-root-install";
 import type {
   CardCreditGainContinuation,
   CorpDrawContinuation,
@@ -20,7 +28,9 @@ import { MissingChoiceResolverError } from "./choice-validation";
 import {
   resolveReplacementChoiceAndResume,
   tryResolveDamageChoice,
+  resumeDamageContinuations,
 } from "./pending-choice-damage";
+import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import { dispatchPendingChoiceToDomains } from "./pending-choice-domain-dispatch";
 import { resumeTagAvoidanceDraws } from "../damage/prevention-window";
 import { resumeTagDamageReactions } from "../damage/damage-core";
@@ -31,7 +41,26 @@ export function resolvePendingChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
+  const resumeTurn = host.state.pendingFirstDamageRewards?.resumeTurn;
+  const hadDamageRewards = !!host.state.pendingFirstDamageRewards;
   resolvePendingChoiceDomain(host, legalAction, playerAction);
+  if (hadDamageRewards) {
+    resumeFirstDamageRewards(host.state, legalAction);
+    if (!host.state.pendingFirstDamageRewards) {
+      resumeDamageContinuations(host, legalAction);
+      if (!host.state.winner && !host.state.pendingChoice) {
+        if (resumeTurn === "runner_start")
+          host.turn.resumeRunnerStartOfTurnOrdering(host.state, legalAction);
+        if (resumeTurn === "runner_end") {
+          if (!host.turn.resumeRunnerEndTurnAfterDamage)
+            throw new MissingChoiceResolverError(
+              "runner.end.damage_continuation",
+            );
+          host.turn.resumeRunnerEndTurnAfterDamage(host.state, legalAction);
+        }
+      }
+    }
+  }
   while (
     !host.state.winner &&
     !host.state.pendingChoice &&
@@ -69,6 +98,41 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === UNIQUE_CLEANUP_SOURCE) {
+    resolveUniqueCheckpoint(
+      state,
+      legalAction,
+      playerAction,
+      (side, id, action) => {
+        if (side === "runner")
+          trashRunnerInstalledCardToHeap(state, id, action);
+        else host.lifecycle.trashCorpInstalledCardToArchives(state, id, action);
+      },
+      (choice, originAction, trashedIds) => {
+        if (choice.source === "corp.archives_root_install_rez") {
+          resumeCorpArchivesRootRezAfterUnique(
+            state,
+            choice,
+            originAction,
+            trashedIds,
+          );
+          return;
+        }
+        state.pendingChoice = {
+          ...choice,
+          ...(choice.continuation
+            ? {
+                continuation: {
+                  ...choice.continuation,
+                  createdAtStateVersion: state.stateVersion + 1,
+                },
+              }
+            : {}),
+        };
+      },
+    );
+    return;
+  }
   if (state.pendingChoice?.source.startsWith("runner_run_start.expose_ice:")) {
     resolveRunnerRunStartExposureChoice(state, legalAction, playerAction);
     return;
@@ -88,6 +152,10 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === ON_PLAY_TAG_CHOICE) {
+    resolveOnPlayTagChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "runner.draw_then_optional_grip_install") {
     if (!host.hiddenZone.resolveRunnerDrawInstall)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
@@ -96,6 +164,16 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.source === NORMAL_ADVANCE_REWARD_SOURCE) {
     resolveNormalAdvanceReward(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "damage.first_suffered_draw") {
+    if (!host.hiddenZone.resolveFirstDamageDrawChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveFirstDamageDrawChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (state.pendingChoice.source === "maintenance.normal_completion_draw") {
@@ -122,6 +200,16 @@ function resolvePendingChoiceDomain(
     if (!host.run.resolveSuccessfulRunTagToll)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.run.resolveSuccessfulRunTagToll(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "successful_run.tags_for_credits") {
+    if (!host.access.resolveSuccessfulRunTagCredits)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.access.resolveSuccessfulRunTagCredits(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (state.pendingChoice.source === "successful_run.corp_root_to_hq") {
@@ -275,7 +363,10 @@ function resolvePendingChoiceDomain(
       );
     return;
   }
-  if (state.trace) {
+  if (
+    state.trace ||
+    state.pendingChoice.source === "card_effect.optional_trace"
+  ) {
     host.trace.resolveTraceChoice(state, legalAction, playerAction);
     return;
   }

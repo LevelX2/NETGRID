@@ -1571,6 +1571,17 @@ export function actionButtonLabel(
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
   if (capabilityLabel)
     return capabilityActionRunTargetLabel(action, capabilityLabel, locale);
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true)
+    return capabilityActionRunTargetLabel(
+      action,
+      localizedActionButtonLabel(
+        action,
+        locale,
+        cardPresentationsById,
+        actionCard,
+      ),
+      locale,
+    );
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,
@@ -2534,6 +2545,13 @@ export function contextualCardActionLabel(
     locale,
   );
   if (mode) return mode.label;
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true) {
+    const serverId = serverTargetIdForAction(action);
+    if (!serverId) throw new Error("card_action_run_target_missing");
+    return actionPresentationText(locale, "actionRunOn", {
+      server: localizedServerDisplayLabel(serverId, locale),
+    });
+  }
   if (isRunnerProgramInstallContextAction(action))
     return runnerProgramInstallContextLabel(action, locale);
   if (action.type === "rez_card" || action.type === "rez_ice")
@@ -2558,6 +2576,13 @@ export function contextualCardActionLabel(
       stripActionSourcePrefix(capabilityLabel, locale),
       locale,
     );
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true) {
+    const serverId = serverTargetIdForAction(action);
+    if (!serverId) throw new Error("card_action_run_target_missing");
+    return actionPresentationText(locale, "actionRunOn", {
+      server: localizedServerDisplayLabel(serverId, locale),
+    });
+  }
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,
@@ -3023,7 +3048,10 @@ function serverInstallActionLabel(
   return actionPresentationText(locale, key, { server });
 }
 
-function installContextLabel(action: LegalAction): string {
+function installContextLabel(
+  action: LegalAction,
+  knownHostTitle?: string,
+): string {
   const runnerInstallPaymentLabel =
     typeof action.payload?.runnerInstallPaymentLabel === "string"
       ? action.payload.runnerInstallPaymentLabel
@@ -3037,7 +3065,8 @@ function installContextLabel(action: LegalAction): string {
       ? `Mit Programmtrash und ${runnerInstallPaymentLabel.replace(/^Mit\s+/u, "").replace(/^Ohne\s+/u, "ohne ")} installieren`
       : "Mit Programmtrash installieren";
   if (hostOnCardId) {
-    const hostTitle = hostedProgramInstallTargetTitle(action.label);
+    const hostTitle =
+      knownHostTitle ?? hostedProgramInstallTargetTitle(action.label);
     if (hostTitle)
       return runnerInstallPaymentLabel
         ? `${runnerInstallPaymentLabel} in ${hostTitle} installieren`
@@ -3065,17 +3094,19 @@ function isRunnerProgramInstallContextAction(action: LegalAction): boolean {
 function runnerProgramInstallContextLabel(
   action: LegalAction,
   locale: AppLocale,
+  knownHostTitle?: string,
 ): string {
   const runnerInstallPaymentLabel =
     typeof action.payload?.runnerInstallPaymentLabel === "string"
       ? action.payload.runnerInstallPaymentLabel
       : null;
   if (locale === "de" && runnerInstallPaymentLabel)
-    return installContextLabel(action);
+    return installContextLabel(action, knownHostTitle);
   if (action.payload?.runnerProgramTrashBeforeInstall === true)
     return actionPresentationText(locale, "actionInstallWithProgramTrash");
   if (typeof action.payload?.hostOnCardId === "string") {
-    const hostTitle = hostedProgramInstallTargetTitle(action.label);
+    const hostTitle =
+      knownHostTitle ?? hostedProgramInstallTargetTitle(action.label);
     return hostTitle
       ? actionPresentationText(locale, "actionInstallIn", {
           target: hostTitle,
@@ -4418,12 +4449,73 @@ export function runWindowStatusLabel(
   return `ICE ${position.iceIndex + 1} (${approachNumber} ${connector} ${total})`;
 }
 
+function preEncounterProgramInstallLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.type !== "install_card" ||
+    action.payload?.preEncounterInstallSourceId === undefined
+  )
+    return null;
+  const source = view.own.rig?.find(
+    (card) => card.instanceId === action.payload!.preEncounterInstallSourceId,
+  );
+  if (!source?.known)
+    throw Error("card_action_pre_encounter_install_source_missing");
+  const program = view.own.gripOrHq.find(
+    (card) => card.instanceId === action.payload?.cardId,
+  );
+  if (!program?.known)
+    throw Error("card_action_pre_encounter_install_program_missing");
+  const sourceTitle = publicCardTitle(
+    source.definitionId,
+    presentations,
+    locale,
+  );
+  const programTitle = publicCardTitle(
+    program.definitionId,
+    presentations,
+    locale,
+  );
+  if (!sourceTitle || !programTitle)
+    throw Error("card_action_pre_encounter_install_presentation_missing");
+  let hostTitle: string | undefined;
+  if (action.payload?.hostOnCardId !== undefined) {
+    const host = view.own.rig?.find(
+      (card) => card.instanceId === action.payload!.hostOnCardId,
+    );
+    if (!host?.known)
+      throw Error("card_action_pre_encounter_install_host_missing");
+    hostTitle = publicCardTitle(host.definitionId, presentations, locale);
+    if (!hostTitle)
+      throw Error(
+        "card_action_pre_encounter_install_host_presentation_missing",
+      );
+  }
+  const mode = runnerProgramInstallContextLabel(action, locale, hostTitle);
+  const hostVariant =
+    hostTitle && action.payload?.runnerProgramTrashBeforeInstall === true
+      ? ` · ${hostTitle}`
+      : "";
+  return `${sourceTitle}: ${programTitle} · ${mode}${hostVariant}`;
+}
+
 export function runAwareActionButtonLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const preEncounterInstall = preEncounterProgramInstallLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (preEncounterInstall) return preEncounterInstall;
   const traceTarget = traceSuccessResourceTargetDetail(
     view,
     action,
@@ -5396,6 +5488,28 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "unique_cleanup": {
+      if (
+        !cardTitle ||
+        typeof metadata?.amount !== "number" ||
+        !Number.isSafeInteger(metadata.amount) ||
+        metadata.amount < 1
+      )
+        throw Error("unique_copy_presentation_missing");
+      const key =
+        metadata.optionKind === "unique_new"
+          ? "choiceUniqueKeepNew"
+          : metadata.optionKind === "unique_existing"
+            ? "choiceUniqueKeepExisting"
+            : "choiceUniqueKeepCopy";
+      const label = actionPresentationText(locale, key, {
+        card: cardTitle,
+        amount: metadata.amount,
+      });
+      return metadata.targetServerId
+        ? `${label} · ${localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale)}`
+        : label;
+    }
     case "generic_select_option":
       if (
         option.card?.known &&
@@ -5476,6 +5590,28 @@ export function choiceOptionPresentationLabel(
           credits: creditLabel(cost),
         });
       return `[missing choice option: corp_archives_root_rez/${option.id}]`;
+    }
+    case "successful_run_tags_for_credits": {
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choicePass");
+      const tags = option.metadata?.tagAmount,
+        credits = option.metadata?.creditAmount;
+      if (
+        optionPresentation(option) !== "take_tags" ||
+        typeof tags !== "number" ||
+        typeof credits !== "number" ||
+        !Number.isSafeInteger(tags) ||
+        tags <= 0 ||
+        !Number.isSafeInteger(credits) ||
+        credits <= 0
+      )
+        throw Error("choice_tag_credit_amount_missing");
+      return actionPresentationText(locale, "choiceTakeTagsForCredits", {
+        tags,
+        credits,
+        tagNoun: actionPresentationNoun(locale, "tag", tags),
+        creditNoun: actionPresentationNoun(locale, "credit", credits),
+      });
     }
     case "successful_run_credit_replacement":
       if (optionPresentation(option) === "access")
@@ -5678,7 +5814,9 @@ export function choiceOptionPresentationLabel(
         return actionPresentationText(
           locale,
           metadata.maintenanceSourceCardId
-            ? "choicePreventDamageMaintenance"
+            ? metadata.creditCost === 0
+              ? "choicePreventDamageMaintenanceFree"
+              : "choicePreventDamageMaintenance"
             : "choicePreventDamagePaid",
           {
             card: cardTitle ?? "Card",
@@ -6094,6 +6232,13 @@ export function choiceOptionPresentationLabel(
           amount: numericValue,
         });
       break;
+    case "trace_link_payment":
+      if (Number.isSafeInteger(numericValue))
+        return actionPresentationText(locale, "choicePayCredits", {
+          amount: numericValue,
+          credits: creditLabel(numericValue),
+        });
+      break;
     case "trace_post_bid_link": {
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceDoNotUsePostBidLink");
@@ -6105,6 +6250,18 @@ export function choiceOptionPresentationLabel(
         });
       break;
     }
+    case "on_play_remove_tags":
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value) ||
+        option.value < 0
+      )
+        throw Error("on_play_tag_choice_presentation_missing");
+      return actionPresentationText(
+        locale,
+        option.value === 0 ? "choiceKeepTags" : "choiceRemoveTags",
+        { amount: option.value },
+      );
     case "runner_draw_install": {
       if (!view || !option.runnerInstallAction || !cardTitle)
         throw Error("runner_draw_install_presentation_binding_missing");
@@ -6188,6 +6345,18 @@ export function choiceOptionPresentationLabel(
         },
       );
     }
+    case "optional_trace":
+      if (
+        optionPresentation(option) === "trace" &&
+        typeof metadata?.amount === "number"
+      )
+        return actionPresentationText(locale, "choiceOptionalTraceStart", {
+          amount: metadata.amount,
+        });
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choiceOptionalTraceDecline");
+      break;
+    case "first_damage_draw":
     case "normal_maintenance_draw":
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
@@ -6248,11 +6417,22 @@ export function choiceOptionPresentationLabel(
     case "trace_start_reaction":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceContinueTrace");
-      if (cardTitle)
+      if (
+        metadata?.optionKind === "link_bonus" &&
+        cardTitle &&
+        typeof metadata.amount === "number" &&
+        Number.isSafeInteger(metadata.amount) &&
+        metadata.amount > 0
+      )
+        return actionPresentationText(locale, "choiceTraceLinkOverload", {
+          card: cardTitle,
+          amount: metadata.amount,
+        });
+      if (metadata?.optionKind === "final_failure" && cardTitle)
         return actionPresentationText(locale, "choiceFailTraceWithCard", {
           card: cardTitle,
         });
-      break;
+      throw Error("trace_start_reaction_presentation_missing");
     case "trace_success_cancel":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceDoNotCancelTrace");
@@ -6460,6 +6640,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "successful_run_tags_for_credits":
+      return actionPresentationText(locale, "choicePromptTagsForCredits");
     case "successful_run_credit_replacement":
       return actionPresentationText(
         locale,
@@ -6564,6 +6746,8 @@ export function choicePromptPresentationLabel(
     }
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
+    case "unique_cleanup":
+      return actionPresentationText(locale, "choicePromptUniqueCleanup");
     case "turn_start_order":
       return actionPresentationText(locale, "choicePromptTurnStartOrder");
     case "corp_draw_extra_then_bottom_one":
@@ -6596,12 +6780,20 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "on_play_remove_tags":
+      return actionPresentationText(locale, "choicePromptOnPlayTags");
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
     case "hosted_credit_withdrawal":
       return actionPresentationText(locale, "choicePromptHostedWithdrawal");
     case "normal_advance_reward":
       return actionPresentationText(locale, "choicePromptNormalAdvance");
+    case "optional_trace":
+      return actionPresentationText(locale, "choicePromptOptionalTrace");
+    case "first_damage_draw":
+      return actionPresentationText(locale, "choicePromptFirstDamageDraw", {
+        amount: normalMaintenanceDrawAmount(choice),
+      });
     case "normal_maintenance_draw":
       return actionPresentationText(
         locale,
@@ -6777,6 +6969,16 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptTraceStartReaction");
     case "trace_corp_payment":
       return actionPresentationText(locale, "choicePromptTraceCorpPayment");
+    case "trace_link_payment": {
+      const card = publicCardTitle(
+        choice.sourceCardDefinitionId,
+        cardPresentationsById,
+      );
+      if (!card) throw Error("trace_link_payment_source_missing");
+      return actionPresentationText(locale, "choicePromptTraceLinkPayment", {
+        card,
+      });
+    }
     case "trace_post_bid_link":
       return actionPresentationText(locale, "choicePromptTracePostBidLink");
     case "trace_success_cancel":

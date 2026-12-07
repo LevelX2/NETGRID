@@ -31,7 +31,7 @@ export function runnerPreventionOptionQuote(
   const event = state.imminentEvent,
     window = state.eventModificationWindow;
   if (
-    !state.run ||
+    (!state.run && event?.eventType !== "damage") ||
     view.side !== "runner" ||
     choice.side !== "runner" ||
     ![
@@ -142,6 +142,7 @@ export function runnerPreventionOptionQuote(
       : undefined;
   const current = currentId ? iceView(currentId) : undefined;
   if (current?.effectiveRunQuote) {
+    if (!state.run) throw Error("runner_prevention_quote_encounter_unbound");
     const resolved = new Set([
       ...state.run.resolvedSubroutineIndexes,
       ...state.run.brokenSubroutineIndexes,

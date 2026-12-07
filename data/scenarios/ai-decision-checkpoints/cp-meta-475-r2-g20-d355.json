@@ -12663,7 +12663,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 354
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -16199,7 +16201,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 354,
-      "sideSafePlanningFingerprint": "fnv1a:69833485"
+      "sideSafePlanningFingerprint": "fnv1a:9c945eba"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_classic_corp_remote_lab_deflection_2026_07_01_1.2.0",

@@ -70,6 +70,8 @@ function makeState(
   const hqIce = "hq_ice" as CardInstanceId;
   const serverIce = options.serverIce ?? [iceInner, iceOuter];
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 21,
     activeSide: "corp",
     phase: "run",
@@ -339,8 +341,7 @@ describe("fort pass window", () => {
     startHqIceSwapChoice(host, actions[0]!);
 
     expect(state.pendingChoice).toMatchObject({
-      source:
-        "card_implementation.hq_ice_swap:source_root:rd:ice_inner:0:1",
+      source: "card_implementation.hq_ice_swap:source_root:rd:ice_inner:0:1",
       kind: "select_cards",
       visibility: "hidden_info_barrier",
       options: [

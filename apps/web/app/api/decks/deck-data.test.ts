@@ -6,6 +6,7 @@ import {
 } from "./deck-data";
 import {
   createDeckSnapshot,
+  classicFormatProfile,
   type DeckFormatProfile,
   type DeckSnapshot,
   type DeckValidationResult,
@@ -29,9 +30,7 @@ describe("deck test-card availability", () => {
     const base = standardDecks.decks.find(
       (deck) => deck.standardDeckId === "standard_runner_bit_denial_lock",
     )!;
-    const profile = (
-      deckFormatProfiles130Data.profiles as DeckFormatProfile[]
-    ).find((profile) => profile.profileId === base.formatProfileId)!;
+    const profile = classicFormatProfile("unlimited");
     const cards = base.cards.map((entry) => ({ ...entry }));
     cards[0]!.quantity -= 1;
     cards.push({ cardId: 651, quantity: 1 });

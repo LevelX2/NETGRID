@@ -250,6 +250,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: pay {credits} {creditUnit} to prevent {amount} damage",
   choicePreventDamageMaintenance:
     "{card}: Overload: pay {credits} {creditUnit} to prevent {amount} damage",
+  choicePreventDamageMaintenanceFree:
+    "{card}: Overload to prevent {amount} damage",
   choiceAvoidTagTrashDraw:
     "{card}: trash to avoid 1 tag, then draw {draw} cards",
 
@@ -287,6 +289,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptRunStartExposure:
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
+  choiceUniqueKeepCopy: "{card}: keep copy {amount}",
+  choiceUniqueKeepNew: "{card}: keep newly installed copy {amount}",
+  choiceUniqueKeepExisting: "{card}: keep existing copy {amount}",
   choiceTurnStartOrderTitle: "Start-of-turn effects",
   choicePromptTurnStartOrder:
     "Several effects are due at the start of your turn. Which should resolve next?",
@@ -343,6 +349,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Give up all accesses in exchange for credits?",
   choiceInstallCardAtServerForCredits:
     "Install {card} in {server} for {amount} {credits}",
+  choicePromptTagsForCredits:
+    "Take tags to gain credits if you receive them? Accesses continue normally.",
+  choiceTakeTagsForCredits:
+    "Take {tags} {tagNoun}; gain {credits} {creditNoun} if received",
   choiceAccessNormally: "Access normally",
   choiceGainCreditsInsteadOfAccess:
     "Give up all accesses and gain {amount} {credits}",
@@ -397,16 +407,25 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptHostedWithdrawal:
     "Choose how many hosted credits to take into your credit pool.",
   choiceHostedWithdrawal: "Take {amount} credits into your credit pool",
+  choiceOptionalTraceStart: "Initiate Trace {amount}",
+  choiceOptionalTraceDecline: "Decline the trace",
+  choicePromptOptionalTrace:
+    "You may initiate the trace. Bids are chosen afterwards.",
   choicePromptNormalAdvance:
     "Pay for additional advancement counters on the card just advanced?",
   choiceNormalAdvancePay:
     "{card} · {server}, position {position}: additional advancement counters: {amount} · pay {cost} {credits}",
   choiceNormalAdvanceDecline:
     "{card} · {server}, position {position}: decline the additional counters",
+  choicePromptOnPlayTags: "Choose how many tags to remove for free.",
+  choiceRemoveTags: "Tags to remove: {amount}",
+  choiceKeepTags: "Do not remove any tags",
   choicePromptRunnerDrawInstall:
     "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
+  choicePromptFirstDamageDraw:
+    "Draw {amount} cards after the first damage suffered this turn?",
   choiceEncounterAugmentationAdd: "Add subroutine for {amount} wear counter",
   choiceEncounterAugmentationDecline: "Leave unchanged",
   choiceEncounterAugmentationAddHint:
@@ -439,8 +458,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
   choicePromptPrintedSubroutinePayment: "Pay the selected fee or end the run",
   choiceContinueTrace: "Keep the source; continue the trace normally",
+  choiceTraceLinkOverload: "{card}: overload for +{amount} link for this trace",
   choiceFailTraceWithCard: "{card}: trash to end the trace unsuccessfully",
   choicePromptTraceCorpPayment: "Choose payment sources for the trace bid",
+  choicePromptTraceLinkPayment:
+    "How many credits from {card} will you spend to increase link?",
   choicePromptTracePostBidLink: "Use a post-bid link ability?",
   choicePromptTraceSuccessCancel: "Cancel the successful trace effect?",
   choicePromptVacuumLink:
@@ -812,6 +834,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
   choicePreventDamageMaintenance:
     "{card}: Überlastung: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
+  choicePreventDamageMaintenanceFree:
+    "{card}: Überlastung: {amount} Schaden verhindern",
   choiceAvoidTagTrashDraw:
     "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
 
@@ -850,6 +874,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunStartExposure:
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptUniqueCleanup:
+    "Unique-Kopie zum Behalten wählen; die übrigen werden getrasht",
+  choiceUniqueKeepCopy: "{card}: Kopie {amount} behalten",
+  choiceUniqueKeepNew: "{card}: neu installierte Kopie {amount} behalten",
+  choiceUniqueKeepExisting: "{card}: vorhandene Kopie {amount} behalten",
   choiceTurnStartOrderTitle: "Effekte am Zugbeginn",
   choicePromptTurnStartOrder:
     "Mehrere Effekte werden zu Beginn deines Zugs ausgelöst. Welcher soll als Nächstes aufgelöst werden?",
@@ -907,6 +936,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Alle Zugriffe gegen Credits eintauschen?",
   choiceInstallCardAtServerForCredits:
     "{card} auf {server} für {amount} {credits} installieren",
+  choicePromptTagsForCredits:
+    "Tags nehmen und bei tatsächlichem Erhalt Credits bekommen? Die Zugriffe bleiben erhalten.",
+  choiceTakeTagsForCredits:
+    "{tags} {tagNoun} nehmen; bei tatsächlichem Erhalt {credits} {creditNoun} bekommen",
   choiceAccessNormally: "Regulär zugreifen",
   choiceGainCreditsInsteadOfAccess:
     "Auf alle Zugriffe verzichten und {amount} {credits} erhalten",
@@ -964,16 +997,26 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptHostedWithdrawal:
     "Wähle die Anzahl der gehosteten Credits, die du in deinen Creditpool nimmst.",
   choiceHostedWithdrawal: "{amount} Credits in den Creditpool nehmen",
+  choiceOptionalTraceStart: "Trace {amount} durchführen",
+  choiceOptionalTraceDecline: "Auf den Trace verzichten",
+  choicePromptOptionalTrace:
+    "Du darfst den Trace durchführen. Die Gebote werden anschließend gewählt.",
   choicePromptNormalAdvance:
     "Für zusätzliche Entwicklungsmarker auf der gerade entwickelten Karte bezahlen?",
   choiceNormalAdvancePay:
     "{card} · {server}, Position {position}: Zusatzmarker: {amount} · {cost} {credits} bezahlen",
   choiceNormalAdvanceDecline:
     "{card} · {server}, Position {position}: auf die Zusatzmarker verzichten",
+  choicePromptOnPlayTags:
+    "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
+  choiceRemoveTags: "Tags entfernen: {amount}",
+  choiceKeepTags: "Keine Tags entfernen",
   choicePromptRunnerDrawInstall:
     "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
+  choicePromptFirstDamageDraw:
+    "Nach dem ersten erlittenen Schaden dieses Zugs {amount} Karten ziehen?",
   choiceEncounterAugmentationAdd: "Subroutine für {amount} Verschleißmarker",
   choiceEncounterAugmentationDecline: "Unverändert lassen",
   choiceEncounterAugmentationAddHint:
@@ -1008,11 +1051,15 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPrintedSubroutinePayment:
     "Gewählte Kosten zahlen oder den Run beenden",
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
+  choiceTraceLinkOverload:
+    "{card}: überlasten für +{amount} Link für diesen Trace",
   choiceFailTraceWithCard:
     "{card}: trashen und Trace endgültig erfolglos beenden",
   choicePromptTraceCorpPayment: "Zahlungsquellen für das Trace-Gebot wählen",
   choicePromptTracePostBidLink: "Link-Fähigkeit nach dem Gebot nutzen?",
   choicePromptTraceSuccessCancel: "Erfolgreichen Trace-Effekt aufheben?",
+  choicePromptTraceLinkPayment:
+    "Wie viele Credits von {card} möchtest du für die Linkerhöhung ausgeben?",
   choicePromptVacuumLink:
     "Vakuumverbindung: Run vom bestimmten ICE fortsetzen oder ausjacken?",
   choicePayOneCredit: "1 Credit zahlen",
@@ -1379,6 +1426,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
   choicePreventDamageMaintenance:
     "{card} : Surcharge : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
+  choicePreventDamageMaintenanceFree:
+    "{card} : Surcharge : prévenir {amount} dégâts",
   choiceAvoidTagTrashDraw:
     "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 
@@ -1417,6 +1466,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunStartExposure:
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptUniqueCleanup:
+    "Choisir l’exemplaire Unique à conserver ; détruire les autres",
+  choiceUniqueKeepCopy: "{card} : conserver l’exemplaire {amount}",
+  choiceUniqueKeepNew: "{card} : conserver le nouvel exemplaire {amount}",
+  choiceUniqueKeepExisting: "{card} : conserver l’exemplaire existant {amount}",
   choiceTurnStartOrderTitle: "Effets de début de tour",
   choicePromptTurnStartOrder:
     "Plusieurs effets se déclenchent au début de votre tour. Lequel résoudre ensuite ?",
@@ -1474,6 +1528,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Renoncer à tous les accès en échange de crédits ?",
   choiceInstallCardAtServerForCredits:
     "Installer {card} sur {server} pour {amount} {credits}",
+  choicePromptTagsForCredits:
+    "Prendre des tags pour gagner des crédits s’ils sont reçus ? Les accès continuent normalement.",
+  choiceTakeTagsForCredits:
+    "Prendre {tags} {tagNoun} ; gagner {credits} {creditNoun} après réception",
   choiceAccessNormally: "Effectuer les accès normaux",
   choiceGainCreditsInsteadOfAccess:
     "Renoncer à tous les accès et gagner {amount} {credits}",
@@ -1535,16 +1593,25 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptHostedWithdrawal:
     "Choisissez combien de crédits hébergés prendre dans votre réserve de crédits.",
   choiceHostedWithdrawal: "Prendre {amount} crédits dans votre réserve",
+  choiceOptionalTraceStart: "Lancer une traque {amount}",
+  choiceOptionalTraceDecline: "Renoncer à la traque",
+  choicePromptOptionalTrace:
+    "Vous pouvez lancer la traque. Les mises seront choisies ensuite.",
   choicePromptNormalAdvance:
     "Payer pour ajouter des marqueurs de développement sur la carte qui vient d’être développée ?",
   choiceNormalAdvancePay:
     "{card} · {server}, position {position} : marqueurs de développement supplémentaires : {amount} · payer {cost} {credits}",
   choiceNormalAdvanceDecline:
     "{card} · {server}, position {position} : renoncer aux marqueurs supplémentaires",
+  choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
+  choiceRemoveTags: "Tags à retirer : {amount}",
+  choiceKeepTags: "Ne retirer aucun tag",
   choicePromptRunnerDrawInstall:
     "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
+  choicePromptFirstDamageDraw:
+    "Piocher {amount} cartes après les premiers dégâts subis ce tour-ci ?",
   choiceEncounterAugmentationAdd:
     "Ajouter la routine pour {amount} marqueur de tension",
   choiceEncounterAugmentationDecline: "Ne rien changer",
@@ -1580,10 +1647,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
+  choiceTraceLinkOverload:
+    "{card} : surcharger pour +{amount} liaison pour cette traque",
   choiceFailTraceWithCard:
     "{card} : effacer pour terminer la traque par un échec",
   choicePromptTraceCorpPayment:
     "Choisir les sources de paiement pour l'enchère de traque",
+  choicePromptTraceLinkPayment:
+    "Combien de crédits de {card} voulez-vous dépenser pour augmenter votre liaison ?",
   choicePromptTracePostBidLink:
     "Utiliser une capacité de lien après l'enchère ?",
   choicePromptTraceSuccessCancel: "Annuler l'effet de la traque réussie ?",
