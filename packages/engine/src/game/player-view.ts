@@ -10,6 +10,15 @@ export function getPlayerView(
   side: Side,
   options: { publicEventLimit?: number } = {},
 ): PlayerView {
+  return selectCurrentPlayerView(state, side, options, (view) => view);
+}
+
+export function selectCurrentPlayerView<T>(
+  state: GameState,
+  side: Side,
+  options: { publicEventLimit?: number },
+  select: (view: PlayerView) => T,
+): T {
   return readEngineFactInFrame(
     state,
     JSON.stringify([
@@ -19,13 +28,22 @@ export function getPlayerView(
       typeof options.publicEventLimit,
       options.publicEventLimit,
     ]),
-    () =>
-      buildPlayerViewProjection(
-        state,
-        side,
-        legalActionsFor(state, side),
-        options,
-      ),
+    () => projectCurrentPlayerView(state, side, options),
+    select,
+  );
+}
+
+/** Build the native view once when the caller owns the transition and its result. */
+export function projectCurrentPlayerView(
+  state: GameState,
+  side: Side,
+  options: { publicEventLimit?: number },
+): PlayerView {
+  return buildPlayerViewProjection(
+    state,
+    side,
+    legalActionsFor(state, side),
+    options,
   );
 }
 
