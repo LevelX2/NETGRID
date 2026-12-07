@@ -1016,15 +1016,53 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  624, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
-  642, 649, 650, 653, 656, 657, 658, 660, 661, 662, 663, 664, 666, 667, 668,
-  669, 670, 671, 672, 675, 676, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-  687, 688, 689, 693, 694, 695, 696, 698, 699, 700, 702, 703, 705, 706, 707,
-  708, 710, 711, 712, 713, 714, 716, 717, 718, 719, 720, 721, 722, 723 und
-  1218
-  erfasst. Das sind 75
+  624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640,
+  641, 642, 649, 650, 653, 655, 656, 657, 658, 660, 661, 662, 663, 664, 666,
+  667, 668, 669, 670, 671, 672, 675, 676, 678, 679, 680, 681, 682, 683, 684,
+  685, 686, 687, 688, 689, 693, 694, 695, 696, 698, 699, 700, 702, 703, 704,
+  705, 706, 707, 708, 710, 711, 712, 713, 714, 716, 717, 718, 719, 720, 721,
+  722, 723, 724, 725 und 1218
+  erfasst. Das sind 80
   unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
   jeweiligen aktuellen Planverträge.
+  Die Ziehung vom 07.12.2026 auf Worktree-Stand `be83810a2` ergab in dieser
+  Reihenfolge Bitte ausweisen 725, Ein paar gute Kunden 625, Der Zöllner 704,
+  Schichtwall 655 und Notfallvollmacht 724. Aus den zuvor 32 ungeprüften
+  IDs wurde die sortierte Population mit Xorshift64*, unverzerrter
+  Bereichsziehung und Fisher-Yates gemischt; Seed `17947209303981567466`,
+  erste fünf Einträge. Von 107 registrierten Setkarten bleiben 27 ungeprüft.
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
+  625 verwendet Lifecycle-Creditgewinn und gemeinsame Eindeutigkeit,
+  704 unabhängige gedruckte Verlust-/Runende-Effekte und 655 den gemeinsamen
+  positionsabhängigen Stärkemodifikator einschließlich Engine-Fortquotes.
+  Für diese drei ergibt sich im geprüften Umfang kein neuer Funktionsfehler.
+  Offen sind zwei nativ belegte KI-Bewertungen: 724 lässt eine durch den ersten
+  Tag-Erhalt unmittelbar gewinnende Operation als unproduktiv verwerfen;
+  725 opfert Tagschutz trotz kostenloser Zahlung aus verfallenden Runmitteln.
+  Die neuen Mechaniken fehlen außerdem in den funktionalen Hintprojektionen.
+  Gegenfälle, Ursachen und generische Korrekturpfade führen der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#offener-befund-schaden-beim-ersten-tag-erhalt)
+  und der
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#offener-befund-örtliche-tagzahlung-mit-verfallenden-runmitteln).
+  Die vorhandene thematische Engine-/KI-Auswahl besteht mit 84 von 88 Tests;
+  vier veraltete Testannahmen bleiben offen: zwei feste Ablauf-/Ownerannahmen
+  im nativen 625-Checkpoint und zwei erneute Rez-Aufrufe einer bereits
+  automatisch gerezzten Region in den Positions-ICE-Tests. Ohne den
+  überflüssigen Rez-Aufruf bestehen alle 17 Positions-Engine-Fälle.
+  Die echte aktuelle 625-Fortsetzung löst zuerst ihren Coverage-Suchplan samt
+  Choice auf und beginnt danach einen Run; eine zwingende frühere
+  Einkommensinstallation ist dadurch nicht belegt. Im begrenzten Positivfall
+  mit drei 625-Handkarten, zehn Credits, geschützten Zentralen und leerem
+  Runnerstapel wählt Development die Installation aus allen legalen Aktionen,
+  bezahlt vier Credits, sperrt die zweite Kopie und erhält erst zum nächsten
+  Runner-Zugbeginn einen Credit; Replay/StateHash stimmen. Neun Chroniktests für
+  704/724/725 bestehen in DE/EN/FR aus beiden Sichten. Mehrere native
+  Kartentests liegen nur unter `tests/maintenance-window/`; der reguläre
+  Workspace-Test startet Paketläufe und `tests/specs`, der Discovery-Check
+  prüft nur Paketdateien. Die hier ausdrücklich gestarteten Root-Tests
+  ersetzen deshalb keinen regulären Regressionsschutz. Bei den Korrekturen
+  gehören die nativen Gegenfälle in den AI-Pakettestpfad; die veralteten
+  Fixtures und ihre Einbindung sind ebenfalls zu bereinigen.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
   eine bedingte Development-Bewertung vor der Installation. Der nächste
   Großauftrag teilt die Engine-Ertragsableitung mit dem vorgelagerten

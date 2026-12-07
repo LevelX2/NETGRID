@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -5109,6 +5109,42 @@ Die Choice-Ausführung übernimmt nur diese gebundene Auswahl. Die nativen
 Szenarien in `tests/maintenance-window/identification-please/ai.native.test.ts`
 belegen Zahlung und Verzicht trotz Guthaben mit anschließend erfolgreicher
 Engine-Vermeidung; sie behaupten keine umfassende Tagstrategie.
+
+### Offener Befund: örtliche Tagzahlung mit verfallenden Runmitteln
+
+Die Sonderprüfung vom 07.12.2026 auf `be83810a2` belegt bei Bitte ausweisen
+(725) eine falsche Ressourcenbewertung. Im nativen R&D-Run stehen null normale
+Credits, zwei Bad-Publicity-Credits und eine installierte reine
+Wegwerf-Tagvermeidung (373) bereit. Die Engine bietet beide Toll-Optionen an.
+Der gebundene Run-Owner wählt `take_tag`; die folgende Vermeidung verbraucht
+die Schutzkarte. Die echte Gegenfortsetzung `pay` bezahlt ausschließlich mit
+den verfallenden Runmitteln und erhält die Schutzkarte. Beide Zweige enden
+ohne Tags, mit null normalen Credits und gültigem Replay/StateHash.
+Der Runstart wurde für diese Choice-Prüfung auf das tatsächlich legale
+R&D-Angebot begrenzt. Der Befund betrifft den Ressourcenvergleich im gebundenen
+Fenster und belegt keine allgemeine Runstrategie.
+
+Ursache ist der Vergleich in `runner/run-window/successful-run-tag-toll.ts`:
+Die Vermeidung wird gegen den gedruckten `creditCost` gewertet, während der
+Engine-Zahlungsowner zweckgebundene Runmittel tatsächlich zuerst verbraucht.
+Die verfügbare Zahloption beweist Bezahlbarkeit, enthält aber noch keinen
+vom Fachowner verwendeten Vergleich der tatsächlichen Zahlung und des
+verbleibenden Ressourcenbestands.
+
+Zusätzlich überspringt `deriveGenericTypedHintOverlay` die deklarative
+`runner_pay_or_take_tags`-Folge. Das normale Hintgenerat enthält weder den
+Zahlungsbetrag noch die Tagmenge als funktionalen Effekt. Damit ist die
+statische Anbindung an Runvorbereitung und funktionalen Corp-Aufbau
+unvollständig; die vorhandene native Choice-Regressionsdatei belegt diese
+früheren Entscheidungsköpfe nicht.
+
+Die Korrektur gehört in die gemeinsame Engine-Zahlungsprojektion und den
+bestehenden Run-Owner. Zahlung, Prävention, verbleibende Mittel und bekannte
+Tagreaktionen müssen im selben Vergleich stehen. Der Compiler soll die
+deklarierte Mechanik bis zu den vorhandenen fachlichen Consumern erhalten.
+Eine weitere Kartennamenregel oder ein zusätzlicher Choice-Chooser löst die
+fehlenden Fakten nicht. Die fehlende Scored-Tagreaktion beschreibt der
+[Corp-Vertrag](corp-plan-contracts.md#offener-befund-schaden-beim-ersten-tag-erhalt).
 
 ## 9. `runner.expose_information`
 
