@@ -1070,6 +1070,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Struktur, Erreichbarkeit, Kartenabstraktion, Paketgrenzen, Testentdeckung
   und Sprachabgleich bestehen. Die neue Runde erweitert bestehende Score-,
   Defense-, Draw- und Präsentationsowner ohne Karten-ID-Sonderbehandlung.
+  Der konfliktfreie Main-Abgleich mit `49d6afd63` ist mit allen 232
+  Engine-/KI-Fällen und den 12 direkt betroffenen UI-Fällen nachgeprüft.
   Die vorige Korrekturrunde 1217/697/646 ist unter `d38d208be` nach Main
   übernommen. Die neue Runde bleibt im eigenen Worktree bis zur gesonderten
   Main-Freigabe. Umsetzungsregeln verlangen variable Mengen, kombinierte
