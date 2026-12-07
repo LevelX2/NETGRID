@@ -7,6 +7,16 @@ export function runnerTraceDefenseFunctionalCoverage(
 ): string[] {
   const coverage = new Set<string>();
   for (const effect of effects ?? []) {
+    if (
+      ["economy", "recurring_economy"].includes(effect.kind) &&
+      effect.scope === "runner" &&
+      effect.timing === "persistent" &&
+      effect.resource === "credits" &&
+      effect.target === "link" &&
+      effect.economyMode === "restricted_credit" &&
+      ((effect.amount ?? 0) > 0 || effect.finite === true)
+    )
+      coverage.add("trace_credit_support");
     if (effect.kind === "trace_defense" && effect.scope === "trace") {
       if (
         effect.timing === "trace_window" &&

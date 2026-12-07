@@ -47,6 +47,46 @@ function actualHint(cardId: CardDefinitionId) {
   });
 }
 
+it.each([1, 5])(
+  "retains the restriction of an installed hosted pool with %i credits",
+  (amount) => {
+    for (const restricted of [true, false]) {
+      const hint = syntheticHint({
+        lifecycle: {
+          on_install: [
+            {
+              kind: "add_hosted_credits",
+              target: "source",
+              amount,
+              visibility: "public",
+            },
+          ],
+        },
+        restrictedHostedCreditSource: restricted
+          ? {
+              capacity: amount,
+              counterType: "bit",
+              usableFor: ["increase_link"],
+              refresh: {
+                timing: "start_of_runner_turn",
+                mode: "refill_to_capacity_if_used",
+              },
+            }
+          : undefined,
+      });
+      expect(hint.effects).toContainEqual(
+        expect.objectContaining({
+          kind: "finite_economy_pool",
+          timing: "install",
+          resource: "credits",
+          amount,
+          economyMode: restricted ? "restricted_credit" : "fixed_pool",
+        }),
+      );
+    }
+  },
+);
+
 function targetAnnotatedEntry(cardId: CardDefinitionId) {
   const entry = listPlanningCardsWithFacts().find(
     (candidate) => candidate.facts.id === cardId,
