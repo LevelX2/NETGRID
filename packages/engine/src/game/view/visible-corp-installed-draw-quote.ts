@@ -1,6 +1,6 @@
 import type { CorpInstalledDrawQuote, GameState } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
-import { corpDrawCounts } from "../hidden-zone/corp-draw-counts";
+import { corpDrawCountFacts } from "./corp-draw-count-facts";
 
 /** Counts use the same replacement owner as execution; no deck identities are read. */
 export function visibleCorpInstalledDrawQuotes(
@@ -30,27 +30,6 @@ export function visibleCorpInstalledDrawQuotes(
           ...state,
           cardInstances: { ...state.cardInstances, [id]: assumedSource },
         };
-        const {
-          replacement,
-          mandatory,
-          grossDrawCount: gross,
-          mandatoryGrossDrawCount: mandatoryGross,
-        } = corpDrawCounts(assumed, effect.drawCount);
-        const base = mandatory.baseCount;
-        const returned = replacement.postDrawDispositionCount;
-        const net = gross - returned;
-        const required = Math.max(gross, net + mandatoryGross);
-        if (
-          ![effect.drawCount, gross, base, mandatoryGross, required].every(
-            (n) => Number.isSafeInteger(n) && n > 0,
-          ) ||
-          !Number.isSafeInteger(net) ||
-          net < 0 ||
-          !Number.isSafeInteger(returned) ||
-          returned < 0 ||
-          returned > gross
-        )
-          throw Error("corp_installed_draw_horizon_invalid");
         return [
           {
             sourceCardInstanceId: id,
@@ -58,13 +37,7 @@ export function visibleCorpInstalledDrawQuotes(
             capabilityKey: ability.capabilityKey,
             stateVersion: state.stateVersion,
             assumption: "source_operational" as const,
-            baseDrawCount: effect.drawCount,
-            grossDrawCount: gross,
-            rdCardsReturnedAfterDrawCount: returned,
-            netRdConsumption: net,
-            nextMandatoryBaseDrawCount: base,
-            nextMandatoryGrossDrawCount: mandatoryGross,
-            requiredRdCount: required,
+            ...corpDrawCountFacts(assumed, effect.drawCount),
           },
         ];
       });

@@ -48,6 +48,12 @@ Die Defense-KI bewertet die kostenlose aktuelle Tagreduktion im bestehenden
 Owner `runner.defense_and_recovery`. Ihr Step bindet die konkrete Option;
 der Payloadresolver prüft und übernimmt diese Bindung ohne neue Entscheidung.
 Vorausgehende verdeckte Ziehergebnisse bleiben eine Beobachtungsgrenze.
+Die Vorbereitung aus der Hand konsumiert die geordnete Engine-Ressourcenquote
+mit `deferredTagRemoval`; diese Beschreibung ist keine vorzeitig gewählte
+Entfernung. Defense benötigt einen vorhandenen Tagbedarf und ein bezahltes
+Präfix ohne zusätzliche Ziehsteuer-Tags. Unvollständige Präfixe bleiben
+unbekannt. Die spätere tatsächliche Auswahl verwendet unverändert den dann
+aktuellen Tagbestand und ihre eigene frische Bindung.
 
 Die Oberfläche verwendet `on_play_remove_tags` für native und nummerierte
 Angebote. Die öffentliche Chronik nennt Auswahlbeginn, Entfernen oder
@@ -61,7 +67,8 @@ Nachweise:
   knapper Stack, beide Entscheidungen, Ziehsteuer/-ersatz, Revalidierung,
   Snapshot und Replay.
 - `packages/ai/src/runtime/one-step-ahead.native.test.ts`: native Entscheidungen
-  am wirklichen Enginefenster mit Defense-/Step-/Actionbindung und Anwendung.
+  bereits vor dem Spielkopf sowie am wirklichen Enginefenster, mit DTO,
+  Defense-/Step-/Actionbindung, Budgetgegenfällen und Anwendung.
 - `apps/web/app/one-step-ahead-presentation.test.tsx`: native und nummerierte
   Auswahltexte und gerenderte Chronik aus beiden Spielersichten.
 - `packages/engine/src/index-tests/mechanics/paid-stress-test.test.ts` und
