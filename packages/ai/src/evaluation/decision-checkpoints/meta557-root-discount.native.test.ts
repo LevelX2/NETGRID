@@ -234,8 +234,28 @@ describe("pairing 557 current root-rez discount funding", () => {
     if (kind === "unknown_break")
       delete ice.effectiveRezResourceExchangeQuote.runnerBreakUnavailable;
     if (kind === "breakable") {
-      delete ice.effectiveRezResourceExchangeQuote.runnerBreakUnavailable;
-      ice.effectiveRezResourceExchangeQuote.runnerBreakCostCredits = 0;
+      const { runnerBreakUnavailable, ...exchange } =
+        ice.effectiveRezResourceExchangeQuote;
+      assert.equal(
+        runnerBreakUnavailable?.reason,
+        "no_visible_eligible_breaker",
+      );
+      ice.effectiveRezResourceExchangeQuote = {
+        ...exchange,
+        runnerBreak: {
+          breakerCardId: "tampered-breaker",
+          breakerDefinitionId: 1,
+          requiredCredits: 0,
+          pumpCredits: 0,
+          breakCredits: 0,
+          breakUses: 1,
+          normalCreditsRequired: 0,
+          nonNormalRunCreditsApplied: 0,
+          canPayFromCurrentCredits: true,
+          paymentEvidenceSource: "engine_icebreaker_ability",
+          consumedCards: [],
+        },
+      };
     }
     if (kind !== "missing")
       action.payload.rootRezDiscountedIceQuoteJson = JSON.stringify(quote);
