@@ -1103,6 +1103,16 @@ zielgebundene Quote; bei bedingter Breaker-Stärke meldet sie
 zu erfinden. `maintenance-score-followup.native.test.ts` prüft den realen
 Folgepfad und die fehlende beziehungsweise veraltete Bindung.
 
+Auch die Prüfung, ob eine finanzierbare installierte Zentralschicht einen
+weiteren Verteidigungs-Draw entbehrlich macht, verwendet diesen gemeinsamen
+Funded-Protection-Dienst. Ein bloß auf `rezzed: true` umgeschriebenes ICE ist
+keine Post-Rez-Projektion. Allgemeines Funding und gebundene zweckgebundene
+Vorbereitung behalten dieselbe vollständige Engine-Quote; letztere darf nur
+ihren tatsächlich finanzierten ICE-Verbraucher zertifizieren. Fehlende oder
+veraltete Pakete behaupten keinen Schutz und unterdrücken den Draw nicht.
+`corp-economy/conditional-defense-draw.native.test.ts` prüft den nativen
+Dr.-Keen-Fall, einen finanzierbaren Runner-Bruch und beide Bindungsfehler.
+
 Die Schutzprojektion berücksichtigt öffentliche Shell-Vorbereitungen einschließlich
 Engine-geprüfter freier Host-Kapazität und Stärkeänderung. Für die kommende
 Runner-Phase liefert die Engine `runnerNextTurnCreditClicks`: Basisklicks abzüglich
