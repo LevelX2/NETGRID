@@ -1335,6 +1335,21 @@ bekannten Wall-ICE vor HQ installiert der Coverage-Plan Corrosion für zwei
 Credits. Beide Entscheidungen verwenden das vollständige legale Angebot und
 werden bis zur Ausführung und zum Replay geprüft.
 
+Der vollständige Lauf von `test:root` am 7. Dezember 2026 umfasst 196
+Dateien und 1.669 Fälle. 1.657 bestehen. Die 12 Fehler in zehn Dateien
+treten mit denselben Diagnosen bereits auf dem Ausgangsstand `76d891699`
+auf. Dazu zählen die erwartete Setliste in `tests/specs/phase1-artifacts.test.ts`,
+die Formatfixture in `tests/maintenance-window/catalog.native.test.ts` und
+Kartenfälle zu Unique, Reparatur und Zahlung. Die beiden Fälle zur
+Rig-Vorschau nach Programmentfernung bestehen im vollständigen Lauf.
+
+Zwei weitere Gegenproben auf `main` (`d197031d3`) zeigen denselben offenen
+Stand im Engine-Paket. Die 14 Fälle in
+`post-install-rez-composition-background-variants.test.ts` stoppen gemeinsam
+am erwarteten Fixture-Hash. `check:icebreaker-run-semantics` zählt 65 aktive
+Icebreaker bei einem Sollbestand von 60. Der native Test der strukturierten
+Break-Fähigkeiten für alle aktiven Icebreaker besteht.
+
 Die breiten Gates sind nicht vollständig grün. Die Gegenprobe der 28 im
 Kartenabschluss fehlgeschlagenen Engine-Dateien gegen `main` (`830f5f700`)
 bestätigt 84 vorbestehende Fehler. Zwei zusätzliche Testbindungen an

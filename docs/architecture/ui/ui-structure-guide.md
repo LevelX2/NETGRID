@@ -893,6 +893,7 @@ gesamte Seite scrollbar.
 
 ## Bewusst Noch Groß
 
-- `apps/web/app/page.tsx` enthält weiterhin Matchstart, Session/Reconnect, aktive Board-Komposition, Catalog, Deckeditor, Chronicle, Settings und Debug-Flächen. Diese Bereiche sind stark mit bestehendem State verbunden und sollten nur in weiteren behavior-preserving Paketen herausgelöst werden.
+- Die Hauptseite hält die sichtbaren Deckslots und die Formularauswahl. Erstellen und Beitreten verwenden gemeinsam `features/match-start/resolve-match-deck-pair.ts`. Es bindet Standarddecks an die gewählte Snapshot-ID, lokale Decks an ihren Speicherstand und validierten Snapshot und Zufallsdecks an Teilnehmer, Spielseite und Seed.
+- `apps/web/app/page.tsx` koordiniert außerdem Session/Reconnect, Board, Katalog, Deckeditor, Chronik, Einstellungen und Debugansichten.
 - `apps/web/app/globals.css` enthält weiterhin die meisten Feature-Regeln. Der erste Schnitt trennt nur Tokens und Basisregeln, damit die Kaskade stabil bleibt.
 - `apps/web/app/action-board-ui.ts` bleibt eine große Utility-Fassade. Cue-Positionierung ist ausgelagert; weitere Splits sollten nach klaren Verantwortlichkeiten erfolgen, nicht nach Dateigröße allein.

@@ -9,6 +9,13 @@
 - `timer-server-sync-contract-2026-05-17.md`
 - `visible-match-timer-system-concept-2026-05-17.md`
 
+## Spielbuchexport
+
+`MultiplayerService.exportGamebook` prüft den Abschluss der Partie und den
+Zugriff auf private Matches. Anschließend übergibt der Service Spielzustand,
+Snapshots, öffentliche Spielernamen und Ergebnis an `gamebook-export.ts`.
+Dieses Modul rendert das vollständige Spielbuch in der gewählten Sprache.
+
 ## Spielupdates und Aktionsbindung
 
 Jedes aktive oder abgeschlossene Spielupdate enthält den vollständigen
