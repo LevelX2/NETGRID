@@ -263,7 +263,7 @@ it.each([
     f.state.cardInstances[f.otherIds[0]!]!.zone = {
       side: "corp",
       zone: "serverIce",
-      serverId: f.targetId,
+      serverId: fort(f.state, f.targetId).id,
     };
   }
   if (drift === "source inactive")
