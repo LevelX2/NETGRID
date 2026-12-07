@@ -242,7 +242,10 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   über das fachliche Verhalten der KI.
 - Ein Zustand nach bezahltem Pumpen oder Brechen muss Credits, nutzbare Pools,
   Breakerstärke, verbleibende Subroutinen und angebotene Aktionen gemeinsam
-  fortschreiben. Budgetgrenzen erhalten einen bezahlbaren und einen nicht
+  fortschreiben. Leere Zählermappen dürfen nach Verbrauch entfallen;
+  Zahlungsnachweise vergleichen die fachlich abgeleitete Verfügbarkeit und
+  echte Zahlungen statt einer fortbestehenden internen Null-Eigenschaft.
+  Budgetgrenzen erhalten einen bezahlbaren und einen nicht
   bezahlbaren Kontrollfall. Bekannte Pfadkosten allein ersetzen keine Reserve
   gegenüber unbekanntem ICE.
 - Fortsetzungstests wenden die gewählte Aktion mit der Engine an und bauen

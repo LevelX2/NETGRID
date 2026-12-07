@@ -1336,6 +1336,21 @@ Engine-Angebote. Beide Richtungen laufen mit aktuellem Checkpoint und
 Replay bis zum tatsächlichen Runstart. Drei alte Eingabe-/Runtime-Snapshots
 sind ersetzt. Die acht Fälle bestehen; produktives KI-Verhalten wurde
 dafür nicht geändert.
+Der anschließende Meta592-Fall zur künftigen Schadenszahlung ersetzt den
+ungültigen nativen Zustand durch einen kleinen aktuellen Engine-Aufbau.
+Die elf seitensicheren Unit-Zeugen bleiben erhalten und prüfen vor jeder
+Mutation den gültigen positiven Fall. Der aktuelle Run beginnt durch die
+KI mit einem echten Remote-Parent. Die auslösende Fatal-Attractor-Routine
+ist eine ausdrücklich geskriptete legale Voraussetzung; Liquidität und
+Poolbestand am folgenden Fenster sind deklarierte Kontrollbedingungen.
+Zwei positive Varianten mit aktuellem Checkpoint sowie ein Fall ohne
+zahlbaren Brechpfad laufen je zweimal nativ. Eingeschränkte Credits bezahlen
+Banpei vollständig, ohne liquide Credits oder Handkarten zu verlieren;
+der Gegenfall beendet den Run sicher. Prefix und kontrollierte Fortsetzung
+prüfen jeweils ihren tatsächlichen Replay-Hash. Die Datei besteht mit
+14 Fällen. Historische Runtime, Validierungsstempel, Endwerte und die
+feste Sieben-Aktionen-Folge wurden entfernt. Produktives KI-Verhalten
+wurde dafür nicht geändert.
 Der isolierte Runner-Umsetzungsstand besteht die Typprüfungen von Shared,
 Engine, KI und Web sowie 68 fokussierte Engine-/KI- und 71 UI-/Chroniktests.
 Im aktuellen Hauptcheckout bestehen die 68 Kartenregressionen ebenfalls.
