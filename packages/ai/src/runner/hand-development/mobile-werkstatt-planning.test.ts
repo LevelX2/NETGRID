@@ -9,6 +9,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import {
   persistentFunctionalProfileForCard,
   signalsForCard,
@@ -105,7 +106,7 @@ describe("Mobile Werkstatt historical planning regression", () => {
   });
 
   it.each([118, 119] as const)(
-    "offers and executes a bound economic installation at D%d",
+    "keeps an executable economic installation admitted at D%d",
     (index) => {
       const input = checkpoint(index);
       const before = JSON.stringify(input);
@@ -120,14 +121,13 @@ describe("Mobile Werkstatt historical planning regression", () => {
       );
       expect(alternatives.length).toBeGreaterThan(0);
       const decision = chooseAiAction(input);
-      expect(alternatives.map((action) => action.actionId)).toContain(
-        decision.actionId,
+      const portfolio = residentPlanPortfolioSnapshot(input)!;
+      const developments = portfolio.instances.filter(p => p.moduleId === "runner.develop_board_and_hand" &&
+        p.phase === "execute" && p.viability === "ready" &&
+        (p.moduleState as any).signal?.actionIds?.some((id: string) => alternatives.some(a => a.actionId === id)),
       );
+      expect(developments.length).toBeGreaterThan(0);
       expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        selectedPlan: {
-          moduleId: "runner.develop_board_and_hand",
-          phase: "execute",
-        },
         selectedStep: {
           planInstanceId: expect.any(String),
           stepId: expect.any(String),

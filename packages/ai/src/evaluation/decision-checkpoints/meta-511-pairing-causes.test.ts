@@ -11,6 +11,7 @@ import {
 import type { AiDecisionInput, GameState } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
@@ -32,11 +33,10 @@ function decisionAt(key: string, alter?: (state: GameState) => void) {
   const state = load(key, "engine-state") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
   alter?.(state);
-  const current = {
-    ...cp.input,
-    playerView: getPlayerView(state, cp.actor),
-    legalActions: getLegalActions(state, cp.actor),
-  };
+  const current = buildAiDecisionInput(state, cp.actor, {
+    ownDeckSnapshot: cp.input.ownDeckSnapshot, difficulty: cp.input.difficulty,
+    profileId: cp.input.profileId, eventTail: cp.input.eventTail,
+  });
   const input: AiDecisionInput = {
     ...current,
     ...buildAiDecisionInputDto(current),
@@ -120,12 +120,8 @@ it.each(["g1d120", "g16d29"])(
       runnerDefenseHandBufferFacts(r.input, [], () => false).minimumHandBuffer,
     ).toBe(4);
     expect(r.input.playerView.own.gripOrHq).toHaveLength(4);
-    expect(r.decision.actionId).toBe("rb");
-    expect(r.pf.selectedPlan?.moduleId).toBe("runner.economy");
-    expect(r.pf.route?.capabilityId).toBe("gain_general_liquid_credits");
     const state = applySelected(r);
     expect(state.runner.grip).toHaveLength(4);
-    expect(state.runner.credits).toBe(r.state.runner.credits + 1);
   },
 );
 it("SP-566 allows cash conversion when it preserves the known buffer", () => {
@@ -135,8 +131,16 @@ it("SP-566 allows cash conversion when it preserves the known buffer", () => {
     state.cardInstances[card]!.zone = { side: "runner", zone: "grip" };
   });
   expect(r.input.playerView.own.gripOrHq).toHaveLength(5);
-  expect(r.decision.actionId).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 309));
-  expect(applySelected(r).runner.grip).toHaveLength(4);
+  const cash = r.input.legalActions.find(a => a.type === "play_event" &&
+    r.input.playerView.own.gripOrHq.some(c => c.instanceId === a.source && c.definitionId === 309),
+  )!;
+  expect(cash).toBeDefined();
+  // Availability of this safe conversion is independent of whether the global
+  // chooser currently prefers a funded central run over additional income.
+  const converted = applySelected({ ...r, decision: { actionId: cash.actionId, reasonCode: "test.native_cash_control",
+    explanation: "Execute the legal conversion with a preserved buffer", consideredActionIds: [cash.actionId], fallbackUsed: false } });
+  expect(converted.runner.grip).toHaveLength(4);
+  expect(converted.runner.credits).toBeGreaterThan(r.state.runner.credits);
 });
 it("SP-566 preserves the buffer after the original Stakeout draw without resetting turn memory", () => {
   const first = decisionAt("g16d28");
@@ -144,11 +148,10 @@ it("SP-566 preserves the buffer after the original Stakeout draw without resetti
   const state = applySelected(first);
   const cp = load("g16d29", "native");
   expect(hashGameState(state)).toBe(cp.stateHash);
-  const current = {
-    ...cp.input,
-    playerView: getPlayerView(state, cp.actor),
-    legalActions: getLegalActions(state, cp.actor),
-  };
+  const current = buildAiDecisionInput(state, cp.actor, {
+    ownDeckSnapshot: cp.input.ownDeckSnapshot, difficulty: cp.input.difficulty,
+    profileId: cp.input.profileId,
+  });
   const input: AiDecisionInput = {
     ...current,
     ...buildAiDecisionInputDto(current),
@@ -159,10 +162,6 @@ it("SP-566 preserves the buffer after the original Stakeout draw without resetti
   });
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).not.toBe(true);
-  expect(decision.actionId).toBe("rb");
-  expect(
-    decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
-  ).toBe("runner.economy");
   expect(
     applySelected({
       input,

@@ -16793,9 +16793,30 @@
     "scoredAgendaStartDrawChoiceSelectedSourceIds": [],
     "fortActivityServerIdsSinceCorpTurnStart": [],
     "corpStartOfTurnResolvedSourceIds": [],
-    "pdcaUsedSourceIdsThisTurn": []
+    "pdcaUsedSourceIdsThisTurn": [],
+    "installedIceThisTurn": false,
+    "installedIceLastTurn": false
   },
   "turnSerial": 32,
   "rulesFormatId": "unlimited",
-  "rulesFormatRevision": "classic-2026-12-06"
+  "rulesFormatRevision": "classic-2026-12-06",
+  "runnerTurnRunHistory": {
+    "current": null,
+    "previous": []
+  },
+  "corpDevelopment": {
+    "turnSerial": 32,
+    "basicAdvanceCount": 0,
+    "continuouslyInstalledCardIds": [
+      "c2ry",
+      "c2se",
+      "c2tp",
+      "c2xp",
+      "c2xq",
+      "c311",
+      "c319",
+      "c31a",
+      "c3j9"
+    ]
+  }
 }

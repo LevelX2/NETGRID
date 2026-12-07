@@ -96,7 +96,10 @@ describe("Paarung 529 native owner regressions", () => {
       if (mode === "missing_origin") {
         resetResidentPlanPortfolioMemory();
         expect(() => chooseAiAction(supportInput)).toThrow(
-          expect.objectContaining({ code: "missing_plan_module_coverage" }),
+          expect.objectContaining({
+            code: "window_origin_missing",
+            context: expect.objectContaining({ owner: "continuation" }),
+          }),
         );
       } else {
         if (mode === "missing_window")

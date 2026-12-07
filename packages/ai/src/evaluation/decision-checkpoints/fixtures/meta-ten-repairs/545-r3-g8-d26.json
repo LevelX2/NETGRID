@@ -9,10 +9,18 @@
     "side": "corp",
     "playerView": {
       "side": "corp",
-      "runnerNextTurnCreditClicks": 3,
       "stateVersion": 25,
-      "turnSerial": 2,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06",
+      "corpScoreCreditGainQuotes": [],
+      "corpInstalledDrawQuotes": [],
+      "corpMandatoryBaseDrawQuote": {
+        "baseCount": 1,
+        "virusDrawCount": 0
+      },
+      "runnerNextTurnCreditClicks": 3,
       "traceRulesProfile": "modern_open",
+      "turnSerial": 2,
       "timingPoint": "corp_action.main",
       "activeSide": "corp",
       "phase": "corp_action_phase",
@@ -26,11 +34,16 @@
           "subtypes": [],
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "corp",
           "controller": "corp"
         },
         "credits": 5,
+        "corpFutureFlexibleClicks": [
+          3,
+          3
+        ],
         "clicks": 3,
         "agendaPoints": 0,
         "gripOrHq": [
@@ -50,6 +63,7 @@
               "credits": 6
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -68,6 +82,7 @@
             "rulesText": "[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.",
             "rezCost": 1,
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "strength": 4,
             "owner": "corp",
@@ -87,6 +102,7 @@
               "credits": 2
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -107,6 +123,7 @@
               "credits": 6
             },
             "rezzed": false,
+            "faceup": false,
             "advancementCounters": 0,
             "owner": "corp",
             "controller": "corp"
@@ -123,9 +140,10 @@
             "subtypes": [
               "ambush"
             ],
-            "rulesText": "You may advance Vacant Soulkiller before and after you rez it. When Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
+            "rulesText": "You may advance Vacant Soulkiller before and after you rez it.\nWhen Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
             "rezCost": 2,
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 0,
             "owner": "corp",
@@ -143,6 +161,7 @@
             "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
             "rezCost": 0,
             "rezzed": true,
+            "faceup": false,
             "advancementCounters": 0,
             "trashCost": 0,
             "owner": "corp",
@@ -164,6 +183,7 @@
           "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
           "baseLink": 0,
           "rezzed": true,
+          "faceup": true,
           "advancementCounters": 0,
           "owner": "runner",
           "controller": "runner"
@@ -188,6 +208,7 @@
             "rulesText": "Whenever you access cards from HQ, access one additional card from HQ.",
             "installCost": 4,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -205,6 +226,7 @@
             "installCost": 3,
             "memoryLimitBonus": 2,
             "rezzed": true,
+            "faceup": true,
             "advancementCounters": 0,
             "owner": "runner",
             "controller": "runner"
@@ -218,13 +240,13 @@
       "servers": [
         {
           "id": "hq",
-          "label": "HQ",
+          "label": "hq",
           "ice": [],
           "root": []
         },
         {
           "id": "rd",
-          "label": "R&D",
+          "label": "rd",
           "ice": [
             {
               "instanceId": "c2ti",
@@ -238,6 +260,7 @@
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": true,
               "advancementCounters": 0,
               "strength": 0,
               "owner": "corp",
@@ -246,6 +269,10 @@
                 "iceInstanceId": "c2ti",
                 "iceDefinitionId": 456,
                 "effectiveStrength": 0,
+                "iceGeometry": {
+                  "kind": "installed",
+                  "outerIceCount": 0
+                },
                 "encounterStrength": 0,
                 "subroutines": [
                   {
@@ -271,7 +298,7 @@
         },
         {
           "id": "archives",
-          "label": "Archives",
+          "label": "archives",
           "ice": [],
           "root": [
             {
@@ -283,9 +310,10 @@
               "subtypes": [
                 "ambush"
               ],
-              "rulesText": "You may advance Vacant Soulkiller before and after you rez it. When Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
+              "rulesText": "You may advance Vacant Soulkiller before and after you rez it.\nWhen Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
               "rezCost": 2,
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 0,
               "owner": "corp",
@@ -303,6 +331,7 @@
               "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
               "rezCost": 0,
               "rezzed": true,
+              "faceup": false,
               "advancementCounters": 0,
               "trashCost": 0,
               "owner": "corp",
@@ -311,6 +340,12 @@
           ]
         }
       ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
       "corpCentralAccessQuotes": [
         {
           "serverId": "hq",
@@ -331,36 +366,24 @@
           "serverBoundEffects": []
         }
       ],
-      "specialZones": {
-        "setAside": [],
-        "removedFromGame": [],
-        "setAsideCount": 0,
-        "removedFromGameCount": 0
-      },
       "deckMetadata": {
         "own": {
           "side": "corp",
           "identityCardId": 3,
-          "deckName": "Cheap Bag of Tricks",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1",
-          "formatProfileId": "netgrid_private_local_v1",
-          "formatProfileVersion": "1.3.0",
-          "deckHash": "fnv1a:4c9684be"
+          "deckName": "Current Corp board companion",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:standard_standard_corp_cheap_bag_tricks_1.0.0"
         },
         "opponent": {
           "side": "runner",
           "identityCardId": 587,
-          "deckName": "R&D Express",
-          "cardPoolSnapshotId": "card-snapshot-0.8",
-          "cardPoolVersion": "private-local-onr-v1-plus-proteus-playtest",
-          "formatProfileId": "netgrid_private_local_proteus_playtest_v1",
-          "formatProfileVersion": "1.0.0",
-          "deckHash": "fnv1a:5cffa7b2"
+          "deckName": "Runner Test Fixture 01 – Run & Steal",
+          "cardPoolSnapshotId": "card-snapshot-0.94",
+          "formatProfileId": "local-demo-v0.94",
+          "deckHash": "legacy:demo_runner_001"
         }
       },
-      "winner": null,
-      "agendaPointsToWin": 7,
       "publicEvents": [
         {
           "eventId": 1,
@@ -1170,9 +1193,12 @@
             "serverId": "new_remote",
             "placement": "ice",
             "postInstallRezQuoteCardId": "c2t1",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "new_remote",
             "postInstallRezQuoteProjectedServerId": "r1",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.new_remote.c2t1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2t1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.new_remote.c2t1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.new_remote.c2t1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 25,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1187,7 +1213,7 @@
           "actionId": "cc.c2t1.hq.c2t1.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor HQ installieren",
+          "label": "ICE vor hq installieren",
           "source": "c2t1",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1206,9 +1232,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c2t1",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "hq",
             "postInstallRezQuoteProjectedServerId": "hq",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.hq.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2t1\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.hq.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.hq.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 25,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1223,7 +1252,7 @@
           "actionId": "cc.c2t1.rd.c2t1.1",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor R&D installieren",
+          "label": "ICE vor rd installieren",
           "source": "c2t1",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1243,9 +1272,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 1,
             "postInstallRezQuoteCardId": "c2t1",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "rd",
             "postInstallRezQuoteProjectedServerId": "rd",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.rd.c2t1.1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2ti\",\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ti\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ti\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2t1\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.rd.c2t1.1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2ti\",\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ti\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ti\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.rd.c2t1.1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":4,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":4,\"creditsAfterSourceRez\":3,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ti\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ti\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 25,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1260,7 +1292,7 @@
           "actionId": "cc.c2t1.archives.c2t1.0",
           "side": "corp",
           "type": "install_card",
-          "label": "ICE vor Archives installieren",
+          "label": "ICE vor archives installieren",
           "source": "c2t1",
           "timingPoint": "corp_action.main",
           "costs": [
@@ -1279,9 +1311,12 @@
             "iceInstallReduction": 0,
             "iceInstallTotalCost": 0,
             "postInstallRezQuoteCardId": "c2t1",
+            "postInstallRezQuoteDomain": "single_source_rez",
             "postInstallRezQuoteTargetServerId": "archives",
             "postInstallRezQuoteProjectedServerId": "archives",
-            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+            "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.archives.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2t1\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+            "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.archives.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.archives.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
             "postInstallRezQuoteExpiresAtStateVersion": 25,
             "postInstallRezQuoteComplete": true,
             "postInstallRezQuoteCostKind": "fixed",
@@ -1305,8 +1340,8 @@
           "expiresAtStateVersion": 25
         }
       ],
-      "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "winner": null,
+      "agendaPointsToWin": 7
     },
     "eventTail": [
       {
@@ -2117,9 +2152,12 @@
           "serverId": "new_remote",
           "placement": "ice",
           "postInstallRezQuoteCardId": "c2t1",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "new_remote",
           "postInstallRezQuoteProjectedServerId": "r1",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.new_remote.c2t1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"r1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"r1\",\"cardId\":\"c2t1\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.new_remote.c2t1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.new_remote.c2t1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"new_remote\",\"projectedServerId\":\"r1\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 25,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -2134,7 +2172,7 @@
         "actionId": "cc.c2t1.hq.c2t1.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor HQ installieren",
+        "label": "ICE vor hq installieren",
         "source": "c2t1",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -2153,9 +2191,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c2t1",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "hq",
           "postInstallRezQuoteProjectedServerId": "hq",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.hq.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"hq\",\"cardId\":\"c2t1\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.hq.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.hq.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"hq\",\"projectedServerId\":\"hq\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 25,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -2170,7 +2211,7 @@
         "actionId": "cc.c2t1.rd.c2t1.1",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor R&D installieren",
+        "label": "ICE vor rd installieren",
         "source": "c2t1",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -2190,9 +2231,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 1,
           "postInstallRezQuoteCardId": "c2t1",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "rd",
           "postInstallRezQuoteProjectedServerId": "rd",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.rd.c2t1.1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2ti\",\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2ti\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ti\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"rd\",\"cardId\":\"c2t1\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.rd.c2t1.1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2ti\",\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2ti\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ti\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.rd.c2t1.1\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"rd\",\"projectedServerId\":\"rd\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":4,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":4,\"creditsAfterSourceRez\":3,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2ti\",\"known\":true,\"faceup\":true,\"title\":\"Filter\",\"definitionId\":456,\"type\":\"ice\",\"subtypes\":[\"code_gate\"],\"rulesText\":\"[Subroutine] End the run.\",\"rezCost\":0,\"rezzed\":true,\"advancementCounters\":0,\"strength\":0,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2ti\",\"iceDefinitionId\":456,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":1},\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"end_the_run\",\"sourceDefinitionId\":456,\"sourceTitle\":\"Filter\"}]}},{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 25,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -2207,7 +2251,7 @@
         "actionId": "cc.c2t1.archives.c2t1.0",
         "side": "corp",
         "type": "install_card",
-        "label": "ICE vor Archives installieren",
+        "label": "ICE vor archives installieren",
         "source": "c2t1",
         "timingPoint": "corp_action.main",
         "costs": [
@@ -2226,9 +2270,12 @@
           "iceInstallReduction": 0,
           "iceInstallTotalCost": 0,
           "postInstallRezQuoteCardId": "c2t1",
+          "postInstallRezQuoteDomain": "single_source_rez",
           "postInstallRezQuoteTargetServerId": "archives",
           "postInstallRezQuoteProjectedServerId": "archives",
-          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}",
+          "postInstallFortRunQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_fort\",\"actionId\":\"cc.c2t1.archives.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectivePostRezRunQuote\":{\"context\":\"installed_post_rez\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"complete\":true,\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}},\"effectiveRezCostQuote\":{\"context\":\"installed\",\"targetServerId\":\"archives\",\"cardId\":\"c2t1\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"complete\":true,\"baseCredits\":1,\"finalCredits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"costKind\":\"fixed\"}}],\"rezComposition\":{\"status\":\"not_certified\",\"reason\":\"non_fixed_run_facts\"}}",
+          "postInstallSourceRezBranchesQuoteJson": "{\"schemaVersion\":1,\"context\":\"post_install_source_rez_branches\",\"actionId\":\"cc.c2t1.archives.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"iceOrder\":[\"c2t1\"],\"complete\":true,\"installedIce\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":false,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":false,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\"}],\"branches\":[{\"sourceRez\":{\"actionId\":\"cc.c2t1.archives.c2t1.0\",\"cardId\":\"c2t1\",\"iceDefinitionId\":454,\"targetServerId\":\"archives\",\"projectedServerId\":\"archives\",\"expiresAtStateVersion\":25,\"credits\":1,\"mandatoryAdditionalCosts\":{\"agendaPoints\":0},\"variableRezChoice\":null},\"funding\":{\"kind\":\"minimum_credit_precondition\",\"availableCreditsAfterInstall\":5,\"requiredAdditionalCredits\":0,\"creditsBeforeSourceRez\":5,\"creditsAfterSourceRez\":4,\"creditGainOnSourceRez\":0},\"ice\":[{\"instanceId\":\"c2t1\",\"known\":true,\"faceup\":true,\"title\":\"Fatal Attractor\",\"definitionId\":454,\"type\":\"ice\",\"subtypes\":[\"ap\",\"black_ice\",\"sentry\"],\"rulesText\":\"[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.\",\"rezCost\":1,\"rezzed\":true,\"advancementCounters\":0,\"strength\":4,\"owner\":\"corp\",\"controller\":\"corp\",\"effectiveRunQuote\":{\"iceInstanceId\":\"c2t1\",\"iceDefinitionId\":454,\"iceGeometry\":{\"kind\":\"installed\",\"outerIceCount\":0},\"effectiveStrength\":4,\"encounterStrength\":4,\"subroutines\":[{\"id\":\"0\",\"type\":\"set_next_encounter_unless_fully_break_damage\",\"amount\":3,\"damageType\":\"net\",\"sourceDefinitionId\":454,\"sourceTitle\":\"Fatal Attractor\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}}]}}]}]}",
           "postInstallRezQuoteExpiresAtStateVersion": 25,
           "postInstallRezQuoteComplete": true,
           "postInstallRezQuoteCostKind": "fixed",
@@ -2253,7 +2300,7 @@
       }
     ],
     "difficulty": "hard",
-    "seed": "meta-ten-20261022-545-r3-008",
+    "seed": "current-corp-visible-board-companion",
     "decisionId": "match_8afebe394ab939b6:25:corp",
     "actionNumber": 25,
     "profileId": "corp-ai-v0.9-hard",
@@ -2267,34 +2314,35 @@
         "aiControllerSchemaVersion": "0.99.0",
         "simulationSchemaVersion": "0.99.0"
       },
-      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
       "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
       "campaignValuePolicyVersion": "campaign-value-policy-v1",
       "cardRegistryRulesContext": {
         "schemaVersion": "card-registry-context-v1",
         "matchCardDefinitionIds": [],
         "cardRulesAggregateFingerprint": "fnv1a64x2:match-card-rules-v1:5d59947157415dcd",
-        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:edf2d54c7265cfd0",
-        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:1c217f5f525fce23",
+        "cardPoolSnapshotId": "card-snapshot-0.94",
         "engineSchemaVersion": "0.99.0",
         "cardImplementationVersion": "0.99.0",
         "primitiveContractVersion": "card-implementation-primitives-v1",
-        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d"
+        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752"
       },
       "cardRegistryContext": {
         "schemaVersion": "card-registry-context-v1",
-        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d",
+        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:4b065d56b6f63752",
         "planningAnnotationsAggregateFingerprint": "fnv1a64x2:match-card-planning-v1:1699fc01e57aaab5",
         "actionSemanticSchemaVersion": "turn-action-semantic-v1",
         "plannerPolicyVersion": "turn-planning-policy-v1",
         "planModuleSetFingerprint": "turn-plan-module-set-v1",
-        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
+        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:5b355545fd1a8551"
       },
-      "fingerprint": "fnv1a:697f22b3"
+      "fingerprint": "fnv1a:ffdf3225"
     },
     "planningStateIdentity": {
       "stateVersion": 25,
-      "sideSafePlanningFingerprint": "fnv1a:b9036a93"
+      "sideSafePlanningFingerprint": "fnv1a:a4f2547e"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_cheap_bag_tricks_1.0.0",
@@ -7739,7 +7787,7 @@
           "trace": 7,
           "tag": 2,
           "damage": 2,
-          "programTrash": "unknown",
+          "programTrash": 2,
           "futureEncounter": 1,
           "taxRunCost": 18
         },
@@ -7954,7 +8002,7 @@
         "partialCards": 24,
         "anchorlessCards": 0,
         "cardsWithoutRoles": [
-          "407"
+          407
         ],
         "roleSignalCount": 287,
         "functionSignalCount": 185,
@@ -9108,27 +9156,26 @@
       },
       "blockers": [],
       "transition": {
-        "status": "continued",
-        "reason": "same_primary_strategy",
-        "previousStrategyId": "corp.ice_tax_glacier",
+        "status": "selected",
+        "reason": "initial_strategy_selection",
         "evidence": [
-          "continued:corp.ice_tax_glacier"
+          "selected:corp.ice_tax_glacier"
         ]
       },
       "commitment": {
         "strategyId": "corp.ice_tax_glacier",
-        "decisionsCommitted": 12,
+        "decisionsCommitted": 1,
         "switchMargin": 12,
         "minCommitmentDecisions": 2,
         "evidence": [
-          "commitment_status:continued",
-          "decisions_committed:12",
+          "commitment_status:selected",
+          "decisions_committed:1",
           "switch_margin:12"
         ]
       },
       "strategyPortfolio": {
         "activeStrategyId": "corp.ice_tax_glacier",
-        "activeSelectionReason": "same_primary_strategy",
+        "activeSelectionReason": "initial_strategy_selection",
         "productiveCandidates": [
           {
             "strategyId": "corp.ice_tax_glacier",
@@ -9984,7 +10031,7 @@
           "strategy_portfolio_blocked_count:6",
           "strategy_portfolio_active:corp.ice_tax_glacier",
           "portfolio_active:corp.ice_tax_glacier",
-          "portfolio_transition:same_primary_strategy"
+          "portfolio_transition:initial_strategy_selection"
         ]
       },
       "evidence": [
@@ -10044,7 +10091,7 @@
         "remote_doctrine_score_support_tools:8",
         "remote_doctrine_taxing_ice:6",
         "remote_doctrine_strategic_phase:pressure",
-        "remote_doctrine_strategic_transition:continued",
+        "remote_doctrine_strategic_transition:selected",
         "remote_doctrine_strategic_blockers:0"
       ]
     },
@@ -12254,5 +12301,14 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
+  },
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "inputBinding": "Whole current Corp-main input composed by corpVisibleBoardCompanion with the complete declared own inventory and the visible public board; hidden opposing cards are declared test cards. Turn records describe this starting board, not the retained historical context.",
+    "authoredInputs": [
+      [
+        "input"
+      ]
+    ]
   }
 }

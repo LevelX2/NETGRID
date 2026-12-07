@@ -5,6 +5,7 @@ import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { runnerCoverageInstallActionValues } from "../../runner/rig-coverage/coverage-recovery";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -69,7 +70,7 @@ it("projects the chosen Gate mode when valuing its known Quandary path", () => {
   expect(values[action.actionId]).toBe(288);
 });
 
-it("replans the historical Sentry installation with matching owner, mode and legal route", () => {
+it("uses a currently reachable funded run before an optional Sentry-mode upgrade", () => {
   const { input } = inputAndCandidates();
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
@@ -82,13 +83,12 @@ it("replans the historical Sentry installation with matching owner, mode and leg
     (a) => a.actionId === decision.actionId,
   )!;
   expect(decision.fallbackUsed).toBe(false);
-  expect(action.type).toBe("install_card");
-  expect(action.payload?.selectedSubtype).toBe("sentry");
-  expect(
-    decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-  ).toBe("pde8a64nmn1hkbrzgi9sbuf6fo");
+  expect(action.type).toBe("start_run");
+  expect(evaluateRunnerRunTargets({ input }).find(t => t.actionId === action.actionId)).toMatchObject({
+    pathPassability: "reachable", recommendation: "run_now",
+  });
   expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 95,
+    stateVersion: input.playerView.stateVersion,
   });
 });

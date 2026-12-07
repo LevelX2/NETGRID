@@ -39,7 +39,7 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
   it("draws for missing HQ defense when no concrete installation remains", () => {
     const capture = structuredClone(
       d114CaptureJson,
-    ) as ReconstructedDecisionCapture;
+    ) as unknown as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     const ice = new Set(
@@ -93,10 +93,10 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
     expect(decision.actionId).not.toBe(INSTALL_NERVE_LABYRINTH);
   });
 
-  it("keeps native liquidity development ahead of unfunded extra remote staging", () => {
+  it("protects the currently threatened HQ before unfunded extra remote staging", () => {
     const capture = structuredClone(
       d114CaptureJson,
-    ) as ReconstructedDecisionCapture;
+    ) as unknown as ReconstructedDecisionCapture;
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
       capture.input,
@@ -104,14 +104,14 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
       capture.runtime,
     );
     const decision = chooseAiAction(capture.input);
-    expect(decision.actionId).toBe("cb");
+    expect(capture.input.legalActions.find(a => a.actionId === decision.actionId)).toMatchObject({
+      type: "install_card", payload: { serverId: "hq" },
+    });
     expect(decision.actionId).not.toBe(INSTALL_NERVE_LABYRINTH);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "p4gj7mjn9buqqlpbcttnuemgfj",
+      "penw02zfrkklof54c2nuye5att",
     );
-    expect(decision.evidence).toContain(
-      "plan_assessment_evidence:corp_engine_certified_basic_liquidity_development",
-    );
+    expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");
   });
 });

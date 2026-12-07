@@ -1113,6 +1113,11 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   "set_run_jack_out_additional_cost",
   "set_run_pass_rezzed_ice_program_trash",
   "rewind_run_to_rezzed_ice_by_die",
+  // This direct-access model gives the Runner the original path without a
+  // detour. Deflection can deny that access but does not certify a cheaper
+  // return past its remaining ICE. Keep that conservative upper bound; never
+  // claim that an available or affordable deflection is a guaranteed stop.
+  "deflect_run",
 ]);
 
 function isHardEndTheRunSubroutine(

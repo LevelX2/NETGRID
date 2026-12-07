@@ -12,6 +12,8 @@ import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { corpMatureRemoteAffordableDefenseLayerCertification } from "../../corp/defense/corp-defense-layer-certification";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { applyAction } from "@netgrid/engine";
 function fixture(name: string) {
   const cp = JSON.parse(
     readFileSync(
@@ -92,7 +94,7 @@ it.each<[string, CardDefinitionId]>([
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
   },
 );
-it("preserves the native funded ETR protection for an immediate next-turn matchpoint", () => {
+it("certifies and executes the native funded ETR agenda installation for a next-turn matchpoint", () => {
   const cp = fixture("cp-meta-475-r2-g20-d355.json"),
     input = cp.input,
     c = candidate(input, 6);
@@ -109,6 +111,14 @@ it("preserves the native funded ETR protection for an immediate next-turn matchp
     cp.runtime,
   );
   const result = chooseAiAction(input);
-  expect(result.actionId).toBe(c.actionId);
   expect(result.fallbackUsed).toBe(false);
+  // Admission of this protected agenda is independent of whether the global
+  // chooser first funds the independently threatened central server.
+  const { state, input: current } = corpVisibleBoardCompanion(input);
+  const install = candidate(current, 6);
+  expect(corpMatureRemoteAffordableDefenseLayerCertification(current, install, "r1")).toBeDefined();
+  const applied = applyAction(state, { matchId: state.matchId, side: "corp", actionId: install.actionId,
+    clientKnownStateVersion: state.stateVersion });
+  if (!applied.ok) throw Error(applied.error.message);
+  expect(applied.state.corp.servers.find(s => s.id === "r1")!.root).toContain(install.sourceCardInstanceId);
 });

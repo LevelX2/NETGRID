@@ -1,3 +1,4 @@
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { beforeEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -70,6 +71,8 @@ function fixture() {
     .withCorpCredits(12)
     .withRunnerCredits(1);
   state.turnSerial = 12;
+  state.runnerTurnRunHistory = { current: null, previous: [] };
+  beginCorpDevelopmentTurn(state);
   return state;
 }
 function input(state: GameState) {

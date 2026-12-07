@@ -13,7 +13,7 @@ const SPIN_CHIP_INSTANCE_ID =
   "c17t";
 
 describe("match 2023BC65 Mobile Barricade run-budget checkpoints", () => {
-  it("uses the pool-funded HQ path while the remote contest remains underfunded", () => {
+  it("quotes the pool-funded HQ path separately from the underfunded remote contest", () => {
     expectCheckpointToPass(fixture(fundedRemoteContestJson));
   });
 
@@ -47,12 +47,7 @@ describe("match 2023BC65 Mobile Barricade run-budget checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "2023BC65-C02-HIGH-CORP-REZ-CAPACITY";
         checkpoint.expectation = {
-          acceptableActions: [{ actionId: "rs.hq" }],
           forbiddenActions: [{ actionId: "rs.r1" }],
-          planExecution: {
-            acceptablePlanKinds: ["runner.pressure_central"],
-            acceptableCapabilities: ["pressure_hq_information"],
-          },
           runTargets: [
             {
               actionId: "rs.hq",

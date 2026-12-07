@@ -21,6 +21,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 
 const source = "c39p";
 function fixture() {
@@ -29,14 +30,11 @@ function fixture() {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
-  const input = {
-    ...cp.input,
-    ...buildAiDecisionInputDto({
-      ...cp.input,
-      playerView: getPlayerView(state, "corp"),
-      legalActions: getLegalActions(state, "corp"),
-    }),
-  };
+  const input = buildAiDecisionInput(state, "corp", {
+    ownDeckSnapshot: cp.input.ownDeckSnapshot!,
+    difficulty: cp.input.difficulty,
+    eventTail: cp.input.eventTail,
+  });
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: "corp",
@@ -101,14 +99,10 @@ it("quotes protected placement but keeps the native scoring slot free, rezzes gl
   expect(result.ok).toBe(true);
   if (!result.ok) throw Error("native_install_rejected");
   const installed = result.state;
-  const nextInput = {
-    ...input,
-    ...buildAiDecisionInputDto({
-      ...input,
-      playerView: getPlayerView(installed, "corp"),
-      legalActions: getLegalActions(installed, "corp"),
-    }),
-  };
+  const nextInput = buildAiDecisionInput(installed, "corp", {
+    ownDeckSnapshot: input.ownDeckSnapshot!,
+    difficulty: input.difficulty,
+  });
   const rez = chooseAiAction(nextInput);
   expect(
     nextInput.legalActions.find((a) => a.actionId === rez.actionId),

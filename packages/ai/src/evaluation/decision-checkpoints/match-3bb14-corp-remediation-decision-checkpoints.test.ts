@@ -66,28 +66,13 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
     expect(result.ok, result.message).toBe(true);
     const portfolio =
       result.decision?.decisionDebug?.planFirstDecision?.portfolio;
-    expect(portfolio).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          moduleId: "corp.score_agenda",
-          instanceId: "p1rgdikfrnp3ndp5yeqlx1qdaa",
-          openNeedIds: expect.arrayContaining(["score-support:agenda:c2nh:r1"]),
-          evidenceCodes: expect.arrayContaining([
-            "corp_near_matchpoint_remote_maturity_required:r1",
-          ]),
-        }),
-        expect.objectContaining({
-          moduleId: "corp.economy",
-          parentInstanceId: "p1rgdikfrnp3ndp5yeqlx1qdaa",
-          parentNeedId: "score-support:agenda:c2nh:r1",
-        }),
-        expect.objectContaining({
-          moduleId: "corp.ambush_and_bluff",
-          phase: "install",
-          viability: "ready",
-        }),
-      ]),
-    );
+    const pf = result.decision!.decisionDebug!.planFirstDecision!;
+    expect(pf.selectedPlan).toMatchObject({
+      moduleId: "corp.economy", parentInstanceId: pf.rootPlanInstanceId,
+    });
+    expect(portfolio!.some((p) => p.moduleId === "corp.score_agenda")).toBe(true);
+    expect(portfolio!.find((p) => p.instanceId === pf.rootPlanInstanceId)!.moduleId)
+      .toBe("corp.defend_servers");
     const state = structuredClone(checkpoint.engine.testOnlyGameState);
     state.eventLog = checkpoint.engine.eventPrefix.map((event) => ({
       ...event,

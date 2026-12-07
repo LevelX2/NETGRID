@@ -1,3 +1,4 @@
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { describe, expect, it, vi } from "vitest";
 import {
   ORIGINALSET_DEFAULT_DECKS,
@@ -63,6 +64,7 @@ describe("resident Corp scoring remote project", () => {
         .withRezzedCorpIceOnServer("r1", rex)
         .withCorpCredits(1)
         .withRunnerCredits(5);
+      beginCorpDevelopmentTurn(state);
       const currentInput = {
         ...buildAiDecisionInput(state, "corp", {
           ownDeckSnapshot: {

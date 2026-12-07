@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { resetResidentPlanPortfolioMemory, residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { load, decide, candidates } from "./match-28287.test-support";
 import { runnerGenericDrawDevelopmentSignals } from "../../runner/hand-development/development-signals";
 import { buildRunnerEconomyPosture } from "../../runner-economy-posture";
@@ -21,10 +21,16 @@ it("develops a fully dead hand before extending an already large credit reserve"
   expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
 });
 
-it("retains the native profitable first bank load before optional P5 hand rotation", () => {
-  const { action, plan } = decide(load(171));
-  expect(action.payload?.cardImplementationAbilityId).toBe(440);
-  expect(plan.priority?.effectiveClass).toBe("P4");
+it("does not invent a bank-conversion need for an already funded dead hand", () => {
+  const cp = load(171);
+  expect(cp.input.playerView.own.credits).toBe(30);
+  const { action } = decide(cp);
+  expect(action.type).toBe("draw_card");
+  const bank = residentPlanPortfolioSnapshot(cp.input)!.instances.find(p => p.moduleId === "runner.credit_bank")!;
+  expect(bank.moduleState).toMatchObject({ phase: "hold", signal: {
+    currentStoredCredits: 0, estimatedPayout: 0, actionIds: [],
+  } });
+  expect(action.payload?.cardImplementationAbilityId).not.toBe(440);
 });
 
 it("keeps optional draw at P6 for a useful/protected/mixed hand or an unfunded development floor", () => {

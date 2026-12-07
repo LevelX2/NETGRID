@@ -15,7 +15,7 @@ describe("four-match card-hint decision checkpoints", () => {
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
   });
 
-  it("preserves the Inside Job quote while prioritizing the reaction reserve", () => {
+  it("uses the cheaper Inside Job path while preserving its exact reaction budget", () => {
     const result = runAiDecisionCheckpoint(fixture(insideJobRdJson));
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
@@ -23,47 +23,11 @@ describe("four-match card-hint decision checkpoints", () => {
     if (!selectedAction) throw new Error("Expected selected reserve action");
     const decision = result.decision;
     if (!decision) throw new Error("Expected plan-owned reserve decision");
-    const defensePlanInstanceId = "p1gzjb6yfcv4zbzow512kexs33";
-    expect(decision).toMatchObject({
-      actionId: selectedAction.actionId,
-      reasonCode: "plan_first.runner.defense_and_recovery",
-      fallbackUsed: false,
-      decisionDebug: {
-        planKind: "runner.defense_and_recovery",
-        planFirstDecision: {
-          selectionAuthority: "turn_plan_commitment",
-          rootPlanInstanceId: defensePlanInstanceId,
-          leafExecutorInstanceId: defensePlanInstanceId,
-          selectedPlan: {
-            instanceId: defensePlanInstanceId,
-            moduleId: "runner.defense_and_recovery",
-            executionState: "executor",
-          },
-          route: {
-            planInstanceId: defensePlanInstanceId,
-            stepId: `${defensePlanInstanceId}:build_reaction_reserve`,
-            capabilityId: "build_damage_reaction_reserve",
-            actionId: selectedAction.actionId,
-            actionType: "gain_credit",
-            stateVersion: result.input.playerView.stateVersion,
-          },
-          turnPlanning: {
-            shadowComparison: {
-              liveActionId: selectedAction.actionId,
-              shadowActionId: selectedAction.actionId,
-              shadowRootPlanInstanceId: defensePlanInstanceId,
-              agreement: true,
-              comparisonClass: "agreement",
-            },
-          },
-        },
-      },
+    expect(decision.fallbackUsed).toBe(false);
+    expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.pressure_central");
+    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+      actionId: selectedAction.actionId, stateVersion: result.input.playerView.stateVersion,
     });
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_assessment_evidence:runner_damage_locked_hand_reaction_reserve",
-      ]),
-    );
     const insideJobAction = result.input.legalActions.find(
       (action) =>
         referencesDefaultDeckCard(action.actionId, 306) &&

@@ -12,6 +12,15 @@ import {
 const QUARTER: ExactProbability = { numerator: 1, denominator: 4 };
 
 describe("assessCorpScoreProtection", () => {
+  it("keeps direct access conservatively possible for deflection instead of claiming a guaranteed stop", () => {
+    expect(assessCorpScoreProtection({
+      serverIce: [ice("trapdoor", 18)], runnerRig: [], runnerCredits: 0,
+      maximumRunnerAccessSuccessProbability: QUARTER,
+    })).toMatchObject({
+      knowledge: "known", protectsScore: false,
+      runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
+    });
+  });
   it("spends an optional encounter strength source only once along the path", () => {
     const assessment = (walls: number, sources: number, credits: number) =>
       assessCorpScoreProtection({

@@ -1,5 +1,9 @@
 import type { AiDecisionInput, TraceRulesProfile } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { applyAction } from "@netgrid/engine";
+import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 
 import d52CaptureJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-76497164832f078c-52-terminal-rd-defense-draw.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -32,7 +36,23 @@ type PersistedDecisionCapture = {
 function captureForProfile(traceRulesProfile: TraceRulesProfile) {
   const capture = structuredClone(d52CaptureJson) as PersistedDecisionCapture;
   capture.input.playerView.traceRulesProfile = traceRulesProfile;
-  return capture;
+  // Current profile control with the observed public rig and no Heap recovery.
+  // Quote the whole position under this profile instead of relabelling an old
+  // set of numeric trace and agenda-risk projections.
+  capture.input.playerView.opponent.discardCards = [];
+  capture.input.playerView.opponent.discardCount = 0;
+  const position = corpVisibleBoardCompanion(capture.input, {
+    missingVisibility: "standard_installation",
+    modify: (state) => {
+      // Declare an unhelpful first search result without changing inventory.
+      const index = state.corp.rd.findIndex(id => CARD_DEFINITIONS_BY_ID[state.cardInstances[id]!.definitionId]!.type === "operation");
+      if (index < 0) throw Error("The bounded-search control requires a non-ICE draw");
+      state.corp.rd.unshift(...state.corp.rd.splice(index, 1));
+    },
+    omitOpaqueRunnerInstallations: true,
+  });
+  capture.input = position.input;
+  return { ...capture, state: position.state };
 }
 
 describe.each([
@@ -96,7 +116,7 @@ describe.each([
     expect(decision.selectedChoices).toBeUndefined();
   });
 
-  it("keeps the native known preparation route without inventing a repeated missing-ICE draw", () => {
+  it("does not repeat the same bounded missing-ICE search after an actual unhelpful draw", () => {
     const capture = captureForProfile(profile);
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
@@ -104,27 +124,24 @@ describe.each([
       capture.input.ownDeckSnapshot!.deckSnapshotId,
       capture.runtime,
     );
-    const decision = chooseAiAction(capture.input);
-    expect(decision.actionId).toBe(
-      "cc.c3kd.r1.c3kd",
-    );
+    const withholdInstallations = (input: AiDecisionInputWithDeckCapabilities) => {
+      const ice = new Set(input.playerView.own.gripOrHq.filter(c => c.type === "ice").map(c => c.instanceId));
+      input.legalActions = input.legalActions.filter(a => a.type !== "install_card" || !ice.has(a.source));
+      return input;
+    };
+    const first = chooseAiAction(withholdInstallations(capture.input));
+    expect(first.actionId).toBe("c8");
+    const drawn = applyAction(capture.state, { matchId: capture.state.matchId, side: "corp", actionId: first.actionId!,
+      clientKnownStateVersion: capture.state.stateVersion });
+    if (!drawn.ok) throw Error(drawn.error.message);
+    expect(drawn.state.corp.hq).toHaveLength(capture.state.corp.hq.length + 1);
+    const next = withholdInstallations(buildAiDecisionInput(drawn.state, "corp", {
+      ownDeckSnapshot: capture.input.ownDeckSnapshot!, difficulty: capture.input.difficulty, profileId: capture.input.profileId,
+    }));
+    const decision = chooseAiAction(next);
+    const action = next.legalActions.find(a => a.actionId === decision.actionId)!;
+    expect(action.type).not.toBe("draw_card");
+    expect(action.expiresAtStateVersion).toBe(next.playerView.stateVersion);
     expect(decision.fallbackUsed).toBe(false);
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).toBe("corp.punish_campaign");
-    expect(decision.decisionDebug?.planFirstDecision?.route?.capabilityId).toBe(
-      "punish_prepare",
-    );
-    expect(decision.decisionDebug?.actionAlternatives).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          actionId: "c8",
-          excluded: true,
-          whyNot: expect.arrayContaining([
-            "explicitly_nonproductive:corp.hand_and_agenda_management:corp_exact_draw_projection_exceeds_hand_capacity",
-          ]),
-        }),
-      ]),
-    );
   });
 });

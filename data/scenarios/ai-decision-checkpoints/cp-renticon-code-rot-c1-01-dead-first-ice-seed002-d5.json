@@ -139,7 +139,7 @@
   },
   "engine": {
     "stateVersion": 5,
-    "stateHash": "fnv1a:9316212f",
+    "stateHash": "fnv1a:edb6e5cc",
     "testOnlyGameState": {
       "matchId": "ai-sim_ai-renticon-code-rot-20260718-002_local_runner_rent_i_con_shellspiel_2026_07_17_local_corp_code_rot_bitte_eintreten_2026_07_16",
       "baseline": {
@@ -2749,12 +2749,27 @@
       "corpTurnFlags": {
         "scoredBlackOpsAgendaThisTurn": false,
         "scoredBlackOpsAgendaLastTurn": false,
-        "counterPreventionUsedSourceIdsThisTurn": []
+        "counterPreventionUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": false,
+        "installedIceLastTurn": false
       },
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "turnSerial": 0,
+      "runnerTurnRunHistory": {
+        "current": null,
+        "previous": null
+      },
+      "corpDevelopment": {
+        "turnSerial": 0,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2rx",
+          "c2ry"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -3995,5 +4010,21 @@
       ]
     }
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:67d69192"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:67d69192",
+      "fnv1a:9316212f"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model.",
+      "turnSerial": "Turn 0 is established by the complete setup prefix beginning with game_created and containing no turn boundary."
+    }
+  }
 }

@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
-import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { afterEach, expect, it } from "vitest";
-import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import type { GameState } from "@netgrid/shared";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -46,11 +51,34 @@ afterEach(resetResidentPlanPortfolioMemory);
 function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
   const saved = fixture(name);
   let current = structuredClone(saved.engineState);
+  if (name === "bbs") {
+    // Keep the financing subject independent of a mandatory-discard boundary.
+    // This uninstalled upgrade is unrelated to the finite-pool setup. Keeping
+    // the whole old seven-card HQ made the first protection quote unknown and
+    // its chosen score-support Need disappear after the real installation.
+    const unrelated = current.corp.hq.find(
+      (id) => current.cardInstances[id]!.definitionId === 572,
+    )!;
+    expect(unrelated).toBeDefined();
+    removeFromAllZones(current, unrelated);
+    current.corp.archives.push(unrelated);
+    Object.assign(current.cardInstances[unrelated]!, {
+      zone: { side: "corp", zone: "archives" },
+      faceup: false,
+      rezzed: false,
+    });
+    // The financing test needs an actual protected endpoint. Otherwise the
+    // installation makes a defense draw newly actionable and correctly
+    // invalidates this funding Need. The Runner has no code-gate breaker.
+    const remote = current.corp.servers.find((s) => s.id === "r3")!;
+    for (const id of remote.ice)
+      Object.assign(current.cardInstances[id]!, { rezzed: true, faceup: true });
+  }
+  const initial = current;
+  expect(validateGameState(current)).toEqual({ ok: true, errors: [] });
   expect(Object.values(saved.validation).every(Boolean)).toBe(true);
-  const expectedParent = planInstanceIdForProposal({
-    moduleId: "corp.score_agenda",
-    dedupeKey: `agenda:c2i5:r${name === "bbs" ? "3" : "1"}`,
-  });
+  let expectedParent: string | undefined;
+  let expectedNeed: string | undefined;
   for (const [index, type] of actionTypes.entries()) {
     const input = buildAiDecisionInput(current, "corp", {
       ownDeckSnapshot: saved.input.ownDeckSnapshot!,
@@ -81,11 +109,33 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
     expect(JSON.stringify(input)).toBe(before);
     expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     expect(action.type).toBe(type);
-    expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-      ...(name === "bbs" ? { rootPlanInstanceId: expectedParent } : {}),
+    if (name === "bbs" && index === 0) {
+      const debug = result.decisionDebug!.planFirstDecision!;
+      const root = residentPlanPortfolioSnapshot(input)!.instances.find(
+        (instance) => instance.instanceId === debug.rootPlanInstanceId,
+      )!;
+      expect(root.moduleId).toBe("corp.score_agenda");
+      expectedParent = root.instanceId;
+      expectedNeed = debug.selectedPlan!.parentNeedId!;
+      expect(root.openNeedIds).toContain(expectedNeed);
+    }
+    expect(
+      result.decisionDebug?.planFirstDecision,
+      JSON.stringify({
+        index,
+        root: result.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+        selected: result.decisionDebug?.planFirstDecision?.selectedPlan,
+        expectedParent,
+        expectedNeed,
+      }),
+    ).toMatchObject({
+      ...(name === "bbs"
+        ? { rootPlanInstanceId: expectedParent } : {}),
       selectedPlan: {
         moduleId: "corp.economy",
-        ...(name === "bbs" ? { parentInstanceId: expectedParent } : {}),
+        ...(name === "bbs"
+          ? { parentInstanceId: expectedParent, parentNeedId: expectedNeed }
+          : {}),
       },
       route: { actionId: action.actionId, stateVersion: current.stateVersion },
     });
@@ -98,10 +148,11 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
     expect(applied.ok).toBe(true);
     if (!applied.ok) throw Error("Real Engine prefix rejected");
     current = applied.state;
+    expect(validateGameState(current)).toEqual({ ok: true, errors: [] });
   }
   const replay = replayEvents(
-    saved.engineState,
-    current.eventLog.slice(saved.engineState.eventLog.length),
+    initial,
+    current.eventLog.slice(initial.eventLog.length),
   );
   expect(replay.ok).toBe(true);
   if (!replay.ok) throw Error("Replay rejected");
@@ -116,6 +167,34 @@ it("keeps install, free rez and both real payouts on the exact Score funding Nee
     "activated_card_ability",
   ]);
   expect([end.corp.credits, end.corp.clicks]).toEqual([4, 0]);
+});
+it("releases the funding binding when its actual credit target is already met", () => {
+  const state = prefix("bbs", ["install_card"]);
+  const saved = fixture();
+  const before = buildAiDecisionInput(state, "corp", {
+    ownDeckSnapshot: saved.input.ownDeckSnapshot!, difficulty: "hard",
+  });
+  const previous = residentPlanPortfolioSnapshot(before)!;
+  const old = (previous.instances.find(
+    (instance) => instance.instanceId === previous.executorInstanceId,
+  )!.moduleState as EconomyState).signal as CorpEconomyParentFundingSignal;
+  // Explicit funded counterposition: preserve the installed BBS, score target
+  // and legal free rez; remove the primary financing deficit itself.
+  state.corp.credits = old.scoreFundingMilestone!.targetCredits;
+  const input = buildAiDecisionInput(state, "corp", {
+    ownDeckSnapshot: saved.input.ownDeckSnapshot!, difficulty: "hard",
+  });
+  expect(input.legalActions.some((a) => a.type === "rez_card" &&
+    state.cardInstances[a.source]!.definitionId === 521)).toBe(true);
+  const decision = chooseAiAction(input);
+  expect(decision.decisionDebug!.planFirstDecision!.selectedPlan!
+    .parentNeedId).not.toBe(old.parentNeedId);
+  const result = applyAction(state, {
+    matchId: state.matchId, side: "corp", actionId: decision.actionId!,
+    clientKnownStateVersion: state.stateVersion,
+    ...(decision.selectedChoices ? { selectedChoices: decision.selectedChoices } : {}),
+  });
+  expect(result.ok).toBe(true);
 });
 it("executes Basic -> Basic -> Accounts Receivable when the independent long-term BBS installation is excluded", () => {
   const end = prefix("accounts", [

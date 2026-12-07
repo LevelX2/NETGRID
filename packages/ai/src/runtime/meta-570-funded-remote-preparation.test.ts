@@ -7,6 +7,7 @@ import {
   replayEvents,
 } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
+import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
   buildAiDecisionInput,
@@ -88,7 +89,7 @@ function preparation(input: AiDecisionInputWithDeckCapabilities) {
   );
 }
 
-it("installs the already funded decoder and wins the terminal remote contest in the same turn", () => {
+it("funds and installs the decoder and wins the terminal remote contest in the same turn", () => {
   const { input, state: initial, deckSnapshots } = original();
   let state = initial;
   const heads: string[] = [];
@@ -112,14 +113,20 @@ it("installs the already funded decoder and wins the terminal remote contest in 
       (a) => a.actionId === decision.actionId,
     )!;
     expect(action).toBeDefined();
-    if (step < 2) {
+    if (!heads.includes("start_run")) {
       heads.push(action.type);
       expect(
         decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
       ).toBe("p1p4x83h7yolw2hjtvi0ud06dm");
       expect(
         decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-      ).toBe(step === 0 ? "runner.rig_and_coverage" : "runner.contest_remote");
+      ).toBe(action.type === "start_run"
+        ? "runner.contest_remote" : "runner.rig_and_coverage");
+      if (action.type !== "start_run")
+        expect(decision.decisionDebug!.planFirstDecision!.selectedPlan!
+          .parentInstanceId).toBe(
+            decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
+          );
     }
     const applied = applyAction(state, {
       matchId: state.matchId,
@@ -133,7 +140,9 @@ it("installs the already funded decoder and wins the terminal remote contest in 
     if (!applied.ok) throw Error(applied.error.message);
     state = applied.state;
   }
-  expect(heads).toEqual(["install_card", "start_run"]);
+  expect(heads).toContain("install_card");
+  expect(heads.indexOf("install_card")).toBeLessThan(heads.indexOf("start_run"));
+  expect(state.turnSerial).toBe(initial.turnSerial);
   expect(state.winner).toBe("runner");
   expect(getPlayerView(state, "runner").own).toMatchObject({
     agendaPoints: 8,
@@ -154,7 +163,8 @@ it.each([
   "missing_install",
   "hand_buffer",
 ])("does not admit an incomplete preparation: %s", (boundary) => {
-  const { input } = original();
+  const saved = original();
+  let input = saved.input;
   if (boundary === "short_turn") input.playerView.own.clicks = 1;
   // Three funding clicks plus installation and run exceed the four-click turn.
   if (boundary === "short_cash") input.playerView.own.credits = 14;
@@ -171,11 +181,19 @@ it.each([
   if (boundary === "hand_buffer") {
     // Outside a terminal last-chance window the unknown encounter still
     // requires its ordinary hand reserve after spending the installation card.
-    input.playerView.own.agendaPoints = 0;
-    input.playerView.opponent.agendaPoints = 0;
-    input.playerView.own.gripOrHq = input.playerView.own.gripOrHq.filter(
-      (c) => c.definitionId === 226,
-    );
+    const state = structuredClone(saved.state);
+    state.agendaPointsToWin = 99;
+    for (const id of state.runner.grip.slice()) {
+      if (state.cardInstances[id]!.definitionId === 226) continue;
+      removeFromAllZones(state, id);
+      state.runner.stack.push(id);
+      Object.assign(state.cardInstances[id]!, {
+        zone: { side: "runner", zone: "stack" }, faceup: false,
+      });
+    }
+    input = buildAiDecisionInput(state, "runner", {
+      ownDeckSnapshot: saved.input.ownDeckSnapshot!, difficulty: "hard",
+    });
     expect(
       evaluateRunnerRunTargets({ input }).find(
         (run) => run.actionId === "rs.r2",

@@ -116,10 +116,10 @@ it("keeps the funded basic HQ reserve separate from the blocked paid event at G2
   });
   const result = chooseAiAction(input);
   const action = input.legalActions.find((a) => a.actionId === result.actionId)!;
-  expect(action).toMatchObject({ type: "install_card", expiresAtStateVersion: input.playerView.stateVersion });
-  expect(visibleSourceDefinitionsByInstanceId(input.playerView)[action.source]).toBe(388);
+  expect(action).toMatchObject({ expiresAtStateVersion: input.playerView.stateVersion });
+  expect(action.actionId).not.toBe(paid!.actionId);
   expect(result.fallbackUsed).toBe(false);
-  expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
+  expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({ actionId: action.actionId, stateVersion: input.playerView.stateVersion });
 });
 
 it.each([

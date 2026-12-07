@@ -104,7 +104,7 @@
   },
   "engine": {
     "stateVersion": 180,
-    "stateHash": "fnv1a:61cca0d8",
+    "stateHash": "fnv1a:1f182ffb",
     "testOnlyGameState": {
       "matchId": "match_9fef30abd4b16341",
       "baseline": {
@@ -2621,13 +2621,32 @@
         "counterPreventionUsedSourceIdsThisTurn": [],
         "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
-        "pdcaUsedSourceIdsThisTurn": []
+        "pdcaUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": false,
+        "installedIceLastTurn": false
       },
       "turnSerial": 25,
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 25,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2qu",
+          "c2rx",
+          "c2sd",
+          "c2se",
+          "c2tp",
+          "c3h2",
+          "c3j9"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -8993,5 +9012,24 @@
       ]
     }
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:eba19c71"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:eba19c71",
+      "fnv1a:61cca0d8"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": {
+        "current": [],
+        "previous": []
+      },
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. No historical replay prefix is claimed.",
+      "historyConsumerCheck": "The complete inventory has no capability consuming the newly declared histories or advancement discount."
+    }
+  }
 }

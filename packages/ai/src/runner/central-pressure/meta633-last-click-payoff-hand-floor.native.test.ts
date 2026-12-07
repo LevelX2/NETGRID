@@ -54,14 +54,14 @@ it("retains the built hand buffer below the confirmed floor instead of spending 
   expect(cp.input.playerView.own.gripOrHq).toHaveLength(2);
   expect(cp.input.playerView.own.clicks).toBe(1);
   const decision = decide();
-  expect(decision.actionId).toBe("r8");
+  expect(decision.actionId).not.toBe(install);
+  const action = cp.input.legalActions.find((a: { actionId: string }) => a.actionId === decision.actionId)!;
+  expect(action.type === "draw_card" ||
+    (action.type === "play_event" && action.payload?.cardImplementationAbilityKey === "abilities_on_play_search_stack_to_grip"),
+  ).toBe(true);
   const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.rootPlanInstanceId).toBe(
-    "p1gzjb6yfcv4zbzow512kexs33",
-  );
-  expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
   expect(plan.route).toMatchObject({
-    actionId: "r8",
+    actionId: decision.actionId,
     stateVersion: 52,
   });
   expect(

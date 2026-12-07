@@ -72,14 +72,16 @@ it("keeps the currently quoted empty fort eligible for the same forced-discard a
   expect(scoreRouteExposure(fort, cp.input.playerView.stateVersion)).toEqual({ knowledge: "known", probability: { numerator: 1, denominator: 1 }, runnerCreditsRemaining: 9 });
   expect(scoreRouteExposure(naked, cp.input.playerView.stateVersion)).toEqual({ knowledge: "known", probability: { numerator: 1, denominator: 1 }, runnerCreditsRemaining: 15 });
 });
-it("chooses that fort across the real opponent-turn boundary without resetting its continuity", () => {
+it("keeps the same forced-discard agenda on a currently admitted route across the opponent-turn boundary", () => {
   const previous = fixture(17, 337), cp = fixture(17, 356);
   restore(previous);
   expect(decide(previous).action.type).toBe("end_turn");
   const { action, plan } = decide(cp);
   expect(action.type).toBe("install_card");
-  expect(action.payload?.serverId).toBe("r1");
   expect(action.payload?.cardId).toBe("c2l1");
+  expect(projects(cp, previous.input.playerView.stateVersion).some(project =>
+    project.feasible && project.serverId === action.payload?.serverId && project.actionIds?.includes(action.actionId),
+  )).toBe(true);
   expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
   expect(plan.rootPlanInstanceId).toBe(plan.selectedPlan?.instanceId);
 });

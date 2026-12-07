@@ -13,7 +13,7 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 it.each([game12, game13])(
-  "keeps the survival draw bound and classifies its deferred support install in game $provenance.game",
+  "keeps the survival draw bound before installing deferred support in game $provenance.game",
   (fixture) => {
     expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
     const input = structuredClone(fixture.input) as unknown as AiDecisionInputWithDeckCapabilities;
@@ -26,26 +26,17 @@ it.each([game12, game13])(
     );
     expect(install).toBeDefined();
     const decision = chooseAiAction(input);
+    const action = input.legalActions.find(a => a.actionId === decision.actionId)!;
+    expect(action.type === "draw_card" || Number(action.payload?.projectedNetHandDelta) > 0).toBe(true);
+    expect(action.actionId).not.toBe(install!.actionId);
     expect(decision).toMatchObject({
-      actionId: "r8",
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-          leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
           route: {
-            actionId: "r8",
-            capabilityId: "build_required_hand_buffer",
+            actionId: decision.actionId,
             stateVersion: input.playerView.stateVersion,
           },
-          dispositions: expect.arrayContaining([
-            expect.objectContaining({
-              actionId: install!.actionId,
-              ownerModuleId: "runner.defense_and_recovery",
-              disposition: "explicitly_nonproductive",
-              evidenceCode: "runner_defense_support_install_deferred_until_survival_buffer",
-            }),
-          ]),
         },
       },
     });

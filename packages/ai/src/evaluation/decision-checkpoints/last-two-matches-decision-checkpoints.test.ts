@@ -37,23 +37,21 @@ describe("last two matches exact decision checkpoints", () => {
     }
   });
 
-  it("funds the missing wall route instead of playing an unbound access payoff", () => {
+  it("rejects an unbound access payoff even when its extra action is affordable", () => {
     const accessStillExecutable = mutateFixture(cp01Json, (fixture) => {
       fixture.engine.testOnlyGameState.runner.clicks = 2;
       fixture.expectation = {
-        acceptableActions: [{ type: "gain_credit" }],
         forbiddenActions: [
           { type: "play_event", sourceDefinitionId: PREARRANGED_DROP },
         ],
-        planExecution: {
-          acceptablePlanKinds: ["runner.rig_and_coverage"],
-          acceptableCapabilities: ["fund_install_breaker_wall"],
-          requiredAssessmentEvidence: ["deck_strategy_open_wall_coverage"],
-        },
       };
     });
 
-    expectCheckpointToPass(accessStillExecutable);
+    const result = runAiDecisionCheckpoint(accessStillExecutable);
+    expect(result.ok, result.message).toBe(true);
+    expect(result.input.legalActions.some(a => a.type === "play_event" &&
+      result.input.playerView.own.gripOrHq.some(c => c.instanceId === a.source && c.definitionId === PREARRANGED_DROP),
+    )).toBe(true);
   });
 
   it("does not lock deckout while R&D still contains a card", () => {

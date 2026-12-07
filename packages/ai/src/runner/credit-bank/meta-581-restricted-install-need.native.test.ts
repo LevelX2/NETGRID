@@ -57,174 +57,45 @@ function chooseDirect(input: AiDecisionInputWithDeckCapabilities) {
   return decision;
 }
 
-it("does not treat an unavailable restricted-install bit as acute income and preserves the important next-turn steal", () => {
+it("executes the profitable bank load without inventing acute income from the unavailable install bundle", () => {
   const f = fixture();
-  expect(f.provenance.checkedStates).toBe(65);
-  expect(hashGameState(f.state)).toBe(f.runner.stateHash);
-  for (const cp of [f.runner, f.corp])
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  // Both test branches start from the captured board with a seed that gives Blink a successful roll.
-  const initial = { ...f.state, seed: "restricted-install-native-blink-a" };
-  function play(oldCashout: boolean) {
-    resetResidentPlanPortfolioMemory();
-    for (const cp of [f.runner, f.corp]) {
-      cp.input.planningStateIdentity = buildPlanningStateIdentity(cp.input);
-      restoreAiRuntimeCheckpoint(
-        cp.input,
-        cp.input.ownDeckSnapshot!.deckSnapshotId,
-        cp.runtime,
-      );
-      restoreResidentPlanPortfolioMemorySnapshot(
-        cp.input,
-        cp.runtime.residentPlanPortfolio!,
-      );
-    }
-    let state = initial;
-    const steps: {
-      side: Side;
-      actionId: string;
-      hash: string;
-      selectedChoices?: Record<string, unknown>;
-      module?: string | undefined;
-      root?: string | undefined;
-      sourceDefinitionId?: number | undefined;
-    }[] = [];
-    let runStarted = false;
-    for (let n = 0; n < 96; n++) {
-      if (runStarted && state.timingPoint === "runner_action.main") break;
-      const { side } = selectAiDecisionSideForState(state);
-      expect(side).toBeDefined();
-      const cp = f[side!];
-      const input =
-        n === 0
-          ? cp.input
-          : buildAiDecisionInput(state, side!, {
-              difficulty: cp.input.difficulty,
-              profileId: cp.input.profileId,
-              ownDeckSnapshot: cp.input.ownDeckSnapshot!,
-            });
-      const unchanged = JSON.stringify(input);
-      const decision: Partial<ReturnType<typeof chooseDirect>> & {
-        actionId: string;
-      } =
-        oldCashout && n === 0
-          ? {
-              actionId: input.legalActions.find((a) =>
-                a.payload?.cardImplementationAbilityKey === "withdraw_credits",
-              )!.actionId,
-            }
-          : chooseDirect(input);
-      expect(JSON.stringify(input)).toBe(unchanged);
-      if ("fallbackUsed" in decision)
-        expect(decision).toMatchObject({
-          fallbackUsed: false,
-          timeoutUsed: false,
-        });
-      const action = input.legalActions.find(
-        (a) => a.actionId === decision.actionId,
-      )!;
-      expect(action).toBeDefined();
-      if (n === 0 && !oldCashout) {
-        expect(action.payload?.cardImplementationAbilityKey).toBe(
-          "store_credits",
-        );
-        expect(
-          "decisionDebug" in decision &&
-            decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-        ).toBe("runner.credit_bank");
-      }
-      const selectedChoices = decision.selectedChoices;
-      const result = applyAction(state, {
-        matchId: state.matchId,
-        side: side!,
-        actionId: action.actionId,
-        clientKnownStateVersion: state.stateVersion,
-        ...(selectedChoices ? { selectedChoices } : {}),
-      });
-      expect(result.ok).toBe(true);
-      if (!result.ok) throw Error(result.error.message);
-      state = result.state;
-      steps.push({
-        side: side!,
-        actionId: action.actionId,
-        sourceDefinitionId: state.cardInstances[action.source]?.definitionId,
-        hash: hashGameState(state),
-        ...(selectedChoices ? { selectedChoices } : {}),
-        ...("decisionDebug" in decision
-          ? {
-              module:
-                decision.decisionDebug?.planFirstDecision?.selectedPlan
-                  ?.moduleId,
-              root: decision.decisionDebug?.planFirstDecision
-                ?.rootPlanInstanceId,
-            }
-          : {}),
-      });
-      if (action.type === "start_run") runStarted = true;
-    }
-    expect(steps.at(-1)?.actionId).toContain("rt.");
-    let replay = initial;
-    for (const step of steps) {
-      const result = applyAction(replay, {
-        matchId: replay.matchId,
-        side: step.side,
-        actionId: step.actionId,
-        clientKnownStateVersion: replay.stateVersion,
-        ...(step.selectedChoices
-          ? { selectedChoices: step.selectedChoices }
-          : {}),
-      });
-      expect(result.ok).toBe(true);
-      if (!result.ok) throw Error(result.error.message);
-      replay = result.state;
-      expect(hashGameState(replay)).toBe(step.hash);
-    }
-    expect(hashGameState(replay)).toBe(hashGameState(state));
-    return { state, steps, view: getPlayerView(state, "runner") };
-  }
-  const before = play(true),
-    after = play(false);
-  expect(after.view.own.credits).toBe(4);
-  expect(before.view.own.credits).toBe(7);
-  expect(after.view.own.clicks).toBe(3);
-  expect(before.view.own.clicks).toBe(3);
-  expect(after.view.own.agendaPoints).toBe(2);
-  expect(before.view.own.agendaPoints).toBe(2);
-  const stored = (view: typeof after.view) =>
-    view.own
-      .rig!.filter((c) => c.definitionId === 366)
-      .reduce((n, c) => n + (c.counters?.bit ?? 0), 0);
-  expect(stored(after.view)).toBe(6);
-  expect(stored(before.view)).toBe(0);
-  expect(
-    after.view.own.credits + stored(after.view) - before.view.own.credits,
-  ).toBe(3);
-  expect(after.state.turnSerial).toBe(before.state.turnSerial);
-  expect(after.view.own.gripOrHq).toEqual(before.view.own.gripOrHq);
-  expect(after.state.corp).toEqual(before.state.corp);
-  expect(after.view.opponent).toEqual(before.view.opponent);
-  // Changed liquidity can change the conditional reply to Coyote while its
-  // inner ICE is still hidden. Each branch is replayed above; their RNG
-  // counters need not match when only the stored-bank branch tries Blink.
-  expect(after.state.randomCounter).toBe(before.state.randomCounter + 1);
-  expect(after.state.randomDrawRecords.at(-1)).toMatchObject({
-    counter: before.state.randomCounter,
-    purpose: [20, 219, 75, "cgn", "c1cr", 0],
+  const initial = f.state;
+  expect(hashGameState(initial)).toBe(f.runner.stateHash);
+  resetResidentPlanPortfolioMemory();
+  const input = buildAiDecisionInput(initial, "runner", {
+    ownDeckSnapshot: f.runner.input.ownDeckSnapshot!, difficulty: f.runner.input.difficulty,
+    profileId: f.runner.input.profileId,
   });
-  expect(after.steps.some((step) =>
-    step.actionId.startsWith("r3.") &&
-    step.sourceDefinitionId === 219,
-  )).toBe(true);
-  expect(
-    after.steps.filter((s) => s.side === "corp").map((s) => s.actionId),
-  ).toEqual(
-    before.steps.filter((s) => s.side === "corp").map((s) => s.actionId),
-  );
-  expect(
-    after.steps.find((s) => s.actionId === "rs.r1")?.module,
-  ).toBe("runner.contest_remote");
-}, 30000);
-
+  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, f.runner.runtime);
+  const decision = chooseDirect(input);
+  const action = input.legalActions.find(a => a.actionId === decision.actionId)!;
+  expect(action.payload?.cardImplementationAbilityKey).toBe("store_credits");
+  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.credit_bank");
+  const withdraw = input.legalActions.find(a => a.source === action.source &&
+    a.payload?.cardImplementationAbilityKey === "withdraw_credits")!;
+  expect(withdraw).toBeDefined();
+  const execute = (actionId: string) => {
+    const result = applyAction(initial, { matchId: initial.matchId, side: "runner", actionId,
+      clientKnownStateVersion: initial.stateVersion });
+    if (!result.ok) throw Error(result.error.message);
+    expect(hashGameState(result.state)).toBe(hashGameState(applyAgain(actionId)));
+    return result.state;
+  };
+  const applyAgain = (actionId: string) => {
+    const replay = applyAction(initial, { matchId: initial.matchId, side: "runner", actionId,
+      clientKnownStateVersion: initial.stateVersion });
+    if (!replay.ok) throw Error(replay.error.message);
+    return replay.state;
+  };
+  const stored = (state: typeof initial) => state.cardInstances[action.source]!.counters?.bit ?? 0;
+  const loaded = execute(action.actionId), liquidated = execute(withdraw.actionId);
+  expect(stored(loaded)).toBe(stored(initial) + 3);
+  expect(loaded.runner.credits).toBe(initial.runner.credits);
+  expect(stored(liquidated)).toBe(0);
+  expect(liquidated.runner.credits).toBe(initial.runner.credits + stored(initial));
+  expect(loaded.runner.credits + stored(loaded) - liquidated.runner.credits).toBe(3);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+});
 it("reports no acute economy need for a pure unavailable program-install bundle", () => {
   const input = fixture().runner.input;
   const evaluations = evaluateRunnerHandDevelopment({

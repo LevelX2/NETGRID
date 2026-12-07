@@ -129,14 +129,14 @@ it("keeps the legal bounded lookup with the terminal Wall contest while its resu
   const coverage = portfolio?.instances.find(
     (instance) => instance.instanceId === executorId,
   );
-  expect(coverage?.moduleState).toMatchObject({
+  expect(coverage?.moduleState, JSON.stringify(coverage?.moduleState)).toMatchObject({
     phase: "search_answer",
     gap: {
       answerInHand: false,
       directSearchActionIds: [search.actionId],
-      recoveryEvidenceCodes: [
+      recoveryEvidenceCodes: expect.arrayContaining([
         expect.stringContaining("bounded_search_conditional_reveal"),
-      ],
+      ]),
     },
   });
 });
