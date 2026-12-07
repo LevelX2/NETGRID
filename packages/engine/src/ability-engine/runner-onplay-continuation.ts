@@ -1,0 +1,98 @@
+import type { GameState, LegalAction } from "@netgrid/shared";
+import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
+import { executeOnPlayCardImplementationAbility } from "./card-implementation-runtime-onplay";
+import {
+  ON_PLAY_TAG_CHOICE,
+  reportOnPlayTagChoice,
+  runnerOnPlayBinding,
+  runnerOnPlayTagMaximum,
+} from "./runner-onplay-continuation-state";
+
+/** Resume only after the actual draw, its taxes, replacements and tag reactions. */
+export function resumeRunnerOnPlay(
+  deps: CardImplementationRuntimeDependencies,
+  state: GameState,
+  action: LegalAction,
+): void {
+  if (state.winner) {
+    delete state.pendingRunnerOnPlay;
+    return;
+  }
+  while (
+    state.pendingRunnerOnPlay &&
+    !state.pendingChoice &&
+    !state.runnerDrawSequence &&
+    !state.eventModificationWindow &&
+    !state.pendingAddTagContinuation
+  ) {
+    const { pending, definition } = runnerOnPlayBinding(state);
+    state.activeSide = "runner";
+    if (pending.stage === "tag_choice") {
+      const maximum = runnerOnPlayTagMaximum(state);
+      if (pending.selectedTagAmount === undefined && maximum > 0) {
+        state.pendingChoice = {
+          choiceId: `on_play_remove_tags_${pending.sourceCardId}_${state.stateVersion + 1}`,
+          source: ON_PLAY_TAG_CHOICE,
+          sourceCardInstanceId: pending.sourceCardId,
+          sourceCardDefinitionId: pending.sourceDefinitionId,
+          presentationKey: "on_play_remove_tags",
+          side: "runner",
+          kind: "select_option",
+          prompt: "Anzahl zu entfernender Tags wählen",
+          minSelections: 1,
+          maxSelections: 1,
+          visibility: "public",
+          stateVersion: state.stateVersion + 1,
+          options: Array.from({ length: maximum + 1 }, (_, index) => {
+            const amount = maximum - index;
+            return {
+              id: `remove_${amount}`,
+              value: amount,
+              label: `${amount} Tags entfernen`,
+              metadata: { amount },
+            };
+          }),
+        };
+        reportOnPlayTagChoice(state, action, "offered");
+        return;
+      }
+      pending.selectedTagAmount ??= 0;
+      if (
+        !Number.isSafeInteger(pending.selectedTagAmount) ||
+        pending.selectedTagAmount < 0 ||
+        pending.selectedTagAmount > maximum
+      )
+        throw Error("runner_on_play_tag_amount_invalid");
+    }
+    const resumed = structuredClone(pending.originAction);
+    delete resumed.resolvedEffects;
+    delete state.pendingRunnerOnPlay;
+    executeOnPlayCardImplementationAbility(
+      deps,
+      state,
+      resumed,
+      definition,
+      pending.sourceCardId,
+      {
+        startEffectIndex: pending.nextEffectIndex,
+        creditGainOrdinal: pending.creditGainOrdinal,
+        skipLegalityCheck: true,
+        ...(pending.selectedTagAmount !== undefined
+          ? { selectedTagAmount: pending.selectedTagAmount }
+          : {}),
+      },
+    );
+    // Only new execution results cross into this event, never the original
+    // play's draw/cost projections or already published effects.
+    const results = Object.fromEntries(
+      Object.entries(resumed.payload ?? {}).filter(
+        ([key, value]) => value !== pending.originAction.payload?.[key],
+      ),
+    );
+    action.payload = { ...action.payload, ...results };
+    action.resolvedEffects = [
+      ...(action.resolvedEffects ?? []),
+      ...(resumed.resolvedEffects ?? []),
+    ];
+  }
+}

@@ -1,5 +1,15 @@
 import type { RunnerFundingRouteAssessment } from "../../plans/runner-funding-contracts";
 
+export type OnPlayTagRemovalBinding = {
+  actionId: string;
+  choiceId: string;
+  stateVersion: number;
+  sourceCardInstanceId: string;
+  sourceDefinitionId: number;
+  selectedOptionId: string;
+  optionIds: string[];
+};
+
 export type RunnerSelfTagPreventionNeed = {
   needId: string;
   parentPlanInstanceId: string;
@@ -39,6 +49,7 @@ export type RunnerPreventionChoiceBinding = {
 
 export type RunnerDefenseSignals = {
   maintenancePreventionChoice?: RunnerPreventionChoiceBinding;
+  onPlayTagRemovalBinding?: OnPlayTagRemovalBinding;
   programTrashBackupBinding?: RunnerProgramTrashBackupBinding;
   selfTagPreventionNeed?: RunnerSelfTagPreventionNeed;
   activeTags: number;
@@ -138,6 +149,7 @@ export type DefenseState = {
   kind: "defense";
   phase:
     | "clear_tags"
+    | "choose_tag_removal"
     | "fund_tag_clear"
     | "clear_persistent_hazard_counter"
     | "fund_persistent_hazard_counter"

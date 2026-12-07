@@ -60,6 +60,16 @@ privat. `field-operations-budget-presentation.test.tsx` prüft beide Sichten,
 alle Spielmodi, offene, teilweise und vollständig verhinderte Pakete sowie
 die native und nummerierte Aktionsdarstellung.
 
+Die spätere freiwillige On-Play-Tagentfernung verwendet `on_play_remove_tags`
+für Prompt und Mengenoptionen einschließlich ausdrücklichem Verzicht.
+`tagRemovalStatus` bindet Auswahlbeginn und Ergebnis an die öffentliche Quelle.
+DE/EN/FR nennen die tatsächliche Entfernung und verbleibende Tags; vorherige
+Ziehsteuer und Ziehersatz behalten ihre eigenen Einträge. Die gerenderte
+Regression `one-step-ahead-presentation.test.tsx` prüft beide Sichten und
+native sowie nummerierte Angebote. Gemeinsame Ziehersatzmeldungen nennen
+auch außerhalb einer Installations- oder Wartungsfortsetzung die tatsächliche
+Ablage beziehungsweise Rücklage anstelle einer allgemeinen Auswahlmeldung.
+
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
 Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die

@@ -1,3 +1,4 @@
+import { onPlayTagRemovalBinding } from "./on-play-tag-removal";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { currentMaintenancePreventionSelection } from "../run-window/maintenance-prevention-choice";
 import { runnerDamageReplacementBinding } from "./grip-damage-replacement";
@@ -711,6 +712,7 @@ export function buildRunnerDefenseSignals(params: {
     !input.playerView.run || input.playerView.activeSide !== "runner"
       ? currentMaintenancePreventionSelection(input)
       : undefined;
+  const tagRemovalBinding = onPlayTagRemovalBinding(input);
   const defense: RunnerDefenseSignals = {
     ...(prevention
       ? {
@@ -729,6 +731,9 @@ export function buildRunnerDefenseSignals(params: {
         }
       : {}),
     ...(programTrashBackupBinding ? { programTrashBackupBinding } : {}),
+    ...(tagRemovalBinding
+      ? { onPlayTagRemovalBinding: tagRemovalBinding }
+      : {}),
     activeTags: input.playerView.own.tags,
     visibleTagPunish: input.playerView.own.tags > 0,
     persistentHazardCounterRemovalAvailable,

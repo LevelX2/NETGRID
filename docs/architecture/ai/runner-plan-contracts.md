@@ -3535,7 +3535,14 @@ Die Semantik erhält auch eine explizite Nullauswahl als bekanntes Ergebnis.
 Fehlende, negative oder gebrochene Mengen bleiben ungültig; der feste Modus
 `amount` verlangt weiterhin eine positive Menge. Auswahl und Bewertung bleiben
 bei `runner.defense_and_recovery` und den vorhandenen Planrouten. Es entsteht
-kein nachträglicher Mengenentscheider. Der akteursseitige DTO benötigt für
+kein nachträglicher Mengenentscheider. Bei einer
+[erst nach vorausgehenden Effekten angebotenen Tagwahl](../card-rules/optional-tag-removal.md)
+bindet derselbe Defense-Owner die größte aktuell angebotene kostenlose
+Reduktion an `choose_tag_removal`, Action, Choice, Quelle und StateVersion.
+Die Hand wird erst nach der tatsächlichen Ziehauflösung beobachtet; die
+Spielaktion behauptet vorher keine gewählte Tagentfernung. Der
+Payloadresolver übernimmt ausschließlich die Bindung des gewählten Steps.
+Der akteursseitige DTO benötigt für
 diese Wirkung ausschließlich das aktuelle semantische Mengenfeld und die
 unveränderte Action-ID; die Engine revalidiert deren vollständiges Angebot.
 

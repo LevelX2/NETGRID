@@ -5,6 +5,7 @@ import { installCard } from "../install/install-card";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
+import { resumeRunnerOnPlay } from "../../ability-engine/runner-onplay-continuation";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
@@ -473,6 +474,7 @@ export function configureActionRuntimeBootstrap({
           state,
           legalAction,
         );
+        resumeRunnerOnPlay(cardImplementationRuntimeDeps, state, legalAction);
         if (
           state.trace?.status === "corp_bid" &&
           state.pendingChoice?.kind === "bid_amount" &&

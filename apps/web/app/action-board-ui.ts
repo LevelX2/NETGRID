@@ -6140,6 +6140,18 @@ export function choiceOptionPresentationLabel(
         });
       break;
     }
+    case "on_play_remove_tags":
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value) ||
+        option.value < 0
+      )
+        throw Error("on_play_tag_choice_presentation_missing");
+      return actionPresentationText(
+        locale,
+        option.value === 0 ? "choiceKeepTags" : "choiceRemoveTags",
+        { amount: option.value },
+      );
     case "runner_draw_install": {
       if (!view || !option.runnerInstallAction || !cardTitle)
         throw Error("runner_draw_install_presentation_binding_missing");
@@ -6655,6 +6667,8 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "on_play_remove_tags":
+      return actionPresentationText(locale, "choicePromptOnPlayTags");
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
     case "hosted_credit_withdrawal":

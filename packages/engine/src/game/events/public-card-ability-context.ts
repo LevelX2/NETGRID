@@ -29,6 +29,19 @@ export function applyPublicCardAbilityContext(
     context.accessReplacementDecision = replacement.accessReplacementDecision;
     context.accessReplacementSourceDefinitionIds = ids;
   }
+  const tags = legalAction.payload;
+  if (tags?.tagRemovalStatus !== undefined) {
+    if (
+      !isCardDefinitionId(tags.tagRemovalSourceDefinitionId) ||
+      !["offered", "resolved"].includes(String(tags.tagRemovalStatus)) ||
+      !Number.isSafeInteger(tags.tagRemovalMaximum) ||
+      Number(tags.tagRemovalMaximum) < 0
+    )
+      throw Error("public_on_play_tag_choice_binding_invalid");
+    context.tagRemovalStatus = tags.tagRemovalStatus;
+    context.tagRemovalSourceDefinitionId = tags.tagRemovalSourceDefinitionId;
+    context.tagRemovalMaximum = tags.tagRemovalMaximum;
+  }
   const drawInstall = legalAction.payload;
   if (drawInstall?.drawInstallStatus !== undefined) {
     if (
