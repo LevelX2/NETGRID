@@ -102,6 +102,12 @@ aktuellen LegalAction-Semantiken. Unterschiedliche gegnerische Hidden-Zonen
 bei identischem side-sicheren Input müssen denselben Planning-Fingerprint,
 dieselben Candidate-IDs und dieselbe Linie erzeugen.
 
+Innerhalb einer Zugwahl erzeugt `PlanningActionSet` die kanonische
+Darstellung der aktuellen Angebote nach Ergänzung der nativen Quotes.
+Zustands- und Aktionsfingerprint verwenden dieselbe Darstellung. Mit einer
+anderen Angebotsliste oder dem Beginn der nächsten Entscheidung wird sie
+neu aufgebaut.
+
 Ein vollständiger `GameState`-Hash ist keine Planneridentität. Ein opaker
 Engine-Token darf nur feststellen, dass ein rematerialisierter aktueller
 Step noch frisch ist; sein Wert darf keine fachliche Entscheidung
