@@ -200,6 +200,18 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Zahlung den heutigen Rez noch ersetzt ein fertiger Reihenfolge-Resolver
   den nativen Installations-/Rez-Nachweis.
 
+- Bei optionalen ICE-Änderungen genügt weder ein öffentliches Ziel noch die
+  Zahl aktiver Schichten als Nutzenbeweis. Sofortige Zustandskosten und
+  verzögerte Schulden getrennt aus dem tatsächlichen Engine-Übergang übernehmen.
+  Der bestehende Defense-Owner vergleicht vorher/nachher dieselben sichtbaren
+  finanzierten Brech- und Schutzpfade einschließlich Spendern und Positionsfolgen.
+  Native Gegenfälle prüfen eine Änderung, die dem Runner den Zugriff erst
+  ermöglicht, und behalten Choice-, Quellen-, Run-, Options- und Versionsbindung.
+  Derselbe fachliche Vergleich beginnt vor der HQ-Installation und dem Rez
+  sowie bei eingebetteten Installationsoptionen. Ein funktionierendes späteres
+  Runfenster ersetzt diesen Nachweis nicht. Aktuelle Niederlagenabwehr und
+  mögliche spätere Spendergefahr werden nach ihrem tatsächlichen Zeitpunkt bewertet.
+
 ## Pflichtnachweis für KI-Fixes
 
 - Dieselben fachlichen Nachweise gelten bereits bei der Erstumsetzung einer

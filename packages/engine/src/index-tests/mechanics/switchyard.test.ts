@@ -6,8 +6,8 @@ import {
   hashState,
   replayEvents,
   validateGameState,
-} from "../../../packages/engine/src/index";
-import { moveRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+} from "../../index";
+import { moveRunnerCardToGrip } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   apply,
   choose,
@@ -18,7 +18,7 @@ import {
   movement,
   offer,
   start,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/switchyard/fixture";
 
 const server = (state: ReturnType<typeof main>["state"], id: string) =>
   state.corp.servers.find((s) => s.id === id)!;
@@ -76,9 +76,9 @@ it("an installed replacement leaves only its one paid run-start opportunity", ()
     f.state,
     movement(f.state, f.sourceIds[0], f.iceIds[0]).id,
   );
-  const remaining = state.pendingChoice?.options.filter((o) =>
-    o.id.startsWith("ice_move_"),
-  ) ?? [];
+  const remaining =
+    state.pendingChoice?.options.filter((o) => o.id.startsWith("ice_move_")) ??
+    [];
   expect(remaining).toHaveLength(0);
   expect(server(state, f.targetId).ice).toEqual([
     ...f.localIceIds,

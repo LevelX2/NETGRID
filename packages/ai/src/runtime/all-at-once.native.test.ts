@@ -119,3 +119,36 @@ it.each([false, true])(
     });
   },
 );
+
+it("chooses the native multiaccess head with every legal competing action retained", () => {
+  const f = allAtOnceFixture();
+  f.state.runner.clicks = 1;
+  const current = input(f.state),
+    decision = chooseAiAction(current);
+  const action = current.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(action).toMatchObject({
+    type: "activated_card_ability",
+    source: f.source,
+  });
+  const origin = decision.decisionDebug!.planFirstDecision!;
+  expect(origin.selectedPlan?.moduleId).toBe("runner.pressure_central");
+  expect(origin.route).toMatchObject({
+    actionId: decision.actionId,
+    stateVersion: f.state.stateVersion,
+    planInstanceId: origin.selectedStep!.planInstanceId,
+    stepId: origin.selectedStep!.stepId,
+  });
+  const after = advanceAllAtOnceRun(execute(f.state, decision));
+  expect(after.cardInstances[f.source]!.maintenance).toBe(true);
+  expect(after.run).toMatchObject({
+    accessCount: 3,
+    successful: true,
+    successfulRunEffectTargetServerId: action.payload?.serverId,
+  });
+  expect(after.run!.breach!.queue).toHaveLength(3);
+  expect(
+    replayEvents(f.state, after.eventLog.slice(f.state.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
+});

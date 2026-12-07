@@ -1,3 +1,4 @@
+import { validateRootRunStartMovementProjection } from "./root-run-start-movement-projection";
 import type {
   AiDecisionInput,
   CorpRootRezPreparationQuote,
@@ -87,8 +88,10 @@ export function currentRootRezPreparationFacts(
       engine &&
       closed(engine, ["schemaVersion", "characteristics", "fortRunWindows"]) &&
       engine.fortRunWindows?.length === 1 &&
-      engine.fortRunWindows[0]?.kind ===
-        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
+      [
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",
+        "swap_rezzed_ice_between_forts_at_run_start",
+      ].includes(engine.fortRunWindows[0]?.kind ?? "");
     const protection =
       engine &&
       closed(engine, ["schemaVersion", "characteristics", "modifiers"]) &&
@@ -125,7 +128,7 @@ export function currentRootRezPreparationFacts(
               ),
           )) ||
         (action.type === "install_card" &&
-          (discount || toll) &&
+          (discount || movement || toll) &&
           action.payload?.placement === "root" &&
           input.playerView.servers.some(
             (s) => s.id === action.payload?.serverId,
@@ -220,7 +223,12 @@ export function currentRootRezPreparationFacts(
             ? ["receivers"]
             : q.kind === "successful_run_tag_toll"
               ? ["capabilityKey", "creditCost", "tags"]
-              : ["capabilityKey", "activationCredits", "donors"]),
+              : [
+                  "capabilityKey",
+                  "activationCredits",
+                  "movementKind",
+                  "projection",
+                ]),
     ]) ||
     !input.legalActions.includes(action) ||
     !actionMatchesCurrentDecision(input, action) ||
@@ -378,41 +386,23 @@ export function currentRootRezPreparationFacts(
       }
     }
   } else if (q.kind === "run_start_ice_move") {
-    const expected = input.playerView.servers.flatMap((s) =>
-      s.id === server.id
-        ? []
-        : s.ice
-            .filter((c) => c.known && c.rezzed && c.controller === "corp")
-            .map((c) => c.instanceId),
-    );
+    try {
+      validateRootRunStartMovementProjection(q);
+    } catch {
+      return fail();
+    }
     if (
-      !integer(q.activationCredits) ||
-      typeof q.capabilityKey !== "string" ||
-      !Array.isArray(q.donors) ||
-      q.donors.some((d) => !d || typeof d !== "object" || Array.isArray(d)) ||
-      new Set(q.donors.map((d) => d.cardInstanceId)).size !== q.donors.length ||
-      q.donors.length !== expected.length
+      q.projection.complete &&
+      q.projection.routes.some(
+        (r) =>
+          r.corpCreditsAfter !==
+          input.playerView.own.credits -
+            (q.sourceInstallCost?.credits ?? 0) -
+            q.sourceRezCredits -
+            q.activationCredits,
+      )
     )
       return fail();
-    for (const d of q.donors) {
-      const origin = input.playerView.servers.find((s) => s.id === d.serverId),
-        ice = origin?.ice[d.icePosition];
-      if (
-        !closed(d, [
-          "cardInstanceId",
-          "definitionId",
-          "serverId",
-          "icePosition",
-        ]) ||
-        !integer(d.icePosition) ||
-        !expected.includes(d.cardInstanceId) ||
-        !ice?.known ||
-        !ice.rezzed ||
-        ice.definitionId !== d.definitionId ||
-        ice.instanceId !== d.cardInstanceId
-      )
-        return fail();
-    }
   } else return fail();
   return { quote: q, source, server };
 }

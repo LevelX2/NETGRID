@@ -5,9 +5,14 @@ import {
   hashState,
   replayEvents,
   validateGameState,
-} from "../../../packages/engine/src/index";
-import type { GameState } from "../../../packages/shared/src/index";
-import { apply, handCard, main, offer } from "./fixture";
+} from "../../index";
+import type { GameState } from "../../../../shared/src/index";
+import {
+  apply,
+  handCard,
+  main,
+  offer,
+} from "../../../../../tests/maintenance-window/switchyard/fixture";
 
 function replay(initial: GameState, state: GameState) {
   const result = replayEvents(

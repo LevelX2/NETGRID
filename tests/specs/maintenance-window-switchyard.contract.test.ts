@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import {
   assertCardSpecContract,
   type CardSpec,
-} from "../../../packages/cards/src/index";
-import { getPublicCardView } from "../../../packages/cards/src/server/index";
-import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c23_switchyard.card-spec";
+} from "../../packages/cards/src/index";
+import { getPublicCardView } from "../../packages/cards/src/server/index";
+import { cardSpec } from "../../packages/cards/src/specs/maintenance-window/mw_c23_switchyard.card-spec";
 
 it("keeps definition and printing IDs and the approved bilingual nonunique Rare region", () => {
   expect(cardSpec.identity).toMatchObject({

@@ -3,22 +3,28 @@ import {
   applyAction,
   hashState,
   replayEvents,
-} from "../../../packages/engine/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
+} from "../../../engine/src/index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { buildAiDecisionInputDto } from "../input-dto";
 import {
   corpStartRunRedirectDefenseChoiceSignal,
   planBoundStartRunRedirectSelection,
-} from "../../../packages/ai/src/corp/defense/start-run-redirect-choice";
-import type { ActionSemanticCandidate } from "../../../packages/ai/src/action-semantic-candidate-types";
-import { corpDeck, install, main, start, fort } from "./fixture";
+} from "../corp/defense/start-run-redirect-choice";
+import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import {
+  corpDeck,
+  install,
+  main,
+  start,
+  fort,
+} from "../../../../tests/maintenance-window/cross-coupling/fixture";
 
 afterEach(() => resetResidentPlanPortfolioMemory());
 
 it.each([true, false])(
-  "natively resolves the paid pair through the same Defense plan, step and route; useful=%s",
+  "natively resolves the paid pair through the same Defense plan, step and route; local overload=%s",
   (useful) => {
     const setup = main({ local: [658] });
     setup.state = install(setup.state, 588, setup.targetId).state;
@@ -51,31 +57,28 @@ it.each([true, false])(
       planInstanceId: plan.selectedStep!.planInstanceId,
       stepId: plan.selectedStep!.stepId,
     });
-    const selected = decision.selectedChoices!.selectedOptionIds[0]!;
-    if (useful) expect(selected).toMatch(/^ice_move_/u);
-    else expect(selected).toBe("pass");
+    const selected = (
+      decision.selectedChoices!.selectedOptionIds as string[]
+    )[0]!;
+    // A live tax-only layer also gains real ETR protection from this swap.
+    expect(selected).toMatch(/^ice_move_/u);
     const result = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
-      actionId: decision.actionId,
+      actionId: decision.actionId!,
       clientKnownStateVersion: state.stateVersion,
-      selectedChoices: decision.selectedChoices,
+      selectedChoices: decision.selectedChoices!,
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw Error(JSON.stringify(result.error));
-    expect(result.state.corp.credits).toBe(
-      state.corp.credits - (useful ? 2 : 0),
-    );
-    expect(fort(result.state, setup.targetId).ice).toEqual(
-      useful ? setup.otherIds : setup.localIds,
-    );
+    expect(result.state.corp.credits).toBe(state.corp.credits - 2);
+    expect(fort(result.state, setup.targetId).ice).toEqual(setup.otherIds);
     const replay = replayEvents(
       state,
       result.state.eventLog.slice(state.eventLog.length),
     );
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(result.state));
-    if (!useful) return;
     const action = input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     )!;

@@ -2543,7 +2543,7 @@
       "accessRecoveryPassed": "{subject} : récupération de {target} refusée avec {source} ; aucun crédit payé, la source reste active.",
       "archivesBottomStarted": "Choisir avec {source} une carte non-projet face visible des Archives à placer sous R&D.",
       "archivesBottom": "{subject} : {target} face visible placée des Archives sous R&D avec {source}.",
-      "traceFinalFailure": "{subject} : Trace terminée sans succès avec {source} avant les mises.",
+      "traceFinalFailure": "{subject} : {source} effacé pour terminer la trace de {target} sans succès avant les mises.",
       "traceStartLink": "{subject} : {source} en surcharge ; +{amount} liaison pour la traque de {target} (+{total} au total). Capacités inactives jusqu’à la maintenance.",
       "traceStartPassed": "{subject} : aucune autre réaction ; poursuivre la traque de {target} avec les mises.",
       "traceStartedWithReaction": "{subject} : traque de force {strength} lancée grâce à {source} ; le Runner choisit sa réaction avant les deux mises.",

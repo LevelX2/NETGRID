@@ -1,3 +1,4 @@
+import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
 import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
 import { sanitizeCorpRunStartOptionQuote } from "./actions/corp-run-start-option-quote";
 import type {
@@ -1921,7 +1922,8 @@ function sanitizeVisibleCardWithOptions(
       (entry) =>
         entry.kind !== "add_end_the_run" &&
         entry.kind !== "ice_strength" &&
-        entry.kind !== "ice_strength_protection",
+        entry.kind !== "ice_strength_protection" &&
+        entry.kind !== "ice_subroutine_augmentation",
     )
   )
     throw new Error("invalid_current_encounter_defense_quote_kind");
@@ -1929,7 +1931,8 @@ function sanitizeVisibleCardWithOptions(
     .filter(
       (entry) =>
         entry.kind === "ice_strength" ||
-        entry.kind === "ice_strength_protection",
+        entry.kind === "ice_strength_protection" ||
+        entry.kind === "ice_subroutine_augmentation",
     )
     .map((entry) => {
       const q = validateCurrentEncounterStrengthQuote(entry);
@@ -5591,7 +5594,14 @@ function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
             ? ["subtypeOptions"]
             : q.kind === "local_root_trash_tax"
               ? ["receivers"]
-              : ["activationCredits", "capabilityKey", "donors"]),
+              : q.kind === "successful_run_tag_toll"
+                ? ["capabilityKey", "creditCost", "tags"]
+                : [
+                    "activationCredits",
+                    "capabilityKey",
+                    "movementKind",
+                    "projection",
+                  ]),
       ]) ||
       q.actionId !== action.actionId ||
       q.stateVersion !== action.expiresAtStateVersion ||
@@ -5608,19 +5618,11 @@ function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
             o.receivers.some((r) => !receiver(r)),
         )) ||
       (q.kind === "local_root_trash_tax" &&
-        q.receivers.some((r) => !receiver(r))) ||
-      (q.kind === "run_start_ice_move" &&
-        q.donors.some(
-          (d) =>
-            !closed(d, [
-              "cardInstanceId",
-              "definitionId",
-              "serverId",
-              "icePosition",
-            ]),
-        ))
+        q.receivers.some((r) => !receiver(r)))
     )
       throw Error("corp_root_install_option_quote_invalid");
+    if (q.kind === "run_start_ice_move")
+      validateRootRunStartMovementProjection(q);
     return structuredClone(q);
   });
 }

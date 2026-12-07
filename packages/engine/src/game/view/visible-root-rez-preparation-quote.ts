@@ -1,3 +1,4 @@
+import { quoteRootRunStartMovement } from "./root-run-start-movement-preparation";
 import type {
   CorpRootRezPreparationQuote,
   GameState,
@@ -9,11 +10,11 @@ import {
   quoteCorpRezCost,
   quoteCorpRootRezCost,
 } from "../payment/corp-rez-cost";
-import { runStartOtherFortIceMoveGeometry } from "../run/run-start-other-fort-ice-move";
 import { quoteAccessTrashCost } from "../../ability-engine/trash-cost-modifiers";
 import { definitionFor } from "../state/card-server-lookup";
 
 const moveKind = "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
+const swapKind = "swap_rezzed_ice_between_forts_at_run_start";
 const closed = (value: object, keys: string[]) =>
   Object.keys(value).every((key) => keys.includes(key));
 
@@ -28,6 +29,7 @@ export function visibleRootRezPreparationQuote(
     choiceId: string;
     optionId: string;
   },
+  projectSourceRez?: (state: GameState, sourceId: string) => void,
 ): CorpRootRezPreparationQuote | undefined {
   if (action.side !== "corp") return;
   const choice = state.pendingChoice;
@@ -100,7 +102,7 @@ export function visibleRootRezPreparationQuote(
   const movement =
     implementation &&
     closed(implementation, ["cardDefinitionId", "fortRunWindows"]) &&
-    window?.kind === moveKind &&
+    (window?.kind === moveKind || window?.kind === swapKind) &&
     window.timing === "run_start_before_first_approach";
   const protection =
     implementation &&
@@ -363,7 +365,7 @@ export function visibleRootRezPreparationQuote(
     };
   }
   if (
-    window?.kind !== moveKind ||
+    (window?.kind !== moveKind && window?.kind !== swapKind) ||
     window.costs.length !== 1 ||
     window.costs[0]?.kind !== "credit" ||
     !Number.isSafeInteger(window.costs[0].amount) ||
@@ -375,6 +377,14 @@ export function visibleRootRezPreparationQuote(
     kind: "run_start_ice_move",
     capabilityKey: window.capabilityKey,
     activationCredits: window.costs[0].amount,
-    donors: runStartOtherFortIceMoveGeometry(installed, server.id),
+    movementKind: window.kind,
+    projection: quoteRootRunStartMovement(
+      state,
+      installed,
+      source.instanceId,
+      server.id,
+      window,
+      projectSourceRez,
+    ),
   };
 }

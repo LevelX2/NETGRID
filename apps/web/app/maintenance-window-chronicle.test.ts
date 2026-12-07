@@ -492,7 +492,7 @@ describe("Maintenance Window ability chronicle", () => {
     const event = state.eventLog[state.eventLog.length - 1]!;
     expect(event.publicPayload.traceResolvedBeforePayments).toBe(true);
     expect(formatChronicleEvent(event, "runner", context("de")).title).toBe(
-      "Du: den Trace mit Phantomsender vor den Geboten erfolglos beendet.",
+      "Du: Phantomsender getrasht und den Trace von Jäger vor den Geboten erfolglos beendet.",
     );
     expect(event.publicPayload.corpBid).toBeUndefined();
     expect(event.publicPayload.runnerBid).toBeUndefined();

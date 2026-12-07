@@ -19,7 +19,7 @@ import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-backgro
 
 /** Executes both options in private clones. Each baseline includes mandatory
  * encounter-start effects after the choice, without advancing RNG or version. */
-export function visibleEncounterAugmentationStrengthQuote(
+export function visibleEncounterAugmentationQuote(
   state: GameState,
   ice: VisibleCard,
   action: LegalAction,
@@ -27,7 +27,8 @@ export function visibleEncounterAugmentationStrengthQuote(
   const choice = state.pendingChoice,
     run = state.run;
   if (
-    choice?.source !== "ice_encounter.optional_strength_counter" ||
+    (choice?.source !== "ice_encounter.optional_strength_counter" &&
+      choice?.source !== "ice_encounter.optional_counter_subroutine") ||
     choice.side !== "corp" ||
     action.type !== "resolve_choice" ||
     action.side !== "corp" ||
@@ -48,7 +49,8 @@ export function visibleEncounterAugmentationStrengthQuote(
   );
   if (
     !effect ||
-    effect.kind !== "optional_strength_with_encounter_end_counter" ||
+    (effect.kind !== "optional_strength_with_encounter_end_counter" &&
+      effect.kind !== "optional_counter_for_subroutine") ||
     !ice.definitionId ||
     !beforeChoice ||
     action.expiresAtStateVersion !== state.stateVersion
@@ -94,7 +96,10 @@ export function visibleEncounterAugmentationStrengthQuote(
     ).length;
   const remainingEndTheRunCount = remaining(before);
   const binding = {
-    kind: "ice_strength" as const,
+    kind:
+      effect.kind === "optional_counter_for_subroutine"
+        ? ("ice_subroutine_augmentation" as const)
+        : ("ice_strength" as const),
     schemaVersion: 1 as const,
     actionId: action.actionId,
     capabilityKey: effect.capabilityKey,
@@ -160,7 +165,10 @@ export function visibleEncounterAugmentationStrengthQuote(
     ...binding,
     complete: true,
     corpCreditsAfter: projected.corp.credits,
-    encounterEndCounter: structuredClone(effect.effect.encounterEndCounter),
+    encounterEndCounter:
+      effect.kind === "optional_strength_with_encounter_end_counter"
+        ? structuredClone(effect.effect.encounterEndCounter)
+        : null,
     beforeChoice,
     before,
     after,

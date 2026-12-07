@@ -85,7 +85,8 @@ export function validateCurrentEncounterStrengthQuote(
         : ["reason"]),
     ]) ||
     (value.kind !== "ice_strength" &&
-      value.kind !== "ice_strength_protection") ||
+      value.kind !== "ice_strength_protection" &&
+      value.kind !== "ice_subroutine_augmentation") ||
     value.schemaVersion !== 1 ||
     typeof value.sourceTrashed !== "boolean" ||
     value.expires !== "encounter_end" ||
@@ -124,7 +125,10 @@ export function validateEncounterStrengthLifecycle(
   invalid: () => never,
 ): void {
   const c = value.encounterEndCounter;
-  if (value.sourceTrashed === true) {
+  if (
+    value.sourceTrashed === true ||
+    value.kind === "ice_subroutine_augmentation"
+  ) {
     if (c !== null) invalid();
     return;
   }

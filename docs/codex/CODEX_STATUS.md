@@ -1042,71 +1042,56 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
   622, 624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638,
-  639, 640, 641, 642, 646, 647, 648, 649, 650, 651, 653, 654, 655, 656,
-  657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670,
-  671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684,
-  685, 686, 687, 688, 689, 690, 692, 693, 694, 695, 696, 697, 698, 699,
-  700, 702, 703, 704, 705, 706, 707, 708, 710, 711, 712, 713, 714, 715,
-  716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 731, 733, 1216,
-  1217, 1218
-  erfasst. Das sind 100 unterschiedliche Karten von aktuell 116 registrierten
-  Setkarten; 16 bleiben ungeprüft. Weitere Ziehungen schließen diese IDs aus.
-  Die Ziehung vom 07.12.2026 auf Stand `1b1f4e644` ergab Vorschuss 651,
-  Splitterfänger 733, Rückkanal 1216, Boxenteam 677 und Bis es raucht 692.
-  Die sortierte Population der 21 ungeprüften IDs wurde mit Xorshift64*,
+  639, 640, 641, 642, 644, 646, 647, 648, 649, 650, 651, 652, 653, 654,
+  655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668,
+  669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682,
+  683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696,
+  697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710,
+  711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724,
+  725, 726, 731, 733, 1216, 1217, 1218
+  erfasst. Das sind 105 unterschiedliche Karten von aktuell 116 registrierten
+  Setkarten; 11 bleiben ungeprüft. Weitere Ziehungen schließen diese IDs aus.
+  Die Ziehung vom 07.12.2026 auf Stand `272524ce8` ergab Phantomsender 644,
+  Maultier 691, Stellwerk 652, Panorama 2.0 701 und Kreuzkupplung 709.
+  Die sortierte Population der 16 ungeprüften IDs wurde mit Xorshift64*,
   unverzerrter Bereichsziehung und Fisher-Yates gemischt;
-  Seed `4305922218298847878`, erste fünf Einträge.
-  Alle fünf verwenden deklarative CardSpecs und bestehende Engine-Owner.
-  Vorschuss teilt gewöhnliches Einkommen und den gequoteten Geld-/Runpräfix;
-  Splitterfänger die gemeinsamen Präventions- und Zustandskostenquotes.
-  Boxenteam verwendet gedruckte Mehrzielpreise und den Coverage-Owner.
-  Nicht bewertete gemischte Reparaturfunktionen bleiben ausdrücklich unbekannt.
-  Bis es raucht erhält die Bedingung für zusätzliche Zugriffe bis zur nativen
-  Runauflösung; ein noch nicht erfüllter Auslöser ist kein sicherer Ertrag.
-  Für diese vier ergibt sich im geprüften Umfang kein neuer funktionaler Befund.
-  Zwei KI-Lücken des Rückkanals sind generisch korrigiert: Die Bewertung
-  begrenzter Gebote verwendet den aktuellen Engine-Linkvorrat statt einer
-  Differenz aus Gebotsobergrenze und Guthaben. Lifecycle-Ladehints erhalten
-  die Zweckbindung; MU und Tracevorrat bleiben unabhängige Funktionen bis
-  zur Ownerzulassung. Ohne akute Speicherlücke bewertet Defense den aktuellen
-  sichtbaren Tracezweck; ohne Tracezweck beziehungsweise bei akuter MU-Lücke
-  bleibt die Speicherrolle erhalten. Der
-  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) und der
-  [Hint-Vertrag](../architecture/ai/hint-architecture.md) führen die Grenzen.
-  Die neue native Regression belegt die freie defensive Installation, reale
-  Kosten, MU und Linkvorrat sowie begrenzte Gebote mit vollem, teilweise
-  verbrauchtem und leerem Vorrat, Engine-Zufallsauswahl, Zahlung und Replay.
-  Der regenerierte Hintstand ändert bei 32 Karten ausschließlich den Modus
-  geladener zweckgebundener Vorräte. Die semantischen Referenzen folgen diesem
-  geprüften Unterschied; allgemeine Vorräte behalten ihren bisherigen Modus.
-  Veraltete Unique- und Executor-Erwartungen sind am aktuellen Vertrag
-  berichtigt. Vorschuss prüft bezahlte Installation und beide echten
-  Unique-Bereinigungswege; die Run-Choice erhält ihren Root beim Executorwechsel.
-  Vorschuss-Enginefälle und die native Reparaturbündelprüfung liegen jetzt
-  in den regulär entdeckten Paketpfaden; gemeinsame Fixtures bleiben erhalten.
-  DE/EN/FR und beide Sichten sind für alle fünf Karten geprüft, darunter
-  tatsächlich gerenderte Vorschussmodi im einfachen und vollständigen Chronikmodus.
-  Die Prüfung ergibt 363 bestandene KI-, 72 Engine- und 66 UI-Fälle.
-  Engine-Typecheck, Struktur, Erreichbarkeit, Kartenabstraktion, Paketgrenzen,
-  reguläre Testentdeckung, Hintreproduzierbarkeit und Hintmetadaten bestehen.
-  Der KI-Typecheck enthält nach Bereinigung der neuen Tests nur den unten
-  genannten bestehenden Fixturefehler.
-  Der zusätzliche vollständige Lauf aller drei KI-Shards prüfte 11.261 Fälle:
-  11.088 bestanden, 173 scheiterten. Alle 173 gemeldeten Fälle wurden einzeln
-  auf dem unveränderten Eingangsstand `1b1f4e644` nachgeprüft. 170 scheitern dort
-  ebenfalls, jeweils mit derselben ersten Fehlermeldung. Das umfasst neben
-  gespeicherten Score-/Defense-/Funding-Erwartungen auch einen älteren
-  Strukturprüfpfad, der Testhelfer als Produktivcode behandelt. Diese
-  unabhängigen Baselineprobleme bleiben außerhalb der Kartenkorrekturen offen.
-  Die drei neuen Rückwirkungen betrafen den Tagabbau-Vorratsleser für 332/338.
-  Er konsumiert jetzt dieselbe ausdrückliche Zweckbindung, erhält unabhängige
-  Anfangs- und Auffüllmengen und weist zusätzliche unbeschränkte Vorräte auch
-  bei gleicher Menge zurück. Die 34 direkt betroffenen Funktions-, Rollen-,
-  Installations- und Gebotsfälle bestehen danach. Der Gesamt-Shardlauf wurde
-  nach diesem begrenzten Leserfix nicht wiederholt; der gesamte KI-Stand
-  wird ausdrücklich nicht als grün ausgewiesen.
-  Die vorige Korrekturrunde 648/726 ist unter `1b1f4e644` nach Main übernommen.
-  Diese neue Runde bleibt im eigenen Worktree bis zur gesonderten Main-Freigabe.
+  Seed `1465764086966581892`, erste fünf Einträge.
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
+  Maultiers optionale Subroutine bewertet jetzt die tatsächliche sofortige
+  Verschleißfolge über den vorhandenen Begegnungsquote und Defense-Owner.
+  Ein offenes Programm allein rechtfertigt keinen Verlust eines aktuellen
+  Runstopps; verdeckte oder unvollständige Folgen bleiben unbekannt.
+  Stellwerk und Kreuzkupplung teilen vollständig neu abgeleitete Brettquotes
+  für Installation aus HQ, Rez und tatsächliches Runbeginnfenster. Der gemeinsame
+  Defense-Vergleich berücksichtigt aktive Schutzwirkung, Spender, Positionsfolgen,
+  Kosten und den Zeitpunkt einer drohenden Niederlage. Eine zusätzliche äußere
+  Schicht kann den alten Positionsbonus entfernen; der native Gegenfall reicht
+  bis zum tatsächlichen Zugriff. Der alternative Aufruf aus einer HQ-Auswahl
+  verwendet dieselbe Bewertung. Grenzen und Tests führt der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md).
+  Phantomsenders korrekt formatiertes Ergebnis wurde vom Chronikfilter
+  unterdrückt. Die gemeinsame Ergebnisfamilie bleibt jetzt sichtbar und nennt
+  bezahlten Selbsttrash sowie die gebundene Tracequelle in DE/EN/FR, aus beiden
+  Sichten und in beiden Modi. Führend ist der
+  [Präsentationsvertrag](../architecture/localization/engine-presentation-boundaries.md).
+  Für Panorama 2.0 ergibt sich kein neuer funktionaler Befund. Seine freie
+  Mehrfachzugriffsentscheidung, Wartung und bezahlte Runfortsetzung sind nativ
+  abgesichert. Auch Phantomsenders defensive Installation wird ohne reduzierte
+  Konkurrenzaktionen geprüft; die bekannte begrenzte Tracebewertung bleibt im
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) ausdrücklich benannt.
+  Zwölf vorhandene Kartenprüfdateien liegen jetzt in regulären Engine-, KI-
+  beziehungsweise `tests/specs`-Pfaden. Gemeinsame Fixtures bleiben erhalten.
+  Die veraltete Unique-Erwartung prüft die bezahlte zweite Installation und
+  beide echten Bereinigungswege. Keine Karten-ID steuert neue Produktivlogik.
+  Die freigegebene vorige Runde ist unter `272524ce8` nach Main übernommen;
+  diese neue Korrekturrunde bleibt bis zur gesonderten Freigabe im eigenen Worktree.
+  Die thematische Korrekturprüfung besteht mit 192 KI-, 90 Engine-, 69 UI-
+  und sechs CardSpec-Fällen. Der abschließende Main-Abgleich und die erneute
+  Prüfung der gemeinsamen Typoberflächen folgen vor der Übergabe.
+  Der letzte vollständige KI-Shardvergleich der vorigen Runde lief auf
+  `1b1f4e644`: 170 unabhängig bestätigte Eingangsfehler und drei anschließend
+  korrigierte Tagvorrats-Rückwirkungen. Er belegt keinen vollständig grünen
+  aktuellen KI-Stand; die neue Runde wiederholt nur die betroffenen Fachsuiten.
   Der unveränderte Eingangsstand wählt bei Match 8b16 D47 und D50 ebenfalls
   `rs.rd` statt der vorhandenen Installations-/Finanzierungserwartungen.
   Diese beiden unabhängig nachgeprüften Baselinefälle gehören nicht zu den

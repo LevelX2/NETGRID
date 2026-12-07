@@ -1572,16 +1572,25 @@ Den gemeinsamen Anschluss und die nativen Gegenfälle führt
 [Runbeginn-Stärkeübertragung](#schutzvergleich-bei-runbeginn-stärkeübertragung).
 
 Der optionale Verschleiß bei Begegnungsbeginn für eine zusätzliche erste Subroutine
-gehört diesem Owner (`encounter-augmentation.ts`). Der aktuelle Zuschnitt
-wählt die Zusatzbedrohung bei einem öffentlich offenen Runnerprogramm und
-erhält sonst die Stärke durch ausdrückliche Ablehnung. Das ist eine begrenzte
-Bewertung, keine Garantie einer ungebrochenen Subroutine oder eines Trashs.
+gehört diesem Owner (`encounter-augmentation.ts`). Die Engine projiziert Ablehnen
+und Nutzen über denselben tatsächlichen Begegnungsowner. Der sofortige
+Counterpreis und sein Stärkeverlust bleiben vom verzögerten Verschleiß nach
+anderen Stärkefähigkeiten getrennt. Der gemeinsame positive Validator und
+KI-DTO erhalten die aktuelle Choice-, Quellen-, Run- und Versionsbindung.
+`assessEncounterSubroutineAugmentation` bewertet die Bedrohung eines öffentlich
+offenen Programms zusammen mit dem bestehenden ETR-Brechaustausch. Ein Ziel
+allein rechtfertigt keinen Stärkeverlust, der einen bisher nicht bezahlbaren
+oder nicht möglichen sichtbaren ETR-Bruch erlaubt. Unvollständige Sicht- oder
+Brechquotes bleiben ausdrücklich unbekannt und begründen keinen sicheren Nutzen.
+Das ist eine begrenzte aktuelle Bewertung, keine Prognose eines garantierten
+Programmtrashs oder des optimalen dauerhaften Verschleißbestands.
 Quelle, Run, Choice, StateVersion und Option bleiben im ausgewählten
 Defense-Step gebunden; der Payloadresolver überträgt nur diese Entscheidung.
-Die spätere Programmzielwahl verwendet den vorhandenen Programmtrash-Owner
-und berücksichtigt den von der Engine veröffentlichten Zielbereich.
-Native Tests unter `tests/maintenance-window/mule/` prüfen beide Entscheidungen,
-die tatsächliche Zielauflösung, Executor und Route sowie Replay.
+Die spätere Programmzielwahl verwendet den vorhandenen Programmtrash-Owner.
+Die regulären nativen Regressionen unter `packages/ai/src/runtime/mule.native.test.ts`
+und `packages/ai/src/corp/defense/encounter-counter-subroutine.native.test.ts`
+prüfen beide Entscheidungen, einen zuvor zu schwachen regulären Breaker,
+verdeckte Rigfolgen, temporäre Begegnungen, tatsächliche Kosten und Replay.
 
 Die zwingende öffentliche ICE-Sortenwahl bei jedem tatsächlichen Rez gehört
 dem vorhandenen Defense-Owner (`rez-subtype.ts`). Er bindet die aktuelle
@@ -1598,17 +1607,56 @@ Executor-/Optionsbindung scheitert sichtbar. Der native Nachweis liegt unter
 `tests/maintenance-window/calibration-station/ai-native.test.ts`.
 
 Runbeginn-Verschiebungen von gerezztem ICE zwischen eigenen Forts gehören
-dem vorhandenen Runbeginn-Choice-Owner. Der DTO übernimmt ausschließlich die
-an die aktuelle Engineoption gebundenen Quell-, ICE-, Herkunfts-, Zielpositions-
-und Kostenfelder. Die Entscheidung verwendet die vorhandene aktuelle
-Expositionsheuristik an Ziel und Spender sowie die Creditreserve. Ihre
-Geometrieprojektion behauptet keine neuen Stärkewerte, Breakkosten oder einen
-garantierten Runstopp. Plan, Step, Action-ID, Run, StateVersion, konkrete
-Option und sämtliche Bewegungsfelder bleiben bis zur Ausführung gebunden.
-Fehlende oder geänderte Felder scheitern sichtbar; Ablehnen ist nur die
-ausdrückliche bewertete Option desselben Defense-Plans. Native Kontrollen
-prüfen bezahlten Schutz einer Agenda, unbezahltes Ablehnen ohne entsprechenden
-Nutzen, den Schutz des Spenderforts, Drift und Replay.
+dem vorhandenen Runbeginn-Choice-Owner. Der gemeinsame `CorpRunStartOptionQuote`
+führt sowohl Stärkeübertragung als auch Verschiebung und Tausch. Der
+Engine-Produzent verwendet die jeweiligen tatsächlichen Auflösungs- und
+Zahlungsowner auf einem isolierten Zustand und leitet danach das gesamte
+Brett einschließlich Rig, Positionsstärken und abhängiger ICE neu ab.
+Die konkrete Bewegungsbindung und der tatsächlich verbleibende Corp-Creditpool
+reichen unverändert durch den positiven Validator und KI-DTO. Feldreihenfolge
+in JSON ist kein Bindungskriterium. Private Gegenrechnungen bleiben aus
+gegnerischen Sichten und nummerierten Angeboten entfernt.
+
+`assessCorpBoardProtectionDelta` ist der gemeinsame Schutzvergleich innerhalb
+von Defense. Er vergleicht dieselben finanzierten sichtbaren Runpfade vor und
+nach der Wirkung sowie alle betroffenen werttragenden Spenderforts. Ein
+bereits aktives ICE beweist weder ausreichenden Schutz noch Gleichwertigkeit;
+eine zusätzliche äußere Schicht kann einen vorherigen Positionsbonus entfernen.
+Eine nachgewiesene Schutzverschlechterung wird nicht mit bloßer Empfängerzahl
+oder einem zusätzlichen ICE verrechnet. Unveränderte unbeteiligte Forts dürfen
+weiter unbekannt bleiben; unbekannte geänderte Pfade erhalten keinen
+behaupteten Nutzen. Die Entscheidung erhält den bestehenden Reserve- und
+Kostenvergleich sowie Plan, Step, Action, Run, Version und konkrete Option.
+Die Payloadauflösung wählt keine Ziele erneut. Native Gegenfälle unter
+`packages/ai/src/corp/defense/run-start-movement.native.test.ts` prüfen aktive
+Schutzgewinne, bedrohte Spender, verlorene Positionsstärke bis zum tatsächlichen
+Zugriff, echte Zahlungen, DTO, öffentliche Grenzen und Replay. Die bestehenden
+Stärkeübertragungsfälle verwenden denselben Vergleich.
+
+Derselbe Vergleich beginnt auch vor der Quelle in HQ. Der bestehende
+`CorpRootRezPreparationQuote` trägt für Verschiebung und Tausch den tatsächlichen
+Installationspreis, verbleibenden Rez, Aktivierung und bedingte Nachherbretter.
+Installation und Rez verwenden die normalen Ausführungsports; die physische
+ICE-Verlagerung teilt `relocateRezzedCorpIce` mit dem echten Runfenster.
+Die Vorbereitung erzeugt weder einen Run noch zukünftige LegalActions.
+Bis zu 32 aktuelle Paarungen werden vollständig projiziert; Sichtlücken,
+Reaktionen, fehlendes Geld oder überschrittene Grenzen bleiben ausdrücklich
+unbekannt. Der positive Validator wird bei normaler Vorbereitung und bei einer
+eingebetteten HQ-Installationsoption verwendet. Beide Aufrufarten teilen
+`assessCorpFortSupportPreparation` und dieselbe Brettbewertung. Der tatsächliche
+Run erhält danach frische Angebote; die Vorbereitung bindet keine spätere Action-ID.
+
+Bekannte Schutzgewinne und Verluste nicht wertender Inhalte verwenden dieselben
+Expositionsgewichte. Agendaspender bleiben geschützt, solange das aktuelle
+angegriffene Ziel keinen unmittelbar siegentscheidenden Zugriff erlaubt.
+Die Abwehr einer tatsächlichen aktuellen Niederlage hat Vorrang vor einer
+möglichen späteren Niederlage am Spender. Native Gegenfälle variieren dafür
+denselben Ein-Punkt-Zugriff bei fünf und sechs bereits gestohlenen Punkten.
+`run-start-movement-preparation.native.test.ts` beginnt vor dem frei gewählten
+HQ-Installationskopf, prüft Rez und spätere Nutzung sowie bezahlbare Konkurrenz
+bei fehlendem Nutzen oder Budget. `hq-upgrade-install.native.test.ts` sichert
+denselben Aufruf aus der laufenden HQ-Auswahl. Diese Same-Board-Bewertung
+verspricht weder einen künftigen Run noch unbekannte spätere Runnerentwicklung.
 
 Optionale HQ-ICE-Installationen nach einer Wertung verwenden den vorhandenen
 Defense-Service für aktuelle Agendaexposition. Der aktuelle Choice-Plan bindet
@@ -2587,14 +2635,14 @@ Payloadauflösung; `defense-validation.ts` prüft den geschlossenen Vertrag.
 Der vorhandene `start_run_ice_move`-Step behält Action, Choice, StateVersion,
 Planinstanz und Executor. Die Payloadauflösung bewertet keine Ziele erneut.
 
-Die begrenzte aktuelle Heuristik erkennt den Austausch einer überlasteten
-Schicht gegen eine aktive, berücksichtigt bedrohte Inhalte auf beiden Forts
-und erhält die Creditreserve. Gleichwertige aktive Schichten liefern ihr
-keinen belegten Mehrwert. Sie behauptet weder projizierte Brechpreise am neuen
-Fort noch einen sicheren Runstopp. Die Szenarien in
-`tests/maintenance-window/cross-coupling/ai.native.test.ts` belegen echte
-`chooseAiAction`-Entscheidungen für Tausch und Verzicht samt erfolgreicher
-Engineausführung, Replay und ungültiger Paarbindung.
+Der gemeinsame Brettvergleich erkennt sowohl den Austausch einer überlasteten
+Schicht als auch den tatsächlichen Unterschied zwischen aktiver Taxwirkung und
+aktivem Runstopp. Die Nachherquotes stammen aus dem Engine-Übergang; allein
+angeordnete sichtbare Karten werden nicht als neue Brechpreise verwendet.
+Die regulären Szenarien in `packages/ai/src/runtime/cross-coupling.native.test.ts`
+prüfen bezahlten Tausch, exakte Paarbindung, Ownership, Drift und Replay.
+Gleichwertiger vorhandener Schutz und bedrohte Spender gehören zu den
+Gegenfällen des gemeinsamen Bewegungsvertrags.
 
 Für die Umleitung zu Beginn eines Runs bewertet Defense die von der Engine
 angebotenen Quellen und ihre Kosten. Der offene Run, die gerezzte Quellkarte

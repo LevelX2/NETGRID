@@ -3,19 +3,24 @@ import {
   applyAction,
   hashState,
   replayEvents,
-} from "../../../packages/engine/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { currentRunStartIceMoveTarget } from "../../../packages/ai/src/actions/run-start-ice-move-facts";
-import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
+} from "../../../engine/src/index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { currentRunStartIceMoveTarget } from "../actions/run-start-ice-move-facts";
+import { buildAiDecisionInputDto } from "../input-dto";
 import {
   corpStartRunRedirectDefenseChoiceSignal,
   planBoundStartRunRedirectSelection,
-} from "../../../packages/ai/src/corp/defense/start-run-redirect-choice";
-import type { ActionSemanticCandidate } from "../../../packages/ai/src/action-semantic-candidate-types";
-import type { GameState } from "../../../packages/shared/src/index";
-import { corpDeck, install, main, start } from "./fixture";
+} from "../corp/defense/start-run-redirect-choice";
+import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import type { GameState } from "../../../shared/src/index";
+import {
+  corpDeck,
+  install,
+  main,
+  start,
+} from "../../../../tests/maintenance-window/switchyard/fixture";
 
 afterEach(() => resetResidentPlanPortfolioMemory());
 
@@ -64,9 +69,9 @@ function decide(state: GameState) {
   const result = applyAction(state, {
     matchId: state.matchId,
     side: "corp",
-    actionId: decision.actionId,
+    actionId: decision.actionId!,
     clientKnownStateVersion: state.stateVersion,
-    selectedChoices: decision.selectedChoices,
+    selectedChoices: decision.selectedChoices!,
   });
   expect(result.ok).toBe(true);
   if (!result.ok) throw Error("Current Defense choice rejected");
@@ -79,8 +84,13 @@ function decide(state: GameState) {
   return { input, decision, next: result.state };
 }
 
-it("declines the actual optional move without valuable content through the Defense executor", () => {
-  const { state } = start(main());
+it("declines a redundant paid layer when the current active ICE already prevents access", () => {
+  const setup = main({ localIce: [491] });
+  Object.assign(setup.state.cardInstances[setup.localIceIds[0]!]!, {
+    rezzed: true,
+    faceup: true,
+  });
+  const { state } = start(setup);
   const { decision, next } = decide(state);
   expect(decision.selectedChoices?.selectedOptionIds).toEqual(["pass"]);
   expect(next.corp.credits).toBe(state.corp.credits);
@@ -91,7 +101,9 @@ it("moves a paid defender from an empty remote to the attacked agenda without ch
   f.state = install(f.state, 588, f.targetId).state;
   const { state } = start(f);
   const { input, decision, next } = decide(state);
-  expect(decision.selectedChoices?.selectedOptionIds[0]).toMatch(/^ice_move_/);
+  expect(
+    (decision.selectedChoices?.selectedOptionIds as string[] | undefined)?.[0],
+  ).toMatch(/^ice_move_/);
   expect(next.corp.credits).toBe(state.corp.credits - 2);
   expect(next.cardInstances[f.iceId]!.zone).toMatchObject({
     zone: "serverIce",

@@ -5755,7 +5755,10 @@ gegen feste Tags oder Net-Schaden die aktuelle sichtbare Linkkapazität über
 die erforderliche Grenze gegen das maximale sichtbare Korpgebot heben.
 Traceprofil, bereits bezahlte Beiträge und noch angebotene Kopien zählen mit;
 automatischer Erfolg und fehlender zusätzlicher Nutzen erhalten die Quelle.
-Unbekannte Erfolgsfolgen bleiben strategisch offen. Der Resolver reicht nur
+Unbekannte Erfolgsfolgen bleiben strategisch offen. Die öffentliche endgültige Beendigung bindet die tatsächliche Tracequelle
+und den bezahlten Selbsttrash vor dem Entfernen des Tracezustands. Chronikfilter
+und Formatter zeigen diese Fakten in DE/EN/FR in beiden Sichten und Modi.
+Der Resolver reicht nur
 die zuvor gebundene Option weiter; eine fehlende Ursprungsbindung eröffnet
 keinen zweiten Chooser. Native Nachweise unter
 `tests/maintenance-window/ventriloquist/` prüfen Nutzung, Verzicht, mehrfache

@@ -353,3 +353,26 @@ it("keeps an acute native MU requirement with the memory owner despite a visible
     current.evaluation.persistentInstallEvaluation?.newFunctionalCoverage,
   ).toContain("trace_credit_support");
 });
+
+it("installs final trace failure from the full native action set when visible trace defense is the current useful setup", () => {
+  const current = nativeEvaluation(644, true, [], true);
+  const decision = chooseAiAction(current.input);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  expect(decision.actionId).toBe(current.evaluation.legalActionId);
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.defense_and_recovery");
+  const action = current.input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  const after = execute(current.state, action);
+  expect(after.runner.rig.hardware).toContain(action.source);
+  expect(after.runner.credits).toBe(current.state.runner.credits - 3);
+  expect(after.runner.clicks).toBe(current.state.runner.clicks - 1);
+  expect(
+    replayEvents(
+      current.state,
+      after.eventLog.slice(current.state.eventLog.length),
+    ),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
+});

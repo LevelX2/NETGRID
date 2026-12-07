@@ -4,6 +4,7 @@ import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
 export type {
   CorpBoardRunProjection,
   CorpRunStartOptionQuote,
+  CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
@@ -5187,7 +5188,10 @@ export type VisibleCorpEncounterBreakExchangeQuote =
 
 /** Corp-private counterfactual of an offered current-encounter ability or choice. */
 export type VisibleCorpEncounterStrengthQuote = {
-  kind: "ice_strength" | "ice_strength_protection";
+  kind:
+    | "ice_strength"
+    | "ice_strength_protection"
+    | "ice_subroutine_augmentation";
   schemaVersion: 1;
   actionId: string;
   capabilityKey: string;

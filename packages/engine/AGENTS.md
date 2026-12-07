@@ -62,3 +62,11 @@
   recurring and expiring funds. An open support response has no asserted paid
   split. Preserve the original choice during support and resume exactly once;
   actor-private counterfactuals stay out of public and numbered offers.
+
+- Optional encounter augmentation and run-start ICE movement project the actual
+  decline/use or paid movement owner on isolated states. Recompute the whole
+  dependent board after payment; keep immediate strength loss distinct from
+  encounter-end debt. Current option geometry, source, run and version survive
+  the positive DTO validator. Actor-private counterfactuals never enter normal
+  match offers. Bind public trace-final-failure results to the actual trace
+  source before its state is cleared; native render tests cover filtering too.
