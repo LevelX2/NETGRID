@@ -4,22 +4,8 @@ import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { exportAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
-const runnerCards = [
-  278,
-  233,
-  228,
-  366,
-  311,
-  286,
-  309,
-  307,
-  291,
-];
-const corpCards = [
-  69,
-  75,
-  490,
-];
+const runnerCards = [278, 233, 228, 366, 311, 286, 309, 307, 291];
+const corpCards = [69, 75, 490];
 const runnerDeck: DeckDefinition = {
   ...DEMO_DECKS.demo_runner_001,
   id: "current-terminal-reserve-runner",
@@ -39,7 +25,11 @@ const corpDeck: DeckDefinition = {
 };
 
 /** Fresh native geometry: one known 3-credit ICE path and two unknown ICE. */
-export function currentRemoteReserveFixture(credits = 21, bank = true) {
+export function currentRemoteReserveFixture(
+  credits = 21,
+  bank = true,
+  clicks = 4,
+) {
   let state = createGameAfterSetup({
     matchId: "current-terminal-remote-reserve",
     seed: "current-terminal-remote-reserve",
@@ -62,7 +52,7 @@ export function currentRemoteReserveFixture(credits = 21, bank = true) {
   const fixture = RealEngineFixtureBuilder.forState(state)
     .withRunnerGripSize(0)
     .withRunnerCredits(credits)
-    .withRunnerClicks(4)
+    .withRunnerClicks(clicks)
     .withCorpCredits(23)
     .withRunnerProgramInstalled(278)
     .withRunnerProgramInstalled(233)
@@ -72,16 +62,14 @@ export function currentRemoteReserveFixture(credits = 21, bank = true) {
     .withCorpIceOnServer("r1", 490)
     .withCorpRemoteAgenda("r1", 1);
   for (const card of runnerCards.slice(4)) fixture.withRunnerCardInGrip(card);
-  if (bank)
-    fixture.withRunnerResourceInstalled(366, { bit: 3 });
+  if (bank) fixture.withRunnerResourceInstalled(366, { bit: 3 });
   state.runner.memoryUsed = 3;
   // PlayerView derives the score from scored cards, not a numeric state field.
   for (const side of ["runner", "corp"] as const) {
     for (let count = 0; count < 2; count++) {
       const card = Object.values(state.cardInstances).find(
         (candidate) =>
-          candidate.definitionId === 62 &&
-          candidate.zone.zone !== "scoreArea",
+          candidate.definitionId === 62 && candidate.zone.zone !== "scoreArea",
       );
       if (!card) throw new Error("Missing native scored-agenda fixture card");
       state.corp.hq = state.corp.hq.filter((id) => id !== card.instanceId);

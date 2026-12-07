@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "corp",
   "stateVersion": 212,
-  "stateHash": "fnv1a:c1214458",
+  "stateHash": "fnv1a:6bb24c71",
   "input": {
     "matchId": "match_f56eafe6394df91e",
     "side": "corp",
@@ -7457,7 +7457,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 212
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10045,7 +10047,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 212,
-      "sideSafePlanningFingerprint": "fnv1a:0a877aa9"
+      "sideSafePlanningFingerprint": "fnv1a:3b6763c4"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_ivory_bastion_1.1.0",
@@ -22620,5 +22622,6 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:c1214458"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta520-g3d213-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

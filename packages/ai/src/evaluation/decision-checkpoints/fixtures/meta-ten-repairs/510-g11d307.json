@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "corp",
   "stateVersion": 306,
-  "stateHash": "fnv1a:4c0ee85d",
+  "stateHash": "fnv1a:6d39b6b6",
   "input": {
     "matchId": "match_5221e9f86dc9704c",
     "side": "corp",
@@ -11182,7 +11182,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 306
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -13790,7 +13792,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 306,
-      "sideSafePlanningFingerprint": "fnv1a:105fbd85"
+      "sideSafePlanningFingerprint": "fnv1a:d37a3c18"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_siren_fortress_1.1.0",
@@ -29429,5 +29431,6 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:4c0ee85d"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-ten-repairs/510-g11d307-engine.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

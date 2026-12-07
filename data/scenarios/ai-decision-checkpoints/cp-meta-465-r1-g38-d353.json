@@ -11478,7 +11478,9 @@
           "expiresAtStateVersion": 352,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -13556,7 +13558,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 352,
-      "sideSafePlanningFingerprint": "fnv1a:e9871756"
+      "sideSafePlanningFingerprint": "fnv1a:1c62a36d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_syds_ice_pfandhaus_2026_07_09_1.1.0",

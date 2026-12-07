@@ -119,14 +119,16 @@ describe("runner damage threat model v2 red evidence", () => {
         input({
           handCount: 1,
           turnSerial: 8,
-          events: [event("canonical-access", 31, 8, {
-            actor: "runner",
-            actionType: "access_card",
-            cardDefinitionId,
-            damageResolved: true,
-            damageAmount: 2,
-            damageType: "net",
-          })],
+          events: [
+            event("canonical-access", 31, 8, {
+              actor: "runner",
+              actionType: "access_card",
+              cardDefinitionId,
+              damageResolved: true,
+              damageAmount: 2,
+              damageType: "net",
+            }),
+          ],
         }),
       );
       expect(assessment).toMatchObject({
@@ -143,18 +145,22 @@ describe("runner damage threat model v2 red evidence", () => {
   );
 
   it("counts fully prevented canonical access damage as an attempt", () => {
-    const assessment = runnerDamageThreatAssessment(input({
-      handCount: 3,
-      turnSerial: 8,
-      events: [event("prevented-access", 31, 8, {
-        actor: "runner",
-        actionType: "access_card",
-        cardDefinitionId: 552,
-        damageResolved: true,
-        damageAmount: 0,
-        damageType: "net",
-      })],
-    }));
+    const assessment = runnerDamageThreatAssessment(
+      input({
+        handCount: 3,
+        turnSerial: 8,
+        events: [
+          event("prevented-access", 31, 8, {
+            actor: "runner",
+            actionType: "access_card",
+            cardDefinitionId: 552,
+            damageResolved: true,
+            damageAmount: 0,
+            damageType: "net",
+          }),
+        ],
+      }),
+    );
     expect(assessment).toMatchObject({
       deckBelief: { resolvedCorpDamageEvents: 0, attemptedCorpDamageEvents: 1 },
       flatlineRisk: { recentResolvedCorpDamageEvents: 0 },
@@ -162,26 +168,44 @@ describe("runner damage threat model v2 red evidence", () => {
   });
 
   it.each([
-    { actionType: "trash_accessed_card", cardDefinitionId: 552, damageResolved: true },
+    {
+      actionType: "trash_accessed_card",
+      cardDefinitionId: 552,
+      damageResolved: true,
+    },
     { actionType: "access_card", cardDefinitionId: 552, damageResolved: false },
-    { actionType: "access_card", cardDefinitionId: syntheticCardDefinitionId("unknown-damage-source"), damageResolved: true },
+    {
+      actionType: "access_card",
+      cardDefinitionId: syntheticCardDefinitionId("unknown-damage-source"),
+      damageResolved: true,
+    },
     { actionType: "access_card", cardDefinitionId: 305, damageResolved: true },
-  ])("does not infer a Corp damage binding from $actionType / $cardDefinitionId / $damageResolved", (payload) => {
-    const assessment = runnerDamageThreatAssessment(input({
-      handCount: 1,
-      turnSerial: 8,
-      events: [event("unbound-damage", 31, 8, {
-        ...payload,
-        actor: "runner",
-        damageAmount: 2,
-        damageType: "net",
-      })],
-    }));
-    expect(assessment).toMatchObject({
-      deckBelief: { resolvedCorpDamageEvents: 0, attemptedCorpDamageEvents: 0 },
-      flatlineRisk: { recentResolvedCorpDamageEvents: 0 },
-    });
-  });
+  ])(
+    "does not infer a Corp damage binding from $actionType / $cardDefinitionId / $damageResolved",
+    (payload) => {
+      const assessment = runnerDamageThreatAssessment(
+        input({
+          handCount: 1,
+          turnSerial: 8,
+          events: [
+            event("unbound-damage", 31, 8, {
+              ...payload,
+              actor: "runner",
+              damageAmount: 2,
+              damageType: "net",
+            }),
+          ],
+        }),
+      );
+      expect(assessment).toMatchObject({
+        deckBelief: {
+          resolvedCorpDamageEvents: 0,
+          attemptedCorpDamageEvents: 0,
+        },
+        flatlineRisk: { recentResolvedCorpDamageEvents: 0 },
+      });
+    },
+  );
 
   it("does not promote an unprofiled generic trace event to damage belief", () => {
     const assessment = runnerDamageThreatAssessment(
@@ -421,6 +445,8 @@ function input(params: {
   return {
     side: "runner",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "runner",
       stateVersion: 40,
       turnSerial: params.turnSerial,
@@ -428,12 +454,20 @@ function input(params: {
       activeSide: "runner",
       phase: "action",
       own: {
-        identity: card(syntheticCardDefinitionId("runner-identity"), "identity", "runner"),
+        identity: card(
+          syntheticCardDefinitionId("runner-identity"),
+          "identity",
+          "runner",
+        ),
         credits: params.credits ?? 5,
         clicks: params.clicks ?? 4,
         agendaPoints: 0,
         gripOrHq: Array.from({ length: params.handCount }, (_, index) =>
-          card(syntheticCardDefinitionId(`runner-hand-${index}`), "event", "runner"),
+          card(
+            syntheticCardDefinitionId(`runner-hand-${index}`),
+            "event",
+            "runner",
+          ),
         ),
         stackOrRdCount: 20,
         heapOrArchives: [],
@@ -443,7 +477,11 @@ function input(params: {
         tags: 0,
       },
       opponent: {
-        identity: card(syntheticCardDefinitionId("corp-identity"), "identity", "corp"),
+        identity: card(
+          syntheticCardDefinitionId("corp-identity"),
+          "identity",
+          "corp",
+        ),
         credits: 5,
         clicks: 3,
         agendaPoints: 0,

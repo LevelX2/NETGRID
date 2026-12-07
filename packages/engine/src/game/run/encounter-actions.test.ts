@@ -67,6 +67,8 @@ function makeState(
     ? options.encounteredIceId
     : iceId;
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 7,
     activeSide: "runner",
     phase: "run",
@@ -395,9 +397,7 @@ describe("runner encounter action generation", () => {
       "continue_run",
     ]);
     const pump = result.legalActions[0]!;
-    expect(pump.actionId).toBe(
-      "rj.breaker_1.breaker_1.breaker_1.ice_1.701",
-    );
+    expect(pump.actionId).toBe("rj.breaker_1.breaker_1.breaker_1.ice_1.701");
     expect(pump.payload).toMatchObject({
       cardId: "breaker_1",
       breakerId: "breaker_1",
@@ -437,7 +437,15 @@ describe("runner encounter action generation", () => {
       sourceCardInstanceId: "breaker_1",
       sourceAbilityId: 700,
     });
-    expect(result.legalActions[2]!).toMatchObject({encounterSubroutineIds: ["test_sentry_etr"], payload: { encounterContinue: true, sourceDefinitionId: 1886536465, unbrokenSubroutineCount: 1, encounterWillEndRun: true }});
+    expect(result.legalActions[2]!).toMatchObject({
+      encounterSubroutineIds: ["test_sentry_etr"],
+      payload: {
+        encounterContinue: true,
+        sourceDefinitionId: 1886536465,
+        unbrokenSubroutineCount: 1,
+        encounterWillEndRun: true,
+      },
+    });
     expect(state).toEqual(before);
   });
 
@@ -460,7 +468,14 @@ describe("runner encounter action generation", () => {
     );
 
     expect(continueRun?.label).toBe("Subroutinen auslösen (Run endet)");
-    expect(continueRun).toMatchObject({encounterSubroutineIds: ["test_sentry_etr_and_delayed_self_trash"], payload: { encounterContinue: true, encounterWillEndRun: true, encounterSourceWillTrashAtEndOfTurn: true }});
+    expect(continueRun).toMatchObject({
+      encounterSubroutineIds: ["test_sentry_etr_and_delayed_self_trash"],
+      payload: {
+        encounterContinue: true,
+        encounterWillEndRun: true,
+        encounterSourceWillTrashAtEndOfTurn: true,
+      },
+    });
   });
 
   it("keeps the independent pump available when the breaker cannot break this ICE type", () => {
@@ -667,9 +682,13 @@ describe("runner encounter action generation", () => {
       (action) => action.type === "break_subroutine",
     );
 
-    expect(
-      breakActions.map((action) => action.subroutineIndexes),
-    ).toEqual([[0], [0,1], [0,1,2], [0,1,2,3], [0,1,2,3,4]]);
+    expect(breakActions.map((action) => action.subroutineIndexes)).toEqual([
+      [0],
+      [0, 1],
+      [0, 1, 2],
+      [0, 1, 2, 3],
+      [0, 1, 2, 3, 4],
+    ]);
   });
 
   it("preserves multi-break choices with different subroutine effects", () => {
@@ -697,9 +716,14 @@ describe("runner encounter action generation", () => {
     );
 
     expect(breakActions).toHaveLength(7);
-    expect(
-      breakActions.map((action) => action.subroutineIndexes),
-    ).toEqual(expect.arrayContaining([[0,1], [0,2], [1,2], [0,1,2]]));
+    expect(breakActions.map((action) => action.subroutineIndexes)).toEqual(
+      expect.arrayContaining([
+        [0, 1],
+        [0, 2],
+        [1, 2],
+        [0, 1, 2],
+      ]),
+    );
   });
 
   it("offers paid and unpaid continue actions for pay-or-end-run subroutines", () => {
@@ -741,14 +765,19 @@ describe("runner encounter action generation", () => {
       "Subroutinen auslösen (Runner zahlt 2 Credit)",
     );
     expect(continuations[0]!.costs).toEqual([{ credits: 2 }]);
-    expect(continuations[0]!).toMatchObject({payOrEndRunSubroutineIndexes: [0], payload: { encounterContinue: true, encounterWillEndRun: false, payOrEndRunSubroutinePayment: 2 }});
+    expect(continuations[0]!).toMatchObject({
+      payOrEndRunSubroutineIndexes: [0],
+      payload: {
+        encounterContinue: true,
+        encounterWillEndRun: false,
+        payOrEndRunSubroutinePayment: 2,
+      },
+    });
     expect(continuations[1]!.payload).toMatchObject({
       encounterContinue: true,
       encounterWillEndRun: true,
     });
-    expect(continuations[0]!.actionId).not.toBe(
-      continuations[1]!.actionId,
-    );
+    expect(continuations[0]!.actionId).not.toBe(continuations[1]!.actionId);
   });
 
   it("offers only the first unresolved pay-or decision", () => {
@@ -778,9 +807,13 @@ describe("runner encounter action generation", () => {
     expect(continueActions).toHaveLength(2);
     expect(continueActions[0]).toMatchObject({
       costs: [{ credits: 1 }],
-      payload: {payOrEndRunSubroutinePayment: 1}, encounterSubroutineIds: ["first_pay_or_end"], payOrEndRunSubroutineIndexes: [0],
+      payload: { payOrEndRunSubroutinePayment: 1 },
+      encounterSubroutineIds: ["first_pay_or_end"],
+      payOrEndRunSubroutineIndexes: [0],
     });
-    expect(continueActions[1]).toMatchObject({encounterSubroutineIds: ["first_pay_or_end"]});
+    expect(continueActions[1]).toMatchObject({
+      encounterSubroutineIds: ["first_pay_or_end"],
+    });
   });
 
   it("resolves earlier deterministic subroutines before offering payment", () => {
@@ -806,7 +839,8 @@ describe("runner encounter action generation", () => {
     expect(continueActions).toHaveLength(1);
     expect(continueActions[0]).toMatchObject({
       costs: [],
-      payload: {}, encounterSubroutineIds: ["gain_credit"],
+      payload: {},
+      encounterSubroutineIds: ["gain_credit"],
     });
     expect(continueActions[0]).not.toHaveProperty(
       "payOrEndRunSubroutineIndexes",

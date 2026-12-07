@@ -1,3 +1,4 @@
+import { sanitizeCorpBoardRunProjection } from "./corp-board-run-projection";
 import type {
   AiDecisionInput,
   CorpRezStateCostQuote,
@@ -63,38 +64,14 @@ export function sanitizeCorpRezStateCostQuote(
       return fail();
     return { ...frame, complete: false, reason: q.reason };
   }
-  if (
-    q.complete !== true ||
-    !Array.isArray(q.servers) ||
-    !Array.isArray(q.runnerRig) ||
-    q.servers.some((s) => !s || typeof s !== "object") ||
-    new Set(q.servers.map((s) => s.id)).size !== q.servers.length
-  )
-    return fail();
-  const projectCard = (value: VisibleCard) => {
-    if (
-      !value ||
-      !value.known ||
-      !text(value.instanceId) ||
-      !integer(value.definitionId) ||
-      (value.strength !== undefined && !Number.isSafeInteger(value.strength))
-    )
-      return fail();
-    return card(value);
-  };
+  if (q.complete !== true) return fail();
   return {
     ...frame,
     complete: true,
-    runnerRig: q.runnerRig.map(projectCard),
-    servers: q.servers.map((s) => {
-      if (!text(s.id) || !Array.isArray(s.ice) || !Array.isArray(s.root))
-        return fail();
-      return {
-        id: s.id,
-        ice: s.ice.map(projectCard),
-        root: s.root.map(projectCard),
-      };
-    }),
+    ...sanitizeCorpBoardRunProjection(
+      { servers: q.servers, runnerRig: q.runnerRig },
+      card,
+    ),
   };
 }
 

@@ -6,6 +6,7 @@ import {
 } from "./match-start-storage";
 
 const settings: MatchStartStorageSettings = {
+  rulesFormatId: "unlimited" as const,
   mode: "host",
   playMode: "human_vs_ai",
   humanSideSelection: "random",
@@ -57,6 +58,7 @@ describe("match start local settings storage", () => {
   it("keeps valid fields and drops invalid values", () => {
     const parsed = parseMatchStartSettingsFromStorage(
       JSON.stringify({
+        rulesFormatId: "unlimited" as const,
         v: 1,
         mode: "join",
         playMode: "human_vs_ai",
@@ -77,6 +79,7 @@ describe("match start local settings storage", () => {
     );
 
     expect(parsed).toEqual({
+      rulesFormatId: "unlimited",
       mode: "join",
       playMode: "human_vs_ai",
       humanAiSideSelection: "runner",

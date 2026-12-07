@@ -4,9 +4,9 @@ import type {
   VisibleChoiceOption,
 } from "../../lib/presented-player-view";
 
-export type TurnStartOrderPreference = "ask" | "first" | "last";
+export type TurnStartOrderPreference = "ask" | "first" | "any" | "last";
 export type TurnStartOrderPreferences = Readonly<
-  Record<string, "first" | "last">
+  Record<string, Exclude<TurnStartOrderPreference, "ask">>
 >;
 
 export function turnStartOrderStorageKey(matchId: string, side: Side): string {
@@ -24,7 +24,9 @@ export function parseTurnStartOrderPreferences(
     Array.isArray(parsed) ||
     Object.entries(parsed).some(
       ([id, preference]) =>
-        !id || (preference !== "first" && preference !== "last"),
+        !id ||
+        typeof preference !== "string" ||
+        !["first", "any", "last"].includes(preference),
     )
   )
     throw new Error("turn_start_order_preferences_invalid");
@@ -75,16 +77,25 @@ export function automaticTurnStartOrderSelection(
     (option) => option.selectable !== false,
   );
   const ranked = options.map((option) => {
-    const preference = preferences[turnStartOrderSourceId(option)];
+    const sourceId = turnStartOrderSourceId(option);
+    const preference = preferences[sourceId] ?? "ask";
     return {
       option,
       preference,
-      rank: preference === "first" ? 0 : preference === "last" ? 2 : 1,
+      sourceId,
+      rank: { first: 0, any: 1, ask: 2, last: 3 }[preference],
     };
   });
-  if (!ranked.some((entry) => entry.preference !== undefined)) return undefined;
   const minimum = Math.min(...ranked.map((entry) => entry.rank));
-  const next = ranked.filter((entry) => entry.rank === minimum);
-  if (next.length !== 1) return undefined;
-  return { action, choiceId: choice.choiceId, optionId: next[0]!.option.id };
+  const next = ranked
+    .filter((entry) => entry.rank === minimum)
+    .sort((left, right) =>
+      left.sourceId < right.sourceId
+        ? -1
+        : left.sourceId > right.sourceId
+          ? 1
+          : 0,
+    )[0];
+  if (!next || next.preference === "ask") return undefined;
+  return { action, choiceId: choice.choiceId, optionId: next.option.id };
 }

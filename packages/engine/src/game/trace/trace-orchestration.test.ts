@@ -340,16 +340,17 @@ describe("trace orchestration", () => {
       actionFor("corp", "resolve_choice"),
       playerChoice("bid_3"),
     );
-    const allocationOption = state.pendingChoice?.options.find((option) => option.value === poolId);
-    if (!allocationOption) throw new Error("Krumz allocation option missing.");
-    resolveTraceChoice(
-      host,
-      actionFor("corp", "resolve_choice"),
-      {
-        ...playerChoice(allocationOption.id),
-        selectedChoices: { selectedOptionIds: [allocationOption.id], selectedOptionAmounts: [1] },
-      },
+    const allocationOption = state.pendingChoice?.options.find(
+      (option) => option.value === poolId,
     );
+    if (!allocationOption) throw new Error("Krumz allocation option missing.");
+    resolveTraceChoice(host, actionFor("corp", "resolve_choice"), {
+      ...playerChoice(allocationOption.id),
+      selectedChoices: {
+        selectedOptionIds: [allocationOption.id],
+        selectedOptionAmounts: [1],
+      },
+    });
 
     expect(state.corp.credits).toBe(3);
     expect(pools.get(poolId)).toBe(1);
@@ -986,6 +987,8 @@ function minimalState(input: {
   runnerResources?: CardInstanceId[];
 }): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     traceRulesProfile: input.traceRulesProfile ?? "modern_open",
     stateVersion: 1,
     randomCounter: 0,

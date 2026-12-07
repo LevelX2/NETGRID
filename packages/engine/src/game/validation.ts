@@ -1,18 +1,48 @@
-import { isRandomHistory, PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES, type GameState, type ValidationResult } from "@netgrid/shared";
+import {
+  isRandomHistory,
+  PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
+  type GameState,
+  type ValidationResult,
+} from "@netgrid/shared";
 import { runnerMemoryLimit } from "../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerMemoryCheckpointChoiceStateIsValid } from "./checkpoints/runner-memory-checkpoint";
-import { validateCardPlacement, validateRigAndCounters } from "./state-validation/board-invariants";
+import {
+  validateCardPlacement,
+  validateRigAndCounters,
+} from "./state-validation/board-invariants";
 import { validateRunState } from "./state-validation/run-invariants";
 import { validateTraceState } from "./state-validation/trace-invariants";
-import { validateIdentityAbilityUsage, validateTurnState } from "./state-validation/turn-invariants";
-import { validateChoiceContinuations, validateEventWindows, validatePendingDrawAndPayment } from "./state-validation/window-invariants";
+import {
+  validateIdentityAbilityUsage,
+  validateTurnState,
+} from "./state-validation/turn-invariants";
+import {
+  validateChoiceContinuations,
+  validateEventWindows,
+  validatePendingDrawAndPayment,
+} from "./state-validation/window-invariants";
 import { isTraceRulesProfile } from "./trace/trace-rules-profile";
+import { isRulesFormatId, RULES_FORMAT_REVISION } from "@netgrid/shared";
+import { uniqueCheckpointValid } from "./checkpoints/unique-checkpoint";
 
-const purgeableVirusCounterTypes = new Set<string>(PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES);
+const purgeableVirusCounterTypes = new Set<string>(
+  PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
+);
 
 export function validateGameState(state: GameState): ValidationResult {
   const errors: string[] = [];
+  if (state.choiceContinuationOriginAction)
+    errors.push(
+      "Choice continuation provenance must be consumed before committing state.",
+    );
+  if (
+    !isRulesFormatId(state.rulesFormatId) ||
+    state.rulesFormatRevision !== RULES_FORMAT_REVISION
+  )
+    errors.push("Classical rules format and revision must be bound.");
+  if (!uniqueCheckpointValid(state))
+    errors.push("Unique conflicts require a bound cleanup choice.");
   validateRandomState(errors, state);
   validateCorpActionDebt(errors, state);
   validatePurgeableRunnerVirusCounters(errors, state);
@@ -49,6 +79,7 @@ export function validateGameState(state: GameState): ValidationResult {
     errors.push("Runner memory used must be a non-negative integer.");
   if (
     state.runner.memoryUsed > runnerMemoryLimit(state) &&
+    !state.uniqueCleanup &&
     !runnerMemoryCheckpointChoiceStateIsValid(state) &&
     !runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(state)
   )
@@ -65,9 +96,19 @@ export function validateGameState(state: GameState): ValidationResult {
 
 function validateRandomState(errors: string[], state: GameState): void {
   if (!isRandomHistory(state.randomCounter, state.randomDrawRecords, "engine"))
-    errors.push("Engine random history must contain contiguous domain-bound draw records.");
-  if (!isRandomHistory(state.aiTurnPlanRandomCounter, state.aiTurnPlanRandomDrawRecords, "ai_turn_plan_selection"))
-    errors.push("AI random history must contain contiguous domain-bound draw records.");
+    errors.push(
+      "Engine random history must contain contiguous domain-bound draw records.",
+    );
+  if (
+    !isRandomHistory(
+      state.aiTurnPlanRandomCounter,
+      state.aiTurnPlanRandomDrawRecords,
+      "ai_turn_plan_selection",
+    )
+  )
+    errors.push(
+      "AI random history must contain contiguous domain-bound draw records.",
+    );
 }
 
 function validateCorpActionDebt(errors: string[], state: GameState): void {

@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 306,
-  "stateHash": "fnv1a:93b307ff",
+  "stateHash": "fnv1a:c9df10ba",
   "input": {
     "matchId": "match_bfd577e0407bcdca",
     "side": "runner",
@@ -10083,7 +10083,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 306
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -12861,7 +12863,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 306,
-      "sideSafePlanningFingerprint": "fnv1a:0a62807e"
+      "sideSafePlanningFingerprint": "fnv1a:4aa016cb"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_krashkurs_clown_kreditmaschine_2026_07_11_1.0.0",
@@ -20704,5 +20706,6 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:93b307ff"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-514-hand-floor/g34d307-engine-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

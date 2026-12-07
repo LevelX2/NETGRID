@@ -1431,7 +1431,9 @@
             "cardImplementationAbilityKey": "abilities_on_play_draw_cards"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -2567,7 +2569,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 38,
-      "sideSafePlanningFingerprint": "fnv1a:f2c36e16"
+      "sideSafePlanningFingerprint": "fnv1a:fb172a13"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

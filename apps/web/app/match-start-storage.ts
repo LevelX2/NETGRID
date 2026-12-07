@@ -1,4 +1,8 @@
-import { isApiMatchCardPool } from "@netgrid/shared";
+import {
+  isRulesFormatId,
+  type RulesFormatId,
+  isApiMatchCardPool,
+} from "@netgrid/shared";
 import {
   MATCH_SERIES_GAMES_OPTIONS,
   type AiDeckPolicySelection,
@@ -26,6 +30,7 @@ export type MatchStartStorageSettings = {
   humanSideSelection: HumanSideSelection;
   humanAiSideSelection: HumanAiSideSelection;
   matchFormat: MatchFormatSelection;
+  rulesFormatId: RulesFormatId;
   seriesGamesPlanned: MatchStartSeriesGames;
   matchCardPool: MatchCardPoolSelection;
   traceRulesProfile: TraceRulesProfile;
@@ -71,6 +76,8 @@ export function parseMatchStartSettingsFromStorage(
     const parsed = JSON.parse(raw) as Partial<MatchStartStorageRecord>;
     if (parsed.v !== 1) return null;
     const next: Partial<MatchStartStorageSettings> = {};
+    if (isRulesFormatId(parsed.rulesFormatId))
+      next.rulesFormatId = parsed.rulesFormatId;
     if (isMatchStartMode(parsed.mode)) next.mode = parsed.mode;
     if (isPlayMode(parsed.playMode)) next.playMode = parsed.playMode;
     if (isHumanSideSelection(parsed.humanSideSelection))

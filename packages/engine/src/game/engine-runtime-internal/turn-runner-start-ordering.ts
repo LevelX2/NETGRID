@@ -1,30 +1,20 @@
-import type {
-  CardDefinitionId,
-  CardInstanceId,
-  GameState,
-} from "@netgrid/shared";
+import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 import { delayedInstallPreparedTargetIds } from "../abilities/runner-special-trigger-execution";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
-  hasCopyOrderIndependentDueCardImplementationStartOfRunnerTurnAbilities,
+  hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities,
   hasDueCardImplementationStartOfRunnerTurnAbility,
 } from "../../ability-engine/card-implementation-runtime";
 import type { RuntimeDeps } from "./runtime-shared";
-
-export type RunnerStartOrderingCandidate = {
-  sourceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  lifecycleOnly: boolean;
-  orderIndependentBetweenCopies: boolean;
-};
+import type { StartOrderingCandidate } from "./turn-start-copy-ordering";
 
 export function runnerStartOrderingCandidate(
   deps: RuntimeDeps,
   state: GameState,
   sourceId: CardInstanceId,
   isDelayedAgendaSource: boolean,
-): RunnerStartOrderingCandidate {
+): StartOrderingCandidate {
   return {
     sourceId,
     sourceDefinitionId: definitionFor(state, sourceId).id,
@@ -41,10 +31,11 @@ export function runnerStartOrderingCandidate(
         isDelayedAgendaSource,
       ),
     orderIndependentBetweenCopies:
-      hasCopyOrderIndependentDueCardImplementationStartOfRunnerTurnAbilities(
+      hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities(
         deps.cardImplementationRuntimeDeps,
         state,
         sourceId,
+        "runner",
       ),
   };
 }
@@ -80,27 +71,4 @@ export function hasAdditionalRunnerStartOfTurnPath(
       deps.runnerSpecialTriggerExecutionHost(state),
     ).length > 0
   );
-}
-
-/**
- * Selects the first source only when the entire open ordering set consists of
- * explicitly safe copies of one lifecycle definition. Any mixed, unmarked or
- * multi-path set remains a player choice.
- */
-export function automaticRunnerStartSourceId(
-  candidates: readonly RunnerStartOrderingCandidate[],
-): CardInstanceId | undefined {
-  if (candidates.length < 2) return undefined;
-  const definitionId = candidates[0]?.sourceDefinitionId;
-  if (
-    !definitionId ||
-    candidates.some(
-      (candidate) =>
-        candidate.sourceDefinitionId !== definitionId ||
-        !candidate.lifecycleOnly ||
-        !candidate.orderIndependentBetweenCopies,
-    )
-  )
-    return undefined;
-  return candidates.map((candidate) => candidate.sourceId).sort()[0];
 }

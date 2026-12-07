@@ -742,6 +742,9 @@ export function createLifecycleRuntime(
       const maintenanceDraw = state.pendingNormalMaintenanceRewards?.drawing;
       if (maintenanceDraw?.drawSequenceId === sequence.sequenceId)
         maintenanceDraw.drawnCount = sequence.drawnCardIds.length;
+      const avoidanceDraw = state.tagAvoidanceDrawFrames?.at(-1)?.drawing;
+      if (avoidanceDraw?.drawSequenceId === sequence.sequenceId)
+        avoidanceDraw.drawnCount = sequence.drawnCardIds.length;
       summary.drawnCount += 1;
       (summary.drawnCardIds ??= []).push(cardId);
       sequence.currentDrawTaxSourceIds = deps.drawTaxSourceIds(state);

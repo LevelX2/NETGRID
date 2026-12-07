@@ -8,24 +8,42 @@ werden nicht als zweite Steuerungsschicht gepflegt; Git hält die Historie.
 
 ## Welche Quelle beantwortet welche Frage?
 
-| Frage / zentrale Regel                                                         | Maßgebliche Definition                                                                                                                                |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Warum Plan-first, welche Schicht hat welche Autorität?                         | [Zielbild](target-architecture.md)                                                                                                                    |
-| Wie wird eine Änderung vorbereitet und belegt?                                 | [Änderungskompass](change-compass.md), Prüftiefe in [packages/ai/AGENTS.md](../../../packages/ai/AGENTS.md)                                           |
-| Was ist die reale Modul-API, wie leben Instanzen und Parent-/Need-Beziehungen? | [Gemeinsamer Planvertrag](planning-architecture.md)                                                                                                   |
-| Welche Action darf ein aktueller Step ausführen; wann ist EndTurn zulässig?    | [Planvertrag: Eingabe-/Ausgabegrenze](planning-architecture.md#5-eingabe--und-ausgabegrenze), [EndTurn](planning-architecture.md#17-endturn-vertrag)  |
-| Wie werden Zuglinien, Claims und Unsicherheit bewertet?                        | [Zug-/Kampagnenvertrag](turn-campaign-planner.md)                                                                                                     |
-| Wann genügt ein ICE für einen Agendaweg; wie wird HQ-Risiko verglichen? | [Corp-Agenda-Risikoprojektion](corp-agenda-risk-projection.md): Engine-Fakten, Defense-Bewertung, Score-Zulassung und vorhandener TurnPlanner |
-| Wann bleibt ein Zugcommitment bestehen, wann wird neu geplant?                 | [Revalidierung](turn-campaign-planner.md#8-revalidierung-und-neuplanung)                                                                              |
-| Welche Fachentscheidung gehört zu welchem Owner?                               | [Runner-](runner-plan-contracts.md) und [Corp-Planverträge](corp-plan-contracts.md), Codekarte unten                                                  |
-| Welche Fähigkeiten sind offen oder nur begrenzt abgenommen?                    | [Implementierungsgrenzen](planning-architecture.md#2-implementierungsstand-und-offene-grenzen), [Capability-Review](hidden-node-capability-review.md) |
-| Woher kommen Hints und ihre Metadaten?                                         | [Hint-Vertrag](hint-architecture.md)                                                                                                                  |
-| Was bedeuten Taktiksignale und Strategiekomposition?                           | [Strategiereferenz](strategy-signals-guide.md)                                                                                                        |
-| Welche übertragbaren Entscheidungsmuster lehren die menschlichen Partien?      | [Fachliche Spielmuster](play-strength-patterns.md): Begriffe, beobachtete Unterschiede, Owner und Prüfkriterien; keine zusätzliche Entscheidungsschicht              |
-| Welche Informationen darf die KI konsumieren?                                  | [Controllervertrag](controller-contract.md) und [Zielbild: Sicherheitsgrenzen](target-architecture.md#sicherheitsgrenzen)                             |
-| Was darf Diagnose speichern und anzeigen?                                      | [Trace-Vertrag](decision-trace-contract.md); Plannerinhalte in [Zugplan-Diagnostik](turn-campaign-planner.md#12-diagnostik)                           |
+| Frage / zentrale Regel                                                         | Maßgebliche Definition                                                                                                                                                                 |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Warum Plan-first, welche Schicht hat welche Autorität?                         | [Zielbild](target-architecture.md)                                                                                                                                                     |
+| Wie wird eine Änderung vorbereitet und belegt?                                 | [Änderungskompass](change-compass.md), Prüftiefe in [packages/ai/AGENTS.md](../../../packages/ai/AGENTS.md)                                                                            |
+| Was ist die reale Modul-API, wie leben Instanzen und Parent-/Need-Beziehungen? | [Gemeinsamer Planvertrag](planning-architecture.md)                                                                                                                                    |
+| Welche Action darf ein aktueller Step ausführen; wann ist EndTurn zulässig?    | [Planvertrag: Eingabe-/Ausgabegrenze](planning-architecture.md#5-eingabe--und-ausgabegrenze), [EndTurn](planning-architecture.md#17-endturn-vertrag)                                   |
+| Wie werden Zuglinien, Claims und Unsicherheit bewertet?                        | [Zug-/Kampagnenvertrag](turn-campaign-planner.md)                                                                                                                                      |
+| Wann genügt ein ICE für einen Agendaweg; wie wird HQ-Risiko verglichen?        | [Corp-Agenda-Risikoprojektion](corp-agenda-risk-projection.md): Engine-Fakten, Defense-Bewertung, finanzierte Scorewege und vorsorgliche Sicherung vor vollständiger Scorefinanzierung |
+| Wann bleibt ein Zugcommitment bestehen, wann wird neu geplant?                 | [Revalidierung](turn-campaign-planner.md#8-revalidierung-und-neuplanung)                                                                                                               |
+| Welche Fachentscheidung gehört zu welchem Owner?                               | [Runner-](runner-plan-contracts.md) und [Corp-Planverträge](corp-plan-contracts.md), Codekarte unten                                                                                   |
+| Welche Fähigkeiten sind offen oder nur begrenzt abgenommen?                    | [Implementierungsgrenzen](planning-architecture.md#2-implementierungsstand-und-offene-grenzen), [Capability-Review](hidden-node-capability-review.md)                                  |
+| Woher kommen Hints und ihre Metadaten?                                         | [Hint-Vertrag](hint-architecture.md)                                                                                                                                                   |
+| Was bedeuten Taktiksignale und Strategiekomposition?                           | [Strategiereferenz](strategy-signals-guide.md)                                                                                                                                         |
+| Welche übertragbaren Entscheidungsmuster lehren die menschlichen Partien?      | [Fachliche Spielmuster](play-strength-patterns.md): Begriffe, beobachtete Unterschiede, Owner und Prüfkriterien; keine zusätzliche Entscheidungsschicht                                |
+| Welche Informationen darf die KI konsumieren?                                  | [Controllervertrag](controller-contract.md) und [Zielbild: Sicherheitsgrenzen](target-architecture.md#sicherheitsgrenzen)                                                              |
+| Was darf Diagnose speichern und anzeigen?                                      | [Trace-Vertrag](decision-trace-contract.md); Plannerinhalte in [Zugplan-Diagnostik](turn-campaign-planner.md#12-diagnostik)                                                            |
 
 ## Aktueller Aufrufpfad
+
+Das aktuelle Matchformat und seine Regelrevision stammen für den
+`RulesContext` aus der Engine-PlayerView. Die Formatpräferenz des Deckentwurfs
+ist keine Regelautorität. Die Bindung ist Teil des Kontext-Fingerprints.
+Der [Formatvertrag](../deck-library/format-validation.md) beschreibt diese
+Grenze sowie die Auswahl gültiger Standardlisten für automatische KI-Decks.
+Die verpflichtende Unique-Bereinigung verwenden Runner Development und Corp
+Hand als gebundenen Choice-Schritt. Gemeinsame Fakten in
+`actions/unique-cleanup-facts.ts` lesen nur aktuelle eigene Instanzen und
+angebotene Optionen; der Executor reicht deren aktuelle LegalAction ein.
+
+Gespeicherte Testpositionen tragen ebenfalls Format und Regelrevision.
+Aktuelle Zustandsprüfsummen und Planning-Fingerprints werden aus diesen
+gebundenen Positionen erzeugt. Der Wert `controlled_current_rules_position`
+in `testModel.kind` kennzeichnet entsprechend zurückgesetzte Fixtures:
+Native Fortsetzungen beginnen an dieser Position. Ihre unveränderte
+Quellprovenienz und `sourceStateHashes` belegen die ursprüngliche Quelle;
+der ursprüngliche Ereignispräfix ist kein Replay der aktuellen Testposition.
 
 1. [index.ts](../../../packages/ai/src/index.ts) exportiert die öffentliche
    AI-Fassade. [ai-live-runtime-composition.ts](../../../packages/ai/src/runtime/ai-live-runtime-composition.ts)

@@ -5044,7 +5044,9 @@
             "0"
           ]
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7504,7 +7506,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 137,
-      "sideSafePlanningFingerprint": "fnv1a:23d60bb1"
+      "sideSafePlanningFingerprint": "fnv1a:d0c643fe"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_ghost_circuit_2.0.0",

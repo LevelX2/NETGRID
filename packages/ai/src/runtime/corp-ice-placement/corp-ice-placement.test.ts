@@ -43,9 +43,9 @@ describe("corp ICE placement profile", () => {
     });
     expect(wall).not.toHaveProperty("rezCost");
     expect(wall.evidence).toContain("printed_rez_cost_consumed:false");
-    expect(
-      classifyCorpFutureRunIcePlacementProfile(434),
-    ).toBe("ball_and_chain");
+    expect(classifyCorpFutureRunIcePlacementProfile(434)).toBe(
+      "ball_and_chain",
+    );
   });
 
   it("keeps position-dependent ICE as profile facts", () => {
@@ -144,7 +144,9 @@ describe("corp ICE action and Engine quote facts", () => {
       postInstallRezQuoteBaseCredits: 3,
       postInstallRezQuoteFinalCredits: 2,
       postInstallRezQuoteMandatoryAgendaPointCost: 0,
-      postInstallRezQuoteReductionSourceDefinitionIds: String(syntheticCardDefinitionId("cost-reducer")),
+      postInstallRezQuoteReductionSourceDefinitionIds: String(
+        syntheticCardDefinitionId("cost-reducer"),
+      ),
     };
 
     expect(corpIcePlacementPostInstallRezCostFact(input, action)).toEqual({
@@ -170,15 +172,19 @@ describe("corp ICE action and Engine quote facts", () => {
     };
     const input = corpInput({ hq: [wall], servers: [server("hq", [])] });
     input.legalActions = [action];
-    expect(corpIcePlacementPostInstallRezCostFact(input, action)).toMatchObject({
-      status: "known",
-      amount: 3,
-    });
+    expect(corpIcePlacementPostInstallRezCostFact(input, action)).toMatchObject(
+      {
+        status: "known",
+        amount: 3,
+      },
+    );
     input.playerView.servers.push(server("r1", []));
-    expect(corpIcePlacementPostInstallRezCostFact(input, action)).toMatchObject({
-      status: "unknown",
-      reason: "binding_drift",
-    });
+    expect(corpIcePlacementPostInstallRezCostFact(input, action)).toMatchObject(
+      {
+        status: "unknown",
+        reason: "binding_drift",
+      },
+    );
   });
 
   it.each([
@@ -647,6 +653,8 @@ function corpInput(
     actionNumber: 1,
     profileId: "test-corp",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 1,
       timingPoint: "corp_action.main",

@@ -2926,7 +2926,9 @@
           }
         ],
         "winner": null,
-        "agendaPointsToWin": 7
+        "agendaPointsToWin": 7,
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -4862,7 +4864,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 47,
-        "sideSafePlanningFingerprint": "fnv1a:d0a770ce"
+        "sideSafePlanningFingerprint": "fnv1a:f1601717"
       },
       "observedTurnPlanAction": {
         "matchId": "match_38399f2ddafd740a",

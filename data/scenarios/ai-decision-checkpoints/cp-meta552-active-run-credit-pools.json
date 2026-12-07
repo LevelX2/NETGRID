@@ -5891,7 +5891,9 @@
                 "counterType": "shell"
               }
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -8226,7 +8228,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 182,
-          "sideSafePlanningFingerprint": "fnv1a:70493078"
+          "sideSafePlanningFingerprint": "fnv1a:aaa84489"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",
@@ -18112,7 +18114,9 @@
                 "1"
               ]
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -20406,7 +20410,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 86,
-          "sideSafePlanningFingerprint": "fnv1a:2c370c13"
+          "sideSafePlanningFingerprint": "fnv1a:0bc6b8ec"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",
@@ -41327,7 +41331,9 @@
                 "counterType": "shell"
               }
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -44039,7 +44045,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 453,
-          "sideSafePlanningFingerprint": "fnv1a:f4677cf8"
+          "sideSafePlanningFingerprint": "fnv1a:99aaa741"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",

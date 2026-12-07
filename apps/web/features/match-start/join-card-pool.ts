@@ -1,5 +1,8 @@
 import {
   isApiMatchCardPool,
+  isRulesFormatId,
+  RULES_FORMAT_REVISION,
+  type RulesFormatId,
   isApiUserErrorCode,
   type ApiMatchCardPool,
 } from "@netgrid/shared";
@@ -19,7 +22,7 @@ export async function fetchJoinCardPool(
   token: string,
   signal: AbortSignal,
   fetcher: typeof fetch = fetch,
-): Promise<ApiMatchCardPool> {
+): Promise<{ cardPool: ApiMatchCardPool; rulesFormatId: RulesFormatId }> {
   const query = new URLSearchParams();
   if (token) query.set("token", token);
   const response = await fetcher(
@@ -53,5 +56,12 @@ export async function fetchJoinCardPool(
   const pool = payload.cardPool;
   if (!isApiMatchCardPool(pool))
     throw new JoinCardPoolError("join_info_card_pool_invalid");
-  return pool;
+  if (
+    !("rulesFormatId" in payload) ||
+    !isRulesFormatId(payload.rulesFormatId) ||
+    !("rulesFormatRevision" in payload) ||
+    payload.rulesFormatRevision !== RULES_FORMAT_REVISION
+  )
+    throw new JoinCardPoolError("join_info_rules_format_invalid");
+  return { cardPool: pool, rulesFormatId: payload.rulesFormatId };
 }

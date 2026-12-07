@@ -140,7 +140,7 @@
   },
   "engine": {
     "stateVersion": 47,
-    "stateHash": "fnv1a:3a857bad",
+    "stateHash": "fnv1a:b8ab3900",
     "testOnlyGameState": {
       "matchId": "selfplay:a36a-postfix-selfplay-20260731-002",
       "baseline": {
@@ -6097,7 +6097,9 @@
         "maxSelections": 3,
         "stateVersion": 47,
         "visibility": "hidden_info_barrier"
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -7350,5 +7352,6 @@
         35
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:3a857bad"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

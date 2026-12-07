@@ -1949,6 +1949,7 @@ export function uniqueScoreProjects(
     rez_counter_bank_for_liquidation: 4,
     liquidate_counter_bank: 5,
     install_agenda: 1,
+    hold_safekept_agenda: 1,
     advance_agenda: 2,
     convert_agenda: 3,
     score_agenda: 4,

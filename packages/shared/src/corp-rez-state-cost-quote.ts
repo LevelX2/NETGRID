@@ -1,4 +1,5 @@
-import type { CardInstanceId, RunId, ServerId, VisibleCard } from "./index";
+import type { CardInstanceId, RunId } from "./index";
+import type { CorpBoardRunProjection } from "./corp-board-run-projection";
 
 /** Corp-private conditional board, with payment authority retained by the
  * separate current ICE payment quote. No future run or response is promised. */
@@ -19,13 +20,7 @@ export type CorpRezStateCostQuote = {
         | "unproven_runner_visibility"
         | "unresolved_automatic_credit_gain";
     }
-  | {
+  | ({
       complete: true;
-      servers: Array<{
-        id: Exclude<ServerId, "new_remote">;
-        ice: VisibleCard[];
-        root: VisibleCard[];
-      }>;
-      runnerRig: VisibleCard[];
-    }
+    } & CorpBoardRunProjection)
 );

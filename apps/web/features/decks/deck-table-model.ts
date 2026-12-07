@@ -205,9 +205,7 @@ export function deckFingerprint(deck: EditableDeck): string {
     formatProfileId: deck.formatProfileId,
     notes: deck.notes ?? "",
     tableLayout: deck.tableLayout ?? null,
-    cards: [...deck.cards].sort((left, right) =>
-      left.cardId - right.cardId,
-    ),
+    cards: [...deck.cards].sort((left, right) => left.cardId - right.cardId),
   });
 }
 
@@ -234,7 +232,6 @@ export function deckStrategyProfileFingerprint(deck: EditableDeck): string {
 export const DEFAULT_DECK_TABLE_PILE_COUNT = 8;
 export const MIN_DECK_TABLE_PILE_COUNT = 1;
 export const MAX_DECK_TABLE_PILE_COUNT = 20;
-export const DECK_TABLE_MAX_COPIES_PER_CARD = 3;
 
 export function defaultDeckTablePileName(side: Side, index: number): string {
   const runnerNames = [

@@ -2662,7 +2662,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 65
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -4970,7 +4972,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 65,
-      "sideSafePlanningFingerprint": "fnv1a:4b33ea61"
+      "sideSafePlanningFingerprint": "fnv1a:ec863ac6"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_nachtschicht_im_netz_0.1.0",

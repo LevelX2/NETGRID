@@ -6520,7 +6520,9 @@
             "cardImplementationAbilityKey": "install_program_from_stack_or_trash"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -9096,7 +9098,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 185,
-      "sideSafePlanningFingerprint": "fnv1a:59ad8d00"
+      "sideSafePlanningFingerprint": "fnv1a:f8ea414b"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

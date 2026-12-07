@@ -89,6 +89,8 @@ function makeState(
     });
   }
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 8,
     activeSide: options.activeSide ?? "runner",
     phase: "run",
@@ -347,8 +349,7 @@ describe("encounter entry", () => {
       pendingFreeBreaks: [
         {
           sourceBreakerInstanceId: "bulldozer",
-          sourceAbilityId:
-            190,
+          sourceAbilityId: 190,
           iceSubtype: "sentry",
           remainingUses: 1,
           mustBeNextEncounteredIce: true,
@@ -367,8 +368,7 @@ describe("encounter entry", () => {
       pendingFreeBreaks: [
         {
           sourceBreakerInstanceId: "bulldozer",
-          sourceAbilityId:
-            190,
+          sourceAbilityId: 190,
           iceSubtype: "sentry",
           remainingUses: 1,
           mustBeNextEncounteredIce: true,
@@ -385,8 +385,7 @@ describe("encounter entry", () => {
       pendingFreeBreaks: [
         {
           sourceBreakerInstanceId: "bulldozer",
-          sourceAbilityId:
-            190,
+          sourceAbilityId: 190,
           iceSubtype: "sentry",
           remainingUses: 1,
           mustBeNextEncounteredIce: true,

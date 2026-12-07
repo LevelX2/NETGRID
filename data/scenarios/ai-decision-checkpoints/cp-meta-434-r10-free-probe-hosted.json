@@ -4098,7 +4098,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 117
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6585,7 +6587,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 117,
-      "sideSafePlanningFingerprint": "fnv1a:b2b8cf8a"
+      "sideSafePlanningFingerprint": "fnv1a:c462cd17"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_bit_denial_lock_1.0.0",

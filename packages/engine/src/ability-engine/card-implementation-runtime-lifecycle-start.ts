@@ -3,6 +3,7 @@ import type {
   CardInstanceId,
   GameState,
   LegalAction,
+  Side,
 } from "@netgrid/shared";
 import { startHostedCreditWithdrawal } from "./hosted-credit-withdrawal";
 import { executeCardImplementationEffects } from "./effect-interpreter";
@@ -103,17 +104,28 @@ export function hasDueCardImplementationStartOfRunnerTurnAbility(
   );
 }
 
-export function hasCopyOrderIndependentDueCardImplementationStartOfRunnerTurnAbilities(
+export function hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   cardId: CardInstanceId,
+  side: Side,
 ): boolean {
-  if (!isActiveCardImplementationStartOfRunnerTurnSource(deps, state, cardId))
-    return false;
   const definition = deps.definitionFor(state, cardId);
-  const dueAbilities = cardImplementationStartOfRunnerTurnAbilities(
-    definition,
-  ).filter(
+  if (
+    !(side === "corp"
+      ? isActiveCardImplementationStartOfCorpTurnSource(
+          state,
+          cardId,
+          definition,
+        )
+      : isActiveCardImplementationStartOfRunnerTurnSource(deps, state, cardId))
+  )
+    return false;
+  const abilities =
+    side === "corp"
+      ? cardImplementationStartOfCorpTurnAbilities(definition)
+      : cardImplementationStartOfRunnerTurnAbilities(definition);
+  const dueAbilities = abilities.filter(
     (ability) =>
       !ability.condition ||
       cardImplementationConditionMet(deps, state, ability.condition, cardId),

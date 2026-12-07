@@ -39,8 +39,8 @@ export type RunnerPreventionChoiceBinding = {
   choiceId: string;
   stateVersion: number;
   optionId: string;
-  sourceId: string;
-  sourceIndex: number;
+  sourceId?: string;
+  sourceIndex?: number;
   creditCost: number;
   poolCreditCost: number;
   entersMaintenance: boolean;

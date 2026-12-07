@@ -244,7 +244,7 @@ it("can normally host the program on an installed daemon instead of spending mor
   expect(installed.runner.memoryUsed).toBe(opened.state.runner.memoryUsed);
   replay(initial, installed);
 });
-it("does not offer a duplicate unique Bay merely because the installed copy is in maintenance", () => {
+it("installs a duplicate Unique Bay and can keep the existing copy in maintenance", () => {
   const f = hotPlugFixture();
   f.state.cardInstances[f.bay]!.maintenance = true;
   const duplicate = moveRunnerCardCopyToGrip(f.state, 650);
@@ -252,7 +252,30 @@ it("does not offer a duplicate unique Bay merely because the installed copy is i
     getLegalActions(f.state, "runner").some(
       (a) => a.type === "install_card" && a.payload?.cardId === duplicate,
     ),
-  ).toBe(false);
+  ).toBe(true);
+  const installed = apply(
+    f.state,
+    "runner",
+    (a) => a.type === "install_card" && a.payload?.cardId === duplicate,
+  );
+  expect(installed.pendingChoice?.source).toBe("rules.unique_cleanup");
+  const result = applyAction(installed, {
+    matchId: installed.matchId,
+    side: "runner",
+    actionId: getLegalActions(installed, "runner").find(
+      (a) => a.type === "resolve_choice",
+    )!.actionId,
+    clientKnownStateVersion: installed.stateVersion,
+    selectedChoices: {
+      choiceId: installed.pendingChoice!.choiceId,
+      selectedOptionIds: [`keep_${f.bay}`],
+    },
+  });
+  if (!result.ok) throw Error(result.error.message);
+  expect(result.state.runner.rig.hardware).toContain(f.bay);
+  expect(result.state.runner.heap).toContain(duplicate);
+  expect(result.state.cardInstances[f.bay]!.maintenance).toBe(true);
+  replay(f.state, result.state);
 });
 it("opens for an already rezzed ICE and does not repeat the run-start lifecycle", () => {
   const f = hotPlugFixture();
@@ -400,20 +423,35 @@ it("does not reopen a declined install window when the actual encounter-entry pa
   const f = openHotPlug(hotPlugFixture(false, "Hunter", true));
   // Valid controlled state with the already resolved public Ball-and-Chain marker.
   f.state.run!.encounterTaxForFutureIce = 2;
-  f.state.run!.encounterTaxSourceDefinitionId = CARD_DEFINITIONS.find(d => d.title === "Ball and Chain")!.id;
+  f.state.run!.encounterTaxSourceDefinitionId = CARD_DEFINITIONS.find(
+    (d) => d.title === "Ball and Chain",
+  )!.id;
   f.state.runner.credits = 0;
   expect(validateGameState(f.state).ok).toBe(true);
   const initial = structuredClone(f.state);
-  let state = apply(f.state, "runner", a => a.payload?.preEncounterInstallContinue === true);
+  let state = apply(
+    f.state,
+    "runner",
+    (a) => a.payload?.preEncounterInstallContinue === true,
+  );
   expect(state.run?.pendingEncounterEntryIceId).toBe(f.ice);
   expect(state.run?.preEncounterInstallWindow).toBeUndefined();
   expect(state.runnerCostPenaltySupportWindow).toBeDefined();
-  state = apply(state, "runner", a => a.type === "activated_card_ability" && a.source === f.bank);
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "activated_card_ability" && a.source === f.bank,
+  );
   expect(state.runner.credits).toBe(2);
-  state = apply(state, "runner", a => a.payload?.runnerCostPenaltySupportContinuation === true);
+  state = apply(
+    state,
+    "runner",
+    (a) => a.payload?.runnerCostPenaltySupportContinuation === true,
+  );
   expect(state.run?.phase).toBe("encounter_ice");
   expect(state.run?.encounteredIceId).toBe(f.ice);
   expect(state.run?.preEncounterInstallWindow).toBeUndefined();
-  expect(state.runner.credits).toBe(0); expect(state.cardInstances[f.bay]!.maintenance).toBeUndefined();
+  expect(state.runner.credits).toBe(0);
+  expect(state.cardInstances[f.bay]!.maintenance).toBeUndefined();
   replay(initial, state);
 });

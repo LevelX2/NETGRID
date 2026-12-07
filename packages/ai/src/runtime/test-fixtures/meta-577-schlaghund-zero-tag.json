@@ -4,7 +4,7 @@
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "corp",
     "stateVersion": 178,
-    "stateHash": "fnv1a:037f2b3e",
+    "stateHash": "fnv1a:bb86eed6",
     "validation": {
       "snapshotHashMatches": true,
       "sideSafeInput": true,
@@ -13667,7 +13667,9 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 24
+    "turnSerial": 24,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "provenance": {
     "sourceCommit": "ce6c7b2046a55333dcf96e86c3b904dd9b7f9e9e",
@@ -13679,5 +13681,6 @@
     "recordedRngCommands": [],
     "nativeCheckpointSha256": "46ba0c25dc0777ca1849270dd74cc20b650fbaf9705ebe208e9c037c496be2e5",
     "nativeCheckpointRetainedInPairingEvidence": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:037f2b3e"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

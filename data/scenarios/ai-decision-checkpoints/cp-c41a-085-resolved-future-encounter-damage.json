@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 84,
-    "stateHash": "fnv1a:6d2a87c8",
+    "stateHash": "fnv1a:daca1f93",
     "testOnlyGameState": {
       "matchId": "match_c41a6d8f0b877260",
       "baseline": {
@@ -2524,7 +2524,9 @@
         "encounteredBlackIceCount": 1,
         "nextEncounterFatalDamageSourceDefinitionId": 454,
         "lastPassedIceId": "c2t3"
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -7476,5 +7478,6 @@
         "actionId": "r5"
       }
     ]
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:6d2a87c8"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

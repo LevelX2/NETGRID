@@ -19,7 +19,7 @@ export {
 export {
   cardImplementationStartOfRunnerTurnAbilities,
   cardImplementationRunnerRunStartSourceIds,
-  hasCopyOrderIndependentDueCardImplementationStartOfRunnerTurnAbilities,
+  hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities,
   hasDueCardImplementationStartOfCorpTurnAbility,
   hasDueCardImplementationStartOfRunnerTurnAbility,
   hasDueCardImplementationRunnerRunStartAbility,

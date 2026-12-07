@@ -1,4 +1,8 @@
 import {
+  encodeFullCardImage,
+  writeCardImageAtomically,
+} from "../../packages/card-images/src/full-card-encoding.ts";
+import {
   cardSvg,
   geometry,
   WIDTH,
@@ -116,9 +120,10 @@ async function renderCorpCardSvg(page, source, artBytes) {
     throw Error(`Card illustration must be a PNG: ${source.id}`);
   const ruleParagraphs = source.rulesText.split(/\n\s*\n/);
   const paragraphs = ruleParagraphs.map((text) => text.replace(/\n/g, " "));
-  const ruleNote = source.family === "upgrade"
-    ? regionRuleNote(source.sourceSubtypes, source.rulesText, source.id)
-    : undefined;
+  const ruleNote =
+    source.family === "upgrade"
+      ? regionRuleNote(source.sourceSubtypes, source.rulesText, source.id)
+      : undefined;
   const card = {
     ...source,
     side: "corp",
@@ -171,5 +176,12 @@ export async function writeCardFace(page, face, file) {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  await page.screenshot({ path: file, omitBackground: true });
+  const png = await page.screenshot({ type: "png", omitBackground: true });
+  if (file === undefined) return png;
+  if (!file.endsWith(".png") && !file.endsWith(".webp"))
+    throw Error(`Unsupported card image output: ${file}`);
+  await writeCardImageAtomically(
+    file,
+    file.endsWith(".webp") ? await encodeFullCardImage(png) : png,
+  );
 }

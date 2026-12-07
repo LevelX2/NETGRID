@@ -6959,7 +6959,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 202
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -9521,7 +9523,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 202,
-      "sideSafePlanningFingerprint": "fnv1a:588db9ee"
+      "sideSafePlanningFingerprint": "fnv1a:0991c297"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_neon_escrow_1.1.0",

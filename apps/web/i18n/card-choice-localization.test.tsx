@@ -114,12 +114,31 @@ describe("card-choice language and compulsory selection audit", () => {
         const choice: VisibleChoiceRequest = {
           choiceId: 1,
           source: "prompt-family-audit",
+          sourceCardInstanceId: "prompt-source",
           kind: "select_cards",
           side: "corp",
           prompt: "",
           presentationKey,
           sourceCardDefinitionId: 657,
           hqAgendaShuffleCreditsPresentation: { creditPerAgendaPoint: 2 },
+          ...(presentationKey === "run_start_exposure"
+            ? {
+                sourceCardDefinitionId: 679,
+                sourceCardInstanceId: "exposure-source",
+                runnerRunStartExposure: {
+                  schemaVersion: 1 as const,
+                  runId: 1,
+                  stateVersion: 1,
+                  sourceCardInstanceId: "exposure-source",
+                  sourceDefinitionId: 679,
+                  sourceAbilityId: 782,
+                  serverId: "hq",
+                  creditCost: 1,
+                  minTargets: 1,
+                  maxTargets: 1,
+                },
+              }
+            : {}),
           options:
             presentationKey === "printed_subroutine_mode"
               ? [
@@ -137,7 +156,26 @@ describe("card-choice language and compulsory selection audit", () => {
                     },
                   },
                 ]
-              : [],
+              : [
+                  {
+                    id: [
+                      "normal_maintenance_draw",
+                      "first_damage_draw",
+                    ].includes(presentationKey)
+                      ? "draw"
+                      : presentationKey === "corp_hand_archive_recovery"
+                        ? "recover"
+                        : "use",
+                    label: "",
+                    metadata: {
+                      amount: 1,
+                      strength: 1,
+                      creditCost: 1,
+                      sourceCardInstanceId: "prompt-source",
+                      maintenanceSourceCardId: "prompt-source",
+                    },
+                  },
+                ],
           minSelections: optionalInstall ? 0 : 1,
           maxSelections: 1,
           stateVersion: 1,

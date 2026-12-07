@@ -72,7 +72,7 @@ prüft beide Sprachfassungen vollständig einschließlich Fettdruck und Hinweise
 
 Mit `--normal-card-images` erzeugt derselbe Renderer vollständige normale
 Kartenbilder ohne Entwurfsfußzeile. Der Publisher
-`tools/set-design-studio/scripts/publish-normal-card-images.mjs` übernimmt
+`studio/app/scripts/publish-normal-card-images.mjs` übernimmt
 diese Fassungen unter ihren normalen Printing-IDs. Die Oberfläche wählt die
 Bildsprache und skaliert nur das fertige PNG; Frame und Text werden nicht
 zur Laufzeit zusammengesetzt. Einzelne Satz- und Motiveinstellungen lassen
@@ -635,7 +635,7 @@ Im Checkout mit installiertem Workspace, installierten Studio-Abhängigkeiten
 und vorhandenem Chromium:
 
 ```powershell
-node tools/set-design-studio/scripts/render-type-card-previews.mjs
+node studio/app/scripts/render-type-card-previews.mjs
 ```
 
 Der Renderer liest ausschließlich die normale Studio-Sitzung und den aktuellen

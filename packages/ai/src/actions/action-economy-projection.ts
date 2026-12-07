@@ -18,6 +18,7 @@ import {
 } from "./action-effect-classification";
 import { corpRestrictedCreditProjection } from "./corp-restricted-credit-projection";
 import { corpScoreCreditOutcomeProjection } from "./corp-score-credit-outcome-projection";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 export type RootRezCreditOutcomeProjectionStatus =
   | { status: "not_applicable" }
@@ -509,7 +510,28 @@ export function corpZoneTransitionProjectionStatus(
   action: LegalAction,
 ): CorpZoneTransitionProjectionStatus {
   const result = corpActionZoneTransitionProjectionStatus(action);
-  if (result.status === "not_applicable") return result;
+  if (result.status === "not_applicable") {
+    const definition =
+      candidate.sourceDefinitionId !== undefined
+        ? planningCardByDefinitionId(candidate.sourceDefinitionId)
+        : undefined;
+    const plainDraw =
+      action.type === "play_operation" &&
+      definition?.engine.abilities?.some(
+        (a) =>
+          a.kind === "on_play" &&
+          (a.costs === "printed" || a.costs.kind === "printed") &&
+          a.effects.length === 1 &&
+          a.effects[0]?.kind === "draw_cards" &&
+          ["corp", "controller"].includes(a.effects[0].recipient),
+      );
+    return plainDraw
+      ? {
+          status: "malformed",
+          evidenceCode: "corp_zone_transition_projection_malformed_or_stale",
+        }
+      : result;
+  }
   if (
     candidate.sourceCardInstanceId !== action.source ||
     candidate.actionId !== action.actionId ||
@@ -553,6 +575,7 @@ export function corpActionZoneTransitionProjectionStatus(
     payload?.corpZoneTransitionProjectionNetRdConsumption,
     payload?.corpZoneTransitionProjectionVisibleDrawReplacementSourceCount,
     payload?.corpZoneTransitionProjectionMandatoryBaseDrawCountAfter,
+    payload?.corpZoneTransitionProjectionMandatoryGrossDrawCountAfter,
     payload?.corpZoneTransitionProjectionMandatoryVirusDrawCountAfter,
   ];
   if (fields.every((value) => value === undefined)) {
@@ -577,6 +600,8 @@ export function corpActionZoneTransitionProjectionStatus(
     payload?.corpZoneTransitionProjectionVisibleDrawReplacementSourceCount;
   const mandatoryBaseDrawCountAfter =
     payload?.corpZoneTransitionProjectionMandatoryBaseDrawCountAfter;
+  const mandatoryGrossDrawCountAfter =
+    payload?.corpZoneTransitionProjectionMandatoryGrossDrawCountAfter;
   const mandatoryVirusDrawCountAfter =
     payload?.corpZoneTransitionProjectionMandatoryVirusDrawCountAfter;
   const sourceCardInstanceId =
@@ -589,6 +614,7 @@ export function corpActionZoneTransitionProjectionStatus(
   const kind = payload?.corpZoneTransitionProjectionKind;
   const resolution = payload?.corpZoneTransitionProjectionResolution;
   const validKind =
+    kind === "draw_cards" ||
     kind === "draw_then_shuffle_one_hq_into_rd" ||
     kind === "draw_then_bottom_one_hq_into_rd" ||
     kind === "purge_location_then_draw" ||
@@ -607,7 +633,8 @@ export function corpActionZoneTransitionProjectionStatus(
     validKind &&
     (resolution === "guaranteed" ||
       resolution === "corp_deckout_before_completion") &&
-    isExactPositiveInteger(grossDrawCount) &&
+    isExactNonNegativeInteger(grossDrawCount) &&
+    (kind === "draw_cards" || grossDrawCount > 0) &&
     isExactNonNegativeInteger(sourceHqConsumptionCount) &&
     isExactNonNegativeInteger(postDrawDispositionCount) &&
     isExactNonNegativeInteger(hqCardsRecycledBeforeDrawCount) &&
@@ -618,6 +645,8 @@ export function corpActionZoneTransitionProjectionStatus(
     isExactNonNegativeInteger(netRdConsumption) &&
     isExactNonNegativeInteger(visibleDrawReplacementSourceCount) &&
     isExactPositiveInteger(mandatoryBaseDrawCountAfter) &&
+    isExactPositiveInteger(mandatoryGrossDrawCountAfter) &&
+    mandatoryGrossDrawCountAfter >= mandatoryBaseDrawCountAfter &&
     isExactNonNegativeInteger(mandatoryVirusDrawCountAfter) &&
     mandatoryVirusDrawCountAfter < mandatoryBaseDrawCountAfter &&
     netHqDelta ===
@@ -669,6 +698,7 @@ export function corpActionZoneTransitionProjectionStatus(
       netRdConsumption,
       visibleDrawReplacementSourceCount,
       mandatoryBaseDrawCountAfter,
+      mandatoryGrossDrawCountAfter,
       mandatoryVirusDrawCountAfter,
     },
     evidenceCode: "corp_zone_transition_projection_engine_certified",

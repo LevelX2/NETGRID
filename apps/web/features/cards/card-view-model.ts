@@ -1,6 +1,7 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import type { PublicGameEvent, Side, VisibleCard } from "@netgrid/shared";
 import type { PlayerView } from "../../lib/presented-player-view";
+import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 
 import {
   catalogSetDetailLabel,
@@ -34,6 +35,9 @@ export type DisplayVisibleCard = VisibleCard & {
   setDetailLabel?: string;
 };
 
+type CardDisplayContext = Pick<PlayerView, "run" | "servers"> &
+  Partial<Pick<PlayerView, "own" | "opponent">>;
+
 export function visibleKnownCardIds(view: PlayerView | undefined): CardDefinitionId[] {
   if (!view) return [];
   const cards = [
@@ -59,12 +63,19 @@ export function visibleKnownCardIds(view: PlayerView | undefined): CardDefinitio
 export function enrichVisibleCard(
   card: VisibleCard,
   detailsById: Record<string, CardViewCatalogDetail>,
-  context?: Pick<PlayerView, "run" | "servers">,
+  context?: CardDisplayContext,
 ): DisplayVisibleCard {
-  const installedIce = context?.servers
-    .flatMap((server) => server.ice)
-    .find((ice) => ice.instanceId === card.instanceId);
-  if (installedIce) card = installedIce;
+  const installedCard =
+    context?.servers
+      .flatMap((server) => server.ice)
+      .find((ice) => ice.instanceId === card.instanceId) ??
+    context?.own?.rig?.find(
+      (installed) => installed.instanceId === card.instanceId,
+    ) ??
+    context?.opponent?.rig?.find(
+      (installed) => installed.instanceId === card.instanceId,
+    );
+  if (installedCard) card = installedCard;
   if (!card.known || !card.definitionId) return card;
   const detail = detailsById[card.definitionId];
   const imageUrl = localCardImageUrl(card.definitionId);
@@ -72,7 +83,9 @@ export function enrichVisibleCard(
     ...card,
     ...(imageUrl ? { imageUrl } : {}),
   };
-  const displayStrength = remainingIceEncounterStrength(card, context);
+  const displayStrength =
+    remainingIceEncounterStrength(card, context) ??
+    currentBreakerEncounterStrength(card, context);
   if (displayStrength !== undefined) enriched.strength = displayStrength;
   if (!detail) return enriched;
   addCatalogSetDisplay(enriched, detail);
@@ -120,6 +133,55 @@ export function enrichVisibleCard(
     else enriched.strengthModifier = modifier;
   }
   return enriched;
+}
+
+function currentBreakerEncounterStrength(
+  card: VisibleCard,
+  context: CardDisplayContext | undefined,
+): number | undefined {
+  if (
+    context?.run?.phase !== "encounter_ice" ||
+    card.type !== "program" ||
+    !card.subtypes?.includes("icebreaker") ||
+    !card.rezzed ||
+    card.maintenance ||
+    card.strength === undefined ||
+    ![...(context.own?.rig ?? []), ...(context.opponent?.rig ?? [])].some(
+      (installed) => installed.instanceId === card.instanceId,
+    )
+  )
+    return undefined;
+  const ice = context.run.encounteredIce;
+  if (!ice?.known || !ice.definitionId) return undefined;
+  const iceQuote = ice.effectiveRunQuote;
+  if (
+    !iceQuote ||
+    !ice.subtypes ||
+    iceQuote.iceInstanceId !== ice.instanceId ||
+    iceQuote.iceDefinitionId !== ice.definitionId
+  )
+    throw new Error("breaker_display_encounter_ice_quote_invalid");
+  const quote = visibleBreakerEncounterQuote({
+    breakerDefinitionId: card.definitionId!,
+    breakerInstanceId: card.instanceId,
+    breakerStrength: card.strength,
+    ...(card.selectedTargetCardId !== undefined
+      ? { selectedTargetCardId: card.selectedTargetCardId }
+      : {}),
+    ...(card.selectedSubtype !== undefined
+      ? { selectedSubtype: card.selectedSubtype }
+      : {}),
+    ...(card.randomRunStrengthState !== undefined
+      ? { randomRunStrengthState: card.randomRunStrengthState }
+      : {}),
+    iceDefinitionId: ice.definitionId,
+    iceInstanceId: ice.instanceId,
+    iceSubtypes: ice.subtypes,
+    iceGeometry: iceQuote.iceGeometry,
+    subroutines: iceQuote.subroutines,
+  });
+  if (!quote) throw new Error("breaker_display_encounter_strength_quote_invalid");
+  return quote.effectiveStrength;
 }
 
 function remainingIceEncounterStrength(

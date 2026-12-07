@@ -1,4 +1,11 @@
 import {
+  DEFAULT_RULES_FORMAT,
+  RULES_FORMAT_REVISION,
+  isRulesFormatId,
+  type RulesFormatId,
+} from "@netgrid/shared";
+import { rebindSnapshotFormat, snapshotLegalForFormat } from "./deck-setup";
+import {
   isCardDefinitionId,
   isMatchEventId,
   type CardDefinitionId,
@@ -156,7 +163,11 @@ import {
   type SpectatorProjectionV1,
 } from "./spectator-projection";
 import { chronicleTurnNumberForEvent } from "./chronicle-turn-context";
-import { publicEventHistorySummary, type PublicEventHistorySummary, type StoredPublicEventHistory } from "./public-event-history";
+import {
+  publicEventHistorySummary,
+  type PublicEventHistorySummary,
+  type StoredPublicEventHistory,
+} from "./public-event-history";
 import type {
   BackupManifest,
   StorageHealth,
@@ -210,6 +221,7 @@ const AI_DECISION_DETAIL_SECTION_PRIORITY_IDS = [
 ] as const;
 
 export type MatchSettings = {
+  rulesFormatId: RulesFormatId;
   agendaPointsToWin: number;
   matchFormat: MatchFormat;
   seriesGamesPlanned?: number;
@@ -256,6 +268,7 @@ export type LobbyParticipantPayload = ApiLobbyParticipantPayload;
 export type LobbyChatMessage = ApiLobbyChatMessage;
 
 export type MatchStartLobbyState = {
+  rulesFormatId: RulesFormatId;
   hostReady: boolean;
   joinerReady: boolean;
   countdownSeconds: 3 | 5 | 10;
@@ -1380,7 +1393,10 @@ export class MultiplayerService {
         quoteRandomizedTraceBidSelection(state, request),
     };
     if (!this.aiDecisionWorkers)
-      return this.chooseAiAction(input, { ...quotes, persistTacticalPlanMemory });
+      return this.chooseAiAction(input, {
+        ...quotes,
+        persistTacticalPlanMemory,
+      });
 
     const deckSnapshotId = requiredCheckpointDeckSnapshotId(input);
     const result = await this.aiDecisionWorkers.choose(
@@ -1559,6 +1575,8 @@ export class MultiplayerService {
         )
       : undefined;
     const cardPool = normalizeMatchCardPool(input.settings?.cardPool);
+    const rulesFormatId = input.settings?.rulesFormatId ?? DEFAULT_RULES_FORMAT;
+    if (!isRulesFormatId(rulesFormatId)) throw Error("rules_format_invalid");
     const traceRulesProfile = normalizeTraceRulesProfile(
       input.settings?.traceRulesProfile,
     );
@@ -1580,6 +1598,7 @@ export class MultiplayerService {
         input.participantADecks!,
         {
           cardPool,
+          rulesFormatId,
           ...(this.allowTestCards === undefined
             ? {}
             : { allowTestCards: this.allowTestCards }),
@@ -1613,6 +1632,7 @@ export class MultiplayerService {
             matchFormat,
             ...(seriesGamesPlanned ? { seriesGamesPlanned } : {}),
             cardPool,
+            rulesFormatId,
             traceRulesProfile,
             ...(playerClockConfig.mode === "player_clock"
               ? { playerClock: playerClockConfig }
@@ -1696,6 +1716,7 @@ export class MultiplayerService {
           matchFormat,
           ...(seriesGamesPlanned ? { seriesGamesPlanned } : {}),
           cardPool,
+          rulesFormatId,
           traceRulesProfile,
           sideAssignmentMode,
           sideAssignment: { runnerPlayer, corpPlayer },
@@ -1739,6 +1760,9 @@ export class MultiplayerService {
     const deckResolutionPolicy =
       input.series && aiDeckPolicy ? "selected" : aiDeckPolicy;
     const participantDecks = resolveParticipantDeckSetup(participantDeckInput, {
+      ...(aiPlayer && matchFormat === "rules_match"
+        ? { aiRequiredSides: { [aiPlayer]: [opposite(hostSide)] } }
+        : {}),
       seed,
       ...(aiPlayer ? { aiPlayer } : {}),
       ...(mode === "ai_vs_ai"
@@ -1746,6 +1770,7 @@ export class MultiplayerService {
         : {}),
       ...(deckResolutionPolicy ? { aiDeckPolicy: deckResolutionPolicy } : {}),
       cardPool,
+      rulesFormatId,
       ...(this.allowTestCards === undefined
         ? {}
         : { allowTestCards: this.allowTestCards }),
@@ -1762,6 +1787,7 @@ export class MultiplayerService {
       matchFormat,
       ...(seriesGamesPlanned ? { seriesGamesPlanned } : {}),
       cardPool,
+      rulesFormatId,
       traceRulesProfile,
       ...(playerClockConfig.mode === "player_clock"
         ? { playerClock: playerClockConfig }
@@ -1779,6 +1805,7 @@ export class MultiplayerService {
       baseline,
       agendaPointsToWin: settings.agendaPointsToWin,
       traceRulesProfile,
+      rulesFormatId,
       controllers,
       runnerDeck: deckSetup.runnerDeck,
       corpDeck: deckSetup.corpDeck,
@@ -1895,7 +1922,13 @@ export class MultiplayerService {
       actionReceipts: [],
       undoSnapshots: [],
       stateSnapshots: [
-        this.snapshotFor(matchId, gameState, 1, INITIAL_STATE_SNAPSHOT_ID, false),
+        this.snapshotFor(
+          matchId,
+          gameState,
+          1,
+          INITIAL_STATE_SNAPSHOT_ID,
+          false,
+        ),
       ],
     };
 
@@ -2035,7 +2068,9 @@ export class MultiplayerService {
       const participantDecks = participantDeckInputsForRecord(record);
       const next = await this.createMatch({
         hostSide: nextHostSide,
-        ...(record.match.participantIdentities ? { participantIdentities: record.match.participantIdentities } : {}),
+        ...(record.match.participantIdentities
+          ? { participantIdentities: record.match.participantIdentities }
+          : {}),
         displayName: input.displayName ?? session.displayName,
         seed: `${record.gameState.seed}:series-game-${nextGameNumber}`,
         mode: nextMode,
@@ -2232,6 +2267,8 @@ export class MultiplayerService {
         status: MatchStatus;
         availableSide?: Side;
         cardPool?: MatchCardPool;
+        rulesFormatId?: RulesFormatId;
+        rulesFormatRevision?: string;
       }
     | SafeErrorPayload
   > {
@@ -2266,10 +2303,20 @@ export class MultiplayerService {
         ),
         diagnosticCode: "join_info_card_pool_invalid",
       };
+    if (!isRulesFormatId(record.match.settings.rulesFormatId))
+      return {
+        ...safeError(
+          "server_operation_failed",
+          "Die Match-Freigabe ist nicht verfügbar.",
+        ),
+        diagnosticCode: "join_info_rules_format_invalid",
+      };
     return {
       matchId,
       status: record.match.status,
       availableSide: tokenRecord.allowedSide,
+      rulesFormatId: record.match.settings.rulesFormatId!,
+      rulesFormatRevision: RULES_FORMAT_REVISION,
       cardPool,
     };
   }
@@ -2878,7 +2925,10 @@ export class MultiplayerService {
           : countdownCancelled
             ? "countdown_cancelled"
             : "heartbeat";
-        if (!timeExpired && (countdownCancelled || persistTransientConnectionState))
+        if (
+          !timeExpired &&
+          (countdownCancelled || persistTransientConnectionState)
+        )
           record.match.matchVersion += 1;
         record.match.updatedAt = this.now();
         await this.persistConnection(record, {
@@ -2911,11 +2961,16 @@ export class MultiplayerService {
       if (isCurrentConnection && !isCurrentConnection()) return;
       if (!record)
         return {
-          error: safeError("not_found", "Dieses private Match ist nicht verfügbar."),
+          error: safeError(
+            "not_found",
+            "Dieses private Match ist nicht verfügbar.",
+          ),
         };
       const session = this.authenticate(record, input.side, input.sessionToken);
       if (!session)
-        return { error: safeError("unauthorized", "Die Session ist nicht gültig.") };
+        return {
+          error: safeError("unauthorized", "Die Session ist nicht gültig."),
+        };
       const clock = record.match.playerClock;
       if (
         !clock ||
@@ -2952,6 +3007,64 @@ export class MultiplayerService {
           clock: snapshot,
         },
       };
+    });
+  }
+
+  async setLobbyRulesFormat(input: {
+    matchId: string;
+    side: Side;
+    sessionToken: string;
+    rulesFormatId: RulesFormatId;
+  }): Promise<LobbyActionResult> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId, {
+        includeStateSnapshots: false,
+      });
+      if (!record)
+        return {
+          ok: false,
+          error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
+        };
+      const session = this.authenticate(record, input.side, input.sessionToken);
+      if (!session)
+        return {
+          ok: false,
+          error: safeError("unauthorized", "Die Session ist nicht gültig."),
+        };
+      if (playerSlotForSession(record, session) !== "player_a")
+        return {
+          ok: false,
+          error: safeError(
+            "host_required",
+            "Nur der Host darf das Regelformat ändern.",
+          ),
+        };
+      if (
+        record.gameState ||
+        !record.startLobby ||
+        !["pending", "ready_check", "countdown"].includes(record.match.status)
+      )
+        return {
+          ok: false,
+          error: safeError(
+            "lobby_not_available",
+            "Das Regelformat ist nach dem Spielstart festgelegt.",
+          ),
+        };
+      if (!isRulesFormatId(input.rulesFormatId))
+        return {
+          ok: false,
+          error: safeError("bad_request", "Das Regelformat ist ungültig."),
+        };
+      record.match.settings.rulesFormatId = input.rulesFormatId;
+      record.startLobby.rulesFormatId = input.rulesFormatId;
+      record.startLobby.hostReady = false;
+      record.startLobby.joinerReady = false;
+      this.clearCountdown(record);
+      record.match.matchVersion += 1;
+      record.match.updatedAt = this.now();
+      await this.persist(record);
+      return this.lobbyResultFor(record, input.side);
     });
   }
 
@@ -2993,6 +3106,26 @@ export class MultiplayerService {
         };
       }
 
+      if (input.ready) {
+        const player = playerSlotForSession(record, session);
+        const pair = record.privateDeckSnapshots?.participants?.[player];
+        const format = record.startLobby.rulesFormatId,
+          pool = record.startLobby.cardPool;
+        if (
+          !pair ||
+          !snapshotLegalForFormat(pair.runner, format, pool) ||
+          !snapshotLegalForFormat(pair.corp, format, pool)
+        )
+          return {
+            ok: false,
+            error: safeError(
+              "deck_format_invalid",
+              "Die Decks erfüllen das gewählte Regelformat nicht.",
+            ),
+          };
+        pair.runner = rebindSnapshotFormat(pair.runner, format, pool);
+        pair.corp = rebindSnapshotFormat(pair.corp, format, pool);
+      }
       this.setReadyFlagForSession(record, session, input.ready);
       if (!input.ready) this.clearCountdown(record);
       else if (
@@ -3486,7 +3619,10 @@ export class MultiplayerService {
   }
 
   private applySubmittedAction(
-    input: Omit<MatchActionSubmission, "actionId" | "selectedChoices" | "selectedTargets"> & {
+    input: Omit<
+      MatchActionSubmission,
+      "actionId" | "selectedChoices" | "selectedTargets"
+    > & {
       sessionToken: string;
     },
     apply: (state: GameState, options: ApplyActionOptions) => EngineResult,
@@ -4052,7 +4188,11 @@ export class MultiplayerService {
             };
           throw error;
         }
-        decision = await this.chooseMatchAiAction(record, aiInput, record.gameState);
+        decision = await this.chooseMatchAiAction(
+          record,
+          aiInput,
+          record.gameState,
+        );
         this.preparedAiDecisions.set(record.match.matchId, {
           stateVersion: record.gameState.stateVersion,
           side: activeAiSide,
@@ -4319,7 +4459,10 @@ export class MultiplayerService {
         throw error;
       }
       const decision = await this.chooseMatchAiAction(
-        record, aiInput, record.gameState, false,
+        record,
+        aiInput,
+        record.gameState,
+        false,
       );
       if (
         decision.selectionKind === "engine_randomized_ice_install_selection" ||
@@ -4365,9 +4508,10 @@ export class MultiplayerService {
         side: input.targetSide,
         generatedAt: this.now(),
         actionId: legalAction.actionId,
-        actionOfferId: getLegalActions(record.gameState, input.targetSide).findIndex(
-          (candidate) => candidate.actionId === legalAction.actionId,
-        ) + 1,
+        actionOfferId:
+          getLegalActions(record.gameState, input.targetSide).findIndex(
+            (candidate) => candidate.actionId === legalAction.actionId,
+          ) + 1,
         actionType: legalAction.type,
         actionLabel: legalAction.label,
         reasonCode: decision.reasonCode,
@@ -4436,7 +4580,9 @@ export class MultiplayerService {
           payload: this.payloadFor(record, input.side),
         };
       const targetIndex = isMatchEventId(input.targetEventId)
-        ? record.eventLog.findIndex((event) => event.eventId === input.targetEventId)
+        ? record.eventLog.findIndex(
+            (event) => event.eventId === input.targetEventId,
+          )
         : -1;
       if (targetIndex < 0)
         return {
@@ -4472,12 +4618,13 @@ export class MultiplayerService {
         };
       }
       const transition = record.eventLog[targetIndex]!.stateVersionAfter;
-      const snapshot = transition > 0
-        ? record.stateSnapshots.find(
-            (candidate) =>
-              candidate.snapshotId === preActionStateSnapshotId(transition),
-          )
-        : undefined;
+      const snapshot =
+        transition > 0
+          ? record.stateSnapshots.find(
+              (candidate) =>
+                candidate.snapshotId === preActionStateSnapshotId(transition),
+            )
+          : undefined;
       if (!snapshot)
         return {
           ok: false,
@@ -5075,7 +5222,10 @@ export class MultiplayerService {
     matchId: string,
     decisionIndex: number,
   ): Promise<StorageMaintenanceAiDecisionTraceDetail | undefined> {
-    return this.storage.maintenanceAiDecisionTraceDetail?.(matchId, decisionIndex);
+    return this.storage.maintenanceAiDecisionTraceDetail?.(
+      matchId,
+      decisionIndex,
+    );
   }
 
   async storageMaintenanceMatchAnalysis(
@@ -5802,8 +5952,10 @@ export class MultiplayerService {
     const hostDecks = record.privateDeckSnapshots?.participants?.player_a;
     if (!hostDecks) throw new Error("host_decks_missing");
     const cardPool = normalizeMatchCardPool(record.match.settings.cardPool);
+    const rulesFormatId = record.match.settings.rulesFormatId!;
     const joinerPair = resolveParticipantDeckPair(joinerDecks, {
       cardPool,
+      rulesFormatId: record.match.settings.rulesFormatId!,
       ...(this.allowTestCards === undefined
         ? {}
         : { allowTestCards: this.allowTestCards }),
@@ -5862,6 +6014,7 @@ export class MultiplayerService {
       participants: privateParticipantDeckSetup(participants),
     };
     record.startLobby = {
+      rulesFormatId: record.match.settings.rulesFormatId!,
       hostReady: false,
       joinerReady: false,
       countdownSeconds: record.startLobby?.countdownSeconds ?? 3,
@@ -5903,7 +6056,11 @@ export class MultiplayerService {
       delete clock.activity;
       return false;
     }
-    const key = this.playerClockActivityKey(record, owner, decision?.legalActions);
+    const key = this.playerClockActivityKey(
+      record,
+      owner,
+      decision?.legalActions,
+    );
     const usesVisibility = humanPlayerClockSide(record.match.mode) === owner;
     const visibilityExpired =
       usesVisibility &&
@@ -6028,13 +6185,18 @@ export class MultiplayerService {
       activity && Number.isFinite(nowMs)
         ? Math.max(
             0,
-            playerClockActivityEndMs(record.match.mode, clock, activity, nowMs) -
-              activity.startedAtMs,
+            playerClockActivityEndMs(
+              record.match.mode,
+              clock,
+              activity,
+              nowMs,
+            ) - activity.startedAtMs,
           )
         : undefined;
     const decisionOwnerSide = activity?.decisionOwnerSide;
     const humanSide = humanPlayerClockSide(record.match.mode);
-    const visibilityLimited = humanSide !== undefined && decisionOwnerSide === humanSide;
+    const visibilityLimited =
+      humanSide !== undefined && decisionOwnerSide === humanSide;
     const paused =
       visibilityLimited &&
       (activity?.pausedAtMs !== undefined ||
@@ -6042,12 +6204,19 @@ export class MultiplayerService {
         nowMs >= clock.visibilityExpiresAtMs);
     const activityProjection = {
       ...(decisionOwnerSide ? { decisionOwnerSide } : {}),
-      ...(activity && !paused ? { activityStartedAtMs: activity.startedAtMs } : {}),
+      ...(activity && !paused
+        ? { activityStartedAtMs: activity.startedAtMs }
+        : {}),
       ...(elapsedActivityMs !== undefined ? { elapsedActivityMs } : {}),
       ...(humanSide !== undefined ? { pausesWhenHidden: true as const } : {}),
       ...(paused ? { paused: true as const } : {}),
-      ...(visibilityLimited && !paused && clock.visibilityExpiresAtMs !== undefined
-        ? { visibilityExpiresAtMs: clock.visibilityExpiresAtMs, serverNowMs: nowMs }
+      ...(visibilityLimited &&
+      !paused &&
+      clock.visibilityExpiresAtMs !== undefined
+        ? {
+            visibilityExpiresAtMs: clock.visibilityExpiresAtMs,
+            serverNowMs: nowMs,
+          }
         : {}),
     };
     if (clock.mode === "none") {
@@ -6191,6 +6360,7 @@ export class MultiplayerService {
         ? { seriesGamesPlanned: lobby.seriesGamesPlanned }
         : {}),
       cardPool: lobby.cardPool,
+      rulesFormatId: lobby.rulesFormatId,
       traceRulesProfile: normalizeTraceRulesProfile(lobby.traceRulesProfile),
       ...(lobby.sideAssignmentMode
         ? { sideAssignmentMode: lobby.sideAssignmentMode }
@@ -6221,8 +6391,26 @@ export class MultiplayerService {
         session?.displayName ??
         (player === "player_a" ? "Teilnehmer A" : "Teilnehmer B"),
       ...(hideSide ? {} : { side }),
-      runnerDeckReady: hasParticipantSession && Boolean(decks?.runner),
-      corpDeckReady: hasParticipantSession && Boolean(decks?.corp),
+      runnerDeckReady:
+        hasParticipantSession &&
+        Boolean(
+          decks?.runner &&
+          snapshotLegalForFormat(
+            decks.runner,
+            lobby.rulesFormatId,
+            lobby.cardPool,
+          ),
+        ),
+      corpDeckReady:
+        hasParticipantSession &&
+        Boolean(
+          decks?.corp &&
+          snapshotLegalForFormat(
+            decks.corp,
+            lobby.rulesFormatId,
+            lobby.cardPool,
+          ),
+        ),
       connected: session?.connected ?? false,
       connectionQuality: connectionQualityFor(session, this.now()),
       ready: player === "player_a" ? lobby.hostReady : lobby.joinerReady,
@@ -6337,6 +6525,7 @@ export class MultiplayerService {
       baseline,
       agendaPointsToWin: lobby.agendaPointsToWin,
       traceRulesProfile: lobby.traceRulesProfile,
+      rulesFormatId: lobby.rulesFormatId,
       controllers,
       runnerDeck: deckSetup.runnerDeck,
       corpDeck: deckSetup.corpDeck,
@@ -6345,12 +6534,24 @@ export class MultiplayerService {
     });
     record.gameState = gameState;
     record.match.status = "active";
+    record.match.deckSetup = {
+      ...record.match.deckSetup,
+      runnerSnapshotId: deckSetup.runnerSnapshot.deckSnapshotId,
+      corpSnapshotId: deckSetup.corpSnapshot.deckSnapshotId,
+      runner: deckSetup.runnerSnapshot.publicMetadata,
+      corp: deckSetup.corpSnapshot.publicMetadata,
+      participants: {
+        player_a: publicParticipantDeckPair(resolved.player_a),
+        player_b: publicParticipantDeckPair(resolved.player_b),
+      },
+    };
     record.match.baseline = baseline;
     record.match.settings = {
       ...record.match.settings,
       agendaPointsToWin: lobby.agendaPointsToWin,
       matchFormat: lobby.matchFormat,
       cardPool: lobby.cardPool,
+      rulesFormatId: lobby.rulesFormatId,
       traceRulesProfile: lobby.traceRulesProfile,
     };
     record.eventLog = gameState.eventLog.map((event) =>
@@ -6400,9 +6601,12 @@ export class MultiplayerService {
     if (
       !series.results.some((result) => result.matchId === record.match.matchId)
     ) {
-      const runnerAgendaPoints = getPlayerView(state, "runner", { publicEventLimit: 0 }).own
-        .agendaPoints;
-      const corpAgendaPoints = getPlayerView(state, "corp", { publicEventLimit: 0 }).own.agendaPoints;
+      const runnerAgendaPoints = getPlayerView(state, "runner", {
+        publicEventLimit: 0,
+      }).own.agendaPoints;
+      const corpAgendaPoints = getPlayerView(state, "corp", {
+        publicEventLimit: 0,
+      }).own.agendaPoints;
       const lifecycleReason = record.lifecycleResult?.reason;
       const reason: GameResultReason =
         lifecycleReason === "forfeit" || lifecycleReason === "time_expired"
@@ -6908,7 +7112,9 @@ export class MultiplayerService {
     return this.storage.load(matchId, { includeStateSnapshots: false });
   }
 
-  private async loadConnection(matchId: string): Promise<StoredMatch | undefined> {
+  private async loadConnection(
+    matchId: string,
+  ): Promise<StoredMatch | undefined> {
     return this.storage.loadForConnection && this.storage.saveConnection
       ? this.storage.loadForConnection(matchId)
       : this.storage.load(matchId);
@@ -7664,7 +7870,11 @@ function replayAnalysisFrameFor(
 }
 
 function replayPlayerViewFor(state: GameState, side: Side): PlayerView {
-  const { pendingChoice: _pendingChoice, ...view } = getPlayerView(state, side, { publicEventLimit: 0 });
+  const { pendingChoice: _pendingChoice, ...view } = getPlayerView(
+    state,
+    side,
+    { publicEventLimit: 0 },
+  );
   return {
     ...view,
     publicEvents: [],
@@ -7902,7 +8112,11 @@ function aiDecisionTraceFor(
     projectEngineEventToPublicEvent(event),
   ];
   const turn =
-    chronicleTurnNumberForEvent(chronologicalEvents, event.eventId, record.publicHistoryPrefix?.chronicle) ?? 1;
+    chronicleTurnNumberForEvent(
+      chronologicalEvents,
+      event.eventId,
+      record.publicHistoryPrefix?.chronicle,
+    ) ?? 1;
   return {
     matchId: record.match.matchId,
     eventId: event.eventId,
@@ -8722,7 +8936,12 @@ function beliefCaptureFor(
     runtimeVersion: belief.version,
     invariantSignature: beliefStateInvariantSignature(belief),
     stateVersion: state.stateVersion,
-    lastEventIndex: Math.max(-1, (record.publicHistoryPrefix?.eventCount ?? 0) + record.eventLog.length - 1),
+    lastEventIndex: Math.max(
+      -1,
+      (record.publicHistoryPrefix?.eventCount ?? 0) +
+        record.eventLog.length -
+        1,
+    ),
     ...(runnerModel
       ? {
           hqHandMemory: structuredClone(runnerModel.hqHandMemory),
@@ -9463,8 +9682,11 @@ function matchResultSnapshotFor(
   const winner =
     record.lifecycleResult?.winnerSide ?? record.match.winner ?? state?.winner;
   if (!state || !winner) return undefined;
-  const runnerAgendaPoints = getPlayerView(state, "runner", { publicEventLimit: 0 }).own.agendaPoints;
-  const corpAgendaPoints = getPlayerView(state, "corp", { publicEventLimit: 0 }).own.agendaPoints;
+  const runnerAgendaPoints = getPlayerView(state, "runner", {
+    publicEventLimit: 0,
+  }).own.agendaPoints;
+  const corpAgendaPoints = getPlayerView(state, "corp", { publicEventLimit: 0 })
+    .own.agendaPoints;
   const history = publicEventHistorySummary(record);
   const finalStateHash =
     record.lifecycleResult?.finalEngineStateHash ?? hashState(state);
@@ -10041,7 +10263,9 @@ function safeError(
     code,
     message,
     ...(state ? { currentStateVersion: state.stateVersion } : {}),
-    ...(state && side ? { playerView: getPlayerView(state, side, { publicEventLimit: 0 }) } : {}),
+    ...(state && side
+      ? { playerView: getPlayerView(state, side, { publicEventLimit: 0 }) }
+      : {}),
   };
 }
 
@@ -10396,13 +10620,13 @@ function gamebookStateBefore(
   record: StoredMatch,
   event: GameEvent,
 ): GameState | undefined {
-  const snapshotId = event.stateVersionAfter === 0
-    ? INITIAL_STATE_SNAPSHOT_ID
-    : preActionStateSnapshotId(event.stateVersionAfter);
+  const snapshotId =
+    event.stateVersionAfter === 0
+      ? INITIAL_STATE_SNAPSHOT_ID
+      : preActionStateSnapshotId(event.stateVersionAfter);
   return (
-    record.stateSnapshots.find(
-      (snapshot) => snapshot.snapshotId === snapshotId,
-    )?.gameState ??
+    record.stateSnapshots.find((snapshot) => snapshot.snapshotId === snapshotId)
+      ?.gameState ??
     record.stateSnapshots.find(
       (snapshot) => snapshot.stateVersion === event.stateVersionBefore,
     )?.gameState
@@ -10416,7 +10640,8 @@ function gamebookStateAfter(
   return (
     record.stateSnapshots.find(
       (snapshot) =>
-        snapshot.snapshotId === preActionStateSnapshotId(event.stateVersionAfter + 1),
+        snapshot.snapshotId ===
+        preActionStateSnapshotId(event.stateVersionAfter + 1),
     )?.gameState ??
     (record.gameState.stateVersion === event.stateVersionAfter
       ? record.gameState
@@ -10520,7 +10745,8 @@ function cardTitleForEvent(
   const direct = stringValue(event.publicPayload.title);
   if (direct) return direct;
   const definitionId = event.publicPayload.cardDefinitionId;
-  if (isCardDefinitionId(definitionId)) return CARD_DEFINITIONS_BY_ID[definitionId]?.title;
+  if (isCardDefinitionId(definitionId))
+    return CARD_DEFINITIONS_BY_ID[definitionId]?.title;
   const side = sideValue(event.publicPayload.actor);
   const privatePayload = side ? event.privatePayload?.[side] : undefined;
   const source =

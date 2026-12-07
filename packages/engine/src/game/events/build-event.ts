@@ -26,6 +26,7 @@ import {
 } from "../../mechanics/public-payload-schema";
 import { publicIcebreakerStrengthChanges } from "./public-icebreaker-strength-changes";
 import { publicCounterMutationsForEvent } from "../counters/public-counter-mutations";
+import { publicResolvedTurnStartOrder } from "./public-choice-context";
 
 export type BuildEventHost = {
   publicContext: {
@@ -97,6 +98,12 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  const turnStartOrderResolved = publicResolvedTurnStartOrder(
+    previousState,
+    legalAction,
+  );
+  if (turnStartOrderResolved)
+    actionContext.turnStartOrderResolved = turnStartOrderResolved;
   if (legalAction.type === "set_hosted_credit_reservation") {
     const source = state.cardInstances[legalAction.source];
     if (!source)

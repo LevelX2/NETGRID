@@ -4,6 +4,8 @@ import {
 } from "./chronicle-advancement-placement";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import { firstDamageDrawPresentation } from "./chronicle-first-damage-draw";
+import { accessInstalledTrashDetail } from "./chronicle-access-trash";
+import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
@@ -11,8 +13,8 @@ import {
 import { createTranslator } from "use-intl/core";
 import deMessages from "../messages/de.json";
 import { chronicleServerLabel } from "./chronicle-public-location";
-import { isRemoteServerId, type CardDefinitionId } from "@netgrid/shared";
 import type {
+  CardDefinitionId,
   PublicGameEvent,
   PublicResolvedGameEffect,
   Side,
@@ -46,6 +48,8 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const accessTrash = accessInstalledTrashDetail(event, context, server);
+  if (accessTrash) return accessTrash;
   if (p.hostedCreditWithdrawal) {
     const { opened, resolved } = p.hostedCreditWithdrawal;
     const sourceName = (id: number) =>
@@ -406,36 +410,6 @@ export function chronicleEventDetail(
             cost: n("programSwapInstallCredits")!,
           },
         );
-  }
-  if (s("corpStartOrderSourceDefinitionIds")) {
-    const ids = cardDefinitionIdsFromCsv(p.corpStartOrderSourceDefinitionIds);
-    const locations = s("corpStartOrderSourceLocations")?.split(",");
-    if (!locations || ids.length < 2 || locations.length !== ids.length)
-      throw Error("chronicle_corp_start_order_binding_missing");
-    const sources = ids.map((id, index) => {
-      const title = name(id);
-      const location = locations[index]!;
-      if (
-        !title ||
-        !(
-          isRemoteServerId(location) ||
-          ["hq", "rd", "archives", "scoreArea"].includes(location)
-        )
-      )
-        throw Error("chronicle_corp_start_order_source_missing");
-      return location === "scoreArea"
-        ? title
-        : `${title} (${chronicleServerLabel(location, t)})`;
-    });
-    return say(
-      "corpStartOrderOpened",
-      {
-        subject: t(side === "corp" ? "actor.you" : "actor.corp"),
-        sources: sources.join(", "),
-      },
-      undefined,
-      "turn",
-    );
   }
   if (d("tagTollOpenedDefinitionId") || s("tagTollStatus")) {
     const opened = d("tagTollOpenedDefinitionId"),
@@ -1658,31 +1632,30 @@ export function chronicleEventDetail(
       detail("iceNotPassed"),
       "run",
     );
-  if (
-    action === "break_subroutine" &&
-    typeof p.blinkBreakSuccess === "boolean"
-  ) {
+  const randomBreak =
+    action === "break_subroutine" ? chronicleRandomBreakOutcome(p) : undefined;
+  if (randomBreak) {
+    const result = say(
+      randomBreak.success ? "randomBreakSuccess" : "randomBreakFailure",
+      {
+        roll: randomBreak.roll,
+        number: randomBreak.subroutineIndex + 1,
+        ice:
+          name(d("targetIceDefinitionId")) ??
+          s("targetIceTitle") ??
+          t("card.unknown"),
+      },
+      randomBreak.success
+        ? undefined
+        : detail("randomBreakTrashed", { count: randomBreak.cardsTrashed }),
+      "run",
+    );
     return {
-      ...say(
-        p.blinkBreakSuccess ? "blinkSuccess" : "blinkFailure",
-        {
-          roll: known(n("blinkDieRoll")),
-          number: known(
-            n("subroutineIndex") === undefined
-              ? undefined
-              : n("subroutineIndex")! + 1,
-          ),
-          ice:
-            name(d("targetIceDefinitionId")) ??
-            s("targetIceTitle") ??
-            t("card.unknown"),
-        },
-        p.blinkBreakSuccess
-          ? undefined
-          : detail("blinkDamage", { amount: known(n("blinkDamageAmount")) }),
-        "run",
-      ),
-      importance: p.blinkBreakSuccess ? "normal" : "critical",
+      ...result,
+      title: randomBreak.success
+        ? result.title
+        : `${result.title} ${detail("randomBreakDamage", { amount: randomBreak.damageAmount })}`,
+      importance: randomBreak.success ? "normal" : "critical",
     };
   }
   if (
@@ -2135,7 +2108,50 @@ export function chronicleEventDetail(
     const payment = say("ambushPaid", { source: accessSource, amount: paid });
     return { ...opening, title: payment.title + " · " + opening.title };
   }
+  const preventionResult = (entry: ReturnType<typeof say>, title: string) => {
+    const consequences: string[] = [];
+    const paid = n("paidCredits");
+    if (paid !== undefined)
+      consequences.push(detail("preventionCreditsPaid", { amount: paid }));
+    if (b("enteredMaintenance"))
+      consequences.push(detail("preventionMaintenance", { source: title }));
+    if (b("sourceTrashed"))
+      consequences.push(detail("sourceTrashed", { source: title }));
+    return { ...entry, title: [entry.title, ...consequences].join(" ") };
+  };
+  if (
+    s("imminentEventType") === "damage" &&
+    s("eventModificationDecision") === "pass" &&
+    b("damageResolved")
+  ) {
+    const sources = titles("damagePreventionSourceDefinitionIds").join(", ");
+    return say(
+      sources
+        ? "damagePreventionDeclinedWithSources"
+        : "damagePreventionDeclined",
+      {
+        sources,
+        source:
+          name(d("eventModificationCauseDefinitionId")) ?? t("card.unknown"),
+        amount: known(n("damageAmount")),
+        damage: t(`damageType.${s("damageType") ?? "unknown"}`),
+      },
+      undefined,
+      "danger",
+    );
+  }
   if (s("imminentEventType") === "add_tag" && s("eventModificationDecision")) {
+    if (s("eventModificationDecision") === "pass")
+      return say(
+        "tagPreventionDeclined",
+        {
+          source:
+            name(d("eventModificationCauseDefinitionId")) ?? t("card.unknown"),
+          final: known(n("finalAmount", "tagsAdded")),
+        },
+        undefined,
+        "danger",
+      );
     const preventionId =
       (b("sourceTrashed") ? d("trashedCardDefinitionId") : undefined) ??
       sourceId;
@@ -2144,18 +2160,21 @@ export function chronicleEventDetail(
       (b("sourceTrashed") ? s("trashedCardTitle") : undefined) ??
       (preventionId === sourceId ? source : t("card.unknown"));
     return {
-      ...say(
-        "tagPrevention",
-        {
-          source: preventionTitle,
-          prevented: known(n("preventedTags")),
-          final: known(n("finalAmount", "tagsAdded")),
-          decision: detail(
-            s("eventModificationDecision") === "apply" ? "used" : "declined",
-          ),
-        },
-        undefined,
-        "danger",
+      ...preventionResult(
+        say(
+          "tagPrevention",
+          {
+            source: preventionTitle,
+            prevented: known(n("preventedTags")),
+            final: known(n("finalAmount", "tagsAdded")),
+            decision: detail(
+              s("eventModificationDecision") === "apply" ? "used" : "declined",
+            ),
+          },
+          undefined,
+          "danger",
+        ),
+        preventionTitle,
       ),
       chips: [preventionTitle],
       ...(preventionId === undefined ? {} : { cardDefinitionId: preventionId }),
@@ -2167,7 +2186,7 @@ export function chronicleEventDetail(
     const sources = titles("damagePreventionSourceDefinitionIds").join(", ");
     if (s("eventModificationDecision") === "pass" && sources)
       return say(
-        "damagePreventionDeclined",
+        "damagePreventionDeclinedPending",
         {
           amount: known(n("damageAmount", "originalAmount")),
           damage,
@@ -2186,17 +2205,20 @@ export function chronicleEventDetail(
         n("finalAmount") === undefined
       )
         throw Error("chronicle_maintenance_prevention_binding_missing");
-      return say(
-        "damagePreventionOverloaded",
-        {
-          prevented: n("preventedAmount")!,
-          final: n("finalAmount")!,
-          damage,
-        },
-        s("eventModificationOutcome") === "next_window_opened"
-          ? detail("damagePreventionPending")
-          : undefined,
-        "danger",
+      return preventionResult(
+        say(
+          "damagePreventionOverloaded",
+          {
+            prevented: n("preventedAmount")!,
+            final: n("finalAmount")!,
+            damage,
+          },
+          s("eventModificationOutcome") === "next_window_opened"
+            ? detail("damagePreventionPending")
+            : undefined,
+          "danger",
+        ),
+        name(sourceId)!,
       );
     }
   }
@@ -2204,14 +2226,17 @@ export function chronicleEventDetail(
     s("eventModificationDecision") === "apply" &&
     n("preventedAmount") !== undefined
   )
-    return say(
-      "damagePrevention",
-      {
-        prevented: n("preventedAmount")!,
-        final: known(n("damageAmount", "finalAmount")),
-      },
-      undefined,
-      "danger",
+    return preventionResult(
+      say(
+        "damagePrevention",
+        {
+          prevented: n("preventedAmount")!,
+          final: known(n("damageAmount", "finalAmount")),
+        },
+        undefined,
+        "danger",
+      ),
+      source,
     );
 
   if (b("classicIndiscriminateResponseTeam") === true) {
@@ -2344,6 +2369,11 @@ export function chronicleEventDetail(
           }),
     );
   }
+  if (b("uniqueCleanupResolved") === true)
+    return say("uniqueCleanup", {
+      card: name(d("uniqueDefinitionId")) ?? target,
+      count: known(n("uniqueCleanupCount")),
+    });
   if (b("runnerMemoryCheckpointResolved") === true)
     return say("memoryCheckpoint", {
       cards: titles("trashedCardDefinitionIds").join(", "),
@@ -3235,48 +3265,12 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
-  if (
-    boolean(p, "crashEverettChoiceOpened") &&
-    !s("drawInstallStatus") &&
-    !s("normalMaintenanceDrawStatus")
-  ) {
-    const replacement = s("drawReplacementSourceTitle");
-    if (!replacement) throw Error("chronicle_draw_replacement_source_missing");
-    outcomes.push(
-      t("details.drawReplacementChoiceOpened", { source: replacement }),
-    );
-  }
   if (s("tagRemovalStatus") === "offered") {
     const source = name(firstDefinitionId(p, ["tagRemovalSourceDefinitionId"]));
     const amount = n("tagRemovalMaximum");
     if (!source || amount === undefined)
       throw Error("chronicle_on_play_tag_offer_missing");
     outcomes.push(t("details.onPlayTagsOffered", { source, amount }));
-  }
-  if (boolean(p, "runnerStartOrderOpened") === true) {
-    const ids = cardDefinitionIdsFromCsv(p.runnerStartOrderSourceDefinitionIds);
-    const hiddenCount = n("runnerStartOrderHiddenSourceCount");
-    if (
-      hiddenCount === undefined ||
-      !Number.isSafeInteger(hiddenCount) ||
-      hiddenCount < 0 ||
-      ids.length + hiddenCount < 2
-    )
-      throw Error("chronicle_runner_start_order_binding_missing");
-    const sources = ids.map((id) => {
-      const title = name(id);
-      if (!title) throw Error("chronicle_runner_start_order_source_missing");
-      return title;
-    });
-    sources.push(...Array<string>(hiddenCount).fill(t("card.unknown")));
-    outcomes.push(
-      t("details.corpStartOrderOpened", {
-        subject: t(
-          presentation.viewerSide === "runner" ? "actor.you" : "actor.runner",
-        ),
-        sources: sources.join(", "),
-      }),
-    );
   }
   if (boolean(p, "runStartExposeChoice") === true)
     outcomes.push(
@@ -4262,7 +4256,11 @@ export function chronicleEffectDetail(
       );
     if (subtype === "do_damage")
       return say(
-        "subroutineDamage",
+        ep.eventModificationWindowOpened === true &&
+          ep.imminentEventType === "damage" &&
+          ep.damageResolved !== true
+          ? "subroutineDamageWindow"
+          : "subroutineDamage",
         {
           number,
           damage:

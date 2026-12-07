@@ -93,6 +93,8 @@ function makeHost(
     { id: "archives", ice: [], root: [] } as unknown as CorpServer,
   ];
   const state = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 12,
     timingPoint: "runner_action",
     runner: {
@@ -292,7 +294,10 @@ describe("access action generation", () => {
 
   it("offers ordinary access beside an optional remote trash and closes the trigger after access", () => {
     const beforeAccess = makeHost({ cardType: "agenda" });
-    const afterAccess = makeHost({ accessedCardId: "asset", cardType: "agenda" });
+    const afterAccess = makeHost({
+      accessedCardId: "asset",
+      cardType: "agenda",
+    });
     beforeAccess.callbacks.successfulRunProgramActions = () => [
       buildLegalAction(
         beforeAccess.state,
@@ -302,7 +307,8 @@ describe("access action generation", () => {
         "remote-trash-resource",
         [],
         {
-          cardImplementationPrimitiveKind: "successful_run_before_access_effect",
+          cardImplementationPrimitiveKind:
+            "successful_run_before_access_effect",
           cardImplementationEffectKind: "trash_remote_fort",
         },
       ),
@@ -312,15 +318,21 @@ describe("access action generation", () => {
     };
 
     expect(
-      buildRunnerAccessActions(beforeAccess).legalActions.map((action) => action.type),
+      buildRunnerAccessActions(beforeAccess).legalActions.map(
+        (action) => action.type,
+      ),
     ).toEqual(["trigger_ability", "access_card"]);
     expect(
-      buildRunnerAccessActions(afterAccess).legalActions.map((action) => action.type),
+      buildRunnerAccessActions(afterAccess).legalActions.map(
+        (action) => action.type,
+      ),
     ).toEqual(["steal_agenda"]);
 
     beforeAccess.state.corp.servers[0]!.root = [];
     expect(
-      buildRunnerAccessActions(beforeAccess).legalActions.map((action) => action.type),
+      buildRunnerAccessActions(beforeAccess).legalActions.map(
+        (action) => action.type,
+      ),
     ).toEqual(["trigger_ability", "continue_run"]);
   });
 

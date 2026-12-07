@@ -5693,7 +5693,9 @@
           "expiresAtStateVersion": 172,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7825,7 +7827,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 172,
-      "sideSafePlanningFingerprint": "fnv1a:865726f4"
+      "sideSafePlanningFingerprint": "fnv1a:2771598f"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_last_call_at_rd_1.0.0",

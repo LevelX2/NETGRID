@@ -104,7 +104,7 @@
   },
   "engine": {
     "stateVersion": 146,
-    "stateHash": "fnv1a:3c0eaced",
+    "stateHash": "fnv1a:04bbf74a",
     "testOnlyGameState": {
       "matchId": "match_9fef30abd4b16341",
       "baseline": {
@@ -2610,7 +2610,9 @@
       },
       "turnSerial": 21,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -8033,5 +8035,6 @@
         "runner_credit_bank_first_load"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:3c0eaced"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

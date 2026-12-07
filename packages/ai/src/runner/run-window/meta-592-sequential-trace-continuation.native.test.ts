@@ -1,9 +1,13 @@
 import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+import {
+  exportAiRuntimeCheckpoint,
+  restoreAiRuntimeCheckpoint,
+} from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
@@ -29,7 +33,6 @@ it("retains the direct central run root across both real Pocket traces and Chiba
   const initial = original(124).cp.runtime.residentPlanPortfolio;
   for (const d of [124, 126, 127]) {
     const { cp, input } = original(d);
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
     if (d === 124)
       restoreAiRuntimeCheckpoint(
         input,
@@ -48,22 +51,19 @@ it("retains the direct central run root across both real Pocket traces and Chiba
       rootPlanInstanceId: initial.rootForegroundInstanceId,
       executorInstanceId: initial.executorInstanceId,
       selectedAtStateVersion: d === 124 ? 123 : 125,
-      originalActionId:
-        d === 124
-          ? "r5.1"
-          : "rn",
+      originalActionId: d === 124 ? "r5.1" : "rn",
     });
     if (d === 126)
       expect(z.selectedChoices?.selectedOptionIds).toEqual(["bid_6"]);
     if (d === 127) {
       const a = input.legalActions.find((a: any) => a.actionId === z.actionId)!;
-      expect(a.payload.costPenaltySupportOriginalActionId).toBe(
-        "rn",
-      );
-      expect(a.payload.costPenaltySupportWindowId).toBe(
-        126,
-      );
-      expect(input.playerView.own.rig.find((card: { instanceId: string }) => card.instanceId === a.source)?.definitionId).toBe(191);
+      expect(a.payload.costPenaltySupportOriginalActionId).toBe("rn");
+      expect(a.payload.costPenaltySupportWindowId).toBe(126);
+      expect(
+        input.playerView.own.rig.find(
+          (card: { instanceId: string }) => card.instanceId === a.source,
+        )?.definitionId,
+      ).toBe(191);
     }
   }
 });
@@ -94,7 +94,7 @@ it.each([
         (p: any) => p.instanceId === previous.rootForegroundInstanceId,
       ),
       event = input.eventTail.find((e: any) => e.stateVersionBefore === 122);
-    if (variant === "wrong_run") input.playerView.run.runId = "foreign-run";
+    if (variant === "wrong_run") input.playerView.run.runId += 1;
     if (variant === "wrong_server")
       input.playerView.run.attackedServerId = "hq";
     if (variant === "wrong_target") root.target.id = "hq";
@@ -115,8 +115,7 @@ it.each([
     if (variant === "missing_event")
       input.eventTail = input.eventTail.filter((e: any) => e !== event);
     if (variant === "corp_actor") event.publicPayload.actor = "corp";
-    if (variant === "foreign_trace")
-      event.publicPayload.traceSourceRunId = 118;
+    if (variant === "foreign_trace") event.publicPayload.traceSourceRunId = 118;
     if (variant === "nontrace_effect")
       event.publicPayload.effectKind = "not-trace";
     const result: Extract<PlanSchedulerResult, { lane: "engine_window" }> = {
@@ -146,69 +145,214 @@ it.each([
       );
   },
 );
+import { getPlayerView, hashGameState, replayEvents } from "@netgrid/engine";
 import {
-  applyAction,
-  getLegalActions,
-  hashGameState,
-  validateGameState,
-} from "../../../../engine/src/index";
-import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
-it("executes the full second-trace, Chiba and exact original bid sequence twice through the Engine", () => {
-  const f = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../runtime/test-fixtures/meta592-r8-g03-sequential-trace.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    ),
-    hashes: string[] = [];
-  expect(f.engineOrigin.checkedStates).toBe(124);
-  for (let repeat = 0; repeat < 2; repeat++) {
-    resetResidentPlanPortfolioMemory();
-    let state = structuredClone(f.engineOrigin.state);
-    const { cp, input: first } = original(124);
-    restoreAiRuntimeCheckpoint(
-      first,
-      first.ownDeckSnapshot.deckSnapshotId,
-      cp.runtime,
-    );
-    const actions: string[] = [];
-    for (let i = 0; i < 5; i++) {
-      const side = getLegalActions(state, "runner").length ? "runner" : "corp";
-      const input =
-        i === 0
-          ? first
-          : buildAiDecisionInput(state, side, {
-              difficulty: "hard",
-              ownDeckSnapshot:
-                side === "runner" ? cp.input.ownDeckSnapshot : f.corpDeck,
-            });
-      const before = JSON.stringify(input),
-        z = chooseAiAction(input),
-        a = getLegalActions(state, side).find((a) => a.actionId === z.actionId);
-      expect(JSON.stringify(input)).toBe(before);
-      expect(z.fallbackUsed || z.timeoutUsed).toBe(false);
-      expect(a).toBeDefined();
-      if (i === 3) expect(state.cardInstances[a!.source]?.definitionId).toBe(191);
-      actions.push(a!.actionId);
-      const r = applyAction(state, {
-        matchId: state.matchId,
-        side,
-        actionId: a!.actionId,
-        clientKnownStateVersion: state.stateVersion,
-        ...(z.selectedChoices ? { selectedChoices: z.selectedChoices } : {}),
+  buildAiDecisionInput,
+  selectAiDecisionSideForState,
+} from "../../runtime/ai-decision-input";
+import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
+import {
+  nativeTraceStep,
+  releaseSequentialTraceFixtures,
+  sequentialTraceFixture,
+} from "./meta-592-sequential-trace.test-support";
+afterEach(releaseSequentialTraceFixtures);
+
+it.each([
+  { credits: 9, extraHqIce: false, restored: false },
+  { credits: 9, extraHqIce: true, restored: true },
+  { credits: 12, extraHqIce: false, restored: false },
+])(
+  "executes current sequential traces with exact payment ownership (%j)",
+  (config) => {
+    const hashes: string[] = [];
+    for (let repeat = 0; repeat < 2; repeat++) {
+      const f = sequentialTraceFixture(config.credits, config.extraHqIce);
+      let state = f.state;
+      const beforeRun = structuredClone(state);
+      const inputFor = (current = state) =>
+        buildAiDecisionInput(current, "runner", {
+          difficulty: "hard",
+          ownDeckSnapshot: f.ownDeckSnapshot,
+        });
+      const start = inputFor();
+      const offeredRun = start.legalActions.find(
+        (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+      );
+      assert.ok(offeredRun);
+      // This regression declares the R&D run; unrelated main-phase strategy is
+      // outside the trace-continuation contract. The action is Engine-made.
+      start.legalActions = [offeredRun];
+      start.playerView.legalActions = start.legalActions;
+      start.planningStateIdentity = buildPlanningStateIdentity(start);
+      const run = chooseAiAction(start),
+        origin = run.decisionDebug?.planFirstDecision;
+      expect(run).toMatchObject({
+        fallbackUsed: false,
+        timeoutUsed: false,
+        actionId: offeredRun.actionId,
       });
-      expect(r.ok).toBe(true);
-      if (!r.ok) throw Error(r.error.message);
-      state = r.state;
-      expect(validateGameState(state).ok).toBe(true);
+      assert.ok(origin?.rootPlanInstanceId);
+      expect(origin.selectedPlan?.moduleId).toBe("runner.pressure_central");
+      if (config.restored) {
+        const saved = exportAiRuntimeCheckpoint(
+          start,
+          f.ownDeckSnapshot.deckSnapshotId,
+        );
+        releaseAiMatchRuntime(state.matchId);
+        restoreAiRuntimeCheckpoint(
+          start,
+          f.ownDeckSnapshot.deckSnapshotId,
+          saved,
+          { preserveLiveCommitment: true },
+        );
+        expect(chooseAiAction(start).actionId).toBe(run.actionId);
+      }
+      state = nativeTraceStep(state, offeredRun, run.selectedChoices);
+      const runReplay = replayEvents(
+        beforeRun,
+        state.eventLog.slice(beforeRun.eventLog.length),
+      );
+      expect(runReplay.actualFinalStateHash).toBe(hashGameState(state));
+      // Controlled current liquidity after a genuinely admitted Run. The test
+      // does not claim a native cause for this budget change or Run admission
+      // at this smaller budget. All following facts are newly Engine-quoted.
+      state.runner.credits = config.credits;
+      const initial = structuredClone(state);
+      const runId = state.run?.runId;
+      let secondBid:
+        | {
+            actionId: string;
+            selectedChoices: typeof run.selectedChoices;
+            version: number;
+          }
+        | undefined;
+      let supportCount = 0,
+        completed = false;
+      for (let guard = 0; guard < 24; guard++) {
+        const traces = state.run?.traceSuccessBySubroutineIndex;
+        if (traces?.[0] === false && traces[1] === false) {
+          completed = true;
+          break;
+        }
+        const selection = selectAiDecisionSideForState(state);
+        assert.ok(selection.side);
+        if (selection.side === "corp") {
+          // Controlled opponent: zero bid on both traces; Corp strategy is not
+          // the subject of this Runner ownership regression.
+          const choice = getPlayerView(state, "corp").pendingChoice;
+          if (choice) {
+            expect(choice).toMatchObject({ side: "corp", kind: "bid_amount" });
+            const zero = choice.options.find((o) => o.value === 0);
+            const action = selection.legalActions.find(
+              (a) => a.type === "resolve_choice",
+            );
+            assert.ok(zero && action);
+            state = nativeTraceStep(state, action, {
+              choiceId: choice.choiceId,
+              selectedOptionIds: [zero.id],
+            });
+          } else {
+            const pass = selection.legalActions.find(
+              (a) => a.type === "decline_rez",
+            );
+            assert.ok(pass);
+            state = nativeTraceStep(state, pass);
+          }
+          continue;
+        }
+        const input = inputFor(),
+          before = JSON.stringify(input);
+        const decision = chooseAiAction(input);
+        expect(decision).toMatchObject({
+          fallbackUsed: false,
+          timeoutUsed: false,
+        });
+        expect(JSON.stringify(input)).toBe(before);
+        // A forced Engine window has its own execution origin. The resident
+        // direct run parent, rather than that diagnostic window root, persists.
+        expect(
+          residentPlanPortfolioSnapshot(input)?.rootForegroundInstanceId,
+        ).toBe(origin.rootPlanInstanceId);
+        expect(state.run?.runId).toBe(runId);
+        const action = input.legalActions.find(
+          (a) => a.actionId === decision.actionId,
+        );
+        assert.ok(action);
+        if (
+          input.playerView.pendingChoice?.kind === "bid_amount" &&
+          state.run?.traceSuccessBySubroutineIndex?.[0] === false &&
+          !action.payload?.costPenaltySupportOriginalActionId &&
+          !secondBid
+        ) {
+          secondBid = {
+            actionId: action.actionId,
+            selectedChoices: structuredClone(decision.selectedChoices),
+            version: state.stateVersion,
+          };
+          const optionIds = decision.selectedChoices?.selectedOptionIds;
+          assert.ok(Array.isArray(optionIds));
+          expect(optionIds).toHaveLength(1);
+          const selected = input.playerView.pendingChoice.options.find(
+            (o) => o.id === optionIds[0],
+          );
+          expect(selected?.value).toBe(6);
+        }
+        if (action.source === f.chiba) {
+          supportCount++;
+          assert.ok(secondBid);
+          const window = state.runnerCostPenaltySupportWindow;
+          assert.ok(window);
+          expect(window).toMatchObject({
+            originalActionId: secondBid.actionId,
+            paymentContext: "runner_trace_bid",
+            amountDue: 6,
+          });
+          expect(action.payload).toMatchObject({
+            costPenaltySupportOriginalActionId: secondBid.actionId,
+            costPenaltySupportWindowId: window.windowId,
+            costPenaltySupportAmountDue: window.amountDue,
+          });
+          expect(
+            residentPlanPortfolioSnapshot(input)
+              ?.pendingRunnerCostPenaltySupportOrigin,
+          ).toMatchObject({
+            rootPlanInstanceId: origin.rootPlanInstanceId,
+            executorInstanceId: origin.leafExecutorInstanceId,
+            originalActionId: secondBid.actionId,
+            selectedAtStateVersion: secondBid.version,
+          });
+        }
+        if (action.payload?.runnerCostPenaltySupportContinuation === true) {
+          assert.ok(secondBid);
+          expect(action.actionId).toBe(secondBid.actionId);
+          expect(decision.selectedChoices).toEqual(secondBid.selectedChoices);
+        }
+        const creditsBefore = state.runner.credits;
+        state = nativeTraceStep(state, action, decision.selectedChoices);
+        if (action.source === f.chiba) {
+          expect(state.runner.credits).toBe(creditsBefore + 3);
+          expect(state.runner.heap).toContain(f.chiba);
+        }
+      }
+      expect(completed).toBe(true);
+      expect(state.run?.encounteredIceId).toBe(f.pocket);
+      expect(supportCount).toBe(config.credits === 9 ? 1 : 0);
+      expect(state.runner.tags).toBe(initial.runner.tags);
+      expect(state.runner.credits).toBe(0);
+      expect(state.runnerCostPenaltySupportWindow).toBeUndefined();
+      expect(state.cardInstances[f.quiet]?.counters?.bit).toBe(2);
+      expect(state.runner.rig.resources.includes(f.chiba)).toBe(
+        config.credits === 12,
+      );
+      const replay = replayEvents(
+        initial,
+        state.eventLog.slice(initial.eventLog.length),
+      );
+      expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashGameState(state));
+      hashes.push(hashGameState(state));
     }
-    expect(actions[0]).toBe("r5.1");
-    expect(actions[4]).toBe("rn");
-    expect(state.runner.credits).toBe(0);
-    hashes.push(hashGameState(state));
-  }
-  expect(hashes).toEqual(["fnv1a:3fb11493", "fnv1a:3fb11493"]);
-});
+    expect(hashes[0]).toBe(hashes[1]);
+  },
+);

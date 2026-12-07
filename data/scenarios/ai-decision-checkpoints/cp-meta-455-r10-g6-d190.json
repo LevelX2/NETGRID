@@ -6501,7 +6501,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 189
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8783,7 +8785,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 189,
-      "sideSafePlanningFingerprint": "fnv1a:7f80ce25"
+      "sideSafePlanningFingerprint": "fnv1a:5a50f02e"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_chrome_rush_bureau_1.1.0",

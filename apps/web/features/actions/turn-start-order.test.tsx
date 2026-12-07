@@ -50,8 +50,9 @@ const languages = [
     locale: "de",
     messages: de,
     title: "Effekte am Zugbeginn",
-    first: "Immer zuerst",
-    last: "Immer zuletzt",
+    first: "Vorher",
+    any: "Egal",
+    last: "Nachher",
     ask: "Jedes Mal fragen",
     resolve: "Effekt auslösen",
     source: "Lena zahlt pünktlich",
@@ -60,8 +61,9 @@ const languages = [
     locale: "en",
     messages: en,
     title: "Start-of-turn effects",
-    first: "Always first",
-    last: "Always last",
+    first: "Before",
+    any: "Any order",
+    last: "After",
     ask: "Ask each time",
     resolve: "Resolve effect",
     source: "Lena Pays on Time",
@@ -70,8 +72,9 @@ const languages = [
     locale: "fr",
     messages: fr,
     title: "Effets de début de tour",
-    first: "Toujours en premier",
-    last: "Toujours en dernier",
+    first: "Avant",
+    any: "Peu importe",
+    last: "Après",
     ask: "Demander à chaque fois",
     resolve: "Résoudre l’effet",
     source: "Lena Pays on Time",
@@ -216,8 +219,10 @@ describe("remembered turn-start order", () => {
     );
     expect(parseTurnStartOrderPreferences(null)).toEqual({});
     expect(
-      parseTurnStartOrderPreferences('{"copy-a":"first","copy-b":"last"}'),
-    ).toEqual({ "copy-a": "first", "copy-b": "last" });
+      parseTurnStartOrderPreferences(
+        '{"copy-a":"first","copy-b":"last","copy-c":"any"}',
+      ),
+    ).toEqual({ "copy-a": "first", "copy-b": "last", "copy-c": "any" });
     for (const value of [
       "null",
       "[]",
@@ -225,6 +230,7 @@ describe("remembered turn-start order", () => {
       '{"a":"ask"}',
       '{"":"first"}',
       '{"a":true}',
+      '{"a":["first"]}',
       "invalid",
     ])
       expect(() => parseTurnStartOrderPreferences(value)).toThrow();
@@ -251,8 +257,8 @@ describe("remembered turn-start order", () => {
       );
       const last = automaticTurnStartOrderSelection(view, "runner", {
         [source]: "last",
-      })!;
-      expect(last.optionId).not.toBe(first.optionId);
+      });
+      expect(last).toBeUndefined();
       expect(
         automaticTurnStartOrderSelection(view, "corp", { [source]: "first" }),
       ).toBeUndefined();
@@ -305,7 +311,7 @@ describe("remembered turn-start order", () => {
     },
   );
 
-  it("asks on tied priorities and ignores unrelated copies and unavailable options", () => {
+  it("resolves tied automatic priorities in a stable source order and ignores unrelated or unavailable sources", () => {
     const view = nativeView([CARD, CARD, CLIENTS]);
     const [a, b, c] = view.pendingChoice!.options;
     const sourceA = turnStartOrderSourceId(a!);
@@ -315,8 +321,12 @@ describe("remembered turn-start order", () => {
       automaticTurnStartOrderSelection(view, "runner", {
         [sourceA]: "first",
         [sourceB]: "first",
-      }),
-    ).toBeUndefined();
+      })?.optionId,
+    ).toBe(
+      [a!, b!].sort((left, right) =>
+        turnStartOrderSourceId(left) < turnStartOrderSourceId(right) ? -1 : 1,
+      )[0]!.id,
+    );
     expect(
       automaticTurnStartOrderSelection(view, "runner", { [sourceC]: "last" }),
     ).toBeUndefined();
@@ -336,6 +346,56 @@ describe("remembered turn-start order", () => {
     expect(() => turnStartOrderSourceId({ ...b!, value: 1 })).toThrow(
       "turn_start_order_source_binding_invalid",
     );
+  });
+
+  it("uses Before, Any order, Ask, After and keeps even a single offered Ask manual", () => {
+    const view = nativeView([CARD, CARD, CLIENTS]);
+    const [a, b, c] = view.pendingChoice!.options;
+    const sourceA = turnStartOrderSourceId(a!);
+    const sourceB = turnStartOrderSourceId(b!);
+    const sourceC = turnStartOrderSourceId(c!);
+    expect(
+      automaticTurnStartOrderSelection(view, "runner", {
+        [sourceA]: "last",
+        [sourceB]: "any",
+        [sourceC]: "first",
+      })?.optionId,
+    ).toBe(c!.id);
+    expect(
+      automaticTurnStartOrderSelection(view, "runner", {
+        [sourceA]: "last",
+        [sourceB]: "any",
+      })?.optionId,
+    ).toBe(b!.id);
+    expect(
+      automaticTurnStartOrderSelection(view, "runner", {
+        [sourceA]: "last",
+        [sourceB]: "last",
+      }),
+    ).toBeUndefined();
+    for (const preference of ["first", "any", "last"] as const) {
+      const preferences = {
+        [sourceA]: preference,
+        [sourceB]: preference,
+        [sourceC]: preference,
+      };
+      const next = automaticTurnStartOrderSelection(
+        view,
+        "runner",
+        preferences,
+      )!;
+      const reversed = {
+        ...view,
+        pendingChoice: {
+          ...view.pendingChoice!,
+          options: [...view.pendingChoice!.options].reverse(),
+        },
+      };
+      expect(
+        automaticTurnStartOrderSelection(reversed, "runner", preferences)
+          ?.optionId,
+      ).toBe(next.optionId);
+    }
   });
 
   it("stops at a subsequent target or decline choice instead of deciding it", () => {
@@ -389,6 +449,7 @@ describe("remembered turn-start order", () => {
         for (const text of [
           language.title,
           language.first,
+          language.any,
           language.last,
           language.ask,
           language.resolve,
@@ -408,7 +469,12 @@ describe("remembered turn-start order", () => {
         expect(menu).toContain('data-testid="card-action-marker"');
         expect(menu).toContain('role="menuitemradio"');
         expect(menu).toContain('aria-checked="true"');
-        for (const text of [language.first, language.last, language.ask])
+        for (const text of [
+          language.first,
+          language.any,
+          language.last,
+          language.ask,
+        ])
           expect(menu).toContain(text);
       }
     },

@@ -116,7 +116,7 @@
   },
   "engine": {
     "stateVersion": 71,
-    "stateHash": "fnv1a:1bf7423a",
+    "stateHash": "fnv1a:bfcd7aa1",
     "testOnlyGameState": {
       "matchId": "match_723d40ac5a001d37",
       "baseline": {
@@ -2447,7 +2447,9 @@
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
         "pdcaUsedSourceIdsThisTurn": []
       },
-      "turnSerial": 10
+      "turnSerial": 10,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -6319,5 +6321,6 @@
         "corp_same_turn_score_conversion:install_score_target"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:1bf7423a"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

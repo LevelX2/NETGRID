@@ -32,8 +32,8 @@ const runtimeDefinitionIds = Object.values(CARD_DEFINITIONS_BY_ID).map(
 
 // These definitions use identity/agenda rules or generic printed-card mechanics.
 const definitionOnlyCardSpecIds = [
-  3, 11, 14, 17, 19, 69, 73, 99, 432, 587, 588, 589, 590, 599, 601,
-  602, 603, 605, 606, 613, 614, 617, 619, 620,
+  3, 11, 14, 17, 19, 69, 73, 99, 432, 587, 588, 589, 590, 599, 601, 602, 603,
+  605, 606, 613, 614, 617, 619, 620,
   // Bastion, Charon, Sibyl, Mongoose: printed ICE subroutines.
   635, 636, 642, 645,
   // The Tollkeeper and Barn Owl also use generic printed subroutines.
@@ -107,21 +107,9 @@ describe("CardImplementation coverage and registry invariants", () => {
       [373, { kind: "trash_source" }, 120],
       [379, { kind: "trash_source" }, 122],
       [382, { kind: "trash_source" }, 121],
-      [
-        399,
-        { kind: "trash_source" },
-        130,
-      ],
-      [
-        198,
-        { kind: "credit_and_trash_source", amount: 1 },
-        118,
-      ],
-      [
-        55,
-        { kind: "credit_and_forgo_next_action", amount: 1 },
-        130,
-      ],
+      [399, { kind: "trash_source" }, 130],
+      [198, { kind: "credit_and_trash_source", amount: 1 }, 118],
+      [55, { kind: "credit_and_forgo_next_action", amount: 1 }, 130],
     ] as const;
 
     for (const [definitionId, cost, priority] of cases) {
@@ -141,24 +129,8 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   const p344SimpleIcebreakers = [
-    251,
-    226,
-    228,
-    264,
-    282,
-    285,
-    233,
-    286,
-    218,
-    227,
-    252,
-    266,
-    272,
-    284,
-    239,
-    230,
-    267,
-    268,
+    251, 226, 228, 264, 282, 285, 233, 286, 218, 227, 252, 266, 272, 284, 239,
+    230, 267, 268,
   ] as const;
 
   it("migrates P3.44 simple icebreakers into CardImplementation coverage", () => {
@@ -183,19 +155,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   const p345SpecialIcebreakers = [
-    243,
-    248,
-    259,
-    265,
-    231,
-    242,
-    249,
-    278,
-    214,
-    219,
-    217,
-    232,
-    235,
+    243, 248, 259, 265, 231, 242, 249, 278, 214, 219, 217, 232, 235,
   ] as const;
 
   it("migrates P3.45 special icebreakers into CardImplementation coverage", () => {
@@ -212,9 +172,7 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(235),
-    ).toMatchObject({
+    expect(cardImplementationForDefinitionId(235)).toMatchObject({
       damagePreventionSources: expect.any(Array),
     });
   });
@@ -243,9 +201,7 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(565)?.accessEffects,
-    ).toEqual([
+    expect(cardImplementationForDefinitionId(565)?.accessEffects).toEqual([
       expect.objectContaining({
         capabilityKey: "access_effects_on_access_trash_installed_runner_cards",
         addressability: ["plan", "action", "quote", "debug"],
@@ -262,18 +218,14 @@ describe("CardImplementation coverage and registry invariants", () => {
         ],
       }),
     ]);
-    expect(
-      cardImplementationCoverageForDefinitionId(565),
-    ).toMatchObject({
+    expect(cardImplementationCoverageForDefinitionId(565)).toMatchObject({
       cardDefinitionId: 565,
       status: "implemented",
     });
   });
 
   it("migrates P3.47 runner recycle preps into CardImplementation coverage", () => {
-    expect(
-      cardImplementationForDefinitionId(312)?.abilities,
-    ).toContainEqual(
+    expect(cardImplementationForDefinitionId(312)?.abilities).toContainEqual(
       expect.objectContaining({
         kind: "on_play",
         effects: [
@@ -288,9 +240,7 @@ describe("CardImplementation coverage and registry invariants", () => {
         ],
       }),
     );
-    expect(
-      cardImplementationForDefinitionId(315)?.abilities,
-    ).toContainEqual(
+    expect(cardImplementationForDefinitionId(315)?.abilities).toContainEqual(
       expect.objectContaining({
         kind: "on_play",
         effects: [
@@ -304,9 +254,7 @@ describe("CardImplementation coverage and registry invariants", () => {
         ],
       }),
     );
-    expect(
-      cardImplementationForDefinitionId(313)?.abilities,
-    ).toContainEqual(
+    expect(cardImplementationForDefinitionId(313)?.abilities).toContainEqual(
       expect.objectContaining({
         kind: "on_play",
         effects: [
@@ -319,11 +267,7 @@ describe("CardImplementation coverage and registry invariants", () => {
         ],
       }),
     );
-    for (const definitionId of [
-      312,
-      313,
-      315,
-    ] as const) {
+    for (const definitionId of [312, 313, 315] as const) {
       expect(
         cardImplementationCoverageForDefinitionId(definitionId),
       ).toMatchObject({
@@ -331,24 +275,13 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationCoverageForDefinitionId(
-        343,
-      )?.status,
-    ).toBe("implemented");
+    expect(cardImplementationCoverageForDefinitionId(343)?.status).toBe(
+      "implemented",
+    );
   });
 
   it("migrates P3.48 run control cards into CardImplementation coverage", () => {
-    const implemented = [
-      288,
-      306,
-      324,
-      335,
-      292,
-      321,
-      256,
-      298,
-    ] as const;
+    const implemented = [288, 306, 324, 335, 292, 321, 256, 298] as const;
 
     for (const definitionId of implemented) {
       expect(
@@ -363,43 +296,25 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
     expect(
-      cardImplementationForDefinitionId(335)
-        ?.successfulRunFollowups,
+      cardImplementationForDefinitionId(335)?.successfulRunFollowups,
     ).toContainEqual(
       expect.objectContaining({
         kind: "optional_make_run_after_successful_run",
       }),
     );
     expect(
-      cardImplementationForDefinitionId(256)
-        ?.successfulRunFollowups,
+      cardImplementationForDefinitionId(256)?.successfulRunFollowups,
     ).toContainEqual(
       expect.objectContaining({
         kind: "reverse_ice_on_successful_run_fort",
       }),
     );
-    expect(
-      cardImplementationForDefinitionId(300),
-    ).toBeDefined();
+    expect(cardImplementationForDefinitionId(300)).toBeDefined();
   });
 
   it("migrates P3.51 Corp utility operations and nodes into CardImplementation coverage", () => {
     const p351Cards = [
-      509,
-      501,
-      508,
-      510,
-      518,
-      515,
-      498,
-      511,
-      534,
-      548,
-      528,
-      545,
-      531,
-      544,
-      542,
+      509, 501, 508, 510, 518, 515, 498, 511, 534, 548, 528, 545, 531, 544, 542,
     ] as const;
 
     for (const definitionId of p351Cards) {
@@ -414,13 +329,10 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(531)
-        ?.corpUtility,
-    ).toMatchObject({ kind: "counter_prevention_replacement" });
-    expect(
-      cardImplementationForDefinitionId(542)?.corpUtility,
-    ).toMatchObject({
+    expect(cardImplementationForDefinitionId(531)?.corpUtility).toMatchObject({
+      kind: "counter_prevention_replacement",
+    });
+    expect(cardImplementationForDefinitionId(542)?.corpUtility).toMatchObject({
       kind: "recurring_trace_credit_pool",
       amount: 1,
       counterType: "bit",
@@ -430,12 +342,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates P3.52 fort ICE-control windows into CardImplementation coverage", () => {
-    const p352Cards = [
-      575,
-      576,
-      581,
-      238,
-    ] as const;
+    const p352Cards = [575, 576, 581, 238] as const;
 
     for (const definitionId of p352Cards) {
       expect(
@@ -450,8 +357,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
     expect(
-      cardImplementationForDefinitionId(575)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(575)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "discounted_rez_ice_on_this_fort",
@@ -459,24 +365,21 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     );
     expect(
-      cardImplementationForDefinitionId(576)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(576)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "swap_unrezzed_fort_ice_with_hq_ice",
       }),
     );
     expect(
-      cardImplementationForDefinitionId(581)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(581)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "swap_unrezzed_fort_ice_with_hq_ice",
       }),
     );
     expect(
-      cardImplementationForDefinitionId(238)
-        ?.successfulRunFollowups,
+      cardImplementationForDefinitionId(238)?.successfulRunFollowups,
     ).toContainEqual(
       expect.objectContaining({
         kind: "force_rez_ice_outermost_inward_after_successful_run",
@@ -485,13 +388,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates P3.53 run/encounter interventions into CardImplementation coverage", () => {
-    const p353Cards = [
-      277,
-      279,
-      454,
-      459,
-      483,
-    ] as const;
+    const p353Cards = [277, 279, 454, 459, 483] as const;
 
     for (const definitionId of p353Cards) {
       expect(
@@ -506,36 +403,29 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
     expect(
-      cardImplementationForDefinitionId(277)
-        ?.runEncounterInterventions,
+      cardImplementationForDefinitionId(277)?.runEncounterInterventions,
     ).toContainEqual(
       expect.objectContaining({
         kind: "approach_ice_expose_then_jack_out_before_rez",
       }),
     );
     expect(
-      cardImplementationForDefinitionId(279)
-        ?.runEncounterInterventions,
+      cardImplementationForDefinitionId(279)?.runEncounterInterventions,
     ).toContainEqual(
       expect.objectContaining({
         kind: "jack_out_after_corp_rezzes_upgrade_or_node_before_effect",
       }),
     );
-    expect(
-      CARD_DEFINITIONS_BY_ID[454]?.subroutines,
-    ).toContainEqual(
+    expect(CARD_DEFINITIONS_BY_ID[454]?.subroutines).toContainEqual(
       expect.objectContaining({
         type: "set_next_encounter_unless_fully_break_damage",
         amount: 3,
       }),
     );
     expect(
-      cardImplementationForDefinitionId(454)
-        ?.printedSubroutines,
+      cardImplementationForDefinitionId(454)?.printedSubroutines,
     ).toBeUndefined();
-    expect(
-      CARD_DEFINITIONS_BY_ID[459]?.subroutines,
-    ).toContainEqual(
+    expect(CARD_DEFINITIONS_BY_ID[459]?.subroutines).toContainEqual(
       expect.objectContaining({
         type: "set_runner_run_lock_actions",
         amount: 6,
@@ -547,23 +437,15 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     ]);
     expect(
-      cardImplementationForDefinitionId(459)
-        ?.printedSubroutines,
+      cardImplementationForDefinitionId(459)?.printedSubroutines,
     ).toBeUndefined();
     expect(
-      cardImplementationForDefinitionId(483)
-        ?.printedSubroutines,
+      cardImplementationForDefinitionId(483)?.printedSubroutines,
     ).toBeUndefined();
   });
 
   it("migrates P3.54 delayed fort run windows into CardImplementation coverage", () => {
-    const p354Cards = [
-      561,
-      570,
-      571,
-      584,
-      585,
-    ] as const;
+    const p354Cards = [561, 570, 571, 584, 585] as const;
 
     for (const definitionId of p354Cards) {
       expect(
@@ -585,25 +467,21 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     );
     expect(
-      cardImplementationForDefinitionId(571)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(571)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "install_hq_ice_innermost_after_successful_run",
       }),
     );
     expect(
-      cardImplementationForDefinitionId(
-        585,
-      )?.fortRunWindows,
+      cardImplementationForDefinitionId(585)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "block_stealth_bits_during_runs_on_this_fort",
       }),
     );
     expect(
-      cardImplementationForDefinitionId(584)
-        ?.accessEffects?.[0]?.effects,
+      cardImplementationForDefinitionId(584)?.accessEffects?.[0]?.effects,
     ).toContainEqual(
       expect.objectContaining({
         kind: "trace",
@@ -613,13 +491,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates P3.55 fort region longtail cards into CardImplementation coverage", () => {
-    const p355Cards = [
-      577,
-      579,
-      580,
-      583,
-      573,
-    ] as const;
+    const p355Cards = [577, 579, 580, 583, 573] as const;
 
     for (const definitionId of p355Cards) {
       expect(
@@ -634,8 +506,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
     expect(
-      cardImplementationForDefinitionId(577)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(577)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "corp_trace_bits_during_runs_on_this_fort",
@@ -643,16 +514,14 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     );
     expect(
-      cardImplementationForDefinitionId(579)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(579)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "roll_die_on_pass_rezzed_ice_on_same_fort",
       }),
     );
     expect(
-      cardImplementationForDefinitionId(580)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(580)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "server_run_start_restriction",
@@ -662,8 +531,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     );
     expect(
-      cardImplementationForDefinitionId(583)
-        ?.fortRunWindows,
+      cardImplementationForDefinitionId(583)?.fortRunWindows,
     ).toContainEqual(
       expect.objectContaining({
         kind: "gain_credits_after_unsuccessful_run_on_same_fort",
@@ -671,8 +539,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     );
     expect(
-      cardImplementationForDefinitionId(573)
-        ?.fortCapacityModifiers,
+      cardImplementationForDefinitionId(573)?.fortCapacityModifiers,
     ).toContainEqual(
       expect.objectContaining({
         kind: "additional_agenda_or_node_slot_inside_fort",
@@ -682,15 +549,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates P3.56 remaining Corp ICE longtail subroutines into CardImplementation coverage", () => {
-    const p356Cards = [
-      434,
-      440,
-      460,
-      472,
-      484,
-      487,
-      488,
-    ] as const;
+    const p356Cards = [434, 440, 460, 472, 484, 487, 488] as const;
 
     for (const definitionId of p356Cards) {
       expect(
@@ -704,30 +563,18 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(472)
-        ?.iceEncounter,
-    ).toMatchObject({
+    expect(cardImplementationForDefinitionId(472)?.iceEncounter).toMatchObject({
       kind: "add_encounter_temporary_credits",
       amount: 4,
     });
+    expect(CARD_DEFINITIONS_BY_ID[488]?.subroutines).toHaveLength(2);
     expect(
-      CARD_DEFINITIONS_BY_ID[488]?.subroutines,
-    ).toHaveLength(2);
-    expect(
-      cardImplementationForDefinitionId(488)
-        ?.printedSubroutines,
+      cardImplementationForDefinitionId(488)?.printedSubroutines,
     ).toBeUndefined();
   });
 
   it("migrates Proteus Phase 1a reuse-only cards into CardImplementation coverage", () => {
-    const phase1aCards = [
-      99,
-      123,
-      130,
-      135,
-      208,
-    ] as const;
+    const phase1aCards = [99, 123, 130, 135, 208] as const;
 
     for (const definitionId of phase1aCards) {
       if (definitionId === 99) {
@@ -751,13 +598,9 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
+    expect(CARD_DEFINITIONS_BY_ID[99]?.subroutines).toHaveLength(4);
     expect(
-      CARD_DEFINITIONS_BY_ID[99]?.subroutines,
-    ).toHaveLength(4);
-    expect(
-      cardImplementationForDefinitionId(
-        208,
-      )?.abilities?.[0],
+      cardImplementationForDefinitionId(208)?.abilities?.[0],
     ).toMatchObject({
       kind: "activated",
       timing: "runner_main",
@@ -766,10 +609,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus Phase 1b dynamic public ETR ICE into CardImplementation coverage", () => {
-    const phase1bCards = [
-      89,
-      92,
-    ] as const;
+    const phase1bCards = [89, 92] as const;
 
     for (const definitionId of phase1bCards) {
       expect(
@@ -783,34 +623,29 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(89)
-        ?.modifiers?.[0],
-    ).toMatchObject({
-      kind: "additional_subroutine",
-      sourceZone: "corp_installed",
-      appliesTo: { sourceCardOnly: true },
-      repeat: {
-        kind: "for_each_rezzed_installed_ice",
-        subtypeAnyOf: ["code_gate", "wall"],
-        excludeSource: true,
+    expect(cardImplementationForDefinitionId(89)?.modifiers?.[0]).toMatchObject(
+      {
+        kind: "additional_subroutine",
+        sourceZone: "corp_installed",
+        appliesTo: { sourceCardOnly: true },
+        repeat: {
+          kind: "for_each_rezzed_installed_ice",
+          subtypeAnyOf: ["code_gate", "wall"],
+          excludeSource: true,
+        },
       },
-    });
-    expect(
-      cardImplementationForDefinitionId(92)
-        ?.abilities?.[0],
-    ).toMatchObject({
-      kind: "activated",
-      timing: "corp_encounter",
-      costs: [{ kind: "credit", amount: 2 }],
-    });
+    );
+    expect(cardImplementationForDefinitionId(92)?.abilities?.[0]).toMatchObject(
+      {
+        kind: "activated",
+        timing: "corp_encounter",
+        costs: [{ kind: "credit", amount: 2 }],
+      },
+    );
   });
 
   it("migrates Proteus Phase 1d public fort pass windows into CardImplementation coverage", () => {
-    const phase1dCards = [
-      120,
-      128,
-    ] as const;
+    const phase1dCards = [120, 128] as const;
 
     for (const definitionId of phase1dCards) {
       expect(
@@ -825,16 +660,14 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
     expect(
-      cardImplementationForDefinitionId(120)
-        ?.fortRunWindows?.[0],
+      cardImplementationForDefinitionId(120)?.fortRunWindows?.[0],
     ).toMatchObject({
       kind: "add_advancement_counters_after_passing_last_ice_on_this_fort",
       timing: "pass_last_ice_on_this_fort",
       target: "installed_card_in_this_fort",
     });
     expect(
-      cardImplementationForDefinitionId(128)
-        ?.fortRunWindows?.[0],
+      cardImplementationForDefinitionId(128)?.fortRunWindows?.[0],
     ).toMatchObject({
       kind: "runner_pay_or_end_run_after_passing_ice_on_this_fort",
       timing: "pass_ice_on_this_fort",
@@ -865,12 +698,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus Phase 8d runner virus run counters into CardImplementation coverage", () => {
-    const implemented = [
-      148,
-      155,
-      156,
-      157,
-    ] as const;
+    const implemented = [148, 155, 156, 157] as const;
 
     for (const definitionId of implemented) {
       expect(
@@ -888,10 +716,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus Phase 8e virus access-trash programs into CardImplementation coverage", () => {
-    const implemented = [
-      142,
-      147,
-    ] as const;
+    const implemented = [142, 147] as const;
 
     for (const definitionId of implemented) {
       expect(
@@ -909,10 +734,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus Phase 8f random Bad-Publicity virus longtails into CardImplementation coverage", () => {
-    const implemented = [
-      136,
-      152,
-    ] as const;
+    const implemented = [136, 152] as const;
 
     for (const definitionId of implemented) {
       expect(
@@ -1107,12 +929,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus Phase 3c relative ICE into CardImplementation coverage", () => {
-    const cases = [
-      70,
-      79,
-      84,
-      88,
-    ] as const;
+    const cases = [70, 79, 84, 88] as const;
 
     for (const definitionId of cases) {
       expect(
@@ -1134,10 +951,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus Phase 3e ICE repositioning into CardImplementation coverage", () => {
-    const cases = [
-      91,
-      102,
-    ] as const;
+    const cases = [91, 102] as const;
 
     for (const definitionId of cases) {
       expect(
@@ -1222,7 +1036,10 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
 
       const abilities = implementation?.icebreakerAbilities ?? [];
-      expect(abilities.length, String(testCase.definitionId)).toBeGreaterThanOrEqual(2);
+      expect(
+        abilities.length,
+        String(testCase.definitionId),
+      ).toBeGreaterThanOrEqual(2);
 
       const breakAbility = abilities.find(
         (ability) => ability.kind === "break_subroutine",
@@ -1238,7 +1055,9 @@ describe("CardImplementation coverage and registry invariants", () => {
           count: testCase.count,
         });
       } else {
-        expect(breakAbility, String(testCase.definitionId)).not.toHaveProperty("count");
+        expect(breakAbility, String(testCase.definitionId)).not.toHaveProperty(
+          "count",
+        );
       }
       if ("stealthLoss" in testCase) {
         expect(breakAbility, String(testCase.definitionId)).toMatchObject({
@@ -1333,6 +1152,7 @@ describe("CardImplementation coverage and registry invariants", () => {
     expect(cardImplementationForDefinitionId(definitionId)).toMatchObject({
       modifiers: [
         {
+          corpTrashSourceCannotBePrevented: true,
           kind: "new_data_fort_creation_lock",
           activeWhile: "installed",
           sourceZone: "runner_installed",
@@ -1350,16 +1170,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates P3.57 runner sabotage prep cards into CardImplementation coverage", () => {
-    const p357Cards = [
-      289,
-      294,
-      295,
-      302,
-      310,
-      325,
-      327,
-      329,
-    ] as const;
+    const p357Cards = [289, 294, 295, 302, 310, 325, 327, 329] as const;
 
     for (const definitionId of p357Cards) {
       expect(
@@ -1373,23 +1184,12 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(300),
-    ).toBeDefined();
-    expect(
-      cardImplementationForDefinitionId(323),
-    ).toBeDefined();
+    expect(cardImplementationForDefinitionId(300)).toBeDefined();
+    expect(cardImplementationForDefinitionId(323)).toBeDefined();
   });
 
   it("migrates P3.58 hidden replacement longtail cards into CardImplementation coverage", () => {
-    const p358Cards = [
-      300,
-      323,
-      506,
-      388,
-      563,
-      367,
-    ] as const;
+    const p358Cards = [300, 323, 506, 388, 563, 367] as const;
 
     for (const definitionId of p358Cards) {
       expect(
@@ -1403,23 +1203,11 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(343),
-    ).toBeDefined();
+    expect(cardImplementationForDefinitionId(343)).toBeDefined();
   });
 
   it("migrates P3.59 runner utility longtail cards into CardImplementation coverage", () => {
-    const p359Cards = [
-      343,
-      280,
-      263,
-      394,
-      244,
-      374,
-      383,
-      384,
-      344,
-    ] as const;
+    const p359Cards = [343, 280, 263, 394, 244, 374, 383, 384, 344] as const;
 
     for (const definitionId of p359Cards) {
       expect(
@@ -1436,15 +1224,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates P3.60 Corporate Ally Karl de Veres Smith's Pawnshop Databroker Wilson Nevinyrral I Got a Rock Schlaghund Crash Everett unique direct CardImplementation coverage", () => {
-    const p360ImplementedCards = [
-      368,
-      378,
-      392,
-      371,
-      543,
-      539,
-      551,
-    ] as const;
+    const p360ImplementedCards = [368, 378, 392, 371, 543, 539, 551] as const;
 
     for (const definitionId of p360ImplementedCards) {
       expect(
@@ -1458,28 +1238,12 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(
-        399,
-      ),
-    ).toBeDefined();
-    expect(
-      cardImplementationForDefinitionId(
-        369,
-      ),
-    ).toBeDefined();
+    expect(cardImplementationForDefinitionId(399)).toBeDefined();
+    expect(cardImplementationForDefinitionId(369)).toBeDefined();
   });
 
   it("migrates P3.61 remaining replacement longtail CardImplementation coverage", () => {
-    const p361Cards = [
-      369,
-      399,
-      520,
-      541,
-      525,
-      537,
-      566,
-    ] as const;
+    const p361Cards = [369, 399, 520, 541, 525, 537, 566] as const;
 
     for (const definitionId of p361Cards) {
       expect(
@@ -1496,11 +1260,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates P3.62 remaining singleton CardImplementation coverage", () => {
-    const implementedCards = [
-      224,
-      316,
-      385,
-    ] as const;
+    const implementedCards = [224, 316, 385] as const;
 
     for (const definitionId of implementedCards) {
       expect(
@@ -1514,12 +1274,8 @@ describe("CardImplementation coverage and registry invariants", () => {
         status: "implemented",
       });
     }
-    expect(
-      cardImplementationForDefinitionId(432),
-    ).toBeUndefined();
-    expect(
-      cardImplementationCoverageForDefinitionId(432),
-    ).toMatchObject({
+    expect(cardImplementationForDefinitionId(432)).toBeUndefined();
+    expect(cardImplementationCoverageForDefinitionId(432)).toMatchObject({
       cardDefinitionId: 432,
       status: "no_engine_behavior_required",
     });
@@ -1631,8 +1387,9 @@ describe("CardImplementation coverage and registry invariants", () => {
       );
     }
 
-    const currentReleaseDefinitionIds = runtimeDefinitionIds.filter((definitionId) =>
-      isCurrentCardImplementationReleaseScopeDefinitionId(definitionId),
+    const currentReleaseDefinitionIds = runtimeDefinitionIds.filter(
+      (definitionId) =>
+        isCurrentCardImplementationReleaseScopeDefinitionId(definitionId),
     );
     const outsideScopeDefinitionIds = runtimeDefinitionIds.filter(
       (definitionId) =>
@@ -1699,21 +1456,7 @@ describe("CardImplementation coverage and registry invariants", () => {
 
   it("registers migrated runner successful-run and access-interface cards as implemented", () => {
     const p332Cases = [
-      293,
-      296,
-      297,
-      308,
-      317,
-      318,
-      319,
-      330,
-      274,
-      262,
-      341,
-      351,
-      236,
-      395,
-      253,
+      293, 296, 297, 308, 317, 318, 319, 330, 274, 262, 341, 351, 236, 395, 253,
       354,
     ] as const;
 
@@ -1797,8 +1540,7 @@ describe("CardImplementation coverage and registry invariants", () => {
 
     for (const testCase of cases) {
       const definitionOnly =
-        testCase.definitionId === 69 ||
-        testCase.definitionId === 73;
+        testCase.definitionId === 69 || testCase.definitionId === 73;
       if (definitionOnly) {
         expect(
           cardImplementationForDefinitionId(testCase.definitionId),
@@ -1999,19 +1741,7 @@ describe("CardImplementation coverage and registry invariants", () => {
 
   it("migrates Proteus PRO008 Runner Event Run/Economy/Followup Suite into CardImplementation coverage", () => {
     const cases = [
-      159,
-      162,
-      163,
-      164,
-      165,
-      172,
-      176,
-      178,
-      179,
-      180,
-      185,
-      188,
-      206,
+      159, 162, 163, 164, 165, 172, 176, 178, 179, 180, 185, 188, 206,
     ] as const;
 
     for (const definitionId of cases) {
@@ -2027,9 +1757,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
 
-    expect(
-      cardImplementationForDefinitionId(159)?.abilities,
-    ).toContainEqual(
+    expect(cardImplementationForDefinitionId(159)?.abilities).toContainEqual(
       expect.objectContaining({
         kind: "on_play",
         effects: [
@@ -2042,10 +1770,7 @@ describe("CardImplementation coverage and registry invariants", () => {
         ],
       }),
     );
-    expect(
-      cardImplementationForDefinitionId(188)
-        ?.abilities,
-    ).toContainEqual(
+    expect(cardImplementationForDefinitionId(188)?.abilities).toContainEqual(
       expect.objectContaining({
         timing: "trace_base_link_window",
         effects: [
@@ -2060,16 +1785,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus PRO011 hidden resource economy/access suite into CardImplementation coverage", () => {
-    const cases = [
-      186,
-      191,
-      200,
-      201,
-      205,
-      207,
-      210,
-      211,
-    ] as const;
+    const cases = [186, 191, 200, 201, 205, 207, 210, 211] as const;
 
     for (const definitionId of cases) {
       expect(
@@ -2084,13 +1800,9 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
 
+    expect(cardImplementationForDefinitionId(210)?.abilities).toHaveLength(2);
     expect(
-      cardImplementationForDefinitionId(210)
-        ?.abilities,
-    ).toHaveLength(2);
-    expect(
-      cardImplementationForDefinitionId(211)
-        ?.trashPreventionSources,
+      cardImplementationForDefinitionId(211)?.trashPreventionSources,
     ).toContainEqual(
       expect.objectContaining({
         protectsCardTypes: ["resource"],
@@ -2101,16 +1813,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus PRO012 hidden resource prevention/sabotage suite into CardImplementation coverage", () => {
-    const cases = [
-      187,
-      190,
-      194,
-      195,
-      198,
-      199,
-      203,
-      212,
-    ] as const;
+    const cases = [187, 190, 194, 195, 198, 199, 203, 212] as const;
 
     for (const definitionId of cases) {
       expect(
@@ -2126,8 +1829,7 @@ describe("CardImplementation coverage and registry invariants", () => {
     }
 
     expect(
-      cardImplementationForDefinitionId(190)
-        ?.damagePreventionSources,
+      cardImplementationForDefinitionId(190)?.damagePreventionSources,
     ).toContainEqual(
       expect.objectContaining({
         damageTypes: ["meat"],
@@ -2136,19 +1838,14 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     );
     expect(
-      cardImplementationForDefinitionId(
-        198,
-      )?.tagPreventionSources,
+      cardImplementationForDefinitionId(198)?.tagPreventionSources,
     ).toContainEqual(
       expect.objectContaining({
         amount: 1,
         cost: { kind: "credit_and_trash_source", amount: 1 },
       }),
     );
-    expect(
-      cardImplementationForDefinitionId(212)
-        ?.abilities,
-    ).toContainEqual(
+    expect(cardImplementationForDefinitionId(212)?.abilities).toContainEqual(
       expect.objectContaining({
         timing: "trace_post_bid_link_window",
         costs: [{ kind: "trash_source", amount: 1 }],
@@ -2157,16 +1854,7 @@ describe("CardImplementation coverage and registry invariants", () => {
   });
 
   it("migrates Proteus PRO013 agenda steal and overadvance suite into CardImplementation coverage", () => {
-    const cases = [
-      61,
-      62,
-      63,
-      66,
-      68,
-      160,
-      174,
-      177,
-    ] as const;
+    const cases = [61, 62, 63, 66, 68, 160, 174, 177] as const;
 
     for (const definitionId of cases) {
       expect(
@@ -2182,8 +1870,7 @@ describe("CardImplementation coverage and registry invariants", () => {
     }
 
     expect(
-      cardImplementationForDefinitionId(62)
-        ?.selfStealCosts,
+      cardImplementationForDefinitionId(62)?.selfStealCosts,
     ).toContainEqual(
       expect.objectContaining({
         kind: "current_access_self_steal_cost",
@@ -2191,8 +1878,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       }),
     );
     expect(
-      cardImplementationForDefinitionId(174)
-        ?.abilities?.[0]?.effects,
+      cardImplementationForDefinitionId(174)?.abilities?.[0]?.effects,
     ).toContainEqual(
       expect.objectContaining({
         kind: "make_run_each_data_fort_sequence",

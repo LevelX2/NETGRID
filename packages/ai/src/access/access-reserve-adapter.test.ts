@@ -10,6 +10,7 @@ describe("access reserve adapter", () => {
         input: aiInput(),
         remotePhaseReserve,
         economyPosture: {
+          minimumCreditFloor: 2,
           desiredCreditReserve: 8,
           creditReservePolicy: {
             reserveDrivers: ["visible_remote_score_threat"],
@@ -63,6 +64,8 @@ function aiInput(): AiDecisionInput {
 
 function playerView(): PlayerView {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 12,
     side: "runner",
     activeSide: "runner",

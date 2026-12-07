@@ -5548,7 +5548,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 164
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8091,7 +8093,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 164,
-      "sideSafePlanningFingerprint": "fnv1a:cb208533"
+      "sideSafePlanningFingerprint": "fnv1a:ed270e6c"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_redline_riot_1.0.0",

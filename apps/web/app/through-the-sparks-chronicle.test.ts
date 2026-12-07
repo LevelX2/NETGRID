@@ -101,7 +101,7 @@ it.each(["de", "en", "fr"] as const)(
             );
             const text = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
             expect(text).toContain(presentations[731]!.title);
-            expect(text).toMatch(/1.*(Netzschaden|net damage|dégât.*réseau)/i);
+            expect(text).toContain(`1 ${translate("damageType.net")}`);
             if (hand) {
               expect(text).toContain(server === "hq" ? "HQ" : "R&D");
               if (detailMode === "full")

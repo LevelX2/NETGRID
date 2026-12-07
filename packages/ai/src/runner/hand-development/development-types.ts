@@ -82,6 +82,7 @@ export type RunnerDevelopmentSignal = (
     selectedOptionIds: string[];
     targetCardInstanceId?: string;
   };
+  uniqueCleanupChoice?: import("../../actions/unique-cleanup-facts").UniqueCleanupBinding;
   normalMaintenanceDrawChoice?: {
     choiceId: string;
     choiceSource:

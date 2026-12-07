@@ -17,7 +17,10 @@ import {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
 } from "./multiplayer-payload";
 import type { EventRecord, StoredMatch } from "./multiplayer";
-import { advancePublicEventHistory, initialPublicEventHistory } from "./public-event-history";
+import {
+  advancePublicEventHistory,
+  initialPublicEventHistory,
+} from "./public-event-history";
 
 describe("multiplayer side payload projection", () => {
   it("builds a live update from persisted tail context without traversing discarded public or Engine history", () => {
@@ -29,17 +32,25 @@ describe("multiplayer side payload projection", () => {
       history = next.after;
     }
     const deps = {
-      isAiSide: () => false, safeDisplayNameFor: () => "Gegenüber",
-      aiTurnPresentationFor: () => undefined, resultSummaryFor: () => undefined,
+      isAiSide: () => false,
+      safeDisplayNameFor: () => "Gegenüber",
+      aiTurnPresentationFor: () => undefined,
+      resultSummaryFor: () => undefined,
       retentionProtectionPayload: { retentionProtected: false },
     };
     const expected = buildSidePayload(record, "runner", deps);
     for (const event of record.eventLog.slice(0, 7))
       Object.defineProperty(event, "publicPayload", {
-        get: () => { throw new Error("Discarded events must not be projected."); },
+        get: () => {
+          throw new Error("Discarded events must not be projected.");
+        },
       });
     Object.defineProperty(record.gameState, "eventLog", {
-      get: () => { throw new Error("The Engine history must not be projected for a live update."); },
+      get: () => {
+        throw new Error(
+          "The Engine history must not be projected for a live update.",
+        );
+      },
     });
     expect(buildSidePayload(record, "runner", deps)).toEqual(expected);
   });
@@ -337,7 +348,11 @@ function storedMatchWithEvents(count: number): StoredMatch {
       matchVersion: 1,
       isPublic: true,
       baseline: CURRENT_RULES_BASELINE,
-      settings: { agendaPointsToWin: 7, matchFormat: "single_game" },
+      settings: {
+        rulesFormatId: "unlimited",
+        agendaPointsToWin: 7,
+        matchFormat: "single_game",
+      },
       deckSetup: {
         runnerSnapshotId: "runner_snapshot",
         corpSnapshotId: "corp_snapshot",
@@ -360,8 +375,7 @@ function storedMatchWithEvents(count: number): StoredMatch {
 function deckMetadata(side: Side): DeckPublicMetadata {
   return {
     side,
-    identityCardId:
-      side === "runner" ? 587 : 3,
+    identityCardId: side === "runner" ? 587 : 3,
     deckName: `${side} deck`,
     cardPoolSnapshotId: "test",
     formatProfileId: "test",

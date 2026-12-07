@@ -4,7 +4,7 @@
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "corp",
     "stateVersion": 154,
-    "stateHash": "fnv1a:ea2610a2",
+    "stateHash": "fnv1a:2baf8fa7",
     "input": {
       "matchId": "match_8b042ab0a13fcd16",
       "side": "corp",
@@ -5071,7 +5071,9 @@
             "visibility": "private_to_actor",
             "expiresAtStateVersion": 154
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -7178,7 +7180,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 154,
-        "sideSafePlanningFingerprint": "fnv1a:3f404c27"
+        "sideSafePlanningFingerprint": "fnv1a:1b38b10e"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_corp_ivory_bastion_1.1.0",
@@ -29623,7 +29625,9 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 22
+    "turnSerial": 22,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "originalPrefixProof": {
     "sourceCommit": "45b17b00bfa7d871747c240a067789e32dcb53d6",
@@ -29634,5 +29638,6 @@
     "checkedStates": 155,
     "rngCommands": [],
     "originalAppliedPrefix": 154
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:ea2610a2"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

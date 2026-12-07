@@ -1,4 +1,9 @@
-import { isTraceId, type GameState, type LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isTraceId,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
 
@@ -49,6 +54,10 @@ export function applyPublicChoiceContext(
       else hiddenSources++;
     }
     context.runnerStartOrderOpened = true;
+    context.turnStartOrderOpened = {
+      side: "runner",
+      stateVersion: startOrder.stateVersion,
+    };
     context.runnerStartOrderSourceDefinitionIds = visibleDefinitions.join(",");
     context.runnerStartOrderHiddenSourceCount = hiddenSources;
   }
@@ -88,6 +97,10 @@ export function applyPublicChoiceContext(
     context.corpStartOrderSourceLocations = sources
       .map((source) => source.location)
       .join(",");
+    context.turnStartOrderOpened = {
+      side: "corp",
+      stateVersion: startOrder.stateVersion,
+    };
   }
   if (legalAction.type === "resolve_choice") {
     context.choiceKind = legalAction.payload?.choiceKind;
@@ -203,6 +216,7 @@ export function applyPublicChoiceContext(
       "eventModificationKind",
       "eventModificationDecision",
       "eventModificationOutcome",
+      "eventModificationCauseDefinitionId",
       "imminentEventId",
       "imminentEventType",
       "affectedSide",
@@ -226,6 +240,7 @@ export function applyPublicChoiceContext(
       "trashPreventionTargetDefinitionIds",
       "trashPreventionPaymentCredits",
       "enteredMaintenance",
+      "sourceTrashed",
       "paidCredits",
       "finalAmount",
       "damagePreventionBypassPaid",
@@ -412,5 +427,31 @@ export function applyPublicChoiceContext(
           legalAction.payload.trashedCardDefinitionIds;
       }
     }
+    if (legalAction.payload?.uniqueCleanupResolved === true) {
+      context.uniqueCleanupResolved = true;
+      context.uniqueCleanupCount = legalAction.payload.uniqueCleanupCount;
+      if (isCardDefinitionId(legalAction.payload.uniqueDefinitionId))
+        context.uniqueDefinitionId = legalAction.payload.uniqueDefinitionId;
+    }
   }
+}
+
+export function publicResolvedTurnStartOrder(
+  previousState: GameState,
+  legalAction: LegalAction,
+) {
+  const choice = previousState.pendingChoice;
+  if (legalAction.type !== "resolve_choice" || !choice) return undefined;
+  const corp = choice.source.startsWith("corp_start.order:");
+  const runner = choice.source.startsWith("runner_start.order:");
+  if (!corp && !runner) return undefined;
+  const side = corp ? ("corp" as const) : ("runner" as const);
+  if (
+    choice.side !== side ||
+    legalAction.side !== side ||
+    legalAction.payload?.choiceId !== choice.choiceId ||
+    choice.stateVersion !== previousState.stateVersion
+  )
+    throw Error("public_turn_start_order_resolution_binding_invalid");
+  return { side, stateVersion: choice.stateVersion };
 }

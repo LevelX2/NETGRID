@@ -1,4 +1,13 @@
-import { type CardDefinitionId } from "@netgrid/shared";
+import { isRulesFormatId, type CardDefinitionId } from "@netgrid/shared";
+import {
+  agendaPointBounds,
+  classicFormatProfile,
+  type DeckFormatProfile,
+} from "@netgrid/decks";
+import {
+  deckFormatProfiles08Data,
+  deckFormatProfiles130Data,
+} from "@netgrid/runtime-data/deck-format-profiles";
 export type DeckEditorSide = "runner" | "corp";
 
 export type DeckEditorCardEntry = {
@@ -17,43 +26,13 @@ export type DeckEditorCardDetailForAgenda = {
   numeric: Record<string, number | null>;
 };
 
-export type DeckAgendaRule = {
-  minimumDeckCards: number;
-  minimumAgendaPoints: number;
-  additionalAgendaPointEveryCards: number;
-};
-
 export type DeckAgendaStatus = {
   agendaPoints: number | null;
-  minimumAgendaPoints: number;
+  minimumAgendaPoints: number | null;
   missingAgendaPoints: number | null;
   totalCards: number;
   effectiveCardsForMinimum: number;
   detailsComplete: boolean;
-};
-
-const DEFAULT_DECK_AGENDA_RULE: DeckAgendaRule = {
-  minimumDeckCards: 18,
-  minimumAgendaPoints: 7,
-  additionalAgendaPointEveryCards: 5,
-};
-
-export const DECK_AGENDA_RULES_BY_PROFILE: Record<string, DeckAgendaRule> = {
-  "local-demo-v0.6": {
-    minimumDeckCards: 18,
-    minimumAgendaPoints: 6,
-    additionalAgendaPointEveryCards: 5,
-  },
-  "local-demo-v0.8": {
-    minimumDeckCards: 18,
-    minimumAgendaPoints: 6,
-    additionalAgendaPointEveryCards: 5,
-  },
-  netgrid_private_local_v1: {
-    minimumDeckCards: 18,
-    minimumAgendaPoints: 7,
-    additionalAgendaPointEveryCards: 5,
-  },
 };
 
 export function deckAgendaStatusForEditor(
@@ -62,9 +41,14 @@ export function deckAgendaStatusForEditor(
   cardLookup: ReadonlyMap<CardDefinitionId, { type: string }> = new Map(),
 ): DeckAgendaStatus | null {
   if (!deck || deck.side !== "corp") return null;
-  const rule =
-    DECK_AGENDA_RULES_BY_PROFILE[deck.formatProfileId] ??
-    DEFAULT_DECK_AGENDA_RULE;
+  const profile = isRulesFormatId(deck.formatProfileId)
+    ? classicFormatProfile(deck.formatProfileId)
+    : (
+        [
+          ...deckFormatProfiles08Data.profiles,
+          ...deckFormatProfiles130Data.profiles,
+        ] as DeckFormatProfile[]
+      ).find((candidate) => candidate.profileId === deck.formatProfileId);
   const totalCards = deck.cards.reduce(
     (sum, entry) => sum + safeQuantity(entry.quantity),
     0,
@@ -72,7 +56,12 @@ export function deckAgendaStatusForEditor(
   const detailsComplete = deck.cards.every((entry) => {
     const detail = detailsById[entry.cardId];
     const type = detail?.type ?? cardLookup.get(entry.cardId)?.type;
-    return type !== undefined && (type !== "agenda" || detail !== undefined);
+    return (
+      type !== undefined &&
+      (type !== "agenda" ||
+        (typeof detail?.numeric.agendaPoints === "number" &&
+          Number.isFinite(detail.numeric.agendaPoints)))
+    );
   });
   const agendaPoints = deck.cards.reduce((sum, entry) => {
     const detail = detailsById[entry.cardId];
@@ -83,18 +72,19 @@ export function deckAgendaStatusForEditor(
       sum + (detail.numeric.agendaPoints ?? 0) * safeQuantity(entry.quantity)
     );
   }, 0);
-  const effectiveCardsForMinimum = Math.max(totalCards, rule.minimumDeckCards);
-  const additionalAgendaPoints = Math.floor(
-    Math.max(0, effectiveCardsForMinimum - rule.minimumDeckCards) /
-      rule.additionalAgendaPointEveryCards,
-  );
-  const minimumAgendaPoints = rule.minimumAgendaPoints + additionalAgendaPoints;
+  const effectiveCardsForMinimum = profile
+    ? Math.max(totalCards, profile.minimumDeckCards.corp)
+    : totalCards;
+  const minimumAgendaPoints = profile
+    ? agendaPointBounds(effectiveCardsForMinimum, profile).minimum
+    : null;
   return {
     agendaPoints: detailsComplete ? agendaPoints : null,
     minimumAgendaPoints,
-    missingAgendaPoints: detailsComplete
-      ? Math.max(0, minimumAgendaPoints - agendaPoints)
-      : null,
+    missingAgendaPoints:
+      detailsComplete && minimumAgendaPoints !== null
+        ? Math.max(0, minimumAgendaPoints - agendaPoints)
+        : null,
     totalCards,
     effectiveCardsForMinimum,
     detailsComplete,

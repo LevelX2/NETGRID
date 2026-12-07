@@ -180,14 +180,7 @@ export function installCard(
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = host.cards.definitionFor(cardId);
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition(legalAction.side, definition.id)
-  ) {
-    throw new Error(
-      "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-    );
-  }
+
   const corpIceInstallQuote = host.payment.assertCorpIceInstallCostValid(
     cardId,
     definition,
@@ -565,13 +558,7 @@ export function installCorpRootCardFromEffect(
   const definition = host.cards.definitionFor(cardId);
   if (definition.type !== "asset" && definition.type !== "upgrade")
     throw new Error("Der Effekt braucht eine Node oder ein Upgrade.");
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition("corp", definition.id)
-  )
-    throw new Error(
-      "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-    );
+
   if (serverId === "new_remote") host.servers.assertCorpCanCreateNewDataFort();
   const installCredits = host.servers.rootInstallRezzesOnInstall(definition)
     ? host.payment.rezCostForCard(cardId)
@@ -655,7 +642,9 @@ function installCorpCard(
     nodeToReplace,
   );
   const rootRezOnInstall = host.servers.rootInstallRezzesOnInstall(definition);
-  const rootRezCredits = rootRezOnInstall ? (legalAction.costs[0]?.credits ?? host.payment.rezCostForCard(cardId)) : 0;
+  const rootRezCredits = rootRezOnInstall
+    ? (legalAction.costs[0]?.credits ?? host.payment.rezCostForCard(cardId))
+    : 0;
   placeCorpRoot(state, cardId, server, rootRezOnInstall, () => {
     if (rootRezOnInstall) host.payment.spendCredits("corp", rootRezCredits);
   });
@@ -707,13 +696,7 @@ export function finalizeCorpIceInstallAfterExternalPayment(
   const definition = host.cards.definitionFor(cardId);
   if (definition.type !== "ice")
     throw new Error("Der externe Corp-ICE-Installpfad braucht ICE.");
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition("corp", definition.id)
-  )
-    throw new Error(
-      "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-    );
+
   assertCorpIceInstallAllowed(definition, server);
   host.zones.removeFromAllZones(cardId);
   if (options.placement === "innermost") server.ice.unshift(cardId);
@@ -753,13 +736,7 @@ export function finalizeCorpRootInstallAfterExternalPayment(
     throw new Error(
       "Der externe Corp-Root-Installpfad braucht eine Root-Karte.",
     );
-  if (
-    host.cards.isUniqueCard(definition) &&
-    host.cards.hasInstalledUniqueCardDefinition("corp", definition.id)
-  )
-    throw new Error(
-      "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-    );
+
   replaceCorpRootNodesForInstall(host, definition, server, legalAction);
   host.zones.removeFromAllZones(cardId);
   placeCorpRoot(host.state, cardId, server, false);

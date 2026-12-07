@@ -1100,7 +1100,7 @@ export function buildCorpDefenseProtectionSignals({
         scoreProjects.some((project) => {
           const comparison = project.agendaWindowComparison;
           return (
-            project.terminalScore &&
+            (project.terminalScore || project.safekeeping !== undefined) &&
             corpScoreHasCurrentContestedInstallAdmission(input, project) &&
             comparison?.knowledge === "known" &&
             comparison.before.servers.some(

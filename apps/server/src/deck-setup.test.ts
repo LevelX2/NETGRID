@@ -1,3 +1,4 @@
+import { CLASSIC_FORMAT_PROFILES } from "@netgrid/decks";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { createDeckSnapshot, type DeckFormatProfile } from "@netgrid/decks";
 import { deckFormatProfiles130Data } from "@netgrid/runtime-data/deck-format-profiles";
@@ -28,7 +29,10 @@ describe("AI deck readiness stages", () => {
   it("starts a normal Maintenance Window deck only in a pool containing its set", () => {
     const { runnerSnapshot, corpSnapshot } = resolveDeckSetup();
     const profile = (
-      deckFormatProfiles130Data.profiles as DeckFormatProfile[]
+      [
+        ...deckFormatProfiles130Data.profiles,
+        ...CLASSIC_FORMAT_PROFILES,
+      ] as DeckFormatProfile[]
     ).find(
       (candidate) => candidate.profileId === runnerSnapshot.formatProfileId,
     )!;

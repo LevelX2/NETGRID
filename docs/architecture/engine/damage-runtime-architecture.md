@@ -52,6 +52,15 @@ Verträge direkt.
 - `doDamage` ist ein Finalresolver. Sein erster Zufallszug darf erst nach allen
   Fenstern stattfinden; dadurch bleiben Seed, `RandomCounter`,
   `RandomDrawRecords`, Replay und StateHash deterministisch.
+- Eine unterbrochene On-Play-Schadensfolge speichert die ursprüngliche
+  `LegalAction` mit ihrer Capability- und Modusbindung in
+  `pendingOnPlayDamageContinuation`. Nach Prevention und einer möglichen
+  Erstschadens-Ziehfolge revalidiert sie diese Bindung und setzt genau deren
+  nächste Effekte fort. In das aktuelle Choice-Ereignis gelangen nur neue
+  Ergebnisse; ursprüngliche Kosten, Effekte und Projektionen werden nicht
+  erneut veröffentlicht. Die reguläre Engine-Regression für
+  Außendienstbudget prüft Teil-/Vollprävention, Replay und einen unzulässigen
+  Moduswechsel während der Fortsetzung.
 - Für jeden Treffer zählt die Handgröße vor dem Abwurf. Übersteigt der
   unverhinderte Schaden diese Größe, wandern alle vorhandenen Handkarten in
   zufälliger Reihenfolge offen in den Heap. Unmittelbar danach gewinnt die

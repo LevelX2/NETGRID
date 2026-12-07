@@ -1,6 +1,8 @@
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
   type CardDefinition,
+  type ResolvedCardDefinition,
   type CardDefinitionId,
   type CardInstance,
   type CardInstanceId,
@@ -29,10 +31,29 @@ export function definitionFor(
   state: GameState,
   id: CardInstanceId,
 ): CardDefinition {
+  return resolvedDefinitionFor(state, id);
+}
+
+/** State-bound resolved values for projections; generic rule ports retain CardDefinition. */
+export function resolvedDefinitionFor(
+  state: GameState,
+  id: CardInstanceId,
+): ResolvedCardDefinition {
   const instance = mustInstance(state.cardInstances, id);
   const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
   if (!definition)
     throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
+  const unique = cardImplementationForDefinitionId(definition.id)?.unique;
+  if (
+    unique &&
+    (!unique.onlyInFormats ||
+      unique.onlyInFormats.includes(state.rulesFormatId)) &&
+    !definition.subtypes?.includes("unique")
+  )
+    return {
+      ...definition,
+      subtypes: [...(definition.subtypes ?? []), "unique"],
+    };
   return definition;
 }
 

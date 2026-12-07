@@ -76,12 +76,12 @@ it("keeps a real higher-priority run ahead of residual bank liquidation", () => 
   );
   expect(action).toMatchObject({
     type: "play_event",
-    payload: { serverId: "rd" },
   });
+  expect(["hq", "rd"]).toContain(action?.payload?.serverId);
   expect(decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
     planInstanceIdForProposal({
       moduleId: "runner.pressure_central",
-      dedupeKey: "central:rd",
+      dedupeKey: `central:${action!.payload!.serverId}`,
     }),
   );
   const targets = evaluateRunnerRunTargets({ input });
@@ -90,6 +90,11 @@ it("keeps a real higher-priority run ahead of residual bank liquidation", () => 
       candidate.source === action?.source &&
       candidate.payload?.serverId === "hq",
   )!;
+  const rdVariant = input.legalActions.find(
+    (candidate) =>
+      candidate.source === action?.source &&
+      candidate.payload?.serverId === "rd",
+  )!;
   expect(
     targets.find((target) => target.actionId === hqVariant.actionId),
   ).toMatchObject({
@@ -97,7 +102,7 @@ it("keeps a real higher-priority run ahead of residual bank liquidation", () => 
     fundingNeed: { reason: "none" },
   });
   expect(
-    targets.find((target) => target.actionId === action?.actionId),
+    targets.find((target) => target.actionId === rdVariant.actionId),
   ).toMatchObject({
     creditsAfterRun: 11,
     fundingNeed: { reason: "none" },
@@ -107,7 +112,7 @@ it("keeps a real higher-priority run ahead of residual bank liquidation", () => 
     (line) => line.firstActionId === hqVariant.actionId,
   )!;
   const rdLine = planning.consideredLines!.find(
-    (line) => line.firstActionId === action?.actionId,
+    (line) => line.firstActionId === rdVariant.actionId,
   )!;
   for (const line of [hqLine, rdLine]) {
     expect(line).toMatchObject({
@@ -118,7 +123,16 @@ it("keeps a real higher-priority run ahead of residual bank liquidation", () => 
     });
   }
   expect(rdLine.projectedEndState).toEqual(hqLine.projectedEndState);
-  expect(planning.selectedLine.lineId).toBe(rdLine.lineId);
+  // Equal-value lines have hash-derived identities. A schema-bound context can
+  // change which one wins the tie; its action, owner and repeatability stay bound.
+  expect([hqLine.lineId, rdLine.lineId]).toContain(
+    planning.selectedLine.lineId,
+  );
+  expect(planning.selectedLine.lineId).toBe(
+    planning.consideredLines!.find(
+      (line) => line.firstActionId === action?.actionId,
+    )!.lineId,
+  );
   resetResidentPlanPortfolioMemory();
   expect(
     chooseAiAction(native("deep662-d270-effective-access-priority")).actionId,

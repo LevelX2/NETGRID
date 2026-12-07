@@ -1185,6 +1185,8 @@ function decisionInput(overrides: {
     actionNumber: 10,
     eventTail: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 10,
       turnSerial: 1,

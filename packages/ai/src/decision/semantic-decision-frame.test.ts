@@ -242,6 +242,8 @@ function playerViewFor(
   legalActions: LegalAction[],
 ): PlayerView {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     side,
     stateVersion: 12,
     timingPoint: side === "runner" ? "runner_action.main" : "corp_action.main",

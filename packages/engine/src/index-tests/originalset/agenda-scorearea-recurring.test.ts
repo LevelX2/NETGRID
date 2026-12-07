@@ -2556,6 +2556,12 @@ describe("Originalset Spotcheck 2026-05-16 Prevention/Interface/Agenda Actions h
       state.pendingChoice?.options.some((option) => option.id === "bid_1"),
     ).toBe(true);
     state = applyChoice(state, "runner", "bid_1");
+    expect(state.pendingChoice).toMatchObject({
+      presentationKey: "trace_link_payment",
+      sourceCardDefinitionId: 376,
+    });
+    expect(cardCounterAmount(state, hellsRunId, "bit")).toBe(1);
+    state = applyChoice(state, "runner", "bid_1");
     expect(cardCounterAmount(state, hellsRunId, "bit")).toBe(0);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       bonusTraceLinkCreditsSpent: 1,

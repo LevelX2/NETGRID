@@ -11599,7 +11599,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 361
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -14162,7 +14164,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 361,
-      "sideSafePlanningFingerprint": "fnv1a:0f763c0b"
+      "sideSafePlanningFingerprint": "fnv1a:0866923a"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_lucidrine_lockdown_1.5.0",

@@ -9,6 +9,12 @@ import {
   resolveEncounterAugmentation,
 } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
+import {
+  UNIQUE_CLEANUP_SOURCE,
+  resolveUniqueCheckpoint,
+} from "../checkpoints/unique-checkpoint";
+import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
+import { resumeCorpArchivesRootRezAfterUnique } from "../install/corp-archives-root-install";
 import type {
   CardCreditGainContinuation,
   CorpDrawContinuation,
@@ -92,6 +98,41 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === UNIQUE_CLEANUP_SOURCE) {
+    resolveUniqueCheckpoint(
+      state,
+      legalAction,
+      playerAction,
+      (side, id, action) => {
+        if (side === "runner")
+          trashRunnerInstalledCardToHeap(state, id, action);
+        else host.lifecycle.trashCorpInstalledCardToArchives(state, id, action);
+      },
+      (choice, originAction, trashedIds) => {
+        if (choice.source === "corp.archives_root_install_rez") {
+          resumeCorpArchivesRootRezAfterUnique(
+            state,
+            choice,
+            originAction,
+            trashedIds,
+          );
+          return;
+        }
+        state.pendingChoice = {
+          ...choice,
+          ...(choice.continuation
+            ? {
+                continuation: {
+                  ...choice.continuation,
+                  createdAtStateVersion: state.stateVersion + 1,
+                },
+              }
+            : {}),
+        };
+      },
+    );
+    return;
+  }
   if (state.pendingChoice?.source.startsWith("runner_run_start.expose_ice:")) {
     resolveRunnerRunStartExposureChoice(state, legalAction, playerAction);
     return;

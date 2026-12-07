@@ -6079,7 +6079,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 184
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8389,7 +8391,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 184,
-      "sideSafePlanningFingerprint": "fnv1a:e74b0ae4"
+      "sideSafePlanningFingerprint": "fnv1a:77b3fcc3"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_manhunt_pressure_bureau_1.1.0",
