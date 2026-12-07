@@ -101,7 +101,7 @@ Schadensabwurf die Handidentitäten. Reine On-Play-Runs führen einen exakt
 bekannten Ziehwert von null, damit ihr Kartenverbrauch auch ohne Einkommen
 projizierbar bleibt. Selbstschaden als Finanzierung behält seinen bisherigen
 gebundenen Parent. Der native Run-/Flatline-Test liegt unter
-`tests/maintenance-window/through-the-sparks/ai.native.test.ts`.
+`packages/ai/src/runtime/through-the-sparks.native.test.ts`.
 
 Die gemeinsame Runzielquote reicht das aktuelle `traceRulesProfile` an die
 bekannte ICE-Pfadanalyse weiter. Classic darf dort weder die gedruckte
@@ -341,8 +341,14 @@ bewertet werden. Run-Credits dürfen diese Vorbereitung weder finanzieren
 noch nachträglich als allgemeines Trace-Geld erscheinen.
 Eine nur erwogene Morphing-Tool-Variante darf keinen widersprüchlichen
 Trace-Ledger erzeugen. Ungültige eingehende Teilkonten scheitern weiterhin
-sichtbar. Die nativen Abbruchzustände aus Paarung 583 sichern diese Grenze
-zusammen mit DTO-, Engine-, Modus- und Mischbudget-Gegenfällen ab.
+sichtbar. Die aktuellen nativen Modelle in
+`runtime/meta-583-morphing-budget.native.test.ts` prüfen beide Wechselrichtungen,
+die tatsächliche Vorbereitung, Brechzahlung und den Agenda-Zugriff im selben
+Zug einschließlich DTO und Mischbudget. Vorabkosten benötigen allgemeines Geld;
+der anschließende bekannte Remote-Pfad verwendet die gemeinsame sichtbare
+Zahlungsprojektion. Steal- und Trashpreise konsumieren ausschließlich deren
+allgemeinen Restbetrag. Noch verfügbare Run-Credits erzeugen weder einen
+negativen Geldrest für einen bereits bezahlten Pfad noch zusätzliches Zugriffsgeld.
 
 Der vollständige Runpfad bewahrt gequotete quelleerhaltende und konsumierende
 Breaks als getrennte Alternativen. Ein lokal billiger optionaler Bruch darf
@@ -846,6 +852,15 @@ Fähigkeiten auch nach der letzten Basisaktion offen.
 
 ### Vertikale Implementierung des Zentraldrucks
 
+`runner/central-pressure/central-pressure-dispositions.ts` bestimmt die
+ausführbaren Zentralrun-Aktionen und begründet zurückgestellte direkte
+sowie an Karten gebundene Zentralruns. Der Live-Scheduler übergibt die
+bereits zugeordneten Aktionen und die zulässigen Runfenster. Er führt die
+Ergebnisse in derselben Reihenfolge mit denen der anderen Planmodule zusammen.
+Die für die aktuelle Entscheidung neu berechnete Planungsidentität lebt
+auf der Eingabe dieser Entscheidung. Der vom Aufrufer gelieferte Stand
+bleibt als Vergleichspunkt für Replay und Diagnose erhalten.
+
 Ein Informationsrun veröffentlicht keinen Credit-Finanzierungsbedarf, wenn
 seine bekannten Pfadkosten schon unabhängig vom Geld die eigene
 Informationszulassung verletzen. Finanzierung und direkte Ausführung teilen
@@ -1305,6 +1320,14 @@ Die Bereitschaft einer Bypass-Variante desselben Servers zertifiziert weder
 den normalen Run noch dessen unbekannte Encounters. Ein blockierter
 Variantenvertrag erhält eine ausdrückliche Ablehnung; der ausführbare
 Geschwisterpfad bleibt beim selben Remote-Parent.
+
+Auch der Sonderpfad für eine sichtbare Agenda erhält einen noch offenen
+Coverage-Bedarf an der exakten Run-Action. Eine hypothetisch brechbare Route
+nach bezahltem Subtypwechsel ist vor diesem Rig-Schritt nicht direkt ausführbar.
+Eine aktuelle Variante ohne diesen Bedarf darf am selben Fort bereits starten;
+ihre Freigabe überträgt sich auch bei terminalem Contest nicht auf den
+unvorbereiteten Basisrun. Nach jedem echten Vorbereitungsschritt werden die
+aktuellen Engine-Fakten erneut bewertet.
 
 Das gilt auch ohne entdeckte ausführbare Remote-Planinstanz: Blockiert die
 aktuelle Variante an ihrer typisierten Vorabreserve, klassifiziert der
@@ -4143,7 +4166,7 @@ Schadensgefahr. Fehlende Bereinigungskapazität oder kritische Schadensgefahr
 begründen einen ausdrücklichen Verzicht; mögliche spätere Zugriffsergebnisse
 werden nicht als sichere Finanzierung angenommen. Der Payload-Resolver
 übernimmt ausschließlich die exakt gebundene Auswahl. Die nativen Szenarien
-in `tests/maintenance-window/an-open-tab/ai.native.test.ts` prüfen Annahme
+in `packages/ai/src/runtime/an-open-tab.native.test.ts` prüfen Annahme
 und Verzicht mit erfolgreicher Engine-Anwendung sowie Root-, Executor-,
 Step-, Action-, Options- und Zustandsbindung.
 
@@ -6571,7 +6594,9 @@ vorzeichenbehaftete Nullstärke, weitere Beiträge, Schutz und Quellenbindung.
 
 Die Runbeginn-Aufklärung verwendet Expose-, Verhinderungs- und Betrachtungsowner
 weiter. `min: 1` und `max: 2` sind im CardSpec-Vertrag geschlossen; der positive
-Creditpreis ist frei. `runnerRunStartExposure` bindet tatsächliche Capability,
+Creditpreis ist frei. Der feste Quelltyp `RUNNER_RUN_START_EXPOSURE_SOURCE`
+kennzeichnet die Auswahl. Der DTO-Leser prüft Run und Fort gegen die aktuelle
+Spielersicht. `runnerRunStartExposure` bindet tatsächliche Capability,
 Quelle, Run, Server, Version, Preis und aktuelle Zielzahl. Diese strukturierten
 Fakten versorgen die native und nummerierte Auswahl, DE/EN/FR-Präsentation
 und das öffentliche Angebot in der Chronik.
@@ -6725,7 +6750,7 @@ verwendet dieselben Engine-Quotes und die gemeinsame Bewertung. Sie bindet
 Quelle, Modus, Menge, Creditpreis, Choice, Action und StateVersion vor dem
 Payloadtransfer. Der generische Pflichtfensterresolver übernimmt diese
 freiwillige Abschaltung nicht. Die native Regression führt
-`tests/maintenance-window/fragment-catcher/ai.native.test.ts`. Normale Prävention
+`packages/ai/src/runtime/fragment-catcher.native.test.ts`. Normale Prävention
 ohne Abschaltungspreis behält ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und

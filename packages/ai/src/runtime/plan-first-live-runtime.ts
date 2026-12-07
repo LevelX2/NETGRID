@@ -30,7 +30,11 @@ import {
   exactBasicLiquidCreditCandidate,
 } from "../actions/action-candidate-facts";
 import { runnerRemoteRunDispositions } from "../runner/remote-contest/remote-contest-dispositions";
-import { runnerCentralRunDispositions } from "../runner/central-pressure/central-pressure-dispositions";
+import {
+  runnerCentralRunDispositions,
+  runnerDirectCentralRunDispositions,
+  runnerInactiveBoundCentralRunEvidence,
+} from "../runner/central-pressure/central-pressure-dispositions";
 import { bindRunnerCentralSelfTagProtection } from "../runner/central-pressure/self-tag-protection-preparation";
 import { isRunnerDamageReplacementWindow } from "../runner/defense-recovery/grip-damage-replacement";
 import { isRunnerProgramTrashBackupWindow } from "../runner/defense-recovery/program-trash-backup";
@@ -589,19 +593,20 @@ const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
 } satisfies CorpActionDispositionContributorFacts;
 
 export function choosePlanFirstLiveAction(
-  input: AiDecisionInput,
+  decisionInput: AiDecisionInput,
   options: AiDecisionRuntimeOptions,
   dependencies: PlanFirstLiveDependencies,
 ): AiDecision {
-  input = withDecisionLocalCorpPunishRouteQuotes(
-    input,
+  const quotedInput = withDecisionLocalCorpPunishRouteQuotes(
+    decisionInput,
     options.quoteCorpPunishRoute,
-  );
-  if ((input as AiDecisionInputWithDeckCapabilities).planningRulesContext) {
-    Object.assign(input, {
-      planningStateIdentity: buildPlanningStateIdentity(input),
-    });
-  }
+  ) as AiDecisionInputWithDeckCapabilities;
+  const input = quotedInput.planningRulesContext
+    ? {
+        ...quotedInput,
+        planningStateIdentity: buildPlanningStateIdentity(quotedInput),
+      }
+    : quotedInput;
   const candidates = attachActiveRunContext(
     input,
     dependencies.buildActionSemanticCandidates({
@@ -1473,21 +1478,6 @@ function runnerTransientPlanSignals(
   return [...remoteSignals, ...survivalSignals, ...terminalSignals];
 }
 
-function runnerCandidateStartsBoundCentralRun(
-  candidate: ActionSemanticCandidate,
-): boolean {
-  return (
-    candidate.actionType === "play_event" &&
-    candidate.functionalEffects?.some(
-      (effect) =>
-        effect.kind === "future_run_effect" &&
-        effect.scope === "runner" &&
-        effect.target === "make_hq_or_rnd_run" &&
-        effect.timing === "action",
-    ) === true
-  );
-}
-
 type RunnerRunLockReleaseBoundRouteDisposition = {
   executable: boolean;
   ownerModuleId: "runner.pressure_central" | "runner.contest_remote";
@@ -2086,69 +2076,16 @@ export function runnerActionDispositions(
         : "runner_no_bound_targeted_bypass_route",
     );
   }
-  const activeCentralRunActionIds = new Set(
-    domain.centralPressure
-      .filter((signal) => signal.reachable && signal.marginalValue > 0)
-      .flatMap((signal) =>
-        (signal.runActionIds ?? []).filter(
-          (actionId) =>
-            (signal.runActionExclusions?.[actionId]?.length ?? 0) === 0,
-        ),
-      ),
-  );
-  for (const candidate of candidates) {
-    if (
-      candidate.semanticActionType !== "run.start" ||
-      activeCentralRunActionIds.has(candidate.actionId) ||
-      admissibleRunWindowActionIds.has(candidate.actionId) ||
-      dispositions.some(
-        (disposition) => disposition.actionId === candidate.actionId,
-      )
-    ) {
-      continue;
-    }
-    const serverId = candidate.runProjectionSummary?.serverId;
-    if (serverId !== "hq" && serverId !== "rd" && serverId !== "archives") {
-      continue;
-    }
-    const evaluation = runTargets
-      .filter(
-        (entry) =>
-          entry.actionId === candidate.actionId &&
-          entry.targetServerId === serverId,
-      )
-      .sort(
-        (left, right) =>
-          right.score - left.score ||
-          left.targetServerId.localeCompare(right.targetServerId),
-      )[0];
-    const pressureSignal = domain.centralPressure.find(
-      (signal) => signal.serverId === serverId,
-    );
-    const exclusion = pressureSignal?.runActionExclusions?.[
-      candidate.actionId
-    ]?.find((evidenceCode) => evidenceCode.startsWith("recommendation:"));
-    add(
-      candidate.actionId,
-      "runner.pressure_central",
-      evaluation
-        ? `runner_central_run_not_active_pressure_route:${serverId}:${evaluation.pathPassability}:${evaluation.recommendation}:${exclusion ?? "no_executable_route"}`
-        : `runner_central_run_missing_exact_target_projection:${serverId}`,
-    );
-  }
-  for (const action of input.legalActions) {
-    if (
-      action.type !== "trigger_ability" ||
-      (action.payload?.abilityId ?? action.payload?.runnerAbility) !==
-        "decline_successful_run_extra_run"
-    ) {
-      continue;
-    }
-    add(
-      action.actionId,
-      "runner.pressure_central",
-      "runner_successful_run_extra_run_declined_by_central_pressure",
-    );
+  const centralRuns = runnerDirectCentralRunDispositions({
+    candidates,
+    legalActions: input.legalActions,
+    signals: domain.centralPressure,
+    runTargets,
+    admissibleRunWindowActionIds,
+    existingDispositions: dispositions,
+  });
+  for (const disposition of centralRuns.dispositions) {
+    addDisposition(disposition);
   }
   for (const disposition of runnerRecurringEconomyActionDispositions(
     domain.recurringEconomy ?? [],
@@ -2172,25 +2109,14 @@ export function runnerActionDispositions(
       input,
       candidate,
     );
-    if (runnerCandidateStartsBoundCentralRun(candidate)) {
-      const evaluations = runTargets
-        .filter((evaluation) => evaluation.actionId === candidate.actionId)
-        .sort(
-          (left, right) =>
-            right.score - left.score ||
-            left.targetServerId.localeCompare(right.targetServerId),
-        );
-      const bestEvaluation = evaluations[0];
-      if (!activeCentralRunActionIds.has(candidate.actionId)) {
-        add(
-          candidate.actionId,
-          "runner.pressure_central",
-          bestEvaluation
-            ? `runner_bound_central_run_not_active_pressure_route:${bestEvaluation.targetServerId}:${bestEvaluation.pathPassability}:${bestEvaluation.recommendation}`
-            : "runner_bound_central_run_missing_exact_target_projection",
-        );
-        continue;
-      }
+    const boundCentralEvidence = runnerInactiveBoundCentralRunEvidence(
+      candidate,
+      centralRuns.activeRunActionIds,
+      runTargets,
+    );
+    if (boundCentralEvidence) {
+      add(candidate.actionId, "runner.pressure_central", boundCentralEvidence);
+      continue;
     }
     if (runnerCandidateExecutesProgramSearch(input, candidate)) {
       if (
@@ -2257,7 +2183,7 @@ export function runnerActionDispositions(
     if (
       centralInformationServer &&
       !centralPreparationActionIds.has(candidate.actionId) &&
-      !activeCentralRunActionIds.has(candidate.actionId)
+      !centralRuns.activeRunActionIds.has(candidate.actionId)
     ) {
       add(
         candidate.actionId,

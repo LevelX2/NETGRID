@@ -1,104 +1,91 @@
-import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
-import {
-  applyAction,
-  getPlayerView,
-  hashState,
-  replayEvents,
-} from "@netgrid/engine";
-import type { GameState } from "@netgrid/shared";
-import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { getPlayerView } from "@netgrid/engine";
 import { projectRunnerRunActions } from "../actions/run-action-projection";
-import { buildAiDecisionInput } from "./ai-decision-input";
-import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
+import { runnerExposeInformationSignals } from "../runner/expose-information/expose-information-signals";
+import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import {
-  resetResidentPlanPortfolioMemory,
-  restoreResidentPlanPortfolioMemorySnapshot,
-} from "../plans/resident-plan-portfolio-memory";
+  decoyPosition,
+  releaseRunWindowFixtures,
+} from "./morph-access-decoy.native.test-support";
 
-afterEach(resetResidentPlanPortfolioMemory);
-it("exposes the current ICE without projecting another run, then completes the same native run", () => {
-  const saved = JSON.parse(
-    readFileSync(
-      new URL("./test-fixtures/meta-570-decoy-reaction.json", import.meta.url),
-      "utf8",
-    ),
-  );
-  expect(saved.provenance.checkedStates).toBe(148);
-  expect(
-    Object.values(saved.checkpoint.validation).every((v) => v === true),
-  ).toBe(true);
-  expect(hashState(saved.state)).toBe(saved.checkpoint.stateHash);
-  let state: GameState = saved.state;
-  const initial = state;
-  const runId = saved.checkpoint.input.playerView.run.runId;
-  const heads: string[] = [];
-  for (let n = 0; n < 80; n++) {
-    const side = state.activeSide;
-    const input =
-      n === 0
-        ? structuredClone(saved.checkpoint.input)
-        : buildAiDecisionInput(state, side, {
-            difficulty: "hard",
-            eventTail: state.eventLog,
-            ownDeckSnapshot: saved.deckSnapshots[side],
-          });
-    input.planningStateIdentity = buildPlanningStateIdentity(input);
-    if (n === 0) {
-      expect(projectRunnerRunActions({ input })).toEqual([]);
-      expect(
-        input.playerView.servers.find((s: any) => s.id === "r2").ice[
-          input.playerView.run.position.iceIndex
-        ].definitionId,
-      ).toBeUndefined();
-      restoreAiRuntimeCheckpoint(
-        input,
-        input.ownDeckSnapshot.deckSnapshotId,
-        saved.checkpoint.runtime,
-      );
-      // This fixture resumes the uninterrupted live window. A process restart
-      // intentionally invalidates the lease and has a separate contract.
-      restoreResidentPlanPortfolioMemorySnapshot(
-        input,
-        structuredClone(saved.checkpoint.runtime.residentPlanPortfolio),
-      );
-    }
-    const before = JSON.stringify(input);
-    const decision = chooseAiAction(input);
-    expect(JSON.stringify(input)).toBe(before);
-    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-    const action = input.legalActions.find(
-      (a: any) => a.actionId === decision.actionId,
+afterEach(releaseRunWindowFixtures);
+it.each([false, true])(
+  "exposes the actual approached ICE and continues the controlled native event Run without another Run (DTO=%s)",
+  (dto) => {
+    const f = decoyPosition();
+    // Controlled native entry: the subject is the approach reaction, not the
+    // independent main-window ranking of this event against all other Runs.
+    const entry = f.decide(
+      "runner",
+      dto,
+      (a) =>
+        a.type === "play_event" &&
+        a.source === f.event &&
+        a.payload?.serverId === "r1",
     );
-    expect(action).toBeDefined();
-    heads.push(action.type);
-    if (n === 0) {
-      expect(action.payload.approachIceExposeDecision).toBe("expose");
-      expect(
-        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-      ).toBe("runner.expose_information");
+    expect(entry.action).toMatchObject({ type: "play_event", source: f.event });
+    f.applyDecision(entry);
+    const runId = f.state.run?.runId;
+    expect(runId).toBeDefined();
+    expect(f.state.run?.eventApproachIceExposeBeforeRez).toBe(true);
+    let exposed = false;
+    const turn = f.state.turnSerial;
+    for (let n = 0; n < 32 && f.state.run; n++) {
+      expect(f.state.run.runId).toBe(runId);
+      expect(f.state.turnSerial).toBe(turn);
+      const beforeInput = f.input(undefined, dto);
+      if (
+        beforeInput.legalActions.some(
+          (a) => a.payload?.approachIceExposeDecision === "expose",
+        )
+      ) {
+        expect(
+          runnerExposeInformationSignals(
+            beforeInput,
+            [],
+            residentPlanPortfolioSnapshot(beforeInput),
+          ),
+        ).toHaveLength(1);
+        expect(() =>
+          runnerExposeInformationSignals(beforeInput, [], undefined),
+        ).toThrow("window_origin_missing");
+      }
+      const current = f.decide(
+        f.state.pendingChoice?.side ?? f.state.activeSide,
+        dto,
+      );
+      expect(current.action.type).not.toBe("start_run");
+      if (current.action.payload?.approachIceExposeDecision === "expose") {
+        expect(exposed).toBe(false);
+        expect(projectRunnerRunActions({ input: current.input })).toEqual([]);
+        const position = current.input.playerView.run!.position!;
+        expect(position).toMatchObject({
+          kind: "ice",
+          serverId: "r1",
+          iceIndex: 0,
+        });
+        const target = current.input.playerView.servers.find(
+          (s) => s.id === position.serverId,
+        )!.ice[position.kind === "ice" ? position.iceIndex : -1]!;
+        expect(target.known).toBe(false);
+        expect(target.definitionId).toBeUndefined();
+        expect(current.action.payload.iceId).toBe(f.ice);
+        expect(
+          current.decision.decisionDebug?.planFirstDecision?.selectedPlan
+            ?.moduleId,
+        ).toBe("runner.expose_information");
+        f.applyDecision(current);
+        expect(
+          getPlayerView(f.state, "runner")
+            .servers.flatMap((s) => s.ice)
+            .find((c) => c.instanceId === f.ice)?.definitionId,
+        ).toBe(f.state.cardInstances[f.ice]!.definitionId);
+        exposed = true;
+      } else f.applyDecision(current);
     }
-    expect(getPlayerView(state, side).run?.runId).toBe(runId);
-    const result = applyAction(state, {
-      matchId: state.matchId,
-      side,
-      actionId: action.actionId,
-      clientKnownStateVersion: state.stateVersion,
-      ...(decision.selectedChoices
-        ? { selectedChoices: decision.selectedChoices }
-        : {}),
-    });
-    if (!result.ok) throw Error(result.error.message);
-    state = result.state;
-    if (!getPlayerView(state, "runner").run) break;
-  }
-  expect(heads).not.toContain("start_run");
-  expect(getPlayerView(state, "runner").run).toBeUndefined();
-  const replay = replayEvents(
-    initial,
-    state.eventLog.slice(initial.eventLog.length),
-  );
-  if (!replay.ok) throw Error("Replay failed");
-  expect(hashState(replay.state)).toBe(hashState(state));
-});
+    expect(exposed).toBe(true);
+    expect(f.state.run).toBeUndefined();
+    expect(f.state.winner).toBe("runner");
+    f.replay();
+  },
+);

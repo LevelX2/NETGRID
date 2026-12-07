@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { GameState, ServerId } from "@netgrid/shared";
+import {
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
+  type GameState,
+  type ServerId,
+} from "@netgrid/shared";
 import {
   applyAction,
   getLegalActions,
@@ -345,7 +349,11 @@ describe("Arc Lamp real run-start exposure", () => {
     expect(state.run?.approachedIceId).toBe(ice);
     replay(before, state);
   });
-  it.each(["credits", "source", "target", "quote_price", "quote_capability", "quote_version", "quote_range", "quote_source"] as const)(
+  it.each([
+    "credits", "source", "target", "quote_price", "quote_capability",
+    "quote_version", "quote_range", "quote_source", "quote_run",
+    "quote_fort", "choice_family",
+  ] as const)(
     "rejects current %s drift before either run-start payment",
     (drift) => {
       const f = installedLamp(),
@@ -360,6 +368,13 @@ describe("Arc Lamp real run-start exposure", () => {
       if (drift === "source") state.cardInstances[f.id]!.maintenance = true;
       if (drift === "target") state.cardInstances[ice]!.rezzed = true;
       const quote = state.pendingChoice!.runnerRunStartExposure!;
+      if (drift === "quote_run") quote.runId++;
+      if (drift === "quote_fort") quote.serverId = "archives";
+      if (drift === "choice_family") {
+        state.pendingChoice!.source = "corp.rez_ice_subtype";
+        const visible = getPlayerView(state, "runner").pendingChoice!;
+        expect(visible.options.some((entry) => entry.value === ice)).toBe(false);
+      }
       if (drift === "quote_price") quote.creditCost++;
       if (drift === "quote_capability") quote.sourceAbilityId = 99999999;
       if (drift === "quote_version") quote.stateVersion--;
@@ -389,9 +404,7 @@ describe("Arc Lamp real run-start exposure", () => {
       "runner",
       (a) => a.type === "start_run" && a.payload?.serverId === "hq",
     );
-    expect(
-      state.pendingChoice?.source.startsWith("runner_run_start.expose_ice:"),
-    ).not.toBe(true);
+    expect(state.pendingChoice?.source).not.toBe(RUNNER_RUN_START_EXPOSURE_SOURCE);
     expect(state.run?.runStartExposure).toBeUndefined();
   });
   it("exposes only an unrezzed ICE in the main phase and pays the normal action and credit", () => {
@@ -557,7 +570,7 @@ it("retains a separate optional run-start opportunity for each physical Lamp", (
   );
   const first = state.pendingChoice!.sourceCardInstanceId;
   state = applyChoices(state, "runner", []);
-  expect(state.pendingChoice?.source).toContain("runner_run_start.expose_ice:");
+  expect(state.pendingChoice?.source).toBe(RUNNER_RUN_START_EXPOSURE_SOURCE);
   expect(state.pendingChoice?.sourceCardInstanceId).not.toBe(first);
   state = applyChoices(state, "runner", []);
   expect(state.run?.runStartExposure).toBeUndefined();
@@ -628,7 +641,7 @@ it("finishes the actual mandatory run-start ordering before offering optional La
   expect(state.run?.runStartExposure?.stage).toBe("awaiting_start_effects");
   state = applyChoices(state, "runner", [state.pendingChoice!.options[0]!.id]);
   expect(state.pendingRunStartSourceOrder).toBeUndefined();
-  expect(state.pendingChoice?.source).toContain("runner_run_start.expose_ice:");
+  expect(state.pendingChoice?.source).toBe(RUNNER_RUN_START_EXPOSURE_SOURCE);
   expect(
     Object.keys(state.run?.runStartRandomStrengthByBreaker ?? {}),
   ).toHaveLength(2);

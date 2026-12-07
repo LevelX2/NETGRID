@@ -1,5 +1,24 @@
 # Geprüfte lokale NETGRID-Bereinigung
 
+## Direktes Löschen unter Windows
+
+1. Vor dem Löschen den absoluten Zielpfad auflösen und Bereich, Eigentümer,
+   Nutzung, Inhalt und Verknüpfungen prüfen. Verborgene Einträge bei Bedarf
+   mit `Get-ChildItem -Force` im separaten Leseaufruf erfassen.
+2. Den bestätigten Pfad wörtlich in einen eigenen PowerShell-Aufruf
+   einsetzen. Für Dateien und leere Ordner lautet der vollständige Befehl
+   `Remove-Item -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`.
+   Nur wenn der gesamte geprüfte Verzeichnisbaum entfallen darf, `-Recurse`
+   ergänzen. Der Löschbefehl steht allein und verwendet standardmäßig kein
+   `-Force`.
+3. Das Ergebnis in einem weiteren Aufruf mit
+   `Test-Path -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`
+   prüfen. Bei `$false` einen vorhandenen Eintrag für genau dieses Ziel aus der
+   Löschliste austragen. Bei einem verbliebenen Rest oder einem Prüffehler den
+   Pfad mit dem beobachteten Blocker eintragen oder den vorhandenen Eintrag
+   aktualisieren. Einen ebenfalls entbehrlichen Elternordner erst nach
+   gesonderter Prüfung auf Leerstand entfernen.
+
 ## Codex-Ablehnung vor dem Prozessstart
 
 `CreateProcess ... Rejected(... blocked by policy)` bezeichnet eine
@@ -22,11 +41,8 @@ Diagnose effektive Chatberechtigungen, Befehlsregeln und den konkreten
 Aufruf prüfen; eine zusätzliche Nutzerfreigabe im Chat verändert nicht
 automatisch die technische Freigabepolicy.
 
-`-Force` bei normalen Aufräumaufrufen nur verwenden, wenn es konkret nötig
-und freigegeben ist. Ein weniger eingreifender Aufruf ohne `-Force` erhält
-die normalen Dateischutzprüfungen. Auch dann bleiben Eigentümer-, Pfad-,
-Link-, Prozess- und Verwendungsprüfung erforderlich. Weiter blockierte
-Pfade mit der tatsächlich beobachteten Ursache in die Löschliste übernehmen.
+Eine Löschung mit `-Force` setzt einen konkreten Bedarf und die Freigabe
+für diesen Fall voraus.
 
 ## Wiederverwendbare Bestandsaufnahme
 

@@ -1,0 +1,30 @@
+import type { GameState, Side } from "@netgrid/shared";
+import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
+import { visibleCorpCard, visibleRunnerRigCardForViewer } from "./card-view";
+import { withCurrentBreakerEncounter } from "./visible-breaker-encounter-quote";
+import { visibleEffectiveEncounteredIceRunQuote } from "./visible-run-quote";
+
+export function visibleEncounterForSide(state: GameState, side: Side) {
+  const id = state.run?.encounteredIceId;
+  const ice = id ? visibleCorpCard(state, id, side, "ice") : undefined;
+  const quote =
+    id && ice
+      ? visibleEffectiveEncounteredIceRunQuote(state, id, ice)
+      : undefined;
+  return { ice, quote };
+}
+
+export function visibleRunnerRig(
+  state: GameState,
+  side: Side,
+  encounter = visibleEncounterForSide(state, side),
+) {
+  const ice = state.run?.phase === "encounter_ice" ? encounter.ice : undefined;
+  return runnerInstalledCardIds(state).map((id) =>
+    withCurrentBreakerEncounter(
+      visibleRunnerRigCardForViewer(state, id, side),
+      ice,
+      encounter.quote,
+    ),
+  );
+}

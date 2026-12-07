@@ -1,8 +1,29 @@
 # Architektur-Dokumentation
 
-Stand: 2026-09-04
+Stand: 2026-12-07
 
 `docs/architecture/` enthält releaseübergreifendes Architekturwissen, das den aktuellen Systemzustand, Zielzustand, Schichtgrenzen oder verbindliche technische Verträge beschreibt.
+
+## Vom Kartenentwurf zur Spielaktion
+
+| Aufgabe | Zuständigkeit |
+| --- | --- |
+| Eine Karte mit vorhandenen Mechaniken ergänzen | Die CardSpec in `packages/cards` beschreibt Kosten, Effekte und Reihenfolge. Der generierte Index nimmt die Spezifikation auf. Engine, Katalog und KI lesen jeweils die für sie bestimmte Projektion. [CardSpec und Registry](central-card-specification-and-registry-target-state-2026-08-09.md) |
+| Eine Spielregel ausführen | Die Rules Engine erzeugt die legalen Angebote, prüft die gewählte Aktion am aktuellen Zustand und erzeugt das Ergebnis mit Ereignis und StateHash. [Engine-Architektur](engine/README.md) |
+| Eine Aktion auswählen oder darstellen | Der Webclient zeigt die für die Spielseite sichtbaren Informationen und Angebote. Die KI bewertet die Angebote in ihren zuständigen Planmodulen. [Kartenaktionsmenüs](ui/ui-structure-guide.md#kartenaktionsmenüs) · [KI-Planmodule](ai/README.md#planowner-und-implementierungen) |
+| Eine Aktion im Match übernehmen | Der Server bindet die Eingabe an Match und Sitzung, übergibt sie der Engine und speichert die bestätigte Änderung in SQLite. Aus dem neuen Zustand erhält jede Seite ihre eigene Sicht. [Aktionspersistenz](maintenance/action-persistence-contract.md) |
+
+Bei einer neuen Auswahlmechanik gehören das Erzeugen des Angebots, die Sicht
+je Spielseite und die Auflösung in der Engine zusammen. Sobald die KI eine
+fachliche Wahl treffen soll, kommt das zuständige Planmodul hinzu. Beim
+Aufdecken von ICE zu Runbeginn bezeichnet `source` die Auswahlfamilie.
+Run, Quellkarte, Fort und Zustandsversion stehen als typisierte Felder in
+`runnerRunStartExposure`. Engine und KI prüfen sie am aktuellen Run.
+[Erzeugung und Auflösung](../../packages/engine/src/game/run/run-start-exposure.ts) ·
+[Prüfung der KI-Eingabe](../../packages/ai/src/actions/runner-run-start-exposure-facts.ts)
+
+Die zulässigen direkten Paketimporte und die Reichweite der regulären
+Kartentests stehen im [Vertrag zu Teststufen und Paketgrenzen](test-tiers-and-package-boundaries-2026-07-10.md).
 
 ## Bereiche
 

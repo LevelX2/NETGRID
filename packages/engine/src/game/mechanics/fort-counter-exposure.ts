@@ -21,8 +21,8 @@ export function fortCounterExposeImplementationForDefinition(
     : undefined;
 }
 
-export function persistentFortCounterExposeImplementation(): FortCounterExposeImplementation {
-  const implementations = Object.values(CARD_IMPLEMENTATIONS)
+function resolvePersistentFortCounterExpose(): FortCounterExposeImplementation {
+  const implementations = CARD_IMPLEMENTATIONS
     .map((implementation) => implementation.runnerUtilityLongtail)
     .filter(
       (implementation): implementation is FortCounterExposeImplementation =>
@@ -32,8 +32,12 @@ export function persistentFortCounterExposeImplementation(): FortCounterExposeIm
     throw new Error(
       "Der persistente Fort-Counter-Expose-Vertrag muss eindeutig sein.",
     );
-  return implementations[0]!;
+  const implementation = implementations[0]!;
+  assertFortCounterExposeImplementation(implementation);
+  return implementation;
 }
+
+export const persistentFortCounterExpose = resolvePersistentFortCounterExpose();
 
 export function assertFortCounterExposeImplementation(
   implementation: FortCounterExposeImplementation,
@@ -64,10 +68,8 @@ export function persistentFortCounterExposureActive(
   state: GameState,
   serverId: Exclude<ServerId, "new_remote">,
 ): boolean {
-  const implementation = persistentFortCounterExposeImplementation();
-  assertFortCounterExposeImplementation(implementation);
   return counterAmountMeetsThreshold(
     Math.max(0, Math.floor(state.spyCountersByServer?.[serverId] ?? 0)),
-    implementation.exposure.threshold,
+    persistentFortCounterExpose.exposure.threshold,
   );
 }

@@ -1,4 +1,5 @@
 import {
+  buildMatchPlayerOffer,
   getPlayerView,
   hashState,
   visibleBreakerEncounterQuote,
@@ -67,6 +68,13 @@ it.each(["de", "en", "fr"] as const)(
           iceGeometry: ice.effectiveRunQuote!.iceGeometry,
         });
         expect(quote?.effectiveStrength).toBe(1 + outside);
+        const offered = buildMatchPlayerOffer(view);
+        const offeredRig =
+          side === "runner" ? offered.own.rig : offered.opponent.rig;
+        expect(
+          offeredRig?.find((c) => c.instanceId === breaker)
+            ?.currentBreakerEncounter,
+        ).toEqual({ iceInstanceId: ice.instanceId, strength: 1 + outside });
         expect(shown.strength).toBe(quote!.effectiveStrength);
         expect(shown.strengthModifier).toBe(outside || undefined);
         expect(enrichVisibleCard(shown, details, view)).toEqual(shown);
@@ -174,10 +182,18 @@ it("does not give Deep Bore a positional bonus against a code gate or outside an
   ).toBeUndefined();
 });
 
-it("diagnoses missing encounter geometry rather than displaying a zero positional bonus", () => {
+it("renders the projected value and rejects missing or foreign ICE bindings", () => {
   const f = trioFixture([664], "Wall of Static", 2);
   const { view, card } = displayed(f.state, f.ids[0]!, "runner");
   delete view.run!.encounteredIce!.effectiveRunQuote!.iceGeometry;
+  expect(enrichVisibleCard(card, details, view).strength).toBe(
+    card.currentBreakerEncounter!.strength,
+  );
+  card.currentBreakerEncounter!.iceInstanceId = "different-ice";
+  expect(() => enrichVisibleCard(card, details, view)).toThrow(
+    "breaker_display_encounter_strength_quote_invalid",
+  );
+  delete card.currentBreakerEncounter;
   expect(() => enrichVisibleCard(card, details, view)).toThrow(
     "breaker_display_encounter_strength_quote_invalid",
   );

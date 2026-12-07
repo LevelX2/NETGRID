@@ -12,10 +12,7 @@ import type {
 import type { ActiveNewDataFortCreationLock } from "../turn/corp-data-fort-lock";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import type { CardRunnerUtilityLongtailImplementation } from "../../ability-engine/definition-types";
-import {
-  assertFortCounterExposeImplementation,
-  persistentFortCounterExposeImplementation,
-} from "../mechanics/fort-counter-exposure";
+import { persistentFortCounterExpose } from "../mechanics/fort-counter-exposure";
 import {
   appendCounterThresholdVisibilityEnded,
   appendPublicCounterMutation,
@@ -205,8 +202,7 @@ function resolveCorpRemoveSpyCounter(
     "new_remote"
   >;
   const server = host.servers.mustServer(state, serverId);
-  const implementation = persistentFortCounterExposeImplementation();
-  assertFortCounterExposeImplementation(implementation);
+  const implementation = persistentFortCounterExpose;
   if (host.counters.spyCountersForServer(state, server.id) <= 0)
     throw new Error("In diesem Fort liegt kein Spy-Counter.");
   if (

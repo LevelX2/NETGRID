@@ -1,8 +1,8 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseAiAction } from "../../../packages/ai/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { getLegalActions } from "../../../packages/engine/src/index";
+import { chooseAiAction } from "../index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { getLegalActions } from "../../../engine/src/index";
 import {
   amount,
   apply,
@@ -12,7 +12,7 @@ import {
   runnerDeck,
   replay,
   select,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/return-channel/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
+  buildMatchPlayerOffer,
   createGame,
   createGameAfterSetup,
   getLegalActions,
 } from "@netgrid/engine";
 import {
   CURRENT_RULES_BASELINE,
+  applyMatchChronicleDelta,
+  buildMatchChronicleDelta,
+  matchChronicleCursor,
   type CardInstanceId,
   type DeckPublicMetadata,
   type PublicGameEvent,
@@ -23,6 +27,56 @@ import {
 } from "./public-event-history";
 
 describe("multiplayer side payload projection", () => {
+  it("appends only the side-visible R&D access and drops the oldest entry at the 80-event boundary", () => {
+    const record = storedMatchWithEvents(SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
+    record.gameState.stateVersion = record.eventLog.length;
+    const project = (side: Side) => {
+      const payload = buildSidePayload(record, side, {
+        isAiSide: () => false,
+        safeDisplayNameFor: () => undefined,
+        aiTurnPresentationFor: () => undefined,
+        resultSummaryFor: () => undefined,
+        retentionProtectionPayload: { retentionProtected: false },
+      });
+      return {
+        ...payload,
+        playerView: buildMatchPlayerOffer(payload.playerView),
+      };
+    };
+    const bases = { corp: project("corp"), runner: project("runner") };
+    const access = eventRecord(record.eventLog.length);
+    access.publicPayload.publicPayload = {
+      actor: "runner",
+      actionType: "access_card",
+      serverId: "rd",
+      title: "Hidden R&D card",
+    };
+    record.eventLog.push(access);
+    record.match.matchVersion++;
+    record.gameState.stateVersion++;
+    for (const side of ["corp", "runner"] as const) {
+      const full = project(side);
+      const cursor = matchChronicleCursor(bases[side])!;
+      const delta = buildMatchChronicleDelta(cursor, full)!;
+      expect(applyMatchChronicleDelta(bases[side], delta)).toEqual(full);
+      expect(full.playerView.publicEvents[0]?.eventId).toBe(2);
+      expect(JSON.stringify(delta).includes("Hidden R&D card")).toBe(
+        side === "runner",
+      );
+      expect(
+        buildMatchChronicleDelta(cursor, {
+          ...full,
+          matchVersion: full.matchVersion + 1,
+        }),
+      ).toBeUndefined();
+      expect(
+        buildMatchChronicleDelta(
+          cursor,
+          project(side === "corp" ? "runner" : "corp"),
+        ),
+      ).toBeUndefined();
+    }
+  });
   it("builds a live update from persisted tail context without traversing discarded public or Engine history", () => {
     const record = storedMatchWithEvents(SIDE_PAYLOAD_EVENT_TAIL_LIMIT + 7);
     let history = initialPublicEventHistory();

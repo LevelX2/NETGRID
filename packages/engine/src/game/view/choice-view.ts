@@ -3,6 +3,7 @@ import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
 // keine PublicPayload-Vertragsaenderung.
 import {
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
   type CardSearchPresentation,
   type CardInstanceId,
   type ChoiceRequest,
@@ -309,7 +310,8 @@ function choiceOptionValueIsHiddenInstalledCorpExposeTarget(
 ): boolean {
   if (choice.kind !== "select_cards") return false;
   if (
-    !choice.source.startsWith("runner_run_start.expose_ice:") &&
+    choice.source !== RUNNER_RUN_START_EXPOSURE_SOURCE &&
+    choice.runnerRunStartExposure === undefined &&
     !choice.source.startsWith("p3_36.expose_installed_card:") &&
     !choice.source.startsWith("p3_36.expose_installed_cards") &&
     !choice.source.startsWith(

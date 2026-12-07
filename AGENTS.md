@@ -184,6 +184,13 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 - Unversionierte Dateien sind nicht durch Git gesichert. Vor ihrer Löschung
   Inhalt und aktuelle Verwendung prüfen. Sicherungen uncommitteter Arbeit,
   unklare Einzelstücke und fremde laufende Arbeit bei Unsicherheit klären.
+- Bei direkten Löschungen unter Windows nach der Bestandsprüfung den
+  aufgelösten absoluten Zielpfad mit `Remove-Item -LiteralPath`
+  standardmäßig ohne `-Force` löschen. Der
+  Löschbefehl steht allein in einem eigenen PowerShell-Aufruf. `-Recurse`
+  nur für einen vollständig geprüften, entbehrlichen Verzeichnisbaum verwenden.
+  Anschließend das Fehlen des Ziels prüfen und die Löschliste abgleichen.
+  Den Ablauf beschreibt das [Cleanup-Runbook](docs/runbooks/netgrid-cleanup.md#direktes-löschen-unter-windows).
 - Laufende Server, ihre Buildverzeichnisse, Runtime-Daten, Secrets, private
   Kartenquellen und Werkzeuginstallationen bleiben bei allgemeinem Cleanup
   unangetastet. Worktrees nur nach geprüftem Eigentümer- und Integrationsstand

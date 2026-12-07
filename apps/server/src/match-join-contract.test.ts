@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
-import type { ApiServerMessage } from "@netgrid/shared";
+import { applyMatchChronicleDelta, type ApiServerWireMessage } from "@netgrid/shared";
 import { createNetgridHttpServer } from "./http-server";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 import { loadDeploymentConfig } from "./internet-hardening";
@@ -39,15 +39,15 @@ async function fixture() {
   const socket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`, {
     origin: "http://127.0.0.1:3100",
   });
-  const frames: ApiServerMessage[] = [];
+  const frames: ApiServerWireMessage[] = [];
   socket.on("message", (raw) =>
-    frames.push(JSON.parse(raw.toString()) as ApiServerMessage),
+    frames.push(JSON.parse(raw.toString()) as ApiServerWireMessage),
   );
   await once(socket, "open");
-  function next(type: ApiServerMessage["type"]): Promise<ApiServerMessage> {
+  function next(type: ApiServerWireMessage["type"]): Promise<ApiServerWireMessage> {
     return new Promise((resolve) => {
       const listener = (raw: import("ws").RawData) => {
-        const message = JSON.parse(raw.toString()) as ApiServerMessage;
+        const message = JSON.parse(raw.toString()) as ApiServerWireMessage;
         if (message.type === type) {
           socket.off("message", listener);
           resolve(message);
@@ -168,11 +168,14 @@ describe("authenticated WebSocket match contract", () => {
         payload: { code: "unauthorized" },
       });
       expect(f.frames.map((frame) => frame.type)).toEqual(["error"]);
+      const resync = f.next("error");
+      f.socket.send(JSON.stringify({ type: "request_state_update", payload: {} }));
+      expect(await resync).toMatchObject({ payload: { code: "not_joined" } });
     } finally {
       await f.close();
     }
   });
-  it("binds the same numeric choice in HTTP and WebSocket and rejects string IDs", async () => {
+  it("binds numeric HTTP and socket offers and resynchronizes the side after a multi-step and a single-step update", async () => {
     const f = await fixture();
     try {
       const acknowledgement = f.next("match_joined");
@@ -233,6 +236,7 @@ describe("authenticated WebSocket match contract", () => {
         payload: { accepted: false, errorCode: "ERR_INVALID_CHOICE" },
       });
       const accepted = f.next("action_receipt");
+      const afterSetup = f.next("state_update");
       f.socket.send(JSON.stringify({ type: "submit_action", payload }));
       expect(await accepted).toMatchObject({
         type: "action_receipt",
@@ -241,6 +245,75 @@ describe("authenticated WebSocket match contract", () => {
           stateVersionAfter: state.playerView.stateVersion + 1,
         },
       });
+      const base = await afterSetup;
+      if (base.type !== "state_update")
+        throw new Error("Missing full update after both mulligans");
+      expect(base.payload.playerView.stateVersion).toBeGreaterThan(
+        state.playerView.stateVersion + 1,
+      );
+      const update = f.next("state_update_delta");
+      f.socket.send(
+        JSON.stringify({
+          type: "advance_ai",
+          payload: {
+            mode: "single_step",
+            knownStateVersion: base.payload.playerView.stateVersion,
+            knownMatchVersion: base.payload.matchVersion,
+          },
+        }),
+      );
+      const delta = await update;
+      if (delta.type !== "state_update_delta")
+        throw new Error("Missing chronicle delta");
+      expect(delta.payload.playerView).not.toHaveProperty("publicEvents");
+      const wrongSide = f.next("error");
+      f.socket.send(
+        JSON.stringify({
+          type: "request_state_update",
+          payload: { side: "corp" },
+        }),
+      );
+      expect(await wrongSide).toMatchObject({
+        payload: { code: "bad_message" },
+      });
+      const snapshot = f.next("state_update");
+      f.socket.send(
+        JSON.stringify({ type: "request_state_update", payload: {} }),
+      );
+      const full = await snapshot;
+      if (full.type !== "state_update") throw new Error("Missing full resync");
+      expect(applyMatchChronicleDelta(base.payload, delta)).toEqual(
+        full.payload,
+      );
+      const replacement = new WebSocket(f.socket.url, {
+        origin: "http://127.0.0.1:3100",
+      });
+      try {
+        await once(replacement, "open");
+        const firstFrame = once(replacement, "message");
+        replacement.send(
+          JSON.stringify({
+            type: "join_match",
+            payload: {
+              matchId: f.created.matchId,
+              side: "runner",
+              sessionToken: f.created.hostSessionToken,
+            },
+          }),
+        );
+        const [raw] = await firstFrame;
+        const rejoined = JSON.parse(raw.toString()) as ApiServerWireMessage;
+        expect(rejoined).toMatchObject({
+          type: "state_update",
+          payload: {
+            matchId: full.payload.matchId,
+            side: "runner",
+            playerView: full.payload.playerView,
+          },
+        });
+      } finally {
+        replacement.terminate();
+      }
     } finally {
       await f.close();
     }
@@ -273,7 +346,7 @@ describe("authenticated WebSocket match contract", () => {
       const receipts = f.frames.filter(
         (
           frame,
-        ): frame is Extract<ApiServerMessage, { type: "action_receipt" }> =>
+        ): frame is Extract<ApiServerWireMessage, { type: "action_receipt" }> =>
           frame.type === "action_receipt",
       );
       expect(receipts).toHaveLength(2);

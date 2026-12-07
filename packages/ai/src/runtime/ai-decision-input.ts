@@ -6,6 +6,7 @@ import {
   quoteCorpAgendaInstallRisk,
   quoteCorpActionRisk,
   withEngineFactFrame,
+  withEngineFactFrameForState,
 } from "@netgrid/engine";
 import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions";
 import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
@@ -127,25 +128,34 @@ export function aiDecisionEventTail(
   return publicEvents.slice(-AI_DECISION_EVENT_TAIL_LIMIT);
 }
 
+type AiDecisionInputOptions = {
+  difficulty?: AiDifficulty;
+  decisionId?: string;
+  actionNumber?: number;
+  profileId?: string;
+  eventTail?: PublicGameEvent[];
+  chronicle?: AiDecisionChronicle;
+  ownDeckSnapshot: AiDeckStrategyDeckSnapshot;
+  expectedDeckSnapshot?: Omit<AiDeckSnapshotRuntimeExpectation, "side">;
+};
+
 export function buildAiDecisionInput(
-  ...args: Parameters<typeof buildAiDecisionInputInFrame>
+  state: GameState,
+  side: Side,
+  options: AiDecisionInputOptions,
 ): AiDecisionInputWithDeckCapabilities {
-  return withEngineFactFrame(() => buildAiDecisionInputInFrame(...args));
+  const build = (source: GameState) =>
+    buildAiDecisionInputInFrame(source, side, options);
+  // Corp main-action quotes can project many successive states sharing the journal.
+  if (side === "corp" && state.timingPoint === "corp_action.main")
+    return withEngineFactFrameForState(state, build);
+  return withEngineFactFrame(() => build(state));
 }
 
 function buildAiDecisionInputInFrame(
   state: GameState,
   side: Side,
-  options: {
-    difficulty?: AiDifficulty;
-    decisionId?: string;
-    actionNumber?: number;
-    profileId?: string;
-    eventTail?: PublicGameEvent[];
-    chronicle?: AiDecisionChronicle;
-    ownDeckSnapshot: AiDeckStrategyDeckSnapshot;
-    expectedDeckSnapshot?: Omit<AiDeckSnapshotRuntimeExpectation, "side">;
-  },
+  options: AiDecisionInputOptions,
 ): AiDecisionInputWithDeckCapabilities {
   const expectedDeckSnapshot = options?.expectedDeckSnapshot;
   const ownDeckSnapshot = assertValidAiDeckSnapshotForRuntime(

@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseAiAction } from "../../../packages/ai/src/index";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { input } from "../repair-reactive-group/ai-fixture";
+import { chooseAiAction } from "../index";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { input } from "../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import {
   fixture,
   runDamage,
@@ -9,7 +9,7 @@ import {
   apply,
   offer,
   assertReplay,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/fragment-catcher/fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 
 it.each(["run", "corp"] as const)(

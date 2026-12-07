@@ -3,12 +3,13 @@ import {
   hashState,
   redactPublicEventForSide,
 } from "@netgrid/engine";
-import type {
-  PublicGameEvent,
-  Side,
-  StandardDeckGuideRef,
+import {
+  SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  type ApiPlayerClockSnapshot,
+  type PublicGameEvent,
+  type Side,
+  type StandardDeckGuideRef,
 } from "@netgrid/shared";
-import type { ApiPlayerClockSnapshot } from "@netgrid/shared";
 import type {
   AiTurnPresentationState,
   GameResultSummary,
@@ -18,7 +19,7 @@ import type {
 import { chronicleTurnContextByEventId } from "./chronicle-turn-context";
 import { advancePublicEventHistory, initialPublicEventHistory } from "./public-event-history";
 
-export const SIDE_PAYLOAD_EVENT_TAIL_LIMIT = 80;
+export { SIDE_PAYLOAD_EVENT_TAIL_LIMIT };
 
 export type SidePayloadBuilderDeps = {
   isAiSide: (side: Side) => boolean;
