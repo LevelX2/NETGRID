@@ -1314,6 +1314,23 @@ Restaktionen. Vier native Varianten mit je zwei Durchläufen prüfen
 Wiederaufnahme, Quellenbindung und Replay; die Heap-Folge führt bis zum
 Zugriff und Runende. Die 19 Fälle der beiden Dateien bestehen. Produktives
 KI-Verhalten wurde dafür nicht geändert; weitere Testdateien liefen nicht.
+Die Meta590-Handreservegruppe bereinigt vier bestätigte Fehler in zwei
+Dateien. Das Finanzierungsmodell deklariert seine aktuellen Zugrecords;
+ein neutraler Broker-Draw trennt den Handgewinn vom zufälligen Ziehen einer
+neuen Breakerantwort. Suchkopf, echte Suchauswahl und die getrennte
+Draw-/Einkommensreserve werden nativ geprüft. Die Endzugquote wird samt
+verbleibendem Basiseinkommen ausgeführt, statt ihren Endbetrag als sofortige
+Kartenauszahlung zu behandeln. Die beiden Untertypfälle verwenden aktuelle
+kleine Engine-Aufbauten mit echter Zugriffsperspektive. Volle Angebote
+belegen die fehlende Handreserve auch nach einer tatsächlich bezahlten
+Konfiguration; eine neutrale Ziehaktion stellt die Zulassung her. Die globale
+Wahl des bereits gedeckten Runs bleibt von der zugelassenen bezahlten
+Alternative getrennt. Nur deren native Ausführung wird nach vollständiger
+Zulassung auf ihren Parent fokussiert; nach Zahlung gelten wieder alle
+Engine-Angebote. Beide Richtungen laufen mit aktuellem Checkpoint und
+Replay bis zum tatsächlichen Runstart. Drei alte Eingabe-/Runtime-Snapshots
+sind ersetzt. Die acht Fälle bestehen; produktives KI-Verhalten wurde
+dafür nicht geändert.
 Der isolierte Runner-Umsetzungsstand besteht die Typprüfungen von Shared,
 Engine, KI und Web sowie 68 fokussierte Engine-/KI- und 71 UI-/Chroniktests.
 Im aktuellen Hauptcheckout bestehen die 68 Kartenregressionen ebenfalls.
