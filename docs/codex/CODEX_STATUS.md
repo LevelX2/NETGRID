@@ -1041,22 +1041,83 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  622, 624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638,
-  639, 640, 641, 642, 644, 646, 647, 648, 649, 650, 651, 652, 653, 654,
-  655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668,
-  669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682,
-  683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696,
-  697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710,
-  711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724,
-  725, 726, 731, 733, 1216, 1217, 1218
-  erfasst. Das sind 105 unterschiedliche Karten von aktuell 116 registrierten
-  Setkarten; 11 bleiben ungeprüft. Weitere Ziehungen schließen diese IDs aus.
-  Die Ziehung vom 07.12.2026 auf Stand `272524ce8` ergab Phantomsender 644,
-  Maultier 691, Stellwerk 652, Panorama 2.0 701 und Kreuzkupplung 709.
-  Die sortierte Population der 16 ungeprüften IDs wurde mit Xorshift64*,
+  622, 624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639,
+  640, 641, 642, 644, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
+  657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
+  672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
+  687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
+  702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
+  717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 731, 733,
+  734, 1216, 1217, 1218, 1219
+  erfasst. Das sind 110 unterschiedliche Karten von aktuell 116 registrierten
+  Setkarten; 6 bleiben ungeprüft: 626, 631, 643, 645, 730 und 732.
+  Weitere Ziehungen schließen die erfassten IDs aus.
+  Die Ziehung vom 07.12.2026 auf Stand `a4fb45bd9` ergab Außendienstbudget 727,
+  Bauchredner 1219, Einsatzprotokoll 728, Schleiereule 729 und Offene Rechnung 734.
+  Die sortierte Population der 11 ungeprüften IDs wurde mit Xorshift64*,
   unverzerrter Bereichsziehung und Fisher-Yates gemischt;
-  Seed `1465764086966581892`, erste fünf Einträge.
-  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
+  Seed `3362646488361934767`, erste fünf Einträge.
+  Die reine Prüfung liegt im Worktree `card-generics-audit-round22-20261207`.
+  Sie enthält keine Produktionskorrekturen und keine Main-Integration.
+  Alle fünf CardSpecs verwenden gemeinsame Engine-Mechaniken und deklarative
+  Parameter; neue Karten-ID-/Namenszweige wurden nicht gefunden. Moditrennung,
+  geordnete Auszahlung/Trace-Fortsetzung, Wartung, Erst-Erfolgsfenster und
+  tatsächlicher Tagempfang funktionieren in den geprüften Enginefällen.
+  Offen sind vier konkrete KI-Befunde:
+  **P1 – Offene Rechnung, tödlicher freiwilliger Tagempfang:**
+  `runner/run-window/run-window-tag-credits.ts` bewertet den aktuellen
+  allgemeinen Schadenszustand und nominelle Auszahlung/Bereinigung, statt die
+  Folge des gewählten Tagempfangs. Nativ gewählter HQ-Run, eine Handkarte,
+  vier Anfangsaktionen und eine gewertete Notfallvollmacht 724: Die KI nimmt
+  den Tag, stirbt an zwei Net-Schaden und erhält keine vier Credits. Ohne 724
+  ergibt derselbe gebundene Kopf einen Tag und vier Credits. Die Engine setzt
+  die Reihenfolge korrekt um. Der Run-Owner muss den tatsächlichen Empfang,
+  seine aktuellen Schadens-/Vermeidungsfolgen und den erst danach möglichen
+  Ertrag über gemeinsame Engine-Fakten bewerten.
+  **P2 – Offene Rechnung, fehlende funktionale Setup-Semantik:**
+  Der generierte Hint enthält weder Funktionswirkungen noch Funktionssignale
+  für `optional_tags_for_credits`. Die native Handbewertung klassifiziert die
+  Karte zwar allgemein als `economy_engine`, meldet aber als Engine-Art `none`,
+  leere Ausgaben und keine Aktivierungsvoraussetzungen. Der vorhandene
+  Erfolgs-Ertrags-Investitionspfad erhält so keine mechanische Eingabe.
+  Benötigt wird eine gemeinsame typisierte, bedingte Austauschsemantik mit
+  erstem Erfolg pro eigenem Zug, Tagempfang, Folgekosten und finanziertem Run;
+  der Ertrag darf vor Empfang oder mehrfach im selben Zug nicht liquide zählen.
+  **P2 – Bauchredner, Wartungskosten ohne Verlust der Pfadfunktion:**
+  `runner/run-window/run-window-trace-continuation.ts` wählt den Linkbonus
+  anhand der sichtbaren Trace-Lücke, ohne den danach deaktivierten Breaker
+  gegen den bekannten Restpfad zu bewerten. Nativ gewählter HQ-Run, zunächst
+  verdeckter Hunter außen, offenes Roadblock innen, vier Runner-Credits und
+  zwei Corp-Credits vor Hunters Rez: Die echte gebundene KI-Choice überlastet
+  Bauchredner. Mit identischen Nullgeboten erreicht der Kontrollzweig ohne
+  Wartung nach bezahltem Break den Zugriff; der gewählte Wartungszweig besitzt
+  keinen Break und endet an Roadblock. Beide Zweige validieren mit Replay.
+  Benötigt wird der gemeinsame Vergleich der vollständig bezahlten Reaktion
+  einschließlich deaktivierter Funktionen, Gebotsreserve und verbleibendem Run.
+  **P1 – Einsatzprotokoll, fehlende Geld-/Trace-Vorbereitung in Punish:**
+  Die Fähigkeit wird als Tracequelle erkannt. Die gemeinsame Punish-Routenquote
+  akzeptiert für `trace_tag` bislang nur einen einzelnen Effekt und deckt den
+  geordneten Credit-Präfix mit bedingter optionaler Trace-Folge noch nicht ab.
+  Die spätere Choice über `corp.punish_campaign` ist
+  korrekt gebunden, ersetzt aber diese vorgelagerte Bewertung nicht. Native
+  volle Konkurrenzangebote, HQ nur 728/727, zwei Corp-Credits, Runner ohne
+  Credits/Tags und mit zwei Handkarten nach einem Runversuch: Die KI verbraucht
+  727 im Geldmodus. Der legale Kontrollweg 728, Trace mit Nullgeboten, 727 im
+  Schadensmodus gewinnt sofort bei zwei verbleibenden Corp-Credits; Replay
+  und Zustandsprüfung bestehen. Gemeinsame Quellen-/Effektprojektion und
+  Punish-Routen müssen Präfix, aktuelle Auslösebedingung, optionale Choice,
+  Gebot und anschließenden Schaden bis zum bezahlten Kopf zusammenführen.
+  Für Schleiereule und Außendienstbudgets getrennte Modi ergibt sich kein
+  zusätzlicher eigener Mechanikbefund; die Kombinationslücke betrifft den
+  gemeinsamen Punish-Vorbereitungspfad von Einsatzprotokoll.
+  19 vorhandene KI-, 60 Engine-/Integrations- und 15 UI-Fälle bestehen
+  (16 Dateien). Die UI-Fälle rendern die wirkliche Chronik in DE/EN/FR aus
+  beiden Sichten. Hinzu kommen die beschriebenen nativen Gegenproben; sie
+  sind keine Selbstspiel- oder Balance-Evidence. Auch Root-Kartentests laufen
+  über den aktuellen Workspace-Testpfad regulär mit. Die grünen vorhandenen
+  Fälle belegen die fehlenden Setup-/Kosten-/Empfangsvergleiche nicht.
+  Die vorherige Korrekturrunde 644/691/652/701/709 verwendet ebenfalls
+  deklarative CardSpecs und gemeinsame Engine-Owner.
   Maultiers optionale Subroutine bewertet jetzt die tatsächliche sofortige
   Verschleißfolge über den vorhandenen Begegnungsquote und Defense-Owner.
   Ein offenes Programm allein rechtfertigt keinen Verlust eines aktuellen
