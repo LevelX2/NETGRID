@@ -341,8 +341,14 @@ bewertet werden. Run-Credits dürfen diese Vorbereitung weder finanzieren
 noch nachträglich als allgemeines Trace-Geld erscheinen.
 Eine nur erwogene Morphing-Tool-Variante darf keinen widersprüchlichen
 Trace-Ledger erzeugen. Ungültige eingehende Teilkonten scheitern weiterhin
-sichtbar. Die nativen Abbruchzustände aus Paarung 583 sichern diese Grenze
-zusammen mit DTO-, Engine-, Modus- und Mischbudget-Gegenfällen ab.
+sichtbar. Die aktuellen nativen Modelle in
+`runtime/meta-583-morphing-budget.native.test.ts` prüfen beide Wechselrichtungen,
+die tatsächliche Vorbereitung, Brechzahlung und den Agenda-Zugriff im selben
+Zug einschließlich DTO und Mischbudget. Vorabkosten benötigen allgemeines Geld;
+der anschließende bekannte Remote-Pfad verwendet die gemeinsame sichtbare
+Zahlungsprojektion. Steal- und Trashpreise konsumieren ausschließlich deren
+allgemeinen Restbetrag. Noch verfügbare Run-Credits erzeugen weder einen
+negativen Geldrest für einen bereits bezahlten Pfad noch zusätzliches Zugriffsgeld.
 
 Der vollständige Runpfad bewahrt gequotete quelleerhaltende und konsumierende
 Breaks als getrennte Alternativen. Ein lokal billiger optionaler Bruch darf
@@ -1314,6 +1320,14 @@ Die Bereitschaft einer Bypass-Variante desselben Servers zertifiziert weder
 den normalen Run noch dessen unbekannte Encounters. Ein blockierter
 Variantenvertrag erhält eine ausdrückliche Ablehnung; der ausführbare
 Geschwisterpfad bleibt beim selben Remote-Parent.
+
+Auch der Sonderpfad für eine sichtbare Agenda erhält einen noch offenen
+Coverage-Bedarf an der exakten Run-Action. Eine hypothetisch brechbare Route
+nach bezahltem Subtypwechsel ist vor diesem Rig-Schritt nicht direkt ausführbar.
+Eine aktuelle Variante ohne diesen Bedarf darf am selben Fort bereits starten;
+ihre Freigabe überträgt sich auch bei terminalem Contest nicht auf den
+unvorbereiteten Basisrun. Nach jedem echten Vorbereitungsschritt werden die
+aktuellen Engine-Fakten erneut bewertet.
 
 Das gilt auch ohne entdeckte ausführbare Remote-Planinstanz: Blockiert die
 aktuelle Variante an ihrer typisierten Vorabreserve, klassifiziert der
