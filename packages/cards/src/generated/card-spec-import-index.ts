@@ -750,8 +750,9 @@ import { cardSpec as cardSpec745 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec746 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
 import { cardSpec as cardSpec747 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
 import { cardSpec as cardSpec748 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
-import { cardSpec as cardSpec749 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
-import { cardSpec as cardSpec750 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
+import { cardSpec as cardSpec749 } from "../specs/maintenance-window/mw_r55_return-channel.card-spec";
+import { cardSpec as cardSpec750 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec751 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1513,6 +1514,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec748,
   cardSpec749,
   cardSpec750,
+  cardSpec751,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5250,6 +5252,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1215,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1216,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r55_return-channel.card-spec.ts",
   },
   {
     cardDefinitionId: 1218,

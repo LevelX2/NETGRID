@@ -327,6 +327,22 @@ native und nummerierte Angebote verwenden denselben Pfad. Die gerenderte
 Regression `apps/web/app/sealed-shipment-presentation.test.tsx` prüft diese
 Darstellung und die Zugriffsergebnisse aus beiden Spielersichten.
 
+## Linkzahlungen und wiederkehrende Vorräte
+
+`trace_link_payment` zeigt die aktuelle bekannte Zahlungsquelle und ihre
+angebotenen Beträge in DE/EN/FR. Die Chronik unterscheidet Auswahlbeginn,
+vorläufige Quellenanteile und den vollständigen Zahlungsbeleg
+`traceLinkCreditPayments`. Erst die erfolgreiche Zahlung nennt verbrauchte
+Credits und Restbestand je Kopie; ein leer bezahlter Vorrat bleibt sichtbar.
+Blind-Anteile erscheinen erst nach dem Reveal. Die normalen Installations-
+und Zugbeginnereignisse nennen Erstbefüllung beziehungsweise tatsächlich
+ergänzte Credits auch im einfachen Chronikmodus. Das gilt auch bei Installationen
+aus Zieheffekten (`drawInstallStatus: installed`): Der gemeinsame
+`chronicleEventSupplement`-Owner behält den zusammengeführten
+`add_hosted_credits`-Beleg trotz `hostedCreditsAdded` im Installationsergebnis.
+Der native Nachweis aus beiden Spielersichten steht in
+`apps/web/app/return-channel-chronicle.test.tsx`.
+
 ## Bezahlter Mehrfachbruch
 
 Die Chronik liest Einzel- und Mehrfachbruch aus den öffentlichen

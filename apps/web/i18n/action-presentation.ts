@@ -449,6 +449,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceTraceLinkOverload: "{card}: overload for +{amount} link for this trace",
   choiceFailTraceWithCard: "{card}: trash to end the trace unsuccessfully",
   choicePromptTraceCorpPayment: "Choose payment sources for the trace bid",
+  choicePromptTraceLinkPayment:
+    "How many credits from {card} will you spend to increase link?",
   choicePromptTracePostBidLink: "Use a post-bid link ability?",
   choicePromptTraceSuccessCancel: "Cancel the successful trace effect?",
   choicePromptVacuumLink:
@@ -1027,6 +1029,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceFailTraceWithCard:
     "{card}: trashen und Trace endgültig erfolglos beenden",
   choicePromptTraceCorpPayment: "Zahlungsquellen für den Trace-Bid wählen",
+  choicePromptTraceLinkPayment:
+    "Wie viele Credits von {card} möchtest du für die Linkerhöhung ausgeben?",
   choicePromptTracePostBidLink: "Post-Bid-Link-Fähigkeit nutzen?",
   choicePromptTraceSuccessCancel: "Erfolgreichen Trace-Effekt canceln?",
   choicePromptVacuumLink:
@@ -1609,6 +1613,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : effacer pour terminer la traque par un échec",
   choicePromptTraceCorpPayment:
     "Choisir les sources de paiement pour l'enchère de traque",
+  choicePromptTraceLinkPayment:
+    "Combien de crédits de {card} voulez-vous dépenser pour augmenter votre liaison ?",
   choicePromptTracePostBidLink:
     "Utiliser une capacité de lien après l'enchère ?",
   choicePromptTraceSuccessCancel: "Annuler l'effet de la traque réussie ?",

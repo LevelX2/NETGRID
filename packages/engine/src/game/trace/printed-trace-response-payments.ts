@@ -213,9 +213,9 @@ export function projectTracePayments(
       restrictedSpent: quote.traceLinkCreditsToPay,
     });
   };
-  // The actual trace owner offers an allocation choice only with multiple
-  // specialized sources. A single source uses its canonical default payment.
-  if (sources.length <= 1 || amount === 0) {
+  // Every available specialized source is optional, including a sole source.
+  // Match the native payment choice instead of assuming automatic spending.
+  if (sources.length === 0 || amount === 0) {
     append(quoteRunnerTraceBidPayment(paymentDeps, paidBase, amount));
     return result;
   }

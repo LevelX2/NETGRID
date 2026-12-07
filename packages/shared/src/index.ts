@@ -1232,6 +1232,7 @@ export type ChoicePresentationKey =
   | "trace_base_link"
   | "trace_corp_payment"
   | "trace_post_bid_link"
+  | "trace_link_payment"
   | "trace_start_reaction"
   | "trace_start_boost"
   | "optional_trace"
@@ -2651,6 +2652,8 @@ export type TraceState = {
     timing: "trace_base_link_window" | "trace_post_bid_link_window";
   }>;
   runnerBidPaymentSelection?: {
+    /** A post-bid ability binds its source while the same Link payment is allocated. */
+    postBidLinkSourceId?: CardInstanceId;
     bid: number;
     sourceCardInstanceIds: CardInstanceId[];
     sourceIndex: number;
