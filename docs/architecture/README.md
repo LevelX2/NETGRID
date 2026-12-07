@@ -16,9 +16,9 @@ Stand: 2026-12-07
 Bei einer neuen Auswahlmechanik gehören das Erzeugen des Angebots, die Sicht
 je Spielseite und die Auflösung in der Engine zusammen. Sobald die KI eine
 fachliche Wahl treffen soll, kommt das zuständige Planmodul hinzu. Beim
-Aufdecken von ICE zu Runbeginn kodiert die Engine die Auswahlfamilie, den
-Run, die Quellkarte und die Zustandsversion im Feld `source`. Die KI prüft
-diese Bindung erneut. Eine Änderung am Format betrifft beide Pakete.
+Aufdecken von ICE zu Runbeginn bezeichnet `source` die Auswahlfamilie.
+Run, Quellkarte, Fort und Zustandsversion stehen als typisierte Felder in
+`runnerRunStartExposure`. Engine und KI prüfen sie am aktuellen Run.
 [Erzeugung und Auflösung](../../packages/engine/src/game/run/run-start-exposure.ts) ·
 [Prüfung der KI-Eingabe](../../packages/ai/src/actions/runner-run-start-exposure-facts.ts)
 

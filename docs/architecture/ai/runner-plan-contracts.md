@@ -6491,7 +6491,9 @@ vorzeichenbehaftete Nullstärke, weitere Beiträge, Schutz und Quellenbindung.
 
 Die Runbeginn-Aufklärung verwendet Expose-, Verhinderungs- und Betrachtungsowner
 weiter. `min: 1` und `max: 2` sind im CardSpec-Vertrag geschlossen; der positive
-Creditpreis ist frei. `runnerRunStartExposure` bindet tatsächliche Capability,
+Creditpreis ist frei. Der feste Quelltyp `RUNNER_RUN_START_EXPOSURE_SOURCE`
+kennzeichnet die Auswahl. Der DTO-Leser prüft Run und Fort gegen die aktuelle
+Spielersicht. `runnerRunStartExposure` bindet tatsächliche Capability,
 Quelle, Run, Server, Version, Preis und aktuelle Zielzahl. Diese strukturierten
 Fakten versorgen die native und nummerierte Auswahl, DE/EN/FR-Präsentation
 und das öffentliche Angebot in der Chronik.
