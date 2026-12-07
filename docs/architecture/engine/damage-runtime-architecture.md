@@ -20,6 +20,7 @@ abgeschlossen sind. Die Modulaufteilung ändert keine Spielregel.
 | `prevention-window.ts`       | Persistierte Event-Modification-Zustandsmaschine und Choice-Auflösung                        |
 | `damage-replacement.ts`      | Replacement-Kandidaten, Fenster und Replacement-Ausgänge                                     |
 | `tag-receipt.ts`             | Tatsächlicher erster Tag-Erhalt und Bindung gewerteter Reaktionsquellen                      |
+| `damage-packet-quote.ts`     | Count-only-Paketfolge mit gemeinsamem Präventionsverbrauch und expliziten Antwortgrenzen     |
 | `tag-damage-reactions.ts`    | Persistierte einzelne Schadenspakete vor Fortsetzung des Tag-Effekts                         |
 
 ## Abhängigkeitsrichtung
@@ -119,9 +120,28 @@ Treffer in DE/EN/FR. Eine öffentliche Trace-Antwortprojektion, die die ausgelö
 Schadensfolge nicht modelliert, meldet ihren Frontier ausdrücklich als
 unvollständig statt einen vollständigen Ausgang ohne Schaden zu behaupten.
 
-Native Szenarien einschließlich angewandter `chooseAiAction`-Entscheidung:
-`tests/maintenance-window/emergency-mandate/`. Sichtbare Chronik aus beiden
-Spielersichten: `apps/web/app/emergency-mandate-chronicle.test.tsx`.
+`firstTagReceiptDamageReactions` teilt die Auslöser- und Quellenableitung
+zwischen Ausführung und Quote. Der native Action-Präfix kann auf einem isolierten
+Klon genau vor dieser gebundenen Schadensfolge anhalten. Die Quote-Scope-Markierung
+liegt außerhalb des GameState und erzeugt weder Replayzustände noch zukünftige
+Events oder Actions. Die count-only Paketprojektion bezahlt Prävention über
+`payDamagePreventionCandidate` und erhält pro Zug verbrauchte Quellen über alle
+Pakete. Sie liest keine Abwurfidentität und keinen künftigen Zufallszug.
+Replacements, neue Information, zusätzliche Corp-Antworten und Budgetgrenzen
+bleiben ausdrücklich unbekannt.
+
+Die Corp-Punishquote konsumiert den tatsächlichen Tag-/Trace-Präfix einschließlich
+Vermeidung. Runnerprivate Projektionen binden aktuellen Zug, Rig, öffentliche
+gewertete Quellen und das betrachtete Creditbudget; unmittelbare Selbsttag-Actions
+binden zusätzlich Quelle, aktuelle Action und Quellkosten. Sie bleiben aus der
+gegnerischen Sicht, PublicEvents und nummerierten Angeboten entfernt.
+
+Native Szenarien liegen in
+`packages/engine/src/index-tests/mechanics/maintenance-window-emergency-mandate*.test.ts`,
+`packages/engine/src/game/view/first-tag-receipt-quotes.test.ts` sowie den
+`first-tag-receipt-damage`-/`successful-run-tag-planning`-AI-Pakettests. Sichtbare
+Chronik aus beiden Spielersichten:
+`apps/web/app/emergency-mandate-chronicle.test.tsx`.
 
 ## Ausführbare Strukturgrenzen
 

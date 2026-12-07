@@ -682,6 +682,11 @@ export type KnownHintActionCapacityExpiration =
   (typeof KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS)[number];
 
 export type AiHintStructuredEffect = {
+  payOrTakeTags?: { capabilityId: number; creditCost: number; tags: number };
+  firstTagReceiptDamage?: {
+    capabilityId: number;
+    damageType: "net" | "meat" | "core";
+  };
   incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
   kind: KnownHintEffectKind;
   timing: KnownHintEffectTiming;
@@ -1348,11 +1353,32 @@ function validateEffects(
     );
     if (effect.installedCardSacrifice !== undefined) {
       const cost = effect.installedCardSacrifice;
-      if (!isRecord(cost) || cost.amount !== 1 || cost.scope !== "source_fort" || effect.kind !== "advance_burst" || effect.scope !== "installed_card")
-        addIssue(issues, "error", "invalid_shape", `${effectPath}.installedCardSacrifice`, "Expected one installed card from the source fort as an advancement activation cost.");
+      if (
+        !isRecord(cost) ||
+        cost.amount !== 1 ||
+        cost.scope !== "source_fort" ||
+        effect.kind !== "advance_burst" ||
+        effect.scope !== "installed_card"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.installedCardSacrifice`,
+          "Expected one installed card from the source fort as an advancement activation cost.",
+        );
     }
-    if (effect.sameServerAsSource !== undefined && effect.sameServerAsSource !== true)
-      addIssue(issues, "error", "invalid_shape", `${effectPath}.sameServerAsSource`, "Expected true.");
+    if (
+      effect.sameServerAsSource !== undefined &&
+      effect.sameServerAsSource !== true
+    )
+      addIssue(
+        issues,
+        "error",
+        "invalid_shape",
+        `${effectPath}.sameServerAsSource`,
+        "Expected true.",
+      );
     if (effect.trashProtection !== undefined) {
       const protection = effect.trashProtection;
       if (
@@ -1424,6 +1450,54 @@ function validateEffects(
           "invalid_shape",
           `${effectPath}.rootToHqRescue`,
           "Expected the bound root-to-HQ rescue and its activation cost.",
+        );
+    }
+    if (effect.payOrTakeTags !== undefined) {
+      const toll = effect.payOrTakeTags;
+      if (
+        !isRecord(toll) ||
+        Object.keys(toll).length !== 3 ||
+        !Number.isSafeInteger(toll.capabilityId) ||
+        Number(toll.capabilityId) <= 0 ||
+        !Number.isSafeInteger(toll.creditCost) ||
+        Number(toll.creditCost) < 0 ||
+        !Number.isSafeInteger(toll.tags) ||
+        Number(toll.tags) <= 0 ||
+        effect.kind !== "run_tax" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "after_successful_run" ||
+        effect.target !== "run.pay_or_take_tags" ||
+        effect.amount !== toll.creditCost
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.payOrTakeTags`,
+          "Expected the independent successful-run price and tag alternative.",
+        );
+    }
+    if (effect.firstTagReceiptDamage !== undefined) {
+      const reaction = effect.firstTagReceiptDamage;
+      if (
+        !isRecord(reaction) ||
+        Object.keys(reaction).length !== 2 ||
+        !Number.isSafeInteger(reaction.capabilityId) ||
+        Number(reaction.capabilityId) <= 0 ||
+        !["net", "meat", "core"].includes(String(reaction.damageType)) ||
+        effect.kind !== "tag_punish_payoff" ||
+        effect.scope !== "runner" ||
+        effect.timing !== "persistent" ||
+        effect.target !== "tag.first_receipt_each_turn_damage" ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.firstTagReceiptDamage`,
+          "Expected a bound first-positive-receipt damage reaction.",
         );
     }
     validateOptionalBoolean(

@@ -4,6 +4,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   quoteCorpRezCost,
   quoteCorpRootRezCost,
@@ -61,6 +62,13 @@ export function visibleRootRezPreparationQuote(
   )
     return;
   const implementation = cardImplementationForDefinitionId(source.definitionId);
+  const toll =
+    implementation &&
+    closed(implementation, ["cardDefinitionId", "successfulRunFollowups"]) &&
+    implementation.successfulRunFollowups?.length === 1 &&
+    implementation.successfulRunFollowups[0]?.kind === "runner_pay_or_take_tags"
+      ? implementation.successfulRunFollowups[0]
+      : undefined;
   const modifiers = implementation?.modifiers;
   const discount =
     implementation &&
@@ -110,7 +118,10 @@ export function visibleRootRezPreparationQuote(
         Number.isSafeInteger(m.amount) &&
         m.amount > 0,
     );
-  if ((!discount && !movement && !protection) || (subtypeChoice && !discount))
+  if (
+    (!discount && !movement && !protection && !toll) ||
+    (subtypeChoice && !discount)
+  )
     return;
   if (
     installing &&
@@ -207,6 +218,36 @@ export function visibleRootRezPreparationQuote(
         ?.root.includes(source.instanceId))
   )
     throw Error("root_rez_preparation_installation_result_unbound");
+  if (toll) {
+    const rules = engineCardByDefinitionId(
+      source.definitionId,
+    )?.engine.successfulRunFollowups?.filter(
+      (r) => r.kind === "runner_pay_or_take_tags",
+    );
+    const rule = rules?.[0];
+    if (
+      rules?.length !== 1 ||
+      !rule ||
+      rule.kind !== "runner_pay_or_take_tags" ||
+      rule.creditCost !== toll.creditCost ||
+      rule.tags !== toll.tags
+    )
+      throw Error("root_rez_preparation_toll_capability_unbound");
+    if (
+      !Number.isSafeInteger(toll.creditCost) ||
+      toll.creditCost < 0 ||
+      !Number.isSafeInteger(toll.tags) ||
+      toll.tags <= 0
+    )
+      throw Error("root_rez_preparation_toll_amount_invalid");
+    return {
+      ...base,
+      kind: "successful_run_tag_toll",
+      capabilityKey: rule.capabilityKey,
+      creditCost: toll.creditCost,
+      tags: toll.tags,
+    };
+  }
   if (discount || protection) {
     const projected: GameState = {
       ...installed,

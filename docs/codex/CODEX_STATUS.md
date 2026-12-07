@@ -1023,8 +1023,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   705, 706, 707, 708, 710, 711, 712, 713, 714, 716, 717, 718, 719, 720, 721,
   722, 723, 724, 725 und 1218
   erfasst. Das sind 80
-  unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
-  jeweiligen aktuellen Planverträge.
+  unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus;
+  die jeweiligen aktuellen Planverträge führen die gültigen Mechanikverträge.
   Die Ziehung vom 07.12.2026 auf Worktree-Stand `be83810a2` ergab in dieser
   Reihenfolge Bitte ausweisen 725, Ein paar gute Kunden 625, Der Zöllner 704,
   Schichtwall 655 und Notfallvollmacht 724. Aus den zuvor 32 ungeprüften
@@ -1036,33 +1036,23 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   704 unabhängige gedruckte Verlust-/Runende-Effekte und 655 den gemeinsamen
   positionsabhängigen Stärkemodifikator einschließlich Engine-Fortquotes.
   Für diese drei ergibt sich im geprüften Umfang kein neuer Funktionsfehler.
-  Offen sind zwei nativ belegte KI-Bewertungen: 724 lässt eine durch den ersten
-  Tag-Erhalt unmittelbar gewinnende Operation als unproduktiv verwerfen;
-  725 opfert Tagschutz trotz kostenloser Zahlung aus verfallenden Runmitteln.
-  Die neuen Mechaniken fehlen außerdem in den funktionalen Hintprojektionen.
-  Gegenfälle, Ursachen und generische Korrekturpfade führen der
-  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#offener-befund-schaden-beim-ersten-tag-erhalt)
+  Die Korrekturen für 724/725 ergänzen die typisierten funktionalen Hints und
+  die bestehenden Punish-, Defense-, Funding- und Run-Owner. Die Engine quotiert
+  Erstempfangsschaden vor Zufallsabwürfen und den tatsächlichen Verbrauch der
+  aktuellen Runzahlung. Native Regressionen sichern den gewählten Corp-Sieg,
+  Runner-Selbsttag-Sicherheit, vorbereitete Mautkosten und verschachtelte
+  Zahlungsunterstützung mit mehreren Quellen und anschließender erneuter Maut.
+  Die aktuellen Grenzen führen der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#schaden-beim-ersten-tatsächlichen-tag-erhalt)
   und der
-  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#offener-befund-örtliche-tagzahlung-mit-verfallenden-runmitteln).
-  Die vorhandene thematische Engine-/KI-Auswahl besteht mit 84 von 88 Tests;
-  vier veraltete Testannahmen bleiben offen: zwei feste Ablauf-/Ownerannahmen
-  im nativen 625-Checkpoint und zwei erneute Rez-Aufrufe einer bereits
-  automatisch gerezzten Region in den Positions-ICE-Tests. Ohne den
-  überflüssigen Rez-Aufruf bestehen alle 17 Positions-Engine-Fälle.
-  Die echte aktuelle 625-Fortsetzung löst zuerst ihren Coverage-Suchplan samt
-  Choice auf und beginnt danach einen Run; eine zwingende frühere
-  Einkommensinstallation ist dadurch nicht belegt. Im begrenzten Positivfall
-  mit drei 625-Handkarten, zehn Credits, geschützten Zentralen und leerem
-  Runnerstapel wählt Development die Installation aus allen legalen Aktionen,
-  bezahlt vier Credits, sperrt die zweite Kopie und erhält erst zum nächsten
-  Runner-Zugbeginn einen Credit; Replay/StateHash stimmen. Neun Chroniktests für
-  704/724/725 bestehen in DE/EN/FR aus beiden Sichten. Mehrere native
-  Kartentests liegen nur unter `tests/maintenance-window/`; der reguläre
-  Workspace-Test startet Paketläufe und `tests/specs`, der Discovery-Check
-  prüft nur Paketdateien. Die hier ausdrücklich gestarteten Root-Tests
-  ersetzen deshalb keinen regulären Regressionsschutz. Bei den Korrekturen
-  gehören die nativen Gegenfälle in den AI-Pakettestpfad; die veralteten
-  Fixtures und ihre Einbindung sind ebenfalls zu bereinigen.
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
+  Die vier veralteten Testannahmen sind bereinigt: 625 prüft den wirklichen
+  Development-Installationskopf, Zahlung, Einzigartigkeit und Einkommen erst am
+  nächsten Runner-Zugbeginn; Positions-ICE-Tests rezzen die automatisch gerezzte
+  Region nicht erneut. Die betroffenen nativen Kartenfälle liegen jetzt unter
+  `packages/ai/src/runtime/` und `packages/engine/src/index-tests/mechanics/`,
+  der Positionskartenvertrag unter `tests/specs/`. Sie werden damit regulär
+  entdeckt. Gemeinsame Root-Fixtures bleiben für Web- und Pakettests erhalten.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
   eine bedingte Development-Bewertung vor der Installation. Der nächste
   Großauftrag teilt die Engine-Ertragsableitung mit dem vorgelagerten
@@ -1243,7 +1233,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Vesper H-4 641, Versiegelte Lieferung 723, Modulwechsel 653 und Wieder am
   Netz 694. Die Ziehung verwendet die nach ID sortierten 37 verbleibenden
   Karten bei 107 registrierten Setkarten, Seed `15593564760383864971`,
-  Xorshift64* mit Rejection Sampling und Fisher-Yates. Die früheren 70 IDs
+  Xorshift64\* mit Rejection Sampling und Fisher-Yates. Die früheren 70 IDs
   waren ausgeschlossen; es wurde nicht nach fachlichem Ergebnis nachgezogen.
   Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
   Nachbild teilt Quellenentfernung und die exakt gebundene offene Heap-Suche

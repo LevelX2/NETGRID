@@ -5106,45 +5106,74 @@ zur Tagvermeidung dienende Wegwerfquelle trägt dabei einen Ersatzwert von
 einem Credit; Quellen mit weiteren Fähigkeiten werden nicht auf diesen Wert
 reduziert. Ohne angebotene Zahlung bleibt die verpflichtende Tagalternative.
 Die Choice-Ausführung übernimmt nur diese gebundene Auswahl. Die nativen
-Szenarien in `tests/maintenance-window/identification-please/ai.native.test.ts`
+Szenarien in `packages/ai/src/runtime/maintenance-window-identification-please.native.test.ts`
 belegen Zahlung und Verzicht trotz Guthaben mit anschließend erfolgreicher
 Engine-Vermeidung; sie behaupten keine umfassende Tagstrategie.
 
-### Offener Befund: örtliche Tagzahlung mit verfallenden Runmitteln
+### Örtliche Tagzahlung und erster Tag-Erhalt
 
-Die Sonderprüfung vom 07.12.2026 auf `be83810a2` belegt bei Bitte ausweisen
-(725) eine falsche Ressourcenbewertung. Im nativen R&D-Run stehen null normale
-Credits, zwei Bad-Publicity-Credits und eine installierte reine
-Wegwerf-Tagvermeidung (373) bereit. Die Engine bietet beide Toll-Optionen an.
-Der gebundene Run-Owner wählt `take_tag`; die folgende Vermeidung verbraucht
-die Schutzkarte. Die echte Gegenfortsetzung `pay` bezahlt ausschließlich mit
-den verfallenden Runmitteln und erhält die Schutzkarte. Beide Zweige enden
-ohne Tags, mit null normalen Credits und gültigem Replay/StateHash.
-Der Runstart wurde für diese Choice-Prüfung auf das tatsächlich legale
-R&D-Angebot begrenzt. Der Befund betrifft den Ressourcenvergleich im gebundenen
-Fenster und belegt keine allgemeine Runstrategie.
+Der funktionale Compiler erhält `runner_pay_or_take_tags` als `run_tax` mit
+Capability, Creditpreis und unabhängiger Tagmenge. Corp-Defense konsumiert
+diese Mechanik über die vorhandene funktionale Root-Installations-/Rezquote;
+es entsteht kein weiterer Aufbauplan. HQ-Installation und spätere Rez müssen
+finanziert und im konkreten Fort sinnvoll sein. Bereits ausreichende
+Bad-Publicity-Mittel mindern den belegten Zahlungsdruck.
 
-Ursache ist der Vergleich in `runner/run-window/successful-run-tag-toll.ts`:
-Die Vermeidung wird gegen den gedruckten `creditCost` gewertet, während der
-Engine-Zahlungsowner zweckgebundene Runmittel tatsächlich zuerst verbraucht.
-Die verfügbare Zahloption beweist Bezahlbarkeit, enthält aber noch keinen
-vom Fachowner verwendeten Vergleich der tatsächlichen Zahlung und des
-verbleibenden Ressourcenbestands.
+Am aktuellen Toll-Fenster liefert `runnerRunPaymentQuote` die tatsächliche
+Zahlung durch den bestehenden Engine-Runzahlungsowner: normale, gehostete,
+darunter wiederkehrende, Bad-Publicity- und temporäre Runmittel sowie die
+Nachherfakten. Der Run-Owner vergleicht den bleibenden Ressourcenverbrauch mit
+der vollständig gequoteten installierten Vermeidung. Verfallende Mittel
+rechtfertigen kein Opfer einer Schutzkarte. Quelle, unabhängige Beträge,
+StateVersion, Run, Choice und Option sind gebunden; fehlende oder abweichende
+Fakten scheitern sichtbar.
 
-Zusätzlich überspringt `deriveGenericTypedHintOverlay` die deklarative
-`runner_pay_or_take_tags`-Folge. Das normale Hintgenerat enthält weder den
-Zahlungsbetrag noch die Tagmenge als funktionalen Effekt. Damit ist die
-statische Anbindung an Runvorbereitung und funktionalen Corp-Aufbau
-unvollständig; die vorhandene native Choice-Regressionsdatei belegt diese
-früheren Entscheidungsköpfe nicht.
+Eine Zahlung mit Unterstützungsfenster hat noch keinen bezahlten Split.
+Der Run-Owner verwendet eine bereits vollständig gequotete Schutzalternative
+oder öffnet den wirklich angebotenen Zahlungszweig. Das erhaltene ursprüngliche
+Choice-Fenster darf die aktuellen Funding-Actions nicht erneut beanspruchen.
+Die bestehende Zahlungsfortsetzung erhält Root, Executor und genau die gewählte
+Option bis zur Wiederaufnahme; sie erfindet keine zukünftige Zahlung. Mehrere
+aktuelle Unterstützungsquellen werden vom vorhandenen Run-Owner bewertet.
+Der Engine-Credittarget belegt die noch offene Verpflichtung auch dann, wenn
+deren ursprüngliche Action vor der Finanzierung noch nicht angeboten wird.
+Eine gleichzeitig angebotene Rückkehr-Action bleibt in derselben Phase
+klassifiziert, wenn zunächst Finanzierung gewählt wird.
 
-Die Korrektur gehört in die gemeinsame Engine-Zahlungsprojektion und den
-bestehenden Run-Owner. Zahlung, Prävention, verbleibende Mittel und bekannte
-Tagreaktionen müssen im selben Vergleich stehen. Der Compiler soll die
-deklarierte Mechanik bis zu den vorhandenen fachlichen Consumern erhalten.
-Eine weitere Kartennamenregel oder ein zusätzlicher Choice-Chooser löst die
-fehlenden Fakten nicht. Die fehlende Scored-Tagreaktion beschreibt der
-[Corp-Vertrag](corp-plan-contracts.md#offener-befund-schaden-beim-ersten-tag-erhalt).
+Ein temporärer Funding-Executor ersetzt nicht den gespeicherten Owner der
+suspendierten Choice. Die bezahlbare aktuelle Engine-Fortsetzung belegt deren
+Readiness; die fehlende erneute Start-Run-Action ist dafür kein Blocker. Bei
+Wiederaufnahme werden dessen ursprünglicher Executor und Optionsbindung
+wiederhergestellt. Eine nachfolgende Maut darf an den wirklich abgeschlossenen
+Choice-Step und die lückenlose Ereigniskette desselben Runs anschließen.
+
+Vor Runstart reserviert `run-analysis/successful-run-tag-toll.ts` die sichtbaren
+Erfolgsverpflichtungen auf dem gemeinsamen Restpfad-Ledger. Die Engine liefert
+actor-private, an aktuelle Rig und Zug gebundene Erstempfangspakete mit
+Präventionsgrenzen. Bereits im Pfad verbrauchte Schutzquellen oder zusätzliche
+Antworten bleiben eine ausdrückliche Projektionsgrenze. Mehrere Mautquellen,
+Selbsttags und anschließender Schaden dürfen denselben Erstempfang und dieselben
+Mittel nicht mehrfach verwenden. Der normale Funding-Need und die bestehende
+Runzulassung konsumieren diese Nachherfakten; die allgemeine Hand- und
+Economy-Policy wird dadurch nicht übergangen.
+
+Unmittelbare Selbsttag-Actions erhalten zusätzlich die echte Engine-Projektion
+nach ihren Quellkosten und vor neuen Informationen. Der vorhandene Defense-Owner
+verwirft einen in allen gequoteten Antworten tödlichen Kopf. Fehlende aktuelle
+Quotes sind unbekannt, keine Freigabe. Die Scored-Reaktion allein ist keine
+unbedingte Schadenszustellung im nächsten Korp-Zug.
+
+`runtime/maintenance-window-identification-please.native.test.ts` prüft die
+gebundene normale Zahlung, Schutzverzicht trotz Guthaben, reine und gemischte
+verfallende Mittel sowie native Unterstützungsfortsetzungen mit einer oder
+zwei Quellen und aufeinanderfolgenden Mautquellen. Die
+Bad-Publicity-Gegenfälle sind kontrollierte aktuelle Choices, keine Behauptung
+über deren anfängliche Targetwahl.
+`runtime/successful-run-tag-planning.native.test.ts` beginnt für Corp-Aufbau,
+Run-Funding und Selbsttag-Sicherheit vor dem Aktionskopf mit sämtlichen legalen
+Konkurrenten. Replay und StateHash sichern die ausgeführten Fortsetzungen.
+Die zuständige Corp-Punishstrecke steht im
+[Corp-Vertrag](corp-plan-contracts.md#schaden-beim-ersten-tatsächlichen-tag-erhalt).
 
 ## 9. `runner.expose_information`
 
@@ -6709,7 +6738,6 @@ verfolgen verschachtelte Drawchoices bis zur genau einmaligen Fortsetzung,
 mit Replay, StateHash und Sichtbarkeitsgrenzen. Der Brechstangen-Gegenfall
 wechselt nativ zwischen zwei echten ICE und weist die alte Zielaktion ohne
 weitere Zahlung zurück.
-
 
 ### Vorbereitung bedingter Wartungs-Ziehbelohnungen
 

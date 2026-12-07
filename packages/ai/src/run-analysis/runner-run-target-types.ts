@@ -137,6 +137,7 @@ export type RunnerKnownAccessState =
 export type RunnerPathPassability =
   | "reachable"
   | "unknown_post_rez"
+  | "unknown_tag_receipt"
   | "blocked_missing_coverage"
   | "blocked_by_random_break_damage_hand_buffer"
   | "blocked_by_visible_damage_hand_buffer"

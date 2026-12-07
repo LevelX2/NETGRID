@@ -2,7 +2,11 @@ import { boundOwner } from "./run-window-choice-origin";
 import { boundRunnerRdReorderChoice } from "./run-window-rd-reorder-choice";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { successfulRunTagTollSelection } from "./successful-run-tag-toll";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  isRunnerPaymentWindowId,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type {
   EngineWindowResolution,
   PlanSchedulerContext,
@@ -33,6 +37,16 @@ export function resolvePlanBoundRunnerOptionalRunChoice(
   const input = context.input,
     choice = input.playerView.pendingChoice;
   if (!family(choice) || family(choice) === "rd_reorder") return undefined;
+  // The original choice remains visible while its payment is suspended. The
+  // actual current actions belong to the existing funding continuation owner.
+  if (
+    input.legalActions.some(
+      (a) =>
+        isRunnerPaymentWindowId(a.payload?.costPenaltySupportWindowId) ||
+        a.payload?.runnerCostPenaltySupportContinuation === true,
+    )
+  )
+    return undefined;
   const action = exactCurrentChoiceAction(input, choice);
   const { root, executor } = boundOwner(input, previous);
   if (!action || !choice)
@@ -98,6 +112,37 @@ export function bindRunnerOptionalRunChoice(
       rootPlanInstanceId: portfolio.rootForegroundInstanceId!,
       executorInstanceId: executor.instanceId,
       selectedOptionIds: [...selected.selectedOptionIds],
+    };
+    return;
+  }
+  if (
+    result.lane === "engine_window" &&
+    family(input.playerView.pendingChoice) &&
+    result.diagnostics.some(
+      (d) => d.code === "plan_bound_runner_cost_penalty_support_continuation",
+    )
+  ) {
+    const choice = input.playerView.pendingChoice!,
+      binding = previous?.runnerOptionalRunChoice,
+      action = exactCurrentChoiceAction(input, choice);
+    if (
+      !binding ||
+      !action ||
+      !result.portfolio ||
+      action.actionId !== result.actionId ||
+      binding.actionId !== action.actionId ||
+      binding.choiceId !== choice.choiceId ||
+      binding.runId !== input.playerView.run?.runId ||
+      binding.rootPlanInstanceId !== result.origin.rootPlanInstanceId ||
+      binding.executorInstanceId !== result.origin.leafPlanInstanceId ||
+      binding.selectedOptionIds.some(
+        (id) => !choice.options.some((o) => o.id === id),
+      )
+    )
+      throw Error("runner_optional_payment_continuation_binding_missing");
+    result.portfolio.runnerOptionalRunChoice = {
+      ...structuredClone(binding),
+      stateVersion: input.playerView.stateVersion,
     };
     return;
   }
@@ -181,6 +226,17 @@ export function bindRunnerOptionalRunChoice(
     executorInstanceId: executor.instanceId,
     selectedOptionIds,
   };
+  const selectedPayment = choice.options.find((o) =>
+    selectedOptionIds.includes(o.id),
+  )?.runnerRunPaymentQuote;
+  if (selectedPayment?.complete === false)
+    result.portfolio.pendingRunnerCostPenaltySupportOrigin = {
+      rootPlanInstanceId: root.instanceId,
+      executorInstanceId: executor.instanceId,
+      sourceStepId: choice.choiceId,
+      originalActionId: action.actionId,
+      selectedAtStateVersion: input.playerView.stateVersion,
+    };
   // The next review/payment step remains a continuation of this actual run.
   if (
     result.portfolio.selectedActionOrigin?.immediateChoicePolicy ===

@@ -48,11 +48,23 @@ beziehungsweise zum Zugriff über. Ein Spielende setzt den Zugriff nicht fort.
 Öffentliche Wahl- und Ergebnisdaten enthalten nur Quelle, Fort und Beträge;
 noch verdeckte Zugriffskarten bleiben privat.
 
-Die nativen Szenarien unter `tests/maintenance-window/identification-please/`
-prüfen die Parameter von Bitte ausweisen (725, MW-C54), Zahlung, Kopien,
+Die native Engine-Regression
+`packages/engine/src/index-tests/mechanics/maintenance-window-identification-please.test.ts`
+prüft die Parameter von Bitte ausweisen (725, MW-C54), Zahlung, Kopien,
 Tagvermeidung, Zugriffe, Revalidierung und Replay. Der Webtest
 `app/identification-please-chronicle.test.tsx` prüft die gerenderte
 DE-/EN-/FR-Chronik aus beiden Spielersichten.
+
+Die private `runnerRunPaymentQuote` bindet das aktuelle echte Zahlangebot und
+projiziert den gemeinsamen Runzahlungsowner vor weiteren Effekten. Sie trennt
+normale, gehostete, darin wiederkehrende und verfallende Mittel und enthält die
+Nachher-Rig. Eine Zahlung, die Unterstützung öffnet oder bereits darauf wartet,
+bleibt ausdrücklich `payment_support_response`; sie enthält keinen angenommenen
+bezahlten Split. Die ursprüngliche Maut-Choice bleibt währenddessen erhalten.
+Die KI muss die tatsächlich aktuellen Funding-Actions und anschließend dieselbe
+gebundene Option fortsetzen. Nummerierte Angebote entfernen diese privaten
+Gegenprojektionen. Die Runvorbereitung verwendet den vorhandenen Ledger, keine
+zusätzlichen hypothetischen LegalActions.
 
 ## Örtliche Rücknahme vor dem Zugriff
 

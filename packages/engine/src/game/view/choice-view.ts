@@ -17,6 +17,7 @@ import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
 import { runnerProgramTrashQuote } from "./runner-program-trash-quote";
 import { runnerPreventionOptionQuote } from "./runner-prevention-option-quote";
+import { runnerRunPaymentOptionQuote } from "./runner-run-payment-quote";
 import { corpIceInstallChoiceQuote } from "./corp-ice-install-choice-quote";
 
 export function visibleChoice(
@@ -122,6 +123,15 @@ export function visibleChoice(
         const value = visibleChoiceOptionValue(state, choice, option);
         return {
           id: option.id,
+          ...(() => {
+            const quote = runnerRunPaymentOptionQuote(
+              state,
+              choice,
+              option,
+              actorView,
+            );
+            return quote ? { runnerRunPaymentQuote: quote } : {};
+          })(),
           ...(() => {
             const q = corpRunStartOptionQuote(state, choice, option, actorView);
             return q ? { corpRunStartOptionQuote: q } : {};

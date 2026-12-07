@@ -56165,7 +56165,7 @@
     },
     {
       "cardId": 706,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:be8a6f7a2d431bc6",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:87beac293232d96d",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f2067ed010b1df9c",
       "hint": {
         "cardId": 706,
@@ -56222,6 +56222,7 @@
           "gain_credits",
           "install_remote",
           "lifecycle",
+          "order_independent_between_copies",
           "rez_card",
           "source_fort_no_successful_run_last_runner_turn",
           "trash_on_access"
@@ -57349,6 +57350,27 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "tag_punish_payoff",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "damage",
+            "target": "tag.first_receipt_each_turn_damage",
+            "amount": 2,
+            "repeatable": true,
+            "firstTagReceiptDamage": {
+              "capabilityId": 881,
+              "damageType": "net"
+            }
+          }
+        ],
+        "functionSignals": ["tag.first_receipt_each_turn_damage"],
+        "actionTacticSignals": [
+          "effect:tag_punish_payoff",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
         "conditions": [
           { "kind": "requires_score_window" },
           { "kind": "requires_scored_agenda" }
@@ -57382,6 +57404,24 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "run_tax",
+            "scope": "fort",
+            "timing": "after_successful_run",
+            "target": "run.pay_or_take_tags",
+            "resource": "credits",
+            "amount": 2,
+            "repeatable": true,
+            "payOrTakeTags": { "capabilityId": 887, "creditCost": 2, "tags": 1 }
+          }
+        ],
+        "functionSignals": ["run.pay_or_take_tags", "tax.runner_credit"],
+        "actionTacticSignals": [
+          "effect:run_tax",
+          "effect_scope:fort",
+          "effect_timing:after_successful_run"
+        ],
         "conditions": [{ "kind": "requires_successful_run" }],
         "costProfile": { "credits": 2 },
         "riskTags": ["successful_run"],

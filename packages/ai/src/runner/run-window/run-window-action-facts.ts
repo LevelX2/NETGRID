@@ -77,6 +77,8 @@ export function isRunnerRunWindowCandidate(
   return (
     runnerRunPaymentSupportAction(input, candidate, actionsById) !==
       undefined ||
+    runnerRunPaymentContinuationAction(input, candidate, actionsById) !==
+      undefined ||
     isRunWindowSemantic(candidate) ||
     (() => {
       const action = runWindowLegalAction(input, candidate, actionsById);
@@ -107,6 +109,20 @@ export function isRunnerRunWindowCandidate(
     runnerRunRemainderStrengthBoostAction(input, candidate, actionsById) !==
       undefined
   );
+}
+
+/** The original current action can be offered alongside its funding sources. */
+export function runnerRunPaymentContinuationAction(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  actionsById?: ReadonlyMap<string, LegalAction>,
+): LegalAction | undefined {
+  if (!input.playerView.run) return undefined;
+  const action = runWindowLegalAction(input, candidate, actionsById);
+  return action?.payload?.runnerCostPenaltySupportContinuation === true &&
+    isRunnerPaymentWindowId(action.payload.runnerCostPenaltySupportWindowId)
+    ? action
+    : undefined;
 }
 
 export function runnerRunPaymentSupportAction(

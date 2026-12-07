@@ -1,19 +1,22 @@
 import { expect, it } from "vitest";
-import { getPublicCardView } from "../../../packages/cards/src/server/index";
-import {
-  applyAction,
-  getPlayerView,
-  hashState,
-} from "../../../packages/engine/src/index";
-import { addRunnerTagsWithPrevention } from "../../../packages/engine/src/game/damage/damage-core";
+import { getPublicCardView } from "../../../../cards/src/server/index";
+import { applyAction, getPlayerView, hashState } from "../../index";
+import { addRunnerTagsWithPrevention } from "../../game/damage/damage-core";
 import {
   moveRunnerCardToGrip,
   scoreCorpAgendaForTest,
   scoreRunnerAgendaForTest,
   putCorpRootInRemote,
   removeEverywhere,
-} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { fixture, receiveTag, choice, apply, offer, replay } from "./fixture";
+} from "../../test-fixtures/mechanic-smoke-fixtures";
+import {
+  fixture,
+  receiveTag,
+  choice,
+  apply,
+  offer,
+  replay,
+} from "../../../../../tests/maintenance-window/emergency-mandate/fixture";
 
 it("registers the bound 5/3 rare agenda and exact DE/EN texts", () => {
   const card = getPublicCardView(724)!;
