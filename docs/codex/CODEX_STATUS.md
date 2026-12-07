@@ -1192,11 +1192,10 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   `18988ef3e`; die inzwischen gebündelte Vorarbeit bleibt eigenständig.
   Der aktualisierte Integrationsstand besteht 54 gemeinsame native
   Regressionen sowie die Engine-/AI-Struktur- und Paketgrenzprüfungen.
-  Shared-, Cards- und Engine-Typecheck bestehen. Der AI-Typecheck meldet
-  unabhängig von diesen Änderungen drei Fehler im unveränderten
-  `corp/score/score-campaign-identity.replay.test.ts` (Zeilen 26, 35 und 71);
-  seine Fixture verwendet den zu schmalen Eingabetyp und ungeprüfte optionale
-  Kampagnenfelder. Der gemeinsame Patch erzeugt keine weiteren Typfehler.
+  Shared-, Cards- und Engine-Typecheck bestehen. Die im anschließenden
+  AI-Typecheck erkannten drei Typfehler der Score-Kampagnen-Replayfixture
+  sind im aktuellen Korrekturworktree durch den vollständigen Eingabetyp und
+  geprüfte Kampagnenzugriffe behoben; ihre nativen Replayfälle bestehen.
   Die freigegebenen Atlas-/Rechenzeit-Korrekturen und die getrennten Pakete
   zur Verhinderungs-/Ziehlogik sowie zur lokalen Bereinigung sind nach `main`
   integriert (`f4433bd3f`). Die neue Stichprobe wird im separaten Branch
@@ -1219,29 +1218,38 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   mit Kestrel; seine dokumentierten strategischen Projektionsgrenzen bleiben
   ausdrücklich bestehen. In diesen geprüften Pfaden ergibt sich kein neuer
   funktionaler Befund.
-  Bei Wieder am Netz erzeugt die allgemeine Ziehrollen-Erkennung einen Aufbau
-  ohne belegten normalen Wartungsverbraucher. Die native KI bezahlt für eine
-  aktuell und im bekannten Deck nicht auslösbare Ziehfunktion. Den
-  [Wartungs-Aufbaubefund](../architecture/ai/runner-plan-contracts.md#offene-vorbereitung-bedingter-wartungs-ziehbelohnungen)
-  führt der Runner-Planvertrag. Bei Versiegelte Lieferung wird die getrennte
-  reine Ziehaktivierung wegen des Zugriffsschadens derselben Karte als
-  Punish-Aktion ausgeschlossen. Den
-  [Aufrufbefund](../architecture/ai/corp-plan-contracts.md#offene-aufrufzuordnung-gemischter-zugriffs--und-ziehfähigkeiten)
-  führt der Corp-Planvertrag. Die neuen Befunde sind hier dokumentiert;
-  produktive Korrekturen gehören in einen gesonderten Auftrag. Außerdem
-  verliert die Schadensankündigung der zugegriffenen ungerezzten Lieferung
-  beim echten Präventionsfenster ihre bereits bekannte Quelle. Den
-  [Quellenbefund](../architecture/localization/engine-presentation-boundaries.md#offene-quellenbindung-bei-zugriffsschaden-und-verhinderung)
-  führt der gemeinsame Präsentationsvertrag.
-  Die Prüfung besteht 111 vorhandene Engine-/KI-Fälle in zehn Dateien und
-  15 zusätzliche kontrollierte Profil-/Nativeprüfungen samt Replay/StateHash.
-  Drei vorhandene Chroniktests bestehen. Die sechs Presentation-Fälle für
-  Lieferung und Kestrel scheitern zunächst an alten Credit-Textannahmen. Eine
-  separate Kontrolle mit dem vorhandenen `test-utils/credit-markup.ts`-Adapter
-  besteht alle drei Kestrel-Sprachfälle; die drei Lieferungsfälle zeigen
-  anschließend den echten Quellenverlust im Präventionsfenster. Produktive
-  Renderer und normale Tests bleiben durch diese Diagnose unverändert. Die Prüfungen sind
-  keine vollständigen Partien und belegen keine allgemeine Spielstärke.
+  Die Korrekturen bleiben im Worktree
+  `codex/card-generics-audit-round16-20261206` bis zur Integrationsfreigabe.
+  Wieder am Netz verwendet einen an tatsächliche Installation, normalen
+  Wartungsabschluss, Kosten und aktuelle Handkapazität gebundenen Aufbau.
+  Ohne finanzierten Verbraucher beziehungsweise bei verbrauchtem Ersttrigger
+  entsteht kein allgemeiner Ziehmotor. Den
+  [Wartungs-Aufbauvertrag](../architecture/ai/runner-plan-contracts.md#vorbereitung-bedingter-wartungs-ziehbelohnungen)
+  führt der Runner-Planvertrag. Versiegelte Lieferung trennt Zugriff und
+  aktuelle Ziehaktivierung nach ihrer kanonischen Fähigkeit. Der bestehende
+  Handowner nutzt dafür den gemeinsamen Zieh-/Zonenproduzenten nach echten
+  Quellenkosten, einschließlich Ersatz und nächster Pflichtbruttoreserve.
+  Den [Aufrufvertrag](../architecture/ai/corp-plan-contracts.md#aufrufzuordnung-gemischter-zugriffs--und-ziehfähigkeiten)
+  führt der Corp-Planvertrag. Reine Ziehaufrufer mit anderen Mengen und Preisen
+  verwenden denselben Pfad. Die veröffentlichte Zugriffsquelle bleibt über
+  das Präventionsfenster bis zum tatsächlichen Ergebnis gebunden; Quelle und
+  bezahlte Credits erscheinen auch im einfachen Chronikmodus in DE/EN/FR
+  aus beiden Sichten. Den
+  [Quellenvertrag](../architecture/localization/engine-presentation-boundaries.md#quellenbindung-bei-zugriffsschaden-und-verhinderung)
+  führt der gemeinsame Präsentationsvertrag. Die Presentation-Regressionen
+  für Lieferung und Kestrel verwenden den vorhandenen zugänglichen
+  Creditsymbol-Adapter. Die Score-Kampagnen-Replayfixture verwendet den
+  tatsächlichen Eingabetyp und prüft optionale Kampagnen vor Zugriff.
+  Neue native Regressionen laufen regulär im AI-Paket und verfolgen Setup,
+  Wartung, Quellenentsorgung, Draw und Choice bis zu Replay/StateHash;
+  fokussierte Engine- und UI-Prüfungen sichern die gemeinsamen Grenzen.
+  Die Erstumsetzungsregeln in AI-/Engine-AGENTS, Primitivvertrag und
+  Implementierungsskill wurden entsprechend präzisiert. Die fokussierte
+  Abschlussprüfung besteht 154 AI-, 90 Engine- und zwölf Webfälle sowie
+  Shared-, Engine- und AI-Typecheck. Struktur, Paketgrenzen, generische
+  Karten-ID-Regeln, Source-Reachability und reguläre Testentdeckung bestehen.
+  Diese Prüfungen sind keine vollständigen Partien und belegen keine
+  allgemeine Spielstärke.
   Insgesamt sind jetzt 75 von 107 Karten geprüft, 32 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und

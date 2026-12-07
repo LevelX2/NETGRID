@@ -1,4 +1,8 @@
 import { cloneGameStateForAction } from "../apply-action-state";
+import {
+  quoteCorpOperationDrawZoneTransition,
+  corpZoneTransitionProjectionPayload,
+} from "../hidden-zone/corp-zone-transition-projection";
 import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import {
@@ -58,6 +62,24 @@ export function createGameCardImplementationRuntimeDeps(
 
   const result: CardImplementationRuntimeDependencies = {
     cloneStateForQuote: cloneGameStateForAction,
+    bindCorpDrawZoneQuote: (state, paid, action, amount) => {
+      const source = state.cardInstances[action.source];
+      if (!source) throw Error("corp_activated_draw_source_missing");
+      action.payload = {
+        ...action.payload,
+        ...corpZoneTransitionProjectionPayload(
+          quoteCorpOperationDrawZoneTransition(
+            state,
+            action,
+            source.instanceId,
+            source.definitionId,
+            amount,
+            "draw_cards",
+            paid,
+          ),
+        ),
+      };
+    },
     canStartCorpHandArchiveAbility,
     startCorpHandArchiveAbility,
     corpGeneralCreditAvailability,

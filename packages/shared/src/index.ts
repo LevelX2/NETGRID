@@ -1,7 +1,10 @@
 import type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
-export type { CorpBoardRunProjection, CorpRunStartOptionQuote } from "./corp-board-run-projection";
+export type {
+  CorpBoardRunProjection,
+  CorpRunStartOptionQuote,
+} from "./corp-board-run-projection";
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
 export type {
@@ -3592,6 +3595,8 @@ export type LegalAction = EncounterActionTargets & {
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
+  runnerNormalMaintenanceDrawQuote?: import("./runner-normal-maintenance-draw-quote").RunnerNormalMaintenanceDrawQuote;
+  corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
   runnerPreEncounterInstallQuote?: import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
@@ -3867,6 +3872,8 @@ export type CorpZoneTransitionProjection = {
 };
 
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
+export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
+export type { RunnerNormalMaintenanceDrawQuote } from "./runner-normal-maintenance-draw-quote";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {

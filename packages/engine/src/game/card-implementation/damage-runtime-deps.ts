@@ -1,4 +1,9 @@
-import type { DamageType, DamageRandomSource, ImminentEvent } from "@netgrid/shared";
+import { bindCardEffectEventSource } from "../damage/card-effect-event-source";
+import type {
+  DamageType,
+  DamageRandomSource,
+  ImminentEvent,
+} from "@netgrid/shared";
 import type { CardEffectDamageResult } from "../../ability-engine/effect-execution-types";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import {
@@ -119,6 +124,7 @@ export function createDamageCardImplementationRuntimeDeps(
       randomSource: ["c", sourceDefinitionId],
     };
     const event = host.damage.createDamageImminentEvent(state, request);
+    bindCardEffectEventSource(state, legalAction, sourceDefinitionId, event);
     if (host.damage.openDamageResolutionWindow(state, event, legalAction)) {
       return {
         resolved: false,

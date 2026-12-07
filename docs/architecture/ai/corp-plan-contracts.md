@@ -5827,45 +5827,42 @@ Installationsreceipt. Der echte nächste Zugabschluss zahlt der entfernten
 Quelle nichts aus und bleibt mit Replay/StateHash gültig.
 
 
-### Offene Aufrufzuordnung gemischter Zugriffs- und Ziehfähigkeiten
+### Aufrufzuordnung gemischter Zugriffs- und Ziehfähigkeiten
 
-Versiegelte Lieferung 723 verwendet reguläre `accessEffects` mit freiwilliger
-Zweierzahlung für drei Netzschaden und eine getrennte aktivierte Fähigkeit:
-eine Aktion, Quellen-Selbsttrash und drei Karten. Die Engine verwendet die
-gemeinsamen Zugriffs-, Zahlungs-, Schadens-, Leave- und Ziehowner. Gerezzter und
-ungerezzter Zugriff, Verzicht, fehlendes Geld, Verhinderung, aktive Ziehaktion,
-kleine Stapel, Replay und private Sichtgrenzen sind bestehend geprüft. Die
-native Korp-KI löst die aktuelle Zugriffszahlung im Ambush-Owner korrekt auf.
+Dispositionen aktivierter Fähigkeiten verwenden die auf den aktuellen
+kanonischen Aufruf gebundenen Effekte. Zugriffsschaden derselben Karte ist
+Kartenzusammenhang und macht eine unabhängige Ziehaktivierung nicht zu einer
+Punish-Route. Installations- und Rezvorbereitung dürfen weiterhin das gesamte
+Funktionsprofil berücksichtigen; eine aktivierte Damage-/Tag-/Trace-Fähigkeit
+behält ihren Punish-Auftrag und ihre Quoteanforderungen.
 
-Die Ziehaktivierung wird dagegen aufgrund der gesamten Kartendefinition als
-bedingte Punish-Aktion behandelt. `corp-action-disposition-contributors.ts`
-prüft für aktivierte Fähigkeiten `corpDefinitionSupportsPunishPlan`, bevor es
-eine auf diesen aktuellen Aufruf begrenzte Zuständigkeit nachweist. Das
-Zugriffsschadensprofil der Karte macht dadurch auch ihre reine Ziehaktion zu
-einer vermeintlichen Punish-Route. Die normale installierte Handfunktion
-unterstützt bislang die gesonderten Ziehen-/Verwerfen- und Sortierfamilien;
-ein korrektes globales Draw-Hint allein liefert noch keinen Hand-Plankopf.
+Reine aktivierte Korp-Ziehaufrufe mit Aktions-, Credit-, Quellenverbrauchs-
+oder Wartungskosten verwenden den bestehenden aktivierten Kostenowner auf
+einer isolierten Kopie. Ein injizierter Engine-Port verbindet das Ergebnis
+mit dem gemeinsamen Zieh-/Zonenproduzenten. Die `corpActivatedDrawQuote`
+bindet aktuelle Fähigkeit, Action, Version, tatsächliche Zahlung,
+Quellenverbrauch und Handgrenze nach Kosten. Die gemeinsame Zonenquote
+unterscheidet eine aus HQ verbrauchte Operation von einer installierten
+Quelle; sie enthält Ziehersatz, Bruttobedarf, Nettoverbrauch und den
+unabhängigen Bruttobedarf des nächsten Pflichtziehens einschließlich Viren.
+Eine offene Kostenreaktion ist ausdrücklich unbekannt und darf auch in der
+gemeinsamen Zulassung nicht durch nominelle Draw-Zahlen ersetzt werden.
 
-Der native Gegenfall mit Seed `sealed-shipment` beginnt in der regulären
-Korp-Hauptphase mit aktiver 723, leerem HQ, zehn Credits, drei Aktionen und
-27 Karten in R&D. Ihre aktuelle legale Ziehaktion mit Capability-Key
-`abilities_activated_corp_main_draw_cards` erhält
-`corp_conditional_punish_action_has_no_engine_quote_request` im Owner
-`corp.execute_punish_sequence` und wird ausgeschlossen. Die Engine führt
-exakt diese Aktion regulär aus: eine Aktion bezahlen, Quelle nach Archives,
-drei Karten nach HQ; Replay und StateHash stimmen. Eine zusätzliche Kontrolle
-mit nur zwei R&D-Karten bleibt wegen des tatsächlichen Ziehhorizonts gesperrt.
-Dies belegt die fehlende beziehungsweise falsche Funktionszuordnung, keine
-zwingende strategische Annahme jeder endlichen Ziehaktion.
+`corp.hand_and_agenda_management` verwendet diese Fakten im vorhandenen
+Hand-/Archives-Bewertungsweg. Aktuelles dünnes HQ, positiver passender
+Handzuwachs, vollständige Kosten und Pflichtziehreserve entscheiden über den
+aktuellen Kopf. Quellenverbrauch benötigt einen Mehrertrag gegenüber der
+normalen Ziehaktion und behält einen Erhaltungsverlust im Vergleich. Bereits
+für eine bezahlbare Ambush-Linie gebundene Quellen werden nicht für freiwilligen
+Nachschub verbraucht. Neue private Informationen und Ersatzwahlen bleiben
+Beobachtungsgrenzen; der bestehende Handowner übernimmt ihre tatsächliche Wahl.
 
-Der Ursachen-Fix bindet Bewertungen und Dispositionen an die aktuelle
-kanonische Fähigkeit und ihren Auslöser. Ein Zugriffseffekt verleiht einer
-anderen aktivierten Fähigkeit keinen Damage-/Tag-Auftrag. Die bestehende
-Handplanung benötigt den normalen aktivierten Draw-Aufruf mit vollständigen
-Quellenkosten, Erhaltungsverlust, Handkapazität und nächstem Pflichtdraw.
-Gemeinsame Engine-Zieh-/Zonenquotes werden für diesen weiteren Aufrufer
-weiterverwendet; nominelle `drawCardsAmount`-Zahlen ersetzen sie nicht.
-Regressionen müssen Zugriff und Ziehaktivierung derselben Karte getrennt,
-kleinen und ausreichenden Stapel, Ziehersatz, andere Mengen sowie tatsächliche
-Plan-/Step-/Capability-Ausführung bis zum Ergebnis belegen. Weder ein neuer
-Chooser noch eine Ausnahme für 723 löst die gemeinsame Ursache.
+`runtime/sealed-shipment.native.test.ts` sichert Zugriff und unabhängige
+Ziehaktivierung derselben Karte. Sie prüft außerdem bestehende reine
+Ziehaufrufer mit zwei Karten und null/einem Credit, Erhalt oder Trash der
+Quelle, ausreichenden und zu kleinen Stapel, Handkapazität, Ambush-Bindung,
+Ziehersatz und Pflichtbruttoreserve. Der nativ ausgewählte Handkopf reicht
+über die echte Ersatzwahl bis zum Ergebnis und Replay/StateHash. Private
+Quotes werden positiv durch den DTO-Leser übernommen und aus nummerierten
+Matchangeboten entfernt. Der allgemeine Dispositionstest hält eine echte
+Tag-Fähigkeit weiterhin im Punish-Owner.

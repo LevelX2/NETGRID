@@ -3739,7 +3739,11 @@ function corpContext(
         rawDomain.scoreProjects,
         rawDomain.centralDefenseAllocation,
       ),
-      ...corpHandArchiveFunctionSignals(input, sourceBoundCandidates),
+      ...corpHandArchiveFunctionSignals(
+        input,
+        sourceBoundCandidates,
+        rawDomain.ambushes,
+      ),
       ...hqUpgradeActivationSignals(input, sourceBoundCandidates),
       ...rawDomain.handManagement,
     ],

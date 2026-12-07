@@ -25,6 +25,9 @@ import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentCorpInstalledDrawQuote } from "../../actions/corp-installed-draw-quote";
+import { currentCorpActivatedDrawFacts } from "../../actions/corp-activated-draw-facts";
+import { corpCandidatePreservesVoluntaryDrawHorizon } from "../../runtime/corp-draw-action-facts";
+import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 
 export function corpHandArchiveMandatoryDrawCount(
   input: AiDecisionInput,
@@ -56,7 +59,12 @@ export function corpHandArchiveCurrentNeed(
       e?.kind === "corp_rd_top_reorder_then_draw") &&
     input.playerView.own.gripOrHq.length <= 2 &&
     input.playerView.own.stackOrRdCount >=
-      currentCorpInstalledDrawQuote(input, card, ability!.capabilityKey, e.drawCount).requiredRdCount
+      currentCorpInstalledDrawQuote(
+        input,
+        card,
+        ability!.capabilityKey,
+        e.drawCount,
+      ).requiredRdCount
   )
     return "refill_thin_hq" as const;
   if (
@@ -98,13 +106,16 @@ export function corpHandArchiveNoNeedDisposition(
   action: LegalAction,
 ): PlanActionDisposition | undefined {
   const active = currentCorpHandArchiveAbility(input, action);
-  const repair = action.type === "repair_card"
-    ? currentCorpHandArchiveRestoration(input, action)
-    : undefined;
-  const facts = active ?? (repair && {
-    source: repair.target,
-    effect: corpHandArchiveFunction(repair.target.definitionId!)!.effects[0]!,
-  });
+  const repair =
+    action.type === "repair_card"
+      ? currentCorpHandArchiveRestoration(input, action)
+      : undefined;
+  const facts =
+    active ??
+    (repair && {
+      source: repair.target,
+      effect: corpHandArchiveFunction(repair.target.definitionId!)!.effects[0]!,
+    });
   if (!facts || corpHandArchiveCurrentNeed(input, facts.source)) return;
   return {
     actionId: action.actionId,
@@ -122,6 +133,7 @@ export function corpHandArchiveNoNeedDisposition(
 export function corpHandArchiveFunctionSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  ambushes: readonly CorpAmbushSignal[] = [],
 ): CorpHandManagementSignal[] {
   if (
     input.side !== "corp" ||
@@ -178,6 +190,48 @@ export function corpHandArchiveFunctionSignals(
   }
   for (const action of input.legalActions) {
     const candidate = candidates.find((c) => c.actionId === action.actionId);
+    const direct = currentCorpActivatedDrawFacts(input, action);
+    if (direct) {
+      const zone =
+        candidate && corpZoneTransitionProjectionStatus(candidate, action);
+      if (
+        direct.complete &&
+        zone?.status === "guaranteed" &&
+        (!direct.cost.consumesSource ||
+          !ambushes.some(
+            (s) =>
+              s.sourceInstanceId === action.source &&
+              s.affordableOrSupportable &&
+              s.phase !== "recycle" &&
+              s.phase !== "recycle_rd",
+          )) &&
+        shape.handSize <= 2 &&
+        zone.projection.netHqDelta > 0 &&
+        shape.handSize + zone.projection.netHqDelta <=
+          direct.handLimitAfterCosts &&
+        (!direct.cost.consumesSource ||
+          zone.projection.netHqDelta > Math.max(1, direct.cost.clicks)) &&
+        corpCandidatePreservesVoluntaryDrawHorizon(input, candidate!)
+      ) {
+        result.push({
+          ...shape,
+          handPlanId: `use-hand-archive:${direct.sourceCardInstanceId}`,
+          phase: "hand_archive_restoration",
+          actionIds: [action.actionId],
+          exactActionRoute: true,
+          routeAllowed: true,
+          concretePurposeCode:
+            "Refill thin HQ with the bound draw ability after its full source cost, then observe the new hand.",
+          priorityClass: "P5",
+          value:
+            zone.projection.netHqDelta * 100 -
+            direct.cost.credits * 10 -
+            (direct.cost.consumesSource ? 50 : 0),
+          evidenceCode: "corp_hand_archive_current_function:activated_draw",
+        });
+      }
+      continue;
+    }
     if (
       action.type === "play_operation" &&
       action.payload?.virusHandMode === "draw_bottom" &&

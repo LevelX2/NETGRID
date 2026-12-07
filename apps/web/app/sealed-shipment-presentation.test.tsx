@@ -1,3 +1,4 @@
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -90,7 +91,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = html.replace(/<[^>]*>/g, "");
+        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
         expect(text).toContain(presentations[CARD]!.title);
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,
