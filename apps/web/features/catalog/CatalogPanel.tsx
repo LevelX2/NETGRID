@@ -385,11 +385,48 @@ export function CatalogPanel({
       ) : null}
       <div className="catalogLayout">
         <div className="catalogList">
-          {cards.map((card) => (
+          {cards.map((card, index) => (
             <button
               className={`catalogItem ${selectedId === card.catalogCardId ? "active" : ""}`}
               key={card.catalogCardId}
               onClick={() => onSelect(card.catalogCardId)}
+              onKeyDown={(event) => {
+                if (
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey
+                )
+                  return;
+                let nextIndex: number;
+                switch (event.key) {
+                  case "ArrowUp":
+                    nextIndex = Math.max(0, index - 1);
+                    break;
+                  case "ArrowDown":
+                    nextIndex = Math.min(cards.length - 1, index + 1);
+                    break;
+                  case "Home":
+                    nextIndex = 0;
+                    break;
+                  case "End":
+                    nextIndex = cards.length - 1;
+                    break;
+                  default:
+                    return;
+                }
+                event.preventDefault();
+                const nextButton =
+                  event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
+                    ".catalogItem",
+                  )[nextIndex]!;
+                nextButton.focus({ preventScroll: true });
+                nextButton.scrollIntoView({
+                  block: "nearest",
+                  inline: "nearest",
+                });
+                onSelect(cards[nextIndex]!.catalogCardId);
+              }}
             >
               <strong>
                 {displayText(card.catalogCardId, card.title).title}

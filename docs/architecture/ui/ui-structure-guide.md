@@ -864,6 +864,15 @@ Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
 Auf schmaleren Displays bleiben Liste und Details untereinander und die
 gesamte Seite scrollbar.
 
+Hat ein Eintrag der Trefferliste den Tastaturfokus, wechseln Pfeil hoch und
+Pfeil runter zur vorherigen beziehungsweise nächsten sichtbaren Karte.
+Pos1 und Ende wählen den ersten beziehungsweise letzten Treffer. Fokus und
+Kartendetails folgen der Auswahl; der Eintrag scrollt bei Bedarf ins Sichtfeld.
+An den Listenenden bleibt die Auswahl stehen. Die Navigation gilt nur für
+die aktuell gefilterte Liste und fängt keine Tasten in Suche oder Filtern ab.
+`tests/e2e/catalog-keyboard.spec.ts` prüft Auswahl, Fokus, Scrollen und
+Suchfeldbedienung im Firefox.
+
 ## Kartenabrufe und Spieluhr
 
 - Startseite und Replay laden den Präsentationsindex über
