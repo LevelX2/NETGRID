@@ -1,12 +1,7 @@
 import type { CardDefinitionId, CardInstanceId } from "./index";
 
-/** Corp-private count-only quote. Preparation is assumed, never executed. */
-export type CorpInstalledDrawQuote = {
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  capabilityKey: string;
-  stateVersion: number;
-  assumption: "source_operational";
+/** Corp-private count facts shared by committed and prepared draws. */
+export type CorpDrawCountFacts = {
   baseDrawCount: number;
   grossDrawCount: number;
   rdCardsReturnedAfterDrawCount: number;
@@ -14,4 +9,13 @@ export type CorpInstalledDrawQuote = {
   nextMandatoryBaseDrawCount: number;
   nextMandatoryGrossDrawCount: number;
   requiredRdCount: number;
+};
+
+/** Preparation is assumed, never executed. */
+export type CorpInstalledDrawQuote = CorpDrawCountFacts & {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  capabilityKey: string;
+  stateVersion: number;
+  assumption: "source_operational";
 };

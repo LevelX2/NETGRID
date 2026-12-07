@@ -14,6 +14,7 @@ import type { RunnerDefenseSignals, DefenseState } from "./defense-types";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { runnerPersistentHazardCounterFundingQuotes } from "./persistent-hazard-counter-funding";
 import { currentRunnerTagReduction } from "../../actions/tag-effect-semantics";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { RUNNER_TAG_CLEAR_FUNDING_VALUE } from "./tag-clear-bank-funding";
 export function createRunnerDefenseModule(): PlanModule {
   return {
@@ -268,6 +269,7 @@ function currentDefenseHead(context: DefenseHeadContext) {
           context.actionCandidates,
           phase,
           signals,
+          context.input.playerView.stateVersion,
           context.actionDispositions,
         );
   return {
@@ -353,8 +355,13 @@ function defensePhase(
       (phase) =>
         (phase === "fund_tag_clear" &&
           signals.tagClearFundingNeed?.bankFunding !== undefined) ||
-        defenseCandidates(actionCandidates, phase, signals, actionDispositions)
-          .length > 0,
+        defenseCandidates(
+          actionCandidates,
+          phase,
+          signals,
+          stateVersion,
+          actionDispositions,
+        ).length > 0,
     ) ?? openPhases[0]
   );
 }
@@ -408,6 +415,7 @@ function revalidatedDefenseCandidates(
     context.actionCandidates,
     phase,
     signals,
+    context.input.playerView.stateVersion,
     context.actionDispositions,
   );
 }
@@ -416,6 +424,7 @@ function defenseCandidates(
   actionCandidates: readonly ActionSemanticCandidate[],
   phase: DefenseState["phase"],
   signals: RunnerDefenseSignals,
+  stateVersion: number,
   actionDispositions?: readonly PlanActionDisposition[],
 ): PlanMaterialization["candidates"] {
   if (
@@ -503,7 +512,16 @@ function defenseCandidates(
           candidate.sourceKind === "game_rule"
         );
       if (phase === "clear_tags")
-        return candidate.semanticActionType === "tag.remove";
+        return (
+          candidate.semanticActionType === "tag.remove" ||
+          signals.deferredTagRemovalPreparations?.some(
+            (p) =>
+              p.actionId === candidate.actionId &&
+              p.stateVersion === stateVersion &&
+              candidate.stateVersion === stateVersion &&
+              p.removableTags > 0,
+          ) === true
+        );
       if (phase === "fund_tag_clear")
         return (
           !signals.tagClearFundingNeed?.bankFunding &&
@@ -545,7 +563,7 @@ function defenseCandidates(
           : phase === "install_defense_support"
             ? (signals.defenseSupportInstallValues?.[candidate.actionId] ?? 50)
             : phase === "clear_tags"
-              ? 80 * currentRunnerTagReduction(candidate, signals.activeTags)
+              ? 80 * defenseRouteTagReduction(candidate, signals, stateVersion)
               : phase === "fund_tag_clear" ||
                   phase === "fund_persistent_hazard_counter"
                 ? 85
@@ -565,6 +583,40 @@ function defenseCandidates(
                           1,
                       ),
     }));
+}
+
+function defenseRouteTagReduction(
+  candidate: ActionSemanticCandidate,
+  signals: RunnerDefenseSignals,
+  stateVersion: number,
+): number {
+  if (candidate.semanticActionType === "tag.remove")
+    return currentRunnerTagReduction(candidate, signals.activeTags);
+  const preparations = signals.deferredTagRemovalPreparations?.filter(
+    (p) =>
+      p.actionId === candidate.actionId &&
+      p.stateVersion === stateVersion &&
+      candidate.stateVersion === stateVersion,
+  );
+  const preparation = preparations?.[0];
+  if (
+    preparations?.length !== 1 ||
+    !preparation ||
+    !Number.isSafeInteger(preparation.removableTags) ||
+    preparation.removableTags <= 0 ||
+    preparation.removableTags > signals.activeTags
+  )
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: "runner",
+      stateVersion,
+      timingPoint: "runner_action.main",
+      legalActionTypes: [candidate.actionType],
+      unresolvedActionIds: [candidate.actionId],
+      owner: "plan_module",
+      removalCondition:
+        "Bind a funded deferred tag-removal preparation to this exact current Defense route.",
+    });
+  return preparation.removableTags;
 }
 
 export function runnerDefenseReactionReserveIsCurrentPhase(params: {
@@ -669,6 +721,7 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
       params.actionCandidates,
       phase,
       params.signals,
+      params.stateVersion,
       params.actionDispositions,
     ).map((entry) => entry.candidate.actionId),
   );
@@ -722,7 +775,11 @@ function defenseCapability(
   if (phase === "clear_tags")
     return {
       capabilityId: "remove_active_tags",
-      semanticActionTypes: ["tag.remove"],
+      semanticActionTypes: [
+        ...new Set(
+          candidates.map((entry) => entry.candidate.semanticActionType),
+        ),
+      ],
     };
   if (phase === "fund_tag_clear")
     return {

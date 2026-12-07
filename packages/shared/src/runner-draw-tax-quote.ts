@@ -22,5 +22,11 @@ export type RunnerDrawTaxQuote = {
       projectedCreditsPaid: number;
       projectedTagsAdded: number;
       creditsAfterResourceEffectsAndTaxes: number;
+      /** Conditional later response; no tags have been removed by this quote. */
+      deferredTagRemoval?: {
+        mode: "up_to_amount";
+        amount: number;
+        precedingEffectCount: number;
+      };
     }
 );

@@ -1,18 +1,15 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseCorpAction } from "../../../packages/ai/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { buildActionSemanticCandidates } from "../../../packages/ai/src/action-semantic-candidate";
-import { buildActionCardSemanticProfilesByDefinitionId } from "../../../packages/ai/src/actions/action-card-semantic-profiles";
-import { visibleSourceDefinitionsByInstanceId } from "../../../packages/ai/src/runtime/visible-source-definitions";
-import { corpArchivesRootRecoverySignal } from "../../../packages/ai/src/corp/defense/archives-root-recovery";
-import { sanitizeCorpArchivesRootInstallQuote } from "../../../packages/ai/src/runtime/corp-archives-root-input";
-import { hashState, validateGameState } from "../../../packages/engine/src/index";
-import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import type {
-  AiDecisionInput,
-  GameState,
-} from "../../../packages/shared/src/index";
+import { chooseCorpAction } from "../../index";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
+import { sanitizeCorpArchivesRootInstallQuote } from "../../runtime/corp-archives-root-input";
+import { hashState, validateGameState } from "../../../../engine/src/index";
+import { moveCorpCardToHq } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import type { AiDecisionInput, GameState } from "../../../../shared/src/index";
 import {
   apply,
   archives,
@@ -21,7 +18,7 @@ import {
   scored,
   installation,
   clearHq,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/restoration-blueprint/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 

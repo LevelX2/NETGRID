@@ -5,18 +5,16 @@ import {
   getPlayerView,
   hashState,
   replayGameEvents,
+  replayEvents,
   validateGameState,
-} from "../../../packages/engine/src/index";
+} from "../../index";
 import {
   moveCorpCardToHq,
   toRunnerTurnFromCorpMain,
-} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { assertCorpArchivesRootInstallQuote } from "../../../packages/engine/src/game/install/corp-archives-root-install";
-import { installCardHost } from "../../../packages/engine/src/game/engine-runtime-internal/runtime-port-bindings";
-import type {
-  CardInstanceId,
-  GameState,
-} from "../../../packages/shared/src/index";
+} from "../../test-fixtures/mechanic-smoke-fixtures";
+import { assertCorpArchivesRootInstallQuote } from "../../game/install/corp-archives-root-install";
+import { installCardHost } from "../../game/engine-runtime-internal/runtime-port-bindings";
+import type { CardInstanceId, GameState } from "../../../../shared/src/index";
 import {
   apply,
   archives,
@@ -27,7 +25,7 @@ import {
   installedAgenda,
   offered,
   scored,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/restoration-blueprint/fixture";
 
 const offersTarget = (
   state: GameState,
@@ -320,27 +318,56 @@ it("does not place a Node into a central or an occupied one-slot remote", () => 
   expect(targets).toEqual(["new_remote"]);
   expect(targets).not.toContain(zone.serverId);
 });
-it("preserves normal uniqueness even for an unrezzed installed copy", () => {
-  const { state: before, agendaId } = scored();
-  const first = moveCorpCardToHq(before, 29);
-  const state = apply(
-    before,
-    offered(
+it.each([false, true])(
+  "pays the native recovery before Unique cleanup and keeps the selected copy: keep new %s",
+  (keepNew) => {
+    const { state: before, agendaId } = scored();
+    const first = moveCorpCardToHq(before, 29);
+    let state = apply(
       before,
-      "corp",
-      (action) =>
-        action.type === "install_card" &&
-        action.source === first &&
-        action.payload?.serverId === "new_remote",
-    ),
-  );
-  const second = Object.values(state.cardInstances).find(
-    (card) => card.definitionId === 29 && card.instanceId !== first,
-  )!.instanceId;
-  archivesById(state, second);
-  expect(offersTarget(state, agendaId, second)).toEqual([]);
-  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
-});
+      offered(
+        before,
+        "corp",
+        (action) =>
+          action.type === "install_card" &&
+          action.source === first &&
+          action.payload?.serverId === "new_remote",
+      ),
+    );
+    const second = Object.values(state.cardInstances).find(
+      (card) => card.definitionId === 29 && card.instanceId !== first,
+    )!.instanceId;
+    archivesById(state, second);
+    const initial = structuredClone(state),
+      recovery = offersTarget(state, agendaId, second)[0]!;
+    expect(recovery).toBeDefined();
+    state = apply(state, recovery);
+    expect(state.corp.clicks).toBe(initial.corp.clicks - 1);
+    expect(state.cardInstances[agendaId]!.counters?.rebuild).toBe(2);
+    expect(state.pendingChoice?.source).toBe("rules.unique_cleanup");
+    const retained = keepNew ? second : first,
+      removed = keepNew ? first : second;
+    const option = state.pendingChoice!.options.find(
+      (o) => o.value === retained,
+    )!;
+    state = choice(state, option.id);
+    expect(state.corp.archives).toContain(removed);
+    expect(state.cardInstances[retained]!.zone.zone).toBe("serverRoot");
+    if (keepNew) {
+      expect(state.pendingChoice?.source).toBe(
+        "corp.archives_root_install_rez",
+      );
+      state = choice(state, "decline");
+    } else expect(state.pendingChoice).toBeUndefined();
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);
 it.each(["decline", "rez"])(
   "replays the genuine install and %s continuation deterministically",
   (option) => {
