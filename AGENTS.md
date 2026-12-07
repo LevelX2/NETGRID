@@ -156,6 +156,10 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Worktree umgesetzt. Eine abgeschlossene Korrektur wird erst nach
   ausdrücklicher Nutzerfreigabe nach `main` übertragen. Ein Umsetzungsauftrag
   allein erteilt keine Integrationsfreigabe.
+- Bei einem Übernahmeauftrag für einen bereits geprüften Commit zuerst
+  `git merge-base --is-ancestor <Commit> main` ausführen. Bei Exitcode 0
+  genügt die Git-Prüfung. Die Übernahme ohne erneuten Testlauf bestätigen,
+  auch wenn `main` inzwischen weitere Commits enthält.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
 - Neue NETGRID-Worktrees werden immer unter
@@ -195,6 +199,12 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Kartenquellen und Werkzeuginstallationen bleiben bei allgemeinem Cleanup
   unangetastet. Worktrees nur nach geprüftem Eigentümer- und Integrationsstand
   entfernen, niemals allein wegen Name oder Alter.
+- Nach jedem `git worktree remove` die Git-Abmeldung und den bisherigen
+  Verzeichnispfad prüfen. Besteht der Rest ausschließlich aus Ordnern und
+  pnpm-Verknüpfungen, deren Ziele alle innerhalb dieses entfernten Worktrees
+  liegen, ihn im selben Arbeitsgang ohne `-Force` beseitigen. Das Fehlen des
+  Pfads prüfen und blockierte Reste nach der Löschlistenregel übergeben.
+  Siehe [pnpm-Reste nach der Worktree-Entfernung](docs/runbooks/netgrid-cleanup.md#pnpm-reste-nach-der-worktree-entfernung).
 - Die zentrale KI-Evidence-Registry und ihre Backups sind kein temporärer
   Analysebestand. Benötigte Baselines, offene Nachweise und finale Berichte
   erhalten; Paarungsberichte gehören nach `docs/Berichte/`. Duplikate erst
