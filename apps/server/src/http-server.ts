@@ -15,16 +15,21 @@ import { simulateAiGame } from "@netgrid/ai/product-simulation";
 import type {
   ApiAccountActivePublicMatchIds,
   ApiMatchCardPool,
+  ApiServerWireMessage,
   ApiUserErrorPayload,
+  MatchChronicleCursor,
   MatchActionSubmission,
   MatchEventId,
   PlayerView,
+  Side,
 } from "@netgrid/shared";
 import {
+  buildMatchChronicleDelta,
   isApiUserErrorCode,
   isApiMatchCardPool as isMatchCardPool,
   isMatchOfferId,
   isPositiveSafeInteger,
+  matchChronicleCursor,
   runtimeProfileFromEnvironment,
   testCardsEnabledFromEnvironment,
 } from "@netgrid/shared";
@@ -41,6 +46,7 @@ import {
   type ReplayPerspective,
   type LifecycleActionResult,
   type LobbyPayload,
+  type SafeErrorPayload,
   type ServicePayload,
   type SidePayload,
   type StoredMatch,
@@ -82,7 +88,6 @@ import {
   type DeploymentConfig,
   type RateLimitCategory,
 } from "./internet-hardening";
-import type { ApiServerMessage, Side } from "@netgrid/shared";
 import type { AiDifficulty } from "@netgrid/shared";
 import {
   JsonFileMaintenanceCredentialStore,
@@ -194,6 +199,7 @@ type ClientWsMessage =
   | { type: "cancel_countdown"; payload: Record<string, never> }
   | { type: "send_lobby_chat"; payload: { text: string } }
   | { type: "player_clock_presence"; payload: { visible: boolean } }
+  | { type: "request_state_update"; payload: Record<string, never> }
   | {
       type: "advance_ai";
       payload: {
@@ -204,7 +210,7 @@ type ClientWsMessage =
     }
   | { type: "ping"; payload: { clientTime: number } };
 
-export type ServerWsMessage = ApiServerMessage;
+export type ServerWsMessage = ApiServerWireMessage;
 
 type WsContext = {
   matchId: string;
@@ -241,6 +247,7 @@ export type NetgridServerOptions = {
 
 export class NetgridRealtimeServer {
   private readonly connections = new Map<string, Map<Side, Connection>>();
+  private readonly chronicleCursors = new WeakMap<WebSocket, MatchChronicleCursor>();
   private readonly countdownTimers = new Map<
     string,
     ReturnType<typeof setTimeout>
@@ -380,6 +387,12 @@ export class NetgridRealtimeServer {
       return;
     }
 
+    if (message.type === "request_state_update") {
+      const error = await this.refreshSide(context.matchId, context.side);
+      if (error) sendUserError(socket, error);
+      return;
+    }
+
     if (message.type === "player_clock_presence") {
       const result = await this.service.setPlayerClockPresence(
         { ...context, visible: message.payload.visible },
@@ -387,7 +400,7 @@ export class NetgridRealtimeServer {
       );
       if (!result) return;
       if ("error" in result) sendUserError(socket, result.error);
-      else if ("finished" in result) sendBootstrap(socket, result.finished);
+      else if ("finished" in result) this.sendState(socket, result.finished);
       else
         send(socket, { type: "player_clock_update", payload: result.update });
       return;
@@ -575,7 +588,7 @@ export class NetgridRealtimeServer {
       matchId: payload.matchId,
       side: payload.side,
     });
-    sendBootstrap(socket, connected);
+    this.sendState(socket, connected);
     send(socket, {
       type: "match_joined",
       payload: { matchId: payload.matchId, side: payload.side },
@@ -616,13 +629,13 @@ export class NetgridRealtimeServer {
           payload: result.receipt,
         });
       sendUserError(socket, result.error, payload.idempotencyKey);
-      if (result.payload) sendBootstrap(socket, result.payload);
+      if (result.payload) this.sendState(socket, result.payload);
       return;
     }
 
     send(socket, { type: "action_receipt", payload: result.receipt });
-    this.broadcastPayload(result.actorPayload);
-    this.broadcastPayload(result.opponentPayload);
+    this.broadcastPayload(result.actorPayload, "action");
+    this.broadcastPayload(result.opponentPayload, "action");
   }
 
   private async handleAdvanceAi(
@@ -649,12 +662,12 @@ export class NetgridRealtimeServer {
     const actor = this.connection(context.matchId, context.side);
     if (!result.ok) {
       sendUserError(actor?.socket, result.error);
-      if (result.payload) sendBootstrap(actor?.socket, result.payload);
+      if (result.payload) this.sendState(actor?.socket, result.payload);
       return;
     }
 
-    this.broadcastPayload(result.requesterPayload);
-    this.broadcastPayload(result.opponentPayload);
+    this.broadcastPayload(result.requesterPayload, "action");
+    this.broadcastPayload(result.opponentPayload, "action");
   }
 
   private async handleUndo(
@@ -665,7 +678,7 @@ export class NetgridRealtimeServer {
     const actor = this.connection(context.matchId, context.side);
     if (!result.ok) {
       sendUserError(actor?.socket, result.error);
-      if (result.payload) sendBootstrap(actor?.socket, result.payload);
+      if (result.payload) this.sendState(actor?.socket, result.payload);
       return;
     }
     this.broadcastPayload(result.requesterPayload);
@@ -696,7 +709,7 @@ export class NetgridRealtimeServer {
     if (result.opponentPayload) this.broadcastPayload(result.opponentPayload);
   }
 
-  async refreshSide(matchId: string, side: Side): Promise<void> {
+  async refreshSide(matchId: string, side: Side): Promise<SafeErrorPayload | undefined> {
     const connection = this.connection(matchId, side);
     if (!connection) return;
     let payload: Awaited<ReturnType<MultiplayerService["bootstrap"]>>;
@@ -716,9 +729,10 @@ export class NetgridRealtimeServer {
       sendUserError(connection.socket, { code: "server_update_preparing" });
       return;
     }
-    if ("error" in payload) return;
-    sendBootstrap(connection.socket, payload);
+    if ("error" in payload) return payload.error;
+    this.sendState(connection.socket, payload);
     this.scheduleCountdownFromPayload(payload);
+    return undefined;
   }
 
   private async handleClose(
@@ -827,9 +841,37 @@ export class NetgridRealtimeServer {
     this.connectionAudit.record(event);
   }
 
-  private broadcastPayload(payload: ServicePayload): void {
+  private broadcastPayload(
+    payload: ServicePayload,
+    update: "full" | "action" = "full",
+  ): void {
     const connection = this.connection(payload.matchId, payload.side);
-    sendBootstrap(connection?.socket, payload);
+    this.sendState(connection?.socket, payload, update);
+  }
+
+  private sendState(
+    socket: WebSocket | undefined,
+    payload: ServicePayload,
+    update: "full" | "action" = "full",
+  ): void {
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    if (isLobbyPayload(payload)) {
+      this.chronicleCursors.delete(socket);
+      send(socket, { type: "lobby_update", payload });
+      return;
+    }
+    const sidePayload = {
+      ...payload,
+      playerView: buildMatchPlayerOffer(payload.playerView),
+    };
+    const previous = this.chronicleCursors.get(socket);
+    const delta = update === "action" && previous
+      ? buildMatchChronicleDelta(previous, sidePayload)
+      : undefined;
+    send(socket, delta ?? { type: "state_update", payload: sidePayload });
+    const cursor = matchChronicleCursor(sidePayload);
+    if (cursor) this.chronicleCursors.set(socket, cursor);
+    else this.chronicleCursors.delete(socket);
   }
 
   private async sendOpponentBootstrap(
@@ -852,7 +894,7 @@ export class NetgridRealtimeServer {
       });
       return;
     }
-    sendBootstrap(opponent.socket, payload);
+    this.sendState(opponent.socket, payload);
     this.scheduleCountdownFromPayload(payload);
   }
 
@@ -4685,23 +4727,6 @@ function invalidPackTransport(): never {
   );
 }
 
-function sendBootstrap(
-  socket: WebSocket | undefined,
-  payload: ServicePayload,
-): void {
-  if (isLobbyPayload(payload)) {
-    send(socket, { type: "lobby_update", payload });
-    return;
-  }
-  send(socket, {
-    type: "state_update",
-    payload: {
-      ...payload,
-      playerView: buildMatchPlayerOffer(payload.playerView),
-    },
-  });
-}
-
 function isLobbyPayload(payload: ServicePayload): payload is LobbyPayload {
   return !("playerView" in payload);
 }
@@ -4794,6 +4819,8 @@ function parseWsMessage(raw: string): ClientWsMessage | null {
   try {
     const parsed = JSON.parse(raw) as ClientWsMessage;
     if (typeof parsed?.type !== "string" || !isMessageRecord(parsed.payload))
+      return null;
+    if (parsed.type === "request_state_update" && Object.keys(parsed.payload).length !== 0)
       return null;
     if (
       parsed.type === "player_clock_presence" &&

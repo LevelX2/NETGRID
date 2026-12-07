@@ -3,6 +3,7 @@ import type {
   PlayerView,
   PublicGameEvent,
   Side,
+  StateHash,
   TraceRulesProfile,
   Winner,
 } from "./index";
@@ -494,6 +495,21 @@ export type ApiServerMessage =
       };
     }
   | { type: "pong"; payload: { clientTime?: number; serverTime: number } };
+
+export type ApiChronicleDeltaMessage = {
+  type: "state_update_delta";
+  payload: Omit<ApiSidePayload, "playerView"> & {
+    playerView: Omit<OfferedPlayerView, "publicEvents">;
+  };
+  chronicle: {
+    previousEventId: MatchEventId;
+    previousStateHash: StateHash;
+    previousEventCount: number;
+    event: PublicGameEvent;
+  };
+};
+
+export type ApiServerWireMessage = ApiServerMessage | ApiChronicleDeltaMessage;
 
 export type ApiPlayerClockUpdate = {
   matchId: string;

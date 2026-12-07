@@ -124,6 +124,7 @@ export type {
   ApiAccountStatisticsPeriod,
   ApiAiPacingMode,
   ApiAiTurnPresentationState,
+  ApiChronicleDeltaMessage,
   ApiClientGameMode,
   ApiConnectionQuality,
   ApiCreateMatchResponse,
@@ -160,9 +161,17 @@ export type {
   ApiSeriesResultSummary,
   ApiSeriesStatus,
   ApiServerMessage,
+  ApiServerWireMessage,
   ApiServicePayload,
   ApiSidePayload,
 } from "./api-contracts";
+export {
+  SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  applyMatchChronicleDelta,
+  buildMatchChronicleDelta,
+  matchChronicleCursor,
+  type MatchChronicleCursor,
+} from "./match-chronicle";
 export {
   CORE_DEMO_DECK_IDS,
   DEMO_DECK_IDS,
