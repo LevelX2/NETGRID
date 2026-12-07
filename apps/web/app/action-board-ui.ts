@@ -2534,6 +2534,13 @@ export function contextualCardActionLabel(
     locale,
   );
   if (mode) return mode.label;
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true) {
+    const serverId = serverTargetIdForAction(action);
+    if (!serverId) throw new Error("card_action_run_target_missing");
+    return actionPresentationText(locale, "actionRunOn", {
+      server: localizedServerDisplayLabel(serverId, locale),
+    });
+  }
   if (isRunnerProgramInstallContextAction(action))
     return runnerProgramInstallContextLabel(action, locale);
   if (action.type === "rez_card" || action.type === "rez_ice")
@@ -3023,7 +3030,10 @@ function serverInstallActionLabel(
   return actionPresentationText(locale, key, { server });
 }
 
-function installContextLabel(action: LegalAction): string {
+function installContextLabel(
+  action: LegalAction,
+  knownHostTitle?: string,
+): string {
   const runnerInstallPaymentLabel =
     typeof action.payload?.runnerInstallPaymentLabel === "string"
       ? action.payload.runnerInstallPaymentLabel
@@ -3037,7 +3047,8 @@ function installContextLabel(action: LegalAction): string {
       ? `Mit Programmtrash und ${runnerInstallPaymentLabel.replace(/^Mit\s+/u, "").replace(/^Ohne\s+/u, "ohne ")} installieren`
       : "Mit Programmtrash installieren";
   if (hostOnCardId) {
-    const hostTitle = hostedProgramInstallTargetTitle(action.label);
+    const hostTitle =
+      knownHostTitle ?? hostedProgramInstallTargetTitle(action.label);
     if (hostTitle)
       return runnerInstallPaymentLabel
         ? `${runnerInstallPaymentLabel} in ${hostTitle} installieren`
@@ -3065,17 +3076,19 @@ function isRunnerProgramInstallContextAction(action: LegalAction): boolean {
 function runnerProgramInstallContextLabel(
   action: LegalAction,
   locale: AppLocale,
+  knownHostTitle?: string,
 ): string {
   const runnerInstallPaymentLabel =
     typeof action.payload?.runnerInstallPaymentLabel === "string"
       ? action.payload.runnerInstallPaymentLabel
       : null;
   if (locale === "de" && runnerInstallPaymentLabel)
-    return installContextLabel(action);
+    return installContextLabel(action, knownHostTitle);
   if (action.payload?.runnerProgramTrashBeforeInstall === true)
     return actionPresentationText(locale, "actionInstallWithProgramTrash");
   if (typeof action.payload?.hostOnCardId === "string") {
-    const hostTitle = hostedProgramInstallTargetTitle(action.label);
+    const hostTitle =
+      knownHostTitle ?? hostedProgramInstallTargetTitle(action.label);
     return hostTitle
       ? actionPresentationText(locale, "actionInstallIn", {
           target: hostTitle,
@@ -4418,12 +4431,73 @@ export function runWindowStatusLabel(
   return `ICE ${position.iceIndex + 1} (${approachNumber} ${connector} ${total})`;
 }
 
+function preEncounterProgramInstallLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.type !== "install_card" ||
+    action.payload?.preEncounterInstallSourceId === undefined
+  )
+    return null;
+  const source = view.own.rig?.find(
+    (card) => card.instanceId === action.payload!.preEncounterInstallSourceId,
+  );
+  if (!source?.known)
+    throw Error("card_action_pre_encounter_install_source_missing");
+  const program = view.own.gripOrHq.find(
+    (card) => card.instanceId === action.payload?.cardId,
+  );
+  if (!program?.known)
+    throw Error("card_action_pre_encounter_install_program_missing");
+  const sourceTitle = publicCardTitle(
+    source.definitionId,
+    presentations,
+    locale,
+  );
+  const programTitle = publicCardTitle(
+    program.definitionId,
+    presentations,
+    locale,
+  );
+  if (!sourceTitle || !programTitle)
+    throw Error("card_action_pre_encounter_install_presentation_missing");
+  let hostTitle: string | undefined;
+  if (action.payload?.hostOnCardId !== undefined) {
+    const host = view.own.rig?.find(
+      (card) => card.instanceId === action.payload!.hostOnCardId,
+    );
+    if (!host?.known)
+      throw Error("card_action_pre_encounter_install_host_missing");
+    hostTitle = publicCardTitle(host.definitionId, presentations, locale);
+    if (!hostTitle)
+      throw Error(
+        "card_action_pre_encounter_install_host_presentation_missing",
+      );
+  }
+  const mode = runnerProgramInstallContextLabel(action, locale, hostTitle);
+  const hostVariant =
+    hostTitle && action.payload?.runnerProgramTrashBeforeInstall === true
+      ? ` · ${hostTitle}`
+      : "";
+  return `${sourceTitle}: ${programTitle} · ${mode}${hostVariant}`;
+}
+
 export function runAwareActionButtonLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const preEncounterInstall = preEncounterProgramInstallLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (preEncounterInstall) return preEncounterInstall;
   const traceTarget = traceSuccessResourceTargetDetail(
     view,
     action,

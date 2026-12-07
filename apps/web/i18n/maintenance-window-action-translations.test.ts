@@ -379,10 +379,13 @@ describe("Maintenance Window action languages", () => {
       const server = "HQ";
       const expected = `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][783]} (${server})`;
       expect(actionButtonLabel(base, undefined, locale)).toBe(expected);
-      expect(contextualCardActionLabel(base, undefined, locale)).toBe(expected);
+      const prefix = { de: "Run auf", en: "Run on", fr: "Pirater" }[locale];
+      expect(contextualCardActionLabel(base, undefined, locale)).toBe(
+        `${prefix} HQ`,
+      );
       const rd = { ...base, payload: { ...base.payload, serverId: "rd" } };
-      expect(contextualCardActionLabel(rd, undefined, locale)).not.toBe(
-        expected,
+      expect(contextualCardActionLabel(rd, undefined, locale)).toBe(
+        `${prefix} R&D`,
       );
     }
     expect(() =>

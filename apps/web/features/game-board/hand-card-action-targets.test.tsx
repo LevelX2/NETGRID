@@ -1,4 +1,13 @@
-import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
+import {
+  getPlayerView,
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+} from "@netgrid/engine";
+import { DEMO_DECKS } from "@netgrid/shared";
+import {
+  moveRunnerCardToGrip,
+  toRunnerTurn,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { corporationOperationFixture } from "../../../../tests/card-images/corporation-operation-fixture";
 import { fixture as repairOperationFixture, operations as repairOperations } from "../../../../tests/maintenance-window/while-were-at-it/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,6 +21,7 @@ import {
   rezFixture,
 } from "../../../../tests/maintenance-window/basic-native-batch/fixture";
 import {
+  actionButtonLabel,
   boardCardActionLabel,
   runAwareActionButtonLabel,
 } from "../../app/action-board-ui";
@@ -117,6 +127,79 @@ function menuLabels(html: string): string[] {
     ...html.matchAll(/<button\b[^>]*role="menuitem"[^>]*>(.*?)<\/button>/gs),
   ].map((match) => match[1]!.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&"));
 }
+
+describe("compact run targets in hand-card menus", () => {
+  it.each(APP_LOCALES)(
+    "names the actual run target and retains the effect tooltip in %s",
+    (locale) => {
+      const state = toRunnerTurn(
+        createGameAfterSetup({
+          seed: "just-one-more-file-run-menu",
+          runnerDeck: {
+            ...DEMO_DECKS.demo_runner_001,
+            cards: [
+              ...DEMO_DECKS.demo_runner_001.cards,
+              { id: 682, quantity: 1 },
+            ],
+          },
+        }),
+      );
+      state.runner.credits = 10;
+      const source = moveRunnerCardToGrip(state, 682);
+      const native = getPlayerView(state, "runner");
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const before = structuredClone(view);
+        const actions = view.legalActions.filter(
+          (action) => action.type === "play_event" && action.source === source,
+        );
+        expect(actions.map((action) => action.payload?.serverId)).toEqual([
+          "hq",
+          "rd",
+        ]);
+        const prefix = { de: "Run auf", en: "Run on", fr: "Pirater" }[locale];
+        const expected = [`${prefix} HQ`, `${prefix} R&D`];
+        const html = renderHand(view, locale, source);
+        const buttons = [
+          ...html.matchAll(
+            /<button\b[^>]*data-testid="card-action-button"[^>]*>.*?<\/button>/gs,
+          ),
+        ].map((match) => match[0]);
+        const labels = buttons.map((button) =>
+          button
+            .match(/<span class="actionButtonLabel"[^>]*>(.*?)<\/span>/s)![1]!
+            .replace(/<[^>]+>/g, "")
+            .replaceAll("&amp;", "&"),
+        );
+        expect(labels).toEqual(expected);
+        actions.forEach((action, index) => {
+          expect(
+            boardCardActionLabel(view, action, presentations, locale),
+          ).toBe(expected[index]);
+          const fullLabel = actionButtonLabel(action, presentations, locale);
+          expect(fullLabel).not.toBe(expected[index]);
+          expect(
+            buttons[index]!.match(/data-tooltip="([^"]*)"/)![1]!.replaceAll(
+              "&amp;",
+              "&",
+            ),
+          ).toBe(fullLabel);
+        });
+        expect(() =>
+          boardCardActionLabel(
+            view,
+            {
+              ...actions[0]!,
+              payload: { runnerEventRun: true },
+            },
+            presentations,
+            locale,
+          ),
+        ).toThrow("card_action_run_target_missing");
+        expect(view).toEqual(before);
+      }
+    },
+  );
+});
 
 describe("shared installed ICE targets in hand-card menus", () => {
   it.each(APP_LOCALES)("renders both bound maintenance targets in the actual hand menu and numbered offer in %s", (locale) => {
