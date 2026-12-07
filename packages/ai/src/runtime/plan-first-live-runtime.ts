@@ -1,3 +1,4 @@
+import { isRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
 import { resolvePlanBoundRunnerRunStartExposureReview } from "../runner/run-window/run-window-start-exposure";
 import { isRunnerRunStartExposureChoice } from "../actions/runner-run-start-exposure-facts";
 import {
@@ -4208,7 +4209,8 @@ function resolveEngineWindow(
     return undefined;
   if (
     isMaintenancePreventionChoice(context.input) ||
-    isRunnerRunStartExposureChoice(context.input)
+    isRunnerRunStartExposureChoice(context.input) ||
+    isRunnerRunSpendDeclaration(context.input)
   )
     return undefined;
 

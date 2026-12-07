@@ -4195,6 +4195,17 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Bei der verpflichtenden Ausgabenansage am Runbeginn bindet der Run-Window-Owner
+den bereits begonnenen Run an die sichtbare gerezzte Quelle, die aktuelle
+Engine-Action und deren vollständige Betragsoptionen. Der angesagte Betrag
+deckt die quotierten Ausgaben des sichtbaren Pfads einschließlich des
+angegangenen ICE. Eine bekannte Sperre oder eine mit den angebotenen Beträgen
+unfinanzierbare Route führt zur Nullansage. Verdecktes ICE bleibt eine
+Informationsgrenze und erhöht die Ansage nicht um hypothetische Preise.
+Die Ausführung reicht die bewertete Option des Runplans weiter. Die Engine
+verrechnet ausgegebene und verfallene Credits und öffnet das folgende Fenster.
+
+
 Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
 Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
 Festzahlungsquote umfasst harte End-the-Run-Routinen und gequotete
