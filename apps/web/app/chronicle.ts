@@ -2818,9 +2818,16 @@ export function formatChronicleEvent(
         "p3_38_look_top_stack_show_to_corp_then_install_matching"
       ) {
         const source =
-          titleForDefinitionId(sourceDefinitionId) ??
+          titleForDefinitionId(
+            cardDefinitionIdValue(
+              payload.revealedStackInstallSourceDefinitionId,
+            ) ?? sourceDefinitionId,
+          ) ??
           sourceTitle ??
           "Mystery Box";
+        const backupId = cardDefinitionIdValue(
+          payload.revealedStackInstallBackupSourceDefinitionId,
+        );
         const revealCount = numberValue(payload.revealCount);
         const revealedText = mysteryBoxRevealedStackText(revealCount);
         const shuffled =
@@ -2849,13 +2856,17 @@ export function formatChronicleEvent(
             subject,
             `${programTitle} mit ${source} gewählt und im Rig installiert`,
           );
-          description = `${revealedText} der Korp gezeigt; ${source} wurde getrasht${shuffled ? "; der Stack wurde danach gemischt" : ""}.`;
+          description = `${revealedText} der Korp gezeigt; ${source} ${backupId !== undefined ? "wurde auf Backup-Hardware gespeichert" : selfTrashed ? "wurde getrasht" : "bleibt installiert"}${shuffled ? "; der Stack wurde danach gemischt" : ""}.`;
           chips.push(
             source,
             mysteryBoxTopChip(revealCount),
             "Korp-Reveal",
             "Installiert",
-            "Source-Trash",
+            backupId !== undefined
+              ? "Backup"
+              : selfTrashed
+                ? "Source-Trash"
+                : "Bleibt installiert",
             ...(shuffled ? ["Shuffle"] : []),
           );
           break;

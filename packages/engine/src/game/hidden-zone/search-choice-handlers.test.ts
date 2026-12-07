@@ -196,6 +196,16 @@ function host(
       },
     },
     shuffleRunnerStack: (purpose) => shuffles.push(purpose),
+    trashRunnerInstalledCardWithPrevention: (cardId) => {
+      trashed.push(cardId);
+      runner.rig.programs = runner.rig.programs.filter((id) => id !== cardId);
+      runner.heap.push(cardId);
+      runner.memoryUsed = Math.max(
+        0,
+        runner.memoryUsed - (definitions[cardId]?.memoryCost ?? 0),
+      );
+      return false;
+    },
     spendRunnerCredits: (amount) => {
       runner.credits -= amount;
     },

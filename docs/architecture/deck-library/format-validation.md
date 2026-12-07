@@ -104,7 +104,8 @@ stillen Ersatz durch das erste passende Deck.
 Bestätigte Formatzeichen stehen in Optionszeilen und geschlossenem Auswahlfeld.
 Gruppen bleiben einklappbar; Strategie und Sprung zum Editor bleiben erreichbar.
 In schmalen Deckfeldern werden deren Schaltflächen als benannte Symbole in
-derselben Zeile dargestellt. Die 60 Standardlisten werden nicht umgebaut.
+derselben Zeile dargestellt. Historische Standardlisten behalten ihre
+freigegebenen Mengen. Die Bibliothek enthält 122 Listen, darunter 62 TRQ-Decks.
 Ihre Anleitungen binden die Kartenliste; Formateignung wird separat ausgewiesen.
 
 ## Lobby, Match und automatische Deckwahl
