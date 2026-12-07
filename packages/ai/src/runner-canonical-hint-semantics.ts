@@ -27,14 +27,15 @@ export function runnerEffectsHaveOnlyTagClearCreditPool(
   return credits.every(
     (effect) =>
       restricted.includes(effect) ||
-      // The initial fill describes the same hosted pool, not another payout.
+      // The explicit restriction binds this source's initial fill. Its amount
+      // is independent of the later refill capacity; equal amounts do not
+      // make a separate unrestricted pool part of this function.
       (effect.kind === "finite_economy_pool" &&
         effect.timing === "install" &&
         effect.target === "economy.hosted_credit_bank" &&
-        effect.economyMode === "fixed_pool" &&
+        effect.economyMode === "restricted_credit" &&
         effect.finite === true &&
-        (effect.amount ?? 0) > 0 &&
-        restricted.some((pool) => pool.amount === effect.amount)),
+        (effect.amount ?? 0) > 0),
   );
 }
 

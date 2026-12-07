@@ -19,6 +19,41 @@
    aktualisieren. Einen ebenfalls entbehrlichen Elternordner erst nach
    gesonderter Prüfung auf Leerstand entfernen.
 
+## pnpm-Reste nach der Worktree-Entfernung
+
+1. Nach jedem `git worktree remove` mit `git worktree list --porcelain` die
+   Abmeldung und mit `Test-Path -LiteralPath` den zuvor geprüften absoluten
+   Worktree-Pfad kontrollieren. Auch ein erfolgreicher Git-Aufruf kann
+   pnpm-Verknüpfungen zurücklassen. Die Werkzeugmeldung
+   `removed_with_remainders` löst dieselbe Prüfung aus.
+2. Ist der Worktree abgemeldet und der Pfad noch vorhanden, prüfen, dass er
+   selbst ein gewöhnliches Verzeichnis ist. Auch verborgene Einträge erfassen,
+   ohne Junctions oder symbolischen Links zu folgen. Für jeden pnpm-Link in oder
+   an `node_modules` das gespeicherte Ziel normalisieren. Relative Ziele
+   vom Elternverzeichnis des Links aus auflösen. Auch bei inzwischen fehlenden
+   Zielen anhand der Pfadkomponenten prüfen, ob sie im ehemaligen Worktree liegen.
+   Eingehende Abhängigkeitslinks anderer Arbeitsbereiche mitprüfen.
+3. Zeigt ein pnpm-Link in einen anderen Worktree, dessen Git-Abmeldung und
+   das Fehlen des ehemaligen Worktree-Verzeichnisses und des Linkziels prüfen.
+   Gehört der Link zu einem entbehrlichen Rest, für den keine laufende Nutzung
+   oder eingehende Abhängigkeit festgestellt wurde, seinen Eintrag einzeln mit
+   `Remove-Item -LiteralPath '<geprüfter absoluter Linkpfad>' -ErrorAction Stop`
+   ohne `-Force` entfernen. Anschließend das Elternverzeichnis auflisten und
+   prüfen, ob der Linkeintrag verschwunden ist. `Test-Path` kann bei einem
+   verwaisten Link bereits vor dem Löschen `$false` liefern.
+4. Besteht der verbleibende Baum ausschließlich aus Verzeichnissen und
+   internen pnpm-Verknüpfungen und verweist kein anderer Arbeitsbereich darauf,
+   den Rest bis zum ehemaligen Worktree-Pfad im selben Arbeitsgang entfernen.
+   Dafür gilt [direktes Löschen unter Windows](#direktes-löschen-unter-windows) mit
+   `Remove-Item -LiteralPath` ohne `-Force`. Anschließend das Fehlen des
+   Worktree-Pfads prüfen und die Löschliste abgleichen.
+5. Bei regulären Dateien, vorhandenen externen oder unklaren Linkzielen sowie
+   eingehenden Verknüpfungen anderer Arbeitsbereiche den Rest gesondert prüfen.
+   Bleibt ein nachweislich entbehrlicher Link oder Restordner blockiert, seinen
+   absoluten Pfad und den konkreten Blocker in
+   `data/local/workspace-cleanup/pending-deletions.txt` eintragen oder den
+   vorhandenen Eintrag aktualisieren.
+
 ## Codex-Ablehnung vor dem Prozessstart
 
 `CreateProcess ... Rejected(... blocked by policy)` bezeichnet eine
@@ -180,10 +215,10 @@ Quellen und die dauerhafte aktive Studio-Datenbank bleiben geschützt.
 
 Bei gemeinsamer Auswahl eines Worktrees und seiner Builddateien deckt die
 Worktree-Entfernung diese Dateien ab; sie werden nicht vorab einzeln gelöscht.
-`node_modules` wird nicht als einzelner Löschkandidat angeboten. Bei einer
-Worktree-Entfernung räumt Git dessen lokale Abhängigkeiten mit auf; externe
-Junction-Ziele bleiben erhalten. Die separate, lesende Linkprüfung verwendet den gemeinsamen
-Helper des bisherigen Bereinigungswerkzeugs.
+`node_modules` wird nicht als einzelner Löschkandidat angeboten. Nach der
+Git-Entfernung prüft der ausführende Job den ehemaligen Worktree-Pfad auf
+[pnpm-Reste](#pnpm-reste-nach-der-worktree-entfernung). Verknüpfungen zwischen
+Worktrees erfasst `scripts/lib/netgrid-cleanup-links.mjs`.
 
 Runtime-/SQLite-Daten, Secrets, private Quellen, Registry, Baselines,
 Sicherungen und Patchdateien bleiben geschützt. Verknüpfungen werden bei
@@ -241,10 +276,11 @@ Windows PowerShell unnötigerweise `SeSecurityPrivilege`.
 
 Nach einem Teilabbruch werden bereits entfernte Ziele als solche ausgewiesen.
 Geänderte Struktur-Fingerprints werden nicht automatisch neu akzeptiert.
-Verbliebene Worktree-Verzeichnisse benötigen eine eigene Inhaltsprüfung und
-gebundene Prüfliste. Diese kann einzeln geprüfte `node_modules`-Junctions mit
-festem Ziel enthalten. Nur der Link wird entfernt; sein Ziel wird weder
-durchlaufen noch verändert. Eingehende Abhängigkeitslinks anderer
+Für Reste, die das Skript dieser Bereinigungswelle entfernen soll, wird
+die Inhaltsprüfung in einer eigenen Prüfliste festgehalten. Diese kann
+einzeln geprüfte `node_modules`-Junctions mit festem Ziel enthalten.
+Das Skript entfernt den Linkeintrag und lässt den Zielordner unangetastet.
+Eingehende Abhängigkeitslinks anderer
 Arbeitsbereiche verhindern die Entfernung auch nach der Git-Abmeldung.
 Die Referenzprüfung zusätzlicher Prüflisten übernimmt die ausdrücklich
 gebundenen `referenceExceptions` des Hauptwerkzeugs. So zählen die eigene

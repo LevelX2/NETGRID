@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseRunnerAction } from "../../../packages/ai/src/index";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { chooseRunnerAction } from "../index";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import {
   apply,
   assertReplay,
@@ -9,9 +9,12 @@ import {
   fire,
   fixture,
   offer,
-} from "./fixture";
-import { input, pairFixture } from "./ai-fixture";
-import { addKnownSentryForAiFixture } from "../nightjar/ai-fixture";
+} from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import {
+  input,
+  pairFixture,
+} from "../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import { addKnownSentryForAiFixture } from "../../../../tests/maintenance-window/nightjar/ai-fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 it("the actual Runner executor uses the paid current damage-prevention option and finishes its source shutdown", () => {
   const f = fixture([676]),

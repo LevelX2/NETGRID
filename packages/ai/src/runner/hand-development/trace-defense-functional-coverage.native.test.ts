@@ -23,6 +23,7 @@ import { visibleRunnerTraceThreat } from "../visible-runner-threat";
 import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 import fixture from "./fixtures/wartungsfenster-test-decks.json";
+import { addRezzedCorpIceForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 
 beforeEach(resetResidentPlanPortfolioMemory);
 
@@ -43,17 +44,23 @@ function nativeEvaluation(
   source = 644,
   traceThreat = true,
   installed: readonly number[] = [],
+  defensiveSetup = false,
 ) {
-  const additionalCards = [187, 188, 212, 644];
+  const additionalCards = [
+    ...new Set([187, 188, 212, 644, 1216, ...installed]),
+  ];
   const runnerDeck: DeckDefinition = {
     ...fixture.decks.runner,
     id: "native-trace-defense-functional-coverage",
     side: "runner",
     cards: [
       ...fixture.decks.runner.cards.filter(
-        (card) => !additionalCards.includes(card.id),
+        (card) =>
+          !additionalCards.includes(card.id) &&
+          (!defensiveSetup || card.id !== 651),
       ),
       ...additionalCards.map((id) => ({ id, quantity: 1 })),
+      ...(defensiveSetup ? [{ id: 651, quantity: 4 }] : []),
     ],
   };
   let state = toRunnerTurn(
@@ -67,9 +74,23 @@ function nativeEvaluation(
   const board = RealEngineFixtureBuilder.forState(state)
     .withRunnerGripSize(0)
     .withRunnerCredits(20)
-    .withRunnerClicks(4)
+    .withRunnerClicks(Math.max(4, installed.length + 1))
     .withCorpHqSize(0);
   if (traceThreat) board.withRezzedCorpIceOnServer("rd", 658);
+  if (defensiveSetup) {
+    board.withRunnerClicks(1);
+    for (const server of ["hq", "rd", "archives"] as const)
+      addRezzedCorpIceForTest(state, 491, server, `trace_setup_wall_${server}`);
+    for (const card of Object.values(state.cardInstances)
+      .filter((c) => c.owner === "runner" && c.definitionId === 651)
+      .slice(0, 4)) {
+      state.runner.stack = state.runner.stack.filter(
+        (id) => id !== card.instanceId,
+      );
+      state.runner.grip.push(card.instanceId);
+      card.zone = { side: "runner", zone: "grip" };
+    }
+  }
   for (const id of installed) {
     RealEngineFixtureBuilder.forState(state).withRunnerCardInGrip(id);
     const install = getLegalActions(state, "runner").find(
@@ -259,4 +280,76 @@ it("preserves independent real outputs alongside typed reactive trace defense", 
     economy: true,
     drawOrSearch: true,
   });
+});
+
+it("keeps a restricted Link pool as an independent defensive function alongside spare memory", () => {
+  const current = nativeEvaluation(1216, true, [], true);
+  expect(current.evaluation).toMatchObject({
+    developmentRole: "defense_support",
+    currentNeed: "setup",
+    deferReason: "none",
+    persistentInstallEvaluation: {
+      newFunctionalCoverage: expect.arrayContaining([
+        "memory",
+        "trace_credit_support",
+      ]),
+    },
+  });
+  const before = structuredClone(current.state);
+  const selected = chooseAiAction(current.input);
+  expect(selected.fallbackUsed || selected.timeoutUsed).toBe(false);
+  expect(
+    selected.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.defense_and_recovery");
+  const action = current.input.legalActions.find(
+    (a) => a.actionId === selected.actionId,
+  )!;
+  expect(action.type).toBe("install_card");
+  expect(action.source).toBe(current.evaluation.cardInstanceId);
+  expect(selected.decisionDebug?.planFirstDecision?.route?.actionId).toBe(
+    action.actionId,
+  );
+  const after = execute(current.state, action);
+  expect(after.runner.credits).toBe(before.runner.credits - 3);
+  expect(after.runner.clicks).toBe(before.runner.clicks - 1);
+  expect(after.cardInstances[action.source!]!.counters?.bit).toBe(2);
+  const view = buildAiDecisionInput(after, "runner", {
+    ownDeckSnapshot: current.input.ownDeckSnapshot!,
+  }).playerView;
+  expect(view.own.runnerTraceSupportQuote?.traceCreditPool).toBe(2);
+  expect(view.own.memoryLimit).toBe(
+    current.input.playerView.own.memoryLimit! + 1,
+  );
+  expect(
+    replayEvents(before, after.eventLog.slice(before.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
+});
+
+it("retains the memory role without a visible trace purpose and keeps restricted funding out of income", () => {
+  const current = nativeEvaluation(1216, false);
+  expect(current.evaluation.developmentRole).toBe("memory_support");
+  const effects = AI_HINTS_BY_CARD.get(1216)!.effects;
+  expect(runnerReactiveDefenseOutputFacts(effects)).toEqual({
+    economy: false,
+    drawOrSearch: false,
+    actionEconomy: false,
+  });
+  const functional = current.evaluation.persistentInstallEvaluation!;
+  expect(functional.newFunctionalCoverage).toContain("trace_credit_support");
+  expect(functional.newFunctionalCoverage).not.toContain("economy_engine");
+  expect(functional.engineAssessment.kind).toBe("none");
+});
+
+it("keeps an acute native MU requirement with the memory owner despite a visible trace purpose", () => {
+  const current = nativeEvaluation(1216, true, [215, 660, 679, 710]);
+  expect(current.input.playerView.own.memoryUsed).toBe(
+    current.input.playerView.own.memoryLimit,
+  );
+  expect(current.evaluation).toMatchObject({
+    developmentRole: "memory_support",
+    currentNeed: "acute",
+  });
+  expect(
+    current.evaluation.persistentInstallEvaluation?.newFunctionalCoverage,
+  ).toContain("trace_credit_support");
 });

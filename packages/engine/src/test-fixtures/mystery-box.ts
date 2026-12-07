@@ -1,0 +1,138 @@
+import type { CardInstanceId, GameState } from "@netgrid/shared";
+import { createGameAfterSetup, getLegalActions } from "../index";
+import {
+  apply,
+  applyChoice,
+  installRunnerProgramForTest,
+  installRunnerHardwareForTest,
+  installRunnerResourceForTest,
+  putRunnerCardOnTopOfStack,
+  toRunnerTurn,
+} from "./mechanic-smoke-fixtures";
+
+/** A controlled legal opening; all actions after it run through the native engine. */
+export function mysteryBoxPosition(
+  protection: "joan" | "umbrella" | "backup" | "none",
+  memoryLimit = 12,
+) {
+  let state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: `box-${protection}-${memoryLimit}`,
+      corpDeck: {
+        id: "mystery-box-corp",
+        name: "Unopposed access fixture",
+        side: "corp",
+        identity: 3,
+        cards: [{ id: 432, quantity: 45 }],
+      },
+      runnerDeck: {
+        id: "mystery-box-regression",
+        name: "Mystery Box regression",
+        side: "runner",
+        identity: 587,
+        cards: [
+          { id: 255, quantity: 4 },
+          { id: 250, quantity: 3 },
+          { id: 398, quantity: 3 },
+          { id: 223, quantity: 8 },
+          { id: 150, quantity: 3 },
+          { id: 309, quantity: 14 },
+          { id: 343, quantity: 1 },
+          { id: 358, quantity: 5 },
+          { id: 369, quantity: 4 },
+        ],
+      },
+    }),
+  );
+  state.runner.credits = 20;
+  state.runner.memoryLimit = memoryLimit;
+  const box = installRunnerProgramForTest(state, 255);
+  const guard =
+    protection === "joan"
+      ? installRunnerProgramForTest(state, 250)
+      : protection === "umbrella"
+        ? installRunnerResourceForTest(state, 398)
+        : protection === "backup"
+          ? installRunnerHardwareForTest(state, 343)
+          : undefined;
+  const filler =
+    protection === "umbrella" && memoryLimit === 2
+      ? installRunnerProgramForTest(state, 250)
+      : undefined;
+  if (protection === "umbrella") state.cardInstances[guard!]!.faceup = false;
+  const target = putRunnerCardOnTopOfStack(state, 223);
+  const initial = structuredClone(state);
+  const start = state.eventLog.length;
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+  );
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "activated_card_ability" && a.payload?.cardId === box,
+  );
+  state = applyChoice(state, "corp", "done");
+  return { state, initial, start, box, guard, target, filler };
+}
+
+export function chooseBoxProgram(
+  state: GameState,
+  target: CardInstanceId,
+): GameState {
+  return applyChoice(state, "runner", `card_${target}`);
+}
+
+export function preventBoxTrash(
+  state: GameState,
+  guard: CardInstanceId,
+  box: CardInstanceId,
+  sourceIndex = 0,
+): GameState {
+  let current = state;
+  const wanted = () =>
+    current.eventModificationWindow?.candidates.find(
+      (c) =>
+        c.sourceRef.instanceId === guard &&
+        (c.microtechBackupTargetIds !== undefined ||
+          c.trashPreventionSourceIndex === sourceIndex),
+    );
+  for (
+    let step = 0;
+    step < 5 &&
+    !current.pendingChoice?.options.some((o) => o.id === wanted()?.candidateId);
+    step++
+  ) {
+    const pass = current.pendingChoice?.options.find(
+      (o) => o.metadata?.optionKind === "allow_trash",
+    );
+    if (!wanted() || !pass)
+      throw Error("Requested Box protection is not offered");
+    current = applyChoice(current, "runner", pass.id);
+  }
+  const source = current.pendingChoice?.options.find(
+    (o) => o.id === wanted()?.candidateId,
+  );
+  if (!source)
+    throw Error(
+      `Missing native Box prevention source: ${JSON.stringify(state.pendingChoice)}`,
+    );
+  let next = applyChoice(current, "runner", source.id);
+  if (
+    next.pendingChoice?.source.startsWith(
+      "v120.event_modification.trash_targets",
+    )
+  ) {
+    const target = next.pendingChoice.options.find((o) => o.id === box);
+    if (!target) throw Error("Missing native Box prevention target");
+    next = applyChoice(next, "runner", target.id);
+  }
+  return next;
+}
+
+export function canUseBox(state: GameState, box: CardInstanceId): boolean {
+  return getLegalActions(state, "runner").some(
+    (a) => a.type === "activated_card_ability" && a.payload?.cardId === box,
+  );
+}
