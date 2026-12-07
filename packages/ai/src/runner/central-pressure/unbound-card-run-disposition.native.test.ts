@@ -206,6 +206,38 @@ it("retains a genuinely funded activated multiaccess route", () => {
   ).toEqual([]);
 });
 
+it("keeps a funded but inactive native card-run alternative owned while preserving its active route", () => {
+  const { candidates, input, evaluation } = nativeRun();
+  expect(evaluation.routeQuote?.fundingGap).toBe(0);
+  expect(evaluation.routeQuote?.reachability).toBe("guaranteed_access");
+  const params = {
+    legalActions: input.legalActions,
+    candidates,
+    signals: [],
+    runTargets: [evaluation],
+    admissibleRunWindowActionIds: new Set<string>(),
+    existingDispositions: [],
+  };
+  const inactive = runnerDirectCentralRunDispositions(params);
+  expect(inactive.dispositions).toContainEqual(expect.objectContaining({
+    actionId: evaluation.actionId,
+    ownerModuleId: "runner.pressure_central",
+    disposition: "explicitly_nonproductive",
+    evidenceCode: expect.stringContaining("not_active_pressure_route:rd"),
+  }));
+  const active = runnerDirectCentralRunDispositions({
+    ...params,
+    signals: [{
+      pressureId: "central:rd", serverId: "rd", purpose: "access",
+      priorityClass: "P4", strategyLineIds: [], reachable: true,
+      marginalValue: evaluation.score, evidenceCode: "native_active_route",
+      runActionIds: [evaluation.actionId],
+    }],
+  });
+  expect(active.dispositions.some(d => d.actionId === evaluation.actionId)).toBe(false);
+  expect(active.activeRunActionIds.has(evaluation.actionId)).toBe(true);
+});
+
 it("classifies an inactive direct run once and preserves active or previously assigned runs", () => {
   const { candidates, input } = nativeRun();
   const direct = candidates.find(
