@@ -280,10 +280,7 @@
       "closeOptions": "Close options",
       "close": "Close"
     },
-    "confirmationDialog": {
-      "eyebrow": "Confirmation",
-      "cancel": "Cancel"
-    },
+    "confirmationDialog": { "eyebrow": "Confirmation", "cancel": "Cancel" },
     "topbar": {
       "answerUndo": "Respond to undo request",
       "requestUndo": "Request undo",
@@ -1302,9 +1299,7 @@
     "activeSpecialFilters": "{count, plural, one {# special filter active} other {# special filters active}}",
     "noSpecialFilters": "No special filters active",
     "resetSpecialFilters": "Reset special filters",
-    "setPicker": {
-      "withoutSet": "Without {set}"
-    },
+    "setPicker": { "withoutSet": "Without {set}" },
     "side": "Side",
     "all": "All",
     "none": "None",
@@ -1383,10 +1378,7 @@
       "cost": "Cost: {cost}",
       "newRemote": "New remote"
     },
-    "choices": {
-      "discardTitle": "Discard",
-      "discard": "Discard"
-    },
+    "choices": { "discardTitle": "Discard", "discard": "Discard" },
     "panel": {
       "setup": "Setup",
       "choicePaused": "The card choice will reopen once the connection is restored.",
@@ -2273,6 +2265,7 @@
       "range": "Actions {start} through {end} this turn"
     },
     "trace": {
+      "linkSourcePaid": "{source}: paid {amount} credits to increase link; {remaining} credits remain.",
       "blindBidYou": "{subject}: submitted a hidden trace bid.",
       "blindBidOther": "{subject}: submitted a hidden trace bid.",
       "bidYou": "{subject}: bid {amount, plural, one {# credit} other {# credits}} in the trace.",
@@ -2319,9 +2312,7 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": {
-      "cardPosition": "Card {number} of {total}"
-    },
+    "access": { "cardPosition": "Card {number} of {total}" },
     "socialEngineering": {
       "result": "Social Engineering: Runner hid {hidden} credits, Corp guessed {guess} credits – {outcome}.",
       "correct": "correct guess",
@@ -2544,9 +2535,21 @@
       "normalAdvanceOpened": "{source}: the Corp chooses whether to pay {cost, plural, one {# credit} other {# credits}} for {amount, plural, one {# additional advancement counter} other {# additional advancement counters}} on {target}.",
       "normalAdvancePaid": "{source}: the Corp pays {cost, plural, one {# credit} other {# credits}} and places additional advancement counters: {placements}.",
       "normalAdvanceDeclined": "{source}: the Corp declines additional advancement counters on {target}.",
+      "tagCredit_opened": "{source}: the Runner may take {tags, plural, one {# tag} other {# tags}} to gain {credits, plural, one {# credit} other {# credits}} if received. Accesses are retained.",
+      "tagCredit_pending": "{source}: the Runner chose to take the tags; the credit gain has not resolved.",
+      "tagCredit_declined": "{source}: the Runner declines the tags and credits.",
+      "tagCredit_received": "{source}: the Runner received {tags, plural, one {# tag} other {# tags}} and gained {credits, plural, one {# credit} other {# credits}}.",
+      "tagCredit_avoided": "{source}: after tag avoidance, the Runner received {tags, plural, one {# tag} other {# tags}} and gained {credits, plural, one {# credit} other {# credits}}.",
+      "firstDamageDraw_opened": "{source}: after the first damage suffered this turn, the Runner chooses whether to draw {amount, plural, one {# card} other {# cards}}.",
+      "firstDamageDraw_declined": "{source}: the Runner declined the draw after suffering damage.",
+      "firstDamageDraw_pending": "{source}: the Runner has drawn {amount, plural, one {# card} other {# cards}} after damage so far; draw sequence still pending.",
+      "firstDamageDraw_completed": "{source}: the Runner drew {amount, plural, one {# card} other {# cards}} after suffering damage.",
       "normalMaintenanceDraw_opened": "Maintenance on {target} completed. {source}: the Runner chooses whether to draw {amount} cards.",
       "normalMaintenanceDraw_declined": "{source}: declined the draw after maintenance on {target}.",
       "normalMaintenanceDraw_pending": "{source}: drew {amount} cards so far after maintenance on {target}; draw sequence still pending.",
+      "onPlayTagsOffered": "{source}: the Runner may now remove up to {amount} {amount, plural, one {tag} other {tags}} for free.",
+      "onPlayTagsDeclined": "{subject}: removed no tags through {source}; {remaining} {remaining, plural, one {tag remains} other {tags remain}}.",
+      "onPlayTagsRemoved": "{subject}: removed {amount} {amount, plural, one {tag} other {tags}} through {source}; {remaining} {remaining, plural, one {tag remains} other {tags remain}}.",
       "drawInstall_drawing": "{source}: drew {amount} cards so far; the draw continues.",
       "drawInstall_offered": "{source}: drew {amount} cards. The Runner may now install a program or hardware from their hand.",
       "drawInstall_unavailable": "{source}: drew {amount} cards; no installation is available.",
@@ -2620,6 +2623,9 @@
       "archivesBottomStarted": "Choose a face-up non-agenda from Archives to put under R&D with {source}.",
       "archivesBottom": "{subject}: placed the face-up {target} from Archives at the bottom of R&D with {source}.",
       "traceFinalFailure": "{subject}: ended the trace unsuccessfully with {source} before bids.",
+      "traceStartLink": "{subject}: overloaded {source}; +{amount} link for the trace from {target} (+{total} total). Abilities inactive until maintenance.",
+      "traceStartPassed": "{subject}: no further reaction; continue the trace from {target} with bids.",
+      "traceStartedWithReaction": "{subject}: started a trace with strength {strength} through {source}; Runner chooses a reaction before either bid.",
       "aiBoon": "AI Boon rolls {roll}; base strength for this run: {strength}.",
       "dieResult": "Roll {roll}",
       "actionNumber": "Action {number}",
@@ -2796,12 +2802,16 @@
       "installActions": "{subject}: gained {actions} installation actions with {source}; {credits} temporary installation credits, {remaining} {remaining, select, 1 {action} other {actions}} remain.",
       "agendaStealDelayed": "{subject}: has not yet stolen {card} in {server} because of Bizarre Encryption Scheme.",
       "agendaStealDelayedDescription": "The agenda remains in the fort; scoring is delayed until the start of the next Runner turn.",
+      "traceLinkPaymentOpened": "{subject}: choose the contribution from {source} to the link increase.",
+      "traceLinkPaymentAllocated": "{subject}: selected {amount} credits from {source} for the link payment; payment still pending.",
+      "tracePostBidLinkPaid": "{subject}: used {source} for +{amount} link; paid {paid} credits.",
       "baseLinkUsed": "{subject}: used {card} as base link {link}, paid {paid} {paid, select, 1 {credit} other {credits}}; Runner link {total}.",
       "baseLinkDeclined": "{subject}: did not use a base-link card; Runner link {total}.",
       "traceStarted": "{subject}: started a trace with strength {strength} through {source}.",
       "virusPurge": "{subject}: removed {count} virus counters; cost: 3 actions, 0 credits.",
       "virusPurgeDebt": "{subject}: removed {count} Runner virus counters; action debt: {debt} {debt, select, 1 {action} other {actions}}.",
       "forgoDebt": "{subject}: forfeited an action; {remaining} {remaining, select, 1 {action} other {actions}} of debt remain.",
+      "hostedRefilled": "{source}: replenished {amount} credits; now {total} credits on the card.",
       "hostedRemaining": "{amount, plural, one {# credit remains} other {# credits remain}} on the card.",
       "unknown": "unknown",
       "randomBreakSuccess": "{subject}: broke subroutine {number} on {ice} with {source} after rolling {roll}.",
@@ -2854,9 +2864,16 @@
       "declined": "declined",
       "installedCardSacrificePaid": "{source}: trashed {card} in {server} as a cost and paid {amount, plural, one {# credit} other {# credits}}.",
       "sourceTrashed": "{source} was trashed.",
+      "damagePreventionOpened": "{source}: The Runner chooses whether to prevent {amount} {damage} with {sources}.",
+      "damagePreventionOverloaded": "{source} overloaded: prevented {prevented} {damage} to the Runner; {final} remains.",
+      "damagePreventionPending": "Further prevention is pending; the remaining damage resolves afterwards.",
+      "damageReplacementOpened": "{source}: replacement choice open for {amount} {damage} to the Runner.",
+      "installedFlatlinePrevention": "{subject}: trashed {source}; prevented {prevented} {damage}, trashed {grip} cards from grip and removed {core} core damage. Maximum hand size: {handSize}; {actions} actions per turn. Meat damage is permanently prevented.",
+      "damagePreventionDeclinedPending": "The Runner declines prevention with {sources}; {amount} {damage} remains.",
       "preventionCreditsPaid": "{amount, plural, one {# credit paid.} other {# credits paid.}}",
       "preventionMaintenance": "{source} is inactive until maintained.",
       "damagePreventionDeclined": "{subject}: declined damage prevention; took {amount} {damage} from {source}.",
+      "damagePreventionDeclinedWithSources": "{subject}: declined prevention from {sources}; took {amount} {damage} from {source}.",
       "tagPreventionDeclined": "{subject}: declined tag avoidance; received {final} {final, select, 1 {tag} other {tags}} from {source}.",
       "subroutineDamageWindow": "{source}: subroutine {number} opens a damage window for {amount} {damage}.",
       "damagePrevention": "{subject}: prevented {prevented} damage with {source}; {final} damage remains.",
@@ -3018,6 +3035,8 @@
       "counter_bit": "Bit counters",
       "counter_doppelganger": "Doppelganger counters",
       "counter_data_raven": "Data-Raven counters",
+      "optionalTraceOffered": "{subject}: {source} offers an optional Trace {strength} against the Runner.",
+      "optionalTraceDeclined": "{subject}: declined the trace from {source}.",
       "uniqueCleanup": "{subject}: resolved Unique for {card}; kept one copy and trashed {count} others."
     }
   },

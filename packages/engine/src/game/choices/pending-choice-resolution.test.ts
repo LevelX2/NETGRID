@@ -562,6 +562,7 @@ function pendingChoiceHost(
       ),
     },
     cardImplementation: {
+      resumeOnPlayAfterDamage: unexpected("resumeOnPlayAfterDamage"),
       resumePreventableTrashCostContinuation: unexpected(
         "resumePreventableTrashCostContinuation",
       ),

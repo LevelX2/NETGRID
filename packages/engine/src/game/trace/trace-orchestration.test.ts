@@ -612,8 +612,7 @@ describe("trace orchestration", () => {
     });
     expect(state.pendingChoice).toMatchObject({
       source: `trace_runner_bid_payment:1:${linkAId}`,
-      prompt:
-        "link_a_definition fuer Runner Link-Bid nutzen (bisher 0/8 Gesamtbid)",
+      prompt: "link_a_definition für Linkzahlung nutzen (bisher 0/8 Credits)",
     });
     expect(state.pendingChoice?.options.map((option) => option.label)).toEqual([
       "1 Link-Bit (1/8 Gesamtbid)",
@@ -639,8 +638,7 @@ describe("trace orchestration", () => {
     expect(hostedCredits.get(linkBId)).toBe(2);
     expect(state.pendingChoice).toMatchObject({
       source: `trace_runner_bid_payment:1:${linkBId}`,
-      prompt:
-        "link_b_definition fuer Runner Link-Bid nutzen (bisher 3/8 Gesamtbid)",
+      prompt: "link_b_definition für Linkzahlung nutzen (bisher 3/8 Credits)",
     });
     expect(state.pendingChoice?.options.map((option) => option.label)).toEqual([
       "0 Link-Bits (3/8 Gesamtbid)",

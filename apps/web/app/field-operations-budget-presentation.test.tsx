@@ -137,15 +137,11 @@ it.each(["de", "en", "fr"] as const)(
         if (kind === "income")
           expect(items[0]!.title).toMatch(/5.*(?:Credits|credits|crédits)/);
         if (kind === "damage")
-          expect(html).toMatch(
-            /3.*(?:Körperschaden|Meat Damage|meat|physiques)/,
-          );
+          expect(html).toContain(`3 ${translate("damageType.meat")}`);
         if (kind === "partial")
-          expect(html).toMatch(
-            /2.*(?:Körperschaden|Meat Damage|meat|physiques)/,
-          );
+          expect(html).toContain(`2 ${translate("damageType.meat")}`);
         if (kind === "pending")
-          expect(html).toMatch(/(?:Schaden|damage|dégâts)/);
+          expect(html).toContain(`3 ${translate("damageType.meat")}`);
         if (kind === "prevented")
           expect(html).toMatch(/verhindert|prevented|évités/);
         for (const id of state.runner.grip)

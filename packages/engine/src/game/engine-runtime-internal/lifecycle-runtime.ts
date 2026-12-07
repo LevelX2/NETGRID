@@ -736,6 +736,9 @@ export function createLifecycleRuntime(
         drawInstall.drawSequenceId === sequence.sequenceId
       )
         drawInstall.drawnCount = sequence.drawnCardIds.length;
+      const damageDraw = state.pendingFirstDamageRewards?.drawing;
+      if (damageDraw?.drawSequenceId === sequence.sequenceId)
+        damageDraw.drawnCount = sequence.drawnCardIds.length;
       const maintenanceDraw = state.pendingNormalMaintenanceRewards?.drawing;
       if (maintenanceDraw?.drawSequenceId === sequence.sequenceId)
         maintenanceDraw.drawnCount = sequence.drawnCardIds.length;

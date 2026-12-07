@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-06
+Stand: 2026-12-07
 
 ## Current-State-Vertrag
 
@@ -12,9 +12,12 @@ StateHash, KI oder Decklegalität.
 
 ## Bildquellen, Komprimierung und Aufräumen
 
-Der reguläre Bildbestand umfasst **689 Karten** mit je einer deutschen und
-englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1379
-WebP-Vollkarten** haben unverändert **756 × 1056 px**. Zusammen belegen sie
+Der reguläre Bildbestand umfasst **698 Karten** mit je einer deutschen und
+englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1397
+WebP-Vollkarten** haben **756 × 1056 px** und belegen **731414706 Byte**.
+
+Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
+WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
 **720649988 Byte / 687,3 MiB**, gegenüber 1072612971 Byte / 1022,9 MiB im
 vorherigen PNG-Satz: **32,8 Prozent weniger**. Die Dateigrößen liegen zwischen
 353 und 690 KiB. Weitere 36 aktive Einzelbilder für System- und Testkarten
@@ -30,8 +33,8 @@ Die sprachunabhängigen Originalillustrationen bleiben getrennt vom Kartensatz:
 - Wartungsfenster: `docs/ui-designsets/maintenance-window-studio/art/`
   einschließlich `type-variants/`.
 
-Diese zentralen Art-Verzeichnisse enthalten einschließlich Varianten **700
-versionierte PNG-Dateien mit 1783,5 MiB**. Alle 700 Inhalte wurden bei der
+Bei der Umstellung enthielten diese zentralen Art-Verzeichnisse einschließlich
+Varianten **700 versionierte PNG-Dateien mit 1783,5 MiB**. Alle 700 Inhalte wurden bei der
 Umstellung per SHA256 gegen den Ausgangsbestand geprüft. Auch die älteren
 Einzelillustrationen in den übrigen `generated-*`-Verzeichnissen bleiben als
 PNG-Quellen erhalten. Zusätzliche Sprachen verwenden vorhandene Illustrationen

@@ -105,6 +105,13 @@ export function openReplacementWindow(
   );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
+    ...(event.eventType === "damage" && event.source.definitionId !== undefined
+      ? {
+          damagePreventionCauseDefinitionId: event.source.definitionId,
+          damagePreventionType: damageTypePayload(event),
+          damagePreventionAmount: numberPayload(event, "amount"),
+        }
+      : {}),
     replacementWindowOpened: true,
     replacementWindowId: window.windowId,
     originalEventId: event.eventId,

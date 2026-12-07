@@ -85,7 +85,9 @@ export type RunnerDevelopmentSignal = (
   uniqueCleanupChoice?: import("../../actions/unique-cleanup-facts").UniqueCleanupBinding;
   normalMaintenanceDrawChoice?: {
     choiceId: string;
-    choiceSource: "maintenance.normal_completion_draw";
+    choiceSource:
+      | "maintenance.normal_completion_draw"
+      | "damage.first_suffered_draw";
     actionId: string;
     stateVersion: number;
     sourceCardId: string;

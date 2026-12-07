@@ -6,6 +6,7 @@ import type { LegalAction, PlayerAction } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { installedTraceBaseLinkCardImplementation } from "./base-link";
 import * as core from "./trace-orchestration-core";
+import { OPTIONAL_TRACE_SOURCE, resolveOptionalTrace } from "./optional-trace";
 import { traceRulesDefinitionForTrace } from "./trace-rules-profile";
 
 export * from "./trace-orchestration-core";
@@ -36,6 +37,23 @@ export function resolveTraceChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
+  if (host.state.pendingChoice?.source === OPTIONAL_TRACE_SOURCE) {
+    resolveOptionalTrace(
+      host.state,
+      legalAction,
+      playerAction,
+      (definitionId, limit, success) => {
+        core.startTraceFromOperation(
+          host,
+          definitionId,
+          limit,
+          legalAction,
+          success,
+        );
+      },
+    );
+    return;
+  }
   bindClassicRunnerLinkStrength(host, playerAction);
   core.resolveTraceChoice(
     classicAwareTraceHost(host),
@@ -113,7 +131,12 @@ function normalizeClassicTraceChoice(host: core.TraceOrchestrationHost): void {
       value: option.paymentAmount,
       metadata: {
         amount: option.linkDelta,
-        ...(modifier ? { cardTitle: modifier.sourceTitle, sourceCardInstanceId: trace.baseLinkSourceId! } : {}),
+        ...(modifier
+          ? {
+              cardTitle: modifier.sourceTitle,
+              sourceCardInstanceId: trace.baseLinkSourceId!,
+            }
+          : {}),
       },
     })),
   };

@@ -211,6 +211,7 @@ function executePlayEventAction(
       definition,
       cardId,
     );
+    if (host.state.winner) return;
     host.cardImplementation.resolvePostOnPlayGenericFollowups(
       definition,
       legalAction,

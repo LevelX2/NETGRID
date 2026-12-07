@@ -1,4 +1,4 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { afterEach, expect, it } from "vitest";
 
 import beforeInstallJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-4ecd-score-identity-d20.replay.json";
@@ -15,7 +15,10 @@ import {
 import { reconcileCorpCampaignContinuity } from "../../plans/corp-opponent-campaign-continuity";
 import { corpResidentScoreProjectIdentities } from "./corp-score-defense-continuity";
 
-type Replay = { input: AiDecisionInput; runtime: AiRuntimeCheckpointV1 };
+type Replay = {
+  input: AiDecisionInputWithDeckCapabilities;
+  runtime: AiRuntimeCheckpointV1;
+};
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -32,7 +35,7 @@ function restore(json: unknown, preserveLiveCommitment = true): Replay {
 
 it("keeps the dormant prepared agenda campaign when its installation becomes affordable", () => {
   const { input, runtime } = restore(beforeInstallJson);
-  const original = runtime.residentPlanPortfolio!.campaigns.find(
+  const original = runtime.residentPlanPortfolio!.campaigns!.find(
     (campaign) => campaign.origin.targetCardInstanceId === "c41y",
   )!;
   expect(original.identity.objectiveKey).toBe("agenda:c41y:new_remote");
@@ -68,7 +71,7 @@ it.each([true, false])(
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId),
     ).toMatchObject({ type: "advance_card", source: "c41y" });
-    const campaigns = residentPlanPortfolioSnapshot(input)!.campaigns.filter(
+    const campaigns = residentPlanPortfolioSnapshot(input)!.campaigns!.filter(
       (campaign) => campaign.origin.targetCardInstanceId === "c41y",
     );
     expect(campaigns.filter((c) => c.status !== "abandoned")).toHaveLength(1);

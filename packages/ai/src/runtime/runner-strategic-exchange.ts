@@ -100,6 +100,24 @@ export function runnerStrategicExchangeHardExclusion(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
 ): string | undefined {
+  if (runnerRunOwnsSelfDamage(candidate)) {
+    const action = input.legalActions.find(
+      (entry) => entry.actionId === candidate.actionId,
+    );
+    if (action?.payload?.unpreventableDamage === true) {
+      const damage = action.payload.damageAmount;
+      if (
+        typeof damage !== "number" ||
+        !Number.isSafeInteger(damage) ||
+        damage <= 0
+      )
+        return "runner_run_damage_cost_unknown";
+      const gripAfterSource = input.playerView.own.gripOrHq.filter(
+        (card) => card.instanceId !== candidate.sourceCardInstanceId,
+      ).length;
+      if (damage > gripAfterSource) return "runner_run_cost_would_flatline";
+    }
+  }
   const fortTrashTags =
     candidate.actionType === "play_event"
       ? runnerSoleFortIceTrashTagAmount(candidate.sourceDefinitionId)
@@ -156,6 +174,19 @@ export function runnerStrategicExchangeHardExclusion(
   return undefined;
 }
 
+function runnerRunOwnsSelfDamage(candidate: ActionSemanticCandidate): boolean {
+  return (
+    candidate.actionType === "play_event" &&
+    candidate.runProjectionSummary?.serverId !== undefined &&
+    (candidate.effectTargets ?? []).some(
+      (target) =>
+        target === "make_run" ||
+        target === "make_chosen_server_run" ||
+        (target.startsWith("make_") && target.endsWith("_run")),
+    )
+  );
+}
+
 export function runnerStrategicExchangeRequiresBoundParent(
   candidate: ActionSemanticCandidate,
 ): boolean {
@@ -164,6 +195,9 @@ export function runnerStrategicExchangeRequiresBoundParent(
     (kinds.includes("debt_financing") &&
       candidate.semanticActionType === "install.card") ||
     (kinds.includes("self_damage") &&
-      (candidate.costProfile.selfDamage?.length ?? 0) > 0)
+      (candidate.costProfile.selfDamage?.length ?? 0) > 0 &&
+      // A direct run is itself the goal. Its run owner accounts for the
+      // damage price; it is not an unbound economy support action.
+      !runnerRunOwnsSelfDamage(candidate))
   );
 }

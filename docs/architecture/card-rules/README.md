@@ -35,6 +35,13 @@ Aktuelle gemeinsame Mechaniken:
   poolabhängige Bankaufladung, begrenzte Startzugentnahme und ursachengebundener Verlustausgleich.
 - [Exklusive Operationseffekte beim Ausspielen](../engine/ability-contract-structure.md#exklusive-operationseffekte-beim-ausspielen):
   Wahl eines kanonisch gebundenen Effekts vor Zahlung und Ausführung.
+- [Netzschaden als zusätzlicher Spielpreis](../engine/damage-runtime-architecture.md#netzschaden-als-zusätzlicher-spielpreis):
+  unverhinderbarer Schaden nach dem Ausspielen der Quelle und vor ihren Effekten,
+  unabhängig von zusätzlichen Aktionen und ohne Mindesthandgröße.
+- [Nachziehen nach dem ersten erlittenen Schaden](first-damage-draw.md):
+  erster tatsächlicher Schaden je Seitenzug, unabhängige Kopien und fortsetzbare Ziehung.
+- [Freiwillige Tagentfernung](optional-tag-removal.md): Mengenauswahl am Anfang
+  einer Prep-Folge oder nach vollständig abgeschlossenen vorausgehenden Effekten.
 - [Entwicklungsmarker platzieren](advancement-counter-placement.md): vollständige
   Verteilungen einschließlich genau zweier Ziele, getrennt von der Grundaktion Entwickeln.
 - [Grundentwicklung und durchgehende Installation](../engine/turn-runtime-architecture.md#grundentwicklung-und-durchgehende-installation):

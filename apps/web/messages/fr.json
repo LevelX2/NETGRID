@@ -280,10 +280,7 @@
       "closeOptions": "Fermer les options",
       "close": "Fermer"
     },
-    "confirmationDialog": {
-      "eyebrow": "Confirmation",
-      "cancel": "Annuler"
-    },
+    "confirmationDialog": { "eyebrow": "Confirmation", "cancel": "Annuler" },
     "topbar": {
       "answerUndo": "Répondre à la demande d'annulation",
       "requestUndo": "Demande d'annulation",
@@ -449,11 +446,7 @@
         "draw": "Dessiner",
         "abandoned": "Abandonné"
       },
-      "opponentKind": {
-        "account": "Compte",
-        "guest": "Invité",
-        "ai": "IA"
-      },
+      "opponentKind": { "account": "Compte", "guest": "Invité", "ai": "IA" },
       "matchMode": {
         "human_vs_human": "Humain contre humain",
         "human_runner_vs_corp_ai": "Runner contre Corp IA",
@@ -481,10 +474,7 @@
         "active": "Actif",
         "finished": "Terminé"
       },
-      "view": {
-        "detailed": "Détaillé",
-        "compact": "Compacte"
-      },
+      "view": { "detailed": "Détaillé", "compact": "Compacte" },
       "loading": "Chargement des jeux publics…",
       "empty": {
         "all": "Aucun jeu public trouvé.",
@@ -494,15 +484,8 @@
       },
       "lastUpdated": "Dernière mise à jour : {date}",
       "updated": "{date} mis à jour",
-      "status": {
-        "open": "Ouvert",
-        "active": "Actif",
-        "finished": "Terminé"
-      },
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "status": { "open": "Ouvert", "active": "Actif", "finished": "Terminé" },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "winner": "Gagnant",
       "versus": "contre",
       "participantsPreparing": "Préparation des participants",
@@ -618,11 +601,7 @@
       "seriesCorpLine": "{name} comme Corp {agenda} AP / {match} MP",
       "matchId": "Identifiant de match",
       "missingMatchId": "manquant – données de résultat incomplètes",
-      "identity": {
-        "account": "Compte",
-        "ai": "IA",
-        "guest": "Invité"
-      },
+      "identity": { "account": "Compte", "ai": "IA", "guest": "Invité" },
       "identityAria": "Identité : {label}",
       "identityTitle": {
         "account": "Compte connecté",
@@ -659,10 +638,7 @@
       "restoreSession": "Session de restauration",
       "activeLocalSession": "Session locale active",
       "match": "Correspond à {id}",
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "notConnected": "non connecté",
       "reconnectActiveHelp": "Reconnecter la session locale active",
       "noReconnectToken": "Aucun jeton de reconnexion n'est disponible pour cette session.",
@@ -819,10 +795,7 @@
           "human_vs_ai": "Humain contre IA",
           "ai_vs_ai": "IA contre IA"
         },
-        "side": {
-          "runner": "Runner",
-          "corp": "Corp"
-        },
+        "side": { "runner": "Runner", "corp": "Corp" },
         "sideRandom": "Le côté sera randomisé",
         "startsAs": "Vous commencez sous le nom de {side}",
         "yourSideRandom": "Votre côté sera randomisé",
@@ -903,10 +876,7 @@
       "waitingForOpponent": "En attendant l'adversaire",
       "terminalStatus": "Statut de match terminale",
       "readyLobby": "Hall d'entrée prêt à l'emploi",
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "sideRandomized": "Le côté sera randomisé au début",
       "startsAs": "Vous commencez sous le nom de {side}",
       "matchCreated": "Match créée",
@@ -1000,10 +970,7 @@
   },
   "Decks": {
     "selection": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "sideArea": "Zone {side}",
       "randomStandard": "Deck standard aléatoire",
       "standard": "{name}",
@@ -1172,10 +1139,7 @@
       "all": "Tout",
       "showDeck": "Afficher le deck",
       "noLocalDeck": "Pas de deck local",
-      "sideValue": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "sideValue": { "runner": "Runner", "corp": "Corp" },
       "selectPreviewCard": "Sélectionnez une carte à prévisualiser.",
       "cardLibrary": "Bibliothèque de cartes",
       "librarySummary": "Cartes {visible} ou {total} visibles et valides {side}",
@@ -1302,16 +1266,11 @@
     "activeSpecialFilters": "{count, plural, one {# filtre spécial actif} other {# filtres spéciaux actifs}}",
     "noSpecialFilters": "Aucun filtre spécial actif",
     "resetSpecialFilters": "Réinitialiser les filtres spéciaux",
-    "setPicker": {
-      "withoutSet": "Sans {set}"
-    },
+    "setPicker": { "withoutSet": "Sans {set}" },
     "side": "Côté",
     "all": "Tout",
     "none": "Aucun",
-    "sideValue": {
-      "runner": "Runner",
-      "corp": "Corp"
-    },
+    "sideValue": { "runner": "Runner", "corp": "Corp" },
     "status": {
       "imported": "Importé",
       "validated": "Validé",
@@ -1383,21 +1342,12 @@
       "cost": "Coût : {cost}",
       "newRemote": "Nouvelle télécommande"
     },
-    "choices": {
-      "discardTitle": "Jeter",
-      "discard": "Jeter"
-    },
+    "choices": { "discardTitle": "Jeter", "discard": "Jeter" },
     "panel": {
       "setup": "Configuration",
       "choicePaused": "Le choix de la carte sera réouvert une fois la connexion rétablie.",
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
-      "sideAi": {
-        "runner": "Runner IA",
-        "corp": "Corp IA"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
+      "sideAi": { "runner": "Runner IA", "corp": "Corp IA" },
       "sideDecision": "Décision {side}",
       "newRemote": "Nouvelle télécommande",
       "runnerMulligan": "Runner décide de la main d'ouverture.",
@@ -1650,11 +1600,7 @@
       "move": "Notification de déplacement",
       "hiddenCard": "Carte face cachée",
       "queued": "{count, plural, one {Encore # notification} other {Encore # notifications}}",
-      "actor": {
-        "runner": "Runner",
-        "corp": "Corp",
-        "game": "Jeu"
-      },
+      "actor": { "runner": "Runner", "corp": "Corp", "game": "Jeu" },
       "singleAction": "{number}. Action {actor}",
       "actionRange": "Actions {actor} {start}–{end}"
     }
@@ -1739,10 +1685,7 @@
   },
   "Board": {
     "clock": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "expired": "{side} expiré",
       "deciding": "{side} décide",
       "paused": "Chronomètre en pause",
@@ -1764,10 +1707,7 @@
       "removed": "Supprimé du jeu"
     },
     "status": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "tagHelp": "Les balises identifient le Runner. De nombreuses balises permettent des actions de suivi plus fortes de la part du Corp contre le Runner ou ses ressources.",
       "coreDamageHelp": "Les dommages au noyau sont des dommages permanents au Runner. Cela réduit la taille maximale de la main et est provoqué par des effets qui infligent explicitement des dégâts de base.",
       "deciding": "Décider",
@@ -1781,10 +1721,7 @@
       "collapse": "Réduire {label}"
     },
     "resources": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "ai": "{side} IA",
       "opponent": "Adversaire",
       "you": "Vous",
@@ -1801,10 +1738,7 @@
       "agendaHelp": "Les points de l'agenda décident du jeu : le Corp marque les agendas et le Runner vole les agendas."
     },
     "counters": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "sideCounters": "Compteurs {side}",
       "serverCounters": "Compteurs {server}",
       "serverStatus": "Statut {server}"
@@ -1853,10 +1787,7 @@
       "showBacks": "Afficher les cartes face cachée sous forme de dos de cartes"
     },
     "run": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
       "viewedIce": "Vu ICE",
       "visibleIce": "Visible ICE",
       "hiddenIce": "Face cachée ICE",
@@ -1909,15 +1840,8 @@
       "emptyHq": "Aucune carte dans HQ."
     },
     "page": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp"
-      },
-      "winnerSide": {
-        "runner": "Runner",
-        "corp": "Corp",
-        "draw": "Dessiner"
-      },
+      "side": { "runner": "Runner", "corp": "Corp" },
+      "winnerSide": { "runner": "Runner", "corp": "Corp", "draw": "Dessiner" },
       "gameEnded": "Jeu terminé",
       "noMatch": "Aucune match",
       "connected": "Connecté",
@@ -2176,10 +2100,7 @@
     "backToGames": "Retour aux parties",
     "controls": "Commandes du replay",
     "perspective": "Point de vue",
-    "side": {
-      "runner": "Runner",
-      "corp": "Corp"
-    },
+    "side": { "runner": "Runner", "corp": "Corp" },
     "toStart": "Allez pour commencer",
     "previous": "Précédent",
     "pause": "Pause",
@@ -2191,11 +2112,7 @@
     "speed": "Vitesse",
     "loading": "Chargement de la rediffusion…",
     "board": {
-      "side": {
-        "runner": "Runner",
-        "corp": "Corp",
-        "draw": "Dessiner"
-      },
+      "side": { "runner": "Runner", "corp": "Corp", "draw": "Dessiner" },
       "runnerArea": "Zone Runner",
       "wins": "gagne.",
       "stateTitle": "État de replay",
@@ -2227,10 +2144,7 @@
       "expandGroup": "Développer {group}",
       "collapseGroup": "Réduire {group}"
     },
-    "side": {
-      "runner": "Runner",
-      "corp": "Corp"
-    },
+    "side": { "runner": "Runner", "corp": "Corp" },
     "actor": {
       "you": "Vous",
       "corp": "Le Corp",
@@ -2265,14 +2179,13 @@
       "newRemote": "une nouvelle télécommande",
       "remote": "À distance"
     },
-    "card": {
-      "unknown": "une carte"
-    },
+    "card": { "unknown": "une carte" },
     "actionUse": {
       "single": "Action {start} ce tour-ci",
       "range": "Actions {start} à {end} ce tour-ci"
     },
     "trace": {
+      "linkSourcePaid": "{source} : {amount} crédits payés pour augmenter la liaison ; {remaining} crédits restants.",
       "blindBidYou": "{subject} : enchère secrète de traque soumise.",
       "blindBidOther": "{subject} : enchère secrète de traque soumise.",
       "bidYou": "{subject} : {amount, plural, one {# crédit misé} other {# crédits misés}} dans la traque.",
@@ -2319,9 +2232,7 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": {
-      "cardPosition": "Carte {number} sur {total}"
-    },
+    "access": { "cardPosition": "Carte {number} sur {total}" },
     "socialEngineering": {
       "result": "Social Engineering : le Runner a caché {hidden} crédits, la Corpo a annoncé {guess} crédits – {outcome}.",
       "correct": "bonne réponse",
@@ -2544,9 +2455,21 @@
       "normalAdvanceOpened": "{source} : la Corpo choisit de payer ou non {cost, plural, one {# crédit} other {# crédits}} pour ajouter {amount, plural, one {# marqueur de développement} other {# marqueurs de développement}} sur {target}.",
       "normalAdvancePaid": "{source} : la Corpo paie {cost, plural, one {# crédit} other {# crédits}} et place des marqueurs de développement supplémentaires : {placements}.",
       "normalAdvanceDeclined": "{source} : la Corpo renonce aux marqueurs de développement supplémentaires sur {target}.",
+      "tagCredit_opened": "{source} : le Runner peut prendre {tags, plural, one {# tag} other {# tags}} pour gagner {credits, plural, one {# crédit} other {# crédits}} après réception. Les accès sont conservés.",
+      "tagCredit_pending": "{source} : le Runner a choisi de recevoir les tags ; le gain de crédits n’a pas été résolu.",
+      "tagCredit_declined": "{source} : le Runner renonce aux tags et aux crédits.",
+      "tagCredit_received": "{source} : le Runner a reçu {tags, plural, one {# tag} other {# tags}} et gagné {credits, plural, one {# crédit} other {# crédits}}.",
+      "tagCredit_avoided": "{source} : après évitement, le Runner a reçu {tags, plural, one {# tag} other {# tags}} et gagné {credits, plural, one {# crédit} other {# crédits}}.",
+      "firstDamageDraw_opened": "{source} : après les premiers dégâts subis ce tour-ci, le Runner choisit de piocher ou non {amount, plural, one {# carte} other {# cartes}}.",
+      "firstDamageDraw_declined": "{source} : le Runner renonce à la pioche après les dégâts.",
+      "firstDamageDraw_pending": "{source} : le Runner a pioché {amount, plural, one {# carte} other {# cartes}} après les dégâts ; pioche encore en cours.",
+      "firstDamageDraw_completed": "{source} : le Runner a pioché {amount, plural, one {# carte} other {# cartes}} après les dégâts.",
       "normalMaintenanceDraw_opened": "Maintenance de {target} terminée. {source} : le Runner choisit s’il pioche {amount} cartes.",
       "normalMaintenanceDraw_declined": "{source} : renonce à la pioche après la maintenance de {target}.",
       "normalMaintenanceDraw_pending": "{source} : {amount} cartes piochées jusqu’ici après la maintenance de {target} ; pioche encore en cours.",
+      "onPlayTagsOffered": "{source} : le Runner peut maintenant retirer jusqu’à {amount} {amount, plural, one {tag} other {tags}} gratuitement.",
+      "onPlayTagsDeclined": "{subject} : aucun tag retiré grâce à {source} ; {remaining} {remaining, plural, one {tag reste} other {tags restent}}.",
+      "onPlayTagsRemoved": "{subject} : {amount} {amount, plural, one {tag retiré} other {tags retirés}} grâce à {source} ; {remaining} {remaining, plural, one {tag reste} other {tags restent}}.",
       "drawInstall_drawing": "{source} : {amount} cartes piochées jusqu’ici ; la pioche continue.",
       "drawInstall_offered": "{source} : {amount} cartes piochées. Le Runner peut maintenant installer un programme ou matériel de sa main.",
       "drawInstall_unavailable": "{source} : {amount} cartes piochées ; aucune installation possible.",
@@ -2620,6 +2543,9 @@
       "archivesBottomStarted": "Choisir avec {source} une carte non-projet face visible des Archives à placer sous R&D.",
       "archivesBottom": "{subject} : {target} face visible placée des Archives sous R&D avec {source}.",
       "traceFinalFailure": "{subject} : Trace terminée sans succès avec {source} avant les mises.",
+      "traceStartLink": "{subject} : {source} en surcharge ; +{amount} liaison pour la traque de {target} (+{total} au total). Capacités inactives jusqu’à la maintenance.",
+      "traceStartPassed": "{subject} : aucune autre réaction ; poursuivre la traque de {target} avec les mises.",
+      "traceStartedWithReaction": "{subject} : traque de force {strength} lancée grâce à {source} ; le Runner choisit sa réaction avant les deux mises.",
       "aiBoon": "AI Boon obtient {roll} ; force de base pour ce piratage : {strength}.",
       "dieResult": "Jet {roll}",
       "actionNumber": "Action {number}",
@@ -2796,12 +2722,16 @@
       "installActions": "{subject} : {actions} {actions, select, 1 {action} other {actions}} d'installation reçues avec {source} ; {credits} {credits, select, 1 {crédit} other {crédits}} temporaires d'installation, {remaining} {remaining, select, 1 {action} other {actions}} restantes.",
       "agendaStealDelayed": "{subject} : {card} dans {server} n'a pas encore été volé à cause de Bizarre Encryption Scheme.",
       "agendaStealDelayedDescription": "Le projet reste dans le fort ; son score est reporté au début du prochain tour du Runner.",
+      "traceLinkPaymentOpened": "{subject} : choisir la contribution de {source} pour augmenter la liaison.",
+      "traceLinkPaymentAllocated": "{subject} : {amount} crédits de {source} sélectionnés pour la liaison ; paiement en attente.",
+      "tracePostBidLinkPaid": "{subject} : {source} utilisé pour +{amount} liaison ; {paid} crédits payés.",
       "baseLinkUsed": "{subject} : {card} utilisé comme liaison de base {link}, {paid} {paid, select, 1 {crédit} other {crédits}} payés ; liaison du Runner {total}.",
       "baseLinkDeclined": "{subject} : aucune carte de liaison de base utilisée ; liaison du Runner {total}.",
       "traceStarted": "{subject} : traque de force {strength} lancée grâce à {source}.",
       "virusPurge": "{subject} : {count} pions virus retirés ; coût : 3 actions, 0 crédit.",
       "virusPurgeDebt": "{subject} : {count} pions virus du Runner retirés ; dette de {debt} {debt, select, 1 {action} other {actions}}.",
       "forgoDebt": "{subject} : action passée ; il reste {remaining} {remaining, select, 1 {action} other {actions}} de dette.",
+      "hostedRefilled": "{source} : {amount} crédits renouvelés ; maintenant {total} crédits sur la carte.",
       "hostedRemaining": "Il reste {amount, plural, one {# crédit} other {# crédits}} sur la carte.",
       "unknown": "inconnu",
       "randomBreakSuccess": "{subject} : routine {number} de {ice} neutralisée avec {source} après un jet de {roll}.",
@@ -2854,9 +2784,16 @@
       "declined": "refusée",
       "installedCardSacrificePaid": "{source} : {card} effacé dans {server} comme coût et {amount, plural, one {# crédit payé} other {# crédits payés}}.",
       "sourceTrashed": "{source} a été effacé.",
+      "damagePreventionOpened": "{source} : le Runner choisit s’il prévient {amount} {damage} avec {sources}.",
+      "damagePreventionOverloaded": "{source} en surcharge : {prevented} {damage} au Runner prévenus ; il en reste {final}.",
+      "damagePreventionPending": "Une autre prévention est encore possible ; les dégâts restants seront ensuite résolus.",
+      "damageReplacementOpened": "{source} : choix de remplacement ouvert pour {amount} {damage} infligés au Runner.",
+      "installedFlatlinePrevention": "{subject} : {source} effacé ; {prevented} {damage} évités, {grip} cartes de la main effacées et {core} dégâts cérébraux retirés. Taille maximale de la main : {handSize} ; {actions} actions par tour. Les dégâts physiques sont prévenus définitivement.",
+      "damagePreventionDeclinedPending": "Le Runner renonce à la prévention avec {sources} ; il reste {amount} {damage}.",
       "preventionCreditsPaid": "{amount, plural, one {# crédit payé.} other {# crédits payés.}}",
       "preventionMaintenance": "{source} reste hors service jusqu'à sa maintenance.",
       "damagePreventionDeclined": "{subject} : prévention refusée ; {source} inflige {amount} {damage}.",
+      "damagePreventionDeclinedWithSources": "{subject} : prévention avec {sources} refusée ; {source} inflige {amount} {damage}.",
       "tagPreventionDeclined": "{subject} : évitement refusé ; {final} {final, select, 1 {marquage reçu} other {marquages reçus}} de {source}.",
       "subroutineDamageWindow": "{source} : la routine {number} ouvre une fenêtre pour {amount} {damage}.",
       "damagePrevention": "{subject} : {prevented} dégâts évités avec {source} ; il reste {final} dégâts.",
@@ -3018,6 +2955,8 @@
       "counter_bit": "pions Bit",
       "counter_doppelganger": "pions Doppelganger",
       "counter_data_raven": "pions Data-Raven",
+      "optionalTraceOffered": "{subject} : {source} propose une traque facultative de force {strength} contre le Runner.",
+      "optionalTraceDeclined": "{subject} : renonce à la traque de {source}.",
       "uniqueCleanup": "{subject} : règle Unique résolue pour {card} ; un exemplaire conservé et {count} autres détruits."
     }
   },

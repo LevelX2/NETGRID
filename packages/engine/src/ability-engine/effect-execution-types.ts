@@ -14,6 +14,7 @@ import type {
 import type {
   CardBadPublicityRunAftermathImplementation,
   CardTraceSuccessEffectImplementation,
+  TraceEffectImplementation,
 } from "./definition-types";
 import type { EncounterIceStrengthBinding } from "./encounter-ice-strength";
 
@@ -91,6 +92,7 @@ export type CardEffectExecutionContext = {
     sourceCardId: CardInstanceId,
     traceLimit: number,
     successEffects: readonly CardTraceSuccessEffectImplementation[],
+    initiation?: Pick<TraceEffectImplementation, "condition" | "optional">,
   ) => CardEffectTraceResult;
   startRun?: (
     serverId: Exclude<ServerId, "new_remote">,

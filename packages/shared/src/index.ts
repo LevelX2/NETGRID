@@ -1180,6 +1180,7 @@ export type ChoicePresentationKey =
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"
   | "successful_run_tag_toll"
+  | "successful_run_tags_for_credits"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
@@ -1199,8 +1200,10 @@ export type ChoicePresentationKey =
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
+  | "first_damage_draw"
   | "normal_advance_reward"
   | "runner_draw_install"
+  | "on_play_remove_tags"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -1244,8 +1247,10 @@ export type ChoicePresentationKey =
   | "trace_base_link"
   | "trace_corp_payment"
   | "trace_post_bid_link"
+  | "trace_link_payment"
   | "trace_start_reaction"
   | "trace_start_boost"
+  | "optional_trace"
   | "trace_success_cancel"
   | "vacuum_link";
 
@@ -1362,6 +1367,9 @@ export type ChoiceOption = {
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
     tagAvoidanceDrawAmount?: number;
+    /** Optional successful-run exchange, both independently Engine-bound. */
+    tagAmount?: number;
+    creditAmount?: number;
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
@@ -1563,6 +1571,16 @@ export type ChoiceRequest = {
 };
 
 export type ChoiceContinuation =
+  | {
+      family: "optional_trace";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      traceLimit: number;
+      successEffect: TraceSuccessEffect;
+      returnActiveSide: Side;
+      createdAtStateVersion: number;
+    }
   | {
       family: "corp_rez_subtype";
       sourceCardInstanceId: CardInstanceId;
@@ -2307,6 +2325,13 @@ export type RunState = {
   }>;
   /** True only after actually passing existing ICE during this run. */
   hasPassedIce?: true;
+  /** Snapshot at the first successful-run event, before any success reactions. */
+  successfulRunTagCreditSources?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    tagAmount: number;
+    creditAmount: number;
+  }>;
   successfulRunCounterTriggersApplied?: true;
   successfulRunCounterPreventionPending?: true;
   lastPassedIceId?: CardInstanceId;
@@ -2611,6 +2636,13 @@ export type TraceState = {
   baseStrengthBonus?: number;
   /** Bound only while the current pre-payment reaction is offered. */
   startReactionRunId?: RunId;
+  /** Paid additive contributions survive source shutdown until this trace ends. */
+  startLinkBonuses?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    abilityIndex: number;
+    amount: number;
+  }>;
   status:
     | "corp_start_reaction"
     | "start_reaction"
@@ -2638,6 +2670,8 @@ export type TraceState = {
     timing: "trace_base_link_window" | "trace_post_bid_link_window";
   }>;
   runnerBidPaymentSelection?: {
+    /** A post-bid ability binds its source while the same Link payment is allocated. */
+    postBidLinkSourceId?: CardInstanceId;
     bid: number;
     sourceCardInstanceIds: CardInstanceId[];
     sourceIndex: number;
@@ -2882,6 +2916,18 @@ export type PendingAddTagContinuation =
       counterAmount: number;
     }
   | {
+      kind: "successful_run_tag_credit";
+      tagSource: string;
+      runId: RunId;
+      turnSerial: number;
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      tagAmount: number;
+      creditAmount: number;
+      /** Written by the tag mutation owner, never inferred from total tags. */
+      receivedTags?: number;
+    }
+  | {
       kind: "successful_run_access_replacement";
       runId: RunId;
       runnerTagsBefore: number;
@@ -3001,6 +3047,26 @@ export type GameState = {
   }>;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** First actual damage event, including turns without an active reward source. */
+  firstRunnerDamageThisTurn?: { turnSerial: number; damageId: string };
+  pendingFirstDamageRewards?: {
+    turnSerial: number;
+    damageId: string;
+    returnActiveSide: Side;
+    resumeTurn?: "runner_start" | "runner_end";
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    drawing?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      drawnCount: number;
+      drawSequenceId?: number;
+    };
+  };
   /** Completed normal maintenance, including turns with no reward source. */
   normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
   /** First actual basic Advance inside each fort, regardless of reward sources. */
@@ -3021,6 +3087,17 @@ export type GameState = {
       creditCost: number;
       amount: number;
     }>;
+  };
+  /** Paid Runner on-play effects resume after draw windows or a later tag choice. */
+  pendingRunnerOnPlay?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    originAction: LegalAction;
+    turnSerial: number;
+    nextEffectIndex: number;
+    creditGainOrdinal: number;
+    stage: "effects" | "tag_choice";
+    selectedTagAmount?: number;
   };
   /** Ordered draw, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {
@@ -3163,6 +3240,8 @@ export type GameState = {
     effectIndex: number;
     damageStepIndex: number;
     nextStepIndex: number;
+    /** Damage was published before a post-damage reaction suspended the steps. */
+    damageResolved?: true;
     accessZone: "installed" | "hq" | "rd" | "archives";
   };
   pendingTraceProgramTrashContinuation?: {
@@ -3189,6 +3268,15 @@ export type GameState = {
     amountPerCounter: number;
     totalDamageAmount: number;
     totalCardsTrashed: number;
+  };
+  pendingOnPlayDamageContinuation?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    originAction: LegalAction;
+    damageEffectIndex: number;
+    nextEffectIndex: number;
+    creditGainOrdinal: number;
+    damageResolved?: true;
   };
   pendingDamageFollowup?: {
     kind: "trash_corp_source";
@@ -5630,10 +5718,10 @@ export type VisibleCard = {
   effectiveStealCostQuote?: VisibleAgendaStealCostQuote;
 };
 
-export type VisibleTraceStartFailureQuote = {
-  schemaVersion: "trace-start-final-failure-v1";
+export type VisibleTraceStartReactionQuote = {
+  schemaVersion: "trace-start-reaction-v1";
   stateVersion: number;
-  runId: RunId;
+  runId: RunId | null;
   traceId: TraceId;
   traceSourceCardInstanceId: CardInstanceId;
   traceSourceDefinitionId: CardDefinitionId;
@@ -5641,21 +5729,25 @@ export type VisibleTraceStartFailureQuote = {
   actionId: string;
   choiceId: string;
   beforeBothPayments: true;
-  finalResult: "unsuccessful";
+  paidLinkBonus: number;
   automaticSuccess: boolean;
   /** Exact public fixed effect; all other payoffs deliberately remain open. */
   successExposure:
     | { kind: "net_damage"; amount: number }
     | { kind: "tags"; amount: number }
     | { kind: "not_evaluated" };
-  options: Array<{
-    optionId: string;
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    abilityIndex: number;
-    creditCost: 0;
-    trashSource: true;
-  }>;
+  options: Array<
+    {
+      optionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      abilityIndex: number;
+      creditCost: 0;
+    } & (
+      | { kind: "final_failure"; trashSource: true }
+      | { kind: "link_bonus"; enterMaintenance: true; amount: number }
+    )
+  >;
 };
 
 export type VisibleTraceState = {
@@ -5673,7 +5765,7 @@ export type VisibleTraceState = {
     successEffect: TraceSuccessEffect;
     maximumVisibleRunnerStrength?: number;
   };
-  startFailureQuote?: VisibleTraceStartFailureQuote;
+  startReactionQuote?: VisibleTraceStartReactionQuote;
   traceId: TraceId;
   sourceRunId?: RunId;
   sourceCardInstanceId?: CardInstanceId;

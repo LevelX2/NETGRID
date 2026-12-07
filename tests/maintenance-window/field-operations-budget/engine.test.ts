@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
+  getLegalActions,
   getPlayerView,
   hashState,
 } from "../../../packages/engine/src/index";
@@ -129,6 +130,37 @@ describe("Field Operations Budget", () => {
       assertReplay(before, after);
     },
   );
+
+  it("rejects replacing the paid damage mode during its prevention continuation", () => {
+    const before = fixture({ tags: 1, prevention: true });
+    const income = modes(before).find(
+      (action) =>
+        action.payload?.cardImplementationEffectKind === "gain_credits",
+    )!;
+    const pending = play(before, "damage");
+    pending.pendingOnPlayDamageContinuation!.originAction =
+      structuredClone(income);
+    const action = getLegalActions(pending, "runner").find(
+      (entry) => entry.type === "resolve_choice",
+    )!;
+    const hash = hashState(pending);
+    const result = applyAction(pending, {
+      matchId: pending.matchId,
+      side: "runner",
+      actionId: action.actionId,
+      clientKnownStateVersion: pending.stateVersion,
+      selectedChoices: {
+        choiceId: pending.pendingChoice!.choiceId,
+        selectedOptionIds: ["pass"],
+      },
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) throw Error("A changed damage mode must fail.");
+    expect(result.error.message).toBe(
+      "on_play_damage_continuation_binding_invalid",
+    );
+    expect(hashState(pending)).toBe(hash);
+  });
 
   it("pays again for a second copy, retaining the tag and replaying both packets", () => {
     const before = fixture({ tags: 1, credits: 4, copies: 2, grip: 6 });

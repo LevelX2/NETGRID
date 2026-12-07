@@ -33,7 +33,7 @@ it.each([false, true])(
   (crash) => {
     const { f, origin, current, state: opened } = nativeBoundTrace(crash);
     let state = opened;
-    const q = current.playerView.trace!.startFailureQuote!;
+    const q = current.playerView.trace!.startReactionQuote!;
     expect(AI_HINTS_BY_CARD.get(644)?.functionSignals).toContain(
       "defense.trace_defense",
     );

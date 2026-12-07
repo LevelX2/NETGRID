@@ -171,9 +171,8 @@ export function applyPublicChoiceContext(
       isTraceId(legalAction.payload?.traceId) &&
       legalAction.payload?.traceStarted !== true &&
       (legalAction.payload?.traceStep === "corp_bid" ||
-        legalAction.payload?.traceStep === "runner_bid") &&
-      legalAction.payload?.corpTracePaymentChoiceOpened !== true &&
-      legalAction.payload?.traceLinkPaymentChoiceOpened !== true &&
+        legalAction.payload?.traceStep === "runner_bid" ||
+        legalAction.payload?.traceStep === "runner_bid_payment") &&
       !traceBidsRevealed;
     if (isTraceId(legalAction.payload?.traceId)) {
       context.traceRulesProfile = traceRulesProfile;
@@ -190,12 +189,15 @@ export function applyPublicChoiceContext(
       "traceBaseLinkSourceDefinitionId",
       "traceBaseLinkCostPaid",
       "baseLinkValue",
+      "traceLinkPaymentChoiceOpened",
+      "corpTracePaymentChoiceOpened",
       "traceLinkPaymentSourceDefinitionId",
       "traceLinkPaymentAmount",
       "traceLinkCreditsSpent",
       "bonusTraceLinkCreditsSpent",
       "runnerCreditsSpent",
       "traceLinkCreditSourceDefinitionIds",
+      "traceLinkCreditPayments",
       "corpCreditBid",
       "fortTraceBitPoolSpent",
       "fortTraceBitPoolRemaining",
@@ -229,6 +231,7 @@ export function applyPublicChoiceContext(
       "sourceDefinitionId",
       "originalAmount",
       "preventedAmount",
+      "damagePreventionSourceDefinitionIds",
       "preventedTags",
       "preventedTrashCount",
       "preventedPublicCardDefinitionIds",
@@ -343,6 +346,7 @@ export function applyPublicChoiceContext(
       "bonusTraceLinkCreditsSpent",
       "runnerCreditsSpent",
       "traceLinkCreditSourceDefinitionIds",
+      "traceLinkCreditPayments",
       "runnerStrength",
       "postBidTraceLinkChoiceOpened",
       "postBidTraceLinkSourceDefinitionId",
@@ -351,6 +355,13 @@ export function applyPublicChoiceContext(
       "postBidTraceLinkBonus",
       "traceEffectCanceled",
       "traceResolvedBeforePayments",
+      "traceStartReactionPassed",
+      "traceStartLinkSourceCardId",
+      "traceStartLinkSourceDefinitionId",
+      "traceReactionTargetDefinitionId",
+      "traceStartLinkAmount",
+      "traceStartLinkTotal",
+      "sourceEnteredMaintenance",
       "traceFinalFailureSourceCardId",
       "traceFinalFailureSourceDefinitionId",
       "traceBoostDecision",

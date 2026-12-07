@@ -179,6 +179,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   882: "Creditreserve auffüllen",
   884: "Karte opfern: 1 Entwicklungsmarker legen",
   885: "Ziehe 3 Karten",
+  899: "Ziehe 3 Karten",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -473,19 +474,24 @@ export function localizedCardCapabilityActionLabel(
     action.type === "activated_card_ability" &&
     action.payload?.cardImplementationEffectKind === "draw_cards"
   ) {
-    const amount = action.payload.drawCardsAmount;
-    if (
-      typeof amount !== "number" ||
-      !Number.isSafeInteger(amount) ||
-      amount < 0
-    )
+    const count = action.payload.drawCardsRequestedAmount;
+    if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 1)
       throw new Error("card_action_draw_amount_missing");
-    return actionPresentationText(
-      locale,
-      action.payload.cardImplementationTrashSourceCost === true
-        ? "actionTrashSourceAndDraw"
-        : "choiceDrawCards",
-      { amount },
+    const prefix = action.costs.some(
+      (cost) => cost.maintenanceSourceCardId === action.source,
+    )
+      ? actionPresentationText(locale, "actionEnterMaintenance") + ": "
+      : "";
+    return (
+      prefix +
+      (action.payload.cardImplementationTrashSourceCost === true
+        ? actionPresentationText(locale, "actionTrashSourceAndDraw", {
+            amount: count,
+          })
+        : actionPresentationText(locale, "actionVirusHandDraw", {
+            count,
+            cards: actionPresentationNoun(locale, "card", count),
+          }))
     );
   }
   const capabilityId = cardCapabilityIdForAction(action);
