@@ -23,9 +23,10 @@ aller Fälle und höchstens 15 bereite Einträge. Neue Bestandsaufnahmen ersetze
 diese beiden Übersichten. `-PlanPath` erlaubt eine andere Ablage außerhalb der
 Löschkandidaten; beim Ausführen muss derselbe Pfad angegeben werden.
 
-Ausdrückliche Löschvormerkungen der abgeschlossenen KI-Testpflege liegen
+Ausdrückliche Löschvormerkungen abgeschlossener NETGRID-Aufträge
+(KI-Testpflege und Studio-Kartenabschluss) liegen
 zusätzlich unter `%LOCALAPPDATA%/NETGRID/workspace-cleanup/inventory/ai-test-remnants.json`.
-Die sechs Vormerkungen vom 07.12.2026 sind auch in `plan.json` und `plan.csv`
+Die Vormerkungen vom 07.12.2026 sind auch in `plan.json` und `plan.csv`
 eingetragen. Die zusätzliche Liste erhält den Auftrag über eine neue
 Bestandsaufnahme hinaus; sie wird vor der tatsächlichen Bereinigung manuell
 mit der aktuellen Übersicht abgeglichen und nach erledigter Löschung gepflegt.
