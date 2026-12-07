@@ -243,6 +243,13 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   einer temporären Installation. Handreserve-Gegenfälle vergleichen bei Bedarf
   identisches Guthaben, Rig und Restaktionen; eine vorherige Installation
   darf Hand- und Aktionsmangel nicht als dieselbe Ursache erscheinen lassen.
+  Die Zulassung einer vorbereiteten Alternative und ihr Sieg in der globalen
+  Auswahl sind getrennte Nachweise. Ein bereits gedeckter günstigerer Run
+  darf die Auswahl gewinnen. Ein Zielfilter für den Ausführungsnachweis darf
+  die vorher mit vollen Angeboten belegte Hand- und Ressourcenzulassung
+  nicht erst herstellen. Endzugprojektionen werden bis zu ihrem benannten
+  Horizont einschließlich verbleibender Basisaktionen verglichen; ihr
+  Endbetrag ist kein unmittelbarer Kartenertrag.
   Eine Bank-/Vollpfad-Finanzierungszusage wird zusätzlich bis zum tatsächlichen
   Zugriff ausgeführt. Eine passende Auszahlung und ein legaler Runstart
   belegen noch keine ausreichend sparsame Encounter-Ausführung. Tragbarer
