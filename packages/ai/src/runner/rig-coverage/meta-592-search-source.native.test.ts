@@ -84,6 +84,14 @@ function preparedSourceChoice(credits = 59, restore = false) {
     /^p3_38\.stack_or_trash_program_install_source:/,
   );
   const input = searchInput(applied.state);
+  const heapOption = input.playerView.pendingChoice!.options.find(
+    (option) => option.id === "source_heap" && option.value === "heap",
+  );
+  assert.ok(heapOption, "The competing Heap source must actually be offered");
+  expect(heapOption.selectable).not.toBe(false);
+  expect(input.legalActions[0]!.choiceRequirements![0]!.optionIds).toContain(
+    heapOption.id,
+  );
   const binding = runnerCoverageSearchSourceChoiceBinding(
     input,
     selected.portfolio,
