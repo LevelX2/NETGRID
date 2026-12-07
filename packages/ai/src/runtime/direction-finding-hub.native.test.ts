@@ -1,16 +1,16 @@
 import { afterEach, expect, it } from "vitest";
-import { applyAction } from "../../../packages/engine/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { applyAction } from "../../../engine/src/index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { buildAiDecisionInputDto } from "../input-dto";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import {
   corpDeck,
   runnerDeck,
   main,
   startAgenda,
   replayMatches,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/direction-finding-hub/fixture";
 afterEach(() => resetResidentPlanPortfolioMemory());
 
 it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(

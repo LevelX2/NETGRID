@@ -1,14 +1,14 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseAiAction } from "../../../packages/ai/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
+import { chooseAiAction } from "../index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { buildAiDecisionInputDto } from "../input-dto";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
-} from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { releaseAiMatchRuntime } from "../../../packages/ai/src/runtime/match-runtime-memory";
-import { runnerTagCreditSelection } from "../../../packages/ai/src/runner/run-window/run-window-tag-credits";
-import { fixture, advance, apply, assertReplay, runnerDeck } from "./fixture";
+} from "../plans/resident-plan-portfolio-memory";
+import { releaseAiMatchRuntime } from "./match-runtime-memory";
+import { runnerTagCreditSelection } from "../runner/run-window/run-window-tag-credits";
+import { fixture, advance, apply, assertReplay, runnerDeck } from "../../../../tests/maintenance-window/an-open-tab/fixture";
 
 function inputFor(state: ReturnType<typeof fixture>) {
   const input = buildAiDecisionInput(state, "runner", {

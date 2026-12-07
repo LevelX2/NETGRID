@@ -1,15 +1,15 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseAiAction } from "../../../packages/ai/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import { chooseAiAction } from "../index";
+import { buildAiDecisionInput } from "./ai-decision-input";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
-} from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { buildActionSemanticCandidates } from "../../../packages/ai/src/action-semantic-candidate";
-import { buildActionCardSemanticProfilesByDefinitionId } from "../../../packages/ai/src/actions/action-card-semantic-profiles";
-import { visibleSourceDefinitionsByInstanceId } from "../../../packages/ai/src/runtime/visible-source-definitions";
-import { type GameState, type Side } from "../../../packages/shared/src/index";
-import { quoteCorpPunishRoute } from "../../../packages/engine/src/index";
+} from "../plans/resident-plan-portfolio-memory";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
+import { type GameState, type Side } from "../../../shared/src/index";
+import { quoteCorpPunishRoute } from "../../../engine/src/index";
 import {
   fixture,
   corpDeck,
@@ -18,7 +18,7 @@ import {
   play,
   apply,
   assertReplay,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/field-operations-budget/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: GameState, side: Side = "corp") {

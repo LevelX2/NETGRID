@@ -28,31 +28,29 @@ bewussten Fallback `corepack pnpm test:ai:shards:serial`. Mehr als die drei
 festen Parallelprozesse oder mehr als ein Worker je Shard werden erst nach
 einer dokumentierten Laufzeit-, RAM- und Stabilitätsmessung zum neuen Standard.
 
-Tests mit Timeout oder abgebrochene Prozesse gelten nicht als bestanden.
-`check:test-discovery` vergleicht physische Pakettestdateien mit der
-Dateiliste von `vitest list --filesOnly --json`. Eine statische Erkennung
-einzelner Testfälle ist dafür ungeeignet: Reguläre Testmodule können ihre
-nativen Fälle aus gemeinsamen Modulen importieren. Die Regression prüft
-Dateierkennung und tatsächliche Ausführung eines solchen Importtests;
-Produktionskopien unter `data/local/` bleiben ausgeschlossen.
+Der Workspace-Test führt die Pakettests und über `test:root` die Vitest-Fälle
+unter `tests/` mit einem Worker aus. Dazu gehören die setübergreifenden
+Kartentests, die Setverzeichnisse und `tests/specs/`. Der engere
+Vertragstest verwendet `--dir tests/specs`. Die Browserfälle in `tests/e2e/`
+gehören zu Playwright. Die [Root-Konfiguration](../../vitest.config.ts)
+schließt lokale Daten und Studiojob-Kopien aus.
 
-Der reguläre Workspace-Test startet die Pakettests und danach die Root-Fälle
-unter `tests/specs/`. Der Discovery-Check durchsucht dafür die einzelnen
-Workspace-Pakete unter `apps/` und `packages/`. Eine Testdatei unter
-`tests/maintenance-window/` läuft im Paket mit, wenn ein dort entdecktes
-Testmodul sie importiert. Ein Beispiel ist der
-[Einstieg für zehn KI-Kartentests](../../packages/ai/src/runtime/maintenance-window-studio-cards.native.test.ts).
-Ein erfolgreicher Discovery-Check lässt die Abdeckung der übrigen Root-Dateien
-offen. Bei der Zuordnung zählen die tatsächlich registrierten Dateien und
-Fälle. Gemeinsam genutzte Fixtures können am bisherigen Ort bleiben.
+`pnpm test` startet Discovery, Pakettests und Root-Tests als selbstständige
+Prüfungen. Auch bei einem Paketfehler läuft die Root-Suite an. Der
+Gesamtbefehl meldet jede fehlgeschlagene Gruppe und endet mit Fehlerstatus.
+Ein kleiner Test-Workspace prüft den normalen pnpm-Einstieg mit absichtlich
+roten Paket-, Discovery- und Root-Tests sowie einem vollständig grünen Lauf.
 
-Die [Root-Konfiguration](../../vitest.config.ts) durchsucht den Arbeitsbaum.
-Ein Pfadfilter wie `tests/specs` trifft lokal auch gleichnamige Pfade in
-erhaltenen Arbeitskopien unter `studio/data/jobs/`. Welche Dateien der
-reguläre Aufruf auswählt, zeigt
-`corepack pnpm exec vitest list tests/specs --filesOnly --json`.
-Bei einer gezielten Gegenprobe beschränkt `--dir tests/specs` beziehungsweise
-`--dir tests/maintenance-window` die Suche auf die Originaldateien.
+`check:test-discovery` vergleicht die physischen Testdateien jeder Testsuite
+mit der Ausgabe von `vitest list --filesOnly --json`. Der Check übernimmt
+die Auswahlargumente aus dem jeweiligen Paket-Testbefehl und aus `test:root`.
+Fehlende, zusätzliche und mehrfach registrierte Dateien machen den Check rot.
+Jede Testdatei hat einen eigenen Einstieg. Gemeinsame Fixtures und
+Fallmodule lassen sich importieren. Die Selbsttests prüfen sowohl die
+Ausführung eines importierten Fallmoduls als auch die Diagnose bei einem
+Import einer separat registrierten Suite, einem eingeschränkten Suchpfad
+oder einem fehlenden Testbefehl. Abgebrochene Prozesse und
+Tests mit Timeout bleiben fehlgeschlagene Läufe.
 
 Chroniktests berücksichtigen die tatsächliche Creditdarstellung: Münzsymbole
 tragen Betrag und Einheit als zugänglichen Namen. Für semantische
@@ -102,7 +100,7 @@ kein Fehler wird dabei ignoriert. Discovery und Spec-Tests laufen auch nach
 einem Paketfehler, sofern die Installation erfolgreich war. Der unveränderte
 Gesamtcheck `Test suite` wird nur grün, wenn beide Gruppen erfolgreich sind.
 So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
-Serverdiagnose. Lokale Testbefehle und die AI-Workergrenze bleiben unverändert.
+Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
 Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`
 explizit aus: Ein negativer pnpm-Filter würde dessen rekursives `test`-Script
 sonst mit auswählen und die AI-Suite unbeabsichtigt nochmals starten.

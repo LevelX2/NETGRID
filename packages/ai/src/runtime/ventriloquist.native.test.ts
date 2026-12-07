@@ -2,12 +2,12 @@ import { afterEach, expect, it } from "vitest";
 import {
   chooseAiAction,
   buildAiDecisionInput,
-} from "../../../packages/ai/src/index";
+} from "../index";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
-} from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { getLegalActions } from "../../../packages/engine/src/index";
+} from "../plans/resident-plan-portfolio-memory";
+import { getLegalActions } from "../../../engine/src/index";
 import {
   fixture,
   operationTrace,
@@ -15,7 +15,7 @@ import {
   replayMatches,
   runnerDeck,
   action,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/ventriloquist/fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: ReturnType<typeof fixture>["state"]) {
   return buildAiDecisionInput(state, "runner", {
