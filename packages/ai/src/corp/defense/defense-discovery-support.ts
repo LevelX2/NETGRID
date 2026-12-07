@@ -33,6 +33,7 @@ import { assessCorpSpendAgainstScoreFundingMilestones, corpLastDrawScoreConsumes
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { corpInstalledIceHasFreeFullBreak } from "./corp-free-full-break";
 import { corpCandidateProjectsCardDraw } from "../../runtime/corp-draw-action-facts";
+import { corpAgendaSafekeepingCreditReserve } from "./agenda-safekeeping-reserve";
 
 /** Draw intent belongs to Defense; a purge with incidental draw stays with Virus. */
 export function corpDefenseCandidateProjectsCardDraw(
@@ -434,6 +435,10 @@ export function corpCardRoutePreservesScoreReserve(
   const requiredCreditsAfterAction = Math.max(
     continuationFloor,
     milestoneAssessment.protectedCredits,
+    Math.min(
+      input.playerView.own.credits,
+      corpAgendaSafekeepingCreditReserve(input, scoreProjects, actionPriorityClass) ?? 0,
+    ),
   );
   const preservesReserve =
     creditCost !== undefined &&
