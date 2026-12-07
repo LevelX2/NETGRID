@@ -387,13 +387,21 @@ und finanziertem Schutz über das nächste Runnerfenster. Der Zeitpunkt der
 Wertung darf dabei weiterhin ungebunden sein. Eine echte aktuelle Abschlussfrist
 wird nicht überschrieben; ein vollständiger Abschluss wird nicht behauptet.
 
+Die gemeinsame Defense-Ausgabenzulassung berücksichtigt die aktuelle
+Sicherungsreserve bereits vor Discovery und Materialisierung optionaler
+Schutzrouten. Das gilt auch bei unbekannter späterer Wertungsfinanzierung und
+für Ausgaben an anderen Forts. Die Restzugsuche prüft dieselbe Reserve erneut.
+Eine dort verbotene Ausgabe darf nicht zuvor als produktiver Kopf den legalen
+Zugabschluss sperren. Zusätzliche freie Credits erhalten die optionale Route;
+höherpriorisierte aktuelle Schutzpflichten behalten ihre bestehende Zulassung.
+
 ### Implementierung und Nachweise
 
 | Owner/Anschluss | Quelle |
 | --- | --- |
 | Scorezulassung und Haltephase | `corp/score/agenda-safekeeping.ts`, `score-discovery.ts`, `score-agenda-window-comparison.ts` |
 | Aktueller Schutz und Preise | `corp/defense/agenda-install-risk-projection.ts`, `corp/score/score-protection-needs.ts` |
-| Aktuelle Liquiditätsreserve | `corp/defense/agenda-safekeeping-reserve.ts`, bestehende Restzugsuche im Corp-TurnPlanner |
+| Aktuelle Liquiditätsreserve | `corp/defense/agenda-safekeeping-reserve.ts`, gemeinsame Defense-Ausgabenzulassung in `defense-discovery-support.ts`, bestehende Restzugsuche im Corp-TurnPlanner |
 | Späteres Funding und Kandidaten | `corp/score/corp-score-funding.ts`, `score-plan-module.ts` |
 | Zuglinien und Diagnose | `corp/score/corp-agenda-turn-planning.ts`, `agenda-line-window-facts.ts`, `AiTurnPlanningDebug` einschließlich Sanitizer |
 | Kampagnenidentität | `corp-opponent-campaign-continuity.ts`, `ResidentCorpCampaign.origin` |
@@ -419,6 +427,10 @@ prüfen insbesondere:
   beziehungsweise sieben Credits (Advances plus zwei Rezcredits) die Haltephase
   über ihre echte Advanceaction,
   obwohl die Ein-Zug-Fortsetzung weiterhin unvollständig ist.
+- Ein optionaler Tag-Maut-Rez an einer Zentrale bleibt trotz legaler Bezahlbarkeit
+  zurückgestellt, wenn er die Remote-Sicherungsreserve aufbrauchen würde. Bei
+  null Klicks erfolgt der native Zugabschluss; zusätzliche freie Credits erlauben
+  denselben Defense-Rez mit erhaltener Reserve. Beide Folgen sind replaygeprüft.
 - Eine weitere HQ-Agenda behält ihre Restexposition. Der Wegfall terminaler
   HQ-Exposition erzeugt einen echten P2-Beleg. Ein nachträglich installierter
   Decoder invalidiert den früheren sicheren Schutzbefund.

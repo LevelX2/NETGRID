@@ -145,6 +145,14 @@ Die native Regression in `unbound-card-run-disposition.native.test.ts` prüft
 den unbekannten ICE-Pfad im letzten Klick, die volle KI-Auswahl mit legalen
 Konkurrenzaktionen und die anschließende Engine-Anwendung.
 
+Auch eine finanzierte aktivierte Direktrun-Alternative erhält dieselbe
+actiongenaue Disposition wie ein Basisrun, wenn sie nicht zur aktuell
+zugelassenen Druckroute gehört. Eine positive Pfadquote allein erzeugt keine
+zweite Planautorität. Aktive Routen und unabhängig gebundene Runfenster bleiben
+erhalten; LegalAction, Projektion und Zugriffsziel teilen denselben Matcher.
+Der native Gegenfall prüft die inaktive und die aktive Variante desselben
+finanzierten Kartenruns.
+
 Die Zugriffskadenz bindet Karten- und Choice-Runs über den öffentlichen
 `ResolvedGameEffect.start_run`, normale Runaktionen über ihren primären
 `start_run`-Vertrag. Bei einer Umleitung zählt das tatsächliche Zugriffsziel,
