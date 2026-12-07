@@ -2605,6 +2605,7 @@
       "activatedIceStrengthRaised": "{subject}: mit {source} die Stärke von {target} für diese Begegnung um {amount} erhöht.",
       "activatedIceStrengthLowered": "{subject}: mit {source} die Stärke von {target} für diese Begegnung um {amount} gesenkt.",
       "heapSearchOpened": "{subject}: mit {source} die Rücknahme einer Karte aus dem Heap vorbereitet.",
+      "drawAwaitingChoice": "{source}: {subject} — {amount, plural, one {# Karte} other {# Karten}} gezogen; die anschließende Auswahl ist noch offen.",
       "rdReorderStarted": "{subject}: mit {source} die Neuordnung der F&E-Spitze vorbereitet.",
       "rdReorderDrawPending": "{subject}: mit {source} {count, plural, one {# Karte} other {# Karten}} an der F&E-Spitze angeordnet und den Ziehvorgang begonnen.",
       "rdReorderDrawResolved": "{subject}: mit {source} {count, plural, one {# Karte} other {# Karten}} an der F&E-Spitze angeordnet und {drawn, plural, one {# Karte} other {# Karten}} gezogen.",

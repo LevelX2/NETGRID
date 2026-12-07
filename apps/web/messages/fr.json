@@ -2525,6 +2525,7 @@
       "activatedIceStrengthRaised": "{subject} : force de {target} augmentée de {amount} pour cette rencontre avec {source}.",
       "activatedIceStrengthLowered": "{subject} : force de {target} réduite de {amount} pour cette rencontre avec {source}.",
       "heapSearchOpened": "{subject} : choix d’une carte à reprendre du Tas commencé avec {source}.",
+      "drawAwaitingChoice": "{source} : {subject} — {amount, plural, one {# carte piochée} other {# cartes piochées}} ; le choix suivant est encore en attente.",
       "rdReorderStarted": "{subject} : réorganisation du sommet de R&D commencée avec {source}.",
       "rdReorderDrawPending": "{subject} : {count, plural, one {# carte réorganisée} other {# cartes réorganisées}} au sommet de R&D avec {source}, puis pioche commencée.",
       "rdReorderDrawResolved": "{subject} : {count, plural, one {# carte réorganisée} other {# cartes réorganisées}} au sommet de R&D avec {source}, puis {drawn, plural, one {# carte piochée} other {# cartes piochées}}.",

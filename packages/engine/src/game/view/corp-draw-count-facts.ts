@@ -12,13 +12,13 @@ export function corpDrawCountFacts(
     net = grossDrawCount - returned;
   const required = Math.max(grossDrawCount, net + mandatoryGrossDrawCount);
   if (
-    ![
-      baseDrawCount,
-      grossDrawCount,
-      mandatory.baseCount,
-      mandatoryGrossDrawCount,
-      required,
-    ].every((n) => Number.isSafeInteger(n) && n > 0) ||
+    ![mandatory.baseCount, mandatoryGrossDrawCount, required].every(
+      (n) => Number.isSafeInteger(n) && n > 0,
+    ) ||
+    ![baseDrawCount, grossDrawCount].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    ) ||
+    (baseDrawCount === 0 && grossDrawCount !== 0) ||
     !Number.isSafeInteger(net) ||
     net < 0 ||
     !Number.isSafeInteger(returned) ||
