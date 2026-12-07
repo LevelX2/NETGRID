@@ -1263,7 +1263,7 @@ function canonicalLegalActionSemantics(
         payload: omitNonSemanticIdentifiers(action.payload),
       }),
     )
-    .map((value) => ({ value, sortKey: canonicalTurnPlanningSerialize(value) }))
+    .map((value) => ({ value, sortKey: JSON.stringify(value) }))
     .sort((left, right) => left.sortKey.localeCompare(right.sortKey))
     .map(({ value }) => value);
 }

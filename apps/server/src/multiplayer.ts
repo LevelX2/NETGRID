@@ -6051,15 +6051,16 @@ export class MultiplayerService {
       return false;
     const nowMs = Date.parse(nowIso);
     if (!Number.isFinite(nowMs)) return false;
-    const owner = decision?.side ?? this.playerClockDecisionOwner(record);
-    if (!owner) {
+    const currentDecision = decision ?? this.playerClockDecision(record.gameState);
+    if (!currentDecision) {
       delete clock.activity;
       return false;
     }
+    const owner = currentDecision.side;
     const key = this.playerClockActivityKey(
-      record,
+      record.gameState,
       owner,
-      decision?.legalActions,
+      currentDecision.legalActions,
     );
     const usesVisibility = humanPlayerClockSide(record.match.mode) === owner;
     const visibilityExpired =
@@ -6094,42 +6095,35 @@ export class MultiplayerService {
     return false;
   }
 
-  private playerClockDecisionOwner(record: StoredMatch): Side | undefined {
-    if (!record.gameState || record.match.status !== "active") return undefined;
-    const runnerActions = getLegalActions(record.gameState, "runner");
-    const corpActions = getLegalActions(record.gameState, "corp");
-    if (runnerActions.length > 0 && corpActions.length === 0) return "runner";
-    if (corpActions.length > 0 && runnerActions.length === 0) return "corp";
-    const pendingChoiceSide = record.gameState.pendingChoice?.side;
-    if (pendingChoiceSide === "runner" || pendingChoiceSide === "corp")
-      return pendingChoiceSide;
-    if (runnerActions.length > 0 && record.gameState.activeSide === "runner")
-      return "runner";
-    if (corpActions.length > 0 && record.gameState.activeSide === "corp")
-      return "corp";
-    return undefined;
+  private playerClockDecision(state: GameState) {
+    const offers = {
+      runner: getLegalActions(state, "runner"),
+      corp: getLegalActions(state, "corp"),
+    };
+    const choiceSide = state.pendingChoice?.side;
+    let side: Side;
+    if (offers.runner.length && !offers.corp.length) side = "runner";
+    else if (offers.corp.length && !offers.runner.length) side = "corp";
+    else if (choiceSide === "runner" || choiceSide === "corp") side = choiceSide;
+    else if (offers[state.activeSide].length) side = state.activeSide;
+    else return undefined;
+    return { side, legalActions: offers[side] };
   }
 
   private playerClockActivityKey(
-    record: StoredMatch,
+    state: GameState,
     owner: Side,
-    legalActions?: readonly LegalAction[],
+    legalActions: readonly LegalAction[],
   ): string {
-    const state = record.gameState;
-    const actions = state
-      ? (legalActions ?? getLegalActions(state, owner))
-          .map((action) => action.actionId)
-          .sort()
-          .join(",")
-      : "";
-    const choice = state?.pendingChoice
+    const actions = legalActions.map((action) => action.actionId).sort().join(",");
+    const choice = state.pendingChoice
       ? `${state.pendingChoice.choiceId}:${state.pendingChoice.side}:${state.pendingChoice.stateVersion}`
       : "none";
     return [
-      state?.stateVersion ?? "no_state",
+      state.stateVersion,
       owner,
-      state?.phase ?? "unknown",
-      state?.timingPoint ?? "unknown",
+      state.phase,
+      state.timingPoint,
       choice,
       actions,
     ].join("|");
@@ -6679,19 +6673,11 @@ export class MultiplayerService {
 
   private async runAiStep(record: StoredMatch): Promise<AiStepResult> {
     const state = record.gameState;
-    if (
-      !state ||
-      record.match.status !== "active" ||
-      state.winner ||
-      !this.aiControllableSide(record)
-    )
+    if (!state || record.match.status !== "active" || state.winner)
       return { ok: false, code: "ai_no_action" };
-    const side = selectAiDecisionSideForState(state).side;
-    if (!side) return { ok: false, code: "ai_no_action" };
-    if (!this.isAiSide(record, side))
+    const { side, legalActions } = selectAiDecisionSideForState(state);
+    if (!side || !this.isAiSide(record, side) || legalActions.length === 0)
       return { ok: false, code: "ai_no_action" };
-    const legalActions = getLegalActions(state, side);
-    if (legalActions.length === 0) return { ok: false, code: "ai_no_action" };
     const clockDecision = { side, legalActions };
     // A timeout is itself the terminal transition for this step.
     if (this.syncPlayerClock(record, this.now(), clockDecision))

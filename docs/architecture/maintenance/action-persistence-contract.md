@@ -1,6 +1,6 @@
 # Aktionspersistenz in SQLite
 
-Stand: 2026-11-18
+Stand: 2026-12-07
 Status: aktueller Implementierungsvertrag
 
 ## Zuständigkeit und Ladepfad
@@ -135,3 +135,34 @@ Die Storage-/Service-Regressionen in `apps/server/src/multiplayer.test.ts`
 prüfen die tatsächlich aus SQLite gelesenen Engine-Indizes, eine abweichende
 Fortsetzung nach Undo, Delta-Konflikte und den Replay-StateHash nach Wiederöffnung.
 Der frühere DAP-Paketprozess ist keine zusätzliche aktuelle Steuerungsquelle.
+
+## Laufzeit einer menschlichen Aktion
+
+Die Spieleruhr benötigt Entscheidungsseite und Aktions-IDs für denselben
+Zeitabschnitt. Der Server leitet beides aus den einmal ermittelten Angeboten
+beider Seiten ab. Das gilt auch für die Zeitmessung ohne Zeitlimit. Nach
+einem Zustandswechsel ermittelt er die Angebote der neuen Stellung.
+
+Für den Vergleich mit `bec267774` am 7. Dezember 2026 wurden fünf
+gespeicherte Brettstellungen mit zwei menschlichen Testsitzungen in eigenen
+SQLite-Dateien eingerichtet. Die Messung beginnt bei `submit_action` und
+endet nach der Serialisierung der Aktionsquittung und beider
+`state_update`-Nachrichten. Sie umfasst Authentifizierung, Angebotsbindung,
+Engine, Spieleruhr, Snapshot und SQLite-Commit. Pro Stellung wurden nach
+einem Aufwärmdurchlauf sieben Wiederholungen mit fester Serverzeit gemessen.
+
+| Aktion | Stellung | Median vorher | Median nachher |
+|---|---:|---:|---:|
+| Corp nimmt einen Credit | SV 348 | 35,7 ms | 22,8 ms |
+| Corp nimmt einen Credit | SV 100 | 31,0 ms | 20,6 ms |
+| Runner nimmt einen Credit | SV 281 | 14,7 ms | 12,4 ms |
+| Corp rezzt ICE während eines Runs | SV 323 | 13,0 ms | 12,6 ms |
+| Runner greift auf eine Karte zu | SV 344 | 11,8 ms | 10,8 ms |
+
+Beim Corp-Klick an SV 348 sank der Zeitanteil der Spieleruhr von 15,8 auf
+6,6 ms und der Aufbau beider Spielersichten von 7,2 auf 4,7 ms. SQLite
+brauchte im neuen Stand 2,5 ms zum Laden und 2,9 ms zum Speichern. Beim
+Rezzen und Zugriff lagen bereits die Ausgangswerte für die Spieleruhr unter
+1 ms. Die serialisierten Nachrichten und der vollständig wieder geladene
+Datensatz einschließlich Quittung, Snapshot und Ereignisverlauf waren für
+alle fünf Aktionen vor und nach der Änderung identisch.

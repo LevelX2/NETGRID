@@ -50,10 +50,7 @@ import {
 } from "../payment/play-cost";
 import { corpUtilityPlayClickCost } from "../play/corp-operation-resolution";
 import { buildCorpRootRezAction } from "./corp-root-rez-action";
-import {
-  assertFortCounterExposeImplementation,
-  persistentFortCounterExposeImplementation,
-} from "../mechanics/fort-counter-exposure";
+import { persistentFortCounterExpose } from "../mechanics/fort-counter-exposure";
 import {
   corpZoneTransitionProjectionPayload,
   quoteCorporateShuffleZoneTransition,
@@ -462,8 +459,7 @@ export function buildCorpMainActions(
   if (state.corp.clicks >= 3 && totalCounters(state, "virus") > 0) {
     actions.push(buildCorpPurgeVirusAction(state));
   }
-  const fortCounterExpose = persistentFortCounterExposeImplementation();
-  assertFortCounterExposeImplementation(fortCounterExpose);
+  const fortCounterExpose = persistentFortCounterExpose;
   if (
     state.corp.clicks >= fortCounterExpose.corpRemoveAbility.clicks &&
     corpGeneralCreditAvailability(state) >=
