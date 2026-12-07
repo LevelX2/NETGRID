@@ -113,6 +113,7 @@ export type OfferedChoiceOption = Omit<
   | "hqInstallRezOptionQuote"
   | "corpIceInstallQuote"
   | "subroutineModeQuote"
+  | "corpDrawChoiceQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;

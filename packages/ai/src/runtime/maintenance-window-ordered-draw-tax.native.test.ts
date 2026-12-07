@@ -21,11 +21,16 @@ import { buildAiDecisionInput } from "./ai-decision-input";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { chooseAiAction } from "../index";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { runnerDrawTaxLiabilityProjection } from "./runner-draw-tax-liability-score";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { nextCorpTurnBufferDrawActionIds } from "../runner/defense-recovery/next-corp-turn-grip";
-import { fixture, play, runnerDeck } from "../../../../tests/maintenance-window/just-a-small-favor/fixture";
+import {
+  fixture,
+  play,
+  runnerDeck,
+} from "../../../../tests/maintenance-window/just-a-small-favor/fixture";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -313,9 +318,22 @@ it.each(["state", "source", "amount", "cost", "missing"])(
     if (drift === "amount" && q.complete) q.projectedTagsAdded++;
     if (drift === "missing")
       Reflect.deleteProperty(action, "runnerDrawTaxQuote");
-    expect(() => runnerDrawTaxLiabilityProjection(actor, action)).toThrow(
-      /runner_draw_tax_quote/,
-    );
+    let failure: unknown;
+    try {
+      runnerDrawTaxLiabilityProjection(actor, action);
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(PlanResolutionFailure);
+    expect(failure).toMatchObject({
+      code: "engine_quote_contract_failed",
+      context: {
+        side: "runner",
+        stateVersion: action.expiresAtStateVersion,
+        owner: "action_semantics",
+        unresolvedActionIds: [action.actionId],
+      },
+    });
   },
 );
 

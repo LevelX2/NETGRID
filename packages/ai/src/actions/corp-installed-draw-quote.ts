@@ -1,6 +1,7 @@
 import type {
   AiDecisionInput,
   CorpInstalledDrawQuote,
+  CorpDrawCountFacts,
   VisibleCard,
 } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
@@ -18,6 +19,12 @@ export function validCorpInstalledDrawQuote(
     q.capabilityKey.length > 0 &&
     q.stateVersion === version &&
     q.assumption === "source_operational" &&
+    validCorpDrawCountFacts(q)
+  );
+}
+
+export function validCorpDrawCountFacts(q: CorpDrawCountFacts): boolean {
+  return (
     [
       q.baseDrawCount,
       q.grossDrawCount,

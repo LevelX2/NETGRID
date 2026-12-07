@@ -46,14 +46,24 @@ export function runnerDrawTaxQuote(
   const effects =
     activation?.ability.effects ??
     (definition && printedCostOnPlayImplementation(definition)?.effects);
+  const deferredIndex =
+    effects?.findIndex(
+      (e, index) =>
+        index > 0 && e.kind === "remove_tags" && e.mode === "up_to_amount",
+    ) ?? -1;
+  const deferred = deferredIndex > 0 ? effects?.[deferredIndex] : undefined;
+  const resources = deferred ? effects!.slice(0, deferredIndex) : effects;
   if (
     !effects?.some((e) => e.kind === "draw_cards") ||
-    !effects.some((e) =>
-      [
-        "gain_credits",
-        "lose_credits",
-        "gain_credits_for_runner_trash_history",
-      ].includes(e.kind),
+    !(
+      deferred ||
+      effects.some((e) =>
+        [
+          "gain_credits",
+          "lose_credits",
+          "gain_credits_for_runner_trash_history",
+        ].includes(e.kind),
+      )
     )
   )
     return;
@@ -88,7 +98,15 @@ export function runnerDrawTaxQuote(
       action.costs.some((c) =>
         Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
       )) ||
-    !effects.every((e) =>
+    (deferred &&
+      (activation !== undefined ||
+        deferredIndex !== effects.length - 1 ||
+        deferred.kind !== "remove_tags" ||
+        deferred.recipient !== "runner" ||
+        deferred.mode !== "up_to_amount" ||
+        !Number.isSafeInteger(deferred.amount) ||
+        deferred.amount! <= 0)) ||
+    !resources!.every((e) =>
       [
         "gain_credits",
         "lose_credits",
@@ -111,7 +129,7 @@ export function runnerDrawTaxQuote(
     tags = 0,
     ordinal = 0;
   let sourceCount: number | undefined;
-  for (const [index, effect] of effects.entries()) {
+  for (const [index, effect] of resources!.entries()) {
     if (effect.kind === "draw_cards") {
       if (!["controller", "runner"].includes(effect.recipient))
         return {
@@ -181,5 +199,14 @@ export function runnerDrawTaxQuote(
     projectedCreditsPaid: paid,
     projectedTagsAdded: tags,
     creditsAfterResourceEffectsAndTaxes: projected.runner.credits,
+    ...(deferred?.kind === "remove_tags" && deferred.mode === "up_to_amount"
+      ? {
+          deferredTagRemoval: {
+            mode: "up_to_amount" as const,
+            amount: deferred.amount!,
+            precedingEffectCount: deferredIndex,
+          },
+        }
+      : {}),
   };
 }

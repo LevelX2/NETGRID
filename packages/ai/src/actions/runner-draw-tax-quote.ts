@@ -7,16 +7,31 @@ import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
+import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
 const integer = (v: unknown): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0;
+function quoteFailure(action: LegalAction, removalCondition: string): never {
+  throw new PlanResolutionFailure("engine_quote_contract_failed", {
+    side: action.side,
+    stateVersion: action.expiresAtStateVersion,
+    timingPoint: action.timingPoint,
+    legalActionTypes: [action.type],
+    unresolvedActionIds: [action.actionId],
+    owner: "action_semantics",
+    removalCondition,
+  });
+}
 export function validateRunnerDrawTaxQuote(
   action: LegalAction,
 ): RunnerDrawTaxQuote | undefined {
   const q = action.runnerDrawTaxQuote;
   if (q === undefined) return;
   const fail = (): never => {
-    throw Error("invalid_runner_draw_tax_quote");
+    return quoteFailure(
+      action,
+      "Supply the exact ordered resource/tax quote and its declared deferred tag-removal response.",
+    );
   };
   const kind =
     action.type === "activated_card_ability" ? "activated" : "on_play";
@@ -60,7 +75,7 @@ export function validateRunnerDrawTaxQuote(
     sourceDefinitionId: q.sourceDefinitionId,
     assumption: q.assumption,
     creditsBeforeAction: q.creditsBeforeAction,
-    cost: { ...q.cost },
+    cost: { clicks: q.cost.clicks, credits: q.cost.credits },
   };
   if (q.complete === false) {
     if (
@@ -75,6 +90,7 @@ export function validateRunnerDrawTaxQuote(
         "projectedCreditsPaid",
         "projectedTagsAdded",
         "creditsAfterResourceEffectsAndTaxes",
+        "deferredTagRemoval",
       ].some((k) => k in q)
     )
       return fail();
@@ -93,6 +109,26 @@ export function validateRunnerDrawTaxQuote(
     q.sourceCount !== action.payload.visibleDrawTaxSourceCount
   )
     return fail();
+  const deferredIndex = ability.effects.findIndex(
+    (e, index) =>
+      index > 0 && e.kind === "remove_tags" && e.mode === "up_to_amount",
+  );
+  const deferred =
+    deferredIndex > 0 ? ability.effects[deferredIndex] : undefined;
+  if (deferred?.kind === "remove_tags") {
+    const d = q.deferredTagRemoval;
+    if (
+      kind !== "on_play" ||
+      !d ||
+      d.mode !== "up_to_amount" ||
+      !integer(d.amount) ||
+      d.amount === 0 ||
+      d.amount !== deferred.amount ||
+      d.precedingEffectCount !== deferredIndex ||
+      deferredIndex !== ability.effects.length - 1
+    )
+      return fail();
+  } else if (q.deferredTagRemoval !== undefined) return fail();
   return {
     ...base,
     complete: true,
@@ -101,6 +137,15 @@ export function validateRunnerDrawTaxQuote(
     projectedCreditsPaid: q.projectedCreditsPaid,
     projectedTagsAdded: q.projectedTagsAdded,
     creditsAfterResourceEffectsAndTaxes: q.creditsAfterResourceEffectsAndTaxes,
+    ...(q.deferredTagRemoval
+      ? {
+          deferredTagRemoval: {
+            mode: q.deferredTagRemoval.mode,
+            amount: q.deferredTagRemoval.amount,
+            precedingEffectCount: q.deferredTagRemoval.precedingEffectCount,
+          },
+        }
+      : {}),
   };
 }
 
@@ -124,16 +169,24 @@ export function currentRunnerDrawTaxQuote(
   const needed =
     ability &&
     ability.effects.some((e) => e.kind === "draw_cards") &&
-    ability.effects.some((e) =>
-      [
-        "gain_credits",
-        "lose_credits",
-        "gain_credits_for_runner_trash_history",
-      ].includes(e.kind),
-    );
+    (ability.effects.some(
+      (e, index) =>
+        index > 0 && e.kind === "remove_tags" && e.mode === "up_to_amount",
+    ) ||
+      ability.effects.some((e) =>
+        [
+          "gain_credits",
+          "lose_credits",
+          "gain_credits_for_runner_trash_history",
+        ].includes(e.kind),
+      ));
   const q = validateRunnerDrawTaxQuote(action);
   if (!q) {
-    if (needed) throw Error("runner_draw_tax_quote_missing");
+    if (needed)
+      quoteFailure(
+        action,
+        "Supply the current Engine quote for ordered draw resources and the deferred response.",
+      );
     return;
   }
   if (
@@ -146,6 +199,9 @@ export function currentRunnerDrawTaxQuote(
     input.playerView.stateVersion !== q.stateVersion ||
     input.playerView.own.credits !== q.creditsBeforeAction
   )
-    throw Error("runner_draw_tax_quote_frame_invalid");
+    quoteFailure(
+      action,
+      "Bind the ordered draw quote to the current entitled source, version and actual pre-action budget.",
+    );
   return q;
 }
