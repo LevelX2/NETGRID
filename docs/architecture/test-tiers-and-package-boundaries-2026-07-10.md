@@ -238,6 +238,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
   aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
   Native Einreichungen verwenden die Seite der gebundenen LegalAction.
+  Zufallsregressionen prüfen die Wirkung des tatsächlichen `RandomDrawRecord`
+  und dessen deterministische Wiederholung. Benötigt ein Test beide
+  Ergebniszweige, werden passende Seeds mit dem aktuellen Engine-Producer
+  gebunden. Eine festgeschriebene Gewinnverteilung über eine Seedliste ist
+  kein Nachweis der Brech-, Schadens- oder Zugriffsregel.
 - Sichtbare Brettmodelle bilanzieren jede eigene physische Karte genau einmal.
   Globale Virus-/Fortpools sind keine Kartenzähler. Bereits ausgegebene
   Agendapunkte, Bonuspunkte, fällige Zugendzahlungen, MU und öffentliche
