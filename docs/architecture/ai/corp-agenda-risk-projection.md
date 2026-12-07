@@ -814,6 +814,13 @@ der aktuellen Corp-Sicht. Der Gesamtgewinn reichte je Corp-Stellung von
 Bei den sechs Runner-Stellungen betrug die gepaarte Ersparnis für Eingabe
 und Wahl zusammen 0,4 ms (1,5 %).
 
+Auch im regulären KI-gegen-KI-Selbstspiel baut der Simulator für beide
+Seiten dieselbe Eingabe auf und ruft dieselbe Zugwahl auf. Der Zeitgewinn
+pro Partie hängt von der Zahl und Art ihrer Entscheidungen ab. Gemessen
+wurde hier die lokale Rechenzeit einzelner Stellungen nach einem Credit.
+[Selbstspielschleife](../../../packages/ai/src/simulation/ai-game-simulator.ts) ·
+[Zugwahl im Simulator](../../../packages/ai/src/simulation/simulation-decision-context.ts)
+
 Das CPU-Profil zeigte wiederholte Vollkopien der Corp-Sicht und der Liste
 legaler Aktionen sowie wiederholtes Serialisieren derselben Angebote für die
 Planung. Liegt die aktuelle Liste im Faktenframe vor, kopiert die Engine
@@ -837,9 +844,16 @@ Chronik und vorhandenem Planungsspeicher die nächste Entscheidung.
 Auch diese zwölf zusätzlichen Eingaben, Entscheidungen, Ereignisse und
 Folgezustände stimmten mit der Referenz überein.
 
-Von 515 thematischen Engine- und KI-Tests bestanden 514. Der Test zur
-Abgrenzung von Zugriffsschaden und Tag-Bestrafung scheiterte auf dem
-Kandidaten und in einem separaten Lauf auf `7d958ddd0` mit derselben
-fehlenden Planabdeckung. Die Typprüfungen für Engine und KI sowie die
-Prüfungen für Quellstruktur, KI-Hinweise und Paketgrenzen bestanden.
-[Betroffener Planungstest](../../../packages/ai/src/runtime/plan-first-live-runtime.test.ts)
+Beim ersten Lauf bestanden 514 von 515 thematischen Engine- und KI-Tests.
+Im verbleibenden Test kannte die KI die Karte Blood Cat. Der nachgebaute
+Aktivierungsaufruf ließ jedoch offen, welche Fähigkeit sie einsetzen sollte.
+Das native Engine-Angebot bindet Karteninstanz und kanonische Trace-Fähigkeit.
+Der korrigierte Test verwendet dieselbe Bindung und prüft die Ablehnung des
+zusätzlichen Tags bei bloßem Zugriffsschaden. In einer Kontrollstellung mit
+echten Engine-Angeboten nahm der Konzern bei gesperrtem Hinterhaltplan einen
+Credit. Mit Scorched Earth anstelle von Virus Test Site führte er gegen den
+bereits markierten Runner die siegbringende Schadensaktion aus.
+Nach der Testkorrektur bestanden alle 515 zuvor ausgewählten Prüfungen.
+Die Typprüfungen für Engine und KI sowie die Prüfungen für Quellstruktur,
+KI-Hinweise und Paketgrenzen bestanden beim Laufzeitvergleich.
+[Planungstest](../../../packages/ai/src/runtime/plan-first-live-runtime.test.ts)
