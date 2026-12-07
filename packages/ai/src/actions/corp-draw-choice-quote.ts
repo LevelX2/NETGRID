@@ -1,6 +1,9 @@
 import type { ChoiceOption, VisibleChoiceRequest } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import { validCorpDrawCountFacts } from "./corp-installed-draw-quote";
+import {
+  validCorpDrawCountFacts,
+  copyCorpDrawCountFacts,
+} from "./corp-installed-draw-quote";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
 export function validateCorpDrawChoiceQuote(
@@ -19,6 +22,18 @@ export function validateCorpDrawChoiceQuote(
   if (q === undefined) return;
   const profile =
     q && planningCardByDefinitionId(q.sourceDefinitionId)?.engine.scoredAgenda;
+  const bound =
+    q &&
+    (profile?.kind === "score_draw_or_install_hq_non_agenda"
+      ? choice.source ===
+          `scored_agenda.draw_or_install:${q.sourceCardInstanceId}` &&
+        option.id === "draw" &&
+        q.baseDrawCount === profile.drawCount
+      : profile?.kind === "optional_draw_on_score" &&
+        choice.source ===
+          `scored_agenda.score_draw:${q.sourceCardInstanceId}:${choice.stateVersion}` &&
+        option.id === `draw_${q.baseDrawCount}` &&
+        q.baseDrawCount <= profile.maximum);
   if (
     !q ||
     choice.side !== "corp" ||
@@ -27,7 +42,6 @@ export function validateCorpDrawChoiceQuote(
     !q.choiceId ||
     q.choiceId !== choice.choiceId ||
     q.optionId !== option.id ||
-    option.id !== "draw" ||
     !Number.isSafeInteger(q.stateVersion) ||
     q.stateVersion < 0 ||
     typeof q.sourceCardInstanceId !== "string" ||
@@ -35,10 +49,7 @@ export function validateCorpDrawChoiceQuote(
     q.stateVersion !== choice.stateVersion ||
     q.sourceCardInstanceId !== choice.sourceCardInstanceId ||
     q.sourceDefinitionId !== choice.sourceCardDefinitionId ||
-    choice.source !==
-      `scored_agenda.draw_or_install:${q.sourceCardInstanceId}` ||
-    profile?.kind !== "score_draw_or_install_hq_non_agenda" ||
-    q.baseDrawCount !== profile.drawCount ||
+    !bound ||
     !validCorpDrawCountFacts(q)
   )
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
@@ -57,12 +68,6 @@ export function validateCorpDrawChoiceQuote(
     stateVersion: q.stateVersion,
     sourceCardInstanceId: q.sourceCardInstanceId,
     sourceDefinitionId: q.sourceDefinitionId,
-    baseDrawCount: q.baseDrawCount,
-    grossDrawCount: q.grossDrawCount,
-    rdCardsReturnedAfterDrawCount: q.rdCardsReturnedAfterDrawCount,
-    netRdConsumption: q.netRdConsumption,
-    nextMandatoryBaseDrawCount: q.nextMandatoryBaseDrawCount,
-    nextMandatoryGrossDrawCount: q.nextMandatoryGrossDrawCount,
-    requiredRdCount: q.requiredRdCount,
+    ...copyCorpDrawCountFacts(q),
   };
 }

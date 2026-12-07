@@ -145,6 +145,7 @@ export type OfferedLegalAction = Omit<
   | "runnerActivatedDrawQuote"
   | "runnerNormalMaintenancePreparationQuote"
   | "corpHandPreparationQuote"
+  | "corpScoreDrawQuote"
   | "runnerInstallDiscountQuote"
   | "corpActivatedDrawQuote"
   | "runnerMaintenanceHandRepairQuote"
@@ -159,10 +160,14 @@ export type OfferedLegalAction = Omit<
 
 export type OfferedPlayerView = Omit<
   PlayerView,
-  "legalActions" | "pendingChoice" | "corpPunishRouteQuoteSet"
+  "legalActions" | "pendingChoice" | "corpPunishRouteQuoteSet" | "trace"
 > & {
   legalActions: OfferedLegalAction[];
   pendingChoice?: OfferedChoiceRequest;
+  trace?: Omit<
+    NonNullable<PlayerView["trace"]>,
+    "currentRunLockBidQuote" | "startBoostQuote" | "startReactionQuote"
+  >;
 };
 
 export type MatchChoiceSelection = {

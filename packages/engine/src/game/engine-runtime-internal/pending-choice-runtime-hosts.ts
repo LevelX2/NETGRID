@@ -1,4 +1,5 @@
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
+import { completeCorpDrawPublicResult } from "../hidden-zone/corp-draw-public-result";
 import {
   resolveSuccessfulRunTagCredits,
   resumeSuccessfulRunTagCredits,
@@ -41,6 +42,7 @@ import type {
 import type {
   CardCreditGainContinuation,
   CorpDrawContinuation,
+  CorpDrawCompletionReceipt,
 } from "@netgrid/shared";
 import type { ChoiceHiddenZoneRuntimeLinks } from "./choice-hidden-zone-runtime-links";
 import {
@@ -681,8 +683,12 @@ export function createPendingChoiceRuntimeHosts(
     state: GameState,
     legalAction: LegalAction,
     continuation: CorpDrawContinuation,
+    receipt: CorpDrawCompletionReceipt,
   ): void {
     switch (continuation.kind) {
+      case "public_draw_result":
+        completeCorpDrawPublicResult(state, legalAction, continuation, receipt);
+        return;
       case "corp_hand_archive":
         if (
           state.corpHandArchiveSequence?.sourceId !==

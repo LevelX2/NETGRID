@@ -2,6 +2,7 @@ import type {
   CardCreditGainContinuation,
   CardInstanceId,
   CorpDrawContinuation,
+  CorpDrawCompletionReceipt,
   GameState,
   LegalAction,
   PlayerAction,
@@ -39,6 +40,7 @@ export type PendingChoiceResolutionHost = {
       state: GameState,
       legalAction: LegalAction,
       continuation: CorpDrawContinuation,
+      receipt: CorpDrawCompletionReceipt,
     ) => void;
     resumeCardCreditGainContinuation: (
       state: GameState,
