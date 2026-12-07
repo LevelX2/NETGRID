@@ -202,8 +202,11 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 - Nach jedem `git worktree remove` die Git-Abmeldung und den bisherigen
   Verzeichnispfad prüfen. Besteht der Rest ausschließlich aus Ordnern und
   pnpm-Verknüpfungen, deren Ziele alle innerhalb dieses entfernten Worktrees
-  liegen, ihn im selben Arbeitsgang ohne `-Force` beseitigen. Das Fehlen des
-  Pfads prüfen und blockierte Reste nach der Löschlistenregel übergeben.
+  liegen, ihn im selben Arbeitsgang ohne `-Force` beseitigen. Verwaiste
+  pnpm-Verknüpfungen zu anderen Worktrees ebenfalls ohne `-Force` entfernen,
+  sobald deren Git-Abmeldung, die physische Entfernung des Worktree-Pfads und
+  die Entbehrlichkeit des Links geprüft sind. Das Ergebnis prüfen und
+  blockierte Reste nach der Löschlistenregel übergeben.
   Siehe [pnpm-Reste nach der Worktree-Entfernung](docs/runbooks/netgrid-cleanup.md#pnpm-reste-nach-der-worktree-entfernung).
 - Die zentrale KI-Evidence-Registry und ihre Backups sind kein temporärer
   Analysebestand. Benötigte Baselines, offene Nachweise und finale Berichte
@@ -221,9 +224,9 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 
 ### Nicht löschbare Reste übergeben
 
-- Kann ein Job nachweislich nicht mehr benötigte eigene Dateien oder
-  Verzeichnisse nicht entfernen, trägt er sie vor seinem Abschluss in die
-  zentrale UTF-8-Textdatei
+- Kann ein Job nachweislich nicht mehr benötigte eigene Dateien,
+  Verknüpfungen oder Verzeichnisse nicht entfernen, trägt er sie vor seinem
+  Abschluss in die zentrale UTF-8-Textdatei
   `C:\Projekte\NETGRID\data\local\workspace-cleanup\pending-deletions.txt`
   ein. Das gilt auch bei Dateisperren, fehlenden Rechten oder einer Ablehnung
   durch die automatische Freigabeprüfung. Alle Chats und Worktrees verwenden

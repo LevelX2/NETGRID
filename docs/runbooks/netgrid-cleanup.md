@@ -33,17 +33,26 @@
    vom Elternverzeichnis des Links aus auflösen. Auch bei inzwischen fehlenden
    Zielen anhand der Pfadkomponenten prüfen, ob sie im ehemaligen Worktree liegen.
    Eingehende Abhängigkeitslinks anderer Arbeitsbereiche mitprüfen.
-3. Besteht der Baum ausschließlich aus Verzeichnissen und solchen internen
-   pnpm-Verknüpfungen und verweist kein anderer Arbeitsbereich darauf,
-   die Links und das leere Verzeichnisgerüst bis zum
-   ehemaligen Worktree-Pfad im selben Arbeitsgang entfernen. Dafür gilt
-   [direktes Löschen unter Windows](#direktes-löschen-unter-windows) mit
+3. Zeigt ein pnpm-Link in einen anderen Worktree, dessen Git-Abmeldung und
+   das Fehlen des ehemaligen Worktree-Verzeichnisses und des Linkziels prüfen.
+   Gehört der Link zu einem entbehrlichen Rest, für den keine laufende Nutzung
+   oder eingehende Abhängigkeit festgestellt wurde, seinen Eintrag einzeln mit
+   `Remove-Item -LiteralPath '<geprüfter absoluter Linkpfad>' -ErrorAction Stop`
+   ohne `-Force` entfernen. Anschließend das Elternverzeichnis auflisten und
+   prüfen, ob der Linkeintrag verschwunden ist. `Test-Path` kann bei einem
+   verwaisten Link bereits vor dem Löschen `$false` liefern.
+4. Besteht der verbleibende Baum ausschließlich aus Verzeichnissen und
+   internen pnpm-Verknüpfungen und verweist kein anderer Arbeitsbereich darauf,
+   den Rest bis zum ehemaligen Worktree-Pfad im selben Arbeitsgang entfernen.
+   Dafür gilt [direktes Löschen unter Windows](#direktes-löschen-unter-windows) mit
    `Remove-Item -LiteralPath` ohne `-Force`. Anschließend das Fehlen des
    Worktree-Pfads prüfen und die Löschliste abgleichen.
-4. Bei regulären Dateien, externen oder unklaren Linkzielen sowie eingehenden
-   Verknüpfungen anderer Arbeitsbereiche den Rest gesondert prüfen. Bleibt
-   ein entbehrlicher Rest blockiert, seinen Pfad und den konkreten Grund in
-   `data/local/workspace-cleanup/pending-deletions.txt` festhalten.
+5. Bei regulären Dateien, vorhandenen externen oder unklaren Linkzielen sowie
+   eingehenden Verknüpfungen anderer Arbeitsbereiche den Rest gesondert prüfen.
+   Bleibt ein nachweislich entbehrlicher Link oder Restordner blockiert, seinen
+   absoluten Pfad und den konkreten Blocker in
+   `data/local/workspace-cleanup/pending-deletions.txt` eintragen oder den
+   vorhandenen Eintrag aktualisieren.
 
 ## Codex-Ablehnung vor dem Prozessstart
 
