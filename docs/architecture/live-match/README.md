@@ -11,12 +11,31 @@
 
 ## Spielupdates und Aktionsbindung
 
-Jedes aktive oder abgeschlossene Spielupdate enthält den vollständigen
-side-sicheren `ApiSidePayload`. Im WebSocket ist `state_update` seine
-Nachricht. LegalActions, der begrenzte öffentliche Ereignisausschnitt und
-die angebotene Choice stehen in der PlayerView. Undo, KI-Zugzustand,
-Gegnerstatus und Spielende stehen im selben Update. Verbindungsstatus kann
-auch eigenständig übermittelt werden.
+Die Spieloberfläche erhält bei jedem Update den vollständigen, für ihre
+Seite gefilterten `ApiSidePayload`. Spielbrett, LegalActions, angebotene
+Choice, Spieleruhr, Undo und Ergebnis kommen jeweils aus dem aktuellen
+Serverzustand. Die PlayerView enthält die letzten bis zu 80 sichtbaren
+Chronikereignisse. Verbindungsstatus kann auch eigenständig übermittelt werden.
+
+Beim Beitritt, bei Wiederverbindung und bei Undo sendet der WebSocket-Server
+die vollständige Sicht als `state_update`. Für einen unmittelbar folgenden
+menschlichen Zug oder KI-Einzelschritt kann er `state_update_delta` senden.
+Das neue Ereignis stammt aus der bereits für diese Seite gefilterten
+PlayerView. Zu jeder Verbindung merkt sich der Server Partie und Seite,
+MatchVersion, StateVersion, Länge des Ausschnitts sowie ID und Zustandshash
+des letzten Ereignisses. Die kompakte Nachricht setzt eine fortlaufende
+MatchVersion, StateVersion und Ereignis-ID sowie einen passenden Vorgänger
+voraus. Bei einem Sprung, etwa durch mehrere KI-Aktionen, sendet der Server
+wieder die vollständige Sicht.
+
+Der Webclient prüft die Bindung an seine Sitzung und seine letzte
+Spielersicht, hängt das neue Ereignis an und begrenzt die Chronik auf
+80 Einträge. Fehlt die passende Basis, fordert er über dieselbe authentifizierte
+Verbindung mit `request_state_update` eine vollständige Sicht an. Bis diese
+mindestens die zuletzt beobachtete MatchVersion erreicht, bleiben neue
+Eingaben gesperrt. Verspätete Updates können einen neueren Stand nicht
+überschreiben. Der [Lastvergleich mit zehn Partien](../maintenance/action-persistence-contract.md#inkrementelle-chronik-im-lastvergleich)
+führt die gemessene Datenmenge und Antwortzeit.
 
 Aktionsanfragen tragen StateVersion und MatchVersion aus demselben
 Update. Undo-Anfragen binden die Ziel-Ereignis-ID an die MatchVersion.
