@@ -18,7 +18,7 @@ import {
   validateChoiceAction,
 } from "./choices/choice-validation";
 import { buildEvent } from "./events/build-event";
-import { getLegalActions } from "./legal-actions";
+import { findCurrentLegalAction } from "./legal-actions";
 import { cloneGameStateForAction } from "./apply-action-state";
 import { hashState } from "./hash";
 import { bindMatchActionOffer } from "./player-offer";
@@ -120,9 +120,10 @@ export function buildApplyAction(
   const scopeError = validateActionScope(state, playerAction);
   if (scopeError) return scopeError;
 
-  const legalActions = getLegalActions(state, playerAction.side);
-  const legalAction = legalActions.find(
-    (candidate) => candidate.actionId === playerAction.actionId,
+  const legalAction = findCurrentLegalAction(
+    state,
+    playerAction.side,
+    playerAction.actionId,
   );
   if (!legalAction) {
     return fail(

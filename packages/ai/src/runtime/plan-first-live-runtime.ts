@@ -235,6 +235,7 @@ import {
 import { createTurnCompletionPlanModule } from "../plans/turn-completion-plan-module";
 import {
   buildPlanningStateIdentity,
+  PlanningActionSet,
   turnPlanEngineSelectionKey,
 } from "../plans/turn-planning-contracts";
 import {
@@ -601,10 +602,13 @@ export function choosePlanFirstLiveAction(
     decisionInput,
     options.quoteCorpPunishRoute,
   ) as AiDecisionInputWithDeckCapabilities;
-  const input = quotedInput.planningRulesContext
+  const actionSet = quotedInput.planningRulesContext
+    ? new PlanningActionSet(quotedInput.legalActions)
+    : undefined;
+  const input = actionSet
     ? {
         ...quotedInput,
-        planningStateIdentity: buildPlanningStateIdentity(quotedInput),
+        planningStateIdentity: buildPlanningStateIdentity(quotedInput, actionSet),
       }
     : quotedInput;
   const candidates = attachActiveRunContext(
@@ -786,6 +790,7 @@ export function choosePlanFirstLiveAction(
     } else {
       const prepared = prepareCorpTurnPlanner({
         input,
+        ...(actionSet ? { actionSet } : {}),
         context,
         registry,
         runtimeResult: result,
@@ -839,6 +844,7 @@ export function choosePlanFirstLiveAction(
     const prepared = hasTurnPlanningContracts
       ? prepareRunnerTurnPlanner({
           input,
+          ...(actionSet ? { actionSet } : {}),
           context,
           registry,
           runtimeResult: result,
