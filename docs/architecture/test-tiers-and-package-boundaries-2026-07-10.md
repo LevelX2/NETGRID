@@ -255,6 +255,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   legale Aktionen bestehen und führt den gewählten Kopf nativ aus. Ein
   separater Faktenfall prüft die angebotene und tatsächlich installierte
   Wirkung, ohne dafür eine unbewiesene Prioritätsregel einzuführen.
+  Ein bestimmter Sperrgrund wird am fachlich gebundenen laufenden Vorhaben
+  geprüft. Gefährliche Geschwistervarianten müssen ebenfalls ausgeschlossen
+  bleiben; eine frühere gültige Ablehnung darf dort einen anderen Grund
+  besitzen. Endliche Markerquellen werden mit weiterhin legalen konkurrierenden
+  Empfängern nativ bis zum tatsächlichen Verbrauch verfolgt.
 - Native Budgetgegenfälle ändern den Spielzustand vor der Quotenbildung.
   Eine isoliert geänderte Creditangabe in der `PlayerView` aktualisiert keine
   bereits erzeugten Preis-, Schutz- oder Risikoprojektionen. Die gewählte

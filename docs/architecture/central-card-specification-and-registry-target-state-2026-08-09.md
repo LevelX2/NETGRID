@@ -268,6 +268,17 @@ die Ausführung. Aktivierung und zulässige Vorbereitung konsumieren diese
 Fakten gemeinsam; der Nachweis endet erst nach dem tatsächlichen Draw und
 der betroffenen Frist. Private Deckinhalte gehören nicht in diese Quotes.
 
+Variable Belohnungsziehungen verwenden denselben Producer für jede erlaubte
+Menge einschließlich Null. Ein vorab gebundener Score projiziert den normalen
+Wertungsübergang bis vor die Choice und erhält die tatsächliche Handkapazität;
+die laufende Option prüft dieselben Fakten erneut. Nacheinander angebotene
+Unterstützungen benötigen bei kombiniertem Nutzen eine Quote der bereits
+erfassten Restfolge mit und ohne aktuelle Quelle. Die Quote teilt die echten
+Kosten- und Wirkungsowner, endet an neuen Antworten und behauptet dort keine
+Gesamtmenge. Einzelkartenwerte ersetzen weder diese Folge noch ihren nativen
+Gegenfall. Private Gegenrechnungen bleiben zentral aus nummerierten Angeboten
+und deren Typoberflächen ausgeschlossen.
+
 Gemischte Ressourcen-/Ziehfolgen teilen die tatsächlichen Zahlungs- und
 Creditgewinnowner mit ihrer geordneten Engine-Quote. Nur vor dem jeweiligen
 Draw bereits verfügbare Mittel finanzieren dessen Steuer. Nicht modellierte

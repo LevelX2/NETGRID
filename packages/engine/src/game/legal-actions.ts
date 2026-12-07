@@ -2,6 +2,7 @@ import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-q
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
 import { visibleRunnerNormalMaintenancePreparationQuote } from "./view/runner-normal-maintenance-preparation-quote";
 import { visibleCorpHandPreparationQuote } from "./view/corp-hand-preparation-quote";
+import { visibleCorpScoreDrawQuote } from "./view/corp-score-draw-quote";
 import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discount-quote";
 import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
 import { projectLegalActionForQuote } from "./action-quote-projection";
@@ -508,6 +509,8 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const scoreDraw = visibleCorpScoreDrawQuote(host.state, action);
+    if (scoreDraw) action.corpScoreDrawQuote = scoreDraw;
     const tagQuote = visibleRunnerTagActionQuote(
       host.state,
       action,

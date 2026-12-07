@@ -1,102 +1,178 @@
-import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import type { AiDecision } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-function fixture(name: string) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r5-${name}.json`,
-        import.meta.url,
-      ),
-      "utf8",
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { corpRemoteContestabilityAssessment } from "../defense/corp-remote-contestability";
+import {
+  scoreCheckpoint,
+  scoreCheckpointDecision,
+  applyScoreCheckpointDecision,
+  expectScoreCheckpointReplay,
+} from "./score-checkpoint.native.test-support";
+
+function preparedBank(input: ReturnType<typeof scoreCheckpoint>["input"]) {
+  const server = input.playerView.servers.find((s) =>
+    s.root.some(
+      (c) =>
+        c.counterBankPreparationQuote?.sourceCardId === c.instanceId &&
+        c.counterBankPreparationQuote.advancementCounters > 0,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot!.deckSnapshotId,
-    cp.runtime,
-  );
-  return input;
+  )!;
+  expect(server).toBeDefined();
+  const bank = server.root.find(
+    (c) => c.counterBankPreparationQuote?.sourceCardId === c.instanceId,
+  )!;
+  return { bank, server };
 }
+
+function finishHandoff(
+  position: ReturnType<typeof scoreCheckpoint>,
+  agendaId: string,
+  firstDecision: AiDecision,
+) {
+  let state = position.state;
+  const initial = structuredClone(state);
+  const { bank } = preparedBank(position.input);
+  const initialCounters =
+    state.cardInstances[bank.instanceId]!.advancementCounters!;
+  let consumed = 0;
+  for (let n = 0; n < 8 && !state.corp.scoreArea.includes(agendaId); n++) {
+    const input =
+      n === 0
+        ? position.input
+        : buildAiDecisionInput(state, "corp", {
+            ownDeckSnapshot: position.input.ownDeckSnapshot!,
+            difficulty: position.input.difficulty,
+            profileId: position.input.profileId,
+          });
+    const decision = n === 0 ? firstDecision : chooseAiAction(input);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(action).toBeDefined();
+    expect(action.type).not.toBe("end_turn");
+    if (action.type === "install_card") {
+      const source = input.playerView.own.gripOrHq.find(
+        (c) => c.instanceId === action.source,
+      );
+      if (source?.type === "agenda") expect(source.instanceId).toBe(agendaId);
+    }
+    const beforeBank =
+      state.cardInstances[bank.instanceId]!.advancementCounters!;
+    state = applyScoreCheckpointDecision(state, decision);
+    consumed += Math.max(
+      0,
+      beforeBank - state.cardInstances[bank.instanceId]!.advancementCounters!,
+    );
+  }
+  expect(state.corp.scoreArea).toContain(agendaId);
+  expect(consumed).toBe(initialCounters);
+  expect(state.turnSerial).toBe(initial.turnSerial);
+  expectScoreCheckpointReplay(initial, state);
+  return state;
+}
+
 afterEach(resetResidentPlanPortfolioMemory);
+
 describe("meta 461 counter-bank current-turn conversion", () => {
   it("keeps the original funded first agenda install", () => {
-    const input = fixture("g10-d138"),
-      result = chooseAiAction(input);
-    expect(result).toMatchObject({
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "p8amm65beazk299k9hsz1ef04n",
-        },
-      },
-    });
+    const position = scoreCheckpoint("cp-meta-461-r5-g10-d138");
+    const { input } = position;
+    const { bank } = preparedBank(input);
+    const consumers = input.playerView.own.gripOrHq.filter(
+      (c) =>
+        c.type === "agenda" &&
+        c.advancementRequirement! <=
+          bank.counterBankPreparationQuote!.advancementCounters,
+    );
+    expect(consumers.length).toBeGreaterThan(1);
+    const { decision, action, root } = scoreCheckpointDecision(input);
+    expect(action.type).toBe("install_card");
+    expect(consumers.some((c) => c.instanceId === action.source)).toBe(true);
+    expect(root.moduleId).toBe("corp.score_agenda");
     expect(
-      input.legalActions.find((a) => a.actionId === result.actionId),
+      (root.moduleState as { signal: CorpScoreProjectSignal }).signal,
     ).toMatchObject({
-      type: "install_card",
-      source: "cet",
-      payload: { serverId: "new_remote" },
+      agendaInstanceId: action.source,
+      sameTurnCloseout: true,
+      counterBank: { sourceCardInstanceId: bank.instanceId },
     });
+    const final = finishHandoff(position, action.source, decision);
+    expect(
+      final.corp.scoreArea.filter((id) =>
+        consumers.some((c) => c.instanceId === id),
+      ),
+    ).toEqual([action.source]);
   });
+
   it("rezzes for the existing agenda instead of exposing a second consumer of the same counters", () => {
-    const input = fixture("g10-d139"),
-      rez = input.legalActions.find(
+    const position = scoreCheckpoint("cp-meta-461-r5-g10-d139");
+    const { input, state } = position;
+    const { bank, server } = preparedBank(input);
+    const agenda = input.playerView.servers
+      .filter((s) => s.id !== server.id)
+      .flatMap((s) => s.root)
+      .find((c) => c.type === "agenda")!;
+    expect(agenda).toBeDefined();
+    expect(bank.rezzed).toBe(false);
+    const remaining =
+      agenda.advancementRequirement! - (agenda.advancementCounters ?? 0);
+    expect(bank.counterBankPreparationQuote!.advancementCounters).toBe(
+      remaining,
+    );
+    expect(
+      input.legalActions.some(
         (a) =>
-          a.type === "rez_card" && a.source === "c3ge",
-      )!,
-      result = chooseAiAction(input);
-    expect(result).toMatchObject({
-      actionId: rez.actionId,
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "pd6l9zevng4r6vpxqqlgxg1iji",
-          route: {
-            actionId: rez.actionId,
-            stateVersion: input.playerView.stateVersion,
-          },
-        },
-      },
-    });
+          a.type === "install_card" &&
+          input.playerView.own.gripOrHq.some(
+            (c) =>
+              c.instanceId === a.source &&
+              c.type === "agenda" &&
+              c.advancementRequirement! <= remaining,
+          ),
+      ),
+    ).toBe(true);
+    const { decision, action, root } = scoreCheckpointDecision(input);
+    expect(action).toMatchObject({ type: "rez_card", source: bank.instanceId });
+    expect(root.moduleId).toBe("corp.score_agenda");
+    expect(
+      (root.moduleState as { signal: CorpScoreProjectSignal }).signal
+        .agendaInstanceId,
+    ).toBe(agenda.instanceId);
+    const after = applyScoreCheckpointDecision(state, decision);
+    expect(after.cardInstances[bank.instanceId]!.rezzed).toBe(true);
+    expect(after.cardInstances[bank.instanceId]!.advancementCounters).toBe(
+      remaining,
+    );
+    expect(after.corp.hq).toEqual(state.corp.hq);
+    expectScoreCheckpointReplay(state, after);
   });
+
   it("uses a funded winning handoff even when the bank cannot survive another Runner turn", () => {
-    const input = fixture("g40-d203"),
-      result = chooseAiAction(input);
-    const action = input.legalActions.find(
-      (a) => a.actionId === result.actionId,
+    const position = scoreCheckpoint("cp-meta-461-r5-g40-d203");
+    const { input } = position;
+    const { bank, server } = preparedBank(input);
+    const reachability = corpRemoteContestabilityAssessment(input, server.id);
+    expect(server.ice.length === 0 || reachability?.contestable === true).toBe(
+      true,
+    );
+    const { decision, action, root, plan } = scoreCheckpointDecision(input);
+    expect(action.type).toBe("install_card");
+    const agenda = input.playerView.own.gripOrHq.find(
+      (c) => c.instanceId === action.source,
     )!;
-    expect(action).toMatchObject({
-      type: "install_card",
-      source: "ceu",
-      payload: { serverId: "new_remote" },
-    });
-    expect(result).toMatchObject({
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "p7ld0fn65oafq6l3y1kvzfuk19",
-          priority: { effectiveClass: "P1" },
-          route: {
-            actionId: action.actionId,
-            stateVersion: input.playerView.stateVersion,
-          },
-        },
-      },
-    });
+    expect(agenda.type).toBe("agenda");
+    expect(
+      input.playerView.own.agendaPoints + agenda.agendaPoints!,
+    ).toBeGreaterThanOrEqual(input.playerView.agendaPointsToWin);
+    expect(root.moduleId).toBe("corp.score_agenda");
+    expect(plan.priority?.effectiveClass).toBe("P1");
+    expect(
+      bank.counterBankPreparationQuote!.advancementCounters,
+    ).toBeGreaterThanOrEqual(agenda.advancementRequirement!);
+    const final = finishHandoff(position, agenda.instanceId, decision);
+    expect(final.winner).toBe("corp");
   });
 });

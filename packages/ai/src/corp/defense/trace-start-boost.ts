@@ -2,6 +2,7 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import { currentCorpTraceStartBoostQuote } from "../../actions/corp-trace-start-boost-quote";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -11,48 +12,12 @@ function facts(input: AiDecisionInput) {
   const { trace, pendingChoice: choice } = input.playerView;
   if (input.side !== "corp" || !choice?.source.startsWith("trace_start_boost:"))
     return;
-  const q = trace?.startBoostQuote,
+  const q = currentCorpTraceStartBoostQuote(
+      input.playerView,
+      input.legalActions,
+    ),
     action = exactCurrentChoiceAction(input, choice);
-  const source = input.playerView.servers
-    .flatMap((s) => [...s.root, ...s.ice])
-    .find((c) => c.instanceId === q?.sourceCardInstanceId);
-  const option = choice.options.find((o) => o.id === "boost");
-  if (
-    !trace ||
-    !q ||
-    !action ||
-    trace.phase !== "corp_start_reaction" ||
-    q.stateVersion !== input.playerView.stateVersion ||
-    q.actionId !== action.actionId ||
-    q.choiceId !== choice.choiceId ||
-    q.traceId !== trace.traceId ||
-    choice.source !== `trace_start_boost:${trace.traceId}` ||
-    choice.side !== "corp" ||
-    choice.kind !== "select_option" ||
-    choice.visibility !== "public" ||
-    choice.minSelections !== 1 ||
-    choice.maxSelections !== 1 ||
-    choice.options.length !== 2 ||
-    !choice.options.some((o) => o.id === "pass" && o.value === "pass") ||
-    option?.value !== q.sourceCardInstanceId ||
-    option.metadata?.amount !== q.amount ||
-    option.card?.known !== true ||
-    option.card.definitionId !== q.sourceDefinitionId ||
-    option.card.instanceId !== q.sourceCardInstanceId ||
-    !source?.known ||
-    !source.rezzed ||
-    source.maintenance ||
-    source.definitionId !== q.sourceDefinitionId ||
-    ![q.amount, q.baseBefore, q.baseAfter].every(
-      (n) => Number.isSafeInteger(n) && n >= 0,
-    ) ||
-    q.amount <= 0 ||
-    q.baseAfter !== q.baseBefore + q.amount ||
-    (q.maximumVisibleRunnerStrength !== undefined &&
-      (!Number.isSafeInteger(q.maximumVisibleRunnerStrength) ||
-        q.maximumVisibleRunnerStrength < 0))
-  )
-    throw Error("trace_boost_engine_quote_invalid");
+  if (!trace || !q || !action) throw Error("trace_boost_engine_quote_invalid");
   return { trace, choice, q, action };
 }
 
@@ -79,7 +44,19 @@ export function corpTraceStartBoostSignal(
   const winsBefore = target !== undefined && q.baseBefore >= target + margin;
   const winsAfter = target !== undefined && q.baseAfter >= target + margin;
   const meaningful = q.successEffect.type !== "none";
-  const use = meaningful && !q.automaticSuccess && !winsBefore && winsAfter;
+  const winsTogether =
+    target !== undefined &&
+    q.sequence.complete &&
+    q.sequence.baseAfterAllBoosts >= target + margin;
+  const winsWithoutCurrent =
+    target !== undefined &&
+    q.sequence.complete &&
+    q.sequence.baseAfterRemainingBoosts >= target + margin;
+  const use =
+    meaningful &&
+    !q.automaticSuccess &&
+    !winsBefore &&
+    (winsAfter || (winsTogether && !winsWithoutCurrent));
   return {
     kind: "generic",
     defenseId: `trace-boost:${f.choice.choiceId}`,

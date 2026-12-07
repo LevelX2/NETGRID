@@ -1,4 +1,5 @@
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
+import { drawCorpCardsForAction } from "../hidden-zone/corp-draw-public-result";
 import { startDistinctFortIceInstall } from "../corp/scored-agenda/distinct-fort-ice-install-sequence";
 import {
   startScoreDrawOrInstall,
@@ -824,7 +825,12 @@ export function createScoredEconomyRuntimeHosts(
       },
       draw: {
         drawCorpCard: () => drawCorpCard(state),
-        drawCorpCards: (amount) => drawCorpCards(state, amount),
+        drawCorpCards: (amount, resultSource) => {
+          if (resultSource) {
+            if (!legalAction) throw Error("corp_draw_result_action_missing");
+            drawCorpCardsForAction(state, legalAction, amount, resultSource);
+          } else drawCorpCards(state, amount);
+        },
       },
       choices: {
         startScoreDrawOrInstall: (cardId) => {
