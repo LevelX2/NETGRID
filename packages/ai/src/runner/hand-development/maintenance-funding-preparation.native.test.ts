@@ -1,0 +1,403 @@
+import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
+import { afterEach, expect, it } from "vitest";
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+  hashState,
+  replayEvents,
+  validateGameState,
+  buildMatchPlayerOffer,
+  getPlayerView,
+} from "@netgrid/engine";
+import type { GameState, LegalAction, DeckDefinition } from "@netgrid/shared";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import {
+  toRunnerTurnFromCorpMain,
+  moveRunnerCardCopyToGrip,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { buildAiDecisionInputDto } from "../../input-dto";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
+import decks from "./fixtures/wartungsfenster-test-decks.json";
+
+afterEach(resetResidentPlanPortfolioMemory);
+const runnerDeck = {
+  ...decks.decks.runner,
+  cards: [
+    ...decks.decks.runner.cards,
+    ...[715, 701, 694]
+      .filter((id) => !decks.decks.runner.cards.some((c) => c.id === id))
+      .map((id) => ({ id, quantity: 1 })),
+  ].map((c) => (c.id === 715 ? { ...c, quantity: 2 } : c)),
+} as DeckDefinition;
+function apply(
+  state: GameState,
+  action: LegalAction,
+  choices?: Record<string, unknown>,
+) {
+  const r = applyAction(state, {
+    matchId: state.matchId,
+    side: action.side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    ...(choices ? { selectedChoices: choices } : {}),
+  });
+  if (!r.ok) throw Error(r.error.code);
+  expect(validateGameState(r.state).ok).toBe(true);
+  return r.state;
+}
+function fixture() {
+  let state = createGameAfterSetup({
+    seed: "maintenance-funding-preparation",
+    runnerDeck,
+    corpDeck: decks.decks.corp as DeckDefinition,
+  });
+  state = apply(
+    state,
+    getLegalActions(state, "corp").find((a) => a.type === "mandatory_draw")!,
+  );
+  state = toRunnerTurnFromCorpMain(state);
+  RealEngineFixtureBuilder.forState(state)
+    .withRunnerCredits(30)
+    .withRunnerClicks(10)
+    .withRunnerGripSize(0)
+    .withCorpHqSize(0)
+    .withRezzedCorpIceOnServer("hq", 622)
+    .withRezzedCorpIceOnServer("rd", 654)
+    .withRezzedCorpIceOnServer("archives", 635)
+    .withRunnerProgramInstalled(629)
+    .withRunnerProgramInstalled(630)
+    .withRunnerProgramInstalled(631);
+  for (const id of [701, 694]) {
+    const source = moveRunnerCardCopyToGrip(state, id);
+    state = apply(
+      state,
+      getLegalActions(state, "runner").find(
+        (a) => a.type === "install_card" && a.source === source,
+      )!,
+    );
+  }
+  const target = state.runner.rig.programs.find(
+    (id) => state.cardInstances[id]!.definitionId === 701,
+  )!;
+  state.cardInstances[target]!.maintenance = true;
+  const source = moveRunnerCardCopyToGrip(state, 715);
+  moveRunnerCardCopyToGrip(state, 629);
+  moveRunnerCardCopyToGrip(state, 630);
+  state.runner.credits = 1;
+  state.runner.clicks = 4;
+  return { state, source, target };
+}
+function input(state: GameState) {
+  const i = buildAiDecisionInput(state, "runner", {
+    difficulty: "hard",
+    eventTail: state.eventLog,
+    ownDeckSnapshot: {
+      deckSnapshotId: "maintenance-funding-preparation",
+      side: "runner",
+      cards: runnerDeck.cards.map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
+    },
+  });
+  Object.assign(i, buildAiDecisionInputDto(i));
+  return i;
+}
+
+it("does not prepare a second pool for a repair already fully funded by the installed pool", () => {
+  const f = fixture();
+  let state = f.state;
+  const installed = f.source;
+  state.runner.credits = 2;
+  state.runner.clicks = 5;
+  state = apply(
+    state,
+    getLegalActions(state, "runner").find(
+      (a) => a.type === "install_card" && a.source === installed,
+    )!,
+  );
+  f.source = moveRunnerCardCopyToGrip(state, 715);
+  const i = input(state),
+    sourceAction = i.legalActions.find(
+      (a) => a.type === "install_card" && a.source === f.source,
+    )!;
+  expect(sourceAction.runnerNormalMaintenancePreparationQuote).toMatchObject({
+    complete: true,
+    options: [],
+    fundingOptions: [],
+  });
+  expect(
+    evaluateRunnerHandDevelopment({ input: i }).find(
+      (e) => e.cardInstanceId === f.source,
+    )?.installPreparation,
+  ).toBeUndefined();
+  const d = chooseAiAction(i),
+    head = i.legalActions.find((a) => a.actionId === d.actionId)!;
+  expect(head).toMatchObject({ type: "repair_card", source: f.target });
+  const after = apply(state, head, d.selectedChoices);
+  expect(after.runner.credits).toBe(state.runner.credits);
+  expect(after.cardInstances[installed]!.counters?.bit).toBe(1);
+});
+it("chooses the funding install before the real repair and optional draw, retaining its Development route", () => {
+  const f = fixture(),
+    before = structuredClone(f.state);
+  let state = f.state;
+  const offered = getLegalActions(state, "runner").find(
+    (a) => a.type === "install_card" && a.source === f.source,
+  )!;
+  expect(offered.runnerNormalMaintenancePreparationQuote).toMatchObject({
+    mode: "install_funding_source",
+    complete: true,
+    options: expect.arrayContaining([
+      expect.objectContaining({
+        targetCardId: f.target,
+        fundingSourceCredits: 2,
+        creditsAfterRepair: 0,
+      }),
+    ]),
+  });
+  expect(
+    getLegalActions(state, "runner").some(
+      (a) => a.type === "repair_card" && a.source === f.target,
+    ),
+  ).toBe(false);
+  expect(
+    buildMatchPlayerOffer(getPlayerView(state, "runner")).legalActions.every(
+      (a) => !("runnerNormalMaintenancePreparationQuote" in a),
+    ),
+  ).toBe(true);
+  for (const type of ["install_card", "repair_card", "resolve_choice"]) {
+    const i = input(state),
+      hash = hashState(state),
+      d = chooseAiAction(i),
+      a = i.legalActions.find((a) => a.actionId === d.actionId)!;
+    expect(hashState(state)).toBe(hash);
+    expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
+    expect(a.type).toBe(type);
+    if (type === "install_card") expect(a.source).toBe(f.source);
+    const p = d.decisionDebug!.planFirstDecision!;
+    expect(p.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
+    expect(p.route).toMatchObject({
+      actionId: a.actionId,
+      stateVersion: state.stateVersion,
+      stepId: p.selectedStep!.stepId,
+      planInstanceId: p.selectedPlan!.instanceId,
+    });
+    state = apply(state, a, d.selectedChoices);
+  }
+  expect(state.runner.credits).toBe(0);
+  expect(state.cardInstances[f.source]!.counters?.bit).toBe(1);
+  expect(state.cardInstances[f.target]!.maintenance).not.toBe(true);
+  expect(state.runner.grip).toHaveLength(4);
+  const replay = replayEvents(
+    before,
+    state.eventLog.slice(before.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(state));
+});
+it.each(["no_consumer", "first_used", "no_followup_click"])(
+  "does not manufacture useful funding setup: %s",
+  (mode) => {
+    const f = fixture();
+    if (mode === "no_consumer")
+      delete f.state.cardInstances[f.target]!.maintenance;
+    if (mode === "first_used")
+      f.state.normalMaintenanceThisTurn = {
+        turnSerial: f.state.turnSerial!,
+        controllers: ["runner"],
+      };
+    if (mode === "no_followup_click") f.state.runner.clicks = 1;
+    const i = input(f.state),
+      e = evaluateRunnerHandDevelopment({ input: i }).find(
+        (e) => e.cardInstanceId === f.source,
+      )!;
+    expect(e.currentNeed).toBe("none");
+    expect(e.fundingNeed).toBeUndefined();
+    expect(e.installPreparation).toBeUndefined();
+    const d = chooseAiAction(i);
+    expect(
+      i.legalActions.find((a) => a.actionId === d.actionId)?.source,
+    ).not.toBe(f.source);
+  },
+);
+
+function restorationFixture() {
+  let state = createGameAfterSetup({
+    seed: "maintenance-funding-existing-functions",
+    runnerDeck,
+    corpDeck: decks.decks.corp as DeckDefinition,
+  });
+  state = apply(
+    state,
+    getLegalActions(state, "corp").find((a) => a.type === "mandatory_draw")!,
+  );
+  state = toRunnerTurnFromCorpMain(state);
+  RealEngineFixtureBuilder.forState(state)
+    .withRunnerCredits(20)
+    .withCorpCredits(10)
+    .withRunnerClicks(4)
+    .withRunnerGripSize(0)
+    .withCorpHqSize(0)
+    .withRunnerProgramInstalled(629)
+    .withRunnerProgramInstalled(630)
+    .withRunnerProgramInstalled(660)
+    .withRunnerProgramInstalled(686)
+    .withRezzedCorpIceOnServer("rd", 654);
+  const target = state.runner.rig.programs.find(
+      (id) => state.cardInstances[id]!.definitionId === 660,
+    )!,
+    derez = state.runner.rig.programs.find(
+      (id) => state.cardInstances[id]!.definitionId === 686,
+    )!;
+  state.cardInstances[target]!.maintenance = true;
+  state.cardInstances[derez]!.maintenance = true;
+  const source = moveRunnerCardCopyToGrip(state, 715);
+  moveRunnerCardCopyToGrip(state, 629);
+  moveRunnerCardCopyToGrip(state, 630);
+  const top = state.corp.rd.find(
+    (id) => state.cardInstances[id]!.definitionId === 627,
+  )!;
+  state.corp.rd.splice(state.corp.rd.indexOf(top), 1);
+  state.corp.rd.unshift(top);
+  return { state, source, target, derez };
+}
+
+it("keeps joint funding witnesses when an existing pool can fund each receiver alone but not their paid prefix", () => {
+  const f = restorationFixture();
+  let state = f.state;
+  const existing = f.source;
+  state.runner.clicks = 5;
+  state = apply(
+    state,
+    getLegalActions(state, "runner").find(
+      (a) => a.type === "install_card" && a.source === existing,
+    )!,
+  );
+  // Controlled remaining-pool state after an earlier payment.
+  state.cardInstances[existing]!.counters!.bit = 2;
+  const source = moveRunnerCardCopyToGrip(state, 715);
+  const action = getLegalActions(state, "runner").find(
+      (a) => a.type === "install_card" && a.source === source,
+    )!,
+    q = action.runnerNormalMaintenancePreparationQuote!;
+  expect(q.complete).toBe(true);
+  if (!q.complete) throw Error(q.reason);
+  expect(
+    q.fundingOptions.some(
+      (o) =>
+        o.targetCardId === f.target &&
+        o.repairTargetIds.includes(f.derez) &&
+        o.fundingSourceCredits > 0,
+    ),
+  ).toBe(true);
+});
+it("uses the same funding setup for an installed breaker without a draw reward", () => {
+  const f = restorationFixture(),
+    before = structuredClone(f.state);
+  let state = f.state;
+  const offered = getLegalActions(state, "runner").find(
+    (a) => a.type === "install_card" && a.source === f.source,
+  )!;
+  expect(offered.runnerNormalMaintenancePreparationQuote).toMatchObject({
+    complete: true,
+    options: [],
+    fundingOptions: expect.arrayContaining([
+      expect.objectContaining({ targetCardId: f.target }),
+    ]),
+  });
+  for (const type of ["install_card", "repair_card"]) {
+    const i = input(state),
+      d = chooseAiAction(i),
+      a = i.legalActions.find((a) => a.actionId === d.actionId)!;
+    expect(a.type).toBe(type);
+    expect(a.source).toBe(type === "install_card" ? f.source : f.target);
+    expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+      "runner.rig_and_coverage",
+    );
+    state = apply(state, a, d.selectedChoices);
+  }
+  expect(state.cardInstances[f.target]!.maintenance).not.toBe(true);
+  expect(state.runner.credits).toBe(19);
+  const replay = replayEvents(
+    before,
+    state.eventLog.slice(before.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(state));
+});
+it("quotes the restored continuing-derez function after the whole funded repair prefix", () => {
+  const f = restorationFixture();
+  const action = getLegalActions(f.state, "runner").find(
+      (a) => a.type === "install_card" && a.source === f.source,
+    )!,
+    q = action.runnerNormalMaintenancePreparationQuote!;
+  expect(q.complete).toBe(true);
+  if (!q.complete) throw Error(q.reason);
+  const option = q.fundingOptions.find(
+    (o) =>
+      o.targetCardId === f.derez &&
+      o.repairTargetIds.includes(f.target) &&
+      o.derez?.complete,
+  );
+  expect(option).toBeDefined();
+  expect(
+    option!.prepared.own.rig?.find((c) => c.instanceId === f.target)
+      ?.maintenance,
+  ).not.toBe(true);
+  expect(JSON.stringify(option)).not.toContain('"actionId"');
+  const i = input(f.state),
+    e = evaluateRunnerHandDevelopment({ input: i }).find(
+      (e) => e.cardInstanceId === f.source,
+    )!;
+  expect(e.installPreparation?.receiverCardIds).toEqual(
+    expect.arrayContaining([f.target, f.derez]),
+  );
+  expect(e.currentNeed).toBe("useful_now");
+});
+
+it("does not add funding setup when the same useful function already has a cheaper current repair route", () => {
+  const f = restorationFixture();
+  delete f.state.cardInstances[f.target]!.maintenance;
+  const i = input(f.state),
+    e = evaluateRunnerHandDevelopment({ input: i }).find(
+      (e) => e.cardInstanceId === f.source,
+    )!;
+  expect(e.installPreparation).toBeUndefined();
+  expect(e.currentNeed).toBe("none");
+  const d = chooseAiAction(i);
+  expect(
+    i.legalActions.find((a) => a.actionId === d.actionId)?.source,
+  ).not.toBe(f.source);
+});
+
+it.each(["frame_version", "receiver", "funding_amount", "function_source"])(
+  "rejects damaged conditional funding facts: %s",
+  (mode) => {
+    const f = restorationFixture(),
+      i = input(f.state),
+      action = structuredClone(
+        i.legalActions.find(
+          (a) => a.type === "install_card" && a.source === f.source,
+        )!,
+      );
+    const q = action.runnerNormalMaintenancePreparationQuote!;
+    expect(q.complete).toBe(true);
+    if (!q.complete) throw Error(q.reason);
+    const o = q.fundingOptions.find((o) => o.derez?.complete)!;
+    expect(o).toBeDefined();
+    if (mode === "frame_version") o.boardStateVersion++;
+    if (mode === "receiver") o.repairTargetIds = ["foreign"];
+    if (mode === "funding_amount")
+      o.fundingSourceCredits = o.repairCost.credits + 1;
+    if (mode === "function_source" && o.derez?.complete)
+      o.derez.facts.sourceDefinitionId = 660;
+    expect(() => currentMaintenanceFundingPreparations(i, action)).toThrow(
+      /engine_quote_contract_failed/,
+    );
+  },
+);

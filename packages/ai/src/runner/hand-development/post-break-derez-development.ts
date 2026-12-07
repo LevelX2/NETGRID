@@ -1,3 +1,4 @@
+import type { RunnerPostPassDerezPreparationFacts } from "@netgrid/shared";
 import { currentPostPassDerezQuote } from "../../actions/post-pass-derez-quote";
 import type {
   AiDecisionInput,
@@ -105,6 +106,25 @@ export function assessPostBreakDerezInvestment(
     return defer("deadline_or_short_horizon");
   if (!q.complete) return defer(q.reason);
   if (q.context === "current_post_pass") return defer("not_a_preparation");
+  return assessPreparedPostBreakDerezFunction(
+    input,
+    q,
+    preparationCredits,
+    targets,
+    economy,
+  );
+}
+
+/** Shared valuation of an Engine-restored function, independent of its payer. */
+export function assessPreparedPostBreakDerezFunction(
+  input: AiDecisionInput,
+  q: RunnerPostPassDerezPreparationFacts,
+  preparationCredits: number,
+  targets: readonly RunnerRunTargetEvaluation[],
+  economy: Pick<RunnerEconomyPosture, "minimumCreditFloor">,
+) {
+  if (!preparationWindow(input, targets))
+    return defer("deadline_or_short_horizon");
   const activationCredits = q.cost.kind === "credit" ? q.cost.amount : 0;
   const source = q.prepared.own.rig?.find(
     (c) => c.instanceId === q.sourceCardInstanceId,

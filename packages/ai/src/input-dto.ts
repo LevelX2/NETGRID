@@ -25,7 +25,9 @@ import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-
 import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
 import { validateRunnerActivatedDrawQuote } from "./actions/runner-activated-draw-facts";
 import { validateCorpActivatedDrawQuote } from "./actions/corp-activated-draw-facts";
-import { validateRunnerNormalMaintenanceDrawQuote } from "./actions/runner-normal-maintenance-draw-facts";
+import { validateRunnerNormalMaintenancePreparationQuote } from "./actions/runner-normal-maintenance-preparation-facts";
+import { validateCorpHandPreparationQuote } from "./actions/corp-hand-preparation-quote";
+import { validateRunnerInstallDiscountQuote } from "./actions/runner-install-discount-facts";
 import {
   RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
   corpInstalledCardCostQuote,
@@ -4503,7 +4505,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const activatedDraw = validateRunnerActivatedDrawQuote(action);
   const corpActivatedDraw = validateCorpActivatedDrawQuote(action);
-  const maintenanceDraw = validateRunnerNormalMaintenanceDrawQuote(action);
+  const maintenanceDraw =
+    validateRunnerNormalMaintenancePreparationQuote(action);
+  const handPreparation = validateCorpHandPreparationQuote(action);
+  const installDiscount = validateRunnerInstallDiscountQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -4618,8 +4623,44 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
     ...(corpActivatedDraw ? { corpActivatedDrawQuote: corpActivatedDraw } : {}),
     ...(maintenanceDraw
-      ? { runnerNormalMaintenanceDrawQuote: maintenanceDraw }
+      ? {
+          runnerNormalMaintenancePreparationQuote: maintenanceDraw.complete
+            ? {
+                ...maintenanceDraw,
+                fundingOptions: maintenanceDraw.fundingOptions.map((f) => ({
+                  ...f,
+                  prepared: sanitizeRunnerRunContinuationBoard(
+                    f.prepared,
+                    f.boardStateVersion,
+                  ),
+                  ...(f.derez?.complete
+                    ? {
+                        derez: {
+                          complete: true as const,
+                          facts: {
+                            ...f.derez.facts,
+                            outcomes: f.derez.facts.outcomes.map((o) =>
+                              o.complete
+                                ? {
+                                    ...o,
+                                    after: sanitizeRunnerRunContinuationBoard(
+                                      o.after,
+                                      f.boardStateVersion,
+                                    ),
+                                  }
+                                : o,
+                            ),
+                          },
+                        },
+                      }
+                    : {}),
+                })),
+              }
+            : maintenanceDraw,
+        }
       : {}),
+    ...(handPreparation ? { corpHandPreparationQuote: handPreparation } : {}),
+    ...(installDiscount ? { runnerInstallDiscountQuote: installDiscount } : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }

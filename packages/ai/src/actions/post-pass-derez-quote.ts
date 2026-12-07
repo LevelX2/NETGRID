@@ -1,12 +1,105 @@
 import { validRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import { canonicalCapabilityId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { RunnerPostPassDerezPreparationFacts } from "@netgrid/shared";
 import { isRunId } from "@netgrid/shared";
 import { continuingPostBreakDerezProfile } from "../run-analysis/post-break-derez-profile";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
 const integer = (v: unknown): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0;
+
+function validDerezSourceFacts(
+  q: Pick<
+    RunnerPostPassDerezPreparationFacts,
+    "sourceDefinitionId" | "capabilityKey" | "capabilityId" | "cost"
+  >,
+) {
+  const profile = continuingPostBreakDerezProfile(q.sourceDefinitionId);
+  return (
+    !!profile &&
+    q.capabilityKey === profile.capabilityKey &&
+    q.capabilityId ===
+      canonicalCapabilityId(q.sourceDefinitionId, profile.capabilityKey) &&
+    q.cost?.kind === profile.cost.kind &&
+    (q.cost.kind === "trash_source"
+      ? Object.keys(q.cost).length === 1
+      : profile.cost.kind === "credit" &&
+        q.cost.amount === profile.cost.amount &&
+        q.cost.enterMaintenance === true &&
+        Object.keys(q.cost).every((k) =>
+          ["kind", "amount", "enterMaintenance"].includes(k),
+        ))
+  );
+}
+export function validPostPassDerezPreparationFacts(
+  q: RunnerPostPassDerezPreparationFacts,
+) {
+  if (
+    !q ||
+    !validDerezSourceFacts(q) ||
+    !validRunnerRunContinuationBoard(q.prepared) ||
+    !Array.isArray(q.outcomes) ||
+    q.outcomes.some((o) => !o) ||
+    new Set(q.outcomes.map((o) => o.targetIceId)).size !== q.outcomes.length
+  )
+    return false;
+  const preparedSource = q.prepared.own.rig?.find(
+    (c) => c.instanceId === q.sourceCardInstanceId,
+  );
+  if (
+    !preparedSource?.known ||
+    preparedSource.definitionId !== q.sourceDefinitionId ||
+    preparedSource.maintenance
+  )
+    return false;
+  return q.outcomes.every((o) => {
+    if (
+      !o ||
+      Object.keys(o).some(
+        (k) =>
+          ![
+            "targetIceId",
+            "targetServerId",
+            "targetIceIndex",
+            "complete",
+            "reason",
+            "after",
+          ].includes(k),
+      )
+    )
+      return false;
+    const target = q.prepared.servers.find((s) => s.id === o.targetServerId)
+      ?.ice[o.targetIceIndex];
+    if (
+      !integer(o.targetIceIndex) ||
+      !target?.known ||
+      target.instanceId !== o.targetIceId ||
+      !target.rezzed
+    )
+      return false;
+    if (!o.complete)
+      return ["unfunded_activation", "unresolved_transition"].includes(
+        o.reason,
+      );
+    const afterSource = o.after?.own?.rig?.find(
+      (c) => c.instanceId === q.sourceCardInstanceId,
+    );
+    return (
+      validRunnerRunContinuationBoard(o.after) &&
+      o.after.own.credits ===
+        q.prepared.own.credits -
+          (q.cost.kind === "credit" ? q.cost.amount : 0) &&
+      (q.cost.kind === "trash_source"
+        ? !afterSource
+        : afterSource?.maintenance === true) &&
+      o.after.servers.find((s) => s.id === o.targetServerId)?.ice[
+        o.targetIceIndex
+      ]?.rezzed === false
+    );
+  });
+}
+
 export function validatePostPassDerezQuote(action: LegalAction) {
   const q = action.runnerPostPassDerezQuote;
   const sourceProfile = continuingPostBreakDerezProfile(
@@ -35,7 +128,6 @@ export function validatePostPassDerezQuote(action: LegalAction) {
     });
   };
   if (!q) return fail();
-  const profile = continuingPostBreakDerezProfile(q.sourceDefinitionId);
   if (
     Object.keys(q).some(
       (k) =>
@@ -68,19 +160,7 @@ export function validatePostPassDerezQuote(action: LegalAction) {
     q.stateVersion !== action.expiresAtStateVersion ||
     q.timingPoint !== action.timingPoint ||
     q.sourceCardInstanceId !== action.source ||
-    !profile ||
-    q.capabilityKey !== profile.capabilityKey ||
-    q.capabilityId !==
-      canonicalCapabilityId(q.sourceDefinitionId, profile.capabilityKey) ||
-    q.cost?.kind !== profile.cost.kind ||
-    (q.cost.kind === "trash_source"
-      ? Object.keys(q.cost).length !== 1
-      : profile.cost.kind !== "credit" ||
-        q.cost.amount !== profile.cost.amount ||
-        q.cost.enterMaintenance !== true ||
-        Object.keys(q.cost).some(
-          (k) => !["kind", "amount", "enterMaintenance"].includes(k),
-        )) ||
+    !validDerezSourceFacts(q) ||
     (q.context === "current_post_pass"
       ? !claimed ||
         !isRunId(q.runId) ||
@@ -106,67 +186,20 @@ export function validatePostPassDerezQuote(action: LegalAction) {
     return structuredClone(q);
   }
   if (
-    !validRunnerRunContinuationBoard(q.prepared) ||
-    !Array.isArray(q.outcomes) ||
-    (q.context === "current_post_pass" && q.outcomes.length !== 1) ||
+    !validPostPassDerezPreparationFacts(q) ||
     (q.context === "current_post_pass" &&
-      (q.cost.kind === "trash_source"
-        ? action.costs.length !== 0 ||
-          action.payload?.cardImplementationTrashSourceCost !== true
-        : action.costs.length !== 2 ||
-          Object.keys(action.costs[0]!).some((k) => k !== "credits") ||
-          action.costs[0]!.credits !== q.cost.amount ||
-          Object.keys(action.costs[1]!).length !== 1 ||
-          action.costs[1]!.maintenanceSourceCardId !== q.sourceCardInstanceId ||
-          action.payload?.paymentAmount !== q.cost.amount)) ||
-    new Set(q.outcomes.map((o) => o.targetIceId)).size !== q.outcomes.length ||
-    q.outcomes.some((o) => {
-      if (
-        !o ||
-        Object.keys(o).some(
-          (k) =>
-            ![
-              "targetIceId",
-              "targetServerId",
-              "targetIceIndex",
-              "complete",
-              "reason",
-              "after",
-            ].includes(k),
-        )
-      )
-        return true;
-      const target = q.prepared.servers.find((s) => s.id === o.targetServerId)
-        ?.ice[o.targetIceIndex];
-      if (
-        !integer(o.targetIceIndex) ||
-        !target?.known ||
-        target.instanceId !== o.targetIceId ||
-        !target.rezzed ||
-        (q.context === "current_post_pass" &&
-          o.targetIceId !== action.payload?.targetIceId)
-      )
-        return true;
-      if (!o.complete)
-        return !["unfunded_activation", "unresolved_transition"].includes(
-          o.reason,
-        );
-      const afterSource = o.after?.own?.rig?.find(
-        (c) => c.instanceId === q.sourceCardInstanceId,
-      );
-      return (
-        !validRunnerRunContinuationBoard(o.after) ||
-        o.after.own.credits !==
-          q.prepared.own.credits -
-            (q.cost.kind === "credit" ? q.cost.amount : 0) ||
+      (q.outcomes.length !== 1 ||
+        q.outcomes[0]?.targetIceId !== action.payload?.targetIceId ||
         (q.cost.kind === "trash_source"
-          ? !!afterSource
-          : afterSource?.maintenance !== true) ||
-        o.after.servers.find((s) => s.id === o.targetServerId)?.ice[
-          o.targetIceIndex
-        ]?.rezzed !== false
-      );
-    })
+          ? action.costs.length !== 0 ||
+            action.payload?.cardImplementationTrashSourceCost !== true
+          : action.costs.length !== 2 ||
+            Object.keys(action.costs[0]!).some((k) => k !== "credits") ||
+            action.costs[0]!.credits !== q.cost.amount ||
+            Object.keys(action.costs[1]!).length !== 1 ||
+            action.costs[1]!.maintenanceSourceCardId !==
+              q.sourceCardInstanceId ||
+            action.payload?.paymentAmount !== q.cost.amount)))
   )
     return fail();
   return structuredClone(q);

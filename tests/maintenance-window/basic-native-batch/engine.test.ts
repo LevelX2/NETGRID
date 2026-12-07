@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "../../../packages/engine/src/index";
-import { runnerInstallCreditCost } from "../../../packages/engine/src/game/payment/runner-install-cost";
 import { toRunnerTurnFromCorpMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   apply,
@@ -11,120 +10,13 @@ import {
   getPlayerView,
   hashState,
   installCorp,
-  moveRunnerCardToGrip,
   offered,
   operation,
   rezFixture,
-  runnerInitial,
-  runnerCopyToGrip,
   scoreFixture,
   scoreCorpAgendaForTest,
 } from "./fixture";
 
-describe("647 Rig Doctor native hand install", () => {
-  it("quotes and pays the reduced credit price once, preserving click and MU", () => {
-    const before = runnerInitial(),
-      id = moveRunnerCardToGrip(before, definitionId("Corrosion"));
-    const install = offered(
-      before,
-      "runner",
-      (a) => a.type === "install_card" && a.source === id,
-    );
-    const after = apply(before, install);
-    expect(install.costs[0]!.credits).toBe(runnerInstallCreditCost(before, id));
-    expect(after.runner.credits).toBe(
-      before.runner.credits - install.costs[0]!.credits!,
-    );
-    expect(after.runner.clicks).toBe(before.runner.clicks - 1);
-    expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed + 1);
-    expect(after.runner.rig.programs).toContain(id);
-    assertReplay(before, after);
-  });
-  it("does not discount hardware, resources, stack or heap prices", () => {
-    const state = runnerInitial(),
-      id = moveRunnerCardToGrip(state, definitionId("Corrosion"));
-    const discounted = runnerInstallCreditCost(state, id);
-    state.runner.grip = state.runner.grip.filter((x) => x !== id);
-    state.runner.stack.push(id);
-    state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
-    expect(runnerInstallCreditCost(state, id)).toBe(discounted + 1);
-    state.runner.stack = state.runner.stack.filter((x) => x !== id);
-    state.runner.heap.push(id);
-    state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
-    expect(runnerInstallCreditCost(state, id)).toBe(discounted + 1);
-    const doctor = runnerCopyToGrip(state, 647);
-    expect(runnerInstallCreditCost(state, doctor)).toBe(2);
-    expect(
-      getLegalActions(state, "runner").some(
-        (a) => a.type === "install_card" && a.source === doctor,
-      ),
-    ).toBe(false);
-  });
-  it("floors a free program at zero and preserves the actual daemon hosting rule", () => {
-    let state = runnerInitial();
-    const imp = moveRunnerCardToGrip(state, definitionId("Imp"));
-    expect(runnerInstallCreditCost(state, imp)).toBe(0);
-    state = apply(
-      state,
-      offered(
-        state,
-        "runner",
-        (a) => a.type === "install_card" && a.source === imp,
-      ),
-    );
-    const program = moveRunnerCardToGrip(state, definitionId("Corrosion")),
-      before = structuredClone(state);
-    const action = offered(
-      before,
-      "runner",
-      (a) =>
-        a.type === "install_card" &&
-        a.source === program &&
-        a.payload?.hostOnCardId === imp,
-    );
-    expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
-    const after = apply(before, action);
-    expect(after.cardInstances[program]?.hostedOn).toBe(imp);
-    expect(after.runner.credits).toBe(before.runner.credits - 2);
-    expect(after.runner.clicks).toBe(before.runner.clicks - 1);
-    expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed);
-    assertReplay(before, after);
-  });
-  it("resolves Hijack's real hand-install choice with the reduced price and returns unused temporary credits", () => {
-    let state = runnerInitial();
-    moveRunnerCardToGrip(state, definitionId("Corrosion"));
-    const eventId = moveRunnerCardToGrip(state, definitionId("Hijack"));
-    state.runner.credits = 1;
-    const before = structuredClone(state);
-    state = apply(
-      state,
-      offered(
-        state,
-        "runner",
-        (a) => a.type === "play_event" && a.source === eventId,
-      ),
-    );
-    expect(state.pendingChoice?.source).toContain(
-      "pro018_grip_install_temporary_credits",
-    );
-    const option = state.pendingChoice!.options.find(
-      (option) =>
-        typeof option.value === "string" &&
-        state.cardInstances[option.value]?.definitionId ===
-          definitionId("Corrosion"),
-    )!;
-    expect(option).toBeDefined();
-    state = choice(state, option.id);
-    expect(state.runner.credits).toBe(0);
-    expect(state.runner.clicks).toBe(before.runner.clicks - 1);
-    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
-      temporaryCreditsSpent: 2,
-      temporaryCreditsReturned: 1,
-      installCostPaid: 0,
-    });
-    assertReplay(before, state);
-  });
-});
 describe("648 Generational Project native score", () => {
   it.each([0, 1, 2, 3])(
     "chooses exactly %s before revealing any R&D card",

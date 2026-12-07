@@ -524,25 +524,28 @@ export function buildRunnerCardDevelopmentSignals({
       // The mechanic-specific investment quote owns admission as well as value.
       // A deferred investment cannot return through the generic useful-card plan.
       if (runCreditInvestment && !runCreditInvestment.admitted) return [];
-      const normalizedDevelopmentValue = strengthInvestment?.admitted
-        ? strengthInvestment.value
-        : runCreditInvestment?.admitted
-          ? runCreditInvestment.value
-          : unassignedWeakCardPlan
-            ? Math.min(20, evaluation.priority)
-            : restrictedCapacitySetup
-              ? Math.min(
-                  120,
-                  60 +
-                    candidate.actionCapacityProjection!.followupActionCapacity *
-                      10,
-                )
-              : evaluation.currentNeed === "acute"
-                ? Math.min(300, evaluation.priority)
-                : evaluation.currentNeed === "useful_now" ||
-                    evaluation.currentNeed === "setup"
-                  ? Math.min(80, evaluation.priority)
-                  : Math.min(20, evaluation.priority);
+      const normalizedDevelopmentValue = evaluation.installPreparation
+        ? evaluation.installPreparation.value
+        : strengthInvestment?.admitted
+          ? strengthInvestment.value
+          : runCreditInvestment?.admitted
+            ? runCreditInvestment.value
+            : unassignedWeakCardPlan
+              ? Math.min(20, evaluation.priority)
+              : restrictedCapacitySetup
+                ? Math.min(
+                    120,
+                    60 +
+                      candidate.actionCapacityProjection!
+                        .followupActionCapacity *
+                        10,
+                  )
+                : evaluation.currentNeed === "acute"
+                  ? Math.min(300, evaluation.priority)
+                  : evaluation.currentNeed === "useful_now" ||
+                      evaluation.currentNeed === "setup"
+                    ? Math.min(80, evaluation.priority)
+                    : Math.min(20, evaluation.priority);
       const reserveProtectedTargetCredits = waitingForReserve
         ? evaluation.fundingNeed!.targetCredits
         : undefined;
@@ -672,11 +675,13 @@ export function buildRunnerCardDevelopmentSignals({
                 fundingRouteAssessment: fundingRoute!.routeAssessment,
               }
             : {}),
-          priorityClass: strengthInvestment?.admitted
-            ? strengthInvestment.priorityClass
-            : runCreditInvestment?.admitted
-              ? ("P4" as const)
-              : developmentPriorityClass,
+          priorityClass: evaluation.installPreparation
+            ? evaluation.installPreparation.priorityClass
+            : strengthInvestment?.admitted
+              ? strengthInvestment.priorityClass
+              : runCreditInvestment?.admitted
+                ? ("P4" as const)
+                : developmentPriorityClass,
           value: normalizedDevelopmentValue,
           evidenceCode: installTax?.target
             ? `runner_ice_install_tax_target:${installTax.target.serverId}`

@@ -313,6 +313,26 @@ Schutz aller betroffenen Forts und Empfänger, bevor Preise oder technische IDs
 einen Gleichstand auflösen. Native Gegenfälle vertauschen IDs bei gleichen
 Kosten und unterschiedlichem Schutzverlust.
 
+Endliche zweckgebundene Guthaben und Rabatte benötigen einen begrenzten,
+tatsächlich finanzierten und fachlich nützlichen Empfängerpräfix. Der Nachweis
+berücksichtigt Quellenpreis und Klickgelegenheit, bestehende Pools,
+Einmalberechtigungen, Restbudget und alle nach Zahlung veränderten Beiträge.
+Eine Funktionsrolle oder pauschale Abdeckung ist kein aktueller Nutzen und
+kein allgemeines Einkommen. Vorbereitung und direkte Nutzung teilen die
+vorhandenen Fachbewertungen; ein günstigerer aktueller Nutzungsweg verhindert
+unnötigen Quellenaufbau. Schon die Erstumsetzung prüft vor Installation den
+tatsächlich gewählten Plan-/Step-/Routenkopf und seine bezahlten Folgen sowie
+einen unterscheidenden Gegenfall.
+
+Engine-Quotes dieser Präfixe verwenden die normalen Übergangs-, Preis- und
+Zahlungsowner. Gebundene Zielmetadaten sind keine unaufgelöste Choice;
+tatsächliche Antworten und private Informationsänderungen begrenzen die
+Projektion. Bedingte Bretter behalten ihre eigene explizite Faktenversion,
+getrennt von der aktuellen Action-Bindung. Wiederverwendbare Funktionsfakten
+enthalten keine zukünftigen Action-/Run-IDs. Positive Validatoren, DTO-Leser,
+regulär entdeckte Tests und das Entfernen privater Gegenrechnungen aus
+Spielerangeboten gehören zum selben Erweiterungsvertrag.
+
 Die Abhängigkeitsprüfung betrachtet das gesamte betroffene Brett, nicht nur
 die Definition des veränderten Ziels. Relative Zähler, dynamische Subroutinen
 und passive Beiträge anderer Quellen werden nach vollständiger Zahlung und

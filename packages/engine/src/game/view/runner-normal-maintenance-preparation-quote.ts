@@ -1,8 +1,15 @@
-import type { GameState, LegalAction } from "@netgrid/shared";
+import {
+  runnerMaintenancePayment,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { cloneGameStateForAction } from "../apply-action-state";
+import { installationQuotePrivateBoundaryCrossed } from "../action-quote-projection";
+import { maintenanceFundingPreparations } from "./maintenance-funding-preparation";
+import type { RunnerMaintenanceFundingOption } from "@netgrid/shared";
 import {
   executeMaintenanceAction,
   maintenanceRepairActions,
@@ -10,11 +17,16 @@ import {
 
 /** Project actual installation and actual normal repair; no future action IDs,
  * card identities or invented maintenance prices leave the Engine. */
-export function visibleRunnerNormalMaintenanceDrawQuote(
+export function visibleRunnerNormalMaintenancePreparationQuote(
   state: GameState,
   action: LegalAction,
   install: () => GameState,
-): LegalAction["runnerNormalMaintenanceDrawQuote"] {
+  quoteRestoredFunction?: (
+    before: GameState,
+    repair: LegalAction,
+    paid: GameState,
+  ) => RunnerMaintenanceFundingOption["derez"],
+): LegalAction["runnerNormalMaintenancePreparationQuote"] {
   if (
     action.side !== "runner" ||
     state.run ||
@@ -23,12 +35,19 @@ export function visibleRunnerNormalMaintenanceDrawQuote(
   )
     return;
   const source = state.cardInstances[action.source];
+  const implementation =
+    source && cardImplementationForDefinitionId(source.definitionId);
   const installReward =
     action.type === "install_card" &&
     source &&
-    !!cardImplementationForDefinitionId(source.definitionId)
-      ?.normalMaintenanceReward;
-  if (!installReward && action.type !== "repair_card") return;
+    !!implementation?.normalMaintenanceReward;
+  const installFunding =
+    action.type === "install_card" &&
+    implementation?.restrictedHostedCreditSource?.usableFor.includes(
+      "normal_maintenance",
+    ) === true;
+  const installing = installReward || installFunding;
+  if (!installing && action.type !== "repair_card") return;
   const binding = {
     schemaVersion: 1 as const,
     actionId: action.actionId,
@@ -36,33 +55,62 @@ export function visibleRunnerNormalMaintenanceDrawQuote(
     sourceCardInstanceId: action.source,
     mode: installReward
       ? ("install_reward_source" as const)
-      : ("normal_repair" as const),
+      : installFunding
+        ? ("install_funding_source" as const)
+        : ("normal_repair" as const),
     assumption: "other_optional_rewards_declined" as const,
   };
   if (
     state.normalMaintenanceThisTurn?.turnSerial === state.turnSerial &&
-    state.normalMaintenanceThisTurn?.controllers.includes("runner")
+    state.normalMaintenanceThisTurn?.controllers.includes("runner") &&
+    !installFunding
   )
-    return { ...binding, complete: true, options: [] };
-  if (installReward && action.choiceRequirements?.length)
+    return { ...binding, complete: true, options: [], fundingOptions: [] };
+  if (installing && action.choiceRequirements?.length)
     return {
       ...binding,
       complete: false,
       reason: "installation_response_required",
     };
-  const prepared = installReward ? install() : state;
-  if (prepared.pendingChoice || prepared.run || prepared.winner)
+  const prepared = installing ? install() : state;
+  if (
+    prepared.pendingChoice ||
+    prepared.eventModificationWindow ||
+    prepared.run ||
+    prepared.winner ||
+    (installing &&
+      installationQuotePrivateBoundaryCrossed(state, prepared, action.source))
+  )
     return {
       ...binding,
       complete: false,
       reason: "installation_response_required",
     };
-  const repairs = installReward ? maintenanceRepairActions(prepared) : [action];
+  const repairs = installing ? maintenanceRepairActions(prepared) : [action];
+  const alreadyFunded = new Set(
+    installFunding && !installReward
+      ? maintenanceRepairActions(state)
+          .filter(
+            (repair) => runnerMaintenancePayment(repair)?.poolCredits === 0,
+          )
+          .map((repair) => repair.source)
+      : [],
+  );
   let interruptedRepair = false;
   const options = repairs.flatMap((repair) => {
+    const fundingSourceCredits =
+      runnerMaintenancePayment(repair)
+        ?.sources.filter((s) => s.sourceCardId === action.source)
+        .reduce((sum, s) => sum + s.amount, 0) ?? 0;
+    if (
+      installFunding &&
+      !installReward &&
+      (fundingSourceCredits === 0 || alreadyFunded.has(repair.source))
+    )
+      return [];
     const paid = cloneGameStateForAction(prepared);
     if (!executeMaintenanceAction(paid, structuredClone(repair)))
-      throw Error("normal_maintenance_draw_quote_repair_unbound");
+      throw Error("normal_maintenance_preparation_quote_repair_unbound");
     if (paid.pendingChoice || paid.eventModificationWindow || paid.winner) {
       interruptedRepair = true;
       return [];
@@ -88,6 +136,7 @@ export function visibleRunnerNormalMaintenanceDrawQuote(
                 0,
               ),
             },
+            fundingSourceCredits,
             creditsAfterRepair: paid.runner.credits,
             clicksAfterRepair: paid.runner.clicks,
             handCountAfterPreparation: paid.runner.grip.length,
@@ -100,5 +149,20 @@ export function visibleRunnerNormalMaintenanceDrawQuote(
   });
   if (interruptedRepair)
     return { ...binding, complete: false, reason: "repair_response_required" };
-  return { ...binding, complete: true, options };
+  const funding = installFunding
+    ? maintenanceFundingPreparations(
+        prepared,
+        action.source,
+        alreadyFunded,
+        quoteRestoredFunction,
+      )
+    : { complete: true as const, options: [] };
+  if (!funding.complete)
+    return { ...binding, complete: false, reason: funding.reason };
+  return {
+    ...binding,
+    complete: true,
+    options,
+    fundingOptions: funding.options,
+  };
 }

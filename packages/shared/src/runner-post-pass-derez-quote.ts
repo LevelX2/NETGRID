@@ -39,3 +39,15 @@ export type RunnerPostPassDerezQuote = {
       outcomes: RunnerPostPassDerezOutcome[];
     }
 );
+
+/** Reusable conditional function facts, without any future action or run identity. */
+export type RunnerPostPassDerezPreparationFacts = Pick<
+  Extract<RunnerPostPassDerezQuote, { complete: true }>,
+  | "sourceCardInstanceId"
+  | "sourceDefinitionId"
+  | "capabilityKey"
+  | "capabilityId"
+  | "cost"
+  | "prepared"
+  | "outcomes"
+>;

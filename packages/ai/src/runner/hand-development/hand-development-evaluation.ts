@@ -59,6 +59,8 @@ import {
   runnerRestrictedRunCreditProfile,
 } from "../../runtime/runner-canonical-card-facts";
 import { assessHostedBreakerDevelopment } from "./hosted-breaker-development";
+import { applyMaintenanceFundingEvaluations } from "./maintenance-funding-development";
+import { applyInstallDiscountEvaluations } from "./install-discount-development";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 
 export {
@@ -185,7 +187,8 @@ import { successfulRunStrengthCounter } from "./strategic-support-development";
 import {
   currentNormalMaintenanceDrawPreparation,
   onlyNormalMaintenanceDraw,
-} from "../../actions/runner-normal-maintenance-draw-facts";
+  providesNormalMaintenanceFunding,
+} from "../../actions/runner-normal-maintenance-preparation-facts";
 import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
 import { persistentEconomicFunctions } from "./persistent-economic-functions";
 
@@ -292,7 +295,13 @@ export function evaluateRunnerHandDevelopment(
         evidence: investment.evidenceCodes,
       };
     });
-  return applyRunnerHandRetentionCounterfactuals(params, evaluations).sort(
+  return applyRunnerHandRetentionCounterfactuals(
+    params,
+    applyInstallDiscountEvaluations(
+      params.input,
+      applyMaintenanceFundingEvaluations(params.input, evaluations),
+    ),
+  ).sort(
     (left, right) =>
       right.priority - left.priority ||
       left.developmentRole.localeCompare(right.developmentRole) ||
@@ -307,14 +316,17 @@ function maintenanceRewardEvaluation(
   context: CardContext,
   evaluation: RunnerHandDevelopmentEvaluation,
 ): RunnerHandDevelopmentEvaluation {
-  if (!onlyNormalMaintenanceDraw(context.signals.structuredEffects))
+  const funding = providesNormalMaintenanceFunding(
+    context.signals.structuredEffects,
+  );
+  if (!funding && !onlyNormalMaintenanceDraw(context.signals.structuredEffects))
     return evaluation;
   if (
     context.legalAction &&
     input.playerView.timingPoint === "runner_action.main" &&
     !input.playerView.run &&
     !input.playerView.pendingChoice &&
-    !context.legalAction.runnerNormalMaintenanceDrawQuote
+    !context.legalAction.runnerNormalMaintenancePreparationQuote
   )
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: input.side,
@@ -331,7 +343,8 @@ function maintenanceRewardEvaluation(
     currentNormalMaintenanceDrawPreparation(input, context.legalAction);
   const admitted =
     !!option &&
-    (evaluation.persistentInstallEvaluation?.reservePenalty ?? 0) > -900 &&
+    (funding ||
+      (evaluation.persistentInstallEvaluation?.reservePenalty ?? 0) > -900) &&
     evaluation.persistentInstallEvaluation?.duplicateRole !==
       "redundant_duplicate" &&
     evaluation.availability !== "missing_mu";
@@ -340,8 +353,27 @@ function maintenanceRewardEvaluation(
       option.draw.projectedNetHandDelta * 30 -
       option.repairCost.credits * 10
     : 0;
+  const { fundingNeed: _fundingNeed, ...withoutFunding } = evaluation;
   return {
-    ...evaluation,
+    ...(funding ? withoutFunding : evaluation),
+    ...(funding
+      ? {
+          liquidityTiming: "none" as const,
+          ...(admitted
+            ? {
+                installPreparation: {
+                  kind: "normal_maintenance_funding" as const,
+                  actionId: context.legalAction!.actionId,
+                  receiverCardIds: [option.targetCardId],
+                  priorityClass: "P4" as const,
+                  value:
+                    option.draw.projectedNetHandDelta * 100 -
+                    context.installOrPlayCost! * 10,
+                },
+              }
+            : {}),
+        }
+      : {}),
     currentNeed: admitted ? "useful_now" : "none",
     deferReason: admitted ? "none" : "no_current_need",
     priority: value,
@@ -350,6 +382,7 @@ function maintenanceRewardEvaluation(
           persistentInstallEvaluation: {
             ...evaluation.persistentInstallEvaluation,
             finalInstallFit: admitted ? value : -900,
+            ...(funding ? { reservePenalty: 0 } : {}),
             evidence: [
               ...evaluation.persistentInstallEvaluation.evidence,
               admitted

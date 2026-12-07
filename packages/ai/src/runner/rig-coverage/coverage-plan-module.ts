@@ -1,3 +1,4 @@
+import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import {
   runnerInstallSourceInstanceId,
   runnerInstallTargetDefinitionId,
@@ -531,6 +532,20 @@ function coveragePreparationCandidates(
             rolesForDeckDoctrineCard(candidate.sourceDefinitionId),
             gap.requiredRole,
           )) ||
+        currentMaintenanceFundingPreparations(context.input, action)?.some(
+          (f) => {
+            const restored = f.prepared.own.rig?.find(
+              (c) => c.instanceId === f.targetCardId,
+            );
+            return (
+              !!restored?.definitionId &&
+              runnerRolesCoverCoverageGap(
+                rolesForDeckDoctrineCard(restored.definitionId),
+                gap.requiredRole,
+              )
+            );
+          },
+        ) === true ||
         exactMemorySupportInstall ||
         (gap.preInstallIncome?.actionId === candidate.actionId &&
           gap.preInstallIncome.stateVersion ===

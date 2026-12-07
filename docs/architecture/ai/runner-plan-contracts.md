@@ -3258,6 +3258,86 @@ Quelle, erhält die zusätzliche Stärke über die Encounter-Grenze und prüft
 Restpfad sowie Root-Reserve mit dem verbleibenden Kreditbudget. Ein separater
 pauschaler Aktionswert darf diese vergleichbaren Zahlungen nicht überstimmen.
 
+### Vorbereitung beschränkter Wartungsguthaben und Installationsrabatte
+
+Endliche Wartungsguthaben und Installationsrabatte erhalten ihren Nutzen im
+bestehenden Development- beziehungsweise Coverage-Owner durch tatsächlich
+finanzierte, aktuell sinnvolle Empfänger. Sie erzeugen weder allgemeines
+Einkommen noch akuten Liquiditätsbedarf. Ein allein aus einer Rollenbezeichnung
+oder neuer Funktionsabdeckung abgeleiteter Installationsbonus genügt nicht.
+Unabhängige echte Einkommensfunktionen einer gemischten Quelle bleiben erhalten.
+
+`runnerNormalMaintenancePreparationQuote` verbindet die reale Installation
+mit normaler Reparatur über die vorhandenen Engine-Übergangs- und Zahlungsowner.
+Für eine beschränkte Guthabenquelle enthält sie bezahlte Reparaturpräfixe mit
+höchstens drei verschiedenen Empfängern bei einem Suchbudget von 64 Besuchen.
+Die Quote führt die wirklich verbrauchten Quellencredits, sämtliche Kosten,
+das verbleibende Budget und das vollständig neu abgeleitete Brett weiter.
+Eine bereits durch vorhandene gehostete Mittel ohne liquide Zahlung
+finanzierte Einzelreparatur begründet keinen zusätzlichen Guthabenaufbau.
+Gemeinsame Präfixe berücksichtigen deren tatsächlichen gemeinsamen Verbrauch.
+Mehrere legale Zahlungsteilungen derselben Reparatur bilden einen
+Funktionsplan. Der Owner bindet daraus die aktuelle Route mit dem höchsten
+verbleibenden liquiden Budget und Aktionsrest; Varianten erzeugen keine
+doppelten Planidentitäten. Unterbrochene,
+informationenändernde oder suchbudgetüberschreitende Zweige bleiben explizit
+unbekannt. Eine gebundene `targetRequirements`-Beschreibung eines aktuellen
+Installationsangebots ist für sich keine offene Choice.
+
+Der bisherige Wartungs-Ziehweg konsumiert dieselbe Vorbereitung einschließlich
+der einmaligen Belohnungsberechtigung, Handkapazität und Ziehsteuer. Coverage
+bewertet restaurierte Breaker anhand des tatsächlichen Nachherbretts und der
+bezahlbaren sichtbaren Pfade. Development bewertet eine restaurierte
+fortgesetzte Derezzfunktion mit derselben Fachbewertung wie eine direkt
+angebotene Reparatur; eine günstigere aktuelle Nutzungsroute verdrängt den
+zusätzlichen Quellenaufbau. Bei mehreren nötigen Reparaturen zählen ihre
+Kosten und abhängigen Rigbeiträge gemeinsam. Eine bereits verbrauchte
+Ziehbelohnung schließt andere sinnvolle Wartungszwecke nicht aus.
+
+Die private Vorbereitung bindet den aktuellen Installationskopf und seine
+StateVersion. Verschachtelte Bretter tragen zusätzlich ihre explizite
+`boardStateVersion` aus dem isolierten Übergang: Dortige Quote-Bindungen werden
+in genau diesem Faktenframe validiert. Wiederverwendbare Funktionsfakten
+enthalten keine zukünftigen Action- oder Run-IDs. Erst nach der echten Aktion
+werden die nächsten LegalActions und Planrouten erneut entdeckt. Positive
+Validatoren, DTO-Projektion und das Entfernen dieser privaten Fakten aus
+nummerierten Spielerangeboten gehören zum selben Vertrag.
+
+`runnerInstallDiscountQuote` projiziert die tatsächliche Installation einer
+Rabattquelle und begrenzte Präfixe aktuell bekannter Grip-Programminstallationen
+über dieselben Preis-, MU-, Legalitäts- und Übergangsowner. Der Preis ohne die
+neue Quelle stammt aus derselben Engine-Preisableitung; die KI berechnet
+keinen eigenen Rabatt. Höchstens drei Empfänger und 64 Besuche begrenzen den
+Nachweis. Unaufgelöste Antworten, private Informationsänderungen, zusätzliche
+Opfer-/Hostkosten und nicht belegte Fortsetzungen ergeben keinen behaupteten
+Aufbaugewinn.
+
+Development verlangt nützliche Empfänger, tatsächliche Einsparung gegenüber
+Quellenpreis und Klickgelegenheit sowie die bestehende Budgetuntergrenze.
+Bereits gleichwertige Breaker und doppelte Coverage zählen nicht mehrfach.
+Fehlende, kostenlose oder erst unbekannt zu ziehende Programme begründen
+keinen Rabattbedarf. Coverage darf dieselbe Vorbereitung für konkret fehlende
+verschiedene Breakerkategorien übernehmen. Der aktuelle Kopf bleibt die
+Installationsaction der Quelle; spätere Programminstallationen werden erst
+in ihren wirklichen Engine-Frames gebunden.
+
+Die regulär entdeckten nativen Regressionen
+`hand-development/maintenance-funding-preparation.native.test.ts` und
+`hand-development/install-discount-preparation.native.test.ts` beginnen vor
+der Quelleninstallation. Sie prüfen den tatsächlich gewählten Plan-/Step-/
+Routenkopf, Zahlung und Folgeaktionen, Bedarf und Gegenfälle, beschädigte
+Faktenbindungen sowie deterministisches Replay. Der Koffer 715 wird so für
+Ziehwartung und Breakerwiederherstellung aufgebaut; die Werkstatt 647 für drei
+konkret fehlende und bezahlbare Breaker. Ein manueller alternativer
+Installationskopf ersetzt diese Nachweise nicht.
+
+`packages/engine/src/index-tests/mechanics/runner-program-install-discount.test.ts`
+sichert Preise, Grip-/Stack-/Heap-Grenzen, MU, Hosting und Einzigartigkeit im
+regulären Engine-Paketlauf. Die zweite einzigartige Werkstatt darf normal
+bezahlt installiert werden; erst die gemeinsame Eindeutigkeitsauflösung
+entfernt die nicht behaltene Kopie. Die Engine-Regel benötigt kein früheres
+Installationsverbot.
+
 ## 6. `runner.economy`
 
 Ein gebundener Einkommens-/Run-Verbund ist vollständig eine Runroute des
@@ -6835,7 +6915,7 @@ weitere Zahlung zurück.
 Bedingte Ziehbelohnungen nach normaler Wartung bleiben im funktionalen Profil
 von allgemeinem `search_support` getrennt. Rollenwörter wie „ziehen“ ersetzen
 keinen verfügbaren Auslöser. Der bestehende Development-Owner bewertet vor
-der Installation eine aktuelle `runnerNormalMaintenanceDrawQuote` und
+der Installation eine aktuelle `runnerNormalMaintenancePreparationQuote` und
 übernimmt ihren gebundenen Reparaturkopf anschließend als Development-Step.
 Eine verbrauchte erste Wartung, fehlende oder nicht finanzierbare normale
 Reparatur, fehlende Aktionen, leerer Stack, unfinanzierte sichtbare Ziehsteuer

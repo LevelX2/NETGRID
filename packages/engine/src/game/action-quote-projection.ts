@@ -6,6 +6,30 @@ export type ActionQuoteProjectionOptions = {
   deferTagDamage?: true;
 };
 export type ActionQuoteTransition = { state: GameState; action: LegalAction };
+
+/** An install/rez preparation stops before new private information. Comparing
+ * zone membership here never publishes or predicts the contents of a draw. */
+export function installationQuotePrivateBoundaryCrossed(
+  before: GameState,
+  after: GameState,
+  sourceId: string,
+): boolean {
+  const same = (left: readonly string[], right: readonly string[]) =>
+    left.length === right.length && left.every((id, i) => right[i] === id);
+  return (
+    before.randomCounter !== after.randomCounter ||
+    !same(before.runner.stack, after.runner.stack) ||
+    !same(before.corp.rd, after.corp.rd) ||
+    !same(
+      before.runner.grip.filter((id) => id !== sourceId),
+      after.runner.grip,
+    ) ||
+    !same(
+      before.corp.hq.filter((id) => id !== sourceId),
+      after.corp.hq,
+    )
+  );
+}
 type Projector = (
   state: GameState,
   action: LegalAction,

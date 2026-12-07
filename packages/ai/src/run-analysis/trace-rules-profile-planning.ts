@@ -6,6 +6,7 @@ import type {
   AiDecisionInput,
   CardDefinitionId,
   TraceRulesProfile,
+  RunnerRunContinuationBoard,
   VisibleEffectiveIceRunQuote,
   VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
@@ -60,11 +61,14 @@ function missingTraceRulesProfile(input: TraceDecisionContext): never {
 
 export function visibleRunnerPathTraceContext(
   input: TraceDecisionContext,
+  prepared?: RunnerRunContinuationBoard,
 ): Pick<
   VisibleDeflectorContext,
   "traceRulesProfile" | "onMissingTraceRulesProfile" | "runnerTraceSupportQuote"
 > {
-  const support = input.playerView.own.runnerTraceSupportQuote;
+  const support = prepared
+    ? prepared.own.runnerTraceSupportQuote
+    : input.playerView.own.runnerTraceSupportQuote;
   return {
     ...visibleIcePathTraceContext(input),
     ...(support ? { runnerTraceSupportQuote: support } : {}),

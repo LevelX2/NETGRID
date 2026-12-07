@@ -10942,6 +10942,33 @@
         "payload": {
           "effectKind": "install_card",
           "cardId": "c3zt"
+        },
+        "runnerInstallDiscountQuote": {
+          "schemaVersion": 1,
+          "actionId": "rc.c3zt.c3zt",
+          "stateVersion": 225,
+          "sourceCardInstanceId": "c3zt",
+          "assumption": "native_source_install_then_known_grip_programs",
+          "complete": true,
+          "sourceCost": {
+            "clicks": 1,
+            "credits": 2
+          },
+          "options": [
+            {
+              "receivers": [
+                {
+                  "cardId": "c4eh",
+                  "baseCredits": 2,
+                  "credits": 1,
+                  "clicks": 1
+                }
+              ],
+              "savedCredits": 1,
+              "creditsAfterPreparation": 7,
+              "clicksAfterPreparation": 2
+            }
+          ]
         }
       },
       {
@@ -18588,5 +18615,8 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
+  },
+  "quoteModelAssumptions": {
+    "runnerInstallDiscountQuote": "Current test model: the new source reduces the only known Grip program c4eh from two credits to one; source installation costs two credits and one click, with no pending response or extra payment. This declared finite quote supplements the captured input; it is not a historical engine export."
   }
 }

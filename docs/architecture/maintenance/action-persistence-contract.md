@@ -233,8 +233,29 @@ Die Quittung und beide Aktualisierungen umfassten im Mittel zusammen
 waren 1.424 von 1.444 Chronikereignissen bytegleich mit einem Ereignis der
 jeweiligen vorherigen Spielersicht. Diese Wiederholungen belegten
 1.024.617 von 1.490.607 Bytes, also 68,7 % der Zustandsnachrichten.
-Ein gezielter Ansatz ist, verbundenen Clients bei bekannter
-Vorgängerversion nur die hinzugekommenen, für ihre Seite freigegebenen
-Chronikereignisse zu senden. Einstieg, Reconnect, Undo und Versionslücken
-benötigen weiterhin eine vollständige, konsistente Sicht. Der messbare
-Gewinn an Antwortzeit ist mit demselben Lastmuster separat zu prüfen.
+
+## Inkrementelle Chronik im Lastvergleich
+
+Am 7. Dezember 2026 wurden der Server- und Clienttransport aus `2cf17611b`
+und die [inkrementelle Übertragung](../live-match/README.md#spielupdates-und-aktionsbindung)
+paarweise auf demselben Rechner verglichen. Jede Variante lief mit eigener
+SQLite-Datei und 20 WebSockets. Die zehn Stellungen und ihre Aktionen waren
+in beiden Varianten identisch. Nach zwei Aufwärmpaaren folgten je Lastmuster
+zehn Zehnergruppen pro Variante, mit wechselnder Reihenfolge. Die Messung
+endete nach der Quittung und nach der Verarbeitung beider Spielersichten im
+regulären Clienttransport auf dem lokalen Rechner.
+
+| Last über zehn Partien | Kennzahl | Volle Chronik | Inkrementelle Chronik |
+|---|---|---:|---:|
+| Beide Lastmuster | Mittlere JSON-Nutzlast pro Aktion, beide Seiten und Quittung | 149,3 kB | 46,9 kB |
+| Eine Aktion alle 250 ms | Median / 95 % der Aktionen | 20,1 / 35,1 ms | 20,2 / 34,4 ms |
+| Zehn Aktionen gleichzeitig | Median / 95 % der Aktionen | 79,1 / 143,3 ms | 77,5 / 139,9 ms |
+| Zehn Aktionen gleichzeitig | Letzte Antwort, langsamste der zehn Gruppen | 166,5 ms | 149,0 ms |
+
+Die Übertragung sparte im Mittel **68,6 %** der Nutzlast. Bei versetzten
+Zügen lag die typische lokale Antwortzeit weiterhin bei rund 20 ms.
+Für jede der 200 Aktionspaarungen wurden die vollständigen rekonstruierten
+Sichten von Runner und Corp sowie die Quittungen mit der Vollübertragung
+verglichen. Sie waren inhaltsgleich. Die 400 gespeicherten Quittungen und
+Zustände entsprachen dem erwarteten Engine-Hash. Netzlaufzeit außerhalb des
+Rechners und Browser-Rendering sind separate Anteile.

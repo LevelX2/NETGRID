@@ -47,7 +47,7 @@ it.each([1, 3, 5])(
       (a) => a.type === "install_card" && a.source === source,
     )!;
     expect(hashState(f.state)).toBe(hash);
-    const quote = install.runnerNormalMaintenanceDrawQuote!;
+    const quote = install.runnerNormalMaintenancePreparationQuote!;
     expect(quote.complete).toBe(true);
     if (!quote.complete) throw Error("Missing deterministic preparation");
     expect(quote.options[0]).toMatchObject({

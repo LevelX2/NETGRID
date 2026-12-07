@@ -397,6 +397,7 @@ export function corpCardRoutePreservesScoreReserve(
   serverId: string,
   scoreProjects: readonly CorpScoreProjectSignal[],
   actionPriorityClass: PriorityClass = "P5",
+  preparationCreditCost = 0,
 ): Readonly<{
   preservesReserve: boolean;
   requiredCreditsAfterAction: number;
@@ -414,20 +415,22 @@ export function corpCardRoutePreservesScoreReserve(
           project.continuationReserve?.requiredCreditsBeforeNextCorpTurn ?? 0,
       ),
   );
-  const milestoneAssessment = assessCorpSpendAgainstScoreFundingMilestones({
-    currentCredits: input.playerView.own.credits,
-    actionCreditCost: candidate.costProfile.creditCost,
-    actionPriorityClass,
-    scoreProjects,
-  });
   const creditCost =
     candidate.costProfile.costKnownStatus === "known" &&
     candidate.costProfile.additionalCosts.length === 0 &&
     Number.isSafeInteger(candidate.costProfile.creditCost) &&
     candidate.costProfile.creditCost !== undefined &&
-    candidate.costProfile.creditCost >= 0
-      ? candidate.costProfile.creditCost
+    candidate.costProfile.creditCost >= 0 &&
+    Number.isSafeInteger(preparationCreditCost) &&
+    preparationCreditCost >= 0
+      ? candidate.costProfile.creditCost + preparationCreditCost
       : undefined;
+  const milestoneAssessment = assessCorpSpendAgainstScoreFundingMilestones({
+    currentCredits: input.playerView.own.credits,
+    actionCreditCost: creditCost,
+    actionPriorityClass,
+    scoreProjects,
+  });
   const requiredCreditsAfterAction = Math.max(
     continuationFloor,
     milestoneAssessment.protectedCredits,

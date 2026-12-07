@@ -11256,14 +11256,10 @@ describe("MVP 0.2 multiplayer service", () => {
         }),
       );
 
-      expect(
-        (messagePayload(await corpClearedUpdate) as { pendingUndo?: unknown })
-          .pendingUndo,
-      ).toBeUndefined();
-      expect(
-        (messagePayload(await runnerClearedUpdate) as { pendingUndo?: unknown })
-          .pendingUndo,
-      ).toBeUndefined();
+      const corpAfterUndo = messagePayload(await corpClearedUpdate) as ApiSidePayload;
+      const runnerAfterUndo = messagePayload(await runnerClearedUpdate) as ApiSidePayload;
+      expect(corpAfterUndo.pendingUndo).toBeUndefined();
+      expect(runnerAfterUndo.pendingUndo).toBeUndefined();
       const corpBootstrap = await match.service.bootstrap(
         match.matchId,
         "corp",
@@ -11273,6 +11269,7 @@ describe("MVP 0.2 multiplayer service", () => {
       if ("error" in corpBootstrap)
         throw new Error(corpBootstrap.error.message);
       expect(corpBootstrap.pendingUndo).toBeUndefined();
+      expect(corpAfterUndo.playerView.publicEvents).toEqual(corpBootstrap.playerView.publicEvents);
       const reconnected = await match.service.reconnectMatch(match.matchId, {
         side: "runner",
         sessionToken: match.runner.sessionToken,
@@ -11281,6 +11278,7 @@ describe("MVP 0.2 multiplayer service", () => {
       expect("error" in reconnected).toBe(false);
       if ("error" in reconnected) throw new Error(reconnected.error.message);
       expect(reconnected.pendingUndo).toBeUndefined();
+      expect(runnerAfterUndo.playerView.publicEvents).toEqual(reconnected.playerView?.publicEvents);
     } finally {
       corpSocket.close();
       runnerSocket.close();
@@ -13407,11 +13405,14 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(JSON.stringify(declined.opponentPayload)).not.toMatch(
       /Simple Upgrade|simple_upgrade/i,
     );
-    expect(
-      JSON.stringify(
-        declined.opponentPayload.playerView.publicEvents.at(-1)?.publicPayload,
-      ),
-    ).not.toMatch(/Simple Upgrade|simple_upgrade|upgrade|trashCost/i);
+    const declineEvent = declined.opponentPayload.playerView.publicEvents.at(-1)!;
+    const { installedUpgradesAccessed, installedUpgradesTotal, ...details } =
+      declineEvent.publicPayload;
+    expect([installedUpgradesAccessed, installedUpgradesTotal]).toEqual([0, 0]);
+    expect(details.actionType).toBe("decline_trash");
+    expect(JSON.stringify(details)).not.toMatch(
+      /Simple Upgrade|simple_upgrade|upgrade|cardDefinitionId|trashCost/i,
+    );
   });
 
   it("keeps HQ access card identities visible in Corp payloads", async () => {
