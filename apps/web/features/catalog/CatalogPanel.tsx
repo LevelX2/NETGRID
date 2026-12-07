@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
 import { CardImage } from "../cards/card-image-service";
+import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
 import { CardTextPreview } from "../cards/CardTextPreview";
@@ -384,7 +385,12 @@ export function CatalogPanel({
         </div>
       ) : null}
       <div className="catalogLayout">
-        <div className="catalogList">
+        <div
+          className="catalogList"
+          onKeyDown={(event) =>
+            handleCardListKeyDown(event, ":scope > .catalogItem")
+          }
+        >
           {cards.map((card) => (
             <button
               className={`catalogItem ${selectedId === card.catalogCardId ? "active" : ""}`}

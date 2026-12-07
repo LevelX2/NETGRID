@@ -1,0 +1,99 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+async function openCatalog(page: Page) {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: /^(Katalog|Catalog|Catalogue)$/ })
+    .click();
+  await expect(page.locator(".catalogItem").first()).toBeVisible();
+  return page.locator(".catalogItem");
+}
+
+async function expectSelected(page: Page, item: Locator) {
+  await expect(item).toBeFocused();
+  await expect(item).toHaveClass(/\bactive\b/);
+  // The list border can clip a fraction of a pixel at the final row.
+  await expect(item).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator(".catalogDetail h3")).toHaveText(
+    (await item.locator("strong").innerText()).trim(),
+  );
+}
+
+test("catalog keyboard selection follows focus and scrolls at both list ends", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const items = await openCatalog(page);
+  expect(await items.count()).toBeGreaterThan(3);
+  await items.nth(1).click();
+  await expectSelected(page, items.nth(1));
+
+  await page.keyboard.press("ArrowDown");
+  await expectSelected(page, items.nth(2));
+  await page.keyboard.press("ArrowUp");
+  await expectSelected(page, items.nth(1));
+
+  await page.keyboard.press("End");
+  await expectSelected(page, items.last());
+  expect(
+    await page.locator(".catalogList").evaluate((list) => list.scrollTop),
+  ).toBeGreaterThan(0);
+  await page.keyboard.press("ArrowDown");
+  await expectSelected(page, items.last());
+
+  await page.keyboard.press("Home");
+  await expectSelected(page, items.first());
+  await page.keyboard.press("ArrowUp");
+  await expectSelected(page, items.first());
+  await page.keyboard.press("Enter");
+  await expectSelected(page, items.first());
+  await page.keyboard.press("Space");
+  await expectSelected(page, items.first());
+});
+
+test("catalog navigation uses filtered results and leaves search keys alone", async ({
+  page,
+}) => {
+  const items = await openCatalog(page);
+  const allCount = await items.count();
+  const search = page.locator("#catalogSearch");
+  const results = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/cards/catalog" &&
+      url.searchParams.get("q") === "Wall"
+    );
+  });
+  await search.fill("Wall");
+  await results;
+  await expect(items.first()).toBeVisible();
+  await expect.poll(() => items.count()).toBeLessThan(allCount);
+  expect(await items.count()).toBeGreaterThan(2);
+
+  await items.nth(1).click();
+  await page.keyboard.press("End");
+  await expectSelected(page, items.last());
+  await page.keyboard.press("Home");
+  await expectSelected(page, items.first());
+  await page.keyboard.press("ArrowDown");
+  await expectSelected(page, items.nth(1));
+
+  const selectedTitle = await items.nth(1).locator("strong").innerText();
+  await search.focus();
+  await page.keyboard.press("Home");
+  await expect(search).toBeFocused();
+  expect(
+    await search.evaluate((input: HTMLInputElement) => input.selectionStart),
+  ).toBe(0);
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowDown");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("Wall");
+  expect(
+    await search.evaluate((input: HTMLInputElement) => input.selectionStart),
+  ).toBe(4);
+  await expect(page.locator(".catalogItem.active strong")).toHaveText(
+    selectedTitle,
+  );
+});

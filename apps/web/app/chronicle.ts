@@ -1,4 +1,5 @@
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
+import { corpDrawPublicProgress } from "./chronicle-corp-draw";
 import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
 import {
   hasAccessInstalledTrashResult,
@@ -1210,8 +1211,13 @@ function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
-      replaceAbilityTitle:
-        titleKey === "event.abilityUsed" && !explicitTitle && !detail?.title,
+      replaceGenericTitle:
+        (titleKey === "event.abilityUsed" ||
+          (titleKey === "event.choiceResolved" &&
+            mergedEffects.length > 0 &&
+            mergedEffects.every((e) => e.kind === "draw_cards"))) &&
+        !explicitTitle &&
+        !detail?.title,
     },
   );
   return chronicleTurnNarration(supplemented, side, context, translate);
@@ -3309,6 +3315,24 @@ export function formatChronicleEvent(
         cardDefinitionId = cardDefinitionId ?? sourceDefinitionId;
         cardTitle = source;
         chips.push(source, "Verzicht", "Run läuft weiter");
+        break;
+      }
+      const progress = corpDrawPublicProgress(payload);
+      if (progress) {
+        const source = titleForDefinitionId(progress.sourceDefinitionId);
+        if (!source) throw Error("chronicle_corp_draw_source_missing");
+        category = "card";
+        visibility = "public";
+        title = `${source}: ${subject} — ${cardCountText(progress.drawnCount)} gezogen; die anschließende Auswahl ist noch offen.`;
+        break;
+      }
+      if (mergedCardResolverEffect && mergedCardResolverEffect.suffix) {
+        category = "card";
+        title = phrase(
+          subject,
+          `${cardTitle ?? mergedCardResolverEffect.sourceTitle ?? "eine Karte"} genutzt und ${mergedCardResolverEffect.suffix}`,
+        );
+        chips.push(...mergedCardResolverEffect.chips);
         break;
       }
       category = "system";
@@ -6988,6 +7012,7 @@ export function shouldSuppressChronicleEventItem(
   )
     return payload.accessReplacement !== "private_look";
   if (actionType === "resolve_choice") {
+    if (corpDrawPublicProgress(payload)) return false;
     if (
       typeof payload.traceStartLinkAmount === "number" ||
       payload.traceStartReactionPassed === true ||
@@ -9112,6 +9137,16 @@ function shouldMergeCardResolverEffect(
   const activatedCardAbility =
     actionType === "activated_card_ability" &&
     stringValue(payload.cardImplementationAbility) === "activated";
+  const resolvedDrawChoice =
+    actionType === "resolve_choice" &&
+    effect.kind === "draw_cards" &&
+    cardDefinitionIdValue(effect.sourceDefinitionId) !== undefined &&
+    resolvedEffectsFromPayload(payload.resolvedEffects).every(
+      (e) =>
+        e.kind === "draw_cards" &&
+        e.visibility === "public" &&
+        e.reason === "card_resolver",
+    );
   if (
     actionType !== "play_event" &&
     actionType !== "play_operation" &&
@@ -9119,7 +9154,8 @@ function shouldMergeCardResolverEffect(
     actionType !== "rez_card" &&
     actionType !== "install_card" &&
     actionType !== "score_agenda" &&
-    !activatedCardAbility
+    !activatedCardAbility &&
+    !resolvedDrawChoice
   )
     return false;
   if (
@@ -9172,13 +9208,15 @@ function shouldMergeCardResolverEffect(
     return false;
   const amount = numberValue(effect.amount);
   if (amount === undefined || amount < 0) return false;
-  if (effect.kind !== "lose_credits" && amount <= 0) return false;
+  if (effect.kind !== "lose_credits" && amount <= 0 && !resolvedDrawChoice)
+    return false;
   const playedDefinitionId = cardDefinitionIdValue(payload.cardDefinitionId);
   const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
   if (
     playedDefinitionId &&
     sourceDefinitionId &&
-    playedDefinitionId !== sourceDefinitionId
+    playedDefinitionId !== sourceDefinitionId &&
+    !resolvedDrawChoice
   )
     return false;
   const playedTitle = stringValue(payload.title);

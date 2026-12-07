@@ -850,6 +850,16 @@ Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
 bis zu 1640 Pixel Breite. In beiden Ansichten bleibt das gesamte Panel
 horizontal zentriert; das gilt für Listen- und Tischansicht gleichermaßen.
 
+Kartenbibliothek und Deckliste verwenden dieselbe Tastaturnavigation wie
+die Katalogliste: Pfeil hoch/runter wechseln den fokussierten Karteneintrag,
+Pos1/Ende wählen den ersten/letzten Eintrag der aktuellen Reihenfolge.
+Die Vorschau und Auswahlmarkierung folgen; bei Bedarf scrollt die Liste mit.
+Gruppenüberschriften werden übersprungen. Suche und Mengenknöpfe behalten
+ihre eigene Tastaturbedienung. Die Kartenbibliothek unterstützt dies auch
+in der Tischansicht. Die gemeinsame Umsetzung liegt in
+`features/cards/card-list-keyboard.ts`; `tests/e2e/deck-keyboard.spec.ts`
+prüft beide Listen, Filter, Mengenerhalt und die Tischbibliothek im Firefox.
+
 ## Kataloglayout
 
 Der Katalog nutzt ab 1081 Pixel Fensterbreite bis zu 1640 Pixel Breite und
@@ -863,6 +873,15 @@ Breite. Die Höhe der ausgewählten Karte bestimmt nicht mehr die Listenhöhe.
 Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
 Auf schmaleren Displays bleiben Liste und Details untereinander und die
 gesamte Seite scrollbar.
+
+Hat ein Eintrag der Trefferliste den Tastaturfokus, wechseln Pfeil hoch und
+Pfeil runter zur vorherigen beziehungsweise nächsten sichtbaren Karte.
+Pos1 und Ende wählen den ersten beziehungsweise letzten Treffer. Fokus und
+Kartendetails folgen der Auswahl; der Eintrag scrollt bei Bedarf ins Sichtfeld.
+An den Listenenden bleibt die Auswahl stehen. Die Navigation gilt nur für
+die aktuell gefilterte Liste und fängt keine Tasten in Suche oder Filtern ab.
+`tests/e2e/catalog-keyboard.spec.ts` prüft Auswahl, Fokus, Scrollen und
+Suchfeldbedienung im Firefox.
 
 ## Kartenabrufe und Spieluhr
 

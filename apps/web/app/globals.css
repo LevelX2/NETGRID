@@ -5156,6 +5156,7 @@ select {
 }
 
 .deckLibraryCard.selected,
+.deckListCard.selected,
 .deckListCard:hover,
 .deckLibraryCard:hover {
   border-color: var(--focus);

@@ -17,6 +17,8 @@ export function startScoredAgendaScoreDrawChoice(
     choiceId: `score_draw_${source}_${version}`,
     side: "corp",
     source: `${SCORE_DRAW_CHOICE_PREFIX}${source}:${version}`,
+    sourceCardInstanceId: source,
+    sourceCardDefinitionId: host.cards.definitionFor(source).id,
     prompt: "Wie viele Karten möchtest du nach der Wertung ziehen?",
     presentationKey: "extra_draw",
     kind: "select_option",
@@ -83,5 +85,8 @@ export function resolveScoredAgendaScoreDrawChoice(
   };
   // Deliberately do not clamp to R&D: legal chosen draws use the normal owner's
   // replacement/deckout behavior, including an explicit zero.
-  host.draw.drawCorpCards(amount);
+  host.draw.drawCorpCards(amount, {
+    sourceCardId: id,
+    sourceDefinitionId: definition.id,
+  });
 }
