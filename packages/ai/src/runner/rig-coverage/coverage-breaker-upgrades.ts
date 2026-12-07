@@ -32,6 +32,7 @@ import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { coverageSupportActionIds } from "./coverage-support";
 import { runnerVisibleDeckBreaker } from "./coverage-card-facts";
 import type { RunnerCoverageServices } from "./coverage-services";
+import { projectRunnerRigForKnownPath } from "./projected-rig-path";
 export type RunnerBreakerCoverageUpgrade = Readonly<{
   requiredRole: RunnerCoverageGapSignal["requiredRole"];
   visibleAnswer?: VisibleCard;
@@ -199,9 +200,15 @@ export function runnerBreakerCoverageUpgrade(
       ) {
         return [];
       }
+      const projection = projectRunnerRigForKnownPath(input, [
+        ...(input.playerView.own.rig ?? []),
+        projectedBreaker,
+      ]);
+      if (projection.status === "unknown") return [];
       const path = assessKnownRezzedIcePath(
-        server.ice,
-        [...(input.playerView.own.rig ?? []), projectedBreaker],
+        projection.input.playerView.servers.find((s) => s.id === server.id)!
+          .ice,
+        projection.input.playerView.own.rig!,
         Math.max(evaluation.pathCost, input.playerView.own.credits),
         server.root,
         input.playerView.opponent.credits,
@@ -498,7 +505,7 @@ export function runnerBreakerUpgradeMemorySupportRoutes(
           left.clickCost -
           (right.creditCost + right.clickCost) ||
         left.additionalMu - right.additionalMu ||
-        (left.definitionId - right.definitionId) ||
+        left.definitionId - right.definitionId ||
         left.actionId.localeCompare(right.actionId),
     );
 }

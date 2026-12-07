@@ -1533,6 +1533,19 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Coverage vergleicht ein künftiges Rig mit neu abgeleiteten bedingten
+Engine-Stärkefakten. Der öffentliche marginale Producer
+`projectVisibleConditionalStrengthForRig` verwendet dieselbe kanonische
+Counterbedingung wie die echte Begegnung und bindet alle Quellen sowie die
+tatsächlich vorgesehenen Empfänger neu. Eine Handkarte ist kein Empfänger der
+alten Rigquote. Sichtbare Einbauantworten, Deckalternativen, Programmtausch
+und Same-Turn-Vorbereitung teilen diese Projektion; die weitere Runbewertung
+erhält denselben projizierten Input. Installation, MU, Zahlung und tatsächliche
+Action bleiben beim vorhandenen Owner. Beschädigte Ausgangsbindungen liefern
+ausdrückliches Unknown und keinen behaupteten Pfadwert. Native Engine- und
+Coverage-Regressionen vergleichen die Fakten mit der tatsächlich ausgeführten
+Installation, einschließlich Verschleiß, mehrerer Quellen und DTO.
+
 Ein von der aktuellen Runquote belegter bekannter Coverage-Blocker mit eigener
 Antwort begründet bereits während der Suche ein P4-Projekt. Allgemeine
 Standardrollen ohne konkreten Runpfad bleiben P5, auch wenn ihre Antwort schon
