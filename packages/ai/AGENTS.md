@@ -226,6 +226,18 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   `on_play`-Ziehoperationen. Eine vollständige Spezial- oder Bündelquote
   belegt deren normalen Aufrufpfad nicht. Basis, Bruttobedarf vor Rückführung
   und Nettoverbrauch bleiben getrennte Fakten bis zur gemeinsamen Zulassung.
+- Derselbe Drawnachweis gilt in Wertungs- und Belohnungschoices. Die laufende
+  Option bindet Quelle, mechanischen Hook und Version; Menge, Rückführung und
+  vollständige folgende Pflichtziehung kommen aus dem gemeinsamen Producer.
+  Ein lokaler Vergleich mit gedruckter Ziehzahl oder einer einzelnen
+  zurückgehaltenen Karte genügt auch bei einer kostenlosen Choice nicht.
+- Eine optionale Wirkung nach einem Draw ist vor dem Spielen nur Vorbereitung.
+  Bewerte den bezahlten geordneten Präfix beim bestehenden Fachowner, ohne die
+  spätere Wirkung bereits in Semantik oder Ressourcenänderung zu verbuchen.
+  Nach der Informationsgrenze wird die tatsächliche Wahl frisch gebunden.
+  Native Regressionen beginnen vor dem Spielkopf; ein manuell gespieltes
+  Ereignis belegt nur seine kontrollierte Fortsetzung. Sichere und unsichere
+  Budget-/Bedarfsfälle sowie DTO und Mengen-/Versionsdrift gehören dazu.
 - Andere Aufrufarten einer bestehenden Mechanik teilen auch ihre fachliche
   Bewertung. Eine Wertungs-Choice für ICE verwendet dieselben gebundenen
   Ganzfort-/Rez-Fakten und Schutzprüfungen wie eine normale Installation.

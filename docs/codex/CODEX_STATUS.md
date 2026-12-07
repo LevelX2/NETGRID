@@ -1029,58 +1029,45 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639,
-  640, 641, 642, 647, 649, 650, 653, 654, 655, 656, 657, 658, 660, 661,
-  662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 674, 675, 676,
-  678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 693, 694,
-  695, 696, 698, 699, 700, 702, 703, 704, 705, 706, 707, 708, 710, 711,
-  712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725,
-  1218
-  erfasst. Das sind 85 unterschiedliche Karten von aktuell 116 registrierten
-  Setkarten; 31 bleiben ungeprüft. Weitere zufällige Ziehungen schließen diese
+  624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640,
+  641, 642, 646, 647, 649, 650, 653, 654, 655, 656, 657, 658, 659, 660, 661,
+  662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 674, 675, 676, 678,
+  679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 693, 694, 695,
+  696, 697, 698, 699, 700, 702, 703, 704, 705, 706, 707, 708, 710, 711, 712,
+  713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 1217, 1218
+  erfasst. Das sind 90 unterschiedliche Karten von aktuell 116 registrierten
+  Setkarten; 26 bleiben ungeprüft. Weitere zufällige Ziehungen schließen diese
   IDs aus; die aktuellen Planverträge führen die gültigen Mechanikverträge.
-  Die Ziehung vom 07.12.2026 auf Worktree-Stand `bec267774` ergab in dieser
-  Reihenfolge Aktentresor 674, Generalschlüssel 665, Waran 654,
-  Koffer für alle Fälle 715 und Dr. Imanis Hinterhofwerkstatt 647.
-  Aus den zuvor 36 ungeprüften IDs wurde die sortierte Population mit
-  Xorshift64*, unverzerrter Bereichsziehung und Fisher-Yates gemischt;
-  Seed `3212878947345816530`, erste fünf Einträge.
-  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
-  Der Generalschlüssel nutzt den gemeinsamen Breakerpfad einschließlich
-  wirklichem Coverage-Installationskopf und Gruppenbruch für einen Preis.
-  Warans Einzelposition wird einschließlich zusätzlichem verdecktem ICE,
-  fortbezogenen Nachherquotes und nativem Defense-Rez korrekt behandelt.
-  Für diese beiden ergibt sich im geprüften Umfang kein neuer Funktionsfehler.
-  Die drei gefundenen Vorbereitungslücken sind generisch korrigiert:
-  Aktentresors HQ-Installation bindet Rez, Handbedarf und Ziehhorizont beim
-  vorhandenen Hand-Owner. Der Koffer bindet endliches Wartungsguthaben an
-  wirklich bezahlte und nützliche Reparaturen für Development und Coverage.
-  Die Werkstatt bindet ihren Rabatt an aktuelle sinnvolle Grip-Empfänger und
-  einen finanzierten Installationspräfix. Beschränkte Mittel und Rabatte
-  erzeugen keinen pauschalen Liquiditätsbedarf. Die aktuellen Grenzen und
-  regulär entdeckten nativen Regressionen führen der
-  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#aktuelle-rez-zahlung-mit-zusätzlichen-zustandskosten)
-  und der
-  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#vorbereitung-beschränkter-wartungsguthaben-und-installationsrabatte).
-  Die veraltete Legalitätserwartung zur zweiten einzigartigen Werkstatt ist
-  korrigiert; Preis-, Hosting- und Eindeutigkeitsfälle liegen jetzt im regulären
-  Engine-Paketpfad. Die gemeinsame Regel bleibt bezahlte Installation mit
-  anschließender Eindeutigkeitsauflösung. Native Planfolgen beginnen vor der
-  Installation und sichern Zahlung, Folgeaktionen, Gegenfälle, private
-  Faktenbindungen und Replay. Umsetzungsregeln verlangen diesen vollständigen
-  Nachweis bereits bei der Erstumsetzung.
-  Die Korrekturprüfung deckt 58 gezielte Vorbereitungsfälle und 51
-  Präsentations-/Chronikfälle in DE/EN/FR ab; die thematischen Nachbarprüfungen
-  sichern unter anderem Preis, Wartung, Coverage und fortgesetztes Derezzing.
-  Die Typechecks für Shared, Engine, KI, Server und Web bestehen; Struktur,
-  Kartennamenabstraktion und reguläre Testentdeckung sind geprüft.
-  Zwei bestehende Erwartungen in `mobile-werkstatt-planning.test.ts` (D118/119)
-  bleiben getrennt offen: Auch mit dem unveränderten Produktivcode von
-  `d16dfe21d` wird `rs.r2` statt einer Wirtschaftsinstallation gewählt.
-  Die Rabattquote dieser gespeicherten Testinputs ist als aktuelles Modell
-  nachgeführt, ihre unabhängige Einkommensbewertung bleibt erhalten.
-  Der Paketgrenzentest meldet weiterhin den unveränderten direkten
-  Engine-Import in `apps/web/features/cards/card-view-model.ts`.
+  Die Ziehung vom 07.12.2026 auf Stand `7d958ddd0` ergab Einen Schritt
+  voraus 1217, Iris 659, Bauplan nach Maß 697, Sicherheit zahlt sich aus 690
+  und Aus den Resten 646. Die sortierte Population der 31 ungeprüften IDs
+  wurde mit Xorshift64*, unverzerrter Bereichsziehung und Fisher-Yates
+  gemischt; Seed `15971474452632076695`, erste fünf Einträge.
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Primitive.
+  Iris nutzt die gemeinsame exklusive Modus-, Wartungs- und Zahlungslogik;
+  Sicherheit zahlt sich aus erhält ihren tatsächlichen bedingten Geldgewinn
+  einschließlich Ertragsersatz und Schulden über die bestehenden Owner.
+  Für diese beiden wurde kein neuer funktionaler Mangel gefunden.
+  Die zwei KI-Lücken sind korrigiert: Bauplans Wertungswahl konsumiert die
+  gemeinsame volle Draw-/Pflichtziehreserve. Einen Schritt voraus erhält
+  vor dem Spielkopf eine finanzierte Vorbereitung seiner späteren Tagwahl
+  im bestehenden Defense-Owner. Die Tags werden vor Draw und Wahl nicht als
+  entfernt verbucht. Die aktuellen Grenzen und Regressionen führen der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md) und der
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md).
+  Die Engine von Aus den Resten ist korrekt; ihre veraltete Unique-Erwartung
+  ist durch beide tatsächlichen bezahlten Auflösungen ersetzt. Engine- und
+  KI-Regressionen zur Archivinstallation liegen jetzt im regulären Paketpfad.
+  Die Prüfung deckt 300 thematische Engine-/KI-Fälle und 56 Präsentations-/
+  Chronikfälle in DE/EN/FR ab. Die Typechecks für Shared, Engine, KI, Server
+  und Web sowie Struktur, Erreichbarkeit, generische Kartenabstraktion,
+  Paketgrenzen und reguläre Testentdeckung bestehen. Die neuen Korrekturen
+  bleiben bis zur gesonderten Main-Freigabe im eigenen Worktree.
+  Der vorherige Korrekturstand für 674/715/647 ist nach Main übernommen;
+  seine generischen Vorbereitungs- und Empfängerregeln bleiben maßgeblich.
+  Die separat bestätigten bestehenden Erwartungen der gespeicherten
+  Mobile-Werkstatt-Fälle D118/119 bleiben außerhalb dieser Kartenkorrekturen
+  offen: Der unveränderte Vergleichsstand wählt dort ebenfalls `rs.r2`.
   Die Korrekturen für 724/725 ergänzen die typisierten funktionalen Hints und
   die bestehenden Punish-, Defense-, Funding- und Run-Owner. Die Engine quotiert
   Erstempfangsschaden vor Zufallsabwürfen und den tatsächlichen Verbrauch der

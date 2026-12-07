@@ -80,6 +80,7 @@ function offerChoiceOption(
     forcedIceRezQuote: _forcedIceRezQuote,
     hqInstallRezOptionQuote: _hqInstallRezOptionQuote,
     corpIceInstallQuote: _corpIceInstallQuote,
+    corpDrawChoiceQuote: _corpDrawChoiceQuote,
     subroutineModeQuote: _subroutineModeQuote,
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     corpRunStartOptionQuote: _corpRunStartOptionQuote,

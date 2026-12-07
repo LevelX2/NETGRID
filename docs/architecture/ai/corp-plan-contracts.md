@@ -4995,9 +4995,36 @@ Bei drohendem Deckout dient die Installation unmittelbar dem Erhalt von R&D;
 sie behauptet weder zukünftigen Schutz noch eine gesicherte Rezfinanzierung.
 Fehlen Installationsangebote, bleibt der tatsächlich verpflichtende Draw.
 Der Payloadresolver übernimmt ausschließlich die ausgewählte Bindung.
-Native Tests für Ziehen, Root und ICE sowie Executor-/Optionsdrift liegen
-unter `tests/maintenance-window/made-to-measure-blueprint/`.
-Die Ownerkarte, Planautorität und gemeinsame Zugplanung bleiben unverändert.
+Die Ziehoption trägt `corpDrawChoiceQuote`, gebunden an laufende Choice,
+Option, Quellagenda, Definition und StateVersion. Der eindeutige
+`scoredAgenda`-Hook liefert die gedruckte Menge. `corpDrawCountFacts` teilt
+mit installierten Drawfunktionen dieselbe Engine-Ableitung: Bruttobedarf vor
+Rückführung, Nettoverbrauch, nächste normale Pflichtziehung samt deren
+Ziehersatz und daraus die volle R&D-Reserve. Nominelle Ziehzahl plus eine
+pauschal zurückgehaltene Karte ersetzen diese Fakten nicht. Handkapazität
+verwendet den tatsächlichen Nettozuwachs. Der Owner gleicht die Pflichtbasis
+mit dem aktuellen Engine-Frame ab; Validator und DTO erhalten dieselben
+Felder. Nummerierte Angebote und die gegnerische Sicht enthalten die private
+Gegenrechnung nicht.
+
+`packages/ai/src/corp/hand-management/score-draw-choice-horizon.native.test.ts`
+beginnt vor der tatsächlich gewählten Wertung und prüft die gewählte Belohnung
+bis zur nächsten nativen Pflichtziehung. Zusätzliche Pflichtziehungen,
+Ziehersatz, sichere und unsichere Schwellen sowie defekte Quellen-/Options-/
+Versionsbindungen sind getrennte Gegenfälle. Die vorhandenen Kartenfälle
+unter `tests/maintenance-window/made-to-measure-blueprint/` sichern weitere
+Root-/ICE- und Executorvarianten. Die Ownerkarte und gemeinsame Zugplanung
+bleiben unverändert.
+
+Die Archivinstallation von Aus den Resten 646 nutzt weiterhin die gemeinsame
+Root-Installation, Zahlung und Eindeutigkeitsauflösung. Auch eine zweite
+unrezzte einzigartige Kopie darf bezahlt installiert werden. Der neue
+regelmäßig entdeckte Engine-Vertrag
+`packages/engine/src/index-tests/mechanics/archives-root-install-boundaries.test.ts`
+prüft beide behaltenen Kopien: Quelle und Wiederaufbaumarker werden bezahlt;
+nur die überlebende neue Installation erhält anschließend ihre normale
+Rezfortsetzung. Die native Defense-Regression liegt unter
+`packages/ai/src/corp/defense/archives-root-recovery.native.test.ts`.
 
 Der gemeinsame kanonische Tagquellenadapter berücksichtigt neben
 `add_tags` auch deklarative `corpUtility.kind: encounter_tag`-Quellen.

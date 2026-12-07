@@ -313,6 +313,18 @@ Schutz aller betroffenen Forts und Empfänger, bevor Preise oder technische IDs
 einen Gleichstand auflösen. Native Gegenfälle vertauschen IDs bei gleichen
 Kosten und unterschiedlichem Schutzverlust.
 
+Das gilt auch vor dem Spielen eines Ereignisses und in späteren Wertungs- oder
+Belohnungschoices. Direkter Draw, installierte Funktion und laufende Drawoption
+teilen Bruttobedarf, Rückführung und volle folgende Pflichtziehreserve; eine
+freie Auswahl begründet keine pauschale Reserve von einer Karte. Eine spätere
+optionale Wirkung wird vor einer Informationsgrenze nur als finanzierte
+Vorbereitung bewertet und weder vorzeitig ausgeführt noch als aktuelle
+Ressourcenänderung verbucht. Der bestehende Fachowner bindet nach den echten
+Vorgängereffekten die frische Wahl. Native Nachweise beginnen am tatsächlich
+gewählten Spielkopf; manuelle Vorgänger sind als kontrollierte Fortsetzung
+kenntlich. DTO, Budgetgegenfälle und Quellen-/Options-/Versionsbindung sichern
+denselben Vertrag bereits bei der Erstumsetzung.
+
 Endliche zweckgebundene Guthaben und Rabatte benötigen einen begrenzten,
 tatsächlich finanzierten und fachlich nützlichen Empfängerpräfix. Der Nachweis
 berücksichtigt Quellenpreis und Klickgelegenheit, bestehende Pools,

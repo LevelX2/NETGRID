@@ -48,6 +48,11 @@ export type RunnerPreventionChoiceBinding = {
 };
 
 export type RunnerDefenseSignals = {
+  deferredTagRemovalPreparations?: Array<{
+    actionId: string;
+    stateVersion: number;
+    removableTags: number;
+  }>;
   maintenancePreventionChoice?: RunnerPreventionChoiceBinding;
   onPlayTagRemovalBinding?: OnPlayTagRemovalBinding;
   programTrashBackupBinding?: RunnerProgramTrashBackupBinding;
