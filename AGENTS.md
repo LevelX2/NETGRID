@@ -156,6 +156,10 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Worktree umgesetzt. Eine abgeschlossene Korrektur wird erst nach
   ausdrücklicher Nutzerfreigabe nach `main` übertragen. Ein Umsetzungsauftrag
   allein erteilt keine Integrationsfreigabe.
+- Bei einem Übernahmeauftrag für einen bereits geprüften Commit zuerst
+  `git merge-base --is-ancestor <Commit> main` ausführen. Bei Exitcode 0
+  genügt die Git-Prüfung. Die Übernahme ohne erneuten Testlauf bestätigen,
+  auch wenn `main` inzwischen weitere Commits enthält.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
 - Neue NETGRID-Worktrees werden immer unter
