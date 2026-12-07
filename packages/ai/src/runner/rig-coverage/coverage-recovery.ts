@@ -38,6 +38,7 @@ import {
   runnerVisibleDeckBreaker,
 } from "./coverage-card-facts";
 import { RUNNER_BREAKER_UPGRADE_CLICK_VALUE } from "./runner-breaker-upgrade-economics";
+import { projectRunnerRigForKnownPath } from "./projected-rig-path";
 export type RunnerCostEffectiveCoverageRecovery = Readonly<{
   requiredRole: RunnerCoverageGapSignal["requiredRole"];
   totalRecoveryCost: number;
@@ -217,9 +218,15 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
       if (reserveDefersFundedCentralRun && !preparation) return [];
       const installCost = preparation?.creditCost ?? card.installCost;
       if (installCost === undefined) return [];
+      const projection = projectRunnerRigForKnownPath(input, [
+        ...(input.playerView.own.rig ?? []),
+        card,
+      ]);
+      if (projection.status === "unknown") return [];
       const path = assessKnownRezzedIcePath(
-        server.ice,
-        [...(input.playerView.own.rig ?? []), card],
+        projection.input.playerView.servers.find((s) => s.id === server.id)!
+          .ice,
+        projection.input.playerView.own.rig!,
         comparisonBudget,
         server.root,
         input.playerView.opponent.credits,
@@ -466,9 +473,15 @@ export function runnerCostEffectiveDeckCoverageAlternative(
     .flatMap((breaker) => {
       const projectedBreaker = runnerVisibleDeckBreaker(breaker);
       if (!projectedBreaker) return [];
+      const projection = projectRunnerRigForKnownPath(input, [
+        ...(input.playerView.own.rig ?? []),
+        projectedBreaker,
+      ]);
+      if (projection.status === "unknown") return [];
       const path = assessKnownRezzedIcePath(
-        server.ice,
-        [...(input.playerView.own.rig ?? []), projectedBreaker],
+        projection.input.playerView.servers.find((s) => s.id === server.id)!
+          .ice,
+        projection.input.playerView.own.rig!,
         comparisonBudget,
         server.root,
         input.playerView.opponent.credits,
@@ -577,14 +590,17 @@ export function runnerCoverageInstallActionValues(
       values[candidate.actionId] = 100 - cost;
       continue;
     }
+    const projection = projectRunnerRigForKnownPath(
+      input,
+      swap?.rigAfter ?? [...(input.playerView.own.rig ?? []), projectedCard],
+    );
+    if (projection.status === "unknown") continue;
     values[candidate.actionId] = Math.max(
       ...eligibleServers.map((server) => {
         const path = assessKnownRezzedIcePath(
-          server.ice,
-          swap?.rigAfter ?? [
-            ...(input.playerView.own.rig ?? []),
-            projectedCard,
-          ],
+          projection.input.playerView.servers.find((s) => s.id === server.id)!
+            .ice,
+          projection.input.playerView.own.rig!,
           input.playerView.own.credits - cost,
           server.root,
           input.playerView.opponent.credits,

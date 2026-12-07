@@ -149,10 +149,14 @@ it("keeps an unbound activated run owned when its unknown ICE reserve is blocked
   expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
     true,
   );
+  const selected = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  );
+  if (!selected) throw Error("Missing selected native action");
   const applied = applyAction(state, {
     matchId: state.matchId,
     side: "runner",
-    actionId: decision.actionId,
+    actionId: selected.actionId,
     clientKnownStateVersion: state.stateVersion,
     idempotencyKey: "unbound-card-run-owned",
     ...(decision.selectedChoices
