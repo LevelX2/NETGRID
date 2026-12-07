@@ -8,6 +8,7 @@ import {
 import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerInstalledCardIds } from "../mechanics/runner-installed-cards";
+import type { CardModifierImplementation } from "./definition-types";
 
 /** Public installed sources, including currently inactive copies. */
 export function conditionalIcebreakerStrengthSourceIds(state: GameState) {
@@ -47,6 +48,21 @@ function activeRunnerInstallation(
   );
 }
 
+/** Shared canonical condition for live encounters and public rig projections. */
+export function conditionalIcebreakerStrengthAmountForCounters(
+  modifier: CardModifierImplementation,
+  counters: Readonly<Record<string, number>> | undefined,
+): number | undefined {
+  if (
+    modifier.kind !== "icebreaker_strength" ||
+    !isPublicRunnerInstalledModifier(modifier) ||
+    (counters?.[modifier.condition.counterType] ?? 0) <
+      modifier.condition.minimum
+  )
+    return undefined;
+  return modifier.amount;
+}
+
 /** The optional ICE binding is only for an explicitly requested encounter quote.
  * Live consumers use the current encounter, never an approach or remembered ICE. */
 export function icebreakerStrengthContributions(
@@ -71,11 +87,11 @@ export function icebreakerStrengthContributions(
       !activeRunnerInstallation(state, sourceCardInstanceId)
     )
       continue;
-    if (
-      (ice.counters?.[modifier.condition.counterType] ?? 0) <
-      modifier.condition.minimum
-    )
-      continue;
+    const amount = conditionalIcebreakerStrengthAmountForCounters(
+      modifier,
+      ice.counters,
+    );
+    if (amount === undefined) continue;
     for (const targetCardInstanceId of state.runner.rig.programs) {
       if (
         !activeRunnerInstallation(state, targetCardInstanceId) ||
@@ -89,7 +105,7 @@ export function icebreakerStrengthContributions(
       contributions.push({
         sourceCardInstanceId,
         targetCardInstanceId,
-        amount: modifier.amount,
+        amount,
       });
     }
   }

@@ -8,12 +8,65 @@ import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-ro
 import { assessCorpExactIceRezAgainstScoreReserves } from "../../corp/defense/corp-defense-score-reserve";
 import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { createGameAfterSetup } from "@netgrid/engine";
+import { projectCorpIcePostRezRunQuote } from "../../../../engine/src/game/view/visible-post-rez-run-quote";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
 afterEach(resetResidentPlanPortfolioMemory);
+
+/** Native component companion for the recorded fixed ICE segment. This models
+ * only the producer's physical path/version inputs, not the historical game.
+ * Its native strength must agree with the recorded visible board. */
+function bindInnerRezCompanion(input: AiDecisionInputWithDeckCapabilities) {
+  const view = input.playerView,
+    run = view.run;
+  if (!run || run.runId === undefined || run.position?.kind !== "ice")
+    throw Error("Missing recorded ICE position");
+  const server = view.servers.find((s) => s.id === run.position!.serverId)!;
+  const state = createGameAfterSetup({ seed: "fixed-inner-rez-component" });
+  state.stateVersion = view.stateVersion;
+  state.timingPoint = view.timingPoint;
+  state.corp.credits = view.own.credits;
+  state.runner.credits = view.opponent.credits;
+  state.corp.servers.find((s) => s.id === server.id)!.ice = server.ice.map(
+    (c) => c.instanceId,
+  );
+  for (const ice of server.ice) {
+    if (!ice.known || ice.definitionId === undefined)
+      throw Error("Unknown recorded ICE");
+    state.cardInstances[ice.instanceId] = {
+      instanceId: ice.instanceId,
+      definitionId: ice.definitionId,
+      owner: "corp",
+      controller: "corp",
+      faceup: false,
+      rezzed: ice.rezzed === true,
+      advancementCounters: 0,
+      strengthModifier: 0,
+      zone: { side: "corp", zone: "serverIce", serverId: server.id },
+      ...(ice.counters ? { counters: structuredClone(ice.counters) } : {}),
+    };
+  }
+  state.run = {
+    runId: run.runId,
+    attackedServerId: run.attackedServerId,
+    phase: "approach_ice",
+    position: run.position,
+    approachedIceId: server.ice[run.position.iceIndex]!.instanceId,
+    successful: false,
+    brokenSubroutineIndexes: [],
+    resolvedSubroutineIndexes: [],
+  };
+  for (const ice of server.ice.slice(0, run.position.iceIndex)) {
+    const quote = projectCorpIcePostRezRunQuote(state, ice.instanceId, ice);
+    if (!quote?.complete) throw Error("Unsupported fixed inner-rez component");
+    expect(quote.effectiveRunQuote.effectiveStrength).toBe(ice.strength);
+    ice.effectivePostRezRunQuote = quote;
+  }
+}
 
 function checkpoint(game: 23 | 26) {
   const cp = JSON.parse(
@@ -31,6 +84,7 @@ function checkpoint(game: 23 | 26) {
   };
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   bindCurrentCentralAccessCompanion(cp.input, 1);
+  bindInnerRezCompanion(cp.input);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   const action = input.legalActions.find((a) => a.type === "rez_ice")!;
   const server = input.playerView.servers.find((s) => s.id === "hq")!;
@@ -110,7 +164,8 @@ describe("pairing 475: current-run reserve requires a fundable inner stopping re
   it.each([
     [23, 9, true, 0],
     [23, 10, false, 10],
-    [23, 15, false, 10],
+    // Five credits for Dumpster leave the full ten-credit Baskerville reserve.
+    [23, 15, true, 10],
     [26, 9, true, 2],
     [26, 10, false, 12],
     [26, 12, true, 12],

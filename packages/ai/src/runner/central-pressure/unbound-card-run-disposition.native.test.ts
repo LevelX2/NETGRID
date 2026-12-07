@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
-import { createGameAfterSetup } from "@netgrid/engine";
+import { applyAction, createGameAfterSetup } from "@netgrid/engine";
 import { DEMO_DECKS } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -21,104 +21,243 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("keeps every native G38 action owned when one activated R&D route violates its reserve", () => {
-  const cp = JSON.parse(readFileSync(new URL(
-    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta1010-unowned-multiaccess.json",
-    import.meta.url,
-  ), "utf8"));
+  const cp = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta1010-unowned-multiaccess.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot.deckSnapshotId, cp.runtime, {
-    preserveLiveCommitment: true,
-  });
+  restoreAiRuntimeCheckpoint(
+    input,
+    input.ownDeckSnapshot.deckSnapshotId,
+    cp.runtime,
+    {
+      preserveLiveCommitment: true,
+    },
+  );
   const before = JSON.stringify(input);
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  expect(input.legalActions.some((a: { actionId: string }) => a.actionId === decision.actionId)).toBe(true);
+  expect(
+    input.legalActions.some(
+      (a: { actionId: string }) => a.actionId === decision.actionId,
+    ),
+  ).toBe(true);
   const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.route).toMatchObject({ actionId: decision.actionId, stateVersion: 154 });
-  expect(plan.dispositions).toContainEqual(expect.objectContaining({
-    actionId: "r1.c4bt.rd.c4bt.activated.827",
-    ownerModuleId: "runner.pressure_central",
-    disposition: "explicitly_nonproductive",
-  }));
+  expect(plan.route).toMatchObject({
+    actionId: decision.actionId,
+    stateVersion: 154,
+  });
+  expect(plan.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: "r1.c4bt.rd.c4bt.activated.827",
+      ownerModuleId: "runner.pressure_central",
+      disposition: "explicitly_nonproductive",
+    }),
+  );
   expect(JSON.stringify(input)).toBe(before);
 });
 
-function nativeRun() {
+function nativeRun(unrezzedRd = false) {
   const runnerDeck = {
     ...DEMO_DECKS.demo_runner_001,
     cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 701, quantity: 1 }],
   };
-  const state = toRunnerTurn(createGameAfterSetup({
-    seed: "native-unbound-multiaccess",
-    runnerDeck,
-  }));
+  const state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "native-unbound-multiaccess",
+      runnerDeck,
+      corpDeck: DEMO_DECKS.demo_corp_001,
+    }),
+  );
   RealEngineFixtureBuilder.forState(state)
     .withRunnerProgramInstalled(701)
     .withRunnerCredits(5)
     .withRunnerClicks(2);
+  if (unrezzedRd) {
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpIceOnServer("rd", 589)
+      .withCorpCredits(9)
+      .withRunnerCredits(2)
+      .withRunnerClicks(1);
+  }
   const input = buildAiDecisionInput(state, "runner", {
     difficulty: "hard",
     ownDeckSnapshot: {
       deckSnapshotId: runnerDeck.id,
       side: "runner",
-      cards: runnerDeck.cards.map(c => ({ cardId: c.id, quantity: c.quantity })),
+      cards: runnerDeck.cards.map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
     },
   });
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: "runner",
     stateVersion: state.stateVersion,
-    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(input.playerView),
-    cardSemanticProfilesByDefinitionId: buildActionCardSemanticProfilesByDefinitionId(),
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(
+      input.playerView,
+    ),
+    cardSemanticProfilesByDefinitionId:
+      buildActionCardSemanticProfilesByDefinitionId(),
   });
-  const evaluation = evaluateRunnerRunTargets({ input, actionCandidates: candidates }).find(t =>
-    t.runActionProjection.sourceCardId === 701 && t.targetServerId === "rd",
+  const evaluation = evaluateRunnerRunTargets({
+    input,
+    actionCandidates: candidates,
+  }).find(
+    (t) =>
+      t.runActionProjection.sourceCardId === 701 && t.targetServerId === "rd",
   )!;
   expect(evaluation).toBeDefined();
-  expect(candidates.find(c => c.actionId === evaluation.actionId)?.semanticActionType).toBe("run.make_run");
-  return { input, candidates, evaluation };
+  expect(
+    candidates.find((c) => c.actionId === evaluation.actionId)
+      ?.semanticActionType,
+  ).toBe("run.make_run");
+  return { state, input, candidates, evaluation };
 }
+
+it("keeps an unbound activated run owned when its unknown ICE reserve is blocked", () => {
+  // Controlled current-rules position: Panorama installed, one unknown R&D
+  // ICE, and insufficient liquid credits for the last-click reserve.
+  const { state, input, candidates, evaluation } = nativeRun(true);
+  expect(evaluation.prerunReserveQuote?.status).toBe("blocked");
+  expect(evaluation.recommendation).toBe("gain_credits_first");
+  const dispositions = runnerCentralRunDispositions({
+    input,
+    candidates,
+    runTargets: [evaluation],
+    signals: [],
+    forgoUnsafeRunCapacity: false,
+    independentlyOwnedActionIds: new Set(),
+    existingDispositions: [],
+  });
+  expect(dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: evaluation.actionId,
+      ownerModuleId: "runner.pressure_central",
+      disposition: "explicitly_nonproductive",
+    }),
+  );
+  const decision = chooseAiAction(input);
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(decision.actionId).not.toBe(evaluation.actionId);
+  expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
+    true,
+  );
+  const selected = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  );
+  if (!selected) throw Error("Missing selected native action");
+  const applied = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: selected.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    idempotencyKey: "unbound-card-run-owned",
+    ...(decision.selectedChoices
+      ? { selectedChoices: decision.selectedChoices }
+      : {}),
+  });
+  expect(applied.ok).toBe(true);
+});
 
 it("retains a genuinely funded activated multiaccess route", () => {
   const { input, candidates, evaluation } = nativeRun();
   expect(evaluation.routeQuote?.fundingGap).toBe(0);
   expect(evaluation.routeQuote?.reachability).toBe("guaranteed_access");
-  expect(runnerCentralRunDispositions({
-    input, candidates, runTargets: [evaluation],
-    signals: [{ pressureId: "central:rd", serverId: "rd", purpose: "access",
-      strategyLineIds: [], priorityClass: "P4", reachable: true, marginalValue: evaluation.score,
-      evidenceCode: "native_funded_run", runActionIds: [evaluation.actionId] }],
-    forgoUnsafeRunCapacity: false, independentlyOwnedActionIds: new Set(), existingDispositions: [],
-  })).toEqual([]);
+  expect(
+    runnerCentralRunDispositions({
+      input,
+      candidates,
+      runTargets: [evaluation],
+      signals: [
+        {
+          pressureId: "central:rd",
+          serverId: "rd",
+          purpose: "access",
+          strategyLineIds: [],
+          priorityClass: "P4",
+          reachable: true,
+          marginalValue: evaluation.score,
+          evidenceCode: "native_funded_run",
+          runActionIds: [evaluation.actionId],
+        },
+      ],
+      forgoUnsafeRunCapacity: false,
+      independentlyOwnedActionIds: new Set(),
+      existingDispositions: [],
+    }),
+  ).toEqual([]);
+  expect(
+    runnerCentralRunDispositions({
+      input,
+      candidates,
+      runTargets: [evaluation],
+      signals: [],
+      forgoUnsafeRunCapacity: false,
+      independentlyOwnedActionIds: new Set(),
+      existingDispositions: [],
+    }),
+  ).toEqual([]);
 });
 
 it("classifies an inactive direct run once and preserves active or previously assigned runs", () => {
   const { candidates, input } = nativeRun();
-  const direct = candidates.find((candidate) =>
-    candidate.semanticActionType === "run.start" && candidate.runProjectionSummary?.serverId === "rd",
+  const direct = candidates.find(
+    (candidate) =>
+      candidate.semanticActionType === "run.start" &&
+      candidate.runProjectionSummary?.serverId === "rd",
   )!;
   expect(direct).toBeDefined();
   const params = {
-    candidates: [direct, direct], legalActions: input.legalActions, signals: [], runTargets: [],
-    admissibleRunWindowActionIds: new Set<string>(), existingDispositions: [],
+    candidates: [direct, direct],
+    legalActions: input.legalActions,
+    signals: [],
+    runTargets: [],
+    admissibleRunWindowActionIds: new Set<string>(),
+    existingDispositions: [],
   };
   const inactive = runnerDirectCentralRunDispositions(params);
-  expect(inactive.dispositions).toEqual([{
-    actionId: direct.actionId, ownerModuleId: "runner.pressure_central",
-    disposition: "explicitly_nonproductive", evidenceCode: "runner_central_run_missing_exact_target_projection:rd",
-  }]);
-  expect(runnerDirectCentralRunDispositions({
-    ...params, existingDispositions: inactive.dispositions,
-  }).dispositions).toEqual([]);
-  expect(runnerDirectCentralRunDispositions({
-    ...params, admissibleRunWindowActionIds: new Set([direct.actionId]),
-  }).dispositions).toEqual([]);
+  expect(inactive.dispositions).toEqual([
+    {
+      actionId: direct.actionId,
+      ownerModuleId: "runner.pressure_central",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: "runner_central_run_missing_exact_target_projection:rd",
+    },
+  ]);
+  expect(
+    runnerDirectCentralRunDispositions({
+      ...params,
+      existingDispositions: inactive.dispositions,
+    }).dispositions,
+  ).toEqual([]);
+  expect(
+    runnerDirectCentralRunDispositions({
+      ...params,
+      admissibleRunWindowActionIds: new Set([direct.actionId]),
+    }).dispositions,
+  ).toEqual([]);
   const active = runnerDirectCentralRunDispositions({
-    ...params, signals: [{
-      pressureId: "central:rd", serverId: "rd", purpose: "access", priorityClass: "P4",
-      strategyLineIds: [], reachable: true, marginalValue: 1, evidenceCode: "funded",
-      runActionIds: [direct.actionId],
-    }],
+    ...params,
+    signals: [
+      {
+        pressureId: "central:rd",
+        serverId: "rd",
+        purpose: "access",
+        priorityClass: "P4",
+        strategyLineIds: [],
+        reachable: true,
+        marginalValue: 1,
+        evidenceCode: "funded",
+        runActionIds: [direct.actionId],
+      },
+    ],
   });
   expect(active.dispositions).toEqual([]);
   expect(active.activeRunActionIds.has(direct.actionId)).toBe(true);
@@ -127,20 +266,48 @@ it("classifies an inactive direct run once and preserves active or previously as
 it("keeps exact exclusions owned without duplicating an existing disposition", () => {
   const { input, candidates, evaluation } = nativeRun();
   const params = {
-    input, candidates, runTargets: [evaluation],
-    signals: [{ pressureId: "central:rd", serverId: "rd" as const, purpose: "access" as const,
-      strategyLineIds: [], priorityClass: "P4" as const, reachable: true, marginalValue: evaluation.score,
-      evidenceCode: "native_funded_sibling", runActionIds: [evaluation.actionId],
-      runActionExclusions: { [evaluation.actionId]: ["exact_route_reserve_not_satisfied"] } }],
-    forgoUnsafeRunCapacity: false, independentlyOwnedActionIds: new Set<string>(), existingDispositions: [],
+    input,
+    candidates,
+    runTargets: [evaluation],
+    signals: [
+      {
+        pressureId: "central:rd",
+        serverId: "rd" as const,
+        purpose: "access" as const,
+        strategyLineIds: [],
+        priorityClass: "P4" as const,
+        reachable: true,
+        marginalValue: evaluation.score,
+        evidenceCode: "native_funded_sibling",
+        runActionIds: [evaluation.actionId],
+        runActionExclusions: {
+          [evaluation.actionId]: ["exact_route_reserve_not_satisfied"],
+        },
+      },
+    ],
+    forgoUnsafeRunCapacity: false,
+    independentlyOwnedActionIds: new Set<string>(),
+    existingDispositions: [],
   };
   const dispositions = runnerCentralRunDispositions(params);
-  expect(dispositions).toEqual([{
-    actionId: evaluation.actionId, ownerModuleId: "runner.pressure_central",
-    disposition: "explicitly_nonproductive", evidenceCode: "exact_route_reserve_not_satisfied",
-  }]);
-  expect(runnerCentralRunDispositions({ ...params, existingDispositions: dispositions })).toEqual([]);
-  expect(runnerCentralRunDispositions({
-    ...params, independentlyOwnedActionIds: new Set([evaluation.actionId]),
-  })).toEqual([]);
+  expect(dispositions).toEqual([
+    {
+      actionId: evaluation.actionId,
+      ownerModuleId: "runner.pressure_central",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: "exact_route_reserve_not_satisfied",
+    },
+  ]);
+  expect(
+    runnerCentralRunDispositions({
+      ...params,
+      existingDispositions: dispositions,
+    }),
+  ).toEqual([]);
+  expect(
+    runnerCentralRunDispositions({
+      ...params,
+      independentlyOwnedActionIds: new Set([evaluation.actionId]),
+    }),
+  ).toEqual([]);
 });

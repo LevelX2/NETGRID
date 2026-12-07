@@ -4658,6 +4658,12 @@ export type VisibleCorpIcePostRezRunQuote =
         outerIceId: CardInstanceId;
         rezCredits: number;
       };
+      /** Marginal fixed inner ICE if the intervening outer layers stay unrezzed. */
+      unrezzedOuterContinuation?: {
+        runId: RunId;
+        skippedIceIds: CardInstanceId[];
+        assumption: "outer_ice_remain_unrezzed";
+      };
       /** Canonical public Corp credit-only lifecycle outcome before rez payment. */
       creditGainOnRez?: {
         creditsBefore: number;

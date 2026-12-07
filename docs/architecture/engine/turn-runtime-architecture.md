@@ -2,6 +2,14 @@
 
 Status: E09 produktiv
 
+Der zentrale Spielabschluss in `checkWinConditions` entfernt eine noch offene
+`pendingChoice`, sobald das Spiel durch Agendapunkte oder einen bereits
+feststehenden Gewinner beendet ist. Ein beim terminalen Werten gestarteter
+optionaler Folgeeffekt erzeugt nach Spielende keine weitere Eingabe und keine
+Choice-Quote ohne LegalAction. Nichtterminale Wertungsfolgen behalten ihre
+native Auswahl. `terminal-score-choice.native.test.ts` prüft beide
+ICE-Installationsfamilien, beide PlayerViews und das Ereignis-Replay.
+
 Direkte Runner-Ziehaktionen veröffentlichen dieselbe aktuelle Brutto-/Abgabe-/
 Nettoquote für Basisdraw, Event und installierte Fähigkeit. Die Quote zählt
 den begrenzten Stackbestand und die verpflichtende Ersatzkartenabgabe; der
