@@ -5,6 +5,7 @@ import discardJson from "../../../../../data/scenarios/ai-decision-checkpoints/c
 import programJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-probe-program-safety-d32.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -63,18 +64,13 @@ describe("meta 403 round 5 exact owner regressions", () => {
     expect(plan?.selectedPlan?.moduleId).toBe("corp.score_agenda");
   });
 
-  it("keeps ordinary remote maturity requirements when deck exhaustion is not near", () => {
+  it("does not give ordinary score admissions a last-draw survival claim when deck exhaustion is not near", () => {
     const capture = structuredClone(deckoutJson) as unknown as Capture;
     capture.input.playerView.own.stackOrRdCount = 20;
-    const { plan } = choose(capture);
-    expect(
-      plan?.portfolio.filter(
-        (p) =>
-          p.moduleId === "corp.score_agenda" &&
-          p.phase === "install_agenda" &&
-          p.viability === "ready",
-      ),
-    ).toHaveLength(0);
+    const { input } = choose(capture);
+    const scores = residentPlanPortfolioSnapshot(input)!.instances.filter(p => p.moduleId === "corp.score_agenda");
+    expect(scores.length).toBeGreaterThan(0);
+    expect(scores.some(p => (p.moduleState as any).signal.lastDrawScoreSurvival === true)).toBe(false);
   });
 
   it("retains its known breaker search while choosing the exact forced discard", () => {

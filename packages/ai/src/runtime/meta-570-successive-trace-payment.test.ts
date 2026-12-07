@@ -211,9 +211,12 @@ it.each([
     event.publicPayload.choiceId = "foreign_choice";
   if (boundary === "wrong_step") event.publicPayload.traceStep = "corp_bid";
   input.planningStateIdentity = buildPlanningStateIdentity(input);
-  chooseAiAction(input);
+  const decision = chooseAiAction(input);
+  // Corrupt completion evidence may not bridge the old payment origin. The
+  // still-live run may independently select its next step from current facts.
+  expect(decision.decisionDebug?.planFirstDecision?.lane).toBe("plan");
   expect(
     residentPlanPortfolioSnapshot(input)?.pendingRunnerCostPenaltySupportOrigin
       ?.selectedAtStateVersion,
-  ).toBe(184);
+  ).toBe(input.playerView.stateVersion);
 });

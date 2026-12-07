@@ -1,4 +1,5 @@
 import { hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
 
 import cp01Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-b008-01.json";
@@ -30,7 +31,8 @@ describe("match B008 older decision checkpoints", () => {
       const state = fixture.engine.testOnlyGameState;
       const rnd = state.corp.servers.find((server) => server.id === "rd");
       if (!rnd) throw new Error("Missing captured R&D server");
-      for (const iceId of rnd.ice.splice(0)) {
+      for (const iceId of rnd.ice.slice()) {
+        removeFromAllZones(state, iceId);
         state.corp.archives.push(iceId);
         state.cardInstances[iceId] = {
           ...state.cardInstances[iceId]!,

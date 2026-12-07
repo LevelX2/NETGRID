@@ -9,6 +9,7 @@ import {
   type CorpScoreProtectionIceInput,
 } from "../corp-score-protection-assessment";
 import { visibleCorpCardsOutsideRd } from "./corp-ice-density";
+import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 
 type CorpScoreDefenseEffectSuitableIceDensity = Readonly<{
   confidence: "deck_snapshot" | "unknown";
@@ -53,6 +54,15 @@ export function corpScoreDefenseEffectSuitableIceDensity(
     return unknownScoreDefenseDensity(
       remainingDeckCount,
       "target_server_missing",
+    );
+  // This density models an as-yet undrawn ICE, not an installed native target.
+  // Its printed facts cannot certify target-bound conditional strength. Keep
+  // that information boundary explicit instead of forging an encounter quote.
+  if (input.playerView.opponent.rig.some(
+    (card) => card.known && conditionalBreakerStrengthModifier(card.definitionId),
+  ))
+    return unknownScoreDefenseDensity(
+      remainingDeckCount, "hypothetical_conditional_strength_quote_unavailable",
     );
   const currentFundedIce: CorpScoreProtectionIceInput[] = (
     currentServer?.ice ?? []

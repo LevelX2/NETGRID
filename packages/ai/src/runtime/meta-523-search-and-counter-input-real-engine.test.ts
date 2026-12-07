@@ -50,6 +50,7 @@ function fixture() {
   state.activeSide = "runner";
   state.phase = "runner_action_phase";
   state.timingPoint = "runner_action.main";
+  state.runnerTurnRunHistory = { current: [], previous: null };
   RealEngineFixtureBuilder.forState(state)
     .withRunnerCredits(25)
     .withRunnerClicks(4)

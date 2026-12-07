@@ -100,7 +100,7 @@
   },
   "engine": {
     "stateVersion": 111,
-    "stateHash": "fnv1a:0598002a",
+    "stateHash": "fnv1a:8be7552c",
     "testOnlyGameState": {
       "matchId": "match_7bfe82501d0fdcb8",
       "baseline": {
@@ -2371,13 +2371,35 @@
         "counterPreventionUsedSourceIdsThisTurn": [],
         "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
-        "pdcaUsedSourceIdsThisTurn": []
+        "pdcaUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": false,
+        "installedIceLastTurn": false
       },
       "turnSerial": 18,
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerTurnRunHistory": {
+        "current": null,
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 18,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2iv",
+          "c2rx",
+          "c2rz",
+          "c2tj",
+          "c2v9",
+          "c2va",
+          "c2x9",
+          "c2xb",
+          "c30d",
+          "c30e"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -6838,20 +6860,32 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "c2.c2iv.c2iv"
+        "type": "draw_card"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.score_agenda"
+        "corp.defend_servers"
       ],
       "acceptableCapabilities": [
-        "advance_score_agenda"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_exposed_agenda_progress_preserves_conversion_clock:r1"
+        "develop_score_protection"
       ]
     }
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:a3303f23"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:a3303f23",
+      "fnv1a:0598002a"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "turnRecordAssumptions": {
+      "successfulRuns": "No successful current/previous Runner-turn run is assumed. The inventory was checked for capabilities consuming this history.",
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "basicAdvancesBeforePosition": 0,
+      "installedAtTurnStart": "All currently installed Corp cards belong to this authored starting board. Retained old public events are decision context, not a replay prefix of the current model."
+    }
+  }
 }

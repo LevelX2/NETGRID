@@ -1,3 +1,4 @@
+import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { CardInstanceId, GameState, ServerId } from "@netgrid/shared";
 
@@ -249,38 +250,6 @@ export class RealEngineFixtureBuilder {
   }
 
   private removeEverywhere(id: string): void {
-    this.state.corp.hq = this.state.corp.hq.filter((cardId) => cardId !== id);
-    this.state.corp.rd = this.state.corp.rd.filter((cardId) => cardId !== id);
-    this.state.corp.archives = this.state.corp.archives.filter(
-      (cardId) => cardId !== id,
-    );
-    this.state.corp.scoreArea = this.state.corp.scoreArea.filter(
-      (cardId) => cardId !== id,
-    );
-    for (const server of this.state.corp.servers) {
-      server.ice = server.ice.filter((cardId) => cardId !== id);
-      server.root = server.root.filter((cardId) => cardId !== id);
-    }
-    this.state.runner.grip = this.state.runner.grip.filter(
-      (cardId) => cardId !== id,
-    );
-    this.state.runner.stack = this.state.runner.stack.filter(
-      (cardId) => cardId !== id,
-    );
-    this.state.runner.heap = this.state.runner.heap.filter(
-      (cardId) => cardId !== id,
-    );
-    this.state.runner.scoreArea = this.state.runner.scoreArea.filter(
-      (cardId) => cardId !== id,
-    );
-    this.state.runner.rig.programs = this.state.runner.rig.programs.filter(
-      (cardId) => cardId !== id,
-    );
-    this.state.runner.rig.hardware = this.state.runner.rig.hardware.filter(
-      (cardId) => cardId !== id,
-    );
-    this.state.runner.rig.resources = this.state.runner.rig.resources.filter(
-      (cardId) => cardId !== id,
-    );
+    removeFromAllZones(this.state, id);
   }
 }

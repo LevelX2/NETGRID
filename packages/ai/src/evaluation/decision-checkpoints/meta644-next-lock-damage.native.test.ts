@@ -145,7 +145,7 @@ it("keeps the Engine lock through the next damage window and replays the fully p
   unbroken = advanceToInner(unbroken);
   expect(
     getLegalActions(unbroken, "runner").some(
-      (a) => a.type === "pump_breaker" || a.type === "break_subroutine",
+      (a) => a.type === "break_subroutine",
     ),
   ).toBe(false);
   unbroken = act(unbroken, (a) => a.type === "continue_run");

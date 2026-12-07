@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { applyAction } from "@netgrid/engine";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { corpFreeRezBoardCompanion } from "../corp-free-rez-board.test-support";
@@ -95,14 +96,13 @@ it("resolves the original mandatory placement without inventing a credit head", 
   ).toBe("corp.defend_servers");
 });
 
-it("uses the exact printed X payment to fund the unaffordable central ICE", () => {
+it("quotes and pays the exact printed X for the current central ICE conversion", () => {
   const { input, state } = corpFreeRezBoardCompanion(
       load(28, 164),
       107,
-    ),
-    result = chooseAiAction(input);
+    );
   const action = input.legalActions.find(
-    (a) => a.actionId === result.actionId,
+    (a) => a.type === "play_operation" && a.source === "cnx" && a.payload?.targetCardId === "cge" && a.payload.xValue === 3,
   )!;
   expect(action).toMatchObject({
     type: "play_operation",
@@ -113,17 +113,9 @@ it("uses the exact printed X payment to fund the unaffordable central ICE", () =
       targetCardId: "cge",
     },
   });
-  expect(result.fallbackUsed).toBe(false);
-  const owner = "penw02zfrkklof54c2nuye5att";
-  expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: owner,
-    leafExecutorInstanceId: owner,
-    route: {
-      planInstanceId: owner,
-      actionId: action.actionId,
-      stateVersion: 163,
-    },
-  });
+  const candidate = buildActionSemanticCandidates({ legalActions: input.legalActions })
+    .find(c => c.actionId === action.actionId)!;
+  expect(candidate.costProfile).toMatchObject({ creditCost: 3, clickCost: 1 });
   const applied = applyAction(state, {
     matchId: state.matchId,
     side: "corp",

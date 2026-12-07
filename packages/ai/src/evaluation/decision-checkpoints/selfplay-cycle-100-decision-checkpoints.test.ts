@@ -25,7 +25,7 @@ describe("selfplay cycle 100 decision checkpoints", () => {
   it("rezzes free current-encounter trace damage despite an incomplete hard-ETR quote", () => {
     const capture = structuredClone(
       freeTraceIceRezJson,
-    ) as ReconstructedDecisionCapture;
+    ) as unknown as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     expect(
@@ -65,7 +65,7 @@ describe("selfplay cycle 100 decision checkpoints", () => {
   it("runs visible agenda Archives instead of classifying the selected route as inactive", () => {
     const capture = structuredClone<unknown>(
       visibleArchivesWinJson,
-    ) as ReconstructedDecisionCapture;
+    ) as unknown as ReconstructedDecisionCapture;
     bindExplicitZeroPublicStealQuotes(capture.input, []);
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
@@ -93,7 +93,7 @@ describe("selfplay cycle 100 decision checkpoints", () => {
   it("keeps score funding bound without selling the last defense layer", () => {
     const capture = structuredClone(
       exactIceCashoutJson,
-    ) as ReconstructedDecisionCapture;
+    ) as unknown as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     resetResidentPlanPortfolioMemory();
@@ -126,10 +126,11 @@ describe("selfplay cycle 100 decision checkpoints", () => {
       payload: { effectKind: "gain_credits", gainCreditsAmount: 1 },
     });
     expect(selectedAction?.actionId).not.toBe(cashout!.actionId);
-    const root =
-      "p7yxlodiop6lk6q584gbpqwldp";
-    const executor =
-      "p1uo1vyc0dph2d6kedvd58hdp0";
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    const executor = plan.selectedPlan!.instanceId;
+    const root = plan.selectedPlan!.parentInstanceId;
+    expect(root).toBeDefined();
+    expect(plan.portfolio.find(p => p.instanceId === root)?.moduleId).toBe("corp.score_agenda");
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: root,
       leafExecutorInstanceId: executor,

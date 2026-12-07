@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { AiDecisionInput } from "@netgrid/shared";
+import { DEMO_DECKS, type AiDecisionInput } from "@netgrid/shared";
+import { applyAction, createGameAfterSetup, getPlayerView, hashState, replayEvents, validateGameState } from "@netgrid/engine";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { beginCorpDevelopmentTurn } from "../../../../engine/src/mechanics/corp-development";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
@@ -18,6 +23,47 @@ const fixture = (name: string) =>
 const sourceAgendaId = "c2md";
 
 describe("Defense-owned scored-agenda free rez", () => {
+  it("scores and resolves the exact native free-rez target with a rezzed deflector on R&D", () => {
+    const counts = new Map(DEMO_DECKS.demo_corp_001.cards.map(c => [c.id, c.quantity]));
+    for (const id of [18, 424, 457, 490]) counts.set(id, (counts.get(id) ?? 0) + 1);
+    const corpDeck = { ...DEMO_DECKS.demo_corp_001, cards: [...counts].map(([id, quantity]) => ({ id, quantity })) };
+    let state = createGameAfterSetup({ seed: "free-rez-native-deflector", corpDeck });
+    state.activeSide = "corp";
+    state.phase = "corp_action_phase";
+    state.timingPoint = "corp_action.main";
+    state.runnerTurnRunHistory = { current: null, previous: null };
+    state.corp.clicks = 3;
+    RealEngineFixtureBuilder.forState(state).withCorpCredits(10)
+      .withCorpRemoteRoot("r1", 424, 4).withCorpIceOnServer("hq", 490)
+      .withCorpIceOnServer("rd", 457).withRezzedCorpIceOnServer("rd", 18);
+    beginCorpDevelopmentTurn(state);
+    const ready = getPlayerView(state, "corp").servers.find(s => s.id === "r1")!.root.find(c => c.definitionId === 424)!;
+    state.cardInstances[ready.instanceId]!.advancementCounters = ready.advancementRequirement!;
+    expect(validateGameState(state).ok).toBe(true);
+    const initial = structuredClone(state);
+    const options = { ownDeckSnapshot: { deckSnapshotId: "free-rez-native-deflector", side: "corp" as const,
+      cards: corpDeck.cards.map(c => ({ cardId: c.id, quantity: c.quantity })) } };
+    resetResidentPlanPortfolioMemory();
+    const input = buildAiDecisionInput(state, "corp", options);
+    const agenda = input.playerView.servers.find(s => s.id === "r1")!.root.find(c => c.definitionId === 424)!;
+    const target = corpScoredAgendaFreeRezDefenseTarget(input, agenda.instanceId)!;
+    expect(target).toBeDefined();
+    const score = chooseAiAction(input);
+    expect(input.legalActions.find(a => a.actionId === score.actionId)?.type).toBe("score_agenda");
+    const scored = applyAction(state, { matchId: state.matchId, side: "corp", actionId: score.actionId!,
+      clientKnownStateVersion: state.stateVersion });
+    if (!scored.ok) throw Error(scored.error.message);
+    state = scored.state;
+    const next = buildAiDecisionInput(state, "corp", options);
+    const choice = chooseAiAction(next);
+    expect(choice.selectedChoices?.selectedOptionIds).toEqual([`rez_${target.card.instanceId}_${target.selectedVariantId}`]);
+    const resolved = applyAction(state, { matchId: state.matchId, side: "corp", actionId: choice.actionId!,
+      clientKnownStateVersion: state.stateVersion, ...(choice.selectedChoices ? { selectedChoices: choice.selectedChoices } : {}) });
+    if (!resolved.ok) throw Error(resolved.error.message);
+    expect(resolved.state.cardInstances[target.card.instanceId]!.rezzed).toBe(true);
+    expect(resolved.state.corp.scoreArea).toContain(agenda.instanceId);
+    expect(replayEvents(initial, resolved.state.eventLog.slice(initial.eventLog.length)).actualFinalStateHash).toBe(hashState(resolved.state));
+  });
   it.each([
     ["free-rez-central-loss", "c2zx"],
     ["free-rez-single-remote", "c311"],

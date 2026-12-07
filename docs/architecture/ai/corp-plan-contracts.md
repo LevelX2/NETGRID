@@ -1093,6 +1093,16 @@ und gebundenen Reserven übrigen Corp-Credits an die Trace-Quote weiter.
 Strukturelles ICE-Staging vergleicht seine Varianten vor der Zuteilung
 eines Gebotbudgets.
 
+Installiertes festpreisiges ICE übernimmt für die finanzierte Schutzrechnung
+das vollständige `effectivePostRezRunQuote`-Paket einschließlich bedingter
+Breaker-Stärke. Quelle, Definition, Fort und aktuelle StateVersion müssen
+zusammenpassen. Fehlende oder veraltete Pakete bleiben ausdrücklich unbekannt.
+Die Ziehdichte für noch nicht gezogene hypothetische ICE besitzt keine solche
+zielgebundene Quote; bei bedingter Breaker-Stärke meldet sie
+`hypothetical_conditional_strength_quote_unavailable` statt einen Nullbonus
+zu erfinden. `maintenance-score-followup.native.test.ts` prüft den realen
+Folgepfad und die fehlende beziehungsweise veraltete Bindung.
+
 Die Schutzprojektion berücksichtigt öffentliche Shell-Vorbereitungen einschließlich
 Engine-geprüfter freier Host-Kapazität und Stärkeänderung. Für die kommende
 Runner-Phase liefert die Engine `runnerNextTurnCreditClicks`: Basisklicks abzüglich
@@ -2234,6 +2244,11 @@ Ein vollständig abgeglichenes leeres HQ oder R&D hat null erreichbare Karten
 und null erwarteten Kartenverlust. Frühere Zugriffe erzeugen für diesen
 aktuellen Bestand keine Agendaexposition.
 Fehlende erforderliche Expositions- oder Pfadfakten scheitern strukturiert.
+Eine bekannte Umlenkungsroutine bleibt innerhalb der konservativen
+Direktzugriffsgrenze bewertbar. Sie begründet dabei keinen zugesicherten
+Runstopp und keine optimale Folgefortwahl. Das verhindert einen technischen
+Abbruch der kostenlosen Rez-Zielwahl allein wegen dieser bekannten Wirkung;
+der native Nachweis reicht vom Score bis zur gebundenen Rez-Choice und Replay.
 Bei Zielen auf demselben Server bleibt der normale Rezpreis das Auswahlkriterium.
 Diese Zielbindung ist keine Zusage eines optimalen zukünftigen Runstopps:
 weitere Runner-Vorbereitung und der Grenznutzen verschiedener ICE desselben
@@ -3933,6 +3948,14 @@ und `corp/defense/corp-defense-funding-facts.ts`. Economy erhält aktuelle
 Parent-/Need-/Provider-Bindungen und bestimmt daraus seine Finanzierungsroute;
 es bewertet weder eigene Agenda-Ziele noch globale ICE-Allokation.
 
+Mehrere aktuelle Score-Parents können denselben Funding-Kopf anbieten.
+Solange der bisherige Need weiter gültig und offen ist, verdrängt ein Alias
+mit gleichem Kopf und gleicher Dringlichkeit die laufende Finanzierung nicht.
+Andere Köpfe und dringendere Bedarfe bleiben im vorhandenen Scheduler
+verfügbar; ein erledigter oder ungültiger Need wird freigegeben. Der native
+BBS-Pfad bindet Installation, kostenlosen Rez und beide Abrufe an denselben
+jeweils neu geprüften Bedarf.
+
 Die Wirtschaftlichkeitsprüfung einer Kampagne mit endlichem Pool bilanziert
 die tatsächlichen Restklicks und den privaten Engine-Ausblick für die zwei
 folgenden Korp-Züge. Bereits gebundene Advances einer residenten
@@ -5298,6 +5321,16 @@ Auch der spätere Defense-Discovery-Scan erhält den zertifizierten
 Scoreprojekt keine gewöhnliche Schutzfinanzierung nachträglich hinzufügen.
 Nicht terminale oder unvollständig gequotete Fenster behalten die reguläre
 Schutzprüfung.
+
+Verbraucht die zertifizierte letzte Install-/Advance-Linie nach Abzug der
+Engine-gequoteten nächsten flexiblen Corp-Klicks alle aktuellen Aktionen,
+erzeugt eine konkurrierende zentrale Rez-Reserve keinen normalen
+Geldaufnahmeklick. Die Kapazitätsprüfung bindet den eindeutigen aktuellen
+Kopf, Agenda, Fort und Schutzbedarf. Ohne aktuellen Zukunftsausblick oder
+bei einem freien zusätzlichen Klick entsteht diese Reservierung nicht.
+Ausführbare Finanzierung ohne Klickverbrauch bleibt zulässig.
+`meta-434-score-deadline.test.ts` verfolgt den gewählten Kopf über echten
+Zugwechsel und Pflichtziehung bis zum Sieg und prüft das Replay.
 
 Ein bereits zertifiziertes Deckout-Scorefenster behält seine eigenständige
 Zulassung auch nahe dem gegnerischen Matchpoint.

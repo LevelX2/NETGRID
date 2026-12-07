@@ -106,9 +106,9 @@ it("keeps the exact native Jack continuation and the genuine run-duration lock",
   expect(d.actionId).toBe(
     "r5.0,1",
   );
-  expect(d.decisionDebug!.planFirstDecision!.selectedStep?.planInstanceId).toBe(
-    "rules.window_resolution",
-  );
+  const owner = d.decisionDebug!.planFirstDecision!;
+  expect(owner.selectedStep?.planInstanceId).toBe(owner.leafExecutorInstanceId);
+  expect(owner.route).toMatchObject({ actionId: d.actionId, stateVersion: state.stateVersion });
   expect(
     input.legalActions.some(
       (a) =>

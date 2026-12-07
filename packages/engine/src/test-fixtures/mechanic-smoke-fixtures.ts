@@ -2389,34 +2389,5 @@ export function findCard(
 }
 
 export function removeEverywhere(state: GameState, id: string): void {
-  state.corp.hq = state.corp.hq.filter((cardId) => cardId !== id);
-  state.corp.rd = state.corp.rd.filter((cardId) => cardId !== id);
-  state.corp.archives = state.corp.archives.filter((cardId) => cardId !== id);
-  state.corp.scoreArea = state.corp.scoreArea.filter((cardId) => cardId !== id);
-  for (const server of state.corp.servers) {
-    server.ice = server.ice.filter((cardId) => cardId !== id);
-    server.root = server.root.filter((cardId) => cardId !== id);
-  }
-  state.runner.grip = state.runner.grip.filter((cardId) => cardId !== id);
-  state.runner.stack = state.runner.stack.filter((cardId) => cardId !== id);
-  state.runner.heap = state.runner.heap.filter((cardId) => cardId !== id);
-  state.runner.scoreArea = state.runner.scoreArea.filter(
-    (cardId) => cardId !== id,
-  );
-  state.runner.rig.programs = state.runner.rig.programs.filter(
-    (cardId) => cardId !== id,
-  );
-  state.runner.rig.hardware = state.runner.rig.hardware.filter(
-    (cardId) => cardId !== id,
-  );
-  state.runner.rig.resources = state.runner.rig.resources.filter(
-    (cardId) => cardId !== id,
-  );
-  if (state.specialZones) {
-    state.specialZones.setAside = state.specialZones.setAside.filter(
-      (cardId) => cardId !== id,
-    );
-    state.specialZones.removedFromGame =
-      state.specialZones.removedFromGame.filter((cardId) => cardId !== id);
-  }
+  removeFromAllZones(state, id);
 }

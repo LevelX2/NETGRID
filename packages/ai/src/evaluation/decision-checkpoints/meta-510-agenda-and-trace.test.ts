@@ -215,52 +215,25 @@ it("removes imaginary protection and selects the existing funded advance at g7d3
   expect(applied.ok).toBe(true);
 });
 
-it("preserves the separately owned deckout-flood action at g11d307", () => {
-  const { input, decision } = assertOwnedDecision(
-    "g11d307",
-    "corp.score_agenda",
-  );
+it("keeps the existing native score campaign ahead of optional agenda-flood installs", () => {
+  const { input, decision } = assertOwnedDecision("g11d307", "corp.score_agenda");
   const state = load("g11d307-engine") as GameState;
-  const selected = input.legalActions.find(
-    (action: LegalAction) => action.actionId === decision.actionId,
-  );
-  expect(selected).toMatchObject({
-    type: "install_card",
-    payload: { serverId: "new_remote" },
+  const action = input.legalActions.find((a: LegalAction) => a.actionId === decision.actionId)!;
+  expect(action.type).toBe("advance_card");
+  const remote = state.corp.servers.find(s => s.root.includes(action.source))!;
+  expect(remote).toBeDefined();
+  const agenda = state.cardInstances[action.source]!;
+  expect(agenda.definitionId).toBe(416);
+  const pf = decision.decisionDebug!.planFirstDecision!;
+  expect(pf.selectedPlan?.dedupeKey).toBe(`agenda:${action.source}:${remote.id}`);
+  const applied = applyAction(state, {
+    matchId: state.matchId, side: "corp", actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
   });
-  expect(state.cardInstances[selected!.source]?.definitionId).toBe(400);
-  expect(
-    decision.decisionDebug?.planFirstDecision?.selectedPlan?.dedupeKey,
-  ).toBe(`agenda:${selected!.source}:new_remote`);
-  expect(decision.evidence).toContain(
-    "plan_assessment_evidence:corp_deckout_agenda_flood_score_install:new_remote",
-  );
-  expect(
-    decision.decisionDebug!.planFirstDecision!.turnPlanning!.agendaComparison!
-      .lines,
-  ).toEqual([
-    expect.objectContaining({
-      family: "pure_rush",
-      actionCount: 2,
-      agendaProgress: 63,
-      defense: 0,
-      risk: 67,
-      expectedValue: 12,
-    }),
-  ]);
-  expect(
-    decision.decisionDebug!.planFirstDecision!.turnPlanning!.consideredLines,
-  ).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        firstActionId: load("g11d307-before").decision.actionId,
-        evidenceCodes: expect.arrayContaining([
-          "agenda_line_family:pure_rush",
-          "root_plan_instance:pcn8y4ue3kd70r09402sanhrln",
-        ]),
-      }),
-    ]),
-  );
+  if (!applied.ok) throw Error(applied.error.message);
+  expect(applied.state.cardInstances[action.source]!.advancementCounters)
+    .toBe(agenda.advancementCounters + 1);
+  expect(applied.state.corp.hq).toEqual(state.corp.hq);
 });
 
 it("keeps a genuinely funded same-turn advancement and score project", () => {

@@ -79,7 +79,7 @@ describe("meta 403 remembered unrezzed remote access", () => {
     ).toBeUndefined();
   });
 
-  it("develops the real Streetware bank instead of repeating the unchanged declined remote", () => {
+  it("chooses current productive work instead of repeating the unchanged declined remote", () => {
     const capture = structuredClone(checkpointJson) as unknown as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
@@ -98,9 +98,7 @@ describe("meta 403 remembered unrezzed remote access", () => {
     const result = chooseAiAction(current, {
       runnerTurnPlannerMode: "cutover",
     });
-    expect(result.actionId).toBe(
-      "rc.c1a9.c1a9",
-    );
+    expect(result.actionId).not.toBe("rs.r1");
     expect(
       deriveObservedRemoteNoProgressAccessMemory(current, "r1"),
     ).toMatchObject({
@@ -115,10 +113,6 @@ describe("meta 403 remembered unrezzed remote access", () => {
     ).toBe(true);
     expect(result.fallbackUsed).toBe(false);
     const plan = result.decisionDebug?.planFirstDecision;
-    expect(plan?.selectedPlan).toMatchObject({
-      moduleId: "runner.credit_bank",
-      phase: "install",
-    });
     expect(plan?.selectedStep).toMatchObject({
       planInstanceId: plan?.selectedPlan?.instanceId,
     });

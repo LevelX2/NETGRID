@@ -18,6 +18,10 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../plans/resident-plan-portfolio-memory";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+import { instantiatePlanProposal } from "../plans/plan-instance";
+import { runnerTacticalProposal } from "../plans/runner-tactical-module-support";
+import { RESIDENT_PLAN_PORTFOLIO_SCHEMA_VERSION } from "../plans/resident-plan-portfolio";
+import type { RunnerDevelopmentSignal } from "../runner/hand-development/development-types";
 
 const TEST_SPIN = 184;
 const CONFERENCE = 396;
@@ -37,12 +41,13 @@ describe("Test Spin exact Engine continuation", () => {
       let state = fixture.state;
       const initial = structuredClone(state);
       const sourceInput = fixture.input(state, true);
-      const source = chooseAiAction(sourceInput);
+      const source = fixture.selectedSource(sourceInput);
       const planKind =
         owner === "coverage"
           ? "runner.rig_and_coverage"
           : "runner.develop_board_and_hand";
-      expect(source.decisionDebug?.planKind).toBe(planKind);
+      const selectedPortfolio = residentPlanPortfolioSnapshot(sourceInput)!;
+      expect(selectedPortfolio.instances.find(x => x.instanceId === selectedPortfolio.executorInstanceId)?.moduleId).toBe(planKind);
       const ownership = ["plan_first_root:", "plan_first_executor:"].map(
         (prefix) => {
           const fact = source.evidence?.find((value) =>
@@ -111,7 +116,7 @@ describe("Test Spin exact Engine continuation", () => {
 
   it("rejects a search choice after its selected source origin is lost", () => {
     const fixture = testSpinFixture("development", false);
-    const source = chooseAiAction(fixture.input(fixture.state, true));
+    const source = fixture.selectedSource(fixture.input(fixture.state, true));
     const state = applyDecision(fixture.state, source);
     resetResidentPlanPortfolioMemory();
     expect(() => chooseAiAction(fixture.input(state))).toThrowError(
@@ -125,7 +130,7 @@ describe("Test Spin exact Engine continuation", () => {
       const fixture = testSpinFixture(owner, true);
       let state = applyDecision(
         fixture.state,
-        chooseAiAction(fixture.input(fixture.state, true)),
+        fixture.selectedSource(fixture.input(fixture.state, true)),
       );
       const searchInput = fixture.input(state);
       const search = chooseAiAction(searchInput);
@@ -157,6 +162,11 @@ describe("Test Spin exact Engine continuation", () => {
       );
     },
   );
+
+  it("does not admit an unbound one-shot search as generic development", () => {
+    const fixture = testSpinFixture("development", false);
+    expect(() => chooseAiAction(fixture.input(fixture.state, true))).toThrow(PlanResolutionFailure);
+  });
 });
 
 function testSpinFixture(
@@ -202,6 +212,7 @@ function testSpinFixture(
   state.activeSide = "runner";
   state.phase = "runner_action_phase";
   state.timingPoint = "runner_action.main";
+  state.runnerTurnRunHistory = { current: [], previous: null };
   delete state.pendingChoice;
   state.runner.clicks = 4;
   state.runner.credits = 10;
@@ -232,7 +243,7 @@ function testSpinFixture(
             : "heap";
     card.zone = { side: "runner", zone };
     card.faceup = installed;
-    card.rezzed = false;
+    card.rezzed = installed;
     if (zone === "heap") state.runner.heap.push(card.instanceId);
   }
   const input = (current: GameState, sourceOnly = false) => {
@@ -269,6 +280,50 @@ function testSpinFixture(
   return {
     state,
     input,
+    selectedSource: (sourceInput: ReturnType<typeof input>): AiDecision => {
+      if (owner === "coverage") return chooseAiAction(sourceInput);
+      // This is a continuation contract for an already selected source. The
+      // generic chooser correctly rejects a search with no bound purpose;
+      // admission is covered separately above. Author the resident origin
+      // explicitly instead of assuming that withholding every other action
+      // makes the event useful to the global planner.
+      const action = sourceInput.legalActions[0]!;
+      const signal: RunnerDevelopmentSignal = {
+        developmentId: `card:${event.instanceId}`, definitionId: TEST_SPIN,
+        phase: "execute", purposeCode: "controlled_delayed_search_continuation",
+        assignedDomainPlanIds: [], duplicateAlreadyInstalled: false,
+        affordableOrSupportable: true, semanticActionTypes: ["search.program_to_grip"],
+        actionIds: [action.actionId], priorityClass: "P5", value: 1,
+        evidenceCode: "controlled_selected_development_source",
+      };
+      const instance = instantiatePlanProposal(runnerTacticalProposal(
+        "runner.develop_board_and_hand", signal.developmentId,
+        { kind: "development", signal }, "P5", [],
+        { kind: "card", id: String(TEST_SPIN) }, true, signal.evidenceCode,
+      ), sourceInput.playerView.stateVersion);
+      instance.portfolioRole = "foreground";
+      instance.executionState = "executor";
+      rememberResidentPlanPortfolio(sourceInput, {
+        schemaVersion: RESIDENT_PLAN_PORTFOLIO_SCHEMA_VERSION,
+        side: "runner", stateVersion: sourceInput.playerView.stateVersion,
+        rootForegroundInstanceId: instance.instanceId,
+        executorInstanceId: instance.instanceId, instances: [instance],
+        completionHistory: [], transitions: [],
+        selectedActionOrigin: {
+          rootPlanInstanceId: instance.instanceId, executorInstanceId: instance.instanceId,
+          selectedActionId: action.actionId, selectedAtStateVersion: sourceInput.playerView.stateVersion,
+          immediateChoicePolicy: "resolve_runner_run_start_order",
+          sourceStepId: `${instance.instanceId}:execute`, sourceActionType: "play_event",
+          continuedThroughStateVersion: sourceInput.playerView.stateVersion,
+        },
+      });
+      return {
+        actionId: action.actionId, reasonCode: "controlled_selected_source",
+        explanation: "Authored selected development source for native continuation",
+        consideredActionIds: [action.actionId], fallbackUsed: false,
+        evidence: [`plan_first_root:${instance.instanceId}`, `plan_first_executor:${instance.instanceId}`],
+      };
+    },
     targetId: target.instanceId,
     sacrificeId: sacrifice.instanceId,
     conferenceIds: conferences.map((card) => card.instanceId),

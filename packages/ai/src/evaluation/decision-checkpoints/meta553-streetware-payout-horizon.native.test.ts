@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { resetResidentPlanPortfolioMemory, residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -68,16 +68,16 @@ describe("pairing 553 native automatic bank payout horizon", () => {
       recorded.stateVersion,
     );
     if (load) {
-      expect(decision.actionId).toBe(action.actionId);
-      expect(decision.reasonCode).toBe("plan_first.runner.credit_bank");
-      expect(
-        decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-      ).toBe(
-        planInstanceIdForProposal({
+      const bankId = planInstanceIdForProposal({
           moduleId: "runner.credit_bank",
           dedupeKey: source!.instanceId,
-        }),
-      );
+      });
+      const bank = residentPlanPortfolioSnapshot(recorded.input)!.instances.find(p => p.instanceId === bankId)!;
+      expect(bank.viability).toBe("ready");
+      expect(bank.moduleState).toMatchObject({ phase: "build", signal: {
+        actionIds: expect.arrayContaining([action.actionId]), currentStoredCredits: stored,
+      } });
+      expect((bank.moduleState as { signal: { value: number } }).signal.value).toBeGreaterThan(0);
     } else {
       expect(decision.actionId).not.toBe(action.actionId);
       expect(decision.evidence).toContain(

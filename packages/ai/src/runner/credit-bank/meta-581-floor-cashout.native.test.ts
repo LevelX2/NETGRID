@@ -142,7 +142,7 @@ it("loads before a recoverable floor payout and funds the same next-turn R&D tar
         clientKnownStateVersion: state.stateVersion,
         ...(selectedChoices ? { selectedChoices } : {}),
       });
-      expect(result.ok).toBe(true);
+      expect(result.ok, result.ok ? "" : JSON.stringify(result.error)).toBe(true);
       if (!result.ok) throw Error(result.error.message);
       state = result.state;
       const bankOwner = action === cashout

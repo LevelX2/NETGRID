@@ -119,11 +119,15 @@ it("counts the native public bank cashout before certifying a matchpoint fort", 
 });
 it("preserves the same native score admission with an empty public bank", () => {
   const cp = fixture();
-  const bank = cp.input.playerView.opponent.rig!.find(
-    (c) => c.definitionId === 366,
-  )!;
-  bank.counters = { bit: 0 };
-  bank.counterDisplays = [];
+  cp.input = corpVisibleBoardCompanion(cp.input, {
+    missingVisibility: "standard_installation",
+    modify: (state) => {
+      const bank = Object.values(state.cardInstances).find(c =>
+        c.definitionId === 366 && state.runner.rig.resources.includes(c.instanceId),
+      )!;
+      bank.counters = { bit: 0 };
+    },
+  }).input;
   const p = project(cp);
   expect(p.feasible).toBe(true);
   expect(p.protectionNeed?.baseline.knowledge).toBe("known");

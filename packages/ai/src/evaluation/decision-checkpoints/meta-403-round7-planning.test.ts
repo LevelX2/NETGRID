@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import coverage from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-terminal-coverage-overfull.json";
 import protection from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-unverified-combined-protection.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { resetResidentPlanPortfolioMemory, residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { bindPublicBoardStealQuoteCompanion } from "../../public-board-steal-quotes.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -67,11 +67,18 @@ describe("meta 403 round 7 concrete plan feasibility", () => {
     ).not.toBe("runner.contest_remote");
   });
 
-  it("does not value an unfunded duplicated ICE suffix above the already protected score server", () => {
-    const { action, plan } = decide(protection);
+  it("requires actual funded protection rather than treating combined installed ICE as a protected score server", () => {
+    const { input, action, plan } = decide(protection);
+    const signals = residentPlanPortfolioSnapshot(input)!.instances
+      .filter(p => p.moduleId === "corp.score_agenda")
+      .map(p => (p.moduleState as { signal: { phase: string; serverId?: string; feasible: boolean;
+        protectionNeed?: { baseline: { fundedProtection?: boolean } } } }).signal)
+      .filter(s => s.phase === "install_agenda" && s.serverId === "r1" && s.protectionNeed);
+    expect(signals.length).toBeGreaterThan(0);
+    expect(signals.every(s => !s.feasible && s.protectionNeed!.baseline.fundedProtection === false)).toBe(true);
     expect(action.type).toBe("install_card");
-    expect(action.payload?.serverId).toBe("r1");
-    expect(plan?.selectedPlan?.moduleId).toBe("corp.score_agenda");
-    expect(plan?.rootPlanInstanceId).toBe(plan?.leafExecutorInstanceId);
+    expect(plan?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(plan?.selectedPlan?.parentNeedId).toBeDefined();
+    expect(plan?.route).toMatchObject({ actionId: action.actionId, stateVersion: input.playerView.stateVersion });
   });
 });

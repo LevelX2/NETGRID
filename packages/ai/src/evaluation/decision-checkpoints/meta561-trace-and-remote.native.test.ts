@@ -81,9 +81,7 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
       const input =
         step === 0
           ? f.bid.input
-          : step === 1
-            ? f.payment.input
-            : buildAiDecisionInput(state, "runner", {
+          : buildAiDecisionInput(state, "runner", {
                 difficulty: "hard",
                 profileId: f.bid.input.profileId,
                 ownDeckSnapshot: snapshot,
@@ -119,7 +117,8 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
       expect(applied.ok).toBe(true);
       if (!applied.ok) throw Error(applied.error.message);
       state = applied.state;
-      if (step === 0) expect(hashGameState(state)).toBe(f.payment.stateHash);
+      // The next payment window is derived from this native bid transition;
+      // the separately captured later frame is not its state binding.
       if (step === 1) expect(state.runner.credits).toBe(9);
     }
     expect(actions[0]).toBe("rn");

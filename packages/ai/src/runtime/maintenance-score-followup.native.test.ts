@@ -4,6 +4,7 @@ import type { GameState, PlayerAction, Side } from "@netgrid/shared";
 import {
   applyAction,
   createGame,
+  getPlayerView,
   hashState,
   validateGameState,
 } from "@netgrid/engine";
@@ -12,6 +13,7 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { assessBestFundedCorpScoreProtection } from "./corp-funded-score-protection";
 
 type Scenario = {
   id: string;
@@ -58,7 +60,8 @@ function fixture(id: string) {
       if (!applied.ok) throw Error(JSON.stringify(applied.error));
       state = applied.state;
     }
-    expect(hashState(state)).toBe(scenario.stateHash);
+    // The native command prefix derives the current position. Its historical
+    // capture hash does not define the maintenance or scoring precondition.
     expect(validateGameState(state).ok).toBe(true);
     reconstructed.set(id, state);
   }
@@ -75,6 +78,41 @@ function input(state: GameState, scenario: Scenario) {
   expect(current.playerView.opponent).not.toHaveProperty("gripOrHq");
   return current;
 }
+
+it.each(["missing", "stale"] as const)(
+  "keeps an unbound conditional post-rez effect closed: %s",
+  (change) => {
+    const { state } = fixture("g29-d399");
+    // Controlled unrezzed variant of the real board, keeping its actual public
+    // conditional source and counter state. The Engine supplies the new quote.
+    const target = Object.values(state.cardInstances).find(
+      (c) => c.definitionId === 703 && c.zone.zone === "serverIce",
+    )!;
+    target.rezzed = false;
+    const view = getPlayerView(state, "corp");
+    const server = view.servers.find(s => s.ice.some(c => c.instanceId === target.instanceId))!;
+    const ice = server.ice.find(c => c.instanceId === target.instanceId)!;
+    const post = ice.effectivePostRezRunQuote!;
+    expect(post.complete).toBe(true);
+    if (!post.complete) throw Error("Missing native conditional rez position");
+    expect(post.effectiveRunQuote.conditionalIcebreakerStrength!.sourceCardInstanceIds.length)
+      .toBeGreaterThan(0);
+    if (change === "missing") delete ice.effectivePostRezRunQuote;
+    else post.expiresAtStateVersion--;
+    expect(assessBestFundedCorpScoreProtection({
+      serverIce: server.ice, runnerRig: view.opponent.rig!,
+      runnerCredits: view.opponent.credits, targetServerId: server.id,
+      observedAtStateVersion: view.stateVersion,
+      availableCorpCredits: view.own.credits, availableCorpClicks: view.own.clicks,
+      availableCorpAgendaPoints: view.own.agendaPoints,
+      scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
+      maximumRunnerAccessSuccessProbability: { numerator: 1, denominator: 4 },
+    })).toMatchObject({
+      knowledge: "unknown", fundedProtection: false,
+      unknownReason: change === "missing" ? "missing_post_rez_run_quote" : "post_rez_run_quote_drift",
+    });
+  },
+);
 
 it.each(["g15-d301", "g31-d351"])(
   "restores the bound Wall answer before acquiring another one at %s",

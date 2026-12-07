@@ -30,18 +30,17 @@ describe("selfplay cycle 185 decision checkpoints", () => {
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
+    const action = capture.input.legalActions.find(a => a.actionId === decision.actionId)!;
+    expect(action).toMatchObject({ type: "install_card", source: "c2ie" });
+    const plan = decision.decisionDebug!.planFirstDecision!;
 
     expect(decision).toMatchObject({
-      actionId:
-        "cc.c2ie.r2.c2ie",
       reasonCode: "plan_first.corp.score_agenda",
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId:
-            "p9cjat7so2g0t24r7ujibgxn83",
-          leafExecutorInstanceId:
-            "p9cjat7so2g0t24r7ujibgxn83",
+          rootPlanInstanceId: plan.selectedPlan!.instanceId,
+          leafExecutorInstanceId: plan.selectedPlan!.instanceId,
           route: {
             actionType: "install_card",
             capabilityId: "install_score_agenda",
@@ -52,7 +51,7 @@ describe("selfplay cycle 185 decision checkpoints", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         expect.stringContaining(
-          "corp_last_draw_hq_agenda_recycle_install:r2",
+          `corp_last_draw_hq_agenda_recycle_install:${action.payload?.serverId}`,
         ),
       ]),
     );

@@ -1,5 +1,11 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { createGameAfterSetup, applyAction } from "@netgrid/engine";
+import { DEMO_DECKS } from "@netgrid/shared";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import {
@@ -13,24 +19,32 @@ const SLOT_ID = "strategy_panel_net_damage_black_ice";
 const TOP_RUNNERS_CONFERENCE = 396;
 
 describe("turn-planner shadow behavior-baseline regressions", () => {
-  it("keeps Top Runners' Conference install plan-owned at the captured opening state [legacy_compare]", () => {
-    const { summary, capture } = runCapturedSeed(
-      "top-conference-opening-11",
-      8,
-    );
-    const installations = capture.input.legalActions.filter(
-      (action) =>
-        action.type === "install_card" &&
-        capture.state.cardInstances[action.source]?.definitionId === TOP_RUNNERS_CONFERENCE,
-    );
-    const diagnostic = captureDiagnostic(capture, installations[0]?.actionId);
-
-    expect(capture.side).toBe("runner");
-    expect(capture.state.stateVersion).toBe(8);
-    expect(installations, JSON.stringify(diagnostic, undefined, 2)).toHaveLength(1);
-    expect(summary.errors, JSON.stringify(diagnostic, undefined, 2)).toEqual(
-      [],
-    );
+  it("owns a current native Top Runners' Conference installation with the card actually held", () => {
+    const runnerDeck = { ...DEMO_DECKS.demo_runner_001,
+      cards: [...DEMO_DECKS.demo_runner_001.cards, { id: TOP_RUNNERS_CONFERENCE, quantity: 1 }] };
+    const state = createGameAfterSetup({ seed: "conference-plan-owner", runnerDeck });
+    state.activeSide = "runner";
+    state.phase = "runner_action_phase";
+    state.timingPoint = "runner_action.main";
+    state.runnerTurnRunHistory = { current: [], previous: null };
+    RealEngineFixtureBuilder.forState(state).withRunnerGripSize(4)
+      .withRunnerCardInGrip(TOP_RUNNERS_CONFERENCE).withRunnerCredits(10).withRunnerClicks(4);
+    resetResidentPlanPortfolioMemory();
+    const input = buildAiDecisionInput(state, "runner", {
+      ownDeckSnapshot: { deckSnapshotId: "conference-plan-owner", side: "runner",
+        cards: runnerDeck.cards.map(c => ({ cardId: c.id, quantity: c.quantity })) },
+    });
+    input.legalActions = input.legalActions.filter(a => a.type === "install_card" &&
+      state.cardInstances[a.source]!.definitionId === TOP_RUNNERS_CONFERENCE);
+    expect(input.legalActions).toHaveLength(1);
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe(input.legalActions[0]!.actionId);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.recurring_economy");
+    const result = applyAction(state, { matchId: state.matchId, side: "runner",
+      actionId: decision.actionId!, clientKnownStateVersion: state.stateVersion });
+    if (!result.ok) throw Error(result.error.message);
+    expect(result.state.runner.rig.resources).toContain(input.legalActions[0]!.source);
   });
 
   it("keeps score-remote defense preparation clean under conservative uncertainty [legacy_compare]", () => {
@@ -90,39 +104,6 @@ describe("turn-planner shadow behavior-baseline regressions", () => {
   }, 180_000);
 });
 
-function runCapturedSeed(seed: string, actionIndex: number) {
-  const slot = listMatchProgressionBenchmarkDeckSlots().find(
-    (candidate) => candidate.slotId === SLOT_ID,
-  );
-  if (!slot) throw new Error(`Missing benchmark slot ${SLOT_ID}.`);
-  const resolved = resolveBenchmarkDeckSlot(slot);
-  if (!resolved.ok) throw new Error(resolved.reason);
-  let capture: AiSimulationDecisionCheckpointCapture | undefined;
-  const summary = simulateAiGame({
-    seed,
-    maxActions: actionIndex + 1,
-    runnerControllerMode: "current_candidate",
-    corpControllerMode: "current_candidate",
-    ...resolved.config,
-    aiDecisionRuntimeOptions: {
-      corpTurnPlannerMode: "legacy_compare",
-      runnerTurnPlannerMode: "legacy_compare",
-    },
-    testOnlyDecisionCheckpointCapture: {
-      actionIndices: [actionIndex],
-      capture: (snapshot) => {
-        capture = snapshot;
-      },
-    },
-  });
-  if (!capture) {
-    throw new Error(
-      `Missing ${SLOT_ID}/${seed} checkpoint at action ${actionIndex}.`,
-    );
-  }
-  return { summary, capture };
-}
-
 function runSeedSummary(seed: string, maxActions: number) {
   const slot = listMatchProgressionBenchmarkDeckSlots().find(
     (candidate) => candidate.slotId === SLOT_ID,
@@ -141,20 +122,4 @@ function runSeedSummary(seed: string, maxActions: number) {
       runnerTurnPlannerMode: "legacy_compare",
     },
   });
-}
-
-function captureDiagnostic(
-  capture: AiSimulationDecisionCheckpointCapture,
-  actionId: string | undefined,
-) {
-  return {
-    side: capture.side,
-    stateVersion: capture.state.stateVersion,
-    action: capture.input.legalActions.find(
-      (candidate) => candidate.actionId === actionId,
-    ),
-    candidate: buildActionSemanticCandidates(capture.input).find(
-      (candidate) => candidate.actionId === actionId,
-    ),
-  };
 }

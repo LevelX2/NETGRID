@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hashGameState } from "@netgrid/engine";
 import { buildDeckCapabilityProfile } from "../../deck-capabilities";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 
 import remoteFundingJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-802f-03-remote-fund-before-score-threat-probe-d13.json";
 import schematicsJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-802f-01-schematics-no-title-search-d17.json";
@@ -38,12 +39,19 @@ describe("match 802F search-role and remote-probe decision checkpoints", () => {
     ).toBe(false);
   });
 
-  it("retains the exact Matador installation with the reaction reserve funded", () => {
+  it("fills the actually missing Code Gate coverage once the reaction reserve is funded", () => {
     const cp = fixture(schematicsJson);
     cp.engine.testOnlyGameState.runner.credits = 10;
     cp.engine.stateHash = hashGameState(cp.engine.testOnlyGameState);
     cp.source.kind = "synthetic_companion";
-    expectCheckpointToPass(cp);
+    cp.expectation = { acceptableActions: [{ type: "draw_card" }], planExecution: {
+      acceptablePlanKinds: ["runner.rig_and_coverage"], acceptableCapabilities: ["draw_for_answer_breaker_code_gate"],
+    } };
+    const result = runAiDecisionCheckpoint(cp);
+    expect(result.ok, result.message).toBe(true);
+    const leaf = result.decision!.decisionDebug!.planFirstDecision!.leafExecutorInstanceId;
+    expect(residentPlanPortfolioSnapshot(result.input)!.instances.find(p => p.instanceId === leaf)!.moduleState)
+      .toMatchObject({ gap: { requiredRole: "breaker_code_gate", deckHasAnswer: true } });
   });
 
   it("contests the hidden advanced remote through its P2 threat plan", () => {

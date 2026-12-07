@@ -1,4 +1,5 @@
 import { getLegalActions, hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
 
 import rezFreeEtrDecoyJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e6aca-01-rez-free-etr-decoy-d70.json";
@@ -203,8 +204,9 @@ describe("e6aca Corp remediation decision checkpoints", () => {
         const state = fixture.engine.testOnlyGameState;
         const rd = state.corp.servers.find((server) => server.id === "rd");
         if (!rd) throw new Error("Missing R&D server");
-        const movedIce = rd.ice.splice(2);
+        const movedIce = rd.ice.slice(2);
         for (const cardId of movedIce) {
+          removeFromAllZones(state, cardId);
           state.corp.archives.push(cardId);
           state.cardInstances[cardId] = {
             ...state.cardInstances[cardId]!,

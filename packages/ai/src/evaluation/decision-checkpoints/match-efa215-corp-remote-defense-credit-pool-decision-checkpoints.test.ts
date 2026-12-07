@@ -1,4 +1,5 @@
 import { hashGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
 
 import projectBabylonCreditPoolJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-efa215-01-protect-project-babylon-with-visible-breaker-credit.json";
@@ -9,19 +10,16 @@ const PROJECT_BABYLON = "c2mt";
 const TYCHO_EXTENSION = "c2o5";
 
 describe("match EFA215 Corp remote-defense credit-pool decision checkpoints", () => {
-  it("preserves the exposed agenda conversion clock before adding central ICE", () => {
+  it("protects reachable R&D before extending the exposed agenda conversion clock", () => {
     const protectedRemote = fixture(projectBabylonCreditPoolJson);
     protectedRemote.expectation.acceptableActions = [
       {
-        actionId: `c2.${PROJECT_BABYLON}.${PROJECT_BABYLON}`,
+        type: "install_card", targetServerId: "rd",
       },
     ];
     protectedRemote.expectation.planExecution = {
-      acceptablePlanKinds: ["corp.score_agenda"],
-      acceptableCapabilities: ["advance_score_agenda"],
-      requiredAssessmentEvidence: [
-        "corp_exposed_agenda_progress_preserves_conversion_clock:r1",
-      ],
+      acceptablePlanKinds: ["corp.defend_servers"],
+      acceptableCapabilities: ["allocate_server_defense"],
     };
 
     expectCheckpointToPass(protectedRemote);
@@ -36,9 +34,7 @@ describe("match EFA215 Corp remote-defense credit-pool decision checkpoints", ()
           (server) => server.id === "r1",
         );
         if (!remote) throw new Error("Missing Remote 1 in EFA215 counterprobe");
-        remote.root = remote.root.filter(
-          (cardId) => cardId !== PROJECT_BABYLON,
-        );
+        removeFromAllZones(state, PROJECT_BABYLON);
         state.corp.archives.push(PROJECT_BABYLON);
         const project = state.cardInstances[PROJECT_BABYLON];
         if (!project)

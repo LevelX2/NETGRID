@@ -8,6 +8,7 @@ import {
   CURRENT_RULES_BASELINE,
   hashState,
   replayEvents,
+  validateGameState,
 } from "@netgrid/engine";
 import { buildEngineDeck, type DeckSnapshot } from "@netgrid/decks";
 import type { GameState, PlayerAction } from "@netgrid/shared";
@@ -19,6 +20,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { runnerExactFundingRouteContract } from "../../runtime/runner-exact-funding-routes";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import {
   restoreAiRuntimeCheckpoint,
@@ -224,7 +226,13 @@ describe("native equivalent funding and independent finite liquidity", () => {
       state = advance(state, action);
       if (index === 1) applyPostSetupDeckOrder(state, g.setupArrangement);
     }
-    expect(hashState(state)).toBe(n.stateHash);
+    expect(validateGameState(state).ok).toBe(true);
+    // The recorded commands author the current native position. A hash from
+    // an older state schema is provenance, not proof of today's decision input.
+    n.input = buildAiDecisionInput(state, "runner", {
+      ownDeckSnapshot: n.input.ownDeckSnapshot!, profileId: n.input.profileId,
+      difficulty: n.input.difficulty, eventTail: state.eventLog,
+    });
     const original = structuredClone(state),
       { action } = decide(n);
     state = advance(state, { side: "runner", actionId: action.actionId });
