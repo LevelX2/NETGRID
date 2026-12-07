@@ -17,6 +17,7 @@ import {
   buildPlanningStateIdentity,
   buildSemanticActionSetFingerprint,
   canonicalTurnPlanningSerialize,
+  PlanningActionSet,
   PLAN_COMMITMENT_PRECEDENCE,
   TURN_PLAN_EVALUATION_REGISTRY,
   TURN_PLAN_EVALUATION_REGISTRY_VERSION,
@@ -66,6 +67,30 @@ describe("turn planning contracts", () => {
     expect(buildSemanticActionSetFingerprint(actions.slice().reverse())).toBe(
       fingerprint,
     );
+    const input = { ...decisionInput(), legalActions: actions };
+    const {
+      stateVersion,
+      legalActions: _offers,
+      ...playerView
+    } = input.playerView;
+    const expectedState = {
+      stateVersion,
+      sideSafePlanningFingerprint: turnPlanningFingerprint("planning-state", {
+        side: input.side,
+        playerView,
+        eventTail: input.eventTail,
+        actionSemantics: expected,
+      }),
+    };
+    const prepared = new PlanningActionSet(actions);
+    expect(prepared.fingerprint).toBe(fingerprint);
+    expect(buildPlanningStateIdentity(input, prepared)).toEqual(expectedState);
+    expect(buildPlanningStateIdentity(input)).toEqual(expectedState);
+    const otherOffers = { ...input, legalActions: actions.slice(1) };
+    expect(buildPlanningStateIdentity(otherOffers, prepared)).toEqual(
+      buildPlanningStateIdentity(otherOffers),
+    );
+    expect(buildPlanningStateIdentity(otherOffers)).not.toEqual(expectedState);
     actions[0]!.payload.quote += "changed";
     expect(buildSemanticActionSetFingerprint(actions)).not.toBe(fingerprint);
   });

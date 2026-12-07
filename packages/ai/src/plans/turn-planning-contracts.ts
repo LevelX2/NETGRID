@@ -587,31 +587,63 @@ export function buildPlanningStateIdentity(
     AiDecisionInput,
     "side" | "playerView" | "eventTail" | "legalActions"
   >,
+  prepared?: PlanningActionSet,
 ): PlanningStateIdentity {
   const stateVersion = input.playerView.stateVersion;
-  const actionSemantics = canonicalLegalActionSemantics(input.legalActions);
   const {
     stateVersion: _stateVersion,
     legalActions: _playerViewLegalActions,
     ...planningView
   } = input.playerView;
+  // Encode the four canonical fields separately. The action JSON already
+  // serves as its sort key and can contain large, escaped risk projections.
+  const fields = {
+    actionSemantics: PlanningActionSet.forActions(input.legalActions, prepared)
+      .canonicalSemantics,
+    eventTail: canonicalTurnPlanningSerialize(
+      omitNonSemanticIdentifiers(input.eventTail),
+    ),
+    playerView: canonicalTurnPlanningSerialize(
+      omitNonSemanticIdentifiers(planningView),
+    ),
+    side: JSON.stringify(input.side),
+  };
+  const members = Object.entries(fields)
+    .filter(([, json]) => json !== undefined)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([key, json]) => `${JSON.stringify(key)}:${json}`);
   return {
     stateVersion,
-    sideSafePlanningFingerprint: turnPlanningFingerprint("planning-state", {
-      side: input.side,
-      playerView: omitNonSemanticIdentifiers(planningView),
-      eventTail: omitNonSemanticIdentifiers(input.eventTail),
-      actionSemantics,
-    }),
+    sideSafePlanningFingerprint: fingerprintFromCanonicalJson(
+      "planning-state",
+      `{${members.join(",")}}`,
+    ),
   };
 }
 
 /** A decision-local fingerprint bound to the LegalAction list it describes. */
 export class PlanningActionSet {
-  readonly fingerprint: string;
+  readonly canonicalSemantics: string;
+  #fingerprint?: string;
 
   constructor(readonly legalActions: readonly LegalAction[]) {
-    this.fingerprint = buildSemanticActionSetFingerprint(legalActions);
+    this.canonicalSemantics = canonicalLegalActionsJson(legalActions);
+  }
+
+  static forActions(
+    legalActions: readonly LegalAction[],
+    prepared?: PlanningActionSet,
+  ): PlanningActionSet {
+    return prepared?.legalActions === legalActions
+      ? prepared
+      : new PlanningActionSet(legalActions);
+  }
+
+  get fingerprint(): string {
+    return this.#fingerprint ??= fingerprintFromCanonicalJson(
+      "semantic-action-set",
+      this.canonicalSemantics,
+    );
   }
 }
 
@@ -619,11 +651,7 @@ export function buildSemanticActionSetFingerprint(
   legalActions: readonly LegalAction[],
   prepared?: PlanningActionSet,
 ): string {
-  if (prepared?.legalActions === legalActions) return prepared.fingerprint;
-  return turnPlanningFingerprint(
-    "semantic-action-set",
-    canonicalLegalActionSemantics(legalActions),
-  );
+  return PlanningActionSet.forActions(legalActions, prepared).fingerprint;
 }
 
 export function buildCanonicalLegalActionInvocation(params: {
@@ -1237,35 +1265,33 @@ function validateTargetList(
   }
 }
 
-function canonicalLegalActionSemantics(
+function canonicalLegalActionsJson(
   legalActions: readonly LegalAction[],
-): unknown[] {
-  return legalActions
-    .map((action) =>
-      canonicalize({
-        side: action.side,
-        type: action.type,
-        source: action.source,
-        timingPoint: action.timingPoint,
-        costs: action.costs,
-        targetRequirements: action.targetRequirements,
-        choiceRequirements: action.choiceRequirements ?? [],
-        abilityRef: action.abilityRef,
-        effectRef: action.effectRef,
-        resolvedEffects: action.resolvedEffects ?? [],
-        visibility: action.visibility,
-        encounterSubroutineIds: action.encounterSubroutineIds,
-        encounterRemainingSubroutineIds: action.encounterRemainingSubroutineIds,
-        subroutineIndexes: action.subroutineIndexes,
-        payOrEndRunSubroutineIndexes: action.payOrEndRunSubroutineIndexes,
-        payOrTrashProgramSubroutineIndexes:
-          action.payOrTrashProgramSubroutineIndexes,
-        payload: omitNonSemanticIdentifiers(action.payload),
-      }),
-    )
-    .map((value) => ({ value, sortKey: JSON.stringify(value) }))
-    .sort((left, right) => left.sortKey.localeCompare(right.sortKey))
-    .map(({ value }) => value);
+): string {
+  const actions = legalActions.map((action) =>
+    canonicalTurnPlanningSerialize({
+      side: action.side,
+      type: action.type,
+      source: action.source,
+      timingPoint: action.timingPoint,
+      costs: action.costs,
+      targetRequirements: action.targetRequirements,
+      choiceRequirements: action.choiceRequirements ?? [],
+      abilityRef: action.abilityRef,
+      effectRef: action.effectRef,
+      resolvedEffects: action.resolvedEffects ?? [],
+      visibility: action.visibility,
+      encounterSubroutineIds: action.encounterSubroutineIds,
+      encounterRemainingSubroutineIds: action.encounterRemainingSubroutineIds,
+      subroutineIndexes: action.subroutineIndexes,
+      payOrEndRunSubroutineIndexes: action.payOrEndRunSubroutineIndexes,
+      payOrTrashProgramSubroutineIndexes:
+        action.payOrTrashProgramSubroutineIndexes,
+      payload: omitNonSemanticIdentifiers(action.payload),
+    }),
+  );
+  actions.sort((left, right) => left.localeCompare(right));
+  return `[${actions.join(",")}]`;
 }
 
 function registryDimensionIds(
@@ -1278,9 +1304,17 @@ export function turnPlanningFingerprint(
   namespace: string,
   value: unknown,
 ): string {
-  return `fnv1a:${fnv1a(
-    `${namespace}|${canonicalTurnPlanningSerialize(value)}`,
-  )}`;
+  return fingerprintFromCanonicalJson(
+    namespace,
+    canonicalTurnPlanningSerialize(value),
+  );
+}
+
+function fingerprintFromCanonicalJson(
+  namespace: string,
+  canonicalJson: string,
+): string {
+  return `fnv1a:${fnv1a(`${namespace}|${canonicalJson}`)}`;
 }
 
 export function canonicalTurnPlanningSerialize(value: unknown): string {
