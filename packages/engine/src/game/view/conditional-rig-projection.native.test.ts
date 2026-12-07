@@ -1,0 +1,77 @@
+import { expect, it } from "vitest";
+import { getPlayerView } from "../../index";
+import { projectVisibleConditionalStrengthForRig } from "../../ability-engine/conditional-icebreaker-strength-projection";
+import { conditionalRigProjectionFixture } from "../../test-fixtures/conditional-rig-projection-fixture";
+import { apply } from "../../test-fixtures/mechanic-smoke-fixtures";
+
+it.each([
+  [0, 1],
+  [1, 1],
+  [1, 2],
+])(
+  "matches the native installed rig: wear %i, sources %i",
+  (strain, copies) => {
+    const { state, targetId } = conditionalRigProjectionFixture(strain, copies);
+    const view = getPlayerView(state, "runner");
+    const before = JSON.stringify(view);
+    const card = view.own.gripOrHq.find((c) => c.instanceId === targetId)!;
+    const result = projectVisibleConditionalStrengthForRig(
+      view.own.rig!,
+      [...view.own.rig!, { ...card, rezzed: true }],
+      view.servers.flatMap((s) => s.ice),
+      view.stateVersion,
+    );
+    expect(result.status).toBe("complete");
+    if (result.status !== "complete") throw Error(result.reason);
+    const after = getPlayerView(
+      apply(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === targetId,
+      ),
+      "runner",
+    );
+    const actual = after.servers.find((s) => s.id === "hq")!.ice[0]!
+      .effectiveRunQuote!.conditionalIcebreakerStrength!;
+    const quoted =
+      result.ice[0]!.effectiveRunQuote!.conditionalIcebreakerStrength!;
+    expect(quoted.sourceCardInstanceIds).toEqual(actual.sourceCardInstanceIds);
+    expect(quoted.contributions).toEqual(actual.contributions);
+    expect(
+      quoted.contributions
+        .filter((c) => c.targetCardInstanceId === targetId)
+        .reduce((n, c) => n + c.amount, 0),
+    ).toBe(strain ? 2 * copies : 0);
+    expect(
+      result.rig.find((c) => c.instanceId === targetId)!
+        .conditionalEncounterStrength,
+    ).toBe(0);
+    expect(JSON.stringify(view)).toBe(before);
+  },
+);
+
+it.each(["missing", "stale", "source"] as const)(
+  "keeps a damaged current quote unknown: %s",
+  (change) => {
+    const { state, targetId } = conditionalRigProjectionFixture();
+    const view = getPlayerView(state, "runner");
+    const ice = view.servers.find((s) => s.id === "hq")!.ice;
+    const q = ice[0]!.effectiveRunQuote!;
+    if (change === "missing") delete q.conditionalIcebreakerStrength;
+    else if (change === "stale")
+      q.conditionalIcebreakerStrength!.stateVersion--;
+    else q.conditionalIcebreakerStrength!.sourceCardInstanceIds = [targetId];
+    const card = view.own.gripOrHq.find((c) => c.instanceId === targetId)!;
+    expect(
+      projectVisibleConditionalStrengthForRig(
+        view.own.rig!,
+        [...view.own.rig!, card],
+        ice,
+        view.stateVersion,
+      ),
+    ).toEqual({
+      status: "unknown",
+      reason: "unbound_current_conditional_strength",
+    });
+  },
+);

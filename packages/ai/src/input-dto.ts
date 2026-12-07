@@ -2997,6 +2997,20 @@ function sanitizeVisibleCorpIcePostRezRunQuote(
   if (value.complete !== true) return undefined;
   const creditGainOnRez = value.creditGainOnRez;
   const bypassContinuation = value.bypassContinuation;
+  const unrezzedOuterContinuation = value.unrezzedOuterContinuation;
+  if (
+    unrezzedOuterContinuation !== undefined &&
+    (bypassContinuation !== undefined ||
+      !isPlainObjectRecord(unrezzedOuterContinuation) ||
+      !isRunId(unrezzedOuterContinuation.runId) ||
+      unrezzedOuterContinuation.assumption !== "outer_ice_remain_unrezzed" ||
+      !Array.isArray(unrezzedOuterContinuation.skippedIceIds) ||
+      unrezzedOuterContinuation.skippedIceIds.length === 0 ||
+      !unrezzedOuterContinuation.skippedIceIds.every(isNonEmptyString) ||
+      new Set(unrezzedOuterContinuation.skippedIceIds).size !==
+        unrezzedOuterContinuation.skippedIceIds.length)
+  )
+    return undefined;
   if (
     bypassContinuation !== undefined &&
     (!isPlainObjectRecord(bypassContinuation) ||
@@ -3060,6 +3074,17 @@ function sanitizeVisibleCorpIcePostRezRunQuote(
     ...binding,
     complete: true,
     effectiveRunQuote,
+    ...(unrezzedOuterContinuation
+      ? {
+          unrezzedOuterContinuation: {
+            runId: unrezzedOuterContinuation.runId as RunId,
+            skippedIceIds: [
+              ...(unrezzedOuterContinuation.skippedIceIds as string[]),
+            ],
+            assumption: "outer_ice_remain_unrezzed" as const,
+          },
+        }
+      : {}),
     ...(bypassContinuation
       ? {
           bypassContinuation: {

@@ -53,8 +53,8 @@ const gainOnRezFields = {
  * Quotes the run-facing state of one ICE without mutating GameState. Fixed
  * rez, an exactly bound x-strength LegalAction and the actual branch of a
  * free-rez operation can be projected. Other choice-dependent rez states
- * remain incomplete. During an active run only
- * the currently approached ICE can be projected.
+ * remain incomplete. Later layers on the attacked fort require an explicit
+ * continuation binding; other forts retain their conditional board quotes.
  */
 export function visibleCorpIcePostRezRunQuote(
   state: GameState,
@@ -132,10 +132,15 @@ export function projectCorpIcePostRezRunState(
     iceId,
     server.id,
   );
+  const unrezzedOuterContinuation = bypassContinuation
+    ? undefined
+    : fixedInnerUnrezzedOuterContinuation(state, iceId, server.id);
   if (
     state.run &&
+    state.run.attackedServerId === server.id &&
     !isCurrentApproachedIce(state, iceId, server.id) &&
-    !bypassContinuation
+    !bypassContinuation &&
+    !unrezzedOuterContinuation
   ) {
     return {
       complete: false,
@@ -441,6 +446,7 @@ export function projectCorpIcePostRezRunState(
       complete: true,
       effectiveRunQuote,
       ...(bypassContinuation ? { bypassContinuation } : {}),
+      ...(unrezzedOuterContinuation ? { unrezzedOuterContinuation } : {}),
       ...(projectedState && rezEffects.length > 0
         ? {
             creditGainOnRez: {
@@ -453,6 +459,56 @@ export function projectCorpIcePostRezRunState(
         : {}),
       ...(paidEncounterDefense ? { paidEncounterDefense } : {}),
     },
+  };
+}
+
+/** An explicit marginal future layer, not a simultaneous multi-rez promise. */
+function fixedInnerUnrezzedOuterContinuation(
+  state: GameState,
+  iceId: CardInstanceId,
+  serverId: ServerId,
+) {
+  const run = state.run;
+  const server = state.corp.servers.find((s) => s.id === serverId);
+  if (
+    !run ||
+    !server ||
+    !run.approachedIceId ||
+    state.pendingChoice ||
+    run.bypassFirstIceRemaining ||
+    state.timingPoint !== "run.approach_ice" ||
+    run.phase !== "approach_ice" ||
+    run.attackedServerId !== serverId ||
+    run.position.kind !== "ice" ||
+    run.position.serverId !== serverId ||
+    server.ice[run.position.iceIndex] !== run.approachedIceId
+  )
+    return;
+  const index = server.ice.indexOf(iceId);
+  if (index < 0 || index >= run.position.iceIndex) return;
+  const skippedIceIds = server.ice.slice(index + 1, run.position.iceIndex + 1);
+  if (skippedIceIds.some((id) => state.cardInstances[id]?.rezzed)) return;
+  const definitionId = state.cardInstances[iceId]?.definitionId;
+  const implementation =
+    definitionId && cardImplementationForDefinitionId(definitionId);
+  if (
+    implementation &&
+    (implementation.variableRez ||
+      implementation.modifiers?.length ||
+      implementation.lifecycle?.on_rez?.length)
+  )
+    return;
+  const cost = projectInstalledCorpIceRezCost(state, iceId);
+  if (
+    !cost?.complete ||
+    cost.costKind !== "fixed" ||
+    cost.mandatoryAdditionalCosts.agendaPoints !== 0
+  )
+    return;
+  return {
+    runId: run.runId,
+    skippedIceIds,
+    assumption: "outer_ice_remain_unrezzed" as const,
   };
 }
 
@@ -614,7 +670,9 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
   action: LegalAction,
   choicePlacement?: CorpIceInstallChoicePlacement,
 ): VisibleCorpIcePostInstallSourceRezBranchesQuote | undefined {
-  const context = postInstallFortProjectionContext(state, action,
+  const context = postInstallFortProjectionContext(
+    state,
+    action,
     choicePlacement,
   );
   if (!context) return undefined;
@@ -639,7 +697,9 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
   // concealed installed Runner identities cannot influence private future facts.
   if (hasUnprovenInstalledRunnerVisibility(state))
     return incomplete("hidden_background_source", null);
-  const fort = visibleCorpIcePostInstallFortRunQuote(state, action,
+  const fort = visibleCorpIcePostInstallFortRunQuote(
+    state,
+    action,
     choicePlacement,
   );
   if (!fort) return undefined;
@@ -921,7 +981,9 @@ export function visibleCorpIcePostInstallFortRunQuote(
   action: LegalAction,
   choicePlacement?: CorpIceInstallChoicePlacement,
 ): VisibleCorpIcePostInstallFortRunQuote | undefined {
-  const context = postInstallFortProjectionContext(state, action,
+  const context = postInstallFortProjectionContext(
+    state,
+    action,
     choicePlacement,
   );
   if (!context) return undefined;
@@ -944,7 +1006,9 @@ export function visibleCorpIcePostInstallFortRunQuote(
     return incomplete("hidden_background_source", null);
   if (state.run) return incomplete("active_run_context", null);
   if (
-    (state.pendingChoice && !context.choicePlacement) || state.pendingCorpCreditGainReplacement)
+    (state.pendingChoice && !context.choicePlacement) ||
+    state.pendingCorpCreditGainReplacement
+  )
     return incomplete("pending_choice", null);
   if (
     cardImplementationForDefinitionId(source.definitionId)?.lifecycle

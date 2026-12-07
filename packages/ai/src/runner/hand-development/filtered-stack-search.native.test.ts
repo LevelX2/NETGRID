@@ -102,13 +102,17 @@ it("keeps planning after N.E.T.O. opens a filtered search with no bound acquisit
     selectedPlan: { moduleId: expect.any(String) },
     route: { actionId: decision.actionId, stateVersion: state.stateVersion },
   });
+  const actionId = decision.actionId;
+  if (!actionId || !input.legalActions.some((a) => a.actionId === actionId))
+    throw new Error("Expected a current offered action");
   const invocation: PlayerAction = {
     matchId,
     side: "runner",
-    actionId: decision.actionId,
+    actionId,
     clientKnownStateVersion: state.stateVersion,
-    selectedTargets: decision.selectedTargets,
-    selectedChoices: decision.selectedChoices,
+    ...(decision.selectedChoices
+      ? { selectedChoices: decision.selectedChoices }
+      : {}),
   };
   expect(applyAction(state, invocation)).toMatchObject({ ok: true });
 });

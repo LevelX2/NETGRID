@@ -12,6 +12,7 @@ import {
 import type { RunnerCoverageServices } from "./coverage-services";
 import { runnerAgendaStealCreditRequirement } from "../../run-analysis/runner-agenda-steal-cost";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
+import { projectRunnerRigForKnownPath } from "./projected-rig-path";
 import { runnerBreakerUpgradeRequiredRole } from "./coverage-breaker-upgrades";
 import { runnerSameTurnInstallProjection } from "./coverage-same-turn-install-projection";
 import type { RunnerCostEffectiveCoverageRecovery } from "./coverage-recovery";
@@ -134,9 +135,15 @@ export function runnerSameTurnBreakerPreparation(
         input.playerView.own.credits < install.creditCost
       )
         return [];
-      const path = assessKnownRezzedIcePath(
-        server.ice,
+      const projectedFacts = projectRunnerRigForKnownPath(
+        input,
         projection.rig,
+      );
+      if (projectedFacts.status === "unknown") return [];
+      const path = assessKnownRezzedIcePath(
+        projectedFacts.input.playerView.servers.find((s) => s.id === server.id)!
+          .ice,
+        projectedFacts.input.playerView.own.rig!,
         Number.MAX_SAFE_INTEGER,
         server.root,
         input.playerView.opponent.credits,
@@ -174,18 +181,18 @@ export function runnerSameTurnBreakerPreparation(
         // Unknown encounters retain the parent's reserve and hand-buffer
         // requirements. They do not veto savings on the visible path.
         const projectedInput: AiDecisionInput = {
-          ...input,
+          ...projectedFacts.input,
           playerView: {
-            ...input.playerView,
+            ...projectedFacts.input.playerView,
             own: {
-              ...input.playerView.own,
+              ...projectedFacts.input.playerView.own,
               credits: input.playerView.own.credits - install.creditCost,
               clicks: input.playerView.own.clicks - install.clickCost,
               memoryUsed: projection.memoryUsed,
               gripOrHq: input.playerView.own.gripOrHq.filter(
                 (entry) => entry.instanceId !== card.instanceId,
               ),
-              rig: projection.rig.map((c) =>
+              rig: projectedFacts.input.playerView.own.rig!.map((c) =>
                 c.instanceId === card.instanceId ? { ...c, rezzed: true } : c,
               ),
             },

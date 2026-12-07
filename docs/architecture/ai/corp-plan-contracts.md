@@ -1103,6 +1103,37 @@ zielgebundene Quote; bei bedingter Breaker-Stärke meldet sie
 zu erfinden. `maintenance-score-followup.native.test.ts` prüft den realen
 Folgepfad und die fehlende beziehungsweise veraltete Bindung.
 
+Auch die Prüfung, ob eine finanzierbare installierte Zentralschicht einen
+weiteren Verteidigungs-Draw entbehrlich macht, verwendet diesen gemeinsamen
+Funded-Protection-Dienst. Ein bloß auf `rezzed: true` umgeschriebenes ICE ist
+keine Post-Rez-Projektion. Allgemeines Funding und gebundene zweckgebundene
+Vorbereitung behalten dieselbe vollständige Engine-Quote; letztere darf nur
+ihren tatsächlich finanzierten ICE-Verbraucher zertifizieren. Fehlende oder
+veraltete Pakete behaupten keinen Schutz und unterdrücken den Draw nicht.
+`corp-economy/conditional-defense-draw.native.test.ts` prüft den nativen
+Dr.-Keen-Fall, einen finanzierbaren Runner-Bruch und beide Bindungsfehler.
+Eine verbleibende allgemeine Creditlücke der gebundenen Vorbereitung wird
+gegen die nach deren Kosten verbleibenden Klicks und die tatsächlich angebotene
+Basis-Geldaktion geprüft. Dieser endliche Fundingpräfix erhält dieselbe
+vollständige Post-Rez-Quote und verdrängt einen spekulativen Verteidigungsdraw.
+
+Die Reserve für ein inneres ICE im laufenden Run konsumiert ebenfalls das
+vollständige Post-Rez-Paket. Die Engine darf eine feste, lifecycle- und
+modifierfreie innere Schicht ausdrücklich unter
+`unrezzedOuterContinuation` quotieren, solange die bezeichneten äußeren ICE
+ungerezzt bleiben. Run-ID, physische Zwischenpositionen und StateVersion
+werden beim Reserveverbrauch erneut gebunden. Diese marginale Fortsetzung
+ist keine gemeinsame Rez-Zusage; der Funded-Protection-Dienst für gleichzeitige
+Rez-Teilmengen übernimmt sie nicht. Die native Fortsetzungsregression prüft
+Ablehnen des äußeren Rez, Bewegung, tatsächlichen inneren Rez und Begegnung
+gegen die vorausgehende Quote sowie Run- und Outer-Drift durch das KI-DTO.
+
+Die Einschränkung auf den aktuellen Runabschnitt gilt für dessen angegriffenes
+Fort. Installierte ICE auf anderen Forts behalten dieselbe native, bedingte
+Post-Rez-Projektion des aktuellen sichtbaren Bretts wie außerhalb eines Runs.
+Diese Fakten erlauben den gemeinsamen Reservevergleich; sie bieten keine
+zukünftige Aktion an und behaupten keine Änderung unbekannter Spielzustände.
+
 Die Schutzprojektion berücksichtigt öffentliche Shell-Vorbereitungen einschließlich
 Engine-geprüfter freier Host-Kapazität und Stärkeänderung. Für die kommende
 Runner-Phase liefert die Engine `runnerNextTurnCreditClicks`: Basisklicks abzüglich
