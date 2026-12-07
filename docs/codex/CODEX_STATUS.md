@@ -1165,7 +1165,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Nachschub für die Nachtschicht 628, Du warst nie hier 678, Nachtschwalbe 660
   und Auf Abruf 656. Die Auswahl stammt aus 46 zuvor ungeprüften Karten bei
   106 registrierten Wartungsfenster-Karten (Seed `583581879780859079`,
-  Xorshift64* mit Rejection Sampling und Fisher-Yates). Alle fünf verwenden
+  Xorshift64\* mit Rejection Sampling und Fisher-Yates). Alle fünf verwenden
   deklarative CardSpecs und gemeinsame Engine-Mechaniken. Bei Nachtschwalbe
   und Auf Abruf ergibt sich in den geprüften Breaker-/Wartungs- beziehungsweise
   Wertungs-/Rez-Zahlungspfaden kein neuer funktionaler Befund.
