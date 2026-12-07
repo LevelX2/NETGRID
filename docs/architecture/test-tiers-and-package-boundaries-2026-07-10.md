@@ -383,6 +383,14 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   kann zulässig nur partielle Sicherheit bewerten; daraus folgt kein Fehler
   des Vollpfad-Owners. Budgetgegenfälle prüfen die tatsächliche vollständige
   Erreichbarkeit, statt sämtliche nützlichen Teilaktionen zu verbieten.
+- Run-Fortsetzungen unterscheiden den normalen Pfadpreis vom Preis eines
+  erzwungenen vollständigen Bruchs für eine bedingte Nachwirkung. Kosten-
+  Gegenfälle stellen reale ICE-, Stärke- und Guthabenzustände vor der
+  Inputbildung her; nachträglich erfundene Subroutinen belegen keinen nativen
+  Kostenvergleich. Ein Zugriffsnachweis wendet die Zugriffsaktion tatsächlich
+  an und prüft aktuelle Zahlung, erhaltene Hand, Parentbindung und Replay.
+  Zieltests variieren den wirklichen Schutzbedarf; ein allgemeiner
+  Allokationsrang allein ist kein vollständiger Zielnachweis.
 - Berichtstests simulieren nur so viele Entscheidungen, wie ihre angeforderten
   Snapshots benötigen. Funktionale Vollspieltests erhalten ein explizites
   Zeitfenster mit Abstand zur gemessenen Laufzeit. Trigger, Legalität,
