@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
 import { CardImage } from "../cards/card-image-service";
+import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
 import { CardTextPreview } from "../cards/CardTextPreview";
@@ -384,49 +385,17 @@ export function CatalogPanel({
         </div>
       ) : null}
       <div className="catalogLayout">
-        <div className="catalogList">
-          {cards.map((card, index) => (
+        <div
+          className="catalogList"
+          onKeyDown={(event) =>
+            handleCardListKeyDown(event, ":scope > .catalogItem")
+          }
+        >
+          {cards.map((card) => (
             <button
               className={`catalogItem ${selectedId === card.catalogCardId ? "active" : ""}`}
               key={card.catalogCardId}
               onClick={() => onSelect(card.catalogCardId)}
-              onKeyDown={(event) => {
-                if (
-                  event.altKey ||
-                  event.ctrlKey ||
-                  event.metaKey ||
-                  event.shiftKey
-                )
-                  return;
-                let nextIndex: number;
-                switch (event.key) {
-                  case "ArrowUp":
-                    nextIndex = Math.max(0, index - 1);
-                    break;
-                  case "ArrowDown":
-                    nextIndex = Math.min(cards.length - 1, index + 1);
-                    break;
-                  case "Home":
-                    nextIndex = 0;
-                    break;
-                  case "End":
-                    nextIndex = cards.length - 1;
-                    break;
-                  default:
-                    return;
-                }
-                event.preventDefault();
-                const nextButton =
-                  event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
-                    ".catalogItem",
-                  )[nextIndex]!;
-                nextButton.focus({ preventScroll: true });
-                nextButton.scrollIntoView({
-                  block: "nearest",
-                  inline: "nearest",
-                });
-                onSelect(cards[nextIndex]!.catalogCardId);
-              }}
             >
               <strong>
                 {displayText(card.catalogCardId, card.title).title}

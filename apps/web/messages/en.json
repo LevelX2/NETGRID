@@ -2605,6 +2605,7 @@
       "activatedIceStrengthRaised": "{subject}: increased {target}’s strength by {amount} for this encounter with {source}.",
       "activatedIceStrengthLowered": "{subject}: reduced {target}’s strength by {amount} for this encounter with {source}.",
       "heapSearchOpened": "{subject}: started choosing a card to return from the heap with {source}.",
+      "drawAwaitingChoice": "{source}: {subject} — {amount, plural, one {# card} other {# cards}} drawn; the following choice is still pending.",
       "rdReorderStarted": "{subject}: started rearranging the top of R&D with {source}.",
       "rdReorderDrawPending": "{subject}: arranged {count, plural, one {# card} other {# cards}} on top of R&D with {source} and started drawing.",
       "rdReorderDrawResolved": "{subject}: arranged {count, plural, one {# card} other {# cards}} on top of R&D with {source} and drew {drawn, plural, one {# card} other {# cards}}.",

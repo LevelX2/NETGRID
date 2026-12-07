@@ -3,6 +3,7 @@ import {
   isAdvancementPlacementEffect,
 } from "./chronicle-advancement-placement";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
+import { corpDrawPublicProgress } from "./chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "./chronicle-first-damage-draw";
 import { accessInstalledTrashDetail } from "./chronicle-access-trash";
 import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
@@ -109,6 +110,19 @@ export function chronicleEventDetail(
   );
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
+  const drawProgress = corpDrawPublicProgress(p);
+  if (drawProgress) {
+    const drawSource = name(drawProgress.sourceDefinitionId);
+    if (!drawSource) throw Error("chronicle_corp_draw_source_missing");
+    return {
+      title: t("details.drawAwaitingChoice", {
+        subject,
+        source: drawSource,
+        amount: drawProgress.drawnCount,
+      }),
+      category: "card",
+    };
+  }
   const source =
     name(sourceId) ??
     s("sourceTitle", "title") ??
@@ -3313,7 +3327,7 @@ export function chronicleEventSupplement(
   presentation: {
     viewerSide: Side;
     actorSubject: string;
-    replaceAbilityTitle: boolean;
+    replaceGenericTitle: boolean;
   },
 ): ChronicleItem {
   const t = context.translate!;
@@ -3472,7 +3486,7 @@ export function chronicleEventSupplement(
     }
     const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
     const key =
-      (presentation.replaceAbilityTitle && effect.side === item.actor
+      (presentation.replaceGenericTitle && effect.side === item.actor
         ? MERGED_ABILITY_EFFECT_KEYS[effect.kind]
         : undefined) ?? MERGED_EFFECT_KEYS[effect.kind];
     if (!key) continue;
@@ -3519,7 +3533,7 @@ export function chronicleEventSupplement(
       t(`details.${key}`, {
         damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
         amount: known(amount),
-        subject: presentation.replaceAbilityTitle
+        subject: presentation.replaceGenericTitle
           ? effect.side === presentation.viewerSide
             ? t("actor.you")
             : !effect.side || effect.side === item.actor
@@ -3738,7 +3752,7 @@ export function chronicleEventSupplement(
   return {
     ...item,
     title:
-      presentation.replaceAbilityTitle && hasCompactOutcomes
+      presentation.replaceGenericTitle && hasCompactOutcomes
         ? t("details.abilityWithOutcomes", {
             subject: presentation.actorSubject,
             source,
@@ -3746,7 +3760,7 @@ export function chronicleEventSupplement(
               .map((outcome) => outcome.replace(/\.$/u, ""))
               .join(" · "),
           })
-        : presentation.replaceAbilityTitle && outcomes.length
+        : presentation.replaceGenericTitle && outcomes.length
           ? outcomes.join(" ")
           : hasCompactOutcomes
             ? t("details.actionWithOutcomes", {
