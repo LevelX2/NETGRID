@@ -1,108 +1,67 @@
-import { readFileSync } from "node:fs";
-import { applyAction, hashState } from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { corpGuaranteedOnPlayAdvancementCountersPerTarget } from "../../runtime/corp-canonical-card-facts";
-function capture() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta590-placement-retention.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-}
-afterEach(resetResidentPlanPortfolioMemory);
+import {
+  placementRetentionFixture,
+  releasePlacementRetentionFixtures,
+} from "./meta-590-placement-retention.test-support";
+
+afterEach(releasePlacementRetentionFixtures);
+
 it.each([
-  { credits: 5, keep: false },
-  { credits: 6, keep: true },
-  { credits: 7, keep: true },
-  { credits: 8, keep: true },
+  { credits: 5, keep: false, restored: false },
+  { credits: 6, keep: true, restored: false },
+  { credits: 7, keep: true, restored: false },
+  { credits: 8, keep: true, restored: false },
+  { credits: 6, keep: true, restored: true },
 ])(
-  "uses remaining regular advancement cost at $credits credits",
-  ({ credits, keep }) => {
-    const cp = capture();
-    expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-    expect(cp.verifiedOriginalPrefix.checkedStates).toBe(256);
-    expect(hashState(cp.engineState)).toBe(cp.stateHash);
-    const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-    input.playerView.own.credits = credits;
-    const beforeView = JSON.stringify(input.playerView),
-      beforeLegal = JSON.stringify(input.legalActions);
-    restoreAiRuntimeCheckpoint(
-      input,
-      input.ownDeckSnapshot.deckSnapshotId,
-      cp.runtime,
-    );
-    const d = chooseAiAction(input),
-      root =
-        "p5rzamnhgf4a1pqijqcprw0f6y";
-    expect(d).toMatchObject({
-      actionId: "cn",
-      fallbackUsed: false,
-      timeoutUsed: false,
+  "retains placement support for the remaining score cost at $credits credits (restored: $restored)",
+  ({ credits, keep, restored }) => {
+    const f = placementRetentionFixture(credits);
+    let chosen = f.decide();
+    if (restored) chosen = f.restart(chosen);
+    const choice = chosen.input.playerView.pendingChoice!;
+    const overflow =
+      chosen.input.playerView.own.gripOrHq.length -
+      chosen.input.playerView.own.maxHandSize;
+    expect(overflow).toBeGreaterThan(0);
+    expect(chosen.action.type).toBe("resolve_choice");
+    expect(chosen.decision.selectedChoices).toMatchObject({
+      choiceId: choice.choiceId,
     });
-    expect(d.selectedChoices?.selectedOptionIds).toHaveLength(2);
-    expect(d.selectedChoices?.selectedOptionIds).toEqual(
-      expect.arrayContaining([
-        "card_chp",
-        keep
-          ? "card_cel"
-          : "card_c36t",
-      ]),
+    expect(chosen.decision.selectedChoices?.selectedOptionIds).toHaveLength(
+      overflow,
     );
-    expect(d.decisionDebug!.planFirstDecision!).toMatchObject({
-      rootPlanInstanceId: root,
-      leafExecutorInstanceId: root,
+    expect(chosen.decision.decisionDebug?.planFirstDecision).toMatchObject({
       selectedPlan: {
         moduleId: "corp.hand_and_agenda_management",
         phase: "discard_window",
       },
-      route: { actionId: "cn", stateVersion: 255 },
+      route: {
+        actionId: chosen.action.actionId,
+        stateVersion: f.state.stateVersion,
+      },
     });
-    expect(JSON.stringify(input.playerView) === beforeView).toBe(true);
-    expect(JSON.stringify(input.legalActions) === beforeLegal).toBe(true);
-    if (credits === 6) {
-      const z = applyAction(cp.engineState, {
-        matchId: cp.engineState.matchId,
-        side: "corp",
-        actionId: d.actionId!,
-        clientKnownStateVersion: 255,
-        selectedChoices: d.selectedChoices!,
-      });
-      expect(z.ok).toBe(true);
-    }
+    const originalHand = [...f.state.corp.hq];
+    f.applyDecision(chosen);
+    expect(f.state.corp.hq).toHaveLength(
+      chosen.input.playerView.own.maxHandSize,
+    );
+    expect(f.state.corp.hq.includes(f.operation)).toBe(keep);
+    expect(f.state.corp.archives.includes(f.operation)).toBe(!keep);
+    const discarded = originalHand.filter(
+      (id) => !f.state.corp.hq.includes(id),
+    );
+    expect(discarded).toHaveLength(overflow);
+    for (const id of discarded) expect(f.state.corp.archives).toContain(id);
+    f.replay();
+    if (keep) f.finishMatchpoint();
   },
 );
+
 it("does not treat distinct-target counters or generated actions as unrestricted counters", () => {
-  expect(
-    corpGuaranteedOnPlayAdvancementCountersPerTarget(
-      516,
-    ),
-  ).toBe(2);
-  expect(
-    corpGuaranteedOnPlayAdvancementCountersPerTarget(
-      504,
-    ),
-  ).toBe(3);
-  expect(
-    corpGuaranteedOnPlayAdvancementCountersPerTarget(
-      517,
-    ),
-  ).toBe(1);
-  expect(
-    corpGuaranteedOnPlayAdvancementCountersPerTarget(
-      509,
-    ),
-  ).toBe(0);
-  expect(
-    corpGuaranteedOnPlayAdvancementCountersPerTarget(
-      524,
-    ),
-  ).toBe(0);
+  expect(corpGuaranteedOnPlayAdvancementCountersPerTarget(516)).toBe(2);
+  expect(corpGuaranteedOnPlayAdvancementCountersPerTarget(504)).toBe(3);
+  expect(corpGuaranteedOnPlayAdvancementCountersPerTarget(517)).toBe(1);
+  expect(corpGuaranteedOnPlayAdvancementCountersPerTarget(509)).toBe(0);
+  expect(corpGuaranteedOnPlayAdvancementCountersPerTarget(524)).toBe(0);
 });
