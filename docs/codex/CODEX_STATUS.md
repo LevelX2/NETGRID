@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 ## TRQ-Standarddecks und Wundertüte
 
@@ -1040,47 +1040,88 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   nach dem letzten ICE des Quellforts erlaubt ist. Die Ausführung weist das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
-- Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  622, 624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639,
-  640, 641, 642, 644, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
-  657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
-  672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-  687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
-  702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
-  717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 731, 733,
-  734, 1216, 1217, 1218, 1219
-  erfasst. Das sind 110 unterschiedliche Karten von aktuell 116 registrierten
-  Setkarten; 6 bleiben ungeprüft: 626, 631, 643, 645, 730 und 732.
-  Weitere Ziehungen schließen die erfassten IDs aus.
-  Die Ziehung vom 07.12.2026 auf Stand `a4fb45bd9` ergab Außendienstbudget 727,
-  Bauchredner 1219, Einsatzprotokoll 728, Schleiereule 729 und Offene Rechnung 734.
-  Die sortierte Population der 11 ungeprüften IDs wurde mit Xorshift64*,
-  unverzerrter Bereichsziehung und Fisher-Yates gemischt;
-  Seed `3362646488361934767`, erste fünf Einträge.
-  Die vier Befunde der Stichprobe sind im eigenen Arbeitsbranch generisch
-  korrigiert und durch native KI-, Engine-/Replay-, Chronik- und DTO-Gegenfälle
-  abgesichert. Typverträge und Generik-/Architekturgrenzen sind geprüft. Die Änderungen bleiben bis zur gesonderten Freigabe außerhalb
-  von Main; der aktuelle Main-Eingangsstand wurde im Arbeitsbranch übernommen.
-  Offene Rechnung erhält aus dem CardSpec die typisierte bedingte Austausch-
-  und Erst-Erfolgssemantik. Setup, einfacher Run-Payoff und tatsächliche
-  Choice teilen Engine-Receipt-, Schadens-, Ertrags- und Bereinigungsfakten.
-  Tödlicher Empfang und automatische Tagvermeidung erzeugen keinen
-  behaupteten Ertrag. Die normalen höherwertigen Zugriffe dürfen einen
-  registrierten Aufbauplan weiterhin verdrängen; kontrollierte Fortsetzungen
-  sind in den Tests ausdrücklich von freier Planwahl getrennt.
-  Bauchredner bewertet vollständige native Quellenkosten, gemeinsam nötige
-  Linkzahlungen, Gebotsreserve und den verbleibenden Breakerpfad. Sofortiges
-  Überleben hat Vorrang vor Zugriff. Die Engine liefert die noch offenen
-  Subroutinen; die KI setzt keine unsichtbaren Indizes voraus.
-  Einsatzprotokoll verwendet den gemeinsamen geordneten Punish-Präfix:
-  wirkliche Auszahlung, optionale Trace, Gebot und anschließender Schaden.
-  Anfangsgeld und Bruttoausgaben sind getrennt; die native Nullgeld-Gegenprobe
-  finanziert erst die Quelle. Neue Reaktions-/Informationsgrenzen bleiben
-  explizit unbekannt, fehlende Bindungen scheitern strukturiert.
-  Regeln, Grenzen und aktuelle Nachweise führen der
-  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#freiwilliger-tagempfang-gegen-credit-ertrag)
-  und der
-  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md#freiwilliger-tag-trace-nach-einer-auszahlung).
+- Die Sonderprüfung zur Engine-/KI-Generik umfasst jetzt alle Karten
+  622, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636,
+  637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650,
+  651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664,
+  665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678,
+  679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692,
+  693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706,
+  707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720,
+  721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734,
+  1216, 1217, 1218, 1219
+  des Sets: **116 von 116 registrierten Karten**, keine ungeprüften Karten.
+  Am 08.12.2026 wurden auf Main-Eingangsstand `4836d6862` die letzten sechs
+  IDs 626, 631, 643, 645, 730 und 732 geprüft. Es gab keine weitere Ziehung.
+  Die freigegebenen Korrekturen bis `33ea8e572`, einschließlich der vorherigen
+  Runde, sind mit `4836d6862` lokal nach Main übernommen; beide Checkouts waren
+  danach sauber. Die neuen Befunde sind noch nicht umgesetzt.
+
+  **Ohne neuen funktionalen Befund im geprüften Umfang:** Sicherheitszone
+  verwendet die gemeinsamen örtlichen Trashkostenmodifikatoren einschließlich
+  Selbst-Ausnahme, kumulativer Quellen und sofortiger Neuberechnung. Defense
+  quotiert den tatsächlichen Empfängernutzen und Rezpreis; Access übernimmt
+  denselben Engine-Preis. Fechter bleibt eine parametrische Killer-Definition
+  im gemeinsamen Breaker-, Pump- und Begegnungsbudgetpfad. Spurenverwischung
+  führt genaue aktuelle Tagmengen einschließlich null durch die gemeinsame
+  Entfernung und Defense-Fortsetzung. Nachtapotheke verwendet den gewöhnlichen
+  bezahlten Ziehowner sowie die generische Erstschadensbelohnung; Development
+  bindet Annahme/Verzicht, Kopien, leeren Stack und bezahlbare Ziehsteuer.
+
+  **Offen, P1 – Mungo (645):** Die Engine verwendet korrekt die gemeinsame
+  Pay-or-Trash-Programmsubroutine und Corp-Defense-Zielwahl. Die Runnerbewertung
+  `runnerProgramPreservationPaymentValue` in
+  `packages/ai/src/runner/run-window/run-window-assessment.ts` setzt dagegen
+  einen pauschalen Wert von `1000 + Programmzahl * 100` an. Die bestehende
+  Reservekorrektur verhindert die Zahlung nur bei einem verfügbaren,
+  reservewahrenden vollständigen Break, nicht bei einer besseren Verzichtslinie.
+  Native Gegenprobe `audit-mongoose-5`: Runner 5 Punkte, 5 Credits, ein Programm
+  224, Mungo als einziges ICE vor einer bekannten 2-Punkte-Agenda 404 und einem
+  aktiven Red Herrings 578. Die KI zahlt unter `runner.convert_run_window` 2
+  Credits; mit den übrigen 3 kann sie den Zusatzpreis 5 nicht bezahlen. Verzicht,
+  tatsächlicher Corp-Trash des einzigen Programms und derselbe Zugriff gewinnen
+  mit 7 Punkten. Mit 7 Anfangscredits gewinnt auch die Schutz-Zahlung und erhält
+  das Programm. Alle vier ausgeführten Wege reproduzieren ihren StateHash im
+  Replay. Der Runstart ist eine kontrollierte native Fortsetzung, keine behauptete
+  freie KI-Runwahl. Erforderlich ist ein gemeinsamer Vergleich der aktuellen
+  Zahlungs- und Verzichtsfolgen einschließlich gegnerischer Programmwahl,
+  anschließendem Rig/Pfad, Zugriffspreis und unmittelbarem Sieg im Run-Owner;
+  ein anderer fester Schutzbonus behebt die Ursache nicht.
+
+  **Offen, P1 – Bezahlter Stresstest (730):** Geordneter Eigen-Netzschaden,
+  Prävention, Flatline und spätere Auszahlung sind Engine-seitig generisch
+  korrekt. Der Economy-/Fundingpfad erhält aber keinen ausführbaren,
+  verbrauchsbasierten Selbstschadenspräfix zum vorhandenen Runziel.
+  `plans/current-self-damage-outcome.ts` akzeptiert ausschließlich unpräventablen
+  Schaden; `runtime/runner-exact-funding-routes.ts` und die Handbudgetdienste
+  rechnen mit der nominellen Schadensmenge statt tatsächlicher Prävention.
+  Native Gegenproben `audit-stress-false` und `audit-stress-true`: Runner
+  5 Punkte, 0 Credits, 2 Aktionen, Stresstest plus 3 weitere Handkarten; bekannte
+  2-Punkte-Agenda 404 mit aktivem Red Herrings 578, ohne ICE. Die freie KI-Wahl
+  startet F&E und markiert den Stresstest als
+  `runner_self_damage_economy_requires_bound_parent_funding`. Der tatsächlich
+  angebotene Stresstest, seine native Schadensauflösung, Run und Zugriff bezahlen
+  dagegen den Zusatzpreis 5 und gewinnen mit 7 Punkten. Mit Shield 273 bleiben
+  alle drei übrigen Handkarten erhalten; ohne Shield bleibt eine. Beide Wege
+  reproduzieren ihren StateHash im Replay. Die kontrolliert ausgeführte
+  Alternative ist kein Nachweis eines frei gewählten Finanzierungskopfs.
+  Erforderlich sind gemeinsame aktuelle Engine-Fakten nach Quellkosten und
+  tatsächlicher Schadensprävention sowie die Zulassung beim vorhandenen
+  Finanzierungs-/Remote-Owner. Spätere 5 Credits dürfen weder vorherige
+  Präventions-/Ziehpreise zahlen noch tödliche Fälle verdecken.
+
+  **Nachweisumfang:** 152 vorhandene fokussierte Fälle bestehen: 47 im AI-Paket,
+  96 Engine-/Basisfälle einschließlich nativer Mungo-/Tagentfernung und 9
+  tatsächlich gerenderte Chronikfälle für Stresstest und Erstschadensziehung.
+  Zusätzlich wurden die sechs genannten Vergleichswege mit regulären
+  LegalActions und deterministischem Replay ausgeführt. Die bisherigen Tests
+  belegen bei Mungo überwiegend Zahlung und gebundene Auflösung, beim Stresstest
+  die spätere Schadenschoice und einen tödlichen Verzichtsfall; der sinnvolle
+  Zahlungsverzicht beziehungsweise der frei gewählte sichere Finanzierungskopf
+  fehlen als reguläre KI-Gegenfälle. Es wurde keine Produktivlogik verändert.
+  Die generischen bereits korrigierten Empfangs-/Trace-/Fundingverträge führen
+  der [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) und der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md).
   Die vorherige Korrekturrunde 644/691/652/701/709 verwendet ebenfalls
   deklarative CardSpecs und gemeinsame Engine-Owner.
   Maultiers optionale Subroutine bewertet jetzt die tatsächliche sofortige
@@ -1110,11 +1151,10 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die veraltete Unique-Erwartung prüft die bezahlte zweite Installation und
   beide echten Bereinigungswege. Keine Karten-ID steuert neue Produktivlogik.
   Die Korrekturrunde 648/726 ist unter `1b1f4e644`, die freigegebene vorige
-  Runde 651/733/1216/677/692 unter `272524ce8` nach Main übernommen;
-  diese neue Korrekturrunde bleibt bis zur gesonderten Freigabe im eigenen Worktree.
+  Runde 651/733/1216/677/692 unter `272524ce8` nach Main übernommen.
+  Auch die anschließenden Korrekturen sind seit `4836d6862` integriert.
   Die thematische Korrekturprüfung besteht mit 192 KI-, 90 Engine-, 69 UI-
-  und sechs CardSpec-Fällen. Der aktuelle Main-Stand ist in den Worktree
-  übernommen; die neuen Korrekturen bleiben außerhalb von Main. Engine-Typecheck,
+  und sechs CardSpec-Fällen. Engine-Typecheck,
   Struktur, Erreichbarkeit, Kartenabstraktion, Paketgrenzen, Testentdeckung,
   Hintreproduzierbarkeit und Hintmetadaten bestehen. Eigene temporäre
   Auswahl-/Spezifikationsexporte sind nach Metadatenabgleich entfernt.
@@ -1223,7 +1263,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die vorausgegangene zufällige Fünferprüfung vom 06.12.2026 umfasst Bauhof Sieben 707,
   Störenfried 687, Der Vorstand sagt Ja 639, Charon 636 und Das lag hier noch 719.
   Die Auswahl stammt aus 49 zuvor ungeprüften Karten bei 104 registrierten
-  Wartungsfenster-Karten (Seed `17309422367325446571`, Xorshift64* mit
+  Wartungsfenster-Karten (Seed `17309422367325446571`, Xorshift64\* mit
   Rejection Sampling und Fisher-Yates). Die CardSpecs und die Engine nutzen
   gemeinsame Mechanik-, Installations-, Zahlungs- und Drawpfade. Die vier
   fachlichen KI-Befunde und die Gruppenparameter-Lücke sind generisch behoben:
@@ -1381,7 +1421,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Karten-ID-Regeln, Source-Reachability und reguläre Testentdeckung bestehen.
   Diese Prüfungen sind keine vollständigen Partien und belegen keine
   allgemeine Spielstärke.
-  Insgesamt sind jetzt 75 von 107 Karten geprüft, 32 bleiben ungeprüft.
+
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
