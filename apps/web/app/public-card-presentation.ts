@@ -30,8 +30,19 @@ export function publicCardTitle(
     (language
       ? (presentation?.localizations?.[language]?.title ??
         localizedCardTitle(definitionId, language))
-      : undefined) ?? presentation?.title
+      : undefined) ??
+    presentation?.title
   );
+}
+
+export function requirePublicCardTitle(
+  definitionId: CardDefinitionId | undefined,
+  presentationsById?: PublicCardPresentationsById,
+  language?: CardLanguage,
+): string {
+  const title = publicCardTitle(definitionId, presentationsById, language);
+  if (!title) throw new Error("choice_card_title_missing: " + definitionId);
+  return title;
 }
 
 export function publicCardPresentation(

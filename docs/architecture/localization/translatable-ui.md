@@ -112,7 +112,12 @@ Auswahlbestätigungen nennen denselben Titel wie die zugehörige Karte.
 
 Kartennamen in UI-Aktionstexten und der ICE-Zeile im Run-Kopf folgen über
 `useCardDisplayPresentations` derselben Kartensprache wie die Karten selbst.
-Aktionsverben und Dialogtexte folgen der Oberflächensprache. Im Kartenmenü entfällt
+Aktionsverben und Dialogtexte folgen der Oberflächensprache. Die
+Auswahltexte beziehen Kartennamen über ihre gebundene Definitions-ID. Ältere
+kartenspezifische Auswahlarten, deren Text bereits eine bestimmte Karte offen
+benennt, verwenden für diese Namen feste Katalogverweise. Bei fehlender
+Titelauflösung meldet der Formatierer die fehlende Definition.
+Im Kartenmenü entfällt
 der eigene Kartenname vollständig; Standardaktionen wie Rezzen verwenden
 den gemeinsamen Aktionsformatter. Rezvarianten, Rabattquellen
 und zum Derezz gewähltes ICE bleiben über die strukturierten Aktionsdaten

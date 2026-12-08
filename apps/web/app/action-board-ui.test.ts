@@ -1231,6 +1231,7 @@ describe("localized action presentation", () => {
         source: "runner.delayed_install_destination:shell:target:paid:1",
         prompt: "nicht auswerten",
         presentationKey: "delayed_install_destination",
+        sourceCardDefinitionId: 388,
         kind: "select_option",
         options: [
           { id: "rig", value: "rig", label: "nicht auswerten" },
@@ -1246,9 +1247,14 @@ describe("localized action presentation", () => {
         stateVersion: 1,
         visibility: "public",
       };
-      expect(choicePromptPresentationLabel(choice, locale)).toContain(
-        locale === "de" ? "Die Muschelhändler" : "The Shell Traders",
-      );
+      expect(
+        choicePromptPresentationLabel(choice, locale, {
+          388: {
+            title: "The Shell Traders",
+            localizations: { de: { title: "Die Muschelhändler", rulesText: "" } },
+          },
+        }),
+      ).toContain(locale === "de" ? "Die Muschelhändler" : "The Shell Traders");
       expect(
         choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
       ).toBe(
@@ -1288,7 +1294,8 @@ describe("localized action presentation", () => {
       visibility: "public",
     } as NonNullable<PlayerView["pendingChoice"]>;
 
-    expect(choicePromptPresentationLabel(choice, "en")).toBe(
+    const presentations = { 525: { title: "City Surveillance" } };
+    expect(choicePromptPresentationLabel(choice, "en", presentations)).toBe(
       "City Surveillance: pay 1 credit or take 1 tag?",
     );
     expect(
@@ -1296,7 +1303,7 @@ describe("localized action presentation", () => {
         choiceOptionPresentationLabel(choice, option, "en"),
       ),
     ).toEqual(["Pay 1 credit", "Take 1 tag"]);
-    expect(choicePromptPresentationLabel(choice, "fr")).toBe(
+    expect(choicePromptPresentationLabel(choice, "fr", presentations)).toBe(
       "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
     );
   });
@@ -1328,8 +1335,10 @@ describe("localized action presentation", () => {
       value: 2,
     });
     expect(
-      choiceOptionPresentationLabel(investment, investment.options[0]!, "en"),
-    ).toBe("Redirect 2; place 4 credits on each Investment Firm");
+      choiceOptionPresentationLabel(investment, investment.options[0]!, "en", {
+        541: { title: "Investment Firm" },
+      }),
+    ).toBe("Redirect 2 and place 4 credits on each copy of Investment Firm");
 
     const playfulAi = choice("playful_ai_split", {
       id: "gain_3_set_aside_2",
