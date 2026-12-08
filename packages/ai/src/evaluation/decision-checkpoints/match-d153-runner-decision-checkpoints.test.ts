@@ -47,7 +47,6 @@ describe("match D153 Runner decision checkpoints", () => {
     });
     cp.source.kind = "synthetic_companion";
     cp.engine.stateHash = hashGameState(state);
-    cp.expectation = structuredClone(releaseRemotePlanD131Json.expectation);
     expectCheckpointToPass(cp);
   });
   it.each([
