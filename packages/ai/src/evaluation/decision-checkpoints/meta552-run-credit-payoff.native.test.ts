@@ -164,6 +164,15 @@ describe("current-rule companions for captured run-credit differential payoff", 
         const selected = f.input.legalActions.find(
           (a) => a.actionId === d.actionId,
         )!;
+        expect(selected.type).toBe("activated_card_ability");
+        expect(selected.expiresAtStateVersion).toBe(
+          f.input.playerView.stateVersion,
+        );
+        expect(
+          f.input.playerView.own.rig!.some(
+            (c) => c.instanceId === selected.source && c.definitionId === 366,
+          ),
+        ).toBe(true);
         expect(selected.payload).toMatchObject({
           cardImplementationAddsHostedCredits: true,
           hostedCreditAddAmount: 3,

@@ -60,14 +60,20 @@ it("prepares the native cheaper full mitigation route instead of calling Codecra
     actionId: "rc.c1e9.c1e9",
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
         selectedPlan: {
           moduleId: "runner.rig_and_coverage",
-          parentInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
         },
-        route: { actionType: "install_card", stateVersion: 219 },
+        route: {
+          actionType: "install_card",
+          stateVersion: input.playerView.stateVersion,
+        },
       },
     },
+  });
+  expectCurrentPlanBinding(input, result, {
+    root: "runner.pressure_central",
+    executor: "runner.rig_and_coverage",
+    target: { kind: "server", id: "rd" },
   });
   const selected = result.decisionDebug!.planFirstDecision!;
   expect(selected.leafExecutorInstanceId).toBe(
@@ -77,6 +83,10 @@ it("prepares the native cheaper full mitigation route instead of calling Codecra
 it("retains the hand buffer while funding before the currently unsafe installation", () => {
   const { input, result } = decide("before-buffer");
   expect(input.playerView.own.gripOrHq).toHaveLength(4);
+  expect(
+    evaluateRunnerRunTargets({ input }).find((t) => t.targetServerId === "r1")!
+      .fundingNeed.postRunFloorGap,
+  ).toBeGreaterThan(0);
   expect(
     input.playerView.own.gripOrHq.some((c) => c.definitionId === 226),
   ).toBe(true);

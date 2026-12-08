@@ -69,14 +69,18 @@ export function selectedCorpScoredAgendaStartDrawChoiceOptionId(
     (instance) => instance.instanceId === portfolio.executorInstanceId,
   );
   const hand = executor?.moduleState as HandState | undefined;
-  const binding = hand?.signal?.optionalStartDrawChoiceBinding;
+  const binding = hand?.signal.phase === "optional_start_draw_window"
+    ? hand.signal.optionalStartDrawChoiceBinding
+    : undefined;
   if (
     executor?.moduleId !== "corp.hand_and_agenda_management" ||
+    executor.executionState !== "executor" ||
+    portfolio?.stateVersion !== input.playerView.stateVersion ||
     hand?.kind !== "hand" ||
     hand.signal.phase !== "optional_start_draw_window" ||
     binding?.actionId !== action.actionId ||
     binding.choiceId !== choice.choiceId ||
-    binding.observedAtStateVersion !== input.playerView.stateVersion ||
+    binding.stateVersion !== input.playerView.stateVersion ||
     (binding.selectedOptionId !== "draw" && binding.selectedOptionId !== "skip")
   )
     throw unresolvedChoiceFailure(

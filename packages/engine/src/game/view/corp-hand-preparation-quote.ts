@@ -3,6 +3,7 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import {
   projectLegalActionForQuote,
+  projectLegalActionTransitionForQuote,
   installationQuotePrivateBoundaryCrossed,
 } from "../action-quote-projection";
 import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
@@ -12,7 +13,7 @@ import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-av
 export function visibleCorpHandPreparationQuote(
   state: GameState,
   action: LegalAction,
-  actionsFor: (state: GameState) => LegalAction[],
+  rezOfferFor: (state: GameState, sourceId: string) => LegalAction | undefined,
 ): LegalAction["corpHandPreparationQuote"] {
   if (
     action.side !== "corp" ||
@@ -63,7 +64,7 @@ export function visibleCorpHandPreparationQuote(
       complete: false,
       reason: "installation_response_required",
     };
-  let prepared = projectLegalActionForQuote(state, action);
+  const prepared = projectLegalActionForQuote(state, action);
   if (
     prepared.pendingChoice ||
     prepared.eventModificationWindow ||
@@ -77,9 +78,7 @@ export function visibleCorpHandPreparationQuote(
     };
   let rezCredits = 0;
   if (!prepared.cardInstances[source.instanceId]!.rezzed) {
-    const rez = actionsFor(prepared).find(
-      (a) => a.type === "rez_card" && a.source === source.instanceId,
-    );
+    const rez = rezOfferFor(prepared, source.instanceId);
     if (
       !rez ||
       rez.choiceRequirements?.length ||
@@ -87,7 +86,9 @@ export function visibleCorpHandPreparationQuote(
     )
       return { ...binding, complete: false, reason: "rez_unavailable" };
     rezCredits = rez.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-    prepared = projectLegalActionForQuote(prepared, rez);
+    projectLegalActionTransitionForQuote(prepared, rez, undefined, {
+      mutateOwnedProjection: true,
+    });
   }
   if (
     prepared.pendingChoice ||
@@ -96,10 +97,8 @@ export function visibleCorpHandPreparationQuote(
     installationQuotePrivateBoundaryCrossed(state, prepared, action.source)
   )
     return { ...binding, complete: false, reason: "rez_response_required" };
-  const draw = visibleCorpInstalledDrawQuotes(prepared).find(
-    (q) =>
-      q.sourceCardInstanceId === source.instanceId &&
-      q.capabilityKey === ability.capabilityKey,
+  const draw = visibleCorpInstalledDrawQuotes(prepared, source.instanceId).find(
+    (q) => q.capabilityKey === ability.capabilityKey,
   );
   if (!draw) throw Error("corp_hand_preparation_draw_quote_missing");
   const zone = prepared.cardInstances[source.instanceId]!.zone;

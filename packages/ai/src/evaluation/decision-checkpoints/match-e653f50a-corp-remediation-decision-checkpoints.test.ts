@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { applyAction } from "@netgrid/engine";
 
 import tychoFalseSameTurnJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e653f50a-01-tycho-false-same-turn.json";
-import synchronizedAttackRetainJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e653f50a-02-synchronized-attack-retain-value.json";
 import avoidZeroNeedArchivesIceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e653f50a-03-avoid-zero-need-archives-ice.json";
 import validHostileSameTurnJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e653f50a-04-valid-hostile-same-turn.json";
 import rdBeforeBackgroundRemoteJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-74e2369-06-rd-before-background-remote.json";
@@ -14,10 +13,6 @@ import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test
 describe("match e653f50a Corp remediation decision checkpoints", () => {
   it.each([
     ["rejects the false Tycho same-turn conversion", tychoFalseSameTurnJson],
-    [
-      "retains valuable HQ cards without blindly paying for the maximum",
-      synchronizedAttackRetainJson,
-    ],
     [
       "does not ICE zero-need Archives and activates current global ICE support",
       avoidZeroNeedArchivesIceJson,

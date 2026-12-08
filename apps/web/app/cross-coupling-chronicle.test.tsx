@@ -12,6 +12,7 @@ import {
 } from "../../../tests/maintenance-window/cross-coupling/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { LegalActionsPanel } from "../features/actions/LegalActionsPanel";
+import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 import {
   choiceOptionPresentationLabel,
@@ -72,27 +73,35 @@ it.each(["de", "en", "fr"] as const)(
           timeZone="UTC"
         >
           <CatalogCardPresentationsProvider value={presentations}>
-            <LegalActionsPanel
-              view={view}
-              primaryActions={view.legalActions}
-              contextualActions={[]}
-              selectedContext={null}
-              hasHiddenContextActions={false}
-              actionCapacities={{ corp: 3, runner: 4 }}
-              priorityWindowHoldEnabled={false}
-              disabled={false}
-              selectedDiscardOptionIds={[]}
-              selectedFieldCardChoiceOptionIds={[]}
-              onAction={() => {}}
-              onChoiceOption={() => {}}
-              onChoiceOptions={() => {}}
-              onDiscardChoiceToggle={() => {}}
-              onFieldCardChoiceClear={() => {}}
-              onPriorityWindowHoldEnabled={() => {}}
-              enrichCard={(card) => card}
-              connection="online"
-              onClearContext={() => {}}
-            />
+            <CardImagePreferenceContext.Provider
+              value={{
+                cardLanguage: locale,
+                cardImageSourcePreference: "netgrid",
+                showSetBadges: true,
+              }}
+            >
+              <LegalActionsPanel
+                view={view}
+                primaryActions={view.legalActions}
+                contextualActions={[]}
+                selectedContext={null}
+                hasHiddenContextActions={false}
+                actionCapacities={{ corp: 3, runner: 4 }}
+                priorityWindowHoldEnabled={false}
+                disabled={false}
+                selectedDiscardOptionIds={[]}
+                selectedFieldCardChoiceOptionIds={[]}
+                onAction={() => {}}
+                onChoiceOption={() => {}}
+                onChoiceOptions={() => {}}
+                onDiscardChoiceToggle={() => {}}
+                onFieldCardChoiceClear={() => {}}
+                onPriorityWindowHoldEnabled={() => {}}
+                enrichCard={(card) => card}
+                connection="online"
+                onClearContext={() => {}}
+              />
+            </CardImagePreferenceContext.Provider>
           </CatalogCardPresentationsProvider>
         </IntlProvider>,
       );

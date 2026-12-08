@@ -3,14 +3,23 @@ import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
-import type { AiDecisionInput } from "@netgrid/shared";
-import { runnerSuccessfulRunFortIceTrashActionPayload } from "../../../engine/src/game/turn/runner-fort-ice-trash-quote";
+import type { AiDecisionInput, GameState } from "@netgrid/shared";
+import { CARD_DEFINITIONS_BY_ID } from "../../../engine/src/card-definitions";
+import {
+  runnerFortIceTrashActionPayload,
+  runnerSuccessfulRunFortIceTrashActionPayload,
+} from "../../../engine/src/game/turn/runner-fort-ice-trash-quote";
 
 /** Current component countermodel: the native quote reads exactly the public
  * installed ICE membership and rez flags, plus the bound CardSpec run effect.
  * It does not reconstruct the captured hidden card definitions or event prefix.
  */
-export function bindCurrentFortIceTrashQuotes(input: AiDecisionInput) {
+export function bindCurrentFortIceTrashQuotes(
+  input: AiDecisionInput,
+  options: {
+    lastSuccessfulRunServerId?: GameState["corp"]["servers"][number]["id"];
+  } = {},
+) {
   const iceCount = input.playerView.servers.reduce(
     (n, s) => n + s.ice.length,
     0,
@@ -59,6 +68,12 @@ export function bindCurrentFortIceTrashQuotes(input: AiDecisionInput) {
     throw Error(
       `fort_ice_count_model_invalid:${JSON.stringify(validation.errors)}`,
     );
+  if (options.lastSuccessfulRunServerId)
+    state.runnerTurnFlags = {
+      stoleAgendaThisTurn: false,
+      stoleAgendaLastTurn: false,
+      lastSuccessfulRunServerId: options.lastSuccessfulRunServerId,
+    };
   for (const action of input.legalActions) {
     const source = input.playerView.own.gripOrHq.find(
       (c) => c.instanceId === action.source && c.known,
@@ -78,6 +93,33 @@ export function bindCurrentFortIceTrashQuotes(input: AiDecisionInput) {
           e.successfulRunAccessReplacement ===
             "trash_rezzed_ice_on_fort_and_tag_runner",
       );
+    const postSuccess =
+      ability &&
+      ability.effects.some(
+        (e) =>
+          e.kind ===
+          "trash_rezzed_ice_on_last_successful_run_fort_and_add_tags",
+      );
+    if (postSuccess) {
+      if (
+        action.type !== "play_event" ||
+        action.expiresAtStateVersion !== input.playerView.stateVersion ||
+        action.abilityRef?.sourceCardInstanceId !== source!.instanceId ||
+        action.abilityRef.sourceAbilityId !==
+          canonicalCapabilityId(source!.definitionId!, ability!.capabilityKey)
+      )
+        throw Error("fort_ice_count_post_success_source_effect_unbound");
+      if (!options.lastSuccessfulRunServerId || !source?.definitionId)
+        throw Error("Current successful fort is required");
+      action.payload = {
+        ...action.payload,
+        ...runnerFortIceTrashActionPayload(
+          state,
+          CARD_DEFINITIONS_BY_ID[source.definitionId]!,
+        ),
+      };
+      continue;
+    }
     if (!effect) continue;
     const target = action.payload?.serverId;
     if (

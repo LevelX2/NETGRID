@@ -47,6 +47,7 @@ describe("match D153 Runner decision checkpoints", () => {
     });
     cp.source.kind = "synthetic_companion";
     cp.engine.stateHash = hashGameState(state);
+    expect(state.runner.stack).toContain(id);
     expectCheckpointToPass(cp);
   });
   it.each([
@@ -461,6 +462,23 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
     checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
       "runner_credit_bank_complete_known_run_after_cashout",
     ];
+  }
+  if (checkpoint.checkpointId === "cp-d153-07-release-low-value-remote-d131") {
+    // Current native route pricing leaves nine credits after this known
+    // ten-credit R&D path. Neither loading nor installing a bank is required.
+    checkpoint.expectation = {
+      acceptableActions: [{ type: "start_run", targetServerId: "rd" }],
+      planExecution: { acceptablePlanKinds: ["runner.pressure_central"] },
+      runTargets: [
+        {
+          targetServerId: "rd",
+          pathCost: 10,
+          creditsAfterRun: 9,
+          pathPassability: "reachable",
+          recommendation: "run_now",
+        },
+      ],
+    };
   }
   return checkpoint;
 }

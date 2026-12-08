@@ -21,10 +21,10 @@ vi.mock("react-dom", async (importOriginal) => ({
 
 const messages = { de, en, fr };
 const presentations = {
-  645: {
-    title: "Mongoose",
+  473: {
+    title: "Quandary",
     type: "ice",
-    localizations: { de: { title: "Mungo", rulesText: "Beende den Run." } },
+    localizations: { de: { title: "Zwickmühle", rulesText: "Beende den Run." } },
   },
   624: {
     title: "Load Regulator",
@@ -39,18 +39,18 @@ const baseView = getPlayerView(
 
 function fixture() {
   const ice = {
-    instanceId: "mongoose",
-    definitionId: 645,
-    title: "Mongoose",
+    instanceId: "quandary",
+    definitionId: 473,
+    title: "Quandary",
     type: "ice" as const,
     known: true,
     rezzed: false,
   };
   const action: LegalAction = {
-    actionId: "rez-mongoose",
+    actionId: "rez-quandary",
     side: "corp",
     type: "rez_ice",
-    label: "Mongoose rezzen",
+    label: "Quandary rezzen",
     source: ice.instanceId,
     timingPoint: "run.approach_ice",
     costs: [{ credits: 2 }],
@@ -111,17 +111,17 @@ function renderRun(
   );
 }
 
-describe("interface language in the run dialog", () => {
+describe("card language in the run dialog", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
 
   for (const locale of ["de", "en", "fr"] as const) {
     it.each(["de", "en", "fr"] as const)(
-      `uses ${locale} UI names in the header and rez action with %s cards`,
+      `uses %s card names in the header and rez action with ${locale} UI`,
       (cardLanguage) => {
         const { view } = fixture();
         const before = structuredClone(view);
-        const title = locale === "de" ? "Mungo" : "Mongoose";
+        const title = cardLanguage === "de" ? "Zwickmühle" : "Quandary";
         const label =
           locale === "de"
             ? `${title} rezzen`
@@ -135,6 +135,9 @@ describe("interface language in the run dialog", () => {
         );
         expect(markup).toContain(`aria-label="${label}"`);
         expect(markup).toContain(`class="actionButtonLabel">${label}</span>`);
+        expect(markup).not.toContain(
+          cardLanguage === "de" ? "Quandary" : "Zwickmühle",
+        );
         expect(view).toEqual(before);
       },
     );
@@ -146,7 +149,7 @@ describe("interface language in the run dialog", () => {
       const { view } = fixture();
       view.run!.phase = phase;
       view.legalActions = [];
-      expect(renderRun(view, "en", "de")).toContain("ICE 1 · Mongoose");
+      expect(renderRun(view, "en", "de")).toContain("ICE 1 · Zwickmühle");
     },
   );
 
@@ -159,22 +162,22 @@ describe("interface language in the run dialog", () => {
       view.legalActions = [];
       const markup = renderRun(view, "de", cardLanguage);
       expect(markup).toContain(`ICE 1 · ${de.Board.run.hiddenIce}`);
-      expect(markup).not.toContain("Mungo");
-      expect(markup).not.toContain("Mongoose");
+      expect(markup).not.toContain("Zwickmühle");
+      expect(markup).not.toContain("Quandary");
     },
   );
 
   it.each([
-    ["x_strength", { variableRezValue: 3 }, "Mungo mit X=3 rezzen"],
+    ["x_strength", { variableRezValue: 3 }, "Zwickmühle mit X=3 rezzen"],
     [
       "paid_end_the_run_subroutines",
       { variableRezValue: 2 },
-      "Mungo mit 2 ETR-Subroutinen rezzen",
+      "Zwickmühle mit 2 ETR-Subroutinen rezzen",
     ],
     [
       "alternate_subtype",
       { selectedSubtypesAfterRez: "sentry,wall" },
-      "Mungo als sentry/wall rezzen",
+      "Zwickmühle als sentry/wall rezzen",
     ],
   ] as const)(
     "keeps the %s rez variant visible with a translated name",
@@ -207,13 +210,13 @@ describe("interface language in the run dialog", () => {
       iceRezDerezDonorIceId: donor.instanceId,
     };
     expect(renderRun(view, "de", "de")).toContain(
-      'aria-label="Lastregler: Donor ICE (HQ) derezzen, Mungo rezzen"',
+      'aria-label="Lastregler: Donor ICE (HQ) derezzen, Zwickmühle rezzen"',
     );
     delete action.payload.iceRezDerezDonorIceId;
     delete action.payload.iceRezDerezSourceCardId;
     action.payload.discountedRezSourceCardId = source.instanceId;
     expect(renderRun(view, "de", "de")).toContain(
-      'aria-label="Lastregler: Mungo rezzen"',
+      'aria-label="Lastregler: Zwickmühle rezzen"',
     );
   });
 });

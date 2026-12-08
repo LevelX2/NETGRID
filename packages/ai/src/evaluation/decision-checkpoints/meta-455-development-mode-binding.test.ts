@@ -7,6 +7,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -55,6 +56,26 @@ it.each([false, true])(
         !a.payload.runnerProgramTrashBeforeInstall,
     );
     expect(modes).toHaveLength(3);
+    const trace = decision.decisionDebug!.planFirstDecision!;
+    const portfolio = residentPlanPortfolioSnapshot(input)!;
+    const developmentActions = portfolio.instances
+      .filter((p) => p.moduleId === "runner.develop_board_and_hand")
+      .flatMap(
+        (p) =>
+          (p.moduleState as { signal?: { actionIds?: string[] } }).signal
+            ?.actionIds ?? [],
+      );
+    for (const mode of modes.filter(
+      (a) => a.payload?.selectedSubtype !== "sentry",
+    )) {
+      const disposition = trace.dispositions.find(
+        (d) => d.actionId === mode.actionId,
+      );
+      expect(
+        developmentActions.includes(mode.actionId) ||
+          disposition?.disposition === "explicitly_nonproductive",
+      ).toBe(true);
+    }
     for (const role of [
       "breaker_sentry",
       "breaker_wall",

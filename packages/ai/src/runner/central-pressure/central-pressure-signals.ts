@@ -96,6 +96,7 @@ import {
 import { runnerRepeatedFreeStopProbeEvidence } from "./central-probe-outcome";
 import { runnerImmediateExposedIceSafetyExit } from "../run-window/run-window-expose-viewing";
 import { actionClickCost } from "../../runtime/action-cost";
+import { reconstructBeliefState } from "../../belief-state";
 function runnerAccumulatedCentralPressureConversionSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -619,6 +620,7 @@ type RunnerCentralPressureCadence = {
   routeAvailable: boolean;
   evidenceCode: string;
   accessConsumed?: true;
+  previousHqAccess?: { informative: boolean; depth: number };
 };
 
 export function runnerCentralPressureCadence(
@@ -650,6 +652,14 @@ export function runnerCentralPressureCadence(
   let lastValueConversionIndex = -1;
   let targetRunHasAccess = false;
   let unboundAccessObserved = false;
+  let previousHqAccess: RunnerCentralPressureCadence["previousHqAccess"];
+  const hqInformationEvents =
+    serverId === "hq"
+      ? new Set(
+          reconstructBeliefState(input).runnerOpponentModel?.hqHandMemory.ledger
+            .informativeAccessEvents,
+        )
+      : undefined;
   for (let index = 0; index < history.length; index += 1) {
     const event = history[index]!;
     const actionType =
@@ -723,6 +733,26 @@ export function runnerCentralPressureCadence(
           targetRunHasAccess = true;
           lastAccessIndex = index;
           lastValueConversionIndex = -1;
+          if (hqInformationEvents)
+            previousHqAccess = { informative: false, depth: 1 };
+        }
+        if (
+          previousHqAccess &&
+          hqInformationEvents &&
+          activeRunServerId === serverId &&
+          event.publicPayload.accessedArea !== "root"
+        ) {
+          previousHqAccess.informative ||= hqInformationEvents.has(
+            event.eventId,
+          );
+          const depth = event.publicPayload.effectiveAccessCount;
+          if (
+            typeof depth === "number" &&
+            Number.isSafeInteger(depth) &&
+            depth > previousHqAccess.depth
+          ) {
+            previousHqAccess.depth = depth;
+          }
         }
       }
       continue;
@@ -765,13 +795,23 @@ export function runnerCentralPressureCadence(
     routeAvailable: false,
     evidenceCode: `runner_central_pressure_cadence_consumed:${serverId}:${currentTurnSerial}`,
     accessConsumed: true,
+    ...(previousHqAccess ? { previousHqAccess } : {}),
   };
 }
 
 function runnerCanConsiderHqFollowup(
   input: AiDecisionInput,
   evaluation: RunnerRunTargetEvaluation,
+  previousAccess: RunnerCentralPressureCadence["previousHqAccess"],
 ): boolean {
+  const hqAccess = evaluation.hqAccess;
+  const informationProgress =
+    hqAccess &&
+    hqAccess.informationChance > 0 &&
+    previousAccess &&
+    (previousAccess.informative ||
+      (hqAccess.quotedDepth !== undefined &&
+        hqAccess.quotedDepth > previousAccess.depth));
   return (
     evaluation.targetServerId === "hq" &&
     evaluation.accessServerId === "hq" &&
@@ -786,9 +826,12 @@ function runnerCanConsiderHqFollowup(
     (evaluation.prerunReserveQuote?.status === "not_required" ||
       evaluation.prerunReserveQuote?.status === "satisfied") &&
     evaluation.knownAccessState !== "known_no_current_payoff" &&
-    ((evaluation.accessNoveltyRatio ?? 0) > 0 ||
+    (informationProgress === true ||
       evaluation.accessPayoff === "agenda" ||
-      evaluation.accessPayoff === "trash_affordable")
+      evaluation.accessPayoff === "trash_affordable" ||
+      (evaluation.accessPayoff === "access_bonus" &&
+        evaluation.installedRunPayoff.scoreBonus >
+          evaluation.installedRunPayoff.immediateAccessValue))
   );
 }
 
@@ -1041,7 +1084,7 @@ export function buildRunnerCentralPressureSignals({
       };
     }
     return cadence.accessConsumed &&
-      runnerCanConsiderHqFollowup(input, evaluation)
+      runnerCanConsiderHqFollowup(input, evaluation, cadence.previousHqAccess)
       ? {
           routeAvailable: true,
           evidenceCode: "runner_central_pressure_hq_followup_access",

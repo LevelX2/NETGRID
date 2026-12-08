@@ -401,86 +401,110 @@ describe("known central access payoff HQ knownness", () => {
       expect.arrayContaining([
         "hq_known_trash_definition:542",
         "hq_known_trash_cost:2",
-        "hq_known_trash_declined_count:0",
+        "hq_trash_hit_chance_lower_estimate:0.5",
       ]),
     );
   });
 
-  it("does not recreate a fully known HQ trash payoff after declining it", () => {
-    const access = publicEvent("evt_hq_krumz_access", "access_card", 2, {
-      actor: "runner",
-      actionType: "access_card",
-      serverLabel: "HQ",
-      cardDefinitionId: 542,
-      title: "Krumz",
-    });
-    const decline = publicEvent("evt_hq_krumz_decline", "decline_trash", 3, {
-      actor: "runner",
-      actionType: "decline_trash",
-    });
-    const payoff = evaluateKnownCentralAccessPayoff(
-      aiInput({
+  it.each([
+    { alternative: "draw_card", credits: 12, outcome: "known_low_value" },
+    { alternative: "gain_credit", credits: 13, outcome: "trash_affordable" },
+  ])(
+    "prices the same HQ trash again only when a relevant fact changes",
+    ({ alternative, credits, outcome }) => {
+      const access = publicEvent("hq-dreff-access", "access_card", 2, {
+        actor: "runner",
+        actionType: "access_card",
+        serverId: "hq",
+        cardDefinitionId: 570,
+      });
+      const decline = publicEvent("hq-dreff-decline", "decline_trash", 3, {
+        actor: "runner",
+        actionType: "decline_trash",
+        serverId: "hq",
+      });
+      const subsequent = publicEvent("runner-action", alternative, 4, {
+        actor: "runner",
+        actionType: alternative,
+      });
+      const input = aiInput({
         handCount: 2,
-        credits: 4,
-        publicEvents: [access, decline],
-      }),
-      "hq",
-      beliefWithHqMemory({
+        credits,
+        publicEvents: [access, decline, subsequent],
+      });
+      const belief = beliefWithHqMemory({
         handCount: 2,
-        knownDefinitions: [493, 542],
+        knownDefinitions: [493, 570],
         unknownRestCount: 0,
-      }),
-    );
+      });
+      const payoff = evaluateKnownCentralAccessPayoff(input, "hq", belief, {
+        creditsAfterPath: credits,
+        visibleBreakCost: 0,
+        economyReserve: 10,
+        minimumCreditFloor: 2,
+      });
+      expect(payoff.payoff).toBe(outcome);
+      expect(payoff.evidence).toContain("runner_access_trash_target:570");
+      if (outcome === "known_low_value") {
+        expect(payoff.reasons).toContain(
+          "known_hq_trash_payoff_already_declined",
+        );
+        expect(payoff.evidence).toContain("runner_access_trash_margin:0");
+      } else {
+        expect(payoff.evidence).toContain("runner_access_trash_margin:180");
+        expect(payoff.evidence).toContain(
+          "hq_trash_hit_chance_lower_estimate:0.5",
+        );
+      }
+    },
+  );
 
-    expect(payoff).toMatchObject({
-      payoff: "known_low_value",
-      knownNoCurrentPayoff: true,
-      penalty: 700,
+  it("prices the treasury left by the quoted HQ route rather than the starting pool", () => {
+    const input = aiInput({ handCount: 1, credits: 14 });
+    const belief = beliefWithHqMemory({
+      handCount: 1,
+      knownDefinitions: [570],
+      unknownRestCount: 0,
     });
-    expect(payoff.reasons).toContain("known_hq_trash_payoff_already_declined");
-    expect(payoff.evidence).toEqual(
-      expect.arrayContaining([
-        "hq_known_trash_declined_definition:542",
-        "hq_run_suppressed_by_recent_declined_trash:true",
-      ]),
-    );
+    const budget = { economyReserve: 10, minimumCreditFloor: 2 };
+    expect(
+      evaluateKnownCentralAccessPayoff(input, "hq", belief, {
+        ...budget,
+        creditsAfterPath: 12,
+        visibleBreakCost: 2,
+      }).payoff,
+    ).toBe("known_low_value");
+    expect(
+      evaluateKnownCentralAccessPayoff(input, "hq", belief, {
+        ...budget,
+        creditsAfterPath: 13,
+        visibleBreakCost: 1,
+      }).payoff,
+    ).toBe("trash_affordable");
   });
 
-  it("reopens a declined HQ trash payoff after the Runner improves its economy", () => {
-    const access = publicEvent("evt_hq_krumz_access", "access_card", 2, {
-      actor: "runner",
-      actionType: "access_card",
-      serverLabel: "HQ",
-      cardDefinitionId: 542,
-      title: "Krumz",
+  it("increases the lower target-hit estimate only with greater access depth", () => {
+    const input = aiInput({ handCount: 4, credits: 13 });
+    const belief = beliefWithHqMemory({
+      handCount: 4,
+      knownDefinitions: [493, 570],
+      unknownRestCount: 2,
     });
-    const decline = publicEvent("evt_hq_krumz_decline", "decline_trash", 3, {
-      actor: "runner",
-      actionType: "decline_trash",
-    });
-    const gainCredit = publicEvent("evt_runner_credit", "gain_credit", 4, {
-      actor: "runner",
-      actionType: "gain_credit",
-    });
-    const payoff = evaluateKnownCentralAccessPayoff(
-      aiInput({
-        handCount: 2,
-        credits: 5,
-        publicEvents: [access, decline, gainCredit],
-      }),
-      "hq",
-      beliefWithHqMemory({
-        handCount: 2,
-        knownDefinitions: [493, 542],
-        unknownRestCount: 0,
-      }),
-    );
-
-    expect(payoff).toMatchObject({
-      payoff: "trash_affordable",
-      knownNoCurrentPayoff: false,
-    });
-    expect(payoff.evidence).toContain("hq_known_trash_definition:542");
+    const budget = {
+      creditsAfterPath: 13,
+      visibleBreakCost: 0,
+      economyReserve: 10,
+      minimumCreditFloor: 2,
+    };
+    expect(
+      evaluateKnownCentralAccessPayoff(input, "hq", belief, budget).evidence,
+    ).toContain("hq_trash_hit_chance_lower_estimate:0.25");
+    expect(
+      evaluateKnownCentralAccessPayoff(input, "hq", belief, {
+        ...budget,
+        baseAccessDepth: 3,
+      }).evidence,
+    ).toContain("hq_trash_hit_chance_lower_estimate:0.75");
   });
 
   it("suppresses a repeated R&D run after the Runner declined the known top trash", () => {
@@ -1006,6 +1030,14 @@ function beliefWithHqMemory(params: {
         invalidationReasons: [],
         ledger: {
           safeDefinitions,
+          possibleDefinitions: [
+            ...safeDefinitions,
+            ...(params.candidateGroups?.flatMap(
+              (group) => group.candidateDefinitions,
+            ) ?? []),
+          ],
+          minimumUnknownCount: params.unknownRestCount,
+          informativeAccessEvents: [],
           unknownRestCount: params.unknownRestCount,
           candidateGroups: params.candidateGroups ?? [],
           sourceEventIds: [2],

@@ -69,18 +69,13 @@ it.each([true, false])(
     const input = restoredInput("g31-d346");
     if (!loanAvailable)
       input.legalActions = input.legalActions.filter(
-        (candidate) =>
-          !candidate.actionId.includes(
-            "install_card.runner_380",
-          ),
+        (candidate) => !candidate.actionId.includes("install_card.runner_380"),
       );
     const result = chooseAiAction(input);
     const action = input.legalActions.find(
       (a) => a.actionId === result.actionId,
     )!;
-    expect(action.actionId).toBe(
-      "r1.c29d.c29d.activated.441",
-    );
+    expect(action.actionId).toBe("r1.c29d.c29d.activated.441");
     if (loanAvailable) {
       const target = evaluateRunnerRunTargets({ input }).find(
         (candidate) => candidate.actionId === "rs.r1",
@@ -98,8 +93,7 @@ it.each([true, false])(
     expect(result.fallbackUsed).toBe(false);
     expect(result.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId:
-        "pdeck54mcc1lshdzs9k74eyxih",
+      leafExecutorInstanceId: "pdeck54mcc1lshdzs9k74eyxih",
     });
     expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({
       actionId: action.actionId,
@@ -138,32 +132,30 @@ it.each([
   "does not certify draw-horizon preservation with %s",
   (boundary) => {
     const input = restoredInput("g34-d436");
-    const candidates = buildActionSemanticCandidates({
-      legalActions: input.legalActions,
-    });
-    const candidate = candidates.find((c) =>
-      c.actionId.includes("hq_archives_shuffle_draw"),
+    const action = input.legalActions.find((offer) =>
+      offer.actionId.includes("hq_archives_shuffle_draw"),
     )!;
+    const candidates = () =>
+      buildActionSemanticCandidates({ legalActions: [action] });
     expect(
-      corpDrawHorizonPreservationSignals(input, [candidate], 0),
-    ).toHaveLength(1);
+      corpDrawHorizonPreservationSignals(input, candidates(), 0),
+    ).toMatchObject([{ priorityClass: "P2" }]);
     if (boundary === "safe_deck") input.playerView.own.stackOrRdCount = 3;
-    if (boundary === "insufficient_replenishment")
-      candidate.economyProjection!.netDrawPileDelta = 2;
+    if (boundary === "insufficient_replenishment") {
+      input.playerView.corpMandatoryBaseDrawQuote!.baseCount = 2;
+      input.playerView.corpMandatoryGrossDrawCount = 2;
+      action.payload!.corpZoneTransitionProjectionArchivesCardsRecycledBeforeDrawCount = 0;
+      action.payload!.corpZoneTransitionProjectionNetRdDelta = 1;
+      action.payload!.corpZoneTransitionProjectionMandatoryBaseDrawCountAfter = 2;
+      action.payload!.corpZoneTransitionProjectionMandatoryGrossDrawCountAfter = 2;
+    }
     if (boundary === "unknown_quote")
-      delete candidate.economyProjection!.netDrawPileDelta;
-    if (boundary === "hand_overflow")
-      candidate.economyProjection!.netHandDelta = 1;
-    if (boundary === "stale_action")
-      input.legalActions.find(
-        (a) => a.actionId === candidate.actionId,
-      )!.expiresAtStateVersion -= 1;
-    if (boundary === "wrong_timing")
-      input.legalActions.find(
-        (a) => a.actionId === candidate.actionId,
-      )!.timingPoint = "game.checkpoint";
+      delete action.payload!.corpZoneTransitionProjectionNetRdDelta;
+    if (boundary === "hand_overflow") input.playerView.own.maxHandSize = 4;
+    if (boundary === "stale_action") action.expiresAtStateVersion -= 1;
+    if (boundary === "wrong_timing") action.timingPoint = "game.checkpoint";
     expect(
-      corpDrawHorizonPreservationSignals(input, [candidate], 0),
+      corpDrawHorizonPreservationSignals(input, candidates(), 0),
     ).toHaveLength(0);
   },
 );
@@ -216,9 +208,7 @@ it.each([
 it("uses the paid-for break to preserve the bound hand floor despite an unaffordable access path", () => {
   const input = restoredInput("g39-d94");
   const action = input.legalActions.find(
-    (a) =>
-      a.type === "break_subroutine" &&
-      a.payload?.subroutineIndex === 0,
+    (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 0,
   )!;
   expect(action).toBeDefined();
   expect(chooseAiAction(input)).toMatchObject({

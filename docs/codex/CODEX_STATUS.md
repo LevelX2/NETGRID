@@ -2,6 +2,57 @@
 
 Stand: 2026-12-08
 
+## KI-Testbestand: Ursachen behoben und fachlich geprüft
+
+Alle 170 ursprünglichen Fehlfälle in 87 Testdateien sind analysiert und ihre
+fachlichen Nachfolger geprüft. Die gemeinsamen Produktivkorrekturen betreffen
+materialabhängige Economy-Erträge, partielle Schadensprävention, bedingte
+innere Verteidigung, die Zulassung und Finanzierung von Suchvorbereitung,
+aktuelle Installationspreise, Quellenverbrauch bei fester Break-Zahlung,
+konfigurierbare physische Breakerkopien und die echte Ownerkette bezahlter
+Fortsetzungen. Bestehende Fachowner und gemeinsame Engine-Fakten tragen diese
+Funktionen. Die führenden Verträge stehen in der
+[KI-Architektur](../architecture/ai/README.md), den
+[Runner-Planverträgen](../architecture/ai/runner-plan-contracts.md), den
+[Corp-Planverträgen](../architecture/ai/corp-plan-contracts.md) und der
+[Hint-Architektur](../architecture/ai/hint-architecture.md).
+
+Die übrigen Anpassungen aktualisieren veraltete native Kosten-/Zonenquotes,
+Testaufbauten und zu enge Erwartungen. Regressionen prüfen tatsächliche
+Karten, Zonen, Forts, Ressourcen, Kosten und Folgen. Generierte Kennungen
+werden als aktuelle Bindungsbeziehung geprüft; eingefrorene Hashes oder
+Plannerreihenfolgen ersetzen keine fachliche Assertion. Dies führt der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
+
+Die kombinierte Fassung besteht die fokussierte Integrationsprüfung mit
+**398 Tests in 52 Dateien**. Der vollständige Drei-Shard-Lauf des kombinierten
+Codestands steht noch aus. Die Einzelfallzuordnung und lokalen Prüfbelege
+werden unter `docs/Berichte/2026-12-08-KI-Testfehler-170/` gesichert. Die
+bestehenden 120 Turnierresultate bleiben erhalten; es entstehen keine neuen
+Turnierpartien.
+
+## Modellcup: geprüfte Kartenbehandlung und Kontrollen
+
+Die Corp-Handverwaltung bindet Installationsvarianten an eine Planidentität,
+verwendet die vollständige nächste Pflichtziehung und bewertet Recycling
+sowie bezahlten HQ-Erhalt vor der Payload. Die zweistufige ICE-Trashprävention
+vergleicht Schutz und Verzicht im bestehenden Run-Owner anhand nativer
+Nachherbretter und des verbleibenden finanzierten Runpfads. Quellenwartung,
+Kartenverlust und bereits ausgegebene Runmittel bleiben berücksichtigt.
+Die führenden Regeln stehen im
+[Corp-Handvertrag](../architecture/ai/corp-plan-contracts.md#installationsrouten-pflichtziehreserve-und-hq-erhalt)
+und im [Run-Schutzvergleich](../architecture/ai/runner-plan-contracts.md#kosten--und-pfadbewertung-bezahlter-trashverhinderung).
+
+Alle acht Cup-Decks sind Unlimited-legal. Zwölf getrennte Kontrollpartien,
+je eine pro gerichteter Paarung mit ursprünglichem Seed, endeten regulär:
+3024 native Aktionen, vollständige Replay-/StateHash-Nachweise und kein
+technischer Abbruch. Elf Sieger und sechs Endhashes stimmen mit den früheren
+Partien überein; B-Runner gegen D-Corp, Spiel 1, gewinnt jetzt der Runner.
+Die vorhandenen 120 Turnierresultate bleiben erhalten. Die Kontrollen
+ersetzen keine komplette neue Turnierwertung. Ariadnes breitere strategische
+Deckeinordnung bleibt begrenzt; daraus ist keine bessere Einzelentscheidung
+in den bisherigen Kontrollstellungen bewiesen.
+
 ## TRQ-Standarddecks und Wundertüte
 
 Die Bibliothek enthält 122 Standarddecks: 60 bisherige und 62 freigegebene
@@ -723,16 +774,6 @@ Führend:
 - `packages/engine/AGENTS.md`
 
 ## KI
-
-Der vollständige KI-Testlauf des Korrekturstands `b92ef97b0` besteht am
-08.12.2026 mit **11.535 Tests in 1.350 Dateien**, verteilt auf drei Shards
-mit je einem Worker. Die 170 reproduzierten Eingangsfehler sind geschlossen;
-auch die zusätzlich gefundenen Fortsetzungsregressionen bestehen. KI-Typecheck,
-Metadaten, Struktur, Erreichbarkeit und Paketgrenzen sind grün. Die aktuellen
-Regeln für native Fakten, Kosten, Quotekompatibilität und Planbindungen führen
-der [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md), der
-[Corp-Vertrag](../architecture/ai/corp-plan-contracts.md) und der
-[Testschichtenvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
 
 Corp-Scoring nutzt finanzierte Ein-ICE-Fenster und vergleicht Agendaeinbau,
 HQ-Verbleib und konkrete Vorbereitung im vorhandenen TurnPlanner.
@@ -1733,8 +1774,9 @@ Marker auszahlen oder direkt zur Agenda übertragen, müssen aber den echten
 Abschluss und die zugesagte Liquidität erreichen. Plan- und Fähigkeitsbindungen
 werden an aktuellen Ownern, Knoten und CardSpecs statt an alten ID-Texten geprüft.
 Der lokale Bericht `docs/Berichte/2026-12-07_KI-Test-Ursachenpflege-Restfaelle.html`
-ordnet alte Fälle ihren aktuellen Nachweisen zu. Es wurde kein neuer
-vollständiger KI-Testlauf zur Ermittlung einer Fehlerzahl gestartet.
+ordnet alte Fälle ihren aktuellen Nachweisen zu. Diese Prüfgruppe führte
+keinen eigenen Gesamtzähler; den aktuellen vollständigen Prüfstand nennt
+der Modellcup-Abschnitt oben.
 
 ## Dokumentationsregel
 

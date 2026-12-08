@@ -1,6 +1,7 @@
 import {
   currentSearchPreparationCompanion,
   bindCurrentRunnerPreparationQuotes,
+  bindCurrentRunnerMainComponentQuotes,
 } from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -77,6 +78,8 @@ function capture(decision: number, preserveLiveCommitment = true) {
     !saved.input.playerView.pendingChoice
   )
     saved.input = bindCurrentRunnerPreparationQuotes(saved.input);
+  if (!saved.input.playerView.run && !saved.input.playerView.pendingChoice)
+    bindCurrentRunnerMainComponentQuotes(saved.input);
   const deckId = saved.input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckId) throw Error("Missing captured deck binding");
   resetResidentPlanPortfolioMemory();

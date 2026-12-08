@@ -10,10 +10,32 @@ import type {
   PlanSchedulerContext,
 } from "../../plans/plan-scheduler";
 import type { CorpHandManagementSignal } from "./hand-management-types";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 
 export type HandState = { kind: "hand"; signal: CorpHandManagementSignal };
 
 export function handModule(): PlanModule {
+  const actionIndexes = new WeakMap<
+    PlanSchedulerContext["actionCandidates"],
+    ReadonlyMap<string, ActionSemanticCandidate>
+  >();
+  function candidatesFor(
+    context: PlanSchedulerContext,
+    signal: CorpHandManagementSignal,
+  ) {
+    let index = actionIndexes.get(context.actionCandidates);
+    if (!index) {
+      index = new Map(
+        context.actionCandidates.map((candidate) => [
+          candidate.actionId,
+          candidate,
+        ]),
+      );
+      actionIndexes.set(context.actionCandidates, index);
+    }
+    return handCandidates(context, signal, index);
+  }
   return {
     moduleId: "corp.hand_and_agenda_management",
     side: "corp",
@@ -32,8 +54,8 @@ export function handModule(): PlanModule {
             signal.handPlanId,
             { kind: "hand", signal } satisfies HandState,
             corpHandPriorityClass(signal),
-            handCandidates(context, signal),
-            signal.evidenceCode,
+            candidatesFor(context, signal),
+            [signal.evidenceCode, ...(signal.diagnosticEvidence ?? [])],
             signal.sourceDefinitionIds?.[0]
               ? { kind: "card", id: String(signal.sourceDefinitionIds[0]) }
               : { kind: "player", id: "corp" },
@@ -43,9 +65,11 @@ export function handModule(): PlanModule {
                   signal.phase === "discard_window" ||
                   signal.phase === "draw_filter_window" ||
                   signal.phase === "hq_shuffle_window" ||
+                  signal.phase === "hq_retain_payment_window" ||
                   signal.phase === "rd_reorder_window" ||
                   signal.phase === "score_build_window" ||
                   signal.phase === "hq_upgrade_install" ||
+                  signal.phase === "hq_upgrade_activation" ||
                   signal.phase === "hand_archive_window" ||
                   signal.phase === "optional_start_draw_window"
                 ? "locked_sequence"
@@ -59,7 +83,7 @@ export function handModule(): PlanModule {
       return assessment(
         instance,
         corpHandPriorityClass(current.signal),
-        handCandidates(context, current.signal).length > 0,
+        candidatesFor(context, current.signal).length > 0,
         current.signal.value,
         portfolio.executorInstanceId,
         "visible_state_forced",
@@ -67,7 +91,7 @@ export function handModule(): PlanModule {
     },
     materialize: (instance, _assessment, context) => {
       const current = state<HandState>(instance);
-      const candidates = handCandidates(context, current.signal);
+      const candidates = candidatesFor(context, current.signal);
       return {
         step: {
           stepId: `${instance.instanceId}:${current.signal.phase}`,
@@ -115,65 +139,78 @@ function handSemanticTypes(phase: CorpHandManagementSignal["phase"]): string[] {
 function handCandidates(
   context: PlanSchedulerContext,
   signal: CorpHandManagementSignal,
+  byActionId: ReadonlyMap<string, ActionSemanticCandidate>,
 ): PlanMaterialization["candidates"] {
   if (
     signal.routeAllowed === false ||
     (signal.phase === "resolve_hq_overflow" &&
-      signal.overflowResolutionState?.remainingConversions !== undefined &&
       signal.overflowResolutionState.remainingConversions <= 0)
   )
     return [];
-  return context.actionCandidates
-    .filter((candidate) => {
-      const exactProjectedDrawRoute =
-        signal.phase === "draw_for_plan" &&
-        signal.actionIds?.includes(candidate.actionId) === true &&
-        (candidate.economyProjection?.cardsDrawn ?? 0) > 0;
-      const exactActionRoute =
-        signal.exactActionRoute === true &&
-        signal.actionIds?.includes(candidate.actionId) === true;
-      return (
-        (handSemanticTypes(signal.phase).includes(
-          candidate.semanticActionType,
-        ) ||
-          exactProjectedDrawRoute ||
-          exactActionRoute) &&
-        (!signal.actionIds || signal.actionIds.includes(candidate.actionId)) &&
-        (!signal.sourceDefinitionIds ||
-          (candidate.sourceDefinitionId !== undefined &&
-            signal.sourceDefinitionIds.includes(
-              candidate.sourceDefinitionId,
-            ))) &&
-        (!signal.sourceInstanceId ||
-          candidate.sourceCardInstanceId === signal.sourceInstanceId)
-      );
-    })
-    .map((candidate) => ({
-      candidate,
-      stepValue:
-        signal.value +
-        (signal.phase === "resolve_hq_overflow"
-          ? (() => {
-              const priorityIndex =
-                signal.actionPriorityOrder?.indexOf(candidate.actionId) ?? -1;
-              return priorityIndex >= 0
-                ? (signal.actionPriorityOrder?.length ?? 0) - priorityIndex
-                : 0;
-            })()
-          : 0) +
-        (signal.phase === "draw_for_plan"
-          ? Math.max(0, candidate.economyProjection?.cardsDrawn ?? 0) * 10 +
-            Math.max(0, candidate.economyProjection?.netLiquidCreditGain ?? 0) *
-              5
-          : 0),
-    }));
+  const allowedTypes = handSemanticTypes(signal.phase);
+  return signal.actionIds.flatMap((actionId, priorityIndex) => {
+    const candidate = byActionId.get(actionId);
+    if (
+      !candidate ||
+      (signal.sourceDefinitionIds &&
+        (candidate.sourceDefinitionId === undefined ||
+          !signal.sourceDefinitionIds.includes(
+            candidate.sourceDefinitionId,
+          ))) ||
+      (signal.sourceInstanceId &&
+        candidate.sourceCardInstanceId !== signal.sourceInstanceId)
+    )
+      return [];
+    const projectedDraw =
+      signal.phase === "draw_for_plan" &&
+      (candidate.economyProjection?.cardsDrawn ?? 0) > 0;
+    if (
+      !signal.exactActionRoute &&
+      !projectedDraw &&
+      !allowedTypes.includes(candidate.semanticActionType)
+    )
+      return [];
+
+    const value =
+      "routeValues" in signal ? signal.routeValues[actionId] : signal.value;
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new PlanResolutionFailure("plan_materialization_failed", {
+        side: context.input.side,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+        legalActionTypes: context.input.legalActions.map(
+          (action) => action.type,
+        ),
+        unresolvedActionIds: [actionId],
+        owner: "plan_module",
+        removalCondition:
+          "Bind a finite valuation to the exact Corp Hand route.",
+      });
+    }
+    return [
+      {
+        candidate,
+        stepValue:
+          value +
+          (signal.phase === "resolve_hq_overflow"
+            ? signal.actionIds.length - priorityIndex
+            : 0) +
+          (signal.phase === "draw_for_plan"
+            ? Math.max(0, candidate.economyProjection?.cardsDrawn ?? 0) * 10 +
+              Math.max(
+                0,
+                candidate.economyProjection?.netLiquidCreditGain ?? 0,
+              ) *
+                5
+            : 0),
+      },
+    ];
+  });
 }
 
 export function corpHandPriorityClass(
   signal: CorpHandManagementSignal,
 ): "P2" | "P3" | "P5" | "P6" {
-  if (signal.phase === "agenda_flood_relief") return "P2";
-  if (signal.phase === "preserve_draw_horizon") return "P2";
   if (signal.phase === "resolve_hq_overflow") return "P5";
   return signal.priorityClass ?? "P5";
 }

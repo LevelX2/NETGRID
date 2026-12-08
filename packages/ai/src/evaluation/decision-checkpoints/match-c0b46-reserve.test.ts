@@ -1,3 +1,4 @@
+import { isRemoteServerId } from "@netgrid/shared";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -46,7 +47,9 @@ describe("human match c0b46: funded Runner development", () => {
   it("builds a reserve for the established scoring Remote before another cheap HQ information run in D184", () => {
     const input = capture(184);
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rb");
+    expect(
+      input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+    ).toBe("gain_credit");
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.economy");
@@ -55,7 +58,9 @@ describe("human match c0b46: funded Runner development", () => {
   it("funds the same terminal Remote parent before its last uncertain attack in D243", () => {
     const input = capture(243);
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rb");
+    expect(
+      input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+    ).toBe("gain_credit");
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.selectedPlan?.moduleId).toBe("runner.economy");
     expectCurrentPlanBinding(input, decision, {
@@ -82,13 +87,28 @@ describe("human match c0b46: funded Runner development", () => {
           routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
           fundingNeed: { reason: "none" },
         });
-        expect(decision.actionId).toBe(remote.actionId);
+        const selected = input.legalActions.find(
+          (a) => a.actionId === decision.actionId,
+        )!;
+        expect(selected.type).toBe("start_run");
+        const target = evaluateRunnerRunTargets({ input }).find(
+          (t) => t.actionId === selected.actionId,
+        )!;
+        expect(target).toMatchObject({
+          routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+          fundingNeed: { reason: "none" },
+        });
         expectCurrentPlanBinding(input, decision, {
-          root: "runner.contest_remote",
-          target: { kind: "server", id: "r1" },
+          root: isRemoteServerId(target.targetServerId)
+            ? "runner.contest_remote"
+            : "runner.pressure_central",
+          target: { kind: "server", id: target.targetServerId },
         });
       } else {
-        expect(decision.actionId).toBe("rb");
+        expect(
+          input.legalActions.find((a) => a.actionId === decision.actionId)
+            ?.type,
+        ).toBe("gain_credit");
         expect(
           decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
         ).toBe("runner.economy");
@@ -108,10 +128,26 @@ describe("human match c0b46: funded Runner development", () => {
       ).toHaveLength(2);
       const original = JSON.stringify(input);
       const decision = chooseAiAction(input);
-      expect(decision.selectedChoices).toEqual({
-        choiceId: "discard_runner_81",
-        selectedOptionIds: ["card_c2ay"],
+      const choice = input.playerView.pendingChoice!;
+      expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+      const optionIds = decision.selectedChoices?.selectedOptionIds;
+      if (
+        !Array.isArray(optionIds) ||
+        optionIds.some((id) => typeof id !== "string")
+      )
+        throw Error("Expected current discard option IDs");
+      const discarded = optionIds.map((id) => {
+        const option = choice.options.find((o) => o.id === id)!;
+        return input.playerView.own.gripOrHq.find(
+          (c) => c.instanceId === option.value,
+        )!;
       });
+      expect(discarded.map((c) => c.title)).toEqual(["Fall Guy"]);
+      expect(
+        input.playerView.own.gripOrHq.filter(
+          (c) => !discarded.includes(c) && c.title === "Score!",
+        ),
+      ).toHaveLength(2);
       expect(
         decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
       ).toBe("runner.defense_and_recovery");

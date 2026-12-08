@@ -110,6 +110,13 @@ it("executes that same native rez at the existing Defense owner", () => {
     root: "corp.defend_servers",
     executor: "corp.defend_servers",
   });
+  expect(result.decisionDebug?.planFirstDecision).toMatchObject({
+    selectedPlan: { moduleId: "corp.defend_servers" },
+    route: {
+      actionId: result.actionId,
+      stateVersion: input.playerView.stateVersion,
+    },
+  });
   if (!result.actionId) throw Error("Current native Defense action missing");
   const applied = applyAction(state, {
     matchId: state.matchId,
@@ -144,13 +151,19 @@ it.each(["missing", "wrong_bank", "stale"] as const)(
     if (kind === "stale") post.expiresAtStateVersion--;
     const route = quote(input);
     expect(route?.immediateCorpCreditGain).toBeUndefined();
-    if (route)
-      expect(
-        assessCorpExactIceRezAgainstScoreReserves({
-          input,
-          route,
-          scoreProjects: [],
-        }).preservesReserve,
-      ).toBe(false);
+    if (route) {
+      const reserve = assessCorpExactIceRezAgainstScoreReserves({
+        input,
+        route,
+        scoreProjects: [],
+      });
+      // Five real credits already fund the five-credit inner ICE. A free rez
+      // may retain that reserve, but missing/unbound payout facts add no money.
+      expect(reserve).toMatchObject({
+        availableCreditsAfterRez: input.playerView.own.credits,
+        requiredCreditsAfterRez: 5,
+        preservesReserve: true,
+      });
+    }
   },
 );

@@ -3,7 +3,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 
 export const CORP_HAND_INVENTORY_FACTS_SCHEMA_VERSION =
-  "corp-hand-inventory-facts-v3" as const;
+  "corp-hand-inventory-facts-v4" as const;
 
 export type CorpHandPlanningDisposition =
   | "current_plan_route"
@@ -11,8 +11,6 @@ export type CorpHandPlanningDisposition =
   | "blocked_but_developable"
   | "campaign_hold"
   | "redundant"
-  | "currently_dead"
-  | "discard_candidate"
   | "assessment_unknown";
 
 export type CorpHandRouteDisposition =
@@ -25,7 +23,8 @@ export type CorpHandRouteDisposition =
 export type CorpHandDomainClaimReadiness =
   | "executable_now"
   | "executable_with_support"
-  | "blocked";
+  | "blocked"
+  | "assessment_unknown";
 
 export type CorpHandDomainRouteClaimInput = {
   ownerModuleId: string;
@@ -112,143 +111,181 @@ export function buildCorpHandInventoryFacts(params: {
   actionDispositions: readonly CorpHandActionDispositionInput[];
 }): CorpHandInventoryFacts | undefined {
   if (params.input.side !== "corp") return undefined;
-  const ownHqCards = params.input.playerView.own.gripOrHq;
+  return prepareCorpHandInventoryFacts(params.input, params.candidates)(
+    params.domainClaims,
+    params.actionDispositions,
+  );
+}
+
+/** Reuse current HQ/action facts before and after route admission. */
+export function prepareCorpHandInventoryFacts(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+) {
+  const ownHqCards = input.playerView.own.gripOrHq;
+  const handIds = new Set(ownHqCards.map((card) => card.instanceId));
+  const bySource = new Map<string, ActionSemanticCandidate[]>();
+  const sourceByActionId = new Map<string, string>();
+  for (const candidate of candidates) {
+    const source = candidate.sourceCardInstanceId;
+    if (!source || !handIds.has(source)) continue;
+    sourceByActionId.set(candidate.actionId, source);
+    appendByKey(bySource, source, candidate);
+  }
   const duplicateCounts = new Map<number, number>();
   for (const card of ownHqCards) {
-    if (!card.known || !card.definitionId) continue;
+    if (!card.known || card.definitionId === undefined) continue;
     duplicateCounts.set(
       card.definitionId,
       (duplicateCounts.get(card.definitionId) ?? 0) + 1,
     );
   }
-  const records = ownHqCards.map((card) => {
-    const sourceCandidates = params.candidates.filter(
-      (candidate) => candidate.sourceCardInstanceId === card.instanceId,
-    );
-    const legalActionIds = sortedUnique(
-      sourceCandidates.map((candidate) => candidate.actionId),
-    );
-    const matchingClaims = params.domainClaims
-      .filter(
-        (claim) =>
-          claim.sourceInstanceIds.includes(card.instanceId) ||
-          claim.actionIds.some((actionId) => legalActionIds.includes(actionId)),
-      )
-      .map((claim) => ({
-        ownerModuleId: claim.ownerModuleId,
-        planInstanceId: claim.planInstanceId,
-        ...(claim.parentNeedId ? { parentNeedId: claim.parentNeedId } : {}),
-        readiness: claim.readiness,
-        evidenceCode: claim.evidenceCode,
-      }))
-      .sort(compareDomainClaims);
-    const actionDispositions = params.actionDispositions.filter((disposition) =>
-      legalActionIds.includes(disposition.actionId),
-    );
-    const duplicateCount =
-      card.known && card.definitionId
-        ? (duplicateCounts.get(card.definitionId) ?? 0)
-        : 0;
-    const actionHandDeltas = sourceCandidates.flatMap((candidate) => {
-      const projection = candidate.economyProjection;
-      return projection?.source === "legal_action_payload" &&
-        projection.confidence === "high" &&
-        projection.reliability === "guaranteed" &&
-        Number.isSafeInteger(projection.netHandDelta) &&
-        Number.isSafeInteger(projection.cardsDrawn) &&
-        Number.isSafeInteger(projection.cardsConsumed)
-        ? [
-            {
-              actionId: candidate.actionId,
-              netHandDelta: projection.netHandDelta,
-              cardsDrawn: projection.cardsDrawn,
-              cardsConsumed: projection.cardsConsumed,
-            },
-          ]
-        : [];
-    });
-    const dispositionResult = handRouteDispositions({
-      legalActionIds,
-      duplicateCount,
-      claims: matchingClaims,
-      actionDispositions,
-    });
-    const planningResult = handPlanningDisposition({
-      definitionKnown: Boolean(card.known && card.definitionId),
-      legalActionIds,
-      duplicateCount,
-      claims: matchingClaims,
-      routeDispositions: dispositionResult.dispositions,
-    });
-    return {
-      sourceInstanceId: card.instanceId,
-      ...(card.known && card.definitionId !== undefined
-        ? { sourceDefinitionId: card.definitionId }
-        : {}),
-      duplicateCount,
-      legalActionIds,
-      exactCurrentProjections: sortedUnique(
-        sourceCandidates.flatMap(exactCurrentProjectionEvidence),
-      ),
-      actionHandDeltas: actionHandDeltas.sort((left, right) =>
-        left.actionId.localeCompare(right.actionId),
-      ),
-      domainClaims: matchingClaims,
-      dispositions: dispositionResult.dispositions,
-      dispositionEvidence: dispositionResult.evidence,
-      planningDisposition: planningResult.disposition,
-      relatedPlanInstanceIds: sortedUnique(
-        matchingClaims.map((claim) => claim.planInstanceId),
-      ),
-      relatedNeedIds: sortedUnique(
-        matchingClaims.flatMap((claim) =>
-          claim.parentNeedId ? [claim.parentNeedId] : [],
+  const sources = ownHqCards
+    .map((card) => {
+      const sourceCandidates = bySource.get(card.instanceId) ?? [];
+      const legalActionIds = sortedUnique(
+        sourceCandidates.map((candidate) => candidate.actionId),
+      );
+      const duplicateCount =
+        card.known && card.definitionId !== undefined
+          ? (duplicateCounts.get(card.definitionId) ?? 0)
+          : 0;
+      const actionHandDeltas = sourceCandidates.flatMap((candidate) => {
+        const projection = candidate.economyProjection;
+        return projection?.source === "legal_action_payload" &&
+          projection.confidence === "high" &&
+          projection.reliability === "guaranteed" &&
+          Number.isSafeInteger(projection.netHandDelta) &&
+          Number.isSafeInteger(projection.cardsDrawn) &&
+          Number.isSafeInteger(projection.cardsConsumed)
+          ? [
+              {
+                actionId: candidate.actionId,
+                netHandDelta: projection.netHandDelta,
+                cardsDrawn: projection.cardsDrawn,
+                cardsConsumed: projection.cardsConsumed,
+              },
+            ]
+          : [];
+      });
+      return {
+        sourceInstanceId: card.instanceId,
+        ...(card.known && card.definitionId !== undefined
+          ? { sourceDefinitionId: card.definitionId }
+          : {}),
+        legalActionIds,
+        duplicateCount,
+        exactCurrentProjections: sortedUnique(
+          sourceCandidates.flatMap(exactCurrentProjectionEvidence),
         ),
-      ),
-      retentionHorizon: planningResult.retentionHorizon,
-      blockerIds: planningResult.blockerIds,
-      ...(duplicateCount > 1
-        ? { redundancyGroupId: `definition:${card.definitionId ?? "unknown"}` }
-        : {}),
-      retentionEvidenceCodes: sortedUnique([
-        ...dispositionResult.evidence,
-        ...planningResult.evidenceCodes,
-        ...matchingClaims.map((claim) => claim.evidenceCode),
-      ]),
-    };
-  });
-  const pressure = corpHandPressureAssessment(params.input, records);
-  return {
-    schemaVersion: CORP_HAND_INVENTORY_FACTS_SCHEMA_VERSION,
-    side: "corp",
-    stateVersion: params.input.playerView.stateVersion,
-    authority: "plan_input",
-    selectionInfluence: "draw_admission_and_cleanup_projection",
-    pressure,
-    cleanupProjection: {
-      handSizeIfTurnEndedNow: pressure.handSize,
-      requiredDiscardsIfTurnEndedNow: pressure.overflowCount,
-      availableSlotsBeforeCleanup: pressure.availableSlots,
-      singleCardDrawWouldIncreaseDiscard:
-        pressure.handSize >= pressure.maximumHandSize,
-      dispositionCoverageComplete: records.length === pressure.handSize,
-      assessmentUnknownInstanceIds: records
-        .filter((record) => record.planningDisposition === "assessment_unknown")
-        .map((record) => record.sourceInstanceId)
-        .sort(),
-      discardCandidateInstanceIds: records
-        .filter((record) =>
-          ["redundant", "currently_dead", "discard_candidate"].includes(
-            record.planningDisposition,
-          ),
-        )
-        .map((record) => record.sourceInstanceId)
-        .sort(),
-    },
-    records: records.sort((left, right) =>
+        actionHandDeltas: actionHandDeltas.sort((left, right) =>
+          left.actionId.localeCompare(right.actionId),
+        ),
+      };
+    })
+    .sort((left, right) =>
       left.sourceInstanceId.localeCompare(right.sourceInstanceId),
-    ),
+    );
+  const pressure = corpHandPressureAssessment(input, sources);
+  return (
+    domainClaims: readonly CorpHandDomainRouteClaimInput[],
+    actionDispositions: readonly CorpHandActionDispositionInput[],
+  ): CorpHandInventoryFacts => {
+    const claimsBySource = new Map<
+      string,
+      CorpHandRouteCoverageRecord["domainClaims"]
+    >();
+    for (const { sourceInstanceIds, actionIds, ...claim } of domainClaims) {
+      const sourceIds = new Set(sourceInstanceIds);
+      for (const actionId of actionIds) {
+        const source = sourceByActionId.get(actionId);
+        if (source) sourceIds.add(source);
+      }
+      for (const source of sourceIds) {
+        if (handIds.has(source)) appendByKey(claimsBySource, source, claim);
+      }
+    }
+    const dispositionsBySource = new Map<
+      string,
+      CorpHandActionDispositionInput[]
+    >();
+    for (const disposition of actionDispositions) {
+      const source = sourceByActionId.get(disposition.actionId);
+      if (source) appendByKey(dispositionsBySource, source, disposition);
+    }
+    const records = sources.map((source): CorpHandRouteCoverageRecord => {
+      const matchingClaims = (
+        claimsBySource.get(source.sourceInstanceId) ?? []
+      ).sort(compareDomainClaims);
+      const dispositionResult = handRouteDispositions({
+        ...source,
+        claims: matchingClaims,
+        actionDispositions:
+          dispositionsBySource.get(source.sourceInstanceId) ?? [],
+      });
+      const planningResult = handPlanningDisposition({
+        ...source,
+        definitionKnown: source.sourceDefinitionId !== undefined,
+        claims: matchingClaims,
+        routeDispositions: dispositionResult.dispositions,
+      });
+      return {
+        ...source,
+        domainClaims: matchingClaims,
+        dispositions: dispositionResult.dispositions,
+        dispositionEvidence: dispositionResult.evidence,
+        planningDisposition: planningResult.disposition,
+        relatedPlanInstanceIds: sortedUnique(
+          matchingClaims.map((claim) => claim.planInstanceId),
+        ),
+        relatedNeedIds: sortedUnique(
+          matchingClaims.flatMap((claim) =>
+            claim.parentNeedId ? [claim.parentNeedId] : [],
+          ),
+        ),
+        retentionHorizon: planningResult.retentionHorizon,
+        blockerIds: planningResult.blockerIds,
+        ...(source.duplicateCount > 1
+          ? { redundancyGroupId: `definition:${source.sourceDefinitionId}` }
+          : {}),
+        retentionEvidenceCodes: sortedUnique([
+          ...dispositionResult.evidence,
+          ...planningResult.evidenceCodes,
+          ...matchingClaims.map((claim) => claim.evidenceCode),
+        ]),
+      };
+    });
+    const assessmentUnknownInstanceIds = records
+      .filter((record) => record.planningDisposition === "assessment_unknown")
+      .map((record) => record.sourceInstanceId);
+    return {
+      schemaVersion: CORP_HAND_INVENTORY_FACTS_SCHEMA_VERSION,
+      side: "corp",
+      stateVersion: input.playerView.stateVersion,
+      authority: "plan_input",
+      selectionInfluence: "draw_admission_and_cleanup_projection",
+      pressure,
+      cleanupProjection: {
+        handSizeIfTurnEndedNow: pressure.handSize,
+        requiredDiscardsIfTurnEndedNow: pressure.overflowCount,
+        availableSlotsBeforeCleanup: pressure.availableSlots,
+        singleCardDrawWouldIncreaseDiscard:
+          pressure.handSize >= pressure.maximumHandSize,
+        dispositionCoverageComplete: assessmentUnknownInstanceIds.length === 0,
+        assessmentUnknownInstanceIds,
+        discardCandidateInstanceIds: records
+          .filter((record) => record.planningDisposition === "redundant")
+          .map((record) => record.sourceInstanceId),
+      },
+      records,
+    };
   };
+}
+
+function appendByKey<T>(index: Map<string, T[]>, key: string, value: T): void {
+  const values = index.get(key);
+  if (values) values.push(value);
+  else index.set(key, [value]);
 }
 
 function handPlanningDisposition(params: {
@@ -436,16 +473,10 @@ function handRouteDispositions(params: {
     (claim) => claim.readiness === "executable_with_support",
   );
   const unsafeClaim = params.claims.some(
-    (claim) =>
-      claim.readiness === "blocked" &&
-      /(unknown|unsafe|incomplete|malformed|missing)/i.test(claim.evidenceCode),
+    (claim) => claim.readiness === "assessment_unknown",
   );
   const unsafeDisposition = params.actionDispositions.some(
-    (disposition) =>
-      disposition.disposition === "assessment_unknown" ||
-      /(unknown|unsafe|incomplete|malformed|missing)/i.test(
-        disposition.evidenceCode,
-      ),
+    (disposition) => disposition.disposition === "assessment_unknown",
   );
   if (supportClaim) {
     dispositions.add("blocked_funding");

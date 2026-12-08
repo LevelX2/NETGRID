@@ -6,12 +6,14 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import hqMatch from "./test-fixtures/runner-hq-match-8f30c573.json";
 import {
   beliefUncertaintyConsumerFacts,
   hiddenZoneMutationEventFamily,
   normalizedBeliefUncertaintyValue,
   reconstructBeliefState,
 } from "./belief-state";
+import { reconstructHqInventory } from "./runner-hq-inventory";
 
 describe("belief-state hidden zone action classification", () => {
   it("normalizes belief uncertainty into the scoring consumer scale", () => {
@@ -170,7 +172,7 @@ describe("belief-state R&D top freshness", () => {
     const belief = reconstructBeliefState(runnerInput([hand, rootTrash], 2));
     expect(belief.runnerOpponentModel?.hqHandMemory).toMatchObject({
       allCardsKnown: true,
-      knownDefinitions: [606, 588],
+      knownDefinitions: [588, 606],
     });
   });
 
@@ -349,8 +351,7 @@ describe("belief-state R&D top freshness", () => {
       ],
     });
     expect(belief.runnerOpponentModel?.hqHandMemory?.knownDefinitions).toEqual([
-      596,
-      588,
+      588, 596,
     ]);
     expect(belief.runnerOpponentModel?.knownPositionMemory).toEqual(
       expect.arrayContaining([
@@ -640,11 +641,267 @@ describe("belief-state R&D top freshness", () => {
 });
 
 describe("belief-state HQ hand memory retention", () => {
-  it("uses HQ size at hidden installation even when the hand later shrinks", () => {
-    const look = hqPrivateLookEvent("evt_look", 1, [
-      588,
-      606,
+  it("keeps the freshly observed card when the same access anchors the current HQ size", () => {
+    const inventory = reconstructHqInventory(
+      [
+        { eventId: 1, before: 3, access: { definitionId: 1, minimum: 1 } },
+        { eventId: 2, after: 2, access: { definitionId: 2, minimum: 1 } },
+      ],
+      2,
+    );
+    expect(inventory.hands).toEqual(expect.arrayContaining([[0, 2], [1, 2]]));
+    expect(inventory.hands.every((hand) => hand.includes(2))).toBe(true);
+    expect(inventory.contradictions).toEqual([2]);
+  });
+
+  it("matches exhaustive copy assignments to two hidden installations", () => {
+    const cards = [1, 1, 2, 3];
+    const completeAssignments = cards.flatMap((first, firstIndex) =>
+      cards.flatMap((second, secondIndex) =>
+        firstIndex === secondIndex
+          ? []
+          : [
+              {
+                first,
+                second,
+                remaining: cards.filter(
+                  (_, index) => index !== firstIndex && index !== secondIndex,
+                ),
+              },
+            ],
+      ),
+    );
+    for (const firstReveal of [undefined, 1, 2]) {
+      for (const secondReveal of [undefined, 1, 3]) {
+        const assignments = completeAssignments.filter(
+          ({ first, second }) =>
+            (firstReveal === undefined || firstReveal === first) &&
+            (secondReveal === undefined || secondReveal === second),
+        );
+        const inventory = reconstructHqInventory(
+          [
+            { eventId: 1, before: 4, look: cards },
+            {
+              eventId: 2,
+              departure: {
+                count: 1,
+                accepts: () => true,
+                ...(firstReveal === undefined
+                  ? { installed: { eventId: 2 } }
+                  : { definitionId: firstReveal }),
+              },
+            },
+            {
+              eventId: 3,
+              departure: {
+                count: 1,
+                accepts: () => true,
+                ...(secondReveal === undefined
+                  ? { installed: { eventId: 3 } }
+                  : { definitionId: secondReveal }),
+              },
+            },
+          ],
+          2,
+        );
+        expect(inventory.contradictions).toEqual([]);
+        expect(new Set(inventory.hands.map((hand) => hand.join(",")))).toEqual(
+          new Set(assignments.map(({ remaining }) => remaining.join(","))),
+        );
+        if (firstReveal === undefined) {
+          expect(inventory.positions.get(2)).toEqual(
+            new Set(assignments.map(({ first }) => first)),
+          );
+        }
+        if (secondReveal === undefined) {
+          expect(inventory.positions.get(3)).toEqual(
+            new Set(assignments.map(({ second }) => second)),
+          );
+        }
+      }
+    }
+  });
+
+  it("replays the bound match prefix without asserting a hand that excludes Jenny Jett", () => {
+    expect(historicalHqBelief(166)?.hqHandMemory.allCardsKnown).toBe(false);
+    const beforeAccess = historicalHqBelief(168);
+    expect(beforeAccess?.hqHandMemory).toMatchObject({
+      handCount: 3,
+      allCardsKnown: false,
+      ledger: { minimumUnknownCount: 0, unknownRestCount: 2 },
+    });
+    expect(historicalHqBelief(169)?.hqHandMemory.knownDefinitions).toContain(
+      571,
+    );
+    expect(
+      historicalHqBelief(170)?.hqHandMemory.knownDefinitions,
+    ).not.toContain(571);
+    expect(historicalHqBelief(165)?.rndTopFreshness.knownTopDefinitionId).toBe(
+      473,
+    );
+    const afterDraw = historicalHqBelief(171);
+    expect(afterDraw?.rndTopFreshness.knownToRunner).toBe(false);
+    expect(afterDraw?.hqHandMemory.invalidationReasons).toContain(
+      "known_rnd_top_moved_to_hq:266->274",
+    );
+    expect(afterDraw?.hqHandMemory.ledger.possibleDefinitions).toContainEqual({
+      definitionId: 473,
+      count: 1,
+    });
+  });
+
+  it.each([false, true])(
+    "keeps the coupled possibilities across two ICE installs (reverse=%s)",
+    (reverse) => {
+      const cards = [442, 449, 450];
+      const hand = hqPrivateLookEvent("full-hq", 1, cards);
+      const first = iceInstalled(2, "first", 3);
+      const second = iceInstalled(3, "second", 2);
+      const revealedFirst = iceIdentity(
+        4,
+        reverse ? "second" : "first",
+        reverse ? 449 : 442,
+      );
+      const revealedSecond = iceIdentity(
+        5,
+        reverse ? "first" : "second",
+        reverse ? 442 : 449,
+      );
+      const closed = reconstructBeliefState(
+        runnerInput([hand, first, second], 1),
+      ).runnerOpponentModel;
+      expect(closed?.hqHandMemory.knownDefinitions).toEqual([]);
+      expect(closed?.hqHandMemory.ledger.possibleDefinitions).toEqual(
+        cards.map((definitionId) => ({ definitionId, count: 1 })),
+      );
+      const oneRevealed = reconstructBeliefState(
+        runnerInput([hand, first, second, revealedFirst], 1),
+      ).runnerOpponentModel;
+      expect(oneRevealed?.hqHandMemory).toMatchObject({
+        allCardsKnown: false,
+        knownCount: 0,
+      });
+      const stillPossible = cards.filter(
+        (id) => id !== revealedFirst.publicPayload.rezzedCardDefinitionId,
+      );
+      expect(oneRevealed?.hqHandMemory.ledger.possibleDefinitions).toEqual(
+        stillPossible.map((definitionId) => ({ definitionId, count: 1 })),
+      );
+      expect(oneRevealed?.hiddenRemoteCandidateMemory).toMatchObject([
+        {
+          installedPositionKey: reverse ? "first" : "second",
+          candidateDefinitions: stillPossible.map((definitionId) => ({
+            definitionId,
+            count: 1,
+          })),
+          exhaustive: true,
+        },
+      ]);
+      const bothRevealed = reconstructBeliefState(
+        runnerInput([hand, first, second, revealedFirst, revealedSecond], 1),
+      ).runnerOpponentModel;
+      expect(bothRevealed?.hqHandMemory).toMatchObject({
+        allCardsKnown: true,
+        knownDefinitions: [450],
+      });
+    },
+  );
+
+  it("filters another installed position when a later full look fixes the remaining hand", () => {
+    const hand = hqPrivateLookEvent("full-hq", 1, [442, 449, 450]);
+    const first = iceInstalled(2, "first", 3);
+    const second = iceInstalled(3, "second", 2);
+    const reveal = iceIdentity(4, "first", 442);
+    const look = hqPrivateLookEvent("remaining-hq", 5, [450]);
+    const belief = reconstructBeliefState(
+      runnerInput([hand, first, second, reveal, look], 1),
+    ).runnerOpponentModel;
+    expect(belief?.hqHandMemory.knownDefinitions).toEqual([450]);
+    expect(belief?.hiddenRemoteCandidateMemory).toMatchObject([
+      {
+        installedPositionKey: "second",
+        candidateDefinitions: [{ definitionId: 449, count: 1 }],
+      },
     ]);
+  });
+
+  it("matches duplicate copies only when the shared access queue proves them distinct", () => {
+    const access = (version: number, accessIndex: number) =>
+      publicEvent("access", "access_card", version, {
+        actor: "runner",
+        actionType: "access_card",
+        serverId: "hq",
+        cardDefinitionId: 442,
+        accessIndex,
+        corpHqCountBefore: 3,
+        corpHqCountAfter: 3,
+      });
+    const first = access(1, 0);
+    const second = access(2, 1);
+    const again = access(3, 0);
+    const belief = (events: PublicGameEvent[]) =>
+      reconstructBeliefState(runnerInput(events, 3)).runnerOpponentModel
+        ?.hqHandMemory;
+    expect(belief([first, again])?.knownDefinitions).toEqual([442]);
+    expect(belief([first, second, again])?.knownDefinitions).toEqual([
+      442, 442,
+    ]);
+  });
+
+  it("keeps an opaque installation unresolved for a reveal at a different position", () => {
+    const hand = hqPrivateLookEvent("full-hq", 1, [442, 449]);
+    const first = iceInstalled(2, "first", 2);
+    const unrelated = iceIdentity(3, "elsewhere", 442);
+    const belief = reconstructBeliefState(
+      runnerInput([hand, first, unrelated], 1),
+    ).runnerOpponentModel;
+    expect(belief?.hqHandMemory.knownDefinitions).toEqual([]);
+    expect(belief?.hiddenRemoteCandidateMemory).toMatchObject([
+      {
+        installedPositionKey: "first",
+        candidateDefinitions: [
+          { definitionId: 442, count: 1 },
+          { definitionId: 449, count: 1 },
+        ],
+      },
+    ]);
+  });
+
+  it("takes a publicly identified return into HQ and holds known copies through a pure reorder", () => {
+    const look = hqPrivateLookEvent("full-hq", 1, [442]);
+    const install = iceInstalled(2, "first", 1);
+    const returned = publicEvent("returned", "resolve_choice", 3, {
+      actor: "corp",
+      actionType: "resolve_choice",
+      serverId: "r1",
+      installedPositionKey: "first",
+      corpPostPassIceAbility: "return_passed_ice_to_hq",
+      returnedToHq: true,
+      returnedCardDefinitionId: 442,
+      corpHqCountBefore: 0,
+      corpHqCountAfter: 1,
+    });
+    const reordered = publicEvent("reordered", "resolve_choice", 4, {
+      actor: "corp",
+      actionType: "resolve_choice",
+      hiddenZoneMutationKind: "reorder",
+      hiddenZoneAffectedCardCount: 1,
+      hiddenZoneContentsChanged: false,
+      hiddenZoneOrderChanged: true,
+      hiddenZoneChangesHq: true,
+      hiddenZoneChangesRd: false,
+    });
+    const belief = reconstructBeliefState(
+      runnerInput([look, install, returned, reordered], 1),
+    ).runnerOpponentModel;
+    expect(belief?.hqHandMemory).toMatchObject({
+      allCardsKnown: true,
+      knownDefinitions: [442],
+    });
+    expect(belief?.hiddenRemoteCandidateMemory).toEqual([]);
+  });
+  it("uses HQ size at hidden installation even when the hand later shrinks", () => {
+    const look = hqPrivateLookEvent("evt_look", 1, [588, 606]);
     const draw = publicEvent("evt_draw", "draw_card", 2, {
       actor: "corp",
       actionType: "draw_card",
@@ -665,9 +922,11 @@ describe("belief-state HQ hand memory retention", () => {
       corpHqCountBefore: 2,
       corpHqCountAfter: 1,
     });
-    const model = reconstructBeliefState(runnerInput([look, draw, install, operation], 1)).runnerOpponentModel;
+    const model = reconstructBeliefState(
+      runnerInput([look, draw, install, operation], 1),
+    ).runnerOpponentModel;
     expect(model?.hiddenRemoteCandidateMemory).toMatchObject([
-      { serverId: "r1", unknownCandidateCount: 1, exhaustive: false },
+      { serverId: "r1", unknownCandidateCount: 0, exhaustive: true },
     ]);
   });
 
@@ -716,14 +975,11 @@ describe("belief-state HQ hand memory retention", () => {
       ),
     );
 
-    expect(
-      belief.runnerOpponentModel?.hqHandMemory.ledger.candidateGroups,
-    ).toEqual([
-      expect.objectContaining({
-        sourceEventId: 4,
-        installedPositionKey: "installed-position-v1:a",
-      }),
-    ]);
+    expect(belief.runnerOpponentModel?.hqHandMemory).toMatchObject({
+      handCount: 0,
+      knownDefinitions: [],
+      ledger: { possibleDefinitions: [] },
+    });
     expect(belief.runnerOpponentModel?.hiddenRemoteCandidateMemory).toEqual([
       expect.objectContaining({
         sourceEventId: 4,
@@ -929,14 +1185,7 @@ describe("belief-state HQ hand memory retention", () => {
     });
     expect(hqMemory?.ledger).toMatchObject({
       unknownRestCount: 0,
-      candidateGroups: [
-        expect.objectContaining({
-          reason: "hidden_ice_install_unknown_candidates",
-          candidateCount: 0,
-          unknownCandidateCount: 1,
-          departureCount: 1,
-        }),
-      ],
+      candidateGroups: [],
       safeDefinitions: [
         expect.objectContaining({
           definitionId: 596,
@@ -1066,11 +1315,7 @@ describe("belief-state HQ hand memory retention", () => {
   });
 
   it("does not count accessed HQ root upgrades as HQ hand cards", () => {
-    const hqLook = hqPrivateLookEvent("evt_hq_look", 1, [
-      596,
-      594,
-      606,
-    ]);
+    const hqLook = hqPrivateLookEvent("evt_hq_look", 1, [596, 594, 606]);
     const hiddenHqRootInstall = publicEvent(
       "evt_install_hq_root",
       "install_card",
@@ -1080,7 +1325,8 @@ describe("belief-state HQ hand memory retention", () => {
         actionType: "install_card",
         serverId: "hq",
         installPlacement: "root",
-      corpHqCountBefore: 3,
+        installedPositionKey: "installed-position-v1:hq-root",
+        corpHqCountBefore: 3,
       },
     );
     const accessedHqRootUpgrade = publicEvent(
@@ -1094,6 +1340,7 @@ describe("belief-state HQ hand memory retention", () => {
         serverLabel: "HQ",
         cardDefinitionId: 606,
         accessedCardPositionKey: "root:0",
+        installedPositionKey: "installed-position-v1:hq-root",
         accessedArea: "root",
         accessedIndex: 0,
       },
@@ -1110,10 +1357,7 @@ describe("belief-state HQ hand memory retention", () => {
       allCardsKnown: true,
     });
     expect(hqMemory?.knownDefinitions).toEqual(
-      expect.arrayContaining([
-        596,
-        594,
-      ]),
+      expect.arrayContaining([596, 594]),
     );
     expect(hqMemory?.knownDefinitions).not.toContain(606);
     expect(hqMemory?.ledger).toMatchObject({
@@ -2180,6 +2424,50 @@ function remoteUpgradeOnlyHistory(): PublicGameEvent[] {
   ];
 }
 
+function historicalHqBelief(decisionIndex: number) {
+  const point = hqMatch.checkpoints.find(
+    (candidate) => candidate.decisionIndex === decisionIndex,
+  );
+  if (!point) throw new Error("Missing match checkpoint " + decisionIndex);
+  const events = hqMatch.events.filter(
+    (event) => event.stateVersionAfter <= point.stateVersion,
+  );
+  const input = runnerInput(events as PublicGameEvent[], point.handCount);
+  expect(input.playerView.stateVersion).toBe(point.stateVersion);
+  expect(events.at(-1)?.stateHashAfter).toBe(point.stateHash);
+  return reconstructBeliefState(input).runnerOpponentModel;
+}
+
+function iceInstalled(
+  version: number,
+  installedPositionKey: string,
+  corpHqCountBefore: number,
+) {
+  return publicEvent("install", "install_card", version, {
+    actor: "corp",
+    actionType: "install_card",
+    serverId: "r1",
+    installPlacement: "ice",
+    installedPositionKey,
+    corpHqCountBefore,
+    corpHqCountAfter: corpHqCountBefore - 1,
+  });
+}
+
+function iceIdentity(
+  version: number,
+  installedPositionKey: string,
+  definitionId: number,
+) {
+  return publicEvent("rez", "rez_ice", version, {
+    actor: "corp",
+    actionType: "rez_ice",
+    serverId: "r1",
+    installPlacement: "ice",
+    installedPositionKey,
+    rezzedCardDefinitionId: definitionId,
+  });
+}
 function runnerInput(
   events: PublicGameEvent[],
   opponentHandCount = 0,

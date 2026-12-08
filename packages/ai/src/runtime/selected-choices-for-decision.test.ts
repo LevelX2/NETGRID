@@ -1962,7 +1962,7 @@ describe("selectedChoicesForDecision", () => {
               optionalStartDrawChoiceBinding: {
                 actionId: action.actionId,
                 choiceId: "choice_multi",
-                observedAtStateVersion: input.playerView.stateVersion,
+                stateVersion: input.playerView.stateVersion,
                 selectedOptionId: expectedOptionId,
               },
             },
@@ -3354,14 +3354,12 @@ function rememberResidentCorpDiscardBinding(
           kind: "hand",
           signal: {
             phase: "discard_window",
-            discardChoiceBinding: {
+            cardChoiceBinding: {
               actionId,
               choiceId: "choice_multi",
-              observedAtStateVersion: input.playerView.stateVersion,
+              stateVersion: input.playerView.stateVersion,
+              source: input.playerView.pendingChoice!.source,
               selectedOptionIds,
-              discardedCardInstanceIds: ["corp_low"],
-              retainedCardInstanceIds: ["corp_high"],
-              evidenceCodes: ["test_exact_binding"],
             },
           },
         },
@@ -3439,14 +3437,12 @@ function rememberResidentCorpDrawFilterBinding(
           kind: "hand",
           signal: {
             phase: "draw_filter_window",
-            drawFilterChoiceBinding: {
+            cardChoiceBinding: {
               actionId,
               choiceId: "choice_multi",
-              observedAtStateVersion: input.playerView.stateVersion,
+              stateVersion: input.playerView.stateVersion,
+              source: input.playerView.pendingChoice!.source,
               selectedOptionIds,
-              bottomedCardInstanceIds: ["corp_low"],
-              retainedCardInstanceIds: ["corp_high"],
-              evidenceCodes: ["test_exact_binding"],
             },
           },
         },
@@ -3483,14 +3479,12 @@ function rememberResidentCorpHqShuffleBinding(
           kind: "hand",
           signal: {
             phase: "hq_shuffle_window",
-            hqShuffleChoiceBinding: {
+            cardChoiceBinding: {
               actionId,
               choiceId: "choice_multi",
-              observedAtStateVersion: input.playerView.stateVersion,
+              stateVersion: input.playerView.stateVersion,
+              source: input.playerView.pendingChoice!.source,
               selectedOptionIds,
-              shuffledCardInstanceIds: ["corp_low"],
-              retainedCardInstanceIds: ["corp_high"],
-              evidenceCodes: ["test_exact_binding"],
             },
           },
         },

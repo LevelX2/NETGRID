@@ -1,4 +1,7 @@
-import { bindCurrentRunnerPreparationQuotes } from "./search-preparation-quote.test-support";
+import {
+  bindCurrentRunnerPreparationQuotes,
+  bindCurrentRunnerMainComponentQuotes,
+} from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { afterEach, expect, it, vi } from "vitest";
@@ -36,6 +39,7 @@ it.each([
     const input = { ...current, ...buildAiDecisionInputDto(current) };
     if (!input.ownDeckSnapshot)
       throw Error("Current own deck snapshot missing");
+    bindCurrentRunnerMainComponentQuotes(input);
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot.deckSnapshotId,

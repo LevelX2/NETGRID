@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import successJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-2f116732-d112.json";
@@ -34,6 +35,10 @@ function replay(json: unknown) {
 describe("match 2f116732 Runner decisions", () => {
   it("D112 converts the visible successful-run reward after the last ICE", () => {
     const { input, decision } = replay(successJson);
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.convert_run_window",
+      executor: "runner.convert_run_window",
+    });
     expect(input.legalActions.find((a) => a.actionId === "r5")?.costs).toEqual(
       [],
     );
@@ -43,8 +48,10 @@ describe("match 2f116732 Runner decisions", () => {
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          leafExecutorInstanceId: "p9nq3zfmsaybnxq9p90fp1kkh9",
-          route: { semanticActionType: "run.continue", stateVersion: 191 },
+          route: {
+            semanticActionType: "run.continue",
+            stateVersion: input.playerView.stateVersion,
+          },
         },
       },
     });
@@ -86,6 +93,11 @@ describe("match 2f116732 Runner decisions", () => {
   });
   it("D240 uses the reachable matchpoint HQ route with its actual safety floor", () => {
     const { input, decision } = replay(endgameJson);
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      executor: "runner.pressure_central",
+      target: { kind: "server", id: "hq" },
+    });
     const targets = evaluateRunnerRunTargets({
       input: input as AiDecisionInput,
     });
@@ -105,9 +117,10 @@ describe("match 2f116732 Runner decisions", () => {
       decisionDebug: {
         planKind: "runner.pressure_central",
         planFirstDecision: {
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          route: { semanticActionType: "run.start", stateVersion: 389 },
+          route: {
+            semanticActionType: "run.start",
+            stateVersion: input.playerView.stateVersion,
+          },
         },
       },
     });
@@ -154,6 +167,13 @@ describe("match 2f116732 Runner decisions", () => {
         ...agenda,
         instanceId: "visible_threat_control",
         advancementCounters: agenda.advancementRequirement,
+        effectiveStealCostQuote: {
+          agendaInstanceId: "visible_threat_control",
+          serverId: "r1",
+          stateVersion: threatened.input.playerView.stateVersion,
+          creditCost: 0,
+          complete: true,
+        },
       },
     ];
     const reserved = evaluateRunnerRunTargets({
@@ -173,5 +193,21 @@ describe("match 2f116732 Runner decisions", () => {
       buildRunnerEconomyPosture({ input: threatened.input }).creditReservePolicy
         .remotePressureReserve,
     ).toBeGreaterThan(3);
+    // The affordable terminal Remote is executed directly. Its priority is
+    // not encoded by inflating an unrelated HQ route's scalar reserve.
+    const decision = replay(threatened).decision;
+    expect(
+      threatened.input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      ),
+    ).toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
+    expect(
+      evaluateRunnerRunTargets({
+        input: threatened.input as AiDecisionInput,
+      }).find((t) => t.targetServerId === "r1"),
+    ).toMatchObject({
+      pathCost: 7,
+      routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+    });
   });
 });

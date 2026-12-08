@@ -148,7 +148,7 @@
   },
   "engine": {
     "stateVersion": 66,
-    "stateHash": "fnv1a:10bafab4",
+    "stateHash": "fnv1a:dfcf124d",
     "testOnlyGameState": {
       "matchId": "match_f8096c690c233533",
       "baseline": {
@@ -2443,33 +2443,50 @@
         "choiceId": "runner_successful_hq_run_corp_pay_to_retain_hq_66",
         "side": "corp",
         "source": "runner.successful_hq_run_corp_pay_to_retain_hq:c209:66",
-        "prompt": "HQ-Karten fuer je 2 Credits behalten",
+        "sourceCardInstanceId": "c209",
+        "sourceCardDefinitionId": 325,
+        "prompt": "HQ-Karten für je 2 Credits behalten",
         "kind": "select_cards",
         "options": [
           {
             "id": "card_cnx",
             "label": "Emergency Rig",
-            "value": "cnx"
+            "value": "cnx",
+            "metadata": {
+              "creditCost": 2
+            }
           },
           {
             "id": "card_cgu",
             "label": "Credit Blocks",
-            "value": "cgu"
+            "value": "cgu",
+            "metadata": {
+              "creditCost": 2
+            }
           },
           {
             "id": "card_ci6",
             "label": "Galatea",
-            "value": "ci6"
+            "value": "ci6",
+            "metadata": {
+              "creditCost": 2
+            }
           },
           {
             "id": "card_cod",
             "label": "Rent-to-Own Contract",
-            "value": "cod"
+            "value": "cod",
+            "metadata": {
+              "creditCost": 2
+            }
           },
           {
             "id": "card_cid",
             "label": "Gatekeeper",
-            "value": "cid"
+            "value": "cid",
+            "metadata": {
+              "creditCost": 2
+            }
           }
         ],
         "minSelections": 0,

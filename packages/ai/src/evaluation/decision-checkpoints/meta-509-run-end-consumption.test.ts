@@ -97,34 +97,44 @@ it("retains the native unused universal source at equal complete current path co
   });
   expect(selected.value).toBeGreaterThan(rent.value);
 });
-it("uses exact offered Pay-or-ETR payment instead of a same-cost newly consumed source", () => {
+it("pays the offered Pay-or-ETR credit instead of newly consuming Rent-I-Con at the same cash cost", () => {
   const d = decide("g13d22");
-  const pay = d.input.legalActions.find(
-    (a: LegalAction) =>
-      a.type === "continue_run" &&
+  const payment = d.input.legalActions.find(
+    (a: { payload?: { payOrEndRunSubroutinePayment?: number } }) =>
       a.payload?.payOrEndRunSubroutinePayment === 1,
   )!;
-  const rent = d.input.legalActions.find(
-    (a: LegalAction) => a.type === "break_subroutine",
+  expect(d.actionId).toBe(payment.actionId);
+  const rent = d.input.playerView.own.rig.find(
+    (c: { title: string }) => c.title === "Rent-I-Con",
   )!;
-  expect(
-    d.input.playerView.run?.runEndTrashUsedBreakerIdsThisRun,
-  ).toBeUndefined();
-  expect(d.actionId).toBe(pay.actionId);
-  const consumed = economics(d.input, rent.actionId);
-  expect(consumed).toMatchObject({
-    totalCost: 1,
-    liquidCreditsAfterPath: 3,
-    newRunEndTrashSourceCount: 1,
-  });
-  expect(economics(d.input, pay.actionId).value).toBeGreaterThan(
-    consumed.value,
-  );
-  expect(economics(d.input, d.actionId)).toMatchObject({
+  const breaking = d.input.legalActions.find(
+    (a: { type: string; source: string }) =>
+      a.type === "break_subroutine" && a.source === rent.instanceId,
+  )!;
+  expect(economics(d.input, payment.actionId)).toMatchObject({
     totalCost: 1,
     liquidCreditsAfterPath: 3,
     newRunEndTrashSourceCount: 0,
   });
+  expect(economics(d.input, breaking.actionId)).toMatchObject({
+    totalCost: 1,
+    liquidCreditsAfterPath: 3,
+    newRunEndTrashSourceCount: 1,
+  });
+  expect(economics(d.input, payment.actionId).value).toBeGreaterThan(
+    economics(d.input, breaking.actionId).value,
+  );
+  const consumed = applyAction(d.state, {
+    matchId: d.state.matchId,
+    side: "runner",
+    actionId: breaking.actionId,
+    clientKnownStateVersion: d.state.stateVersion,
+  });
+  if (!consumed.ok) throw Error(consumed.error.message);
+  expect(
+    getPlayerView(consumed.state, "runner").run
+      ?.runEndTrashUsedBreakerIdsThisRun,
+  ).toContain(rent.instanceId);
 });
 it.each(["g8d113", "g8d114", "g12d199"])(
   "keeps the actually cheaper native source after sunk payments or necessary gate coverage at %s",
@@ -299,3 +309,25 @@ it("does not charge a fixed break source twice and requires its actual capabilit
     "missing_action_semantics",
   );
 });
+
+it.each(["source", "capability", "binding"] as const)(
+  "rejects an unbound current Break consumption %s",
+  (kind) => {
+    const { input } = engineInput("g13d22");
+    const rent = input.playerView.own.rig.find(
+      (c: { title: string }) => c.title === "Rent-I-Con",
+    )!;
+    const action = input.legalActions.find(
+      (a: { type: string; source: string }) =>
+        a.type === "break_subroutine" && a.source === rent.instanceId,
+    )!;
+    if (kind === "source")
+      action.abilityRef.sourceCardInstanceId = "other-program";
+    if (kind === "capability") action.abilityRef.sourceAbilityId++;
+    if (kind === "binding")
+      delete action.payload.cardImplementationCapabilityBindingKind;
+    expect(() => pureEndRunEncounterPayment(input, action)).toThrow(
+      expect.objectContaining({ code: "missing_action_semantics" }),
+    );
+  },
+);

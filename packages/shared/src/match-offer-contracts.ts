@@ -114,6 +114,7 @@ export type OfferedChoiceOption = Omit<
   | "corpIceInstallQuote"
   | "subroutineModeQuote"
   | "corpDrawChoiceQuote"
+  | "runnerTrashPreventionQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;

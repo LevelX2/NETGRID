@@ -14,6 +14,10 @@ import {
 } from "./runtime-checkpoint";
 
 function isolateScoreThreshold(input: AiDecisionInputWithDeckCapabilities) {
+  const current = corpVisibleBoardCompanion(input, {
+    missingVisibility: "standard_installation",
+  }).input;
+  Object.assign(input, current);
   // The native position also has an independent P2 terminal R&D defense.
   // This control tests funding versus the free Score head itself.
   input.legalActions = input.legalActions.filter(

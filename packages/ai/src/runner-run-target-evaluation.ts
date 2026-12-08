@@ -100,6 +100,12 @@ import {
   type RunnerRunTargetKind,
   type RunnerRunTargetRecommendation,
 } from "./run-analysis/runner-run-target-types";
+import {
+  quoteRunnerRedirectOutcome,
+  worstRunnerRedirectOutcome,
+} from "./run-analysis/runner-redirect-outcome";
+import { visibleRunStartRedirects } from "@netgrid/engine";
+import { boundMakeRunEffect } from "./actions/bound-make-run-effect";
 import { quoteRunnerRunRoute } from "./run-analysis/runner-run-route-quote";
 import { compareRunnerCentralAccessRoutes } from "./run-analysis/runner-central-access-comparison";
 import { quoteRunnerRunRiskReserve } from "./run-analysis/runner-run-risk-reserve";
@@ -552,9 +558,221 @@ function compareRunnerRunTargets(
 export { projectRunnerRunActions } from "./actions/run-action-projection";
 
 function evaluateRunnerRunTarget(
+  params: Parameters<typeof evaluateRunnerRunPath>[0],
+  projection: InternalRunActionProjection,
+  economy: RunnerEconomyPosture,
+  riskModel: RunnerOpponentModel["unrezzedIceRiskModel"],
+): RunnerRunTargetEvaluation | undefined {
+  const options = projection.targetServerId
+    ? visibleRunStartRedirects(
+        params.input.playerView,
+        projection.targetServerId,
+      )
+    : [];
+  const direct = evaluateRunnerRunPath(
+    options.length ? { ...params, quoteRedirectOutcome: true } : params,
+    projection,
+    economy,
+    riskModel,
+  );
+  if (!direct?.routeQuote || !direct.redirectOutcome || options.length === 0)
+    return direct;
+
+  const makeRun = boundMakeRunEffect(
+    params.input,
+    projection.action,
+    projection.sourceCardId,
+  );
+  const byTargetAndCost = new Map<
+    string,
+    RunnerRunTargetEvaluation | undefined
+  >();
+  const branches = options.map((option) => {
+    const fixedFort =
+      makeRun?.target.kind === "central_server" ||
+      makeRun?.successfulRunMustMatchChosenTarget === true ||
+      (makeRun?.successfulRunAllowedServers !== undefined &&
+        !makeRun.successfulRunAllowedServers.some(
+          (server) => server === option.targetServerId,
+        ));
+    const key = `${option.targetServerId}:${option.costCredits}`;
+    if (!byTargetAndCost.has(key)) {
+      const targetKind = targetKindForServerId(option.targetServerId);
+      if (targetKind === undefined)
+        throw new Error(
+          `Invalid Engine run redirect target: ${option.targetServerId}`,
+        );
+      const redirectedProjection: InternalRunActionProjection = {
+        ...projection,
+        targetServerId: option.targetServerId,
+        targetKind,
+      };
+      if (fixedFort || projection.accessServerId === projection.targetServerId)
+        redirectedProjection.accessServerId = option.targetServerId;
+      if (fixedFort) {
+        redirectedProjection.accessPayoffSignals = [];
+        delete redirectedProjection.accessReplacement;
+        delete redirectedProjection.accessReplacementCreditLoss;
+        delete redirectedProjection.accessReplacementRequiresCorpCredits;
+        delete redirectedProjection.accessReplacementLookCount;
+        delete redirectedProjection.conditionalAccessBonus;
+        delete redirectedProjection.successfulRunSelfTags;
+        delete redirectedProjection.successfulRunRunnerCreditGain;
+        delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
+      }
+      byTargetAndCost.set(
+        key,
+        evaluateRunnerRunPath(
+          {
+            ...params,
+            quoteRedirectOutcome: true,
+            input: {
+              ...params.input,
+              playerView: {
+                ...params.input.playerView,
+                opponent: {
+                  ...params.input.playerView.opponent,
+                  credits:
+                    params.input.playerView.opponent.credits -
+                    option.costCredits,
+                },
+              },
+            },
+          },
+          redirectedProjection,
+          economy,
+          riskModel,
+        ),
+      );
+    }
+    const branch = byTargetAndCost.get(key);
+    return {
+      ...option,
+      reachability: branch?.routeQuote?.reachability ?? ("unknown" as const),
+      ...(branch?.routeQuote
+        ? {
+            knownCost: branch.routeQuote.knownCost,
+            unknownIceCount: branch.routeQuote.unknownIceCount,
+          }
+        : {}),
+      ...(branch?.redirectOutcome
+        ? {
+            consequence: branch.redirectOutcome,
+            ...(branch.redirectOutcome.openingDamage !== undefined
+              ? { openingDamage: branch.redirectOutcome.openingDamage }
+              : {}),
+            ...(branch.redirectOutcome.openingFlatline !== undefined
+              ? { openingFlatline: branch.redirectOutcome.openingFlatline }
+              : {}),
+          }
+        : {}),
+    };
+  });
+
+  const blockingBranch =
+    branches.find((branch) => branch.consequence?.lethal) ??
+    branches.find(
+      (branch) =>
+        branch.reachability === "no_access" &&
+        ((branch.openingDamage ?? 0) > 0 ||
+          (branch.consequence?.programLossRisk ?? 0) > 0),
+    );
+  const worst = worstRunnerRedirectOutcome([
+    direct.redirectOutcome,
+    ...branches.map(
+      (branch) =>
+        branch.consequence ?? {
+          reachability: "unknown" as const,
+          value: 0,
+          damage: 0,
+          coreDamage: 0,
+          programLossRisk: 0,
+          lethal: false,
+        },
+    ),
+  ])!;
+  const score = blockingBranch
+    ? Math.min(direct.score, 0)
+    : direct.score + Math.min(0, worst.value - direct.redirectOutcome.value);
+  const reachability =
+    direct.routeQuote.reachability === "guaranteed_access"
+      ? ("conditional_access" as const)
+      : direct.routeQuote.reachability;
+  const evidence = [
+    `runner_run_start_redirect_declared:${direct.targetServerId}`,
+    `runner_run_start_redirect_value:${direct.redirectOutcome.value}:${worst.value}`,
+    ...branches.map(
+      (branch) =>
+        `runner_run_start_redirect:${branch.targetServerId}:${branch.sourceCardInstanceId}:corp_cost=${branch.costCredits}:access=${branch.reachability}:known_cost=${branch.knownCost ?? "unknown"}:unknown_ice=${branch.unknownIceCount ?? "unknown"}:opening_damage=${branch.openingDamage ?? "unknown"}:opening_flatline=${branch.openingFlatline ?? "unknown"}:value=${branch.consequence?.value ?? "unknown"}:damage=${branch.consequence?.damage ?? "unknown"}:core=${branch.consequence?.coreDamage ?? "unknown"}:program_loss=${branch.consequence?.programLossRisk ?? "unknown"}`,
+    ),
+    ...(blockingBranch
+      ? [
+          `runner_run_start_redirect_blocked:${blockingBranch.targetServerId}:${blockingBranch.openingFlatline ? "opening_flatline" : blockingBranch.consequence?.lethal ? "lethal_path" : "damaging_no_access"}`,
+        ]
+      : []),
+  ];
+  return {
+    ...direct,
+    runStartRedirects: branches,
+    score,
+    ...(direct.consumableRunOpportunityQuote
+      ? {
+          consumableRunOpportunityQuote: {
+            ...direct.consumableRunOpportunityQuote,
+            rawRouteScore:
+              score + direct.consumableRunOpportunityQuote.opportunityCost,
+            effectiveRouteScore: score,
+          },
+        }
+      : {}),
+    routeQuote: {
+      ...direct.routeQuote,
+      reachability,
+      conditionalReasons: [
+        ...direct.routeQuote.conditionalReasons,
+        "corp_run_start_redirect",
+      ],
+      evidence: [
+        ...direct.routeQuote.evidence.filter(
+          (entry) => !entry.startsWith("route_reachability:"),
+        ),
+        `route_reachability:${reachability}`,
+        ...evidence,
+      ],
+    },
+    ...(blockingBranch
+      ? {
+          pathPassability: "blocked_by_run_start_redirect" as const,
+          recommendation: "do_not_run_now" as const,
+        }
+      : {}),
+    evidence: [
+      ...direct.evidence.filter(
+        (entry) =>
+          !entry.startsWith("route_reachability:") &&
+          (!blockingBranch ||
+            !(
+              entry.startsWith("path_passability:") ||
+              entry.startsWith("recommendation:")
+            )),
+      ),
+      `route_reachability:${reachability}`,
+      ...(blockingBranch
+        ? [
+            "path_passability:blocked_by_run_start_redirect",
+            "recommendation:do_not_run_now",
+          ]
+        : []),
+      ...evidence,
+    ],
+  };
+}
+
+function evaluateRunnerRunPath(
   params: EvaluateRunnerRunTargetsParams & {
     quotedRunnerGripCount?: number;
     centralPostRunReserve?: number;
+    quoteRedirectOutcome?: true;
   },
   projection: InternalRunActionProjection,
   economyPosture: RunnerEconomyPosture,
@@ -740,7 +958,7 @@ function evaluateRunnerRunTarget(
     // hand, access and credit reserves before the existing owner compares it.
     return [selectedPath, ...damageBudgetAlternatives]
       .map((candidate) =>
-        evaluateRunnerRunTarget(
+        evaluateRunnerRunPath(
           params,
           projection,
           economyPosture,
@@ -780,9 +998,17 @@ function evaluateRunnerRunTarget(
     creditsAfterRun,
     creditsAfterAction,
   );
-  const payoff =
+  let payoff =
     replacementPayoff ??
-    payoffForTarget(params, accessServerId, accessTargetKind, economyPosture);
+    payoffForTarget(params, accessServerId, accessTargetKind, economyPosture, {
+      creditsAfterPath: Math.max(0, creditsAfterRun),
+      visibleBreakCost: pathBeforeDamageBudget.visibleBreakCost ?? 0,
+      economyReserve: economyPosture.desiredCreditReserve,
+      minimumCreditFloor: economyPosture.minimumCreditFloor,
+      ...(projection.baseAccessDepth !== undefined
+        ? { baseAccessDepth: projection.baseAccessDepth }
+        : {}),
+    });
   const damageCost =
     projection.action.payload?.unpreventableDamage === true
       ? numberPayloadValue(projection.action, ["damageAmount"])
@@ -981,6 +1207,21 @@ function evaluateRunnerRunTarget(
     runActionPayoff,
     runnerRunProjectionPreservesNormalAccess(params.input, projection),
   );
+  if (
+    accessTargetKind === "hq" &&
+    payoff.knownAccessState === "known_no_current_payoff" &&
+    combinedRunPayoff.scoreBonus - combinedRunPayoff.immediateAccessValue > 0
+  ) {
+    // Successful-run rewards that use neither the identity nor the novelty of
+    // an accessed card continue to contribute their own value.
+    payoff = {
+      ...payoff,
+      accessPayoff: "access_bonus",
+      knownAccessState: "known_payoff",
+      scoreAdjustment: -scoreForPayoff("access_bonus"),
+      evidence: [...payoff.evidence, "hq_run_independent_payoff"],
+    };
+  }
   const scoreThreat =
     projection.accessReplacement !==
       "trash_rezzed_ice_on_fort_and_tag_runner" &&
@@ -1432,6 +1673,7 @@ function evaluateRunnerRunTarget(
       : {}),
     knownAccessState: payoff.knownAccessState,
     accessNoveltyRatio: payoff.accessNoveltyRatio,
+    ...(payoff.hqAccess ? { hqAccess: payoff.hqAccess } : {}),
     multiaccessAvailable,
     pathPassability,
     ...(path.missingCoverage?.length
@@ -1440,6 +1682,29 @@ function evaluateRunnerRunTarget(
     pathCost: routeQuote.guaranteedKnownCost,
     ...(futureClicksLost > 0 ? { futureClicksLost } : {}),
     routeQuote,
+    ...(params.quoteRedirectOutcome
+      ? {
+          redirectOutcome: quoteRunnerRedirectOutcome({
+            input: params.input,
+            ice: projectedServerIce,
+            path,
+            route: routeQuote,
+            accessValue: Math.max(
+              0,
+              scoreForPayoff(accessPayoff) +
+                payoff.scoreAdjustment +
+                combinedRunPayoff.scoreBonus +
+                (scoreThreat ? 180 : 0),
+            ),
+            entryCredits: creditsAvailableDuringRun,
+            handCount: projectedGripAfterRunAction,
+            preventedDamagePool: projection.damagePreventionPool ?? 0,
+            ...(payoff.knownAccessDamage
+              ? { accessDamage: payoff.knownAccessDamage }
+              : {}),
+          }),
+        }
+      : {}),
     creditsAfterRun,
     runCommitment,
     unknownUnrezzedIceCount,
@@ -2042,6 +2307,7 @@ function payoffForTarget(
   targetServerId: string,
   targetKind: RunnerRunTargetKind,
   economyPosture: RunnerEconomyPosture,
+  hqBudget?: import("./known-central-access-payoff").HqAccessBudget,
 ): {
   accessPayoff: RunnerAccessPayoff;
   accessFacts: RunnerAccessFacts;
@@ -2050,6 +2316,7 @@ function payoffForTarget(
   knownAccessDamage?: KnownRemoteAccessPayoff["observedAccessDamage"];
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio: number;
+  hqAccess?: RunnerRunTargetEvaluation["hqAccess"];
   scoreAdjustment: number;
   evidence: string[];
 } {
@@ -2073,6 +2340,7 @@ function payoffForTarget(
         params.input,
         targetServerId,
         params.beliefState,
+        hqBudget,
       ),
     );
   }
@@ -2501,6 +2769,7 @@ function centralPayoffToRunTarget(payoff: KnownCentralAccessPayoff): {
   accessFacts: RunnerAccessFacts;
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio: number;
+  hqAccess?: RunnerRunTargetEvaluation["hqAccess"];
   scoreAdjustment: number;
   evidence: string[];
 } {
@@ -2514,6 +2783,7 @@ function centralPayoffToRunTarget(payoff: KnownCentralAccessPayoff): {
           ? "unknown"
           : "known_payoff",
     accessNoveltyRatio: payoff.accessNoveltyRatio,
+    ...(payoff.hqAccess ? { hqAccess: payoff.hqAccess } : {}),
     scoreAdjustment: (payoff.bonus ?? 0) - payoff.penalty,
     evidence: payoff.evidence,
     accessFacts: payoff.accessFacts,

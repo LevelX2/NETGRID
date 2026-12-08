@@ -85,6 +85,17 @@ it("replans the historical turn without funding a false Sentry answer", () => {
     root: "runner.economy",
     executor: "runner.economy",
   });
+  const selected = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(selected.type).toBe("gain_credit");
+  expect(selected.source).toBe("basic_action");
+  expect(
+    input.playerView.own.gripOrHq.some((c) => c.definitionId === 140),
+  ).toBe(true);
+  expect(
+    input.ownDeckCapabilities!.runner!.breakerCoverageMatrix.sentry.inHand,
+  ).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: decision.actionId,
     stateVersion: 102,

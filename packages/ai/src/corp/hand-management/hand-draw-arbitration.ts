@@ -1,12 +1,14 @@
 import { corpEconomyPriorityClass } from "../economy/economy-plan-module";
 import { corpGenericDefensePriorityClass } from "../../plans/corp-defense-funding-contract";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
+import { corpScoreProjectAssessmentIsUnknown } from "../score/score-project-signals";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   exactCurrentBasicCorpDrawCandidate,
   exactCurrentCorpDrawAdmissionProjection,
@@ -74,7 +76,9 @@ export function corpHandDomainRouteClaims(
           ? "executable_now"
           : (signal.fundingGap ?? 0) > 0
             ? "executable_with_support"
-            : "blocked",
+            : corpScoreProjectAssessmentIsUnknown(signal)
+              ? "assessment_unknown"
+              : "blocked",
       evidenceCode: signal.evidenceCode,
       ...(signal.setupNeed?.needId
         ? { parentNeedId: signal.setupNeed.needId }
@@ -161,7 +165,7 @@ export function corpHandDomainRouteClaims(
     });
   }
   for (const signal of domain.handManagement) {
-    const actionIds = signal.actionIds ?? [];
+    const { actionIds } = signal;
     add({
       ownerModuleId: "corp.hand_and_agenda_management",
       dedupeKey: signal.handPlanId,
@@ -186,24 +190,11 @@ export function arbitrateCorpHandConversionBeforeDraw(
   domain: CorpPlanDomain,
   facts: CorpHandInventoryFacts,
 ): CorpPlanDomain {
-  const releaseRoutes = corpExactHandCapacityReleaseRoutes(
-    input,
-    candidates,
-    domain,
-    facts,
-  );
+  let releaseRoutes: CorpDrawCapacityReleaseRoute[] | undefined;
   const assessments: CorpDrawAdmissionAssessment[] = [];
-  const knownAgendaInstanceIds = new Set(
-    input.playerView.own.gripOrHq
-      .filter((card) => card.known === true && card.type === "agenda")
-      .map((card) => card.instanceId),
-  );
-  const knownNonAgendaCount = input.playerView.own.gripOrHq.filter(
-    (card) =>
-      card.known === true && card.type !== undefined && card.type !== "agenda",
-  ).length;
+  let knownNonAgendaCount: number | undefined;
   const consequenceFacts = {
-    knownAgendaCount: knownAgendaInstanceIds.size,
+    knownAgendaCount: facts.pressure.agendaCount,
     remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
   };
   const assess = (params: {
@@ -214,7 +205,6 @@ export function arbitrateCorpHandConversionBeforeDraw(
     priorityClass: CorpDrawAdmissionPriority;
     remainingAttempts: 0 | 1;
     parentProvidesExactSameTurnCapacityRelease?: boolean;
-    allowFinalClickScoreMaterialReplacement?: boolean;
     terminalNeedBeforeMandatoryDraw?: boolean;
     currentFundingHeadActionId?: string;
     punishSearch?: NonNullable<
@@ -229,6 +219,12 @@ export function arbitrateCorpHandConversionBeforeDraw(
       : undefined;
     const projectedSourceConsumption =
       candidate?.economyProjection?.cardsConsumed;
+    knownNonAgendaCount ??= input.playerView.own.gripOrHq.filter(
+      (card) =>
+        card.known === true &&
+        card.type !== undefined &&
+        card.type !== "agenda",
+    ).length;
     const knownNonAgendaCleanupCandidates = Math.max(
       0,
       knownNonAgendaCount -
@@ -244,7 +240,8 @@ export function arbitrateCorpHandConversionBeforeDraw(
       maximumHandSize: facts.pressure.maximumHandSize,
       currentClicks: input.playerView.own.clicks,
       drawProjection,
-      capacityReleaseRoutes: releaseRoutes,
+      capacityReleaseRoutes: (releaseRoutes ??=
+        corpExactHandCapacityReleaseRoutes(input, candidates, domain, facts)),
       parentProvidesExactSameTurnCapacityRelease:
         params.parentProvidesExactSameTurnCapacityRelease ?? false,
       consequenceFacts: {
@@ -252,7 +249,9 @@ export function arbitrateCorpHandConversionBeforeDraw(
         mandatoryBaseDrawCount:
           drawProjection?.mandatoryBaseDrawCount ??
           input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
-        mandatoryGrossDrawCount: drawProjection?.mandatoryGrossDrawCount,
+        mandatoryGrossDrawCount:
+          drawProjection?.mandatoryGrossDrawCount ??
+          input.playerView.corpMandatoryGrossDrawCount,
         safeDiscardCandidateCount: knownNonAgendaCleanupCandidates,
         terminalNeedBeforeMandatoryDraw:
           params.terminalNeedBeforeMandatoryDraw ?? false,
@@ -332,60 +331,64 @@ export function arbitrateCorpHandConversionBeforeDraw(
       return [{ ...signal, actionIds: admittedActionIds }];
     });
   const handManagement = domain.handManagement.map((signal) => {
-    if (
-      signal.phase !== "draw_for_plan" ||
-      !signal.actionIds ||
-      signal.actionIds.length === 0
-    ) {
+    if (signal.phase !== "draw_for_plan" || signal.actionIds.length === 0) {
       return signal;
     }
     const priorityClass = corpEffectiveHandPriorityClass(domain, signal);
     const need = signal.punishDrawNeed;
-    const punishSearch = need
-      ? {
-          nextMandatoryDrawCount: need.nextMandatoryDrawCount,
-          spareNonAgendaCount: input.playerView.own.gripOrHq.filter((card) => {
-            if (
-              !card.known ||
-              !card.definitionId ||
-              !card.type ||
-              card.type === "agenda" ||
-              need.protectedHqCardIds.includes(card.instanceId)
-            )
-              return false;
-            const record = facts.records.find(
-              (entry) => entry.sourceInstanceId === card.instanceId,
-            );
-            return (
-              record !== undefined &&
-              record.planningDisposition !== "assessment_unknown" &&
-              !record.domainClaims.some(
-                (claim) =>
-                  claim.readiness === "executable_now" ||
-                  claim.parentNeedId !== undefined,
-              )
-            );
-          }).length,
-          competingActionIds: corpPunishDrawCompetingActions(
-            input,
-            domain,
-            defenseNeeds,
-          ),
-        }
-      : undefined;
+    if (!need) {
+      throw new PlanResolutionFailure("missing_plan_module_coverage", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: input.legalActions.map((action) => action.type),
+        unresolvedActionIds: signal.actionIds,
+        owner: "plan_module",
+        removalCondition:
+          "Bind a Hand draw to the current Punish component need.",
+      });
+    }
+    const punishSearch = {
+      nextMandatoryDrawCount: need.nextMandatoryDrawCount,
+      spareNonAgendaCount: input.playerView.own.gripOrHq.filter((card) => {
+        if (
+          !card.known ||
+          !card.definitionId ||
+          !card.type ||
+          card.type === "agenda" ||
+          need.protectedHqCardIds.includes(card.instanceId)
+        )
+          return false;
+        const record = facts.records.find(
+          (entry) => entry.sourceInstanceId === card.instanceId,
+        );
+        return (
+          record !== undefined &&
+          record.planningDisposition !== "assessment_unknown" &&
+          !record.domainClaims.some(
+            (claim) =>
+              claim.readiness === "executable_now" ||
+              claim.parentNeedId !== undefined,
+          )
+        );
+      }).length,
+      competingActionIds: corpPunishDrawCompetingActions(
+        input,
+        domain,
+        defenseNeeds,
+      ),
+    };
     const admittedActionIds = signal.actionIds.filter((actionId) =>
       assess({
         routeId: `${signal.handPlanId}:${actionId}`,
         ownerModuleId: "corp.hand_and_agenda_management",
         actionId,
-        purpose: need ? "punish_component_search" : "score_material_search",
+        purpose: "punish_component_search",
         priorityClass,
         remainingAttempts: signal.drawAttemptState?.remainingAttempts ?? 0,
-        allowFinalClickScoreMaterialReplacement:
-          signal.handPlanId === "draw-for-score-material",
         terminalNeedBeforeMandatoryDraw:
           priorityClass === "P1" || priorityClass === "P2",
-        ...(punishSearch ? { punishSearch } : {}),
+        punishSearch,
       }),
     );
     return { ...signal, actionIds: admittedActionIds };

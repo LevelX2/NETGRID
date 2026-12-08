@@ -418,7 +418,7 @@ function agendaPurgeRunnerReviewChoice(
     choiceId: `choice_agenda_purge_runner_review_${nextStateVersion}`,
     side: "runner",
     source: `${SECURITY_PURGE_RUNNER_REVIEW_CHOICE_SOURCE}:${agendaId}:${revealedIds.join(",")}:${nextStateVersion}`,
-    prompt: "Security Purge: die aufgedeckten R&D-Karten ansehen.",
+    prompt: "Aufgedeckte R&D-Karten ansehen.",
     kind: "select_cards",
     options: [
       ...agendaPurgeRevealedCardOptions(host, revealedIds),

@@ -307,6 +307,7 @@ function buildRunnerActionsForCostPenaltySupportWindow(
 function buildLegalActionsUnchecked(
   host: LegalActionGenerationHost,
   side: Side,
+  onlyCorpRootRezSourceId?: LegalAction["source"],
 ): LegalAction[] {
   const { state } = host;
   if (state.winner || state.phase === "game_over") return [];
@@ -401,7 +402,10 @@ function buildLegalActionsUnchecked(
 
   if (state.timingPoint === "corp_action.main")
     return side === "corp"
-      ? buildCorpMainActions(host.hosts.corpMainActionGenerationHost())
+      ? buildCorpMainActions(
+          host.hosts.corpMainActionGenerationHost(),
+          onlyCorpRootRezSourceId,
+        )
       : [];
   if (state.timingPoint === "runner_action.main") {
     if (side === "runner")
@@ -584,10 +588,14 @@ export function buildLegalActions(
     const handPreparation = visibleCorpHandPreparationQuote(
       host.state,
       action,
-      (state) => {
+      (state, sourceId) => {
         if (!defaultHostFactory)
           throw Error("corp_hand_preparation_host_missing");
-        return buildLegalActionsUnchecked(defaultHostFactory(state), "corp");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          "corp",
+          sourceId,
+        ).find((offer) => offer.type === "rez_card" && offer.source === sourceId);
       },
     );
     if (handPreparation) action.corpHandPreparationQuote = handPreparation;

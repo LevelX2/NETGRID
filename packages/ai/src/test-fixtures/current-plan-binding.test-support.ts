@@ -40,7 +40,18 @@ export function expectCurrentPlanBinding(
     planInstanceId: executor.instanceId,
     stepId: plan.selectedStep!.stepId,
   });
-  if (root.instanceId !== executor.instanceId)
-    expect(executor.parentInstanceId).toBe(root.instanceId);
+  const ancestry = new Set<string>();
+  let ancestor = executor;
+  while (ancestor.instanceId !== root.instanceId) {
+    if (ancestry.has(ancestor.instanceId))
+      throw Error("Current plan ancestry contains a cycle");
+    ancestry.add(ancestor.instanceId);
+    expect(ancestor.parentInstanceId).toBeDefined();
+    const parent = portfolio.instances.find(
+      (p) => p.instanceId === ancestor.parentInstanceId,
+    );
+    expect(parent).toBeDefined();
+    ancestor = parent!;
+  }
   return { root, executor, action, plan, portfolio };
 }

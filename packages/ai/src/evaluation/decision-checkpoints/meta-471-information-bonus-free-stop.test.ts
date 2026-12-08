@@ -1,4 +1,7 @@
-import { bindCurrentRunnerPreparationQuotes } from "./search-preparation-quote.test-support";
+import {
+  bindCurrentRunnerPreparationQuotes,
+  bindCurrentRunnerMainComponentQuotes,
+} from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -26,6 +29,7 @@ it.each([false, true])(
     expect(Object.values(cp.validation).every((v) => v === true)).toBe(true);
     const current = bindCurrentRunnerPreparationQuotes(cp.input);
     const input = { ...current, ...buildAiDecisionInputDto(current) };
+    bindCurrentRunnerMainComponentQuotes(input);
     if (passiveMultiaccess) {
       // Executive File Clerk's separate paid look is not a passive run payoff.
       // An actual HQ Interface supplies the positive passive-payoff companion.
@@ -67,6 +71,7 @@ it.each(["guaranteed_access", "known_agenda", "new_installation"])(
     const cp = fixture();
     const current = bindCurrentRunnerPreparationQuotes(cp.input);
     const input = { ...current, ...buildAiDecisionInputDto(current) };
+    bindCurrentRunnerMainComponentQuotes(input);
     const target = evaluateRunnerRunTargets({ input }).find(
       (e) => e.actionId === "rs.hq",
     )!;

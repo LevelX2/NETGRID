@@ -1,7 +1,8 @@
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 
-import { corpArchivesHasCertifiedPaidAccess } from "../corp/defense/corp-defense-layer-certification";
+import { assessCorpArchivesPaidAccess } from "../corp/defense/corp-defense-layer-certification";
 import { corpHandDispositionScore } from "../corp/hand-management/hand-disposition-score";
+import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 import { prepareCorpPunishHandRetention } from "../corp/punish/punish-hand-retention";
 import { prepareCorpScoreHandRetention } from "../corp/score/score-hand-retention";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -46,8 +47,9 @@ export function selectedCorpDiscardChoiceOptionIds(
   selectableOptions: readonly PendingChoiceOption[],
   scoreDiscardCandidate: DiscardKeepScorer,
   handOptions?: Readonly<{
-    requiredCardIds: ReadonlySet<string>;
-    acuteDefenseCardIds: ReadonlySet<string>;
+    requiredCardIds?: ReadonlySet<string>;
+    acuteDefenseCardIds?: ReadonlySet<string>;
+    inventory?: CorpHandInventoryFacts;
   }>,
 ): CorpDiscardBatchSelection | undefined {
   const count = boundedSelectionCount(
@@ -58,15 +60,11 @@ export function selectedCorpDiscardChoiceOptionIds(
   const archives = input.playerView.servers.find(
     (server) => server.id === "archives",
   );
-  const openArchives =
-    archives !== undefined &&
-    archives.ice.length === 0 &&
-    archives.statuses?.some((status) => status.kind === "run_prohibited") !==
-      true;
   const archivesReachable =
-    openArchives ||
-    (archives !== undefined &&
-      corpArchivesHasCertifiedPaidAccess(input, archives));
+    archives !== undefined &&
+    assessCorpArchivesPaidAccess(input, archives, "next_runner_turn") ===
+      "reachable";
+  const openArchives = archivesReachable && archives.ice.length === 0;
   if (count <= 0) {
     return {
       selectedOptionIds: [],
@@ -122,6 +120,15 @@ export function selectedCorpDiscardChoiceOptionIds(
   );
   const terminal = (group: DiscardGroup) =>
     archivesReachable && group.agendaPoints >= pointsToLose;
+  const planProtected = new Map(
+    handOptions?.inventory?.records
+      .filter(
+        (record) =>
+          record.planningDisposition === "current_plan_route" ||
+          record.planningDisposition === "support_for_need",
+      )
+      .map((record) => [record.sourceInstanceId, record.planningDisposition]),
+  );
   const score = candidates.map(({ card, agendaPoints }) => {
     const keep = corpHandDispositionScore({
       input,
@@ -130,9 +137,11 @@ export function selectedCorpDiscardChoiceOptionIds(
       baseKeepScore: scoreDiscardCandidate(input, card, "corp_discard_group"),
     });
     return {
-      rank: handOptions?.requiredCardIds.has(card.instanceId)
+      rank: handOptions?.requiredCardIds?.has(card.instanceId)
         ? 5
-        : discardProtectionRank(keep.planDisposition),
+        : discardProtectionRank(
+            planProtected.get(card.instanceId) ?? keep.planDisposition,
+          ),
       cost: keep.total + (openArchives ? agendaPoints * 180 : 0),
       duplicateDiscount: keep.duplicateDiscountPerExtraCopy ?? 0,
     };
@@ -217,7 +226,7 @@ export function selectedCorpDiscardChoiceOptionIds(
       );
       const punish = punishRetention(remaining);
       const acuteDefense = remaining.some((card) =>
-        handOptions?.acuteDefenseCardIds.has(card.instanceId),
+        handOptions?.acuteDefenseCardIds?.has(card.instanceId),
       );
       const score = scoreRetention(remaining);
       const totalCost =

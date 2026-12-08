@@ -359,6 +359,17 @@ aktuell verstärkte ICE bleibt ausführbar. Nach einem sofortigen Sieg erhält
 der spätere Stärkezuwachs keinen Zusatzwert. Paarung 657 D55 sichert die
 native Wahl eines wirkenden Ziels statt der ungeschützten Archives ab.
 
+Die Score-Finanzierung bis zum nächsten Zug und die Zugriffsexposition brauchen
+getrennte native Gegenproben. Im Matchpoint-Fixture mit vier Corp-Credits
+stoppt Puzzle den vorbereiteten Run. Unlisted Research Lab erreicht den Sieg
+im folgenden Corp-Zug mit einem Credit-Klick zwischen den zwei verbleibenden
+Advances. Theorem Proof benötigt in derselben kontrollierten Fortsetzung zwei
+zusätzliche Runnerzüge. Im zweiten Fixture bei fünf Credits erreicht der
+Runner nach Ziehen und Installation von Krash beide Agendas und gewinnt in
+beiden Varianten im selben Runnerzug. Die Schutzprognose braucht in dieser
+Stellung eine Antwort auf den möglichen Breaker-Einbau. Die [Matchpoint-Fixtures](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test-support.ts)
+binden die Ausgangsstellungen für die weitere Prüfung.
+
 Ein bereits zugelassenes, aktuell ausführbares terminales Scoreprojekt erhält
 P3 auch dann, wenn die Wertung einen weiteren eigenen Zug benötigt. Es darf
 nicht allein wegen fehlender unmittelbarer Wertung auf P4 hinter den Aufbau
@@ -1128,6 +1139,18 @@ Rez-Teilmengen übernimmt sie nicht. Die native Fortsetzungsregression prüft
 Ablehnen des äußeren Rez, Bewegung, tatsächlichen inneren Rez und Begegnung
 gegen die vorausgehende Quote sowie Run- und Outer-Drift durch das KI-DTO.
 
+Bei terminalem aktuellem Zugriff vergleicht der Defense-Owner auch partielle
+Schutzwirkungen der heutigen Rez-Alternativen: zuerst die exakte
+Zugriffswahrscheinlichkeit, bei Gleichstand die verbleibenden Runner-Credits.
+Eine stärkere finanzierbare innere Schicht kann deshalb die nötigen Credits
+vor einer schwächeren äußeren Steuer reservieren. Deren aktuelle
+Aktivierungskosten bleiben zusätzlich gebunden. Fehlende, veraltete oder zu
+einem anderen Run beziehungsweise Outer-Zustand gehörende Quotes begründen
+keine Reserve. Die Keeper-Regression in
+`meta-474-terminal-partial-defense-reserve.test.ts` prüft tatsächliche
+ICE-Mitgliedschaft, Ablehnen, Bewegung, vier Credits Rez und die verbleibende
+Corp-Kasse sowie die Gegenfälle an der Finanzierungsgrenze.
+
 Die Einschränkung auf den aktuellen Runabschnitt gilt für dessen angegriffenes
 Fort. Installierte ICE auf anderen Forts behalten dieselbe native, bedingte
 Post-Rez-Projektion des aktuellen sichtbaren Bretts wie außerhalb eines Runs.
@@ -1323,6 +1346,12 @@ Gegenfälle prüfen aktuellen Lauf, die nativen `skippedIceIds`, tatsächliche
 Teilmengenmitgliedschaft und verbleibendes Geld getrennt. Ausreichendes
 Restguthaben ersetzt keine Quotekompatibilität mit der inneren Verteidigung.
 Ressourcenvarianten werden vor dem Erzeugen von Quotes und Routen aufgebaut.
+Auch ein vorgeschalteter Vergleich mit einer besseren inneren Einzelroute
+trägt deren `skippedIceIds` weiter: Genügend Restgeld allein autorisiert keinen
+bezahlten Kopf, der diese Quelle inzwischen rezzt. Ein aktuell gequoteter
+Kopf ohne Credit-, Aktivierungs- oder Agendapunktverbrauch darf seine eigene
+Wirkung ausführen und das Geldziel behalten. Das zertifiziert keine gemeinsame
+bedingte ICE-Komposition; die nächste Engine-Phase wird frisch quotiert.
 
 Die gemeinsame Schutzbewertung benötigt keine noch unbekannte Zufallsstärke
 für einen öffentlichen Breaker, dessen Engine-Abdeckungsquote auf jedem
@@ -5338,13 +5367,13 @@ Score-/Hand-/Defense-Abwägung bestehen. Die Auswahl wird vor dem Score
 gebunden, die Choice trifft keine neue Entscheidung.
 
 `hand-draw-horizon.ts` bindet eine unmittelbar verfügbare, garantierte
-Engine-Zonenänderung als `preserve_draw_horizon`, wenn weniger als drei Karten
-in R&D verbleiben und die exakte Aktion diesen Horizont auf mindestens drei
-Karten wiederherstellt. Quelle, Action und StateVersion bleiben gebunden;
-unaufgelöste Ziel-/Choice-Anforderungen und unbekannte Nettoquoten liefern
-keinen solchen Nachweis. Der Hand-Owner führt diese Erholung mit P2 aus und
-revalidiert danach. Die Handkapazität richtet sich nach der tatsächlichen
-Nettoänderung; ein Refresh kann trotz Ziehen die Hand verkleinern. Auch die
+Engine-Zonenänderung als `preserve_draw_horizon`. Der Übergang erhält P2,
+wenn er eine aktuelle Pflichtziehlücke mit dem vollständigen Bruttobedarf
+des Nachherzustands schließt. Ein zusätzlicher Puffer auf drei Karten hat
+P3 und erhält ebenfalls den folgenden Pflichtbedarf. Quelle, Action und
+StateVersion bleiben gebunden. Die Handkapazität richtet sich nach der
+tatsächlichen Nettoänderung. Ein Refresh kann trotz Ziehen die Hand
+verkleinern. Auch die
 allgemeine Draw-Zulassung erhält beide Nettoänderungen mit ihrem Vorzeichen.
 Ein vollständig und aktuell quotierter Refresh kann beim Ziehen HQ verkleinern
 und R&D auffüllen. Zentralverteidigung kann den aktuellen Draw zur Antwortsuche
@@ -5401,16 +5430,35 @@ verwendet dieselbe Disposition, behält konkrete Parent-Bindungen und den
 Schutz vor entscheidender Agenda-Exposition aber bei. Weder Installation noch
 garantierter Zugriffsschaden werden aus einer Ambush-Rolle abgeleitet.
 
-Bei unmittelbar offenen Archives bewertet der bestehende Discard-Plan die
+Bei erreichbaren Archives bewertet der bestehende Discard-Plan die
 bekannten Agendapunkte aus eigenen Archives zusammen mit Runnerpunkten und
-dem gesamten neuen Discard-Batch. Eine dadurch sofort siegentscheidende
+dem gesamten neuen Discard-Batch. Defense prüft den direkten Archivlauf
+auch bei mehreren ICE-Schichten. Die Engine liefert die regulären
+Grundklicks nach Aktionsschuld. Ein verbliebener Klick trägt den direkten
+Run. Weitere Klicks stehen für die sichtbare Creditvorbereitung zur
+Verfügung. Bei erschöpftem Grundbudget bleibt die Prognose hinter ICE offen.
+Für mehrere Schichten
+mit ungerezzed ICE bindet die Engine die Reihenfolge und bestätigt, dass die
+festen Rezvarianten unabhängig sind. Bei einem belegbar begrenzten
+Rez-Budget liefert sie zusätzlich dessen Obergrenze für den direkten Lauf
+nach dem Cleanup. Die Obergrenze umfasst verfügbares Geld beim Runnerstart
+und die vorhandenen ICE-Rez-Credits auf gewerteten Agenden. Die Suche zieht
+jeden Rez vom gemeinsamen Budget ab und lässt unbezahlbare Kombinationen
+aus. Bei möglicher neuer Finanzierung prüft sie weiterhin alle festen
+Varianten. Bereits gerezzte Schichten bleiben in jeder Variante erhalten.
+Ein Zugriff gilt als erreichbar, wenn der Runner jeden verbleibenden Pfad
+bezahlen kann. Fehlende Nachweise, bedingte Pfade und mehr als sechs
+ungerezzte Schichten bleiben unbestimmt. Eine dadurch sofort siegentscheidende
 Exposition hat Vorrang vor einer Nichtagenda-Retention; der Schutz konkreter
 Planbindungen bleibt für nichtterminale Abwürfe erhalten. Unbekannte
 Agendapunkte in diesem erreichbaren Zielgebiet scheitern fail-closed. Die
 bereits ausgewählte Handplaninstanz bindet weiter genau dieselbe
 Engine-Choice, Action und StateVersion; der Payload-Resolver bewertet nicht
 erneut und öffentliche Archives-Spiegel ersetzen die eigene Zonenprojektion
-nicht.
+nicht. Native Gegenläufe prüfen denselben Abwurf bis zum tatsächlichen
+Archivzugriff. Dazu gehören zwei Data Walls mit einem Corp-Credit und
+drei durch Vorbereitung verdienten Runner-Credits sowie der Gegenfall mit
+genügend Credits für beide Rezzes.
 
 Der Hand-Owner vergleicht die vollständigen legalen Abwurfgruppen anhand
 des verbleibenden HQ. Bis zu 128 Kombinationen werden vollständig verglichen.
@@ -5510,6 +5558,55 @@ kartenbezogene Instanz zugeordnet. Ein breiter
 diese Zuordnung wiederholt scheitert, wird daraus anhand konkreter
 Spielevidence ein enger Corp-Entwicklungsdomainvertrag geschnitten.
 
+### Installationsrouten, Pflichtziehreserve und HQ-Erhalt
+
+Die Vorbereitung einer Handfunktion erhält je Quellinstanz einen Plan.
+Mehrere zulässige Forts und Aktionsvarianten bleiben als einzelne Routen
+mit aktueller Action-ID und individuellem Wert erhalten. Dieselbe
+Quellfunktion mithilfe eines normalen oder eines quellgebundenen Klicks
+zu benutzen erzeugt ebenfalls mehrere Routen desselben Ziels. Die
+Engine-Vorbereitungsquote projiziert Installation und Rez über die üblichen
+Übergänge. Für den Rez-Präfix fragt sie nur das relevante Root-Angebot unter
+denselben Fenster-, Schuld- und Aktionsbeschränkungen ab. Der Rez setzt
+die bereits isolierte Installationsprojektion fort. Jede Fortvariante
+beginnt am unveränderten Ausgangszustand.
+[Hand-Vorbereitung](../../../packages/ai/src/corp/hand-management/hand-archive-preparation.ts)
+· [Engine-Vorbereitungsquote](../../../packages/engine/src/game/view/corp-hand-preparation-quote.ts)
+
+Die aktuelle Corp-Sicht enthält den Bruttobedarf der nächsten normalen
+Pflichtziehung unter unverändertem Brett. Die Engine verwendet dieselbe
+Ziehersatzableitung für normale Aktionen, beobachtete Pflichtziehungen
+und vorbereitete Effekte. Die Basiszahl bleibt eine eigene Größe.
+Der Ziehmodus von Einmal durchwischen konsumiert die vollständige aktuelle
+Zonenquote wie die gemeinsame Draw-Disposition. Beim Recycling bestimmt
+der Bruttobedarf die Zahl nötiger Rückführungen. P2 setzt einen realen
+Fehlbetrag und ausreichend Klicks und Ziele für seine vollständige Behebung
+voraus. Der optionale Puffer bleibt P3. Native Gegenfälle prüfen drei, zwei
+und eine Karte in F&E bei einem Bruttobedarf von drei sowie vier und fünf
+Karten vor der Ziehoperation bis zur tatsächlichen Pflichtziehung.
+[Hand-Funktionspfad](../../../packages/ai/src/corp/hand-management/hand-archive-owner.ts)
+· [Native Ziehgrenzen](../../../packages/ai/src/corp/hand-management/hand-mandatory-gross.native.test.ts)
+
+Beim Koordinierten HQ-Angriff bewertet der Hand-Owner bezahlbare Mengen
+und Karten vor der Payload-Auflösung. Die Engine bindet die Quelloperation
+und den kanonischen Preis je aktueller Option. Defense beurteilt den
+direkten Archivzugriff im laufenden Runnerzug mit dem Guthaben nach der
+geplanten Zahlung. ICE mit aktuell gebundener fester Rezquote oberhalb
+dieses Budgets geht ungerezzed in den betrachteten Pfad ein. Unsichere
+Rezreihenfolgen und unvollständige Quotes führen zum Status `unknown`.
+
+Ein sicherer Erhalt bei der gewöhnlichen Zahlung hat Vorrang. Bleibt ein
+belegter sofortiger Agenda-Sieg, prüft der Hand-Owner zunächst, ob eine
+geringere Zahlung bei einem verbleibenden Runnerklick einen belegten
+ICE-Stopp finanziert. Anschließend prüft er, ob zusätzliche bezahlbare
+Agendaerhaltung den Sieg abwendet. Der Current Step verwendet den Preis
+der tatsächlich gebundenen Auswahl. Der Payloadresolver prüft und
+überträgt die Auswahl. Native Regressionen decken offene und bezahlte
+ICE-Pfade, den Wegfall der Rez-Finanzierung durch die HQ-Zahlung sowie die
+gewöhnliche Reserve bis zum tatsächlichen Zugriff und Replay ab.
+[HQ-Erhalt](../../../packages/ai/src/corp/hand-management/hq-retain-payment-choice.ts)
+· [Native HQ-Zahlung](../../../packages/ai/src/corp/hand-management/hq-retain-payment.native.test.ts)
+
 ### Ziehhorizont und Fortnutzen gebündelter HQ-Upgradeinstallationen
 
 `corp-install-draw-projection.ts` quotiert vor dem aktuellen Fähigkeitsschritt
@@ -5573,8 +5670,6 @@ sein. Nach Rez wird die wirkliche Aktivierungsaction neu von der Engine
 angefordert und im bestehenden Score-Parent bewertet. Eine zukünftige Action-ID
 wird nicht erfunden. Der Regressionstest aus 461 R9 G5 D207 belegt den zuvor
 fehlenden Rezschritt vor dem sofortigen Gewinn.
-
-Die Behaltezahlung nach erfolgreichem HQ-Angriff liegt beim Hand-Owner in `corp/hand-management/hq-retain-payment-choice.ts`. Bei offenen Archives ohne ICE und ohne Runverbot bewertet er die eigene vollständige Archives-/HQ-Agendaexposition einschließlich Runnerpunkten. Eine bezahlbare Auswahl, die terminale Exposition beseitigt, hat Vorrang; dafür wird nur die kleinste zusätzlich nötige Kartenanzahl bezahlt. Nichtterminale oder auch mit vollständiger Zahlung unvermeidbare Exposition behält die normale Rez-/Entwicklungsreserve. Fehlende Optionenbindungen oder Agendapunkte scheitern strukturiert; der Payload-Einstieg konsumiert die Owner-Auswahl.
 
 Ein zukünftiger Score-Kostenboden erzeugt keinen aktuellen Geldauftrag, wenn
 der Score-Owner den Installationspfad wegen bekannten fehlenden Schutzes
@@ -5649,7 +5744,7 @@ zulassen. Dafür müssen Rückgewinnung, aktueller tatsächlicher Rez und alle
 benötigten Funktionsklicks gemeinsam finanziert sein. Die verbleibenden offenen
 Nichtagenda-Archivziele müssen für jede benötigte Rückführung ausreichen; die
 zurückgewonnene Quelle selbst zählt nicht mehr dazu. Der Pflichtbedarf stammt
-aus `corpMandatoryBaseDrawQuote.baseCount`, der den Virusanteil bereits enthält.
+aus dem aktuellen Bruttobedarf einschließlich Viren und Ziehersatz.
 In der echten Rez-Choice werden Bedarf, Ziele und Budget aus dem neuen
 Engine-Frame erneut geprüft. Fehlende Pflichtziehfakten scheitern sichtbar;
 unbekannte Zusatzkosten oder Funktionen erhalten keine Zulassung. Erst nach
@@ -5722,10 +5817,9 @@ sichtbar. Die tatsächliche private Choice bleibt beim Hand-Executor.
 `tests/maintenance-window/shift-planner/ai-horizon.native.test.ts` prüft
 Pflichtzahlen eins und zwei, Virus und Agenda, Ziehersatz, Rez und Reparatur,
 unabhängige Sicht-/Ziehzahlen, die zweite Draw-/Discard-Funktion und fehlerhafte
-Bindungen durch den echten
-DTO- und Planpfad bis zur nächsten nativen Pflichtziehung samt Replay.
-Die weiter unten beschriebene fehlende funktionale Installation aus HQ bleibt
-eine gesonderte Vorbereitungslücke.
+Bindungen durch den echten DTO- und Planpfad bis zur nächsten nativen
+Pflichtziehung samt Replay. Die funktionale Installation aus HQ verwendet
+denselben Bruttobedarf unter der quotierten Installations- und Rezfolge.
 
 ### Gemeinsamer Ziehhorizont normaler Nachschuboperationen
 
@@ -5772,8 +5866,9 @@ Capability, Ziel und StateVersion. Die Engine verwendet
 Die normale Runzahlung verbraucht auslaufende Run-Credits korrekt; reine
 Installations-/Rezcredits bezahlen diese Rücknahme nicht.
 
-Die Vorher-/Nachherfakten enthalten den bekannten Pflichtdraw-Untergrenzwert,
-F&E und offene Archivziele, bleibende Credits, Handgröße und Handkapazität,
+Die Vorher-/Nachherfakten enthalten den aktuellen Bruttobedarf und den
+Nettoverbrauch der vorherigen Pflichtziehung, F&E und offene Archivziele,
+bleibende Credits, Handgröße und Handkapazität,
 bekannte Creditpflichten sowie bereits gerezzte unbedingte Recyclingfunktionen
 mit tatsächlicher normaler Wartung und Aktivierungskosten. Die nächste freie
 Aktionskapazität kommt aus `game/turn/corp-future-action-budget.ts`, denselben

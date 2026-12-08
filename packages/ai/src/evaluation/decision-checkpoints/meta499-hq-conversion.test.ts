@@ -99,12 +99,12 @@ describe("native meta499 HQ conversion", () => {
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe("rs.hq");
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "pa7nez1ioecg7mf06q1uwqq57o",
-    );
     const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
     )!;
+    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
+      owner.instanceId,
+    );
     expect(owner.moduleState).toMatchObject({
       signal: {
         reachable: true,

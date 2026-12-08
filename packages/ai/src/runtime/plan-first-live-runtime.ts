@@ -22,6 +22,8 @@ import {
   hqUpgradeSource,
 } from "../corp/hand-management/hq-upgrade-install";
 import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
+import { corpHqRetainPaymentSignal } from "../corp/hand-management/hq-retain-payment-choice";
+import { isCorpHqRetainPaymentChoice } from "./corp-hq-retain-payment-facts";
 import {
   corpHandArchiveChoiceSignal,
   corpHandArchiveFunctionSignals,
@@ -120,7 +122,7 @@ import {
   corpHandDomainRouteClaims,
 } from "../corp/hand-management/hand-draw-arbitration";
 import { corpPunishHandDrawSignals } from "../corp/hand-management/hand-punish-draw";
-import { buildCorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
+import { prepareCorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 import {
   bindSelectedCorpHqOverflowConversion,
   corpDrawCandidatePreservesHandCapacity,
@@ -2031,22 +2033,26 @@ export function runnerActionDispositions(
     addDisposition(disposition);
   }
   const remotePreparationActionIds = new Set(
-    domain.remoteContests.flatMap(
-      (signal) => signal.preparationActionIds ?? [],
+    domain.remoteContests.flatMap((signal) =>
+      signal.reachable && signal.marginalValue > 0
+        ? (signal.preparationActionIds ?? [])
+        : [],
     ),
   );
-  const runPreparationActionIds = new Set([
-    ...remotePreparationActionIds,
-    ...domain.centralPressure.flatMap(
-      (signal) => signal.preparationActionIds ?? [],
+  const admittedCampaignPreparationActionIds = new Set([
+    ...domain.centralPressure.flatMap((signal) =>
+      signal.reachable && signal.marginalValue > 0
+        ? (signal.preparationActionIds ?? [])
+        : [],
     ),
+    ...remotePreparationActionIds,
   ]);
   addRunnerCoverageRejectedSearchDispositions(
     domain,
     coverageOwnedActionIds,
     new Set([
       ...developmentOwnedActionIds,
-      ...runPreparationActionIds,
+      ...admittedCampaignPreparationActionIds,
       ...runnerDefenseCurrentHeadActionIds({
         input,
         actionCandidates: candidates,
@@ -2259,7 +2265,7 @@ export function runnerActionDispositions(
       .filter(
         (candidate) =>
           runnerCandidateIsOneShotSearch(candidate) &&
-          !runPreparationActionIds.has(candidate.actionId) &&
+          !admittedCampaignPreparationActionIds.has(candidate.actionId) &&
           !coverageOwnedActionIds.has(candidate.actionId) &&
           !developmentOwnedActionIds.has(candidate.actionId) &&
           !dispositions.some((entry) => entry.actionId === candidate.actionId),
@@ -2267,7 +2273,7 @@ export function runnerActionDispositions(
       .map((candidate) => candidate.actionId),
   );
   const specializedPlanOwnedActionIds = new Set([
-    ...runPreparationActionIds,
+    ...admittedCampaignPreparationActionIds,
     ...runnerDefenseCurrentHeadActionIds({
       input,
       actionCandidates: candidates,
@@ -3723,8 +3729,17 @@ function corpContext(
       ...rawDomain.handManagement,
     ],
   };
+  const inventoryFor = prepareCorpHandInventoryFacts(
+    input,
+    sourceBoundCandidates,
+  );
+  const preArbitrationHandFacts = inventoryFor(
+    corpHandDomainRouteClaims(discoveredDomain),
+    [],
+  );
   const forcedHandChoiceSignal =
     corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
+    corpHqRetainPaymentSignal(input, sourceBoundCandidates, discardKeepScore) ??
     hqUpgradeChoiceSignal(
       input,
       sourceBoundCandidates,
@@ -3736,6 +3751,7 @@ function corpContext(
       input,
       sourceBoundCandidates,
       discardKeepScore,
+      preArbitrationHandFacts,
     ) ??
     corpRdReorderChoiceSignal(input, sourceBoundCandidates, discardKeepScore) ??
     corpOptionalStartDrawSignal(input, sourceBoundCandidates) ??
@@ -3754,6 +3770,7 @@ function corpContext(
       sourceBoundCandidates,
       discardKeepScore,
       discoveredDomain,
+      preArbitrationHandFacts,
     );
   const baseDomain: CorpPlanDomain = forcedHandChoiceSignal
     ? {
@@ -3764,20 +3781,12 @@ function corpContext(
         ],
       }
     : discoveredDomain;
-  const preArbitrationHandFacts = buildCorpHandInventoryFacts({
+  const drawAdmittedDomain = arbitrateCorpHandConversionBeforeDraw(
     input,
-    candidates: sourceBoundCandidates,
-    domainClaims: corpHandDomainRouteClaims(baseDomain),
-    actionDispositions: [],
-  });
-  const drawAdmittedDomain = preArbitrationHandFacts
-    ? arbitrateCorpHandConversionBeforeDraw(
-        input,
-        sourceBoundCandidates,
-        baseDomain,
-        preArbitrationHandFacts,
-      )
-    : baseDomain;
+    sourceBoundCandidates,
+    baseDomain,
+    preArbitrationHandFacts,
+  );
   const arbitratedDomain = withCorpHostedBankRestTurnDevelopment(
     input,
     sourceBoundCandidates,
@@ -3790,15 +3799,11 @@ function corpContext(
     arbitratedDomain,
     CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
   );
-  const handInventoryFacts = buildCorpHandInventoryFacts({
-    input,
-    candidates: sourceBoundCandidates,
-    domainClaims: corpHandDomainRouteClaims(arbitratedDomain),
+  const handInventoryFacts = inventoryFor(
+    corpHandDomainRouteClaims(arbitratedDomain),
     actionDispositions,
-  });
-  const domain: CorpPlanDomain = handInventoryFacts
-    ? { ...arbitratedDomain, handInventoryFacts }
-    : arbitratedDomain;
+  );
+  const domain: CorpPlanDomain = { ...arbitratedDomain, handInventoryFacts };
   return {
     input,
     actionCandidates: sourceBoundCandidates,
@@ -4200,6 +4205,7 @@ function recentServerAccessCount(
 function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
+  if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
   if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
     return undefined;
   if (isPaidLocalAdvancementChoice(context.input)) return undefined;

@@ -142,6 +142,27 @@ it("cashes the mature bank when basic income cannot fund the known run, then tak
   expect(hashState(replay.state)).toBe(hashState(entered.state));
 });
 
+it("runs the already funded HQ path and keeps the mature Broker stored", () => {
+  const { input, result, action, portfolio } = decide(
+    "cp-meta567-broker-sole-run-funding.json",
+  );
+  expect(input.playerView.own).toMatchObject({ credits: 6, clicks: 2 });
+  expect(action).toMatchObject({
+    type: "start_run",
+    source: "basic_action",
+    payload: { serverId: "hq" },
+  });
+  expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "runner.pressure_central",
+  );
+  const bank = input.playerView.own.rig!.find((c) => c.title === "Broker")!;
+  expect(bank.counters?.bit).toBe(9);
+  expect(
+    portfolio.instances.find((p) => p.moduleId === "runner.credit_bank")
+      ?.moduleState,
+  ).toMatchObject({ signal: { phase: "hold", currentStoredCredits: 9 } });
+});
+
 it("keeps the last remaining action for the admitted run instead of inserting a payout", () => {
   const { result, action } = decide("cp-meta567-broker-last-action-run.json");
   expect(action).toMatchObject({

@@ -19,6 +19,7 @@ function validBudget(b: CorpArchivesRecyclingBudget) {
       "rdCount",
       "mandatoryDrawCount",
       "drawsBeforeActionWindow",
+      "netDrawsBeforeActionWindow",
       "availableActions",
       "generalCredits",
       "basicCreditGain",
@@ -32,6 +33,7 @@ function validBudget(b: CorpArchivesRecyclingBudget) {
       b.rdCount,
       b.mandatoryDrawCount,
       b.drawsBeforeActionWindow,
+      b.netDrawsBeforeActionWindow,
       b.availableActions,
       b.generalCredits,
       b.basicCreditGain,
@@ -41,6 +43,7 @@ function validBudget(b: CorpArchivesRecyclingBudget) {
       b.archiveTargetCount,
     ].every(integer) &&
     b.mandatoryDrawCount > 0 &&
+    b.netDrawsBeforeActionWindow <= b.drawsBeforeActionWindow &&
     Array.isArray(b.sources) &&
     b.sources.every(
       (s) =>

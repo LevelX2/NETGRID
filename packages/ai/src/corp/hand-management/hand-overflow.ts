@@ -41,7 +41,10 @@ export function bindSelectedCorpHqOverflowConversion(
       }
     | undefined;
   const signal = moduleState?.signal;
-  const state = signal?.overflowResolutionState;
+  const state =
+    signal?.phase === "resolve_hq_overflow"
+      ? signal.overflowResolutionState
+      : undefined;
   if (
     !executor ||
     moduleState?.kind !== "hand" ||
@@ -92,16 +95,7 @@ export function corpHandSignalMatchesCandidate(
   signal: CorpPlanDomain["handManagement"][number],
   candidate: ActionSemanticCandidate,
 ): boolean {
-  if (signal.actionIds !== undefined) {
-    return signal.actionIds.includes(candidate.actionId);
-  }
-  return (
-    candidate.sourceDefinitionId !== undefined &&
-    signal.sourceDefinitionIds?.includes(candidate.sourceDefinitionId) ===
-      true &&
-    (!signal.sourceInstanceId ||
-      signal.sourceInstanceId === candidate.sourceCardInstanceId)
-  );
+  return signal.actionIds.includes(candidate.actionId);
 }
 
 export function corpDrawCandidatePreservesHandCapacity(
@@ -155,7 +149,12 @@ export function corpHqOverflowResolutionSignal(
   previous: ResidentPlanPortfolio | undefined,
   developmentSignals: readonly CorpPlanDomain["handManagement"][number][],
   scoreProjects: readonly CorpScoreProjectSignal[],
-): CorpPlanDomain["handManagement"][number] | undefined {
+):
+  | Extract<
+      CorpPlanDomain["handManagement"][number],
+      { phase: "resolve_hq_overflow" }
+    >
+  | undefined {
   const handSize = input.playerView.own.gripOrHq.length;
   const maximumHandSize = input.playerView.own.maxHandSize;
   const remainingClicks = input.playerView.own.clicks;
@@ -257,7 +256,6 @@ export function corpHqOverflowResolutionSignal(
     handSize: input.playerView.own.gripOrHq.length,
     maximumHandSize: input.playerView.own.maxHandSize,
     actionIds,
-    actionPriorityOrder: actionIds,
     exactActionRoute: true,
     concretePurposeCode:
       "Reduce the known Corp HQ overflow through one exact current non-agenda hand conversion, then observe and revalidate.",
@@ -441,7 +439,10 @@ function corpResidentHqOverflowResolution(
       }
     | undefined;
   const signal = moduleState?.signal;
-  const state = signal?.overflowResolutionState;
+  const state =
+    signal?.phase === "resolve_hq_overflow"
+      ? signal.overflowResolutionState
+      : undefined;
   const selectedAtStateVersion = state?.selectedAtStateVersion;
   const expectedOverflowAfterSelectedConversion =
     state?.expectedOverflowAfterSelectedConversion;
