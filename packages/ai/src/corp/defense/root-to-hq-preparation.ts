@@ -243,3 +243,31 @@ export function corpRootToHqPreparationSignal(
     evidenceCode: `corp_root_to_hq_conditional_preparation:${q.context}`,
   };
 }
+
+/** A complete native repair quote can have no currently funded preservation
+ * need. Defense owns that decline just as it owns a productive repair head.
+ * Incomplete quotes are not converted into a negative assessment. */
+export function corpRootToHqRepairRejectionEvidence(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  scoreProjects: readonly CorpScoreProjectSignal[],
+  allocation?: CorpCentralDefenseAllocation,
+): string | undefined {
+  if (
+    candidate.actionType !== "repair_card" ||
+    !isCorpRootToHqSource(candidate.sourceDefinitionId)
+  )
+    return;
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  if (!action) return failBinding(input, candidate.actionId, "repair_action");
+  const quote = currentCorpRootToHqQuote(input, action);
+  if (!quote) return failBinding(input, candidate.actionId, "repair_quote");
+  if (!quote.complete) return;
+  if (
+    corpRootToHqPreparationSignal(input, candidate, scoreProjects, allocation)
+  )
+    return;
+  return "corp_root_to_hq_repair_has_no_current_funded_preservation_need";
+}
