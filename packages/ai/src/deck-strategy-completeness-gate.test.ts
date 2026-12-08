@@ -58,11 +58,16 @@ describe("deck strategy completeness gate", () => {
           expect(score.runtimeStatus, `${deck.name}: ${strategyId}`).not.toBe(
             "productive",
           );
+          const blockers = score.runtimeBlockers;
+          if (!blockers)
+            throw new Error(
+              `${deck.name}: ${strategyId} missing runtime blocker facts`,
+            );
           expect(
-            score.runtimeBlockers.length,
+            blockers.length,
             `${deck.name}: ${strategyId} needs an actual blocker`,
           ).toBeGreaterThan(0);
-          for (const blocker of score.runtimeBlockers) {
+          for (const blocker of blockers) {
             if (blocker.startsWith("hard_support_gap:")) {
               const gap = blocker.slice("hard_support_gap:".length);
               expect(isHardProductiveSupportGap(gap)).toBe(true);
@@ -86,6 +91,26 @@ describe("deck strategy completeness gate", () => {
     // Growth by historical lists cannot dilute the original productive floor.
     expect(productiveDeckCount).toBeGreaterThanOrEqual(50);
   });
+
+  it.each(["TRQ 25 – Stealthy Mystery Box", "TRQ 25 – Silence Sucks"])(
+    "does not misclassify independently configurable physical copies as missing coverage: %s",
+    (name) => {
+      const profile = buildDeckStrategyProfile(standardSnapshot(name));
+      const capacity =
+        profile.runnerProfile?.coverageProfile.configurationCapacity;
+      expect(capacity?.copies).toBeGreaterThanOrEqual(3);
+      expect(capacity?.maximumSimultaneousTypes).toBe(3);
+      expect(profile.primaryStrategies.length).toBeGreaterThan(0);
+      for (const score of Object.values(profile.strategyScores))
+        for (const gap of [
+          "missing_wall_coverage",
+          "missing_code_gate_coverage",
+          "weak_sentry_coverage",
+          "insufficient_simultaneous_breaker_coverage",
+        ])
+          expect(score.supportGaps).not.toContain(gap);
+    },
+  );
 
   it.each(["Krashkurs: Clown-Kreditmaschine", "Rent-I-Con: Das Shellspiel"])(
     "recognizes universal coverage and a productive breaker strategy in %s",
