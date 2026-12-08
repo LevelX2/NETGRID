@@ -1,3 +1,4 @@
+import { compareCurrentEncounterDeflection } from "./run-window-deflection";
 import { programPreservationAssessment } from "./program-preservation-assessment";
 import {
   runnerPrivateLookReplacement,
@@ -2029,6 +2030,34 @@ function runnerRunWindowPlanStepExclusion(
     };
   }
 
+  const deflection = compareCurrentEncounterDeflection(
+    input,
+    (offer) =>
+      dependencies.runnerEncounterActionExclusion(
+        input,
+        offer,
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+      ) === undefined,
+  );
+  if (deflection) {
+    if (deflection.discountedBreakIds.has(action.actionId))
+      return {
+        key: "run_plan_redirect_prefer_continuation",
+        label: "Die Umlenkung ist den Breakpreis nicht wert",
+        reason: deflection.evidence.join("|"),
+      };
+    if (
+      action.actionId === deflection.continueActionId &&
+      deflection.protectTarget
+    )
+      return {
+        key: "run_plan_target_preserving_break_available",
+        label: "Der bezahlbare Break erhält den besseren Runpfad",
+        reason: deflection.evidence.join("|"),
+      };
+    return undefined;
+  }
+
   if (
     action.type !== "continue_run" ||
     action.payload?.encounterContinue !== true ||
@@ -2249,7 +2278,9 @@ export function currentEncounterHasUnbrokenResolvableDeflector(
     visibleRemoteServerCount: input.playerView.servers.filter((server) =>
       isRemoteServerId(server.id),
     ).length,
-    visibleCorpCredits: input.playerView.opponent.credits,
+    visibleCorpCredits:
+      input.playerView.opponent.credits -
+      (input.playerView.opponent.installRezOnlyCredits ?? 0),
   };
   return quote.subroutines.some((subroutine) =>
     visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext),

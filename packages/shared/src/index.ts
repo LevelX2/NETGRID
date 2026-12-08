@@ -17,7 +17,10 @@ export type {
   CorpRunStartOptionQuote,
   CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
-export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+export type {
+  RunnerClassicDeflectionQuote,
+  RunnerRunContinuationBoard,
+} from "./runner-run-continuation-board";
 export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
 export type {
   RunnerPrivateRdOrderQuote,
@@ -6009,6 +6012,8 @@ export type PlayerView = {
   opponent: {
     identity: VisibleCard;
     credits: number;
+    /** Public portion of Corp credits restricted to installation and rez costs. */
+    installRezOnlyCredits?: number;
     clicks: number;
     agendaPoints: number;
     tags: number;
@@ -6084,6 +6089,7 @@ export type PlayerView = {
   corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
   run?: {
     runId?: RunId;
+    classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
     /** Public Engine fact; a run opportunity, not a guarantee of legality or access. */
     followupRunOpportunity?: "after_run" | "after_successful_run";
     /** Remaining runs of public event sequences, independent of run success. */

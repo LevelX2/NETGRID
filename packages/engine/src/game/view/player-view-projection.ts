@@ -1,3 +1,4 @@
+import { runnerClassicDeflectionQuote } from "./runner-classic-deflection-quote";
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
 import { traceStartReactionQuote } from "./trace-start-reaction-quote";
@@ -336,9 +337,13 @@ export function buildPlayerViewProjection(
   const successfulRunFortIceTrashQuote = runnerSide
     ? runnerActiveSuccessfulRunFortIceTrashQuote(state)
     : undefined;
+  const classicDeflectionQuote = runnerSide
+    ? runnerClassicDeflectionQuote(state, legalActions, encounteredIceRunQuote)
+    : undefined;
   const run = state.run
     ? {
         runId: state.run.runId,
+        ...(classicDeflectionQuote ? { classicDeflectionQuote } : {}),
         ...(successfulRunFortIceTrashQuote
           ? { successfulRunFortIceTrashQuote }
           : {}),
@@ -686,12 +691,6 @@ export function buildPlayerViewProjection(
       : {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
           clicks: state.corp.clicks,
           corpFutureFlexibleClicks: visibleCorpFutureFlexibleClicks(state),
           agendaPoints: agendaPoints(state, "corp"),
@@ -731,6 +730,18 @@ export function buildPlayerViewProjection(
       ? {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
+          ...(state.corpTemporaryInstallRezCredits
+            ? {
+                installRezOnlyCredits:
+                  state.corp.credits - corpGeneralCreditAvailability(state),
+              }
+            : {}),
+          ...(state.corpTemporaryInstallRezCredits
+            ? {
+                installRezOnlyCredits:
+                  state.corp.credits - corpGeneralCreditAvailability(state),
+              }
+            : {}),
           clicks: state.corp.clicks,
           agendaPoints: agendaPoints(state, "corp"),
           tags: state.runner.tags,

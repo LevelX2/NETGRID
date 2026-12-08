@@ -224,9 +224,6 @@ function hostFor(
       revealCorpRdTop: () => calls.push("revealCorpRdTop"),
       startCorpRdArrangeChoice: () => calls.push("startCorpRdArrangeChoice"),
     },
-    callbacks: {
-      resetBreakerStrength: () => calls.push("resetBreakerStrength"),
-    },
   });
   const movementHost = (): RunMovementHost => ({
     state,
