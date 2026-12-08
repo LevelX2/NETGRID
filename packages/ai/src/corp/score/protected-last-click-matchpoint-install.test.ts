@@ -1,4 +1,4 @@
-import { hashState, replayEvents } from "@netgrid/engine";
+import { applyAction, hashState, replayEvents, validateGameState } from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -150,7 +150,7 @@ it("does not claim a winning protected last-click route when its native rez cons
   expect(game.decision().decision.actionId).not.toBe(install.actionId);
 });
 
-it("retains the complete rez-and-advancement funding gap despite an affordable last-click install", () => {
+it("retains the full score funding gap while admitting separately funded last-click safekeeping", () => {
   const { game, input, install } = lastClick({
     name: "last-click-native-unfunded",
     credits: 1,
@@ -162,7 +162,20 @@ it("retains the complete rez-and-advancement funding gap despite an affordable l
     totalScoreReserveCredits: 3,
   });
   expect(signal.feasible).toBe(false);
-  expect(game.decision().decision.actionId).not.toBe(install.actionId);
+  const actual = game.decision();
+  expect(actual.decision.actionId).toBe(install.actionId);
+  expect(actual.decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes)
+    .toContain("corp_agenda_safekeeping_native_exposure_reduced");
+  const root = residentPlanPortfolioSnapshot(input)!.instances.find(p => p.instanceId === actual.decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId)!;
+  expect(root.moduleState).toMatchObject({kind:"score",signal:{agendaInstanceId:install.source,serverId:"r1",protectionNeed:{baseline:{fundedProtection:true,totalScoreReserveCredits:0}}}});
+  const placed = applyAction(game.state,{matchId:game.state.matchId,side:"corp",actionId:install.actionId,clientKnownStateVersion:game.state.stateVersion});
+  if (!placed.ok) throw Error(JSON.stringify(placed.error));
+  expect(placed.state.cardInstances[install.source]!.zone).toMatchObject({side:"corp",zone:"serverRoot",serverId:"r1"});
+  expect(placed.state.corp.clicks).toBe(0);
+  expect(validateGameState(placed.state)).toEqual({ok:true,errors:[]});
+  const replay = replayEvents(game.state,placed.state.eventLog.slice(game.state.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(placed.state));
 });
 
 it.each(["unknown_horizon", "stale_horizon", "insufficient_horizon"])(
