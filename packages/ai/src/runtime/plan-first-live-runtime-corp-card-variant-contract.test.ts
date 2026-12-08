@@ -596,7 +596,7 @@ function annualReviewsFixture(params: {
   input.playerView.opponent.discardCards = [];
   input.playerView.traceRulesProfile = DEFAULT_TRACE_RULES_PROFILE;
   input.playerView.own.stackOrRdCount = declared.ownDeckSnapshot!.cards.reduce((n,c) => n+c.quantity,0) - input.playerView.own.gripOrHq.length;
-  bindSyntheticAgendaInstallQuotes(input, { refresh: true });
+  bindSyntheticAgendaInstallQuotes(input, { refreshExisting: true });
   const model = corpVisibleBoardCompanion(declared, { missingVisibility: "standard_installation" });
   const current = model.input.legalActions.find(a => a.type === "play_operation" && a.source === annual.instanceId);
   if (!current) throw Error("Current native Annual Reviews offer missing");

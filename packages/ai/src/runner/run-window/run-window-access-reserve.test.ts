@@ -261,7 +261,7 @@ it("rejects a voluntary trace break that spends the credits needed to reach a bo
   expect(ordinary.evidenceCodes).toContain("runner_paid_encounter_loses_known_path_funding");
   // Removing the special commitment does not make the remaining known path
   // affordable after an eight-credit payment.
-  expect(ordinary.currentReserveQuote.creditGap).toBe(0);
+  expect(ordinary.currentReserveQuote?.creditGap).toBe(0);
   expect(ordinary.evidenceCodes).toEqual(expect.arrayContaining([
     expect.stringMatching(/^runner_known_path_funding_gap_after_payment:[1-9]\d*$/),
   ]));
