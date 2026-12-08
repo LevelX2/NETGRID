@@ -28,6 +28,7 @@ function fixture(layers?: {
   corpCredits: number;
   rezzed: boolean;
   innerIce?: number;
+  creditSource?: "scored_reserve" | "root_rez_income";
 }) {
   const deck = (id: string, side: "corp" | "runner") => {
     const d = catalog.decks.find((x) => x.standardDeckId === id)!;
@@ -41,6 +42,14 @@ function fixture(layers?: {
   };
   const corpDeck = deck("standard_corp_syds_ice_pfandhaus_2026_07_09", "corp");
   const runnerDeck = deck("standard_runner_bit_denial_lock", "runner");
+  const creditSource =
+    layers?.creditSource === "scored_reserve"
+      ? 656
+      : layers?.creditSource === "root_rez_income"
+        ? 594
+        : undefined;
+  if (creditSource && !corpDeck.cards.some(({ id }) => id === creditSource))
+    corpDeck.cards.push({ id: creditSource, quantity: 1 });
   if (layers) {
     const wall = corpDeck.cards.find(({ id }) => id === 449);
     if (wall) wall.quantity = Math.max(2, wall.quantity);
@@ -78,6 +87,21 @@ function fixture(layers?: {
     setup
       .withRunnerCredits(layers.runnerCredits)
       .withRunnerProgramInstalled(251);
+  if (creditSource) {
+    setup.withCorpRemoteRoot("r1", creditSource, creditSource === 656 ? 4 : 0);
+    if (creditSource === 656) {
+      state = apply(
+        state,
+        offer(
+          state,
+          "corp",
+          (action) =>
+            action.type === "score_agenda" &&
+            state.cardInstances[action.source]?.definitionId === 656,
+        ),
+      );
+    }
+  }
   const moved = new Set<string>();
   const place = (definition: number, zone: "hq" | "archives") => {
     const card = Object.values(state.cardInstances).find(
@@ -253,6 +277,11 @@ function visitLayeredArchives(state: GameState, preparationClicks: number) {
     const corp = getLegalActions(state, "corp");
     const runner = getLegalActions(state, "runner");
     const action =
+      corp.find(
+        (candidate) =>
+          candidate.type === "rez_card" &&
+          state.cardInstances[candidate.source]?.definitionId === 594,
+      ) ??
       corp.find((candidate) => candidate.type === "rez_ice") ??
       runner.find((candidate) => candidate.type === "break_subroutine") ??
       runner.find((candidate) =>
@@ -303,10 +332,33 @@ it.each([
   },
   {
     runnerCredits: 0,
+    corpCredits: 1,
+    rezzed: false,
+    expectedRezzes: 1,
+    winsWithAgenda: true,
+  },
+  {
+    runnerCredits: 0,
     corpCredits: 2,
     rezzed: false,
     expectedRezzes: 2,
     winsWithAgenda: false,
+  },
+  {
+    runnerCredits: 0,
+    corpCredits: 1,
+    rezzed: false,
+    expectedRezzes: 2,
+    winsWithAgenda: false,
+    creditSource: "scored_reserve" as const,
+  },
+  {
+    runnerCredits: 0,
+    corpCredits: 1,
+    rezzed: false,
+    expectedRezzes: 2,
+    winsWithAgenda: false,
+    creditSource: "root_rez_income" as const,
   },
 ])(
   "compares the real Archives outcome of the cleanup choices (%j)",
@@ -322,12 +374,21 @@ it.each([
       ({ id }) => id === "archives",
     )!;
     expect(input.playerView.opponent.agendaPoints).toBe(4);
-    expect(archives.ice).toHaveLength(2);
+    expect(archives.ice.map((ice) => ice.definitionId)).toEqual([449, 449]);
+    expect(input.playerView.runnerNextTurnCreditClicks).toBe(3);
     if (!scenario.rezzed) {
-      expect(archives.corpArchivesFixedRezComposition).toEqual({
+      expect(archives.corpArchivesFixedRezComposition).toMatchObject({
         stateVersion: state.stateVersion,
         iceOrder: archives.ice.map((ice) => ice.instanceId),
       });
+      const ceiling =
+        scenario.creditSource === "root_rez_income"
+          ? undefined
+          : scenario.corpCredits +
+            (scenario.creditSource === "scored_reserve" ? 5 : 0);
+      expect(archives.corpArchivesFixedRezComposition?.rezCreditCeiling).toBe(
+        ceiling,
+      );
     }
     expect(
       getPlayerView(state, "runner").servers.find(({ id }) => id === "archives")
@@ -373,6 +434,22 @@ it.each([
     expect(actual.breaks).toBe(
       scenario.expectedRezzes === 1 || !scenario.winsWithAgenda ? 1 : 2,
     );
+    expect(actual.state.runner.credits).toBe(
+      scenario.runnerCredits + preparationClicks - 2 * actual.breaks,
+    );
+    if (scenario.creditSource === "scored_reserve") {
+      const reserve = actual.state.corp.scoreArea.find(
+        (id) => actual.state.cardInstances[id]?.definitionId === 656,
+      )!;
+      expect(actual.state.cardInstances[reserve]?.counters?.bit).toBe(3);
+      expect(actual.state.corp.credits).toBe(1);
+    }
+    if (scenario.creditSource === "root_rez_income")
+      expect(
+        Object.values(actual.state.cardInstances).find(
+          (card) => card.definitionId === 594,
+        )?.rezzed,
+      ).toBe(true);
     if (scenario.winsWithAgenda)
       expect([409, 65, 428]).not.toContain(
         state.cardInstances[String(selected.value)]?.definitionId,

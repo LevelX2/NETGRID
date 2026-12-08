@@ -27,6 +27,8 @@ import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { CardImplementationDefinition } from "../../card-implementations/types";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 
 import { knownMaintenanceSource } from "./visible-maintenance-access-quote";
 import { unchangedMaintenancePreparationRunWindow } from "./maintenance-matching-access-proof";
@@ -65,6 +67,7 @@ type SourceScope = {
   installedRunner: boolean;
   corpRoot: boolean;
   corpScored: boolean;
+  corpDiscard: boolean;
   backgroundIce: boolean;
 };
 
@@ -534,6 +537,27 @@ function unchangedHostedCredits(
   );
 }
 
+function finiteScoredRezCredits(
+  source: RestrictedHostedCreditSourceImplementation,
+): boolean {
+  return (
+    source.availability === "corp_scored" &&
+    source.onEmpty === "retain" &&
+    source.counterType === "bit" &&
+    source.usableFor.length === 1 &&
+    source.usableFor[0] === "rez_ice" &&
+    (source.spendPolicy === undefined ||
+      source.spendPolicy === "automatic_scoring_order") &&
+    onlyKnownFields(source, {
+      availability: true,
+      onEmpty: true,
+      counterType: true,
+      usableFor: true,
+      spendPolicy: true,
+    })
+  );
+}
+
 function unchangedScoredAgendaDifficulty(
   modifier: CardAgendaDifficultyModifierImplementation,
 ): boolean {
@@ -770,14 +794,19 @@ function implementationRefusal(
       case "rez_cost":
         if (willRez) return "additional_rez_cost_dependency";
         break;
-      case "hosted_credits":
-        // No Runner install/break payment or start-of-turn refresh occurs here.
+      case "hosted_credits": {
+        const source = implementation.restrictedHostedCreditSource!;
         if (
-          !scope.installedRunner ||
-          !unchangedHostedCredits(implementation.restrictedHostedCreditSource!)
+          !(scope.installedRunner && unchangedHostedCredits(source)) &&
+          !(
+            scope.corpDiscard &&
+            scope.corpScored &&
+            finiteScoredRezCredits(source)
+          )
         )
           return "unmodeled_card_mechanics";
         break;
+      }
       case "maintenance_reward": {
         // The cost owner queues this exact income. Ordinary ICE rez pays no
         // maintenance entry; it cannot re-trigger a background scored source.
@@ -867,8 +896,8 @@ export function certifyPostInstallRezComposition(
   return certifyFixedRezComposition(state, ice);
 }
 
-/** The two hand choices only move cards between HQ and Archives and can
- * spend cash. Certify the board's fixed rez branches, never their funding. */
+/** The hand choices leave the installed board in place. At cleanup, seal the
+ * finite funding bound separately from the independence of the ICE branches. */
 export function quoteCorpArchivesFixedRezComposition(
   state: GameState,
   ice: readonly VisibleCard[],
@@ -878,14 +907,16 @@ export function quoteCorpArchivesFixedRezComposition(
     return undefined;
   if (choice?.side !== "corp" || choice.stateVersion !== state.stateVersion)
     return undefined;
+  const cleanup =
+    state.timingPoint === "corp_discard.select_cards" &&
+    choice.source === "discard_phase";
   if (
+    !cleanup &&
     !(
-      (state.timingPoint === "corp_discard.select_cards" &&
-        choice.source === "discard_phase") ||
-      (state.activeSide === "runner" &&
-        choice.source.startsWith(
-          "runner.successful_hq_run_corp_pay_to_retain_hq:",
-        ))
+      state.activeSide === "runner" &&
+      choice.source.startsWith(
+        "runner.successful_hq_run_corp_pay_to_retain_hq:",
+      )
     )
   )
     return undefined;
@@ -935,10 +966,92 @@ export function quoteCorpArchivesFixedRezComposition(
     "independent_fixed_branches"
   )
     return undefined;
+  const rezCreditCeiling = cleanup
+    ? fixedArchivesRezCreditCeiling(state, layers)
+    : undefined;
   return {
     stateVersion: state.stateVersion,
     iceOrder: layers.map((card) => card.instanceId),
+    ...(rezCreditCeiling !== undefined ? { rezCreditCeiling } : {}),
   };
+}
+
+// Fixed branches prove run effects compose. A funding ceiling also needs
+// every source to lack an income or new rez-payment path during this prefix.
+const ARCHIVES_STABLE_REZ_FUNDING_FIELDS = {
+  cardDefinitionId: true,
+  advanceable: true,
+  unique: true,
+  modifiers: true,
+  printedSubroutines: true,
+  icebreakerAbilities: true,
+  restrictedHostedCreditSource: true,
+  scoredAgenda: true,
+  lifecycle: true,
+} as const satisfies Partial<Record<keyof CardImplementationDefinition, true>>;
+
+function fixedArchivesRezCreditCeiling(
+  state: GameState,
+  ice: readonly VisibleCorpIcePostInstallFortIce[],
+): number | undefined {
+  if (
+    state.delayedAccessEffects?.length ||
+    state.runnerDelayedEffectInstances?.length ||
+    ice.some((card) => {
+      const run = card.rezzed
+        ? card.effectiveRunQuote
+        : card.effectivePostRezRunQuote.effectiveRunQuote;
+      return run.subroutines.some(
+        ({ type }) =>
+          type !== "end_the_run" && type !== "end_the_run_unless_runner_pays",
+      );
+    })
+  )
+    return undefined;
+
+  // Identities can act outside the installed-card registry. The two
+  // identities must have no active implementation for this proof.
+  for (const id of [state.corp.identity, state.runner.identity]) {
+    const identity = state.cardInstances[id];
+    const definition =
+      identity && CARD_DEFINITIONS_BY_ID[identity.definitionId];
+    if (
+      !identity ||
+      !definition ||
+      definition.abilities?.length ||
+      definition.modifiers?.length ||
+      requiredRuntimeImplementations.has(identity.definitionId) ||
+      cardImplementationForDefinitionId(identity.definitionId)
+    )
+      return undefined;
+  }
+  // The independence proof already verified these exact installed and scored
+  // sources. Here their admitted mechanics must also preserve the money cap.
+  for (const id of [
+    ...state.corp.servers.flatMap(({ ice, root }) => [...ice, ...root]),
+    ...state.corp.scoreArea,
+    ...state.runner.rig.programs,
+    ...state.runner.rig.hardware,
+    ...state.runner.rig.resources,
+  ]) {
+    const implementation = cardImplementationForDefinitionId(
+      state.cardInstances[id]!.definitionId,
+    );
+    if (!implementation) continue;
+    if (
+      !onlyKnownFields(implementation, ARCHIVES_STABLE_REZ_FUNDING_FIELDS) ||
+      (implementation.lifecycle &&
+        (!state.corp.scoreArea.includes(id) ||
+          !onlyKnownFields(implementation.lifecycle, { on_score: true })))
+    )
+      return undefined;
+  }
+
+  // The install/rez-only cash expires at Runner start. Stored ICE-only
+  // credits are separate from regular cash and consumed by the native payer.
+  const ceiling =
+    corpGeneralCreditAvailability(state) + corpIceRezCreditsAvailable(state);
+  return Number.isSafeInteger(ceiling) ? ceiling : undefined;
 }
 
 /** Static independence proof shared by install and current-board previews. */
@@ -1011,6 +1124,9 @@ function certifyFixedRezComposition(
       const reason = implementationRefusal(implementation, {
         inFort,
         willRez: inFort && !instance.rezzed,
+        corpDiscard:
+          horizon === "before_runner_run" &&
+          state.timingPoint === "corp_discard.select_cards",
         installedRunner:
           !inFort &&
           instance.controller === "runner" &&

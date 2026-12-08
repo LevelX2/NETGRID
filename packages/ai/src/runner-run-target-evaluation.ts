@@ -100,6 +100,8 @@ import {
   type RunnerRunTargetKind,
   type RunnerRunTargetRecommendation,
 } from "./run-analysis/runner-run-target-types";
+import { visibleRunStartRedirects } from "@netgrid/engine";
+import { boundMakeRunEffect } from "./actions/bound-make-run-effect";
 import { quoteRunnerRunRoute } from "./run-analysis/runner-run-route-quote";
 import { compareRunnerCentralAccessRoutes } from "./run-analysis/runner-central-access-comparison";
 import { quoteRunnerRunRiskReserve } from "./run-analysis/runner-run-risk-reserve";
@@ -552,9 +554,196 @@ function compareRunnerRunTargets(
 export { projectRunnerRunActions } from "./actions/run-action-projection";
 
 function evaluateRunnerRunTarget(
+  params: Parameters<typeof evaluateRunnerRunPath>[0],
+  projection: InternalRunActionProjection,
+  economy: RunnerEconomyPosture,
+  riskModel: RunnerOpponentModel["unrezzedIceRiskModel"],
+): RunnerRunTargetEvaluation | undefined {
+  const direct = evaluateRunnerRunPath(params, projection, economy, riskModel);
+  if (!direct?.routeQuote) return direct;
+  const options = visibleRunStartRedirects(
+    params.input.playerView,
+    direct.targetServerId,
+  );
+  if (options.length === 0) return direct;
+
+  const makeRun = boundMakeRunEffect(
+    params.input,
+    projection.action,
+    projection.sourceCardId,
+  );
+  const byTargetAndCost = new Map<
+    string,
+    RunnerRunTargetEvaluation | undefined
+  >();
+  const branches = options.map((option) => {
+    const fixedFort =
+      makeRun?.target.kind === "central_server" ||
+      makeRun?.successfulRunMustMatchChosenTarget === true ||
+      (makeRun?.successfulRunAllowedServers !== undefined &&
+        !makeRun.successfulRunAllowedServers.some(
+          (server) => server === option.targetServerId,
+        ));
+    const key = `${option.targetServerId}:${option.costCredits}`;
+    if (!byTargetAndCost.has(key)) {
+      const targetKind = targetKindForServerId(option.targetServerId);
+      if (targetKind === undefined)
+        throw new Error(
+          `Invalid Engine run redirect target: ${option.targetServerId}`,
+        );
+      const redirectedProjection: InternalRunActionProjection = {
+        ...projection,
+        targetServerId: option.targetServerId,
+        targetKind,
+      };
+      if (fixedFort || projection.accessServerId === projection.targetServerId)
+        redirectedProjection.accessServerId = option.targetServerId;
+      if (fixedFort) {
+        redirectedProjection.accessPayoffSignals = [];
+        delete redirectedProjection.accessReplacement;
+        delete redirectedProjection.accessReplacementCreditLoss;
+        delete redirectedProjection.accessReplacementRequiresCorpCredits;
+        delete redirectedProjection.accessReplacementLookCount;
+        delete redirectedProjection.conditionalAccessBonus;
+        delete redirectedProjection.successfulRunSelfTags;
+        delete redirectedProjection.successfulRunRunnerCreditGain;
+        delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
+      }
+      byTargetAndCost.set(
+        key,
+        evaluateRunnerRunPath(
+          {
+            ...params,
+            quoteOpeningEncounterDamage: true,
+            input: {
+              ...params.input,
+              playerView: {
+                ...params.input.playerView,
+                opponent: {
+                  ...params.input.playerView.opponent,
+                  credits:
+                    params.input.playerView.opponent.credits -
+                    option.costCredits,
+                },
+              },
+            },
+          },
+          redirectedProjection,
+          economy,
+          riskModel,
+        ),
+      );
+    }
+    const branch = byTargetAndCost.get(key);
+    return {
+      ...option,
+      reachability: branch?.routeQuote?.reachability ?? ("unknown" as const),
+      ...(branch?.routeQuote
+        ? {
+            knownCost: branch.routeQuote.knownCost,
+            unknownIceCount: branch.routeQuote.unknownIceCount,
+          }
+        : {}),
+      ...(branch?.openingEncounterDamage
+        ? {
+            openingDamage: branch.openingEncounterDamage.amount,
+            openingFlatline: branch.openingEncounterDamage.flatline,
+          }
+        : {}),
+    };
+  });
+
+  const blockingBranch =
+    branches.find((branch) => branch.openingFlatline) ??
+    branches.find(
+      (branch) =>
+        branch.reachability === "no_access" && (branch.openingDamage ?? 0) > 0,
+    );
+  const score = blockingBranch
+    ? Math.min(direct.score, 0)
+    : direct.score > 0
+      ? // An opponent decision is required to reach the declared access.
+        // This discount is a ranking rule, not a pass probability.
+        direct.score / 2
+      : direct.score;
+  const reachability =
+    direct.routeQuote.reachability === "guaranteed_access"
+      ? ("conditional_access" as const)
+      : direct.routeQuote.reachability;
+  const evidence = [
+    `runner_run_start_redirect_declared:${direct.targetServerId}`,
+    ...branches.map(
+      (branch) =>
+        `runner_run_start_redirect:${branch.targetServerId}:${branch.sourceCardInstanceId}:corp_cost=${branch.costCredits}:access=${branch.reachability}:known_cost=${branch.knownCost ?? "unknown"}:unknown_ice=${branch.unknownIceCount ?? "unknown"}:opening_damage=${branch.openingDamage ?? "unknown"}:opening_flatline=${branch.openingFlatline ?? "unknown"}`,
+    ),
+    ...(blockingBranch
+      ? [
+          `runner_run_start_redirect_blocked:${blockingBranch.targetServerId}:${blockingBranch.openingFlatline ? "opening_flatline" : "damaging_no_access"}`,
+        ]
+      : []),
+  ];
+  return {
+    ...direct,
+    runStartRedirects: branches,
+    score,
+    ...(direct.consumableRunOpportunityQuote
+      ? {
+          consumableRunOpportunityQuote: {
+            ...direct.consumableRunOpportunityQuote,
+            rawRouteScore:
+              score + direct.consumableRunOpportunityQuote.opportunityCost,
+            effectiveRouteScore: score,
+          },
+        }
+      : {}),
+    routeQuote: {
+      ...direct.routeQuote,
+      reachability,
+      conditionalReasons: [
+        ...direct.routeQuote.conditionalReasons,
+        "corp_run_start_redirect",
+      ],
+      evidence: [
+        ...direct.routeQuote.evidence.filter(
+          (entry) => !entry.startsWith("route_reachability:"),
+        ),
+        `route_reachability:${reachability}`,
+        ...evidence,
+      ],
+    },
+    ...(blockingBranch
+      ? {
+          pathPassability: "blocked_by_run_start_redirect" as const,
+          recommendation: "do_not_run_now" as const,
+        }
+      : {}),
+    evidence: [
+      ...direct.evidence.filter(
+        (entry) =>
+          !entry.startsWith("route_reachability:") &&
+          (!blockingBranch ||
+            !(
+              entry.startsWith("path_passability:") ||
+              entry.startsWith("recommendation:")
+            )),
+      ),
+      `route_reachability:${reachability}`,
+      ...(blockingBranch
+        ? [
+            "path_passability:blocked_by_run_start_redirect",
+            "recommendation:do_not_run_now",
+          ]
+        : []),
+      ...evidence,
+    ],
+  };
+}
+
+function evaluateRunnerRunPath(
   params: EvaluateRunnerRunTargetsParams & {
     quotedRunnerGripCount?: number;
     centralPostRunReserve?: number;
+    quoteOpeningEncounterDamage?: true;
   },
   projection: InternalRunActionProjection,
   economyPosture: RunnerEconomyPosture,
@@ -740,7 +929,7 @@ function evaluateRunnerRunTarget(
     // hand, access and credit reserves before the existing owner compares it.
     return [selectedPath, ...damageBudgetAlternatives]
       .map((candidate) =>
-        evaluateRunnerRunTarget(
+        evaluateRunnerRunPath(
           params,
           projection,
           economyPosture,
@@ -843,6 +1032,23 @@ function evaluateRunnerRunTarget(
   );
   const openingIce = projectedServerIce.at(-1);
   const openingSubroutine = openingIce?.effectiveRunQuote?.subroutines[0];
+  const openingDamage =
+    params.quoteOpeningEncounterDamage &&
+    openingIce?.known &&
+    openingIce.rezzed &&
+    !bypassedFirstIce
+      ? projectRunnerVisibleIceDamage(params.input, [openingIce], {
+          generalCredits: creditsAvailableDuringRun,
+          ...(pathBeforeDamageBudget.paidSubroutineBreaks
+            ? {
+                paidSubroutineBreaks:
+                  pathBeforeDamageBudget.paidSubroutineBreaks,
+              }
+            : {}),
+          handCount: projectedGripAfterRunAction,
+          runDamagePreventionRemaining: projection.damagePreventionPool ?? 0,
+        })
+      : undefined;
   // An entry roll resolves before this rezzed encounter can be withdrawn
   // from. Price its first damaging subroutine independently of breaks quoted
   // for a successful roll, even if the Runner could act again after the hit.
@@ -1440,6 +1646,16 @@ function evaluateRunnerRunTarget(
     pathCost: routeQuote.guaranteedKnownCost,
     ...(futureClicksLost > 0 ? { futureClicksLost } : {}),
     routeQuote,
+    ...(openingDamage
+      ? {
+          openingEncounterDamage: {
+            amount: openingDamage.projectedDamage,
+            flatline: openingDamage.assessment !== undefined,
+          },
+        }
+      : params.quoteOpeningEncounterDamage && (!openingIce || bypassedFirstIce)
+        ? { openingEncounterDamage: { amount: 0, flatline: false } }
+        : {}),
     creditsAfterRun,
     runCommitment,
     unknownUnrezzedIceCount,
