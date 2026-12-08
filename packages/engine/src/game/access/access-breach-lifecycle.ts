@@ -10,6 +10,7 @@ import { accessCountPayloadForBreach } from "./breach-state";
 import { accessProgressForBreach } from "./access-progress";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { credits } from "../state/economy-mutation";
+import { installedCorpExposureBindings } from "../mechanics/installed-corp-exposure";
 import {
   accessFlowBreachStateHost,
   accessQueueZone,
@@ -300,27 +301,15 @@ export function applyHqAccessExposeInstalledCorpCards(
   const exposedCardIds = unrezzedInstalledCorpCardIds(host);
   if (exposedCardIds.length === 0) return;
 
-  const existingDefinitionIds =
-    typeof legalAction.payload?.publicRevealDefinitionIds === "string" &&
-    legalAction.payload.publicRevealDefinitionIds.length > 0
-      ? legalAction.payload.publicRevealDefinitionIds.split(",")
-      : [];
-  const existingTitles =
-    typeof legalAction.payload?.publicRevealTitles === "string" &&
-    legalAction.payload.publicRevealTitles.length > 0
-      ? splitPublicRevealTitles(legalAction.payload.publicRevealTitles)
-      : [];
-  const existingLabels =
-    typeof legalAction.payload?.exposedServerLabels === "string" &&
-    legalAction.payload.exposedServerLabels.length > 0
-      ? legalAction.payload.exposedServerLabels.split(",")
-      : [];
   const existingExposedCardIds =
     typeof legalAction.payload?.exposedCardInstanceIds === "string" &&
     legalAction.payload.exposedCardInstanceIds.length > 0
       ? legalAction.payload.exposedCardInstanceIds.split(",")
       : [];
-  const exposedDefinitions = exposedCardIds.map((cardId) =>
+  const observationCardIds = [
+    ...new Set([...existingExposedCardIds, ...exposedCardIds]),
+  ];
+  const exposedDefinitions = observationCardIds.map((cardId) =>
     host.cards.definitionFor(cardId),
   );
   const sourceDefinition = host.cards.definitionFor(sourceCardId);
@@ -354,24 +343,18 @@ export function applyHqAccessExposeInstalledCorpCards(
     publicRevealKind: "expose",
     sourceDefinitionId: sourceDefinition.id,
     sourceTitle: sourceDefinition.title,
-    revealedCount:
-      Math.max(0, Math.floor(Number(legalAction.payload?.revealedCount ?? 0))) +
-      exposedDefinitions.length,
-    publicRevealDefinitionIds: [
-      ...existingDefinitionIds,
-      ...exposedDefinitions.map((definition) => definition.id),
-    ].join(","),
-    publicRevealTitles: [
-      ...existingTitles,
-      ...exposedDefinitions.map((definition) => definition.title),
-    ].join("||"),
-    exposedServerLabels: [
-      ...existingLabels,
-      ...exposedCardIds.map((cardId) => installedCorpCardLabel(host, cardId)),
-    ].join(","),
-    exposedCardInstanceIds: [
-      ...new Set([...existingExposedCardIds, ...exposedCardIds]),
-    ].join(","),
+    revealedCount: observationCardIds.length,
+    publicRevealDefinitionIds: exposedDefinitions
+      .map((definition) => definition.id)
+      .join(","),
+    publicRevealTitles: exposedDefinitions
+      .map((definition) => definition.title)
+      .join("||"),
+    exposedServerLabels: observationCardIds
+      .map((cardId) => installedCorpCardLabel(host, cardId))
+      .join(","),
+    exposedCardInstanceIds: observationCardIds.join(","),
+    ...installedCorpExposureBindings(host.state, observationCardIds),
   };
 }
 
