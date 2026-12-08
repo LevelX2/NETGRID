@@ -13,6 +13,7 @@ import {
   normalizedBeliefUncertaintyValue,
   reconstructBeliefState,
 } from "./belief-state";
+import { reconstructHqInventory } from "./runner-hq-inventory";
 
 describe("belief-state hidden zone action classification", () => {
   it("normalizes belief uncertainty into the scoring consumer scale", () => {
@@ -350,8 +351,7 @@ describe("belief-state R&D top freshness", () => {
       ],
     });
     expect(belief.runnerOpponentModel?.hqHandMemory?.knownDefinitions).toEqual([
-      588,
-      596,
+      588, 596,
     ]);
     expect(belief.runnerOpponentModel?.knownPositionMemory).toEqual(
       expect.arrayContaining([
@@ -641,7 +641,76 @@ describe("belief-state R&D top freshness", () => {
 });
 
 describe("belief-state HQ hand memory retention", () => {
+  it("matches exhaustive copy assignments to two hidden installations", () => {
+    const cards = [1, 1, 2, 3];
+    const completeAssignments = cards.flatMap((first, firstIndex) =>
+      cards.flatMap((second, secondIndex) =>
+        firstIndex === secondIndex
+          ? []
+          : [
+              {
+                first,
+                second,
+                remaining: cards.filter(
+                  (_, index) => index !== firstIndex && index !== secondIndex,
+                ),
+              },
+            ],
+      ),
+    );
+    for (const firstReveal of [undefined, 1, 2]) {
+      for (const secondReveal of [undefined, 1, 3]) {
+        const assignments = completeAssignments.filter(
+          ({ first, second }) =>
+            (firstReveal === undefined || firstReveal === first) &&
+            (secondReveal === undefined || secondReveal === second),
+        );
+        const inventory = reconstructHqInventory(
+          [
+            { eventId: 1, before: 4, look: cards },
+            {
+              eventId: 2,
+              departure: {
+                count: 1,
+                accepts: () => true,
+                ...(firstReveal === undefined
+                  ? { installed: { eventId: 2 } }
+                  : { definitionId: firstReveal }),
+              },
+            },
+            {
+              eventId: 3,
+              departure: {
+                count: 1,
+                accepts: () => true,
+                ...(secondReveal === undefined
+                  ? { installed: { eventId: 3 } }
+                  : { definitionId: secondReveal }),
+              },
+            },
+          ],
+          2,
+        );
+        expect(inventory.contradictions).toEqual([]);
+        expect(new Set(inventory.hands.map((hand) => hand.join(",")))).toEqual(
+          new Set(assignments.map(({ remaining }) => remaining.join(","))),
+        );
+        if (firstReveal === undefined) {
+          expect(inventory.positions.get(2)).toEqual(
+            new Set(assignments.map(({ first }) => first)),
+          );
+        }
+        if (secondReveal === undefined) {
+          expect(inventory.positions.get(3)).toEqual(
+            new Set(assignments.map(({ second }) => second)),
+          );
+        }
+      }
+    }
+  });
+
   it("replays the bound match prefix without asserting a hand that excludes Jenny Jett", () => {
+    expect(historicalHqBelief(166)?.hqHandMemory.allCardsKnown).toBe(false);
     const beforeAccess = historicalHqBelief(168);
     expect(beforeAccess?.hqHandMemory).toMatchObject({
       handCount: 3,

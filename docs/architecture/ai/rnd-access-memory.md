@@ -103,6 +103,13 @@ fresh_after_top_removed
   -> nächster beobachteter Zugriff: neue Sequenz beginnen
 ```
 
+Die side-sicheren numerischen Definitionslisten einer privaten HQ- oder
+R&D-Einsicht bleiben in beiden Ereignisflächen des KI-DTO erhalten.
+Der Event-Producer gibt sie der beobachtenden Runner-Seite. Die
+DTO-Ausgabe bindet die Liste zusätzlich an diese Seite und die explizite
+Einsichtszone. Reihenfolge und gleichnamige Kopien bleiben damit
+für die anschließende Wissensrekonstruktion verfügbar.
+
 Die öffentliche `RndTopFreshnessMemory` bleibt der Consumer-Vertrag. Der
 laufende Access-Batch ist ausschließlich ein deterministischer lokaler
 Rekonstruktionszustand während der Auswertung des side-sicheren Eventpräfixes.

@@ -1,3 +1,4 @@
+import { runnerHqAccessBonusForState } from "../access/breach-state";
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
 import { traceStartReactionQuote } from "./trace-start-reaction-quote";
@@ -670,6 +671,7 @@ export function buildPlayerViewProjection(
           freeNetOrCoreDamagePreventionRemaining:
             visibleFreeNetOrCoreDamagePreventionRemaining(state),
           runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(state),
+          runnerHqAccessBonus: runnerHqAccessBonusForState(state),
           availableBadPublicityRunCredits: Math.max(
             0,
             Math.floor(state.corp.badPublicity),

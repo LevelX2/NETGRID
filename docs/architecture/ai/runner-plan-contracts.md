@@ -930,16 +930,58 @@ die konkrete Archiv-Action. Normale und spekulative Zugriffe behalten ihre
 jeweiligen Prioritätsklassen.
 
 Ein HQ-Zugriff ohne Diebstahl oder Trash verbraucht die gewöhnliche
-Zugriffskadenz. Bei einem legalen Basisrun mit garantiertem, finanziertem
-Normalzugriff prüft der Zentraldruck den nächsten HQ-Zugriff erneut, wenn
-weiterhin unbekannte Karten oder ein konkreter bezahlbarer Zugriffsertrag
-vorliegen. Das HQ-Gedächtnis liefert den aktuellen Grenznutzen. Der
-TurnPlanner vergleicht die Route mit den anderen Klickoptionen. Bestehende
-Reserve-, Handpuffer- und Sicherheitsprüfungen gelten auch für diese
-Route. Nach dem tatsächlichen Zugriff wird neu geplant. Das native
-Fixture aus `match_910071d4b10c4a02`, Entscheidung 19, belegt den Folge-Run
-unter derselben Zentraldruckinstanz.
+Zugriffskadenz. Ein belegter Informationsgewinn aus dem gerade beendeten
+Zugriff oder eine größere von der Engine belegte Zugriffstiefe kann einen
+finanzierten HQ-Basisrun mit Normalzugriff erneut zulassen. Der
+Zentraldruck berücksichtigt einen aktuell lohnenden Zugriffsertrag und
+eigenständige Run-Erträge separat. Der TurnPlanner vergleicht die
+zugelassenen Routen mit den anderen Klickoptionen. Nach dem tatsächlichen
+Zugriff wird neu geplant.
 
+Für bekannte HQ-Karten teilen Zentraldruck und Run-Window die fachliche
+Trashbewertung. Der Zentraldruck bewertet den Druck mit den nach dem
+konkreten sicheren Pfad verbleibenden allgemeinen Credits, der
+aktuellen Reserve und der belegbaren Kartenwirkung. Der gedruckte
+Trashpreis liefert die Planungsbasis, bis die Engine den tatsächlichen
+Zahlungsweg im Zugriff bindet. Ein bezahlbarer Trash kann fachlich
+unterliegen. Sichere und mögliche Kopien liefern die Grenzen für
+Trefferchancen im normalen zufälligen Zugriff. Schätzungen nominaler
+Zugriffstiefe können den Grenznutzen informieren, während eine zusätzliche
+Zugriffstiefe für eine erneute Zulassung die veröffentlichte Engine-Zahl
+braucht. Ein vollständig bekannter HQ-Bestand ohne Zugriffsertrag liefert
+keinen eigenen Grund für einen weiteren Klick.
+
+Die Regressionsfälle aus `match_8f30c57337f1af9d` prüfen den fehlenden
+Trashnutzen vor dem Run (D131), den tatsächlichen Verzicht (D142),
+den verbrauchten Informationszugriff (D146) und die kostenpflichtige
+Wiederholung (D306). Der gebundene D19 aus `match_910071d4b10c4a02`
+belegt die weiterhin zulässige Folge-Route unter demselben
+Zentraldruckplan. Native Gegenfälle prüfen bezahlten Trash, tatsächlichen
+Verzicht, bekannten Agenda-Diebstahl und einen Folge-Run nach neuer
+Information.
+
+#### HQ-Wissen bei verdeckten Installationen
+
+`BeliefState` leitet HQ und die betroffenen verdeckten Installationen
+aus einer gemeinsamen Folge side-sicherer Beobachtungen ab. Jeder
+beobachtete verdeckte Abgang verbraucht eine passende Karte aus jedem
+noch möglichen HQ-Bestand. Ein späterer Rez oder Zugriff schränkt einen
+Abgang über dessen `installedPositionKey` ein. Die übrigen Abgänge bleiben
+dabei wirksam. Die Projektion führt Mindestmengen in HQ, mögliche
+bekannte Kopien und Grenzen für unidentifizierte Karten. Eine
+vollständig bekannte Hand erfordert dieselbe konkrete Multimenge in
+allen zulässigen Beständen.
+
+Die Rekonstruktion fasst gleiche HQ-Multimengen zusammen. Aufdeckungen
+aus dem aktuellen Ereignispräfix werden an ihren jeweiligen Abgang
+gebunden. Für weiter verdeckte Installationen führt das Modell die mit
+dem jeweiligen HQ-Bestand vereinbaren Kandidaten. Ein späterer
+Entscheidungspunkt rekonstruiert mit den dann zusätzlich beobachteten
+Ereignissen. Unsichere Quellenbindung bleibt unsicher. Ein Widerspruch
+wird mit Eventbezug ausgewiesen, die tatsächliche Beobachtung bleibt
+erhalten. D168 aus `match_8f30c57337f1af9d` belegt den Fall Jenny Jett.
+Kontrollierte native Spiele prüfen zwei tatsächlich installierte und
+später in beiden Reihenfolgen gerezzte ICE.
 Die Aktionsdiagnostik jeder Zentralroute führt den ausgewerteten Belief-Stand.
 Ein öffentlich beobachteter Corp-Draw invalidiert die bekannte R&D-Spitze
 und verändert die Zugriffsbewertung. Die D112-Gegenprobe hält die LegalActions

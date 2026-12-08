@@ -6003,6 +6003,8 @@ export type PlayerView = {
     };
     /** Runner-private, authoritative trace payment and base-link choices. */
     runnerTraceSupportQuote?: VisibleRunnerTraceSupportQuote;
+    /** Runner view of the current installed and counter bonus to ordinary HQ access. */
+    runnerHqAccessBonus?: number;
     /** Public Bad Publicity converted into run-only credits at run start. */
     availableBadPublicityRunCredits?: number;
   };

@@ -916,7 +916,9 @@ export class AiDecisionChronicle {
       .map((event) => toPublicEventForSide(event, side));
     const projected = (prefix?.projected ?? []).concat(added);
     const sanitized = (prefix?.sanitized ?? []).concat(
-      added.map((event) => freezeEventValue(sanitizePublicGameEvent(event, side))),
+      added.map((event) =>
+        freezeEventValue(sanitizePublicGameEvent(event, side)),
+      ),
     );
     Object.freeze(projected);
     projectedAiHistories.set(projected, { side, events: sanitized });
@@ -961,7 +963,9 @@ export function buildAiDecisionInputDto(
     throw new Error("AI input chronicle actor side mismatch.");
   const sanitizedPublicEvents = cached
     ? cached.events.slice()
-    : params.playerView.publicEvents.map((event) => sanitizePublicGameEvent(event, params.side));
+    : params.playerView.publicEvents.map((event) =>
+        sanitizePublicGameEvent(event, params.side),
+      );
   const corpRestrictedCreditRouteQuotes = params.corpRestrictedCreditRouteQuotes
     ?.length
     ? sanitizeCorpRestrictedCreditRouteQuotes(
@@ -1454,6 +1458,12 @@ function sanitizePlayerView(
               view.own.runnerTraceSupportQuote,
             ),
           }
+        : {}),
+      ...(view.side === "runner" &&
+      typeof view.own.runnerHqAccessBonus === "number" &&
+      Number.isSafeInteger(view.own.runnerHqAccessBonus) &&
+      view.own.runnerHqAccessBonus >= 0
+        ? { runnerHqAccessBonus: view.own.runnerHqAccessBonus }
         : {}),
       ...(view.own.availableBadPublicityRunCredits !== undefined
         ? {
@@ -5140,7 +5150,10 @@ function sanitizeResolvedGameEffect<Id extends string | number>(
   };
 }
 
-function sanitizePublicGameEvent(event: PublicGameEvent, side: Side): PublicGameEvent {
+function sanitizePublicGameEvent(
+  event: PublicGameEvent,
+  side: Side,
+): PublicGameEvent {
   if (!isMatchEventId(event.eventId)) {
     throw new Error("invalid_public_game_event_id");
   }
@@ -5182,14 +5195,19 @@ function sanitizePublicPayload(
   // The Engine projects this ordered definition list only for the Runner who
   // resolved the private look. Counts and numeric identity tokens survive DTO.
   const privateLookDefinitionsKey =
-    side === "runner" && payload.actor === "runner" && payload.hiddenZoneAction === "p3_33_private_look"
+    side === "runner" &&
+    payload.actor === "runner" &&
+    payload.hiddenZoneAction === "p3_33_private_look"
       ? payload.privateLookZone === "hq"
         ? "knownHqDefinitionIds"
         : payload.privateLookZone === "rd"
           ? "knownRndDefinitionIds"
           : undefined
       : undefined;
-  if (privateLookDefinitionsKey && payload[privateLookDefinitionsKey] !== undefined) {
+  if (
+    privateLookDefinitionsKey &&
+    payload[privateLookDefinitionsKey] !== undefined
+  ) {
     const ids = payload[privateLookDefinitionsKey];
     if (!Array.isArray(ids) || !ids.every(isCardDefinitionId))
       throw new Error("invalid_private_look_definition_ids");

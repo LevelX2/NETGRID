@@ -1,7 +1,16 @@
 import { assessVisibleRunnerServerPath } from "./run-analysis/visible-run-server-path";
 import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import type { RunnerHqAccessAssessment } from "./run-analysis/runner-run-target-types";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
+import {
+  assessRunnerAccessTrashImpactFromPlanningCard,
+  type RunnerAccessTrashImpactAssessment,
+} from "./access/runner-access-trash-impact";
+import { buildRunnerEconomyPosture } from "./runner-economy-posture";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { RUNTIME_CARDS, createAiHintsByCard } from "./ai-hints";
 import { reconstructBeliefState, type BeliefState } from "./belief-state";
@@ -28,6 +37,7 @@ export type KnownCentralAccessPayoff = {
   accessFacts: RunnerAccessFacts;
   knownNoCurrentPayoff: boolean;
   accessNoveltyRatio: number;
+  hqAccess?: RunnerHqAccessAssessment;
   score: number;
   penalty: number;
   bonus?: number;
@@ -42,7 +52,8 @@ export function knownCentralAccessCreditAlternativeFacts(
   serverId: "hq" | "rd",
 ): { hasKnownAccessPayoff: boolean; netAccessValue: number } {
   const payoff = evaluateKnownCentralAccessPayoff(input, serverId);
-  const root = input.playerView.servers.find((s) => s.id === serverId)?.root ?? [];
+  const root =
+    input.playerView.servers.find((s) => s.id === serverId)?.root ?? [];
   return {
     hasKnownAccessPayoff:
       payoff.payoff === "agenda" ||
@@ -54,11 +65,30 @@ export function knownCentralAccessCreditAlternativeFacts(
             (typeof card.trashCost === "number" &&
               card.trashCost <= input.playerView.own.credits)),
       ),
-    netAccessValue: Math.max(0, scoreForPayoff(payoff.payoff) + (payoff.bonus ?? 0) - payoff.penalty),
+    netAccessValue: Math.max(
+      0,
+      scoreForPayoff(payoff.payoff) + (payoff.bonus ?? 0) - payoff.penalty,
+    ),
   };
 }
 
+export type HqAccessBudget = {
+  creditsAfterPath: number;
+  visibleBreakCost: number;
+  economyReserve: number;
+  minimumCreditFloor: number;
+  baseAccessDepth?: number;
+};
+
 export type HqKnownnessAssessment = {
+  candidateGroupCount: number;
+  quotedDepth?: number;
+  informationChanceEstimate: number;
+  informationShareEstimate: number;
+  trashImpacts: Array<{
+    definitionId: number;
+    impact: RunnerAccessTrashImpactAssessment;
+  }>;
   handCount: number;
   safeKnownCount: number;
   candidateKnownCount: number;
@@ -101,6 +131,7 @@ export function evaluateKnownCentralAccessPayoff(
   input: AiDecisionInput,
   serverId: string | undefined,
   beliefState: BeliefState = reconstructBeliefState(input),
+  hqBudget?: HqAccessBudget,
 ): KnownCentralAccessPayoff {
   if (serverId === "archives") {
     const agendas = input.playerView.servers
@@ -149,7 +180,8 @@ export function evaluateKnownCentralAccessPayoff(
       evidence: ["central_target:archives", "central_memory_payoff:agenda"],
     };
   }
-  if (serverId === "hq") return evaluateKnownHqAccessPayoff(input, beliefState);
+  if (serverId === "hq")
+    return evaluateKnownHqAccessPayoff(input, beliefState, hqBudget);
   if (serverId !== "rd") return unknownCentralPayoff(serverId ?? "none");
   const freshness = beliefState.runnerOpponentModel?.rndTopFreshness;
   if (!freshness || freshness.freshness === "invalidated")
@@ -393,8 +425,11 @@ function applyRdAgendaDistributionPressure(
 ): KnownCentralAccessPayoff {
   const memory = beliefState.runnerOpponentModel?.hqHandMemory;
   if (!memory || input.playerView.opponent.handCount <= 0) return payoff;
-  const hqPath = knownCentralPathCost(input, "hq");
-  const assessment = assessHqKnownness(input, memory, hqPath.creditsAfterPath);
+  const assessment = assessHqKnownness(
+    input,
+    memory,
+    defaultHqAccessBudget(input),
+  );
   const lowValueKnownness =
     assessment.knownnessPayoff === "mostly_known_low_value" ||
     assessment.knownnessPayoff === "partially_known_low_value";
@@ -558,52 +593,36 @@ function evaluateKnownRdAccessSequencePayoff(
 function evaluateKnownHqAccessPayoff(
   input: AiDecisionInput,
   beliefState: BeliefState,
+  routeBudget?: HqAccessBudget,
 ): KnownCentralAccessPayoff {
-  if (input.playerView.opponent.handCount <= 0) {
-    return {
-      payoff: "known_low_value",
-      accessFacts: {
-        knownTargetDefinitionIds: [],
-        trashBudget: "not_applicable",
-      },
-      knownNoCurrentPayoff: true,
-      accessNoveltyRatio: 0,
-      score: 0,
-      penalty: 900,
-      reasons: ["hq_empty_no_access_payoff", "central_known_no_current_payoff"],
-      evidence: [
-        "central_target:hq",
-        "central_memory_payoff:known_low_value",
-        "hq_hand_count:0",
-        "hq_empty_no_access_payoff:true",
-        "hq_run_suppressed_by_empty_hq:true",
-      ],
-    };
-  }
-
   const memory = beliefState.runnerOpponentModel?.hqHandMemory;
-  if (!memory) {
-    return unknownCentralPayoff("hq", ["hq_hand_memory:none"]);
-  }
-
-  const path = knownCentralPathCost(input, "hq");
-  const assessment = assessHqKnownness(input, memory, path.creditsAfterPath);
+  if (!memory) return unknownCentralPayoff("hq", ["hq_hand_memory:none"]);
   const safeKnownDefinitions = expandHqSafeDefinitionIds(memory);
-  const candidateGroupCount = memory.ledger.candidateGroups.length;
-  const evidenceBase = [
+  const economy = routeBudget ?? defaultHqAccessBudget(input);
+  const assessment = assessHqKnownness(input, memory, economy);
+  const informationChance = assessment.informationChanceEstimate;
+  const hqAccess = {
+    accessDepth: assessment.accessDepthEstimate,
+    ...(assessment.quotedDepth !== undefined
+      ? { quotedDepth: assessment.quotedDepth }
+      : {}),
+    informationChance,
+  };
+  const evidence = [
     "central_target:hq",
     memory.allCardsKnown
       ? "central_memory_payoff:known"
-      : assessment.safeKnownCount > 0 || candidateGroupCount > 0
+      : assessment.safeKnownCount > 0 || assessment.candidateGroupCount > 0
         ? "central_memory_payoff:partial_known"
         : "central_memory_payoff:unknown",
     `hq_hand_known_count:${assessment.safeKnownCount}`,
     `hq_hand_count:${assessment.handCount}`,
     `hq_all_cards_known:${memory.allCardsKnown}`,
-    `hq_unknown_cards:${Math.max(0, assessment.handCount - assessment.safeKnownCount)}`,
+    `hq_unknown_cards:${assessment.handCount - assessment.safeKnownCount}`,
     `hq_safe_definition_count:${assessment.safeKnownCount}`,
-    `hq_candidate_group_count:${candidateGroupCount}`,
+    `hq_candidate_group_count:${assessment.candidateGroupCount}`,
     `hq_unknown_rest_count:${assessment.unknownRestCount}`,
+    `hq_minimum_unknown_count:${memory.ledger.minimumUnknownCount}`,
     `hq_known_fraction:${assessment.knownFraction}`,
     `hq_unknown_fraction:${assessment.unknownFraction}`,
     `hq_known_agenda_count:${assessment.knownAgendaCount}`,
@@ -612,258 +631,327 @@ function evaluateKnownHqAccessPayoff(
     `hq_candidate_known_count:${assessment.candidateKnownCount}`,
     `hq_candidate_payoff_summary:agenda:${assessment.candidatePossibleAgendaCount}:trash:${assessment.candidatePossibleTrashPayoffCount}:low:${assessment.candidateLowValueCount}`,
     `hq_access_depth_estimate:${assessment.accessDepthEstimate}`,
+    `hq_access_depth_quoted:${assessment.quotedDepth ?? "unknown"}`,
     `hq_unknown_access_chance_estimate:${assessment.unknownAccessChanceEstimate}`,
+    `hq_information_chance_upper_estimate:${informationChance}`,
     `hq_knownness_payoff:${assessment.knownnessPayoff}`,
     `hq_knownness_penalty:${assessment.knownnessPenalty}`,
     `hq_memory_retained_after_draw_departure:${hqMemoryRetainedAfterDrawDeparture(memory, assessment)}`,
     `hq_memory_invalidated_reason:${hqMemoryInvalidatedReason(memory)}`,
-    `hq_visible_break_cost:${path.visibleBreakCost}`,
-    `hq_credits_after_path:${path.creditsAfterPath}`,
+    `hq_visible_break_cost:${economy.visibleBreakCost}`,
+    `hq_credits_after_path:${economy.creditsAfterPath}`,
   ];
-
-  if (
-    assessment.safeKnownCount === 0 &&
-    assessment.candidateKnownCount === 0 &&
-    candidateGroupCount === 0
-  ) {
-    return unknownCentralPayoff("hq", ["hq_hand_memory:none", ...evidenceBase]);
+  if (assessment.handCount === 0) {
+    return hqNoCardPayoff(evidence, hqAccess, "hq_empty_no_access_payoff", 900);
   }
-
   if (assessment.knownAgendaCount > 0) {
+    const [chance, upperChance] = hqPayoffChanceBounds(
+      memory,
+      hqDefinitionIsAgenda,
+      hqAccess.accessDepth,
+    );
     return {
       payoff: "agenda",
       accessFacts: {
-        knownTargetDefinitionIds: safeKnownDefinitions.filter(
-          (id) => cardDefinitionType(id) === "agenda",
-        ),
+        knownTargetDefinitionIds: [
+          ...new Set(safeKnownDefinitions.filter(hqDefinitionIsAgenda)),
+        ],
         trashBudget: "not_applicable",
       },
+      hqAccess,
       knownNoCurrentPayoff: false,
-      accessNoveltyRatio: 1,
+      accessNoveltyRatio: Math.max(informationChance, chance),
       score: 520,
-      penalty: 0,
+      penalty: sampledHqPayoffPenalty("agenda", chance),
       reasons: ["known_hq_agenda_pressure"],
       evidence: [
-        ...evidenceBase,
+        ...evidence,
+        `hq_agenda_hit_chance_lower_estimate:${chance}`,
+        `hq_agenda_hit_chance_upper_estimate:${upperChance}`,
         "central_memory_payoff:agenda",
-        "hq_run_boosted_because_known_agenda:true",
       ],
     };
   }
-
-  const trashableKnownCards = safeKnownDefinitions
-    .map((definitionId) => {
-      const type = cardDefinitionType(definitionId);
-      if (type !== "asset" && type !== "upgrade") return undefined;
-      const trashCost = cardDefinitionTrashCost(definitionId);
-      return trashCost !== undefined ? { definitionId, trashCost } : undefined;
-    })
-    .filter(
-      (
-        card,
-      ): card is {
-        definitionId: number;
-        trashCost: number;
-      } => card !== undefined,
+  const profitable = assessment.trashImpacts.filter(
+    ({ impact }) => impact.recommendation === "trash",
+  );
+  const profitableKnown = profitable.filter(({ definitionId }) =>
+    safeKnownDefinitions.includes(definitionId),
+  );
+  if (profitableKnown.length > 0) {
+    const targets = profitableKnown.map((target) => {
+      const [chance, upperChance] = hqPayoffChanceBounds(
+        memory,
+        (id) => id === target.definitionId,
+        hqAccess.accessDepth,
+      );
+      return {
+        ...target,
+        chance,
+        upperChance,
+        expectedMargin: target.impact.margin * chance,
+      };
+    });
+    const target = targets.reduce((best, candidate) =>
+      candidate.expectedMargin > best.expectedMargin ? candidate : best,
     );
-  const affordableTrashCards = trashableKnownCards.filter(
-    (card) => path.creditsAfterPath >= card.trashCost,
-  );
-  const currentlyProductiveTrashCards = affordableTrashCards.filter(
-    (card) => !recentRunnerDeclinedKnownHqTrash(input, card.definitionId),
-  );
-  if (currentlyProductiveTrashCards.length > 0) {
-    const cheapestTrashCard = [...currentlyProductiveTrashCards].sort(
-      (left, right) =>
-        left.trashCost - right.trashCost ||
-        (left.definitionId - right.definitionId),
-    )[0]!;
+    const { chance, upperChance } = target;
     return {
       payoff: "trash_affordable",
       accessFacts: {
-        knownTargetDefinitionIds: [cheapestTrashCard.definitionId],
-        trashBudget: cheapestTrashCard.trashCost,
+        knownTargetDefinitionIds: [target.definitionId],
+        trashBudget: target.impact.generalCreditCost,
       },
+      hqAccess,
       knownNoCurrentPayoff: false,
-      accessNoveltyRatio: 1,
+      accessNoveltyRatio: Math.max(informationChance, chance),
       score: 120,
-      penalty: 0,
+      penalty: sampledHqPayoffPenalty("trash_affordable", chance),
       reasons: ["known_hq_trash_affordable_after_ice"],
       evidence: [
-        ...evidenceBase,
-        `hq_known_trash_affordable_count:${currentlyProductiveTrashCards.length}`,
-        `hq_known_trash_declined_count:${affordableTrashCards.length - currentlyProductiveTrashCards.length}`,
-        `hq_known_trash_definition:${cheapestTrashCard.definitionId}`,
-        `hq_known_trash_cost:${cheapestTrashCard.trashCost}`,
+        ...evidence,
+        ...target.impact.evidenceCodes,
+        `hq_trash_hit_chance_lower_estimate:${chance}`,
+        `hq_trash_hit_chance_upper_estimate:${upperChance}`,
+        `hq_known_trash_definition:${target.definitionId}`,
+        `hq_known_trash_cost:${target.impact.trashCost}`,
         "central_memory_payoff:trash_affordable",
-        "hq_run_boosted_by_known_trashable:true",
       ],
     };
   }
-
-  if (memory.allCardsKnown && affordableTrashCards.length > 0) {
-    return {
-      payoff: "known_low_value",
-      accessFacts: {
-        knownTargetDefinitionIds: [],
-        trashBudget: "not_applicable",
-      },
-      knownNoCurrentPayoff: true,
-      accessNoveltyRatio: 0,
-      score: 0,
-      penalty: 700,
-      reasons: [
-        "known_hq_trash_payoff_already_declined",
-        "central_known_no_current_payoff",
-      ],
-      evidence: [
-        ...evidenceBase,
-        `hq_known_trash_declined_count:${affordableTrashCards.length}`,
-        ...affordableTrashCards.map(
-          (card) => `hq_known_trash_declined_definition:${card.definitionId}`,
+  const declined = assessment.trashImpacts.filter(
+    ({ definitionId }) =>
+      safeKnownDefinitions.includes(definitionId) &&
+      recentRunnerDeclinedKnownHqTrash(input, definitionId),
+  );
+  for (const { impact } of assessment.trashImpacts)
+    evidence.push(...impact.evidenceCodes);
+  if (declined.length > 0)
+    evidence.push(`hq_known_trash_declined_count:${declined.length}`);
+  if (memory.allCardsKnown) {
+    const shortfall = assessment.trashImpacts.some(
+      ({ impact }) => impact.creditsAfterTrash < 0,
+    );
+    if (shortfall) {
+      return {
+        ...hqNoCardPayoff(
+          evidence,
+          hqAccess,
+          "known_hq_trash_unaffordable_after_ice",
+          700,
         ),
-        "central_memory_payoff:known_low_value",
-        "hq_run_suppressed_by_recent_declined_trash:true",
-      ],
-    };
+        payoff: "trash_unaffordable",
+      };
+    }
+    const reason =
+      declined.length > 0
+        ? "known_hq_trash_payoff_already_declined"
+        : assessment.trashImpacts.length > 0
+          ? "known_hq_trash_impact_below_cost"
+          : "known_hq_hand_low_value";
+    return hqNoCardPayoff(evidence, hqAccess, reason, 640);
   }
 
-  if (memory.allCardsKnown && trashableKnownCards.length > 0) {
-    return {
-      payoff: "trash_unaffordable",
-      accessFacts: {
-        knownTargetDefinitionIds: trashableKnownCards.map(
-          (card) => card.definitionId,
-        ),
-        trashBudget: "unknown",
-      },
-      knownNoCurrentPayoff: true,
-      accessNoveltyRatio: 0,
-      score: 0,
-      penalty: 700,
-      reasons: [
-        "known_hq_trash_unaffordable_after_ice",
-        "central_known_no_current_payoff",
-      ],
-      evidence: [
-        ...evidenceBase,
-        `hq_known_trash_unaffordable_count:${trashableKnownCards.length}`,
-        "central_memory_payoff:trash_unaffordable",
-        "hq_run_suppressed_by_known_unaffordable_trash:true",
-      ],
-    };
-  }
+  const possiblePayoff =
+    assessment.knownnessPayoff === "candidate_possible_payoff";
+  const informationPenalty =
+    possiblePayoff || assessment.knownnessPenalty === 0
+      ? 0
+      : Math.round(
+          (scoreForPayoff("fresh") - scoreForPayoff("unknown")) *
+            (1 - assessment.informationShareEstimate),
+        );
+  const reason =
+    assessment.knownnessPayoff === "mostly_known_low_value"
+      ? "hq_mostly_known_low_value"
+      : assessment.knownnessPayoff === "partially_known_low_value"
+        ? "hq_partially_known_low_value"
+        : "hq_remaining_access_information";
+  return {
+    ...unknownCentralPayoff("hq", evidence),
+    hqAccess,
+    accessNoveltyRatio: assessment.informationShareEstimate,
+    penalty: assessment.knownnessPenalty + informationPenalty,
+    reasons: [reason],
+  };
+}
 
-  if (
-    memory.allCardsKnown &&
-    assessment.safeKnownCount > 0 &&
-    assessment.knownLowValueCount >= assessment.safeKnownCount
-  ) {
-    return {
-      payoff: "known_low_value",
-      accessFacts: {
-        knownTargetDefinitionIds: [],
-        trashBudget: "not_applicable",
-      },
-      knownNoCurrentPayoff: true,
-      accessNoveltyRatio: 0,
-      score: 0,
-      penalty: 640,
-      reasons: ["known_hq_hand_low_value", "central_known_no_current_payoff"],
-      evidence: [
-        ...evidenceBase,
-        "central_memory_payoff:known_low_value",
-        "hq_run_suppressed_by_fully_known_low_value_hand:true",
-      ],
-    };
-  }
+function hqNoCardPayoff(
+  evidence: string[],
+  hqAccess: NonNullable<KnownCentralAccessPayoff["hqAccess"]>,
+  reason: string,
+  penalty: number,
+): KnownCentralAccessPayoff {
+  return {
+    payoff: "known_low_value",
+    accessFacts: {
+      knownTargetDefinitionIds: [],
+      trashBudget: "not_applicable",
+    },
+    hqAccess,
+    knownNoCurrentPayoff: true,
+    accessNoveltyRatio: 0,
+    score: 0,
+    penalty,
+    reasons: [reason, "central_known_no_current_payoff"],
+    evidence: [
+      ...evidence,
+      reason,
+      "central_memory_payoff:known_low_value",
+      ...(reason === "hq_empty_no_access_payoff"
+        ? [
+            "hq_empty_no_access_payoff:true",
+            "hq_run_suppressed_by_empty_hq:true",
+          ]
+        : ["hq_run_suppressed_by_fully_known_low_value_hand:true"]),
+    ],
+  };
+}
 
-  if (
-    assessment.knownnessPayoff === "mostly_known_low_value" ||
-    assessment.knownnessPayoff === "partially_known_low_value"
-  ) {
-    return {
-      payoff: "unknown",
-      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "unknown" },
-      knownNoCurrentPayoff: false,
-      accessNoveltyRatio: assessment.unknownFraction,
-      score: 0,
-      penalty: assessment.knownnessPenalty,
-      reasons: [
-        assessment.knownnessPayoff === "mostly_known_low_value"
-          ? "hq_mostly_known_low_value"
-          : "hq_partially_known_low_value",
-      ],
-      evidence: [
-        ...evidenceBase,
-        "central_memory_payoff:unknown",
-        "hq_run_suppressed_by_knownness_low_value:true",
-      ],
-    };
-  }
+function hqPayoffChanceBounds(
+  memory: NonNullable<BeliefState["runnerOpponentModel"]>["hqHandMemory"],
+  matches: (id: number) => boolean,
+  depth: number,
+): readonly [number, number] {
+  const count = (definitions: typeof memory.ledger.possibleDefinitions) =>
+    definitions.reduce(
+      (sum, { definitionId, count }) =>
+        matches(definitionId) ? sum + count : sum,
+      0,
+    );
+  const guaranteed = count(memory.ledger.safeDefinitions);
+  const maximum = Math.min(
+    memory.handCount - memory.knownCount + guaranteed,
+    count(memory.ledger.possibleDefinitions) + memory.ledger.unknownRestCount,
+  );
+  return [
+    estimateAccessChance(memory.handCount, guaranteed, depth),
+    estimateAccessChance(memory.handCount, maximum, depth),
+  ];
+}
 
-  return unknownCentralPayoff("hq", [
-    ...evidenceBase,
-    assessment.knownnessPayoff === "candidate_possible_payoff"
-      ? "hq_candidate_possible_payoff_remains:true"
-      : "hq_unknown_or_ambiguous_cards_remain:true",
-  ]);
+function sampledHqPayoffPenalty(
+  payoff: "agenda" | "trash_affordable",
+  chance: number,
+): number {
+  return Math.round(
+    (scoreForPayoff(payoff) - scoreForPayoff("unknown")) * (1 - chance),
+  );
+}
+
+function hqDefinitionIsAgenda(definitionId: number): boolean {
+  return cardDefinitionType(definitionId) === "agenda";
+}
+
+function defaultHqAccessBudget(input: AiDecisionInput): HqAccessBudget {
+  const posture = buildRunnerEconomyPosture({ input });
+  return {
+    ...(input.playerView.run?.successful === true
+      ? { visibleBreakCost: 0, creditsAfterPath: input.playerView.own.credits }
+      : knownCentralPathCost(input, "hq")),
+    economyReserve: posture.desiredCreditReserve,
+    minimumCreditFloor: posture.minimumCreditFloor,
+  };
 }
 
 function assessHqKnownness(
   input: AiDecisionInput,
   memory: NonNullable<BeliefState["runnerOpponentModel"]>["hqHandMemory"],
-  creditsAfterPath: number,
+  budget: HqAccessBudget,
 ): HqKnownnessAssessment {
-  const support = installedHqAccessSupport(input);
+  const baseAccessDepth = Math.max(1, budget.baseAccessDepth ?? 1);
+  const currentBonus = input.playerView.own.runnerHqAccessBonus;
+  const quotedDepth =
+    currentBonus === undefined ? undefined : baseAccessDepth + currentBonus;
+  const accessDepthEstimate =
+    quotedDepth ?? installedHqAccessDepthEstimate(input, baseAccessDepth);
   const safeKnownDefinitions = expandHqSafeDefinitionIds(memory);
   const safeKnownCount = safeKnownDefinitions.length;
-  const candidateKnownCount = memory.ledger.candidateGroups.reduce(
-    (sum, group) =>
-      sum + Math.max(0, group.candidateCount - group.departureCount),
+  const safeCounts = new Map(
+    memory.ledger.safeDefinitions.map(({ definitionId, count }) => [
+      definitionId,
+      count,
+    ]),
+  );
+  const possible = memory.ledger.possibleDefinitions;
+  const candidateDefinitions = possible.flatMap(({ definitionId, count }) =>
+    Array<number>(
+      Math.max(0, count - (safeCounts.get(definitionId) ?? 0)),
+    ).fill(definitionId),
+  );
+  const trashImpacts = possible.flatMap(({ definitionId }) => {
+    const definition = planningCardByDefinitionId(definitionId);
+    const trashCost = cardDefinitionTrashCost(definitionId);
+    if (
+      !definition ||
+      trashCost === undefined ||
+      (definition.cardType !== "asset" && definition.cardType !== "upgrade")
+    )
+      return [];
+    const impact = assessRunnerAccessTrashImpactFromPlanningCard({
+      planningCard: definition,
+      accessed: { known: true, definitionId, rezzed: false },
+      trashCost,
+      runnerCredits: budget.creditsAfterPath,
+      economyReserve: budget.economyReserve,
+      minimumCreditFloor: budget.minimumCreditFloor,
+      decisionContext: input,
+    });
+    return impact ? [{ definitionId, impact }] : [];
+  });
+  const productive = new Set(
+    trashImpacts
+      .filter(({ impact }) => impact.recommendation === "trash")
+      .map(({ definitionId }) => definitionId),
+  );
+  const isLowValue = (definitionId: number) =>
+    !!cardDefinitionType(definitionId) &&
+    !hqDefinitionIsAgenda(definitionId) &&
+    !productive.has(definitionId);
+  const handCount = memory.handCount;
+  const unknownCount = memory.ledger.unknownRestCount;
+  const constrainedKnownCount = Math.max(0, handCount - unknownCount);
+  const candidateKnownCount = Math.max(
     0,
+    constrainedKnownCount - safeKnownCount,
   );
-  const candidateDefinitions = memory.ledger.candidateGroups.flatMap((group) =>
-    group.candidateDefinitions.flatMap((definition) =>
-      Array.from({ length: definition.count }, () => definition.definitionId),
-    ),
-  );
-  const handCount = Math.max(
-    memory.handCount,
-    safeKnownCount + candidateKnownCount + memory.ledger.unknownRestCount,
-  );
-  const constrainedKnownCount = Math.min(
-    handCount,
-    safeKnownCount + candidateKnownCount,
-  );
-  const unknownCount = Math.max(0, handCount - constrainedKnownCount);
-  const knownAgendaCount = safeKnownDefinitions.filter(
-    (definitionId) => cardDefinitionType(definitionId) === "agenda",
+  const knownAgendaCount =
+    safeKnownDefinitions.filter(hqDefinitionIsAgenda).length;
+  const knownTrashPayoffCount = safeKnownDefinitions.filter((id) =>
+    productive.has(id),
   ).length;
-  const knownTrashPayoffCount = safeKnownDefinitions.filter((definitionId) =>
-    hqDefinitionHasAffordableTrashPayoff(definitionId, creditsAfterPath),
+  const knownLowValueCount = safeKnownDefinitions.filter(isLowValue).length;
+  const candidatePossibleAgendaCount =
+    candidateDefinitions.filter(hqDefinitionIsAgenda).length;
+  const candidatePossibleTrashPayoffCount = candidateDefinitions.filter((id) =>
+    productive.has(id),
   ).length;
-  const knownLowValueCount = safeKnownDefinitions.filter((definitionId) =>
-    hqDefinitionIsLowValueForAccess(definitionId, creditsAfterPath),
-  ).length;
-  const candidatePossibleAgendaCount = candidateDefinitions.filter(
-    (definitionId) => cardDefinitionType(definitionId) === "agenda",
-  ).length;
-  const candidatePossibleTrashPayoffCount = candidateDefinitions.filter(
-    (definitionId) =>
-      hqDefinitionHasAffordableTrashPayoff(definitionId, creditsAfterPath),
-  ).length;
-  const candidateLowValueCount = candidateDefinitions.filter((definitionId) =>
-    hqDefinitionIsLowValueForAccess(definitionId, creditsAfterPath),
-  ).length;
+  const candidateLowValueCount = candidateDefinitions.filter(isLowValue).length;
   const knownFraction =
     handCount > 0 ? round(constrainedKnownCount / handCount) : 0;
   const unknownFraction = handCount > 0 ? round(unknownCount / handCount) : 0;
   const unknownAccessChanceEstimate = estimateAccessChance(
     handCount,
     unknownCount,
-    support.accessDepthEstimate,
+    accessDepthEstimate,
   );
+  const distinguishable = candidateDefinitions.filter(
+    (id) => (safeCounts.get(id) ?? 0) < accessDepthEstimate,
+  ).length;
+  const potentiallyInformativeSlots = Math.min(
+    handCount - safeKnownCount,
+    unknownCount + distinguishable,
+  );
+  const informationChanceEstimate = estimateAccessChance(
+    handCount,
+    potentiallyInformativeSlots,
+    accessDepthEstimate,
+  );
+  // A probability of at least one novel card is useful for follow-up
+  // admission. The value of each additional access uses its marginal share.
+  const informationShareEstimate =
+    handCount > 0 ? round(potentiallyInformativeSlots / handCount) : 0;
+  const candidateGroupCount = memory.ledger.candidateGroups.length;
   const knownnessPayoff = hqKnownnessPayoff({
     handCount,
     knownFraction,
@@ -875,13 +963,14 @@ function assessHqKnownness(
     candidatePossibleAgendaCount,
     candidatePossibleTrashPayoffCount,
     candidateLowValueCount,
-    candidateGroupCount: memory.ledger.candidateGroups.length,
+    candidateGroupCount,
   });
   return {
     handCount,
     safeKnownCount,
     candidateKnownCount,
-    unknownRestCount: memory.ledger.unknownRestCount,
+    candidateGroupCount,
+    unknownRestCount: unknownCount,
     knownFraction,
     unknownFraction,
     knownAgendaCount,
@@ -890,13 +979,16 @@ function assessHqKnownness(
     candidatePossibleAgendaCount,
     candidatePossibleTrashPayoffCount,
     candidateLowValueCount,
-    accessDepthEstimate: support.accessDepthEstimate,
+    accessDepthEstimate,
     unknownAccessChanceEstimate,
+    informationChanceEstimate,
+    informationShareEstimate,
+    trashImpacts,
+    ...(quotedDepth !== undefined ? { quotedDepth } : {}),
     knownnessPenalty: hqKnownnessPenalty(knownnessPayoff, knownFraction),
     knownnessPayoff,
   };
 }
-
 function hqKnownnessPayoff(params: {
   handCount: number;
   knownFraction: number;
@@ -963,37 +1055,9 @@ function hqKnownnessPenalty(
 function expandHqSafeDefinitionIds(
   memory: NonNullable<BeliefState["runnerOpponentModel"]>["hqHandMemory"],
 ): number[] {
-  const fromLedger = memory.ledger.safeDefinitions.flatMap((definition) =>
-    Array.from({ length: definition.count }, () => definition.definitionId),
+  return memory.ledger.safeDefinitions.flatMap(({ definitionId, count }) =>
+    Array<number>(count).fill(definitionId),
   );
-  return fromLedger.length > 0 || memory.knownDefinitions.length === 0
-    ? fromLedger
-    : memory.knownDefinitions.slice();
-}
-
-function hqDefinitionHasAffordableTrashPayoff(
-  definitionId: number,
-  creditsAfterPath: number,
-): boolean {
-  const type = cardDefinitionType(definitionId);
-  if (type !== "asset" && type !== "upgrade") return false;
-  const trashCost = cardDefinitionTrashCost(definitionId);
-  return trashCost !== undefined && creditsAfterPath >= trashCost;
-}
-
-function hqDefinitionIsLowValueForAccess(
-  definitionId: number,
-  creditsAfterPath: number,
-): boolean {
-  const type = cardDefinitionType(definitionId);
-  if (!type || type === "agenda") return false;
-  if (
-    (type === "asset" || type === "upgrade") &&
-    hqDefinitionHasAffordableTrashPayoff(definitionId, creditsAfterPath)
-  ) {
-    return false;
-  }
-  return true;
 }
 
 function estimateAccessChance(
@@ -1012,42 +1076,27 @@ function estimateAccessChance(
   return round(1 - missChance);
 }
 
-function installedHqAccessSupport(input: AiDecisionInput): {
-  accessDepthEstimate: number;
-  hasInstalledHqPayoffSupport: boolean;
-} {
+function installedHqAccessDepthEstimate(
+  input: AiDecisionInput,
+  base: number,
+): number {
   let extraAccess = 0;
-  let hasInstalledHqPayoffSupport = false;
   for (const card of input.playerView.own.rig ?? []) {
-    if (card.known === false || !card.definitionId) continue;
+    if (!card.known || !card.definitionId) continue;
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
     for (const effect of hint?.effects ?? []) {
-      const effectRecord = effect as Record<string, unknown>;
-      if (!effectScopeMatchesHq(effectRecord.scope)) continue;
-      const kind = effectRecord.kind;
-      if (kind === "multiaccess") {
-        const amount =
-          typeof effectRecord.amount === "number" &&
-          Number.isFinite(effectRecord.amount)
-            ? effectRecord.amount
-            : 1;
-        extraAccess += Math.max(1, Math.floor(amount));
-        hasInstalledHqPayoffSupport = true;
+      if (effect.kind !== "multiaccess" || !effectScopeMatchesHq(effect.scope))
         continue;
-      }
+      const amount = effect.amount;
       if (
-        kind === "hq_info" ||
-        kind === "access_replacement" ||
-        kind === "persistent_counter_effect"
-      ) {
-        hasInstalledHqPayoffSupport = true;
-      }
+        typeof amount === "number" &&
+        Number.isSafeInteger(amount) &&
+        amount > 0
+      )
+        extraAccess += amount;
     }
   }
-  return {
-    accessDepthEstimate: 1 + extraAccess,
-    hasInstalledHqPayoffSupport,
-  };
+  return base + extraAccess;
 }
 
 function effectScopeMatchesHq(scope: unknown): boolean {
@@ -1171,10 +1220,12 @@ function recentRunnerDeclinedKnownRdTopTrash(
     const actionType = publicActionType(event);
     const actor = publicActor(event);
     if (actor === "runner" && !declined) {
-      if (actionType === "access_card" || runStartServerIdFromEvent(event)) return false;
+      if (actionType === "access_card" || runStartServerIdFromEvent(event))
+        return false;
       if (actionType === "decline_trash") {
         const declineServerId = eventServerId(event);
-        if (declineServerId !== undefined && declineServerId !== "rd") return false;
+        if (declineServerId !== undefined && declineServerId !== "rd")
+          return false;
         declined = true;
         continue;
       }
@@ -1205,43 +1256,27 @@ function recentRunnerDeclinedKnownHqTrash(
       publicActor(event) === "runner" &&
       publicActionType(event) === "access_card" &&
       eventServerId(event) === "hq" &&
+      event.publicPayload.accessedArea !== "root" &&
+      !stringValue(event.publicPayload.accessedCardPositionKey)?.startsWith(
+        "root:",
+      ) &&
       event.publicPayload.cardDefinitionId === definitionId,
   );
   if (accessIndex < 0) return false;
-  const accessEvent = history[accessIndex];
-  if (!accessEvent) return false;
-  let declineIndex = -1;
-  for (let index = accessIndex + 1; index < history.length; index += 1) {
-    const event = history[index]!;
+  for (const event of history.slice(accessIndex + 1)) {
     if (publicActor(event) !== "runner") continue;
-    const actionType = publicActionType(event);
-    if (actionType === "access_card" || runStartServerIdFromEvent(event)) return false;
-    if (actionType === "trash_accessed_card" || actionType === "steal_agenda")
-      return false;
-    if (actionType === "decline_trash") {
-      declineIndex = index;
-      break;
-    }
-  }
-  if (declineIndex < 0) return false;
-  for (const event of history.slice(declineIndex + 1)) {
+    const type = publicActionType(event);
     if (
-      publicActor(event) === "runner" &&
-      runnerActionReopensDeclinedTrashPayoff.has(publicActionType(event))
-    ) {
+      type === "access_card" ||
+      runStartServerIdFromEvent(event) ||
+      type === "trash_accessed_card" ||
+      type === "steal_agenda"
+    )
       return false;
-    }
+    if (type === "decline_trash") return eventServerId(event) === "hq";
   }
-  return true;
+  return false;
 }
-
-const runnerActionReopensDeclinedTrashPayoff = new Set([
-  "gain_credit",
-  "draw_card",
-  "install_card",
-  "activated_card_ability",
-  "play_event",
-]);
 
 function eventRefreshesRdTop(
   event: AiDecisionInput["eventTail"][number],
