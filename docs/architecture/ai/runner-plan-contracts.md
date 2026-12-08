@@ -7308,3 +7308,15 @@ den Finanzierungskopf frei: ohne Schutz, mit freiem Schutz und mit vorher
 bezahlbarer Prävention bis zum echten Agendasieg und identischem Replayhash.
 Ein tödlicher Gegenfall, verbrauchter Schutz, unabhängige Schadens-/Gewinnwerte,
 alle gegnerischen Programmziele und veränderte Bindungen sichern die Grenzen.
+
+### Feste Begegnungszahlungen und Quellenverbrauch
+
+Die Projektion einer bereits angebotenen Break-Aktion erhält die Folgen ihrer
+exakt gebundenen kanonischen Fähigkeit. Entfernte Subroutinen aus der restlichen
+Begegnungsquote entfernen keinen bereits ausgelösten Quellenverbrauch. Der
+vollständige Zahlungs- und Restpfad vereinigt diese Quellen; bereits für das
+Run-Ende gebundene Quellen zählen bei der marginalen Bewertung genau einmal.
+Eine Pump-Aktion löst den ausschließlich an Brechen gebundenen Verbrauch nicht
+aus. Fehlende aktuelle Fähigkeitsbindungen scheitern sichtbar. Die Regression
+`meta-509-run-end-consumption.test.ts` vergleicht native gleich teure Zahlwege,
+neue und bereits gebundene Quellen sowie den bekannten Restpfad.
