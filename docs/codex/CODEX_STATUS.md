@@ -724,6 +724,16 @@ Führend:
 
 ## KI
 
+Der vollständige KI-Testlauf des Korrekturstands `b92ef97b0` besteht am
+08.12.2026 mit **11.535 Tests in 1.350 Dateien**, verteilt auf drei Shards
+mit je einem Worker. Die 170 reproduzierten Eingangsfehler sind geschlossen;
+auch die zusätzlich gefundenen Fortsetzungsregressionen bestehen. KI-Typecheck,
+Metadaten, Struktur, Erreichbarkeit und Paketgrenzen sind grün. Die aktuellen
+Regeln für native Fakten, Kosten, Quotekompatibilität und Planbindungen führen
+der [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md), der
+[Corp-Vertrag](../architecture/ai/corp-plan-contracts.md) und der
+[Testschichtenvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
+
 Corp-Scoring nutzt finanzierte Ein-ICE-Fenster und vergleicht Agendaeinbau,
 HQ-Verbleib und konkrete Vorbereitung im vorhandenen TurnPlanner.
 Wirksamer Schutz ersetzt die pauschale Zwei-ICE-Sperre; begründetes Restrisiko
@@ -1102,27 +1112,6 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die wiederverwendbaren Verträge und Nachweisorte stehen im
   [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#programm-schutz-und-eigen-schaden-als-finanzierung).
 
-  Der vollständige KI-Lauf am Kontrollstand umfasst 11.428 Fälle in
-  1.336 Dateien: 11.256 bestehen, 172 scheitern. Die gezielte Wiederholung
-  sämtlicher 172 benannter Fehlfälle aus 88 Dateien auf unverändertem Main
-  `4836d6862` reproduziert 170 Fehler; zwei Fälle bestehen dort. Die beiden
-  eigenen Rückwirkungen sind danach ursächlich behoben: Der Programmvergleich
-  verwendet den bestehenden Access-Adapter, und die Funding-Fortsetzung
-  beansprucht keine spätere Run-Prävention. Der erneute gezielte Kontrolllauf
-  umfasst 87 Fälle: 84 bestehen einschließlich des betroffenen nativen
-  Simulationstests und der neuen Kontext-Gegenprobe. Die drei übrigen
-  Architekturfehler entsprechen der Main-Gegenprobe: Testhilfen unter
-  `runtime/meta-577.native.test-support.ts` und
-  `runtime/morph-access-decoy.native.test-support.ts` importieren Evaluation;
-  `runner/hand-development/maintenance-funding-development.ts` ruft den
-  Runziel-Evaluator außerhalb der erlaubten Zuordnung auf. Die Gate-Erwartungen
-  bleiben unverändert. Der damalige KI-Kontrollstand war mit 170 bestätigten
-  Main-Fehlfällen nicht grün; die engere Kartenkorrektur behob sie nicht nebenbei.
-  Dieser Zähler bezieht sich auf `4836d6862` und belegt nach späteren
-  Integrationen keinen aktuellen Gesamtfehlerstand. Die zwei damaligen
-  F&E-Präventions-/Überlebensfehler und G33/D246 gehören ebenfalls zu diesem
-  dokumentierten Eingangsbestand.
-
   Die freigegebene Main-Übernahme von `d87ac065a` und `f939d05e6` erhält auch
   die neueren Main-Änderungen bis `7e48d5fde`. Drei Importkonflikte wurden durch
   Erhalt beider Erweiterungen gelöst. Alle 57 gezielten Integrationsregressionen
@@ -1168,27 +1157,6 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Struktur, Erreichbarkeit, Kartenabstraktion, Paketgrenzen, Testentdeckung,
   Hintreproduzierbarkeit und Hintmetadaten bestehen. Eigene temporäre
   Auswahl-/Spezifikationsexporte sind nach Metadatenabgleich entfernt.
-  Der letzte vollständige KI-Shardvergleich der vorigen Runde lief auf
-  `1b1f4e644`: 170 unabhängig bestätigte Eingangsfehler und drei anschließend
-  korrigierte Tagvorrats-Rückwirkungen. Er belegt keinen vollständig grünen
-  aktuellen KI-Stand; die neue Runde wiederholt nur die betroffenen Fachsuiten.
-  Der unveränderte Eingangsstand wählt bei Match 8b16 D47 und D50 ebenfalls
-  `rs.rd` statt der vorhandenen Installations-/Finanzierungserwartungen.
-  Diese beiden unabhängig nachgeprüften Baselinefälle gehören nicht zu den
-  neuen Kartenfehlern. Auch die Originalset-Golden-Prüfung scheitert bereits
-  im unveränderten Eingangsstand an fehlendem `withdrawalMaximum` bei
-  410/523/538/556. Die neuen Referenzänderungen betreffen ausschließlich
-  die Zweckbindung der Vorräte; diese unabhängige Lücke bleibt ausgewiesen.
-  Der frühere Tuple-Cast ist durch die übernommene Main-Korrektur bereinigt.
-  Der abschließende KI-Typecheck meldet zwei Fehler in der unverändert aus Main
-  übernommenen `runner/hand-development/filtered-stack-search.native.test.ts`:
-  Zeile 108 übergibt eine möglicherweise fehlende Action-ID; Zeile 110 liest
-  das nicht deklarierte Feld `AiDecision.selectedTargets`. Die eigene
-  Kartenkorrektur enthält keine weiteren Typmeldungen. Dieser unabhängige
-  Main-Testfehler bleibt außerhalb der Stichprobe offen.
-  Die separat bestätigten bestehenden Erwartungen der gespeicherten
-  Mobile-Werkstatt-Fälle D118/119 bleiben außerhalb dieser Kartenkorrekturen
-  offen: Der unveränderte Vergleichsstand wählt dort ebenfalls `rs.r2`.
   Die Korrekturen für 724/725 ergänzen die typisierten funktionalen Hints und
   die bestehenden Punish-, Defense-, Funding- und Run-Owner. Die Engine quotiert
   Erstempfangsschaden vor Zufallsabwürfen und den tatsächlichen Verbrauch der

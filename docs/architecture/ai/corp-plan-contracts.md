@@ -1319,6 +1319,10 @@ Unknown. `requireCompleteRezAssessment` verlangt weiterhin alle Alternativen.
 Die nativen Kontrollen für Paarung 474 und 568 prüfen aktuelle Engine-Quotes,
 Ausführung und Replay sowie falschen Run, veränderte äußere Schichten, fehlende
 Kosten und veraltete Projektionen.
+Gegenfälle prüfen aktuellen Lauf, die nativen `skippedIceIds`, tatsächliche
+Teilmengenmitgliedschaft und verbleibendes Geld getrennt. Ausreichendes
+Restguthaben ersetzt keine Quotekompatibilität mit der inneren Verteidigung.
+Ressourcenvarianten werden vor dem Erzeugen von Quotes und Routen aufgebaut.
 
 Die gemeinsame Schutzbewertung benötigt keine noch unbekannte Zufallsstärke
 für einen öffentlichen Breaker, dessen Engine-Abdeckungsquote auf jedem
@@ -6208,12 +6212,3 @@ Ziehersatz und Pflichtbruttoreserve. Der nativ ausgewählte Handkopf reicht
 Quotes werden positiv durch den DTO-Leser übernommen und aus nummerierten
 Matchangeboten entfernt. Der allgemeine Dispositionstest hält eine echte
 Tag-Fähigkeit weiterhin im Punish-Owner.
-
-Die finanzielle Verträglichkeit einer zusätzlichen Rez ersetzt keine
-Quotekompatibilität mit der aktuellen Verteidigungsteilmenge. Ein innerer
-Nachweis unter `outer_ice_remain_unrezzed` berechtigt nicht gleichzeitig zum
-Rezzen einer seiner ausdrücklich ausgelassenen äußeren Quellen. Auch bei
-verbleibendem Bargeld in Höhe der inneren Kosten bleibt diese äußere Quelle
-außerhalb des Nachweises. Gegenfälle prüfen aktuellen Lauf, die nativen
-`skippedIceIds`, tatsächliche Teilmengenmitgliedschaft und verbleibendes Geld.
-Ressourcenvarianten werden vor dem Erzeugen von Quotes und Routen aufgebaut.
