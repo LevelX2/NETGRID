@@ -4386,10 +4386,16 @@ export function runCurrentIceLabel(view: PlayerView): string | null {
   return `ICE ${position.iceIndex + 1}`;
 }
 
-function runCurrentIceTargetLabel(view: PlayerView): string | null {
+function runCurrentIceTargetLabel(
+  view: PlayerView,
+  cardPresentationsById?: PublicCardPresentationsById,
+): string | null {
   const iceLabel = runCurrentIceLabel(view);
   const activeIce = view.run?.encounteredIce ?? view.run?.approachedIce;
-  const title = activeIce?.known === false ? null : activeIce?.title;
+  const title = activeIce?.known
+    ? (publicCardTitle(activeIce.definitionId, cardPresentationsById) ??
+      activeIce.title)
+    : null;
   if (title && iceLabel) return `${title} (${iceLabel})`;
   return title ?? iceLabel;
 }
@@ -4659,7 +4665,7 @@ export function runAwareActionButtonLabel(
     iceLabel &&
     action.payload?.iceId === activeRunIceInstanceId(view)
   ) {
-    return `${base} gegen ${runCurrentIceTargetLabel(view) ?? iceLabel}`;
+    return `${base} gegen ${runCurrentIceTargetLabel(view, cardPresentationsById) ?? iceLabel}`;
   }
   return base;
 }
@@ -4793,7 +4799,7 @@ function localizedRunAwareActionButtonLabel(
   )
     return actionPresentationText(locale, "runActionAgainstIce", {
       action: base,
-      ice: runCurrentIceTargetLabel(view) ?? iceLabel,
+      ice: runCurrentIceTargetLabel(view, cardPresentationsById) ?? iceLabel,
     });
   return base;
 }

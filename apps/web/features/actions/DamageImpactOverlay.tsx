@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useLocale, useTranslations } from "use-intl/react";
+import { useTranslations } from "use-intl/react";
 
 import type { DamageImpactCue } from "../../app/action-cues";
 import { interactionAmbienceClassName } from "../../app/action-board-ui";
@@ -17,7 +17,7 @@ export function DamageImpactOverlay({
   onDismiss(): void;
 }) {
   const t = useTranslations("Actions.damage");
-  const displayText = useCardDisplayTextResolver(useLocale());
+  const displayText = useCardDisplayTextResolver();
   if (!cue) return null;
   const sourceLabel = displayText(
     cue.sourceDefinitionId,

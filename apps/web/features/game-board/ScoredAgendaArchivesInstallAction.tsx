@@ -4,7 +4,6 @@ import { useLocale } from "use-intl/react";
 import type { VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { localizedServerDisplayLabel } from "../../app/action-board-ui";
-import { publicCardTitle } from "../../app/public-card-presentation";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { localizedCardCapabilityLabel } from "../../i18n/card-capability-action-translations";
 import { normalizeAppLocale } from "../../i18n/locale";
@@ -12,18 +11,15 @@ import {
   CostChips,
   OverflowAwareActionButton,
 } from "../actions/ActionControls";
-import { useCardDisplayPresentations } from "../cards/card-display-settings";
+import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import type { ScoredAgendaArchivesInstallGroup } from "./scored-agenda-archives-install";
 
 function useKnownCardTitle() {
-  const locale = normalizeAppLocale(useLocale());
-  const presentations = useCardDisplayPresentations();
+  const displayText = useCardDisplayTextResolver();
   return (card: VisibleCard) => {
     if (!card.known || !card.title)
       throw new Error("scored_agenda_archives_install_title_missing");
-    return (
-      publicCardTitle(card.definitionId, presentations, locale) ?? card.title
-    );
+    return displayText(card.definitionId, card.title).title;
   };
 }
 

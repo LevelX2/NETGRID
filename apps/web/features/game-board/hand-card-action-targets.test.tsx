@@ -239,19 +239,24 @@ describe("shared installed ICE targets in hand-card menus", () => {
         const labels = menuLabels(renderHand(view, locale, source));
         expect(labels).toHaveLength(actions.length);
         expect(labels[0]).toBe(
-          `${rezVerbs[locale]}: HQ ICE 1 · ${targetNames[locale]}`,
+          `${rezVerbs[locale]}: HQ ICE 1 · ${targetNames.en}`,
         );
         expect(labels[1]).toContain("HQ ICE 2");
         expect(new Set(labels).size).toBe(actions.length);
+        const wallId = definitionId("Wall of Static");
+        const englishCards = {
+          ...presentations,
+          [wallId]: { ...presentations[wallId]!, displayTitle: targetNames.en },
+        };
         expect(labels).toEqual(
           actions.map((action) =>
-            boardCardActionLabel(view, action, presentations, locale),
+            boardCardActionLabel(view, action, englishCards, locale),
           ),
         );
         for (const action of actions) {
           expect(
-            runAwareActionButtonLabel(view, action, presentations, locale),
-          ).toBe(boardCardActionLabel(view, action, presentations, locale));
+            runAwareActionButtonLabel(view, action, englishCards, locale),
+          ).toBe(boardCardActionLabel(view, action, englishCards, locale));
         }
         expect(view).toEqual(before);
       }
@@ -312,7 +317,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
         legalActions: [action],
       };
       expect(menuLabels(renderHand(view, locale, action.source))[0]).toContain(
-        `R&D ICE 1 · ${targetNames[locale]}`,
+        `R&D ICE 1 · ${targetNames.en}`,
       );
       const target = view.servers
         .flatMap((server) => server.ice)
@@ -321,7 +326,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
       target.title = "Hidden sentinel";
       const hidden = menuLabels(renderHand(view, locale, action.source))[0]!;
       expect(hidden).toContain("R&D ICE 1");
-      expect(hidden).not.toContain(targetNames[locale]);
+      expect(hidden).not.toContain(targetNames.en);
       expect(hidden).not.toContain("Hidden sentinel");
     },
   );
