@@ -4047,7 +4047,10 @@ export type CorpZoneTransitionProjection = {
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
 export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
-export type { RunnerMaintenanceFundingOption } from "./runner-normal-maintenance-preparation-quote";
+export type {
+  RunnerMaintenanceFundingOption,
+  RunnerMaintenanceDiscountOption,
+} from "./runner-normal-maintenance-preparation-quote";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {

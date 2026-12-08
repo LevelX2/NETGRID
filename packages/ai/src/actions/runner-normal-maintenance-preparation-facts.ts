@@ -1,3 +1,4 @@
+import { hasNormalMaintenanceDiscount } from "./maintenance-discount-profile";
 import { validRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import { validPostPassDerezPreparationFacts } from "./post-pass-derez-quote";
 import {
@@ -55,7 +56,9 @@ export function validateRunnerNormalMaintenancePreparationQuote(
     !count(q.stateVersion) ||
     q.sourceCardInstanceId !== action.source ||
     q.assumption !== "other_optional_rewards_declined" ||
-    (q.mode === "install_reward_source" || q.mode === "install_funding_source"
+    (q.mode === "install_reward_source" ||
+    q.mode === "install_funding_source" ||
+    q.mode === "install_discount_source"
       ? action.type !== "install_card"
       : q.mode !== "normal_repair" || action.type !== "repair_card") ||
     (q.complete !== true &&
@@ -65,6 +68,31 @@ export function validateRunnerNormalMaintenancePreparationQuote(
           "repair_response_required",
           "preparation_budget_exhausted",
         ].includes(q.reason))) ||
+    (q.complete &&
+      q.mode === "install_discount_source" &&
+      (!Array.isArray(q.discountOptions) ||
+        q.discountOptions.some(
+          (o) =>
+            !o ||
+            !Array.isArray(o.repairTargetIds) ||
+            o.repairTargetIds.length < 1 ||
+            o.repairTargetIds.length > 3 ||
+            o.repairTargetIds.some((id) => typeof id !== "string" || !id) ||
+            new Set(o.repairTargetIds).size !== o.repairTargetIds.length ||
+            !count(o.boardStateVersion) ||
+            o.boardStateVersion < q.stateVersion ||
+            !count(o.creditsSaved) ||
+            o.creditsSaved <= 0 ||
+            !count(o.clicksAfterPreparation) ||
+            !o.repairCost ||
+            ![
+              o.repairCost.clicks,
+              o.repairCost.credits,
+              o.repairCost.poolCredits,
+            ].every(count) ||
+            o.repairCost.poolCredits > o.repairCost.credits ||
+            !validRunnerRunContinuationBoard(o.prepared, o.boardStateVersion),
+        ))) ||
     (q.complete &&
       (!Array.isArray(q.fundingOptions) ||
         q.fundingOptions.some(
@@ -170,6 +198,22 @@ export function validateRunnerNormalMaintenancePreparationQuote(
     ? {
         ...binding,
         complete: true as const,
+        ...(q.mode === "install_discount_source"
+          ? {
+              discountOptions: q.discountOptions!.map((o) => ({
+                boardStateVersion: o.boardStateVersion,
+                repairTargetIds: o.repairTargetIds.slice(),
+                creditsSaved: o.creditsSaved,
+                repairCost: {
+                  clicks: o.repairCost.clicks,
+                  credits: o.repairCost.credits,
+                  poolCredits: o.repairCost.poolCredits,
+                },
+                prepared: structuredClone(o.prepared),
+                clicksAfterPreparation: o.clicksAfterPreparation,
+              })),
+            }
+          : {}),
         fundingOptions: q.fundingOptions.map((f) => ({
           boardStateVersion: f.boardStateVersion,
           targetCardId: f.targetCardId,
@@ -372,4 +416,54 @@ export function currentNormalMaintenanceDrawPreparation(
         a.repairCost.credits - b.repairCost.credits ||
         a.targetCardId.localeCompare(b.targetCardId),
     )[0];
+}
+
+export function currentMaintenanceDiscountPreparations(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  const q = currentNormalMaintenancePreparationQuote(input, action);
+  if (!q || q.mode !== "install_discount_source") return;
+  const source = input.playerView.own.gripOrHq.find(
+    (c) => c.instanceId === action.source,
+  );
+  const valid =
+    source?.known &&
+    hasNormalMaintenanceDiscount(source.definitionId) &&
+    q.discountOptions?.every((o) => {
+      const installed = o.prepared.own.rig?.find(
+        (c) => c.instanceId === source.instanceId,
+      );
+      return (
+        installed?.known &&
+        installed.definitionId === source.definitionId &&
+        !installed.maintenance &&
+        o.repairTargetIds.every((id) => {
+          const before = input.playerView.own.rig?.find(
+            (c) => c.instanceId === id,
+          );
+          const after = o.prepared.own.rig?.find((c) => c.instanceId === id);
+          return (
+            before?.known &&
+            before.controller === "runner" &&
+            before.maintenance &&
+            after?.known &&
+            after.definitionId === before.definitionId &&
+            !after.maintenance
+          );
+        })
+      );
+    });
+  if (!valid)
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      unresolvedActionIds: [action.actionId],
+      owner: "action_semantics",
+      removalCondition:
+        "Bind a maintenance-discount setup to its current source and every genuinely restored receiver.",
+    });
+  return q.discountOptions;
 }

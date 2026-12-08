@@ -513,7 +513,8 @@ function defenseCandidates(
         );
       if (phase === "clear_tags")
         return (
-          candidate.semanticActionType === "tag.remove" ||
+          (candidate.semanticActionType === "tag.remove" &&
+            currentRunnerTagReduction(candidate, signals.activeTags) > 0) ||
           signals.deferredTagRemovalPreparations?.some(
             (p) =>
               p.actionId === candidate.actionId &&

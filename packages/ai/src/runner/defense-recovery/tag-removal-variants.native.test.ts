@@ -1,0 +1,116 @@
+import { afterEach, expect, it } from "vitest";
+import {
+  applyAction,
+  createGameAfterSetup,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
+import {
+  ONR_V1_1_2K_CORP_DECK,
+  ONR_V1_1_2K_RUNNER_DECK,
+  moveRunnerCardCopyToGrip,
+  toRunnerTurn,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+
+afterEach(resetResidentPlanPortfolioMemory);
+
+function fixture(tags: number) {
+  const runnerDeck = {
+    ...ONR_V1_1_2K_RUNNER_DECK,
+    cards: [...ONR_V1_1_2K_RUNNER_DECK.cards, { id: 643, quantity: 3 }],
+  };
+  const state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: `native-tag-variants:${tags}`,
+      runnerDeck,
+      corpDeck: ONR_V1_1_2K_CORP_DECK,
+    }),
+  );
+  const source = moveRunnerCardCopyToGrip(state, 643);
+  state.runner.tags = tags;
+  state.runner.credits = 2;
+  state.runner.clicks = 4;
+  return { state, source, runnerDeck };
+}
+
+it.each([1, 2])(
+  "keeps all native tag amounts distinct and chooses useful removal at %i tags",
+  (tags) => {
+    const { state, source, runnerDeck } = fixture(tags);
+    for (const reversed of [false, true]) {
+      resetResidentPlanPortfolioMemory();
+      const input = buildAiDecisionInput(state, "runner", {
+        difficulty: "hard",
+        ownDeckSnapshot: {
+          deckSnapshotId: "native-tag-variants",
+          side: "runner",
+          cards: runnerDeck.cards.map((c) => ({
+            cardId: c.id,
+            quantity: c.quantity,
+          })),
+        },
+      });
+      if (reversed) input.legalActions.reverse();
+      const zero = input.legalActions.find(
+        (a) =>
+          a.source === source && a.payload?.cardImplementationTagAmount === 0,
+      )!;
+      const decision = chooseAiAction(input);
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+      const selected = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      expect(selected.source).toBe(source);
+      expect(selected.payload?.cardImplementationTagAmount).toBe(tags);
+      const debug = decision.decisionDebug!.planFirstDecision!;
+      expect(
+        debug.turnPlanning!.heads.some((h) => h.actionId === zero.actionId),
+      ).toBe(false);
+      const heads = debug.turnPlanning!.heads.filter(
+        (h) => h.semanticActionType === "tag.remove",
+      );
+      expect(new Set(heads.map((h) => h.candidateId)).size).toBe(heads.length);
+      const result = applyAction(state, {
+        matchId: state.matchId,
+        side: "runner",
+        actionId: decision.actionId!,
+        clientKnownStateVersion: state.stateVersion,
+        idempotencyKey: `native-tag-variant:${reversed}`,
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw Error(JSON.stringify(result.error));
+      expect(result.state.runner.tags).toBe(0);
+      expect(result.state.runner.credits).toBe(1);
+      expect(result.state.runner.clicks).toBe(3);
+      const replay = replayEvents(
+        state,
+        result.state.eventLog.slice(state.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(result.state));
+    }
+  },
+);
+
+it("declines the same legal tag-removal card when no tags exist", () => {
+  const { state, source, runnerDeck } = fixture(0);
+  const input = buildAiDecisionInput(state, "runner", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: "native-tag-variants",
+      side: "runner",
+      cards: runnerDeck.cards.map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
+    },
+  });
+  expect(input.legalActions.some((a) => a.source === source)).toBe(true);
+  const decision = chooseAiAction(input);
+  expect(
+    input.legalActions.find((a) => a.actionId === decision.actionId)?.source,
+  ).not.toBe(source);
+});

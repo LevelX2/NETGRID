@@ -203,6 +203,14 @@ kartennamenspezifische Sonderentscheidungen im allgemeinen Scheduler.
 - routendefinierenden Targets;
 - routendefinierenden Choices.
 
+Skalare Ausführungsparameter der aktuellen Engine-Payload gehören als
+`action_parameter:<Schlüssel>` zu den routendefinierenden Bindungen. Das gilt
+auch für den Zahlenwert `0`, etwa bei angebotenen Tag-Mengen 0/1/2.
+Quote-/Projektionsdaten und technische Action-, Match-, Choice- und
+StateVersion-Bindungen sind keine Variantenparameter. Dieselbe Kanonisierung
+führt Kandidatenidentität, Suchwert, Commitment und Rematerialisierung;
+die Reihenfolge gleichartiger LegalActions darf keine Variante ersetzen.
+
 Nur ein aktueller `TurnPlanningHeadCandidate` besitzt zusätzlich eine
 `CurrentLegalActionBinding`. Zukünftige semantische Steps enthalten weiterhin
 keine Action-ID. Damit wird der sinnvolle aktuelle LegalAction-Beleg nicht
