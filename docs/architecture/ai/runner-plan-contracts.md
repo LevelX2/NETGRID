@@ -6763,7 +6763,11 @@ nummerierten Spielerangeboten entfernt. Der positive Validator wird im DTO und
 im Fachowner geteilt.
 
 Die Zulassung prüft vollständig verbleibende Credits, Klicks, MU und den
-Handfit nach Zielinstallation. Eine volle Grip ist bei vorherigem Einbau der
+Handfit nach Zielinstallation einschließlich der von Defense gebundenen
+Mindesthandreserve. Wiederverwendbare Suchquellen teilen vor einem Aufbau
+mit dem letzten Klick dieselbe `runnerLastClickInstallPreservesHandBuffer`-
+Prüfung wie die übrige Handentwicklung; fehlende gebundene Installationsfakten
+begründen keinen sicheren Kopf. Eine volle Grip ist bei vorherigem Einbau der
 Suchquelle kein pauschales Hindernis. Ohne konkreten Verbraucher entsteht
 weiterhin kein spekulativer Suchaufbau. Diese gebundene Linie darf die sonst
 korrekte allgemeine `no_current_need`-Ablehnung des verbrauchbaren Tutors
