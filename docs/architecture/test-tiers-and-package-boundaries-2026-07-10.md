@@ -209,6 +209,22 @@ keine Anzeige- oder Sichtbarkeitsprüfung.
 
 Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
 
+- Ein gespeicherter positiver KI-Input benötigt dieselben verpflichtenden
+  Engine-Projektionen wie ein aktueller Input. Fehlende geordnete Ressourcen-,
+  Zieh- oder Runfolgen werden nicht durch nominale CardSpec-Werte ersetzt.
+  Ein aktuelles Komponentenmodell benennt seinen Umfang und seine Annahmen,
+  verwendet den nativen Quote-Owner und prüft tatsächliche Quellen, Kosten,
+  Budget und Version. Es behauptet keinen historischen Replay-Präfix.
+  Unabhängige aufgezeichnete Positionen werden mit ihrem eigenen Ursprung
+  geprüft; eine neue aktuelle Auswahl macht die nächste historische Position
+  nicht zu ihrer nativen Fortsetzung.
+- Schutz einer Zwischeninstallation (`safekeeping`) und Finanzierung des
+  vollständigen Scorewegs sind verschiedene Aussagen. Score- und
+  Dominanzkontrollen prüfen den jeweils behaupteten vollständigen Bedarf
+  einschließlich konkurrierender zentraler Exposition. Eine heute vollständig
+  bewertbare Topologie ist kein Beleg für eine unbekannte Bewertung; solche
+  Unsicherheitsgrenzen benötigen einen ausdrücklich verfassten Gegenfall.
+
 - Gespeicherte `GameState`-Modelle deklarieren ihre aktuellen Regelannahmen,
   insbesondere Runhistorie, ICE-Installationsflags und die Corp-Entwicklung
   des Zuges. Änderungen an solchen Pflichtrecords führen betroffene positive
