@@ -87,6 +87,9 @@ installierten Position. `game/view/installed-exposure-memory.ts` liest dafür
 ausschließlich öffentliche Beobachtungs- und Brettänderungsdaten. Ersetzen,
 Verschieben oder Umordnen hebt die betroffene Positionsbindung auf; eine
 verdeckte Ersatzkarte erbt keine Identität. Die Karte bleibt ungerezzet.
+Mehrfach-Exposes einschließlich der Bauplan-Suchmaschine verwenden die
+vorhandene gemeinsame Zuordnung. Fort, Position und Definition gehören
+in der Reihenfolge der tatsächlich exponierten Karten zum selben Ereignis.
 Bekanntes ungerezztes ICE erhält aktuelle, bedingte Rezpreis- und
 Begegnungsquotes mit `runnerKnownIceRezQuotes`. Dieser öffentliche Vertrag
 enthält keine privaten Corp-Aktionsvarianten oder Ressourcentauschpfade.
