@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -25,6 +26,7 @@ describe("pairing 560: current Defense draw-plus-credit head", () => {
           ),
         );
         expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
+        native.input = currentRunnerResourceModel(native.input);
         const input = dto
           ? { ...native.input, ...buildAiDecisionInputDto(native.input) }
           : structuredClone(native.input);
@@ -46,8 +48,15 @@ describe("pairing 560: current Defense draw-plus-credit head", () => {
         expect(referencesDefaultDeckCard(action.source, 391)).toBe(true);
         expect(action.payload).toMatchObject({
           gainCreditsAmount: 1,
-          drawCardsAmount: 1,
+          drawCardsAmount: action.runnerDrawTaxQuote.drawCount,
+          projectedGrossDrawCount: action.runnerDrawTaxQuote.drawCount,
         });
+        expect(action.runnerDrawTaxQuote.complete).toBe(true);
+        expect(action.payload.projectedNetHandDelta).toBe(
+          action.payload.projectedGrossDrawCount -
+            action.payload.projectedPostDrawDispositionCount,
+        );
+        expect(action.payload.projectedNetHandDelta).toBe(1);
         const plan = result.decisionDebug!.planFirstDecision!;
         expect(plan.selectedPlan?.moduleId).toBe("runner.defense_and_recovery");
         expect(plan.selectedPlan?.phase).toBe("build_hand_buffer");

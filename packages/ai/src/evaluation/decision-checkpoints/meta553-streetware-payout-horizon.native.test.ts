@@ -1,8 +1,12 @@
+import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { readFileSync } from "node:fs";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory, residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -45,6 +49,7 @@ describe("pairing 553 native automatic bank payout horizon", () => {
     expect(Object.values(recorded.validation).every((v) => v === true)).toBe(
       true,
     );
+    bindCurrentFortIceTrashQuotes(recorded.input);
     const source = recorded.input.playerView.own.rig?.find(
       (c) => c.definitionId === 208,
     );
@@ -69,15 +74,23 @@ describe("pairing 553 native automatic bank payout horizon", () => {
     );
     if (load) {
       const bankId = planInstanceIdForProposal({
-          moduleId: "runner.credit_bank",
-          dedupeKey: source!.instanceId,
+        moduleId: "runner.credit_bank",
+        dedupeKey: source!.instanceId,
       });
-      const bank = residentPlanPortfolioSnapshot(recorded.input)!.instances.find(p => p.instanceId === bankId)!;
+      const bank = residentPlanPortfolioSnapshot(
+        recorded.input,
+      )!.instances.find((p) => p.instanceId === bankId)!;
       expect(bank.viability).toBe("ready");
-      expect(bank.moduleState).toMatchObject({ phase: "build", signal: {
-        actionIds: expect.arrayContaining([action.actionId]), currentStoredCredits: stored,
-      } });
-      expect((bank.moduleState as { signal: { value: number } }).signal.value).toBeGreaterThan(0);
+      expect(bank.moduleState).toMatchObject({
+        phase: "build",
+        signal: {
+          actionIds: expect.arrayContaining([action.actionId]),
+          currentStoredCredits: stored,
+        },
+      });
+      expect(
+        (bank.moduleState as { signal: { value: number } }).signal.value,
+      ).toBeGreaterThan(0);
     } else {
       expect(decision.actionId).not.toBe(action.actionId);
       expect(decision.evidence).toContain(

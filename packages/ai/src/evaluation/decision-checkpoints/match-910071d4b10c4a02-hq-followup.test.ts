@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -28,7 +29,7 @@ it("reopens an affordable HQ follow-up after a non-converting access", () => {
     runtime: AiRuntimeCheckpointV1;
     stateVersion: number;
   };
-  const { input } = checkpoint;
+  const input = currentRunnerResourceModel(checkpoint.input);
   const snapshotId = input.ownDeckSnapshot?.deckSnapshotId;
   if (!snapshotId) throw new Error("Missing Runner deck snapshot");
 
