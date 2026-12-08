@@ -490,6 +490,63 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
     return;
   }
 
+  // A currently payable Engine continuation may win the plan comparison
+  // while optional support offers still exist. It resumes the original
+  // selection; rediscovery must not turn it into a newly selected search.
+  if (selectedAction?.payload?.runnerCostPenaltySupportContinuation === true) {
+    if (
+      !pending ||
+      !continuation ||
+      selectedAction !== continuation ||
+      !actionMatchesCurrentDecision(input, selectedAction) ||
+      continuationWindowId === undefined ||
+      selectedActionId !== pending.originalActionId ||
+      (pending.windowId !== continuationWindowId &&
+        !originalPaymentSelectionReachesWindow(
+          input,
+          previous,
+          continuationWindowId,
+        )) ||
+      result.portfolio.rootForegroundInstanceId !==
+        pending.rootPlanInstanceId ||
+      result.portfolio.executorInstanceId !== pending.executorInstanceId ||
+      result.route.head.planInstanceId !== pending.executorInstanceId
+    ) {
+      throw new PlanResolutionFailure("window_origin_missing", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: input.legalActions.map((action) => action.type),
+        unresolvedActionIds: [selectedActionId],
+        owner: "continuation",
+        removalCondition:
+          "Retain the original selected root, executor, action and current payment window when the plan selects an already payable Engine continuation.",
+      });
+    }
+    preserveSelectedRunnerDevelopmentSearchAcrossPaymentStep(
+      input,
+      result,
+      previous,
+      pending,
+    );
+    preserveSelectedRunnerCoverageBindingAcrossPaymentStep(
+      input,
+      result,
+      previous,
+      pending,
+    );
+    preserveSelectedRunnerTargetedPreparationAcrossPaymentStep(
+      input,
+      result,
+      previous,
+      pending,
+    );
+    bindRunnerDevelopmentSearchEngineContinuation(input, result, pending);
+    result.portfolio.stateVersion = input.playerView.stateVersion;
+    delete result.portfolio.pendingRunnerCostPenaltySupportOrigin;
+    return;
+  }
+
   if (selectedPaymentSupport) {
     if (
       !pending ||
