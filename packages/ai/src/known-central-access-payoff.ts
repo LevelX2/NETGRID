@@ -957,6 +957,8 @@ function assessHqKnownness(
     knownFraction,
     unknownFraction,
     unknownAccessChanceEstimate,
+    informationShareEstimate,
+    minimumUnknownCount: memory.ledger.minimumUnknownCount,
     knownAgendaCount,
     knownTrashPayoffCount,
     knownLowValueCount,
@@ -994,6 +996,8 @@ function hqKnownnessPayoff(params: {
   knownFraction: number;
   unknownFraction: number;
   unknownAccessChanceEstimate: number;
+  informationShareEstimate: number;
+  minimumUnknownCount: number;
   knownAgendaCount: number;
   knownTrashPayoffCount: number;
   knownLowValueCount: number;
@@ -1011,6 +1015,10 @@ function hqKnownnessPayoff(params: {
     return "candidate_possible_payoff";
   }
   if (params.handCount <= 0 || params.knownFraction === 0) return "unknown";
+  // With an unidentified card in every possible hand, accessible candidate
+  // distinctions can make the majority of the hand worth investigating.
+  if (params.minimumUnknownCount > 0 && params.informationShareEstimate > 0.5)
+    return "meaningful_unknown_rest";
   const lowValueCount =
     params.knownLowValueCount + params.candidateLowValueCount;
   const lowValueFraction =
