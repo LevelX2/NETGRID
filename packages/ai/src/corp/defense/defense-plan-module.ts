@@ -2,6 +2,7 @@ import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 import {
   corpRootToHqPreparationSignal,
+  corpRootToHqRepairRejectionEvidence,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
 import { corpRootToHqSignal } from "./root-to-hq";
@@ -2259,6 +2260,28 @@ export function corpDefenseActionDispositions(
     const repairFacts = context.domain as
       | { scoreProjects?: readonly CorpScoreProjectSignal[] }
       | undefined;
+    if (
+      candidate.actionType === "repair_card" &&
+      isCorpRootToHqSource(candidate.sourceDefinitionId)
+    ) {
+      const facts = maintenanceCurrentDomainFacts(
+        context.input,
+        context.domain,
+      );
+      const evidenceCode = corpRootToHqRepairRejectionEvidence(
+        context.input,
+        candidate,
+        facts.scoreProjects,
+        centralAllocation,
+      );
+      if (evidenceCode) {
+        byActionId.set(candidate.actionId, {
+          actionId: candidate.actionId,
+          evidenceCode,
+        });
+        continue;
+      }
+    }
     const maintenanceRepair = assessIceMaintenanceRepair(
       context.input,
       candidate,

@@ -2288,6 +2288,13 @@ Aktivierungszahlung vortäuschen. Die Quote garantiert keinen späteren Run oder
 Fortzutritt. Während eines Runs gilt die Vorbereitung nur im passenden Fort
 vor dem ersten Zugriff; danach wird diese Reaktion nicht nachträglich bewertet.
 
+Auch der Verzicht auf eine angebotene normale Reparatur gehört zu Defense.
+Eine vollständige native Rettungsquote ohne aktuell finanzierten Erhaltungsbedarf
+erhält dieselbe Fachbewertung und eine ausdrückliche Nichtbedarfszuordnung.
+Unvollständige Quotes werden dadurch nicht zu einer sicheren Ablehnung.
+Der native Gegenfall lässt Hinterausgang überlastet, wenn sein Fort keinen
+Rettungsempfänger mehr enthält; die bestehende positive Reparatur bleibt erhalten.
+
 `root-to-hq.ts` bewertet die aktuelle optionale Rettung. Eine gefährdete Agenda
 oder gewöhnliche Node kann gerettet werden; sichere, unbekannte oder als
 Zugriffsfalle wirksame Ziele erhalten keinen pauschalen Rettungsbonus. Die
@@ -5725,6 +5732,13 @@ Tests von Wir kennen deine Freunde 663 sichern weiterhin den unveränderten
 Punish-Owner, öffentliche und verdeckte Slots, Zahlung und Replay.
 
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
+
+Die `root`-Liste des Archives-Forts projiziert den Abwurf und ist kein Nachweis
+installierter Funktionen. Die Setup-Konkurrenz für eine echte HQ-Ziehquelle
+berücksichtigt nur installierte Root-Quellen der übrigen Fortprojektionen.
+Eine offene Archivkarte bleibt auch mit gesetztem `rezzed`-Sichtbarkeitsmerkmal
+eine Abwurfkarte; für sie wird keine installierte Ziehquote angefordert.
+Fehlende Quotes tatsächlicher installierter Quellen scheitern weiterhin sichtbar.
 
 `corp.hand_and_agenda_management` besitzt die aktuellen privaten
 Hand-/Archiv-Choices sowie konkrete Funktionen für dünnes HQ und den fehlenden
