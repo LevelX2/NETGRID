@@ -20,13 +20,15 @@ export type VisibleRunStartRedirect = {
 };
 
 /** Public possibilities before the start action. Total Corp credits are an
- * upper bound; the live window binds the payable pool and rechecks eligibility
- * after the start action. Hidden or later reactions are not projected here. */
+ * upper bound until publicly restricted install/rez money is excluded. The live
+ * window rechecks eligibility and payment after the start action. */
 export function visibleRunStartRedirects(
   view: PlayerView,
   originalServerId: string,
 ): VisibleRunStartRedirect[] {
   if (view.side !== "runner") return [];
+  const availableCredits =
+    view.opponent.credits - (view.opponent.installRezOnlyCredits ?? 0);
   return view.servers.flatMap((server) => {
     if (
       // PlayerView exposes the Archives discard piles as this server's root.
@@ -45,7 +47,7 @@ export function visibleRunStartRedirects(
       if (!card.known || !card.rezzed || card.definitionId === undefined)
         return [];
       const costCredits = runStartRedirectCostForDefinition(card.definitionId);
-      return costCredits !== undefined && costCredits <= view.opponent.credits
+      return costCredits !== undefined && costCredits <= availableCredits
         ? [
             {
               sourceCardInstanceId: card.instanceId,

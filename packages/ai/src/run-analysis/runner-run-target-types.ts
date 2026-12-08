@@ -385,9 +385,10 @@ export type RunnerRunTargetEvaluation = {
       unknownIceCount?: number;
       openingDamage?: number;
       openingFlatline?: boolean;
+      consequence?: import("./runner-redirect-outcome").RunnerRedirectOutcome;
     }
   >;
-  openingEncounterDamage?: { amount: number; flatline: boolean };
+  redirectOutcome?: import("./runner-redirect-outcome").RunnerRedirectOutcome;
   creditsAfterRun: number;
   runCommitment: "probe_only" | "full_path";
   unknownUnrezzedIceCount?: number;

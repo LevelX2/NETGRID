@@ -256,7 +256,6 @@ function makeHost(
         }),
     },
     callbacks: {
-      resetBreakerStrength: () => undefined,
       finishRun:
         options.finishRun ??
         (() => {

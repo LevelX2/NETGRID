@@ -1483,31 +1483,37 @@ nicht; andere produktive Zielserver behalten ihre eigenen ausführbaren Heads.
 - ein Draw diese Antwort plausibel liefern kann;
 - Handüberlauf und verbleibende Folgeaktionen den Plan nicht entwerten.
 
-### Umlenkung zu Beginn eines Runs
+### Folgen einer Run-Umlenkung
 
-Die gemeinsame Runner-Runbewertung prüft vor der Zulassung den Pfad bei
-Corp-Verzicht und alle sichtbaren Runstart-Umlenkungen auf andere Forts.
-Die Engine liefert Instanz, Zielfort und kanonischen Preis je potenzieller
-Quelle. Sichtbare Corp-Credits begrenzen die Optionen. Die Engine prüft bei
-der tatsächlichen Choice die verfügbaren Zahlungsmittel und die Ziellegalität
-erneut. Die Archives-Ablage ist keine installierte Quelle.
+Die Run-Zielbewertung vergleicht den Run bei Corp-Verzicht mit jeder
+sichtbaren und bezahlbaren Runstart-Umlenkung. Die Engine liefert Instanz,
+Fort und Preis. Reine Installations-/Rez-Credits zählen bei der Zahlung
+nicht. Bei erfolgreicher Umlenkung verwendet die Bewertung das tatsächlich
+angegriffene Fort und zieht den Umlenkungspreis vom Corp-Guthaben ab.
+An das ursprünglich vorgeschriebene Fort gebundene Erfolgswirkungen
+entfallen, wenn die Bedingung nicht mehr erfüllt ist. Mehrere Kopien am
+selben Fort teilen dieselbe Pfadquote.
 
-Die Runbewertung quotiert das alternative Fort mit dem dortigen ICE, der
-Runner-Zahlung und dem Corp-Guthaben nach dem Umlenkungspreis. Erfolge, die an
-das ursprünglich vorgeschriebene Fort gebunden sind, entfallen auf der
-Alternativroute. Mehrere Kopien am selben Fort bleiben als Quellen erkennbar
-und können dieselbe Pfadquote teilen. Bereits eine mögliche Umlenkung macht
-den Zugriff auf das gewählte Fort bedingt und schließt die zwingende Zulassung
-als terminalen Contest aus. Die Rangfolge setzt den positiven Wert eines vom
-Corp-Verzicht abhängigen Zugriffs herab.
+Der gemeinsame Folgenvergleich verwendet das für den Runner ungünstigste
+verfügbare Ergebnis. Er bewertet Zugriff, Fortsetzungskosten,
+Netz-/Fleisch-/Kernschaden und möglichen Programmverlust, auch durch einen
+Trace. Die Schadensquote berücksichtigt aufgebrauchte Prävention und die
+aktuelle Handgröße. Unbekanntes ICE bleibt bedingt. Eine bekannte tödliche
+Umlenkung oder eine schädigende Eröffnung mit versperrtem Zugriff sperrt die
+Runroute in Zentral- und Remote-Planung. Ein sicherer, gleichwertiger Zugriff
+am Ausweichfort behält seinen Wert, während der Zugriff auf das ursprünglich
+gewählte Fort weiterhin bedingt ist.
 
-Ein auf dem Zielpfad erkennbarer tödlicher Eröffnungsencounter oder eine
-schadende Eröffnung mit bekannt versperrtem Zugriff sperrt die betroffene
-Runroute in Zentral- und Remote-Planung. Unbekanntes ICE bleibt unbekannt.
-Nach einem tatsächlichen Run bewertet derselbe Owner alle noch möglichen
-Umlenkungen mit den neuen sichtbaren ICE- und Ressourcenfakten. Bei einem
-finanzierbaren sicheren Zugang berücksichtigt die Zugriffsplanung, welche
-Umlenkungsoption das Trashen einer sichtbaren Quelle entfernt.
+Im laufenden Run vergleicht `runner.convert_run_window` diese Folgen mit dem
+vollständig quotierten Break. Die Engine erzeugt die Zielbretter nach
+Umlenkungszahlung und nativer Encounter-Aufräumung. Die Projektion endet vor
+den Eintrittseffekten des nächsten ICE. Sie bindet den aktuellen
+Continue-Kopf und die einzelne noch aufzulösende Deflector-Subroutine.
+Ungeklärte frühere Subroutinen erfordern ein neues Fenster. Die Bewertung
+beginnt mit dem aktuellen Guthaben, Rig und Handstand. Ein bezahlbarer
+Break wird bevorzugt, wenn er den besseren Pfad erhält. Der direkte Angriff
+auf eine sicher erreichbare Umlenkungsquelle behält den Trash-Ertrag für die
+entfallenden gegnerischen Optionen.
 
 ### Vertikale Implementierung des Remote-Contests
 
