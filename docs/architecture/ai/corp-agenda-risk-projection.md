@@ -926,3 +926,28 @@ Das CPU-Profil des Eingabeaufbaus zeigte in beiden Ständen den größten
 Rechenaufwand bei Zustandskopien, Hashbildung und der Prüfung der
 Engine-Fakten. Der schnellere Vorbereitungsschritt ist eine lokale
 Ersparnis für Corp-Stellungen mit quotierter Handfunktionsinstallation.
+
+#### Nachmessung in getrennten Node-Prozessen
+
+Zwei getrennte Node.js-Prozesse verglichen den fest ausgecheckten
+Ausgangsstand `4836d6862` mit dem Code aus `a2b5dadeb`. Zustands-Hashes
+und angebotene Aktionen stimmten überein. Nach dem Aufwärmen wechselte
+die Reihenfolge der Varianten je Messpaar. Jeder Arbeitsschritt wurde
+in einem eigenen Block mit sieben Paaren gemessen. Ein Paar umfasste
+je acht Aufrufe bei drei Forts und je fünf Aufrufe bei sieben Forts.
+
+| Stellung und Arbeitsschritt | Ausgangsstand | Revision | Gepaarte Differenz |
+| --- | ---: | ---: | ---: |
+| Drei Forts, vollständige Eingabe | 54,8 ms | 54,0 ms | −0,6 ms (−1,2 %) |
+| Sieben Forts, vollständige Eingabe | 189,1 ms | 186,2 ms | −2,1 ms (−1,1 %) |
+| Sieben Forts, aktuelle Sicht und native Risikoquoten | 176,4 ms | 194,7 ms | 14,7 ms (8,1 %) |
+
+Ein zusätzlicher Kontrolllauf verglich die Revision mit derselben Revision,
+deren Corp-Sicht im Messprozess auf die frühere Pflichtziehableitung
+gestellt war. Die reguläre Revision mit Bruttobedarf war bei sieben Forts
+im Paarmedian 4,1 ms schneller. Dieser Kontrolllauf schwächt den Verdacht,
+dass die Pflichtziehableitung die zuvor gemessene Mehrzeit verursacht.
+Die separate Messung der aktuellen Sicht und der nativen Risikoquoten
+zeigt bei sieben Forts zusätzlichen Aufwand in diesem Messblock.
+Die dabei ausgeführten Zustandsübergänge und erzeugten Folgesichten
+sind der Ansatzpunkt für weitere Messungen.
