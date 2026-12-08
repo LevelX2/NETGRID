@@ -198,6 +198,13 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   installSourceCardId?: string;
   preferPostInstallSourceProgress?: boolean;
   requireCompleteRezAssessment?: true;
+  /** Current approach only. Conditional native inner quotes are valid for
+   * subsets that leave every declared skipped outer source unrezzed. */
+  currentRunContinuation?: Readonly<{
+    runId: number;
+    targetServerId: string;
+    currentIceIndex: number;
+  }>;
   runnerRig: readonly VisibleCard[];
   runnerDeckCount?: number;
   runnerSetAside?: readonly VisibleCard[];
@@ -376,6 +383,7 @@ type EnumeratedAssessment = Readonly<{
 const MAX_EXACT_REZ_CANDIDATES = 12;
 
 type CompleteRezQuoteRead =
+  | Readonly<{ status: "unavailable_current_run_projection" }>
   | Readonly<{
       status: "known";
       definitionId: number;
@@ -484,10 +492,22 @@ export function assessBestFundedCorpScoreProtection(
     );
   }
 
+  const continuation = input.currentRunContinuation;
+  if (continuation && (
+    !nonNegativeSafeInteger(continuation.runId) ||
+    continuation.targetServerId !== input.targetServerId ||
+    continuation.currentIceIndex !== input.serverIce.length - 1
+  )) return unknownFundedAssessment(input, "post_rez_run_quote_drift",
+    reserve.totalCredits, ["currentRunContinuationBindingDrift:true"]);
+  const unavailableRezIds: string[] = [];
   const candidates: RezCandidate[] = [];
   for (const ice of input.serverIce) {
     if (ice.rezzed === true) continue;
     const quote = readCompleteFundedRezQuote(ice, input);
+    if (quote.status === "unavailable_current_run_projection") {
+      unavailableRezIds.push(ice.instanceId);
+      continue;
+    }
     if (quote.status === "unknown") {
       return unknownFundedAssessment(
         input,
@@ -549,6 +569,14 @@ export function assessBestFundedCorpScoreProtection(
     const selectedById = new Map(
       selection.map((candidate) => [candidate.ice.instanceId, candidate.ice]),
     );
+    // These are conditional alternatives, never a quote for rezing an outer
+    // source and an inner source together. Evaluate only compatible subsets.
+    if (selection.some(({ ice }) =>
+      ice.effectivePostRezRunQuote?.complete &&
+      ice.effectivePostRezRunQuote.unrezzedOuterContinuation?.skippedIceIds.some(
+        (id) => selectedById.has(id),
+      )
+    )) continue;
     const selectedRezCosts = selection.map(
       (candidate) => candidate.selectedCost,
     );
@@ -641,7 +669,7 @@ export function assessBestFundedCorpScoreProtection(
   });
   const best = selectedRoutes.funded;
   const minimumSatisfying = selectedRoutes.minimumSatisfying;
-  if (!best || (input.requireCompleteRezAssessment && unknownSubsetCount > 0)) {
+  if (!best || (input.requireCompleteRezAssessment && (unknownSubsetCount > 0 || unavailableRezIds.length > 0))) {
     return unknownFundedAssessment(
       input,
       "subset_assessment_unknown",
@@ -733,6 +761,8 @@ export function assessBestFundedCorpScoreProtection(
             `minimumAdditionalClicksToSatisfy:${minimumAdditionalClicksToSatisfy}`,
           ]
         : []),
+      `unavailableCurrentRunRezCount:${unavailableRezIds.length}`,
+      ...unavailableRezIds.map((id) => `unavailableCurrentRunRez:${id}:active_run_context`),
       `unknownSubsetCount:${unknownSubsetCount}`,
       ...[...unknownSubsetReasons]
         .sort()
@@ -1620,7 +1650,7 @@ function readCompleteFundedRezQuote(
   ice: CorpFundedScoreProtectionIceInput,
   input: Pick<
     CorpBestFundedScoreProtectionInput,
-    "targetServerId" | "observedAtStateVersion" | "runnerRig"
+    "targetServerId" | "observedAtStateVersion" | "runnerRig" | "serverIce" | "currentRunContinuation"
   >,
 ): CompleteRezQuoteRead {
   const quote = ice.effectiveRezCostQuote;
@@ -1647,10 +1677,31 @@ function readCompleteFundedRezQuote(
   let projectedIce = ice;
   if (quote.context === "installed" && quote.costKind === "fixed") {
     const post = ice.effectivePostRezRunQuote;
-    // This service composes simultaneous rez subsets. A declared skip of outer
-    // layers belongs exclusively to the current-run continuation owner.
-    if (post?.complete && post.unrezzedOuterContinuation)
-      return { status: "unknown", reason: "post_rez_run_quote_drift" };
+    const continuation = input.currentRunContinuation;
+    const index = input.serverIce.findIndex((c) => c.instanceId === ice.instanceId);
+    const postBindingCurrent = post &&
+      post.context === "installed_post_rez" &&
+      post.cardId === ice.instanceId && post.iceDefinitionId === ice.definitionId &&
+      post.targetServerId === input.targetServerId &&
+      post.projectedServerId === input.targetServerId &&
+      post.expiresAtStateVersion === input.observedAtStateVersion;
+    // An explicitly out-of-scope alternative is not a missing mandatory fact
+    // of an independently quoted subset. Keep it unavailable and diagnostic.
+    if (continuation && postBindingCurrent && !post.complete &&
+      post.reason === "active_run_context" && index >= 0 &&
+      index < continuation.currentIceIndex)
+      return { status: "unavailable_current_run_projection" };
+    if (post?.complete && post.unrezzedOuterContinuation) {
+      const assumption = post.unrezzedOuterContinuation;
+      const outer = input.serverIce.slice(index + 1);
+      if (!continuation || !postBindingCurrent || index < 0 ||
+        assumption.runId !== continuation.runId ||
+        assumption.assumption !== "outer_ice_remain_unrezzed" ||
+        outer.length === 0 || outer.some((c) => c.rezzed) ||
+        assumption.skippedIceIds.length !== outer.length ||
+        outer.some((c, i) => assumption.skippedIceIds[i] !== c.instanceId))
+        return { status: "unknown", reason: "post_rez_run_quote_drift" };
+    }
     if (post) {
       if (
         post.context !== "installed_post_rez" ||
