@@ -19,8 +19,8 @@ import { expect } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
-import { buildAiDecisionInput } from "./ai-decision-input";
-import { releaseAiMatchRuntime } from "./match-runtime-memory";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import {
   exportAiRuntimeCheckpoint,
   restoreAiRuntimeCheckpoint,

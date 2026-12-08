@@ -1,10 +1,14 @@
+import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { afterEach, expect, it } from "vitest";
 import original from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r03-g26-d349-hazard-bank.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { quoteRunnerRunTarget } from "../../runner-run-target-evaluation";
 import { createDeckCapabilitiesContext } from "../../runtime/deck-capabilities-context";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import {
   restoreAiRuntimeCheckpoint,
@@ -42,8 +46,8 @@ it.each([true, false])(
         }),
       ]),
     );
-    const bank = cp.input.legalActions.find((action) =>
-      action.payload?.cardImplementationAbilityId === 441,
+    const bank = cp.input.legalActions.find(
+      (action) => action.payload?.cardImplementationTakesHostedCredits === true,
     )!;
     expect(bank).toBeDefined();
     resetResidentPlanPortfolioMemory();
@@ -56,22 +60,27 @@ it.each([true, false])(
     const before = JSON.stringify(cp.input);
     const decision = chooseAiAction(cp.input);
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-    const expectedActionId = installed ? runActionId : bank.actionId;
-    expect(decision.actionId).toBe(expectedActionId);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      selectedPlan: installed
-        ? { moduleId: "runner.contest_remote" }
-        : {
-            moduleId: "runner.credit_bank",
-            parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-            parentNeedId: "run-support:remote:r1",
-          },
-      route: {
-        actionId: expectedActionId,
+    if (installed) {
+      expectBoundTerminalCashPreparation(cp.input, decision, target);
+    } else {
+      expect(decision.actionId).toBe(bank.actionId);
+      const plan = decision.decisionDebug!.planFirstDecision!;
+      const root = residentPlanPortfolioSnapshot(cp.input)!.instances.find(
+        (instance) => instance.instanceId === plan.rootPlanInstanceId,
+      )!;
+      expect(root).toMatchObject({
+        moduleId: "runner.contest_remote",
+        target: { kind: "server", id: target.targetServerId },
+      });
+      expect(plan.selectedPlan).toMatchObject({
+        moduleId: "runner.credit_bank",
+        parentInstanceId: root.instanceId,
+      });
+      expect(plan.route).toMatchObject({
+        actionId: bank.actionId,
         stateVersion: cp.input.playerView.stateVersion,
-      },
-    });
+      });
+    }
     expect(JSON.stringify(cp.input)).toBe(before);
   },
 );
