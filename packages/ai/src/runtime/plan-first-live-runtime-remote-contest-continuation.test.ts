@@ -1,3 +1,7 @@
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { describe, expect, it } from "vitest";
 import {
@@ -244,7 +248,12 @@ describe("plan-first Remote contest continuation", () => {
       "End-the-run-Subroutine auslösen",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, encounterWillEndRun: true, unbrokenSubroutineCount: 1}, encounterSubroutineIds: ["terminal-information-end-run"],
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: true,
+          unbrokenSubroutineCount: 1,
+        },
+        encounterSubroutineIds: ["terminal-information-end-run"],
       },
     );
     const encounterInput = aiInput("runner", [breakWall, fireEndRun]);
@@ -493,9 +502,7 @@ describe("plan-first Remote contest continuation", () => {
     });
     expect(
       residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) =>
-          instance.instanceId ===
-          "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+        (instance) => instance.instanceId === "p8dvcw6jj6cbaz1qxlt9ksvoh5",
       ),
     ).toBe(false);
     expect(
@@ -544,8 +551,7 @@ describe("plan-first Remote contest continuation", () => {
     );
     const blockedTarget = (actionId: string, serverId: "r1" | "rd") => ({
       ...safeRuntimeRunTarget(actionId, serverId),
-      targetKind:
-        serverId === "r1" ? ("remote" as const) : ("rd" as const),
+      targetKind: serverId === "r1" ? ("remote" as const) : ("rd" as const),
       accessTargetKind:
         serverId === "r1" ? ("remote" as const) : ("rd" as const),
       pathPassability: "blocked_missing_coverage" as const,
@@ -1021,7 +1027,12 @@ describe("plan-first Remote contest continuation", () => {
       "Subroutine auslösen (Run endet)",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, encounterWillEndRun: true, unbrokenSubroutineCount: 1}, encounterSubroutineIds: ["known-filter-end-the-run"],
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: true,
+          unbrokenSubroutineCount: 1,
+        },
+        encounterSubroutineIds: ["known-filter-end-the-run"],
       },
     );
     const encounterInput = aiInput("runner", [breakFilter, resolveFilter]);
@@ -1206,6 +1217,24 @@ describe("plan-first Remote contest continuation", () => {
       (instance) => instance.moduleId === "runner.contest_remote",
     );
 
+    const breaker = startInput.playerView.own.rig![0]!;
+    if (!breaker.definitionId)
+      throw new Error("Missing declared breaker definition");
+    const breakAbility = planningCardByDefinitionId(
+      breaker.definitionId,
+    )?.engine.icebreakerAbilities?.find((a) => a.kind === "break_subroutine");
+    if (breakAbility?.kind !== "break_subroutine")
+      throw new Error("Missing current break capability");
+    expect(breakAbility.cost).toEqual({ kind: "credit", amount: 2 });
+    expect(breakAbility.matches).toEqual({
+      kind: "ice_subtype",
+      subtype: "wall",
+    });
+    const breakCapability = canonicalCapabilityId(
+      breaker.definitionId,
+      breakAbility.capabilityKey,
+    );
+    // The scheduler component binds the paid head to the current CardSpec too.
     const breakSnowbank = legalAction(
       "match-f5f54fac-break-snowbank-with-boring-bit",
       "runner",
@@ -1213,14 +1242,22 @@ describe("plan-first Remote contest continuation", () => {
       "Boring Bit: Snowbank brechen",
       { credits: 2, clicks: 0 },
       {
-        source: "match-f5f54fac-boring-bit",
+        source: breaker.instanceId,
         payload: {
-          breakerId: "match-f5f54fac-boring-bit",
+          breakerId: breaker.instanceId,
+          cardId: breaker.instanceId,
+          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+          cardImplementationAbilityId: breakCapability,
+          cardImplementationAbilityKey: breakAbility.capabilityKey,
           iceId: snowbank.instanceId,
           subroutineIndex: 0,
         },
       },
     );
+    breakSnowbank.abilityRef = {
+      sourceCardInstanceId: breaker.instanceId,
+      sourceAbilityId: breakCapability,
+    };
     const paySnowbank = legalAction(
       "match-f5f54fac-pay-snowbank",
       "runner",
@@ -1228,7 +1265,15 @@ describe("plan-first Remote contest continuation", () => {
       "Subroutine auslösen (Runner zahlt 1 Credit)",
       { credits: 1, clicks: 0 },
       {
-        payload: {encounterContinue: true, sourceDefinitionId: 96, unbrokenSubroutineCount: 1, encounterWillEndRun: false, payOrEndRunSubroutinePayment: 1}, encounterSubroutineIds: ["match-f5f54fac-snowbank-pay-or-end-run"], payOrEndRunSubroutineIndexes: [0],
+        payload: {
+          encounterContinue: true,
+          sourceDefinitionId: 96,
+          unbrokenSubroutineCount: 1,
+          encounterWillEndRun: false,
+          payOrEndRunSubroutinePayment: 1,
+        },
+        encounterSubroutineIds: ["match-f5f54fac-snowbank-pay-or-end-run"],
+        payOrEndRunSubroutineIndexes: [0],
       },
     );
     const letSnowbankEndRun = legalAction(
@@ -1238,7 +1283,13 @@ describe("plan-first Remote contest continuation", () => {
       "Subroutine auslösen (Run endet)",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, sourceDefinitionId: 96, unbrokenSubroutineCount: 1, encounterWillEndRun: true}, encounterSubroutineIds: ["match-f5f54fac-snowbank-pay-or-end-run"],
+        payload: {
+          encounterContinue: true,
+          sourceDefinitionId: 96,
+          unbrokenSubroutineCount: 1,
+          encounterWillEndRun: true,
+        },
+        encounterSubroutineIds: ["match-f5f54fac-snowbank-pay-or-end-run"],
       },
     );
     const runId = startInput.playerView.stateVersion + 1;
@@ -1644,7 +1695,9 @@ function runRiskContractScenario(params: {
     knownAccessState: "known_payoff" as const,
     accessPayoff: "trash_affordable" as const,
     accessFacts: {
-      knownTargetDefinitionIds: [syntheticCardDefinitionId("onr_v1_294_investment-firm")],
+      knownTargetDefinitionIds: [
+        syntheticCardDefinitionId("onr_v1_294_investment-firm"),
+      ],
       trashBudget: 2,
     },
     runCommitment: "probe_only" as const,

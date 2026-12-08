@@ -6208,3 +6208,12 @@ Ziehersatz und Pflichtbruttoreserve. Der nativ ausgewählte Handkopf reicht
 Quotes werden positiv durch den DTO-Leser übernommen und aus nummerierten
 Matchangeboten entfernt. Der allgemeine Dispositionstest hält eine echte
 Tag-Fähigkeit weiterhin im Punish-Owner.
+
+Die finanzielle Verträglichkeit einer zusätzlichen Rez ersetzt keine
+Quotekompatibilität mit der aktuellen Verteidigungsteilmenge. Ein innerer
+Nachweis unter `outer_ice_remain_unrezzed` berechtigt nicht gleichzeitig zum
+Rezzen einer seiner ausdrücklich ausgelassenen äußeren Quellen. Auch bei
+verbleibendem Bargeld in Höhe der inneren Kosten bleibt diese äußere Quelle
+außerhalb des Nachweises. Gegenfälle prüfen aktuellen Lauf, die nativen
+`skippedIceIds`, tatsächliche Teilmengenmitgliedschaft und verbleibendes Geld.
+Ressourcenvarianten werden vor dem Erzeugen von Quotes und Routen aufgebaut.

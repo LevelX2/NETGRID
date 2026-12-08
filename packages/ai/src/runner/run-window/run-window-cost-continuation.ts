@@ -18,7 +18,10 @@ import {
   bindRunnerEventInstallChoiceEngineContinuation,
 } from "../hand-development/development-choice-bindings";
 import { preserveSelectedRunnerDevelopmentSearchAcrossPaymentStep } from "../hand-development/development-payment-continuation";
-import { preserveSelectedRunnerCoverageBindingAcrossPaymentStep } from "../rig-coverage/coverage-bindings";
+import {
+  bindSelectedCoverageSearchAction,
+  preserveSelectedRunnerCoverageBindingAcrossPaymentStep,
+} from "../rig-coverage/coverage-bindings";
 
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { currentRunnerPrepaidRunQuote } from "../../actions/runner-prepaid-run-facts";
@@ -535,6 +538,9 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       previous,
       pending,
     );
+    // Restoring the target also restores its pre-payment version. Coverage's
+    // next Engine choice needs the version at which the source really executes.
+    bindSelectedCoverageSearchAction(input, result);
     preserveSelectedRunnerTargetedPreparationAcrossPaymentStep(
       input,
       result,

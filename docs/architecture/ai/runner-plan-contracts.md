@@ -2742,6 +2742,16 @@ Root- und Versionsprüfungen wie die Engine-Fensterauflösung; eine neue
 Auswahlversion darf die alte Bindung nicht ersetzen. Eine freiwillige weitere
 Bankzahlung ist kein notwendiger Zwischenschritt, wenn die aktuelle
 Engine-Fortsetzung bereits zahlbar ist.
+Die abgearbeitete Zahlungs-Origin endet bei dieser Übergabe. Der offene Bedarf
+und das ursprüngliche Suchziel bleiben im zuständigen Executor gespeichert.
+Coverage bindet `selectedSearchStateVersion` über seinen bestehenden Binder
+an die tatsächlich ausgeführte Quellenaction: Die nächste native Choice muss
+unmittelbar auf diese Version folgen. Bei Development bleiben die ursprüngliche
+Auswahlversion und die separate Engine-Continuation-Bindung erhalten. Ein
+Versionsfeld darf nicht ohne seinen jeweiligen Consumer als unveränderlicher
+Auswahlzeitpunkt behandelt werden. Regressionen prüfen beide Schedulerpfade
+und die vollständige native Folge aus Zahlung, Quellenwahl und Programmwahl;
+ein korrekter aktueller Ausführungskopf allein belegt diese Übergabe nicht.
 
 Vor der Quellenaction prüft derselbe Development-Owner jedes strategische
 Programmziel gegen genau diese aktuelle LegalAction. Bei direkter Installation
