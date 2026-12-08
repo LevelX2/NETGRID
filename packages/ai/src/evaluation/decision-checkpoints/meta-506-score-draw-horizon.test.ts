@@ -73,15 +73,20 @@ it("retains the actual current Engine draw fact through the DTO and holds the no
 it("rejects the raw unrelated Sterdroid rez without its current Engine pulse quote", () => {
   const { input } = native(true, false);
   const definitions = visibleSourceDefinitionsByInstanceId(input.playerView);
-  const rez = input.legalActions.find((a) => a.type === "rez_card" && definitions[a.source] === 28);
+  const rez = input.legalActions.find(
+    (a) => a.type === "rez_card" && definitions[a.source] === 28,
+  );
   expect(rez).toBeDefined();
-  expect(() => chooseAiAction(input)).toThrow(expect.objectContaining({
-    code: "missing_action_semantics",
-    context: expect.objectContaining({
-      owner: "rules_contract",
-      unresolvedActionIds: [rez?.actionId],
+  delete rez!.payload!.corpTemporaryIceStrengthPulseQuoteJson;
+  expect(() => chooseAiAction(input)).toThrow(
+    expect.objectContaining({
+      code: "missing_action_semantics",
+      context: expect.objectContaining({
+        owner: "rules_contract",
+        unresolvedActionIds: [rez?.actionId],
+      }),
     }),
-  }));
+  );
 });
 it.each(["absent", "stale", "contradictory"])(
   "fails closed for the %s mandatory score fact",
@@ -90,6 +95,10 @@ it.each(["absent", "stale", "contradictory"])(
     const p = input.legalActions.find(
       (a) => a.type === "score_agenda",
     )!.payload!;
+    if (boundary === "absent")
+      for (const key of Object.keys(p))
+        if (key.startsWith("corpScoreMandatoryDraw"))
+          delete p[key as keyof typeof p];
     if (boundary === "stale")
       p.corpScoreMandatoryDrawQuoteStateVersion =
         Number(p.corpScoreMandatoryDrawQuoteStateVersion) + 1;

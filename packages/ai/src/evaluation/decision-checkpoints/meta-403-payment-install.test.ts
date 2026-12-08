@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
 import { describe, expect, it } from "vitest";
 import sequence from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-payment-install-sequence.json";
@@ -24,6 +26,7 @@ function fixture(index = 0) {
   };
   // Explicit current companion: no public steal surcharge or known agenda.
   bindSyntheticAgendaStealQuotes(fixture.input, "r1", 0, {});
+  bindCurrentFortIceTrashQuotes(fixture.input);
   return fixture;
 }
 function candidates(input: AiDecisionInputWithDeckCapabilities) {
@@ -61,19 +64,18 @@ describe("SP-286 prospective payment setup for the exact run", () => {
       expect(action.type).toBe(type);
       expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
       expect(result.fallbackUsed).toBe(false);
-      expect(result.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-        "p1p4xezjcxov79rno40lq3f7rv",
-      );
+      expectCurrentPlanBinding(input, result, {
+        root: "runner.contest_remote",
+        executor,
+        target: { kind: "server", id: "r1" },
+      });
       const execution = result.decisionDebug!.planFirstDecision!;
       expect(execution.selectedPlan).toMatchObject({
-        instanceId: execution.leafExecutorInstanceId, moduleId: executor,
+        instanceId: execution.leafExecutorInstanceId,
+        moduleId: executor,
       });
-      if (index === 1)
-        expect(action.source).toBe(
-          "c16h",
-        );
-      if (index === 2)
-        expect(action.actionId).toBe("rs.r1");
+      if (index === 1) expect(action.source).toBe("c16h");
+      if (index === 2) expect(action.actionId).toBe("rs.r1");
     },
   );
 
@@ -120,7 +122,7 @@ describe("SP-286 prospective payment setup for the exact run", () => {
       searchFundingRoutes({
         demand: createRunnerCreditDemand({
           demandId: "bound-run",
-          sourcePlanId: "p1p4xezjcxov79rno40lq3f7rv",
+          sourcePlanId: "test:current-r1-funding-parent",
           purpose,
           priority: "acute_hard_plan_blocker",
           hardness: "hard",

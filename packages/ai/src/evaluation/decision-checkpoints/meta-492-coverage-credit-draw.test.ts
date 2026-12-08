@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -20,6 +21,7 @@ it("uses the current hybrid draw route under the original missing-Codegate Cover
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
+  c.input = currentRunnerResourceModel(c.input);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     c.input,

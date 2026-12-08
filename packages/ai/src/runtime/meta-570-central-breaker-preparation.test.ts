@@ -84,9 +84,7 @@ it("installs the held cheaper decoder before the same central run under its exac
   expect(action.payload?.runnerProgramTrashBeforeInstall).not.toBe(true);
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
-  expect(plan.rootPlanInstanceId).toBe(
-    "pa7nez1ioecg7mf06q1uwqq57o",
-  );
+  expect(plan.rootPlanInstanceId).toBe("pa7nez1ioecg7mf06q1uwqq57o");
   expect(plan.selectedPlan?.parentInstanceId).toBe(plan.rootPlanInstanceId);
   expect(plan.route?.actionId).toBe(action.actionId);
   expect(plan.route?.stateVersion).toBe(input.playerView.stateVersion);
@@ -139,8 +137,12 @@ it.each([
 ])("rejects incomplete or unadmitted central preparation: %s", (boundary) => {
   const { input } = original();
   if (boundary === "last_click") input.playerView.own.clicks = 1;
-  if (boundary === "memory_without_native_trash_route")
+  if (boundary === "memory_without_native_trash_route") {
     input.playerView.own.memoryUsed = input.playerView.own.memoryLimit!;
+    input.legalActions = input.legalActions.filter(
+      (a) => a.payload?.runnerProgramTrashBeforeInstall !== true,
+    );
+  }
   if (boundary === "missing_install")
     input.legalActions = input.legalActions.filter(
       (a) => a.type !== "install_card",
@@ -151,9 +153,7 @@ it.each([
       if (a.type === "install_card") a.costs = [{ credits: 10, clicks: 1 }];
   if (boundary === "hand_floor")
     input.playerView.own.gripOrHq = input.playerView.own.gripOrHq.filter(
-      (c) =>
-        c.definitionId === 226 ||
-        c.definitionId === 171,
+      (c) => c.definitionId === 226 || c.definitionId === 171,
     );
   const target = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === "rs.hq",

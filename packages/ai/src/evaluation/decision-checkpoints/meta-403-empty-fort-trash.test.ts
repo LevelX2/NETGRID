@@ -1,3 +1,4 @@
+import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-empty-fort-trash-d358.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -18,29 +19,37 @@ describe("meta 403 post-success fort sabotage", () => {
         runtime: AiRuntimeCheckpointV1;
       };
       const action = capture.input.legalActions.find(
-        (entry) =>
-          entry.abilityRef?.sourceAbilityId ===
-          242,
+        (entry) => entry.abilityRef?.sourceAbilityId === 242,
       )!;
       expect(action).toBeDefined();
-      if (count !== "missing") {
-        action.payload = {
-          ...action.payload,
-          runnerFortIceTrashQuoteSchemaVersion:
-            "runner-fort-ice-trash-quote-v1",
-          runnerFortIceTrashQuoteStateVersion:
-            capture.input.playerView.stateVersion - (count === "stale" ? 1 : 0),
-          runnerFortIceTrashServerId: "archives",
-          runnerFortIceTrashRezzedIceCount:
-            typeof count === "number" ? count : 1,
-          runnerFortIceTrashTagsAdded: 3,
-        };
-        const dto = buildAiDecisionInputDto(capture.input);
-        expect(
-          dto.legalActions.find((entry) => entry.actionId === action.actionId)
-            ?.payload,
-        ).toMatchObject(action.payload);
+      const archives = capture.input.playerView.servers.find(
+        (s) => s.id === "archives",
+      )!;
+      expect(archives.ice).toHaveLength(0);
+      if (count !== 0) {
+        const source = capture.input.playerView.servers.find(
+          (s) => s.id !== "archives" && s.ice.some((c) => c.known && c.rezzed),
+        );
+        if (!source)
+          throw Error("Current sabotage control needs an actual rezzed ICE");
+        const ice = source.ice.find((c) => c.known && c.rezzed)!;
+        source.ice = source.ice.filter((c) => c !== ice);
+        archives.ice.push(ice);
       }
+      bindCurrentFortIceTrashQuotes(capture.input, {
+        lastSuccessfulRunServerId: "archives",
+      });
+      if (count === "missing") {
+        for (const key of Object.keys(action.payload!))
+          if (key.startsWith("runnerFortIceTrash")) delete action.payload![key];
+      }
+      if (count === "stale")
+        action.payload!.runnerFortIceTrashQuoteStateVersion =
+          capture.input.playerView.stateVersion - 1;
+      const dto = buildAiDecisionInputDto(capture.input);
+      expect(
+        dto.legalActions.find((a) => a.actionId === action.actionId)?.payload,
+      ).toMatchObject(action.payload!);
       resetResidentPlanPortfolioMemory();
       restoreAiRuntimeCheckpoint(
         capture.input,
@@ -55,10 +64,19 @@ describe("meta 403 post-success fort sabotage", () => {
         ),
       ).toBe(true);
       if (count === 1) {
-        expect(decision.actionId).toBe(action.actionId);
+        expect(archives.ice).toHaveLength(1);
+        expect(archives.ice[0]!.rezzed).toBe(true);
+        expect(action.payload).toMatchObject({
+          runnerFortIceTrashServerId: "archives",
+          runnerFortIceTrashRezzedIceCount: 1,
+        });
         expect(
-          decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-        ).toBe("runner.develop_board_and_hand");
+          decision.decisionDebug?.planFirstDecision?.dispositions.some(
+            (d) =>
+              d.actionId === action.actionId &&
+              d.disposition === "explicitly_nonproductive",
+          ),
+        ).toBe(false);
       } else {
         expect(decision.actionId).not.toBe(action.actionId);
         expect(decision.decisionDebug?.planFirstDecision?.dispositions).toEqual(

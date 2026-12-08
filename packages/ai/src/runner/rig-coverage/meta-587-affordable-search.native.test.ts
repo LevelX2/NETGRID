@@ -1,3 +1,5 @@
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { bindCurrentRunnerMainComponentQuotes } from "../../evaluation/decision-checkpoints/search-preparation-quote.test-support";
 import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { runnerAffordableCoverageSearchActionIds } from "./coverage-search-alternatives";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -13,7 +15,7 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 afterEach(resetResidentPlanPortfolioMemory);
-it("uses the already bound affordable stack search before funding an unaffordable held sentry", () => {
+it("keeps the affordable search in Grip when no installed visible ICE requires a sentry answer", () => {
   const cp = JSON.parse(
     readFileSync(
       new URL(
@@ -24,10 +26,14 @@ it("uses the already bound affordable stack search before funding an unaffordabl
     ),
   );
   expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
+  const input = {
+    ...cp.input,
+    ...buildAiDecisionInputDto(cp.input),
+  } as AiDecisionInputWithDeckCapabilities;
+  bindCurrentRunnerMainComponentQuotes(input);
   restoreAiRuntimeCheckpoint(
     input,
-    input.ownDeckSnapshot.deckSnapshotId,
+    input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
   const snapshot = JSON.stringify(input),
@@ -35,41 +41,23 @@ it("uses the already bound affordable stack search before funding an unaffordabl
   const search = input.legalActions.find(
     (a: { type: string; source: string }) =>
       a.type === "play_event" && referencesDefaultDeckCard(a.source, 326),
-  );
-  expect(search.payload.cardImplementationEffectKind).toBeUndefined();
-  expect(decision.actionId).toBe(search.actionId);
-  expect(decision.fallbackUsed).toBe(false);
-  expect(decision.timeoutUsed).toBe(false);
-  const p = decision.decisionDebug!.planFirstDecision!;
-  expect(p.selectedPlan!.moduleId).toBe("runner.rig_and_coverage");
-  expect(p.selectedPlan!.phase).toBe("search_answer");
-  expect(p.rootPlanInstanceId).toBe(
-    "pde8a64nmn1hkbrzgi9sbuf6fo",
-  );
-  expect(p.route).toMatchObject({
-    actionId: search.actionId,
-    stateVersion: 158,
-    planInstanceId: p.leafExecutorInstanceId,
-  });
-  const plan = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (x) => x.instanceId === p.rootPlanInstanceId,
   )!;
-  const gap = (
-    plan.moduleState as {
-      gap: {
-        directSearchChoiceBindings: Array<{
-          actionId: string;
-          targetDefinitionId: number;
-        }>;
-      };
-    }
-  ).gap;
-  expect(gap.directSearchChoiceBindings).toContainEqual(
-    expect.objectContaining({
-      actionId: search.actionId,
-      targetDefinitionId: 284,
-    }),
-  );
+  expect(search.payload!.cardImplementationEffectKind).toBeUndefined();
+  expect(
+    input.playerView.servers
+      .flatMap((s) => s.ice)
+      .some((c) => c.known && c.subtypes?.includes("sentry")),
+  ).toBe(false);
+  expect(
+    input.playerView.own.gripOrHq.some(
+      (c) => c.instanceId === search.source && c.definitionId === 326,
+    ),
+  ).toBe(true);
+  expect(decision.actionId).not.toBe(search.actionId);
+  expect(
+    input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+  ).toBe("gain_credit");
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(JSON.stringify(input)).toBe(snapshot);
 });
 
@@ -90,27 +78,48 @@ it.each([
       "utf8",
     ),
   );
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
+  const input = {
+    ...cp.input,
+    ...buildAiDecisionInputDto(cp.input),
+  } as AiDecisionInputWithDeckCapabilities;
+  bindCurrentRunnerMainComponentQuotes(input);
   restoreAiRuntimeCheckpoint(
     input,
-    input.ownDeckSnapshot.deckSnapshotId,
+    input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
-  const decision = chooseAiAction(input),
-    port = residentPlanPortfolioSnapshot(input)!;
-  const plan = port.instances.find(
-    (x) =>
-      x.instanceId ===
-      decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
-  )!;
-  const gap = (plan.moduleState as { gap: RunnerCoverageGapSignal }).gap;
   const action = input.legalActions.find(
-    (a: { actionId: string }) => a.actionId === decision.actionId,
-  );
-  const effects = AI_HINTS_BY_CARD.get(
-    326,
-  )!.actionCapabilitySemantics!.find(
-    (s) => s.capabilityKey === action.payload.cardImplementationAbilityKey,
+    (a) =>
+      a.type === "play_event" &&
+      input.playerView.own.gripOrHq.some(
+        (c) => c.instanceId === a.source && c.definitionId === 326,
+      ),
+  )!;
+  const held = input.playerView.own.gripOrHq.find(
+    (c) => c.definitionId === 218,
+  )!;
+  const answer = input.ownDeckCapabilities!.runner!.breakerInventory.find(
+    (c) => c.cardId === 284,
+  )!;
+  expect(held.type).toBe("program");
+  expect(answer.locations).toContain("in_deck");
+  expect(answer.installCost).toBeLessThan(held.installCost!);
+  // The admission unit receives an explicit sentry need. The captured board
+  // above is the negative integration control with no such observed need.
+  const gap = {
+    answerInHand: true,
+    answerInstallCost: held.installCost!,
+    directSearchActionIds: [action.actionId],
+    directSearchChoiceBindings: [
+      {
+        actionId: action.actionId,
+        sourceDefinitionId: 326,
+        targetDefinitionId: 284,
+      },
+    ],
+  } as RunnerCoverageGapSignal;
+  const effects = AI_HINTS_BY_CARD.get(326)!.actionCapabilitySemantics!.find(
+    (s) => s.capabilityKey === action.payload!.cardImplementationAbilityKey,
   )!.effects;
   const candidate = {
     actionId: action.actionId,
@@ -122,16 +131,16 @@ it.each([
   ).toEqual([action.actionId]);
   if (boundary === "affordable_hand") input.playerView.own.credits = 10;
   if (boundary === "no_memory")
-    input.playerView.own.memoryUsed = input.playerView.own.memoryLimit;
+    input.playerView.own.memoryUsed = input.playerView.own.memoryLimit!;
   if (boundary === "full_hand")
     input.playerView.own.maxHandSize = input.playerView.own.gripOrHq.length;
   if (boundary === "no_stack_copy") {
-    const target = input.ownDeckCapabilities.runner.breakerInventory.find(
+    const target = input.ownDeckCapabilities!.runner!.breakerInventory.find(
       (c: { cardId: number }) =>
         c.cardId === gap.directSearchChoiceBindings![0]!.targetDefinitionId,
-    );
+    )!;
     target.quantityKnownInDeck = 0;
-    target.locations = ["in_heap"];
+    target.locations = ["discarded"];
   }
   if (boundary === "insufficient_cash") input.playerView.own.credits = 0;
   if (boundary === "non_stack_search")

@@ -8283,7 +8283,22 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "abilities_on_play_trash_own_installed_cards_for_credits"
+            "capabilityKey": "abilities_on_play_trash_own_installed_cards_for_credits",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.installed_card_sacrifice_credits",
+                "amountKind": "dynamic",
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "economy.burst_credit",
+              "economy.generic"
+            ]
           }
         ],
         "targetProfiles": [
@@ -8308,7 +8323,10 @@
           "economy.card"
         ],
         "actionTacticSignals": [
-          "economy.card"
+          "economy.card",
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:action"
         ],
         "costProfile": {
           "clicks": 1,
@@ -8327,6 +8345,25 @@
           "on_play",
           "play_event",
           "trash_own_installed_cards_for_credits"
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.installed_card_sacrifice_credits",
+            "amountKind": "dynamic",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.burst_credit",
+          "economy.generic"
+        ],
+        "riskTags": [
+          "board_tradeoff",
+          "high_opportunity_cost"
         ]
       }
     },
@@ -8486,7 +8523,22 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "abilities_on_play_trash_cards_from_grip_for_credits"
+            "capabilityKey": "abilities_on_play_trash_cards_from_grip_for_credits",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.grip_sacrifice_credits",
+                "amountKind": "dynamic",
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "economy.burst_credit",
+              "economy.generic"
+            ]
           }
         ],
         "targetProfiles": [
@@ -8509,7 +8561,10 @@
           "economy.card"
         ],
         "actionTacticSignals": [
-          "economy.card"
+          "economy.card",
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:action"
         ],
         "costProfile": {
           "clicks": 1,
@@ -8528,6 +8583,25 @@
           "on_play",
           "play_event",
           "trash_cards_from_grip_for_credits"
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.grip_sacrifice_credits",
+            "amountKind": "dynamic",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.burst_credit",
+          "economy.generic"
+        ],
+        "riskTags": [
+          "grip_trash",
+          "high_opportunity_cost"
         ]
       }
     },
@@ -16518,7 +16592,8 @@
             "resource": "credits",
             "target": "economy.hosted_credit_cashout",
             "amountKind": "dynamic",
-            "economyMode": "bank_cashout"
+            "economyMode": "bank_cashout",
+            "withdrawalMaximum": 2
           }
         ],
         "functionSignals": [
@@ -28941,7 +29016,8 @@
             "resource": "credits",
             "target": "economy.hosted_credit_cashout",
             "amountKind": "dynamic",
-            "economyMode": "bank_cashout"
+            "economyMode": "bank_cashout",
+            "withdrawalMaximum": 2
           }
         ],
         "functionSignals": [
@@ -30354,7 +30430,8 @@
             "resource": "credits",
             "target": "economy.hosted_credit_cashout",
             "amountKind": "dynamic",
-            "economyMode": "bank_cashout"
+            "economyMode": "bank_cashout",
+            "withdrawalMaximum": 1
           }
         ],
         "functionSignals": [
@@ -32217,7 +32294,8 @@
             "resource": "credits",
             "target": "economy.hosted_credit_cashout",
             "amountKind": "dynamic",
-            "economyMode": "bank_cashout"
+            "economyMode": "bank_cashout",
+            "withdrawalMaximum": 1
           }
         ],
         "functionSignals": [

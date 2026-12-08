@@ -117,16 +117,24 @@ describe("native same-turn cheaper breaker replacement", () => {
   });
 
   it("preserves gate and sentry coverage while replacing the wall breaker", () => {
-    const assessment = installAssessment(nativeInput());
+    const input = nativeInput();
+    const assessment = installAssessment(input);
     expect(assessment.canFreeRequiredMemory).toBe(true);
     expect(
       assessment.selectedCandidates.map((c) => c.card?.definitionId),
     ).toEqual([259]);
-    for (const id of [226, 235])
-      expect(
-        assessment.candidates.find((c) => c.card?.definitionId === id)
-          ?.protectedRole,
-      ).toBe(true);
+    const discardedIds = new Set(
+      assessment.selectedCandidates.map((c) => c.card!.instanceId),
+    );
+    const retained = input.playerView.own.rig!.filter(
+      (c) => !discardedIds.has(c.instanceId),
+    );
+    expect(retained.map((c) => c.definitionId)).toEqual(
+      expect.arrayContaining([226, 235]),
+    );
+    expect(retained.flatMap((c) => visibleBreakerRoles(c))).toEqual(
+      expect.arrayContaining(["decoder", "killer"]),
+    );
   });
 
   it.each(["low-confidence", "restriction", "new-risk", "unknown-incoming"])(

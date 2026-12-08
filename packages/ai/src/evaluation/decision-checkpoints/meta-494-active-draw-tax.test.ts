@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -30,9 +32,13 @@ it.each([
     );
     expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
     const historical = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-    expect(() => chooseAiAction(historical)).toThrow(/missing_action_semantics/);
+    expect(() => chooseAiAction(historical)).toThrow(
+      /missing_action_semantics/,
+    );
     resetResidentPlanPortfolioMemory();
-    const input = currentRuleTagRemovalCounterInput(cp.input);
+    const input = currentRunnerResourceModel(
+      currentRuleTagRemovalCounterInput(cp.input),
+    );
     const meat = input.legalActions.find((a: { actionId: string }) =>
       referencesDefaultDeckCard(a.actionId, 44),
     )!;
@@ -53,6 +59,10 @@ it.each([
     );
     const before = JSON.stringify([input.playerView, input.legalActions]);
     const decision = chooseAiAction(input);
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.defense_and_recovery",
+      executor: "runner.defense_and_recovery",
+    });
     expect(decision.actionId).toBe(actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(input.legalActions).toContainEqual(
@@ -62,8 +72,6 @@ it.each([
       }),
     );
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-      leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
       route: {
         actionId: decision.actionId,
         stateVersion: input.playerView.stateVersion,

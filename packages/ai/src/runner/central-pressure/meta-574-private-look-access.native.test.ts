@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -29,7 +31,9 @@ function fixture(name = "cp-meta574-private-look-mole.json") {
     validation: Record<string, boolean>;
   };
   expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
-  if (!f.input.ownDeckCapabilities) throw new Error("Missing native deck capability projection");
+  if (!f.input.ownDeckCapabilities)
+    throw new Error("Missing native deck capability projection");
+  f.input = currentRunnerResourceModel(f.input);
   return f;
 }
 it("does not grant Mole access to an access-replacing private-look run, retaining actual R&D access", () => {
@@ -67,9 +71,9 @@ it("selects real hand and credit development instead of the falsely boosted info
     fallbackUsed: false,
     timeoutUsed: false,
   });
-  expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "pdy3inma15tyzp17wsllsgv0iq",
-  );
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.develop_board_and_hand",
+  });
   expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
     true,
   );
@@ -137,11 +141,15 @@ it("retains an affordable first private look through its exact information route
     fallbackUsed: false,
     timeoutUsed: false,
   });
-  expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "pa90fufw9vc5bkshp96ztlryxl",
-  );
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "rd" },
+  });
   const central = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (p) => p.instanceId === "pa90fufw9vc5bkshp96ztlryxl",
+    (p) =>
+      p.moduleId === "runner.pressure_central" &&
+      p.target?.kind === "server" &&
+      p.target.id === "rd",
   )!;
   expect(
     (central.moduleState as { signal: { runActionIds: string[] } }).signal
@@ -191,23 +199,42 @@ it("does not treat an installed run-start ability as a passive bonus on another 
 });
 
 it("does not admit an eight-credit private look through its ordinary-access sibling", () => {
-  const { input, runtime } = fixture("cp-meta574-r2-g11-sibling-information.json");
+  const { input, runtime } = fixture(
+    "cp-meta574-r2-g11-sibling-information.json",
+  );
   input.planningStateIdentity = buildPlanningStateIdentity(input);
-  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, runtime);
+  restoreAiRuntimeCheckpoint(
+    input,
+    input.ownDeckSnapshot!.deckSnapshotId,
+    runtime,
+  );
   const before = JSON.stringify(input);
-  const targets = evaluateRunnerRunTargets({ input, deckCapabilities: input.ownDeckCapabilities! });
-  const look = targets.find((t) => t.runActionProjection.accessReplacement === "private_look_top_rd")!;
+  const targets = evaluateRunnerRunTargets({
+    input,
+    deckCapabilities: input.ownDeckCapabilities!,
+  });
+  const look = targets.find(
+    (t) => t.runActionProjection.accessReplacement === "private_look_top_rd",
+  )!;
   const direct = targets.find((t) => t.actionId === "rs.rd")!;
   expect(look).toMatchObject({ pathCost: 8, multiaccessAvailable: false });
   expect(runPurposeForEvaluation(look)).toBe("information");
   expect(look.score).toBeGreaterThan(direct.score);
   const decision = chooseAiAction(input);
   const central = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (p) => p.instanceId === "pa90fufw9vc5bkshp96ztlryxl",
+    (p) =>
+      p.moduleId === "runner.pressure_central" &&
+      p.target?.kind === "server" &&
+      p.target.id === "rd",
   )!;
-  const signal = (central.moduleState as {
-    signal: { runActionIds: string[]; runActionExclusions: Record<string, string[]> };
-  }).signal;
+  const signal = (
+    central.moduleState as {
+      signal: {
+        runActionIds: string[];
+        runActionExclusions: Record<string, string[]>;
+      };
+    }
+  ).signal;
   expect(signal.runActionIds).toContain(direct.actionId);
   expect(signal.runActionIds).not.toContain(look.actionId);
   expect(signal.runActionExclusions[look.actionId]).toContain(
@@ -215,6 +242,8 @@ it("does not admit an eight-credit private look through its ordinary-access sibl
   );
   expect(decision.actionId).not.toBe(look.actionId);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(true);
+  expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
+    true,
+  );
   expect(JSON.stringify(input)).toBe(before);
 });
