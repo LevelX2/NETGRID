@@ -118,7 +118,7 @@ describe("plan-first Corp card variant contracts", () => {
     expectUnknownInstallWithoutNativeFacts(fixture);
   });
 
-  it("retains the net-one Annual Reviews draw under its existing score-protection owner", () => {
+  it("retains the net-two Annual Reviews draw under its existing score-protection owner", () => {
     const fixture = annualReviewsFixture({
       startingHandSize: 4,
       includeBlockedScoreParent: true,
