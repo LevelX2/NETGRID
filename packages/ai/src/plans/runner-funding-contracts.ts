@@ -16,6 +16,15 @@ export type RunnerFundingRouteAssessment = {
   projectedGap: number;
   totalClickCost: number;
   firstStepActionId?: string;
+  selfDamageFunding?: NonNullable<
+    import("../action-semantic-candidate-types").ActionSemanticCandidate["selfDamageFundingOutcome"]
+  >;
+  selfDamageResponseBinding?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    optionId: string;
+  };
   heapIncomePreparation?: {
     stateVersion: number;
     recoveryActionId: string;

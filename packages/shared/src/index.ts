@@ -1,9 +1,21 @@
+export type {
+  RunnerSelfDamageEconomyQuote,
+  RunnerSelfDamageEconomyOutcome,
+  RunnerDamageFundingResponse,
+} from "./runner-self-damage-economy-quote";
+export type { RunnerProgramPreservationQuote } from "./runner-program-preservation-quote";
+export type {
+  RunnerTagCreditExchangeQuote,
+  RunnerTagCreditExchangeBudget,
+  RunnerTagCreditExchangeOutcome,
+} from "./runner-tag-credit-exchange-quote";
 import type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
 export type {
   CorpBoardRunProjection,
   CorpRunStartOptionQuote,
+  CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
@@ -3738,6 +3750,10 @@ export type CorpInstalledCardCostQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  /** Engine-declared scalar execution selectors, bound to equal current payload
+   * values. Quotes and presentation/provenance metadata do not belong here. */
+  executionParameters?: Record<string, string | number | boolean>;
+
   corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
@@ -3760,6 +3776,7 @@ export type LegalAction = EncounterActionTargets & {
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
   corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
   runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
+  runnerProgramSearchPreparationQuote?: import("./runner-program-search-preparation-quote").RunnerProgramSearchPreparationQuote;
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
@@ -3767,6 +3784,10 @@ export type LegalAction = EncounterActionTargets & {
   runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
   runnerTagActionQuote?: import("./runner-tag-receipt-quote").RunnerTagActionQuote;
+  runnerSelfDamageEconomyQuote?: import("./runner-self-damage-economy-quote").RunnerSelfDamageEconomyQuote;
+  runnerProgramPreservationQuote?: import("./runner-program-preservation-quote").RunnerProgramPreservationQuote;
+  runnerTagCreditExchangeQuote?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote;
+  runnerTagCreditExchangeRunQuotes?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote[];
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
@@ -4039,7 +4060,10 @@ export type CorpZoneTransitionProjection = {
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
 export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
-export type { RunnerMaintenanceFundingOption } from "./runner-normal-maintenance-preparation-quote";
+export type {
+  RunnerMaintenanceFundingOption,
+  RunnerMaintenanceDiscountOption,
+} from "./runner-normal-maintenance-preparation-quote";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {
@@ -5193,7 +5217,10 @@ export type VisibleCorpEncounterBreakExchangeQuote =
 
 /** Corp-private counterfactual of an offered current-encounter ability or choice. */
 export type VisibleCorpEncounterStrengthQuote = {
-  kind: "ice_strength" | "ice_strength_protection";
+  kind:
+    | "ice_strength"
+    | "ice_strength_protection"
+    | "ice_subroutine_augmentation";
   schemaVersion: 1;
   actionId: string;
   capabilityKey: string;
@@ -5632,6 +5659,12 @@ export type CorpPunishRouteQuote = {
   totalClicks: number;
   /** Fixed credits paid by the ordered LegalAction sequence itself. */
   totalActionCredits: number;
+  /** Ordered deterministic income before the first Trace bid, never before its source cost. */
+  creditFlow?: {
+    sourceStepId: string;
+    creditGain: number;
+    requiredStartingCredits: number;
+  };
   tagTrigger: CorpPunishRouteTagTriggerQuote;
   /** Exact bid certified for a trace head, independent of its normal credit cost. */
   traceBid?: { sourceStepId: string; amount: number };
@@ -5805,6 +5838,23 @@ export type VisibleTraceStartReactionQuote = {
   actionId: string;
   choiceId: string;
   beforeBothPayments: true;
+  successOutcome:
+    | { complete: false; reason: "response_required" }
+    | { complete: true; allOutcomesFlatline: boolean };
+  /** Actor-private full source-cost projections of current offered link payments. */
+  linkPayments:
+    | {
+        complete: false;
+        reason: "projection_budget_exhausted" | "source_response_required";
+      }
+    | {
+        complete: true;
+        options: Array<{
+          optionIds: string[];
+          linkBonus: number;
+          after: import("./runner-run-continuation-board").RunnerRunContinuationBoard;
+        }>;
+      };
   paidLinkBonus: number;
   automaticSuccess: boolean;
   /** Exact public fixed effect; all other payoffs deliberately remain open. */

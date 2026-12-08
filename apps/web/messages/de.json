@@ -2623,7 +2623,7 @@
       "accessRecoveryPassed": "{subject}: mit {source} auf die Rückholung von {target} verzichtet; keine Credits bezahlt, Quelle bleibt aktiv.",
       "archivesBottomStarted": "Mit {source} eine offene Nichtagenda aus dem Archiv zum Unterlegen unter F&E auswählen.",
       "archivesBottom": "{subject}: mit {source} {target} offen aus dem Archiv unter F&E gelegt.",
-      "traceFinalFailure": "{subject}: den Trace mit {source} vor den Geboten erfolglos beendet.",
+      "traceFinalFailure": "{subject}: {source} getrasht und den Trace von {target} vor den Geboten erfolglos beendet.",
       "traceStartLink": "{subject}: {source} überlastet; +{amount} Link für den Trace von {target} (insgesamt +{total}). Fähigkeiten bis zur Wartung abgeschaltet.",
       "traceStartPassed": "{subject}: keine weitere Reaktion; den Trace von {target} mit den Geboten fortsetzen.",
       "traceStartedWithReaction": "{subject}: durch {source} Trace mit Stärke {strength} gestartet; Runner wählt seine Reaktion vor beiden Geboten.",

@@ -1,3 +1,4 @@
+import { maintenanceDiscountPreparations } from "./maintenance-discount-preparation";
 import {
   runnerMaintenancePayment,
   type GameState,
@@ -46,7 +47,12 @@ export function visibleRunnerNormalMaintenancePreparationQuote(
     implementation?.restrictedHostedCreditSource?.usableFor.includes(
       "normal_maintenance",
     ) === true;
-  const installing = installReward || installFunding;
+  const installDiscount =
+    action.type === "install_card" &&
+    implementation?.modifiers?.some(
+      (m) => m.kind === "maintenance_repair_cost",
+    ) === true;
+  const installing = installReward || installFunding || installDiscount;
   if (!installing && action.type !== "repair_card") return;
   const binding = {
     schemaVersion: 1 as const,
@@ -57,13 +63,16 @@ export function visibleRunnerNormalMaintenancePreparationQuote(
       ? ("install_reward_source" as const)
       : installFunding
         ? ("install_funding_source" as const)
-        : ("normal_repair" as const),
+        : installDiscount
+          ? ("install_discount_source" as const)
+          : ("normal_repair" as const),
     assumption: "other_optional_rewards_declined" as const,
   };
   if (
     state.normalMaintenanceThisTurn?.turnSerial === state.turnSerial &&
     state.normalMaintenanceThisTurn?.controllers.includes("runner") &&
-    !installFunding
+    !installFunding &&
+    !installDiscount
   )
     return { ...binding, complete: true, options: [], fundingOptions: [] };
   if (installing && action.choiceRequirements?.length)
@@ -159,10 +168,16 @@ export function visibleRunnerNormalMaintenancePreparationQuote(
     : { complete: true as const, options: [] };
   if (!funding.complete)
     return { ...binding, complete: false, reason: funding.reason };
+  const discount = installDiscount
+    ? maintenanceDiscountPreparations(state, prepared)
+    : undefined;
+  if (discount && !discount.complete)
+    return { ...binding, complete: false, reason: discount.reason };
   return {
     ...binding,
     complete: true,
     options,
     fundingOptions: funding.options,
+    ...(discount?.complete ? { discountOptions: discount.options } : {}),
   };
 }

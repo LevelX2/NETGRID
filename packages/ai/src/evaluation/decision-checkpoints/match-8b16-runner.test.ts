@@ -1,3 +1,4 @@
+import { currentSearchPreparationCompanion } from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -27,6 +28,10 @@ type Capture = {
   input: AiDecisionInputWithDeckCapabilities;
   runtime: AiRuntimeCheckpointV1;
   validation: Record<string, boolean>;
+  currentSearchPreparationQuoteEvidence?: {
+    assumptions: string[];
+    modelStateHash: string;
+  };
 };
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -46,6 +51,20 @@ function capture(decision: number, preserveLiveCommitment = true) {
   expect(Object.values(saved.validation)).toEqual(Array(9).fill(true));
   expect(saved.input.matchId).toBe("match_8b16da2cabe9c885");
   expect(saved.input.playerView.stateVersion).toBe(saved.stateVersion);
+  if (decision === 103 || decision === 104) {
+    const source = saved.input.legalActions.find(
+      (a) => a.runnerProgramSearchPreparationQuote,
+    );
+    expect(source).toBeDefined();
+    const current = currentSearchPreparationCompanion(saved.input, source!);
+    expect(source!.runnerProgramSearchPreparationQuote).toEqual(current.quote);
+    expect(saved.currentSearchPreparationQuoteEvidence?.assumptions).toEqual(
+      current.assumptions,
+    );
+    expect(saved.currentSearchPreparationQuoteEvidence?.modelStateHash).toBe(
+      current.modelStateHash,
+    );
+  }
   const deckId = saved.input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckId) throw Error("Missing captured deck binding");
   resetResidentPlanPortfolioMemory();
@@ -106,7 +125,9 @@ describe("match 8b16 Runner income, funding and development", () => {
     const evaluation = evaluateRunnerHandDevelopment({
       input,
       deckCapabilities: buildDeckCapabilityProfileFromInput(input),
-      ...(input.ownRunnerStrategicIntent ? { strategicIntent: input.ownRunnerStrategicIntent } : {}),
+      ...(input.ownRunnerStrategicIntent
+        ? { strategicIntent: input.ownRunnerStrategicIntent }
+        : {}),
     }).find((e) => e.cardInstanceId === income.instanceId)!;
     expect(
       evaluation.persistentInstallEvaluation?.engineAssessment,
@@ -293,13 +314,18 @@ describe("match 8b16 Runner income, funding and development", () => {
         "runner_lose_credits",
         "end_the_run",
       ]);
-      expect(input.legalActions).toEqual(expect.arrayContaining([
-        expect.objectContaining({
-          type: "break_subroutine",
-          costs: [{ credits: 1 }],
-          payload: expect.objectContaining({ subroutineIndex: 2, targetIceDefinitionId: 691 }),
-        }),
-      ]));
+      expect(input.legalActions).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: "break_subroutine",
+            costs: [{ credits: 1 }],
+            payload: expect.objectContaining({
+              subroutineIndex: 2,
+              targetIceDefinitionId: 691,
+            }),
+          }),
+        ]),
+      );
       const { plan } = choose(input);
       expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
       expect(plan.selectedStep?.parentInstanceId).toBe(plan.rootPlanInstanceId);

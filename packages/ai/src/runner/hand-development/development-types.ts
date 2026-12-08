@@ -130,6 +130,17 @@ export type RunnerDevelopmentSignal = (
     targetDefinitionId: number;
     installMemorySacrificeBinding?: DevelopmentInstallMemorySacrificeBinding;
   };
+  programSearchPreparation?: {
+    sourceCardInstanceId: string;
+    sourceDefinitionId: number;
+    targetDefinitionId: number;
+    targetPurpose:
+      | "recurring_breaker_economy"
+      | "memory_support"
+      | "rd_pressure_support"
+      | "hq_pressure_support";
+    plannedAtStateVersion: number;
+  };
   programSearchCommitment?: {
     sourceCardInstanceId: string;
     sourceDefinitionId: number;

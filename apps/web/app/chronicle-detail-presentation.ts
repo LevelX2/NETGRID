@@ -1590,11 +1590,14 @@ export function chronicleEventDetail(
     const source = name(sourceId);
     if (!sourceId || !source)
       throw new Error("chronicle_trace_failure_source_missing");
+    const target = name(d("traceReactionTargetDefinitionId"));
+    if (!target || b("sourceTrashed") !== true)
+      throw new Error("chronicle_trace_failure_result_missing");
     return {
-      ...say("traceFinalFailure", { source }, undefined, "run"),
+      ...say("traceFinalFailure", { source, target }, undefined, "run"),
       cardDefinitionId: sourceId,
       cardTitle: source,
-      chips: [source],
+      chips: [source, target],
     };
   }
   if (hidden === "rd_reorder_draw" && action === "activated_card_ability")

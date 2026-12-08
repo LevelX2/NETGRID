@@ -85,7 +85,8 @@ export function validateCurrentEncounterStrengthQuote(
         : ["reason"]),
     ]) ||
     (value.kind !== "ice_strength" &&
-      value.kind !== "ice_strength_protection") ||
+      value.kind !== "ice_strength_protection" &&
+      value.kind !== "ice_subroutine_augmentation") ||
     value.schemaVersion !== 1 ||
     typeof value.sourceTrashed !== "boolean" ||
     value.expires !== "encounter_end" ||
@@ -112,7 +113,16 @@ export function validateCurrentEncounterStrengthQuote(
   } else {
     if (!integer(value.corpCreditsAfter)) return invalid();
     validateEncounterStrengthLifecycle(value, invalid);
-    validateEncounterStrengthProjection(value, invalid);
+    if (value.kind === "ice_subroutine_augmentation") {
+      const before = sanitizeVisibleEffectiveIceRunQuote(value.before);
+      const after = sanitizeVisibleEffectiveIceRunQuote(value.after);
+      if (!before || !after) return invalid();
+      const count = (quote: typeof before) =>
+        quote.subroutines.filter((s) => s.type === "end_the_run").length;
+      const counts = [count(before), count(after)] as const;
+      if (value.remainingEndTheRunCount !== counts[0]) return invalid();
+      validateEncounterStrengthProjection(value, invalid, counts);
+    } else validateEncounterStrengthProjection(value, invalid);
   }
   return structuredClone(value) as unknown as VisibleCorpEncounterStrengthQuote;
 }
@@ -124,7 +134,10 @@ export function validateEncounterStrengthLifecycle(
   invalid: () => never,
 ): void {
   const c = value.encounterEndCounter;
-  if (value.sourceTrashed === true) {
+  if (
+    value.sourceTrashed === true ||
+    value.kind === "ice_subroutine_augmentation"
+  ) {
     if (c !== null) invalid();
     return;
   }

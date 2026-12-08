@@ -13,7 +13,11 @@ export type LegalActionMetadata = EncounterActionTargets &
   Partial<
     Pick<
       LegalAction,
-      "abilityRef" | "effectRef" | "choiceRequirements" | "targetRequirements"
+      | "abilityRef"
+      | "effectRef"
+      | "choiceRequirements"
+      | "targetRequirements"
+      | "executionParameters"
     >
   >;
 
@@ -150,6 +154,9 @@ export function buildLegalAction(
       : {}),
     ...(metadata.abilityRef ? { abilityRef: metadata.abilityRef } : {}),
     ...(metadata.effectRef ? { effectRef: metadata.effectRef } : {}),
+    ...(metadata.executionParameters
+      ? { executionParameters: { ...metadata.executionParameters } }
+      : {}),
     ...payloadFields,
   };
 }

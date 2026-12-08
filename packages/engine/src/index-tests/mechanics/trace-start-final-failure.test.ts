@@ -4,7 +4,7 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
-} from "../../../packages/engine/src/index";
+} from "../../index";
 import {
   fixture,
   beginRun,
@@ -13,7 +13,7 @@ import {
   finishTraceWithZeroBids,
   action,
   apply,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/reactive-trace/fixture";
 it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
   "finishes before BOTH payments in %s, with and without automatic success",
   (profile) => {
@@ -92,7 +92,7 @@ it.each([false, true])(
     replayMatches(f.initial, state);
   },
 );
-it("uses the real three-credit installation cost, rejects unaffordable/duplicate installs and exposes no out-of-window ability", () => {
+it("uses the real three-credit installation cost, rejects unaffordable installs and exposes no out-of-window ability", () => {
   const f = fixture();
   expect(f.initial.runner.credits - f.state.runner.credits).toBe(3);
   expect(f.initial.runner.clicks - f.state.runner.clicks).toBe(1);
@@ -103,19 +103,7 @@ it("uses the real three-credit installation cost, rejects unaffordable/duplicate
       (a) => a.type === "install_card" && a.source === f.transmitter,
     ),
   ).toBe(false);
-  const state = f.state,
-    other = state.cardInstances[f.other]!;
-  // A separate fixture only: place the second actual deck copy in grip before checking unique admission.
-  state.runner.stack = state.runner.stack.filter(
-    (id) => id !== other.instanceId,
-  );
-  state.runner.grip.push(other.instanceId);
-  other.zone = { side: "runner", zone: "grip" };
-  expect(
-    getLegalActions(state, "runner").some(
-      (a) => a.type === "install_card" && a.source === other.instanceId,
-    ),
-  ).toBe(false);
+  const state = f.state;
   expect(
     getLegalActions(state, "runner").some(
       (a) => a.type === "trigger_ability" && a.source === f.transmitter,
@@ -332,3 +320,47 @@ it("does not derive current quotes from unrelated concealed opponent identities"
     before.trace!.startReactionQuote,
   );
 });
+
+it.each(["old", "new"] as const)(
+  "pays the actual second unique installation before choosing to keep the %s source",
+  (keep) => {
+    const f = fixture(),
+      state = f.state,
+      other = state.cardInstances[f.other]!;
+    state.runner.stack = state.runner.stack.filter(
+      (id) => id !== other.instanceId,
+    );
+    state.runner.grip = [
+      ...state.runner.grip.filter((id) => id !== other.instanceId),
+      other.instanceId,
+    ];
+    other.zone = { side: "runner", zone: "grip" };
+    const before = structuredClone(state);
+    const installed = apply(
+      state,
+      action(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === other.instanceId,
+      ),
+    );
+    expect(installed.runner.credits).toBe(before.runner.credits - 3);
+    expect(installed.runner.clicks).toBe(before.runner.clicks - 1);
+    const survivor = keep === "old" ? f.transmitter : other.instanceId;
+    expect(installed.pendingChoice?.source).toContain("unique");
+    const resolved = select(
+      installed,
+      installed.pendingChoice!.options.find((o) => o.value === survivor)!.id,
+    );
+    expect(
+      resolved.runner.rig.hardware.filter((id) =>
+        [f.transmitter, other.instanceId].includes(id),
+      ),
+    ).toEqual([survivor]);
+    expect(resolved.runner.heap).toContain(
+      keep === "old" ? other.instanceId : f.transmitter,
+    );
+    expect(resolved.pendingChoice).toBeUndefined();
+    replayMatches(before, resolved);
+  },
+);

@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import {
   assertCardSpecContract,
   type CardSpec,
-} from "../../../packages/cards/src/index";
-import { getPublicCardView } from "../../../packages/cards/src/server/index";
-import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c48_cross-coupling.card-spec";
+} from "../../../../cards/src/index";
+import { getPublicCardView } from "../../../../cards/src/server/index";
+import { cardSpec } from "../../../../cards/src/specs/maintenance-window/mw_c48_cross-coupling.card-spec";
 import {
   applyAction,
   getLegalActions,
@@ -12,8 +12,8 @@ import {
   hashState,
   replayEvents,
   validateGameState,
-} from "../../../packages/engine/src/index";
-import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+} from "../../index";
+import { removeFromAllZones } from "../../game/state/zone-mutation";
 import {
   main,
   start,
@@ -23,7 +23,7 @@ import {
   offer,
   apply,
   finishStoppedRun,
-} from "./fixture";
+} from "../../../../../tests/maintenance-window/cross-coupling/fixture";
 
 function replay(
   initial: ReturnType<typeof main>["state"],
@@ -263,7 +263,7 @@ it.each([
     f.state.cardInstances[f.otherIds[0]!]!.zone = {
       side: "corp",
       zone: "serverIce",
-      serverId: f.targetId,
+      serverId: fort(f.state, f.targetId).id,
     };
   }
   if (drift === "source inactive")

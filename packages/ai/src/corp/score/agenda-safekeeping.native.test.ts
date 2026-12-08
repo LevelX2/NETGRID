@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { applyAction, hashState } from "@netgrid/engine";
+import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import {
   sanitizeAiDecisionDebug,
   type LegalAction,
@@ -17,6 +17,7 @@ import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeepin
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { candidatePreservesMandatoryCreditObligation } from "../../plans/turn-remainder-search";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -289,6 +290,64 @@ it("keeps current protection reserved when the native future scoring window is u
   game.apply(held.action, held.decision.selectedChoices);
   expect(game.view().own.credits).toBeGreaterThanOrEqual(2);
 });
+
+it.each([2, 4])(
+  "keeps the native safekeeping reserve ahead of an optional tag-toll rez with %s credits",
+  (credits) => {
+    const game = agendaRiskFixture({
+      name: `agenda-safekeeping-tag-toll-${credits}`,
+      credits: 2,
+      agendaCount: 1,
+      agendasInHq: 1,
+      handIceCount: 1,
+      agendaDefinitionId: 411,
+      additionalCorpCards: [{ definitionId: 725, zone: "hq" }],
+    });
+    // Declared initial support; agenda placement and every tested action below
+    // use real native offers. The two tails vary only their available budget.
+    RealEngineFixtureBuilder.forState(game.state).withCorpRemoteRoot("rd", 725);
+    game.installIce("rd");
+    game.installIce();
+    const install = game.decide();
+    expect(install.action).toMatchObject({
+      type: "install_card", payload: { placement: "root", serverId: "r1" },
+    });
+    game.apply(install.action, install.decision.selectedChoices);
+    game.nextCorpTurn();
+    // Controlled tail after native agenda installation: a declared installed
+    // tag-toll competes with the current custody reserve at zero clicks.
+    const source = game.state.corp.servers.find(s => s.id === "rd")!.root.find(
+      id => game.state.cardInstances[id]!.definitionId === 725,
+    )!;
+    game.state.corp.clicks = 0;
+    game.state.corp.credits = credits;
+    const before = structuredClone(game.state);
+    const offeredRez = game.input().legalActions.find(a =>
+      a.type === "rez_card" && a.source === source,
+    );
+    expect(offeredRez).toBeDefined();
+    const selected = game.decide();
+    const portfolio = residentPlanPortfolioSnapshot(game.input())!;
+    const held = portfolio.instances
+      .filter(p => p.moduleId === "corp.score_agenda")
+      .map(p => p.moduleState as ScoreState)
+      .find(s => s.signal.agendaInstanceId === install.action.source)!;
+    expect(corpAgendaSafekeepingCreditReserve(game.input(), [held.signal], "P5")).toBe(2);
+    expect(selected.action.type).toBe(credits === 2 ? "end_turn" : "rez_card");
+    expect(selected.trace.selectedPlan?.moduleId).toBe(
+      credits === 2 ? "corp.complete_turn" : "corp.defend_servers",
+    );
+    if (credits === 4) expect(selected.action.actionId).toBe(offeredRez!.actionId);
+    game.apply(selected.action, selected.decision.selectedChoices);
+    expect(game.state.corp.credits).toBe(2);
+    expect(game.state.cardInstances[source]!.rezzed).toBe(credits === 4);
+    const replay = replayEvents(before, game.state.eventLog.filter(e =>
+      e.stateVersionAfter > before.stateVersion,
+    ));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(game.state));
+  },
+);
 
 it("does not offer safekeeping against an installed public breaker that reaches the remote", () => {
   const game = agendaRiskFixture({

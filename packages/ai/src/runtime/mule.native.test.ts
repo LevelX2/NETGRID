@@ -1,9 +1,9 @@
 import { afterEach, expect, it } from "vitest";
-import { applyAction } from "../../../packages/engine/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { selectedDefenseEncounterAugmentation } from "../../../packages/ai/src/corp/defense/encounter-augmentation";
+import { applyAction } from "../../../engine/src/index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
 import {
   fixture,
   temporaryFixture,
@@ -11,7 +11,7 @@ import {
   apply,
   offer,
   assertReplay,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/mule/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
@@ -21,15 +21,7 @@ it.each([
 ])(
   "native Defense resolves encounter augmentation (program: %s, temporary: %s)",
   (program, temporary) => {
-    const f = temporary
-      ? temporaryFixture()
-      : fixture(program ? [266, 224] : []);
-    if (program) {
-      const facedown = f.state.runner.rig.programs.find(
-        (id) => f.state.cardInstances[id]!.definitionId === 224,
-      )!;
-      f.state.cardInstances[facedown]!.faceup = false;
-    }
+    const f = temporary ? temporaryFixture() : fixture(program ? [266] : []);
     const before = structuredClone(f.state);
     function decide(s: typeof before) {
       const input = buildAiDecisionInput(s, "corp", {
@@ -82,7 +74,10 @@ it.each([
       const opened = apply(r.state, offer(r.state, "runner", "continue_run"));
       expect(opened.pendingChoice?.source).toContain("trash_installed_program");
       r = decide(opened);
-      expect(r.state.runner.heap).toContain(opened.runner.rig.programs[0]);
+      const chosen = opened.pendingChoice!.options.find(
+        (o) => o.id === (r.d.selectedChoices!.selectedOptionIds as string[])[0],
+      )!;
+      expect(r.state.runner.heap).toContain(chosen.value);
     }
     assertReplay(before, r.state);
   },

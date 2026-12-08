@@ -685,6 +685,12 @@ export type KnownHintActionCapacityExpiration =
 
 export type AiHintStructuredEffect = {
   payOrTakeTags?: { capabilityId: number; creditCost: number; tags: number };
+  tagCreditExchange?: {
+    capabilityId: number;
+    tagAmount: number;
+    creditAmount: number;
+    timing: "first_successful_run_of_own_turn";
+  };
   firstTagReceiptDamage?: {
     capabilityId: number;
     damageType: "net" | "meat" | "core";
@@ -1452,6 +1458,32 @@ function validateEffects(
           "invalid_shape",
           `${effectPath}.rootToHqRescue`,
           "Expected the bound root-to-HQ rescue and its activation cost.",
+        );
+    }
+    if (effect.tagCreditExchange !== undefined) {
+      const x = effect.tagCreditExchange;
+      if (
+        !isRecord(x) ||
+        Object.keys(x).length !== 4 ||
+        !Number.isSafeInteger(x.capabilityId) ||
+        Number(x.capabilityId) <= 0 ||
+        !Number.isSafeInteger(x.tagAmount) ||
+        Number(x.tagAmount) <= 0 ||
+        !Number.isSafeInteger(x.creditAmount) ||
+        Number(x.creditAmount) <= 0 ||
+        x.timing !== "first_successful_run_of_own_turn" ||
+        effect.kind !== "economy" ||
+        effect.scope !== "runner" ||
+        effect.timing !== "after_successful_run" ||
+        effect.target !== "run.tag_credit_exchange" ||
+        effect.amount !== x.creditAmount
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.tagCreditExchange`,
+          "Expected the receipt-dependent first-success tag/credit exchange.",
         );
     }
     if (effect.payOrTakeTags !== undefined) {

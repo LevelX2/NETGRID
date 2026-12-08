@@ -869,3 +869,15 @@ Installation. Trash, Erhalt oder Speicherung der Box auf Backup Drive werden
 unterschieden. Diese Folgen bleiben auch im einfachen Chronikmodus sichtbar.
 `apps/web/app/mystery-box-chronicle.test.tsx` rendert die nativen öffentlichen
 Ereignisse in DE/EN/FR aus beiden Spielersichten.
+
+Ein endgültig erfolgloser Trace vor beiden Zahlungen veröffentlicht die
+bekannte Tracequelle als `traceReactionTargetDefinitionId` gemeinsam mit
+`traceResolvedBeforePayments` und dem tatsächlich bezahlten Selbsttrash.
+Der gemeinsame Formatter nennt Quelle, Traceziel und Folge in DE/EN/FR.
+Diese strukturierte Ergebnisfamilie bleibt im Chronikfilter ausdrücklich
+sichtbar; die generische Choice-Unterdrückung darf sie auch ohne geladenen
+Kartenkatalog nicht anhand eines Ersatztexts entfernen. Ein korrekter isolierter
+Formattertest genügt deshalb nicht. Die native gerenderte Regression
+`apps/web/app/maintenance-audit-native-chronicle.test.tsx` prüft beide Sichten
+und den einfachen wie vollständigen Modus. Fehlende Ergebnisbindungen
+scheitern mit einer konkreten Diagnose statt mit erfundenem Ziel.

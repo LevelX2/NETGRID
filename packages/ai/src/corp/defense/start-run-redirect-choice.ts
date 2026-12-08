@@ -1,3 +1,4 @@
+import { assessRunStartMovement } from "./run-start-movement-assessment";
 import { assessRunStartStateCost } from "./run-start-state-cost-assessment";
 import {
   isRunId,
@@ -155,61 +156,9 @@ export function corpStartRunRedirectDefenseChoiceSignal(
       );
       if (!move || option.selectable === false) return undefined;
       sources.add(move.sourceDefinitionId);
-      const origin = input.playerView.servers.find(
-        (s) => s.id === move.sourceServerId,
-      )!;
-      const destination = input.playerView.servers.find(
-        (s) => s.id === move.targetServerId,
-      )!;
-      const ice = origin.ice[move.sourceIcePosition]!;
-      if (
-        ice.maintenance ||
-        input.playerView.own.credits - move.creditCost < reserve
-      )
-        continue;
-      // Reuse Defense's bounded exposure heuristic. A swap can replace an
-      // overloaded layer with a live one; equal live layers have no certified
-      // improvement here. This makes no break-price or guaranteed-stop claim.
-      const exchanged = move.exchangedIceInstanceId
-        ? destination.ice[move.targetIcePosition]
-        : undefined;
-      const active = (cards: typeof destination.ice) =>
-        cards.filter((c) => !c.maintenance);
-      const currentExposure = exchanged
-        ? corpRedirectServerExposure(
-            input,
-            destination.id,
-            allocation,
-            active(destination.ice),
-          )
-        : exposure;
-      const destinationAfter = exchanged
-        ? destination.ice.map((c) =>
-            c.instanceId === exchanged.instanceId ? ice : c,
-          )
-        : [...destination.ice, ice];
-      const originAfter = exchanged
-        ? origin.ice.map((c) =>
-            c.instanceId === ice.instanceId ? exchanged : c,
-          )
-        : origin.ice.filter((c) => c.instanceId !== ice.instanceId);
-      const protection =
-        currentExposure -
-        corpRedirectServerExposure(
-          input,
-          destination.id,
-          allocation,
-          exchanged ? active(destinationAfter) : destinationAfter,
-        );
-      const donorExposure = corpRedirectServerExposure(
-        input,
-        origin.id,
-        allocation,
-        exchanged ? active(originAfter) : originAfter,
-      );
-      const gain =
-        Math.min(protection, currentExposure - Math.max(0, donorExposure)) -
-        move.creditCost * 250;
+      const assessment = assessRunStartMovement(input, option, reserve);
+      if (!assessment.known) continue;
+      const gain = assessment.gain;
       if (gain > bestGain) {
         bestGain = gain;
         selectedOptionId = option.id;

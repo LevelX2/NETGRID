@@ -1,19 +1,7 @@
 import type { PlayerView, VisibleChoiceOption } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-export type CorpRunStartIceMoveTarget = {
-  sourceCardInstanceId: string;
-  sourceDefinitionId: number;
-  iceInstanceId: string;
-  iceDefinitionId: number;
-  sourceServerId: string;
-  sourceIcePosition: number;
-  targetServerId: string;
-  targetIcePosition: number;
-  creditCost: number;
-  exchangedIceInstanceId?: string;
-  exchangedIceDefinitionId?: number;
-  sourceRootPosition?: number;
-};
+import type { CorpRunStartIceMoveTarget } from "@netgrid/shared";
+export type { CorpRunStartIceMoveTarget } from "@netgrid/shared";
 
 export const runStartIceMoveKind =
   "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
@@ -21,7 +9,10 @@ export const runStartIceSwapKind = "swap_rezzed_ice_between_forts_at_run_start";
 
 /** Reads the Engine's exact current geometry and price; never estimates ICE effects. */
 export function currentRunStartIceMoveTarget(
-  servers: readonly PlayerView["servers"][number][],
+  servers: readonly Pick<
+    PlayerView["servers"][number],
+    "id" | "root" | "ice"
+  >[],
   attackedServerId: string,
   option: VisibleChoiceOption,
 ): CorpRunStartIceMoveTarget | undefined {

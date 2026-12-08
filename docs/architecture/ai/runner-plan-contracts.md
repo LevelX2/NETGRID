@@ -145,6 +145,14 @@ Die native Regression in `unbound-card-run-disposition.native.test.ts` prüft
 den unbekannten ICE-Pfad im letzten Klick, die volle KI-Auswahl mit legalen
 Konkurrenzaktionen und die anschließende Engine-Anwendung.
 
+Auch eine finanzierte aktivierte Direktrun-Alternative erhält dieselbe
+actiongenaue Disposition wie ein Basisrun, wenn sie nicht zur aktuell
+zugelassenen Druckroute gehört. Eine positive Pfadquote allein erzeugt keine
+zweite Planautorität. Aktive Routen und unabhängig gebundene Runfenster bleiben
+erhalten; LegalAction, Projektion und Zugriffsziel teilen denselben Matcher.
+Der native Gegenfall prüft die inaktive und die aktive Variante desselben
+finanzierten Kartenruns.
+
 Die Zugriffskadenz bindet Karten- und Choice-Runs über den öffentlichen
 `ResolvedGameEffect.start_run`, normale Runaktionen über ihren primären
 `start_run`-Vertrag. Bei einer Umleitung zählt das tatsächliche Zugriffsziel,
@@ -3289,6 +3297,17 @@ Quelle, erhält die zusätzliche Stärke über die Encounter-Grenze und prüft
 Restpfad sowie Root-Reserve mit dem verbleibenden Kreditbudget. Ein separater
 pauschaler Aktionswert darf diese vergleichbaren Zahlungen nicht überstimmen.
 
+Ein reines, bei Benutzung verbrauchtes Programm-Suchwerkzeug erhält keinen
+allgemeinen wiederholbaren Draw-Aufbauwert. Vor seiner Installation muss ein
+aktueller Coverage- oder Rig-Demand-Consumer gebunden sein; eine bloße
+Deckdoktrin genügt nicht. Ohne diesen Consumer erzeugt Development weder
+einen Aufbaukopf noch einen Fundingbedarf. Die tatsächliche Suchzielwahl
+bleibt beim bisherigen Beschaffungsowner. Gemischte unabhängige Funktionen
+werden durch diese enge kanonische Funktionsprüfung nicht gesperrt.
+`hand-development/single-use-search-setup.native.test.ts` prüft die freie
+Entscheidung gegen unbegründeten frühen Aufbau bei knapper und verfügbarer
+Liquidität sowie die anschließende native Aktion und Replay.
+
 ### Vorbereitung beschränkter Wartungsguthaben und Installationsrabatte
 
 Endliche Wartungsguthaben und Installationsrabatte erhalten ihren Nutzen im
@@ -3315,6 +3334,24 @@ informationenändernde oder suchbudgetüberschreitende Zweige bleiben explizit
 unbekannt. Eine gebundene `targetRequirements`-Beschreibung eines aktuellen
 Installationsangebots ist für sich keine offene Choice.
 
+Eine permanente normale Wartungskostenreduktion verwendet den Modus
+`install_discount_source` und `discountOptions`. Der Engine-Owner vergleicht
+bezahlte normale Reparaturpräfixe mit und ohne die neue Quelle über dieselben
+Wartungsaktionen. Die Einsparung enthält keinen hypothetischen späteren
+Wartungszyklus. Auch hier gelten drei verschiedene Empfänger, 64 Besuche,
+private Beobachtungsgrenzen und vollständig abgeleitete Nachherbretter.
+Development erkennt die reine Funktion als `maintenance_support`; der Aufbau
+verlangt eine Einsparung einschließlich Quellenpreis und Klickgelegenheit,
+einen verbleibenden Run-Klick und einen finanzierten bekannten Pfad, für den
+jeder reparierte Breaker tatsächlich erforderlich ist. Ein einzelner
+unwirtschaftlicher Empfänger und vier Klicks bei drei nötigen Reparaturen
+begründen keinen Aufbau. Gebündelte Wartung einer bereits installierten
+Quelle bleibt beim bestehenden Reparatur-Owner; gemischte unabhängige
+Kartenfunktionen erhalten ihre bisherige Bewertung.
+`hand-development/maintenance-discount-preparation.native.test.ts` prüft die
+freie Aufbauentscheidung, den ausdrücklich kontrollierten nativen
+Reparaturpräfix, Gegenfälle, DTO-Grenze und Replay.
+
 Der bisherige Wartungs-Ziehweg konsumiert dieselbe Vorbereitung einschließlich
 der einmaligen Belohnungsberechtigung, Handkapazität und Ziehsteuer. Coverage
 bewertet restaurierte Breaker anhand des tatsächlichen Nachherbretts und der
@@ -3324,6 +3361,21 @@ angebotene Reparatur; eine günstigere aktuelle Nutzungsroute verdrängt den
 zusätzlichen Quellenaufbau. Bei mehreren nötigen Reparaturen zählen ihre
 Kosten und abhängigen Rigbeiträge gemeinsam. Eine bereits verbrauchte
 Ziehbelohnung schließt andere sinnvolle Wartungszwecke nicht aus.
+
+Development konsumiert dieselben beschränkten Guthabenpräfixe auch für die
+Wiederherstellung einer reinen zentralen Mehrfachzugriffsfunktion ohne
+Ziehbelohnung. Es verlangt einen aktuell nützlichen vollständigen Zentralpfad,
+finanziert Quelleninstallation, Reparatur und Run gemeinsam und prüft das
+gesamte vorbereitete Rig erneut. Gleichwertige aktive Quellen und günstigere
+direkte Reparaturen verdrängen unnötigen Aufbau. Bei gleichem Zugriffswert
+entscheidet der geringere tatsächliche liquide Vorbereitungspreis vor der
+Zusammenführung; vorhandenes Wartungsguthaben darf nicht durch einen zufällig
+früher sortierten Barzahlungsweg verdrängt werden. Die bestehende native
+Regression `runtime/maintenance-restoration.native.test.ts` prüft diese Zahlung.
+Der native Nachweis in
+`maintenance-funding-preparation.native.test.ts` beginnt vor der
+Kofferinstallation und führt über die bezahlte Reparatur bis zum echten
+aktivierten Panorama-Run; spätere Zugriffe werden dadurch nicht garantiert.
 
 Die private Vorbereitung bindet den aktuellen Installationskopf und seine
 StateVersion. Verschachtelte Bretter tragen zusätzlich ihre explizite
@@ -4180,6 +4232,11 @@ Aktuelle Tagentfernung behält den von der Engine gelieferten Modus und Betrag
 in beiden LegalAction-Projektionen des KI-DTO. Fehlende, nicht ganzzahlige oder
 widersprüchliche Mengen scheitern mit einer strukturierten Semantikdiagnose.
 Der Defense-Owner bewertet nur die tatsächlich vorhandenen entfernten Tags:
+Eine Variante ohne tatsächliche Tagreduktion erhält keinen `clear_tags`-Step;
+ihre Legalität allein belegt keinen Abwehrnutzen. Die konkrete skalare
+Engine-Variante bleibt bis zur Anwendung im gemeinsamen Invocation-Vertrag
+gebunden. Native Gegenfälle mit 0/1/2 Tags und umgekehrter Angebotsreihenfolge
+führt `runner/defense-recovery/tag-removal-variants.native.test.ts`.
 Eine Zwei-Tag-Quote zählt bei einem vorhandenen Tag einmal, bei zwei Tags
 zweimal. Eine aktuell legale vollständige Bereinigung erfüllt auch den
 gesamten Bereinigungshorizont; die Finanzierungsprüfung nur wiederholter
@@ -5331,6 +5388,51 @@ Szenarien in `packages/ai/src/runtime/maintenance-window-identification-please.n
 belegen Zahlung und Verzicht trotz Guthaben mit anschließend erfolgreicher
 Engine-Vermeidung; sie behaupten keine umfassende Tagstrategie.
 
+### Freiwilliger Tagempfang gegen Credit-Ertrag
+
+`optional_tags_for_credits` behält Capability, unabhängige Tag-/Creditbeträge
+und den ersten erfolgreichen Run des eigenen Zugs als typisierten
+`tagCreditExchange`-Effekt. Er ist ein bedingter wiederholbarer
+Erfolgs-Engine-Ertrag, kein Selbsttag beim Installieren und kein sofortiges
+Einkommen. Zusätzliche Kopien sind kumulative Quellen.
+
+Die gemeinsame private `RunnerTagCreditExchangeQuote` bindet eine bezahlte
+Installation, einen aktuellen einfachen Run oder die tatsächliche
+Erfolgs-Choice. Installation und ihre Checkpoints laufen nativ auf einem
+Clone. Der gemeinsame Receipt-Quoter verwendet wirkliche Tagvermeidung und
+die eingefrorenen Erstempfangspakete; die count-only Schadensquote verbraucht
+Prävention über deren Kostenowner. Erst eine überlebte vollständige Receipt
+ruft denselben Credit-Gain-Owner wie die Ausführung auf. Automatische
+Vermeidung bedeutet null Ertrag; neue Tagantworten und Schadensersatz bleiben
+explizit unvollständig. Kein Abwurfseed und keine künftige Kartenidentität
+werden vorausgesagt. Version, Quelle, Capability, Choice und Zahlen werden im
+positiven DTO-Vertrag gebunden; nummerierte Angebote enthalten diese Quotes
+nicht.
+
+Run-Choice und Development teilen `assessTagCreditExchange`. Es berücksichtigt
+wirkliche Nachher-Credits, verbleibende Hand und bezahlbare Bereinigung. Der
+Development-Owner benötigt einen bekannten, finanzierten nützlichen
+Zentralrun nach der Installation. Verschleiß-, Trash- und neue Gefahrenpfade
+werden dabei nicht stillschweigend mit der alten Receipt-Quote bewertet.
+Die Quote umfasst das aktuelle Guthaben und höchstens 32 kleinere
+Nachherbudgets; ein fehlendes Budget ist keine behauptete sichere Zahlung.
+Der begrenzte Horizont umfasst höchstens vier eigene Züge mit höchstens einer
+Zahlung pro Quelle und Zug, einschließlich Installations- und
+Tagbereinigungsgelegenheiten. Diese Amortisation ist kein heutiges Guthaben.
+Die vorhandene Reserve-/Fundingzulassung und höherwertige Konkurrenzrouten
+bleiben entscheidungswirksam.
+
+Der einfache Run-Payoff liest dieselben installierten Quellenquotes als
+Untergrenze eines unabhängig finanzierbaren optionalen Ertrags. Kopien werden
+nicht blind summiert. Nach jedem echten Empfang wird die nächste Choice mit
+dem aktuellen Erstempfang, Guthaben und verbleibenden Aktionen neu bewertet.
+`runtime/an-open-tab.native.test.ts` belegt freie native Run-/Choice-Köpfe,
+rechtzeitigen Verzicht bei tödlichem Erstempfang, sichere Gegenfälle,
+registrierte Aufbau-/Fundingpläne und eine separat als kontrolliert benannte
+bezahlte Installationsfortsetzung. Die gemessene normale Handstellung
+bevorzugt den höherwertigen direkten Zugriff; sie ist kein Nachweis einer
+allgemein bevorzugten Installation.
+
 ### Örtliche Tagzahlung und erster Tag-Erhalt
 
 Der funktionale Compiler erhält `runner_pay_or_take_tags` als `run_tax` mit
@@ -5784,25 +5886,30 @@ prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
 
 Das gemeinsame [Trace-Startfenster](../card-rules/reactive-trace-final-failure-prototype.md)
-bietet endgültiges Scheitern und bezahlte Linkboni vor beiden Zahlungen an.
-Der bereits aktive Run-Executor bindet `startReactionQuote`, Action und Choice
-an seine Root-/Executor-Kette. Außerhalb eines Runs bindet der bestehende
-Ursprung `rules` / `rules.window_resolution` dieselbe Trace-Auswertung.
-Die geschlossene Quote unterscheidet die Kostenarten Selbsttrash und
-Überlastung und enthält bereits bezahlte Linkbeiträge. Endgültiges Scheitern
-wird weiterhin gegen mindestens zwei automatisch erfolgreiche feste Tags
-auf einem ungetaggten Runner eingesetzt; kostenlose installierte Vermeidung
-ohne Quellverlust bleibt erhalten. Linkboni werden nur eingesetzt, wenn sie
-gegen feste Tags oder Net-Schaden die aktuelle sichtbare Linkkapazität über
-die erforderliche Grenze gegen das maximale sichtbare Korpgebot heben.
-Traceprofil, bereits bezahlte Beiträge und noch angebotene Kopien zählen mit;
-automatischer Erfolg und fehlender zusätzlicher Nutzen erhalten die Quelle.
-Unbekannte Erfolgsfolgen bleiben strategisch offen. Der Resolver reicht nur
-die zuvor gebundene Option weiter; eine fehlende Ursprungsbindung eröffnet
-keinen zweiten Chooser. Native Nachweise unter
-`tests/maintenance-window/ventriloquist/` prüfen Nutzung, Verzicht, mehrfache
-Choicefortsetzung, Rules-Ursprung und bestehenden Run-Executor mit Replay.
-Sie belegen keine allgemeine Installationsstrategie oder Balancepartien.
+bindet endgültiges Scheitern und Linkzahlungen vor beiden Geboten an den
+bestehenden Run-Executor beziehungsweise außerhalb eines Runs an Rules.
+Endgültiges Scheitern behält seine begrenzte Bewertung gegen mindestens zwei
+automatisch erfolgreiche feste Tags; kostenlose Vermeidung bleibt erhalten.
+
+Linkzahlungen stammen aus vollständigen nativen Quellenübergängen samt
+Checkpoint. Höchstens sechs aktuelle Quellen werden in ihren nichtleeren
+Teilmengen gequotet; weitere Quellen oder neue Antworten sind explizit
+unvollständig. Die Engine liefert das frische Rig, abhängige Fortfakten und
+das verbleibende aktuelle Subroutinenpaket. Der Run-Owner reserviert den
+nötigen gewöhnlichen Gebotsanteil, prüft die gemeinsam benötigten Beiträge
+und erhält einen noch benötigten Breaker. Ein aufgegebener fester Trace wird
+separat mit demselben Receipt-/Schadensowner quotiert: unmittelbares Überleben
+geht vor weiterem Zugriff. Neue Informationen bleiben Grenzen der Projektion.
+
+Fachentscheidung und Resolver behalten Root, Executor, aktuelle Action,
+Choice, Quelle und Version. Die lesende Quote-Erzeugung liegt getrennt von
+Trace-Mutationen; sie schafft keine zweite Ausführungsautorität. Die
+öffentlichen Ergebnisse nennen Tracequelle, bezahlten Selbsttrash oder
+Wartung und tatsächliche Folge in DE/EN/FR. Native Regressionen in
+`runtime/ventriloquist.native.test.ts` prüfen erhaltenen Restpfad, einen
+nützlichen Ersatzdecoder, Gebotsreserve und Überleben; die kontrollierte
+HQ-Invocation behauptet keine freie Wahl dieses Runstarts. Die allgemeinen
+Trace-/Replay-/DTO-Gegenfälle bleiben separat abgesichert.
 
 Im Regelfenster zum Beginn des Runner-Zugs kann neben Effekten des Rigs
 eine zuvor im Zugriff verzögerte Agenda-Wertung fällig sein. Die Engine
@@ -6646,6 +6753,48 @@ Handrolle und persistente Funktionsdeckung verwenden dieselbe Abgrenzung;
 Karten mit zusätzlichen kanonischen Ausgaben behalten ihre getrennte Prüfung.
 Paarung 1006 belegt Ariadnes falsche Wirtschaftsrolle trotz reiner Suchfunktion.
 
+Vorinstallation erkennt die Suchfunktion aus den gemeinsamen kanonischen
+`cardContextFunctionalEffects`, getrennt vom ausführbaren Fähigkeitenkopf.
+Mehrfachzugriffs-Runs auf wählbare Zentralserver erhalten für jeden erlaubten
+Server ihren eigenen Scope; aktivierte Programme behalten die entsprechenden
+HQ-/F&E-Deckrollen. Eine solche Rolle erfindet keinen Strategieanker.
+
+Reine verbrauchbare Suchquellen benötigen vor ihrer Installation einen vom
+bestehenden Development-Owner gebundenen fehlenden Strategiebaustein.
+`runnerProgramSearchPreparationQuote` projiziert die tatsächlichen
+Quelleninstallations- und Aktivierungskosten sowie den normalen Einbau des
+bezeichneten Ziels. Die bedingte Annahme benennt den gewählten Transfer auf die
+Hand vor dem reinen Stack-Shuffle; dessen Reihenfolge wird nicht vorhergesagt.
+Der bestehende native Suchmutationsowner führt den Transfer aus. Zieldefinition,
+Quelle, Capability, Action und StateVersion bleiben gebunden. Alle wählbaren
+Kopien derselben Definition müssen dieselben Kosten-/Kapazitätsfakten liefern;
+sonst bleibt die Definition ausdrücklich unbekannt. Die Quote liefert weder
+Stack-Reihenfolge noch Zielinstanzen oder künftige Actions und wird aus
+nummerierten Spielerangeboten entfernt. Der positive Validator wird im DTO und
+im Fachowner geteilt.
+
+Die Zulassung prüft vollständig verbleibende Credits, Klicks, MU und den
+Handfit nach Zielinstallation einschließlich der von Defense gebundenen
+Mindesthandreserve. Wiederverwendbare Suchquellen teilen vor einem Aufbau
+mit dem letzten Klick dieselbe `runnerLastClickInstallPreservesHandBuffer`-
+Prüfung wie die übrige Handentwicklung; fehlende gebundene Installationsfakten
+begründen keinen sicheren Kopf. Eine volle Grip ist bei vorherigem Einbau der
+Suchquelle kein pauschales Hindernis. Ohne konkreten Verbraucher entsteht
+weiterhin kein spekulativer Suchaufbau. Diese gebundene Linie darf die sonst
+korrekte allgemeine `no_current_need`-Ablehnung des verbrauchbaren Tutors
+durchbrechen; andere Karten behalten ihre bestehende Handbewertung.
+Nach Quelleninstallation wird das vorhandene Ziel bevorzugt und mit frischen
+Engine-Fakten erneut geprüft. Suchausführung und Choice verwenden das
+vorhandene `programSearchCommitment` und denselben Continuation-Owner.
+
+`consumable-program-search.native.test.ts` prüft die freie Planwahl mit allen
+aktuellen LegalActions in einer ausdrücklich vorbereiteten Suchstrategiestellung
+mit aktiven nativen Runverboten: Installation, Quellenopfer, gebundene Suche,
+Zieleinbau, tatsächliche Ressourcen und Replay/StateHash. Gegenfälle erhalten
+Geld-/Klickmangel, MU-Grenze, bereits gehaltenes Ziel, volle/übervolle Grip,
+DTO-Drift, Versions-/Quellen-/Capability-Bindung und private Angebotsgrenzen.
+Dies ist eine native Stellungsregression und keine neue vollständige Partie.
+
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und
@@ -7045,3 +7194,78 @@ ab. `normal-maintenance-draw.native.test.ts` sichert die getrennten aktuellen
 Wahlen mehrerer aktiver Kopien; die Engine-Quoteregression variiert Beträge
 1, 3 und 5 bis zum tatsächlichen Draw. Beide nativen AI-Dateien gehören zum
 regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.
+
+## Programm-Schutz und Eigen-Schaden als Finanzierung
+
+`runner.convert_run_window` bewertet eine reine noch offene
+`trash_installed_program_unless_runner_pays`-Folge über die aktuelle
+`runnerProgramPreservationQuote`. Die Engine führt den angebotenen Kopf und
+jede zulässige gegnerische Programmwahl auf isolierten Zuständen aus. Jede
+Folge enthält das neu abgeleitete gesamte Brett einschließlich Rig, Kapazität,
+relativen ICE und Zugriffspreisen. Der Run-Owner verwendet darauf den
+bestehenden bekannten Remote-Payoff-Dienst samt verbleibendem Pfad. Eine
+Zahlung, die einen anders erreichbar bleibenden bekannten Zielerfolg verliert,
+ist unzulässig; bleibt derselbe Erfolg erhalten, darf der Programmschutz
+Vorrang vor einem verlustreichen Verzicht erhalten. Die normale vollständige
+Begegnungskostenbewertung und die gebundene Runreserve bleiben maßgeblich;
+ein fester Schutzbonus oder eine Gewichtung nach bloßer Programmzahl entfällt.
+
+Geordneter Eigen-Schaden vor unbedingtem Einkommen erhält eine aktuelle
+`runnerSelfDamageEconomyQuote` aus derselben kanonischen On-play-Fähigkeit
+und denselben Engine-Übergängen wie die Ausführung. Sie enthält alle
+unterstützten eigenen Präventionsfolgen mit tatsächlichem Preis, Creditgewinn,
+Handrest, Schaden, Flatline und neuem Brett. Der bereits als Quellkosten
+verbrauchte Handkopf gehört nicht zu den möglichen Schadensabwürfen. Die
+Engine zertifiziert jeden Ressourcenbefund gegen sämtliche möglichen
+Abwürfe; keine konkrete Überlebendenidentität wird angenommen. Verschiedene
+Ressourcenbretter, weitere Reaktionen, verdeckte Ziehfolgen und ausgeschöpfte
+Projektionsgrenzen liefern ausdrücklich `complete: false` ohne Ergebniszahlen.
+
+Der bestehende Funding-Owner prüft diese Varianten einzeln mit derselben
+vollständigen Elternpfad-Zulassung. Gewöhnliche ausreichende Finanzierung
+bleibt vorrangig. Unter vollständig nachgewiesenen Schadensrouten bevorzugt
+er weniger tatsächlichen Schaden, weniger Klicks und weniger Antwortschritte;
+verbleibende Liquidität und Hand unterscheiden danach gleichwertige Routen.
+Der ausgewählte aktuelle Quellenkopf behält die konkrete Ergebnisvariante im
+`RunnerFundingRouteAssessment`. `runner.economy` materialisiert genau deren
+Kosten und Handdelta. Die gemeinsame Zugrestsuche übernimmt den bereits
+materialisierten Kandidaten der Ownerroute einschließlich ihrer Bindungen;
+ein erneuter Lookup im allgemeinen Rohangebot würde diese Fakten verlieren.
+Fehlt eine erforderliche Ergebnisbindung, scheitert der Pfad strukturiert.
+Der Zugplan projiziert nur bis zur Beobachtungsgrenze;
+nach zufälligem Schaden behauptet er weder benannte Handkarten noch deren
+zukünftige Aktionen. Ein aktueller Schadenspräfix darf nur an erster Stelle
+der Ressourcenroute stehen. Spätere Einnahmen zahlen keine früheren Kosten.
+
+Eine unterfinanzierte bekannte Agenda darf eine prospektive Fundingprüfung
+beginnen, wenn der übrige Pfad bereits genau bekannt ist. Diese Zulassung
+behauptet keinen jetzt ausführbaren Zugriff. Der Fundingdienst muss die
+vollständige Route einschließlich Run-Klick, Handpuffer und Zusatzpreis
+nachweisen und den nachfinanzierten Pfad erneut gegen die gewöhnliche aktuelle
+Known-Agenda-Zertifizierung prüfen, bevor Remote-Parent und Finanzierungskopf
+materialisierbar sind. Unbekannte ICE und unvollständige Einkommen bleiben
+gesperrt.
+
+Öffnet der wirklich gespielte Finanzierungskopf eine Präventionschoice,
+behält sie denselben Remote-Root und Economy-Executor. Quelle und Definition
+stammen aus dem tatsächlichen bevorstehenden Schadensereignis. Die
+Fortsetzung bindet die aktuelle Action, Choice, StateVersion und genau die
+vorher bewertete Quellen-/Mengenfolge; der Payloadresolver trifft keine neue
+Ressourcenentscheidung. Diese Fortsetzung gilt wie ihre Quellenquote nur vor
+einem Run; ein gespeicherter Finanzierungsnachweis beansprucht keine spätere
+Run-Prävention. Dort bleibt der bestehende Run-Owner zuständig. Fehlende oder widersprüchliche Bindungen scheitern
+mit `window_origin_missing`. Beide neuen Quoteformen verwenden im DTO und
+Fachleser denselben positiven Validator mit vollständiger Feldliste und
+verlassen weder die berechtigte KI-Sicht noch den privaten Quotevertrag.
+
+Reguläre Regressionen führen
+`packages/ai/src/runtime/maintenance-window-final-two.native.test.ts`,
+`packages/ai/src/actions/runner-native-outcome-quotes.test.ts` sowie die
+Engine-Tests `game/view/program-preservation.native.test.ts` und
+`game/view/self-damage-economy.native.test.ts`. Die Mungo-Gegenfälle beginnen
+kontrolliert im echten Encounter und beweisen keine freie Runstartwahl.
+Die Stresstest-Gegenfälle behalten alle legalen Konkurrenzaktionen und wählen
+den Finanzierungskopf frei: ohne Schutz, mit freiem Schutz und mit vorher
+bezahlbarer Prävention bis zum echten Agendasieg und identischem Replayhash.
+Ein tödlicher Gegenfall, verbrauchter Schutz, unabhängige Schadens-/Gewinnwerte,
+alle gegnerischen Programmziele und veränderte Bindungen sichern die Grenzen.

@@ -5,7 +5,11 @@ import {
   createGameAfterSetup,
   getLegalActions,
 } from "@netgrid/engine";
-import type { CardDefinitionId, DeckDefinition, GameState } from "@netgrid/shared";
+import type {
+  CardDefinitionId,
+  DeckDefinition,
+  GameState,
+} from "@netgrid/shared";
 import { metaTenStandardDecks as catalog } from "../evaluation/meta-ten-standard-decks.test-support";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "./ai-decision-input";
@@ -72,11 +76,7 @@ function fixture(credits: number, fullMemory = false, prepareSmc = false) {
   if (fullMemory) builder.withRunnerCardInGrip(vewy);
   if (prepareSmc) builder.withRunnerCardInGrip(smc);
   // Real installations maintain the Engine's MU accounting, including payment.
-  for (const definition of [
-    35,
-    247,
-    ...(fullMemory ? [vewy] : []),
-  ]) {
+  for (const definition of [35, 247, ...(fullMemory ? [vewy] : [])]) {
     const cardId = state.runner.grip.find(
       (id) => state.cardInstances[id]!.definitionId === definition,
     )!;
@@ -122,6 +122,7 @@ function fixture(credits: number, fullMemory = false, prepareSmc = false) {
       input.ownRunnerStrategicIntent!,
       [],
       [],
+      0,
     ),
   };
 }

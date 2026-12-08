@@ -3,7 +3,10 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import type { PlanActionDisposition } from "../../plans/plan-scheduler";
 import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
 import type { RunnerPressureSignal } from "../../plans/runner-tactical-plan-contracts";
-import { runnerUnboundCentralDirectRunDispositionEvidence } from "./central-pressure-signals";
+import {
+  runnerMatchesExactDirectRunEvaluation,
+  runnerUnboundCentralDirectRunDispositionEvidence,
+} from "./central-pressure-signals";
 
 export function runnerCentralRunDispositions(params: {
   input: AiDecisionInput;
@@ -136,7 +139,8 @@ export function runnerDirectCentralRunDispositions({
   );
   for (const candidate of candidates) {
     if (
-      candidate.semanticActionType !== "run.start" ||
+      (candidate.semanticActionType !== "run.start" &&
+        candidate.semanticActionType !== "run.make_run") ||
       activeRunActionIds.has(candidate.actionId) ||
       admissibleRunWindowActionIds.has(candidate.actionId) ||
       disposedActionIds.has(candidate.actionId)
@@ -158,6 +162,12 @@ export function runnerDirectCentralRunDispositions({
           right.score - left.score ||
           left.targetServerId.localeCompare(right.targetServerId),
       )[0];
+    if (
+      candidate.semanticActionType === "run.make_run" &&
+      (!evaluation ||
+        !runnerMatchesExactDirectRunEvaluation(legalActions, candidates, evaluation))
+    )
+      continue;
     const pressureSignal = signals.find(
       (signal) => signal.serverId === serverId,
     );

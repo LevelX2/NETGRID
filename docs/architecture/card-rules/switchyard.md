@@ -63,7 +63,9 @@ Eingriff nach dem letzten ICE.
 
 ## Nachweise und Grenzen
 
-Die fokussierten Tests unter `tests/maintenance-window/switchyard/` prüfen
+Die regulären Enginefälle unter `packages/engine/src/index-tests/mechanics/switchyard*.test.ts`,
+der CardSpec-Vertrag unter `tests/specs/maintenance-window-switchyard.contract.test.ts`
+und die KI-Fälle unter `packages/ai/src/runtime/switchyard*.native.test.ts` prüfen
 leere Ziele, Regionsinstallation und -ersatz, mehrere Forts und getrennte Zahlungen, erneute Runs mit
 Rückverschiebung, Ablehnen, Kosten-/Zieldrift, Zustandsfortbestand,
 Herman-Reihenfolgen, Inside Job, Runende-Derez, dynamische Stärke und
@@ -74,13 +76,14 @@ Die generierten KI-Hinweise projizieren mobile Fortverteidigung ohne den
 früheren Installationsrabatt oder Wartungszyklus. Die aktuelle Runbeginn-
 Auswahl gehört dem bestehenden `corp.defend_servers`: Der DTO erhält die
 exakten Enginefelder zu Quelle, ICE, Herkunft, Zielposition und Preis. Der
-Defense-Owner verwendet seine vorhandene Expositionsbewertung für das
-angegriffene Fort und den Spenderfort sowie seine Creditreserve. Er bindet
-Verschiebung oder Ablehnen an Plan, Step, Action, Run, StateVersion und Option.
-Die native KI-Kontrolle prüft beide Entscheidungen, einen ebenso gefährdeten
-Spenderfort, Kostenabweichungen, tatsächliche Zahlung und Replay. Das ist
-eine begrenzte aktuelle Heuristik, kein Beweis eines garantierten Runstopps
-oder einer optimalen ICE-Reihenfolge. Die frühere Post-Pass-Route bleibt
+Defense-Owner verwendet den gemeinsamen Vergleich Engine-quotierter
+Runpfade vor und nach Bewegung, einschließlich Spenderfort und abhängiger
+Positionswirkungen. Der native Nachweis prüft aktive Schutzgewinne, Verzicht
+bei ausreichendem Schutz, bedrohte Spender, Kostenabweichungen, tatsächliche
+Zahlung und Replay. Ein zusätzliches äußeres ICE kann den bestehenden
+Positionsbonus entfernen; der Gegenfall reicht bis zum echten Zugriff.
+Die aktuellen Grenzen führt der [Corp-Planvertrag](../ai/corp-plan-contracts.md).
+Die frühere Post-Pass-Route bleibt
 eine andere Fähigkeit. Ein zusätzlicher Chooser oder stiller Ersatz entsteht
 nicht.
 Balancepartien und Bilder gehören zu getrennten Nachweisen. Der im

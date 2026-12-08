@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  getLegalActions,
-  getPlayerView,
-  applyAction,
-} from "../../../packages/engine/src/index";
-import { effectiveIceRunSubroutines } from "../../../packages/engine/src/game/run/effective-ice-run-subroutines";
-import { CARD_DEFINITIONS_BY_ID } from "../../../packages/engine/src/card-definitions";
+import { getLegalActions, getPlayerView, applyAction } from "../../index";
+import { effectiveIceRunSubroutines } from "../../game/run/effective-ice-run-subroutines";
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   fixture,
   temporaryFixture,
@@ -13,11 +9,11 @@ import {
   apply,
   offer,
   assertReplay,
-} from "./fixture";
-import { breakCurrentSubroutine } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
-import { derezInstalledCorpIce } from "../../../packages/engine/src/mechanics/corp-ice-derez";
-import { toPublicEventForSide } from "../../../packages/engine/src/game/view/public-event-view";
+} from "../../../../../tests/maintenance-window/mule/fixture";
+import { breakCurrentSubroutine } from "../../test-fixtures/mechanic-smoke-fixtures";
+import { authoredCardSpecByDefinitionId } from "../../../../cards/src/editor/index";
+import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
+import { toPublicEventForSide } from "../../game/view/public-event-view";
 
 const subs = (s: ReturnType<typeof fixture>["state"]) =>
   effectiveIceRunSubroutines(

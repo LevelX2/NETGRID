@@ -2,16 +2,21 @@ import { expect, it } from "vitest";
 import {
   listPlanningCardsWithFacts,
   planningCardByDefinitionId,
-} from "../../../packages/cards/src/planning";
-import { deriveCardSpecAiHint } from "../../../packages/ai/src/card-spec-ai-hint-compiler";
-import { buildActionSemanticCandidates } from "../../../packages/ai/src/action-semantic-candidate";
-import { buildActionCardSemanticProfilesByDefinitionId } from "../../../packages/ai/src/actions/action-card-semantic-profiles";
-import { assessMaintenancePreparation } from "../../../packages/ai/src/corp/defense/maintenance-preparation";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
-import { visibleSourceDefinitionsByInstanceId } from "../../../packages/ai/src/runtime/visible-source-definitions";
-import { hashState } from "../../../packages/engine/src/index";
-import { apply, corpDeck, handCard, main } from "./fixture";
-import artifact from "../../../data/ai/card-spec-ai-hints-generated.json";
+} from "../../../cards/src/planning";
+import { deriveCardSpecAiHint } from "../card-spec-ai-hint-compiler";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
+import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
+import { hashState } from "../../../engine/src/index";
+import {
+  apply,
+  corpDeck,
+  handCard,
+  main,
+} from "../../../../tests/maintenance-window/switchyard/fixture";
+import artifact from "../../../../data/ai/card-spec-ai-hints-generated.json";
 
 it("keeps the mandatory region installation outside the maintenance access-protection family", () => {
   const f = main({ copies: 0 });

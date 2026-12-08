@@ -1,17 +1,24 @@
 import { afterEach, expect, it } from "vitest";
-import { chooseRunnerAction } from "../../../packages/ai/src/index";
+import { chooseRunnerAction } from "../index";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
-} from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+} from "../plans/resident-plan-portfolio-memory";
 import {
   getLegalActions,
   getPlayerView,
   validateGameState,
-} from "../../../packages/engine/src/index";
-import { AI_HINTS_BY_CARD } from "../../../packages/ai/src/ai-hints";
-import { apply, replayMatches, fixture } from "./fixture";
-import { input, nativeBoundTrace } from "./ai-fixture";
+} from "../../../engine/src/index";
+import { AI_HINTS_BY_CARD } from "../ai-hints";
+import {
+  apply,
+  replayMatches,
+  fixture,
+} from "../../../../tests/maintenance-window/reactive-trace/fixture";
+import {
+  input,
+  nativeBoundTrace,
+} from "../../../../tests/maintenance-window/reactive-trace/ai-fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 it("establishes five actual scored Corp points before the native urgent Run, with a real zero-point control", () => {
   const urgent = fixture(461, true, "modern_open", true);
