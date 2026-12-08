@@ -147,6 +147,8 @@ describe("match 2f116732 Runner decisions", () => {
     });
     const threatened = structuredClone<unknown>(endgameJson) as Capture;
     const agenda = threatened.input.playerView.opponent.scoreArea[0]!;
+    if (agenda.advancementRequirement === undefined)
+      throw new Error("Missing declared threat advancement requirement");
     threatened.input.playerView.servers.find((s) => s.id === "r1")!.root = [
       {
         ...agenda,
