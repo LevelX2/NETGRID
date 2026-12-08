@@ -3,6 +3,7 @@ import {
   runnerRunPathCreditBudgetAfterEncounter,
 } from "../../run-analysis/visible-run-credit-budget";
 
+import { currentRunnerBreakAbility } from "../../actions/runner-break-action-facts";
 import { completeEncounterBreakerPayment } from "./run-window-encounter-payment";
 import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import {
@@ -293,6 +294,18 @@ export function quoteEncounterAfterFixedPayment(
   const remaining = ice.effectiveRunQuote!.subroutines.filter(
     (_, index) => complete.has(index) && !next.has(index),
   );
+  const fixedBreak = action.type === "break_subroutine"
+    ? currentRunnerBreakAbility(input, action) : undefined;
+  if (action.type === "break_subroutine" && !fixedBreak)
+    throw new PlanResolutionFailure("missing_action_semantics", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      unresolvedActionIds: [action.actionId],
+      owner: "action_semantics",
+      removalCondition: "Bind the exact current break capability before projecting its fixed payment consequences.",
+    });
   const first = spendRunnerEncounterActionCost({
     input,
     action,
@@ -359,7 +372,11 @@ export function quoteEncounterAfterFixedPayment(
         path.carriedBreakerStrengthAfterPath,
         path.maintenanceSourceIds,
       ),
-      runEndTrashSourceIds: path.runEndTrashSourceIds ?? [],
+      runEndTrashSourceIds: [...new Set([
+        ...(fixedBreak?.ability.special?.kind === "run_end_trash_source_if_used"
+          ? [fixedBreak.sourceCardInstanceId] : []),
+        ...(path.runEndTrashSourceIds ?? []),
+      ])],
       budget: path.creditBudgetAfterPath,
     },
   };
