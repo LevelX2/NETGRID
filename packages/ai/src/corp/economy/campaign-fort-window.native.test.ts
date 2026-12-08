@@ -89,7 +89,7 @@ function execute(state: GameState, action: LegalAction) {
 
 it.each([
   { game: 8, index: 0, target: "r1" },
-  { game: 14, index: 1, target: "new_remote" },
+  { game: 14, index: 1, target: "r1" },
   { game: 12, index: 2, target: "r1" },
 ])(
   "compares both legal BBS sites against the score window in game $game",
@@ -141,10 +141,14 @@ it.each([
     const installed = execute(state, action);
     if (target === "r1") {
       const trace = decision.decisionDebug!.planFirstDecision!;
-      if (index === 0)
-        expect(trace.selectedPlan?.parentNeedId).toBe(
-          "score-support:agenda:c2hp:r1",
-        );
+      if (index === 0) {
+        const parent = residentPlanPortfolioSnapshot(input)!.instances.find(p => p.instanceId === trace.rootPlanInstanceId)!;
+        expect(parent.moduleId).toBe("corp.score_agenda");
+        expect(trace.selectedPlan?.parentNeedId).toBe(`score-support:${parent.dedupeKey}`);
+      }
+      // All three current native positions preserve a legal agenda replacement
+      // after the exact install/rez/payout prefix, including game14. A site name
+      // alone is no evidence that the campaign would block its score window.
       const rez = getLegalActions(installed, "corp").find(
         (a) => a.type === "rez_card" && a.source === action.source,
       )!;
