@@ -1,3 +1,14 @@
+import {
+  applyAction,
+  getLegalActions,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
+import type { LegalAction } from "@netgrid/shared";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -19,7 +30,6 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { assessCorpExactIceRezAgainstScoreReserves } from "../../corp/defense/corp-defense-score-reserve";
 import { isValidDefenseSignal } from "../../corp/defense/defense-validation";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
-import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 
 function currentRoute(input: AiDecisionInputWithDeckCapabilities) {
   const source = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
@@ -54,8 +64,70 @@ function capture() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  bindCurrentCentralAccessCompanion(captured.input, 1);
-  return captured;
+  // Author the known board under current rules, then enter the actual basic
+  // R&D run. The old capture's HQ post-rez quote was incomplete merely because
+  // another server was being attacked; it cannot certify a reserve today.
+  const blueprint = structuredClone(captured.input);
+  delete blueprint.playerView.run;
+  delete blueprint.playerView.pendingChoice;
+  delete blueprint.planningStateIdentity;
+  blueprint.playerView.phase = "corp_action_phase";
+  blueprint.playerView.timingPoint = "corp_action.main";
+  blueprint.playerView.activeSide = "corp";
+  blueprint.playerView.own.clicks = 0;
+  blueprint.legalActions = [];
+  blueprint.playerView.legalActions = [];
+  let { state } = corpVisibleBoardCompanion(blueprint, {
+    missingVisibility: "standard_installation",
+  });
+  for (const [side, predicate] of [
+    ["corp", (a: LegalAction) => a.type === "end_turn"],
+    [
+      "runner",
+      (a: LegalAction) =>
+        a.type === "start_run" && a.payload?.serverId === "rd",
+    ],
+  ] as const) {
+    const action = getLegalActions(state, side).find(predicate);
+    if (!action)
+      throw Error(`Missing native cross-server control action: ${side}`);
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side,
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!result.ok) throw Error(JSON.stringify(result.error));
+    state = result.state;
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  }
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: captured.input.difficulty,
+    profileId: captured.input.profileId,
+    ownDeckSnapshot: captured.input.ownDeckSnapshot!,
+  });
+  expect(input.playerView.own.credits).toBe(
+    captured.input.playerView.own.credits,
+  );
+  expect(input.playerView.opponent.credits).toBe(
+    captured.input.playerView.opponent.credits,
+  );
+  expect(input.playerView.opponent.clicks).toBe(
+    captured.input.playerView.opponent.clicks,
+  );
+  expect(
+    input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
+      .effectivePostRezRunQuote,
+  ).toMatchObject({
+    complete: true,
+    expiresAtStateVersion: state.stateVersion,
+  });
+  return {
+    ...captured,
+    state,
+    input,
+    runtime: { schemaVersion: "ai-runtime-checkpoint-v1" as const },
+  };
 }
 
 function decide(
@@ -66,6 +138,8 @@ function decide(
 ) {
   const replay = capture();
   const input = replay.input;
+  // Overrides below are public policy component controls. The default case
+  // alone is executed as a native suffix from replay.state.
   if (runnerClicks !== undefined)
     input.playerView.opponent.clicks = runnerClicks;
   if (credits !== undefined) input.playerView.own.credits = credits;
@@ -77,13 +151,13 @@ function decide(
     input.ownDeckSnapshot!.deckSnapshotId,
     replay.runtime,
   );
-  return { input, decision: chooseAiAction(input) };
+  return { state: replay.state, input, decision: chooseAiAction(input) };
 }
 
 describe("match 52de cross-server defense reserve", () => {
   beforeEach(() => resetResidentPlanPortfolioMemory());
 
-  it("retains the actor-safe historical checkpoint", () => {
+  it("authors the current side-safe board with the captured known HQ exposure", () => {
     const replay = capture();
     expect(Object.values(replay.validation).every(Boolean)).toBe(true);
     expect(
@@ -92,20 +166,33 @@ describe("match 52de cross-server defense reserve", () => {
     expect(replay.input.playerView.opponent).not.toHaveProperty("gripOrHq");
   });
 
-  it("preserves the funded HQ stop at D7 instead of exhausting credits on R&D", () => {
-    const { input, decision } = decide();
+  it("preserves the funded HQ stop instead of exhausting credits on R&D in the current native control", () => {
+    const { state, input, decision } = decide();
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
     ).toBe("decline_rez");
     expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-      leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
-      selectedStep: {
-        stepId: "penw02zfrkklof54c2nuye5att:allocate",
-      },
+    expectCurrentPlanBinding(input, decision, {
+      root: "corp.defend_servers",
+      executor: "corp.defend_servers",
     });
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: decision.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw Error(JSON.stringify(result.error));
+    expect(result.state.corp.credits).toBe(state.corp.credits);
+    expect(validateGameState(result.state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(
+      state,
+      result.state.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(result.state));
   });
 
   it("defends the current R&D run when no click remains for a later HQ run", () => {
@@ -156,7 +243,9 @@ describe("match 52de cross-server defense reserve", () => {
       claims: [{ serverId: "hq", credits: 2 }],
     });
     expect(assessment.claims[0]!.expectedPoints).toBeCloseTo(4 / 3);
-    expect(assessment.claims[0]!.iceIds).toEqual(["c2x9"]);
+    expect(assessment.claims[0]!.iceIds).toEqual([
+      input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!.instanceId,
+    ]);
   });
 
   it("does not claim protection from a stale rez quote", () => {
