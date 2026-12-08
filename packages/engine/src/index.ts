@@ -8,6 +8,7 @@ export {
   visibleRunStartRedirects,
   type VisibleRunStartRedirect,
 } from "./game/run/run-start-redirect-facts";
+export { settleCorpCreditGainDebt } from "./game/economy/credit-gain";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpActionRisk } from "./game/view/corp-action-risk-projection";

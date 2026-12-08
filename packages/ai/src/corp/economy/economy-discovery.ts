@@ -8,6 +8,7 @@ import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { corpDefenseSignalReservesActionWindow } from "../defense/corp-funded-continuation-window";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { uniqueBy } from "../../runtime/collection";
+import type { CorpEconomyDevelopmentSignal } from "./economy-types";
 import {
   corpCandidatePreservesVoluntaryDrawHorizon,
   exactCurrentBasicCorpDrawCandidate,
@@ -241,6 +242,10 @@ export function buildCorpEconomySignals({
     ],
     (signal) => signal.needId,
   );
+  const campaigns = unboundEconomyNeeds.filter(
+    (signal): signal is CorpEconomyDevelopmentSignal =>
+      signal.kind === "develop_campaign",
+  );
   const economyNeeds: CorpCorePlanDomain["economyNeeds"] =
     unboundEconomyNeeds.flatMap<CorpCorePlanDomain["economyNeeds"][number]>(
       (signal) => {
@@ -266,10 +271,7 @@ export function buildCorpEconomySignals({
             turnKey: turnKey(input),
           },
           signal,
-          unboundEconomyNeeds.filter(
-            (s): s is import("./economy-types").CorpEconomyDevelopmentSignal =>
-              s.kind === "develop_campaign",
-          ),
+          campaigns,
           {
             ...(centralDefenseAllocation ? { centralDefenseAllocation } : {}),
             scoreProjects,
@@ -339,24 +341,23 @@ export function buildCorpEconomySignals({
   if (currentHead === undefined) return economyNeeds;
   // A real payout reached by the current funding sequence remains its child.
   // An independent copy of that same current head must not discard its Need.
-  return economyNeeds.filter(
-    (signal) => {
-      if (signal.kind === "convert_visible_card_payout")
-        return !signal.actionIds.includes(currentHead);
-      // Several score projects may quote the same liquid-credit action. An
-      // equal-priority alias is not a new task and must not steal an active,
-      // revalidated funding sequence. Different heads and urgent needs remain
-      // available to the scheduler; an invalidated old Need reached no branch
-      // above and is released normally.
-      return !(
-        signal.kind === "parent_funding" &&
-        signal !== continuingFunding &&
-        signal.parentPlanInstanceId !== continuingFunding.parentPlanInstanceId &&
-        signal.delegatedPriorityClass === continuingFunding.delegatedPriorityClass &&
-        signal.fundingRouteAssessment?.headActionId === currentHead
-      );
-    },
-  );
+  return economyNeeds.filter((signal) => {
+    if (signal.kind === "convert_visible_card_payout")
+      return !signal.actionIds.includes(currentHead);
+    // Several score projects may quote the same liquid-credit action. An
+    // equal-priority alias is not a new task and must not steal an active,
+    // revalidated funding sequence. Different heads and urgent needs remain
+    // available to the scheduler; an invalidated old Need reached no branch
+    // above and is released normally.
+    return !(
+      signal.kind === "parent_funding" &&
+      signal !== continuingFunding &&
+      signal.parentPlanInstanceId !== continuingFunding.parentPlanInstanceId &&
+      signal.delegatedPriorityClass ===
+        continuingFunding.delegatedPriorityClass &&
+      signal.fundingRouteAssessment?.headActionId === currentHead
+    );
+  });
 }
 
 /** Revalidate a pre-admission bank veto only when current Hand admission

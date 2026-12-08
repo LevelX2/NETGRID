@@ -111,6 +111,35 @@ import { sourceDefinitionIdForAction } from "./visible-card-lookup";
 import { breakSubroutineIndexesForAction } from "./subroutine-indexes";
 import { isImmediateSafetyThreatSubroutine } from "./encounter-subroutine";
 
+function bindSyntheticEconomyInstallationPrice(
+  input: AiDecisionInput,
+  action: LegalAction,
+  sourceDefinitionId: number,
+  rezCredits: number,
+) {
+  const installCredits = action.costs.reduce(
+    (sum, cost) => sum + (cost.credits ?? 0),
+    0,
+  );
+  const remaining = input.playerView.own.credits - rezCredits - installCredits;
+  action.payload = {
+    ...action.payload,
+    corpEconomyRootInstallationPriceJson: JSON.stringify({
+      schemaVersion: "corp-economy-root-installation-price-v1",
+      stateVersion: input.playerView.stateVersion,
+      actionId: action.actionId,
+      sourceCardId: action.source,
+      sourceDefinitionId,
+      targetServerId: action.payload?.serverId,
+      complete: true,
+      payable: remaining >= 0,
+      installCredits,
+      rezCredits,
+      ...(remaining >= 0 ? { generalCreditsAfterSetup: remaining } : {}),
+    }),
+  };
+}
+
 function quotedFixtureIce(params: {
   instanceId: string;
   definitionId: number;
@@ -9397,6 +9426,8 @@ describe("authoritative plan-first live runtime", () => {
     }
     input.playerView.legalActions = input.legalActions;
 
+    bindSyntheticEconomyInstallationPrice(input, installReserved, 521, 0);
+    bindSyntheticEconomyInstallationPrice(input, installNewRemote, 521, 0);
     expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
       actionId: installNewRemote.actionId,
       reasonCode: "plan_first.corp.economy",
@@ -10316,6 +10347,7 @@ describe("authoritative plan-first live runtime", () => {
       }),
     ];
     input.playerView.servers = [server("r1")];
+    bindSyntheticEconomyInstallationPrice(input, install, 521, 0);
     expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
       actionId: install.actionId,
       reasonCode: "plan_first.corp.economy",
@@ -14599,6 +14631,7 @@ describe("authoritative plan-first live runtime", () => {
       server("r1"),
     ];
 
+    bindSyntheticEconomyInstallationPrice(input, install, 521, 0);
     expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
       actionId: install.actionId,
       reasonCode: "plan_first.corp.economy",
@@ -14665,6 +14698,7 @@ describe("authoritative plan-first live runtime", () => {
       ]),
     ];
 
+    bindSyntheticEconomyInstallationPrice(input, install, 521, 0);
     expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
       actionId: install.actionId,
       reasonCode: "plan_first.corp.economy",

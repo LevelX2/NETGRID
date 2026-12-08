@@ -1,3 +1,5 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { corpStartIncomeProfile } from "./start-income-profile";
 import { isRemoteServerId } from "@netgrid/shared";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
@@ -197,6 +199,21 @@ export function corpEconomyDevelopmentCampaigns(
   remoteProjects: CorpCorePlanDomain["remoteProjects"] = [],
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
+  const actionsById = new Map(
+    input.legalActions.map((action) => [action.actionId, action]),
+  );
+  const candidatesById = new Map(
+    candidates.map((candidate) => [candidate.actionId, candidate]),
+  );
+  const candidatesBySource = new Map<string, ActionSemanticCandidate[]>();
+  for (const candidate of candidates) {
+    const source = candidate.sourceCardInstanceId;
+    if (!source) continue;
+    const entries = candidatesBySource.get(source) ?? [];
+    entries.push(candidate);
+    candidatesBySource.set(source, entries);
+  }
+  let centralReserve: number | undefined;
   const reservedScoreServerIds = corpReservedScoreServerIds(
     input,
     scoreProjects.filter((project) =>
@@ -218,6 +235,7 @@ export function corpEconomyDevelopmentCampaigns(
       return;
     }
     const definition = planningCardFactsByDefinitionId(card.definitionId);
+    const sourceCandidates = candidatesBySource.get(card.instanceId) ?? [];
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
     const startRezChoice = input.playerView.pendingChoice;
     const startRezOption =
@@ -266,22 +284,27 @@ export function corpEconomyDevelopmentCampaigns(
       definition?.side === "corp" &&
       definition.type === "asset"
     ) {
-      const candidate = candidates.find(
+      const candidate = sourceCandidates.find(
         (entry) =>
           entry.sourceCardInstanceId === card.instanceId &&
           entry.sourceDefinitionId === card.definitionId &&
           entry.semanticActionType === "corp_window.rez",
       );
       const action = candidate
-        ? input.legalActions.find(
-            (legalAction) => legalAction.actionId === candidate.actionId,
-          )
+        ? actionsById.get(candidate.actionId)
         : undefined;
       const outcome =
         candidate && action
           ? rootRezCreditOutcomeProjectionStatus(candidate, action)
           : undefined;
-      if (candidate && outcome?.status === "guaranteed_positive") {
+      if (
+        candidate &&
+        outcome?.status === "guaranteed_positive" &&
+        settleCorpCreditGainDebt(
+          outcome.grossCreditGain,
+          input.playerView.own.corpCreditGainDebt ?? 0,
+        ).poolGain > outcome.rezCredits
+      ) {
         signals.push({
           kind: "develop_campaign",
           needId: `economy-campaign:${card.instanceId}`,
@@ -313,7 +336,7 @@ export function corpEconomyDevelopmentCampaigns(
     const counterCashout = corpCounterCashoutProfile(card.definitionId);
     if (phase === "rez" && counterCashout) {
       const currentAdvancementCounters = card.advancementCounters ?? 0;
-      const rezCandidate = candidates.find(
+      const rezCandidate = sourceCandidates.find(
         (candidate) =>
           candidate.sourceCardInstanceId === card.instanceId &&
           (candidate.sourceDefinitionId === undefined ||
@@ -328,7 +351,7 @@ export function corpEconomyDevelopmentCampaigns(
       );
       const rezCreditCost = rezCandidate?.costProfile.creditCost;
       if (currentAdvancementCounters === 0) {
-        const advanceCandidate = candidates.find(
+        const advanceCandidate = sourceCandidates.find(
           (candidate) =>
             candidate.sourceCardInstanceId === card.instanceId &&
             candidate.sourceDefinitionId === card.definitionId &&
@@ -507,7 +530,13 @@ export function corpEconomyDevelopmentCampaigns(
         : startRezChoiceBinding
           ? "choice.resolve"
           : "corp_window.rez";
-    const campaignCandidates = candidates.filter(
+    const campaignCandidates = (
+      startRezChoiceBinding
+        ? [candidatesById.get(startRezChoiceBinding.actionId)].filter(
+            (entry) => entry !== undefined,
+          )
+        : sourceCandidates
+    ).filter(
       (candidate) =>
         (startRezChoiceBinding
           ? candidate.actionId === startRezChoiceBinding.actionId
@@ -546,27 +575,41 @@ export function corpEconomyDevelopmentCampaigns(
           ? corpEconomyCampaignTargetServerId(input, candidate)
           : undefined);
       if (!targetServerId) continue;
+      const installation =
+        phase === "install" && candidate
+          ? readEconomyInstallationPrice(
+              input,
+              actionsById.get(candidate.actionId),
+              candidate,
+              card,
+              targetServerId,
+            )
+          : undefined;
+      if (phase === "install" && !installation) continue;
       const setupCreditCost =
         (startRezChoiceBinding
           ? (startRezOption!.metadata!.creditCost as number)
           : quote
             ? quote.consumer.creditCost + quote.payoutGeneralCreditCost
             : (candidate!.costProfile.creditCost as number)) +
-        (phase === "install" ? (definition.rezCost ?? 0) : 0);
+        (installation?.rezCredits ?? 0);
       // Installation alone is not a funded economy route. Future payouts cannot
       // pay the rez that makes them available.
-      if (phase === "install" && input.playerView.own.credits < setupCreditCost)
-        continue;
       // Delayed income cannot pay for protection needed before that payout.
       // Guaranteed immediate positive conversions are admitted above.
-      const creditsAfterSetup = quote
-        ? quote.consumer.generalCreditsRemainingAfterConsumer
-        : Math.min(
-            input.playerView.own.credits -
-              (input.playerView.own.installRezOnlyCredits ?? 0),
-            input.playerView.own.credits - setupCreditCost,
-          );
-      if (creditsAfterSetup < corpFundedCentralProtectionReserve(input))
+      const creditsAfterSetup = installation
+        ? installation.generalCreditsAfterSetup
+        : quote
+          ? quote.consumer.generalCreditsRemainingAfterConsumer
+          : Math.min(
+              input.playerView.own.credits -
+                (input.playerView.own.installRezOnlyCredits ?? 0),
+              input.playerView.own.credits - setupCreditCost,
+            );
+      if (
+        creditsAfterSetup <
+        (centralReserve ??= corpFundedCentralProtectionReserve(input))
+      )
         continue;
       const paybackInput = {
         ...(conditionalIncome?.currentStartPayoutCredits !== undefined
@@ -860,11 +903,12 @@ export function corpEconomyDevelopmentCampaigns(
       continue;
     }
     const actionIds = signal.actionIds.filter((actionId) => {
-      const candidate = candidates.find((entry) => entry.actionId === actionId);
+      const candidate = candidatesById.get(actionId);
       if (!candidate) return false;
       return assessCorpSpendAgainstScoreFundingMilestones({
         currentCredits: input.playerView.own.credits,
         actionCreditCost:
+          signal.phase === "install" ||
           signal.startRezChoiceBinding !== undefined
             ? signal.payback.setupCreditCost
             : candidate.costProfile.creditCost,
@@ -875,6 +919,64 @@ export function corpEconomyDevelopmentCampaigns(
     if (actionIds.length > 0) admitted.push({ ...signal, actionIds });
   }
   return admitted;
+}
+
+function readEconomyInstallationPrice(
+  input: AiDecisionInput,
+  action: import("@netgrid/shared").LegalAction | undefined,
+  candidate: ActionSemanticCandidate,
+  card: VisibleCard,
+  targetServerId: string,
+): { rezCredits: number; generalCreditsAfterSetup: number } | undefined {
+  const raw = action?.payload?.corpEconomyRootInstallationPriceJson;
+  if (!action || typeof raw !== "string") return;
+  const invalid = () =>
+    new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      unresolvedActionIds: [action.actionId],
+      owner: "rules_contract",
+      removalCondition:
+        "Bind the Economy installation price to the current source, offered fort and paid setup.",
+    });
+  let quote: Record<string, unknown>;
+  try {
+    quote = JSON.parse(raw);
+  } catch {
+    throw invalid();
+  }
+  if (
+    !quote ||
+    quote.schemaVersion !== "corp-economy-root-installation-price-v1" ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.type !== "install_card" ||
+    action.payload?.placement !== "root" ||
+    action.payload.serverId !== targetServerId ||
+    action.source !== card.instanceId ||
+    quote.sourceCardId !== card.instanceId ||
+    quote.sourceDefinitionId !== card.definitionId ||
+    quote.targetServerId !== targetServerId ||
+    quote.actionId !== action.actionId ||
+    quote.stateVersion !== input.playerView.stateVersion ||
+    typeof quote.complete !== "boolean"
+  )
+    throw invalid();
+  if (!quote.complete) return;
+  if (
+    typeof quote.payable !== "boolean" ||
+    quote.installCredits !== candidate.costProfile.creditCost ||
+    typeof quote.rezCredits !== "number" ||
+    !Number.isSafeInteger(quote.rezCredits) ||
+    quote.rezCredits < 0
+  )
+    throw invalid();
+  if (!quote.payable) return;
+  const after = quote.generalCreditsAfterSetup;
+  if (typeof after !== "number" || !Number.isSafeInteger(after) || after < 0)
+    throw invalid();
+  return { rezCredits: quote.rezCredits, generalCreditsAfterSetup: after };
 }
 
 function corpEconomyCampaignTargetServerId(

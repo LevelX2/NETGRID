@@ -305,6 +305,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "rootRezDelaysAgendaAccess",
   "rootRezDiscountedIceQuoteJson",
   "corpRootRezPreparationQuoteJson",
+  "corpEconomyRootInstallationPriceJson",
   "corpTrashProtectionQuoteJson",
   "discountedRezSourceDefinitionId",
   "discountedRezCostBase",
@@ -1310,6 +1311,15 @@ function sanitizePlayerView(
   ) {
     throw new Error("Invalid Engine Corp future flexible-click forecast.");
   }
+  const creditGainDebt = view.own.corpCreditGainDebt;
+  if (
+    creditGainDebt !== undefined &&
+    (view.side !== "corp" ||
+      !Number.isSafeInteger(creditGainDebt) ||
+      creditGainDebt <= 0)
+  ) {
+    throw new Error("Invalid Engine Corp credit-gain debt.");
+  }
   const obligation = view.own.corpEndTurnCreditObligation;
   if (
     obligation !== undefined &&
@@ -1452,6 +1462,9 @@ function sanitizePlayerView(
         ? {
             corpFutureFlexibleClicks: [...futureCorpClicks] as [number, number],
           }
+        : {}),
+      ...(creditGainDebt !== undefined
+        ? { corpCreditGainDebt: creditGainDebt }
         : {}),
       ...(obligation
         ? {
@@ -3454,6 +3467,13 @@ function sanitizeVisibleChoiceRequest(
     choiceId: choice.choiceId,
     side: choice.side,
     source: choice.source,
+    ...(choice.resolutionKind === "corp_credit_gain_allocation" &&
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    choice.stateVersion === playerViewStateVersion &&
+    choice.kind === "select_option"
+      ? { resolutionKind: choice.resolutionKind }
+      : {}),
     ...(playerViewSide === choice.side &&
     isNonEmptyString(choice.sourceCardInstanceId)
       ? { sourceCardInstanceId: choice.sourceCardInstanceId }

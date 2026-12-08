@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { corpHostedBankLoadMatches } from "./hosted-credit-bank-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -67,6 +68,10 @@ export function corpHostedBankInvestments(
   );
   if (banks.length === 0) return choices;
   const liquid = input.playerView.own.credits;
+  const debt = input.playerView.own.corpCreditGainDebt ?? 0;
+  let bankCycles:
+    | ReturnType<typeof currentCorpHostedBankCycleQuotes>
+    | undefined;
   const reserve = Math.max(
     corpFundedCentralProtectionReserve(input),
     currentCorpCreditObligation(input) ?? 0,
@@ -120,15 +125,16 @@ export function corpHostedBankInvestments(
             action.expiresAtStateVersion === input.playerView.stateVersion,
         ),
     );
+    const liquidPayout = settleCorpCreditGainDebt(stored, debt).poolGain;
     const payoutOpensDefenseWindow =
-      stored > 0 &&
+      liquidPayout > 0 &&
       payout !== undefined &&
       corpFundedDefenseContinuationWindow({
         input,
         candidates,
         ...plans,
         available: {
-          credits: liquid + stored,
+          credits: liquid + liquidPayout,
           clicks: input.playerView.own.clicks - 1,
         },
       }).actionIds.length > 0;
@@ -146,7 +152,7 @@ export function corpHostedBankInvestments(
         liquid < reserve ||
         input.playerView.own.stackOrRdCount <= 1 ||
         (liquid < targetCredits &&
-          (stored >= targetCredits - liquid ||
+          (liquidPayout >= targetCredits - liquid ||
             (!canCarry && input.playerView.own.clicks === 1))));
     const choice: {
       shouldCashout: boolean;
@@ -161,9 +167,10 @@ export function corpHostedBankInvestments(
       (input.playerView.own.clicks === 1 && !canCarry)
     )
       continue;
-    let investmentTarget = targetCredits;
+    let investmentTarget = targetCredits + debt;
     if (!canCarry) {
-      const currentCycle = currentCorpHostedBankCycleQuotes(input).find(
+      const currentCycle = (bankCycles ??=
+        currentCorpHostedBankCycleQuotes(input)).find(
         (quote) =>
           quote.sourceCardInstanceId === card.instanceId &&
           quote.headKind === "load",
@@ -173,7 +180,7 @@ export function corpHostedBankInvestments(
       // cannot be carried safely. Reserve the Engine-quoted cashout action;
       // only the complete remaining cycle may contribute to its valuation.
       investmentTarget = Math.min(
-        targetCredits,
+        investmentTarget,
         liquid +
           totalStored +
           currentCycle.loadExecutions * profile.creditsPerLoad,

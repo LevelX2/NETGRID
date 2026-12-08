@@ -1,3 +1,4 @@
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import { visibleIcePathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import { visibleRunnerRunCreditPool } from "../../runtime/visible-run-credit-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -8,7 +9,30 @@ import {
 import { semanticRuntimeCorpObservedRemoteReachability } from "../../runtime/semantic-runtime-corp-remote-reachability";
 import { visibleRunnerExposureCreditValue } from "../../runtime/visible-runner-action-economy";
 
+const contestabilityByServer = Symbol("corp remote contestability");
+
 export function corpRemoteContestabilityAssessment(
+  input: AiDecisionInput,
+  serverId: string,
+) {
+  const assessments = decisionDerivedValue(
+    input,
+    contestabilityByServer,
+    () =>
+      new Map<
+        string,
+        ReturnType<typeof readCorpRemoteContestabilityAssessment>
+      >(),
+  );
+  if (!assessments.has(serverId))
+    assessments.set(
+      serverId,
+      readCorpRemoteContestabilityAssessment(input, serverId),
+    );
+  return assessments.get(serverId);
+}
+
+function readCorpRemoteContestabilityAssessment(
   input: AiDecisionInput,
   serverId: string,
 ):

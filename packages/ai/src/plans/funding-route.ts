@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import type {
   CreditDemand,
@@ -29,6 +30,7 @@ export type FundingRouteStep = {
   creditCost: number;
   netLiquidCreditGain: number;
   creditRestriction: CreditRestriction;
+  corpStandardCreditGain?: number;
   reliability: FundingRouteReliability;
   sourceDefinitionId?: number;
   evidence: string[];
@@ -82,6 +84,8 @@ export type SearchFundingRoutesParams = {
   paymentWindowSetups?: readonly PaymentWindowFundingSetup[];
   maxSteps?: number;
   maxRoutes?: number;
+  /** Current Corp offers, with the Engine's outstanding standard-gain interception. */
+  currentCorpCreditGainDebt?: number;
   /** The owning consumer can reject a credit-covered route whose other
    * quoted resources cannot support its same-turn conversion. */
   acceptRoute?: (route: FundingRoute) => boolean;
@@ -108,6 +112,7 @@ export type FundingRouteSearchResult = {
   demand: CreditDemand;
   routes: FundingRoute[];
   bestRoute: FundingRoute;
+  searchExhausted?: true;
   evidence: string[];
 };
 
@@ -130,6 +135,7 @@ type SearchState = {
   reliability: FundingRouteReliability;
   maximumTurnOffset: 0 | 1 | 2 | 3;
   optionUseCounts: Map<string, number>;
+  creditGainDebt?: number;
 };
 
 export function searchFundingRoutes(
@@ -185,7 +191,32 @@ export function searchFundingRoutes(
   const options = [...currentOptions, ...futureOptions, ...paymentOptions].sort(
     compareOptions,
   );
-  const maxSteps = Math.max(1, Math.min(8, params.maxSteps ?? 4));
+  const currentCorpSearch = params.currentCorpCreditGainDebt !== undefined;
+  const freeSteps = options.reduce(
+    (sum, option) =>
+      sum + (option.currentTurnClickCost === 0 ? option.maximumUses : 0),
+    0,
+  );
+  const maxSteps = currentCorpSearch
+    ? remainingClicks + freeSteps
+    : Math.max(1, Math.min(8, params.maxSteps ?? 4));
+  const remainingGainUpperBound = (state: SearchState): number => {
+    let freeGain = 0;
+    let bestGainPerClick = 0;
+    for (const option of options) {
+      const available =
+        option.maximumUses - (state.optionUseCounts.get(option.optionId) ?? 0);
+      if (available <= 0) continue;
+      if (option.currentTurnClickCost === 0)
+        freeGain += available * option.eligibleCreditDelta;
+      else
+        bestGainPerClick = Math.max(
+          bestGainPerClick,
+          option.eligibleCreditDelta / option.currentTurnClickCost,
+        );
+    }
+    return freeGain + Math.ceil(bestGainPerClick * state.remainingClicks);
+  };
   const maxRoutes = Math.max(1, Math.min(32, params.maxRoutes ?? 8));
   const queue: SearchState[] = [
     {
@@ -196,14 +227,30 @@ export function searchFundingRoutes(
       reliability: "guaranteed",
       maximumTurnOffset: 0,
       optionUseCounts: new Map(),
+      ...(currentCorpSearch
+        ? { creditGainDebt: params.currentCorpCreditGainDebt! }
+        : {}),
     },
   ];
   const covered: FundingRoute[] = [];
   const visited = new Set<string>();
 
-  while (queue.length > 0 && covered.length < maxRoutes * 4) {
-    const state = queue.shift()!;
+  let cursor = 0;
+  let examined = 0;
+  const expansionBudget = 8_192;
+  while (
+    cursor < queue.length &&
+    covered.length < maxRoutes * 4 &&
+    (!currentCorpSearch || examined < expansionBudget)
+  ) {
+    const state = queue[cursor++]!;
     if (state.steps.length >= maxSteps) continue;
+    if (
+      currentCorpSearch &&
+      state.eligibleCredits + remainingGainUpperBound(state) <
+        params.demand.targetCredits
+    )
+      continue;
     for (const option of options) {
       const optionUseCount = state.optionUseCounts.get(option.optionId) ?? 0;
       if (optionUseCount >= option.maximumUses) continue;
@@ -213,6 +260,8 @@ export function searchFundingRoutes(
       }
       if (state.steps.length + option.steps.length > maxSteps) continue;
       if (option.completesDemandOnly && state.maximumTurnOffset > 0) continue;
+      if (currentCorpSearch && examined >= expansionBudget) break;
+      examined++;
       const actionId = option.steps.find(
         (step) => step.kind === "legal_action",
       )?.actionId;
@@ -227,6 +276,7 @@ export function searchFundingRoutes(
       const balance = fundingTimelineBalance(
         params.demand.currentCredits,
         steps,
+        params.currentCorpCreditGainDebt,
       );
       if (
         !balance ||
@@ -273,7 +323,14 @@ export function searchFundingRoutes(
   if (routes.length === 0) {
     routes.push(uncoveredRoute(params.demand));
   }
-  return result(params.demand, routes, params.compareEquivalentRoutes);
+  const outcome = result(params.demand, routes, params.compareEquivalentRoutes);
+  return currentCorpSearch && examined >= expansionBudget
+    ? {
+        ...outcome,
+        searchExhausted: true,
+        evidence: [...outcome.evidence, "corp_funding_search_budget_exhausted"],
+      }
+    : outcome;
 }
 
 function paymentWindowFundingOption(
@@ -406,6 +463,9 @@ function currentFundingOption(
         clickCost: projection.clickCost,
         creditCost: projection.creditCost,
         netLiquidCreditGain: netGain,
+        ...(projection.corpStandardCreditGain !== undefined
+          ? { corpStandardCreditGain: projection.corpStandardCreditGain }
+          : {}),
         creditRestriction: restriction,
         reliability,
         ...(candidate.sourceDefinitionId
@@ -707,6 +767,7 @@ function searchStateKey(state: SearchState): string {
     state.remainingClicks,
     state.reliability,
     state.maximumTurnOffset,
+    state.creditGainDebt,
     [...state.optionUseCounts.entries()]
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([optionId, count]) => `${optionId}:${count}`)
@@ -783,15 +844,22 @@ function horizonRank(horizon: FundingRouteHorizon): number {
 function fundingTimelineBalance(
   start: number,
   steps: readonly FundingRouteStep[],
+  creditGainDebt = 0,
 ) {
   let eligibleCredits = start;
   let generalCredits = start;
   for (const step of steps) {
     if (step.creditCost > generalCredits) return undefined;
-    eligibleCredits += step.netLiquidCreditGain;
+    const settlement =
+      step.corpStandardCreditGain === undefined
+        ? undefined
+        : settleCorpCreditGainDebt(step.corpStandardCreditGain, creditGainDebt);
+    if (settlement) creditGainDebt = settlement.remainingDebt;
+    const intercepted = settlement?.intercepted ?? 0;
+    eligibleCredits += step.netLiquidCreditGain - intercepted;
     generalCredits +=
       step.creditRestriction === "general"
-        ? step.netLiquidCreditGain
+        ? step.netLiquidCreditGain - intercepted
         : -step.creditCost;
     if (
       !isNonNegativeInteger(eligibleCredits) ||
@@ -799,7 +867,7 @@ function fundingTimelineBalance(
     )
       return undefined;
   }
-  return { eligibleCredits, generalCredits };
+  return { eligibleCredits, generalCredits, creditGainDebt };
 }
 
 function isNonNegativeInteger(value: number): boolean {

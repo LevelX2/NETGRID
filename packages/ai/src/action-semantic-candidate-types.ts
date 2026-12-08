@@ -167,6 +167,8 @@ export type ActionEconomyProjection = {
   clickCost: number;
   creditCost: number;
   grossLiquidCreditGain?: number;
+  /** Standard Corp gain still subject to the current credit-gain debt. */
+  corpStandardCreditGain?: number;
   netLiquidCreditGain?: number;
   restrictedCreditPayout?: {
     amount: number;

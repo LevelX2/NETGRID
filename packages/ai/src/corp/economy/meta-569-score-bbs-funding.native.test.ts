@@ -212,7 +212,10 @@ it.each([
   "stale",
 ] as const)("does not certify the setup after %s changes", (change) => {
   const saved = fixture(),
-    input = saved.input;
+    input = buildAiDecisionInput(saved.engineState, "corp", {
+      ownDeckSnapshot: saved.input.ownDeckSnapshot!,
+      difficulty: "hard",
+    });
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
     input,

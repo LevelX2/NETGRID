@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
@@ -904,6 +905,7 @@ export type ProjectedDecisionFrame = {
     restrictedTokens: ProjectedRestrictedActionToken[];
   };
   ownCredits: ProjectionValueRange;
+  corpCreditGainDebt?: number;
   ownAgendaPoints: ProjectionValueRange;
   ownHand: {
     count: ProjectionValueRange;
@@ -955,6 +957,7 @@ export type TurnProjectionDelta = {
     amount: number;
   }>;
   creditDelta: ProjectionValueRange;
+  corpCreditGainDebtPaid?: number;
   /** Omitted when the certified step leaves agenda points unchanged. */
   agendaPointDelta?: ProjectionValueRange;
   handCountDelta: ProjectionValueRange;
@@ -1032,6 +1035,9 @@ export function buildProjectedDecisionFrame(params: {
       restrictedTokens: [],
     },
     ownCredits: exactRange(params.input.playerView.own.credits),
+    ...(params.input.playerView.own.corpCreditGainDebt !== undefined
+      ? { corpCreditGainDebt: params.input.playerView.own.corpCreditGainDebt }
+      : {}),
     ownAgendaPoints: exactRange(params.input.playerView.own.agendaPoints),
     ownHand: {
       count: exactRange(ownHandCards.length),
@@ -1110,6 +1116,17 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
         ? exactRange(-(candidate.costProfile.clickCost ?? 0))
         : range(0, 0);
   const exactEconomy = economyProjectionIsExact(candidate);
+  const debt = params.frame.corpCreditGainDebt ?? 0;
+  const debtPaid =
+    exactEconomy &&
+    (!params.currentStepProjection ||
+      params.currentStepProjection.liquidCreditCost ===
+        candidate.costProfile.creditCost)
+      ? settleCorpCreditGainDebt(
+          candidate.economyProjection.corpStandardCreditGain ?? 0,
+          debt,
+        ).intercepted
+      : 0;
   return {
     schemaVersion: TURN_PROJECTION_DELTA_SCHEMA_VERSION,
     deltaId: `candidate:${candidate.actionId}`,
@@ -1117,8 +1134,9 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
     certification: "legal_action_semantics",
     actionCapacityDelta,
     creditDelta: exactRange(
-      exactCreditDelta(candidate, params.currentStepProjection),
+      exactCreditDelta(candidate, params.currentStepProjection, debt),
     ),
+    ...(debtPaid > 0 ? { corpCreditGainDebtPaid: debtPaid } : {}),
     ...(candidate.costProfile.additionalCosts.includes("agendaPointCost")
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
@@ -1173,6 +1191,7 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
 export function exactCreditDelta(
   candidate: ActionSemanticCandidate,
   currentStepProjection?: BoundCurrentStepProjection,
+  corpCreditGainDebt = 0,
 ): number {
   if (
     currentStepProjection &&
@@ -1184,7 +1203,11 @@ export function exactCreditDelta(
     economyProjectionIsExact(candidate) &&
     Number.isSafeInteger(candidate.economyProjection.netLiquidCreditGain)
   ) {
-    return candidate.economyProjection.netLiquidCreditGain ?? 0;
+    const debtPaid = settleCorpCreditGainDebt(
+      candidate.economyProjection.corpStandardCreditGain ?? 0,
+      corpCreditGainDebt,
+    ).intercepted;
+    return (candidate.economyProjection.netLiquidCreditGain ?? 0) - debtPaid;
   }
   const cost = candidate.costProfile.creditCost;
   return isNonNegativeInteger(cost) &&
@@ -1317,6 +1340,20 @@ export function applyCertifiedTurnProjectionDelta(
       : {}),
     uncertainty: [...frame.uncertainty, ...delta.uncertainty],
   };
+  if (delta.corpCreditGainDebtPaid !== undefined) {
+    const debt = frame.corpCreditGainDebt ?? 0;
+    if (
+      !isNonNegativeInteger(delta.corpCreditGainDebtPaid) ||
+      delta.corpCreditGainDebtPaid > debt
+    ) {
+      throw new TurnProjectionError("invalid_turn_projection_delta", [
+        "credit_gain_debt_payment",
+      ]);
+    }
+    const remaining = debt - delta.corpCreditGainDebtPaid;
+    if (remaining > 0) nextWithoutKey.corpCreditGainDebt = remaining;
+    else delete nextWithoutKey.corpCreditGainDebt;
+  }
   delete (nextWithoutKey as Partial<ProjectedDecisionFrame>).projectedFrameKey;
   return withProjectedFrameKey(nextWithoutKey);
 }

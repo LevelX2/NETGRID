@@ -123,7 +123,11 @@ export type OfferedChoiceOption = Omit<
 
 export type OfferedChoiceRequest = Omit<
   VisibleChoiceRequest,
-  "choiceId" | "options" | "agendaPurgeArchivesProtectionQuote" | "continuation"
+  | "choiceId"
+  | "options"
+  | "agendaPurgeArchivesProtectionQuote"
+  | "continuation"
+  | "resolutionKind"
 > & {
   choiceId: MatchChoiceId;
   options: OfferedChoiceOption[];
