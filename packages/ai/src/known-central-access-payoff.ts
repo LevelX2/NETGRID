@@ -430,14 +430,17 @@ function applyRdAgendaDistributionPressure(
     memory,
     defaultHqAccessBudget(input),
   );
+  // Speculative HQ upside remains relevant to HQ. It does not undo the
+  // distribution evidence from known low-value copies for the R&D route.
+  const halfOfHqIsKnownLowValue =
+    assessment.knownLowValueCount * 2 >= assessment.handCount;
   const lowValueKnownness =
     assessment.knownnessPayoff === "mostly_known_low_value" ||
-    assessment.knownnessPayoff === "partially_known_low_value";
+    assessment.knownnessPayoff === "partially_known_low_value" ||
+    (assessment.knownnessPayoff === "candidate_possible_payoff" &&
+      halfOfHqIsKnownLowValue);
   const knownPayoffRemains =
-    assessment.knownAgendaCount > 0 ||
-    assessment.knownTrashPayoffCount > 0 ||
-    assessment.candidatePossibleAgendaCount > 0 ||
-    assessment.candidatePossibleTrashPayoffCount > 0;
+    assessment.knownAgendaCount > 0 || assessment.knownTrashPayoffCount > 0;
   if (!lowValueKnownness || knownPayoffRemains) return payoff;
 
   const fastAdvanceSupportVisible = corpVisibleFastAdvanceSupport(input);
@@ -612,7 +615,7 @@ function evaluateKnownHqAccessPayoff(
     "central_target:hq",
     memory.allCardsKnown
       ? "central_memory_payoff:known"
-      : assessment.safeKnownCount > 0 || assessment.candidateGroupCount > 0
+      : assessment.safeKnownCount > 0 || assessment.candidateKnownCount > 0
         ? "central_memory_payoff:partial_known"
         : "central_memory_payoff:unknown",
     `hq_hand_known_count:${assessment.safeKnownCount}`,

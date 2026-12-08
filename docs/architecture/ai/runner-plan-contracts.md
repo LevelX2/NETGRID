@@ -955,6 +955,10 @@ Einzelzugriff bei mehr als der Hälfte der möglichen Treffer neues Wissen
 liefern, erhält der freie Run seinen Informationswert auch bei bekannten
 Kandidaten. Der D50-Gegenfall aus `match_d1532f829371a95f` behält zwei
 sichere Karten und lässt bei fünf Handkarten den kostenlosen HQ-Run zu.
+Mögliche Kandidaten ohne belegte Kopie in HQ rechtfertigen keinen teuren
+Informationsrun auf einen bekannten Pfad. Für den Vergleich mit R&D
+zählen sicher bekannte Karten mit geringem HQ-Ertrag auch dann, wenn
+weitere HQ-Kandidaten einen möglichen Ertrag offenlassen.
 
 Die Regressionsfälle aus `match_8f30c57337f1af9d` prüfen den fehlenden
 Trashnutzen vor dem Run (D131), den tatsächlichen Verzicht (D142),

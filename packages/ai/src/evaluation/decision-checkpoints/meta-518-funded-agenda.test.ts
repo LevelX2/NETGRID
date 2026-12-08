@@ -4,6 +4,7 @@ import g9 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta518
 import g12 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta518-g12d384.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
+import { reconstructBeliefState } from "../../belief-state";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -30,8 +31,8 @@ function inputFor(checkpoint: typeof g9 | typeof g12) {
   return input;
 }
 function withObservedHqAgenda(input: AiDecisionInputWithDeckCapabilities) {
-  // Companion with current public knowledge. The captured game has a later
-  // hidden installation that may have removed the previously accessed agenda.
+  // An isolated current observation for assertions about the agenda's
+  // access self-cost.
   input.eventTail = [{
     eventId: input.playerView.stateVersion + 1,
     type: "access_card",
@@ -79,13 +80,18 @@ it.each([[g12, "rb", "runner.contest_remote"]])(
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
   },
 );
-it("keeps the historical HQ card uncertain after a later hidden install", () => {
+it("retains the historical HQ agenda after scoring identifies the other installed card", () => {
   const input = inputFor(g9);
+  const memory = reconstructBeliefState(input).runnerOpponentModel?.hqHandMemory;
+  expect(memory?.invalidationReasons).toContain(
+    "hq_candidate_reconciled:115->119:408",
+  );
+  expect(memory?.knownDefinitions).toContain(62);
   const hq = evaluateRunnerRunTargets({ input }).find(
     (target) => target.actionId === "rs.hq",
   );
-  expect(hq?.accessPayoff).toBe("unknown");
-  expect(hq?.accessFacts.knownTargetDefinitionIds).not.toContain(62);
+  expect(hq?.accessPayoff).toBe("agenda");
+  expect(hq?.accessFacts.knownTargetDefinitionIds).toContain(62);
 });
 
 it("includes the known HQ agenda's self-cost before admitting access", () => {
