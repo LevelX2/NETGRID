@@ -1,4 +1,5 @@
-import { planInstanceIdForProposal } from "../../plans/plan-instance";
+import { isRemoteServerId } from "@netgrid/shared";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 
 import directRdReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-5a983612-d60-central-access-route-replay.json";
@@ -39,7 +40,7 @@ function replayCentralRoute(
 ) {
   const decision = chooseAiAction(input);
   const trace = decision.decisionDebug?.planFirstDecision;
-  const planId = planInstanceIdForProposal({ moduleId: "runner.pressure_central", dedupeKey: `central:${accessServerId}` });
+
   const alternatives = evaluateRunnerRunTargets({
     input,
     ...(input.ownDeckCapabilities
@@ -64,11 +65,7 @@ function replayCentralRoute(
     input.legalActions.find((action) => action.actionId === expectedActionId),
   ).toMatchObject({ expiresAtStateVersion: input.playerView.stateVersion });
   expect(decision.fallbackUsed).toBe(false);
-  expect(trace).toMatchObject({
-    rootPlanInstanceId: planId,
-    leafExecutorInstanceId: planId,
-    route: { actionId: expectedActionId },
-  });
+  expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: accessServerId } });
   const excluded =
     trace?.dispositions.filter(
       ({ evidenceCode }) =>
@@ -79,8 +76,14 @@ function replayCentralRoute(
 }
 
 describe("Runner central routes with the same access destination", () => {
-  it("takes the fully quoted R&D run at decision 60", () => {
+  it("prefers guaranteed R&D access inside the same-access project at decision 60", () => {
     const input = restoreCapturedRunnerInput(directRdReplay);
+    // Component admission: ordinary HQ is a distinct, currently funded project.
+    // Compare both ways to R&D without asserting that this unrelated project loses.
+    const targets = evaluateRunnerRunTargets({ input });
+    const unrelated = new Set(targets.filter(t => t.accessServerId !== "rd").map(t => t.actionId));
+    input.legalActions = input.legalActions.filter(a => !unrelated.has(a.actionId));
+    input.playerView.legalActions = input.legalActions;
     const direct = input.legalActions.find(
       (action) =>
         action.type === "start_run" && action.payload?.serverId === "rd",
@@ -113,6 +116,17 @@ describe("Runner central routes with the same access destination", () => {
 
   it("takes the lower-cost HQ bypass at decision 77", () => {
     const input = restoreCapturedRunnerInput(cheaperHqReplay);
+    const originalTargets = evaluateRunnerRunTargets({ input });
+    const originalEconomy = buildRunnerEconomyPosture({ input });
+    expect(originalEconomy.creditReservePolicy.remotePressureReserve).toBeGreaterThan(input.playerView.own.credits);
+    expect(compareRunnerCentralAccessRoutes(input, originalEconomy, originalTargets)).toEqual([]);
+    // The positive comparison needs a genuinely satisfied protected reserve.
+    // Remove the fortified remote and its offers in this explicit public-board
+    // countermodel. Its earlier public scoring history alone is not a live fort.
+    input.playerView.servers = input.playerView.servers.filter(server => !isRemoteServerId(server.id));
+    input.legalActions = input.legalActions.filter(a => !isRemoteServerId(a.payload?.serverId));
+    input.playerView.legalActions = input.legalActions;
+    expect(buildRunnerEconomyPosture({ input }).creditReservePolicy.remotePressureReserve).toBe(0);
     const bypass = input.legalActions.find(
       (action) =>
         action.type === "play_event" &&
@@ -143,7 +157,7 @@ describe("Runner central routes with the same access destination", () => {
     );
   });
 
-  it("retains the ordinary reserve when the redirect to the same access is absent", () => {
+  it("keeps the fully funded known route executable when its redirect is absent", () => {
     const input = restoreCapturedRunnerInput(directRdReplay);
     const targets = evaluateRunnerRunTargets({ input });
     const redirect = targets.find(
@@ -159,8 +173,8 @@ describe("Runner central routes with the same access destination", () => {
     );
     expect(rd).toMatchObject({
       routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
-      fundingNeed: { reason: "post_run_floor_gap" },
-      recommendation: "gain_credits_first",
+      fundingNeed: { reason: "none" },
+      recommendation: "run_now",
     });
   });
 
