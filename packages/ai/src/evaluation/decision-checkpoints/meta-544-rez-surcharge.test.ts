@@ -106,7 +106,13 @@ for (const [game, index] of [
             "terminal_remote_coverage:r1",
           ]),
         });
-        expect(plan?.portfolio).toContainEqual(expect.objectContaining({moduleId:"runner.pressure_central",target:{kind:"server",id:"hq"},viability:"ready"}));
+        expect(plan?.portfolio).toContainEqual(
+          expect.objectContaining({
+            moduleId: "runner.pressure_central",
+            target: { kind: "server", id: "hq" },
+            viability: "ready",
+          }),
+        );
       } else {
         expect(decision.actionId).toBe("rs.hq");
         expect(plan?.selectedPlan?.moduleId).toBe("runner.pressure_central");

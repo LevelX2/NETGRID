@@ -1226,14 +1226,23 @@ describe("plan-first Remote contest continuation", () => {
         payload: {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey: "break_wall_subroutine",
-          cardImplementationAbilityId: canonicalCapabilityId(139, capabilityKey("break_wall_subroutine")),
+          cardImplementationAbilityId: canonicalCapabilityId(
+            139,
+            capabilityKey("break_wall_subroutine"),
+          ),
           breakerId: "match-f5f54fac-boring-bit",
           iceId: snowbank.instanceId,
           subroutineIndex: 0,
         },
       },
     );
-    breakSnowbank.abilityRef = {sourceCardInstanceId: "match-f5f54fac-boring-bit", sourceAbilityId: canonicalCapabilityId(139, capabilityKey("break_wall_subroutine"))};
+    breakSnowbank.abilityRef = {
+      sourceCardInstanceId: "match-f5f54fac-boring-bit",
+      sourceAbilityId: canonicalCapabilityId(
+        139,
+        capabilityKey("break_wall_subroutine"),
+      ),
+    };
     const paySnowbank = legalAction(
       "match-f5f54fac-pay-snowbank",
       "runner",
