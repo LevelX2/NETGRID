@@ -203,6 +203,22 @@ kartennamenspezifische Sonderentscheidungen im allgemeinen Scheduler.
 - routendefinierenden Targets;
 - routendefinierenden Choices.
 
+Skalare Ausführungsparameter werden im Engine-Angebot ausdrücklich als
+`LegalAction.executionParameters` deklariert und an gleichlautende aktuelle
+Payload-Werte gebunden. Nur diese Selektoren gehören als
+`action_parameter:<Schlüssel>` zu den routendefinierenden Bindungen; technische
+Payload-, Routing- und Quote-Metadaten dürfen gewöhnliche Fortsetzungen nicht
+umbenennen. Das gilt auch für den Zahlenwert `0`, etwa bei Tag-Mengen 0/1/2.
+Beide KI-DTO-Projektionen erhalten dieselbe positive Parametersicht. Fehlende
+oder verschobene notwendige Tag-Selektion und abweichende deklarierte Werte
+scheitern strukturiert. Angebotsfingerprint, Kandidatenidentität, Suchwert,
+Commitment und Rematerialisierung verwenden denselben Vertrag. Die Reihenfolge
+gleichartiger LegalActions darf keine Variante ersetzen. Tatsächliche Ergebniswerte,
+die die Engine erst dem Ausführungsreceipt hinzufügt (etwa die entfernte Tag-Menge
+der festen Basisaktion), erzeugen keine zusätzliche Invocation-Bindung. Der
+Beobachtungspfad verwendet dieselben expliziten Selektoren wie das ursprüngliche
+Angebot. Native Regressionen setzen nach der Anwendung mit warmer Planung fort.
+
 Nur ein aktueller `TurnPlanningHeadCandidate` besitzt zusätzlich eine
 `CurrentLegalActionBinding`. Zukünftige semantische Steps enthalten weiterhin
 keine Action-ID. Damit wird der sinnvolle aktuelle LegalAction-Beleg nicht

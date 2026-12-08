@@ -49,7 +49,7 @@ function apply(
   expect(validateGameState(r.state).ok).toBe(true);
   return r.state;
 }
-function fixture() {
+function fixture(includeReward = true, protectedCentrals = true) {
   let state = createGameAfterSetup({
     seed: "maintenance-funding-preparation",
     runnerDeck,
@@ -65,13 +65,15 @@ function fixture() {
     .withRunnerClicks(10)
     .withRunnerGripSize(0)
     .withCorpHqSize(0)
-    .withRezzedCorpIceOnServer("hq", 622)
-    .withRezzedCorpIceOnServer("rd", 654)
-    .withRezzedCorpIceOnServer("archives", 635)
     .withRunnerProgramInstalled(629)
     .withRunnerProgramInstalled(630)
     .withRunnerProgramInstalled(631);
-  for (const id of [701, 694]) {
+  if (protectedCentrals)
+    RealEngineFixtureBuilder.forState(state)
+      .withRezzedCorpIceOnServer("hq", 622)
+      .withRezzedCorpIceOnServer("rd", 654)
+      .withRezzedCorpIceOnServer("archives", 635);
+  for (const id of [701, ...(includeReward ? [694] : [])]) {
     const source = moveRunnerCardCopyToGrip(state, id);
     state = apply(
       state,
@@ -401,3 +403,46 @@ it.each(["frame_version", "receiver", "funding_amount", "function_source"])(
     );
   },
 );
+
+it("uses the finite payer to restore a funded multiaccess without a draw reward", () => {
+  const f = fixture(false, false);
+  f.state.runner.credits = 3;
+  f.state.runner.clicks = 4;
+  const initial = structuredClone(f.state);
+  let state = f.state;
+  const first = chooseAiAction(input(state));
+  const install = getLegalActions(state, "runner").find(
+    (a) => a.actionId === first.actionId,
+  )!;
+  expect(
+    install,
+    JSON.stringify(first.decisionDebug?.planFirstDecision?.turnPlanning?.heads),
+  ).toMatchObject({ type: "install_card", source: f.source });
+  expect(first.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId).toBe(
+    "runner.develop_board_and_hand",
+  );
+  state = apply(state, install, first.selectedChoices);
+  const second = chooseAiAction(input(state));
+  const repair = getLegalActions(state, "runner").find(
+    (a) => a.actionId === second.actionId,
+  )!;
+  expect(repair).toMatchObject({ type: "repair_card", source: f.target });
+  state = apply(state, repair, second.selectedChoices);
+  expect(state.cardInstances[f.target]!.maintenance).toBeUndefined();
+  expect(state.runner.credits).toBe(2);
+  expect(state.cardInstances[f.source]!.counters?.bit).toBe(1);
+  const third = chooseAiAction(input(state));
+  const run = getLegalActions(state, "runner").find(
+    (a) => a.actionId === third.actionId,
+  )!;
+  expect(run.source).toBe(f.target);
+  state = apply(state, run, third.selectedChoices);
+  expect(state.run).toBeDefined();
+  expect(state.cardInstances[f.target]!.maintenance).toBe(true);
+  const replay = replayEvents(
+    initial,
+    state.eventLog.slice(initial.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(state));
+});

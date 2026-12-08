@@ -1,5 +1,6 @@
 import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
 import { visibleRunnerProgramPreservationQuote } from "./view/runner-program-preservation-quote";
+import { visibleRunnerProgramSearchPreparationQuote } from "./view/runner-program-search-preparation-quote";
 import { visibleRunnerTagCreditExchangeQuote } from "./view/runner-tag-credit-exchange-quote";
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
@@ -600,6 +601,17 @@ export function buildLegalActions(
       },
     );
     if (installDiscount) action.runnerInstallDiscountQuote = installDiscount;
+    const searchPreparation = visibleRunnerProgramSearchPreparationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("runner_search_preparation_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (searchPreparation)
+      action.runnerProgramSearchPreparationQuote = searchPreparation;
     const operationDraw = quoteCorpDrawOperationZoneTransition(
       host.state,
       action,

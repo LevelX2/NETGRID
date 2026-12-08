@@ -6,7 +6,7 @@ import type { RunnerHandDevelopmentEvaluation } from "./hand-development-evaluat
 export function runnerLastClickInstallPreservesHandBuffer(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
-  evaluation: RunnerHandDevelopmentEvaluation,
+  evaluation: RunnerHandDevelopmentEvaluation | undefined,
   minimumHandBuffer: number,
 ): boolean {
   if (candidate.semanticActionType !== "install.card") return true;
@@ -14,7 +14,7 @@ export function runnerLastClickInstallPreservesHandBuffer(
   if (clicks === undefined || !Number.isSafeInteger(clicks) || clicks < 0)
     return false;
   if (clicks < input.playerView.own.clicks) return true;
-  const install = evaluation.persistentInstallEvaluation;
+  const install = evaluation?.persistentInstallEvaluation;
   if (
     !install ||
     install.actionId !== candidate.actionId ||

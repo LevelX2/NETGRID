@@ -1,3 +1,4 @@
+import { currentActionExecutionParameters } from "../actions/action-execution-parameters";
 import type {
   AiDecision,
   AiDecisionInput,
@@ -135,7 +136,20 @@ export function bindTurnPlanChoices(
   selectedChoices: AiDecision["selectedChoices"] | undefined,
 ): CanonicalChoiceBinding[] | undefined {
   const requirements = action.choiceRequirements ?? [];
-  const bindings: CanonicalChoiceBinding[] = [];
+  // Only Engine-declared native selectors define scalar effect variants.
+  // Technical payload/quote metadata must not change semantic continuations.
+  const bindings: CanonicalChoiceBinding[] = Object.entries(
+    currentActionExecutionParameters(action) ?? {},
+  ).map(([key, parameter]) => {
+    const value = canonicalChoiceValue(parameter);
+    if (!value)
+      throw new TurnPlanningContractError("invalid_action_parameter", [key]);
+    return {
+      choiceId: `action_parameter:${key}`,
+      role: "route_defining",
+      value,
+    };
+  });
   const paymentSourceIds = action.payload?.runnerInstallPaymentSourceIds;
   const paymentSourceAmounts =
     action.payload?.runnerInstallPaymentSourceAmounts;
@@ -640,10 +654,10 @@ export class PlanningActionSet {
   }
 
   get fingerprint(): string {
-    return this.#fingerprint ??= fingerprintFromCanonicalJson(
+    return (this.#fingerprint ??= fingerprintFromCanonicalJson(
       "semantic-action-set",
       this.canonicalSemantics,
-    );
+    ));
   }
 }
 
@@ -1288,6 +1302,7 @@ function canonicalLegalActionsJson(
       payOrTrashProgramSubroutineIndexes:
         action.payOrTrashProgramSubroutineIndexes,
       payload: omitNonSemanticIdentifiers(action.payload),
+      executionParameters: currentActionExecutionParameters(action),
     }),
   );
   actions.sort((left, right) => left.localeCompare(right));

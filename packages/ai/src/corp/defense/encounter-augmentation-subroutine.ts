@@ -77,15 +77,16 @@ export function assessEncounterSubroutineAugmentation(
     return { productive: false, reason: "no_public_program_target" };
   if (q.remainingEndTheRunCount > 0) {
     const before = q.beforeExchange!,
-      after = q.afterExchange!;
-    if (!before.complete || !after.complete)
+      after = q.afterExchange;
+    if (!before.complete || (after !== null && !after.complete))
       return { productive: false, reason: "break_exchange_unknown" };
     const beforeBlocked =
       before.runnerBreakUnavailable !== undefined ||
       !before.runnerBreak.canPayFromCurrentCredits;
     const afterBlocked =
-      after.runnerBreakUnavailable !== undefined ||
-      !after.runnerBreak.canPayFromCurrentCredits;
+      after !== null &&
+      (after.runnerBreakUnavailable !== undefined ||
+        !after.runnerBreak.canPayFromCurrentCredits);
     if (beforeBlocked && !afterBlocked)
       return { productive: false, reason: "preserve_current_denial" };
   }

@@ -1,0 +1,2142 @@
+[
+  {
+    "key": "B-R_C-C_1",
+    "index": 41,
+    "definition": 700,
+    "config": {
+      "seed": "modellcup-r2:d55c237660d342674aca7fb4:BC:1",
+      "matchId": "modellcup-r2:B:C:1",
+      "maxActions": 3000,
+      "agendaPointsToWin": 7,
+      "runnerDifficulty": "hard",
+      "corpDifficulty": "hard",
+      "runnerProfileId": "runner-ai-v0.9-hard",
+      "corpProfileId": "corp-ai-v0.9-hard",
+      "runnerControllerMode": "current_candidate",
+      "corpControllerMode": "current_candidate",
+      "runnerDeck": {
+        "id": "modellcup_r1_B_runner",
+        "name": "Drei Karten tief",
+        "side": "runner",
+        "identity": 587,
+        "cards": [
+          {
+            "id": 632,
+            "quantity": 2
+          },
+          {
+            "id": 682,
+            "quantity": 2
+          },
+          {
+            "id": 698,
+            "quantity": 1
+          },
+          {
+            "id": 701,
+            "quantity": 2
+          },
+          {
+            "id": 710,
+            "quantity": 4
+          },
+          {
+            "id": 711,
+            "quantity": 3
+          },
+          {
+            "id": 712,
+            "quantity": 5
+          },
+          {
+            "id": 717,
+            "quantity": 4
+          },
+          {
+            "id": 718,
+            "quantity": 8
+          },
+          {
+            "id": 719,
+            "quantity": 6
+          },
+          {
+            "id": 731,
+            "quantity": 3
+          },
+          {
+            "id": 733,
+            "quantity": 3
+          },
+          {
+            "id": 1217,
+            "quantity": 2
+          }
+        ]
+      },
+      "corpDeck": {
+        "id": "modellcup_r1_C_corp",
+        "name": "Geplanter Verschleiß – Wartungs-Glacier",
+        "side": "corp",
+        "identity": 3,
+        "cards": [
+          {
+            "id": 624,
+            "quantity": 2
+          },
+          {
+            "id": 628,
+            "quantity": 1
+          },
+          {
+            "id": 635,
+            "quantity": 1
+          },
+          {
+            "id": 638,
+            "quantity": 3
+          },
+          {
+            "id": 642,
+            "quantity": 2
+          },
+          {
+            "id": 654,
+            "quantity": 1
+          },
+          {
+            "id": 656,
+            "quantity": 2
+          },
+          {
+            "id": 669,
+            "quantity": 3
+          },
+          {
+            "id": 671,
+            "quantity": 2
+          },
+          {
+            "id": 672,
+            "quantity": 1
+          },
+          {
+            "id": 684,
+            "quantity": 1
+          },
+          {
+            "id": 690,
+            "quantity": 4
+          },
+          {
+            "id": 691,
+            "quantity": 4
+          },
+          {
+            "id": 696,
+            "quantity": 1
+          },
+          {
+            "id": 697,
+            "quantity": 2
+          },
+          {
+            "id": 699,
+            "quantity": 1
+          },
+          {
+            "id": 700,
+            "quantity": 1
+          },
+          {
+            "id": 702,
+            "quantity": 2
+          },
+          {
+            "id": 703,
+            "quantity": 4
+          },
+          {
+            "id": 704,
+            "quantity": 2
+          },
+          {
+            "id": 705,
+            "quantity": 2
+          },
+          {
+            "id": 706,
+            "quantity": 3
+          }
+        ]
+      },
+      "runnerDeckMetadata": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "Drei Karten tief",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:b9b37c73"
+      },
+      "corpDeckMetadata": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Geplanter Verschleiß – Wartungs-Glacier",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:f8ff276b"
+      }
+    },
+    "initialHash": "fnv1a:75163d19",
+    "checkpointHash": "fnv1a:fd89d27f",
+    "sourceProofSha256": "efce7f1c510a34601fc2c0f048cc74c12a4fe729e0a987cdb99dd7d05a9773ab",
+    "prefix": [
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rn",
+            "clientKnownStateVersion": 0,
+            "selectedChoices": {
+              "choiceId": "setup_mulligan_runner_0",
+              "selectedOptionIds": ["keep"]
+            },
+            "idempotencyKey": "ai-sim-0"
+          }
+        },
+        "stateHashAfter": "fnv1a:54beef75"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 1,
+            "selectedChoices": {
+              "choiceId": "setup_mulligan_corp_1",
+              "selectedOptionIds": ["keep"]
+            },
+            "idempotencyKey": "ai-sim-1"
+          }
+        },
+        "stateHashAfter": "fnv1a:6926ba50"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 2,
+            "idempotencyKey": "ai-sim-2"
+          }
+        },
+        "stateHashAfter": "fnv1a:0e8597a8"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cc.c133_4.hq.c133_4.0",
+            "clientKnownStateVersion": 3,
+            "idempotencyKey": "ai-sim-3"
+          }
+        },
+        "stateHashAfter": "fnv1a:feee4546"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cc.c41h.rd.c41h.0",
+            "clientKnownStateVersion": 4,
+            "idempotencyKey": "ai-sim-4"
+          }
+        },
+        "stateHashAfter": "fnv1a:b891ebcf"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "ci.c12d_4.c12d_4.818",
+            "clientKnownStateVersion": 5,
+            "idempotencyKey": "ai-sim-5"
+          }
+        },
+        "stateHashAfter": "fnv1a:faec279f"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 6,
+            "idempotencyKey": "ai-sim-6"
+          }
+        },
+        "stateHashAfter": "fnv1a:7cc09f38"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rh.c47m.hq.c47m.785",
+            "clientKnownStateVersion": 7,
+            "idempotencyKey": "ai-sim-7"
+          }
+        },
+        "stateHashAfter": "fnv1a:4f40c48f"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cq.c133_4.c133_4",
+            "clientKnownStateVersion": 8,
+            "idempotencyKey": "ai-sim-8"
+          }
+        },
+        "stateHashAfter": "fnv1a:f61ad55d"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 9,
+            "selectedChoices": {
+              "choiceId": "encounter_augmentation_8_9",
+              "selectedOptionIds": ["decline"]
+            },
+            "idempotencyKey": "ai-sim-9"
+          }
+        },
+        "stateHashAfter": "fnv1a:ce96100f"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "r5.0",
+            "clientKnownStateVersion": 10,
+            "idempotencyKey": "ai-sim-10"
+          }
+        },
+        "stateHashAfter": "fnv1a:6bbdc466"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rc.c13g_4.c13g_4",
+            "clientKnownStateVersion": 11,
+            "idempotencyKey": "ai-sim-11"
+          }
+        },
+        "stateHashAfter": "fnv1a:e2134c41"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rh.c7ii.c7ii.900",
+            "clientKnownStateVersion": 12,
+            "idempotencyKey": "ai-sim-12"
+          }
+        },
+        "stateHashAfter": "fnv1a:3f02ac27"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 13,
+            "idempotencyKey": "ai-sim-13"
+          }
+        },
+        "stateHashAfter": "fnv1a:07d7d4c3"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 14,
+            "idempotencyKey": "ai-sim-14"
+          }
+        },
+        "stateHashAfter": "fnv1a:e372b592"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 15,
+            "idempotencyKey": "ai-sim-15"
+          }
+        },
+        "stateHashAfter": "fnv1a:32875d61"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cc.c49q.hq.c49q.1",
+            "clientKnownStateVersion": 16,
+            "idempotencyKey": "ai-sim-16"
+          }
+        },
+        "stateHashAfter": "fnv1a:b9b81f60"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "c8",
+            "clientKnownStateVersion": 17,
+            "idempotencyKey": "ai-sim-17"
+          }
+        },
+        "stateHashAfter": "fnv1a:4f914415"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "ci.c49h.c49h.818",
+            "clientKnownStateVersion": 18,
+            "idempotencyKey": "ai-sim-18"
+          }
+        },
+        "stateHashAfter": "fnv1a:de4ed18d"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 19,
+            "idempotencyKey": "ai-sim-19"
+          }
+        },
+        "stateHashAfter": "fnv1a:062a8736"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 20,
+            "idempotencyKey": "ai-sim-20"
+          }
+        },
+        "stateHashAfter": "fnv1a:29bd580a"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 21,
+            "idempotencyKey": "ai-sim-21"
+          }
+        },
+        "stateHashAfter": "fnv1a:5c3b5052"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rs.rd",
+            "clientKnownStateVersion": 22,
+            "idempotencyKey": "ai-sim-22"
+          }
+        },
+        "stateHashAfter": "fnv1a:7eca7cac"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cq.c41h.c41h",
+            "clientKnownStateVersion": 23,
+            "idempotencyKey": "ai-sim-23"
+          }
+        },
+        "stateHashAfter": "fnv1a:ee83e61a"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "r5.0,1",
+            "clientKnownStateVersion": 24,
+            "idempotencyKey": "ai-sim-24"
+          }
+        },
+        "stateHashAfter": "fnv1a:3c49ba78"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "r8",
+            "clientKnownStateVersion": 25,
+            "idempotencyKey": "ai-sim-25"
+          }
+        },
+        "stateHashAfter": "fnv1a:14b191f1"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 26,
+            "idempotencyKey": "ai-sim-26"
+          }
+        },
+        "stateHashAfter": "fnv1a:f0e5dd15"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rn",
+            "clientKnownStateVersion": 27,
+            "selectedChoices": {
+              "choiceId": "discard_runner_27",
+              "selectedOptionIds": ["card_c4du"]
+            },
+            "idempotencyKey": "ai-sim-27"
+          }
+        },
+        "stateHashAfter": "fnv1a:b163a355"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 28,
+            "idempotencyKey": "ai-sim-28"
+          }
+        },
+        "stateHashAfter": "fnv1a:4d38a2c6"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "c8",
+            "clientKnownStateVersion": 29,
+            "idempotencyKey": "ai-sim-29"
+          }
+        },
+        "stateHashAfter": "fnv1a:2379d19a"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cb",
+            "clientKnownStateVersion": 30,
+            "idempotencyKey": "ai-sim-30"
+          }
+        },
+        "stateHashAfter": "fnv1a:4d4c1b85"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cb",
+            "clientKnownStateVersion": 31,
+            "idempotencyKey": "ai-sim-31"
+          }
+        },
+        "stateHashAfter": "fnv1a:2018fc04"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 32,
+            "idempotencyKey": "ai-sim-32"
+          }
+        },
+        "stateHashAfter": "fnv1a:d3e09f02"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 33,
+            "idempotencyKey": "ai-sim-33"
+          }
+        },
+        "stateHashAfter": "fnv1a:16ce4614"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 34,
+            "idempotencyKey": "ai-sim-34"
+          }
+        },
+        "stateHashAfter": "fnv1a:5c992a03"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "rc.c4b5.c4b5",
+            "clientKnownStateVersion": 35,
+            "idempotencyKey": "ai-sim-35"
+          }
+        },
+        "stateHashAfter": "fnv1a:c004636d"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "r8",
+            "clientKnownStateVersion": 36,
+            "idempotencyKey": "ai-sim-36"
+          }
+        },
+        "stateHashAfter": "fnv1a:abeeffa2"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 37,
+            "idempotencyKey": "ai-sim-37"
+          }
+        },
+        "stateHashAfter": "fnv1a:51428db0"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 38,
+            "idempotencyKey": "ai-sim-38"
+          }
+        },
+        "stateHashAfter": "fnv1a:54608db3"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "cc.c45h.hq.c45h",
+            "clientKnownStateVersion": 39,
+            "idempotencyKey": "ai-sim-39"
+          }
+        },
+        "stateHashAfter": "fnv1a:f5f7df4e"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:B:C:1",
+            "side": "corp",
+            "actionId": "c8",
+            "clientKnownStateVersion": 40,
+            "idempotencyKey": "ai-sim-40"
+          }
+        },
+        "stateHashAfter": "fnv1a:fd89d27f"
+      }
+    ]
+  },
+  {
+    "key": "A-R_C-C_3",
+    "index": 91,
+    "definition": 706,
+    "config": {
+      "seed": "modellcup-r2:d55c237660d342674aca7fb4:AC:3",
+      "matchId": "modellcup-r2:A:C:3",
+      "maxActions": 3000,
+      "agendaPointsToWin": 7,
+      "runnerDifficulty": "hard",
+      "corpDifficulty": "hard",
+      "runnerProfileId": "runner-ai-v0.9-hard",
+      "corpProfileId": "corp-ai-v0.9-hard",
+      "runnerControllerMode": "current_candidate",
+      "corpControllerMode": "current_candidate",
+      "runnerDeck": {
+        "id": "modellcup_r1_A_runner",
+        "name": "A – Pünktlicher Durchbruch",
+        "side": "runner",
+        "identity": 587,
+        "cards": [
+          {
+            "id": 631,
+            "quantity": 4
+          },
+          {
+            "id": 701,
+            "quantity": 3
+          },
+          {
+            "id": 710,
+            "quantity": 4
+          },
+          {
+            "id": 711,
+            "quantity": 4
+          },
+          {
+            "id": 717,
+            "quantity": 7
+          },
+          {
+            "id": 718,
+            "quantity": 14
+          },
+          {
+            "id": 719,
+            "quantity": 4
+          },
+          {
+            "id": 733,
+            "quantity": 3
+          },
+          {
+            "id": 1217,
+            "quantity": 2
+          }
+        ]
+      },
+      "corpDeck": {
+        "id": "modellcup_r1_C_corp",
+        "name": "Geplanter Verschleiß – Wartungs-Glacier",
+        "side": "corp",
+        "identity": 3,
+        "cards": [
+          {
+            "id": 624,
+            "quantity": 2
+          },
+          {
+            "id": 628,
+            "quantity": 1
+          },
+          {
+            "id": 635,
+            "quantity": 1
+          },
+          {
+            "id": 638,
+            "quantity": 3
+          },
+          {
+            "id": 642,
+            "quantity": 2
+          },
+          {
+            "id": 654,
+            "quantity": 1
+          },
+          {
+            "id": 656,
+            "quantity": 2
+          },
+          {
+            "id": 669,
+            "quantity": 3
+          },
+          {
+            "id": 671,
+            "quantity": 2
+          },
+          {
+            "id": 672,
+            "quantity": 1
+          },
+          {
+            "id": 684,
+            "quantity": 1
+          },
+          {
+            "id": 690,
+            "quantity": 4
+          },
+          {
+            "id": 691,
+            "quantity": 4
+          },
+          {
+            "id": 696,
+            "quantity": 1
+          },
+          {
+            "id": 697,
+            "quantity": 2
+          },
+          {
+            "id": 699,
+            "quantity": 1
+          },
+          {
+            "id": 700,
+            "quantity": 1
+          },
+          {
+            "id": 702,
+            "quantity": 2
+          },
+          {
+            "id": 703,
+            "quantity": 4
+          },
+          {
+            "id": 704,
+            "quantity": 2
+          },
+          {
+            "id": 705,
+            "quantity": 2
+          },
+          {
+            "id": 706,
+            "quantity": 3
+          }
+        ]
+      },
+      "runnerDeckMetadata": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "A – Pünktlicher Durchbruch",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:0cd58b96"
+      },
+      "corpDeckMetadata": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Geplanter Verschleiß – Wartungs-Glacier",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:f8ff276b"
+      }
+    },
+    "initialHash": "fnv1a:ffefc1f7",
+    "checkpointHash": "fnv1a:704d3647",
+    "sourceProofSha256": "394601b34da05939d48cb04fff0e02f046a95bde9d19a3d1b2daae52682a742f",
+    "prefix": [
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rn",
+            "clientKnownStateVersion": 0,
+            "selectedChoices": {
+              "choiceId": "setup_mulligan_runner_0",
+              "selectedOptionIds": ["keep"]
+            },
+            "idempotencyKey": "ai-sim-0"
+          }
+        },
+        "stateHashAfter": "fnv1a:1106da1b"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 1,
+            "selectedChoices": {
+              "choiceId": "setup_mulligan_corp_1",
+              "selectedOptionIds": ["keep"]
+            },
+            "idempotencyKey": "ai-sim-1"
+          }
+        },
+        "stateHashAfter": "fnv1a:75ddf718"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 2,
+            "idempotencyKey": "ai-sim-2"
+          }
+        },
+        "stateHashAfter": "fnv1a:d0bba092"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cc.c133_4.hq.c133_4.0",
+            "clientKnownStateVersion": 3,
+            "idempotencyKey": "ai-sim-3"
+          }
+        },
+        "stateHashAfter": "fnv1a:55730474"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cc.c3x9.rd.c3x9.0",
+            "clientKnownStateVersion": 4,
+            "idempotencyKey": "ai-sim-4"
+          }
+        },
+        "stateHashAfter": "fnv1a:05e4d6fd"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ci.c12d_4.c12d_4.818",
+            "clientKnownStateVersion": 5,
+            "idempotencyKey": "ai-sim-5"
+          }
+        },
+        "stateHashAfter": "fnv1a:f7211905"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 6,
+            "idempotencyKey": "ai-sim-6"
+          }
+        },
+        "stateHashAfter": "fnv1a:97984fb6"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c13w_4.c13w_4.848",
+            "clientKnownStateVersion": 7,
+            "idempotencyKey": "ai-sim-7"
+          }
+        },
+        "stateHashAfter": "fnv1a:2731a047"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rc.c4bt.c4bt",
+            "clientKnownStateVersion": 8,
+            "idempotencyKey": "ai-sim-8"
+          }
+        },
+        "stateHashAfter": "fnv1a:2fe8213d"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 9,
+            "idempotencyKey": "ai-sim-9"
+          }
+        },
+        "stateHashAfter": "fnv1a:a57add34"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r1.c4bt.hq.c4bt.activated.827",
+            "clientKnownStateVersion": 10,
+            "idempotencyKey": "ai-sim-10"
+          }
+        },
+        "stateHashAfter": "fnv1a:160de788"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cq.c133_4.c133_4",
+            "clientKnownStateVersion": 11,
+            "idempotencyKey": "ai-sim-11"
+          }
+        },
+        "stateHashAfter": "fnv1a:b0345b5a"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 12,
+            "selectedChoices": {
+              "choiceId": "encounter_augmentation_11_12",
+              "selectedOptionIds": ["decline"]
+            },
+            "idempotencyKey": "ai-sim-12"
+          }
+        },
+        "stateHashAfter": "fnv1a:50afac19"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r5.0",
+            "clientKnownStateVersion": 13,
+            "idempotencyKey": "ai-sim-13"
+          }
+        },
+        "stateHashAfter": "fnv1a:4376fa62"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 14,
+            "idempotencyKey": "ai-sim-14"
+          }
+        },
+        "stateHashAfter": "fnv1a:14ae94b4"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 15,
+            "idempotencyKey": "ai-sim-15"
+          }
+        },
+        "stateHashAfter": "fnv1a:36520049"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cc.c3yt.new_remote.c3yt",
+            "clientKnownStateVersion": 16,
+            "idempotencyKey": "ai-sim-16"
+          }
+        },
+        "stateHashAfter": "fnv1a:d688066b"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cc.c49r.r1.c49r.1",
+            "clientKnownStateVersion": 17,
+            "idempotencyKey": "ai-sim-17"
+          }
+        },
+        "stateHashAfter": "fnv1a:67b3af2e"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cb",
+            "clientKnownStateVersion": 18,
+            "idempotencyKey": "ai-sim-18"
+          }
+        },
+        "stateHashAfter": "fnv1a:8a97c92b"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 19,
+            "idempotencyKey": "ai-sim-19"
+          }
+        },
+        "stateHashAfter": "fnv1a:c1ebfdb4"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rc.c4iz.c4iz",
+            "clientKnownStateVersion": 20,
+            "idempotencyKey": "ai-sim-20"
+          }
+        },
+        "stateHashAfter": "fnv1a:44e71ba1"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 21,
+            "idempotencyKey": "ai-sim-21"
+          }
+        },
+        "stateHashAfter": "fnv1a:28945ca1"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rc.c13u_7.c13u_7",
+            "clientKnownStateVersion": 22,
+            "idempotencyKey": "ai-sim-22"
+          }
+        },
+        "stateHashAfter": "fnv1a:de7d8a7b"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c13y_4.c13y_4.849",
+            "clientKnownStateVersion": 23,
+            "idempotencyKey": "ai-sim-23"
+          }
+        },
+        "stateHashAfter": "fnv1a:f2d5bd18"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 24,
+            "idempotencyKey": "ai-sim-24"
+          }
+        },
+        "stateHashAfter": "fnv1a:78357abc"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 25,
+            "idempotencyKey": "ai-sim-25"
+          }
+        },
+        "stateHashAfter": "fnv1a:2877d3c3"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cb",
+            "clientKnownStateVersion": 26,
+            "idempotencyKey": "ai-sim-26"
+          }
+        },
+        "stateHashAfter": "fnv1a:9a2020f0"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cb",
+            "clientKnownStateVersion": 27,
+            "idempotencyKey": "ai-sim-27"
+          }
+        },
+        "stateHashAfter": "fnv1a:c73d7b59"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cb",
+            "clientKnownStateVersion": 28,
+            "idempotencyKey": "ai-sim-28"
+          }
+        },
+        "stateHashAfter": "fnv1a:48ef4d2e"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 29,
+            "idempotencyKey": "ai-sim-29"
+          }
+        },
+        "stateHashAfter": "fnv1a:48c38d45"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 30,
+            "idempotencyKey": "ai-sim-30"
+          }
+        },
+        "stateHashAfter": "fnv1a:8f9b5263"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rc.c4dt.c4dt",
+            "clientKnownStateVersion": 31,
+            "idempotencyKey": "ai-sim-31"
+          }
+        },
+        "stateHashAfter": "fnv1a:bfec1c71"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r8",
+            "clientKnownStateVersion": 32,
+            "idempotencyKey": "ai-sim-32"
+          }
+        },
+        "stateHashAfter": "fnv1a:a028c550"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c4fv.c4fv.849",
+            "clientKnownStateVersion": 33,
+            "idempotencyKey": "ai-sim-33"
+          }
+        },
+        "stateHashAfter": "fnv1a:72a7ee37"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 34,
+            "idempotencyKey": "ai-sim-34"
+          }
+        },
+        "stateHashAfter": "fnv1a:7ee44dd2"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 35,
+            "idempotencyKey": "ai-sim-35"
+          }
+        },
+        "stateHashAfter": "fnv1a:5277c985"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cc.c3xx.r1.c3xx",
+            "clientKnownStateVersion": 36,
+            "idempotencyKey": "ai-sim-36"
+          }
+        },
+        "stateHashAfter": "fnv1a:eb973d6b"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xx.c3xx",
+            "clientKnownStateVersion": 37,
+            "idempotencyKey": "ai-sim-37"
+          }
+        },
+        "stateHashAfter": "fnv1a:457bc6a7"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xx.c3xx",
+            "clientKnownStateVersion": 38,
+            "idempotencyKey": "ai-sim-38"
+          }
+        },
+        "stateHashAfter": "fnv1a:ff437f46"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 39,
+            "idempotencyKey": "ai-sim-39"
+          }
+        },
+        "stateHashAfter": "fnv1a:46f43092"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c4fl.c4fl.848",
+            "clientKnownStateVersion": 40,
+            "idempotencyKey": "ai-sim-40"
+          }
+        },
+        "stateHashAfter": "fnv1a:f93a5ccd"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c13w_8.c13w_8.848",
+            "clientKnownStateVersion": 41,
+            "idempotencyKey": "ai-sim-41"
+          }
+        },
+        "stateHashAfter": "fnv1a:7c65cdd2"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rs.hq",
+            "clientKnownStateVersion": 42,
+            "idempotencyKey": "ai-sim-42"
+          }
+        },
+        "stateHashAfter": "fnv1a:db1afbda"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 43,
+            "selectedChoices": {
+              "choiceId": "encounter_augmentation_43_43",
+              "selectedOptionIds": ["use"]
+            },
+            "idempotencyKey": "ai-sim-43"
+          }
+        },
+        "stateHashAfter": "fnv1a:c4237e42"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r5.0",
+            "clientKnownStateVersion": 44,
+            "idempotencyKey": "ai-sim-44"
+          }
+        },
+        "stateHashAfter": "fnv1a:97fd6828"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rs.hq",
+            "clientKnownStateVersion": 45,
+            "idempotencyKey": "ai-sim-45"
+          }
+        },
+        "stateHashAfter": "fnv1a:19fd9d7c"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 46,
+            "selectedChoices": {
+              "choiceId": "encounter_augmentation_46_46",
+              "selectedOptionIds": ["decline"]
+            },
+            "idempotencyKey": "ai-sim-46"
+          }
+        },
+        "stateHashAfter": "fnv1a:ca53fa8c"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r3.c4dt.c4dt.c4dt.c133_4.0.0.840",
+            "clientKnownStateVersion": 47,
+            "idempotencyKey": "ai-sim-47"
+          }
+        },
+        "stateHashAfter": "fnv1a:38ff89fc"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r5",
+            "clientKnownStateVersion": 48,
+            "idempotencyKey": "ai-sim-48"
+          }
+        },
+        "stateHashAfter": "fnv1a:57d6f36a"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r5",
+            "clientKnownStateVersion": 49,
+            "idempotencyKey": "ai-sim-49"
+          }
+        },
+        "stateHashAfter": "fnv1a:6e1c5a0d"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r0",
+            "clientKnownStateVersion": 50,
+            "idempotencyKey": "ai-sim-50"
+          }
+        },
+        "stateHashAfter": "fnv1a:9f413706"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 51,
+            "idempotencyKey": "ai-sim-51"
+          }
+        },
+        "stateHashAfter": "fnv1a:d1a2fae4"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 52,
+            "idempotencyKey": "ai-sim-52"
+          }
+        },
+        "stateHashAfter": "fnv1a:c2dd7fa7"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xx.c3xx",
+            "clientKnownStateVersion": 53,
+            "idempotencyKey": "ai-sim-53"
+          }
+        },
+        "stateHashAfter": "fnv1a:572d7931"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xx.c3xx",
+            "clientKnownStateVersion": 54,
+            "idempotencyKey": "ai-sim-54"
+          }
+        },
+        "stateHashAfter": "fnv1a:f880a304"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cr.c3xx.c3xx",
+            "clientKnownStateVersion": 55,
+            "idempotencyKey": "ai-sim-55"
+          }
+        },
+        "stateHashAfter": "fnv1a:9c379e6c"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cc.c4cu.hq.c4cu.1",
+            "clientKnownStateVersion": 56,
+            "idempotencyKey": "ai-sim-56"
+          }
+        },
+        "stateHashAfter": "fnv1a:42100fc9"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 57,
+            "idempotencyKey": "ai-sim-57"
+          }
+        },
+        "stateHashAfter": "fnv1a:255104e1"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 58,
+            "idempotencyKey": "ai-sim-58"
+          }
+        },
+        "stateHashAfter": "fnv1a:98c2c75f"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 59,
+            "idempotencyKey": "ai-sim-59"
+          }
+        },
+        "stateHashAfter": "fnv1a:134a262c"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 60,
+            "idempotencyKey": "ai-sim-60"
+          }
+        },
+        "stateHashAfter": "fnv1a:9babefde"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c7ii.c7ii.900",
+            "clientKnownStateVersion": 61,
+            "idempotencyKey": "ai-sim-61"
+          }
+        },
+        "stateHashAfter": "fnv1a:d72b3f6f"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 62,
+            "idempotencyKey": "ai-sim-62"
+          }
+        },
+        "stateHashAfter": "fnv1a:55bec3f0"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 63,
+            "idempotencyKey": "ai-sim-63"
+          }
+        },
+        "stateHashAfter": "fnv1a:b91d50e9"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cb",
+            "clientKnownStateVersion": 64,
+            "idempotencyKey": "ai-sim-64"
+          }
+        },
+        "stateHashAfter": "fnv1a:abf9004e"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cc.c3xz.r1.c3xz",
+            "clientKnownStateVersion": 65,
+            "idempotencyKey": "ai-sim-65"
+          }
+        },
+        "stateHashAfter": "fnv1a:8e41def4"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xz.c3xz",
+            "clientKnownStateVersion": 66,
+            "idempotencyKey": "ai-sim-66"
+          }
+        },
+        "stateHashAfter": "fnv1a:7c604b74"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 67,
+            "idempotencyKey": "ai-sim-67"
+          }
+        },
+        "stateHashAfter": "fnv1a:e1cc7598"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c13w_5.c13w_5.848",
+            "clientKnownStateVersion": 68,
+            "idempotencyKey": "ai-sim-68"
+          }
+        },
+        "stateHashAfter": "fnv1a:85dbc695"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rs.r1",
+            "clientKnownStateVersion": 69,
+            "idempotencyKey": "ai-sim-69"
+          }
+        },
+        "stateHashAfter": "fnv1a:4e0c6076"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cq.c49r.c49r",
+            "clientKnownStateVersion": 70,
+            "idempotencyKey": "ai-sim-70"
+          }
+        },
+        "stateHashAfter": "fnv1a:b16e088b"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 71,
+            "selectedChoices": {
+              "choiceId": "encounter_augmentation_70_71",
+              "selectedOptionIds": ["use"]
+            },
+            "idempotencyKey": "ai-sim-71"
+          }
+        },
+        "stateHashAfter": "fnv1a:e2d7915c"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r5.0,1,2",
+            "clientKnownStateVersion": 72,
+            "idempotencyKey": "ai-sim-72"
+          }
+        },
+        "stateHashAfter": "fnv1a:ffbb62f3"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cn",
+            "clientKnownStateVersion": 73,
+            "selectedChoices": {
+              "choiceId": "trash_installed_program_73",
+              "selectedOptionIds": ["card_c4dt"]
+            },
+            "idempotencyKey": "ai-sim-73"
+          }
+        },
+        "stateHashAfter": "fnv1a:7728516f"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r5.1,2",
+            "clientKnownStateVersion": 74,
+            "idempotencyKey": "ai-sim-74"
+          }
+        },
+        "stateHashAfter": "fnv1a:20a08edf"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rc.cz2_4.cz2_4",
+            "clientKnownStateVersion": 75,
+            "idempotencyKey": "ai-sim-75"
+          }
+        },
+        "stateHashAfter": "fnv1a:b3e525f6"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rc.c4dv.c4dv",
+            "clientKnownStateVersion": 76,
+            "idempotencyKey": "ai-sim-76"
+          }
+        },
+        "stateHashAfter": "fnv1a:c1496321"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 77,
+            "idempotencyKey": "ai-sim-77"
+          }
+        },
+        "stateHashAfter": "fnv1a:f3ef94e5"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 78,
+            "idempotencyKey": "ai-sim-78"
+          }
+        },
+        "stateHashAfter": "fnv1a:22d7e470"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xz.c3xz",
+            "clientKnownStateVersion": 79,
+            "idempotencyKey": "ai-sim-79"
+          }
+        },
+        "stateHashAfter": "fnv1a:a366eb6b"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xz.c3xz",
+            "clientKnownStateVersion": 80,
+            "idempotencyKey": "ai-sim-80"
+          }
+        },
+        "stateHashAfter": "fnv1a:c0586a6c"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c2.c3xz.c3xz",
+            "clientKnownStateVersion": 81,
+            "idempotencyKey": "ai-sim-81"
+          }
+        },
+        "stateHashAfter": "fnv1a:3c623809"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "cr.c3xz.c3xz",
+            "clientKnownStateVersion": 82,
+            "idempotencyKey": "ai-sim-82"
+          }
+        },
+        "stateHashAfter": "fnv1a:aa911bcd"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c9",
+            "clientKnownStateVersion": 83,
+            "idempotencyKey": "ai-sim-83"
+          }
+        },
+        "stateHashAfter": "fnv1a:702a40a9"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c13w_c.c13w_c.848",
+            "clientKnownStateVersion": 84,
+            "idempotencyKey": "ai-sim-84"
+          }
+        },
+        "stateHashAfter": "fnv1a:841b7340"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c13w_b.c13w_b.848",
+            "clientKnownStateVersion": 85,
+            "idempotencyKey": "ai-sim-85"
+          }
+        },
+        "stateHashAfter": "fnv1a:d957b6db"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rh.c13w_e.c13w_e.848",
+            "clientKnownStateVersion": 86,
+            "idempotencyKey": "ai-sim-86"
+          }
+        },
+        "stateHashAfter": "fnv1a:8c72dd82"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "rb",
+            "clientKnownStateVersion": 87,
+            "idempotencyKey": "ai-sim-87"
+          }
+        },
+        "stateHashAfter": "fnv1a:8f030a90"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "runner",
+            "actionId": "r9",
+            "clientKnownStateVersion": 88,
+            "idempotencyKey": "ai-sim-88"
+          }
+        },
+        "stateHashAfter": "fnv1a:8eeab7a8"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "ce",
+            "clientKnownStateVersion": 89,
+            "idempotencyKey": "ai-sim-89"
+          }
+        },
+        "stateHashAfter": "fnv1a:f2ec14fc"
+      },
+      {
+        "application": {
+          "kind": "direct",
+          "command": {
+            "matchId": "modellcup-r2:A:C:3",
+            "side": "corp",
+            "actionId": "c8",
+            "clientKnownStateVersion": 90,
+            "idempotencyKey": "ai-sim-90"
+          }
+        },
+        "stateHashAfter": "fnv1a:704d3647"
+      }
+    ]
+  }
+]

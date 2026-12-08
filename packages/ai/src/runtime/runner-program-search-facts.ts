@@ -84,6 +84,8 @@ export function runnerCandidateSourceSupportsProgramSearch(
     : undefined;
   return (
     candidate.functionalEffects?.some(isProgramSearchEffect) === true ||
+    candidate.cardContextFunctionalEffects?.some(isProgramSearchEffect) ===
+      true ||
     effectTargets.has("setup.program_search") ||
     effectTargets.has("program_search") ||
     hint?.functionSignals?.includes("setup.program_search") === true ||

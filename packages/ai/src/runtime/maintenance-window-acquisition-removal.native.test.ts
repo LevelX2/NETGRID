@@ -123,6 +123,7 @@ describe("normal acquisition/removal plan adoption", () => {
         { ...i.ownRunnerStrategicIntent!, setupEngine: [], engineLineIds: [] },
         [],
         [],
+        0,
       ),
     ).toEqual([]);
   });
