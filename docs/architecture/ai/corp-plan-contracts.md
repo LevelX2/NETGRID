@@ -1306,6 +1306,20 @@ aktuellen Varianten und die exakte Eincredit-Action mit unverändertem
 Defense-Owner, Executor, Step und StateVersion.
 Finanzierbare Teilabsicherung terminaler Server bleibt außerdem beim
 Vergleich mit Rezzes auf anderen Servern reservierbar.
+Der gemeinsame Subset-Solver übernimmt im aktuellen Approach zusätzlich den
+expliziten Run-, Fort- und Positionskontext. Eine native innere Quote mit
+`unrezzedOuterContinuation` gilt ausschließlich, wenn Run-ID, Version und die
+vollständige geordnete Liste der unaktivierten äußeren ICE übereinstimmen.
+Teilmengen, die eine dieser äußeren ICE zugleich aktivieren, sind damit nicht
+zertifiziert, auch bei ausreichendem Guthaben. Ein ausdrücklich mit
+`active_run_context` nicht quotierbarer innerer Kandidat bleibt als benannte
+unverfügbare Alternative sichtbar; er löscht keine unabhängig zertifizierte
+Teilmenge. Fehlende, veraltete oder widersprüchliche Pflichtquotes bleiben
+Unknown. `requireCompleteRezAssessment` verlangt weiterhin alle Alternativen.
+Die nativen Kontrollen für Paarung 474 und 568 prüfen aktuelle Engine-Quotes,
+Ausführung und Replay sowie falschen Run, veränderte äußere Schichten, fehlende
+Kosten und veraltete Projektionen.
+
 
 Die gemeinsame Schutzbewertung benötigt keine noch unbekannte Zufallsstärke
 für einen öffentlichen Breaker, dessen Engine-Abdeckungsquote auf jedem

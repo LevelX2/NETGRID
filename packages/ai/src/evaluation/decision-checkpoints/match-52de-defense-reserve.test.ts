@@ -177,6 +177,7 @@ describe("match 52de cross-server defense reserve", () => {
       root: "corp.defend_servers",
       executor: "corp.defend_servers",
     });
+    if (!decision.actionId) throw Error("Current native Defense action missing");
     const result = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
