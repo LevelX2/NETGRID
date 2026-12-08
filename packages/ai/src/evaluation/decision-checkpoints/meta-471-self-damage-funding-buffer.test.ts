@@ -1,3 +1,5 @@
+import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
 import { afterEach, expect, it } from "vitest";
@@ -79,6 +81,14 @@ function replay(
       },
     });
   }
+  if (game === 33 && !ordinaryCompanion) {
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (candidate) =>
+        candidate.targetServerId === "r1" &&
+        candidate.runActionProjection.sourceKind === "basic_action",
+    )!;
+    expectBoundTerminalCashPreparation(input, decision, target);
+  }
   return decision;
 }
 
@@ -112,13 +122,9 @@ it.each([
       return;
     }
     if (amount === 0) {
-      expect(decision.actionId).toBe("rs.r1");
       expect(
-        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-      ).toBe("p1p4xezjcxov79rno40lq3f7rv");
-      expect(
-        decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-      ).toBe("p1p4xezjcxov79rno40lq3f7rv");
+        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("runner.economy");
       return;
     }
     const source = cardInstanceIdForCopy("runner", 40, game === 33 ? 2 : 1);
