@@ -1128,6 +1128,18 @@ Rez-Teilmengen übernimmt sie nicht. Die native Fortsetzungsregression prüft
 Ablehnen des äußeren Rez, Bewegung, tatsächlichen inneren Rez und Begegnung
 gegen die vorausgehende Quote sowie Run- und Outer-Drift durch das KI-DTO.
 
+Bei terminalem aktuellem Zugriff vergleicht der Defense-Owner auch partielle
+Schutzwirkungen der heutigen Rez-Alternativen: zuerst die exakte
+Zugriffswahrscheinlichkeit, bei Gleichstand die verbleibenden Runner-Credits.
+Eine stärkere finanzierbare innere Schicht kann deshalb die nötigen Credits
+vor einer schwächeren äußeren Steuer reservieren. Deren aktuelle
+Aktivierungskosten bleiben zusätzlich gebunden. Fehlende, veraltete oder zu
+einem anderen Run beziehungsweise Outer-Zustand gehörende Quotes begründen
+keine Reserve. Die Keeper-Regression in
+`meta-474-terminal-partial-defense-reserve.test.ts` prüft tatsächliche
+ICE-Mitgliedschaft, Ablehnen, Bewegung, vier Credits Rez und die verbleibende
+Corp-Kasse sowie die Gegenfälle an der Finanzierungsgrenze.
+
 Die Einschränkung auf den aktuellen Runabschnitt gilt für dessen angegriffenes
 Fort. Installierte ICE auf anderen Forts behalten dieselbe native, bedingte
 Post-Rez-Projektion des aktuellen sichtbaren Bretts wie außerhalb eines Runs.

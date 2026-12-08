@@ -16,7 +16,7 @@ werden nicht als zweite Steuerungsschicht gepflegt; Git hält die Historie.
 | Welche Action darf ein aktueller Step ausführen; wann ist EndTurn zulässig?    | [Planvertrag: Eingabe-/Ausgabegrenze](planning-architecture.md#5-eingabe--und-ausgabegrenze), [EndTurn](planning-architecture.md#17-endturn-vertrag)                                   |
 | Wie werden Zuglinien, Claims und Unsicherheit bewertet?                        | [Zug-/Kampagnenvertrag](turn-campaign-planner.md)                                                                                                                                      |
 | Wann genügt ein ICE für einen Agendaweg; wie wird HQ-Risiko verglichen?        | [Corp-Agenda-Risikoprojektion](corp-agenda-risk-projection.md): Engine-Fakten, Defense-Bewertung, finanzierte Scorewege und vorsorgliche Sicherung vor vollständiger Scorefinanzierung |
-| Wo entstehen hohe KI-Laufzeiten; welche Optimierungen sind belegt?            | [Laufzeit und Optimierungsansätze](corp-agenda-risk-projection.md#laufzeit-und-optimierungsansätze): Input, Trace-Doppelarbeit, Engine-Faktenframe, Registryabfragen und UI-Pacing |
+| Wo entstehen hohe KI-Laufzeiten; welche Optimierungen sind belegt?             | [Laufzeit und Optimierungsansätze](corp-agenda-risk-projection.md#laufzeit-und-optimierungsansätze): Input, Trace-Doppelarbeit, Engine-Faktenframe, Registryabfragen und UI-Pacing     |
 | Wann bleibt ein Zugcommitment bestehen, wann wird neu geplant?                 | [Revalidierung](turn-campaign-planner.md#8-revalidierung-und-neuplanung)                                                                                                               |
 | Welche Fachentscheidung gehört zu welchem Owner?                               | [Runner-](runner-plan-contracts.md) und [Corp-Planverträge](corp-plan-contracts.md), Codekarte unten                                                                                   |
 | Welche Fähigkeiten sind offen oder nur begrenzt abgenommen?                    | [Implementierungsgrenzen](planning-architecture.md#2-implementierungsstand-und-offene-grenzen), [Capability-Review](hidden-node-capability-review.md)                                  |
@@ -220,6 +220,35 @@ und [Central Pressure](../../../packages/ai/src/runner/central-pressure/central-
 klassifizieren ihre übrigen Run-Angebote selbst. Die Runtime reicht dazu
 aktuelle Fakten und bereits gebundene fremde Owner ein und führt die
 Ergebnisse in unveränderter Reihenfolge zusammen.
+
+Eine aktuell erreichbare und positiv bewertete Suchvorbereitung von Central
+Pressure oder Remote Contest bleibt bei diesem Owner. Eine andere,
+nicht passende Coverage-Suchlinie oder allgemeine Handentwicklung darf
+dasselbe Angebot nicht pauschal als ungebundene Suche sperren. Die native
+Regression `meta-939-terminal-bypass-search.native.test.ts` prüft Mantis,
+Inside Job und den wirklichen Remote-Run einschließlich der zu kurzen und
+nicht mehr verfügbaren Gegenfälle.
+
+Die Präventionsbewertung unter demselben Run-Owner erhält auch die wirksame
+Teilschadensreduktion noch tödlicher Alternativen. Der auf null begrenzte
+Handwert darf diese Wirkung nicht verdecken. Der native R&D-Mehrzugriff in
+`private-rd-order.native.test.ts` prüft die ganze Folge mit zwei realen
+Präventionsquellen und deren Verbrauch; eine erste Teilreduktion behauptet
+noch keine sichere Hand. Der fachliche Zugriff-/Präventionsvertrag bleibt
+in der verlinkten Runner-Definition.
+
+Der Run-Window-Owner prüft die Zahlungsfortsetzung in
+[run-window-cost-offers.ts](../../../packages/ai/src/runner/run-window/run-window-cost-offers.ts)
+gegen die vorhandene ursprüngliche Root-/Executor-Kette. Die native
+Chiba-/Rent-I-Con-Regression in
+`meta-555-development-search-payment.test.ts` ergänzt Fenster-, Action- und
+Versionsbindung um fehlende Owner. Die zugehörigen direkten Regelnfenster
+behalten ihren ausdrücklichen Rules-Executor.
+[run-window-pure-etr-economics.ts](../../../packages/ai/src/runner/run-window/run-window-pure-etr-economics.ts)
+übernimmt bei einer festen aktuellen Break-Zahlung auch die kanonische
+Verbrauchsfolge der gewählten Fähigkeit. Die Pay-or-ETR-Regression in
+`meta-509-run-end-consumption.test.ts` prüft gleichen Cashbedarf bei zusätzlichem
+Rent-I-Con-Verbrauch, bereits gebundenen Verbrauch und den nativen Runpfad.
 
 Nicht registriert sind die konzeptionellen Opening-Module
 `runner.opening_strategy` und `corp.opening_and_board_foundation`. Ihre

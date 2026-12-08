@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { afterEach, expect, it } from "vitest";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import fixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-run-credit-investment.json";
@@ -14,9 +16,11 @@ import { assessRunnerSuccessfulRunCreditInvestment } from "../../runtime/runner-
 
 afterEach(resetResidentPlanPortfolioMemory);
 function context() {
-  const input = structuredClone(
-    fixture.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = currentRunnerResourceModel(
+    structuredClone(
+      fixture.input,
+    ) as unknown as AiDecisionInputWithDeckCapabilities,
+  );
   const params = {
     input,
     ...(input.ownRunnerStrategicIntent
@@ -51,13 +55,13 @@ it("develops the real run-income source through its existing owner without spend
     ),
   ).toMatchObject({ admitted: true, projectedNetCredits: 2 });
   const decision = chooseAiAction(input);
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.develop_board_and_hand",
+    executor: "runner.develop_board_and_hand",
+  });
   expect(decision.actionId).toBe(evaluation.legalActionId);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     stateVersion: input.playerView.stateVersion,
-    rootPlanInstanceId:
-      "p63q3sg8szuox8qo9jdm10pc7k",
-    leafExecutorInstanceId:
-      "p63q3sg8szuox8qo9jdm10pc7k",
     route: {
       actionId: decision.actionId,
       stateVersion: input.playerView.stateVersion,
@@ -69,7 +73,8 @@ it("does not re-admit a deferred late investment through generic hand developmen
     deferredFixture.input,
   ) as unknown as AiDecisionInputWithDeckCapabilities;
   const install = input.legalActions.find(
-    (a) => a.type === "install_card" && referencesDefaultDeckCard(a.source, 378),
+    (a) =>
+      a.type === "install_card" && referencesDefaultDeckCard(a.source, 378),
   )!;
   expect(install).toBeDefined();
   const decision = chooseAiAction(input);

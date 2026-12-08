@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import successJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-2f116732-d112.json";
@@ -31,19 +32,23 @@ function replay(json: unknown) {
 describe("match 2f116732 Runner decisions", () => {
   it("D112 converts the visible successful-run reward after the last ICE", () => {
     const { input, decision } = replay(successJson);
-    expect(
-      input.legalActions.find((a) => a.actionId === "r5")
-        ?.costs,
-    ).toEqual([]);
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.convert_run_window",
+      executor: "runner.convert_run_window",
+    });
+    expect(input.legalActions.find((a) => a.actionId === "r5")?.costs).toEqual(
+      [],
+    );
     expect(decision).toMatchObject({
       actionId: "r5",
       fallbackUsed: false,
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          leafExecutorInstanceId:
-            "p9nq3zfmsaybnxq9p90fp1kkh9",
-          route: { semanticActionType: "run.continue", stateVersion: 191 },
+          route: {
+            semanticActionType: "run.continue",
+            stateVersion: input.playerView.stateVersion,
+          },
         },
       },
     });
@@ -52,18 +57,14 @@ describe("match 2f116732 Runner decisions", () => {
     const capture = structuredClone<unknown>(successJson) as Capture;
     const rig = capture.input.playerView.own.rig;
     if (!rig) throw new Error("Missing captured Runner rig");
-    capture.input.playerView.own.rig = rig.filter(
-      (c) => c.type !== "resource",
-    );
+    capture.input.playerView.own.rig = rig.filter((c) => c.type !== "resource");
     const { decision } = replay(capture);
     expect(decision.actionId).toBe("rd");
     expect(decision.decisionDebug?.planKind).toBe("runner.convert_run_window");
   });
   it("D112 never turns an unknown root or an unfinished ICE path into a safe reward", () => {
     const capture = structuredClone<unknown>(successJson) as Capture;
-    const server = capture.input.playerView.servers.find(
-      (s) => s.id === "r1",
-    )!;
+    const server = capture.input.playerView.servers.find((s) => s.id === "r1")!;
     server.root = [
       {
         instanceId: "hidden_control",
@@ -89,6 +90,11 @@ describe("match 2f116732 Runner decisions", () => {
   });
   it("D240 uses the reachable matchpoint HQ route with its actual safety floor", () => {
     const { input, decision } = replay(endgameJson);
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      executor: "runner.pressure_central",
+      target: { kind: "server", id: "hq" },
+    });
     const targets = evaluateRunnerRunTargets({
       input: input as AiDecisionInput,
     });
@@ -99,10 +105,8 @@ describe("match 2f116732 Runner decisions", () => {
       recommendation: "run_now",
     });
     expect(
-      targets.find(
-        (t) =>
-          t.targetServerId === "rd" && t.actionId === "rs.rd",
-      )?.prerunReserveQuote?.status,
+      targets.find((t) => t.targetServerId === "rd" && t.actionId === "rs.rd")
+        ?.prerunReserveQuote?.status,
     ).toBe("blocked");
     expect(decision).toMatchObject({
       actionId: "rs.hq",
@@ -110,18 +114,19 @@ describe("match 2f116732 Runner decisions", () => {
       decisionDebug: {
         planKind: "runner.pressure_central",
         planFirstDecision: {
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          route: { semanticActionType: "run.start", stateVersion: 389 },
+          route: {
+            semanticActionType: "run.start",
+            stateVersion: input.playerView.stateVersion,
+          },
         },
       },
     });
   });
   it("D112 does not pay for the completion reward or ignore a known damage access", () => {
     const paid = structuredClone<unknown>(successJson) as Capture;
-    paid.input.legalActions.find(
-      (a) => a.actionId === "r5",
-    )!.costs = [{ credits: 1 }];
+    paid.input.legalActions.find((a) => a.actionId === "r5")!.costs = [
+      { credits: 1 },
+    ];
     expect(
       runnerCurrentRunHasSafeCompletionReward(paid.input as AiDecisionInput),
     ).toBe(false);
@@ -151,18 +156,41 @@ describe("match 2f116732 Runner decisions", () => {
       },
     });
     const threatened = structuredClone<unknown>(endgameJson) as Capture;
-    const agenda = threatened.input.playerView.opponent.scoreArea[0]!;
-    threatened.input.playerView.servers.find((s) => s.id === "r1")!.root =
-      [
-        {
-          ...agenda,
-          instanceId: "visible_threat_control",
-          advancementCounters: 4,
+    const agenda = threatened.input.playerView.opponent.scoreArea.find(
+      (c) => c.title === "Priority Requisition",
+    )!;
+    threatened.input.playerView.servers.find((s) => s.id === "r1")!.root = [
+      {
+        ...agenda,
+        instanceId: "visible_threat_control",
+        advancementCounters: 4,
+        effectiveStealCostQuote: {
+          agendaInstanceId: "visible_threat_control",
+          serverId: "r1",
+          stateVersion: threatened.input.playerView.stateVersion,
+          creditCost: 0,
+          complete: true,
         },
-      ];
+      },
+    ];
     const reserved = evaluateRunnerRunTargets({
       input: threatened.input as AiDecisionInput,
     }).find((t) => t.targetServerId === "hq");
-    expect(reserved?.fundingNeed.protectedLiquidReserve).toBeGreaterThan(3);
+    // The affordable terminal Remote is executed directly. Its priority is
+    // not encoded by inflating an unrelated HQ route's scalar reserve.
+    const decision = replay(threatened).decision;
+    expect(
+      threatened.input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      ),
+    ).toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
+    expect(
+      evaluateRunnerRunTargets({
+        input: threatened.input as AiDecisionInput,
+      }).find((t) => t.targetServerId === "r1"),
+    ).toMatchObject({
+      pathCost: 7,
+      routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+    });
   });
 });

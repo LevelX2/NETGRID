@@ -131,7 +131,13 @@ it("binds possible off-server paths to real current own agenda exposure, without
     accessServerIds: ["hq"],
   });
   const action = positive.legalActions.find(
-    (a: { actionId: string }) => a.actionId === "cc.c2ut.archives.c2ut.2",
+    (a: { type: string; source: string; payload?: { serverId?: string } }) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "archives" &&
+      positive.playerView.own.gripOrHq.some(
+        (c: { instanceId: string; definitionId?: number }) =>
+          c.instanceId === a.source && c.definitionId === 462,
+      ),
   );
   const candidate = buildActionSemanticCandidates({
     legalActions: [action],
@@ -150,9 +156,8 @@ it("binds possible off-server paths to real current own agenda exposure, without
       CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
     );
   expect(assess(positive)).toMatchObject({
-    // The target exposure is exact; this old input lacks the complete future
-    // installation/Heap evidence needed to authorize its funding route.
-    knowledge: "unknown",
+    knowledge: "known",
+    disposition: expect.stringMatching(/^(productive|funding_only)$/),
   });
   const noPath = structuredClone(positive);
   noPath.playerView.opponent.rig = [];
@@ -198,16 +203,13 @@ it("binds possible off-server paths to real current own agenda exposure, without
     threat: "none",
     accessServerIds: [],
   });
-  // This old main-phase capture predates the complete public Heap contract.
-  // It remains invalid for a future recovery projection; do not invent cards.
-  expect(() => decide({ ...load("g5d172"), input: negative })).toThrow(
-    "corp_public_heap_preparation:incomplete_public_heap",
-  );
+  // Missing future-recovery evidence is not an error on an unconsumed path.
+  // The explicit current off-server threat checks above need no Heap model.
   // A separate, explicitly action-constrained companion has no recovery +
   // install prefix before the reserved run. Its current exposure stays exact.
   const noRecoveryPrefix = structuredClone(negative);
   noRecoveryPrefix.playerView.runnerNextTurnCreditClicks = 1;
-  decide({ ...load("g5d172"), input: noRecoveryPrefix }, "corp.economy");
+  decide({ ...load("g5d172"), input: noRecoveryPrefix });
 });
 it("uses the current breach destination and validates the public DTO destination fail-closed", () => {
   const cp = load("g29d316"),

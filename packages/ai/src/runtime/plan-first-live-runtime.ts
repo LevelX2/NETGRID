@@ -2032,11 +2032,24 @@ export function runnerActionDispositions(
   )) {
     addDisposition(disposition);
   }
+  const admittedCampaignPreparationActionIds = new Set([
+    ...domain.centralPressure.flatMap((signal) =>
+      signal.reachable && signal.marginalValue > 0
+        ? (signal.preparationActionIds ?? [])
+        : [],
+    ),
+    ...domain.remoteContests.flatMap((signal) =>
+      signal.reachable && signal.marginalValue > 0
+        ? (signal.preparationActionIds ?? [])
+        : [],
+    ),
+  ]);
   addRunnerCoverageRejectedSearchDispositions(
     domain,
     coverageOwnedActionIds,
     new Set([
       ...developmentOwnedActionIds,
+      ...admittedCampaignPreparationActionIds,
       ...runnerDefenseCurrentHeadActionIds({
         input,
         actionCandidates: candidates,
@@ -2254,6 +2267,7 @@ export function runnerActionDispositions(
       .filter(
         (candidate) =>
           runnerCandidateIsOneShotSearch(candidate) &&
+          !admittedCampaignPreparationActionIds.has(candidate.actionId) &&
           !coverageOwnedActionIds.has(candidate.actionId) &&
           !developmentOwnedActionIds.has(candidate.actionId) &&
           !dispositions.some((entry) => entry.actionId === candidate.actionId),
@@ -2261,6 +2275,7 @@ export function runnerActionDispositions(
       .map((candidate) => candidate.actionId),
   );
   const specializedPlanOwnedActionIds = new Set([
+    ...admittedCampaignPreparationActionIds,
     ...runnerDefenseCurrentHeadActionIds({
       input,
       actionCandidates: candidates,

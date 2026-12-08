@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { bindCurrentConditionalRezModel } from "../../test-fixtures/current-conditional-rez-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -30,6 +32,7 @@ function fixture() {
     validation: Record<string, boolean>;
   };
   bindCurrentCentralAccessCompanion(captured.input, 1);
+  bindCurrentConditionalRezModel(captured.input);
   return captured;
 }
 function quote(input: AiDecisionInputWithDeckCapabilities) {
@@ -99,9 +102,12 @@ it("executes that same native rez at the existing Defense owner", () => {
     source: "cg5",
     costs: [{ credits: 0 }],
   });
+  expectCurrentPlanBinding(input, result, {
+    root: "corp.defend_servers",
+    executor: "corp.defend_servers",
+  });
   expect(result.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "corp.defend_servers" },
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
     route: {
       actionId: result.actionId,
       stateVersion: input.playerView.stateVersion,
@@ -124,13 +130,19 @@ it.each(["missing", "wrong_bank", "stale"] as const)(
     if (kind === "stale") post.expiresAtStateVersion--;
     const route = quote(input);
     expect(route?.immediateCorpCreditGain).toBeUndefined();
-    if (route)
-      expect(
-        assessCorpExactIceRezAgainstScoreReserves({
-          input,
-          route,
-          scoreProjects: [],
-        }).preservesReserve,
-      ).toBe(false);
+    if (route) {
+      const reserve = assessCorpExactIceRezAgainstScoreReserves({
+        input,
+        route,
+        scoreProjects: [],
+      });
+      // Five real credits already fund the five-credit inner ICE. A free rez
+      // may retain that reserve, but missing/unbound payout facts add no money.
+      expect(reserve).toMatchObject({
+        availableCreditsAfterRez: input.playerView.own.credits,
+        requiredCreditsAfterRez: 5,
+        preservesReserve: true,
+      });
+    }
   },
 );

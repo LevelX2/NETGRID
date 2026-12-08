@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -273,14 +274,8 @@ describe("native free rez before Defense funding", () => {
         stateVersion: current.stateVersion,
       });
       expect(p?.route?.planInstanceId).toBe(p?.leafExecutorInstanceId);
-      if (index < 2) {
-        expect(p?.rootPlanInstanceId).toBe("penw02zfrkklof54c2nuye5att");
-        expect(p?.selectedPlan?.moduleId).toBe("corp.economy");
-      } else {
-        expect(current.corp.credits).toBe(7);
-        expect(p?.rootPlanInstanceId).toBe("p90hpy8yxs8swev9syuvfoksvw");
-        expect(p?.selectedPlan?.moduleId).toBe("corp.defend_servers");
-      }
+      expectCurrentPlanBinding(input, d, {root: index < 2 ? "corp.defend_servers" : "corp.score_agenda", executor: index < 2 ? "corp.economy" : "corp.defend_servers"});
+      if (index === 2) expect(current.corp.credits).toBe(7);
       current = advance(current, { side: "corp", actionId: a.actionId });
     }
     expect(actions).toEqual([
@@ -326,7 +321,7 @@ describe("native free rez before Defense funding", () => {
     "no_click",
     "no_campaign",
     "funded",
-    "other_parent",
+    "other_module",
   ])("does not authorize an unproved preparation: %s", (kind) => {
     const { input, signal, campaigns, candidates } = offers(),
       quote = signal.fundingRouteAssessment!.freeRezPayoutPreparation!;
@@ -337,8 +332,8 @@ describe("native free rez before Defense funding", () => {
       ];
     if (kind === "no_click") input.playerView.own.clicks = 0;
     if (kind === "funded") signal.gap = 0;
-    if (kind === "other_parent")
-      signal.parentPlanInstanceId = "p5ooqqp5ofx0yrvg8322ut5eo2";
+    if (kind === "other_module")
+      signal.parentPlanModuleId = "corp.complete_turn";
     expect(
       corpFreeRezPayoutPreparation(
         input,

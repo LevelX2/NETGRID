@@ -1,3 +1,4 @@
+import { bindCurrentRunnerMainComponentQuotes } from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { afterEach, expect, it, vi } from "vitest";
@@ -32,6 +33,7 @@ it.each([
     );
     expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
     const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
+    bindCurrentRunnerMainComponentQuotes(input);
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot.deckSnapshotId,
@@ -76,7 +78,8 @@ it.each([
     ).toBeTruthy();
     const actions = input.legalActions.filter(
       (a: { type: string; source?: string }) =>
-        a.type === "activated_card_ability" && referencesDefaultDeckCard(a.source, definitionId),
+        a.type === "activated_card_ability" &&
+        referencesDefaultDeckCard(a.source, definitionId),
     );
     expect(actions.length).toBeGreaterThan(0);
     for (const action of actions)
