@@ -5094,6 +5094,24 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+Generische HQ-Überlaufkonversion darf keine funktionale Platzierungsentscheidung
+von Defense oder Economy ersetzen. Installationskandidaten mit typisiertem
+`rootToHqRescue` oder `conditional_start_of_turn_economy` erhalten ausschließlich
+über den zuständigen Fachowner einen Aufbauzweck. Eine dort abgelehnte
+Installation wird nicht wegen des frei werdenden HQ-Platzes erneut zugelassen.
+Der bisherige Ausschluss fachlich gebundener Aktions-IDs bleibt zusätzlich
+wirksam; unabhängig nützliche zulässige Handkonversionen behalten ihren Weg.
+
+`conditional-placement.native.test.ts` rekonstruiert zwei gespeicherte
+Modellcup-Positionen aus nativen Kommandopräfixen mit jedem Zwischenhash und
+prüft danach einen ausdrücklich kalten Neuplan. Hinterausgang ohne
+Rettungsempfänger und Rechenzeit ohne freigegebenen Einkommensaufbau werden
+nicht als Handbereinigung installiert. Die tatsächlich gewählte Konkurrenzaktion
+läuft durch die Engine und Replay/StateHash. Die regulär entdeckte
+`root-to-hq-preparation.native.test.ts` sichert auch den sinnvollen Aufbau,
+Rez/Reparatur und Rettung; `conditional-start-income.native.test.ts` erhält den
+bezahlten Einkommensaufbau bis zur tatsächlichen Zugbeginn-Gutschrift.
+
 Die gebündelte HQ-Upgradeinstallation mit anschließendem Ziehen gehört für
 ihren begrenzten Handentwicklungsauftrag ebenfalls diesem Owner.
 `hq-upgrade-install.ts` erkennt die kanonische Fähigkeit und bindet die

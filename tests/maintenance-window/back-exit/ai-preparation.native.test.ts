@@ -7,7 +7,10 @@ import {
   applyAction,
 } from "../../../packages/engine/src/index";
 import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
-import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  moveCorpCardToHq,
+  moveCorpCardToArchives,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
@@ -188,7 +191,11 @@ it.each([0, 1])(
   (unrestricted) => {
     const f = preparationFixture();
     f.state.corp.credits = 10 + unrestricted;
+    const reserveSource = moveCorpCardToHq(f.state, 117);
+    moveCorpCardToArchives(f.state, 117);
     f.state.corpTemporaryInstallRezCredits = {
+      sourceCardInstanceId: reserveSource,
+      sourceDefinitionId: 117,
       remaining: 10,
       usableFor: "corp_install_or_rez",
       returnUnusedAtTurnEnd: true,

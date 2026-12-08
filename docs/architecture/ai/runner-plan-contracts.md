@@ -6742,6 +6742,44 @@ Handrolle und persistente Funktionsdeckung verwenden dieselbe Abgrenzung;
 Karten mit zusätzlichen kanonischen Ausgaben behalten ihre getrennte Prüfung.
 Paarung 1006 belegt Ariadnes falsche Wirtschaftsrolle trotz reiner Suchfunktion.
 
+Vorinstallation erkennt die Suchfunktion aus den gemeinsamen kanonischen
+`cardContextFunctionalEffects`, getrennt vom ausführbaren Fähigkeitenkopf.
+Mehrfachzugriffs-Runs auf wählbare Zentralserver erhalten für jeden erlaubten
+Server ihren eigenen Scope; aktivierte Programme behalten die entsprechenden
+HQ-/F&E-Deckrollen. Eine solche Rolle erfindet keinen Strategieanker.
+
+Reine verbrauchbare Suchquellen benötigen vor ihrer Installation einen vom
+bestehenden Development-Owner gebundenen fehlenden Strategiebaustein.
+`runnerProgramSearchPreparationQuote` projiziert die tatsächlichen
+Quelleninstallations- und Aktivierungskosten sowie den normalen Einbau des
+bezeichneten Ziels. Die bedingte Annahme benennt den gewählten Transfer auf die
+Hand vor dem reinen Stack-Shuffle; dessen Reihenfolge wird nicht vorhergesagt.
+Der bestehende native Suchmutationsowner führt den Transfer aus. Zieldefinition,
+Quelle, Capability, Action und StateVersion bleiben gebunden. Alle wählbaren
+Kopien derselben Definition müssen dieselben Kosten-/Kapazitätsfakten liefern;
+sonst bleibt die Definition ausdrücklich unbekannt. Die Quote liefert weder
+Stack-Reihenfolge noch Zielinstanzen oder künftige Actions und wird aus
+nummerierten Spielerangeboten entfernt. Der positive Validator wird im DTO und
+im Fachowner geteilt.
+
+Die Zulassung prüft vollständig verbleibende Credits, Klicks, MU und den
+Handfit nach Zielinstallation. Eine volle Grip ist bei vorherigem Einbau der
+Suchquelle kein pauschales Hindernis. Ohne konkreten Verbraucher entsteht
+weiterhin kein spekulativer Suchaufbau. Diese gebundene Linie darf die sonst
+korrekte allgemeine `no_current_need`-Ablehnung des verbrauchbaren Tutors
+durchbrechen; andere Karten behalten ihre bestehende Handbewertung.
+Nach Quelleninstallation wird das vorhandene Ziel bevorzugt und mit frischen
+Engine-Fakten erneut geprüft. Suchausführung und Choice verwenden das
+vorhandene `programSearchCommitment` und denselben Continuation-Owner.
+
+`consumable-program-search.native.test.ts` prüft die freie Planwahl mit allen
+aktuellen LegalActions in einer ausdrücklich vorbereiteten Suchstrategiestellung
+mit aktiven nativen Runverboten: Installation, Quellenopfer, gebundene Suche,
+Zieleinbau, tatsächliche Ressourcen und Replay/StateHash. Gegenfälle erhalten
+Geld-/Klickmangel, MU-Grenze, bereits gehaltenes Ziel, volle/übervolle Grip,
+DTO-Drift, Versions-/Quellen-/Capability-Bindung und private Angebotsgrenzen.
+Dies ist eine native Stellungsregression und keine neue vollständige Partie.
+
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und

@@ -3606,6 +3606,7 @@ function prepareRunnerDomain(
           strategicIntent,
           fundedCoverageGaps,
           handDevelopment,
+          previous,
         ),
         ...runnerGenericDrawDevelopmentSignals(
           input,

@@ -1,0 +1,207 @@
+import type { AiDecisionInput } from "@netgrid/shared";
+import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
+import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
+import { rolesHaveBreakerRole } from "../../runtime/breaker-role-match";
+import { rolesMatch } from "../../role-match";
+import { AI_HINTS_BY_CARD } from "../../ai-hints";
+import { runnerEffectsProvideNonNoisyBreakerCredits } from "../../runner-canonical-hint-semantics";
+function runnerUnrepresentedProgramDevelopmentTargets(
+  input: AiDecisionInput,
+): number[] | undefined {
+  const deckSnapshot = (input as AiDecisionInputWithDeckCapabilities)
+    .ownDeckSnapshot;
+  if (!deckSnapshot) return undefined;
+  const representedDefinitions = new Set(
+    [
+      ...input.playerView.own.gripOrHq,
+      ...(input.playerView.own.rig ?? []),
+    ].flatMap((card) => (card.definitionId ? [card.definitionId] : [])),
+  );
+  const outsideStackByDefinition = new Map<number, Set<string>>();
+  const ownUnavailable = [
+    ...(input.playerView.specialZones?.setAside ?? []),
+    ...(input.playerView.specialZones?.removedFromGame ?? []),
+  ].filter((card) => card.owner === "runner");
+  for (const card of [
+    ...input.playerView.own.gripOrHq,
+    ...(input.playerView.own.rig ?? []),
+    ...input.playerView.own.heapOrArchives,
+    ...input.playerView.own.scoreArea,
+    ...ownUnavailable,
+  ]) {
+    if (!card.known || !card.definitionId) continue;
+    const instances =
+      outsideStackByDefinition.get(card.definitionId) ?? new Set<string>();
+    instances.add(card.instanceId);
+    outsideStackByDefinition.set(card.definitionId, instances);
+  }
+  return deckSnapshot.cards.flatMap((entry) => {
+    const definition = planningCardFactsByDefinitionId(entry.cardId);
+    const plausibleStackCopies =
+      entry.quantity - (outsideStackByDefinition.get(entry.cardId)?.size ?? 0);
+    return definition?.type === "program" &&
+      plausibleStackCopies > 0 &&
+      !representedDefinitions.has(entry.cardId)
+      ? [entry.cardId]
+      : [];
+  });
+}
+
+export type RunnerStrategicProgramSearchTarget = {
+  definitionId: number;
+  purpose:
+    | "recurring_breaker_economy"
+    | "memory_support"
+    | "rd_pressure_support"
+    | "hq_pressure_support";
+  rank: number;
+  evidenceCodes: string[];
+};
+
+export function runnerStrategicProgramSearchTargets(
+  input: AiDecisionInput,
+  strategicIntent: RunnerStrategicIntentProfile,
+): RunnerStrategicProgramSearchTarget[] | undefined {
+  const unrepresented = runnerUnrepresentedProgramDevelopmentTargets(input);
+  if (!unrepresented) return undefined;
+  const strategicState = (input as AiDecisionInputWithDeckCapabilities)
+    .ownStrategicIntentState;
+  const preferredCentral =
+    strategicState?.targetVector.kind === "central" &&
+    (strategicState.targetVector.targetId === "rd" ||
+      strategicState.targetVector.targetId === "hq")
+      ? strategicState.targetVector.targetId
+      : undefined;
+  const recurringEngineActive = strategicIntent.engineLineIds?.includes(
+    "runner.engine.compatible_recurring_economy",
+  );
+  const recurringProviderIds = new Set(
+    (strategicIntent.engineProviders ?? [])
+      .filter((provider) =>
+        provider.capabilities.includes("runner.economy.recurring_breaker"),
+      )
+      .map((provider) => provider.cardId),
+  );
+  const compatibleBreakerDemand =
+    runnerHasCompatibleNonNoisyBreakerDemand(input);
+  const memoryRemaining =
+    typeof input.playerView.own.memoryLimit === "number"
+      ? input.playerView.own.memoryLimit -
+        (input.playerView.own.memoryUsed ?? 0)
+      : undefined;
+  return unrepresented
+    .flatMap((definitionId): RunnerStrategicProgramSearchTarget[] => {
+      const definition = planningCardFactsByDefinitionId(definitionId);
+      if (!definition || definition.type !== "program") return [];
+      const roles = rolesForDeckDoctrineCard(definitionId);
+      const subtypes = new Set(
+        (definition.subtypes ?? []).map((subtype) =>
+          subtype.trim().toLocaleLowerCase("en-US"),
+        ),
+      );
+      const breaker =
+        rolesHaveBreakerRole(roles) ||
+        ["icebreaker", "fracter", "decoder", "killer", "worm"].some((subtype) =>
+          subtypes.has(subtype),
+        );
+      if (breaker) return [];
+
+      const hint = AI_HINTS_BY_CARD.get(definitionId);
+      const immediatelyInstallable =
+        (definition.installCost ?? Number.POSITIVE_INFINITY) <=
+          input.playerView.own.credits &&
+        (memoryRemaining === undefined ||
+          (definition.memoryCost ?? 0) <= memoryRemaining);
+      const feasibilityRank = immediatelyInstallable ? 20 : 0;
+      if (
+        recurringEngineActive &&
+        recurringProviderIds.has(definitionId) &&
+        compatibleBreakerDemand &&
+        runnerEffectsProvideNonNoisyBreakerCredits(hint?.effects)
+      ) {
+        return [
+          {
+            definitionId,
+            purpose: "recurring_breaker_economy",
+            rank: 400 + feasibilityRank,
+            evidenceCodes: [
+              "runner_program_search_target_non_noisy_breaker_demand",
+              "runner_program_search_target_recurring_engine_active",
+            ],
+          },
+        ];
+      }
+      if (
+        (definition.memoryLimitBonus ?? 0) > 0 &&
+        memoryRemaining !== undefined &&
+        memoryRemaining <= 1
+      ) {
+        return [
+          {
+            definitionId,
+            purpose: "memory_support",
+            rank: 300 + feasibilityRank,
+            evidenceCodes: [
+              `runner_program_search_target_memory_remaining:${memoryRemaining}`,
+            ],
+          },
+        ];
+      }
+      if (
+        preferredCentral === "rd" &&
+        rolesMatch(roles, ["pressure_rnd", "multiaccess_rnd"])
+      ) {
+        return [
+          {
+            definitionId,
+            purpose: "rd_pressure_support",
+            rank: 200 + feasibilityRank,
+            evidenceCodes: ["runner_program_search_target_active_rd_pressure"],
+          },
+        ];
+      }
+      if (
+        preferredCentral === "hq" &&
+        rolesMatch(roles, ["pressure_hq", "multiaccess_hq"])
+      ) {
+        return [
+          {
+            definitionId,
+            purpose: "hq_pressure_support",
+            rank: 200 + feasibilityRank,
+            evidenceCodes: ["runner_program_search_target_active_hq_pressure"],
+          },
+        ];
+      }
+      return [];
+    })
+    .sort(
+      (left, right) =>
+        right.rank - left.rank || left.definitionId - right.definitionId,
+    );
+}
+
+function runnerHasCompatibleNonNoisyBreakerDemand(
+  input: AiDecisionInput,
+): boolean {
+  return [
+    ...input.playerView.own.gripOrHq,
+    ...(input.playerView.own.rig ?? []),
+  ].some((card) => {
+    const roles = rolesForDeckDoctrineCard(card.definitionId);
+    const subtypes = new Set(
+      (card.subtypes ?? []).map((subtype) =>
+        subtype.trim().toLocaleLowerCase("en-US"),
+      ),
+    );
+    return (
+      (rolesHaveBreakerRole(roles) ||
+        ["icebreaker", "fracter", "decoder", "killer", "worm"].some((subtype) =>
+          subtypes.has(subtype),
+        )) &&
+      !subtypes.has("noisy")
+    );
+  });
+}
