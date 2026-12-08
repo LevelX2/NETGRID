@@ -1,3 +1,4 @@
+import { runnerLastClickInstallPreservesHandBuffer } from "./last-click-install-admission";
 import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
 import { validateRunnerProgramSearchPreparationQuote } from "../../actions/runner-program-search-preparation-facts";
@@ -389,6 +390,7 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
   strategicIntent: RunnerStrategicIntentProfile,
   coverageGaps: RunnerCorePlanDomain["coverageGaps"],
   handDevelopment: readonly RunnerHandDevelopmentEvaluation[],
+  minimumHandBuffer: number,
   previous?: ResidentPlanPortfolio,
 ): RunnerPlanDomain["developments"] {
   if (
@@ -502,6 +504,17 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
           return (
             input.playerView.own.gripOrHq.length <
               input.playerView.own.maxHandSize &&
+            (!preparingSource ||
+              runnerLastClickInstallPreservesHandBuffer(
+                input,
+                candidate,
+                handDevelopment.find(
+                  (e) =>
+                    e.cardInstanceId === sourceCardInstanceId &&
+                    e.definitionId === sourceDefinitionId,
+                ),
+                minimumHandBuffer,
+              )) &&
             (preparingSource ||
               runnerDevelopmentSearchTargetIsExecutable(
                 input,
@@ -534,6 +547,11 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
               o.targetDefinitionId === targetDefinitionId &&
               o.complete &&
               o.handCountAfterPreparation <= o.handLimitAfterPreparation &&
+              o.handCountAfterPreparation >=
+                Math.min(
+                  input.playerView.own.gripOrHq.length,
+                  minimumHandBuffer,
+                ) &&
               o.creditsAfterPreparation >=
                 minimumCreditFloorForPersistentInstall(input),
           )

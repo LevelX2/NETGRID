@@ -157,6 +157,7 @@ it("binds a full-Grip consumable search to a native funded target", () => {
       input: i,
       strategicIntent: i.ownRunnerStrategicIntent!,
     }),
+    0,
   );
   expect(
     signals.some((s) => s.programSearchPreparation?.targetDefinitionId === 701),
@@ -230,6 +231,7 @@ it("binds a full-Grip consumable search to a native funded target", () => {
         input: after,
         strategicIntent: after.ownRunnerStrategicIntent!,
       }),
+      0,
     ),
   ).toEqual([]);
 });
@@ -250,6 +252,7 @@ it.each([
           input: i,
           strategicIntent: i.ownRunnerStrategicIntent!,
         }),
+        0,
       ),
     ).toEqual([]);
   },
@@ -336,6 +339,7 @@ it.each(["held_target", "no_memory"] as const)(
           input: i,
           strategicIntent: i.ownRunnerStrategicIntent!,
         }),
+        0,
       ),
     ).toEqual([]);
   },
@@ -367,6 +371,7 @@ it("uses the final installation hand fit and ignores Stack order", () => {
         input: i,
         strategicIntent: i.ownRunnerStrategicIntent!,
       }),
+      0,
     ).length,
   ).toBeGreaterThan(0);
   expect(hashState(state)).toBe(before);
@@ -380,3 +385,22 @@ it("uses the final installation hand fit and ignores Stack order", () => {
   for (const id of state.runner.stack)
     expect(text).not.toContain('"' + id + '"');
 });
+
+it.each([4, 5])(
+  "preserves the bound post-preparation hand floor %i",
+  (floor) => {
+    const i = input(fixture());
+    const signals = runnerProgramSearchStrategyDevelopmentSignals(
+      i,
+      candidates(i),
+      i.ownRunnerStrategicIntent!,
+      [],
+      evaluateRunnerHandDevelopment({
+        input: i,
+        strategicIntent: i.ownRunnerStrategicIntent!,
+      }),
+      floor,
+    );
+    expect(signals.length > 0).toBe(floor === 4);
+  },
+);
