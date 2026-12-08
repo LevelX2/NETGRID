@@ -2,6 +2,7 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import { evaluateKnownCentralAccessPayoff } from "../known-central-access-payoff";
 import { evaluateKnownRemoteAccessPayoff } from "../known-remote-access-payoff";
 import { projectKnownCorpCardAccessEffect } from "./known-corp-card-access-effect-projection";
 
@@ -67,6 +68,13 @@ export function runnerKnownRemoteAccessPayoff(
   serverId: string,
 ) {
   return evaluateKnownRemoteAccessPayoff(input, serverId);
+}
+
+export function runnerKnownCentralAccessPayoff(
+  input: AiDecisionInput,
+  serverId: string,
+) {
+  return evaluateKnownCentralAccessPayoff(input, serverId);
 }
 
 export function runnerRemoteHasKnownNoCurrentPayoff(
