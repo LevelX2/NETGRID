@@ -166,8 +166,9 @@ it.each([1, 2])(
         })),
       },
     });
-    const q =
-      input.playerView.run!.encounteredIce!.currentEncounterDefenseQuotes![0]!;
+    const q = validateCurrentEncounterStrengthQuote(
+      input.playerView.run!.encounteredIce!.currentEncounterDefenseQuotes![0]!,
+    );
     expect(q).toMatchObject({
       complete: true,
       remainingEndTheRunCount: 1,
@@ -189,7 +190,7 @@ it.each([1, 2])(
       side: "corp",
       actionId: decision.actionId!,
       clientKnownStateVersion: state.stateVersion,
-      selectedChoices: decision.selectedChoices,
+      selectedChoices: decision.selectedChoices!,
     });
     if (!applied.ok) throw Error(JSON.stringify(applied.error));
     const actual = getPlayerView(applied.state, "runner").run!.encounteredIce!
