@@ -249,3 +249,51 @@ it("does not disclose a random preparation outcome or read opposing sources afte
   expect(q).not.toHaveProperty("targets");
   expect(f.state).toEqual(before);
 });
+
+it("declines an overloaded Back Exit repair when its fort has no rescue receiver", () => {
+  const f = preparationFixture();
+  let state = execute(f.state, decide(f.state));
+  state = execute(state, decide(state));
+  state.cardInstances[f.source]!.maintenance = true;
+  state.corp.clicks = 1;
+  uninstallCorpInstalledCardToHq(state, f.target);
+  const repair = getLegalActions(state, "corp").find(
+    (a) => a.type === "repair_card" && a.source === f.source,
+  )!;
+  expect(repair).toBeDefined();
+  expect(repair.corpRootToHqQuote).toMatchObject({
+    complete: true,
+    context: "repair",
+    targets: [],
+  });
+  const selected = decide(state);
+  expect(
+    selected.input.playerView.servers
+      .find((s) => s.id === f.serverId)!
+      .root.find((c) => c.instanceId === f.source)?.title,
+  ).toBe("Back Exit");
+  expect(selected.action.actionId).not.toBe(repair.actionId);
+  expect(
+    selected.decision.decisionDebug!.planFirstDecision!.dispositions,
+  ).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        actionId: repair.actionId,
+        ownerModuleId: "corp.defend_servers",
+        disposition: "explicitly_nonproductive",
+      }),
+    ]),
+  );
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: selected.action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    ...(selected.decision.selectedChoices
+      ? { selectedChoices: selected.decision.selectedChoices }
+      : {}),
+  });
+  expect(result.ok).toBe(true);
+  if (!result.ok) throw Error(result.error.code);
+  expect(result.state.cardInstances[f.source]!.maintenance).toBe(true);
+});
