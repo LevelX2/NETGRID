@@ -55,7 +55,8 @@ describe("real preparation admission in meta 461", () => {
     };
     bindExplicitZeroPublicStealQuotes(input, []);
     const preparation = input.legalActions.find(
-      (a) => a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
+      (a) =>
+        a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
     )!;
     const targets = evaluateRunnerRunTargets({ input });
     const target = targets.find((r) => r.actionId === "rs.hq")!;
@@ -91,20 +92,22 @@ describe("real preparation admission in meta 461", () => {
     hq.ice = hq.ice.filter((ice) => ice.known && ice.rezzed);
     funded.playerView.opponent.handCount = 1;
     funded.playerView.publicEvents = [];
-    funded.eventTail = [{
-      eventId: (funded.playerView.stateVersion) + 1,
-      type: "access_card",
-      stateVersionBefore: funded.playerView.stateVersion - 1,
-      stateVersionAfter: funded.playerView.stateVersion,
-      stateHashAfter: "synthetic-known-hq-access",
-      publicPayload: {
-        actor: "runner",
-        actionType: "access_card",
-        serverId: "hq",
-        cardDefinitionId: 408,
-        corpHqCountAfter: 1,
+    funded.eventTail = [
+      {
+        eventId: funded.playerView.stateVersion + 1,
+        type: "access_card",
+        stateVersionBefore: funded.playerView.stateVersion - 1,
+        stateVersionAfter: funded.playerView.stateVersion,
+        stateHashAfter: "synthetic-known-hq-access",
+        publicPayload: {
+          actor: "runner",
+          actionType: "access_card",
+          serverId: "hq",
+          cardDefinitionId: 408,
+          corpHqCountAfter: 1,
+        },
       },
-    }];
+    ];
     const fundedTarget = evaluateRunnerRunTargets({ input: funded }).find(
       (r) => r.actionId === target.actionId,
     )!;
@@ -170,9 +173,7 @@ describe("real preparation admission in meta 461", () => {
     funded.playerView.own.clicks = 4;
     funded.playerView.own.credits = 40;
     const replacingEvent = evaluateRunnerRunTargets({ input: funded }).find(
-      (r) =>
-        r.runActionProjection.sourceCardId ===
-        42,
+      (r) => r.runActionProjection.sourceCardId === 42,
     )!;
     expect(replacingEvent).toBeDefined();
     expect(
@@ -207,8 +208,7 @@ describe("real preparation admission in meta 461", () => {
     };
     const rejected = input.legalActions.find((a) =>
       game === 19
-        ? a.type === "install_card" &&
-          a.source === "c22h"
+        ? a.type === "install_card" && a.source === "c22h"
         : a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
     );
     expect(rejected).toBeDefined();
@@ -242,55 +242,78 @@ describe("preparation uses the executing owner's actual reserve and hand floor",
     [22, 279],
     [23, 146],
     [23, 148],
-  ])("checks actual convertibility of the expiring bonus at G%i D%i", (game, index, convertible = false) => {
-    const cp = JSON.parse(
-      readFileSync(
-        new URL(
-          `../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r2-g${game}-d${index}.json`,
-          import.meta.url,
+  ])(
+    "checks actual convertibility of the expiring bonus at G%i D%i",
+    (game, index, convertible = false) => {
+      const cp = JSON.parse(
+        readFileSync(
+          new URL(
+            `../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r2-g${game}-d${index}.json`,
+            import.meta.url,
+          ),
+          "utf8",
         ),
-        "utf8",
-      ),
-    );
-    const input: AiDecisionInput = {
-      ...cp.input,
-      ...buildAiDecisionInputDto(cp.input),
-    };
-    restoreAiRuntimeCheckpoint(
-      input,
-      cp.input.ownDeckSnapshot.deckSnapshotId,
-      cp.runtime,
-    );
-    const rejected = input.legalActions
-      .filter(
-        (a) =>
-          a.type === "play_event" &&
-          (referencesDefaultDeckCard(a.source, 176) ||
-            referencesDefaultDeckCard(a.source, 177)),
-      )
-      .map((a) => a.actionId);
-    expect(rejected.length).toBeGreaterThan(0);
-    const decision = chooseAiAction(input);
-    if (convertible) {
-      expect(rejected).toContain(decision.actionId);
-      const { root } = expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: "rd" } });
-      expect(root.moduleState).toMatchObject({ signal: { preparationActionIds: [decision.actionId], routePreparation: "develop_payoff" } });
-      const target = evaluateRunnerRunTargets({ input }).find(t => t.targetServerId === "rd" && t.runActionProjection.actionType === "start_run" && t.recommendation === "run_now")!;
-      expect(target.fundingNeed.reason).toBe("none");
-      expect(runnerSameTurnAccessPreparationFitsTarget(input, decision.actionId!, target, { candidates: preparationCandidates(input), minimumHandBuffer: 0 })).toBe(true);
-    } else expect(rejected).not.toContain(decision.actionId);
-    expect(
-      input.legalActions.some((a) => a.actionId === decision.actionId),
-    ).toBe(true);
-    expect(decision.fallbackUsed).toBe(false);
-    expect(decision.evidence).toContain("plan_first_runtime:true");
-    expect(decision.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-      true,
-    );
-    expect(
-      decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
-    ).toBe(true);
-  });
+      );
+      const input: AiDecisionInput = {
+        ...cp.input,
+        ...buildAiDecisionInputDto(cp.input),
+      };
+      restoreAiRuntimeCheckpoint(
+        input,
+        cp.input.ownDeckSnapshot.deckSnapshotId,
+        cp.runtime,
+      );
+      const rejected = input.legalActions
+        .filter(
+          (a) =>
+            a.type === "play_event" &&
+            (referencesDefaultDeckCard(a.source, 176) ||
+              referencesDefaultDeckCard(a.source, 177)),
+        )
+        .map((a) => a.actionId);
+      expect(rejected.length).toBeGreaterThan(0);
+      const decision = chooseAiAction(input);
+      if (convertible) {
+        expect(rejected).toContain(decision.actionId);
+        const { root } = expectCurrentPlanBinding(input, decision, {
+          root: "runner.pressure_central",
+          target: { kind: "server", id: "rd" },
+        });
+        expect(root.moduleState).toMatchObject({
+          signal: {
+            preparationActionIds: [decision.actionId],
+            routePreparation: "develop_payoff",
+          },
+        });
+        const target = evaluateRunnerRunTargets({ input }).find(
+          (t) =>
+            t.targetServerId === "rd" &&
+            t.runActionProjection.actionType === "start_run" &&
+            t.recommendation === "run_now",
+        )!;
+        expect(target.fundingNeed.reason).toBe("none");
+        expect(
+          runnerSameTurnAccessPreparationFitsTarget(
+            input,
+            decision.actionId!,
+            target,
+            { candidates: preparationCandidates(input), minimumHandBuffer: 0 },
+          ),
+        ).toBe(true);
+      } else expect(rejected).not.toContain(decision.actionId);
+      expect(
+        input.legalActions.some((a) => a.actionId === decision.actionId),
+      ).toBe(true);
+      expect(decision.fallbackUsed).toBe(false);
+      expect(decision.evidence).toContain("plan_first_runtime:true");
+      expect(
+        decision.evidence!.some((e) => e.startsWith("plan_step_id:")),
+      ).toBe(true);
+      expect(
+        decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
+      ).toBe(true);
+    },
+  );
 });
 
 describe("preparation preserves an admitted parent after its own spend", () => {
@@ -314,15 +337,27 @@ describe("preparation preserves an admitted parent after its own spend", () => {
       ...cp.input,
       ...buildAiDecisionInputDto(cp.input),
     };
-    const draws = input.legalActions.filter(a => a.type === "play_event" && Number(a.payload?.drawCardsAmount) > 0 && !a.runnerDrawTaxQuote);
+    const draws = input.legalActions.filter(
+      (a) =>
+        a.type === "play_event" &&
+        Number(a.payload?.drawCardsAmount) > 0 &&
+        !a.runnerDrawTaxQuote,
+    );
     if (draws.length) {
       const model = currentRunnerMainBoardCompanion(input);
       for (const old of draws) {
-        const native = model.actions.find(a => a.type === old.type && a.source === old.source && a.abilityRef?.sourceAbilityId === old.abilityRef?.sourceAbilityId);
+        const native = model.actions.find(
+          (a) =>
+            a.type === old.type &&
+            a.source === old.source &&
+            a.abilityRef?.sourceAbilityId === old.abilityRef?.sourceAbilityId,
+        );
         expect(native?.costs).toEqual(old.costs);
         expect(native?.runnerDrawTaxQuote).toBeDefined();
         if (!native) throw new Error("Missing current draw-resource offer");
-        input.legalActions = input.legalActions.map(a => a === old ? native : a);
+        input.legalActions = input.legalActions.map((a) =>
+          a === old ? native : a,
+        );
       }
       input.playerView.legalActions = input.legalActions;
     }
@@ -382,7 +417,7 @@ describe("public expiring access payoff facts", () => {
     const last = consumed.eventTail.at(-1)!;
     consumed.eventTail.push({
       ...last,
-      eventId: (last.stateVersionAfter + 1) + 1,
+      eventId: last.stateVersionAfter + 1 + 1,
       type: "access_card",
       stateVersionBefore: last.stateVersionAfter,
       stateVersionAfter: last.stateVersionAfter + 1,
@@ -396,7 +431,7 @@ describe("public expiring access payoff facts", () => {
     const different = structuredClone(input);
     different.eventTail.push({
       ...last,
-      eventId: (last.stateVersionAfter + 1) + 1,
+      eventId: last.stateVersionAfter + 1 + 1,
       type: "access_card",
       stateVersionBefore: last.stateVersionAfter,
       stateVersionAfter: last.stateVersionAfter + 1,

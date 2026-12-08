@@ -41,8 +41,13 @@ it.each([false, true])(
     expect(decision.fallbackUsed).toBe(false);
     expect(action.type).toBe("start_run");
     expect(action.payload?.serverId).toBe("rd");
-    expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", executor: "runner.pressure_central" });
-    const source = input.playerView.own.gripOrHq.find(c => c.definitionId === 150)!;
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      executor: "runner.pressure_central",
+    });
+    const source = input.playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 150,
+    )!;
     const modes = input.legalActions.filter(
       (a) =>
         a.type === "install_card" &&
@@ -50,10 +55,19 @@ it.each([false, true])(
         !a.payload.runnerProgramTrashBeforeInstall,
     );
     expect(modes).toHaveLength(3);
-    for (const role of ["breaker_sentry", "breaker_wall", "breaker_code_gate"] as const) {
-      const matching = modes.filter(a => runnerInstallDefinitionCoversCoverageGap(
-        source.definitionId!, rolesForDeckDoctrineCard(source.definitionId!), role, a.payload?.selectedSubtype,
-      ));
+    for (const role of [
+      "breaker_sentry",
+      "breaker_wall",
+      "breaker_code_gate",
+    ] as const) {
+      const matching = modes.filter((a) =>
+        runnerInstallDefinitionCoversCoverageGap(
+          source.definitionId!,
+          rolesForDeckDoctrineCard(source.definitionId!),
+          role,
+          a.payload?.selectedSubtype,
+        ),
+      );
       expect(matching).toHaveLength(1);
       expect(`breaker_${matching[0]!.payload!.selectedSubtype}`).toBe(role);
     }

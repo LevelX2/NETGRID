@@ -426,7 +426,13 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       captures,
       onCapture: (snapshot) => {
         const event = snapshot.state.eventLog.at(-1);
-        if (event && captures.some((capture) => capture.state.stateVersion === event.stateVersionBefore))
+        if (
+          event &&
+          captures.some(
+            (capture) =>
+              capture.state.stateVersion === event.stateVersionBefore,
+          )
+        )
           appliedChoiceEvents.set(event.stateVersionBefore, event);
       },
       capturePredicate: (snapshot) =>
@@ -461,12 +467,19 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       });
       const event = appliedChoiceEvents.get(capture.state.stateVersion);
       expect(event).toBeDefined();
-      const recordedAction = event?.privatePayload?.runner?.action as PlayerAction | undefined;
+      const recordedAction = event?.privatePayload?.runner?.action as
+        | PlayerAction
+        | undefined;
       expect(recordedAction).toMatchObject({
-        matchId: capture.state.matchId, side: "runner",
+        matchId: capture.state.matchId,
+        side: "runner",
         clientKnownStateVersion: capture.state.stateVersion,
       });
-      expect(capture.input.legalActions.some((action) => action.actionId === recordedAction!.actionId)).toBe(true);
+      expect(
+        capture.input.legalActions.some(
+          (action) => action.actionId === recordedAction!.actionId,
+        ),
+      ).toBe(true);
       const applied = applyAction(capture.state, recordedAction!);
       expect(applied.ok).toBe(true);
       if (!applied.ok) throw new Error(applied.error.message);

@@ -31,17 +31,21 @@ it("does not bypass a different ICE or a previous run's absent binding", () => {
 
 it("funds the known steal surcharge instead of starting the underfunded remote", () => {
   const original = load(124);
-  expect(decide(original).action).not.toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
-  const server = original.input.playerView.servers.find(
-    (s) => s.id === "r1",
-  )!;
+  expect(decide(original).action).not.toMatchObject({
+    type: "start_run",
+    payload: { serverId: "r1" },
+  });
+  const server = original.input.playerView.servers.find((s) => s.id === "r1")!;
   server.runnerAgendaStealCostQuote = {
     stateVersion: original.stateVersion,
     serverId: "r1",
     minimumCreditCost: 5,
     complete: true,
   };
-  expect(decide(original).action).not.toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
+  expect(decide(original).action).not.toMatchObject({
+    type: "start_run",
+    payload: { serverId: "r1" },
+  });
   const quote = () =>
     evaluateRunnerRunTargets({
       input: buildAiDecisionInputDto(original.input),
@@ -119,9 +123,7 @@ it.each([
 it("does not reuse missing, stale, negative or cross-server steal costs and retains actor-safe bypass facts", () => {
   const cp = load(124),
     server = cp.input.playerView.servers.find((s) => s.id === "r1")!;
-  expect(
-    runnerAgendaStealCreditRequirement(cp.input, "r1"),
-  ).toBeUndefined();
+  expect(runnerAgendaStealCreditRequirement(cp.input, "r1")).toBeUndefined();
   server.runnerAgendaStealCostQuote = {
     stateVersion: cp.stateVersion,
     serverId: "r1",
@@ -129,10 +131,7 @@ it("does not reuse missing, stale, negative or cross-server steal costs and reta
     complete: true,
   };
   expect(
-    runnerAgendaStealCreditRequirement(
-      buildAiDecisionInputDto(cp.input),
-      "r1",
-    ),
+    runnerAgendaStealCreditRequirement(buildAiDecisionInputDto(cp.input), "r1"),
   ).toBe(5);
   for (const patch of [
     { stateVersion: cp.stateVersion - 1 },

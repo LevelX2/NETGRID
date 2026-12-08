@@ -1320,7 +1320,6 @@ Die nativen Kontrollen für Paarung 474 und 568 prüfen aktuelle Engine-Quotes,
 Ausführung und Replay sowie falschen Run, veränderte äußere Schichten, fehlende
 Kosten und veraltete Projektionen.
 
-
 Die gemeinsame Schutzbewertung benötigt keine noch unbekannte Zufallsstärke
 für einen öffentlichen Breaker, dessen Engine-Abdeckungsquote auf jedem
 aktuell bekannten aktiven ICE keine anwendbare Breakfähigkeit ausweist.

@@ -1,4 +1,9 @@
-import { applyAction, hashState, replayEvents, validateGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -36,25 +41,49 @@ function nativeShufflePosition() {
   // in HQ, where it contributes no invented future encounter effect.
   const { state: beforeState } = corpVisibleBoardCompanion(captured, {
     missingVisibility: "standard_installation",
-    modify: state => {
-      const rd = state.corp.servers.find(s => s.id === "rd")!;
-      const id = rd.ice.find(id => state.cardInstances[id]!.definitionId === 96)!;
+    modify: (state) => {
+      const rd = state.corp.servers.find((s) => s.id === "rd")!;
+      const id = rd.ice.find(
+        (id) => state.cardInstances[id]!.definitionId === 96,
+      )!;
       if (!id) throw Error("Explicit conditional on-rez control missing");
       removeFromAllZones(state, id);
       state.corp.hq.push(id);
-      Object.assign(state.cardInstances[id]!, { zone: {side:"corp",zone:"hq"}, faceup:false,rezzed:false });
+      Object.assign(state.cardInstances[id]!, {
+        zone: { side: "corp", zone: "hq" },
+        faceup: false,
+        rezzed: false,
+      });
     },
   });
-  const options = { difficulty: captured.difficulty, profileId: captured.profileId,
-    ownDeckSnapshot: (captured as Parameters<typeof corpVisibleBoardCompanion>[0]).ownDeckSnapshot! };
+  const options = {
+    difficulty: captured.difficulty,
+    profileId: captured.profileId,
+    ownDeckSnapshot: (
+      captured as Parameters<typeof corpVisibleBoardCompanion>[0]
+    ).ownDeckSnapshot!,
+  };
   const before = buildAiDecisionInput(beforeState, "corp", options);
   const score = chooseAiAction(before);
   if (!score.actionId) throw Error("Current score action missing");
-  expect(before.legalActions.find(a => a.actionId === score.actionId)?.type).toBe("score_agenda");
-  const result = applyAction(beforeState,{matchId:beforeState.matchId,side:"corp",actionId:score.actionId,clientKnownStateVersion:beforeState.stateVersion});
+  expect(
+    before.legalActions.find((a) => a.actionId === score.actionId)?.type,
+  ).toBe("score_agenda");
+  const result = applyAction(beforeState, {
+    matchId: beforeState.matchId,
+    side: "corp",
+    actionId: score.actionId,
+    clientKnownStateVersion: beforeState.stateVersion,
+  });
   if (!result.ok) throw Error(JSON.stringify(result.error));
-  expect(validateGameState(result.state)).toEqual({ok:true,errors:[]});
-  return { beforeState, before, score, state:result.state, input:buildAiDecisionInput(result.state,"corp",options) };
+  expect(validateGameState(result.state)).toEqual({ ok: true, errors: [] });
+  return {
+    beforeState,
+    before,
+    score,
+    state: result.state,
+    input: buildAiDecisionInput(result.state, "corp", options),
+  };
 }
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -88,23 +117,46 @@ describe("native meta499 HQ conversion", () => {
 
   it("binds the endangered HQ matchpoint shuffle at the original score parent", () => {
     const native = nativeShufflePosition();
-    const after = { input:native.input, cp:checkpoint("meta499-g35-d196-hq-shuffle").cp };
-    const agenda = after.input.playerView.own.gripOrHq.find(c => c.type === "agenda")!;
-    const option = after.input.playerView.pendingChoice!.options.find(o => o.value === agenda.instanceId)!;
+    const after = {
+      input: native.input,
+      cp: checkpoint("meta499-g35-d196-hq-shuffle").cp,
+    };
+    const agenda = after.input.playerView.own.gripOrHq.find(
+      (c) => c.type === "agenda",
+    )!;
+    const option = after.input.playerView.pendingChoice!.options.find(
+      (o) => o.value === agenda.instanceId,
+    )!;
     expect(option).toBeDefined();
-    expectCurrentPlanBinding(native.before, native.score, {root:"corp.score_agenda",executor:"corp.score_agenda"});
+    expectCurrentPlanBinding(native.before, native.score, {
+      root: "corp.score_agenda",
+      executor: "corp.score_agenda",
+    });
     const choice = chooseAiAction(after.input);
     expect(choice.fallbackUsed).toBe(false);
     expect(choice.selectedChoices?.selectedOptionIds).toEqual([option.id]);
-    expect(choice.selectedChoices?.choiceId).toBe(after.input.playerView.pendingChoice!.choiceId);
+    expect(choice.selectedChoices?.choiceId).toBe(
+      after.input.playerView.pendingChoice!.choiceId,
+    );
     if (!choice.actionId) throw Error("Current shuffle action missing");
-    const applied = applyAction(native.state,{matchId:native.state.matchId,side:"corp",actionId:choice.actionId,clientKnownStateVersion:native.state.stateVersion,...(choice.selectedChoices ? {selectedChoices:choice.selectedChoices} : {})});
+    const applied = applyAction(native.state, {
+      matchId: native.state.matchId,
+      side: "corp",
+      actionId: choice.actionId,
+      clientKnownStateVersion: native.state.stateVersion,
+      ...(choice.selectedChoices
+        ? { selectedChoices: choice.selectedChoices }
+        : {}),
+    });
     expect(applied.ok).toBe(true);
     if (!applied.ok) throw Error(JSON.stringify(applied.error));
     expect(applied.state.corp.hq).not.toContain(agenda.instanceId);
     expect(applied.state.corp.rd).toContain(agenda.instanceId);
-    expect(validateGameState(applied.state)).toEqual({ok:true,errors:[]});
-    const replay = replayEvents(native.beforeState,applied.state.eventLog.slice(native.beforeState.eventLog.length));
+    expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(
+      native.beforeState,
+      applied.state.eventLog.slice(native.beforeState.eventLog.length),
+    );
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(applied.state));
     // The resolver consumes the exact recorded parent binding. Restoring the
@@ -183,10 +235,18 @@ describe("native meta499 HQ conversion", () => {
   );
   it("does not claim lower destination exposure from an unresolved on-rez projection", () => {
     const { input } = checkpoint("meta499-g35-d196-hq-shuffle");
-    const source = input.playerView.servers.find(s => s.id === "rd")!.ice.find(c => c.definitionId === 96)!;
-    expect(source.effectivePostRezRunQuote).toMatchObject({complete:false,reason:"on_rez_lifecycle_projection_required"});
-    const agenda = input.playerView.own.gripOrHq.find(c => c.type === "agenda")!;
-    expect(corpTerminalHqAgendaShuffleExposure(input,agenda.instanceId)).toBeUndefined();
+    const source = input.playerView.servers
+      .find((s) => s.id === "rd")!
+      .ice.find((c) => c.definitionId === 96)!;
+    expect(source.effectivePostRezRunQuote).toMatchObject({
+      complete: false,
+      reason: "on_rez_lifecycle_projection_required",
+    });
+    const agenda = input.playerView.own.gripOrHq.find(
+      (c) => c.type === "agenda",
+    )!;
+    expect(
+      corpTerminalHqAgendaShuffleExposure(input, agenda.instanceId),
+    ).toBeUndefined();
   });
-
 });

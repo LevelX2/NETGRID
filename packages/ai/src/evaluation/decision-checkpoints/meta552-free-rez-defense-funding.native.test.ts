@@ -337,8 +337,7 @@ describe("native free rez before Defense funding", () => {
       ];
     if (kind === "no_click") input.playerView.own.clicks = 0;
     if (kind === "funded") signal.gap = 0;
-    if (kind === "missing_parent")
-      delete signal.parentPlanInstanceId;
+    if (kind === "missing_parent") delete signal.parentPlanInstanceId;
     expect(
       corpFreeRezPayoutPreparation(
         input,

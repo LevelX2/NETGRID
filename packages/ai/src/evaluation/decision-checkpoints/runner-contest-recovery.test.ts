@@ -1,4 +1,8 @@
-import { applyAction, getLegalActions, validateGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  getLegalActions,
+  validateGameState,
+} from "@netgrid/engine";
 import { currentRunnerMainBoardCompanion } from "./search-preparation-quote.test-support";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import type { PublicGameEvent, VisibleCard } from "@netgrid/shared";
@@ -187,40 +191,63 @@ describe("Runner contest recovery", () => {
     const input = capturedInput(efficientBreakerReplay, 11);
     const install = cheaperBreakerInstall(input);
     expect(chooseAiAction(input).actionId).toBe(install.actionId);
-    const price = install.costs.find(c => c.credits === 4)!;
+    const price = install.costs.find((c) => c.credits === 4)!;
     expect(price).toBeDefined();
     // The view's four-credit base remains unchanged; the actual current offer
     // is five. A modifier must not turn a twelve-credit route into claimed11.
     price.credits = 5;
     input.planningStateIdentity = buildPlanningStateIdentity(input);
     resetResidentPlanPortfolioMemory();
-    restoreAiRuntimeCheckpoint(input,input.ownDeckSnapshot!.deckSnapshotId,
-      structuredClone(efficientBreakerReplay.runtime) as unknown as AiRuntimeCheckpointV1);
+    restoreAiRuntimeCheckpoint(
+      input,
+      input.ownDeckSnapshot!.deckSnapshotId,
+      structuredClone(
+        efficientBreakerReplay.runtime,
+      ) as unknown as AiRuntimeCheckpointV1,
+    );
     const constrained = chooseAiAction(input);
     expect(constrained.fallbackUsed).toBe(false);
-    expect(input.legalActions.find(a => a.actionId === constrained.actionId))
-      .not.toMatchObject({type:"install_card",source:install.source});
+    expect(
+      input.legalActions.find((a) => a.actionId === constrained.actionId),
+    ).not.toMatchObject({ type: "install_card", source: install.source });
   });
 
   it("keeps last-action cheaper-rig staging conditional on a later run instead of claiming a same-turn suffix", () => {
     const input = capturedInput(efficientBreakerReplay, 11);
     input.playerView.own.clicks = 1;
     input.planningStateIdentity = buildPlanningStateIdentity(input);
-    const install = cheaperBreakerInstall(input), decision = chooseAiAction(input);
+    const install = cheaperBreakerInstall(input),
+      decision = chooseAiAction(input);
     expect(decision.actionId).toBe(install.actionId);
     // Native execution of the declared component position proves the boundary:
     // the affordable persistent rig remains useful, but no current run fits.
-    const {state} = currentRunnerMainBoardCompanion(input);
-    const native = getLegalActions(state,"runner").find(a => a.type === "install_card" && a.source === install.source && !a.payload?.runnerProgramTrashBeforeInstall)!;
+    const { state } = currentRunnerMainBoardCompanion(input);
+    const native = getLegalActions(state, "runner").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === install.source &&
+        !a.payload?.runnerProgramTrashBeforeInstall,
+    )!;
     expect(native.costs).toEqual(install.costs);
-    const applied = applyAction(state,{matchId:state.matchId,side:"runner",actionId:native.actionId,clientKnownStateVersion:state.stateVersion});
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: native.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
     if (!applied.ok) throw Error(JSON.stringify(applied.error));
     expect(applied.state.runner.clicks).toBe(0);
-    expect(validateGameState(applied.state)).toEqual({ok:true,errors:[]});
-    const after = buildAiDecisionInput(applied.state,"runner",{difficulty:input.difficulty,profileId:input.profileId,ownDeckSnapshot:input.ownDeckSnapshot!});
-    expect(after.legalActions.some(a => a.type === "start_run")).toBe(false);
+    expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
+    const after = buildAiDecisionInput(applied.state, "runner", {
+      difficulty: input.difficulty,
+      profileId: input.profileId,
+      ownDeckSnapshot: input.ownDeckSnapshot!,
+    });
+    expect(after.legalActions.some((a) => a.type === "start_run")).toBe(false);
     const end = chooseAiAction(after);
-    expect(after.legalActions.find(a => a.actionId === end.actionId)?.type).toBe("end_turn");
+    expect(
+      after.legalActions.find((a) => a.actionId === end.actionId)?.type,
+    ).toBe("end_turn");
     expect(end.fallbackUsed).toBe(false);
   });
 
@@ -341,7 +368,9 @@ describe("Runner contest recovery", () => {
     expect(chooseAiAction(input)).toMatchObject({
       fallbackUsed: false,
       decisionDebug: {
-        planFirstDecision: { selectedPlan: { moduleId: "runner.pressure_central" } },
+        planFirstDecision: {
+          selectedPlan: { moduleId: "runner.pressure_central" },
+        },
       },
     });
   });
@@ -438,7 +467,9 @@ describe("Runner contest recovery", () => {
     );
 
     expect(chooseAiAction(input)).toMatchObject({
-      actionId: input.legalActions.find(a => a.type === "start_run" && a.payload?.serverId === "hq")!.actionId,
+      actionId: input.legalActions.find(
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      )!.actionId,
       fallbackUsed: false,
     });
     expect(input.playerView.own.gripOrHq).toHaveLength(3);
@@ -483,7 +514,10 @@ describe("Runner contest recovery", () => {
       ).toBe(hasReserve);
       const decision = chooseAiAction(input);
       if (hasReserve) expect(decision.actionId).toBe(hq.actionId);
-      else expect(routes.find(r => r.actionId === decision.actionId)?.targetServerId).not.toBe("hq");
+      else
+        expect(
+          routes.find((r) => r.actionId === decision.actionId)?.targetServerId,
+        ).not.toBe("hq");
       expect(decision.fallbackUsed).toBe(false);
     },
   );
@@ -604,7 +638,11 @@ describe("Runner contest recovery", () => {
     });
     input.playerView.own.credits += 2;
     const { hq, remote, routes } = centralAndRemoteRoutes(input);
-    expect(hq.fundingNeed).toMatchObject({reason:"none",routeFundingGap:0,postRunFloorGap:0});
+    expect(hq.fundingNeed).toMatchObject({
+      reason: "none",
+      routeFundingGap: 0,
+      postRunFloorGap: 0,
+    });
     expect(remote.prerunReserveQuote?.status).toBe("satisfied");
     expect(
       runnerFinalClickCentralAccessBeforeTerminalScore(input, hq, routes, 1),

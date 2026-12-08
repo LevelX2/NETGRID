@@ -77,14 +77,25 @@ it("prepares the native cheaper full mitigation route instead of calling Codecra
 it("retains the hand buffer while funding before the currently unsafe installation", () => {
   const { input, result } = decide("before-buffer");
   expect(input.playerView.own.gripOrHq).toHaveLength(4);
-  expect(input.playerView.own.gripOrHq.some(c => c.definitionId === 226)).toBe(true);
-  expect(evaluateRunnerRunTargets({ input }).find(t => t.targetServerId === "rd")).toMatchObject({
+  expect(
+    input.playerView.own.gripOrHq.some((c) => c.definitionId === 226),
+  ).toBe(true);
+  expect(
+    evaluateRunnerRunTargets({ input }).find((t) => t.targetServerId === "rd"),
+  ).toMatchObject({
     pathPassability: "blocked_by_visible_damage_hand_buffer",
   });
-  expect(input.legalActions.find(a => a.actionId === result.actionId)).toMatchObject({
-    type: "gain_credit", source: "basic_action", payload: { gainCreditsAmount: 1 },
+  expect(
+    input.legalActions.find((a) => a.actionId === result.actionId),
+  ).toMatchObject({
+    type: "gain_credit",
+    source: "basic_action",
+    payload: { gainCreditsAmount: 1 },
   });
-  expectCurrentPlanBinding(input, result, { root: "runner.economy", executor: "runner.economy" });
+  expectCurrentPlanBinding(input, result, {
+    root: "runner.economy",
+    executor: "runner.economy",
+  });
 });
 it("does not install a same-turn preparation after the native final click", () => {
   const { result } = decide("last-click");

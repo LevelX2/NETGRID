@@ -65,7 +65,10 @@ function replayCentralRoute(
     input.legalActions.find((action) => action.actionId === expectedActionId),
   ).toMatchObject({ expiresAtStateVersion: input.playerView.stateVersion });
   expect(decision.fallbackUsed).toBe(false);
-  expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: accessServerId } });
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: accessServerId },
+  });
   const excluded =
     trace?.dispositions.filter(
       ({ evidenceCode }) =>
@@ -81,8 +84,12 @@ describe("Runner central routes with the same access destination", () => {
     // Component admission: ordinary HQ is a distinct, currently funded project.
     // Compare both ways to R&D without asserting that this unrelated project loses.
     const targets = evaluateRunnerRunTargets({ input });
-    const unrelated = new Set(targets.filter(t => t.accessServerId !== "rd").map(t => t.actionId));
-    input.legalActions = input.legalActions.filter(a => !unrelated.has(a.actionId));
+    const unrelated = new Set(
+      targets.filter((t) => t.accessServerId !== "rd").map((t) => t.actionId),
+    );
+    input.legalActions = input.legalActions.filter(
+      (a) => !unrelated.has(a.actionId),
+    );
     input.playerView.legalActions = input.legalActions;
     const direct = input.legalActions.find(
       (action) =>
@@ -118,15 +125,26 @@ describe("Runner central routes with the same access destination", () => {
     const input = restoreCapturedRunnerInput(cheaperHqReplay);
     const originalTargets = evaluateRunnerRunTargets({ input });
     const originalEconomy = buildRunnerEconomyPosture({ input });
-    expect(originalEconomy.creditReservePolicy.remotePressureReserve).toBeGreaterThan(input.playerView.own.credits);
-    expect(compareRunnerCentralAccessRoutes(input, originalEconomy, originalTargets)).toEqual([]);
+    expect(
+      originalEconomy.creditReservePolicy.remotePressureReserve,
+    ).toBeGreaterThan(input.playerView.own.credits);
+    expect(
+      compareRunnerCentralAccessRoutes(input, originalEconomy, originalTargets),
+    ).toEqual([]);
     // The positive comparison needs a genuinely satisfied protected reserve.
     // Remove the fortified remote and its offers in this explicit public-board
     // countermodel. Its earlier public scoring history alone is not a live fort.
-    input.playerView.servers = input.playerView.servers.filter(server => !isRemoteServerId(server.id));
-    input.legalActions = input.legalActions.filter(a => !isRemoteServerId(a.payload?.serverId));
+    input.playerView.servers = input.playerView.servers.filter(
+      (server) => !isRemoteServerId(server.id),
+    );
+    input.legalActions = input.legalActions.filter(
+      (a) => !isRemoteServerId(a.payload?.serverId),
+    );
     input.playerView.legalActions = input.legalActions;
-    expect(buildRunnerEconomyPosture({ input }).creditReservePolicy.remotePressureReserve).toBe(0);
+    expect(
+      buildRunnerEconomyPosture({ input }).creditReservePolicy
+        .remotePressureReserve,
+    ).toBe(0);
     const bypass = input.legalActions.find(
       (action) =>
         action.type === "play_event" &&

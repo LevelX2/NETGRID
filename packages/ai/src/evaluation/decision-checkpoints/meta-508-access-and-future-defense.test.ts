@@ -131,10 +131,13 @@ it("binds possible off-server paths to real current own agenda exposure, without
     accessServerIds: ["hq"],
   });
   const action = positive.legalActions.find(
-    (a: { type: string; source: string; payload?: {serverId?: string} }) =>
-      a.type === "install_card" && a.payload?.serverId === "archives" &&
-      positive.playerView.own.gripOrHq.some((c: {instanceId: string; definitionId?: number}) =>
-        c.instanceId === a.source && c.definitionId === 462),
+    (a: { type: string; source: string; payload?: { serverId?: string } }) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "archives" &&
+      positive.playerView.own.gripOrHq.some(
+        (c: { instanceId: string; definitionId?: number }) =>
+          c.instanceId === a.source && c.definitionId === 462,
+      ),
   );
   expect(action).toBeDefined();
   const candidate = buildActionSemanticCandidates({
@@ -157,8 +160,12 @@ it("binds possible off-server paths to real current own agenda exposure, without
     // This is now an authored current position with complete installation and
     // explicitly empty public Heap evidence, rather than the old raw capture.
     knowledge: "known",
-    projection: { knowledge: "known", actionId: action.actionId,
-      sourceCardInstanceId: action.source, targetServerId: "archives" },
+    projection: {
+      knowledge: "known",
+      actionId: action.actionId,
+      sourceCardInstanceId: action.source,
+      targetServerId: "archives",
+    },
   });
   const noPath = structuredClone(positive);
   noPath.playerView.opponent.rig = [];
@@ -206,7 +213,9 @@ it("binds possible off-server paths to real current own agenda exposure, without
   });
   // The current authored fixture has a complete, explicitly empty Heap.
   // Deliberately declare an unmatched physical discard count for the negative.
-  expect(negative.playerView.opponent.discardCount).toBe(negative.playerView.opponent.discardCards.length);
+  expect(negative.playerView.opponent.discardCount).toBe(
+    negative.playerView.opponent.discardCards.length,
+  );
   const incompleteHeap = structuredClone(negative);
   incompleteHeap.playerView.opponent.discardCount++;
   expect(() => decide({ ...load("g5d172"), input: incompleteHeap })).toThrow(
@@ -217,8 +226,14 @@ it("binds possible off-server paths to real current own agenda exposure, without
   const noRecoveryPrefix = structuredClone(negative);
   noRecoveryPrefix.playerView.runnerNextTurnCreditClicks = 1;
   const control = decide({ ...load("g5d172"), input: noRecoveryPrefix });
-  expect(noRecoveryPrefix.legalActions.find((a: {actionId: string}) => a.actionId === control.actionId))
-    .not.toMatchObject({ type: "install_card", payload: { serverId: "archives" } });
+  expect(
+    noRecoveryPrefix.legalActions.find(
+      (a: { actionId: string }) => a.actionId === control.actionId,
+    ),
+  ).not.toMatchObject({
+    type: "install_card",
+    payload: { serverId: "archives" },
+  });
 });
 it("uses the current breach destination and validates the public DTO destination fail-closed", () => {
   const cp = load("g29d316"),

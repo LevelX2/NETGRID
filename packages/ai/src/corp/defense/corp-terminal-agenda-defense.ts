@@ -108,11 +108,16 @@ export function assessCorpTerminalAgendaDefense(
       ...(view.run?.phase === "approach_ice" &&
       view.run.runId !== undefined &&
       view.run.attackedServerId === server.id &&
-      position?.kind === "ice" && position.serverId === server.id
-        ? { currentRunContinuation: {
-            runId: view.run.runId, targetServerId: server.id,
-            currentIceIndex: position.iceIndex,
-          } } : {}),
+      position?.kind === "ice" &&
+      position.serverId === server.id
+        ? {
+            currentRunContinuation: {
+              runId: view.run.runId,
+              targetServerId: server.id,
+              currentIceIndex: position.iceIndex,
+            },
+          }
+        : {}),
       serverIce,
       serverRoot: root,
       targetServerId: server.id,

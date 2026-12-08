@@ -74,10 +74,17 @@ it("replans the historical turn without funding a false Sentry answer", () => {
     decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
   ).not.toContain("breaker_sentry");
   expect(input.playerView.own.credits).toBe(0);
-  expect(input.legalActions.find(a => a.actionId === decision.actionId)).toMatchObject({
-    type: "gain_credit", source: "basic_action", payload: { gainCreditsAmount: 1 },
+  expect(
+    input.legalActions.find((a) => a.actionId === decision.actionId),
+  ).toMatchObject({
+    type: "gain_credit",
+    source: "basic_action",
+    payload: { gainCreditsAmount: 1 },
   });
-  expectCurrentPlanBinding(input, decision, { root: "runner.economy", executor: "runner.economy" });
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.economy",
+    executor: "runner.economy",
+  });
   expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: decision.actionId,
     stateVersion: 102,

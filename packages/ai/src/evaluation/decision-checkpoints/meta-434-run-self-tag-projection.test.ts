@@ -65,15 +65,24 @@ it("prices the self-tagged paid HQ route below the currently funded basic access
   expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
   expect(decision.fallbackUsed).toBe(false);
   const event = input.legalActions.find(
-    (legalAction) => legalAction.type === "play_event" && legalAction.payload?.serverId === "hq",
+    (legalAction) =>
+      legalAction.type === "play_event" &&
+      legalAction.payload?.serverId === "hq",
   )!;
   const targets = evaluateRunnerRunTargets({ input });
-  const paid = targets.find(t => t.actionId === event.actionId)!;
-  const basic = targets.find(t => t.runActionProjection.actionType === "start_run" && t.targetServerId === "hq")!;
+  const paid = targets.find((t) => t.actionId === event.actionId)!;
+  const basic = targets.find(
+    (t) =>
+      t.runActionProjection.actionType === "start_run" &&
+      t.targetServerId === "hq",
+  )!;
   expect(paid.fundingNeed.reason).toBe("none");
   expect(paid.runActionPayoff.riskPenalty).toBe(25);
   expect(paid.score).toBeGreaterThan(0);
   expect(paid.score).toBeLessThan(basic.score);
   expect(decision.actionId).toBe(basic.actionId);
-  expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: "hq" } });
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "hq" },
+  });
 });

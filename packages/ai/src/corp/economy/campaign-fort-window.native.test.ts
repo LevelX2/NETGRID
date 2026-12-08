@@ -142,9 +142,13 @@ it.each([
     if (target === "r1") {
       const trace = decision.decisionDebug!.planFirstDecision!;
       if (index === 0) {
-        const parent = residentPlanPortfolioSnapshot(input)!.instances.find(p => p.instanceId === trace.rootPlanInstanceId)!;
+        const parent = residentPlanPortfolioSnapshot(input)!.instances.find(
+          (p) => p.instanceId === trace.rootPlanInstanceId,
+        )!;
         expect(parent.moduleId).toBe("corp.score_agenda");
-        expect(trace.selectedPlan?.parentNeedId).toBe(`score-support:${parent.dedupeKey}`);
+        expect(trace.selectedPlan?.parentNeedId).toBe(
+          `score-support:${parent.dedupeKey}`,
+        );
       }
       // All three current native positions preserve a legal agenda replacement
       // after the exact install/rez/payout prefix, including game14. A site name

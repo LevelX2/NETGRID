@@ -34,7 +34,8 @@ it.each([
     expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
     const current = bindCurrentRunnerPreparationQuotes(cp.input);
     const input = { ...current, ...buildAiDecisionInputDto(current) };
-    if (!input.ownDeckSnapshot) throw Error("Current own deck snapshot missing");
+    if (!input.ownDeckSnapshot)
+      throw Error("Current own deck snapshot missing");
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot.deckSnapshotId,
@@ -79,7 +80,8 @@ it.each([
     ).toBeTruthy();
     const actions = input.legalActions.filter(
       (a: { type: string; source?: string }) =>
-        a.type === "activated_card_ability" && referencesDefaultDeckCard(a.source, definitionId),
+        a.type === "activated_card_ability" &&
+        referencesDefaultDeckCard(a.source, definitionId),
     );
     expect(actions.length).toBeGreaterThan(0);
     for (const action of actions)

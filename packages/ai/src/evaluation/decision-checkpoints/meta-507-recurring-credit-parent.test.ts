@@ -19,7 +19,10 @@ it("removes the native G4D13 parentless ready Spinal economy producer while reta
   );
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   const current = bindCurrentRunnerPreparationQuotes(cp.input);
-  const input = { ...current, ...buildAiDecisionInputDto(current) } as AiDecisionInputWithDeckCapabilities;
+  const input = {
+    ...current,
+    ...buildAiDecisionInputDto(current),
+  } as AiDecisionInputWithDeckCapabilities;
   expect(input.playerView.own.rig).toHaveLength(0);
   restoreAiRuntimeCheckpoint(
     input,

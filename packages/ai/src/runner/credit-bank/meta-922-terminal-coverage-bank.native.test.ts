@@ -132,12 +132,15 @@ it.each([
     const input = buildAiDecisionInput(state, "runner", options);
     const selected = chooseAiAction(input, { persistTacticalPlanMemory: true });
     if (constraint === "unrezzed ICE") {
-      const target = evaluateRunnerRunTargets({input}).find(t => t.targetServerId === "r1")!;
+      const target = evaluateRunnerRunTargets({ input }).find(
+        (t) => t.targetServerId === "r1",
+      )!;
       expectBoundTerminalCashPreparation(input, selected, target);
-    } else expect(selected).toMatchObject({
-      actionId: runAction,
-      reasonCode: "plan_first." + owner,
-    });
+    } else
+      expect(selected).toMatchObject({
+        actionId: runAction,
+        reasonCode: "plan_first." + owner,
+      });
     expect(residentPlanPortfolioSnapshot(input)?.instances).not.toContainEqual(
       expect.objectContaining({
         moduleId: "runner.credit_bank",

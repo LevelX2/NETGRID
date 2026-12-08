@@ -51,7 +51,11 @@ describe("terminal central access preserves its quoted preparation", () => {
     );
     const decision = chooseAiAction(input);
     const plan = decision.decisionDebug?.planFirstDecision;
-    const { root: owner } = expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", executor: "runner.rig_and_coverage", target: { kind: "server", id: "rd" } });
+    const { root: owner } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      executor: "runner.rig_and_coverage",
+      target: { kind: "server", id: "rd" },
+    });
     const root = owner.instanceId;
     expect(decision.actionId).toBe(preparationAction.actionId);
     expect(decision.fallbackUsed).toBe(false);
