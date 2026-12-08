@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -24,7 +26,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 it("uses an installed single-card draw for the native full-hand rotation", () => {
   expect(Object.keys(checkpoint.validation)).toHaveLength(9);
   expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
-  const input = structuredClone(checkpoint.input);
+  const input = currentRunnerResourceModel(checkpoint.input);
   expect(input.playerView.own.gripOrHq).toHaveLength(5);
   expect(input.playerView.own.maxHandSize).toBe(5);
   restoreAiRuntimeCheckpoint(
@@ -33,11 +35,13 @@ it("uses an installed single-card draw for the native full-hand rotation", () =>
     structuredClone(checkpoint.runtime),
   );
   const before = JSON.stringify(input.playerView);
-  const action = input.legalActions.find(
-    (a) => a.payload?.cardId === "c2ex",
-  );
+  const action = input.legalActions.find((a) => a.payload?.cardId === "c2ex");
   expect(action).toBeDefined();
   const decision = chooseAiAction(input);
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.develop_board_and_hand",
+    executor: "runner.develop_board_and_hand",
+  });
   expect(JSON.stringify(input.playerView)).toBe(before);
   expect(decision).toMatchObject({
     actionId: action!.actionId,
@@ -45,8 +49,6 @@ it("uses an installed single-card draw for the native full-hand rotation", () =>
     timeoutUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "p6hb5l9cujr02om3vqn7gbqr35",
-        leafExecutorInstanceId: "p6hb5l9cujr02om3vqn7gbqr35",
         route: { actionId: action!.actionId, stateVersion: 174 },
       },
     },
