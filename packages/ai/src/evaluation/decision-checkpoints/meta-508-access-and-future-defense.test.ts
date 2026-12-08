@@ -131,8 +131,12 @@ it("binds possible off-server paths to real current own agenda exposure, without
     accessServerIds: ["hq"],
   });
   const action = positive.legalActions.find(
-    (a: { actionId: string }) => a.actionId === "cc.c2ut.archives.c2ut.2",
+    (a: { type: string; source: string; payload?: {serverId?: string} }) =>
+      a.type === "install_card" && a.payload?.serverId === "archives" &&
+      positive.playerView.own.gripOrHq.some((c: {instanceId: string; definitionId?: number}) =>
+        c.instanceId === a.source && c.definitionId === 462),
   );
+  expect(action).toBeDefined();
   const candidate = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "corp",
@@ -150,9 +154,11 @@ it("binds possible off-server paths to real current own agenda exposure, without
       CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
     );
   expect(assess(positive)).toMatchObject({
-    // The target exposure is exact; this old input lacks the complete future
-    // installation/Heap evidence needed to authorize its funding route.
-    knowledge: "unknown",
+    // This is now an authored current position with complete installation and
+    // explicitly empty public Heap evidence, rather than the old raw capture.
+    knowledge: "known",
+    projection: { knowledge: "known", actionId: action.actionId,
+      sourceCardInstanceId: action.source, targetServerId: "archives" },
   });
   const noPath = structuredClone(positive);
   noPath.playerView.opponent.rig = [];
@@ -198,16 +204,21 @@ it("binds possible off-server paths to real current own agenda exposure, without
     threat: "none",
     accessServerIds: [],
   });
-  // This old main-phase capture predates the complete public Heap contract.
-  // It remains invalid for a future recovery projection; do not invent cards.
-  expect(() => decide({ ...load("g5d172"), input: negative })).toThrow(
+  // The current authored fixture has a complete, explicitly empty Heap.
+  // Deliberately declare an unmatched physical discard count for the negative.
+  expect(negative.playerView.opponent.discardCount).toBe(negative.playerView.opponent.discardCards.length);
+  const incompleteHeap = structuredClone(negative);
+  incompleteHeap.playerView.opponent.discardCount++;
+  expect(() => decide({ ...load("g5d172"), input: incompleteHeap })).toThrow(
     "corp_public_heap_preparation:incomplete_public_heap",
   );
   // A separate, explicitly action-constrained companion has no recovery +
   // install prefix before the reserved run. Its current exposure stays exact.
   const noRecoveryPrefix = structuredClone(negative);
   noRecoveryPrefix.playerView.runnerNextTurnCreditClicks = 1;
-  decide({ ...load("g5d172"), input: noRecoveryPrefix }, "corp.economy");
+  const control = decide({ ...load("g5d172"), input: noRecoveryPrefix });
+  expect(noRecoveryPrefix.legalActions.find((a: {actionId: string}) => a.actionId === control.actionId))
+    .not.toMatchObject({ type: "install_card", payload: { serverId: "archives" } });
 });
 it("uses the current breach destination and validates the public DTO destination fail-closed", () => {
   const cp = load("g29d316"),

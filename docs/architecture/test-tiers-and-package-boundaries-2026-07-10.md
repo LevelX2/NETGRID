@@ -517,3 +517,15 @@ Prioritäten kontrollieren. Der ursprüngliche Zustand behält gegebenenfalls
 einen eigenen Test für diese tatsächlich vorrangige Aktion. So bleibt die
 ursprüngliche Fähigkeit geprüft, ohne veraltete Entscheidungsreihenfolgen
 gegen aktuelle Regeln oder Prioritätsverträge durchzusetzen.
+
+### Fehlerbedingungen in Negativtests
+
+Ein Negativtest verändert das tatsächlich konsumierte Pflichtfeld oder die
+fachliche Bindung ausdrücklich und prüft vorab die positive Voraussetzung.
+Ein historischer Fixture-Name, eine gespeicherte Plan-ID oder ein alter Hash
+belegt weder eine fehlende Quote noch einen fremden Parent. Aktuell bereits
+vollständige Fixtures bleiben positive Kontrollen; fehlende Quotes, abweichende
+Kosten und unvollständige öffentliche Bestände werden gezielt hergestellt.
+Native Zonenmutationen können Kartenobjekte ersetzen. Nach der Mutation wird
+die aktuelle Instanz aus `state.cardInstances` weiterbearbeitet und der Zustand
+vor Erzeugung der nächsten Engine-Fakten validiert.
