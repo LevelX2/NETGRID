@@ -37,6 +37,7 @@ export function reconstructHqInventory(
   hands: readonly Hand[];
   positions: HqPositionCandidates;
   contradictions: readonly MatchEventId[];
+  informativeAccessEvents: readonly MatchEventId[];
 } {
   const hypotheses: Hypotheses = new Map();
   mergeHypothesis(
@@ -46,13 +47,14 @@ export function reconstructHqInventory(
   );
   let current = hypotheses;
   const contradictions: MatchEventId[] = [];
+  const informativeAccessEvents: MatchEventId[] = [];
   for (const step of steps) {
     if (step.before !== undefined && firstHandCount(current) !== step.before) {
       contradictions.push(step.eventId);
       current = resize(current, step.before);
     }
     const before = current;
-    if (step.look) current = observeFullHand(current, step.look);
+    if (step.look) current = observeHand(current, step.look);
     if (step.departure) current = depart(current, step.departure);
     if (step.arrival) {
       const arrival = step.arrival;
@@ -64,7 +66,17 @@ export function reconstructHqInventory(
         unidentifiedHand(step.after ?? firstHandCount(current)),
       );
     }
-    if (step.access) current = observeAccess(current, step.access);
+    if (step.access) {
+      const updated = observeAccess(current, step.access);
+      if (
+        updated.size > 0 &&
+        (updated.size !== current.size ||
+          [...updated.keys()].some((hand) => !current.has(hand)))
+      ) {
+        informativeAccessEvents.push(step.eventId);
+      }
+      current = updated;
+    }
     if (current.size === 0) {
       contradictions.push(step.eventId);
       const size =
@@ -91,6 +103,7 @@ export function reconstructHqInventory(
     hands: [...current.values()].map(({ hand }) => hand),
     positions: collectPositions(current),
     contradictions,
+    informativeAccessEvents,
   };
 }
 
@@ -101,7 +114,6 @@ function initialCount(
   let delta = 0;
   for (const step of steps) {
     if (step.before !== undefined) return Math.max(0, step.before - delta);
-    if (step.look) return Math.max(0, step.look.length - delta);
     delta += nominalDelta(step);
     if (step.after !== undefined) return Math.max(0, step.after - delta);
   }
@@ -148,6 +160,20 @@ function depart(hypotheses: Hypotheses, departure: HqDeparture): Hypotheses {
     current = next;
   }
   return current;
+}
+
+function observeHand(hypotheses: Hypotheses, observed: Hand): Hypotheses {
+  if (observed.length >= firstHandCount(hypotheses))
+    return observeFullHand(hypotheses, observed);
+  const minimums = new Map<number, number>();
+  for (const definitionId of observed) {
+    minimums.set(definitionId, (minimums.get(definitionId) ?? 0) + 1);
+  }
+  let result = hypotheses;
+  for (const [definitionId, minimum] of minimums) {
+    result = observeAccess(result, { definitionId, minimum });
+  }
+  return result;
 }
 
 function observeFullHand(hypotheses: Hypotheses, observed: Hand): Hypotheses {

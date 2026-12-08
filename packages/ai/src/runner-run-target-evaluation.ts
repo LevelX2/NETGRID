@@ -780,9 +780,17 @@ function evaluateRunnerRunTarget(
     creditsAfterRun,
     creditsAfterAction,
   );
-  const payoff =
+  let payoff =
     replacementPayoff ??
-    payoffForTarget(params, accessServerId, accessTargetKind, economyPosture);
+    payoffForTarget(params, accessServerId, accessTargetKind, economyPosture, {
+      creditsAfterPath: Math.max(0, creditsAfterRun),
+      visibleBreakCost: pathBeforeDamageBudget.visibleBreakCost ?? 0,
+      economyReserve: economyPosture.desiredCreditReserve,
+      minimumCreditFloor: economyPosture.minimumCreditFloor,
+      ...(projection.baseAccessDepth !== undefined
+        ? { baseAccessDepth: projection.baseAccessDepth }
+        : {}),
+    });
   const damageCost =
     projection.action.payload?.unpreventableDamage === true
       ? numberPayloadValue(projection.action, ["damageAmount"])
@@ -981,6 +989,21 @@ function evaluateRunnerRunTarget(
     runActionPayoff,
     runnerRunProjectionPreservesNormalAccess(params.input, projection),
   );
+  if (
+    accessTargetKind === "hq" &&
+    payoff.knownAccessState === "known_no_current_payoff" &&
+    combinedRunPayoff.scoreBonus - combinedRunPayoff.immediateAccessValue > 0
+  ) {
+    // Successful-run rewards that use neither the identity nor the novelty of
+    // an accessed card continue to contribute their own value.
+    payoff = {
+      ...payoff,
+      accessPayoff: "access_bonus",
+      knownAccessState: "known_payoff",
+      scoreAdjustment: -scoreForPayoff("access_bonus"),
+      evidence: [...payoff.evidence, "hq_run_independent_payoff"],
+    };
+  }
   const scoreThreat =
     projection.accessReplacement !==
       "trash_rezzed_ice_on_fort_and_tag_runner" &&
@@ -1432,6 +1455,7 @@ function evaluateRunnerRunTarget(
       : {}),
     knownAccessState: payoff.knownAccessState,
     accessNoveltyRatio: payoff.accessNoveltyRatio,
+    ...(payoff.hqAccess ? { hqAccess: payoff.hqAccess } : {}),
     multiaccessAvailable,
     pathPassability,
     ...(path.missingCoverage?.length
@@ -2042,6 +2066,7 @@ function payoffForTarget(
   targetServerId: string,
   targetKind: RunnerRunTargetKind,
   economyPosture: RunnerEconomyPosture,
+  hqBudget?: import("./known-central-access-payoff").HqAccessBudget,
 ): {
   accessPayoff: RunnerAccessPayoff;
   accessFacts: RunnerAccessFacts;
@@ -2050,6 +2075,7 @@ function payoffForTarget(
   knownAccessDamage?: KnownRemoteAccessPayoff["observedAccessDamage"];
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio: number;
+  hqAccess?: RunnerRunTargetEvaluation["hqAccess"];
   scoreAdjustment: number;
   evidence: string[];
 } {
@@ -2073,6 +2099,7 @@ function payoffForTarget(
         params.input,
         targetServerId,
         params.beliefState,
+        hqBudget,
       ),
     );
   }
@@ -2501,6 +2528,7 @@ function centralPayoffToRunTarget(payoff: KnownCentralAccessPayoff): {
   accessFacts: RunnerAccessFacts;
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio: number;
+  hqAccess?: RunnerRunTargetEvaluation["hqAccess"];
   scoreAdjustment: number;
   evidence: string[];
 } {
@@ -2514,6 +2542,7 @@ function centralPayoffToRunTarget(payoff: KnownCentralAccessPayoff): {
           ? "unknown"
           : "known_payoff",
     accessNoveltyRatio: payoff.accessNoveltyRatio,
+    ...(payoff.hqAccess ? { hqAccess: payoff.hqAccess } : {}),
     scoreAdjustment: (payoff.bonus ?? 0) - payoff.penalty,
     evidence: payoff.evidence,
     accessFacts: payoff.accessFacts,

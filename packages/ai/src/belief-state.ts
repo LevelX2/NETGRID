@@ -169,8 +169,9 @@ export type HqInstallPlacementMemory = "ice" | "root" | "unknown";
 
 export type HqHandLedgerMemory = {
   safeDefinitions: HqHandSafeDefinitionMemory[];
-  possibleDefinitions?: KnownDefinitionCountMemory[];
-  minimumUnknownCount?: number;
+  possibleDefinitions: KnownDefinitionCountMemory[];
+  minimumUnknownCount: number;
+  informativeAccessEvents: readonly MatchEventId[];
   unknownRestCount: number;
   candidateGroups: HqHandCandidateGroupMemory[];
   sourceEventIds: MatchEventId[];
@@ -334,17 +335,17 @@ function buildBeliefState(input: AiDecisionInput): BeliefState {
   );
   const hiddenRemoteCandidateMemory = hqKnowledge?.remotes ?? [];
   const runnerOpponentModel = hqKnowledge
-      ? deriveRunnerOpponentModel(
-          input,
-          entries,
-          classifications,
-          rndTopFreshness,
-          knownPositionMemory,
-          hqKnowledge.hand,
-          hiddenRemoteCandidateMemory,
-          remoteRootTypeDeductions,
-        )
-      : undefined;
+    ? deriveRunnerOpponentModel(
+        input,
+        entries,
+        classifications,
+        rndTopFreshness,
+        knownPositionMemory,
+        hqKnowledge.hand,
+        hiddenRemoteCandidateMemory,
+        remoteRootTypeDeductions,
+      )
+    : undefined;
   const corpOpponentModel =
     input.side === "corp"
       ? deriveCorpOpponentModel(input, history, classifications)
@@ -1269,6 +1270,7 @@ function deriveHqKnowledge(
         possibleDefinitions: distribution.possibleDefinitions,
         unknownRestCount: distribution.maxUnknown,
         minimumUnknownCount: distribution.minUnknown,
+        informativeAccessEvents: inventory.informativeAccessEvents,
         candidateGroups,
         sourceEventIds: knownSources,
         invalidationReasons,

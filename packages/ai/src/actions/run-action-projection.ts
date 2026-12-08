@@ -160,6 +160,9 @@ export function projectInternalRunnerRunActions(
         signals,
       ),
       ...accessReplacement,
+      ...(makeRun?.accessCount !== undefined
+        ? { baseAccessDepth: makeRun.accessCount }
+        : {}),
       ...(accessReplacementLookCount !== undefined
         ? { accessReplacementLookCount }
         : {}),

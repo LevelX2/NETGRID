@@ -97,6 +97,7 @@ export type RunActionProjection = {
   accessServerId?: string;
   structure: RunnerRunActionStructure;
   accessPayoffSignals: string[];
+  baseAccessDepth?: number;
   accessReplacement?: string;
   accessReplacementCreditLoss?: number;
   accessReplacementRequiresCorpCredits?: boolean;
@@ -352,6 +353,12 @@ export type RunnerFortIceTrashObjective = Readonly<{
   followupPayoff: RunnerAccessPayoff;
 }>;
 
+export type RunnerHqAccessAssessment = {
+  accessDepth: number;
+  quotedDepth?: number;
+  informationChance: number;
+};
+
 export type RunnerRunTargetEvaluation = {
   schemaVersion: typeof RUNNER_RUN_TARGET_EVALUATION_SCHEMA_VERSION;
   targetServerId: string;
@@ -368,6 +375,7 @@ export type RunnerRunTargetEvaluation = {
   accessPayoffRequiresFunding?: true;
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio?: number;
+  hqAccess?: RunnerHqAccessAssessment;
   multiaccessAvailable: boolean;
   pathPassability: RunnerPathPassability;
   missingCoverage?: NonNullable<

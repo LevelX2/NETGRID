@@ -4933,6 +4933,9 @@ function beliefWithRndTop(params: {
         invalidationReasons: [],
         ledger: {
           safeDefinitions: [],
+          possibleDefinitions: [],
+          minimumUnknownCount: 5,
+          informativeAccessEvents: [],
           unknownRestCount: 5,
           candidateGroups: [],
           sourceEventIds: [],
@@ -5000,6 +5003,9 @@ function beliefWithKnownHq(
         invalidationReasons: [],
         ledger: {
           safeDefinitions,
+          possibleDefinitions: safeDefinitions,
+          minimumUnknownCount: unknownRestCount,
+          informativeAccessEvents: [],
           unknownRestCount,
           candidateGroups: [],
           sourceEventIds: [2],
