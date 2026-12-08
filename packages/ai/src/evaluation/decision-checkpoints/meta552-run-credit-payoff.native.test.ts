@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { createHash } from "node:crypto";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
 import { readFileSync } from "node:fs";
@@ -111,13 +112,18 @@ describe("current-rule companions for captured run-credit differential payoff", 
       expect(d.actionId).not.toBe(f.observedActionId);
       const a = f.input.legalActions.find((a) => a.actionId === d.actionId)!;
       expect(a).toBeDefined();
-      expect(candidates(f.input).find((c) => c.actionId === a.actionId)?.sourceDefinitionId).not.toBe(310);
+      expect(
+        candidates(f.input).find((c) => c.actionId === a.actionId)
+          ?.sourceDefinitionId,
+      ).not.toBe(310);
       const p = d.decisionDebug?.planFirstDecision;
       if (key === "g13") {
         expect(a.type).toBe("draw_card");
         expect(p?.selectedPlan).toMatchObject({
           moduleId: "runner.develop_board_and_hand",
-          evidenceCodes: expect.arrayContaining(["runner_hand_rotation_status:known_rotation_target_available"]),
+          evidenceCodes: expect.arrayContaining([
+            "runner_hand_rotation_status:known_rotation_target_available",
+          ]),
         });
       }
       expect(p?.route).toMatchObject({
@@ -130,44 +136,61 @@ describe("current-rule companions for captured run-credit differential payoff", 
       expect(hash(f.input)).toBe(before);
     },
   );
-  it.each(["g31", "g24"])("distinguishes paid access from a paid information probe in %s", (key) => {
-    const f = capture(key),
-      event = candidates(f.input).find(
-        (c) => c.actionId === f.observedActionId,
-      )!,
-      targets = evaluateRunnerRunTargets({ input: f.input }),
-      sid = event.runProjectionSummary!.serverId!;
-    expect(Object.values(f.historicalValidation).every(Boolean)).toBe(true);
-    expect(
-      runnerCardRunHasVisibleDifferentialPayoff(f.input, event, sid, targets),
-    ).toBe(true);
-    restoreAiRuntimeCheckpoint(
-      f.input,
-      f.input.ownDeckSnapshot!.deckSnapshotId,
-      f.runtime,
-    );
-    const d = chooseAiAction(f.input);
-    if (key === "g31") {
-      expect(d.actionId).toBe(f.observedActionId);
-      expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
-        "runner.pressure_central",
+  it.each(["g31", "g24"])(
+    "distinguishes paid access from a paid information probe in %s",
+    (key) => {
+      const f = capture(key),
+        event = candidates(f.input).find(
+          (c) => c.actionId === f.observedActionId,
+        )!,
+        targets = evaluateRunnerRunTargets({ input: f.input }),
+        sid = event.runProjectionSummary!.serverId!;
+      expect(Object.values(f.historicalValidation).every(Boolean)).toBe(true);
+      expect(
+        runnerCardRunHasVisibleDifferentialPayoff(f.input, event, sid, targets),
+      ).toBe(true);
+      restoreAiRuntimeCheckpoint(
+        f.input,
+        f.input.ownDeckSnapshot!.deckSnapshotId,
+        f.runtime,
       );
-    } else {
-      expect(candidates(f.input).find((c) => c.actionId === d.actionId)?.sourceDefinitionId).toBe(257);
-      expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
-        "runner.economy",
+      const d = chooseAiAction(f.input);
+      if (key === "g31") {
+        expect(d.actionId).toBe(f.observedActionId);
+        expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+          "runner.pressure_central",
+        );
+      } else {
+        const selected = f.input.legalActions.find(
+          (a) => a.actionId === d.actionId,
+        )!;
+        expect(selected.payload).toMatchObject({
+          cardImplementationAddsHostedCredits: true,
+          hostedCreditAddAmount: 3,
+        });
+        expect(
+          candidates(f.input).find((c) => c.actionId === d.actionId)
+            ?.sourceDefinitionId,
+        ).toBe(366);
+        expectCurrentPlanBinding(f.input, d, {
+          root: "runner.credit_bank",
+          executor: "runner.credit_bank",
+        });
+        expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+          "runner.credit_bank",
+        );
+        expect(d.decisionDebug?.actionAlternatives).toContainEqual(
+          expect.objectContaining({
+            actionId: f.observedActionId,
+            whyNot: expect.arrayContaining([
+              "runner_central_information_waits_for_scoring_remote_reserve:hq",
+            ]),
+          }),
+        );
+      }
+      expect(d.decisionDebug?.planFirstDecision?.route?.actionId).toBe(
+        d.actionId,
       );
-      expect(d.decisionDebug?.actionAlternatives).toContainEqual(
-        expect.objectContaining({
-          actionId: f.observedActionId,
-          whyNot: expect.arrayContaining([
-            "runner_central_information_probe_known_path_not_admitted:hq",
-          ]),
-        }),
-      );
-    }
-    expect(d.decisionDebug?.planFirstDecision?.route?.actionId).toBe(
-      d.actionId,
-    );
-  });
+    },
+  );
 });

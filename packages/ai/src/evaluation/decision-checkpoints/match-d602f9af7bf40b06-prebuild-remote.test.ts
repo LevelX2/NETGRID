@@ -1,3 +1,11 @@
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -31,9 +39,6 @@ type ReconstructedDecisionCapture = {
     humanPrivateHandExcluded: true;
   };
 };
-
-const INSTALL_NERVE_LABYRINTH =
-  "cc.c2wd.r2.c2wd.1";
 
 describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
   it("draws for missing HQ defense when no concrete installation remains", () => {
@@ -75,43 +80,96 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
         "plan_assessment_evidence:corp_missing_concrete_defense_draw:hq",
       ]),
     );
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan,
-    ).toMatchObject({
-      moduleId: "corp.defend_servers",
-      instanceId: "penw02zfrkklof54c2nuye5att",
+    const { root } = expectCurrentPlanBinding(capture.input, decision, {
+      root: "corp.defend_servers",
+      target: { kind: "capability", id: "allocate_server_defense" },
     });
     expect(
       decision.decisionDebug?.planFirstDecision?.turnPlanning?.selectedLine?.phases.at(
         0,
       ),
     ).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: root.instanceId,
       rootModuleId: "corp.defend_servers",
       nodes: [{ semanticActionType: "draw.card" }],
     });
-    expect(decision.actionId).not.toBe(INSTALL_NERVE_LABYRINTH);
+    expect(
+      capture.input.legalActions.find((a) => a.actionId === decision.actionId),
+    ).not.toMatchObject({ type: "install_card", payload: { serverId: "r2" } });
   });
 
-  it("protects the currently threatened HQ before unfunded extra remote staging", () => {
-    const capture = structuredClone(
-      d114CaptureJson,
-    ) as unknown as ReconstructedDecisionCapture;
-    resetResidentPlanPortfolioMemory();
-    restoreAiRuntimeCheckpoint(
-      capture.input,
-      capture.input.ownDeckSnapshot!.deckSnapshotId,
-      capture.runtime,
-    );
-    const decision = chooseAiAction(capture.input);
-    expect(capture.input.legalActions.find(a => a.actionId === decision.actionId)).toMatchObject({
-      type: "install_card", payload: { serverId: "hq" },
-    });
-    expect(decision.actionId).not.toBe(INSTALL_NERVE_LABYRINTH);
-    expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
-    );
-    expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");
-  });
+  it.each([7, 12])(
+    "uses only actually funded central defense before extra remote staging: %i credits",
+    (credits) => {
+      const capture = structuredClone(
+        d114CaptureJson,
+      ) as unknown as ReconstructedDecisionCapture;
+      capture.input.playerView.own.credits = credits;
+      const model = corpVisibleBoardCompanion(capture.input, {
+        missingVisibility: "standard_installation",
+      });
+      const before = structuredClone(model.state),
+        input = model.input;
+      resetResidentPlanPortfolioMemory();
+      restoreAiRuntimeCheckpoint(
+        input,
+        input.ownDeckSnapshot!.deckSnapshotId,
+        capture.runtime,
+      );
+      const decision = chooseAiAction(input);
+      const action = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      if (credits === 7) {
+        expect(action.type).toBe("gain_credit");
+        expectCurrentPlanBinding(input, decision, {
+          root: "corp.economy",
+          executor: "corp.economy",
+        });
+      } else {
+        // The current private exposure and payable protection select R&D. HQ is
+        // not entitled to an unconditional installation from its historical name.
+        expect(action).toMatchObject({
+          type: "install_card",
+          payload: { serverId: "rd" },
+        });
+        expectCurrentPlanBinding(input, decision, {
+          root: "corp.defend_servers",
+          executor: "corp.defend_servers",
+        });
+      }
+      if (!decision.actionId) throw Error("Missing current native action");
+      const applied = applyAction(model.state, {
+        matchId: model.state.matchId,
+        side: "corp",
+        actionId: decision.actionId,
+        clientKnownStateVersion: model.state.stateVersion,
+        ...(decision.selectedChoices
+          ? { selectedChoices: decision.selectedChoices }
+          : {}),
+      });
+      expect(applied.ok).toBe(true);
+      if (!applied.ok) throw Error(JSON.stringify(applied.error));
+      expect(validateGameState(applied.state).ok).toBe(true);
+      if (action.type === "install_card") {
+        expect(
+          applied.state.corp.servers.find(
+            (s) => s.id === action.payload?.serverId,
+          )?.ice,
+        ).toContain(action.source);
+        expect(applied.state.corp.credits).toBe(
+          before.corp.credits -
+            action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+        );
+      } else expect(applied.state.corp.credits).toBe(before.corp.credits + 1);
+      const replay = replayEvents(
+        before,
+        applied.state.eventLog.filter(
+          (e) => e.stateVersionAfter > before.stateVersion,
+        ),
+      );
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(applied.state));
+    },
+  );
 });

@@ -9,6 +9,7 @@ import {
   DECK_STRATEGY_METADATA_CONSUMER_CONTRACT,
   type AiDeckStrategyProfile,
   type DeckStrategyScore,
+  isHardProductiveSupportGap,
 } from "./deck-doctrine-strategy";
 import { buildStrategicIntentState } from "./strategic-intent-state";
 import {
@@ -22,12 +23,12 @@ describe("deck strategy completeness gate", () => {
   );
   const versionedSnapshots = snapshotData.snapshots;
 
-  it("classifies every active standard deck and preserves the catalog floor", () => {
+  it("classifies every active deck, proves historical neutrality and preserves productive template coverage", () => {
     // Catalog growth must not invalidate this completeness gate. The lower bound
     // still catches accidental bulk removal; the loop below proves coverage for
     // every currently active deck, regardless of the current catalog size.
     expect(activeDecks.length).toBeGreaterThanOrEqual(50);
-    const neutralDeckNames: string[] = [];
+    let productiveDeckCount = 0;
 
     for (const deck of activeDecks) {
       const snapshot = standardSnapshot(deck.name);
@@ -41,8 +42,39 @@ describe("deck strategy completeness gate", () => {
       );
       assertWarningsHaveCardProvenance(profile, snapshot);
       if (profile.primaryStrategies.length === 0) {
-        neutralDeckNames.push(deck.name);
-      }
+        // Periodical imports preserve historical lists, including incomplete
+        // combo doctrines. They have no promise of a supported productive line.
+        // Regular AI templates retain the stronger admission requirement.
+        const periodical =
+          "periodical" in deck.source ? deck.source.periodical : undefined;
+        expect(
+          periodical,
+          `${deck.name}: regular AI template lost its productive line`,
+        ).toBeDefined();
+        expect(profile.secondaryStrategies).toEqual([]);
+        for (const [strategyId, score] of Object.entries(
+          profile.strategyScores,
+        )) {
+          expect(score.runtimeStatus, `${deck.name}: ${strategyId}`).not.toBe(
+            "productive",
+          );
+          expect(
+            score.runtimeBlockers.length,
+            `${deck.name}: ${strategyId} needs an actual blocker`,
+          ).toBeGreaterThan(0);
+          for (const blocker of score.runtimeBlockers) {
+            if (blocker.startsWith("hard_support_gap:")) {
+              const gap = blocker.slice("hard_support_gap:".length);
+              expect(isHardProductiveSupportGap(gap)).toBe(true);
+              expect(score.supportGaps).toContain(gap);
+            }
+            if (blocker === "missing_strategy_anchor")
+              expect(score.anchorScore).toBe(0);
+            if (blocker === "below_productive_score_threshold")
+              expect(score.finalScore).toBeLessThan(45);
+          }
+        }
+      } else productiveDeckCount++;
       for (const strategyId of profile.primaryStrategies) {
         expect(strategicFamilyForStrategyId(strategyId)).not.toBe("unknown");
         expect(profile.strategyScores[strategyId]?.runtimeStatus).toBe(
@@ -51,7 +83,8 @@ describe("deck strategy completeness gate", () => {
       }
     }
 
-    expect(neutralDeckNames).toEqual([]);
+    // Growth by historical lists cannot dilute the original productive floor.
+    expect(productiveDeckCount).toBeGreaterThanOrEqual(50);
   });
 
   it.each(["Krashkurs: Clown-Kreditmaschine", "Rent-I-Con: Das Shellspiel"])(
@@ -100,13 +133,18 @@ describe("deck strategy completeness gate", () => {
   it("keeps all 21 versioned snapshots deterministic and taxonomy-complete", () => {
     expect(versionedSnapshots).toHaveLength(21);
     for (const { side, publicMetadata, ...source } of versionedSnapshots) {
-      if (side !== "runner" && side !== "corp") throw new Error(`Invalid deck side ${side}`);
+      if (side !== "runner" && side !== "corp")
+        throw new Error(`Invalid deck side ${side}`);
       if (publicMetadata && publicMetadata.side !== side)
-        throw new Error(`Snapshot metadata side mismatch for ${source.deckSnapshotId}`);
+        throw new Error(
+          `Snapshot metadata side mismatch for ${source.deckSnapshotId}`,
+        );
       const snapshot: AiDeckStrategyDeckSnapshot = {
         ...source,
         side,
-        ...(publicMetadata ? { publicMetadata: { ...publicMetadata, side } } : {}),
+        ...(publicMetadata
+          ? { publicMetadata: { ...publicMetadata, side } }
+          : {}),
       };
       const profile = buildDeckStrategyProfile(snapshot);
       expect(profile).toEqual(buildDeckStrategyProfile(snapshot));
