@@ -1,3 +1,4 @@
+import { spendCorpAgendaPoints } from "../../../../engine/src/game/state/corp-agenda-point-cost";
 import standardDeckCatalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import {
   applyAction,
@@ -178,6 +179,9 @@ it("rejects a voluntary trace break that spends the credits needed to reach a bo
     card.zone = { side: "corp", zone: "scoreArea" };
     card.faceup = true;
   }
+  // Five points plus the public two-marker fort establishes the actual
+  // terminal deadline; six points alone does not certify this fort's pattern.
+  spendCorpAgendaPoints(state,1);
   RealEngineFixtureBuilder.forState(state).withCorpHqSize(4);
   state = step(state, "end_turn");
   RealEngineFixtureBuilder.forState(state)
@@ -200,7 +204,7 @@ it("rejects a voluntary trace break that spends the credits needed to reach a bo
     },
   });
   expect(input.playerView.run?.encounteredIce?.title).toBe("Fetch 4.0.1");
-  expect(input.playerView.opponent.agendaPoints).toBe(6);
+  expect(input.playerView.opponent.agendaPoints).toBe(5);
   const origin: RunnerRunOrigin = {
     purpose: "contest",
     accessCommitment: {
@@ -251,7 +255,14 @@ it("rejects a voluntary trace break that spends the credits needed to reach a bo
     evidenceCodes: expect.arrayContaining(["runner_paid_break_loses_known_terminal_path"]),
   });
   const uncommitted: RunnerRunOrigin = { runRiskContract: origin.runRiskContract! };
-  expect(runnerRunRiskContractReassessment(input, uncommitted, paid)?.decision).toBe(
-    "preserve_continuation",
-  );
+  const ordinary = runnerRunRiskContractReassessment(input, uncommitted, paid)!;
+  expect(ordinary.decision).toBe("prefer_jack_out");
+  expect(ordinary.paymentLosesKnownTerminalPath).toBeUndefined();
+  expect(ordinary.evidenceCodes).toContain("runner_paid_encounter_loses_known_path_funding");
+  // Removing the special commitment does not make the remaining known path
+  // affordable after an eight-credit payment.
+  expect(ordinary.currentReserveQuote.creditGap).toBe(0);
+  expect(ordinary.evidenceCodes).toEqual(expect.arrayContaining([
+    expect.stringMatching(/^runner_known_path_funding_gap_after_payment:[1-9]\d*$/),
+  ]));
 });
