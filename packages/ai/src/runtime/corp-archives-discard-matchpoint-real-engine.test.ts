@@ -15,6 +15,7 @@ import {
 } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import catalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import { chooseCorpAction } from "../index";
+import { ensureRunnerTurnFlags } from "../../../engine/src/game/state/turn-flags-counters";
 import { assessCorpArchivesPaidAccess } from "../corp/defense/corp-defense-layer-certification";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
@@ -29,6 +30,7 @@ function fixture(layers?: {
   rezzed: boolean;
   innerIce?: number;
   creditSource?: "scored_reserve" | "root_rez_income";
+  runnerActionDebt?: number;
 }) {
   const deck = (id: string, side: "corp" | "runner") => {
     const d = catalog.decks.find((x) => x.standardDeckId === id)!;
@@ -145,6 +147,9 @@ function fixture(layers?: {
     state.cardInstances[scoredId]!.zone = { side: "runner", zone: "scoreArea" };
     state.cardInstances[scoredId]!.controller = "runner";
   }
+  if (layers?.runnerActionDebt !== undefined)
+    ensureRunnerTurnFlags(state).forgoNextActionsPending =
+      layers.runnerActionDebt;
   state.corp.clicks = 0;
   const end = getLegalActions(state, "corp").find(
     (a) => a.type === "end_turn",
@@ -338,6 +343,14 @@ it.each([
     winsWithAgenda: true,
   },
   {
+    runnerCredits: 2,
+    corpCredits: 1,
+    rezzed: false,
+    expectedRezzes: 1,
+    winsWithAgenda: true,
+    runnerActionDebt: 3,
+  },
+  {
     runnerCredits: 0,
     corpCredits: 2,
     rezzed: false,
@@ -375,7 +388,11 @@ it.each([
     )!;
     expect(input.playerView.opponent.agendaPoints).toBe(4);
     expect(archives.ice.map((ice) => ice.definitionId)).toEqual([449, 449]);
-    expect(input.playerView.runnerNextTurnCreditClicks).toBe(3);
+    const runnerTurnClicks = 4 - (scenario.runnerActionDebt ?? 0);
+    expect(input.playerView.runnerNextTurnBasicClicks).toBe(runnerTurnClicks);
+    expect(input.playerView.runnerNextTurnCreditClicks).toBe(
+      runnerTurnClicks - 1,
+    );
     if (!scenario.rezzed) {
       expect(archives.corpArchivesFixedRezComposition).toMatchObject({
         stateVersion: state.stateVersion,
@@ -420,14 +437,17 @@ it.each([
       throw Error("Expected one native discard option.");
     const [optionId] = selectedChoices.selectedOptionIds;
     const selected = choice.options.find((option) => option.id === optionId)!;
-    const preparationClicks = Math.min(3, 4 - scenario.runnerCredits);
+    const preparationClicks = Math.min(
+      runnerTurnClicks - 1,
+      4 - scenario.runnerCredits,
+    );
     const applyDiscardAndRun = (
       selectedChoices: NonNullable<typeof decision.selectedChoices>,
-    ) =>
-      visitLayeredArchives(
-        apply(state, action, selectedChoices),
-        preparationClicks,
-      );
+    ) => {
+      const afterDiscard = apply(state, action, selectedChoices);
+      expect(afterDiscard.runner.clicks).toBe(runnerTurnClicks);
+      return visitLayeredArchives(afterDiscard, preparationClicks);
+    };
     const actual = applyDiscardAndRun(selectedChoices);
     expect(actual.state.winner).toBeNull();
     expect(actual.rezzes).toBe(scenario.expectedRezzes);
@@ -519,4 +539,38 @@ it("leaves a hypothetical rez-dependent change to another ICE outside the fixed-
   expect(
     assessCorpArchivesPaidAccess(input, archives, "next_runner_turn"),
   ).toBe("unknown");
+});
+
+it("leaves Archives access open to verification when the Runner has no basic action left", () => {
+  const { state, corpDeck } = fixture({
+    runnerCredits: 2,
+    corpCredits: 1,
+    rezzed: false,
+    runnerActionDebt: 4,
+  });
+  const input = corpInput(state, corpDeck);
+  expect(input.playerView).toMatchObject({
+    runnerNextTurnBasicClicks: 0,
+    runnerNextTurnCreditClicks: 0,
+  });
+  const archives = input.playerView.servers.find(
+    ({ id }) => id === "archives",
+  )!;
+  expect(
+    assessCorpArchivesPaidAccess(input, archives, "next_runner_turn"),
+  ).toBe("unknown");
+  const decision = chooseCorpAction(input);
+  const action = offer(
+    state,
+    "corp",
+    (candidate) => candidate.actionId === decision.actionId,
+  );
+  const after = apply(state, action, decision.selectedChoices);
+  expect(after.runner.clicks).toBe(0);
+  expect(
+    getLegalActions(after, "runner").some(
+      (candidate) => candidate.type === "start_run",
+    ),
+  ).toBe(false);
+  assertReplay(state, after);
 });

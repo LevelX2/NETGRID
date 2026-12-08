@@ -5960,6 +5960,9 @@ export type PlayerView = {
 
   rulesFormatId: import("./rules-format").RulesFormatId;
   rulesFormatRevision: string;
+  /** Public next-turn base action budget after outstanding action debt.
+   * Card grants and later turn-start effects are outside this baseline. */
+  runnerNextTurnBasicClicks?: number;
   /** Public baseline next-turn clicks available for credits, reserving one run.
    * Excludes optional income, extra-action cards and unseen draws. */
   runnerNextTurnCreditClicks?: number;

@@ -1,4 +1,8 @@
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
+import {
+  runnerActionDebtPending,
+  runnerActionsPerTurn,
+} from "../turn/turn-basic-execution";
 import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
 import { traceStartReactionQuote } from "./trace-start-reaction-quote";
 import { corpMandatoryDrawCounts } from "../hidden-zone/corp-draw-counts";
@@ -628,6 +632,10 @@ export function buildPlayerViewProjection(
     side === "runner" ? visibleRunnerTagReceiptDamageQuote(state) : undefined;
   const mandatoryCorpDraw =
     side === "corp" ? corpMandatoryDrawCounts(state) : undefined;
+  const runnerNextTurnBasicClicks = Math.max(
+    0,
+    runnerActionsPerTurn(state) - runnerActionDebtPending(state),
+  );
   const view: PlayerView = {
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
@@ -635,16 +643,8 @@ export function buildPlayerViewProjection(
     ...(tagReceiptDamage
       ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
       : {}),
-    runnerNextTurnCreditClicks: Math.max(
-      0,
-      Math.floor(state.runnerActionsPerTurnOverride ?? 4) -
-        1 -
-        Math.max(
-          0,
-          Math.floor(state.runnerTurnFlags?.forgoNextActionsPending ?? 0),
-        ) -
-        Number(state.runnerTurnFlags?.forgoNextActionPending === true),
-    ),
+    runnerNextTurnBasicClicks,
+    runnerNextTurnCreditClicks: Math.max(0, runnerNextTurnBasicClicks - 1),
     ...(state.corp.badPublicity > 0
       ? { runnerNextRunBadPublicityCredits: state.corp.badPublicity }
       : {}),
