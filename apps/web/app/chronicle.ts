@@ -7027,6 +7027,7 @@ export function shouldSuppressChronicleEventItem(
     if (
       typeof payload.traceStartLinkAmount === "number" ||
       payload.traceStartReactionPassed === true ||
+      payload.traceResolvedBeforePayments === true ||
       typeof payload.subroutineModeSelected === "string" ||
       typeof payload.payOrEndRunSubroutinePayment === "number" ||
       payload.rezSubtypeChosen === true ||

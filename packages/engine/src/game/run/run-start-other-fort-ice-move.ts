@@ -1,3 +1,4 @@
+import { relocateRezzedCorpIce } from "./rezzed-ice-relocation";
 import type { ChoiceOption, GameState, LegalAction } from "@netgrid/shared";
 import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -273,16 +274,24 @@ export function resolveRunStartOtherFortIceMove(
   if (current.metadata.optionKind === SWAP_KIND && (!exchangedId || !exchanged))
     throw Error("run_start_ice_swap_pair_binding_missing");
   spendCorpRunTemporaryCreditsForCurrentRunCost(state, creditCost);
-  if (exchanged && exchangedId) {
-    // Replace both positions in one transition; do not uninstall, install or rez.
-    origin.ice[sourceIceIndex] = exchangedId;
-    target.ice[targetIceIndex] = iceId;
-    exchanged.zone = { side: "corp", zone: "serverIce", serverId: origin.id };
-  } else {
-    origin.ice.splice(sourceIceIndex, 1);
-    target.ice.push(iceId);
-  }
-  ice.zone = { side: "corp", zone: "serverIce", serverId: target.id };
+  relocateRezzedCorpIce(state, {
+    sourceCardInstanceId: sourceId,
+    sourceDefinitionId: binding.sourceDefinitionId,
+    iceInstanceId: iceId,
+    iceDefinitionId: ice.definitionId,
+    sourceServerId: origin.id,
+    sourceIcePosition: sourceIceIndex,
+    targetServerId: target.id,
+    targetIcePosition: targetIceIndex,
+    creditCost,
+    ...(exchanged && exchangedId
+      ? {
+          exchangedIceInstanceId: exchangedId,
+          exchangedIceDefinitionId: exchanged.definitionId,
+          sourceRootPosition: target.root.indexOf(sourceId),
+        }
+      : {}),
+  });
   event.sources.splice(bindingIndex, 1);
   run.position = {
     kind: "ice",

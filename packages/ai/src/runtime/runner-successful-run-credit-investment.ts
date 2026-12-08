@@ -1,3 +1,4 @@
+import { assessRunnerTagCreditInvestment } from "./runner-tag-credit-investment";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
 import type { RunnerHandDevelopmentEvaluation } from "../runner/hand-development/hand-development-evaluation";
@@ -14,6 +15,12 @@ export function assessRunnerSuccessfulRunCreditInvestment(
   economy: RunnerEconomyPosture,
 ) {
   if (!evaluation.definitionId) return undefined;
+  if (
+    AI_HINTS_BY_CARD.get(evaluation.definitionId)?.effects?.some(
+      (e) => e.tagCreditExchange,
+    )
+  )
+    return assessRunnerTagCreditInvestment(input, evaluation, targets);
   const effect = AI_HINTS_BY_CARD.get(evaluation.definitionId)?.effects?.find(
     (e) =>
       e.kind === "economy" &&

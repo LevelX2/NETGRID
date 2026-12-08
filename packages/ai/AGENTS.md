@@ -87,6 +87,31 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Eine eingeschränkte Startaktion oder manuell ausgelöste Wirkung ist als
   kontrollierte Fortsetzung zu kennzeichnen und belegt keine freie Planwahl.
 
+- Optionale Programm-Schutz-Zahlungen verwenden das gemeinsame vollständige
+  Begegnungskostenmodell. Der Run-Owner vergleicht Zahlung und Verzicht nach
+  nativer gegnerischer Zielwahl mit neu quotiertem Rig, Restpfad und Zugriff.
+  Ein pauschaler Schutzbonus darf einen bezahlbaren bekannten Zielerfolg nicht
+  verdrängen. Native Gegenfälle prüfen Verzicht trotz zahlbarem Schutz und
+  Zahlung bei gleichzeitig erhaltenem Zielerfolg.
+- Eigen-Schaden vor Einkommen benötigt vor der Quellenwahl einen aktuellen
+  Engine-Nachweis aller unterstützten Präventionsfolgen und Zufallsäste.
+  Funding prüft jede eigene Variante gegen den vollständigen Elternpfad und
+  bindet die gewählte Folge an Quelle, Version, Root und Executor. Spätere
+  Resolver übertragen ausschließlich deren aktuelle angebotene Optionen.
+  Der gemeinsame Zugplan übernimmt den materialisierten Kandidaten dieses
+  Owners; ein erneuter Rohkandidaten-Lookup darf dessen Bindungen und exakte
+  Ressourcenprojektion nicht ersetzen. Der Dispatch prüft denselben zeitlichen
+  Kontext wie die Quellenquote; ein alter Finanzierungsnachweis beansprucht
+  keine spätere Run-Prävention. Eine fehlende Ergebnisbindung scheitert
+  sichtbar statt lokal eine andere Variante auszuwählen.
+  Tatsächlicher Preis, Quellenverbrauch, Handverlust, Kapazität und Gewinn
+  ersetzen nominelle Werte; späteres Geld bezahlt keine frühere Prävention.
+- Ein bekannter Remote-Ertrag darf vor Finanzierung zur Suche zugelassen
+  werden, wenn ausschließlich Liquidität fehlt. Erst ein vollständig
+  finanzierter, erneut quotierter Pfad darf den Parent und Finanzierungskopf
+  begründen. Unbekannte ICE, Handidentitäten oder unvollständige Einkommen
+  werden dadurch nicht zu sicheren Fakten.
+
 ## Daten- und Engine-Grenzen
 
 - Ein entdeckter Plan oder `ai_supported`-Hint belegt keine ausführbare Linie. Neue Zusatzpreise müssen den tatsächlichen Plan-Kopf durch Kostenprüfung und Zugrestsuche bis zur nativen Ausführung tragen. Quellenabschaltung und daraus folgende Kapazitätsverluste werden dabei aus aktuellen Engine-Fakten übernommen. Bedingte Engine-Stärken werden weder lokal addiert noch begrenzt. Optionale Ressourcenentscheidungen einschließlich Verzicht sind bewertete Steps des Fachowners; Ausführungsbinder reichen deren unveränderte Auswahl und tatsächliche Kosten weiter.
@@ -199,6 +224,36 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Amortisation verwenden getrennte Mengen; weder finanziert eine spätere
   Zahlung den heutigen Rez noch ersetzt ein fertiger Reihenfolge-Resolver
   den nativen Installations-/Rez-Nachweis.
+
+- Bei optionalen ICE-Änderungen genügt weder ein öffentliches Ziel noch die
+  Zahl aktiver Schichten als Nutzenbeweis. Sofortige Zustandskosten und
+  verzögerte Schulden getrennt aus dem tatsächlichen Engine-Übergang übernehmen.
+  Der bestehende Defense-Owner vergleicht vorher/nachher dieselben sichtbaren
+  finanzierten Brech- und Schutzpfade einschließlich Spendern und Positionsfolgen.
+  Native Gegenfälle prüfen eine Änderung, die dem Runner den Zugriff erst
+  ermöglicht, und behalten Choice-, Quellen-, Run-, Options- und Versionsbindung.
+  Derselbe fachliche Vergleich beginnt vor der HQ-Installation und dem Rez
+  sowie bei eingebetteten Installationsoptionen. Ein funktionierendes späteres
+  Runfenster ersetzt diesen Nachweis nicht. Aktuelle Niederlagenabwehr und
+  mögliche spätere Spendergefahr werden nach ihrem tatsächlichen Zeitpunkt bewertet.
+
+- Empfangsabhängige Erträge erhalten bereits vor Setup und Runstart dieselben
+  Engine-Fakten wie die tatsächliche Choice: Quellkosten, Erstempfangsstatus,
+  Tagvermeidung, vorgezogener Schaden und erst danach mögliche Auszahlung.
+  Nomineller Ertrag oder eine allgemeine Schadensrolle ersetzen diesen Pfad
+  nicht. Ein bereits verbrauchter Erst-Erfolg und zusätzliche Kopien bleiben
+  eigenständige Bedingungen; eine Zahlung pro eigenem Zug wird nicht pro Run
+  multipliziert. Neue Antworten bleiben ausdrücklich unbekannt.
+- Optionale Trace-Quellenkosten verwenden vollständige native Übergänge und
+  Checkpoints. Gemeinsam benötigte Quellen, verlorene Funktionen, verbleibende
+  Subroutinen und die Gebotsreserve gehören in denselben Runvergleich.
+  Unmittelbares Überleben hat Vorrang vor Zugriff. Unsichtbare Engine-Indizes
+  werden nicht im KI-Input vorausgesetzt; der Engine-Producer liefert das
+  noch offene Begegnungspaket.
+- Geordnete Geld-/Trace-Präfixe führen reale Bruttoausgaben und nötiges
+  Anfangsgeld getrennt. Spätere Einnahmen zahlen keine früheren Quellkosten.
+  Eine funktionierende optionale Trace-Choice ersetzt weder die vorherige
+  Routenbewertung noch den nativen Finanzierungs- und Schadensnachweis.
 
 ## Pflichtnachweis für KI-Fixes
 

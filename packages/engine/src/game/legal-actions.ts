@@ -1,3 +1,7 @@
+import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
+import { visibleRunnerProgramPreservationQuote } from "./view/runner-program-preservation-quote";
+import { visibleRunnerProgramSearchPreparationQuote } from "./view/runner-program-search-preparation-quote";
+import { visibleRunnerTagCreditExchangeQuote } from "./view/runner-tag-credit-exchange-quote";
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
 import { visibleRunnerNormalMaintenancePreparationQuote } from "./view/runner-normal-maintenance-preparation-quote";
@@ -517,6 +521,34 @@ export function buildLegalActions(
       getLegalActions,
     );
     if (tagQuote) action.runnerTagActionQuote = tagQuote;
+    const selfDamage = visibleRunnerSelfDamageEconomyQuote(
+      host.state,
+      action,
+      getLegalActions,
+    );
+    if (selfDamage) action.runnerSelfDamageEconomyQuote = selfDamage;
+    const programPreservation = visibleRunnerProgramPreservationQuote(
+      host.state,
+      action,
+      getLegalActions,
+    );
+    if (programPreservation)
+      action.runnerProgramPreservationQuote = programPreservation;
+    const exchange = visibleRunnerTagCreditExchangeQuote(host.state, action);
+    if (exchange) action.runnerTagCreditExchangeQuote = exchange;
+    if (action.side === "runner" && action.type === "start_run") {
+      const sources = [
+        ...host.state.runner.rig.programs,
+        ...host.state.runner.rig.hardware,
+        ...host.state.runner.rig.resources,
+      ];
+      const quotes = sources
+        .map((id) =>
+          visibleRunnerTagCreditExchangeQuote(host.state, action, id),
+        )
+        .filter((q) => q !== undefined);
+      if (quotes.length) action.runnerTagCreditExchangeRunQuotes = quotes;
+    }
     const maintenanceDraw = visibleRunnerNormalMaintenancePreparationQuote(
       host.state,
       action,
@@ -569,6 +601,17 @@ export function buildLegalActions(
       },
     );
     if (installDiscount) action.runnerInstallDiscountQuote = installDiscount;
+    const searchPreparation = visibleRunnerProgramSearchPreparationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("runner_search_preparation_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (searchPreparation)
+      action.runnerProgramSearchPreparationQuote = searchPreparation;
     const operationDraw = quoteCorpDrawOperationZoneTransition(
       host.state,
       action,
@@ -615,6 +658,13 @@ export function buildLegalActions(
               cost: { clicks: 0, credits: option.metadata!.creditCost! },
               choiceId: host.state.pendingChoice!.choiceId,
               optionId: option.id,
+            },
+            (projected, sourceId) => {
+              if (!defaultHostFactory)
+                throw Error("root_preparation_rez_host_missing");
+              defaultHostFactory(projected).actions.rezCorpRootForQuote(
+                sourceId,
+              );
             },
           );
           return q ? [q] : [];
@@ -683,6 +733,12 @@ export function buildLegalActions(
       host.state,
       action,
       () => projectCurrentCardPreparationForQuote(host.state, action),
+      undefined,
+      (projected, sourceId) => {
+        if (!defaultHostFactory)
+          throw Error("root_preparation_rez_host_missing");
+        defaultHostFactory(projected).actions.rezCorpRootForQuote(sourceId);
+      },
     );
     const sacrifice = quoteCorpAdvancementSacrifice(
       host.state,

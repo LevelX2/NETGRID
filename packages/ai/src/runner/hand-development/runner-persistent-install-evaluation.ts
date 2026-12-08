@@ -1,3 +1,4 @@
+import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   onlyNormalMaintenanceDraw,
@@ -315,7 +316,8 @@ export function persistentFunctionalProfileForCard(
   const nonAdditiveUtilityFamilies = sortedUnique([
     ...nonAdditiveUtilityFamiliesForPersistentCard(card, text),
     ...(persistentEngine.coverage &&
-    persistentEngine.kind !== "delayed_install_engine"
+    persistentEngine.kind !== "delayed_install_engine" &&
+    !hint?.effects?.some((e) => e.tagCreditExchange)
       ? [persistentEngine.coverage]
       : []),
   ]);
@@ -357,6 +359,9 @@ export function persistentFunctionalProfileForCard(
     ...(providesNormalMaintenanceFunding(hint?.effects)
       ? ["normal_maintenance_funding"]
       : []),
+    ...(hasNormalMaintenanceDiscount(card.definitionId)
+      ? ["normal_maintenance_discount"]
+      : []),
     ...(absoluteNonStackable ? ["absolute_link"] : []),
   ]);
   const primaryGroups = persistentEngine.coverage
@@ -367,6 +372,9 @@ export function persistentFunctionalProfileForCard(
   return {
     sourceCardInstanceId: card.instanceId,
     persistentEngineKind: persistentEngine.kind,
+    ...(hint?.effects?.some((e) => e.tagCreditExchange)
+      ? { receiptDependentRunIncome: true as const }
+      : {}),
     persistentEngineCapabilities: persistentEngine.outputCapabilities,
     persistentEngineRepeatable: persistentEngine.repeatable,
     persistentEngineConsumptionBlockers: persistentEngine.consumptionBlockers,
@@ -624,6 +632,18 @@ export function persistentEngineProfileForCard(
       typeof effect.amount === "number" &&
       effect.amount > 0,
   );
+  if (
+    hint.effects?.some((e) => e.tagCreditExchange) &&
+    consumptionBlockers.length === 0
+  ) {
+    return {
+      kind: "successful_run_followup_engine",
+      outputCapabilities: ["credits"],
+      repeatable: true,
+      consumptionBlockers,
+      coverage: "persistent_engine:tag_credit_exchange",
+    };
+  }
   if (successfulRunCredits && consumptionBlockers.length === 0) {
     return {
       kind: "successful_run_followup_engine",
@@ -690,7 +710,8 @@ export function persistentEngineAssessmentForInstall(params: {
       ? visibleRunnerPreparationIncomePerClick(
           params.params.input.playerView.own.rig ?? [],
         ) >= profile.persistentIncomePerClick!
-      : profile.persistentEngineKind !== "none" &&
+      : !profile.receiptDependentRunIncome &&
+        profile.persistentEngineKind !== "none" &&
         profile.persistentEngineKind !== "delayed_install_engine" &&
         (params.installedSameDefinitionCount > 0 ||
           params.installedSameFunctionalGroupCount > 0);
@@ -714,7 +735,8 @@ export function persistentEngineAssessmentForInstall(params: {
             setupEngine.has("runner.draw_or_search_setup") ||
             setupEngine.has("runner.search_breaker_setup")
           : profile.persistentEngineKind === "successful_run_followup_engine"
-            ? intentHasPressure(params.params.strategicIntent) ||
+            ? profile.receiptDependentRunIncome === true ||
+              intentHasPressure(params.params.strategicIntent) ||
               params.params.strategicIntent?.executionStyle ===
                 "runner.run_event_tempo"
             : false;
@@ -1122,6 +1144,7 @@ export function stackabilityClassForPersistentInstall(
   if (profile.persistentEngineKind === "delayed_install_engine") {
     return "cumulative_capacity";
   }
+  if (profile.receiptDependentRunIncome) return "cumulative_capacity";
   if (profile.persistentEngineKind !== "none") return "synergy_support";
   if (
     persistentInstallImprovesRandomBreakProbability(profile, installedProfiles)
@@ -1199,6 +1222,7 @@ export function capabilityDeltaForPersistentInstall(params: {
   if (persistentInstallReducesRisk(params.profile, params.installedProfiles)) {
     return "risk_reduction";
   }
+  if (params.profile.receiptDependentRunIncome) return "synergy_support";
   if (params.newFunctionalCoverage.length > 0) {
     if (
       params.profile.breakerStrengthSupport ||
@@ -2227,6 +2251,8 @@ export function rolePriority(role: RunnerHandDevelopmentRole): number {
       return 660;
     case "memory_support":
       return 680;
+    case "maintenance_support":
+      return 600;
     case "bank_tool":
       return 650;
     case "economy_engine":

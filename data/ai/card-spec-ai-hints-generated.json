@@ -54350,7 +54350,16 @@
               },
               {
                 "kind": "multiaccess",
-                "scope": "runner",
+                "scope": "hq",
+                "timing": "successful_run",
+                "resource": "cards",
+                "target": "run.additional_access",
+                "amount": 1,
+                "finite": true
+              },
+              {
+                "kind": "multiaccess",
+                "scope": "rnd",
                 "timing": "successful_run",
                 "resource": "cards",
                 "target": "run.additional_access",
@@ -54398,7 +54407,16 @@
           },
           {
             "kind": "multiaccess",
-            "scope": "runner",
+            "scope": "hq",
+            "timing": "successful_run",
+            "resource": "cards",
+            "target": "run.additional_access",
+            "amount": 1,
+            "finite": true
+          },
+          {
+            "kind": "multiaccess",
+            "scope": "rnd",
             "timing": "successful_run",
             "resource": "cards",
             "target": "run.additional_access",
@@ -54408,12 +54426,12 @@
         ],
         "functionSignals": ["run.make_run", "run.hq", "run.rnd"],
         "actionTacticSignals": [
+          "access.hq_multiaccess",
           "access.rnd_multiaccess",
           "effect:future_run_effect",
           "effect:multiaccess",
           "effect_scope:hq",
           "effect_scope:rnd",
-          "effect_scope:runner",
           "effect_timing:action",
           "effect_timing:successful_run"
         ],
@@ -55732,7 +55750,7 @@
         "side": "runner",
         "cardType": "program",
         "aiSupportStatus": "ai_supported",
-        "roles": ["program"],
+        "roles": ["multiaccess_rnd", "multiaccess_hq", "program"],
         "planRoles": ["safe_probe_run", "contest_remote"],
         "valueHints": {},
         "actionCapabilitySemantics": [
@@ -55756,7 +55774,16 @@
               },
               {
                 "kind": "multiaccess",
-                "scope": "runner",
+                "scope": "hq",
+                "timing": "successful_run",
+                "resource": "cards",
+                "target": "run.additional_access",
+                "amount": 2,
+                "finite": true
+              },
+              {
+                "kind": "multiaccess",
+                "scope": "rnd",
                 "timing": "successful_run",
                 "resource": "cards",
                 "target": "run.additional_access",
@@ -55811,7 +55838,16 @@
           },
           {
             "kind": "multiaccess",
-            "scope": "runner",
+            "scope": "hq",
+            "timing": "successful_run",
+            "resource": "cards",
+            "target": "run.additional_access",
+            "amount": 2,
+            "finite": true
+          },
+          {
+            "kind": "multiaccess",
+            "scope": "rnd",
             "timing": "successful_run",
             "resource": "cards",
             "target": "run.additional_access",
@@ -55827,6 +55863,7 @@
           "run.rnd"
         ],
         "actionTacticSignals": [
+          "access.hq_multiaccess",
           "access.payoff",
           "access.rnd_multiaccess",
           "effect:future_run_effect",
@@ -58034,7 +58071,16 @@
               },
               {
                 "kind": "multiaccess",
-                "scope": "runner",
+                "scope": "hq",
+                "timing": "successful_run",
+                "resource": "cards",
+                "target": "run.additional_access",
+                "amount": 2,
+                "finite": true
+              },
+              {
+                "kind": "multiaccess",
+                "scope": "rnd",
                 "timing": "successful_run",
                 "resource": "cards",
                 "target": "run.additional_access",
@@ -58082,7 +58128,16 @@
           },
           {
             "kind": "multiaccess",
-            "scope": "runner",
+            "scope": "hq",
+            "timing": "successful_run",
+            "resource": "cards",
+            "target": "run.additional_access",
+            "amount": 2,
+            "finite": true
+          },
+          {
+            "kind": "multiaccess",
+            "scope": "rnd",
             "timing": "successful_run",
             "resource": "cards",
             "target": "run.additional_access",
@@ -58092,12 +58147,12 @@
         ],
         "functionSignals": ["run.make_run", "run.hq", "run.rnd"],
         "actionTacticSignals": [
+          "access.hq_multiaccess",
           "access.rnd_multiaccess",
           "effect:future_run_effect",
           "effect:multiaccess",
           "effect_scope:hq",
           "effect_scope:rnd",
-          "effect_scope:runner",
           "effect_timing:action",
           "effect_timing:successful_run"
         ],
@@ -58287,6 +58342,32 @@
         "roles": ["resource"],
         "planRoles": ["recover_economy"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "after_successful_run",
+            "target": "run.tag_credit_exchange",
+            "resource": "credits",
+            "amount": 4,
+            "repeatable": true,
+            "tagCreditExchange": {
+              "capabilityId": 896,
+              "tagAmount": 1,
+              "creditAmount": 4,
+              "timing": "first_successful_run_of_own_turn"
+            }
+          }
+        ],
+        "functionSignals": [
+          "economy.successful_run_credit",
+          "tag.self_tag_risk"
+        ],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:after_successful_run"
+        ],
         "conditions": [{ "kind": "requires_successful_run" }],
         "costProfile": { "clicks": 1, "credits": 2 },
         "riskTags": ["successful_run"],

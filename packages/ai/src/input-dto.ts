@@ -1,3 +1,9 @@
+import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
+import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
+import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
+import { currentActionExecutionParameters } from "./actions/action-execution-parameters";
+import { currentTagCreditExchangeQuote } from "./actions/runner-tag-credit-exchange-quote";
+import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
 import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
 import { sanitizeCorpRunStartOptionQuote } from "./actions/corp-run-start-option-quote";
 import type {
@@ -467,6 +473,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationEffectKind",
   "cardImplementationTagMode",
   "cardImplementationTagAmount",
+  "removeTagAmount",
   "maintenanceRepairTargetId",
   "maintenanceRepairTargetDefinitionId",
   "maintenanceRepairSecondTargetId",
@@ -1334,7 +1341,28 @@ function sanitizePlayerView(
           trace: {
             ...traceWithoutBoost,
             ...(startBoostQuote ? { startBoostQuote } : {}),
-            ...(startReactionQuote ? { startReactionQuote } : {}),
+            ...(startReactionQuote
+              ? {
+                  startReactionQuote: {
+                    ...startReactionQuote,
+                    linkPayments: startReactionQuote.linkPayments.complete
+                      ? {
+                          complete: true,
+                          options: startReactionQuote.linkPayments.options.map(
+                            (p) => ({
+                              optionIds: p.optionIds.slice(),
+                              linkBonus: p.linkBonus,
+                              after: sanitizeRunnerRunContinuationBoard(
+                                p.after,
+                                startReactionQuote.stateVersion,
+                              ),
+                            }),
+                          ),
+                        }
+                      : startReactionQuote.linkPayments,
+                  },
+                }
+              : {}),
           },
         }
       : {}),
@@ -1921,7 +1949,8 @@ function sanitizeVisibleCardWithOptions(
       (entry) =>
         entry.kind !== "add_end_the_run" &&
         entry.kind !== "ice_strength" &&
-        entry.kind !== "ice_strength_protection",
+        entry.kind !== "ice_strength_protection" &&
+        entry.kind !== "ice_subroutine_augmentation",
     )
   )
     throw new Error("invalid_current_encounter_defense_quote_kind");
@@ -1929,7 +1958,8 @@ function sanitizeVisibleCardWithOptions(
     .filter(
       (entry) =>
         entry.kind === "ice_strength" ||
-        entry.kind === "ice_strength_protection",
+        entry.kind === "ice_strength_protection" ||
+        entry.kind === "ice_subroutine_augmentation",
     )
     .map((entry) => {
       const q = validateCurrentEncounterStrengthQuote(entry);
@@ -4553,6 +4583,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handPreparation = validateCorpHandPreparationQuote(action);
   const scoreDraw = validateCorpScoreDrawQuote(action);
   const installDiscount = validateRunnerInstallDiscountQuote(action);
+  const programSearchPreparation =
+    validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -4570,6 +4602,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     action.payload || action.abilityRef
       ? sanitizeLegalActionPayload(action)
       : undefined;
+  const executionParameters = currentActionExecutionParameters({
+    ...action,
+    payload: payload ?? {},
+  });
   return {
     actionId: action.actionId,
     ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
@@ -4596,6 +4632,78 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       const q = sanitizeRunnerTagActionQuote(action);
       return q ? { runnerTagActionQuote: q } : {};
     })(),
+    ...(() => {
+      const q = currentSelfDamageEconomyQuote(action);
+      return q
+        ? {
+            runnerSelfDamageEconomyQuote: q.complete
+              ? {
+                  ...q,
+                  outcomes: q.outcomes.map((o) => ({
+                    ...o,
+                    responses: o.responses.map((r) => ({ ...r })),
+                    after: sanitizeRunnerRunContinuationBoard(
+                      o.after,
+                      action.expiresAtStateVersion,
+                    ),
+                  })),
+                }
+              : q,
+          }
+        : {};
+    })(),
+    ...(() => {
+      const q = currentProgramPreservationQuote(undefined, action);
+      return q
+        ? {
+            runnerProgramPreservationQuote: q.complete
+              ? {
+                  ...q,
+                  outcomes: q.outcomes.map((o) => ({
+                    lostProgramInstanceIds: o.lostProgramInstanceIds.slice(),
+                    after: sanitizeRunnerRunContinuationBoard(
+                      o.after,
+                      action.expiresAtStateVersion,
+                    ),
+                  })),
+                }
+              : q,
+          }
+        : {};
+    })(),
+    ...(() => {
+      const q = currentTagCreditExchangeQuote(action);
+      return q
+        ? {
+            runnerTagCreditExchangeQuote: q.complete
+              ? {
+                  ...q,
+                  after: sanitizeRunnerRunContinuationBoard(
+                    q.after,
+                    q.stateVersion,
+                  ),
+                }
+              : q,
+          }
+        : {};
+    })(),
+    ...(action.runnerTagCreditExchangeRunQuotes
+      ? {
+          runnerTagCreditExchangeRunQuotes:
+            action.runnerTagCreditExchangeRunQuotes.map((raw) => {
+              const q = currentTagCreditExchangeQuote(action, raw)!;
+              return q.complete
+                ? {
+                    ...q,
+                    after: sanitizeRunnerRunContinuationBoard(
+                      q.after,
+                      q.stateVersion,
+                    ),
+                  }
+                : q;
+            }),
+        }
+      : {}),
     ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
     ...(preEncounterInstall
       ? {
@@ -4706,6 +4814,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(handPreparation ? { corpHandPreparationQuote: handPreparation } : {}),
     ...(scoreDraw ? { corpScoreDrawQuote: scoreDraw } : {}),
     ...(installDiscount ? { runnerInstallDiscountQuote: installDiscount } : {}),
+    ...(programSearchPreparation
+      ? { runnerProgramSearchPreparationQuote: programSearchPreparation }
+      : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
@@ -4809,6 +4920,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     visibility: action.visibility,
     expiresAtStateVersion: action.expiresAtStateVersion,
     ...(payload ? { payload } : {}),
+    ...(executionParameters ? { executionParameters } : {}),
   };
 }
 
@@ -5616,7 +5728,14 @@ function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
             ? ["subtypeOptions"]
             : q.kind === "local_root_trash_tax"
               ? ["receivers"]
-              : ["activationCredits", "capabilityKey", "donors"]),
+              : q.kind === "successful_run_tag_toll"
+                ? ["capabilityKey", "creditCost", "tags"]
+                : [
+                    "activationCredits",
+                    "capabilityKey",
+                    "movementKind",
+                    "projection",
+                  ]),
       ]) ||
       q.actionId !== action.actionId ||
       q.stateVersion !== action.expiresAtStateVersion ||
@@ -5633,19 +5752,11 @@ function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
             o.receivers.some((r) => !receiver(r)),
         )) ||
       (q.kind === "local_root_trash_tax" &&
-        q.receivers.some((r) => !receiver(r))) ||
-      (q.kind === "run_start_ice_move" &&
-        q.donors.some(
-          (d) =>
-            !closed(d, [
-              "cardInstanceId",
-              "definitionId",
-              "serverId",
-              "icePosition",
-            ]),
-        ))
+        q.receivers.some((r) => !receiver(r)))
     )
       throw Error("corp_root_install_option_quote_invalid");
+    if (q.kind === "run_start_ice_move")
+      validateRootRunStartMovementProjection(q);
     return structuredClone(q);
   });
 }

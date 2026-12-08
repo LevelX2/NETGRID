@@ -62,3 +62,26 @@
   recurring and expiring funds. An open support response has no asserted paid
   split. Preserve the original choice during support and resume exactly once;
   actor-private counterfactuals stay out of public and numbered offers.
+
+- Optional encounter augmentation and run-start ICE movement project the actual
+  decline/use or paid movement owner on isolated states. Recompute the whole
+  dependent board after payment; keep immediate strength loss distinct from
+  encounter-end debt. Current option geometry, source, run and version survive
+  the positive DTO validator. Actor-private counterfactuals never enter normal
+  match offers. Bind public trace-final-failure results to the actual trace
+  source before its state is cleared; native render tests cover filtering too.
+
+- Receipt-dependent gains share execution's actual receipt, queued first-tag damage and credit-gain owners. Quote installation only after its full native cost/checkpoint, retain first-success eligibility, and expose unsupported responses as unknown. Never quote a nominal payout before lethal damage or avoidance. Counts may vary with the declared post-path budget; no random discard identity is predicted.
+- Trace-source projections execute the real current/following offered cost transitions on clones. The read-only quote module stays separate from Trace mutation; known remaining subroutines come from the Engine's actual resolved/broken packet. Keep survival facts and source-loss facts independent, and retain the normal private-offer boundary.
+- Ordered income prefixes distinguish total spending from the initial liquidity required at each payment. Resolve only the declared optional response through the actual transition; prior run conditions, credit replacement and bid responses keep their native boundaries.
+
+- Pay-or-trash program comparisons project the actual continuation and every
+  supported opponent target through native transitions. Derive a fresh whole
+  board after each removal or payment; do not publish future action IDs.
+- Self-damage income prefixes enumerate native prevention responses and all
+  damage-discard outcomes, excluding the already consumed source from damage
+  candidates. Quote actual payment and gain receipts, per-turn prevention use,
+  post-cost capacity and survival. Different resource boards, hidden draws,
+  unsupported reactions and exhausted bounds remain explicit unknowns. The
+  response cause binds the exact pending source instance, definition and event;
+  actor-private outcome facts stay out of public and numbered offers.

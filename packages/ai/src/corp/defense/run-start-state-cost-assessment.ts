@@ -1,18 +1,12 @@
+import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
 import {
   maintenanceEntryRigBasis,
   type AiDecisionInput,
   type VisibleChoiceOption,
 } from "@netgrid/shared";
 import { sanitizeCorpRunStartOptionQuote } from "../../actions/corp-run-start-option-quote";
-import {
-  assessCorpScoreProtection,
-  compareExactProbabilities,
-} from "../../runtime/corp-score-protection-assessment";
-import { currentRunEncounterPath } from "../../run-analysis/current-run-path-context";
-import { visibleRunnerRunOnlyCredits } from "../../run-analysis/visible-run-credit-budget";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { corpRedirectServerExposure } from "./server-exposure";
 import { sameStructure } from "./current-encounter-strength-quote";
 
 /** Assessment service of corp.defend_servers. Payload transfer never reranks. */
@@ -93,72 +87,10 @@ export function assessRunStartStateCost(
     source.definitionId !== q.sourceDefinitionId
   )
     return fail();
-  let gain = 0;
-  for (const before of q.before.servers) {
-    const exposure = corpRedirectServerExposure(
-      input,
-      before.id,
-      undefined,
-      [],
-    );
-    if (exposure <= 0) continue;
-    const after = q.after.servers.find((s) => s.id === before.id)!;
-    // An unchanged unrelated fort has no protection delta, even if its next rez
-    // is unknown. Every changed receiver still requires a complete assessment.
-    if (
-      before.id !== q.targetServerId &&
-      sameStructure(before, after) &&
-      sameStructure(q.before.runnerRig, q.after.runnerRig)
-    )
-      continue;
-    if (before.ice.some((c) => c.rezzed !== true))
-      return { known: false, reason: "future_rez_unresolved" };
-    const assess = (board: typeof q.before, fort: typeof before) =>
-      assessCorpScoreProtection({
-        serverIce:
-          before.id === q.targetServerId
-            ? currentRunEncounterPath(
-                input,
-                fort.id,
-                fort.ice,
-                fort.ice.length - 1,
-              )
-            : fort.ice,
-        serverRoot: fort.root,
-        runnerRig: board.runnerRig,
-        runnerCredits: input.playerView.opponent.credits,
-        runnerRunOnlyCredits:
-          before.id === q.targetServerId
-            ? visibleRunnerRunOnlyCredits(input.playerView.run)
-            : 0,
-        runnerPreparationCreditClicks: 0,
-        maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-      });
-    const a = assess(q.before, before),
-      b = assess(q.after, after);
-    if (a.knowledge !== "known" || b.knowledge !== "known")
-      return {
-        known: false,
-        reason:
-          a.knowledge === "unknown"
-            ? a.unknownReason
-            : b.knowledge === "unknown"
-              ? b.unknownReason
-              : "unresolved_path",
-      };
-    const comparison = compareExactProbabilities(
-      b.runnerAccessSuccessProbability,
-      a.runnerAccessSuccessProbability,
-    );
-    if (comparison === undefined) return fail();
-    if (comparison > 0) return { known: true, gain: 0 };
-    if (comparison < 0) gain += exposure * 100000;
-    else if (a.runnerAccessSuccessProbability.numerator > 0) {
-      const tax =
-        a.runnerCreditsRemainingOnBestAccessPath -
-        b.runnerCreditsRemainingOnBestAccessPath;
-      gain += exposure * tax * 8;
-    }
-  }
-  return { known: true, gain: Math.max(0, gain) };
+  return assessCorpBoardProtectionDelta(
+    input,
+    q.before,
+    q.after,
+    q.targetServerId,
+  );
 }

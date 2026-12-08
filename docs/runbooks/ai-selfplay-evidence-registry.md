@@ -1,6 +1,6 @@
 # KI-Selbstspiel-Evidenzregistrierung
 
-Stand: 2026-12-02
+Stand: 2026-12-07
 
 Der CLI-Export iteriert alle Tabellen zeilenweise innerhalb einer gemeinsamen
 Lesetransaktion, die bis zum Ende der Ausgabe offen bleibt. Er hält jeweils
@@ -42,6 +42,21 @@ Ob eine Aktion angeboten war, entscheidet die vollständige historische
 `LegalActions`-Menge. Fehlende Ablehnungsdiagnostik ist kein fehlendes Angebot:
 Die gewählte Aktion hat insbesondere keinen Ablehnungsgrund. Begrenzte
 `whyNot`- oder Alternativenauszüge ersetzen diesen Angebotsnenner nicht.
+
+Bei Kartennutzungsprüfungen direkte Handaktionen, native Installationswechsel,
+Rezs, `activated_card_ability`, `trigger_ability`, Break-/Pump-Aktionen und
+Choice-Fortsetzungen getrennt zählen. Passive Effekte haben keinen eigenen
+Aktivierungszähler. Ein Nullwert in einer dieser Spalten belegt deshalb keine
+ungenutzte Karte. Für behauptete Fehlentscheidungen den originalen
+Befehlspräfix mit Zwischenzustandshashes rekonstruieren und die damalige
+Actor-View, konkrete LegalAction-Variante und gespeicherte Planerentscheidung
+binden. Ein frischer Chooser ohne residentes Portfolio ersetzt diese nicht.
+Unterschiedliche native Varianten dürfen nicht allein aufgrund gleicher
+Quelle, Fähigkeit und semantischem Aktionstyp als dieselbe Wirkung gelten;
+auch Invocation-/Kandidatenidentität und deren Diagnose-Lookups prüfen.
+Häufigkeiten gleicher Ablehnungen über Frames oder Varianten sind keine
+unabhängigen verpassten Gelegenheiten. Vorschaugrenzen, fehlende
+Funktionsabdeckung und konkret schlechtere Entscheidungen getrennt belegen.
 
 Kompakte Replaynachweise erhalten für jedes angewandte Ereignis die originale
 private Engine-Aktion aus dem Journal. `trace.appliedDecision` bezeichnet die

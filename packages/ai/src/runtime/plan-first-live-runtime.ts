@@ -1,3 +1,5 @@
+import { resolveRunnerFundingDamageChoice } from "../runner/economy/self-damage-funding-continuation";
+import { currentRunnerTagReduction } from "../actions/tag-effect-semantics";
 import { isRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
 import { resolvePlanBoundRunnerRunStartExposureReview } from "../runner/run-window/run-window-start-exposure";
 import { isRunnerRunStartExposureChoice } from "../actions/runner-run-start-exposure-facts";
@@ -609,7 +611,10 @@ export function choosePlanFirstLiveAction(
   const input = actionSet
     ? {
         ...quotedInput,
-        planningStateIdentity: buildPlanningStateIdentity(quotedInput, actionSet),
+        planningStateIdentity: buildPlanningStateIdentity(
+          quotedInput,
+          actionSet,
+        ),
       }
     : quotedInput;
   const candidates = attachActiveRunContext(
@@ -700,6 +705,7 @@ export function choosePlanFirstLiveAction(
       ) ??
       resolvePlanBoundRunnerOptionalRunChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
+      resolveRunnerFundingDamageChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceStartFailureChoice(
         schedulerContext,
         previous,
@@ -1885,13 +1891,17 @@ export function runnerActionDispositions(
     }
     if (
       candidate.semanticActionType === "tag.remove" &&
-      domain.defense.activeTags <= 0 &&
+      (domain.defense.activeTags <= 0 ||
+        currentRunnerTagReduction(candidate, domain.defense.activeTags) ===
+          0) &&
       !coverageOwnedActionIds.has(candidate.actionId)
     ) {
       add(
         candidate.actionId,
         "runner.defense_and_recovery",
-        "runner_tag_removal_has_no_active_tags",
+        domain.defense.activeTags <= 0
+          ? "runner_tag_removal_has_no_active_tags"
+          : "runner_tag_removal_variant_removes_no_tags",
       );
       continue;
     }
@@ -3599,6 +3609,8 @@ function prepareRunnerDomain(
           strategicIntent,
           fundedCoverageGaps,
           handDevelopment,
+          minimumHandBuffer,
+          previous,
         ),
         ...runnerGenericDrawDevelopmentSignals(
           input,

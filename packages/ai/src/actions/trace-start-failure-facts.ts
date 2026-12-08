@@ -58,6 +58,8 @@ export function currentTraceStartFailureQuote(
       "actionId",
       "choiceId",
       "beforeBothPayments",
+      "successOutcome",
+      "linkPayments",
       "paidLinkBonus",
       "automaticSuccess",
       "successExposure",
@@ -198,5 +200,74 @@ export function currentTraceStartFailureQuote(
     !choice.options.every((o) => o.id === "pass" || ids.has(o.id))
   )
     return fail();
-  return structuredClone(q) as VisibleTraceStartReactionQuote;
+  const typed = q as unknown as VisibleTraceStartReactionQuote;
+  const outcome = typed.successOutcome;
+  if (
+    !outcome ||
+    (outcome.complete
+      ? !closed(outcome, ["complete", "allOutcomesFlatline"]) ||
+        typeof outcome.allOutcomesFlatline !== "boolean"
+      : !closed(outcome, ["complete", "reason"]) ||
+        outcome.reason !== "response_required")
+  )
+    return fail();
+  const payments = typed.linkPayments;
+  if (
+    !payments ||
+    (payments.complete === false
+      ? !closed(payments, ["complete", "reason"]) ||
+        !["projection_budget_exhausted", "source_response_required"].includes(
+          payments.reason,
+        )
+      : !closed(payments, ["complete", "options"]) ||
+        payments.complete !== true ||
+        !Array.isArray(payments.options))
+  )
+    return fail();
+  if (payments.complete)
+    for (const payment of payments.options) {
+      if (
+        !closed(payment, ["optionIds", "linkBonus", "after"]) ||
+        !Array.isArray(payment.optionIds) ||
+        !payment.optionIds.length ||
+        new Set(payment.optionIds).size !== payment.optionIds.length ||
+        !payment.optionIds.every((id) =>
+          typed.options.some(
+            (o) => o.kind === "link_bonus" && o.optionId === id,
+          ),
+        ) ||
+        !integer(payment.linkBonus) ||
+        payment.linkBonus !==
+          payment.optionIds.reduce(
+            (n, id) =>
+              n +
+              (
+                typed.options.find(
+                  (o) => o.optionId === id && o.kind === "link_bonus",
+                ) as Extract<
+                  (typeof typed.options)[number],
+                  { kind: "link_bonus" }
+                >
+              ).amount,
+            0,
+          ) ||
+        !closed(payment.after, ["own", "servers", "corpCredits"]) ||
+        !integer(payment.after.own?.credits) ||
+        payment.after.own.credits !== view.own.credits ||
+        payment.after.corpCredits !== view.opponent.credits ||
+        !Array.isArray(payment.after.servers) ||
+        payment.after.servers.length !== view.servers.length ||
+        !Array.isArray(payment.after.own.rig) ||
+        !payment.optionIds.every((id) =>
+          payment.after.own.rig!.some(
+            (c) =>
+              c.instanceId ===
+                typed.options.find((o) => o.optionId === id)!
+                  .sourceCardInstanceId && c.maintenance === true,
+          ),
+        )
+      )
+        return fail();
+    }
+  return structuredClone(typed);
 }

@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 ## TRQ-Standarddecks und Wundertüte
 
@@ -1040,73 +1040,138 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   nach dem letzten ICE des Quellforts erlaubt ist. Die Ausführung weist das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
-- Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  622, 624, 625, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638,
-  639, 640, 641, 642, 646, 647, 648, 649, 650, 651, 653, 654, 655, 656,
-  657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670,
-  671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684,
-  685, 686, 687, 688, 689, 690, 692, 693, 694, 695, 696, 697, 698, 699,
-  700, 702, 703, 704, 705, 706, 707, 708, 710, 711, 712, 713, 714, 715,
-  716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 731, 733, 1216,
-  1217, 1218
-  erfasst. Das sind 100 unterschiedliche Karten von aktuell 116 registrierten
-  Setkarten; 16 bleiben ungeprüft. Weitere Ziehungen schließen diese IDs aus.
-  Die Ziehung vom 07.12.2026 auf Stand `1b1f4e644` ergab Vorschuss 651,
-  Splitterfänger 733, Rückkanal 1216, Boxenteam 677 und Bis es raucht 692.
-  Die sortierte Population der 21 ungeprüften IDs wurde mit Xorshift64*,
-  unverzerrter Bereichsziehung und Fisher-Yates gemischt;
-  Seed `4305922218298847878`, erste fünf Einträge.
-  Alle fünf verwenden deklarative CardSpecs und bestehende Engine-Owner.
-  Vorschuss teilt gewöhnliches Einkommen und den gequoteten Geld-/Runpräfix;
-  Splitterfänger die gemeinsamen Präventions- und Zustandskostenquotes.
-  Boxenteam verwendet gedruckte Mehrzielpreise und den Coverage-Owner.
-  Nicht bewertete gemischte Reparaturfunktionen bleiben ausdrücklich unbekannt.
-  Bis es raucht erhält die Bedingung für zusätzliche Zugriffe bis zur nativen
-  Runauflösung; ein noch nicht erfüllter Auslöser ist kein sicherer Ertrag.
-  Für diese vier ergibt sich im geprüften Umfang kein neuer funktionaler Befund.
-  Zwei KI-Lücken des Rückkanals sind generisch korrigiert: Die Bewertung
-  begrenzter Gebote verwendet den aktuellen Engine-Linkvorrat statt einer
-  Differenz aus Gebotsobergrenze und Guthaben. Lifecycle-Ladehints erhalten
-  die Zweckbindung; MU und Tracevorrat bleiben unabhängige Funktionen bis
-  zur Ownerzulassung. Ohne akute Speicherlücke bewertet Defense den aktuellen
-  sichtbaren Tracezweck; ohne Tracezweck beziehungsweise bei akuter MU-Lücke
-  bleibt die Speicherrolle erhalten. Der
-  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) und der
-  [Hint-Vertrag](../architecture/ai/hint-architecture.md) führen die Grenzen.
-  Die neue native Regression belegt die freie defensive Installation, reale
-  Kosten, MU und Linkvorrat sowie begrenzte Gebote mit vollem, teilweise
-  verbrauchtem und leerem Vorrat, Engine-Zufallsauswahl, Zahlung und Replay.
-  Der regenerierte Hintstand ändert bei 32 Karten ausschließlich den Modus
-  geladener zweckgebundener Vorräte. Die semantischen Referenzen folgen diesem
-  geprüften Unterschied; allgemeine Vorräte behalten ihren bisherigen Modus.
-  Veraltete Unique- und Executor-Erwartungen sind am aktuellen Vertrag
-  berichtigt. Vorschuss prüft bezahlte Installation und beide echten
-  Unique-Bereinigungswege; die Run-Choice erhält ihren Root beim Executorwechsel.
-  Vorschuss-Enginefälle und die native Reparaturbündelprüfung liegen jetzt
-  in den regulär entdeckten Paketpfaden; gemeinsame Fixtures bleiben erhalten.
-  DE/EN/FR und beide Sichten sind für alle fünf Karten geprüft, darunter
-  tatsächlich gerenderte Vorschussmodi im einfachen und vollständigen Chronikmodus.
-  Die Prüfung ergibt 363 bestandene KI-, 72 Engine- und 66 UI-Fälle.
-  Engine-Typecheck, Struktur, Erreichbarkeit, Kartenabstraktion, Paketgrenzen,
-  reguläre Testentdeckung, Hintreproduzierbarkeit und Hintmetadaten bestehen.
-  Der KI-Typecheck enthält nach Bereinigung der neuen Tests nur den unten
-  genannten bestehenden Fixturefehler.
-  Der zusätzliche vollständige Lauf aller drei KI-Shards prüfte 11.261 Fälle:
-  11.088 bestanden, 173 scheiterten. Alle 173 gemeldeten Fälle wurden einzeln
-  auf dem unveränderten Eingangsstand `1b1f4e644` nachgeprüft. 170 scheitern dort
-  ebenfalls, jeweils mit derselben ersten Fehlermeldung. Das umfasst neben
-  gespeicherten Score-/Defense-/Funding-Erwartungen auch einen älteren
-  Strukturprüfpfad, der Testhelfer als Produktivcode behandelt. Diese
-  unabhängigen Baselineprobleme bleiben außerhalb der Kartenkorrekturen offen.
-  Die drei neuen Rückwirkungen betrafen den Tagabbau-Vorratsleser für 332/338.
-  Er konsumiert jetzt dieselbe ausdrückliche Zweckbindung, erhält unabhängige
-  Anfangs- und Auffüllmengen und weist zusätzliche unbeschränkte Vorräte auch
-  bei gleicher Menge zurück. Die 34 direkt betroffenen Funktions-, Rollen-,
-  Installations- und Gebotsfälle bestehen danach. Der Gesamt-Shardlauf wurde
-  nach diesem begrenzten Leserfix nicht wiederholt; der gesamte KI-Stand
-  wird ausdrücklich nicht als grün ausgewiesen.
-  Die Korrekturrunde 648/726 ist unter `1b1f4e644`, die freigegebene Runde
-  651/733/1216/677/692 unter `272524ce8` nach Main übernommen.
+- Die Sonderprüfung zur Engine-/KI-Generik umfasst jetzt alle Karten
+  622, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636,
+  637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650,
+  651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664,
+  665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678,
+  679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692,
+  693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706,
+  707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720,
+  721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734,
+  1216, 1217, 1218, 1219
+  des Sets: **116 von 116 registrierten Karten**, keine ungeprüften Karten.
+  Am 08.12.2026 wurden auf Main-Eingangsstand `4836d6862` die letzten sechs
+  IDs 626, 631, 643, 645, 730 und 732 geprüft. Es gab keine weitere Ziehung.
+  Die freigegebenen Korrekturen bis `33ea8e572`, einschließlich der vorherigen
+  Runde, sind mit `4836d6862` lokal nach Main übernommen; beide Checkouts waren
+  danach sauber. Die letzten beiden Befunde sind mit `f939d05e6` generisch
+  behoben und nach ausdrücklicher Nutzerfreigabe lokal nach Main übernommen.
+
+  **Ohne neuen funktionalen Befund im geprüften Umfang:** Sicherheitszone
+  verwendet die gemeinsamen örtlichen Trashkostenmodifikatoren einschließlich
+  Selbst-Ausnahme, kumulativer Quellen und sofortiger Neuberechnung. Defense
+  quotiert den tatsächlichen Empfängernutzen und Rezpreis; Access übernimmt
+  denselben Engine-Preis. Fechter bleibt eine parametrische Killer-Definition
+  im gemeinsamen Breaker-, Pump- und Begegnungsbudgetpfad. Spurenverwischung
+  führt genaue aktuelle Tagmengen einschließlich null durch die gemeinsame
+  Entfernung und Defense-Fortsetzung. Nachtapotheke verwendet den gewöhnlichen
+  bezahlten Ziehowner sowie die generische Erstschadensbelohnung; Development
+  bindet Annahme/Verzicht, Kopien, leeren Stack und bezahlbare Ziehsteuer.
+
+  **Korrigiert – Mungo (645):** Der Run-Owner vergleicht aktuelle native
+  Zahlungs- und Verzichtsfolgen einschließlich aller gegnerischen Programmziele,
+  neuem Rig, Restpfad und Zugriffspreis. Die Zahlung verwendet das gemeinsame
+  vollständige Begegnungskostenmodell; der pauschale Schutzbonus entfällt.
+  Mit 5 Credits verzichtet die KI auf Schutz und gewinnt nach tatsächlichem
+  Corp-Programmtrash die bekannte Agenda mit Zusatzpreis 5. Mit 7 Credits
+  bezahlt sie den Schutz, gewinnt ebenfalls und behält das Programm. Beide
+  kontrollierten nativen Encounter-Fortsetzungen reproduzieren ihren Replayhash.
+
+  **Korrigiert – Bezahlter Stresstest (730):** Aktuelle Engine-Quotes teilen
+  Ausführung, Quellkosten, Prävention, Verbrauch und tatsächliche Auszahlung.
+  Jeder Ressourcenbefund wird gegen alle möglichen Schadensabwürfe geprüft.
+  Funding bewertet die eigenen Antwortvarianten am vollständigen Zielpfad und
+  behält die gewählte Folge im bestehenden Economy-Executor. Zusätzlich ist
+  die vorzeitige Verwerfung bekannter, nur unterfinanzierter Remote-Agenden
+  behoben: Erst der vollständig finanzierte und erneut quotierte Pfad eröffnet
+  den Parent. Die gemeinsame Zugrestsuche behält außerdem den vom Fachmodul
+  materialisierten Kandidaten; ein Rohkandidaten-Lookup darf dessen konkrete
+  Ergebnisbindung nicht verlieren. Die KI wählt den Stresstest nun frei und gewinnt den bekannten
+  5-Credit-Zugriff ohne Schutz, mit Shield und mit vorher bezahlbarer Prävention.
+  Ein tödlicher Kopf bleibt gesperrt; spätere Credits finanzieren keinen
+  früheren Schutz. Root, Executor und aktuelle Choice-Bindung bleiben erhalten.
+
+  **Nachweisumfang:** Alle 49 neuen regulären Regressionen bestehen:
+  native Gewinner- und Gegenfälle, Quellen-/Choice-Bindung, positive
+  DTO-Verträge, tatsächliche Präventionspreise und -verbräuche sowie sämtliche
+  gegnerischen Programmziele. Der abschließende Engine-/Mungo-Lauf besteht
+  mit 24 Fällen, die 9 gerenderten Chronikfälle in DE/EN/FR aus beiden
+  Sichten ebenfalls. Shared-, Engine- und KI-Typverträge sowie die aktiven
+  Struktur-, Hint-, Paket-, Abstraktions- und Credit-Gain-Gates sind geprüft.
+  Die wiederverwendbaren Verträge und Nachweisorte stehen im
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#programm-schutz-und-eigen-schaden-als-finanzierung).
+
+  Der vollständige KI-Lauf am Kontrollstand umfasst 11.428 Fälle in
+  1.336 Dateien: 11.256 bestehen, 172 scheitern. Die gezielte Wiederholung
+  sämtlicher 172 benannter Fehlfälle aus 88 Dateien auf unverändertem Main
+  `4836d6862` reproduziert 170 Fehler; zwei Fälle bestehen dort. Die beiden
+  eigenen Rückwirkungen sind danach ursächlich behoben: Der Programmvergleich
+  verwendet den bestehenden Access-Adapter, und die Funding-Fortsetzung
+  beansprucht keine spätere Run-Prävention. Der erneute gezielte Kontrolllauf
+  umfasst 87 Fälle: 84 bestehen einschließlich des betroffenen nativen
+  Simulationstests und der neuen Kontext-Gegenprobe. Die drei übrigen
+  Architekturfehler entsprechen der Main-Gegenprobe: Testhilfen unter
+  `runtime/meta-577.native.test-support.ts` und
+  `runtime/morph-access-decoy.native.test-support.ts` importieren Evaluation;
+  `runner/hand-development/maintenance-funding-development.ts` ruft den
+  Runziel-Evaluator außerhalb der erlaubten Zuordnung auf. Die Gate-Erwartungen
+  bleiben unverändert. Der damalige KI-Kontrollstand war mit 170 bestätigten
+  Main-Fehlfällen nicht grün; die engere Kartenkorrektur behob sie nicht nebenbei.
+  Dieser Zähler bezieht sich auf `4836d6862` und belegt nach späteren
+  Integrationen keinen aktuellen Gesamtfehlerstand. Die zwei damaligen
+  F&E-Präventions-/Überlebensfehler und G33/D246 gehören ebenfalls zu diesem
+  dokumentierten Eingangsbestand.
+
+  Die freigegebene Main-Übernahme von `d87ac065a` und `f939d05e6` erhält auch
+  die neueren Main-Änderungen bis `7e48d5fde`. Drei Importkonflikte wurden durch
+  Erhalt beider Erweiterungen gelöst. Alle 57 gezielten Integrationsregressionen
+  für Karten, DTO-Wiederverwendung und aktuelle Fortsetzungen bestehen ebenso
+  wie Shared-/Engine-/KI-Typechecks und die aktiven Struktur-, Hint-, Paket-,
+  Abstraktions- und Credit-Gain-Gates. Keine weitere Kartenstichprobe.
+  Die generischen bereits korrigierten Empfangs-/Trace-/Fundingverträge führen
+  der [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) und der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md).
+  Die vorherige Korrekturrunde 644/691/652/701/709 verwendet ebenfalls
+  deklarative CardSpecs und gemeinsame Engine-Owner.
+  Maultiers optionale Subroutine bewertet jetzt die tatsächliche sofortige
+  Verschleißfolge über den vorhandenen Begegnungsquote und Defense-Owner.
+  Ein offenes Programm allein rechtfertigt keinen Verlust eines aktuellen
+  Runstopps; verdeckte oder unvollständige Folgen bleiben unbekannt.
+  Stellwerk und Kreuzkupplung teilen vollständig neu abgeleitete Brettquotes
+  für Installation aus HQ, Rez und tatsächliches Runbeginnfenster. Der gemeinsame
+  Defense-Vergleich berücksichtigt aktive Schutzwirkung, Spender, Positionsfolgen,
+  Kosten und den Zeitpunkt einer drohenden Niederlage. Eine zusätzliche äußere
+  Schicht kann den alten Positionsbonus entfernen; der native Gegenfall reicht
+  bis zum tatsächlichen Zugriff. Der alternative Aufruf aus einer HQ-Auswahl
+  verwendet dieselbe Bewertung. Grenzen und Tests führt der
+  [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md).
+  Phantomsenders korrekt formatiertes Ergebnis wurde vom Chronikfilter
+  unterdrückt. Die gemeinsame Ergebnisfamilie bleibt jetzt sichtbar und nennt
+  bezahlten Selbsttrash sowie die gebundene Tracequelle in DE/EN/FR, aus beiden
+  Sichten und in beiden Modi. Führend ist der
+  [Präsentationsvertrag](../architecture/localization/engine-presentation-boundaries.md).
+  Für Panorama 2.0 ergibt sich kein neuer funktionaler Befund. Seine freie
+  Mehrfachzugriffsentscheidung, Wartung und bezahlte Runfortsetzung sind nativ
+  abgesichert. Auch Phantomsenders defensive Installation wird ohne reduzierte
+  Konkurrenzaktionen geprüft; die bekannte begrenzte Tracebewertung bleibt im
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) ausdrücklich benannt.
+  Zwölf vorhandene Kartenprüfdateien liegen jetzt in regulären Engine-, KI-
+  beziehungsweise `tests/specs`-Pfaden. Gemeinsame Fixtures bleiben erhalten.
+  Die veraltete Unique-Erwartung prüft die bezahlte zweite Installation und
+  beide echten Bereinigungswege. Keine Karten-ID steuert neue Produktivlogik.
+  Die Korrekturrunde 648/726 ist unter `1b1f4e644`, die freigegebene vorige
+  Runde 651/733/1216/677/692 unter `272524ce8` nach Main übernommen.
+  Auch die anschließenden Korrekturen sind seit `4836d6862` integriert.
+  Die thematische Korrekturprüfung besteht mit 192 KI-, 90 Engine-, 69 UI-
+  und sechs CardSpec-Fällen. Engine-Typecheck,
+  Struktur, Erreichbarkeit, Kartenabstraktion, Paketgrenzen, Testentdeckung,
+  Hintreproduzierbarkeit und Hintmetadaten bestehen. Eigene temporäre
+  Auswahl-/Spezifikationsexporte sind nach Metadatenabgleich entfernt.
+  Der letzte vollständige KI-Shardvergleich der vorigen Runde lief auf
+  `1b1f4e644`: 170 unabhängig bestätigte Eingangsfehler und drei anschließend
+  korrigierte Tagvorrats-Rückwirkungen. Er belegt keinen vollständig grünen
+  aktuellen KI-Stand; die neue Runde wiederholt nur die betroffenen Fachsuiten.
   Der unveränderte Eingangsstand wählt bei Match 8b16 D47 und D50 ebenfalls
   `rs.rd` statt der vorhandenen Installations-/Finanzierungserwartungen.
   Diese beiden unabhängig nachgeprüften Baselinefälle gehören nicht zu den
@@ -1114,8 +1179,13 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   im unveränderten Eingangsstand an fehlendem `withdrawalMaximum` bei
   410/523/538/556. Die neuen Referenzänderungen betreffen ausschließlich
   die Zweckbindung der Vorräte; diese unabhängige Lücke bleibt ausgewiesen.
-  Der KI-Typecheck meldet außerdem den unveränderten
-  Tuple-Cast der gespeicherten Testposition `pairing-432-terminal-steal`.
+  Der frühere Tuple-Cast ist durch die übernommene Main-Korrektur bereinigt.
+  Der abschließende KI-Typecheck meldet zwei Fehler in der unverändert aus Main
+  übernommenen `runner/hand-development/filtered-stack-search.native.test.ts`:
+  Zeile 108 übergibt eine möglicherweise fehlende Action-ID; Zeile 110 liest
+  das nicht deklarierte Feld `AiDecision.selectedTargets`. Die eigene
+  Kartenkorrektur enthält keine weiteren Typmeldungen. Dieser unabhängige
+  Main-Testfehler bleibt außerhalb der Stichprobe offen.
   Die separat bestätigten bestehenden Erwartungen der gespeicherten
   Mobile-Werkstatt-Fälle D118/119 bleiben außerhalb dieser Kartenkorrekturen
   offen: Der unveränderte Vergleichsstand wählt dort ebenfalls `rs.r2`.
@@ -1203,7 +1273,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die vorausgegangene zufällige Fünferprüfung vom 06.12.2026 umfasst Bauhof Sieben 707,
   Störenfried 687, Der Vorstand sagt Ja 639, Charon 636 und Das lag hier noch 719.
   Die Auswahl stammt aus 49 zuvor ungeprüften Karten bei 104 registrierten
-  Wartungsfenster-Karten (Seed `17309422367325446571`, Xorshift64* mit
+  Wartungsfenster-Karten (Seed `17309422367325446571`, Xorshift64\* mit
   Rejection Sampling und Fisher-Yates). Die CardSpecs und die Engine nutzen
   gemeinsame Mechanik-, Installations-, Zahlungs- und Drawpfade. Die vier
   fachlichen KI-Befunde und die Gruppenparameter-Lücke sind generisch behoben:
@@ -1361,7 +1431,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Karten-ID-Regeln, Source-Reachability und reguläre Testentdeckung bestehen.
   Diese Prüfungen sind keine vollständigen Partien und belegen keine
   allgemeine Spielstärke.
-  Insgesamt sind jetzt 75 von 107 Karten geprüft, 32 bleiben ungeprüft.
+
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.

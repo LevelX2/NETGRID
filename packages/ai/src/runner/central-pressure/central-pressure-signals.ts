@@ -846,12 +846,12 @@ function runnerCentralPressureMultiRunRouteQuote(
   return quote?.phase === "first_run" && quote.canTakeRun ? quote : undefined;
 }
 
-export function runnerUnboundCentralDirectRunDispositionEvidence(
-  input: AiDecisionInput,
+export function runnerMatchesExactDirectRunEvaluation(
+  legalActions: AiDecisionInput["legalActions"],
   candidates: readonly ActionSemanticCandidate[],
   evaluation: RunnerRunTargetEvaluation,
-): string | undefined {
-  const legalAction = input.legalActions.find(
+): boolean {
+  const legalAction = legalActions.find(
     (action) => action.actionId === evaluation.actionId,
   );
   const candidate = candidates.find(
@@ -873,8 +873,18 @@ export function runnerUnboundCentralDirectRunDispositionEvidence(
     legalAction?.payload?.serverId !== evaluation.targetServerId ||
     evaluation.accessServerId !== evaluation.targetServerId
   ) {
-    return undefined;
+    return false;
   }
+  return true;
+}
+
+export function runnerUnboundCentralDirectRunDispositionEvidence(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  evaluation: RunnerRunTargetEvaluation,
+): string | undefined {
+  if (!runnerMatchesExactDirectRunEvaluation(input.legalActions, candidates, evaluation))
+    return undefined;
   const quote = evaluation.routeQuote;
   const quoteKnown =
     quote !== undefined &&

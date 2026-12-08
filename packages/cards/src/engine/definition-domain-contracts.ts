@@ -583,6 +583,7 @@ export type CardSuccessfulRunFollowupImplementation =
     }
   | {
       kind: "optional_tags_for_credits";
+      capabilityKey: CapabilityKey;
       timing: "first_successful_run_of_own_turn";
       tagAmount: number;
       creditAmount: number;

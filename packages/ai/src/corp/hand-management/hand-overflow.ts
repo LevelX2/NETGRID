@@ -368,6 +368,15 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
   if (action.type === "install_card" && action.payload?.placement === "ice")
     return false;
   if (
+    action.type === "install_card" &&
+    candidate.cardContextFunctionalEffects?.some(
+      (effect) =>
+        effect.rootToHqRescue !== undefined ||
+        effect.kind === "conditional_start_of_turn_economy",
+    )
+  )
+    return false;
+  if (
     action.type !== "install_card" ||
     candidate.semanticActionType !== "install.card" ||
     action.payload?.cardId !== candidate.sourceCardInstanceId ||

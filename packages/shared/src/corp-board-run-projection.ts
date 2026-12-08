@@ -10,6 +10,22 @@ export type CorpBoardRunProjection = {
   }>;
 };
 
+/** Exact current move/swap binding, shared by Engine facts and Defense. */
+export type CorpRunStartIceMoveTarget = {
+  sourceCardInstanceId: string;
+  sourceDefinitionId: number;
+  iceInstanceId: string;
+  iceDefinitionId: number;
+  sourceServerId: string;
+  sourceIcePosition: number;
+  targetServerId: string;
+  targetIcePosition: number;
+  creditCost: number;
+  exchangedIceInstanceId?: string;
+  exchangedIceDefinitionId?: number;
+  sourceRootPosition?: number;
+};
+
 export type CorpRunStartOptionQuote = {
   schemaVersion: 1;
   scope: "after_run_start_option_before_responses";
@@ -21,16 +37,30 @@ export type CorpRunStartOptionQuote = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: number;
   targetServerId: Exclude<ServerId, "new_remote">;
-  targetCardIds: CardInstanceId[];
-  strengthBonus: number;
 } & (
   | {
-      complete: false;
-      reason: "unproven_runner_visibility" | "unresolved_automatic_credit_gain";
+      targetCardIds: CardInstanceId[];
+      strengthBonus: number;
+      movement?: never;
+      corpCreditsAfter?: never;
     }
   | {
-      complete: true;
-      before: CorpBoardRunProjection;
-      after: CorpBoardRunProjection;
+      movement: CorpRunStartIceMoveTarget;
+      corpCreditsAfter: number;
+      targetCardIds?: never;
+      strengthBonus?: never;
     }
-);
+) &
+  (
+    | {
+        complete: false;
+        reason:
+          | "unproven_runner_visibility"
+          | "unresolved_automatic_credit_gain";
+      }
+    | {
+        complete: true;
+        before: CorpBoardRunProjection;
+        after: CorpBoardRunProjection;
+      }
+  );

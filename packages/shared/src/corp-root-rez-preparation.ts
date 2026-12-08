@@ -1,3 +1,7 @@
+import type {
+  CorpBoardRunProjection,
+  CorpRunStartIceMoveTarget,
+} from "./corp-board-run-projection";
 import type { CardDefinitionId, CardInstanceId, ServerId } from "./index";
 
 export type CorpRootRezPreparationReceiver = {
@@ -63,11 +67,19 @@ export type CorpRootRezPreparationQuote = {
       sourceRezCredits: number;
       capabilityKey: string;
       activationCredits: number;
-      donors: Array<{
-        cardInstanceId: CardInstanceId;
-        definitionId: CardDefinitionId;
-        serverId: Exclude<ServerId, "new_remote">;
-        icePosition: number;
-      }>;
+      movementKind:
+        | "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+        | "swap_rezzed_ice_between_forts_at_run_start";
+      projection:
+        | { complete: false; reason: string }
+        | {
+            complete: true;
+            before: CorpBoardRunProjection;
+            routes: Array<{
+              target: CorpRunStartIceMoveTarget;
+              after: CorpBoardRunProjection;
+              corpCreditsAfter: number;
+            }>;
+          };
     }
 );

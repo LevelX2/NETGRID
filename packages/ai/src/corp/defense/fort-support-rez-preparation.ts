@@ -1,3 +1,4 @@
+import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { currentRootRezPreparationFacts } from "../../actions/root-rez-preparation-facts";
@@ -6,7 +7,6 @@ import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contract
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
-import { corpRedirectServerExposure } from "./server-exposure";
 import { corpRepeatableActionIncomeProfile } from "../economy/repeatable-income-profile";
 import { corpHandArchiveCurrentNeed } from "../hand-management/hand-archive-owner";
 import { corpPreferredRezDiscountSubtype } from "./rez-subtype";
@@ -167,31 +167,21 @@ export function assessCorpFortSupportPreparation(
       ) < q.activationCredits
     )
       return [];
-    const exposure = corpRedirectServerExposure(input, server.id, allocation);
-    for (const donor of q.donors) {
-      const origin = input.playerView.servers.find(
-          (s) => s.id === donor.serverId,
-        )!,
-        ice = origin.ice[donor.icePosition]!;
-      if (ice.maintenance) continue;
-      const protection =
-        exposure -
-        corpRedirectServerExposure(input, server.id, allocation, [
-          ...server.ice,
-          ice,
-        ]);
-      const donorExposure = corpRedirectServerExposure(
+    if (!q.projection.complete) return [];
+    for (const route of q.projection.routes) {
+      const assessment = assessCorpBoardProtectionDelta(
         input,
-        origin.id,
-        allocation,
-        origin.ice.filter((c) => c.instanceId !== ice.instanceId),
+        q.projection.before,
+        route.after,
+        q.sourceServerId,
       );
+      if (!assessment.known) continue;
       const gain =
-        Math.min(protection, exposure - Math.max(0, donorExposure)) -
-        q.activationCredits * 250;
+        assessment.gain -
+        (input.playerView.own.credits - route.corpCreditsAfter) * 250;
       if (gain > value) {
         value = gain;
-        receiverId = ice.instanceId;
+        receiverId = route.target.iceInstanceId;
       }
     }
     if (value <= 0) return [];
