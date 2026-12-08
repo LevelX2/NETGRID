@@ -949,7 +949,12 @@ Trefferchancen im normalen zufälligen Zugriff. Schätzungen nominaler
 Zugriffstiefe können den Grenznutzen informieren, während eine zusätzliche
 Zugriffstiefe für eine erneute Zulassung die veröffentlichte Engine-Zahl
 braucht. Ein vollständig bekannter HQ-Bestand ohne Zugriffsertrag liefert
-keinen eigenen Grund für einen weiteren Klick.
+keinen eigenen Grund für einen weiteren Klick. Bleibt in jedem möglichen
+Bestand mindestens eine Karte unidentifiziert und kann ein zufälliger
+Einzelzugriff bei mehr als der Hälfte der möglichen Treffer neues Wissen
+liefern, erhält der freie Run seinen Informationswert auch bei bekannten
+Kandidaten. Der D50-Gegenfall aus `match_d1532f829371a95f` behält zwei
+sichere Karten und lässt bei fünf Handkarten den kostenlosen HQ-Run zu.
 
 Die Regressionsfälle aus `match_8f30c57337f1af9d` prüfen den fehlenden
 Trashnutzen vor dem Run (D131), den tatsächlichen Verzicht (D142),
