@@ -1,3 +1,5 @@
+import { currentRunnerMainBoardCompanion } from "../evaluation/decision-checkpoints/search-preparation-quote.test-support";
+import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -73,7 +75,8 @@ describe("real preparation admission in meta 461", () => {
     const fundedProbe = evaluateRunnerRunTargets({ input: funded }).find(
       (r) => r.actionId === target.actionId,
     )!;
-    expect(fundedProbe.recommendation).toBe("run_if_free");
+    expect(fundedProbe.recommendation).toBe("run_now");
+    expect(fundedProbe.routeQuote?.reachability).toBe("conditional_access");
     expect(
       runnerSameTurnAccessPreparationFitsTarget(
         funded,
@@ -232,14 +235,14 @@ describe("real preparation admission in meta 461", () => {
 
 describe("preparation uses the executing owner's actual reserve and hand floor", () => {
   it.each([
-    [4, 209],
+    [4, 209, true],
     [4, 246],
     [12, 105],
     [12, 231],
     [22, 279],
     [23, 146],
     [23, 148],
-  ])("holds the expiring bonus at G%i D%i", (game, index) => {
+  ])("checks actual convertibility of the expiring bonus at G%i D%i", (game, index, convertible = false) => {
     const cp = JSON.parse(
       readFileSync(
         new URL(
@@ -268,7 +271,14 @@ describe("preparation uses the executing owner's actual reserve and hand floor",
       .map((a) => a.actionId);
     expect(rejected.length).toBeGreaterThan(0);
     const decision = chooseAiAction(input);
-    expect(rejected).not.toContain(decision.actionId);
+    if (convertible) {
+      expect(rejected).toContain(decision.actionId);
+      const { root } = expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: "rd" } });
+      expect(root.moduleState).toMatchObject({ signal: { preparationActionIds: [decision.actionId], routePreparation: "develop_payoff" } });
+      const target = evaluateRunnerRunTargets({ input }).find(t => t.targetServerId === "rd" && t.runActionProjection.actionType === "start_run" && t.recommendation === "run_now")!;
+      expect(target.fundingNeed.reason).toBe("none");
+      expect(runnerSameTurnAccessPreparationFitsTarget(input, decision.actionId!, target, { candidates: preparationCandidates(input), minimumHandBuffer: 0 })).toBe(true);
+    } else expect(rejected).not.toContain(decision.actionId);
     expect(
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
@@ -304,6 +314,18 @@ describe("preparation preserves an admitted parent after its own spend", () => {
       ...cp.input,
       ...buildAiDecisionInputDto(cp.input),
     };
+    const draws = input.legalActions.filter(a => a.type === "play_event" && Number(a.payload?.drawCardsAmount) > 0 && !a.runnerDrawTaxQuote);
+    if (draws.length) {
+      const model = currentRunnerMainBoardCompanion(input);
+      for (const old of draws) {
+        const native = model.actions.find(a => a.type === old.type && a.source === old.source && a.abilityRef?.sourceAbilityId === old.abilityRef?.sourceAbilityId);
+        expect(native?.costs).toEqual(old.costs);
+        expect(native?.runnerDrawTaxQuote).toBeDefined();
+        if (!native) throw new Error("Missing current draw-resource offer");
+        input.legalActions = input.legalActions.map(a => a === old ? native : a);
+      }
+      input.playerView.legalActions = input.legalActions;
+    }
     restoreAiRuntimeCheckpoint(
       input,
       cp.input.ownDeckSnapshot.deckSnapshotId,

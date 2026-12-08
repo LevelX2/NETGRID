@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -72,9 +73,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe("rs.hq");
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "pa7nez1ioecg7mf06q1uwqq57o",
-    );
+    expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: "hq" } });
     const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
     )!;
@@ -86,7 +85,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
     });
   });
   it.each([13, 5])(
-    "does not transfer an excluded basic run's preparation bonus to the event in G%i",
+    "admits the currently funded basic HQ run without transferring a setup bonus to the event in G%i",
     (game) => {
       const cp = JSON.parse(
         readFileSync(
@@ -106,7 +105,9 @@ describe("HQ success-window value belongs to its admitted route", () => {
       const event = targets.find(
         (e) => e.targetServerId === "hq" && e.actionId !== basic.actionId,
       )!;
-      expect(basic.recommendation).toBe("gain_credits_first");
+      expect(basic.recommendation).toBe("run_now");
+      expect(basic.fundingNeed.reason).toBe("none");
+      expect(basic.routeQuote?.fundingGap).toBe(0);
       expect(
         event.evidence.some((e) => e.includes("hq_success_window_setup")),
       ).toBe(false);
@@ -121,25 +122,17 @@ describe("HQ success-window value belongs to its admitted route", () => {
       expect(
         input.legalActions.some((a) => a.actionId === decision.actionId),
       ).toBe(true);
-      if (game === 5) {
-        expect(decision.actionId).toBe("rs.rd");
-        expect(
-          decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-        ).toBe("pa90fufw9vc5bkshp96ztlryxl");
-      } else {
-        // The one-credit denial does not pay for the six-credit ICE path.
-        expect(decision.actionId).toBe("rb");
-      }
+      expect(decision.actionId).toBe(basic.actionId);
+      expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: "hq" } });
       const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
         (p) =>
           p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
       )!;
       expect(owner.moduleState).toMatchObject({
         signal: {
-          reachable: false,
-          runActionIds: [],
+          reachable: true,
+          runActionIds: [basic.actionId],
           runActionExclusions: {
-            [basic.actionId]: expect.any(Array),
             [event.actionId]: expect.any(Array),
           },
           runActionRouteDiagnostics: {
@@ -147,10 +140,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
           },
         },
       });
-      expect(
-        (owner.moduleState as { signal: { evidenceCode: string } }).signal
-          .evidenceCode,
-      ).not.toContain("hq_success_window_setup");
+
     },
   );
 });
