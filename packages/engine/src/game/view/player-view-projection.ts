@@ -642,6 +642,9 @@ export function buildPlayerViewProjection(
     0,
     runnerActionsPerTurn(state) - runnerActionDebtPending(state),
   );
+  const installRezOnlyCredits = state.corpTemporaryInstallRezCredits
+    ? state.corp.credits - corpGeneralCreditAvailability(state)
+    : undefined;
   const view: PlayerView = {
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
@@ -693,6 +696,9 @@ export function buildPlayerViewProjection(
       : {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
+          ...(installRezOnlyCredits !== undefined
+            ? { installRezOnlyCredits }
+            : {}),
           clicks: state.corp.clicks,
           corpFutureFlexibleClicks: visibleCorpFutureFlexibleClicks(state),
           agendaPoints: agendaPoints(state, "corp"),
@@ -732,17 +738,8 @@ export function buildPlayerViewProjection(
       ? {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
+          ...(installRezOnlyCredits !== undefined
+            ? { installRezOnlyCredits }
             : {}),
           clicks: state.corp.clicks,
           agendaPoints: agendaPoints(state, "corp"),
