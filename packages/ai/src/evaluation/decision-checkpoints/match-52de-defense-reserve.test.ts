@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { bindCurrentConditionalRezModel } from "../../test-fixtures/current-conditional-rez-model.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -55,6 +57,7 @@ function capture() {
     validation: Record<string, boolean>;
   };
   bindCurrentCentralAccessCompanion(captured.input, 1);
+  bindCurrentConditionalRezModel(captured.input);
   return captured;
 }
 
@@ -99,12 +102,9 @@ describe("match 52de cross-server defense reserve", () => {
     ).toBe("decline_rez");
     expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-      leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
-      selectedStep: {
-        stepId: "penw02zfrkklof54c2nuye5att:allocate",
-      },
+    expectCurrentPlanBinding(input, decision, {
+      root: "corp.defend_servers",
+      executor: "corp.defend_servers",
     });
   });
 

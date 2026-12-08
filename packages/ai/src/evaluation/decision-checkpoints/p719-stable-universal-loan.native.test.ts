@@ -1,10 +1,14 @@
+import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { afterEach, expect, it } from "vitest";
 import game16 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g16-d309-stable-loan.json";
 import game37 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g37-d298-stable-loan.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -85,26 +89,31 @@ it.each([
       requiredCredits: 0,
       creditGap: game === 16 ? 0 : 2,
     });
-    expect(decision.actionId).toBe(game === 16 ? "rs.r1" : "rb");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      ...(game === 16
-        ? {
-            leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-            selectedPlan: { moduleId: "runner.contest_remote" },
-          }
-        : {
-            selectedPlan: {
-              moduleId: "runner.economy",
-              parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-              parentNeedId: "run-support:remote:r1",
-            },
-          }),
-      route: {
-        actionId: decision.actionId,
+    expect(decision.actionId).not.toBe(loan.actionId);
+    if (game === 16) {
+      expectBoundTerminalCashPreparation(cp.input, decision, target);
+    } else {
+      const action = cp.input.legalActions.find(
+        (candidate) => candidate.actionId === decision.actionId,
+      )!;
+      expect(action.type).toBe("gain_credit");
+      const plan = decision.decisionDebug!.planFirstDecision!;
+      const root = residentPlanPortfolioSnapshot(cp.input)!.instances.find(
+        (instance) => instance.instanceId === plan.rootPlanInstanceId,
+      )!;
+      expect(root).toMatchObject({
+        moduleId: "runner.contest_remote",
+        target: { kind: "server", id: target.targetServerId },
+      });
+      expect(plan.selectedPlan).toMatchObject({
+        moduleId: "runner.economy",
+        parentInstanceId: root.instanceId,
+      });
+      expect(plan.route).toMatchObject({
+        actionId: action.actionId,
         stateVersion: cp.input.playerView.stateVersion,
-      },
-    });
+      });
+    }
     expect(JSON.stringify(cp.input)).toBe(before);
   },
 );

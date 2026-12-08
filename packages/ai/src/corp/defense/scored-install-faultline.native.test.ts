@@ -43,7 +43,7 @@ function apply(
   return result.state;
 }
 
-it("resolves both current scored ICE installations with finite strength stock and restored live commitment", () => {
+it("installs for current agenda exposure and retains the remaining Sibyl after live restoration", () => {
   let state = createGameAfterSetup({
     matchId,
     seed: matchId,
@@ -124,26 +124,50 @@ it("resolves both current scored ICE installations with finite strength stock an
       plan = decision.decisionDebug?.planFirstDecision;
     const executor = plan?.selectedPlan?.instanceId;
     expect(typeof executor).toBe("string");
-    expect(decision).toMatchObject({
-      actionId: "cn",
+    expect(
+      decision,
+      JSON.stringify({
+        remaining,
+        selectedChoices: decision.selectedChoices,
+        hand: input.playerView.own.gripOrHq.map((c) => c.title),
+        plan: plan?.selectedPlan,
+      }),
+    ).toMatchObject({
+      actionId: input.legalActions.find((a) => a.type === "resolve_choice")!
+        .actionId,
       fallbackUsed: false,
       timeoutUsed: false,
       selectedChoices: {
         choiceId: pending.choiceId,
-        selectedOptionIds: [expect.any(String)],
+        selectedOptionIds: remaining === 2 ? [expect.any(String)] : [],
       },
     });
     expect(plan).toMatchObject({
       selectedPlan: { moduleId: "corp.defend_servers" },
       route: {
         planInstanceId: executor,
-        stepId: executor + ":allocate",
-        actionId: "cn",
+        stepId: plan!.selectedStep!.stepId,
+        actionId: input.legalActions.find((a) => a.type === "resolve_choice")!
+          .actionId,
         stateVersion: state.stateVersion,
       },
     });
     expect(immutableHash()).toBe(inputHash);
     expect(hashState(state)).toBe(stateHash);
+    if (remaining === 1) {
+      expect(input.playerView.own.gripOrHq.map((c) => c.title)).toEqual([
+        "Sibyl",
+      ]);
+      expect(plan?.selectedPlan?.evidenceCodes).toContain(
+        "corp_scored_ice_install_declines_without_current_agenda_exposure",
+      );
+      state = apply(
+        state,
+        input.legalActions.find((a) => a.actionId === decision.actionId)!,
+        decision.selectedChoices,
+      );
+      continue;
+    }
     const option = pending.options.find(
       (o) =>
         o.id === (decision.selectedChoices!.selectedOptionIds as string[])[0],
@@ -168,7 +192,10 @@ it("resolves both current scored ICE installations with finite strength stock an
       ]),
     );
   }
-  expect(installedServers.size).toBe(2);
+  expect(installedServers.size).toBe(1);
+  expect(getPlayerView(state, "corp").own.gripOrHq.map((c) => c.title)).toEqual(
+    ["Sibyl"],
+  );
   expect(state.pendingChoice).toBeUndefined();
   expect(hashState(before)).toBe(initialHash);
   const replay = replayEvents(

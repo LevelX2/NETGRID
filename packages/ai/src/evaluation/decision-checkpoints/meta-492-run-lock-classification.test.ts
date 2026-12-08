@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -19,6 +20,7 @@ it("classifies a native paid run-lock release whose exact central parent is curr
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
+  c.input = currentRunnerResourceModel(c.input);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     c.input,

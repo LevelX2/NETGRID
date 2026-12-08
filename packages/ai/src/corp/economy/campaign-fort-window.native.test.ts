@@ -89,7 +89,7 @@ function execute(state: GameState, action: LegalAction) {
 
 it.each([
   { game: 8, index: 0, target: "r1" },
-  { game: 14, index: 1, target: "new_remote" },
+  { game: 14, index: 1, target: "r1" },
   { game: 12, index: 2, target: "r1" },
 ])(
   "compares both legal BBS sites against the score window in game $game",

@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -50,7 +51,7 @@ it("funds the native negative-strength route before starting another known faile
   const f = capture();
   expect(Object.keys(f.validation)).toHaveLength(9);
   expect(Object.values(f.validation).every(Boolean)).toBe(true);
-  const input = f.input;
+  const input = currentRunnerResourceModel(f.input);
   const server = input.playerView.servers.find(
     (s: { id: string }) => s.id === "rd",
   );

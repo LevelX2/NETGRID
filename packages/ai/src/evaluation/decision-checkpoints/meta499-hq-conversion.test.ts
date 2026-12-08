@@ -1,3 +1,4 @@
+import { bindCurrentConditionalRezModel } from "../../test-fixtures/current-conditional-rez-model.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -22,6 +23,7 @@ function checkpoint(name: string) {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
   };
+  if (input.side === "corp") bindCurrentConditionalRezModel(input);
   return { cp, input };
 }
 
@@ -38,12 +40,12 @@ describe("native meta499 HQ conversion", () => {
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe("rs.hq");
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "pa7nez1ioecg7mf06q1uwqq57o",
-    );
     const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
     )!;
+    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
+      owner.instanceId,
+    );
     expect(owner.moduleState).toMatchObject({
       signal: {
         reachable: true,
@@ -63,12 +65,12 @@ describe("native meta499 HQ conversion", () => {
       before.cp.runtime,
     );
     const score = chooseAiAction(before.input);
-    expect(score.actionId).toBe(
-      "cr.c2id.c2id",
-    );
+    expect(score.actionId).toBe("cr.c2id.c2id");
     expect(
       score.decisionDebug?.planFirstDecision?.portfolio.find(
-        (instance) => instance.instanceId === score.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+        (instance) =>
+          instance.instanceId ===
+          score.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
       )?.moduleId,
     ).toBe("corp.score_agenda");
     const choice = chooseAiAction(after.input);
@@ -76,9 +78,7 @@ describe("native meta499 HQ conversion", () => {
     expect(
       after.input.legalActions.some((a) => a.actionId === choice.actionId),
     ).toBe(true);
-    expect(choice.selectedChoices?.selectedOptionIds).toEqual([
-      "card_c2jx",
-    ]);
+    expect(choice.selectedChoices?.selectedOptionIds).toEqual(["card_c2jx"]);
     expect(choice.selectedChoices?.choiceId).toBe(
       after.input.playerView.pendingChoice?.choiceId,
     );

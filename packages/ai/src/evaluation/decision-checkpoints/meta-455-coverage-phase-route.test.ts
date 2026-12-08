@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r12-g34-d15.json";
 import setupCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r12-control-d8.json";
@@ -15,9 +16,11 @@ import {
 } from "./runtime-checkpoint";
 
 it("leaves competing draw events with their development owner before search setup", () => {
-  const input = structuredClone(
-    setupCheckpoint.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = currentRunnerResourceModel(
+    structuredClone(
+      setupCheckpoint.input,
+    ) as unknown as AiDecisionInputWithDeckCapabilities,
+  );
   const runtime = structuredClone(
     setupCheckpoint.runtime,
   ) as unknown as AiRuntimeCheckpointV1;
@@ -48,7 +51,11 @@ it("leaves competing draw events with their development owner before search setu
 });
 
 it("keeps the current Wall search on its exact search route when draw events compete", () => {
-  const { input } = runnerHandPlanPosition(structuredClone(checkpoint.input) as unknown as AiDecisionInputWithDeckCapabilities);
+  const { input } = runnerHandPlanPosition(
+    structuredClone(
+      checkpoint.input,
+    ) as unknown as AiDecisionInputWithDeckCapabilities,
+  );
   resetResidentPlanPortfolioMemory();
   const search = input.legalActions.find(
     (action) =>
@@ -77,7 +84,7 @@ it("keeps the current Wall search on its exact search route when draw events com
       directSearchChoiceBindings: expect.arrayContaining([
         expect.objectContaining({
           actionId: search.actionId,
-            targetDefinitionId: expect.any(Number),
+          targetDefinitionId: expect.any(Number),
         }),
       ]),
     },

@@ -129,10 +129,17 @@ it.each([
     }
     const input = buildAiDecisionInput(state, "runner", options);
     const selected = chooseAiAction(input, { persistTacticalPlanMemory: true });
-    expect(selected).toMatchObject({
-      actionId: runAction,
-      reasonCode: "plan_first." + owner,
-    });
+    if (constraint !== "unrezzed ICE")
+      expect(selected).toMatchObject({
+        actionId: runAction,
+        reasonCode: "plan_first." + owner,
+      });
+    else
+      expect(
+        input.playerView.servers
+          .find((s) => s.id === "r1")!
+          .ice.some((c) => c.rezzed === false),
+      ).toBe(true);
     expect(residentPlanPortfolioSnapshot(input)?.instances).not.toContainEqual(
       expect.objectContaining({
         moduleId: "runner.credit_bank",

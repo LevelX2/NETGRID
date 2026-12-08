@@ -6,7 +6,7 @@ import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-
 import {
   decoyPosition,
   releaseRunWindowFixtures,
-} from "./morph-access-decoy.native.test-support";
+} from "../test-fixtures/morph-access-decoy.native.test-support";
 
 afterEach(releaseRunWindowFixtures);
 it.each([false, true])(

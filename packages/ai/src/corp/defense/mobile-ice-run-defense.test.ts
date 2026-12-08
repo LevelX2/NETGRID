@@ -184,12 +184,12 @@ function terminalHqFixture(corpCredits = 3, runnerCredits = 4) {
   const remote = state.corp.servers.find((s) => s.id === "r2")!;
   const agenda = state.cardInstances[remote.root[0]!]!;
   removeEverywhere(state, agenda.instanceId);
-  agenda.zone = { side: "corp", zone: "hq" };
+  // The leave transition clears counters by replacing the installed instance.
+  // Continue with the current state entry rather than the old object reference.
+  state.cardInstances[agenda.instanceId]!.zone = { side: "corp", zone: "hq" };
   state.corp.hq.push(agenda.instanceId);
   const runnerRemap = state.runner.scoreArea.find(
-    (id) =>
-      state.cardInstances[id]!.definitionId ===
-      5,
+    (id) => state.cardInstances[id]!.definitionId === 5,
   )!;
   removeEverywhere(state, runnerRemap);
   state.cardInstances[runnerRemap]!.zone = { side: "corp", zone: "archives" };
@@ -206,6 +206,7 @@ function terminalHqFixture(corpCredits = 3, runnerCredits = 4) {
   state.runner.scoreArea.push(extraScore.instanceId);
   state.cardInstances[source]!.rezzed = false;
   state.cardInstances[source]!.faceup = false;
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   const start = getLegalActions(state, "runner").find(
     (a) => a.type === "start_run" && a.payload?.serverId === "hq",
   )!;
@@ -220,8 +221,8 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
     expect(state.corp.credits).toBe(3);
     expect(input.playerView.own.agendaPoints).toBe(4);
     expect(
-      getPlayerView(state, "runner").servers.find((s) => s.id === "r1")!
-        .ice[0]!.known,
+      getPlayerView(state, "runner").servers.find((s) => s.id === "r1")!.ice[0]!
+        .known,
     ).toBe(false);
     expect(input.playerView.opponent.agendaPoints).toBe(6);
     const action = input.legalActions.find(
@@ -258,19 +259,25 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
     expect(decision.actionId).toBe(action.actionId);
     expect(
       decision.decisionDebug!.planFirstDecision!.portfolio.find(
-        (instance) => instance.instanceId === decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
+        (instance) =>
+          instance.instanceId ===
+          decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
       )?.moduleId,
     ).toBe("corp.defend_servers");
     expect(
       rezDecision.decisionDebug!.planFirstDecision!.portfolio.find(
-        (instance) => instance.instanceId === rezDecision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
+        (instance) =>
+          instance.instanceId ===
+          rezDecision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
       )?.moduleId,
     ).toBe("corp.defend_servers");
     for (const d of [decision, rezDecision]) {
       expect(d.fallbackUsed).toBe(false);
       expect(
         d.decisionDebug!.planFirstDecision!.portfolio.find(
-          (instance) => instance.instanceId === d.decisionDebug!.planFirstDecision!.leafExecutorInstanceId,
+          (instance) =>
+            instance.instanceId ===
+            d.decisionDebug!.planFirstDecision!.leafExecutorInstanceId,
         )?.moduleId,
       ).toBe("corp.defend_servers");
       expect(d.decisionDebug!.planFirstDecision!.selectedStep).toBeDefined();
@@ -291,8 +298,8 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
   });
   it("does not infer terminal HQ material from hidden R&D or the deck list", () => {
     const { state, source } = terminalHqFixture();
-    for (const id of state.corp.hq.filter((id) =>
-      state.cardInstances[id]!.definitionId === 8,
+    for (const id of state.corp.hq.filter(
+      (id) => state.cardInstances[id]!.definitionId === 8,
     )) {
       removeEverywhere(state, id);
       state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
@@ -381,15 +388,11 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
   it("does not abandon an agenda on the origin fort", () => {
     const { state } = fixture(),
       spare = Object.values(state.cardInstances).find(
-        (c) =>
-          c.definitionId === 8 &&
-          c.zone.zone !== "serverRoot",
+        (c) => c.definitionId === 8 && c.zone.zone !== "serverRoot",
       )!;
     removeEverywhere(state, spare.instanceId);
     spare.zone = { side: "corp", zone: "serverRoot", serverId: "r1" };
-    state.corp.servers
-      .find((s) => s.id === "r1")!
-      .root.push(spare.instanceId);
+    state.corp.servers.find((s) => s.id === "r1")!.root.push(spare.instanceId);
     const input = inputFor(state);
     expect(assessMobileIceRunDefense(input, move(input))).toMatchObject({
       productive: false,
@@ -417,9 +420,7 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
   it("keeps nonterminal agenda allocation outside the current terminal response", () => {
     const { state } = fixture(),
       scored = state.runner.scoreArea.find(
-        (id) =>
-          state.cardInstances[id]?.definitionId ===
-          5,
+        (id) => state.cardInstances[id]?.definitionId === 5,
       )!;
     removeEverywhere(state, scored);
     state.cardInstances[scored]!.zone = { side: "corp", zone: "archives" };
