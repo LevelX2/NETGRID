@@ -4,7 +4,7 @@ export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptDelayedInstallDestination:
-    "The Shell Traders: choose where to install the program",
+    "{card}: choose where to install the program",
   choiceInstallInMemory: "Install in program memory (trash programs if needed)",
   choiceInstallOnHost: "Install on {card}",
   choiceInstallIceAtServer: "Install in {server}",
@@ -285,7 +285,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
 
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
-  choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
+  choicePromptRunnerDrawTax: "{card}: pay 1 credit or take 1 tag?",
   choicePromptRunStartExposure:
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
@@ -319,10 +319,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "No suitable Base Link card selected for this trace. In Classic, you need its Link ability to spend credits, so you can only bid 0 credits here.",
   choicePromptGenericSelectOption: "Choose an option",
   choicePromptGenericConfirm: "Confirm the decision",
-  choicePromptRunnerDrawTaxRez:
-    "Rez City Surveillance immediately before drawing?",
+  choicePromptRunnerDrawTaxRez: "Rez {card} immediately before drawing?",
   choicePromptAccessAbility: "Resolve the access ability",
-  choicePromptAardvarkRez: "Rez Aardvark and trash Worm?",
+  choicePromptAardvarkRez: "Rez {card} and trash {target}?",
   choicePromptAdvancementMove: "Move advancement counters",
   choicePromptAdvancementPlacement: "Place advancement counters",
   choicePromptBlackIceOrBadPublicity:
@@ -359,7 +358,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceGainCreditsInsteadOfAccess:
     "Give up all accesses and gain {amount} {credits}",
   choicePromptCounterPrevention: "Prevent the virus counter?",
-  choicePromptCrashDraw: "Crash Everett: choose the drawn card",
+  choicePromptCrashDraw: "{card}: choose the drawn card",
   choicePromptCreditLossSpend: "Choose the amount to pay for credit loss",
   choicePromptDamagePrevention: "Choose damage prevention",
   choicePromptTrashPrevention: "Choose trash prevention",
@@ -372,17 +371,17 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptExposeFort: "Choose a remote server to expose",
   choicePromptExposePrevention: "Prevent the expose effect?",
   choicePromptExtraDraw: "Draw an additional card?",
-  choicePromptFreeRezIce: "Priority Requisition: rez ICE at no cost",
-  choicePromptGypsyReveal: "Gypsy Schedule Analyzer: reveal R&D",
+  choicePromptFreeRezIce: "{card}: rez ICE at no cost",
+  choicePromptGypsyReveal: "{card}: reveal R&D",
   choicePromptHiddenResourceAfterMeatDamage:
     "Use a hidden resource after meat damage?",
-  choicePromptIncubatorTransform: "Incubator: choose a virus counter to double",
+  choicePromptIncubatorTransform: "{card}: choose a virus counter to double",
   choicePromptInvestmentFirmRedirect:
-    "How many of the {amount} credits should be redirected to Investment Firm?",
+    "How many of the {amount} credits should be redirected to {card}?",
   choicePromptJackOutAfterRez: "Jack out after the rez?",
   choicePromptPaidSourceReturn: "Return the source to the grip?",
-  choicePromptPdcaDamageReplacement: "Use Please Don't Choke Anyone?",
-  choicePromptPlayfulAiSplit: "Playful AI: choose how to split the die result",
+  choicePromptPdcaDamageReplacement: "Use {card}?",
+  choicePromptPlayfulAiSplit: "{card}: choose how to split the die result",
   choicePromptRdCut: "Move cards to the bottom of R&D before access",
   choicePromptResourceTrashForCredits:
     "Trash another installed card to take 2 credits?",
@@ -390,9 +389,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptReviewInstalledCorpCards: "Review installed Corp cards",
   choicePromptRezOrTrashIce: "Rez or trash the selected ICE?",
   choicePromptRunBitSpend: "Declare the run-bit spend",
-  choicePromptSatelliteMonitors: "Resolve the Satellite Monitors dice series?",
+  choicePromptSatelliteMonitors: "Resolve the {card} dice series?",
   choicePromptSecurityPurgeTargets:
-    "Security Purge: choose target servers for the revealed ICE",
+    "{card}: choose target servers for the revealed ICE",
   choicePromptSetupMulligan: "Choose what to do with the starting hand",
   choicePromptShuffleGrip:
     "{card}: Shuffle the Runner's grip into the stack and redraw?",
@@ -468,7 +467,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptTracePostBidLink: "Use a post-bid link ability?",
   choicePromptTraceSuccessCancel: "Cancel the successful trace effect?",
   choicePromptVacuumLink:
-    "Vacuum Link: continue the run from the designated ICE or jack out?",
+    "{card}: continue the run from the designated ICE or jack out?",
   choicePayOneCredit: "Pay 1 credit",
   choiceTakeOneTag: "Take 1 tag",
   choiceRezCardForCredits: "Rez {card} for {amount} {credits}",
@@ -481,7 +480,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceReplaceDamage: "Replace {amount} damage",
   choiceDoNotRedirectCredits: "Do not redirect credits",
   choiceRedirectCredits:
-    "Redirect {amount}; place {total} credits on each Investment Firm",
+    "Redirect {amount} and place {total} credits on each copy of {card}",
   choiceDerezCard: "Derez {card}",
   choiceTakeBadPublicity: "Take {amount} bad publicity",
   choiceUseHiddenResource: "{card}: the Corp discards {amount} {cards} from HQ",
@@ -509,7 +508,6 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceResolveDiceSeries: "Resolve the dice series",
   choiceContinueFromDesignatedIce: "Continue the run from the designated ICE",
   choiceJackOut: "Jack out",
-  choiceRezAardvark: "Rez Aardvark",
   choiceShuffleRunnerGrip: "Shuffle the Runner's grip and draw a new grip",
   choiceSelectIce: "Select {card}",
   choiceCutCards: "Move {amount} {cards} to the bottom of R&D",
@@ -585,7 +583,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   string
 > = {
   choicePromptDelayedInstallDestination:
-    "Die Muschelhändler: Installationsziel für das Programm wählen",
+    "{card}: Installationsziel für das Programm wählen",
   choiceInstallInMemory:
     "Im Programmspeicher installieren (bei Bedarf Programme trashen)",
   choiceInstallOnHost: "Auf {card} installieren",
@@ -871,8 +869,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
 
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
-  choicePromptRunnerDrawTax:
-    "Stadtüberwachung: 1 Credit zahlen oder 1 Tag nehmen?",
+  choicePromptRunnerDrawTax: "{card}: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptRunStartExposure:
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
@@ -908,10 +905,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Keine passende Basis-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
   choicePromptGenericSelectOption: "Option auswählen",
   choicePromptGenericConfirm: "Entscheidung bestätigen",
-  choicePromptRunnerDrawTaxRez:
-    "Stadtüberwachung unmittelbar vor dem Ziehen rezzen?",
+  choicePromptRunnerDrawTaxRez: "{card} unmittelbar vor dem Ziehen rezzen?",
   choicePromptAccessAbility: "Zugriffsfähigkeit auflösen",
-  choicePromptAardvarkRez: "Erdferkel rezzen und Worm trashen?",
+  choicePromptAardvarkRez: "{card} rezzen und {target} trashen?",
   choicePromptAdvancementMove: "Entwicklungsmarker bewegen",
   choicePromptAdvancementPlacement: "Entwicklungsmarker legen",
   choicePromptBlackIceOrBadPublicity:
@@ -948,7 +944,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceGainCreditsInsteadOfAccess:
     "Auf alle Zugriffe verzichten und {amount} {credits} erhalten",
   choicePromptCounterPrevention: "Virus-Counter vermeiden?",
-  choicePromptCrashDraw: "Crash Everett: gezogene Karte wählen",
+  choicePromptCrashDraw: "{card}: gezogene Karte wählen",
   choicePromptCreditLossSpend: "Betrag für den Credit-Verlust wählen",
   choicePromptDamagePrevention: "Schadensverhinderung wählen",
   choicePromptTrashPrevention: "Trashverhinderung wählen",
@@ -961,18 +957,17 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Fort zum Aufdecken wählen",
   choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
-  choicePromptFreeRezIce: "Priorisierte Anforderung: ICE kostenlos rezzen",
-  choicePromptGypsyReveal: "Gypsy-Zeitplananalyse: R&D aufdecken",
+  choicePromptFreeRezIce: "{card}: ICE kostenlos rezzen",
+  choicePromptGypsyReveal: "{card}: R&D aufdecken",
   choicePromptHiddenResourceAfterMeatDamage:
     "Verdeckte Ressource nach Fleischschaden nutzen?",
-  choicePromptIncubatorTransform:
-    "Brutkasten: Virus-Counter zum Verdoppeln wählen",
+  choicePromptIncubatorTransform: "{card}: Virus-Counter zum Verdoppeln wählen",
   choicePromptInvestmentFirmRedirect:
-    "Wie viele der {amount} Credits zur Investmentgesellschaft umleiten?",
+    "Wie viele der {amount} Credits zu „{card}“ umleiten?",
   choicePromptJackOutAfterRez: "Nach dem Rez ausjacken?",
   choicePromptPaidSourceReturn: "Quelle auf die Hand zurücknehmen?",
-  choicePromptPdcaDamageReplacement: "„Bitte niemanden würgen“ nutzen?",
-  choicePromptPlayfulAiSplit: "Verspielte KI: Würfelergebnis aufteilen",
+  choicePromptPdcaDamageReplacement: "„{card}“ nutzen?",
+  choicePromptPlayfulAiSplit: "{card}: Würfelergebnis aufteilen",
   choicePromptRdCut: "Karten vor dem Zugriff unter R&D legen",
   choicePromptResourceTrashForCredits:
     "Andere installierte Karte trashen und 2 Credits nehmen?",
@@ -980,10 +975,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptReviewInstalledCorpCards: "Installierte Korp-Karten ansehen",
   choicePromptRezOrTrashIce: "Gewähltes ICE rezzen oder trashen?",
   choicePromptRunBitSpend: "Ausgabe von Credits für den Run ansagen",
-  choicePromptSatelliteMonitors:
-    "Satellitenüberwachung: Würfelserie ausführen?",
+  choicePromptSatelliteMonitors: "{card}: Würfelserie ausführen?",
   choicePromptSecurityPurgeTargets:
-    "Sicherheitssäuberung: Zielserver für die aufgedeckten ICE wählen",
+    "{card}: Zielserver für die aufgedeckten ICE wählen",
   choicePromptSetupMulligan: "Über die Starthand entscheiden",
   choicePromptShuffleGrip:
     "{card}: Runner-Hand in den Stack mischen und neu ziehen lassen?",
@@ -1065,7 +1059,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceLinkPayment:
     "Wie viele Credits von {card} möchtest du für die Linkerhöhung ausgeben?",
   choicePromptVacuumLink:
-    "Vakuumverbindung: Run vom bestimmten ICE fortsetzen oder ausjacken?",
+    "{card}: Run vom bestimmten ICE fortsetzen oder ausjacken?",
   choicePayOneCredit: "1 Credit zahlen",
   choiceTakeOneTag: "1 Tag nehmen",
   choiceRezCardForCredits: "{card} für {amount} {credits} rezzen",
@@ -1078,7 +1072,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReplaceDamage: "{amount} Schaden ersetzen",
   choiceDoNotRedirectCredits: "Keine Credits umleiten",
   choiceRedirectCredits:
-    "{amount} umleiten; {total} Credits auf jede Investmentgesellschaft legen",
+    "Leite {amount} um und lege {total} Credits auf jede Kopie von „{card}“",
   choiceDerezCard: "{card} derezzen",
   choiceTakeBadPublicity: "{amount} Schlechte Publicity erhalten",
   choiceUseHiddenResource: "{card}: Korp wirft {amount} {cards} aus HQ ab",
@@ -1107,7 +1101,6 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceResolveDiceSeries: "Würfelserie ausführen",
   choiceContinueFromDesignatedIce: "Run vom bestimmten ICE fortsetzen",
   choiceJackOut: "Ausjacken",
-  choiceRezAardvark: "Erdferkel rezzen",
   choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
   choiceCutCards: "{amount} {cards} unter R&D legen",
@@ -1179,7 +1172,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   string
 > = {
   choicePromptDelayedInstallDestination:
-    "The Shell Traders : choisir où installer le programme",
+    "{card} : choisir où installer le programme",
   choiceInstallInMemory:
     "Installer en mémoire (effacer des programmes si nécessaire)",
   choiceInstallOnHost: "Installer sur {card}",
@@ -1465,8 +1458,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
 
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
-  choicePromptRunnerDrawTax:
-    "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
+  choicePromptRunnerDrawTax: "{card} : payer 1 crédit ou prendre 1 tag ?",
   choicePromptRunStartExposure:
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   choicePromptGenericSelectCards: "Choisir des cartes",
@@ -1502,10 +1494,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Aucune carte de liaison de base adaptée n’a été choisie pour cette traque. En Classic, il faut sa capacité de liaison pour dépenser des crédits : vous ne pouvez donc miser que 0 crédit ici.",
   choicePromptGenericSelectOption: "Choisir une option",
   choicePromptGenericConfirm: "Confirmer la décision",
-  choicePromptRunnerDrawTaxRez:
-    "Activer City Surveillance juste avant de piocher ?",
+  choicePromptRunnerDrawTaxRez: "Activer {card} juste avant de piocher ?",
   choicePromptAccessAbility: "Résoudre la capacité d'accès",
-  choicePromptAardvarkRez: "Activer Aardvark et effacer Worm ?",
+  choicePromptAardvarkRez: "Activer {card} et effacer {target} ?",
   choicePromptAdvancementMove: "Déplacer des pions Avancement",
   choicePromptAdvancementPlacement: "Placer des pions Avancement",
   choicePromptBlackIceOrBadPublicity:
@@ -1542,7 +1533,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceGainCreditsInsteadOfAccess:
     "Renoncer à tous les accès et gagner {amount} {credits}",
   choicePromptCounterPrevention: "Éviter le pion Virus ?",
-  choicePromptCrashDraw: "Crash Everett : choisir la carte piochée",
+  choicePromptCrashDraw: "{card} : choisir la carte piochée",
   choicePromptCreditLossSpend:
     "Choisir le montant à payer pour la perte de crédits",
   choicePromptDamagePrevention: "Choisir la prévention des dégâts",
@@ -1556,19 +1547,18 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Choisir un serveur distant à exposer",
   choicePromptExposePrevention: "Empêcher l'exposition ?",
   choicePromptExtraDraw: "Piocher une carte supplémentaire ?",
-  choicePromptFreeRezIce:
-    "Priority Requisition : activer une glace gratuitement",
-  choicePromptGypsyReveal: "Gypsy Schedule Analyzer : révéler R&D",
+  choicePromptFreeRezIce: "{card} : activer une glace gratuitement",
+  choicePromptGypsyReveal: "{card} : révéler R&D",
   choicePromptHiddenResourceAfterMeatDamage:
     "Utiliser une ressource cachée après les dégâts physiques ?",
-  choicePromptIncubatorTransform: "Incubator : choisir un pion Virus à doubler",
+  choicePromptIncubatorTransform: "{card} : choisir un pion Virus à doubler",
   choicePromptInvestmentFirmRedirect:
-    "Combien des {amount} crédits rediriger vers Investment Firm ?",
+    "Combien des {amount} crédits rediriger vers {card} ?",
   choicePromptJackOutAfterRez: "Se déconnecter après l'activation ?",
   choicePromptPaidSourceReturn: "Renvoyer la source dans la main ?",
-  choicePromptPdcaDamageReplacement: "Utiliser Please Don't Choke Anyone ?",
+  choicePromptPdcaDamageReplacement: "Utiliser {card} ?",
   choicePromptPlayfulAiSplit:
-    "Playful AI : choisir comment répartir le résultat du dé",
+    "{card} : choisir comment répartir le résultat du dé",
   choicePromptRdCut: "Placer des cartes sous R&D avant l'accès",
   choicePromptResourceTrashForCredits:
     "Effacer une autre carte installée pour prendre 2 crédits ?",
@@ -1576,10 +1566,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptReviewInstalledCorpCards: "Examiner les cartes Corpo installées",
   choicePromptRezOrTrashIce: "Activer ou effacer la glace sélectionnée ?",
   choicePromptRunBitSpend: "Annoncer la dépense de bits de piratage",
-  choicePromptSatelliteMonitors:
-    "Résoudre la série de dés de Satellite Monitors ?",
+  choicePromptSatelliteMonitors: "Résoudre la série de dés de {card} ?",
   choicePromptSecurityPurgeTargets:
-    "Security Purge : choisir les serveurs cibles des glaces révélées",
+    "{card} : choisir les serveurs cibles des glaces révélées",
   choicePromptSetupMulligan: "Choisir quoi faire de la main de départ",
   choicePromptShuffleGrip:
     "{card} : Mélanger la main du Runner dans la pile et repiocher ?",
@@ -1665,7 +1654,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Utiliser une capacité de lien après l'enchère ?",
   choicePromptTraceSuccessCancel: "Annuler l'effet de la traque réussie ?",
   choicePromptVacuumLink:
-    "Vacuum Link : continuer le piratage depuis la glace désignée ou se déconnecter ?",
+    "{card} : continuer le piratage depuis la glace désignée ou se déconnecter ?",
   choicePayOneCredit: "Payer 1 crédit",
   choiceTakeOneTag: "Prendre 1 tag",
   choiceRezCardForCredits: "Activer {card} pour {amount} {credits}",
@@ -1678,7 +1667,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReplaceDamage: "Remplacer {amount} dégâts",
   choiceDoNotRedirectCredits: "Ne pas rediriger de crédits",
   choiceRedirectCredits:
-    "Rediriger {amount} ; placer {total} crédits sur chaque Investment Firm",
+    "Rediriger {amount} et placer {total} crédits sur chaque exemplaire de {card}",
   choiceDerezCard: "Désactiver {card}",
   choiceTakeBadPublicity: "Recevoir {amount} points de mauvaise publicité",
   choiceUseHiddenResource:
@@ -1709,7 +1698,6 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceContinueFromDesignatedIce:
     "Continuer le piratage depuis la glace désignée",
   choiceJackOut: "Se déconnecter",
-  choiceRezAardvark: "Activer Aardvark",
   choiceShuffleRunnerGrip: "Mélanger la main du Runner et repiocher",
   choiceSelectIce: "Choisir {card}",
   choiceCutCards: "Placer {amount} {cards} sous R&D",

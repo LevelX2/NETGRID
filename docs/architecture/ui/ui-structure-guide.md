@@ -589,12 +589,14 @@ von Wieder am Netz und das nummerierte Matchangebot in DE/EN/FR unabhängig
 von der Kartensprache.
 
 Auswahlaufforderungen und Antwortoptionen verwenden die Oberflächensprache
-für den Dialogtext. Feste deutsche Dialogtexte folgen dem Produktglossar. Bekannte Kartenziele in einfachen Entscheidungen
+für den Dialogtext. Eingesetzte Kartennamen folgen der Kartensprache.
+Feste Dialogtexte folgen dem Produktglossar. Bekannte Kartenziele in einfachen Entscheidungen
 und beim Trashen für Credits verwenden die gemeinsame Titelauflösung;
 gebundene Quellenvarianten bleiben erhalten, unbekannte Identitäten werden
 nicht aufgelöst. `i18n/choice-dialog-german.test.tsx` prüft die festen Texte
-sowie echte Pfandleih- und Pattel-Auswahlen im gerenderten Dialog mit nativen
-und nummerierten Angeboten bei englischer Kartensprache.
+sowie echte Pfandleih- und Pattel-Auswahlen sowie die Entscheidungen von Erdferkel, Stadtüberwachung
+und Priorisierte Anforderung mit nativen und nummerierten Angeboten bei
+getrennter Oberflächen- und Kartensprache.
 
 `CardChoicePanel` zeigt die auslösende bekannte Karte prominent im gemeinsamen
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
