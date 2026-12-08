@@ -327,7 +327,28 @@ it.each(["unfunded", "known HQ", "inactive trigger"] as const)(
   (variant) => {
     const { input } = capture(preparationFixture);
     if (variant === "unfunded") input.playerView.opponent.credits = 5;
-    if (variant === "known HQ") input.playerView.opponent.handCount = 2;
+    if (variant === "known HQ") {
+      input.playerView.opponent.handCount = 2;
+      changeHistory(input, (events) => {
+        const last = events.at(-1)!;
+        return [
+          ...events,
+          {
+            ...last,
+            eventId: last.eventId + 1,
+            type: "resolve_choice",
+            publicPayload: {
+              actor: "runner",
+              actionType: "resolve_choice",
+              hiddenZoneAction: "p3_33_private_look",
+              privateLookZone: "hq",
+              privateLookCount: 2,
+              knownHqDefinitionIds: [URBAN, SCORCHED],
+            },
+          },
+        ];
+      });
+    }
     if (variant === "inactive trigger")
       changeHistory(input, (events) =>
         events.filter(

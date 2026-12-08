@@ -49,9 +49,16 @@ export function reconstructHqInventory(
   const contradictions: MatchEventId[] = [];
   const informativeAccessEvents: MatchEventId[] = [];
   for (const step of steps) {
-    if (step.before !== undefined && firstHandCount(current) !== step.before) {
+    // A look or card access observes HQ without moving cards. Apply a size
+    // observed at that point before recording the newly observed copies.
+    const observedBefore =
+      step.before ?? (step.look || step.access ? step.after : undefined);
+    if (
+      observedBefore !== undefined &&
+      firstHandCount(current) !== observedBefore
+    ) {
       contradictions.push(step.eventId);
-      current = resize(current, step.before);
+      current = resize(current, observedBefore);
     }
     const before = current;
     if (step.look) current = observeHand(current, step.look);
