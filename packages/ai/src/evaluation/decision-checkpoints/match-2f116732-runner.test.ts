@@ -4,7 +4,7 @@ import successJson from "../../../../../data/scenarios/ai-decision-checkpoints/c
 import endgameJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-2f116732-d240.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { buildRunnerEconomyPosture, evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { runnerCurrentRunHasSafeCompletionReward } from "../../runtime/runner-known-access-payoff-context";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -157,12 +157,16 @@ describe("match 2f116732 Runner decisions", () => {
         {
           ...agenda,
           instanceId: "visible_threat_control",
-          advancementCounters: 4,
+          advancementCounters: agenda.advancementRequirement,
         },
       ];
     const reserved = evaluateRunnerRunTargets({
       input: threatened.input as AiDecisionInput,
     }).find((t) => t.targetServerId === "hq");
-    expect(reserved?.fundingNeed.protectedLiquidReserve).toBeGreaterThan(3);
+    // A completely known paid path retains its own safety floor. The current
+    // remote pressure reserve remains a separate Economy obligation.
+    expect(reserved?.fundingNeed.protectedLiquidReserve).toBe(3);
+    expect(buildRunnerEconomyPosture({ input: threatened.input }).creditReservePolicy).toMatchObject({ remoteScoreThreat: "urgent", remotePressureReserveActive: true });
+    expect(buildRunnerEconomyPosture({ input: threatened.input }).creditReservePolicy.remotePressureReserve).toBeGreaterThan(3);
   });
 });

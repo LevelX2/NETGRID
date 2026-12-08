@@ -31,7 +31,7 @@ it("does not bypass a different ICE or a previous run's absent binding", () => {
 
 it("funds the known steal surcharge instead of starting the underfunded remote", () => {
   const original = load(124);
-  expect(decide(original).action.type).not.toBe("start_run");
+  expect(decide(original).action).not.toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
   const server = original.input.playerView.servers.find(
     (s) => s.id === "r1",
   )!;
@@ -41,7 +41,7 @@ it("funds the known steal surcharge instead of starting the underfunded remote",
     minimumCreditCost: 5,
     complete: true,
   };
-  expect(decide(original).action.type).not.toBe("start_run");
+  expect(decide(original).action).not.toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
   const quote = () =>
     evaluateRunnerRunTargets({
       input: buildAiDecisionInputDto(original.input),
