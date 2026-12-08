@@ -1489,11 +1489,22 @@ function sanitizePlayerView(
       label: server.label,
       ...(view.side === "corp" &&
       server.id === "archives" &&
-      Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder)
+      Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
+      (server.corpArchivesFixedRezComposition.rezCreditCeiling === undefined ||
+        Number.isSafeInteger(
+          server.corpArchivesFixedRezComposition.rezCreditCeiling,
+        ))
         ? {
             corpArchivesFixedRezComposition: {
               stateVersion: server.corpArchivesFixedRezComposition.stateVersion,
               iceOrder: [...server.corpArchivesFixedRezComposition.iceOrder],
+              ...(server.corpArchivesFixedRezComposition.rezCreditCeiling !==
+              undefined
+                ? {
+                    rezCreditCeiling:
+                      server.corpArchivesFixedRezComposition.rezCreditCeiling,
+                  }
+                : {}),
             },
           }
         : {}),

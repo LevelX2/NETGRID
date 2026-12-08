@@ -359,10 +359,9 @@ export function assessCorpArchivesPaidAccess(
   };
 
   if (!currentTurn && multipleWithUnrezzedIce) {
-    // At cleanup the Corp's exact future payments are still open. A route
-    // through every fixed rez combination remains valid even if funds change.
     return allFixedRezBranchesReachable(
-      server.ice,
+      input,
+      server,
       (path) => assessPath(path, archivesCredits) === "reachable",
     )
       ? "reachable"
@@ -400,23 +399,46 @@ export function assessCorpArchivesPaidAccess(
 }
 
 function allFixedRezBranchesReachable(
-  ice: readonly VisibleCard[],
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
   canReach: (path: VisibleCard[]) => boolean,
 ): boolean {
-  const unrezzedCount = ice.filter((card) => card.rezzed === false).length;
+  const ceiling = server.corpArchivesFixedRezComposition?.rezCreditCeiling;
+  if (ceiling !== undefined && !isFiniteNonNegativeInteger(ceiling))
+    return false;
+  const rezCosts = new Map<string, number>();
+  for (const layer of server.ice) {
+    if (layer.rezzed === true) continue;
+    const cost = installedDefenseRezQuote(input, server.id, layer);
+    if (
+      cost?.costKind !== "fixed" ||
+      cost.mandatoryAdditionalCosts.agendaPoints !== 0
+    )
+      return false;
+    rezCosts.set(layer.instanceId, cost.finalCredits);
+  }
   // Bound the exact branch check at 64 direct paths.
-  if (unrezzedCount > 6) return false;
+  if (rezCosts.size > 6) return false;
+
   const path: VisibleCard[] = [];
-  function visit(index: number): boolean {
-    const layer = ice[index];
+  function visit(index: number, remaining?: number): boolean {
+    const layer = server.ice[index];
     if (!layer) return canReach(path);
-    if (layer.rezzed === false && !visit(index + 1)) return false;
+    const cost = rezCosts.get(layer.instanceId);
+    if (cost !== undefined) {
+      if (!visit(index + 1, remaining)) return false;
+      if (remaining !== undefined) {
+        if (cost > remaining) return true;
+        remaining -= cost;
+      }
+    }
     path.push(layer);
-    const reachable = visit(index + 1);
+    const reachable = visit(index + 1, remaining);
     path.pop();
     return reachable;
   }
-  return visit(0);
+  // An unquoted ceiling leaves all independent fixed branches possible.
+  return visit(0, ceiling);
 }
 
 export function corpRemoteHasBoundedStagedIce(
