@@ -38,6 +38,12 @@ const presentations = {
     },
   },
   29: { title: "Strategic Planning Group" },
+  428: {
+    title: "Security Purge",
+    localizations: {
+      de: { title: "Sicherheitssäuberung", rulesText: "" },
+    },
+  },
   650: {
     title: "Hot-Plug Bay",
     localizations: {
@@ -117,6 +123,35 @@ describe("card choice context above the cards", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
 
+  it("uses the chosen card name in the reveal heading and confirmation prompt", () => {
+    const review: VisibleChoiceRequest = {
+      ...choice,
+      source:
+        "card_implementation.agenda_purge_runner_review:agenda:revealed:6",
+      prompt: "Aufgedeckte R&D-Karten ansehen.",
+      options: [
+        {
+          id: "agenda_purge_revealed_card",
+          label: "Keeper",
+          value: "keeper",
+          selectable: false,
+          card: { instanceId: "keeper", title: "Keeper", known: true },
+        },
+        { id: "done", label: "Ansehen beenden", value: "done" },
+      ],
+    };
+    delete review.presentationKey;
+    delete review.sourceCardDefinitionId;
+    const germanUi = renderChoice(review, "de", de, "en");
+    expect(germanUi).toContain("Security Purge: oberste R&amp;D-Karte");
+    expect(germanUi).toContain("durch Security Purge gezeigt");
+    expect(germanUi).not.toContain("Sicherheitssäuberung");
+    const englishUi = renderChoice(review, "en", en, "de");
+    expect(englishUi).toContain("Sicherheitssäuberung: top R&amp;D card");
+    expect(englishUi).toContain("shown to you by Sicherheitssäuberung");
+    expect(englishUi).not.toContain("Security Purge");
+  });
+
   it.each([2, 3, 4])(
     "routes the real Tessa Ried, Dispatch offer for %s cards through the ordered dialog",
     (count) => {
@@ -136,7 +171,7 @@ describe("card choice context above the cards", () => {
         markup.indexOf("</header>"),
       );
       expect(header).toContain(
-        "id=\"card-choice-source\">Tessa Ried, Dispatch</strong>",
+        'id="card-choice-source">Tessa Ried, Dispatch</strong>',
       );
       expect(header).toContain('class="cardChoiceInstruction"');
       expect(header).toContain(
