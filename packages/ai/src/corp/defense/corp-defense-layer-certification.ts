@@ -203,19 +203,8 @@ function corpCertifiedDefenseLayer(
       agendaPoints: 0,
     };
   }
-  const rezQuote = ice.effectiveRezCostQuote;
-  if (
-    rezQuote?.context !== "installed" ||
-    rezQuote.cardId !== ice.instanceId ||
-    rezQuote.targetServerId !== serverId ||
-    rezQuote.projectedServerId !== serverId ||
-    rezQuote.expiresAtStateVersion !== input.playerView.stateVersion ||
-    rezQuote.complete !== true ||
-    !isFiniteNonNegativeInteger(rezQuote.finalCredits) ||
-    !isFiniteNonNegativeInteger(rezQuote.mandatoryAdditionalCosts.agendaPoints)
-  ) {
-    return undefined;
-  }
+  const rezQuote = installedDefenseRezQuote(input, serverId, ice);
+  if (!rezQuote) return undefined;
   return {
     iceInstanceId: ice.instanceId,
     credits: rezQuote.finalCredits + activationCredits,
@@ -223,56 +212,99 @@ function corpCertifiedDefenseLayer(
   };
 }
 
-/** Certifies direct Archives access through known, jointly funded ICE.
- * The projected Archives root is its discard pile.
- * The hand plan owns how terminal agenda exposure changes its discard batch.
- */
+function installedDefenseRezQuote(
+  input: AiDecisionInput,
+  serverId: string,
+  ice: VisibleCard,
+) {
+  const quote = ice.effectiveRezCostQuote;
+  if (
+    quote?.context !== "installed" ||
+    quote.cardId !== ice.instanceId ||
+    quote.targetServerId !== serverId ||
+    quote.projectedServerId !== serverId ||
+    quote.expiresAtStateVersion !== input.playerView.stateVersion ||
+    quote.complete !== true ||
+    !isFiniteNonNegativeInteger(quote.finalCredits) ||
+    !isFiniteNonNegativeInteger(quote.mandatoryAdditionalCosts.agendaPoints)
+  )
+    return undefined;
+  return quote;
+}
+
+type CorpArchivesRunWindow = "next_runner_turn" | "current_runner_turn";
+
 export function corpArchivesHasCertifiedPaidAccess(
   input: AiDecisionInput,
   server: AiDecisionInput["playerView"]["servers"][number],
-  window: "next_runner_turn" | "current_runner_turn" = "next_runner_turn",
+  window: CorpArchivesRunWindow = "next_runner_turn",
 ): boolean {
+  return assessCorpArchivesPaidAccess(input, server, window) === "reachable";
+}
+
+/** Assesses the direct run using the current Engine quotes and remaining Corp credits. */
+export function assessCorpArchivesPaidAccess(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  window: CorpArchivesRunWindow,
+  corpCredits = input.playerView.own.credits,
+): "reachable" | "blocked" | "unknown" {
   const view = input.playerView;
   const runnerRig = view.opponent.rig;
   const currentTurn = window === "current_runner_turn";
   if (
+    input.side !== "corp" ||
     server.id !== "archives" ||
-    server.statuses?.some((status) => status.kind === "run_prohibited") ||
-    (currentTurn
+    !Number.isSafeInteger(corpCredits) ||
+    corpCredits < 0 ||
+    corpCredits > view.own.credits
+  )
+    return "unknown";
+  if (server.statuses?.some((status) => status.kind === "run_prohibited"))
+    return "blocked";
+  if (
+    currentTurn
       ? view.activeSide !== "runner" || view.opponent.clicks < 1 || view.run
       : view.phase !== "corp_discard_phase" ||
-        (view.runnerNextTurnCreditClicks ?? 0) < 1)
-  ) {
-    return false;
-  }
-  if (currentTurn && server.ice.length === 0) return true;
-  if ((!currentTurn && server.ice.length !== 1) || !runnerRig) return false;
+        (view.runnerNextTurnCreditClicks ?? 0) < 1
+  )
+    return "unknown";
+  if (currentTurn && server.ice.length === 0) return "reachable";
+  if ((!currentTurn && server.ice.length !== 1) || !runnerRig) return "unknown";
+
+  const path: VisibleCard[] = [];
   const financedIce = new Set<string>();
-  let visibleCorpCredits = view.own.credits;
+  let visibleCorpCredits = corpCredits;
   let availableAgendaPoints = view.own.agendaPoints;
   for (const ice of server.ice) {
-    const rez = ice.effectiveRezCostQuote;
-    if (
-      ice.rezzed !== true &&
-      (rez?.complete !== true || rez.costKind !== "fixed")
-    ) {
-      return false;
+    if (ice.rezzed !== true) {
+      const rez = installedDefenseRezQuote(input, server.id, ice);
+      if (rez?.costKind !== "fixed") return "unknown";
+      // A layer beyond the whole remaining budget cannot enter this paid path.
+      // Joint funding shortfalls still leave several possible rez orders.
+      if (
+        currentTurn &&
+        (rez.finalCredits > corpCredits ||
+          rez.mandatoryAdditionalCosts.agendaPoints > view.own.agendaPoints)
+      )
+        continue;
     }
     const layer = corpCertifiedDefenseLayer(input, server.id, ice);
     if (
       !layer ||
       layer.credits > visibleCorpCredits ||
       layer.agendaPoints > availableAgendaPoints
-    ) {
-      return false;
-    }
+    )
+      return "unknown";
+    path.push(ice);
     financedIce.add(ice.instanceId);
     visibleCorpCredits -= layer.credits;
     availableAgendaPoints -= layer.agendaPoints;
   }
+  if (path.length === 0) return "reachable";
   const runOnlyCredits = view.runnerNextRunBadPublicityCredits ?? 0;
   const assessment = assessEngineCertifiedPostRezIcePath(
-    server.ice,
+    path,
     server.id,
     view.stateVersion,
     financedIce,
@@ -296,13 +328,21 @@ export function corpArchivesHasCertifiedPaidAccess(
       ).length,
     },
   );
-  return (
-    assessment.assessedKnownIceCount === server.ice.length &&
-    assessment.canReachAccess &&
-    !assessment.conditionalAccessReasons?.length &&
-    !assessment.conditionalRiskReasons?.length &&
-    !assessment.preRunPreparation
-  );
+  if (
+    assessment.assessedKnownIceCount !== path.length ||
+    assessment.conditionalAccessReasons?.length ||
+    assessment.conditionalRiskReasons?.length ||
+    assessment.preRunPreparation
+  )
+    return "unknown";
+  if (assessment.canReachAccess) return "reachable";
+  return currentTurn &&
+    view.opponent.clicks === 1 &&
+    assessment.knownPathBlockedByEtr &&
+    !assessment.knownPathBlockedOnlyByDamage &&
+    !visibleRunnerInRunStackInstallPotential(runnerRig, view.opponent.deckCount)
+    ? "blocked"
+    : "unknown";
 }
 
 export function corpRemoteHasBoundedStagedIce(

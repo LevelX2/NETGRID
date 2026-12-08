@@ -5502,16 +5502,21 @@ Karten vor der Ziehoperation bis zur tatsächlichen Pflichtziehung.
 
 Beim Koordinierten HQ-Angriff bewertet der Hand-Owner bezahlbare Mengen
 und Karten vor der Payload-Auflösung. Die Engine bindet die Quelloperation
-und den kanonischen Preis je aktueller Option. Defense prüft, ob der
-Runner im laufenden Zug noch direkt ins Archiv laufen und die belegte
-ICE-Strecke vollständig bezahlen kann. Ein belegter sofortiger Sieg im
-Archiv kann die gewöhnliche Creditreserve überstimmen. Der kleinste
-bezahlbare Erhalt, der diesen Sieg verhindert, erhält Vorrang.
-Der Current Step verwendet den Preis der tatsächlich gebundenen Auswahl.
-Der Payloadresolver prüft und überträgt die Auswahl. Die native Regression
-prüft ein offenes Archiv mit und ohne Restklick, Läufe durch einzelne und
-mehrere Sibyl-ICE, die Zahlungsgrenzen sowie die gewöhnliche Reserve.
-Die Gegenläufe belegen den tatsächlichen Zugriff und den Replay-Hash.
+und den kanonischen Preis je aktueller Option. Defense beurteilt den
+direkten Archivzugriff im laufenden Runnerzug mit dem Guthaben nach der
+geplanten Zahlung. ICE mit aktuell gebundener fester Rezquote oberhalb
+dieses Budgets geht ungerezzed in den betrachteten Pfad ein. Unsichere
+Rezreihenfolgen und unvollständige Quotes führen zum Status `unknown`.
+
+Ein sicherer Erhalt bei der gewöhnlichen Zahlung hat Vorrang. Bleibt ein
+belegter sofortiger Agenda-Sieg, prüft der Hand-Owner zunächst, ob eine
+geringere Zahlung bei einem verbleibenden Runnerklick einen belegten
+ICE-Stopp finanziert. Anschließend prüft er, ob zusätzliche bezahlbare
+Agendaerhaltung den Sieg abwendet. Der Current Step verwendet den Preis
+der tatsächlich gebundenen Auswahl. Der Payloadresolver prüft und
+überträgt die Auswahl. Native Regressionen decken offene und bezahlte
+ICE-Pfade, den Wegfall der Rez-Finanzierung durch die HQ-Zahlung sowie die
+gewöhnliche Reserve bis zum tatsächlichen Zugriff und Replay ab.
 [HQ-Erhalt](../../../packages/ai/src/corp/hand-management/hq-retain-payment-choice.ts)
 · [Native HQ-Zahlung](../../../packages/ai/src/corp/hand-management/hq-retain-payment.native.test.ts)
 
