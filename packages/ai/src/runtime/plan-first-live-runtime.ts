@@ -2037,7 +2037,9 @@ export function runnerActionDispositions(
   );
   const runPreparationActionIds = new Set([
     ...remotePreparationActionIds,
-    ...domain.centralPressure.flatMap(signal => signal.preparationActionIds ?? []),
+    ...domain.centralPressure.flatMap(
+      (signal) => signal.preparationActionIds ?? [],
+    ),
   ]);
   addRunnerCoverageRejectedSearchDispositions(
     domain,

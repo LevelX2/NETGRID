@@ -99,14 +99,27 @@ it("retains the native unused universal source at equal complete current path co
 });
 it("uses exact offered Pay-or-ETR payment instead of a same-cost newly consumed source", () => {
   const d = decide("g13d22");
-  const pay = d.input.legalActions.find((a: LegalAction) => a.type === "continue_run" &&
-    a.payload?.payOrEndRunSubroutinePayment === 1)!;
-  const rent = d.input.legalActions.find((a: LegalAction) => a.type === "break_subroutine")!;
-  expect(d.input.playerView.run?.runEndTrashUsedBreakerIdsThisRun).toBeUndefined();
+  const pay = d.input.legalActions.find(
+    (a: LegalAction) =>
+      a.type === "continue_run" &&
+      a.payload?.payOrEndRunSubroutinePayment === 1,
+  )!;
+  const rent = d.input.legalActions.find(
+    (a: LegalAction) => a.type === "break_subroutine",
+  )!;
+  expect(
+    d.input.playerView.run?.runEndTrashUsedBreakerIdsThisRun,
+  ).toBeUndefined();
   expect(d.actionId).toBe(pay.actionId);
   const consumed = economics(d.input, rent.actionId);
-  expect(consumed).toMatchObject({ totalCost: 1, liquidCreditsAfterPath: 3, newRunEndTrashSourceCount: 1 });
-  expect(economics(d.input, pay.actionId).value).toBeGreaterThan(consumed.value);
+  expect(consumed).toMatchObject({
+    totalCost: 1,
+    liquidCreditsAfterPath: 3,
+    newRunEndTrashSourceCount: 1,
+  });
+  expect(economics(d.input, pay.actionId).value).toBeGreaterThan(
+    consumed.value,
+  );
   expect(economics(d.input, d.actionId)).toMatchObject({
     totalCost: 1,
     liquidCreditsAfterPath: 3,
@@ -272,11 +285,17 @@ it("requires exact offered open continuation payment and rejects an unknown inne
 
 it("does not charge a fixed break source twice and requires its actual capability binding", () => {
   const { input } = engineInput("g13d22");
-  const rent = input.legalActions.find((a: LegalAction) => a.type === "break_subroutine")!;
+  const rent = input.legalActions.find(
+    (a: LegalAction) => a.type === "break_subroutine",
+  )!;
   input.playerView.run!.runEndTrashUsedBreakerIdsThisRun = [rent.source!];
   expect(economics(input, rent.actionId).newRunEndTrashSourceCount).toBe(0);
   const malformed = structuredClone(input);
-  const offered = malformed.legalActions.find((a: LegalAction) => a.actionId === rent.actionId)!;
+  const offered = malformed.legalActions.find(
+    (a: LegalAction) => a.actionId === rent.actionId,
+  )!;
   delete offered.abilityRef;
-  expect(() => pureEndRunEncounterPayment(malformed, offered)).toThrow("missing_action_semantics");
+  expect(() => pureEndRunEncounterPayment(malformed, offered)).toThrow(
+    "missing_action_semantics",
+  );
 });

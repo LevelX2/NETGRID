@@ -1106,7 +1106,6 @@ oder einer unvollständigen temporären Route ablehnen; daraus entsteht kein
 globaler Ausschluss einer vom anderen Run-Owner gebundenen Vorbereitung.
 Zurückgewiesene Zentralvorbereitungen liefern diesen Nachweis nicht.
 
-
 Der Resolver übernimmt ausschließlich das im Remote-Step gebundene eigene
 Suchziel aus der aktuellen Engine-Choice. Die ausgeführte Suche öffnet ein
 neues Informationsfenster. Erst danach bewertet der Remote-Owner die tatsächlich
@@ -2743,7 +2742,6 @@ Root- und Versionsprüfungen wie die Engine-Fensterauflösung; eine neue
 Auswahlversion darf die alte Bindung nicht ersetzen. Eine freiwillige weitere
 Bankzahlung ist kein notwendiger Zwischenschritt, wenn die aktuelle
 Engine-Fortsetzung bereits zahlbar ist.
-
 
 Vor der Quellenaction prüft derselbe Development-Owner jedes strategische
 Programmziel gegen genau diese aktuelle LegalAction. Bei direkter Installation

@@ -64,14 +64,10 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain(
-      "pbdq9qo2j7h919e58ns3d9h9nh",
-    );
+    expect(portfolio).toContain("pbdq9qo2j7h919e58ns3d9h9nh");
     expect(portfolio).toContain('"actionIds":["play-overtime"]');
     expect(portfolio).not.toContain(fixture.installPrepared.actionId);
-    expect(portfolio).not.toContain(
-      "p2btcios09wllgc3khmfqcqa7d",
-    );
+    expect(portfolio).not.toContain("p2btcios09wllgc3khmfqcqa7d");
   });
 
   it("keeps Hostile Takeover protection unknown without native after-install facts or Overtime", () => {
@@ -106,14 +102,10 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain(
-      "pbdq9qo2j7h919e58ns3d9h9nh",
-    );
+    expect(portfolio).toContain("pbdq9qo2j7h919e58ns3d9h9nh");
     expect(portfolio).toContain('"actionIds":["play-overtime"]');
     expect(portfolio).not.toContain(fixture.installPrepared.actionId);
-    expect(portfolio).not.toContain(
-      "p2btcios09wllgc3khmfqcqa7d",
-    );
+    expect(portfolio).not.toContain("p2btcios09wllgc3khmfqcqa7d");
   });
 
   it("keeps Corporate Downsizing protection unknown without native after-install facts or Overtime", () => {
@@ -209,9 +201,7 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_score_remote_creation_lock_removal:agenda-lock:new_remote",
       ]),
     );
-    expect(portfolio).toContain(
-      "p81h60o14i7jctvpfdamw0hpj9",
-    );
+    expect(portfolio).toContain("p81h60o14i7jctvpfdamw0hpj9");
     expect(portfolio).toContain(`"actionIds":["${unlock.actionId}"]`);
   });
 
@@ -320,13 +310,10 @@ describe("plan-first Corp card variant contracts", () => {
 
   it("marks remote-lock removal nonproductive without an exact score parent", () => {
     const unlock = precisionBriberyUnlock();
-    const gain = legalAction(
-      "cb",
-      "corp",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const gain = legalAction("cb", "corp", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("corp", [unlock, gain, endTurn()]);
     input.decisionId = "corp-card-variant:precision-bribery:no-parent";
     input.playerView.own.credits = 5;
@@ -363,13 +350,10 @@ describe("plan-first Corp card variant contracts", () => {
     );
     const x1 = corporateGuardRTemps(source, 1);
     const x2 = corporateGuardRTemps(source, 2);
-    const gain = legalAction(
-      "cb",
-      "corp",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const gain = legalAction("cb", "corp", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("corp", [x1, x2, gain, endTurn()]);
     input.decisionId = "corp-card-variant:future-recurring:no-parent";
     input.playerView.own.credits = 5;
@@ -440,12 +424,19 @@ function expectUnknownInstallWithoutNativeFacts(fixture: {
     stateVersion: fixture.input.playerView.stateVersion,
   }).find((action) => action.actionId === fixture.installPrepared.actionId)!;
   const [project] = scoreProjectForCandidate(
-    fixture.input, candidate, undefined, undefined, false, false,
+    fixture.input,
+    candidate,
+    undefined,
+    undefined,
+    false,
+    false,
   );
   expect(project).toMatchObject({
     feasible: false,
     routeAssessment: "corp_score_protection_assessment_unknown",
-    protectionNeed: { agendaInstallProtection: { assessment: { knowledge: "unknown" } } },
+    protectionNeed: {
+      agendaInstallProtection: { assessment: { knowledge: "unknown" } },
+    },
   });
   expect(corpScoreProjectAssessmentIsUnknown(project!)).toBe(true);
 }
@@ -527,16 +518,8 @@ function annualReviewsFixture(params: {
     advancementRequirement: 3,
     agendaPoints: 1,
   });
-  const fillerOne = corpCard(
-    "filler-operation-1",
-    495,
-    "operation",
-  );
-  const fillerTwo = corpCard(
-    "filler-operation-2",
-    510,
-    "operation",
-  );
+  const fillerOne = corpCard("filler-operation-1", 495, "operation");
+  const fillerTwo = corpCard("filler-operation-2", 510, "operation");
   let annualReviews = playAnnualReviews(annual);
   const basicDraw = legalAction(
     "c8",
@@ -595,13 +578,21 @@ function annualReviewsFixture(params: {
   expect(input.playerView.opponent.discardCount).toBe(0);
   input.playerView.opponent.discardCards = [];
   input.playerView.traceRulesProfile = DEFAULT_TRACE_RULES_PROFILE;
-  input.playerView.own.stackOrRdCount = declared.ownDeckSnapshot!.cards.reduce((n,c) => n+c.quantity,0) - input.playerView.own.gripOrHq.length;
+  input.playerView.own.stackOrRdCount =
+    declared.ownDeckSnapshot!.cards.reduce((n, c) => n + c.quantity, 0) -
+    input.playerView.own.gripOrHq.length;
   bindSyntheticAgendaInstallQuotes(input, { refreshExisting: true });
-  const model = corpVisibleBoardCompanion(declared, { missingVisibility: "standard_installation" });
-  const current = model.input.legalActions.find(a => a.type === "play_operation" && a.source === annual.instanceId);
+  const model = corpVisibleBoardCompanion(declared, {
+    missingVisibility: "standard_installation",
+  });
+  const current = model.input.legalActions.find(
+    (a) => a.type === "play_operation" && a.source === annual.instanceId,
+  );
   if (!current) throw Error("Current native Annual Reviews offer missing");
   expect(current.costs).toEqual(annualReviews.costs);
-  input.legalActions = input.legalActions.map(a => a === annualReviews ? current : a);
+  input.legalActions = input.legalActions.map((a) =>
+    a === annualReviews ? current : a,
+  );
   input.playerView.legalActions = input.legalActions;
   annualReviews = current;
   return { input, annualReviews, basicDraw };

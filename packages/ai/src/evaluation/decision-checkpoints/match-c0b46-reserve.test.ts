@@ -58,7 +58,11 @@ describe("human match c0b46: funded Runner development", () => {
     expect(decision.actionId).toBe("rb");
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.selectedPlan?.moduleId).toBe("runner.economy");
-    expectCurrentPlanBinding(input, decision, { root: "runner.contest_remote", executor: "runner.economy", target: { kind: "server", id: "r1" } });
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.contest_remote",
+      executor: "runner.economy",
+      target: { kind: "server", id: "r1" },
+    });
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
   it.each([105, 178])(
@@ -66,14 +70,28 @@ describe("human match c0b46: funded Runner development", () => {
     (index) => {
       const input = capture(index);
       const decision = chooseAiAction(input);
-      const remote = evaluateRunnerRunTargets({ input }).find(t => t.targetServerId === "r1" && t.runActionProjection.actionType === "start_run")!;
+      const remote = evaluateRunnerRunTargets({ input }).find(
+        (t) =>
+          t.targetServerId === "r1" &&
+          t.runActionProjection.actionType === "start_run",
+      )!;
       if (index === 105) {
-        expect(remote).toMatchObject({ pathCost: 2, creditsAfterRun: 3, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 }, fundingNeed: { reason: "none" } });
+        expect(remote).toMatchObject({
+          pathCost: 2,
+          creditsAfterRun: 3,
+          routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+          fundingNeed: { reason: "none" },
+        });
         expect(decision.actionId).toBe(remote.actionId);
-        expectCurrentPlanBinding(input, decision, { root: "runner.contest_remote", target: { kind: "server", id: "r1" } });
+        expectCurrentPlanBinding(input, decision, {
+          root: "runner.contest_remote",
+          target: { kind: "server", id: "r1" },
+        });
       } else {
         expect(decision.actionId).toBe("rb");
-        expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.economy");
+        expect(
+          decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+        ).toBe("runner.economy");
       }
       expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     },

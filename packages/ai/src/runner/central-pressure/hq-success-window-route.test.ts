@@ -48,7 +48,9 @@ describe("HQ success-window value belongs to its admitted route", () => {
       expect(runnerCentralPressureRunTracePurpose(input, event)).toBe(
         isCreditDenial ? "Execute credit-denial pressure on hq." : undefined,
       );
-      expect(runnerCentralPressureRunTracePurpose(input, basic)).toBeUndefined();
+      expect(
+        runnerCentralPressureRunTracePurpose(input, basic),
+      ).toBeUndefined();
     },
   );
   it("retains the original basic HQ preparation preceding the actual G27 removal", () => {
@@ -73,7 +75,10 @@ describe("HQ success-window value belongs to its admitted route", () => {
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe("rs.hq");
     expect(decision.fallbackUsed).toBe(false);
-    expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: "hq" } });
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: "hq" },
+    });
     const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
     )!;
@@ -123,7 +128,10 @@ describe("HQ success-window value belongs to its admitted route", () => {
         input.legalActions.some((a) => a.actionId === decision.actionId),
       ).toBe(true);
       expect(decision.actionId).toBe(basic.actionId);
-      expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", target: { kind: "server", id: "hq" } });
+      expectCurrentPlanBinding(input, decision, {
+        root: "runner.pressure_central",
+        target: { kind: "server", id: "hq" },
+      });
       const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
         (p) =>
           p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
@@ -140,7 +148,6 @@ describe("HQ success-window value belongs to its admitted route", () => {
           },
         },
       });
-
     },
   );
 });

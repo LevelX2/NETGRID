@@ -73,17 +73,23 @@ it("retains the actual current Engine draw fact through the DTO and holds the no
 it("rejects the raw unrelated Sterdroid rez without its current Engine pulse quote", () => {
   const { input } = native(true, false);
   const definitions = visibleSourceDefinitionsByInstanceId(input.playerView);
-  const rez = input.legalActions.find((a) => a.type === "rez_card" && definitions[a.source] === 28);
+  const rez = input.legalActions.find(
+    (a) => a.type === "rez_card" && definitions[a.source] === 28,
+  );
   expect(rez).toBeDefined();
-  expect(rez!.payload?.corpTemporaryIceStrengthPulseQuoteJson).toBeTypeOf("string");
+  expect(rez!.payload?.corpTemporaryIceStrengthPulseQuoteJson).toBeTypeOf(
+    "string",
+  );
   delete rez!.payload!.corpTemporaryIceStrengthPulseQuoteJson;
-  expect(() => chooseAiAction(input)).toThrow(expect.objectContaining({
-    code: "missing_action_semantics",
-    context: expect.objectContaining({
-      owner: "rules_contract",
-      unresolvedActionIds: [rez?.actionId],
+  expect(() => chooseAiAction(input)).toThrow(
+    expect.objectContaining({
+      code: "missing_action_semantics",
+      context: expect.objectContaining({
+        owner: "rules_contract",
+        unresolvedActionIds: [rez?.actionId],
+      }),
     }),
-  }));
+  );
 });
 it.each(["absent", "stale", "contradictory"])(
   "fails closed for the %s mandatory score fact",
@@ -93,7 +99,9 @@ it.each(["absent", "stale", "contradictory"])(
       (a) => a.type === "score_agenda",
     )!.payload!;
     if (boundary === "absent") {
-      expect(p.corpScoreMandatoryDrawQuoteSchemaVersion).toBe("corp-score-mandatory-draw-horizon-v1");
+      expect(p.corpScoreMandatoryDrawQuoteSchemaVersion).toBe(
+        "corp-score-mandatory-draw-horizon-v1",
+      );
       delete p.corpScoreMandatoryDrawQuoteSchemaVersion;
     }
     if (boundary === "stale")

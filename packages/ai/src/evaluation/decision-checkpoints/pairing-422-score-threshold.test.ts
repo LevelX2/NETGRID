@@ -88,7 +88,9 @@ it.each([
   if (credits === 10 && clicks === 1 && agendaPoints === 0) {
     // This countermodel changes the bank. Regenerate its bound native score
     // outcome instead of carrying the old eleven-credit projection forward.
-    const current = corpVisibleBoardCompanion(input, { missingVisibility:"standard_installation" }).input;
+    const current = corpVisibleBoardCompanion(input, {
+      missingVisibility: "standard_installation",
+    }).input;
     Object.assign(input, current);
   }
   isolateScoreThreshold(input);

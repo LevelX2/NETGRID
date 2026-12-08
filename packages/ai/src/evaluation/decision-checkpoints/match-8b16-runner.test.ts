@@ -1,4 +1,7 @@
-import { currentSearchPreparationCompanion, bindCurrentRunnerPreparationQuotes } from "./search-preparation-quote.test-support";
+import {
+  currentSearchPreparationCompanion,
+  bindCurrentRunnerPreparationQuotes,
+} from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -61,14 +64,18 @@ function capture(decision: number, preserveLiveCommitment = true) {
       sourceCardInstanceId: source!.source,
       stateVersion: saved.input.playerView.stateVersion,
     });
-    saved.input.legalActions = saved.input.legalActions.map(a => a === source ? current.action : a);
+    saved.input.legalActions = saved.input.legalActions.map((a) =>
+      a === source ? current.action : a,
+    );
     expect(saved.currentSearchPreparationQuoteEvidence?.assumptions).toEqual(
       current.assumptions,
     );
-
   }
-  if (saved.input.playerView.timingPoint === "runner_action.main" &&
-      !saved.input.playerView.run && !saved.input.playerView.pendingChoice)
+  if (
+    saved.input.playerView.timingPoint === "runner_action.main" &&
+    !saved.input.playerView.run &&
+    !saved.input.playerView.pendingChoice
+  )
     saved.input = bindCurrentRunnerPreparationQuotes(saved.input);
   const deckId = saved.input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckId) throw Error("Missing captured deck binding");
@@ -145,15 +152,27 @@ describe("match 8b16 Runner income, funding and development", () => {
 
   it("keeps the ready income investment classified while taking funded R&D access at D47", () => {
     const input = capture(47, false);
-    const income = evaluateRunnerHandDevelopment({ input }).find(e => e.definitionId === 651)!;
+    const income = evaluateRunnerHandDevelopment({ input }).find(
+      (e) => e.definitionId === 651,
+    )!;
     expect(income.persistentInstallEvaluation?.engineAssessment).toMatchObject({
-      kind: "repeatable_income_engine", readiness: "ready_now", repeatable: true,
+      kind: "repeatable_income_engine",
+      readiness: "ready_now",
+      repeatable: true,
     });
     const { selected, plan } = choose(input);
-    expect(selected).toMatchObject({ type: "start_run", payload: { serverId: "rd" } });
+    expect(selected).toMatchObject({
+      type: "start_run",
+      payload: { serverId: "rd" },
+    });
     expect(plan.selectedPlan?.moduleId).toBe("runner.pressure_central");
-    expect(evaluateRunnerRunTargets({ input }).find(t => t.actionId === selected.actionId)).toMatchObject({
-      pathCost: 1, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+    expect(
+      evaluateRunnerRunTargets({ input }).find(
+        (t) => t.actionId === selected.actionId,
+      ),
+    ).toMatchObject({
+      pathCost: 1,
+      routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
       fundingNeed: { reason: "none" },
     });
   });
@@ -162,10 +181,18 @@ describe("match 8b16 Runner income, funding and development", () => {
     const input = capture(50, false);
     expect(input.playerView.own.clicks).toBe(1);
     const { selected, plan } = choose(input);
-    expect(selected).toMatchObject({ type: "start_run", payload: { serverId: "r2" } });
+    expect(selected).toMatchObject({
+      type: "start_run",
+      payload: { serverId: "r2" },
+    });
     expect(plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
-    expect(evaluateRunnerRunTargets({ input }).find(t => t.actionId === selected.actionId)).toMatchObject({
-      pathCost: 0, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+    expect(
+      evaluateRunnerRunTargets({ input }).find(
+        (t) => t.actionId === selected.actionId,
+      ),
+    ).toMatchObject({
+      pathCost: 0,
+      routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
       fundingNeed: { reason: "none" },
     });
   });

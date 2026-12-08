@@ -1,4 +1,9 @@
-import { applyAction, hashState, replayEvents, validateGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
 import { currentCorpApproach } from "./current-corp-approach.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -97,17 +102,29 @@ it("executes that same native rez at the existing Defense owner", () => {
     input.legalActions.find((a) => a.actionId === result.actionId),
   ).toMatchObject({
     type: "rez_ice",
-    source: input.playerView.servers.find(s => s.id === "rd")!.ice.at(-1)!.instanceId,
+    source: input.playerView.servers.find((s) => s.id === "rd")!.ice.at(-1)!
+      .instanceId,
     costs: [{ credits: 0 }],
   });
-  expectCurrentPlanBinding(input, result, { root: "corp.defend_servers", executor: "corp.defend_servers" });
-    if (!result.actionId) throw Error("Current native Defense action missing");
-  const applied = applyAction(state, { matchId: state.matchId, side: "corp", actionId: result.actionId, clientKnownStateVersion: state.stateVersion });
+  expectCurrentPlanBinding(input, result, {
+    root: "corp.defend_servers",
+    executor: "corp.defend_servers",
+  });
+  if (!result.actionId) throw Error("Current native Defense action missing");
+  const applied = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: result.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
   expect(applied.ok).toBe(true);
   if (!applied.ok) throw Error(JSON.stringify(applied.error));
   expect(applied.state.corp.credits).toBe(state.corp.credits + 2);
   expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
-  const replay = replayEvents(state, applied.state.eventLog.slice(state.eventLog.length));
+  const replay = replayEvents(
+    state,
+    applied.state.eventLog.slice(state.eventLog.length),
+  );
   expect(replay.ok).toBe(true);
   expect(hashState(replay.state)).toBe(hashState(applied.state));
 });

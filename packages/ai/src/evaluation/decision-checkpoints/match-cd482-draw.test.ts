@@ -24,15 +24,30 @@ it("D26 uses the fully funded known R&D path before a speculative overflowing Se
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  const draw = input.legalActions.find(a => a.payload?.drawCardsAmount === 5)!;
+  const draw = input.legalActions.find(
+    (a) => a.payload?.drawCardsAmount === 5,
+  )!;
   expect(draw).toBeDefined();
-  expect(input.playerView.own.gripOrHq.length - 1 + 5).toBeGreaterThan(input.playerView.own.maxHandSize);
-  expect(action).toMatchObject({ type: "start_run", payload: { serverId: "rd" } });
-  expect(evaluateRunnerRunTargets({input}).find(t => t.actionId === action.actionId)).toMatchObject({
-    pathCost: 1, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+  expect(input.playerView.own.gripOrHq.length - 1 + 5).toBeGreaterThan(
+    input.playerView.own.maxHandSize,
+  );
+  expect(action).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "rd" },
+  });
+  expect(
+    evaluateRunnerRunTargets({ input }).find(
+      (t) => t.actionId === action.actionId,
+    ),
+  ).toMatchObject({
+    pathCost: 1,
+    routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
     fundingNeed: { reason: "none" },
   });
-  expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", executor: "runner.pressure_central" });
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    executor: "runner.pressure_central",
+  });
 });
 
 function captureAt(index: number) {
@@ -70,7 +85,8 @@ it("D29 does not create an unbound second draw plan after the coverage draw with
   expect(conditionalPointEvent.payload).toMatchObject({
     runnerConditionalAgendaPointQuoteSchema:
       "runner-conditional-agenda-point-v1",
-    runnerConditionalAgendaPointQuoteStateVersion: input.playerView.stateVersion,
+    runnerConditionalAgendaPointQuoteStateVersion:
+      input.playerView.stateVersion,
     runnerConditionalAgendaPointQuoteSourceCardInstanceId:
       conditionalPointEvent.source,
     runnerConditionalAgendaPointQuoteSourceCapabilityId:

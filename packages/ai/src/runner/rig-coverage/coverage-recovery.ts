@@ -209,13 +209,21 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
         ),
     )
     .flatMap((card) => {
-      const knownCandidates = candidates.filter(c => c.costProfile.costKnownStatus === "known");
+      const knownCandidates = candidates.filter(
+        (c) => c.costProfile.costKnownStatus === "known",
+      );
       // Both are real current offers. Prefer the non-destructive variant when
       // available; otherwise retain the existing legal memory-replacement route.
       const currentOffers = [
         runnerVisibleBreakerUpgradeInstallRoute(input, knownCandidates, card),
-        runnerVisibleBreakerUpgradeMemoryBlockedInstallRoute(input, knownCandidates, card),
-      ].filter((route): route is NonNullable<typeof route> => route !== undefined);
+        runnerVisibleBreakerUpgradeMemoryBlockedInstallRoute(
+          input,
+          knownCandidates,
+          card,
+        ),
+      ].filter(
+        (route): route is NonNullable<typeof route> => route !== undefined,
+      );
       const currentInstall = currentOffers[0];
       const preparation = reserveDefersFundedCentralRun
         ? runnerReserveDeferredBreakerInstall(
@@ -235,7 +243,8 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
         ? preparation.creditCost
         : currentInstall
           ? currentInstall.creditCost
-          : card.installCost !== undefined && card.installCost > input.playerView.own.credits
+          : card.installCost !== undefined &&
+              card.installCost > input.playerView.own.credits
             ? card.installCost
             : undefined;
       if (installCost === undefined) return [];
@@ -278,8 +287,11 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
               card: { ...card, installCost },
               totalRecoveryCost,
               breakCost,
-              installActionId: preparation?.actionId ?? currentInstall?.actionId,
-              costSource: currentInstall ? "current_legal_action" : "unfunded_visible_base_estimate",
+              installActionId:
+                preparation?.actionId ?? currentInstall?.actionId,
+              costSource: currentInstall
+                ? "current_legal_action"
+                : "unfunded_visible_base_estimate",
               handRecoveryClicks: preparation?.handRecoveryClicks,
               savingsAfterSetup,
             },

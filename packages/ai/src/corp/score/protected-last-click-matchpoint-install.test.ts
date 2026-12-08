@@ -1,4 +1,9 @@
-import { applyAction, hashState, replayEvents, validateGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -164,16 +169,43 @@ it("retains the full score funding gap while admitting separately funded last-cl
   expect(signal.feasible).toBe(false);
   const actual = game.decision();
   expect(actual.decision.actionId).toBe(install.actionId);
-  expect(actual.decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes)
-    .toContain("corp_agenda_safekeeping_native_exposure_reduced");
-  const root = residentPlanPortfolioSnapshot(input)!.instances.find(p => p.instanceId === actual.decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId)!;
-  expect(root.moduleState).toMatchObject({kind:"score",signal:{agendaInstanceId:install.source,serverId:"r1",protectionNeed:{baseline:{fundedProtection:true,totalScoreReserveCredits:0}}}});
-  const placed = applyAction(game.state,{matchId:game.state.matchId,side:"corp",actionId:install.actionId,clientKnownStateVersion:game.state.stateVersion});
+  expect(
+    actual.decision.decisionDebug?.planFirstDecision?.selectedPlan
+      ?.evidenceCodes,
+  ).toContain("corp_agenda_safekeeping_native_exposure_reduced");
+  const root = residentPlanPortfolioSnapshot(input)!.instances.find(
+    (p) =>
+      p.instanceId ===
+      actual.decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+  )!;
+  expect(root.moduleState).toMatchObject({
+    kind: "score",
+    signal: {
+      agendaInstanceId: install.source,
+      serverId: "r1",
+      protectionNeed: {
+        baseline: { fundedProtection: true, totalScoreReserveCredits: 0 },
+      },
+    },
+  });
+  const placed = applyAction(game.state, {
+    matchId: game.state.matchId,
+    side: "corp",
+    actionId: install.actionId,
+    clientKnownStateVersion: game.state.stateVersion,
+  });
   if (!placed.ok) throw Error(JSON.stringify(placed.error));
-  expect(placed.state.cardInstances[install.source]!.zone).toMatchObject({side:"corp",zone:"serverRoot",serverId:"r1"});
+  expect(placed.state.cardInstances[install.source]!.zone).toMatchObject({
+    side: "corp",
+    zone: "serverRoot",
+    serverId: "r1",
+  });
   expect(placed.state.corp.clicks).toBe(0);
-  expect(validateGameState(placed.state)).toEqual({ok:true,errors:[]});
-  const replay = replayEvents(game.state,placed.state.eventLog.slice(game.state.eventLog.length));
+  expect(validateGameState(placed.state)).toEqual({ ok: true, errors: [] });
+  const replay = replayEvents(
+    game.state,
+    placed.state.eventLog.slice(game.state.eventLog.length),
+  );
   expect(replay.ok).toBe(true);
   expect(hashState(replay.state)).toBe(hashState(placed.state));
 });

@@ -4,7 +4,10 @@ import successJson from "../../../../../data/scenarios/ai-decision-checkpoints/c
 import endgameJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-2f116732-d240.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { buildRunnerEconomyPosture, evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import {
+  buildRunnerEconomyPosture,
+  evaluateRunnerRunTargets,
+} from "../../runner-run-target-evaluation";
 import { runnerCurrentRunHasSafeCompletionReward } from "../../runtime/runner-known-access-payoff-context";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -31,18 +34,16 @@ function replay(json: unknown) {
 describe("match 2f116732 Runner decisions", () => {
   it("D112 converts the visible successful-run reward after the last ICE", () => {
     const { input, decision } = replay(successJson);
-    expect(
-      input.legalActions.find((a) => a.actionId === "r5")
-        ?.costs,
-    ).toEqual([]);
+    expect(input.legalActions.find((a) => a.actionId === "r5")?.costs).toEqual(
+      [],
+    );
     expect(decision).toMatchObject({
       actionId: "r5",
       fallbackUsed: false,
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          leafExecutorInstanceId:
-            "p9nq3zfmsaybnxq9p90fp1kkh9",
+          leafExecutorInstanceId: "p9nq3zfmsaybnxq9p90fp1kkh9",
           route: { semanticActionType: "run.continue", stateVersion: 191 },
         },
       },
@@ -52,18 +53,14 @@ describe("match 2f116732 Runner decisions", () => {
     const capture = structuredClone<unknown>(successJson) as Capture;
     const rig = capture.input.playerView.own.rig;
     if (!rig) throw new Error("Missing captured Runner rig");
-    capture.input.playerView.own.rig = rig.filter(
-      (c) => c.type !== "resource",
-    );
+    capture.input.playerView.own.rig = rig.filter((c) => c.type !== "resource");
     const { decision } = replay(capture);
     expect(decision.actionId).toBe("rd");
     expect(decision.decisionDebug?.planKind).toBe("runner.convert_run_window");
   });
   it("D112 never turns an unknown root or an unfinished ICE path into a safe reward", () => {
     const capture = structuredClone<unknown>(successJson) as Capture;
-    const server = capture.input.playerView.servers.find(
-      (s) => s.id === "r1",
-    )!;
+    const server = capture.input.playerView.servers.find((s) => s.id === "r1")!;
     server.root = [
       {
         instanceId: "hidden_control",
@@ -99,10 +96,8 @@ describe("match 2f116732 Runner decisions", () => {
       recommendation: "run_now",
     });
     expect(
-      targets.find(
-        (t) =>
-          t.targetServerId === "rd" && t.actionId === "rs.rd",
-      )?.prerunReserveQuote?.status,
+      targets.find((t) => t.targetServerId === "rd" && t.actionId === "rs.rd")
+        ?.prerunReserveQuote?.status,
     ).toBe("blocked");
     expect(decision).toMatchObject({
       actionId: "rs.hq",
@@ -119,9 +114,9 @@ describe("match 2f116732 Runner decisions", () => {
   });
   it("D112 does not pay for the completion reward or ignore a known damage access", () => {
     const paid = structuredClone<unknown>(successJson) as Capture;
-    paid.input.legalActions.find(
-      (a) => a.actionId === "r5",
-    )!.costs = [{ credits: 1 }];
+    paid.input.legalActions.find((a) => a.actionId === "r5")!.costs = [
+      { credits: 1 },
+    ];
     expect(
       runnerCurrentRunHasSafeCompletionReward(paid.input as AiDecisionInput),
     ).toBe(false);
@@ -152,21 +147,29 @@ describe("match 2f116732 Runner decisions", () => {
     });
     const threatened = structuredClone<unknown>(endgameJson) as Capture;
     const agenda = threatened.input.playerView.opponent.scoreArea[0]!;
-    threatened.input.playerView.servers.find((s) => s.id === "r1")!.root =
-      [
-        {
-          ...agenda,
-          instanceId: "visible_threat_control",
-          advancementCounters: agenda.advancementRequirement,
-        },
-      ];
+    threatened.input.playerView.servers.find((s) => s.id === "r1")!.root = [
+      {
+        ...agenda,
+        instanceId: "visible_threat_control",
+        advancementCounters: agenda.advancementRequirement,
+      },
+    ];
     const reserved = evaluateRunnerRunTargets({
       input: threatened.input as AiDecisionInput,
     }).find((t) => t.targetServerId === "hq");
     // A completely known paid path retains its own safety floor. The current
     // remote pressure reserve remains a separate Economy obligation.
     expect(reserved?.fundingNeed.protectedLiquidReserve).toBe(3);
-    expect(buildRunnerEconomyPosture({ input: threatened.input }).creditReservePolicy).toMatchObject({ remoteScoreThreat: "urgent", remotePressureReserveActive: true });
-    expect(buildRunnerEconomyPosture({ input: threatened.input }).creditReservePolicy.remotePressureReserve).toBeGreaterThan(3);
+    expect(
+      buildRunnerEconomyPosture({ input: threatened.input })
+        .creditReservePolicy,
+    ).toMatchObject({
+      remoteScoreThreat: "urgent",
+      remotePressureReserveActive: true,
+    });
+    expect(
+      buildRunnerEconomyPosture({ input: threatened.input }).creditReservePolicy
+        .remotePressureReserve,
+    ).toBeGreaterThan(3);
   });
 });

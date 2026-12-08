@@ -56,11 +56,7 @@ function discovery(
     previous: runtime.residentPlanPortfolio,
     candidates,
   });
-  const candidate = candidates.find(
-    (c) =>
-      c.actionId ===
-      "cc.c25.hq.c25.2",
-  )!;
+  const candidate = candidates.find((c) => c.actionId === "cc.c25.hq.c25.2")!;
   expect(candidate).toBeDefined();
   return { domain, candidate, candidates };
 }
@@ -132,11 +128,7 @@ describe("pairing 475: local central rez reserve respects current exact allocati
       const { input, runtime } = checkpoint();
       input.playerView.own.credits = credits;
       const { domain, candidates } = discovery(input, runtime);
-      const upgrade = candidates.find(
-        (c) =>
-          c.actionId ===
-          "cc.c5i.rd.c5i",
-      )!;
+      const upgrade = candidates.find((c) => c.actionId === "cc.c5i.rd.c5i")!;
       expect(upgrade.costProfile.creditCost).toBe(3);
       const placement = corpDefensiveUpgradePlacement(
         input,

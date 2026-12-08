@@ -77,9 +77,12 @@ export function currentRunnerMainBoardCompanion(
     },
   });
   const generatedKey = (id: string) => `preparation-native-${id}`;
-  state.cardInstances = Object.fromEntries(Object.values(state.cardInstances).map(c => [
-    generatedKey(c.instanceId), { ...c, instanceId: generatedKey(c.instanceId) },
-  ]));
+  state.cardInstances = Object.fromEntries(
+    Object.values(state.cardInstances).map((c) => [
+      generatedKey(c.instanceId),
+      { ...c, instanceId: generatedKey(c.instanceId) },
+    ]),
+  );
   for (const side of ["corp", "runner"] as const)
     state[side].identity = generatedKey(state[side].identity);
   state.corp.hq = state.corp.hq.map(generatedKey);
@@ -116,9 +119,14 @@ export function currentRunnerMainBoardCompanion(
   ) => {
     const definition = card.known ? card.definitionId : unknownDefinition;
     const owner = definition && CARD_DEFINITIONS_BY_ID[definition]?.side;
-    const copy = Object.values(state.cardInstances).find(c =>
-      c.owner === owner && c.definitionId === definition && !used.has(c.instanceId));
-    if (!copy) throw Error(`Component physical inventory missing: ${definition}`);
+    const copy = Object.values(state.cardInstances).find(
+      (c) =>
+        c.owner === owner &&
+        c.definitionId === definition &&
+        !used.has(c.instanceId),
+    );
+    if (!copy)
+      throw Error(`Component physical inventory missing: ${definition}`);
     const id = card.known ? card.instanceId : copy.instanceId;
     if (used.has(id)) throw Error(`Component source already placed: ${id}`);
     removeFromAllZones(state, copy.instanceId);
@@ -194,7 +202,8 @@ export function currentRunnerMainBoardCompanion(
   state.runner.credits = view.own.credits;
   state.runner.clicks = view.own.clicks;
   state.runner.tags = view.own.tags;
-  if (view.own.coreDamage === undefined) throw Error("Current own core damage missing");
+  if (view.own.coreDamage === undefined)
+    throw Error("Current own core damage missing");
   state.runner.coreDamage = view.own.coreDamage;
   state.corp.clicks = view.opponent.clicks;
   state.corp.credits = view.opponent.credits;
@@ -234,7 +243,9 @@ export function currentRunnerMainBoardCompanion(
     );
   const valid = validateGameState(state);
   if (!valid.ok) throw Error(JSON.stringify(valid.errors));
-  return { state, actions: getLegalActions(state, "runner"),
+  return {
+    state,
+    actions: getLegalActions(state, "runner"),
     modelStateHash: hashState(state),
     assumptions: [
       "complete_own_deck_minus_known_outside_stack",
@@ -246,33 +257,59 @@ export function currentRunnerMainBoardCompanion(
   };
 }
 
-function matchingPreparationOffer(actions: readonly LegalAction[], action: LegalAction) {
-  const same = actions.filter(a => a.type === action.type && a.source === action.source &&
-    a.abilityRef?.sourceAbilityId === action.abilityRef?.sourceAbilityId &&
-    a.payload?.selectedSubtype === action.payload?.selectedSubtype &&
-    !!a.payload?.runnerProgramTrashBeforeInstall === !!action.payload?.runnerProgramTrashBeforeInstall);
-  const costs = (a: LegalAction) => JSON.stringify(a.costs.map(c => Object.entries(c).sort()));
-  const current = same.find(a => costs(a) === costs(action));
-  if (!current) throw Error(`Current preparation source/capability/cost binding unavailable: ${action.type}:${action.source}`);
+function matchingPreparationOffer(
+  actions: readonly LegalAction[],
+  action: LegalAction,
+) {
+  const same = actions.filter(
+    (a) =>
+      a.type === action.type &&
+      a.source === action.source &&
+      a.abilityRef?.sourceAbilityId === action.abilityRef?.sourceAbilityId &&
+      a.payload?.selectedSubtype === action.payload?.selectedSubtype &&
+      !!a.payload?.runnerProgramTrashBeforeInstall ===
+        !!action.payload?.runnerProgramTrashBeforeInstall,
+  );
+  const costs = (a: LegalAction) =>
+    JSON.stringify(a.costs.map((c) => Object.entries(c).sort()));
+  const current = same.find((a) => costs(a) === costs(action));
+  if (!current)
+    throw Error(
+      `Current preparation source/capability/cost binding unavailable: ${action.type}:${action.source}`,
+    );
   return current;
 }
 
-export function currentSearchPreparationCompanion(input: AiDecisionInputWithDeckCapabilities, action: LegalAction) {
+export function currentSearchPreparationCompanion(
+  input: AiDecisionInputWithDeckCapabilities,
+  action: LegalAction,
+) {
   const model = currentRunnerMainBoardCompanion(input);
   const current = matchingPreparationOffer(model.actions, action);
-  if (!current.runnerProgramSearchPreparationQuote) throw Error("Current native search preparation quote missing");
-  return { ...model, action: current, quote: current.runnerProgramSearchPreparationQuote };
+  if (!current.runnerProgramSearchPreparationQuote)
+    throw Error("Current native search preparation quote missing");
+  return {
+    ...model,
+    action: current,
+    quote: current.runnerProgramSearchPreparationQuote,
+  };
 }
 
 /** Explicit current-rule preparation component. Only native quotes whose actual
  * source, capability, install variant and costs agree replace the old offers.
  * This does not claim that independent captured observations are a native game. */
-export function bindCurrentRunnerPreparationQuotes(captured: AiDecisionInputWithDeckCapabilities) {
+export function bindCurrentRunnerPreparationQuotes(
+  captured: AiDecisionInputWithDeckCapabilities,
+) {
   const input = structuredClone(captured);
   const model = currentRunnerMainBoardCompanion(input);
-  input.legalActions = input.legalActions.map(action => {
-    const nativeFamily = model.actions.filter(a => a.source === action.source && a.type === action.type &&
-      (a.runnerPostPassDerezQuote || a.runnerProgramSearchPreparationQuote));
+  input.legalActions = input.legalActions.map((action) => {
+    const nativeFamily = model.actions.filter(
+      (a) =>
+        a.source === action.source &&
+        a.type === action.type &&
+        (a.runnerPostPassDerezQuote || a.runnerProgramSearchPreparationQuote),
+    );
     if (!nativeFamily.length) return action;
     return matchingPreparationOffer(nativeFamily, action);
   });
