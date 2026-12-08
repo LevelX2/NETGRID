@@ -1,3 +1,4 @@
+import { buildAiDecisionInputDto } from "../../input-dto";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -53,6 +54,7 @@ it.each([1, 2])(
           })),
         },
       });
+      Object.assign(input, buildAiDecisionInputDto(input));
       if (reversed) input.legalActions.reverse();
       const zero = input.legalActions.find(
         (a) =>
@@ -114,3 +116,27 @@ it("declines the same legal tag-removal card when no tags exist", () => {
     input.legalActions.find((a) => a.actionId === decision.actionId)?.source,
   ).not.toBe(source);
 });
+
+it.each(["missing", "shifted"])(
+  "fails closed on %s execution parameter declarations",
+  (mode) => {
+    const { state, source, runnerDeck } = fixture(1);
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: "native-tag-parameters",
+        side: "runner",
+        cards: runnerDeck.cards.map((c) => ({
+          cardId: c.id,
+          quantity: c.quantity,
+        })),
+      },
+    });
+    const action = input.legalActions.find(
+      (a) => a.source === source && a.payload?.removeTagAmount === 1,
+    )!;
+    if (mode === "missing") delete action.executionParameters;
+    else action.executionParameters = { removeTagAmount: 0 };
+    expect(() => chooseAiAction(input)).toThrow("engine_quote_contract_failed");
+  },
+);

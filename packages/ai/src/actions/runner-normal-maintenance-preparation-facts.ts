@@ -422,6 +422,26 @@ export function currentMaintenanceDiscountPreparations(
   input: AiDecisionInput,
   action: LegalAction,
 ) {
+  if (
+    action.type === "install_card" &&
+    !action.runnerNormalMaintenancePreparationQuote &&
+    input.playerView.own.gripOrHq.some(
+      (c) =>
+        c.instanceId === action.source &&
+        c.known &&
+        hasNormalMaintenanceDiscount(c.definitionId),
+    )
+  )
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      unresolvedActionIds: [action.actionId],
+      owner: "action_semantics",
+      removalCondition:
+        "Provide the current Engine maintenance-discount preparation quote for its canonical install source.",
+    });
   const q = currentNormalMaintenancePreparationQuote(input, action);
   if (!q || q.mode !== "install_discount_source") return;
   const source = input.playerView.own.gripOrHq.find(
