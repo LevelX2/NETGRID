@@ -98,8 +98,15 @@ export function runnerRemoteRunDispositions(params: {
         input,
         evaluation,
       );
+    const redirectBlock =
+      evaluation.pathPassability === "blocked_by_run_start_redirect"
+        ? evaluation.evidence.find((code) =>
+            code.startsWith("runner_run_start_redirect_blocked:"),
+          )
+        : undefined;
     const evidenceCode =
-      evaluation.prerunReserveQuote?.status === "blocked"
+      redirectBlock ??
+      (evaluation.prerunReserveQuote?.status === "blocked"
         ? `runner_remote_run_prerun_reserve_blocked:${evaluation.targetServerId}`
         : evaluation.knownAccessState === "known_no_current_payoff"
           ? `runner_remote_run_known_no_current_payoff:${evaluation.targetServerId}:${evaluation.recommendation}`
@@ -109,7 +116,7 @@ export function runnerRemoteRunDispositions(params: {
               ? `runner_remote_run_route_blocked:${evaluation.targetServerId}:${evaluation.pathPassability}`
               : evaluation.score <= 0
                 ? `runner_remote_run_below_material_value:${evaluation.targetServerId}:${evaluation.score}:${evaluation.recommendation}`
-                : undefined;
+                : undefined);
     if (!evidenceCode) continue;
     add(evaluation.actionId, "runner.contest_remote", evidenceCode);
   }

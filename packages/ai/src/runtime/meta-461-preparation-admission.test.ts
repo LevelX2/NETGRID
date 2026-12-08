@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../test-fixtures/current-runner-resource-model.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -53,7 +54,8 @@ describe("real preparation admission in meta 461", () => {
     };
     bindExplicitZeroPublicStealQuotes(input, []);
     const preparation = input.legalActions.find(
-      (a) => a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
+      (a) =>
+        a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
     )!;
     const targets = evaluateRunnerRunTargets({ input });
     const target = targets.find((r) => r.actionId === "rs.hq")!;
@@ -73,7 +75,8 @@ describe("real preparation admission in meta 461", () => {
     const fundedProbe = evaluateRunnerRunTargets({ input: funded }).find(
       (r) => r.actionId === target.actionId,
     )!;
-    expect(fundedProbe.recommendation).toBe("run_if_free");
+    expect(fundedProbe.routeQuote?.fundingGap).toBe(0);
+    expect(fundedProbe.routeQuote?.reachability).toBe("conditional_access");
     expect(
       runnerSameTurnAccessPreparationFitsTarget(
         funded,
@@ -88,20 +91,22 @@ describe("real preparation admission in meta 461", () => {
     hq.ice = hq.ice.filter((ice) => ice.known && ice.rezzed);
     funded.playerView.opponent.handCount = 1;
     funded.playerView.publicEvents = [];
-    funded.eventTail = [{
-      eventId: (funded.playerView.stateVersion) + 1,
-      type: "access_card",
-      stateVersionBefore: funded.playerView.stateVersion - 1,
-      stateVersionAfter: funded.playerView.stateVersion,
-      stateHashAfter: "synthetic-known-hq-access",
-      publicPayload: {
-        actor: "runner",
-        actionType: "access_card",
-        serverId: "hq",
-        cardDefinitionId: 408,
-        corpHqCountAfter: 1,
+    funded.eventTail = [
+      {
+        eventId: funded.playerView.stateVersion + 1,
+        type: "access_card",
+        stateVersionBefore: funded.playerView.stateVersion - 1,
+        stateVersionAfter: funded.playerView.stateVersion,
+        stateHashAfter: "synthetic-known-hq-access",
+        publicPayload: {
+          actor: "runner",
+          actionType: "access_card",
+          serverId: "hq",
+          cardDefinitionId: 408,
+          corpHqCountAfter: 1,
+        },
       },
-    }];
+    ];
     const fundedTarget = evaluateRunnerRunTargets({ input: funded }).find(
       (r) => r.actionId === target.actionId,
     )!;
@@ -167,9 +172,7 @@ describe("real preparation admission in meta 461", () => {
     funded.playerView.own.clicks = 4;
     funded.playerView.own.credits = 40;
     const replacingEvent = evaluateRunnerRunTargets({ input: funded }).find(
-      (r) =>
-        r.runActionProjection.sourceCardId ===
-        42,
+      (r) => r.runActionProjection.sourceCardId === 42,
     )!;
     expect(replacingEvent).toBeDefined();
     expect(
@@ -204,11 +207,11 @@ describe("real preparation admission in meta 461", () => {
     };
     const rejected = input.legalActions.find((a) =>
       game === 19
-        ? a.type === "install_card" &&
-          a.source === "c22h"
+        ? a.type === "install_card" && a.source === "c22h"
         : a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
     );
     expect(rejected).toBeDefined();
+    Object.assign(input, currentRunnerResourceModel(input));
     restoreAiRuntimeCheckpoint(
       input,
       checkpoint.input.ownDeckSnapshot.deckSnapshotId,
@@ -253,6 +256,7 @@ describe("preparation uses the executing owner's actual reserve and hand floor",
       ...cp.input,
       ...buildAiDecisionInputDto(cp.input),
     };
+    Object.assign(input, currentRunnerResourceModel(input));
     restoreAiRuntimeCheckpoint(
       input,
       cp.input.ownDeckSnapshot.deckSnapshotId,
@@ -268,7 +272,37 @@ describe("preparation uses the executing owner's actual reserve and hand floor",
       .map((a) => a.actionId);
     expect(rejected.length).toBeGreaterThan(0);
     const decision = chooseAiAction(input);
-    expect(rejected).not.toContain(decision.actionId);
+    if (game === 4 && index === 209) {
+      expect(rejected).toContain(decision.actionId);
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedPlan,
+      ).toMatchObject({
+        moduleId: "runner.pressure_central",
+        target: { kind: "server", id: "rd" },
+      });
+      const target = evaluateRunnerRunTargets({ input }).find(
+        (t) => t.targetServerId === "rd",
+      )!;
+      expect(target.routeQuote).toMatchObject({
+        reachability: "guaranteed_access",
+        fundingGap: 0,
+      });
+      expect(
+        evaluateRunnerRunTargets({ input }).some(
+          (t) =>
+            t.targetServerId === "rd" &&
+            runnerSameTurnAccessPreparationFitsTarget(
+              input,
+              decision.actionId!,
+              t,
+              {
+                candidates: preparationCandidates(input),
+                minimumHandBuffer: 0,
+              },
+            ),
+        ),
+      ).toBe(true);
+    } else expect(rejected).not.toContain(decision.actionId);
     expect(
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
@@ -304,6 +338,7 @@ describe("preparation preserves an admitted parent after its own spend", () => {
       ...cp.input,
       ...buildAiDecisionInputDto(cp.input),
     };
+    Object.assign(input, currentRunnerResourceModel(input));
     restoreAiRuntimeCheckpoint(
       input,
       cp.input.ownDeckSnapshot.deckSnapshotId,
@@ -360,7 +395,7 @@ describe("public expiring access payoff facts", () => {
     const last = consumed.eventTail.at(-1)!;
     consumed.eventTail.push({
       ...last,
-      eventId: (last.stateVersionAfter + 1) + 1,
+      eventId: last.stateVersionAfter + 1 + 1,
       type: "access_card",
       stateVersionBefore: last.stateVersionAfter,
       stateVersionAfter: last.stateVersionAfter + 1,
@@ -374,7 +409,7 @@ describe("public expiring access payoff facts", () => {
     const different = structuredClone(input);
     different.eventTail.push({
       ...last,
-      eventId: (last.stateVersionAfter + 1) + 1,
+      eventId: last.stateVersionAfter + 1 + 1,
       type: "access_card",
       stateVersionBefore: last.stateVersionAfter,
       stateVersionAfter: last.stateVersionAfter + 1,

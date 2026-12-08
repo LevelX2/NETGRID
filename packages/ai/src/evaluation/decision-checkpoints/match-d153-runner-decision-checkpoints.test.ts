@@ -32,7 +32,7 @@ import { activeRunRootPlan } from "../../runner/run-window/run-window-origin";
 import { runnerRunRiskContractReassessment } from "../../runner/run-window/run-window-assessment";
 
 describe("match D153 Runner decision checkpoints", () => {
-  it("still installs Broker when the existing empty bank is unavailable", () => {
+  it("takes the already funded R&D access when the existing empty Broker is unavailable", () => {
     const cp = fixture(releaseRemotePlanD131Json);
     const state = cp.engine.testOnlyGameState;
     const id = "c29e";
@@ -47,7 +47,7 @@ describe("match D153 Runner decision checkpoints", () => {
     });
     cp.source.kind = "synthetic_companion";
     cp.engine.stateHash = hashGameState(state);
-    cp.expectation = structuredClone(releaseRemotePlanD131Json.expectation);
+    expect(state.runner.stack).toContain(id);
     expectCheckpointToPass(cp);
   });
   it.each([
@@ -328,7 +328,7 @@ describe("match D153 Runner decision checkpoints", () => {
       noJunkyardCashoutD124Json,
     ],
     [
-      "F04 funds the remote contest reserve through Broker at D131",
+      "F04 takes the already funded R&D access before another remote-reserve investment at D131",
       releaseRemotePlanD131Json,
     ],
     [
@@ -464,19 +464,20 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
     ];
   }
   if (checkpoint.checkpointId === "cp-d153-07-release-low-value-remote-d131") {
-    // The native board already contains an unused, empty Broker. Load it
-    // before paying three credits to install another copy for the same budget.
+    // Current native route pricing leaves nine credits after this known
+    // ten-credit R&D path. Neither loading nor installing a bank is required.
     checkpoint.expectation = {
-      acceptableActions: [
+      acceptableActions: [{ type: "start_run", targetServerId: "rd" }],
+      planExecution: { acceptablePlanKinds: ["runner.pressure_central"] },
+      runTargets: [
         {
-          actionId: "r1.c29e.c29e.activated.440",
+          targetServerId: "rd",
+          pathCost: 10,
+          creditsAfterRun: 9,
+          pathPassability: "reachable",
+          recommendation: "run_now",
         },
       ],
-      planExecution: {
-        acceptablePlanKinds: ["runner.credit_bank"],
-        acceptableCapabilities: ["credit_bank_build"],
-        requiredAssessmentEvidence: ["runner_credit_bank_first_load"],
-      },
     };
   }
   return checkpoint;

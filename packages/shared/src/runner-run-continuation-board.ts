@@ -15,3 +15,18 @@ export type RunnerRunContinuationBoard = {
   corpCredits: number;
   servers: PlayerView["servers"];
 };
+
+/** Runner-visible board after paying and changing forts, before any new ICE
+ * entry effects. The current Continue offer binds the hypothetical branch. */
+export type RunnerClassicDeflectionQuote = {
+  stateVersion: number;
+  actionId: string;
+  sourceIceInstanceId: string;
+  subroutineId: string;
+  costCredits: number;
+  destinations: Array<{
+    serverId: PlayerView["servers"][number]["id"];
+    entryIndex?: number;
+    board: RunnerRunContinuationBoard;
+  }>;
+};

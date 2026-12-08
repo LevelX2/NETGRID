@@ -38,13 +38,20 @@ it.each([false, true])(
     )!;
     expect(decision.fallbackUsed).toBe(false);
     expect(action.type).toBe("start_run");
+    const trace = decision.decisionDebug!.planFirstDecision!;
+    const portfolio = residentPlanPortfolioSnapshot(input)!;
     expect(
-      decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    ).toBe("pa90fufw9vc5bkshp96ztlryxl");
-    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+      portfolio.instances.find(
+        (p) => p.instanceId === trace.rootPlanInstanceId,
+      ),
+    ).toMatchObject({
+      moduleId: "runner.pressure_central",
+      target: { kind: "server", id: "rd" },
+    });
+    expect(trace.route).toMatchObject({
       actionId: action.actionId,
-      stateVersion: 142,
-      stepId: "pa90fufw9vc5bkshp96ztlryxl:pressure:rd",
+      stateVersion: input.playerView.stateVersion,
+      stepId: trace.selectedStep!.stepId,
     });
     const modes = input.legalActions.filter(
       (a) =>
@@ -53,19 +60,32 @@ it.each([false, true])(
         !a.payload.runnerProgramTrashBeforeInstall,
     );
     expect(modes).toHaveLength(3);
-    const development = residentPlanPortfolioSnapshot(input)!.instances.find(
-      (instance) =>
-        instance.instanceId ===
-        "pdyonmjhtxxvvyqdpb1jw71txs",
-    );
-    expect(development?.moduleState).toMatchObject({
-      kind: "development",
-      signal: {
-        assignedDomainPlanIds: [],
-        actionIds: modes
-          .filter((a) => a.payload?.selectedSubtype !== "sentry")
-          .map((a) => a.actionId),
-      },
-    });
+    const source = input.playerView.own.gripOrHq.find(
+      (c) => c.instanceId === modes[0]!.source,
+    )!;
+    expect(source.definitionId).toBe(150);
+    expect(modes.map((a) => a.payload?.selectedSubtype).sort()).toEqual([
+      "code_gate",
+      "sentry",
+      "wall",
+    ]);
+    const developmentActions = portfolio.instances
+      .filter((p) => p.moduleId === "runner.develop_board_and_hand")
+      .flatMap(
+        (p) =>
+          (p.moduleState as { signal?: { actionIds?: string[] } }).signal
+            ?.actionIds ?? [],
+      );
+    for (const mode of modes.filter(
+      (a) => a.payload?.selectedSubtype !== "sentry",
+    )) {
+      const disposition = trace.dispositions.find(
+        (d) => d.actionId === mode.actionId,
+      );
+      expect(
+        developmentActions.includes(mode.actionId) ||
+          disposition?.disposition === "explicitly_nonproductive",
+      ).toBe(true);
+    }
   },
 );

@@ -7,7 +7,7 @@ import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-
 import {
   accessRezPosition,
   releaseRunWindowFixtures,
-} from "./morph-access-decoy.native.test-support";
+} from "../test-fixtures/morph-access-decoy.native.test-support";
 
 afterEach(releaseRunWindowFixtures);
 function triggers(

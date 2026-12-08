@@ -1,5 +1,8 @@
 import { visibleIcePathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
-import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
+import {
+  visibleRunnerNextTurnPreparationCreditGain,
+  visibleRunnerPreparationIncomePerClick,
+} from "@netgrid/engine";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { corpRemoteHasEngineQuotedFundableScoreFriction } from "../score/corp-score-defense-continuity";
@@ -203,19 +206,8 @@ function corpCertifiedDefenseLayer(
       agendaPoints: 0,
     };
   }
-  const rezQuote = ice.effectiveRezCostQuote;
-  if (
-    rezQuote?.context !== "installed" ||
-    rezQuote.cardId !== ice.instanceId ||
-    rezQuote.targetServerId !== serverId ||
-    rezQuote.projectedServerId !== serverId ||
-    rezQuote.expiresAtStateVersion !== input.playerView.stateVersion ||
-    rezQuote.complete !== true ||
-    !isFiniteNonNegativeInteger(rezQuote.finalCredits) ||
-    !isFiniteNonNegativeInteger(rezQuote.mandatoryAdditionalCosts.agendaPoints)
-  ) {
-    return undefined;
-  }
+  const rezQuote = installedDefenseRezQuote(input, serverId, ice);
+  if (!rezQuote) return undefined;
   return {
     iceInstanceId: ice.instanceId,
     credits: rezQuote.finalCredits + activationCredits,
@@ -223,86 +215,230 @@ function corpCertifiedDefenseLayer(
   };
 }
 
-/** Certifies direct Archives access through known, jointly funded ICE.
- * The projected Archives root is its discard pile.
- * The hand plan owns how terminal agenda exposure changes its discard batch.
- */
-export function corpArchivesHasCertifiedPaidAccess(
+function installedDefenseRezQuote(
+  input: AiDecisionInput,
+  serverId: string,
+  ice: VisibleCard,
+) {
+  const quote = ice.effectiveRezCostQuote;
+  if (
+    quote?.context !== "installed" ||
+    quote.cardId !== ice.instanceId ||
+    quote.targetServerId !== serverId ||
+    quote.projectedServerId !== serverId ||
+    quote.expiresAtStateVersion !== input.playerView.stateVersion ||
+    quote.complete !== true ||
+    !isFiniteNonNegativeInteger(quote.finalCredits) ||
+    !isFiniteNonNegativeInteger(quote.mandatoryAdditionalCosts.agendaPoints)
+  )
+    return undefined;
+  return quote;
+}
+
+type CorpArchivesRunWindow = "next_runner_turn" | "current_runner_turn";
+
+/** Assesses the direct run using the current Engine quotes and remaining Corp credits. */
+export function assessCorpArchivesPaidAccess(
   input: AiDecisionInput,
   server: AiDecisionInput["playerView"]["servers"][number],
-  window: "next_runner_turn" | "current_runner_turn" = "next_runner_turn",
-): boolean {
+  window: CorpArchivesRunWindow,
+  corpCredits = input.playerView.own.credits,
+): "reachable" | "blocked" | "unknown" {
   const view = input.playerView;
   const runnerRig = view.opponent.rig;
   const currentTurn = window === "current_runner_turn";
+  if (input.side !== "corp" || server.id !== "archives") return "unknown";
+  if (server.statuses?.some((status) => status.kind === "run_prohibited"))
+    return "blocked";
   if (
-    server.id !== "archives" ||
-    server.statuses?.some((status) => status.kind === "run_prohibited") ||
-    (currentTurn
-      ? view.activeSide !== "runner" || view.opponent.clicks < 1 || view.run
-      : view.phase !== "corp_discard_phase" ||
-        (view.runnerNextTurnCreditClicks ?? 0) < 1)
-  ) {
-    return false;
+    currentTurn &&
+    (view.activeSide !== "runner" || view.opponent.clicks < 1 || view.run)
+  )
+    return "unknown";
+  if (server.ice.length === 0) return "reachable";
+
+  const prepClicks = currentTurn ? 0 : view.runnerNextTurnCreditClicks;
+  if (
+    prepClicks === undefined ||
+    !Number.isSafeInteger(prepClicks) ||
+    (!currentTurn && (view.phase !== "corp_discard_phase" || prepClicks < 1))
+  )
+    return "unknown";
+  const expiringCredits = currentTurn
+    ? 0
+    : (view.own.installRezOnlyCredits ?? 0);
+  const archivesCredits = corpCredits - expiringCredits;
+  if (
+    !Number.isSafeInteger(corpCredits) ||
+    corpCredits > view.own.credits ||
+    !Number.isSafeInteger(expiringCredits) ||
+    expiringCredits < 0 ||
+    archivesCredits < 0
+  )
+    return "unknown";
+  if (
+    !runnerRig ||
+    server.statuses?.some(
+      (status) =>
+        status.kind === "run_payment_restriction" ||
+        status.kind === "during_run_ice_rez_support",
+    )
+  )
+    return "unknown";
+  const multipleWithUnrezzedIce =
+    server.ice.length > 1 && server.ice.some((ice) => !ice.rezzed);
+  if (multipleWithUnrezzedIce) {
+    const proof = server.corpArchivesFixedRezComposition;
+    if (
+      proof?.stateVersion !== view.stateVersion ||
+      proof.iceOrder.length !== server.ice.length ||
+      server.ice.some((ice, index) => proof.iceOrder[index] !== ice.instanceId)
+    )
+      return "unknown";
   }
-  if (currentTurn && server.ice.length === 0) return true;
-  if ((!currentTurn && server.ice.length !== 1) || !runnerRig) return false;
-  const financedIce = new Set<string>();
-  let visibleCorpCredits = view.own.credits;
+
+  const runOnlyCredits = view.runnerNextRunBadPublicityCredits ?? 0;
+  const runnerCredits =
+    view.opponent.credits +
+    (currentTurn
+      ? 0
+      : visibleRunnerNextTurnPreparationCreditGain(
+          runnerRig,
+          prepClicks,
+          visibleRunnerPreparationIncomePerClick(runnerRig),
+        ));
+  const runnerBudget = runnerRunPathCreditBudgetWithVisiblePools(
+    runnerCredits + runOnlyCredits,
+    runnerRig,
+    {
+      liquidCredits: runnerCredits,
+      creditPoolHorizon: currentTurn ? "current" : "next_runner_turn",
+    },
+  );
+  const traceContext = {
+    ...visibleIcePathTraceContext(input),
+    targetServerId: server.id,
+    visibleRemoteServerCount: view.servers.filter(
+      (candidate) => !["hq", "rd", "archives"].includes(candidate.id),
+    ).length,
+  };
+  const assessPath = (
+    path: VisibleCard[],
+    visibleCorpCredits: number,
+  ): "reachable" | "blocked" | "unknown" => {
+    if (path.length === 0) return "reachable";
+    const assessment = assessEngineCertifiedPostRezIcePath(
+      path,
+      server.id,
+      view.stateVersion,
+      new Set(path.map((ice) => ice.instanceId)),
+      runnerRig,
+      runnerBudget,
+      [],
+      visibleCorpCredits,
+      { ...traceContext, visibleCorpCredits },
+    );
+    if (
+      assessment.assessedKnownIceCount !== path.length ||
+      assessment.conditionalAccessReasons?.length ||
+      assessment.conditionalRiskReasons?.length ||
+      assessment.preRunPreparation
+    )
+      return "unknown";
+    if (assessment.canReachAccess) return "reachable";
+    return currentTurn &&
+      view.opponent.clicks === 1 &&
+      assessment.knownPathBlockedByEtr &&
+      !assessment.knownPathBlockedOnlyByDamage &&
+      !visibleRunnerInRunStackInstallPotential(
+        runnerRig,
+        view.opponent.deckCount,
+      )
+      ? "blocked"
+      : "unknown";
+  };
+
+  if (!currentTurn && multipleWithUnrezzedIce) {
+    return allFixedRezBranchesReachable(
+      input,
+      server,
+      (path) => assessPath(path, archivesCredits) === "reachable",
+    )
+      ? "reachable"
+      : "unknown";
+  }
+
+  const path: VisibleCard[] = [];
+  let visibleCorpCredits = archivesCredits;
   let availableAgendaPoints = view.own.agendaPoints;
   for (const ice of server.ice) {
-    const rez = ice.effectiveRezCostQuote;
-    if (
-      ice.rezzed !== true &&
-      (rez?.complete !== true || rez.costKind !== "fixed")
-    ) {
-      return false;
+    if (ice.rezzed !== true) {
+      const rez = installedDefenseRezQuote(input, server.id, ice);
+      if (rez?.costKind !== "fixed") return "unknown";
+      // A layer beyond the whole remaining budget cannot enter this paid path.
+      // Joint funding shortfalls still leave several possible rez orders.
+      if (
+        currentTurn &&
+        (rez.finalCredits > corpCredits ||
+          rez.mandatoryAdditionalCosts.agendaPoints > view.own.agendaPoints)
+      )
+        continue;
     }
     const layer = corpCertifiedDefenseLayer(input, server.id, ice);
     if (
       !layer ||
       layer.credits > visibleCorpCredits ||
       layer.agendaPoints > availableAgendaPoints
-    ) {
-      return false;
-    }
-    financedIce.add(ice.instanceId);
+    )
+      return "unknown";
+    path.push(ice);
     visibleCorpCredits -= layer.credits;
     availableAgendaPoints -= layer.agendaPoints;
   }
-  const runOnlyCredits = view.runnerNextRunBadPublicityCredits ?? 0;
-  const assessment = assessEngineCertifiedPostRezIcePath(
-    server.ice,
-    server.id,
-    view.stateVersion,
-    financedIce,
-    runnerRig,
-    runnerRunPathCreditBudgetWithVisiblePools(
-      view.opponent.credits + runOnlyCredits,
-      runnerRig,
-      {
-        liquidCredits: view.opponent.credits,
-        creditPoolHorizon: currentTurn ? "current" : "next_runner_turn",
-      },
-    ),
-    [],
-    visibleCorpCredits,
-    {
-      ...visibleIcePathTraceContext(input),
-      targetServerId: server.id,
-      visibleCorpCredits,
-      visibleRemoteServerCount: view.servers.filter(
-        (candidate) => !["hq", "rd", "archives"].includes(candidate.id),
-      ).length,
-    },
-  );
-  return (
-    assessment.assessedKnownIceCount === server.ice.length &&
-    assessment.canReachAccess &&
-    !assessment.conditionalAccessReasons?.length &&
-    !assessment.conditionalRiskReasons?.length &&
-    !assessment.preRunPreparation
-  );
+  return assessPath(path, visibleCorpCredits);
+}
+
+function allFixedRezBranchesReachable(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  canReach: (path: VisibleCard[]) => boolean,
+): boolean {
+  const ceiling = server.corpArchivesFixedRezComposition?.rezCreditCeiling;
+  if (ceiling !== undefined && !isFiniteNonNegativeInteger(ceiling))
+    return false;
+  const rezCosts = new Map<string, number>();
+  for (const layer of server.ice) {
+    if (layer.rezzed === true) continue;
+    const cost = installedDefenseRezQuote(input, server.id, layer);
+    if (
+      cost?.costKind !== "fixed" ||
+      cost.mandatoryAdditionalCosts.agendaPoints !== 0
+    )
+      return false;
+    rezCosts.set(layer.instanceId, cost.finalCredits);
+  }
+  // Bound the exact branch check at 64 direct paths.
+  if (rezCosts.size > 6) return false;
+
+  const path: VisibleCard[] = [];
+  function visit(index: number, remaining?: number): boolean {
+    const layer = server.ice[index];
+    if (!layer) return canReach(path);
+    const cost = rezCosts.get(layer.instanceId);
+    if (cost !== undefined) {
+      if (!visit(index + 1, remaining)) return false;
+      if (remaining !== undefined) {
+        if (cost > remaining) return true;
+        remaining -= cost;
+      }
+    }
+    path.push(layer);
+    const reachable = visit(index + 1, remaining);
+    path.pop();
+    return reachable;
+  }
+  // An unquoted ceiling leaves all independent fixed branches possible.
+  return visit(0, ceiling);
 }
 
 export function corpRemoteHasBoundedStagedIce(

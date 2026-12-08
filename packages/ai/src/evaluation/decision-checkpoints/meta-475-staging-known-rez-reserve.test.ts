@@ -56,20 +56,19 @@ function discovery(
     previous: runtime.residentPlanPortfolio,
     candidates,
   });
-  const candidate = candidates.find(
-    (c) =>
-      c.actionId ===
-      "cc.c25.hq.c25.2",
-  )!;
+  const candidate = candidates.find((c) => c.actionId === "cc.c25.hq.c25.2")!;
   expect(candidate).toBeDefined();
   return { domain, candidate, candidates };
 }
 
-describe("pairing 475: local central rez reserve survives unknown global allocation", () => {
+describe("pairing 475: local central rez reserve protects the installed ICE", () => {
   it("rejects the original extra layer that consumes an independently quoted ten-credit reserve", () => {
     const { input, runtime } = checkpoint();
     const { domain, candidate } = discovery(input, runtime);
-    expect(domain.centralDefenseAllocation.status).toBe("unknown");
+    expect(
+      input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
+        .effectiveRezCostQuote,
+    ).toMatchObject({ complete: true, finalCredits: 10 });
     expect(input.playerView.own.credits).toBe(11);
     expect(candidate.costProfile.creditCost).toBe(2);
     expect(
@@ -132,11 +131,7 @@ describe("pairing 475: local central rez reserve survives unknown global allocat
       const { input, runtime } = checkpoint();
       input.playerView.own.credits = credits;
       const { domain, candidates } = discovery(input, runtime);
-      const upgrade = candidates.find(
-        (c) =>
-          c.actionId ===
-          "cc.c5i.rd.c5i",
-      )!;
+      const upgrade = candidates.find((c) => c.actionId === "cc.c5i.rd.c5i")!;
       expect(upgrade.costProfile.creditCost).toBe(3);
       const placement = corpDefensiveUpgradePlacement(
         input,

@@ -25,6 +25,7 @@ import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 
 export function visibleRunnerRunContinuationBoard(
   state: GameState,
+  onlyServerId?: RunnerRunContinuationBoard["servers"][number]["id"],
 ): RunnerRunContinuationBoard {
   // Compose existing read-only fact owners. The full PlayerView facade also
   // derives offer-dependent Corp facts and must not enter quote generation.
@@ -44,37 +45,39 @@ export function visibleRunnerRunContinuationBoard(
       runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(state),
     },
     corpCredits: state.corp.credits,
-    servers: state.corp.servers.map((server) => ({
-      id: server.id,
-      label: server.label,
-      runnerAgendaStealCostQuote: {
-        stateVersion: state.stateVersion,
-        serverId: server.id,
-        minimumCreditCost: quotePublicServerAgendaStealCost(state, server.id),
-        complete: true,
-      },
-      statuses: visibleServerStatuses(state, server.id),
-      ...counterDisplaysField([
-        ...(poxCounterDisplaysForServer(state, server.id) ?? []),
-        ...(agendaCostCounterDisplaysForServer(state, server.id) ?? []),
-        ...(purgeableRunnerVirusCounterDisplaysForServer(state, server.id) ??
-          []),
-        ...(spyCounterDisplaysForServer(state, server.id) ?? []),
-      ]),
-      root:
-        server.id === "archives"
-          ? visibleCorpArchives(state, "runner")
-          : server.root.map((id) =>
-              visibleCorpCard(state, id, "runner", "root"),
-            ),
-      ice: server.ice.map((id) => {
-        const card = visibleCorpCard(state, id, "runner", "ice");
-        const quote = visibleEffectiveIceRunQuote(state, id, card);
-        if (card.known && card.rezzed && !quote)
-          throw Error("runner_run_continuation_ice_quote_missing");
-        return { ...card, ...(quote ? { effectiveRunQuote: quote } : {}) };
-      }),
-    })),
+    servers: state.corp.servers
+      .filter(({ id }) => onlyServerId === undefined || id === onlyServerId)
+      .map((server) => ({
+        id: server.id,
+        label: server.label,
+        runnerAgendaStealCostQuote: {
+          stateVersion: state.stateVersion,
+          serverId: server.id,
+          minimumCreditCost: quotePublicServerAgendaStealCost(state, server.id),
+          complete: true,
+        },
+        statuses: visibleServerStatuses(state, server.id),
+        ...counterDisplaysField([
+          ...(poxCounterDisplaysForServer(state, server.id) ?? []),
+          ...(agendaCostCounterDisplaysForServer(state, server.id) ?? []),
+          ...(purgeableRunnerVirusCounterDisplaysForServer(state, server.id) ??
+            []),
+          ...(spyCounterDisplaysForServer(state, server.id) ?? []),
+        ]),
+        root:
+          server.id === "archives"
+            ? visibleCorpArchives(state, "runner")
+            : server.root.map((id) =>
+                visibleCorpCard(state, id, "runner", "root"),
+              ),
+        ice: server.ice.map((id) => {
+          const card = visibleCorpCard(state, id, "runner", "ice");
+          const quote = visibleEffectiveIceRunQuote(state, id, card);
+          if (card.known && card.rezzed && !quote)
+            throw Error("runner_run_continuation_ice_quote_missing");
+          return { ...card, ...(quote ? { effectiveRunQuote: quote } : {}) };
+        }),
+      })),
   };
 }
 

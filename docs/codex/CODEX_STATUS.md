@@ -2,6 +2,33 @@
 
 Stand: 2026-12-08
 
+## KI-Testbestand: Ursachen behoben und fachlich geprüft
+
+Alle 170 ursprünglichen Fehlfälle in 87 Testdateien sind analysiert und ihre
+fachlichen Nachfolger geprüft. Sechs produktive Korrekturen betreffen den
+Materialertrag von Economy-Hints, partielle Schadensprävention, die Reserve
+für stärkere innere Teilverteidigung, die Zulassung gebundener Suchvorbereitung,
+den Quellenverbrauch bei fester Break-Zahlung und die echte Ownerkette einer
+Zahlungsfortsetzung. Die führenden Verträge stehen in der
+[KI-Architektur](../architecture/ai/README.md), den
+[Corp-Planverträgen](../architecture/ai/corp-plan-contracts.md) und der
+[Hint-Architektur](../architecture/ai/hint-architecture.md).
+
+Die übrigen Anpassungen aktualisieren veraltete native Kosten-/Zonenquotes,
+Testaufbauten und zu enge Erwartungen. Regressionen prüfen tatsächliche
+Karten, Zonen, Forts, Ressourcen, Kosten und Folgen. Generierte Kennungen
+werden als aktuelle Bindungsbeziehung geprüft; eingefrorene Hashes oder
+Plannerreihenfolgen ersetzen keine fachliche Assertion. Dies führt der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
+
+Der vollständige KI-Lauf nach Main-Abgleich bestand mit **11554 Tests in
+1351 Dateien, null Fehlern**. Drei feste Shards mit je einem Worker liefen
+1778,7 Sekunden. KI-Typprüfung, KI-Architektur-/Quellgrenzen, Hint-Artefakt,
+Paketgrenzen und Formatprüfung sind grün. Die Einzelfallzuordnung und lokalen
+Prüfbelege liegen unter
+`docs/Berichte/2026-12-08_KI-170-Ursachenfixes/`. Es wurden keine neuen
+Turnierpartien erzeugt; die bestehenden 120 Resultate bleiben erhalten.
+
 ## Modellcup: geprüfte Kartenbehandlung und Kontrollen
 
 Die Corp-Handverwaltung bindet Installationsvarianten an eine Planidentität,
@@ -23,16 +50,6 @@ Die vorhandenen 120 Turnierresultate bleiben erhalten. Die Kontrollen
 ersetzen keine komplette neue Turnierwertung. Ariadnes breitere strategische
 Deckeinordnung bleibt begrenzt; daraus ist keine bessere Einzelentscheidung
 in den bisherigen Kontrollstellungen bewiesen.
-
-Der vollständige KI-Lauf umfasst 11510 Tests: 11340 bestanden und 170
-fehlgeschlagen. Alle 170 Fehlfälle und ihre ersten Fehlermeldungen wurden
-auf dem vorherigen Main ebenfalls reproduziert. Im Abgleich ist kein neu
-eingeführter Fehler offen; die allgemeine Suite bleibt rot. Die abschließende
-strengere Prüfung des neuen temporären Creditrecords ist zusätzlich durch
-zehn fokussierte native Tests abgesichert. Shared-/Engine-/KI-Typen,
-KI-Struktur-/Hint-Gates, Engine-Struktur und Paketgrenzen sind geprüft.
-Der lokale Bericht und die Maschinenbelege liegen unter
-`docs/Berichte/2026-12-08_Modellcup-Spielbereitschaft/`.
 
 ## TRQ-Standarddecks und Wundertüte
 

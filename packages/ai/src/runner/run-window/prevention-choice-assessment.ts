@@ -84,6 +84,7 @@ export function selectRunnerPreventionOption(
     ).length;
     return {
       fact,
+      remainingDamage: damage,
       lethal: damage > q.handCountAfterSourcePayment,
       pathRank: !input.playerView.run
         ? 0
@@ -96,17 +97,19 @@ export function selectRunnerPreventionOption(
       value: handValue - 0.5 * (q.poolCreditCost + paidTax) - 0.5 * unavailable,
     };
   };
-  return options
-    .map(assess)
-    .sort(
-      (a, b) =>
-        Number(a.lethal) - Number(b.lethal) ||
-        a.pathRank - b.pathRank ||
-        a.tags - b.tags ||
-        b.value - a.value ||
-        a.fact.poolCreditCost - b.fact.poolCreditCost ||
-        Number(a.fact.option.id !== "pass") -
-          Number(b.fact.option.id !== "pass") ||
-        a.fact.option.id.localeCompare(b.fact.option.id),
-    )[0]!.fact;
+  return options.map(assess).sort(
+    (a, b) =>
+      Number(a.lethal) - Number(b.lethal) ||
+      // A partial reduction retains its real packet progress even while the
+      // first source alone is lethal. Clamping hand value at zero must not
+      // make passing defeat the start of a native multi-source defense.
+      (a.lethal ? a.remainingDamage - b.remainingDamage : 0) ||
+      a.pathRank - b.pathRank ||
+      a.tags - b.tags ||
+      b.value - a.value ||
+      a.fact.poolCreditCost - b.fact.poolCreditCost ||
+      Number(a.fact.option.id !== "pass") -
+        Number(b.fact.option.id !== "pass") ||
+      a.fact.option.id.localeCompare(b.fact.option.id),
+  )[0]!.fact;
 }

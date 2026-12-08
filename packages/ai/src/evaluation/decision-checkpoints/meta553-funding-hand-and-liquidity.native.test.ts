@@ -1,4 +1,10 @@
-import { applyPostSetupDeckOrder, type PostSetupDeckOrder } from "./post-setup-deck-order.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
+import {
+  applyPostSetupDeckOrder,
+  type PostSetupDeckOrder,
+} from "./post-setup-deck-order.test-support";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -63,7 +69,8 @@ function capture(key: string) {
   const f = fixture().states[key]!;
   expect(Object.keys(f.validation)).toHaveLength(9);
   expect(Object.values(f.validation).every(Boolean)).toBe(true);
-  return { ...f, input: { ...f.input, ...buildAiDecisionInputDto(f.input) } };
+  bindCurrentFortIceTrashQuotes(f.input);
+  return { ...f, input: currentRunnerResourceModel(f.input) };
 }
 function fingerprint(input: AiDecisionInputWithDeckCapabilities) {
   return createHash("sha256")
@@ -127,15 +134,16 @@ describe("native equivalent funding and independent finite liquidity", () => {
   beforeEach(resetResidentPlanPortfolioMemory);
   it("uses the equal-credit draw event inside the same exact RD funding parent", () => {
     const f = capture("cruising"),
-      { action, plan } = decide(f);
+      { action, decision } = decide(f);
     expect(action.type).toBe("play_event");
-    expect(visibleSourceDefinitionsByInstanceId(f.input.playerView)[action.source]).toBe(161);
-    expect(plan.rootPlanInstanceId).toBe(
-      "pa90fufw9vc5bkshp96ztlryxl",
-    );
-    expect(plan.leafExecutorInstanceId).toBe(
-      "p39qe95vble7jgc7bznje9d27l",
-    );
+    expect(
+      visibleSourceDefinitionsByInstanceId(f.input.playerView)[action.source],
+    ).toBe(161);
+    expectCurrentPlanBinding(f.input, decision, {
+      root: "runner.pressure_central",
+      executor: "runner.economy",
+      target: { kind: "server", id: "rd" },
+    });
   });
   it.each(["wait33", "wait33late", "wait34"])(
     "retains independently positive liquidity instead of circular deck-race waiting: %s",
@@ -165,7 +173,7 @@ describe("native equivalent funding and independent finite liquidity", () => {
       cs = candidates(f.input),
       request = {
         demandId: "native:two-credit-run-gap",
-        sourcePlanId: "pa90fufw9vc5bkshp96ztlryxl",
+        sourcePlanId: "test:current-rd-funding-parent",
         purpose: "current_run" as const,
         priority: "current_foreground_plan" as const,
         hardness: "hard" as const,
@@ -180,7 +188,10 @@ describe("native equivalent funding and independent finite liquidity", () => {
     const positive = runnerExactFundingRouteContract(f.input, cs, request);
     expect(positive.routeAssessment.status).toBe("covered_guaranteed");
     expect(positive.routeAssessment.totalClickCost).toBe(2);
-    expect(cs.find((c) => c.actionId === positive.routeActionIds[0])?.sourceDefinitionId).toBe(161);
+    expect(
+      cs.find((c) => c.actionId === positive.routeActionIds[0])
+        ?.sourceDefinitionId,
+    ).toBe(161);
     const negative = runnerExactFundingRouteContract(f.input, cs, {
       ...request,
       remainingClicks: 1,
@@ -230,8 +241,10 @@ describe("native equivalent funding and independent finite liquidity", () => {
     // The recorded commands author the current native position. A hash from
     // an older state schema is provenance, not proof of today's decision input.
     n.input = buildAiDecisionInput(state, "runner", {
-      ownDeckSnapshot: n.input.ownDeckSnapshot!, profileId: n.input.profileId,
-      difficulty: n.input.difficulty, eventTail: state.eventLog,
+      ownDeckSnapshot: n.input.ownDeckSnapshot!,
+      profileId: n.input.profileId,
+      difficulty: n.input.difficulty,
+      eventTail: state.eventLog,
     });
     const original = structuredClone(state),
       { action } = decide(n);

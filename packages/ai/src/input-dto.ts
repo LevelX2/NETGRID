@@ -1129,6 +1129,51 @@ function sanitizePlayerView(
       view.own.installRezOnlyCredits > view.own.credits)
   )
     throw new Error("Invalid Engine Corp install/rez-only credit pool.");
+  if (
+    view.opponent.installRezOnlyCredits !== undefined &&
+    (view.side !== "runner" ||
+      !Number.isSafeInteger(view.opponent.installRezOnlyCredits) ||
+      view.opponent.installRezOnlyCredits < 0 ||
+      view.opponent.installRezOnlyCredits > view.opponent.credits)
+  )
+    throw new Error(
+      "Invalid Engine visible Corp install/rez-only credit pool.",
+    );
+  const classicDeflection = view.run?.classicDeflectionQuote;
+  if (classicDeflection) {
+    const continuation = view.legalActions.find(
+      (action) =>
+        action.actionId === classicDeflection.actionId &&
+        action.type === "continue_run" &&
+        action.encounterSubroutineIds?.length === 1 &&
+        action.encounterSubroutineIds[0] === classicDeflection.subroutineId,
+    );
+    if (
+      view.side !== "runner" ||
+      classicDeflection.stateVersion !== view.stateVersion ||
+      classicDeflection.sourceIceInstanceId !==
+        view.run?.encounteredIce?.instanceId ||
+      !continuation ||
+      !Number.isSafeInteger(classicDeflection.costCredits) ||
+      classicDeflection.costCredits < 0 ||
+      classicDeflection.destinations.length === 0 ||
+      new Set(classicDeflection.destinations.map(({ serverId }) => serverId))
+        .size !== classicDeflection.destinations.length ||
+      classicDeflection.destinations.some(
+        ({ serverId, entryIndex, board }) =>
+          !view.servers.some(({ id }) => id === serverId) ||
+          board.servers.length !== 1 ||
+          board.servers[0]?.id !== serverId ||
+          board.corpCredits !==
+            view.opponent.credits - classicDeflection.costCredits ||
+          (entryIndex !== undefined &&
+            (!Number.isSafeInteger(entryIndex) ||
+              entryIndex < 0 ||
+              board.servers[0]?.ice[entryIndex]?.rezzed !== true)),
+      )
+    )
+      throw new Error("Invalid Engine current deflection continuation quote.");
+  }
   const corpPunishRouteQuoteSet = sanitizeCorpPunishRouteQuoteSet(view);
   if (
     view.run?.bypassFirstIceRemaining !== undefined &&
@@ -1475,6 +1520,10 @@ function sanitizePlayerView(
     opponent: {
       identity: sanitizeVisibleCard(view.opponent.identity),
       credits: view.opponent.credits,
+      ...(view.side === "runner" &&
+      view.opponent.installRezOnlyCredits !== undefined
+        ? { installRezOnlyCredits: view.opponent.installRezOnlyCredits }
+        : {}),
       clicks: view.opponent.clicks,
       agendaPoints: view.opponent.agendaPoints,
       tags: view.opponent.tags,
@@ -1502,6 +1551,27 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
+      ...(view.side === "corp" &&
+      server.id === "archives" &&
+      Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
+      (server.corpArchivesFixedRezComposition.rezCreditCeiling === undefined ||
+        Number.isSafeInteger(
+          server.corpArchivesFixedRezComposition.rezCreditCeiling,
+        ))
+        ? {
+            corpArchivesFixedRezComposition: {
+              stateVersion: server.corpArchivesFixedRezComposition.stateVersion,
+              iceOrder: [...server.corpArchivesFixedRezComposition.iceOrder],
+              ...(server.corpArchivesFixedRezComposition.rezCreditCeiling !==
+              undefined
+                ? {
+                    rezCreditCeiling:
+                      server.corpArchivesFixedRezComposition.rezCreditCeiling,
+                  }
+                : {}),
+            },
+          }
+        : {}),
       ...(view.side === "corp" && server.corpAdvancePlanQuote
         ? {
             corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
@@ -1637,6 +1707,27 @@ function sanitizePlayerView(
               ? { followupRunOpportunity: view.run.followupRunOpportunity }
               : {}),
             attackedServerId: view.run.attackedServerId,
+            ...(classicDeflection
+              ? {
+                  classicDeflectionQuote: {
+                    stateVersion: classicDeflection.stateVersion,
+                    actionId: classicDeflection.actionId,
+                    sourceIceInstanceId: classicDeflection.sourceIceInstanceId,
+                    subroutineId: classicDeflection.subroutineId,
+                    costCredits: classicDeflection.costCredits,
+                    destinations: classicDeflection.destinations.map(
+                      ({ serverId, entryIndex, board }) => ({
+                        serverId,
+                        ...(entryIndex !== undefined ? { entryIndex } : {}),
+                        board: sanitizeRunnerRunContinuationBoard(
+                          board,
+                          view.stateVersion,
+                        ),
+                      }),
+                    ),
+                  },
+                }
+              : {}),
             ...(view.side === "runner" &&
             view.run.successfulRunSpendCreditsToDeny === true
               ? { successfulRunSpendCreditsToDeny: true as const }

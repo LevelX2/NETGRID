@@ -170,6 +170,7 @@ export function bindRunnerRemoteRunActionAssessments(
       evaluation,
     );
     const executable =
+      evaluation.pathPassability !== "blocked_by_run_start_redirect" &&
       repeatedFreeStopEvidence === undefined &&
       signal.runActionDeferralEvidenceCode === undefined &&
       signal.routePreparation === undefined &&

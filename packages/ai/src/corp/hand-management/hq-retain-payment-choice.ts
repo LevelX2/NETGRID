@@ -11,7 +11,7 @@ import {
   validateHqRetentionOptions,
 } from "../../runtime/corp-hq-retain-payment-facts";
 import { corpDefensePackageRetentionPairs } from "../defense/corp-defense-package-retention";
-import { corpArchivesHasCertifiedPaidAccess } from "../defense/corp-defense-layer-certification";
+import { assessCorpArchivesPaidAccess } from "../defense/corp-defense-layer-certification";
 import { discardOptionInstanceId } from "../../runtime/discard-choice-option";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -207,9 +207,16 @@ export function selectedCorpHqRetainPaymentOptionIds(
   const archives = input.playerView.servers.find(
     (server) => server.id === "archives",
   );
-  const archivesReachable =
-    archives !== undefined &&
-    corpArchivesHasCertifiedPaidAccess(input, archives, "current_runner_turn");
+  const archivesAccessAfterRetaining = (retainedCount: number) =>
+    archives
+      ? assessCorpArchivesPaidAccess(
+          input,
+          archives,
+          "current_runner_turn",
+          input.playerView.own.credits - retainCostPerCard * retainedCount,
+        )
+      : "unknown";
+  const archivesReachable = archivesAccessAfterRetaining(count) === "reachable";
   const points = (card: VisibleCard): number => {
     if (card.known !== true || typeof card.type !== "string") return fail();
     if (card.type !== "agenda") return 0;
@@ -289,7 +296,18 @@ export function selectedCorpHqRetainPaymentOptionIds(
       }
     }
   }
-  for (let size = count; size <= maximumCount; size++) {
+  const safeAtReserve = selections[count]!.get(requiredRetainedPoints);
+  if (safeAtReserve) return selectedOptionIds(safeAtReserve);
+  // A lower payment can preserve a certified ICE stop when retaining cards
+  // at the ordinary reserve would leave a winning Archives access.
+  for (let size = count - 1; size >= choice.minSelections; size--) {
+    if (archivesAccessAfterRetaining(size) !== "blocked") continue;
+    const affordable = [...selections[size]!.values()].sort(
+      compareSelections,
+    )[0];
+    if (affordable) return selectedOptionIds(affordable);
+  }
+  for (let size = count + 1; size <= maximumCount; size++) {
     const safe = selections[size]!.get(requiredRetainedPoints);
     if (safe) return selectedOptionIds(safe);
   }

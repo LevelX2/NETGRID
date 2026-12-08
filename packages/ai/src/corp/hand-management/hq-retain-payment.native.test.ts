@@ -23,6 +23,14 @@ const corpDeck = {
   ...fixture.decks.corp,
   cards: [...fixture.decks.corp.cards, { id: 7, quantity: 1 }],
 } as DeckDefinition;
+const corpDeckWithWall = {
+  ...fixture.decks.corp,
+  cards: [
+    ...fixture.decks.corp.cards,
+    { id: 7, quantity: 2 },
+    { id: 490, quantity: 1 },
+  ],
+} as DeckDefinition;
 const matches = new Set<string>();
 
 afterEach(() => {
@@ -35,13 +43,14 @@ function paymentWindow(
   corpCredits: number,
   archiveLayers: number,
   runnerClicksAfterPayment: number,
+  wallFixture?: { archivesAlreadyAtMatchpoint: boolean },
 ) {
-  const matchId = `hand-native-hq-retention-${runnerCredits}-${corpCredits}-${archiveLayers}-${runnerClicksAfterPayment}`;
+  const matchId = `hand-native-hq-retention-${runnerCredits}-${corpCredits}-${archiveLayers}-${runnerClicksAfterPayment}${wallFixture ? "-wall" : ""}`;
   matches.add(matchId);
   let state = createGameAfterSetup({
     matchId,
     seed: "HAND-REVIEW",
-    corpDeck,
+    corpDeck: wallFixture ? corpDeckWithWall : corpDeck,
     runnerDeck: {
       ...(fixture.decks.runner as DeckDefinition),
       cards: [...fixture.decks.runner.cards, { id: 325, quantity: 1 }],
@@ -59,7 +68,8 @@ function paymentWindow(
     .withRunnerCardInGrip(325)
     .withCorpCardInHq(628)
     .withCorpCardInHq(646);
-  if (archiveLayers > 0) setup.withRezzedCorpIceOnServer("archives", 642);
+  if (wallFixture) setup.withCorpIceOnServer("archives", 490);
+  else if (archiveLayers > 0) setup.withRezzedCorpIceOnServer("archives", 642);
   if (archiveLayers > 1) {
     const secondSibyl = state.corp.rd.find(
       (cardId) => state.cardInstances[cardId]?.definitionId === 642,
@@ -87,13 +97,15 @@ function paymentWindow(
       faceup: true,
     });
   }
-  setup.withCorpCardInHq(7);
-  const archivesAgenda = state.corp.hq.pop()!;
-  state.corp.archives.push(archivesAgenda);
-  state.cardInstances[archivesAgenda]!.zone = {
-    side: "corp",
-    zone: "archives",
-  };
+  const archivesAgendas = Object.values(state.cardInstances)
+    .filter((card) => card.definitionId === 7)
+    .slice(0, wallFixture?.archivesAlreadyAtMatchpoint ? 2 : 1);
+  for (const card of archivesAgendas) {
+    removeFromAllZones(state, card.instanceId);
+    state.corp.archives.push(card.instanceId);
+    card.zone = { side: "corp", zone: "archives" };
+    card.faceup = false;
+  }
   state = apply(
     state,
     offer(state, "corp", (a) => a.type === "end_turn"),
@@ -153,15 +165,17 @@ function visitArchives(state: GameState) {
   );
   for (let count = 0; state.run && !state.winner && count < 20; count++) {
     const runner = getLegalActions(state, "runner");
+    const corp = getLegalActions(state, "corp");
     const next: LegalAction | undefined =
+      corp.find((a) => a.type === "rez_ice") ??
       runner.find((a) =>
         ["steal_agenda", "access_card", "continue_run"].includes(a.type),
       ) ??
-      getLegalActions(state, "corp").find((a) => a.type === "continue_run");
+      corp.find((a) => ["decline_rez", "continue_run"].includes(a.type));
     expect(next, state.timingPoint).toBeDefined();
     state = apply(state, next!);
   }
-  expect(state.run).toBeUndefined();
+  if (!state.winner) expect(state.run).toBeUndefined();
   return state;
 }
 
@@ -294,5 +308,74 @@ it.each([
       });
       assertReplay(before, loss);
     }
+  },
+);
+
+it.each([
+  { corpCredits: 4, archivesAlreadyAtMatchpoint: false },
+  { corpCredits: 13, archivesAlreadyAtMatchpoint: true },
+])(
+  "avoids a terminal Archives steal at the exact ICE rez budget (%j)",
+  ({ corpCredits, archivesAlreadyAtMatchpoint }) => {
+    const before = paymentWindow(10, corpCredits, 0, 1, {
+      archivesAlreadyAtMatchpoint,
+    });
+    const input = buildAiDecisionInput(before, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        side: "corp",
+        deckSnapshotId: corpDeckWithWall.id,
+        cards: corpDeckWithWall.cards.map(({ id: cardId, quantity }) => ({
+          cardId,
+          quantity,
+        })),
+      },
+    });
+    const choice = before.pendingChoice!;
+    const expected = archivesAlreadyAtMatchpoint
+      ? []
+      : choice.options
+          .filter(
+            (option) =>
+              before.cardInstances[String(option.value)]?.definitionId === 646,
+          )
+          .map((option) => option.id);
+    expect(expected).toHaveLength(archivesAlreadyAtMatchpoint ? 0 : 1);
+
+    const decision = chooseCorpAction(input);
+    const resolve = offer(
+      before,
+      "corp",
+      (action) => action.actionId === decision.actionId,
+    );
+    expect(decision.selectedChoices).toEqual({
+      choiceId: choice.choiceId,
+      selectedOptionIds: expected,
+    });
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.hand_and_agenda_management");
+    const after = visitArchives(
+      apply(before, resolve, decision.selectedChoices),
+    );
+    expect(after.winner).toBeNull();
+    const wall = after.corp.servers.find((server) => server.id === "archives")!
+      .ice[0]!;
+    expect(after.cardInstances[wall]?.rezzed).toBe(archivesAlreadyAtMatchpoint);
+    assertReplay(before, after);
+
+    const counterfactual = visitArchives(
+      apply(before, resolve, {
+        choiceId: choice.choiceId,
+        selectedOptionIds: archivesAlreadyAtMatchpoint
+          ? choice.options.map((option) => option.id)
+          : [],
+      }),
+    );
+    expect(counterfactual).toMatchObject({
+      winner: "runner",
+      gameEndReason: "agenda_points",
+    });
+    assertReplay(before, counterfactual);
   },
 );
