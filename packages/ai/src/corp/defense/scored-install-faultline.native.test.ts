@@ -1,3 +1,6 @@
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import { scoredIceInstallFacts } from "./scored-ice-install";
+import { scoredIceInstallProtection } from "./scored-ice-install-protection";
 import { createHash } from "node:crypto";
 import { afterEach, expect, it } from "vitest";
 import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
@@ -43,7 +46,7 @@ function apply(
   return result.state;
 }
 
-it("resolves both current scored ICE installations with finite strength stock and restored live commitment", () => {
+it.each([[642, 1], [659, 2]])("installs only beneficial current ICE with finite strength stock and restored commitment: second=%i", (secondIce, installedCount) => {
   let state = createGameAfterSetup({
     matchId,
     seed: matchId,
@@ -62,11 +65,18 @@ it("resolves both current scored ICE installations with finite strength stock an
     .withCorpRemoteRoot("r2", 646)
     .withCorpRemoteRoot("r3", 667, 4)
     .withCorpCardInHq(659)
-    .withCorpCardInHq(642)
+    .withCorpCardInHq(secondIce)
     .withRunnerProgramInstalled(629)
     .withRunnerProgramInstalled(630)
     .withRunnerProgramInstalled(631)
     .withRunnerProgramInstalled(666);
+  if (secondIce === 659) {
+    const extra = Object.values(state.cardInstances).find(c => c.owner === "corp" && c.definitionId === secondIce && !state.corp.hq.includes(c.instanceId));
+    if (!extra) throw Error("Missing declared second physical ICE copy");
+    removeFromAllZones(state, extra.instanceId);
+    state.corp.hq.push(extra.instanceId);
+    state.cardInstances[extra.instanceId] = { ...extra, zone: { side: "corp", zone: "hq" }, faceup: false, rezzed: false };
+  }
   state.runner.memoryUsed = 4;
   expect(validateGameState(state).ok).toBe(true);
   const before = structuredClone(state),
@@ -124,6 +134,22 @@ it("resolves both current scored ICE installations with finite strength stock an
       plan = decision.decisionDebug?.planFirstDecision;
     const executor = plan?.selectedPlan?.instanceId;
     expect(typeof executor).toBe("string");
+    const resolve = input.legalActions.find(a => a.type === "resolve_choice")!;
+    const selectedIds = decision.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(selectedIds)) throw Error("Missing native allocation selection");
+    if (selectedIds.length === 0) {
+      const facts = scoredIceInstallFacts(input, resolve, pending);
+      expect(facts.options.length).toBeGreaterThan(0);
+      for (const option of facts.options) {
+        if (option.serverId === "new_remote") continue;
+        const route = scoredIceInstallProtection(input, facts.source.instanceId, option);
+        expect(route).toMatchObject({ knowledge: "known", effect: "no_progress" });
+        if (route.knowledge !== "known") throw Error("Missing native protection projection");
+        expect(route.after.minimumSatisfyingProtection).toBeUndefined();
+      }
+      state = apply(state, resolve, decision.selectedChoices);
+      continue;
+    }
     expect(decision).toMatchObject({
       actionId: "cn",
       fallbackUsed: false,
@@ -168,7 +194,7 @@ it("resolves both current scored ICE installations with finite strength stock an
       ]),
     );
   }
-  expect(installedServers.size).toBe(2);
+  expect(installedServers.size).toBe(installedCount);
   expect(state.pendingChoice).toBeUndefined();
   expect(hashState(before)).toBe(initialHash);
   const replay = replayEvents(

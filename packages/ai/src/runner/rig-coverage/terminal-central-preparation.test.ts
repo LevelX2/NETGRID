@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -24,7 +25,9 @@ describe("terminal central access preserves its quoted preparation", () => {
     const rd = evaluateRunnerRunTargets({ input }).find(
       (target) => target.actionId === "rs.rd",
     )!;
-    expect(rd.recommendation).toBe("gain_credits_first");
+    expect(rd.recommendation).toBe("run_now");
+    expect(rd.routeQuote?.fundingGap).toBe(0);
+    expect(rd.creditsAfterRun).toBeGreaterThanOrEqual(0);
     expect(rd.routeQuote).toMatchObject({
       reachability: "guaranteed_access",
       knownCost: 5,
@@ -48,7 +51,8 @@ describe("terminal central access preserves its quoted preparation", () => {
     );
     const decision = chooseAiAction(input);
     const plan = decision.decisionDebug?.planFirstDecision;
-    const root = "pa90fufw9vc5bkshp96ztlryxl";
+    const { root: owner } = expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", executor: "runner.rig_and_coverage", target: { kind: "server", id: "rd" } });
+    const root = owner.instanceId;
     expect(decision.actionId).toBe(preparationAction.actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(plan?.rootPlanInstanceId).toBe(root);

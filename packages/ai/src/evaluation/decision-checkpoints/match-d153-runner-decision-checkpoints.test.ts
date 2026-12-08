@@ -32,7 +32,7 @@ import { activeRunRootPlan } from "../../runner/run-window/run-window-origin";
 import { runnerRunRiskContractReassessment } from "../../runner/run-window/run-window-assessment";
 
 describe("match D153 Runner decision checkpoints", () => {
-  it("still installs Broker when the existing empty bank is unavailable", () => {
+  it("takes the currently funded R&D route even when the empty bank is unavailable", () => {
     const cp = fixture(releaseRemotePlanD131Json);
     const state = cp.engine.testOnlyGameState;
     const id = "c29e";
@@ -328,7 +328,7 @@ describe("match D153 Runner decision checkpoints", () => {
       noJunkyardCashoutD124Json,
     ],
     [
-      "F04 funds the remote contest reserve through Broker at D131",
+      "F04 takes currently funded R&D before staging the remote reserve at D131",
       releaseRemotePlanD131Json,
     ],
     [
@@ -462,22 +462,6 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
     checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
       "runner_credit_bank_complete_known_run_after_cashout",
     ];
-  }
-  if (checkpoint.checkpointId === "cp-d153-07-release-low-value-remote-d131") {
-    // The native board already contains an unused, empty Broker. Load it
-    // before paying three credits to install another copy for the same budget.
-    checkpoint.expectation = {
-      acceptableActions: [
-        {
-          actionId: "r1.c29e.c29e.activated.440",
-        },
-      ],
-      planExecution: {
-        acceptablePlanKinds: ["runner.credit_bank"],
-        acceptableCapabilities: ["credit_bank_build"],
-        requiredAssessmentEvidence: ["runner_credit_bank_first_load"],
-      },
-    };
   }
   return checkpoint;
 }

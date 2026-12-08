@@ -1,3 +1,5 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -56,18 +58,23 @@ describe("human match c0b46: funded Runner development", () => {
     expect(decision.actionId).toBe("rb");
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.selectedPlan?.moduleId).toBe("runner.economy");
-    expect(plan?.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+    expectCurrentPlanBinding(input, decision, { root: "runner.contest_remote", executor: "runner.economy", target: { kind: "server", id: "r1" } });
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
   it.each([105, 178])(
-    "funds current run projects instead of speculative coverage in D%i",
+    "executes a funded current run or builds its actual reserve instead of speculative coverage in D%i",
     (index) => {
       const input = capture(index);
       const decision = chooseAiAction(input);
-      expect(decision.actionId).toBe("rb");
-      expect(
-        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-      ).toBe("runner.economy");
+      const remote = evaluateRunnerRunTargets({ input }).find(t => t.targetServerId === "r1" && t.runActionProjection.actionType === "start_run")!;
+      if (index === 105) {
+        expect(remote).toMatchObject({ pathCost: 2, creditsAfterRun: 3, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 }, fundingNeed: { reason: "none" } });
+        expect(decision.actionId).toBe(remote.actionId);
+        expectCurrentPlanBinding(input, decision, { root: "runner.contest_remote", target: { kind: "server", id: "r1" } });
+      } else {
+        expect(decision.actionId).toBe("rb");
+        expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.economy");
+      }
       expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     },
   );
