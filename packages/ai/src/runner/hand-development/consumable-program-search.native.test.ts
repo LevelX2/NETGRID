@@ -16,6 +16,7 @@ import {
   moveRunnerCardCopyToGrip,
   toRunnerTurn,
   installRunnerProgramForTest,
+  installRunnerProgramCopyForTest,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -319,7 +320,11 @@ it.each(["held_target", "no_memory"] as const)(
   (boundary) => {
     const state = fixture();
     if (boundary === "held_target") moveRunnerCardCopyToGrip(state, 701);
-    else installRunnerProgramForTest(state, 710);
+    else {
+      installRunnerProgramCopyForTest(state, 710);
+      expect(new Set(state.runner.rig.programs).size).toBe(4);
+      expect(state.runner.memoryUsed).toBe(4);
+    }
     const i = input(state);
     expect(
       runnerProgramSearchStrategyDevelopmentSignals(
