@@ -979,7 +979,9 @@ dem jeweiligen HQ-Bestand vereinbaren Kandidaten. Ein späterer
 Entscheidungspunkt rekonstruiert mit den dann zusätzlich beobachteten
 Ereignissen. Unsichere Quellenbindung bleibt unsicher. Ein Widerspruch
 wird mit Eventbezug ausgewiesen, die tatsächliche Beobachtung bleibt
-erhalten. D168 aus `match_8f30c57337f1af9d` belegt den Fall Jenny Jett.
+erhalten. Die bei einem reinen Zugriff oder einer Einsicht belegte
+HQ-Größe begrenzt den Bestand vor dem Eintrag der frisch beobachteten
+Karten. D168 aus `match_8f30c57337f1af9d` belegt den Fall Jenny Jett.
 Kontrollierte native Spiele prüfen zwei tatsächlich installierte und
 später in beiden Reihenfolgen gerezzte ICE.
 Die Aktionsdiagnostik jeder Zentralroute führt den ausgewerteten Belief-Stand.

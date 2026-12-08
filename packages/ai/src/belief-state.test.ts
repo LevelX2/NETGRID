@@ -641,6 +641,19 @@ describe("belief-state R&D top freshness", () => {
 });
 
 describe("belief-state HQ hand memory retention", () => {
+  it("keeps the freshly observed card when the same access anchors the current HQ size", () => {
+    const inventory = reconstructHqInventory(
+      [
+        { eventId: 1, before: 3, access: { definitionId: 1, minimum: 1 } },
+        { eventId: 2, after: 2, access: { definitionId: 2, minimum: 1 } },
+      ],
+      2,
+    );
+    expect(inventory.hands).toEqual(expect.arrayContaining([[0, 2], [1, 2]]));
+    expect(inventory.hands.every((hand) => hand.includes(2))).toBe(true);
+    expect(inventory.contradictions).toEqual([2]);
+  });
+
   it("matches exhaustive copy assignments to two hidden installations", () => {
     const cards = [1, 1, 2, 3];
     const completeAssignments = cards.flatMap((first, firstIndex) =>
