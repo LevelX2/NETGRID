@@ -55,7 +55,7 @@ const languages = [
     last: "Nachher",
     ask: "Jedes Mal fragen",
     resolve: "Effekt auslösen",
-    source: "Lena zahlt pünktlich",
+    source: "Lena Pays on Time",
   },
   {
     locale: "en",

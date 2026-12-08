@@ -414,10 +414,9 @@ describe("shared card-context action labels", () => {
         expect(menuButton).not.toContain("Reserve Substation");
         expect(menuButton).not.toContain("Reservestation");
         expect(menuButton).toContain('data-action-type="rez_card"');
-        const printedTitle =
+        const title =
           cardLanguage === "de" ? "Reservestation" : "Reserve Substation";
-        expect(html).toContain(`class="cardTitle">${printedTitle}</span>`);
-        const title = locale === "de" ? "Reservestation" : "Reserve Substation";
+        expect(html).toContain(`class="cardTitle">${title}</span>`);
         const fullLabel =
           locale === "de" ? `${title} rezzen` : `${rezLabels[locale]} ${title}`;
         expect(html).toContain(`<output>${fullLabel}</output>`);

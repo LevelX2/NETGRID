@@ -52,9 +52,8 @@ verwenden denselben Resolver.
   Kartennamen in keiner Sprache. Insbesondere verwenden `rez_card` und
   `rez_ice` den gemeinsamen Rez-Formatter; neue Karten benötigen dafür keine
   eigenen Texte. Rezvarianten, fremde Ziele und Rabattquellen bleiben
-  unterscheidbar. Außerhalb des Kartenmenüs folgt der notwendige Zielname
-  ebenso wie das Aktionsverb der Oberflächensprache. Die gedruckte Karte
-  behält ihre unabhängig gewählte Sprache. Der verbindliche Menüvertrag steht im
+  unterscheidbar. Außerhalb des Kartenmenüs folgt der Zielname der Kartensprache
+  und das Aktionsverb der Oberflächensprache. Der verbindliche Menüvertrag steht im
   [UI Structure Guide](../ui/ui-structure-guide.md#kartenaktionsmenüs).
 - Dynamische Ziel-, Kosten- oder Mengenparameter stammen ausschließlich aus
   strukturierten, side-sicheren LegalAction-Daten. BBS Whispering Campaigns

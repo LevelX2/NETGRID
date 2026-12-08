@@ -42,6 +42,7 @@ function renderChoice(
   view: PlayerView,
   locale: AppLocale,
   area: "run" | "panel",
+  cardLanguage: AppLocale = "en",
 ) {
   return renderToStaticMarkup(
     <IntlProvider
@@ -53,7 +54,7 @@ function renderChoice(
         <CardImagePreferenceContext.Provider
           value={{
             cardImageSourcePreference: "netgrid",
-            cardLanguage: "en",
+            cardLanguage,
             showSetBadges: false,
           }}
         >
@@ -105,7 +106,7 @@ const expected = {
     prompt:
       "Für diese Begegnung eine Subroutine voranstellen, die ein Runnerprogramm trasht?",
     effect: "Trashe 1 offen installiertes Runnerprogramm deiner Wahl.",
-    matching: "Passender Eisbrecher: Leibwächter",
+    matching: "Passender Eisbrecher: {breaker}",
     breaker: "Leibwächter",
     missing: "Kein passender Eisbrecher für dieses ICE verfügbar.",
   },
@@ -115,7 +116,7 @@ const expected = {
     prompt:
       "For this encounter, add a subroutine before the others that trashes a Runner program?",
     effect: "Trash 1 face-up installed Runner program of your choice.",
-    matching: "Matching icebreaker: Bodyguard",
+    matching: "Matching icebreaker: {breaker}",
     breaker: "Bodyguard",
     missing: "No matching icebreaker available for this ice.",
   },
@@ -126,7 +127,7 @@ const expected = {
       "Pour cette rencontre, ajouter avant les autres une routine qui efface un programme du Runner ?",
     effect:
       "Effacez 1 programme du Runner installé face visible de votre choix.",
-    matching: "Brise-glace adapté : Bodyguard",
+    matching: "Brise-glace adapté : {breaker}",
     breaker: "Bodyguard",
     missing: "Aucun brise-glace adapté à cette glace n’est disponible.",
   },
@@ -193,7 +194,7 @@ describe("encounter decision presentation", () => {
   );
 
   it.each(["de", "en", "fr"] as const)(
-    "uses interface-language breaker names in the real %s Run window, independently of card language",
+    "keeps the breaker name in the selected card language in the %s Run window",
     (locale) => {
       const setup = bodyguardFixture([712]);
       const state = encounterIce(setup.state, "rd", 691);
@@ -202,9 +203,15 @@ describe("encounter decision presentation", () => {
         native.opponent.rig!.find((card) => card.definitionId === 712)!.title,
       ).toBe("Bodyguard");
       for (const view of [native, buildMatchPlayerOffer(native)]) {
-        expect(renderChoice(view, locale, "run")).toContain(
-          `<p class="runHint runBreakerHint">${expected[locale].matching}</p>`,
-        );
+        for (const cardLanguage of ["de", "en", "fr"] as const) {
+          const matching = expected[locale].matching.replace(
+            "{breaker}",
+            expected[cardLanguage].breaker,
+          );
+          expect(renderChoice(view, locale, "run", cardLanguage)).toContain(
+            `<p class="runHint runBreakerHint">${matching}</p>`,
+          );
+        }
       }
       const runner = getPlayerView(choose(state, "decline"), "runner");
       for (const view of [runner, buildMatchPlayerOffer(runner)]) {

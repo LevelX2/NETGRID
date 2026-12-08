@@ -125,15 +125,15 @@ Tooltip; Aktions- und Creditkosten behalten ihre eigenen Badges.
 nativen und nummerierten Angebote von Nur noch eine Datei in DE/EN/FR.
 
 Installationen vor einer ICE-Begegnung beziehen Quellen-, Programm- und
-Hostnamen aus bekannten Karten der aktuellen PlayerView und der
-Oberflächensprache. Aktionsliste und Runfenster verwenden denselben Formatter;
+Hostnamen aus bekannten Karten der aktuellen PlayerView in der
+gewählten Kartensprache. Aktionsliste und Runfenster verwenden denselben Formatter;
 Installations- und Programmtrashvarianten sowie Kosten bleiben erhalten.
 `app/pre-encounter-install-presentation.test.tsx` prüft Wechselschacht und
 Störenfried in DE/EN/FR mit nativen und nummerierten Angeboten bei englischer
 Kartensprache sowie fehlende Quellenbindungen.
 
-Die Sprache der Aktionslabels folgt der Oberflächensprache, unabhängig von
-der gewählten Kartenbild- und Regeltextsprache. Kartenspezifische Zuordnungen
+Aktionsverben folgen der Oberflächensprache, eingebundene Kartennamen der
+Kartensprache. Kartenspezifische Zuordnungen
 verwenden die kanonische Capability-ID in der gemeinsamen Aktionspräsentation.
 `app/card-context-action-labels.test.tsx` prüft dafür die beiden Makler-Aktionen
 mit echten nativen und nummerierten Angeboten im gerenderten Kartenmenü und
@@ -154,7 +154,7 @@ Installationsbindungen mit `payload.selectedCardId` führen zusätzlich den
 `selectedTargetIcePosition`; der Formatter verwendet diese gebundene Position
 auch bei verdecktem ICE mit anonymisierter View-ID. Die Zielfelder stammen
 aus den gewöhnlichen Engine-Installationsangeboten. Die Darstellung ergänzt
-Fort, 1-basierte ICE-Position und den bekannten Zielnamen in der Oberflächensprache.
+Fort, 1-basierte ICE-Position und den bekannten Zielnamen in der Kartensprache.
 Ein bereits im Aktionstext enthaltener Zielname wird nicht wiederholt.
 Unbekanntes ICE erhält nur seine öffentliche Position, ohne Titelauflösung.
 Bekanntem ICE muss ein sichtbarer Name zugeordnet sein; eine fehlende Bindung
@@ -253,8 +253,7 @@ der Tooltip und der zugängliche Buttonname erklären Dauer, erste Position,
 Programmziel und sofortigen Stärkeverlust vollständig. Das Runfenster und
 der Aktionsbereich verwenden dafür dieselbe Optionspräsentation.
 Der Eisbrecher-Hinweis löst bekannte Quellen über Definitions-ID und
-Präsentationskatalog in der Oberflächensprache auf, unabhängig von der
-Sprache für Kartenbilder und Regeltexte. Unbekannte Karten werden nicht
+Präsentationskatalog in der Kartensprache auf. Unbekannte Karten werden nicht
 aufgelöst. `features/game-board/encounter-choice-presentation.test.tsx`
 prüft diese Darstellung in DE/EN/FR mit nativen und nummerierten Angeboten.
 
@@ -530,9 +529,8 @@ Aktionsdaten ergänzt; andere Rabattquellen und zum Derezz gewähltes ICE
 bleiben im Brettmenü benannt. Fehlerhafte Varianten scheitern sichtbar.
 Außerhalb des Kartenmenüs nennen Run-Fenster und Aktionspanel zusätzlich das
 Rez-Ziel. Dessen Titel stammt über die `cardId` aus der bekannten Karte im
-PlayerView und dem Präsentationsindex der Oberflächensprache. Die unabhängig
-gewählte Sprache der gedruckten Karte verändert diesen UI-Text nicht. Weder
-ein geparstes Engine-Label noch eine kartenspezifische Textausnahme ist nötig.
+PlayerView und dem Präsentationsindex der gewählten Kartensprache. Das
+Aktionsverb folgt der Oberflächensprache.
 `card-context-action-labels.test.tsx` prüft den vollständigen öffentlichen
 ICE-/Asset-/Upgrade-Bestand, echte Engine-Angebote und die gerenderten Menüs.
 
@@ -584,15 +582,14 @@ Auflösung aus der normalen Ergebnisanzeige.
 Auch einfache Entscheidungen im `LegalActionsPanel` zeigen vor der Frage
 die auslösende Karte als „Ausgelöst durch“. Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
-Oberflächensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
+Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
 `features/actions/decision-source.test.tsx` prüft die native Wartungsentscheidung
 von Wieder am Netz und das nummerierte Matchangebot in DE/EN/FR unabhängig
 von der Kartensprache.
 
-Auswahlaufforderungen und Antwortoptionen verwenden ebenfalls die
-Oberflächensprache. Feste deutsche Dialogtexte folgen dem Produktglossar und
-den deutschen CardSpec-Titeln. Bekannte Kartenziele in einfachen Entscheidungen
+Auswahlaufforderungen und Antwortoptionen verwenden die Oberflächensprache
+für den Dialogtext. Feste deutsche Dialogtexte folgen dem Produktglossar. Bekannte Kartenziele in einfachen Entscheidungen
 und beim Trashen für Credits verwenden die gemeinsame Titelauflösung;
 gebundene Quellenvarianten bleiben erhalten, unbekannte Identitäten werden
 nicht aufgelöst. `i18n/choice-dialog-german.test.tsx` prüft die festen Texte
@@ -602,7 +599,7 @@ und nummerierten Angeboten bei englischer Kartensprache.
 `CardChoicePanel` zeigt die auslösende bekannte Karte prominent im gemeinsamen
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
-Die Herkunft verwendet die Oberflächensprache unabhängig von der Kartensprache.
+Der Name der auslösenden Karte folgt der Kartensprache.
 
 `selectionOrdering` ist für die Sortierbedienung maßgeblich. Eine neue
 geordnete Auswahl benötigt keinen Eintrag in einer Quellnamenliste.
