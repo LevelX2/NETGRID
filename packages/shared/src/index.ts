@@ -6041,6 +6041,8 @@ export type PlayerView = {
     corpArchivesFixedRezComposition?: {
       stateVersion: number;
       iceOrder: CardInstanceId[];
+      /** Upper bound on total ICE rez spending in the direct post-cleanup run. */
+      rezCreditCeiling?: number;
     };
     /** Corp-private current-turn quote; assumes unchanged installed sources. */
     corpAdvancePlanQuote?: {
