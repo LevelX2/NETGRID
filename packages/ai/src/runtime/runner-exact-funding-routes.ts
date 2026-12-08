@@ -1,3 +1,4 @@
+import { selfDamageFundingCandidates } from "../runner/economy/self-damage-funding-outcome";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { RunnerRunTargetEvaluation } from "../runner-run-target-evaluation";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -42,6 +43,43 @@ export function runnerExactFundingRouteContract(
   routeActionIds: string[];
   routeAssessment: RunnerFundingRouteAssessment;
 } {
+  const nativeSources = candidates.filter((c) =>
+    input.legalActions.some(
+      (a) => a.actionId === c.actionId && a.runnerSelfDamageEconomyQuote,
+    ),
+  );
+  const ordinary = candidates.filter((c) => !nativeSources.includes(c));
+  const baseline = assessExactFundingRoute(input, ordinary, request);
+  if (baseline.routeActionIds.length || !request.allowStrategicExchange)
+    return baseline;
+  const proven = nativeSources
+    .flatMap((c) => selfDamageFundingCandidates(input, c))
+    .flatMap((candidate) => {
+      const result = assessExactFundingRoute(
+        input,
+        [...ordinary, candidate],
+        request,
+      );
+      return result.routeActionIds.length
+        ? [{ result, fact: candidate.selfDamageFundingOutcome! }]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        a.fact.outcome.damage - b.fact.outcome.damage ||
+        a.result.routeAssessment.totalClickCost -
+          b.result.routeAssessment.totalClickCost ||
+        a.fact.outcome.responses.length - b.fact.outcome.responses.length ||
+        b.fact.outcome.creditsAfter - a.fact.outcome.creditsAfter ||
+        b.fact.outcome.handAfter - a.fact.outcome.handAfter,
+    );
+  return proven[0]?.result ?? baseline;
+}
+function assessExactFundingRoute(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  request: RunnerExactFundingRouteRequest,
+): { routeActionIds: string[]; routeAssessment: RunnerFundingRouteAssessment } {
   const reserveDevelopment =
     request.reserveDevelopment !== undefined &&
     request.purpose === "phase_reserve" &&
@@ -165,6 +203,14 @@ export function runnerExactFundingRouteContract(
       projectedGap: bestRoute.projectedGap,
       totalClickCost: bestRoute.totalClickCost,
       ...(firstStepActionId !== undefined ? { firstStepActionId } : {}),
+      ...(candidates.find((c) => c.actionId === firstStepActionId)
+        ?.selfDamageFundingOutcome
+        ? {
+            selfDamageFunding: candidates.find(
+              (c) => c.actionId === firstStepActionId,
+            )!.selfDamageFundingOutcome,
+          }
+        : {}),
       ...(paymentInstall && paymentTarget
         ? {
             paymentInstall: {
@@ -342,7 +388,9 @@ function runnerFundingRouteConsumerBufferFits(
       const next = advanceRunnerFundingCardBudget(
         budget,
         candidate.economyProjection,
-        runnerCandidateSelfDamageAmount(candidate),
+        candidate.selfDamageFundingOutcome
+          ? 0
+          : runnerCandidateSelfDamageAmount(candidate),
       );
       if (!next || next.hand < floor) return false;
       budget = next;
@@ -400,18 +448,41 @@ function runnerFundingRouteConsumerBufferFits(
       target.actionId,
     );
     if (!cardBudget) return false;
+    const damageFunding = route.steps
+      .map(
+        (step) =>
+          candidates.find((c) => c.actionId === step.actionId)
+            ?.selfDamageFundingOutcome,
+      )
+      .find(Boolean);
+    if (
+      damageFunding &&
+      route.steps[0]?.actionId !== damageFunding.sourceActionId
+    )
+      return false;
     const fundedInput: AiDecisionInput = {
       ...input,
       playerView: {
         ...input.playerView,
+        ...(damageFunding
+          ? {
+              servers: damageFunding.outcome.after.servers,
+              opponent: {
+                ...input.playerView.opponent,
+                credits: damageFunding.outcome.after.corpCredits,
+              },
+            }
+          : {}),
         own: {
           ...input.playerView.own,
+          ...(damageFunding ? damageFunding.outcome.after.own : {}),
           // The exact compiled payment becomes liquid only inside this run.
           credits: route.projectedGeneralCredits + payment.creditGain,
           clicks: input.playerView.own.clicks - route.totalClickCost,
           stackOrRdCount: cardBudget.stack,
           gripOrHq: input.playerView.own.gripOrHq.filter(
             (card) =>
+              (!damageFunding || damageFunding.outcome.damage === 0) &&
               !payment.installedCardIds.includes(card.instanceId) &&
               !consumedSources.has(card.instanceId),
           ),
@@ -500,7 +571,11 @@ function runnerFundingProjectedCardBudget(
       )
     )
       return undefined;
-    const next = advanceRunnerFundingCardBudget(budget, projection, damage);
+    const next = advanceRunnerFundingCardBudget(
+      budget,
+      projection,
+      candidate.selfDamageFundingOutcome ? 0 : damage,
+    );
     if (!next) return undefined;
     budget = next;
     randomDamageOccurred ||= damage > 0;
@@ -739,6 +814,8 @@ function runnerCandidateStrategicExchangeBurden(
 function runnerCandidateSelfDamageAmount(
   candidate: ActionSemanticCandidate,
 ): number {
+  if (candidate.selfDamageFundingOutcome)
+    return candidate.selfDamageFundingOutcome.outcome.damage;
   return (candidate.costProfile.selfDamage ?? []).reduce(
     (total, damage) =>
       total +

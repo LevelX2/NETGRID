@@ -172,7 +172,7 @@ function cueNode(cue: OpponentActionCue) {
   );
 }
 
-describe("event-window card names follow the interface language", () => {
+describe("event-window card names follow the card language", () => {
   for (const locale of ["de", "en", "fr"] as const) {
     describe.each(["de", "en", "fr"] as const)(
       `${locale} UI with %s cards`,
@@ -185,7 +185,7 @@ describe("event-window card names follow the interface language", () => {
             title: titles[637].en,
             serverLabel: "Remote 4",
           });
-          const title = titles[637][locale];
+          const title = titles[637][cardLanguage];
           const before = structuredClone(access);
           for (const viewerSide of ["runner", "corp"] as const) {
             for (const actionType of [
@@ -258,7 +258,7 @@ describe("event-window card names follow the interface language", () => {
             locale,
             cardLanguage,
           );
-          expect(standalone).toContain(titles[637][locale]);
+          expect(standalone).toContain(titles[637][cardLanguage]);
           const reveal = accessRevealFromLatestEvent(
             event(4, {
               actionType: "access_card",
@@ -283,8 +283,8 @@ describe("event-window card names follow the interface language", () => {
             cardLanguage,
           );
           const stage = markup.split('data-testid="access-damage-stage"')[1]!;
-          expect(stage).toContain(titles[637][locale]);
-          expect(stage).not.toContain(titles[428][locale]);
+          expect(stage).toContain(titles[637][cardLanguage]);
+          expect(stage).not.toContain(titles[428][cardLanguage]);
         });
 
         it("localizes a successful run source and the actual credit loss", () => {
@@ -310,7 +310,7 @@ describe("event-window card names follow the interface language", () => {
               cardLanguage,
             );
             expect(markup).toContain(
-              `<h2 id="successful-run-outcome-title">${titles[330][locale]}</h2>`,
+              `<h2 id="successful-run-outcome-title">${titles[330][cardLanguage]}</h2>`,
             );
             expect(markup).toContain(
               {
@@ -408,8 +408,9 @@ describe("event-window card names follow the interface language", () => {
             const heading = markup
               .split('class="accessRevealHeadingText"')[1]!
               .split('class="accessRevealHeaderActions"')[0]!;
-            expect(heading).toContain(titles[id][locale]);
-            if (locale !== "en") expect(heading).not.toContain(titles[id].en);
+            expect(heading).toContain(titles[id][cardLanguage]);
+            if (cardLanguage !== "en")
+              expect(heading).not.toContain(titles[id].en);
           }
           const securityMarkup = renderWindow(
             accessNode(security),
@@ -418,9 +419,9 @@ describe("event-window card names follow the interface language", () => {
           );
           expect(securityMarkup).toContain(
             {
-              de: "Durch Sicherheitsbereinigung getrasht",
-              en: "Trashed by Security Purge",
-              fr: "Effacée par Purge de sécurité",
+              de: `Durch ${titles[428][cardLanguage]} getrasht`,
+              en: `Trashed by ${titles[428][cardLanguage]}`,
+              fr: `Effacée par ${titles[428][cardLanguage]}`,
             }[locale],
           );
         });
@@ -452,11 +453,11 @@ describe("event-window card names follow the interface language", () => {
             cardLanguage,
           );
           expect(markup).toContain(
-            `<p class="eyebrow">${titles[304][locale]}</p>`,
+            `<p class="eyebrow">${titles[304][cardLanguage]}</p>`,
           );
         });
 
-        it("uses UI names in ordinary action cues and trace prevention results", () => {
+        it("uses card names in ordinary action cues and trace prevention results", () => {
           const events = [
             event(10, {
               actionType: "rez_card",
@@ -471,7 +472,7 @@ describe("event-window card names follow the interface language", () => {
             namespace: "Chronicle",
           }) as unknown as ChronicleTranslate;
           const contextByEventId = chronicleContextByEventId(events, details, {
-            cardLanguage: locale,
+            cardLanguage,
             cardPresentationsById: presentations,
           });
           const cue = deriveOpponentActionCues({
@@ -482,7 +483,7 @@ describe("event-window card names follow the interface language", () => {
             translate,
           })[0]!;
           expect(renderWindow(cueNode(cue), locale, cardLanguage)).toContain(
-            titles[637][locale],
+            titles[637][cardLanguage],
           );
           const trace = {
             ...cue,
@@ -496,7 +497,7 @@ describe("event-window card names follow the interface language", () => {
             },
           };
           const markup = renderWindow(cueNode(trace), locale, cardLanguage);
-          expect(markup).toContain(titles[637][locale]);
+          expect(markup).toContain(titles[637][cardLanguage]);
         });
       },
     );

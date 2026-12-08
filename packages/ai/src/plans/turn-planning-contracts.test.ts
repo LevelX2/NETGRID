@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   assertCanonicalLegalActionInvocation,
+  bindTurnPlanChoices,
   assertPlanningRulesContext,
   assertTurnPlan,
   assertTurnPlanningHeadCandidate,
@@ -31,6 +32,44 @@ import {
 } from "./turn-planning-contracts";
 
 describe("turn planning contracts", () => {
+  it("binds declared scalar execution selectors without inferring routing metadata", () => {
+    const ordinary = {
+      ...decisionInput().legalActions[0]!,
+      payload: {
+        cardId: "known-source",
+        ordinaryMetadata: "route-label",
+        quote: "opaque-quote",
+      },
+    };
+    expect(bindTurnPlanChoices(ordinary, undefined)).toEqual([]);
+    const selected = {
+      ...ordinary,
+      payload: { ...ordinary.payload, units: 0 },
+      executionParameters: { units: 0 },
+    };
+    expect(bindTurnPlanChoices(selected, undefined)).toEqual([
+      {
+        choiceId: "action_parameter:units",
+        role: "route_defining",
+        value: { kind: "number", value: 0 },
+      },
+    ]);
+    expect(buildSemanticActionSetFingerprint([selected])).not.toBe(
+      buildSemanticActionSetFingerprint([
+        {
+          ...selected,
+          executionParameters: undefined,
+        } as unknown as LegalAction,
+      ]),
+    );
+    expect(() =>
+      bindTurnPlanChoices(
+        { ...selected, executionParameters: { units: 1 } },
+        undefined,
+      ),
+    ).toThrow("engine_quote_contract_failed");
+  });
+
   it("keeps canonical action ordering and fingerprints with large quote payloads", () => {
     const base = decisionInput().legalActions[0]!;
     const actions = ["z", "ä", "A", "a", "2", "10"].map((source) => ({

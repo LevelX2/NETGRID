@@ -36,6 +36,7 @@ export function runWindowModule(): PlanModule {
           [],
           signal.serverId &&
             (signal.purposeCode === "continue_engine_restricted_run_sequence" ||
+              signal.spendDeclarationChoice !== undefined ||
               signal.purposeCode === "assess_private_rd_reorder" ||
               signal.purposeCode === "assess_optional_run_start_exposure")
             ? { kind: "server", id: signal.serverId }
@@ -74,6 +75,7 @@ export function runWindowModule(): PlanModule {
             semanticActionTypes: current.signal.semanticActionTypes,
           },
           ...(current.signal.serverId &&
+          current.signal.spendDeclarationChoice === undefined &&
           current.signal.purposeCode !== "assess_private_rd_reorder" &&
           current.signal.purposeCode !== "assess_optional_run_start_exposure"
             ? {

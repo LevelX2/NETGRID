@@ -52,9 +52,9 @@ export function accessCommitmentForEvaluation(
     payoff: evaluation.accessPayoff,
     intendedAction: fortIceTrashObjective ? "replace_access" : intendedAction,
     ...(fortIceTrashObjective ? { fortIceTrashObjective } : {}),
-    knownTargetDefinitionIds: [
-      ...new Set(facts.knownTargetDefinitionIds),
-    ].sort((left, right) => left - right),
+    knownTargetDefinitionIds: [...new Set(facts.knownTargetDefinitionIds)].sort(
+      (left, right) => left - right,
+    ),
     trashBudget: facts.trashBudget,
     evidenceCode: `access_payoff:${evaluation.accessPayoff}`,
   };
@@ -159,6 +159,7 @@ export function runnerKnownAgendaRunEvaluationIsCertified(
   candidates: readonly ActionSemanticCandidate[],
   evaluation: RunnerRunTargetEvaluation,
   serverId: string,
+  scope: "current" | "funding" = "current",
 ): boolean {
   const candidate = candidates.find(
     (entry) =>
@@ -190,19 +191,23 @@ export function runnerKnownAgendaRunEvaluationIsCertified(
     evaluation.accessTargetKind === "remote" &&
     evaluation.accessPayoff === "agenda" &&
     evaluation.knownAccessState === "known_payoff" &&
-    evaluation.pathPassability === "reachable" &&
-    (evaluation.recommendation === "run_now" ||
-      evaluation.recommendation === "run_if_free") &&
+    (scope === "current"
+      ? evaluation.pathPassability === "reachable" &&
+        (evaluation.recommendation === "run_now" ||
+          evaluation.recommendation === "run_if_free")
+      : evaluation.pathPassability === "blocked_unpayable" &&
+        evaluation.recommendation === "gain_credits_first") &&
     quote !== undefined &&
     quote.reachability === "guaranteed_access" &&
     Number.isFinite(quote.knownCost) &&
     Number.isFinite(quote.guaranteedKnownCost) &&
     Number.isFinite(quote.availableCredits) &&
     Number.isFinite(quote.fundingGap) &&
-    quote.fundingGap === 0 &&
+    (scope === "current" ? quote.fundingGap === 0 : quote.fundingGap > 0) &&
     quote.unknownIceCount === 0 &&
     Number.isFinite(evaluation.creditsAfterRun) &&
-    evaluation.creditsAfterRun >= 0
+    evaluation.creditsAfterRun + (scope === "funding" ? quote.fundingGap : 0) >=
+      0
   );
 }
 

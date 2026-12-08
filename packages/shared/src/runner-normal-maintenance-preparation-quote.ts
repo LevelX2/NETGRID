@@ -25,6 +25,16 @@ export type RunnerMaintenanceFundingOption = {
       };
 };
 
+export type RunnerMaintenanceDiscountOption = {
+  boardStateVersion: number;
+  repairTargetIds: string[];
+  /** Liquid credits saved by the native repair prefix, before setup expense. */
+  creditsSaved: number;
+  repairCost: { clicks: number; credits: number; poolCredits: number };
+  prepared: RunnerRunContinuationBoard;
+  clicksAfterPreparation: number;
+};
+
 /** Bounded paid repair prefixes; reward options stop before one optional draw.
  * Other optional rewards are declined in the declared reward counterfactual. */
 export type RunnerNormalMaintenancePreparationQuote = {
@@ -32,7 +42,11 @@ export type RunnerNormalMaintenancePreparationQuote = {
   actionId: string;
   stateVersion: number;
   sourceCardInstanceId: CardInstanceId;
-  mode: "install_reward_source" | "install_funding_source" | "normal_repair";
+  mode:
+    | "install_reward_source"
+    | "install_funding_source"
+    | "install_discount_source"
+    | "normal_repair";
   assumption: "other_optional_rewards_declined";
 } & (
   | {
@@ -45,6 +59,8 @@ export type RunnerNormalMaintenancePreparationQuote = {
   | {
       complete: true;
       fundingOptions: RunnerMaintenanceFundingOption[];
+      /** Present for a normal-maintenance discount source, not a funding pool. */
+      discountOptions?: RunnerMaintenanceDiscountOption[];
       options: Array<{
         targetCardId: CardInstanceId;
         rewardSourceCardId: CardInstanceId;

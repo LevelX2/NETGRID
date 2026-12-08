@@ -59,12 +59,23 @@ function deck(id: string, additions: number[]): DeckDefinition {
   };
 }
 
-function native(seed: string, runnerCredits = 3, protectedCentrals = true) {
-  const corpDeck = deck(
-    "standard_corp_code_rot_bitte_eintreten_2026_07_16",
-    [624, 491, 456],
-  );
-  const runnerDeck = deck("standard_runner_rd_express_v2", [248]);
+function native(
+  seed: string,
+  runnerCredits = 3,
+  protectedCentrals = true,
+  iceDefinition = 491,
+  breakerDefinition = 248,
+) {
+  const corpDeck = deck("standard_corp_code_rot_bitte_eintreten_2026_07_16", [
+    624,
+    491,
+    456,
+    iceDefinition,
+  ]);
+  const runnerDeck = deck("standard_runner_rd_express_v2", [
+    248,
+    breakerDefinition,
+  ]);
   expect(corpDeck.cards.reduce((n, c) => n + c.quantity, 0)).toBe(45);
   expect(runnerDeck.cards.reduce((n, c) => n + c.quantity, 0)).toBe(45);
   let state = createGameAfterSetup({ seed, corpDeck, runnerDeck });
@@ -73,10 +84,10 @@ function native(seed: string, runnerCredits = 3, protectedCentrals = true) {
   state.runner.credits = runnerCredits;
   const source = moveCorpCardToHq(state, 624);
   const agenda = putCorpRootInRemote(state, 63);
-  const ice = putCorpIceOnServer(state, "r1", 491);
+  const ice = putCorpIceOnServer(state, "r1", iceDefinition);
   state.cardInstances[ice]!.rezzed = true;
   state.cardInstances[ice]!.faceup = true;
-  const breaker = installRunnerProgramForTest(state, 248);
+  const breaker = installRunnerProgramForTest(state, breakerDefinition);
   if (protectedCentrals)
     for (const [server, definition] of [
       ["hq", 456],
@@ -139,12 +150,17 @@ function native(seed: string, runnerCredits = 3, protectedCentrals = true) {
   };
 }
 
-function execute(state: GameState, action: LegalAction) {
+function execute(
+  state: GameState,
+  action: LegalAction,
+  selectedChoices?: Record<string, unknown>,
+) {
   const r = applyAction(state, {
     matchId: state.matchId,
     side: action.side,
     actionId: action.actionId,
     clientKnownStateVersion: state.stateVersion,
+    ...(selectedChoices ? { selectedChoices } : {}),
   });
   if (!r.ok) throw new Error(r.error.message);
   expect(validateGameState(r.state)).toMatchObject({ ok: true });
@@ -424,3 +440,108 @@ it("defers repair with concealed Runner identities without inspecting their defi
     chosen(f, state).action.payload?.cardImplementationAbilityKey,
   ).not.toBe("remove_local_ice_strain");
 });
+
+it.each([
+  {
+    iceDefinition: 704,
+    breakerDefinition: 629,
+    runnerCredits: 2,
+    useful: true,
+  },
+  {
+    iceDefinition: 704,
+    breakerDefinition: 629,
+    runnerCredits: 8,
+    useful: false,
+  },
+  {
+    iceDefinition: 691,
+    breakerDefinition: 631,
+    runnerCredits: 5,
+    useful: true,
+  },
+  {
+    iceDefinition: 691,
+    breakerDefinition: 631,
+    runnerCredits: 9,
+    useful: false,
+  },
+])(
+  "prices the stopping packet on $iceDefinition at $runnerCredits Runner credits",
+  ({ iceDefinition, breakerDefinition, runnerCredits, useful }) => {
+    const f = native(
+      `mixed-encounter-support:${iceDefinition}:${runnerCredits}`,
+      runnerCredits,
+      true,
+      iceDefinition,
+      breakerDefinition,
+    );
+    const preparation = offered(f);
+    expect(preparation.quote, JSON.stringify(preparation.quote)).toMatchObject({
+      complete: true,
+      remainingEndTheRunCount: 1,
+    });
+    if (useful) expect(chosen(f, f.state).action.source).toBe(f.source);
+    const state = approach(f);
+    const rez = offered(f, state);
+    expect(rez.quote).toMatchObject({
+      complete: true,
+      remainingEndTheRunCount: 1,
+    });
+    if (!rez.quote.complete) throw Error(rez.quote.reason);
+    const stops = !rez.quote.beforeExchange.complete
+      ? false
+      : !rez.quote.beforeExchange.runnerBreakUnavailable &&
+        rez.quote.beforeExchange.runnerBreak.canPayFromCurrentCredits &&
+        rez.quote.afterExchange.complete &&
+        (rez.quote.afterExchange.runnerBreakUnavailable ||
+          !rez.quote.afterExchange.runnerBreak.canPayFromCurrentCredits);
+    expect(Boolean(stops), JSON.stringify(rez.quote)).toBe(useful);
+    const decision = chosen(f, state);
+    if (!useful) {
+      expect(decision.action.source).not.toBe(f.source);
+      return;
+    }
+    expect(decision.action).toMatchObject({
+      type: "rez_card",
+      source: f.source,
+    });
+    let after = execute(state, decision.action),
+      boosted = false;
+    for (let n = 0; n < 16 && after.run; n++) {
+      const corp = getLegalActions(after, "corp");
+      if (corp.length) {
+        if (
+          after.pendingChoice?.source ===
+          "ice_encounter.optional_counter_subroutine"
+        ) {
+          // Controlled branch of the explicitly conditional setup quote:
+          // the other optional encounter augmentation is declined.
+          const choice = after.pendingChoice;
+          after = execute(
+            after,
+            corp.find((a) => a.type === "resolve_choice")!,
+            { choiceId: choice.choiceId, selectedOptionIds: ["decline"] },
+          );
+          continue;
+        }
+        const head = chosen(f, after).action;
+        if (head.source === f.source && head.type === "activated_card_ability")
+          boosted = true;
+        after = execute(after, head);
+      } else {
+        // Controlled Runner continuation through the unpayable packet; the
+        // Corp's install/rez/boost choices above remain real free AI choices.
+        const next = getLegalActions(after, "runner").find(
+          (a) => a.type === "continue_run",
+        );
+        expect(next).toBeDefined();
+        after = execute(after, next!);
+      }
+    }
+    expect(boosted).toBe(true);
+    expect(after.run).toBeUndefined();
+    expect(after.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    replay(f.initial, after);
+  },
+);

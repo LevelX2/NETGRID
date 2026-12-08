@@ -1,3 +1,8 @@
+import { sanitizeRunnerTrashPreventionQuote } from "./actions/runner-trash-prevention-quote";
+import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
+import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
+import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
+import { currentActionExecutionParameters } from "./actions/action-execution-parameters";
 import { currentTagCreditExchangeQuote } from "./actions/runner-tag-credit-exchange-quote";
 import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
 import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
@@ -469,6 +474,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationEffectKind",
   "cardImplementationTagMode",
   "cardImplementationTagAmount",
+  "removeTagAmount",
   "maintenanceRepairTargetId",
   "maintenanceRepairTargetDefinitionId",
   "maintenanceRepairSecondTargetId",
@@ -4108,6 +4114,42 @@ function sanitizeVisibleChoiceRequest(
               }
             : {};
         })(),
+        ...(() => {
+          const q = sanitizeRunnerTrashPreventionQuote(
+            option.runnerTrashPreventionQuote,
+            {
+              side: playerViewSide,
+              stateVersion: playerViewStateVersion,
+              choice,
+              optionId: option.id,
+            },
+          );
+          return q
+            ? {
+                runnerTrashPreventionQuote: q.complete
+                  ? {
+                      ...q,
+                      outcomes: q.outcomes.map((o) => ({
+                        ...o,
+                        after: sanitizeRunnerRunContinuationBoard(
+                          o.after,
+                          q.stateVersion,
+                        ),
+                        ...(o.currentEncounterIce
+                          ? {
+                              currentEncounterIce:
+                                sanitizeVisibleCardWithOptions(
+                                  o.currentEncounterIce,
+                                  { allowEncounteredIceRunQuote: true },
+                                ),
+                            }
+                          : {}),
+                      })),
+                    }
+                  : q,
+              }
+            : {};
+        })(),
         ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
         ...(option.publicLabel !== undefined
@@ -4601,6 +4643,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handPreparation = validateCorpHandPreparationQuote(action);
   const scoreDraw = validateCorpScoreDrawQuote(action);
   const installDiscount = validateRunnerInstallDiscountQuote(action);
+  const programSearchPreparation =
+    validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -4618,6 +4662,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     action.payload || action.abilityRef
       ? sanitizeLegalActionPayload(action)
       : undefined;
+  const executionParameters = currentActionExecutionParameters({
+    ...action,
+    payload: payload ?? {},
+  });
   return {
     actionId: action.actionId,
     ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
@@ -4643,6 +4691,45 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(() => {
       const q = sanitizeRunnerTagActionQuote(action);
       return q ? { runnerTagActionQuote: q } : {};
+    })(),
+    ...(() => {
+      const q = currentSelfDamageEconomyQuote(action);
+      return q
+        ? {
+            runnerSelfDamageEconomyQuote: q.complete
+              ? {
+                  ...q,
+                  outcomes: q.outcomes.map((o) => ({
+                    ...o,
+                    responses: o.responses.map((r) => ({ ...r })),
+                    after: sanitizeRunnerRunContinuationBoard(
+                      o.after,
+                      action.expiresAtStateVersion,
+                    ),
+                  })),
+                }
+              : q,
+          }
+        : {};
+    })(),
+    ...(() => {
+      const q = currentProgramPreservationQuote(undefined, action);
+      return q
+        ? {
+            runnerProgramPreservationQuote: q.complete
+              ? {
+                  ...q,
+                  outcomes: q.outcomes.map((o) => ({
+                    lostProgramInstanceIds: o.lostProgramInstanceIds.slice(),
+                    after: sanitizeRunnerRunContinuationBoard(
+                      o.after,
+                      action.expiresAtStateVersion,
+                    ),
+                  })),
+                }
+              : q,
+          }
+        : {};
     })(),
     ...(() => {
       const q = currentTagCreditExchangeQuote(action);
@@ -4787,6 +4874,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(handPreparation ? { corpHandPreparationQuote: handPreparation } : {}),
     ...(scoreDraw ? { corpScoreDrawQuote: scoreDraw } : {}),
     ...(installDiscount ? { runnerInstallDiscountQuote: installDiscount } : {}),
+    ...(programSearchPreparation
+      ? { runnerProgramSearchPreparationQuote: programSearchPreparation }
+      : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
@@ -4890,6 +4980,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     visibility: action.visibility,
     expiresAtStateVersion: action.expiresAtStateVersion,
     ...(payload ? { payload } : {}),
+    ...(executionParameters ? { executionParameters } : {}),
   };
 }
 

@@ -3297,6 +3297,17 @@ Quelle, erhält die zusätzliche Stärke über die Encounter-Grenze und prüft
 Restpfad sowie Root-Reserve mit dem verbleibenden Kreditbudget. Ein separater
 pauschaler Aktionswert darf diese vergleichbaren Zahlungen nicht überstimmen.
 
+Ein reines, bei Benutzung verbrauchtes Programm-Suchwerkzeug erhält keinen
+allgemeinen wiederholbaren Draw-Aufbauwert. Vor seiner Installation muss ein
+aktueller Coverage- oder Rig-Demand-Consumer gebunden sein; eine bloße
+Deckdoktrin genügt nicht. Ohne diesen Consumer erzeugt Development weder
+einen Aufbaukopf noch einen Fundingbedarf. Die tatsächliche Suchzielwahl
+bleibt beim bisherigen Beschaffungsowner. Gemischte unabhängige Funktionen
+werden durch diese enge kanonische Funktionsprüfung nicht gesperrt.
+`hand-development/single-use-search-setup.native.test.ts` prüft die freie
+Entscheidung gegen unbegründeten frühen Aufbau bei knapper und verfügbarer
+Liquidität sowie die anschließende native Aktion und Replay.
+
 ### Vorbereitung beschränkter Wartungsguthaben und Installationsrabatte
 
 Endliche Wartungsguthaben und Installationsrabatte erhalten ihren Nutzen im
@@ -3323,6 +3334,24 @@ informationenändernde oder suchbudgetüberschreitende Zweige bleiben explizit
 unbekannt. Eine gebundene `targetRequirements`-Beschreibung eines aktuellen
 Installationsangebots ist für sich keine offene Choice.
 
+Eine permanente normale Wartungskostenreduktion verwendet den Modus
+`install_discount_source` und `discountOptions`. Der Engine-Owner vergleicht
+bezahlte normale Reparaturpräfixe mit und ohne die neue Quelle über dieselben
+Wartungsaktionen. Die Einsparung enthält keinen hypothetischen späteren
+Wartungszyklus. Auch hier gelten drei verschiedene Empfänger, 64 Besuche,
+private Beobachtungsgrenzen und vollständig abgeleitete Nachherbretter.
+Development erkennt die reine Funktion als `maintenance_support`; der Aufbau
+verlangt eine Einsparung einschließlich Quellenpreis und Klickgelegenheit,
+einen verbleibenden Run-Klick und einen finanzierten bekannten Pfad, für den
+jeder reparierte Breaker tatsächlich erforderlich ist. Ein einzelner
+unwirtschaftlicher Empfänger und vier Klicks bei drei nötigen Reparaturen
+begründen keinen Aufbau. Gebündelte Wartung einer bereits installierten
+Quelle bleibt beim bestehenden Reparatur-Owner; gemischte unabhängige
+Kartenfunktionen erhalten ihre bisherige Bewertung.
+`hand-development/maintenance-discount-preparation.native.test.ts` prüft die
+freie Aufbauentscheidung, den ausdrücklich kontrollierten nativen
+Reparaturpräfix, Gegenfälle, DTO-Grenze und Replay.
+
 Der bisherige Wartungs-Ziehweg konsumiert dieselbe Vorbereitung einschließlich
 der einmaligen Belohnungsberechtigung, Handkapazität und Ziehsteuer. Coverage
 bewertet restaurierte Breaker anhand des tatsächlichen Nachherbretts und der
@@ -3332,6 +3361,21 @@ angebotene Reparatur; eine günstigere aktuelle Nutzungsroute verdrängt den
 zusätzlichen Quellenaufbau. Bei mehreren nötigen Reparaturen zählen ihre
 Kosten und abhängigen Rigbeiträge gemeinsam. Eine bereits verbrauchte
 Ziehbelohnung schließt andere sinnvolle Wartungszwecke nicht aus.
+
+Development konsumiert dieselben beschränkten Guthabenpräfixe auch für die
+Wiederherstellung einer reinen zentralen Mehrfachzugriffsfunktion ohne
+Ziehbelohnung. Es verlangt einen aktuell nützlichen vollständigen Zentralpfad,
+finanziert Quelleninstallation, Reparatur und Run gemeinsam und prüft das
+gesamte vorbereitete Rig erneut. Gleichwertige aktive Quellen und günstigere
+direkte Reparaturen verdrängen unnötigen Aufbau. Bei gleichem Zugriffswert
+entscheidet der geringere tatsächliche liquide Vorbereitungspreis vor der
+Zusammenführung; vorhandenes Wartungsguthaben darf nicht durch einen zufällig
+früher sortierten Barzahlungsweg verdrängt werden. Die bestehende native
+Regression `runtime/maintenance-restoration.native.test.ts` prüft diese Zahlung.
+Der native Nachweis in
+`maintenance-funding-preparation.native.test.ts` beginnt vor der
+Kofferinstallation und führt über die bezahlte Reparatur bis zum echten
+aktivierten Panorama-Run; spätere Zugriffe werden dadurch nicht garantiert.
 
 Die private Vorbereitung bindet den aktuellen Installationskopf und seine
 StateVersion. Verschachtelte Bretter tragen zusätzlich ihre explizite
@@ -4188,6 +4232,11 @@ Aktuelle Tagentfernung behält den von der Engine gelieferten Modus und Betrag
 in beiden LegalAction-Projektionen des KI-DTO. Fehlende, nicht ganzzahlige oder
 widersprüchliche Mengen scheitern mit einer strukturierten Semantikdiagnose.
 Der Defense-Owner bewertet nur die tatsächlich vorhandenen entfernten Tags:
+Eine Variante ohne tatsächliche Tagreduktion erhält keinen `clear_tags`-Step;
+ihre Legalität allein belegt keinen Abwehrnutzen. Die konkrete skalare
+Engine-Variante bleibt bis zur Anwendung im gemeinsamen Invocation-Vertrag
+gebunden. Native Gegenfälle mit 0/1/2 Tags und umgekehrter Angebotsreihenfolge
+führt `runner/defense-recovery/tag-removal-variants.native.test.ts`.
 Eine Zwei-Tag-Quote zählt bei einem vorhandenen Tag einmal, bei zwei Tags
 zweimal. Eine aktuell legale vollständige Bereinigung erfüllt auch den
 gesamten Bereinigungshorizont; die Finanzierungsprüfung nur wiederholter
@@ -4202,6 +4251,17 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Bei der verpflichtenden Ausgabenansage am Runbeginn bindet der Run-Window-Owner
+den bereits begonnenen Run an die sichtbare gerezzte Quelle, die aktuelle
+Engine-Action und deren vollständige Betragsoptionen. Der angesagte Betrag
+deckt die quotierten Ausgaben des sichtbaren Pfads einschließlich des
+angegangenen ICE. Eine bekannte Sperre oder eine mit den angebotenen Beträgen
+unfinanzierbare Route führt zur Nullansage. Verdecktes ICE bleibt eine
+Informationsgrenze und erhöht die Ansage nicht um hypothetische Preise.
+Die Ausführung reicht die bewertete Option des Runplans weiter. Die Engine
+verrechnet ausgegebene und verfallene Credits und öffnet das folgende Fenster.
+
 
 Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
 Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
@@ -6693,6 +6753,48 @@ Handrolle und persistente Funktionsdeckung verwenden dieselbe Abgrenzung;
 Karten mit zusätzlichen kanonischen Ausgaben behalten ihre getrennte Prüfung.
 Paarung 1006 belegt Ariadnes falsche Wirtschaftsrolle trotz reiner Suchfunktion.
 
+Vorinstallation erkennt die Suchfunktion aus den gemeinsamen kanonischen
+`cardContextFunctionalEffects`, getrennt vom ausführbaren Fähigkeitenkopf.
+Mehrfachzugriffs-Runs auf wählbare Zentralserver erhalten für jeden erlaubten
+Server ihren eigenen Scope; aktivierte Programme behalten die entsprechenden
+HQ-/F&E-Deckrollen. Eine solche Rolle erfindet keinen Strategieanker.
+
+Reine verbrauchbare Suchquellen benötigen vor ihrer Installation einen vom
+bestehenden Development-Owner gebundenen fehlenden Strategiebaustein.
+`runnerProgramSearchPreparationQuote` projiziert die tatsächlichen
+Quelleninstallations- und Aktivierungskosten sowie den normalen Einbau des
+bezeichneten Ziels. Die bedingte Annahme benennt den gewählten Transfer auf die
+Hand vor dem reinen Stack-Shuffle; dessen Reihenfolge wird nicht vorhergesagt.
+Der bestehende native Suchmutationsowner führt den Transfer aus. Zieldefinition,
+Quelle, Capability, Action und StateVersion bleiben gebunden. Alle wählbaren
+Kopien derselben Definition müssen dieselben Kosten-/Kapazitätsfakten liefern;
+sonst bleibt die Definition ausdrücklich unbekannt. Die Quote liefert weder
+Stack-Reihenfolge noch Zielinstanzen oder künftige Actions und wird aus
+nummerierten Spielerangeboten entfernt. Der positive Validator wird im DTO und
+im Fachowner geteilt.
+
+Die Zulassung prüft vollständig verbleibende Credits, Klicks, MU und den
+Handfit nach Zielinstallation einschließlich der von Defense gebundenen
+Mindesthandreserve. Wiederverwendbare Suchquellen teilen vor einem Aufbau
+mit dem letzten Klick dieselbe `runnerLastClickInstallPreservesHandBuffer`-
+Prüfung wie die übrige Handentwicklung; fehlende gebundene Installationsfakten
+begründen keinen sicheren Kopf. Eine volle Grip ist bei vorherigem Einbau der
+Suchquelle kein pauschales Hindernis. Ohne konkreten Verbraucher entsteht
+weiterhin kein spekulativer Suchaufbau. Diese gebundene Linie darf die sonst
+korrekte allgemeine `no_current_need`-Ablehnung des verbrauchbaren Tutors
+durchbrechen; andere Karten behalten ihre bestehende Handbewertung.
+Nach Quelleninstallation wird das vorhandene Ziel bevorzugt und mit frischen
+Engine-Fakten erneut geprüft. Suchausführung und Choice verwenden das
+vorhandene `programSearchCommitment` und denselben Continuation-Owner.
+
+`consumable-program-search.native.test.ts` prüft die freie Planwahl mit allen
+aktuellen LegalActions in einer ausdrücklich vorbereiteten Suchstrategiestellung
+mit aktiven nativen Runverboten: Installation, Quellenopfer, gebundene Suche,
+Zieleinbau, tatsächliche Ressourcen und Replay/StateHash. Gegenfälle erhalten
+Geld-/Klickmangel, MU-Grenze, bereits gehaltenes Ziel, volle/übervolle Grip,
+DTO-Drift, Versions-/Quellen-/Capability-Bindung und private Angebotsgrenzen.
+Dies ist eine native Stellungsregression und keine neue vollständige Partie.
+
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und
@@ -6899,9 +7001,9 @@ ohne Abschaltungspreis behält ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
 dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur
-Engine-angebotene eigene installierte Programme und bevorzugt unter mehreren
-bedrohten Zielen deren gedruckten Installationswert. Er erfindet keine
-zukünftige Schutzwirkung. Der vollständige Creditpreis und der aktuell
+Engine-angebotene eigene installierte Programme. Der unten beschriebene
+Kosten-/Pfadvergleich priorisiert den erhaltenen Runpfad vor Kartenwert und
+Quellenpreis. Er erfindet keine zukünftige Schutzwirkung. Der vollständige Creditpreis und der aktuell
 quotierte Poolverbrauch bleiben getrennt: Quellenwahl kostet noch nichts,
 zweckgebundene Credits und ein zuerst geöffnetes Zahlungsfenster werden nicht
 als sofortiger Poolabzug verrechnet. Die gewählte Zieloption erhält die normale
@@ -6916,36 +7018,35 @@ Routen tragen beim bestehenden Development-Owner sichtbar
 behält ihren Economy-Owner. Eine allgemeine Optimierung gemischter Reparaturen
 ist damit ausdrücklich nicht nachgewiesen.
 
-### Offene Kosten- und Pfadbewertung bezahlter Trashverhinderung
+### Kosten- und Pfadbewertung bezahlter Trashverhinderung
 
-Die aktuelle zweistufige ICE-Trashverhinderung ist mechanisch und an dieselbe
-Runplaninstanz gebunden, bewertet aber noch keinen echten Verzicht.
-`paidTrashPreventionFacts` übernimmt nur Optionen mit
-`preventionSourceIndex`; das angebotene `pass` fehlt in der Bewertung.
-`currentMaintenancePreventionSelection` wählt deshalb stets eine verfügbare
-Quelle beziehungsweise deren höchstbewertetes Ziel. Der Preis dient nur dem
-Vergleich zwischen Schutzangeboten. Rig und aktueller weiterer Begegnungspfad
-werden nach Quellenwartung nicht neu quotiert.
+Der bestehende Run-Owner bewertet Schutz und den angebotenen Verzicht vor der
+Invocation. Die Engine projiziert beide über dieselben nativen Choice-,
+Zahlungs-, Wartungs- und Trashübergänge wie die Ausführung. Beim zweistufigen
+Schutz werden die aktuell angebotenen Ziele einzeln betrachtet; Bank-Support
+verwendet seine echten Aktionen und die gebundene Wiederaufnahme. Die Quote
+enthält keine zukünftigen Action-IDs. Neue Informationen, weitere unaufgelöste
+Reaktionen und erschöpfte Projektionsgrenzen bleiben ausdrücklich unbekannt.
 
-Der native Gegenfall verwendet Leibwächter 712 als einzigen aktiven
-Sentry-Breaker, Narkose 686 als bedrohtes Programm und Maultier 691 mit noch
-auflösbarer Runende-Subroutine. Bei 53 Runnercredits sind Schutz und Verzicht
-legal. Die KI wählt Quelle und Ziel im Run-Owner, bezahlt einen Credit und
-überlastet den einzigen Breaker. Danach fehlen die Brechaktionen und die
-reguläre Fortsetzung beendet den Run. Die angebotene Passroute trasht das
-bedrohte Programm, erhält den Leibwächter und lässt den Runner die Runende-
-Subroutine nativ brechen und bis zur Bewegung gelangen. Beide Varianten
-sind über Engineaktionen und Replay/StateHash nachgewiesen. Die bestehende
-Regression unter `tests/maintenance-window/bodyguard/` belegt bisher
-überwiegend erfolgreiche Schutzwahl und Zahlungsbindung.
+Nach vollständiger Zahlung werden Rig, Kapazität, alle sichtbaren ICE und das
+verbleibende Begegnungspaket frisch abgeleitet. Bereits verbrauchte gehostete,
+Bad-Publicity- und temporäre Runmittel stehen im Folgepfad nicht nochmals zur
+Verfügung. Ein nachweislich erreichbarer Runpfad hat Vorrang vor dem Erhalt
+installierten Kartenwerts. Bei gleichem Pfadstatus vergleicht der Run-Owner
+Kartenverlust, Quellenwartung und bezahlte Poolcredits. Der Current Step und
+der Payloadresolver übertragen nur die bereits gebundene Quellen-/Zielwahl;
+Bank-Fortsetzungen eröffnen keine erneute Auswahl.
 
-Der Ursachen-Fix gehört in denselben Run-Owner: Engine-Fakten für die gesamte
-Quellenzahlung und ihre Rig-/Pfadfolgen, ein gleichwertig bewertetes Passangebot
-und eine vor der Payload gebundene Quellen-/Zielentscheidung. Schutzwert,
-Creditreserve und der mögliche Verlust des aktuellen Runzwecks werden dort
-abgewogen. Quellenwahl bleibt bis zur tatsächlichen Zielzahlung unbezahlt;
-Bank- und zweckgebundene Zahlungsfortsetzungen behalten ihre exakten Bindungen.
-Ein zusätzlicher Chooser oder eine Karten-ID-Regel ist dafür nicht nötig.
+Der native Leibwächter-/Narkose-/Maultier-Gegenfall verzichtet trotz reichlich
+Geld auf Schutz, wenn sonst der einzige Sentry-Breaker überlastet würde, und
+bricht danach die Runende-Subroutine bis zur Bewegung. Ein zweiter Breaker
+macht Schutz sinnvoll. Weitere Fälle prüfen Pool-, gehostete und Bankzahlung,
+Owner-/Options-/Versionsbindung, DTO, öffentlichen Angebotsausschluss,
+Replay/StateHash und den knappen Vorrat nach Schutzkosten.
+
+[Engine-Quote](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts)
+· [Runbewertung](../../../packages/ai/src/runner/run-window/trash-prevention-assessment.ts)
+· [Native Regressionen](../../../packages/ai/src/runner/run-window/trash-prevention.native.test.ts)
 
 ### Bewertung von Verzicht und Verhinderungsfolgen
 
@@ -6991,8 +7092,8 @@ Runende-Bruch, tödlichen Schaden trotz verlorenen Runs, eine normale
 konkurrierende Quelle sowie Du warst nie hier 678 mit und ohne finanzierte
 Ziehsteuer. Sichtbarkeit, unveränderter Ausgangszustand, fehlende/veraltete
 Bindings, echte Plan-/Step-/Routenwahl und Replay/StateHash gehören dazu.
-Die oben beschriebene zweistufige Trashverhinderung besitzt weiterhin ihren
-separaten offenen Kosten-/Pfadbefund; dieser Auftrag ändert sie nicht.
+Die zweistufige Trashverhinderung verwendet den oben beschriebenen separaten
+Kosten-/Pfadvergleich ihres Run-Owners.
 
 ### Bedingter aktueller Zweck eines Rezaufschlag-Runs
 
@@ -7092,3 +7193,78 @@ ab. `normal-maintenance-draw.native.test.ts` sichert die getrennten aktuellen
 Wahlen mehrerer aktiver Kopien; die Engine-Quoteregression variiert Beträge
 1, 3 und 5 bis zum tatsächlichen Draw. Beide nativen AI-Dateien gehören zum
 regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.
+
+## Programm-Schutz und Eigen-Schaden als Finanzierung
+
+`runner.convert_run_window` bewertet eine reine noch offene
+`trash_installed_program_unless_runner_pays`-Folge über die aktuelle
+`runnerProgramPreservationQuote`. Die Engine führt den angebotenen Kopf und
+jede zulässige gegnerische Programmwahl auf isolierten Zuständen aus. Jede
+Folge enthält das neu abgeleitete gesamte Brett einschließlich Rig, Kapazität,
+relativen ICE und Zugriffspreisen. Der Run-Owner verwendet darauf den
+bestehenden bekannten Remote-Payoff-Dienst samt verbleibendem Pfad. Eine
+Zahlung, die einen anders erreichbar bleibenden bekannten Zielerfolg verliert,
+ist unzulässig; bleibt derselbe Erfolg erhalten, darf der Programmschutz
+Vorrang vor einem verlustreichen Verzicht erhalten. Die normale vollständige
+Begegnungskostenbewertung und die gebundene Runreserve bleiben maßgeblich;
+ein fester Schutzbonus oder eine Gewichtung nach bloßer Programmzahl entfällt.
+
+Geordneter Eigen-Schaden vor unbedingtem Einkommen erhält eine aktuelle
+`runnerSelfDamageEconomyQuote` aus derselben kanonischen On-play-Fähigkeit
+und denselben Engine-Übergängen wie die Ausführung. Sie enthält alle
+unterstützten eigenen Präventionsfolgen mit tatsächlichem Preis, Creditgewinn,
+Handrest, Schaden, Flatline und neuem Brett. Der bereits als Quellkosten
+verbrauchte Handkopf gehört nicht zu den möglichen Schadensabwürfen. Die
+Engine zertifiziert jeden Ressourcenbefund gegen sämtliche möglichen
+Abwürfe; keine konkrete Überlebendenidentität wird angenommen. Verschiedene
+Ressourcenbretter, weitere Reaktionen, verdeckte Ziehfolgen und ausgeschöpfte
+Projektionsgrenzen liefern ausdrücklich `complete: false` ohne Ergebniszahlen.
+
+Der bestehende Funding-Owner prüft diese Varianten einzeln mit derselben
+vollständigen Elternpfad-Zulassung. Gewöhnliche ausreichende Finanzierung
+bleibt vorrangig. Unter vollständig nachgewiesenen Schadensrouten bevorzugt
+er weniger tatsächlichen Schaden, weniger Klicks und weniger Antwortschritte;
+verbleibende Liquidität und Hand unterscheiden danach gleichwertige Routen.
+Der ausgewählte aktuelle Quellenkopf behält die konkrete Ergebnisvariante im
+`RunnerFundingRouteAssessment`. `runner.economy` materialisiert genau deren
+Kosten und Handdelta. Die gemeinsame Zugrestsuche übernimmt den bereits
+materialisierten Kandidaten der Ownerroute einschließlich ihrer Bindungen;
+ein erneuter Lookup im allgemeinen Rohangebot würde diese Fakten verlieren.
+Fehlt eine erforderliche Ergebnisbindung, scheitert der Pfad strukturiert.
+Der Zugplan projiziert nur bis zur Beobachtungsgrenze;
+nach zufälligem Schaden behauptet er weder benannte Handkarten noch deren
+zukünftige Aktionen. Ein aktueller Schadenspräfix darf nur an erster Stelle
+der Ressourcenroute stehen. Spätere Einnahmen zahlen keine früheren Kosten.
+
+Eine unterfinanzierte bekannte Agenda darf eine prospektive Fundingprüfung
+beginnen, wenn der übrige Pfad bereits genau bekannt ist. Diese Zulassung
+behauptet keinen jetzt ausführbaren Zugriff. Der Fundingdienst muss die
+vollständige Route einschließlich Run-Klick, Handpuffer und Zusatzpreis
+nachweisen und den nachfinanzierten Pfad erneut gegen die gewöhnliche aktuelle
+Known-Agenda-Zertifizierung prüfen, bevor Remote-Parent und Finanzierungskopf
+materialisierbar sind. Unbekannte ICE und unvollständige Einkommen bleiben
+gesperrt.
+
+Öffnet der wirklich gespielte Finanzierungskopf eine Präventionschoice,
+behält sie denselben Remote-Root und Economy-Executor. Quelle und Definition
+stammen aus dem tatsächlichen bevorstehenden Schadensereignis. Die
+Fortsetzung bindet die aktuelle Action, Choice, StateVersion und genau die
+vorher bewertete Quellen-/Mengenfolge; der Payloadresolver trifft keine neue
+Ressourcenentscheidung. Diese Fortsetzung gilt wie ihre Quellenquote nur vor
+einem Run; ein gespeicherter Finanzierungsnachweis beansprucht keine spätere
+Run-Prävention. Dort bleibt der bestehende Run-Owner zuständig. Fehlende oder widersprüchliche Bindungen scheitern
+mit `window_origin_missing`. Beide neuen Quoteformen verwenden im DTO und
+Fachleser denselben positiven Validator mit vollständiger Feldliste und
+verlassen weder die berechtigte KI-Sicht noch den privaten Quotevertrag.
+
+Reguläre Regressionen führen
+`packages/ai/src/runtime/maintenance-window-final-two.native.test.ts`,
+`packages/ai/src/actions/runner-native-outcome-quotes.test.ts` sowie die
+Engine-Tests `game/view/program-preservation.native.test.ts` und
+`game/view/self-damage-economy.native.test.ts`. Die Mungo-Gegenfälle beginnen
+kontrolliert im echten Encounter und beweisen keine freie Runstartwahl.
+Die Stresstest-Gegenfälle behalten alle legalen Konkurrenzaktionen und wählen
+den Finanzierungskopf frei: ohne Schutz, mit freiem Schutz und mit vorher
+bezahlbarer Prävention bis zum echten Agendasieg und identischem Replayhash.
+Ein tödlicher Gegenfall, verbrauchter Schutz, unabhängige Schadens-/Gewinnwerte,
+alle gegnerischen Programmziele und veränderte Bindungen sichern die Grenzen.

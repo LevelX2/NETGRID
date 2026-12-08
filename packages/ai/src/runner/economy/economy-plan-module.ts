@@ -1,3 +1,4 @@
+import { selfDamageFundingCandidate } from "./self-damage-funding-outcome";
 import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
 import { runnerHeapIncomePreparationMatchesCandidate } from "../../run-analysis/runner-heap-income-preparation";
 import {
@@ -369,15 +370,26 @@ function economyCandidates(
       candidate,
       heapPreparation,
     );
-  return context.actionCandidates.flatMap((candidate) => {
+  return context.actionCandidates.flatMap((original) => {
     if (
-      !routeActionIds.has(candidate.actionId) ||
+      !routeActionIds.has(original.actionId) ||
       context.actionDispositions?.some(
-        (entry) => entry.actionId === candidate.actionId,
+        (entry) => entry.actionId === original.actionId,
       )
-    ) {
+    )
       return [];
-    }
+    const fundingOutcome =
+      need.kind !== "develop_liquidity"
+        ? need.routeAssessment.selfDamageFunding
+        : undefined;
+    const candidate = selfDamageFundingCandidate(
+      context.input,
+      original,
+      fundingOutcome?.sourceActionId === original.actionId
+        ? fundingOutcome
+        : undefined,
+    );
+    if (!candidate) return [];
     const currentCredits = context.input.playerView.own.credits;
     let netLiquidCreditGain: number;
     if (

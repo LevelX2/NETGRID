@@ -14,7 +14,9 @@ import {
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
   serverDisplayLabel,
+  SECURITY_PURGE_CARD_DEFINITION_ID,
 } from "../../app/action-board-ui";
+import { requirePublicCardTitle } from "../../app/public-card-presentation";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { type CardDisplayMode } from "../settings/settings-model";
 import { useCardDisplayPresentations } from "../cards/card-display-settings";
@@ -69,6 +71,10 @@ export function SecurityPurgeChoicePanel({
   const t = useTranslations("Actions.securityPurge");
   const locale = useLocale();
   const cardPresentationsById = useCardDisplayPresentations();
+  const sourceTitle = requirePublicCardTitle(
+    SECURITY_PURGE_CARD_DEFINITION_ID,
+    cardPresentationsById,
+  );
   const cards = useMemo(() => securityPurgeChoiceCards(choice), [choice]);
   const targetCards = cards.filter((card) => card.targetOptions.length > 0);
   const [selectedByCardId, setSelectedByCardId] = useState<
@@ -101,10 +107,14 @@ export function SecurityPurgeChoicePanel({
           <div>
             <h2 id="security-purge-choice-title">
               <Search size={17} />
-              {t("title")}
+              {t("title", { card: sourceTitle })}
             </h2>
             <p className="meta">
-              {choicePromptPresentationLabel(choice, locale)}
+              {choicePromptPresentationLabel(
+                choice,
+                locale,
+                cardPresentationsById,
+              )}
             </p>
           </div>
           <div className="cardChoiceHeaderControls">
@@ -205,7 +215,9 @@ export function SecurityPurgeChoicePanel({
         <footer className="cardChoiceFooter">
           <div className="cardChoiceFooterText">
             <p className="cardChoiceQuestion">
-              {canSubmit ? t("confirmQuestion") : t("chooseTargets")}
+              {canSubmit
+                ? t("confirmQuestion", { card: sourceTitle })
+                : t("chooseTargets")}
             </p>
           </div>
           <button

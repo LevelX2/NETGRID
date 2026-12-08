@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "use-intl/react";
+import { useTranslations } from "use-intl/react";
 import { corpIceRezPaymentBalance } from "@netgrid/shared";
 import type { PlayerView, SelectionId } from "../../lib/presented-player-view";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
@@ -16,7 +16,7 @@ export function IceRezPaymentChoice({
   onSubmit(ids: SelectionId[], amounts: number[]): void;
 }) {
   const t = useTranslations("Actions.iceRezPayment");
-  const displayText = useCardDisplayTextResolver(useLocale());
+  const displayText = useCardDisplayTextResolver();
   const [edits, setEdits] = useState<Partial<Record<SelectionId, string>>>({});
   const payment = choice.corpIceRezPayment;
   const sources = choice.options.flatMap((option) => {

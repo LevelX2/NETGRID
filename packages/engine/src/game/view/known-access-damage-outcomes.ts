@@ -7,11 +7,13 @@ export function knownAccessDamageOutcomes(
   before: GameState,
   sampled: GameState,
   execute: (state: GameState) => GameState | undefined,
+  consumedHandInstanceIds: readonly string[] = [],
 ): GameState[] | undefined {
   const records = sampled.randomDrawRecords.slice(
     before.randomDrawRecords.length,
   );
-  const grip = before.runner.grip;
+  const consumed = new Set(consumedHandInstanceIds);
+  const grip = before.runner.grip.filter((id) => !consumed.has(id));
   const removed = sampled.runner.heap.filter(
     (id) => grip.includes(id) && !sampled.runner.grip.includes(id),
   );
@@ -29,8 +31,13 @@ export function knownAccessDamageOutcomes(
   const positions = removed.map((id) => grip.indexOf(id)),
     results: GameState[] = [];
   let unresolved = false;
+  let visits = 0;
   function enumerate(selected: string[], remaining: string[]) {
     if (unresolved) return;
+    if (++visits > 512) {
+      unresolved = true;
+      return;
+    }
     if (selected.length === removed.length) {
       const nextGrip = new Array<string>(grip.length);
       selected.forEach((id, i) => {
@@ -41,7 +48,12 @@ export function knownAccessDamageOutcomes(
         if (nextGrip[i] === undefined) nextGrip[i] = remaining[n++]!;
       const after = execute({
         ...before,
-        runner: { ...before.runner, grip: nextGrip },
+        runner: {
+          ...before.runner,
+          grip: before.runner.grip.map((id) =>
+            consumed.has(id) ? id : nextGrip.shift()!,
+          ),
+        },
       });
       if (!after) {
         unresolved = true;

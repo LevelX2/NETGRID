@@ -25,14 +25,14 @@ it.each(["pool", "hosted", "bank"] as const)(
   (payment) => {
     const f = fixture(
         payment === "bank"
-          ? [712, 686, 191]
+          ? [712, 712, 686, 191]
           : payment === "hosted"
-            ? [668, 712, 686]
-            : [712, 686],
+            ? [668, 712, 712, 686]
+            : [712, 712, 686],
       ),
       source = f.installed[712]![0]!,
       target = f.installed[686]![0]!;
-    if (payment !== "pool") f.state.runner.credits = payment === "bank" ? 1 : 0;
+    if (payment !== "pool") f.state.runner.credits = 1;
     const before = structuredClone(f.state);
     let state = threaten(encounter(f), target);
     let plan: string | undefined;

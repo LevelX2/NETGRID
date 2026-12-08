@@ -20,6 +20,10 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 
+import { encounterFixture } from "../../../../../tests/maintenance-window/running-on-borrowed-time/fixture";
+import { encounterIce } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { validateCurrentEncounterStrengthQuote } from "./current-encounter-strength-quote";
+
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([false, true])(
   "preserves current denial instead of making a fixed-strength breaker eligible (breaker: %s)",
@@ -145,3 +149,70 @@ it("keeps unknown hidden-Rig consequences explicit instead of assuming free coun
   expect(decision.selectedChoices?.selectedOptionIds).toEqual(["decline"]);
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
 });
+
+it.each([1, 2])(
+  "prices the actual additional stops from %i scored conditional sources",
+  (copies) => {
+    const f = encounterFixture(copies);
+    const state = encounterIce(f.state, "rd", 691);
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: corpDeck.id,
+        side: "corp",
+        cards: [...corpDeck.cards, { id: 702, quantity: copies }].map((c) => ({
+          cardId: c.id,
+          quantity: c.quantity,
+        })),
+      },
+    });
+    const q = validateCurrentEncounterStrengthQuote(
+      input.playerView.run!.encounteredIce!.currentEncounterDefenseQuotes![0]!,
+    );
+    expect(q).toMatchObject({
+      complete: true,
+      remainingEndTheRunCount: 1,
+      beforeExchange: { hardEndTheRunSubroutineCount: 1 },
+      afterExchange: { hardEndTheRunSubroutineCount: 1 + copies },
+    });
+    expect(
+      buildAiDecisionInputDto(input).playerView.run!.encounteredIce!
+        .currentEncounterDefenseQuotes,
+    ).toEqual([q]);
+    const decision = chooseAiAction(input);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(
+      decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
+    ).toBe("corp.defend_servers");
+    expect(decision.selectedChoices?.selectedOptionIds).toEqual(["use"]);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: decision.actionId!,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: decision.selectedChoices!,
+    });
+    if (!applied.ok) throw Error(JSON.stringify(applied.error));
+    const actual = getPlayerView(applied.state, "runner").run!.encounteredIce!
+      .effectiveRunQuote!;
+    if (!q.complete) throw Error("Missing complete native quote");
+    expect(actual).toEqual(q.after);
+    expect(
+      actual.subroutines.filter((s) => s.type === "end_the_run"),
+    ).toHaveLength(1 + copies);
+    expect(applied.state.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    expect(
+      replayEvents(state, applied.state.eventLog.slice(state.eventLog.length)),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(applied.state),
+    });
+    const wrongCount = structuredClone(q);
+    if (!wrongCount.afterExchange?.complete)
+      throw Error("Missing native break exchange");
+    wrongCount.afterExchange.hardEndTheRunSubroutineCount = 1;
+    expect(() => validateCurrentEncounterStrengthQuote(wrongCount)).toThrow(
+      "invalid_current_encounter_strength_quote",
+    );
+  },
+);

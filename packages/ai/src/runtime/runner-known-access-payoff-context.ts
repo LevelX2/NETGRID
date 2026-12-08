@@ -53,17 +53,25 @@ export function runnerRigHasSuccessfulRunCreditReward(
 ): boolean {
   return (input.playerView.own.rig ?? []).some((card) => {
     if (!card.known || !card.definitionId || !card.rezzed) return false;
-    const effect = planningCardByDefinitionId(card.definitionId)
-      ?.engine.uniqueDirectLongtail;
+    const effect = planningCardByDefinitionId(card.definitionId)?.engine
+      .uniqueDirectLongtail;
     return (
       effect?.kind === "successful_run_end_credit_resource" && effect.amount > 0
     );
   });
 }
 
+/** Shared access-owner adapter for a freshly quoted current Run continuation. */
+export function runnerKnownRemoteAccessPayoff(
+  input: AiDecisionInput,
+  serverId: string,
+) {
+  return evaluateKnownRemoteAccessPayoff(input, serverId);
+}
+
 export function runnerRemoteHasKnownNoCurrentPayoff(
   input: AiDecisionInput,
   serverId: string,
 ): boolean {
-  return evaluateKnownRemoteAccessPayoff(input, serverId).knownNoCurrentPayoff;
+  return runnerKnownRemoteAccessPayoff(input, serverId).knownNoCurrentPayoff;
 }

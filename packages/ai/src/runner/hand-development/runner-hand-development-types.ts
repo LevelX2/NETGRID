@@ -24,6 +24,7 @@ export type RunnerHandDevelopmentRole =
   | "access_payoff"
   | "breaker_or_rig_piece"
   | "memory_support"
+  | "maintenance_support"
   | "delayed_install_engine"
   | "economy_engine"
   | "bank_tool"
@@ -221,7 +222,10 @@ export type RunnerHandDevelopmentEvaluation = {
   liquidityTiming?: RunnerHandDevelopmentLiquidityTiming;
   priority: number;
   installPreparation?: {
-    kind: "normal_maintenance_funding" | "program_install_discount";
+    kind:
+      | "normal_maintenance_funding"
+      | "normal_maintenance_discount"
+      | "program_install_discount";
     actionId: string;
     receiverCardIds: string[];
     priorityClass: "P4" | "P5";
