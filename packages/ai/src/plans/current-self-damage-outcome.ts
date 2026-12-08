@@ -1,3 +1,4 @@
+import { selfDamageFundingOutcome } from "../runner/economy/self-damage-funding-outcome";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
@@ -7,14 +8,36 @@ export type CurrentSelfDamageOutcome = {
   handCountDelta: number;
   handCapacityDelta: number;
   forgetHandIdentities: true;
+  liquidCreditCost?: number;
 };
 
-/** The source-card economy delta deliberately excludes the separate damage cost. */
+/** Project the selected native income prefix, or the explicit unpreventable damage cost form. */
 export function currentSelfDamageOutcome(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): CurrentSelfDamageOutcome | undefined {
+  if (action.runnerSelfDamageEconomyQuote) {
+    const fact = selfDamageFundingOutcome(
+      action,
+      candidate.selfDamageFundingOutcome,
+    );
+    if (
+      !fact ||
+      fact.sourceStateVersion !== input.playerView.stateVersion ||
+      fact.sourceActionId !== action.actionId ||
+      !actionMatchesCurrentDecision(input, action)
+    )
+      return;
+    return {
+      handCountDelta:
+        fact.outcome.handAfter - input.playerView.own.gripOrHq.length,
+      handCapacityDelta:
+        fact.outcome.after.own.maxHandSize - input.playerView.own.maxHandSize,
+      forgetHandIdentities: true as const,
+      liquidCreditCost: fact.outcome.creditCost,
+    };
+  }
   const payload = action.payload;
   const damage = candidate.costProfile.selfDamage?.[0];
   const sourceDelta = exactImmediateHandDelta(candidate);

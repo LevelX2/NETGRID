@@ -1,4 +1,10 @@
 export type {
+  RunnerSelfDamageEconomyQuote,
+  RunnerSelfDamageEconomyOutcome,
+  RunnerDamageFundingResponse,
+} from "./runner-self-damage-economy-quote";
+export type { RunnerProgramPreservationQuote } from "./runner-program-preservation-quote";
+export type {
   RunnerTagCreditExchangeQuote,
   RunnerTagCreditExchangeBudget,
   RunnerTagCreditExchangeOutcome,
@@ -3773,6 +3779,8 @@ export type LegalAction = EncounterActionTargets & {
   runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
   runnerTagActionQuote?: import("./runner-tag-receipt-quote").RunnerTagActionQuote;
+  runnerSelfDamageEconomyQuote?: import("./runner-self-damage-economy-quote").RunnerSelfDamageEconomyQuote;
+  runnerProgramPreservationQuote?: import("./runner-program-preservation-quote").RunnerProgramPreservationQuote;
   runnerTagCreditExchangeQuote?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote;
   runnerTagCreditExchangeRunQuotes?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote[];
   /** Corp-private current access cost projection; never a public offer field. */

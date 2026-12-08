@@ -555,6 +555,13 @@ export type ActionSemanticCandidate = {
   risks: SemanticRisk[];
   constraints: SemanticConstraint[];
   costProfile: ActionCostProfile;
+  selfDamageFundingOutcome?: {
+    sourceActionId: string;
+    sourceCardInstanceId: string;
+    sourceDefinitionId: number;
+    sourceStateVersion: number;
+    outcome: import("@netgrid/shared").RunnerSelfDamageEconomyOutcome;
+  };
   economyProjection?: ActionEconomyProjection;
   actionCapacityProjection?: ActionCapacityProjection;
   planOwnerBinding?: AiHintActionPlanOwnerBinding;

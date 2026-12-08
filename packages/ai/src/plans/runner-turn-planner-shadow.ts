@@ -1,3 +1,4 @@
+import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { boundRunStartExposureProjection } from "../runner/run-window/run-window-start-exposure";
 import { boundRunnerRdReorderProjection } from "../runner/run-window/run-window-rd-reorder-choice";
 import { currentRunnerProgramSwapFacts } from "../actions/runner-program-swap-facts";
@@ -200,7 +201,6 @@ export function prepareRunnerTurnPlanner(params: {
     input,
     moduleSelectedActionId: params.runtimeResult.route.head.actionId,
     records,
-    candidates: params.context.actionCandidates,
     urgentPriorityClass,
     protectedRootPlanInstanceId:
       params.runtimeResult.portfolio.turnPlanCommitment
@@ -811,7 +811,6 @@ function offersForHeads(params: {
   input: AiDecisionInput;
   moduleSelectedActionId: string;
   records: readonly RunnerPlanningHeadRecord[];
-  candidates: readonly ActionSemanticCandidate[];
   urgentPriorityClass: string | undefined;
   protectedRootPlanInstanceId: string | undefined;
 }): TurnRemainderSearchOffer[] {
@@ -830,10 +829,18 @@ function offersForHeads(params: {
     : [];
   return params.records.flatMap((record) => {
     const head = record.head;
-    const candidate = params.candidates.find(
-      (entry) => entry.actionId === head.currentBinding.actionId,
-    );
-    if (!candidate) return [];
+    const candidate = record.route.candidate;
+    if (candidate.actionId !== head.currentBinding.actionId)
+      throw new PlanResolutionFailure("stale_or_future_action_reference", {
+        side: params.input.side,
+        stateVersion: params.input.playerView.stateVersion,
+        timingPoint: params.input.playerView.timingPoint,
+        legalActionTypes: params.input.legalActions.map((a) => a.type),
+        unresolvedActionIds: [head.currentBinding.actionId],
+        owner: "continuation",
+        removalCondition:
+          "Project the exact candidate already bound by this materialized owner route.",
+      });
     const currentStepProjection =
       boundRunnerRdReorderProjection(
         params.input,

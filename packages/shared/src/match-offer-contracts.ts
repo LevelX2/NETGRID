@@ -153,6 +153,8 @@ export type OfferedLegalAction = Omit<
   | "runnerProgramSwapQuote"
   | "corpIceRezPaymentQuote"
   | "corpIceRezReservePreparationQuote"
+  | "runnerSelfDamageEconomyQuote"
+  | "runnerProgramPreservationQuote"
   | "runnerTagCreditExchangeQuote"
   | "runnerTagCreditExchangeRunQuotes"
 > & {
