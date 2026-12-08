@@ -1,3 +1,4 @@
+import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   onlyNormalMaintenanceDraw,
@@ -357,6 +358,9 @@ export function persistentFunctionalProfileForCard(
       : []),
     ...(providesNormalMaintenanceFunding(hint?.effects)
       ? ["normal_maintenance_funding"]
+      : []),
+    ...(hasNormalMaintenanceDiscount(card.definitionId)
+      ? ["normal_maintenance_discount"]
       : []),
     ...(absoluteNonStackable ? ["absolute_link"] : []),
   ]);
@@ -2247,6 +2251,8 @@ export function rolePriority(role: RunnerHandDevelopmentRole): number {
       return 660;
     case "memory_support":
       return 680;
+    case "maintenance_support":
+      return 600;
     case "bank_tool":
       return 650;
     case "economy_engine":

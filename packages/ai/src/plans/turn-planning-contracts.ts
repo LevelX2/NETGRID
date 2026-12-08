@@ -135,7 +135,31 @@ export function bindTurnPlanChoices(
   selectedChoices: AiDecision["selectedChoices"] | undefined,
 ): CanonicalChoiceBinding[] | undefined {
   const requirements = action.choiceRequirements ?? [];
-  const bindings: CanonicalChoiceBinding[] = [];
+  // The Engine can offer several scalar variants of one capability without a
+  // choiceRequirement (for example 0/1/2 tags). These are execution parameters,
+  // not interchangeable invocations. Quotes/provenance describe an offer, not
+  // its chosen effect; keep them out of semantic future routes.
+  const bindings: CanonicalChoiceBinding[] = Object.entries(
+    action.payload ?? {},
+  )
+    .filter(
+      ([key]) =>
+        !/quote|projection/i.test(key) &&
+        !/stateversion$/i.test(key) &&
+        !["actionid", "matchid", "choiceid", "requestfingerprint"].includes(
+          key.toLowerCase(),
+        ),
+    )
+    .map(([key, parameter]) => {
+      const value = canonicalChoiceValue(parameter);
+      if (!value)
+        throw new TurnPlanningContractError("invalid_action_parameter", [key]);
+      return {
+        choiceId: `action_parameter:${key}`,
+        role: "route_defining",
+        value,
+      };
+    });
   const paymentSourceIds = action.payload?.runnerInstallPaymentSourceIds;
   const paymentSourceAmounts =
     action.payload?.runnerInstallPaymentSourceAmounts;
@@ -640,10 +664,10 @@ export class PlanningActionSet {
   }
 
   get fingerprint(): string {
-    return this.#fingerprint ??= fingerprintFromCanonicalJson(
+    return (this.#fingerprint ??= fingerprintFromCanonicalJson(
       "semantic-action-set",
       this.canonicalSemantics,
-    );
+    ));
   }
 }
 

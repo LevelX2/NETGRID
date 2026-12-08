@@ -3297,6 +3297,17 @@ Quelle, erhält die zusätzliche Stärke über die Encounter-Grenze und prüft
 Restpfad sowie Root-Reserve mit dem verbleibenden Kreditbudget. Ein separater
 pauschaler Aktionswert darf diese vergleichbaren Zahlungen nicht überstimmen.
 
+Ein reines, bei Benutzung verbrauchtes Programm-Suchwerkzeug erhält keinen
+allgemeinen wiederholbaren Draw-Aufbauwert. Vor seiner Installation muss ein
+aktueller Coverage- oder Rig-Demand-Consumer gebunden sein; eine bloße
+Deckdoktrin genügt nicht. Ohne diesen Consumer erzeugt Development weder
+einen Aufbaukopf noch einen Fundingbedarf. Die tatsächliche Suchzielwahl
+bleibt beim bisherigen Beschaffungsowner. Gemischte unabhängige Funktionen
+werden durch diese enge kanonische Funktionsprüfung nicht gesperrt.
+`hand-development/single-use-search-setup.native.test.ts` prüft die freie
+Entscheidung gegen unbegründeten frühen Aufbau bei knapper und verfügbarer
+Liquidität sowie die anschließende native Aktion und Replay.
+
 ### Vorbereitung beschränkter Wartungsguthaben und Installationsrabatte
 
 Endliche Wartungsguthaben und Installationsrabatte erhalten ihren Nutzen im
@@ -3323,6 +3334,24 @@ informationenändernde oder suchbudgetüberschreitende Zweige bleiben explizit
 unbekannt. Eine gebundene `targetRequirements`-Beschreibung eines aktuellen
 Installationsangebots ist für sich keine offene Choice.
 
+Eine permanente normale Wartungskostenreduktion verwendet den Modus
+`install_discount_source` und `discountOptions`. Der Engine-Owner vergleicht
+bezahlte normale Reparaturpräfixe mit und ohne die neue Quelle über dieselben
+Wartungsaktionen. Die Einsparung enthält keinen hypothetischen späteren
+Wartungszyklus. Auch hier gelten drei verschiedene Empfänger, 64 Besuche,
+private Beobachtungsgrenzen und vollständig abgeleitete Nachherbretter.
+Development erkennt die reine Funktion als `maintenance_support`; der Aufbau
+verlangt eine Einsparung einschließlich Quellenpreis und Klickgelegenheit,
+einen verbleibenden Run-Klick und einen finanzierten bekannten Pfad, für den
+jeder reparierte Breaker tatsächlich erforderlich ist. Ein einzelner
+unwirtschaftlicher Empfänger und vier Klicks bei drei nötigen Reparaturen
+begründen keinen Aufbau. Gebündelte Wartung einer bereits installierten
+Quelle bleibt beim bestehenden Reparatur-Owner; gemischte unabhängige
+Kartenfunktionen erhalten ihre bisherige Bewertung.
+`hand-development/maintenance-discount-preparation.native.test.ts` prüft die
+freie Aufbauentscheidung, den ausdrücklich kontrollierten nativen
+Reparaturpräfix, Gegenfälle, DTO-Grenze und Replay.
+
 Der bisherige Wartungs-Ziehweg konsumiert dieselbe Vorbereitung einschließlich
 der einmaligen Belohnungsberechtigung, Handkapazität und Ziehsteuer. Coverage
 bewertet restaurierte Breaker anhand des tatsächlichen Nachherbretts und der
@@ -3332,6 +3361,21 @@ angebotene Reparatur; eine günstigere aktuelle Nutzungsroute verdrängt den
 zusätzlichen Quellenaufbau. Bei mehreren nötigen Reparaturen zählen ihre
 Kosten und abhängigen Rigbeiträge gemeinsam. Eine bereits verbrauchte
 Ziehbelohnung schließt andere sinnvolle Wartungszwecke nicht aus.
+
+Development konsumiert dieselben beschränkten Guthabenpräfixe auch für die
+Wiederherstellung einer reinen zentralen Mehrfachzugriffsfunktion ohne
+Ziehbelohnung. Es verlangt einen aktuell nützlichen vollständigen Zentralpfad,
+finanziert Quelleninstallation, Reparatur und Run gemeinsam und prüft das
+gesamte vorbereitete Rig erneut. Gleichwertige aktive Quellen und günstigere
+direkte Reparaturen verdrängen unnötigen Aufbau. Bei gleichem Zugriffswert
+entscheidet der geringere tatsächliche liquide Vorbereitungspreis vor der
+Zusammenführung; vorhandenes Wartungsguthaben darf nicht durch einen zufällig
+früher sortierten Barzahlungsweg verdrängt werden. Die bestehende native
+Regression `runtime/maintenance-restoration.native.test.ts` prüft diese Zahlung.
+Der native Nachweis in
+`maintenance-funding-preparation.native.test.ts` beginnt vor der
+Kofferinstallation und führt über die bezahlte Reparatur bis zum echten
+aktivierten Panorama-Run; spätere Zugriffe werden dadurch nicht garantiert.
 
 Die private Vorbereitung bindet den aktuellen Installationskopf und seine
 StateVersion. Verschachtelte Bretter tragen zusätzlich ihre explizite
@@ -4188,6 +4232,11 @@ Aktuelle Tagentfernung behält den von der Engine gelieferten Modus und Betrag
 in beiden LegalAction-Projektionen des KI-DTO. Fehlende, nicht ganzzahlige oder
 widersprüchliche Mengen scheitern mit einer strukturierten Semantikdiagnose.
 Der Defense-Owner bewertet nur die tatsächlich vorhandenen entfernten Tags:
+Eine Variante ohne tatsächliche Tagreduktion erhält keinen `clear_tags`-Step;
+ihre Legalität allein belegt keinen Abwehrnutzen. Die konkrete skalare
+Engine-Variante bleibt bis zur Anwendung im gemeinsamen Invocation-Vertrag
+gebunden. Native Gegenfälle mit 0/1/2 Tags und umgekehrter Angebotsreihenfolge
+führt `runner/defense-recovery/tag-removal-variants.native.test.ts`.
 Eine Zwei-Tag-Quote zählt bei einem vorhandenen Tag einmal, bei zwei Tags
 zweimal. Eine aktuell legale vollständige Bereinigung erfüllt auch den
 gesamten Bereinigungshorizont; die Finanzierungsprüfung nur wiederholter

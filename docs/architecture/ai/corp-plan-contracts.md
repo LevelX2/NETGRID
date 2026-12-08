@@ -5951,6 +5951,20 @@ der aktuelle Engine-Austausch ersetzt dabei keine Prognose anderer Begegnungen.
 Der aktuelle Schub wird für einen neu verhinderten
 bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
 
+Die lokale Vorbereitung erlaubt auch gemischte feste ICE-Pakete mit
+gewöhnlichen zusätzlichen Subroutinen. Der Break-Stopp vergleicht nur die
+wirklichen harten End-the-Run-Routinen; andere Routinen werden nicht zu
+Pflichtbreaks erklärt. Unveränderte feste eigene ICE-Geometrie ist zulässig.
+Andere optionale eigene Encounter-Erweiterungen bleiben im bedingten
+Vorbereitungszweig abgelehnt und werden in ihrem echten späteren Fenster neu
+bewertet. Maultiers optionale Zusatzroutine wird dadurch nicht vorweggenommen.
+Zufallsstärke, zusätzliche unaufgelöste Pflichtwirkungen und bedingte Trace-
+oder Encounter-Pakete behalten eine explizit unvollständige Quote.
+`encounter-strength-preparation.native.test.ts` prüft Der Zöllner und Maultier
+mit tatsächlich passendem Breaker und beidseits der Finanzierungsgrenze:
+freie Installations-, Rez- und Aktivierungswahl, kontrollierte gegnerische
+Fortsetzung, echte Runbeendigung, späteren Verschleiß und Replay.
+
 Die optionale eigene Begegnungsstärke mit verzögertem Verschleiß verwendet
 denselben Vergleich in `assessEncounterStrengthExchange`.
 `encounter-augmentation.ts` bindet die öffentliche Entscheidung an
