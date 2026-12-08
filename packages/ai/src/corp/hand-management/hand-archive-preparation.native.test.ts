@@ -14,6 +14,7 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
+import { moveCorpCardToArchives } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import fixture from "../../runner/hand-development/fixtures/wartungsfenster-test-decks.json";
 import { currentCorpHandPreparationQuote } from "../../actions/corp-hand-preparation-quote";
 import { corpHandArchiveNoNeedDisposition } from "./hand-archive-owner";
@@ -346,5 +347,35 @@ it.each([8, 9])(
     expect(signals.some((s) => s.actionIds?.includes(action.actionId))).toBe(
       floor === 8,
     );
+  },
+);
+
+it.each([true, false])(
+  "prepares a real HQ draw source when another draw card is in Archives (faceup=%s)",
+  (faceup) => {
+    const state = initial(683, true);
+    const archived = moveCorpCardToArchives(state, 674, faceup);
+    expect(state.cardInstances[archived]!.zone.zone).toBe("archives");
+    const head = choose(state);
+    expect(
+      head.input.playerView.own.heapOrArchives.find(
+        (c) => c.instanceId === archived,
+      )?.title,
+    ).toBe("Records Vault");
+    expect(
+      head.input.playerView.corpInstalledDrawQuotes!.some(
+        (q) => q.sourceCardInstanceId === archived,
+      ),
+    ).toBe(false);
+    expect(head.action.type).toBe("install_card");
+    expect(state.cardInstances[head.action.source]!.definitionId).toBe(683);
+    expect(
+      head.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.hand_and_agenda_management");
+    const after = apply(state, head.action, head.decision.selectedChoices);
+    expect(after.cardInstances[head.action.source]!.zone.zone).toBe(
+      "serverRoot",
+    );
+    expect(after.cardInstances[archived]!.zone.zone).toBe("archives");
   },
 );
