@@ -1,3 +1,4 @@
+import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
 import { currentActionExecutionParameters } from "./actions/action-execution-parameters";
 import { currentTagCreditExchangeQuote } from "./actions/runner-tag-credit-exchange-quote";
 import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
@@ -4580,6 +4581,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handPreparation = validateCorpHandPreparationQuote(action);
   const scoreDraw = validateCorpScoreDrawQuote(action);
   const installDiscount = validateRunnerInstallDiscountQuote(action);
+  const programSearchPreparation =
+    validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -4770,6 +4773,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(handPreparation ? { corpHandPreparationQuote: handPreparation } : {}),
     ...(scoreDraw ? { corpScoreDrawQuote: scoreDraw } : {}),
     ...(installDiscount ? { runnerInstallDiscountQuote: installDiscount } : {}),
+    ...(programSearchPreparation
+      ? { runnerProgramSearchPreparationQuote: programSearchPreparation }
+      : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }

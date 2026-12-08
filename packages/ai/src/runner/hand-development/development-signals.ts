@@ -1,3 +1,7 @@
+import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
+import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
+import { validateRunnerProgramSearchPreparationQuote } from "../../actions/runner-program-search-preparation-facts";
+import { minimumCreditFloorForPersistentInstall } from "./runner-persistent-install-evaluation";
 import { runnerDrawHandCapacityGap } from "../../actions/runner-activated-draw-facts";
 import { type RunnerCorePlanDomain } from "../../plans/runner-core-plan-contracts";
 
@@ -7,19 +11,11 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 
 import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
 
-import { AI_HINTS_BY_CARD } from "../../ai-hints";
-
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
-
-import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
-
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 
 import { type RunnerPlanDomain } from "../../plans/runner-tactical-plan-contracts";
-
-import { runnerEffectsProvideNonNoisyBreakerCredits } from "../../runner-canonical-hint-semantics";
 
 import type { RunnerHandDevelopmentEvaluation } from "./hand-development-evaluation";
 
@@ -30,11 +26,7 @@ import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent
 
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 
-import { rolesHaveBreakerRole } from "../../runtime/breaker-role-match";
-
 import { mergedPublicHistory } from "../../public-event-history";
-
-import { rolesMatch } from "../../role-match";
 
 import {
   runnerCentralPayoffServer,
@@ -68,205 +60,6 @@ export function runnerStackSearchResolvedThisTurn(
       event.publicPayload?.actor === "runner" &&
       event.publicPayload?.hiddenZoneAction === "p3_37_search_stack_to_grip",
   );
-}
-
-function runnerUnrepresentedProgramDevelopmentTargets(
-  input: AiDecisionInput,
-): number[] | undefined {
-  const deckSnapshot = (input as AiDecisionInputWithDeckCapabilities)
-    .ownDeckSnapshot;
-  if (!deckSnapshot) return undefined;
-  const representedDefinitions = new Set(
-    [
-      ...input.playerView.own.gripOrHq,
-      ...(input.playerView.own.rig ?? []),
-    ].flatMap((card) => (card.definitionId ? [card.definitionId] : [])),
-  );
-  const outsideStackByDefinition = new Map<number, Set<string>>();
-  const ownUnavailable = [
-    ...(input.playerView.specialZones?.setAside ?? []),
-    ...(input.playerView.specialZones?.removedFromGame ?? []),
-  ].filter((card) => card.owner === "runner");
-  for (const card of [
-    ...input.playerView.own.gripOrHq,
-    ...(input.playerView.own.rig ?? []),
-    ...input.playerView.own.heapOrArchives,
-    ...input.playerView.own.scoreArea,
-    ...ownUnavailable,
-  ]) {
-    if (!card.known || !card.definitionId) continue;
-    const instances =
-      outsideStackByDefinition.get(card.definitionId) ?? new Set<string>();
-    instances.add(card.instanceId);
-    outsideStackByDefinition.set(card.definitionId, instances);
-  }
-  return deckSnapshot.cards.flatMap((entry) => {
-    const definition = planningCardFactsByDefinitionId(entry.cardId);
-    const plausibleStackCopies =
-      entry.quantity - (outsideStackByDefinition.get(entry.cardId)?.size ?? 0);
-    return definition?.type === "program" &&
-      plausibleStackCopies > 0 &&
-      !representedDefinitions.has(entry.cardId)
-      ? [entry.cardId]
-      : [];
-  });
-}
-
-export type RunnerStrategicProgramSearchTarget = {
-  definitionId: number;
-  purpose:
-    | "recurring_breaker_economy"
-    | "memory_support"
-    | "rd_pressure_support"
-    | "hq_pressure_support";
-  rank: number;
-  evidenceCodes: string[];
-};
-
-function runnerStrategicProgramSearchTargets(
-  input: AiDecisionInput,
-  strategicIntent: RunnerStrategicIntentProfile,
-): RunnerStrategicProgramSearchTarget[] | undefined {
-  const unrepresented = runnerUnrepresentedProgramDevelopmentTargets(input);
-  if (!unrepresented) return undefined;
-  const strategicState = (input as AiDecisionInputWithDeckCapabilities)
-    .ownStrategicIntentState;
-  const preferredCentral =
-    strategicState?.targetVector.kind === "central" &&
-    (strategicState.targetVector.targetId === "rd" ||
-      strategicState.targetVector.targetId === "hq")
-      ? strategicState.targetVector.targetId
-      : undefined;
-  const recurringEngineActive = strategicIntent.engineLineIds?.includes(
-    "runner.engine.compatible_recurring_economy",
-  );
-  const recurringProviderIds = new Set(
-    (strategicIntent.engineProviders ?? [])
-      .filter((provider) =>
-        provider.capabilities.includes("runner.economy.recurring_breaker"),
-      )
-      .map((provider) => provider.cardId),
-  );
-  const compatibleBreakerDemand =
-    runnerHasCompatibleNonNoisyBreakerDemand(input);
-  const memoryRemaining =
-    typeof input.playerView.own.memoryLimit === "number"
-      ? input.playerView.own.memoryLimit -
-        (input.playerView.own.memoryUsed ?? 0)
-      : undefined;
-  return unrepresented
-    .flatMap((definitionId): RunnerStrategicProgramSearchTarget[] => {
-      const definition = planningCardFactsByDefinitionId(definitionId);
-      if (!definition || definition.type !== "program") return [];
-      const roles = rolesForDeckDoctrineCard(definitionId);
-      const subtypes = new Set(
-        (definition.subtypes ?? []).map((subtype) =>
-          subtype.trim().toLocaleLowerCase("en-US"),
-        ),
-      );
-      const breaker =
-        rolesHaveBreakerRole(roles) ||
-        ["icebreaker", "fracter", "decoder", "killer", "worm"].some((subtype) =>
-          subtypes.has(subtype),
-        );
-      if (breaker) return [];
-
-      const hint = AI_HINTS_BY_CARD.get(definitionId);
-      const immediatelyInstallable =
-        (definition.installCost ?? Number.POSITIVE_INFINITY) <=
-          input.playerView.own.credits &&
-        (memoryRemaining === undefined ||
-          (definition.memoryCost ?? 0) <= memoryRemaining);
-      const feasibilityRank = immediatelyInstallable ? 20 : 0;
-      if (
-        recurringEngineActive &&
-        recurringProviderIds.has(definitionId) &&
-        compatibleBreakerDemand &&
-        runnerEffectsProvideNonNoisyBreakerCredits(hint?.effects)
-      ) {
-        return [
-          {
-            definitionId,
-            purpose: "recurring_breaker_economy",
-            rank: 400 + feasibilityRank,
-            evidenceCodes: [
-              "runner_program_search_target_non_noisy_breaker_demand",
-              "runner_program_search_target_recurring_engine_active",
-            ],
-          },
-        ];
-      }
-      if (
-        (definition.memoryLimitBonus ?? 0) > 0 &&
-        memoryRemaining !== undefined &&
-        memoryRemaining <= 1
-      ) {
-        return [
-          {
-            definitionId,
-            purpose: "memory_support",
-            rank: 300 + feasibilityRank,
-            evidenceCodes: [
-              `runner_program_search_target_memory_remaining:${memoryRemaining}`,
-            ],
-          },
-        ];
-      }
-      if (
-        preferredCentral === "rd" &&
-        rolesMatch(roles, ["pressure_rnd", "multiaccess_rnd"])
-      ) {
-        return [
-          {
-            definitionId,
-            purpose: "rd_pressure_support",
-            rank: 200 + feasibilityRank,
-            evidenceCodes: ["runner_program_search_target_active_rd_pressure"],
-          },
-        ];
-      }
-      if (
-        preferredCentral === "hq" &&
-        rolesMatch(roles, ["pressure_hq", "multiaccess_hq"])
-      ) {
-        return [
-          {
-            definitionId,
-            purpose: "hq_pressure_support",
-            rank: 200 + feasibilityRank,
-            evidenceCodes: ["runner_program_search_target_active_hq_pressure"],
-          },
-        ];
-      }
-      return [];
-    })
-    .sort(
-      (left, right) =>
-        right.rank - left.rank || left.definitionId - right.definitionId,
-    );
-}
-
-function runnerHasCompatibleNonNoisyBreakerDemand(
-  input: AiDecisionInput,
-): boolean {
-  return [
-    ...input.playerView.own.gripOrHq,
-    ...(input.playerView.own.rig ?? []),
-  ].some((card) => {
-    const roles = rolesForDeckDoctrineCard(card.definitionId);
-    const subtypes = new Set(
-      (card.subtypes ?? []).map((subtype) =>
-        subtype.trim().toLocaleLowerCase("en-US"),
-      ),
-    );
-    return (
-      (rolesHaveBreakerRole(roles) ||
-        ["icebreaker", "fracter", "decoder", "killer", "worm"].some((subtype) =>
-          subtypes.has(subtype),
-        )) &&
-      !subtypes.has("noisy")
-    );
-  });
 }
 
 export function runnerHandDevelopmentExplicitlyRejected(
@@ -596,6 +389,7 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
   strategicIntent: RunnerStrategicIntentProfile,
   coverageGaps: RunnerCorePlanDomain["coverageGaps"],
   handDevelopment: readonly RunnerHandDevelopmentEvaluation[],
+  previous?: ResidentPlanPortfolio,
 ): RunnerPlanDomain["developments"] {
   if (
     runnerStackSearchResolvedThisTurn(input) &&
@@ -617,11 +411,6 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
     !strategicIntent.engineLineIds?.includes(
       "runner.engine.compatible_recurring_economy",
     )
-  ) {
-    return [];
-  }
-  if (
-    input.playerView.own.gripOrHq.length >= input.playerView.own.maxHandSize
   ) {
     return [];
   }
@@ -660,11 +449,14 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
           effect.target === "end_of_turn_bounce",
       ) ||
       coverageOwnedActionIds.has(candidate.actionId) ||
-      runnerHandDevelopmentRejectionForCandidate(
-        input,
-        candidate,
-        handDevelopment,
-      ) !== undefined
+      (!isSingleUseProgramSearchSource(
+        runnerCandidateSourceDefinitionId(input, candidate),
+      ) &&
+        runnerHandDevelopmentRejectionForCandidate(
+          input,
+          candidate,
+          handDevelopment,
+        ) !== undefined)
     ) {
       continue;
     }
@@ -701,26 +493,79 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
       const preparingSource = sourceCandidates.every(
         (candidate) => candidate.actionType === "install_card",
       );
-      const target = strategicTargets.find((target) =>
-        sourceCandidates.some(
-          (candidate) =>
-            preparingSource ||
-            runnerDevelopmentSearchTargetIsExecutable(
-              input,
-              candidate,
-              target.definitionId,
-            ),
+      const consumable = isSingleUseProgramSearchSource(sourceDefinitionId);
+      const fits = (
+        candidate: ActionSemanticCandidate,
+        targetDefinitionId: number,
+      ) => {
+        if (!consumable)
+          return (
+            input.playerView.own.gripOrHq.length <
+              input.playerView.own.maxHandSize &&
+            (preparingSource ||
+              runnerDevelopmentSearchTargetIsExecutable(
+                input,
+                candidate,
+                targetDefinitionId,
+              ))
+          );
+        const action = input.legalActions.find(
+          (a) => a.actionId === candidate.actionId,
+        )!;
+        const q = validateRunnerProgramSearchPreparationQuote(
+          action,
+          sourceDefinitionId,
+        );
+        if (!q)
+          throw new PlanResolutionFailure("engine_quote_contract_failed", {
+            side: input.side,
+            stateVersion: input.playerView.stateVersion,
+            timingPoint: input.playerView.timingPoint,
+            legalActionTypes: [candidate.actionType],
+            unresolvedActionIds: [candidate.actionId],
+            owner: "rules_contract",
+            removalCondition:
+              "Supply the consumable source's native setup/search/target-install quote before admitting its concrete consumer.",
+          });
+        return (
+          q.complete &&
+          q.options.some(
+            (o) =>
+              o.targetDefinitionId === targetDefinitionId &&
+              o.complete &&
+              o.handCountAfterPreparation <= o.handLimitAfterPreparation &&
+              o.creditsAfterPreparation >=
+                minimumCreditFloorForPersistentInstall(input),
+          )
+        );
+      };
+      const old = previous?.instances
+        .filter((i) => i.moduleId === "runner.develop_board_and_hand")
+        .map(
+          (i) =>
+            (i.moduleState as { signal?: RunnerDevelopmentSignal })?.signal
+              ?.programSearchPreparation,
+        )
+        .find(
+          (p) =>
+            p?.sourceCardInstanceId === sourceCardInstanceId &&
+            p.sourceDefinitionId === sourceDefinitionId,
+        );
+      const targets = old
+        ? [...strategicTargets].sort(
+            (a, b) =>
+              Number(b.definitionId === old.targetDefinitionId) -
+              Number(a.definitionId === old.targetDefinitionId),
+          )
+        : strategicTargets;
+      const target = targets.find((target) =>
+        sourceCandidates.some((candidate) =>
+          fits(candidate, target.definitionId),
         ),
       );
       if (!target) return [];
-      const executableCandidates = sourceCandidates.filter(
-        (candidate) =>
-          preparingSource ||
-          runnerDevelopmentSearchTargetIsExecutable(
-            input,
-            candidate,
-            target.definitionId,
-          ),
+      const executableCandidates = sourceCandidates.filter((candidate) =>
+        fits(candidate, target.definitionId),
       );
       return [
         {
@@ -755,7 +600,15 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
             ...target.evidenceCodes,
           ],
           ...(preparingSource
-            ? {}
+            ? {
+                programSearchPreparation: {
+                  sourceCardInstanceId,
+                  sourceDefinitionId,
+                  targetDefinitionId: target.definitionId,
+                  targetPurpose: target.purpose,
+                  plannedAtStateVersion: input.playerView.stateVersion,
+                },
+              }
             : {
                 programSearchCommitment: {
                   sourceCardInstanceId,
