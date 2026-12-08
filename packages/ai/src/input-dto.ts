@@ -703,6 +703,11 @@ const PUBLIC_PAYLOAD_PRIMITIVE_KEYS = new Set<string>([
   "corpDeckId",
   "corpMandatoryDraw",
   "corpMandatoryDrawCompleted",
+  "corpRootToHqReturned",
+  "corpRootToHqTargetDefinitionId",
+  "corpPostPassIceAbility",
+  "returnedToHq",
+  "returnedCardDefinitionId",
   "corpMandatoryCardCount",
   "corpMandatoryAdditionalCardCount",
   "corpMandatoryTotalBaseDrawCount",
@@ -777,8 +782,6 @@ const PUBLIC_PAYLOAD_STRING_ARRAY_KEYS = new Set([
   "returnedCardDefinitionIds",
   "revealedCardDefinitionIds",
   "exposedCardDefinitionIds",
-  "knownHqDefinitionIds",
-  "knownRndDefinitionIds",
 ]);
 
 const PUBLIC_AMOUNT_KEYS = new Set([
@@ -913,7 +916,7 @@ export class AiDecisionChronicle {
       .map((event) => toPublicEventForSide(event, side));
     const projected = (prefix?.projected ?? []).concat(added);
     const sanitized = (prefix?.sanitized ?? []).concat(
-      added.map((event) => freezeEventValue(sanitizePublicGameEvent(event))),
+      added.map((event) => freezeEventValue(sanitizePublicGameEvent(event, side))),
     );
     Object.freeze(projected);
     projectedAiHistories.set(projected, { side, events: sanitized });
@@ -958,7 +961,7 @@ export function buildAiDecisionInputDto(
     throw new Error("AI input chronicle actor side mismatch.");
   const sanitizedPublicEvents = cached
     ? cached.events.slice()
-    : params.playerView.publicEvents.map(sanitizePublicGameEvent);
+    : params.playerView.publicEvents.map((event) => sanitizePublicGameEvent(event, params.side));
   const corpRestrictedCreditRouteQuotes = params.corpRestrictedCreditRouteQuotes
     ?.length
     ? sanitizeCorpRestrictedCreditRouteQuotes(
@@ -983,6 +986,7 @@ export function buildAiDecisionInputDto(
       params.playerView.publicEvents,
       sanitizedPublicEvents,
       params.eventTail,
+      params.side,
     ),
     // Both surfaces normally originate from the exact same native offer set.
     // Preserve independent caller-owned copies without parsing every embedded
@@ -1018,6 +1022,7 @@ function sanitizeEventTail(
   publicEvents: readonly PublicGameEvent[],
   sanitizedPublicEvents: PublicGameEvent[],
   eventTail: readonly PublicGameEvent[],
+  side: Side,
 ): PublicGameEvent[] {
   if (eventTail === publicEvents) return sanitizedPublicEvents;
   if (eventTail.length === 0) return [];
@@ -1030,7 +1035,7 @@ function sanitizeEventTail(
   ) {
     return sanitizedPublicEvents.slice(suffixStart);
   }
-  return eventTail.map(sanitizePublicGameEvent);
+  return eventTail.map((event) => sanitizePublicGameEvent(event, side));
 }
 
 function sanitizePlayerView(
@@ -5135,7 +5140,7 @@ function sanitizeResolvedGameEffect<Id extends string | number>(
   };
 }
 
-function sanitizePublicGameEvent(event: PublicGameEvent): PublicGameEvent {
+function sanitizePublicGameEvent(event: PublicGameEvent, side: Side): PublicGameEvent {
   if (!isMatchEventId(event.eventId)) {
     throw new Error("invalid_public_game_event_id");
   }
@@ -5151,12 +5156,13 @@ function sanitizePublicGameEvent(event: PublicGameEvent): PublicGameEvent {
     ...(event.visibilityClass
       ? { visibilityClass: event.visibilityClass }
       : {}),
-    publicPayload: sanitizePublicPayload(event.publicPayload),
+    publicPayload: sanitizePublicPayload(event.publicPayload, side),
   };
 }
 
 function sanitizePublicPayload(
   payload: Record<string, unknown>,
+  side: Side,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = sanitizeAllowedPrimitiveRecord(
     payload,
@@ -5173,6 +5179,22 @@ function sanitizePublicPayload(
   }
   if (payload.corpRdDrawOrderUnresolved === true)
     result.corpRdDrawOrderUnresolved = true;
+  // The Engine projects this ordered definition list only for the Runner who
+  // resolved the private look. Counts and numeric identity tokens survive DTO.
+  const privateLookDefinitionsKey =
+    side === "runner" && payload.actor === "runner" && payload.hiddenZoneAction === "p3_33_private_look"
+      ? payload.privateLookZone === "hq"
+        ? "knownHqDefinitionIds"
+        : payload.privateLookZone === "rd"
+          ? "knownRndDefinitionIds"
+          : undefined
+      : undefined;
+  if (privateLookDefinitionsKey && payload[privateLookDefinitionsKey] !== undefined) {
+    const ids = payload[privateLookDefinitionsKey];
+    if (!Array.isArray(ids) || !ids.every(isCardDefinitionId))
+      throw new Error("invalid_private_look_definition_ids");
+    result[privateLookDefinitionsKey] = [...ids];
+  }
   for (const key of PUBLIC_PAYLOAD_STRING_ARRAY_KEYS) {
     const value = sanitizeStringArray(payload[key]);
     if (value) result[key] = value;

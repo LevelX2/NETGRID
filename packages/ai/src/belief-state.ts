@@ -15,6 +15,13 @@ import {
 import { RUNTIME_CARDS } from "./ai-hints";
 import { decisionDerivedValue } from "./decision-derived-cache";
 import { decisionEventHistory } from "./decision-event-history";
+import {
+  reconstructHqInventory,
+  UNKNOWN_HQ_DEFINITION,
+  type HqDeparture,
+  type HqObservation,
+  type HqPositionCandidates,
+} from "./runner-hq-inventory";
 import { publicInstalledExposures } from "./public-installed-exposure";
 
 type PublicHiddenZoneMutation = {
@@ -162,6 +169,8 @@ export type HqInstallPlacementMemory = "ice" | "root" | "unknown";
 
 export type HqHandLedgerMemory = {
   safeDefinitions: HqHandSafeDefinitionMemory[];
+  possibleDefinitions?: KnownDefinitionCountMemory[];
+  minimumUnknownCount?: number;
   unknownRestCount: number;
   candidateGroups: HqHandCandidateGroupMemory[];
   sourceEventIds: MatchEventId[];
@@ -253,15 +262,9 @@ export type BeliefState = {
   knownPositionMemory?: KnownPositionMemory[];
 };
 
-const BELIEF_VERSION_PREFIX = "belief-v1.4.7";
+const BELIEF_VERSION_PREFIX = "belief-v1.5.0";
 const HQ_ALL_KNOWN_CONTRADICTION_WARNING =
   "belief_warning:hq_all_known_contradiction";
-
-type KnownHqHandEntry = {
-  key: string;
-  definitionId: number;
-  eventId: MatchEventId;
-};
 
 type KnownRndDrawMemory = {
   drawEventId: MatchEventId;
@@ -272,11 +275,6 @@ type KnownRndDrawMemory = {
 type RndKnowledgeTimeline = {
   freshness: RndTopFreshnessMemory;
   knownDraws: KnownRndDrawMemory[];
-};
-
-type HqHiddenInstallDepartureMemory = {
-  safeEntries: KnownHqHandEntry[];
-  candidateGroup?: HqHandCandidateGroupMemory;
 };
 
 const BELIEF_UNCERTAINTY_SCORE_PER_SIGNAL = -25;
@@ -325,37 +323,24 @@ function buildBeliefState(input: AiDecisionInput): BeliefState {
           rndTopFreshness,
         )
       : [];
-  const hqHandMemory =
+  const hqKnowledge =
     input.side === "runner"
-      ? deriveKnownHqHandMemory(
-          input,
-          history,
-          classifications,
-          rndKnowledgeTimeline,
-        )
+      ? deriveHqKnowledge(input, history, classifications, rndKnowledgeTimeline)
       : undefined;
+  const hqHandMemory = hqKnowledge?.hand;
   const uncertainty = buildBeliefUncertaintyWithMemoryWarnings(
     buildUncertainty(entries, input.side),
     hqHandMemory,
   );
-  const hiddenRemoteCandidateMemory =
-    input.side === "runner"
-      ? deriveHiddenRemoteCandidateMemory(
-          input,
-          history,
-          classifications,
-          rndKnowledgeTimeline,
-        )
-      : [];
-  const runnerOpponentModel =
-    input.side === "runner"
+  const hiddenRemoteCandidateMemory = hqKnowledge?.remotes ?? [];
+  const runnerOpponentModel = hqKnowledge
       ? deriveRunnerOpponentModel(
           input,
           entries,
           classifications,
           rndTopFreshness,
           knownPositionMemory,
-          hqHandMemory,
+          hqKnowledge.hand,
           hiddenRemoteCandidateMemory,
           remoteRootTypeDeductions,
         )
@@ -1019,155 +1004,408 @@ function knownPositionSourceKind(
   return "reveal";
 }
 
-function deriveKnownHqHandMemory(
+function deriveHqKnowledge(
   input: AiDecisionInput,
   history: PublicGameEvent[],
   classifications: BeliefEventClassification[],
-  rndKnowledgeTimeline: RndKnowledgeTimeline | undefined,
-): KnownHqHandMemory {
-  const eventsById = new Map(history.map((event) => [event.eventId, event]));
-  const knownCards: KnownHqHandEntry[] = [];
-  const candidateGroups: HqHandCandidateGroupMemory[] = [];
-  const invalidationReasons: string[] = [];
-  const knownRndDrawByEventId = new Map(
-    (rndKnowledgeTimeline?.knownDraws ?? []).map((draw) => [
-      draw.drawEventId,
-      draw,
-    ]),
+  rndTimeline: RndKnowledgeTimeline | undefined,
+): { hand: KnownHqHandMemory; remotes: HiddenRemoteCandidateMemory[] } {
+  const knownDraws = new Map(
+    rndTimeline?.knownDraws.map((draw) => [draw.drawEventId, draw]),
   );
-
-  for (const classification of classifications) {
-    const event = eventsById.get(classification.eventId);
-    const definitionId = event
-      ? publicKnownCardDefinitionId(event, classification)
-      : undefined;
-    const fullHqRevealDefinitions = event
-      ? hqPrivateLookDefinitions(event)
-      : [];
-    const storedGypsyAgendaDefinitionId = event
-      ? gypsyStoredAgendaInHqDefinitionId(event, classification)
-      : undefined;
-
-    if (fullHqRevealDefinitions.length > 0) {
-      knownCards.length = 0;
-      candidateGroups.length = 0;
-      fullHqRevealDefinitions.forEach((knownDefinitionId, index) => {
-        knownCards.push({
-          key: `${classification.eventId}:private_look:${index}`,
-          definitionId: knownDefinitionId,
-          eventId: classification.eventId,
-        });
-      });
-      continue;
-    }
-    if (isRunnerHqAccess(classification) && definitionId) {
-      rememberObservedHqAccessDefinitionWithConsistencyCheck(
-        knownCards,
-        candidateGroups,
-        observedHqHandCountAfter(event, input),
-        classification.eventId,
-        definitionId,
-        invalidationReasons,
-      );
-      continue;
-    }
-    if (storedGypsyAgendaDefinitionId) {
-      knownCards.push({
-        key: `${classification.eventId}:gypsy_stored_agenda:${knownCards.length}`,
-        definitionId: storedGypsyAgendaDefinitionId,
-        eventId: classification.eventId,
-      });
-      invalidationReasons.push(
-        `gypsy_known_agenda_stored_in_hq:${classification.eventId}`,
-      );
-      continue;
-    }
-    reconcileHqCandidateGroups(
-      classification,
-      definitionId,
-      knownCards,
-      candidateGroups,
-      invalidationReasons,
-    );
-
-    const adjustment = hqHandMemoryAdjustment(classification, definitionId);
-    if (!adjustment) continue;
-
-    invalidationReasons.push(`${adjustment.reason}:${classification.eventId}`);
-    const knownRndDraw = knownRndDrawByEventId.get(classification.eventId);
-    if (adjustment.kind === "unknown_arrival" && knownRndDraw) {
-      for (const [index, drawnDefinitionId] of knownRndDraw.definitionIds.entries()) {
-        knownCards.push({
-          key: `${classification.eventId}:rnd_top_draw:${index}`,
-          definitionId: drawnDefinitionId,
-          eventId: classification.eventId,
-        });
+  const steps: HqObservation[] = [];
+  const hiddenInstalls = new Map<MatchEventId, BeliefEventClassification>();
+  const liveInstalls = new Map<string, HqDeparture>();
+  const sourceIds = new Map<number, Set<MatchEventId>>();
+  const invalidationReasons: string[] = [];
+  const accessedCopies = new Map<number, number>();
+  let lastAccessIndex: number | undefined;
+  let lastUnknownDeparture: BeliefEventClassification | undefined;
+  const handCount = input.playerView.opponent.handCount;
+  for (const [index, classification] of classifications.entries()) {
+    const event = history[index]!;
+    const eventId = event.eventId;
+    const payload = event.publicPayload;
+    const definitionId = publicKnownCardDefinitionId(event, classification);
+    const returnedDefinition = returnedToHqDefinition(event);
+    const before = observedHqHandCountBefore(event);
+    const after = observedHqHandCountAfter(event, input);
+    const visibleDelta =
+      before !== undefined && after !== undefined ? after - before : undefined;
+    const step: HqObservation = {
+      eventId,
+      ...(before !== undefined ? { before } : {}),
+      ...(after !== undefined ? { after } : {}),
+    };
+    const positionKey = classification.installedPositionKey;
+    if (
+      positionKey &&
+      (returnedDefinition || hqCandidateReconciliationEvent(classification))
+    ) {
+      const reveal =
+        returnedDefinition ??
+        installedRevealDefinition(classification, event, definitionId);
+      const departure = liveInstalls.get(positionKey);
+      if (departure && reveal) {
+        const install = departure.installed!;
+        departure.definitionId = reveal;
+        delete departure.installed;
+        liveInstalls.delete(positionKey);
+        rememberHqSource(sourceIds, reveal, eventId);
+        invalidationReasons.push(
+          `hq_candidate_reconciled:${install.eventId}->${eventId}:${reveal}`,
+        );
       }
-      invalidationReasons.push(
-        `known_rnd_top_moved_to_hq:${knownRndDraw.sourceEventId}->${classification.eventId}`,
-      );
-      continue;
     }
-    if (adjustment.kind === "remove_known" && definitionId) {
-      const removeIndex = knownCards.findIndex(
-        (card) => card.definitionId === definitionId,
-      );
-      if (removeIndex >= 0) knownCards.splice(removeIndex, 1);
-      continue;
+
+    if (
+      classification.actionType === "start_run" ||
+      classification.actionType === "end_turn" ||
+      (payload.effectKind === "run" && classification.actor === "runner")
+    ) {
+      accessedCopies.clear();
+      lastAccessIndex = undefined;
     }
-    if (adjustment.kind === "unknown_departure") {
-      const departure = hqHiddenInstallDepartureMemory(
-        classification,
-        knownCards,
-        observedHqHandCountBefore(event),
-      );
-      knownCards.length = 0;
-      knownCards.push(...departure.safeEntries);
-      if (departure.candidateGroup)
-        candidateGroups.push(departure.candidateGroup);
-      continue;
+    const look = hqPrivateLookDefinitions(event);
+    const storedAgenda = gypsyStoredAgendaInHqDefinitionId(
+      event,
+      classification,
+    );
+    const adjustment = hqHandMemoryAdjustment(classification, definitionId);
+    if (look.length > 0) {
+      step.look = look;
+      look.forEach((card) => rememberHqSource(sourceIds, card, eventId));
+    } else if (isRunnerHqAccess(classification) && definitionId) {
+      const accessIndex = classification.accessIndex;
+      if (
+        accessIndex === undefined ||
+        lastAccessIndex === undefined ||
+        accessIndex <= lastAccessIndex
+      ) {
+        accessedCopies.clear();
+      }
+      lastAccessIndex = accessIndex;
+      const minimum = (accessedCopies.get(definitionId) ?? 0) + 1;
+      accessedCopies.set(definitionId, minimum);
+      step.access = { definitionId, minimum };
+      rememberHqSource(sourceIds, definitionId, eventId);
+    } else if (storedAgenda) {
+      step.arrival = [storedAgenda];
+      rememberHqSource(sourceIds, storedAgenda, eventId);
+      invalidationReasons.push(`gypsy_known_agenda_stored_in_hq:${eventId}`);
+    } else if (returnedDefinition) {
+      step.arrival = [returnedDefinition];
+      rememberHqSource(sourceIds, returnedDefinition, eventId);
+    } else if (adjustment?.kind === "unknown_arrival") {
+      const knownDraw = knownDraws.get(eventId);
+      const observedCount = observedCorpDrawnToHqCount(event);
+      const count =
+        observedCount ??
+        visibleDelta ??
+        (payload.corpRdDrawOrderUnresolved === true ? 0 : 1);
+      step.arrival = [
+        ...(knownDraw?.definitionIds ?? []),
+        ...Array<number>(
+          Math.max(0, count - (knownDraw?.definitionIds.length ?? 0)),
+        ).fill(UNKNOWN_HQ_DEFINITION),
+      ];
+      invalidationReasons.push(`${adjustment.reason}:${eventId}`);
+      if (knownDraw) {
+        knownDraw.definitionIds.forEach((card) =>
+          rememberHqSource(sourceIds, card, eventId),
+        );
+        invalidationReasons.push(
+          `known_rnd_top_moved_to_hq:${knownDraw.sourceEventId}->${eventId}`,
+        );
+      }
+    } else if (
+      adjustment?.kind === "unknown_departure" ||
+      adjustment?.kind === "remove_known"
+    ) {
+      const isInstall = classification.actionType === "install_card";
+      const fromHq =
+        (!isInstall || visibleDelta !== 0) &&
+        (classification.family !== "move" || (visibleDelta ?? 0) < 0);
+      if (fromHq) {
+        const placement = classification.installPlacement ?? "unknown";
+        const departure: HqDeparture = {
+          count:
+            adjustment.kind === "remove_known" || isInstall
+              ? 1
+              : Math.max(0, -(visibleDelta ?? -1)),
+          ...(adjustment.kind === "remove_known" && definitionId
+            ? { definitionId }
+            : {}),
+          accepts: (card) =>
+            hqDefinitionMatchesInstallPlacement(card, placement),
+        };
+        step.departure = departure;
+        if (departure.definitionId === undefined && departure.count > 0) {
+          lastUnknownDeparture = classification;
+          if (isInstall) {
+            departure.installed = { eventId };
+            hiddenInstalls.set(eventId, classification);
+            if (positionKey) liveInstalls.set(positionKey, departure);
+          }
+        }
+        if (
+          definitionId &&
+          classification.serverId === "hq" &&
+          !isInstalledRootEvent(classification)
+        ) {
+          accessedCopies.set(
+            definitionId,
+            Math.max(
+              0,
+              (accessedCopies.get(definitionId) ?? 0) - departure.count,
+            ),
+          );
+        }
+        invalidationReasons.push(`${adjustment.reason}:${eventId}`);
+      }
+    } else if (
+      adjustment?.kind === "hidden_zone_reordered" &&
+      classification.hiddenZoneMutation?.contentsChanged
+    ) {
+      const movedCount = numberValue(payload.movedCount);
+      if (
+        movedCount &&
+        visibleDelta === -movedCount &&
+        classification.hiddenZoneMutation.affectedCardCount === movedCount
+      ) {
+        step.departure = { count: movedCount, accepts: () => true };
+      } else {
+        step.reset = true;
+      }
+      invalidationReasons.push(`${adjustment.reason}:${eventId}`);
+    } else if (visibleDelta && visibleDelta > 0) {
+      step.arrival = Array<number>(visibleDelta).fill(UNKNOWN_HQ_DEFINITION);
     }
     if (
-      adjustment.kind === "hidden_zone_reordered" &&
-      hiddenZoneReorderChangesHq(classification)
-    ) {
-      knownCards.length = 0;
-      candidateGroups.length = 0;
-    }
+      step.look ||
+      step.access ||
+      step.arrival ||
+      step.departure ||
+      step.reset ||
+      visibleDelta
+    )
+      steps.push(step);
   }
 
-  const handCount = input.playerView.opponent.handCount;
-  const reconciledKnownCards = currentHqKnownEntriesForHandCount(
-    knownCards,
-    handCount,
+  const inventory = reconstructHqInventory(steps, handCount);
+  for (const eventId of inventory.contradictions) {
+    invalidationReasons.push(
+      `${HQ_ALL_KNOWN_CONTRADICTION_WARNING}:${eventId}`,
+    );
+  }
+  const distribution = hqInventoryCounts(inventory.hands);
+  const knownDefinitions = distribution.safeDefinitions.flatMap(
+    ({ definitionId, count }) => Array<number>(count).fill(definitionId),
   );
-  const knownEntries = reconciledKnownCards
-    .slice()
-    .sort((left, right) => left.key.localeCompare(right.key));
-  const knownDefinitionIds = knownEntries.map((entry) => entry.definitionId);
-  const ledger = deriveHqHandLedger(
-    knownEntries,
-    handCount,
-    invalidationReasons,
-    candidateGroups,
+  const safeDefinitions = distribution.safeDefinitions.map((definition) => ({
+    ...definition,
+    sourceEventIds: sortedUnique([
+      ...(sourceIds.get(definition.definitionId) ?? []),
+    ]),
+  }));
+  const knownSources = sortedUnique(
+    safeDefinitions.flatMap((definition) => definition.sourceEventIds),
   );
+  const ambiguous = distribution.possibleDefinitions.flatMap((definition) => {
+    const count =
+      definition.count -
+      (safeDefinitions.find(
+        (safe) => safe.definitionId === definition.definitionId,
+      )?.count ?? 0);
+    return count > 0 ? [{ definitionId: definition.definitionId, count }] : [];
+  });
+  const retained = Math.max(
+    0,
+    handCount - knownDefinitions.length - distribution.maxUnknown,
+  );
+  const candidateCount = ambiguous.reduce(
+    (sum, candidate) => sum + candidate.count,
+    0,
+  );
+  const candidateGroups: HqHandCandidateGroupMemory[] =
+    lastUnknownDeparture && candidateCount > 0
+      ? [
+          {
+            groupId: `${lastUnknownDeparture.eventId}:hq_inventory`,
+            reason:
+              lastUnknownDeparture.actionType === "install_card"
+                ? `hidden_${lastUnknownDeparture.installPlacement ?? "unknown"}_install_candidates`
+                : "unknown_hq_departure_candidates",
+            sourceEventId: lastUnknownDeparture.eventId,
+            ...(lastUnknownDeparture.serverId
+              ? { serverId: lastUnknownDeparture.serverId }
+              : {}),
+            ...(lastUnknownDeparture.installedPositionKey
+              ? {
+                  installedPositionKey:
+                    lastUnknownDeparture.installedPositionKey,
+                }
+              : {}),
+            installPlacement:
+              lastUnknownDeparture.installPlacement ?? "unknown",
+            candidateDefinitions: ambiguous,
+            candidateCount,
+            unknownCandidateCount: distribution.maxUnknown,
+            departureCount: Math.max(0, candidateCount - retained),
+            basis: ["joint_hq_inventory"],
+          },
+        ]
+      : [];
   return {
-    handCount,
-    knownDefinitions: knownDefinitionIds,
-    knownCount: knownDefinitionIds.length,
-    allCardsKnown:
-      handCount > 0 &&
-      knownDefinitionIds.length === handCount &&
-      ledger.unknownRestCount === 0 &&
-      ledger.candidateGroups.every(
-        (group) => group.candidateCount - group.departureCount <= 0,
-      ),
-    sourceEventIds: ledger.sourceEventIds,
-    invalidationReasons,
-    ledger,
+    hand: {
+      handCount,
+      knownDefinitions,
+      knownCount: knownDefinitions.length,
+      allCardsKnown: handCount > 0 && knownDefinitions.length === handCount,
+      sourceEventIds: knownSources,
+      invalidationReasons,
+      ledger: {
+        safeDefinitions,
+        possibleDefinitions: distribution.possibleDefinitions,
+        unknownRestCount: distribution.maxUnknown,
+        minimumUnknownCount: distribution.minUnknown,
+        candidateGroups,
+        sourceEventIds: knownSources,
+        invalidationReasons,
+      },
+    },
+    remotes: projectHqRemoteCandidates(
+      input,
+      hiddenInstalls,
+      inventory.positions,
+    ),
   };
 }
 
+function hqInventoryCounts(hands: readonly (readonly number[])[]): {
+  safeDefinitions: KnownDefinitionCountMemory[];
+  possibleDefinitions: KnownDefinitionCountMemory[];
+  minUnknown: number;
+  maxUnknown: number;
+} {
+  const handsByDefinition = hands.map(
+    (hand) =>
+      new Map(
+        countKnownDefinitionEntries([...hand]).map(
+          ({ definitionId, count }) => [definitionId, count],
+        ),
+      ),
+  );
+  const definitions = sortedUnique(
+    hands.flat().filter((id) => id !== UNKNOWN_HQ_DEFINITION),
+  );
+  const bounds = definitions.map((definitionId) => {
+    const counts = handsByDefinition.map((hand) => hand.get(definitionId) ?? 0);
+    return { definitionId, min: Math.min(...counts), max: Math.max(...counts) };
+  });
+  const unknown = handsByDefinition.map(
+    (hand) => hand.get(UNKNOWN_HQ_DEFINITION) ?? 0,
+  );
+  return {
+    safeDefinitions: bounds
+      .filter((b) => b.min > 0)
+      .map((b) => ({ definitionId: b.definitionId, count: b.min })),
+    possibleDefinitions: bounds.map((b) => ({
+      definitionId: b.definitionId,
+      count: b.max,
+    })),
+    minUnknown: Math.min(...unknown),
+    maxUnknown: Math.max(...unknown),
+  };
+}
+
+function returnedToHqDefinition(event: PublicGameEvent): number | undefined {
+  const payload = event.publicPayload;
+  if (payload.corpRootToHqReturned === true) {
+    return cardDefinitionIdValue(payload.corpRootToHqTargetDefinitionId);
+  }
+  if (
+    payload.returnedToHq === true &&
+    payload.corpPostPassIceAbility === "return_passed_ice_to_hq"
+  ) {
+    return cardDefinitionIdValue(payload.returnedCardDefinitionId);
+  }
+  return undefined;
+}
+
+function installedRevealDefinition(
+  classification: BeliefEventClassification,
+  event: PublicGameEvent,
+  definitionId: number | undefined,
+): number | undefined {
+  return classification.family === "expose" ||
+    classification.family === "reveal"
+    ? (cardDefinitionIdValue(event.publicPayload.exposedCardDefinitionId) ??
+        cardDefinitionIdValue(event.publicPayload.publicRevealDefinitionId) ??
+        definitionId)
+    : definitionId;
+}
+
+function rememberHqSource(
+  sources: Map<number, Set<MatchEventId>>,
+  definitionId: number,
+  eventId: MatchEventId,
+): void {
+  const previous = sources.get(definitionId);
+  if (previous) previous.add(eventId);
+  else sources.set(definitionId, new Set([eventId]));
+}
+
+function projectHqRemoteCandidates(
+  input: AiDecisionInput,
+  hiddenInstalls: ReadonlyMap<MatchEventId, BeliefEventClassification>,
+  positions: HqPositionCandidates,
+): HiddenRemoteCandidateMemory[] {
+  return [...positions]
+    .flatMap(([eventId, candidates]) => {
+      const install = hiddenInstalls.get(eventId);
+      if (!install?.serverId || !beliefRemoteServerId(install.serverId))
+        return [];
+      const key = install.installedPositionKey;
+      const definitionIds = sortedUnique(
+        [...candidates].filter((id) => id !== UNKNOWN_HQ_DEFINITION),
+      );
+      const unknownCandidateCount = candidates.has(UNKNOWN_HQ_DEFINITION)
+        ? 1
+        : 0;
+      return [
+        {
+          serverId: install.serverId,
+          ...(key ? { installedPositionKey: key } : {}),
+          candidateCount: definitionIds.length + unknownCandidateCount,
+          unknownCandidateCount,
+          agendaCandidateCount: definitionIds.filter(
+            (id) => beliefDefinitionType(id) === "agenda",
+          ).length,
+          relevantTrashCandidateCount: definitionIds.filter((id) => {
+            const type = beliefDefinitionType(id);
+            const cost = beliefDefinitionTrashCost(id);
+            return (
+              (type === "asset" || type === "upgrade") &&
+              cost !== undefined &&
+              input.playerView.own.credits >= cost + 1
+            );
+          }).length,
+          candidateDefinitions: definitionIds.map((definitionId) => ({
+            definitionId,
+            count: 1,
+          })),
+          exhaustive: unknownCandidateCount === 0,
+          sourceEventId: eventId,
+          ...(install.installPlacement
+            ? { installPlacement: install.installPlacement }
+            : {}),
+          basis: ["joint_hq_inventory"],
+        },
+      ];
+    })
+    .sort((left, right) => left.sourceEventId - right.sourceEventId);
+}
 function gypsyStoredAgendaInHqDefinitionId(
   event: PublicGameEvent,
   classification: BeliefEventClassification,
@@ -1189,243 +1427,6 @@ function gypsyStoredAgendaInHqDefinitionId(
     : undefined;
 }
 
-function deriveHqHandLedger(
-  knownEntries: KnownHqHandEntry[],
-  handCount: number,
-  invalidationReasons: string[],
-  candidateGroups: HqHandCandidateGroupMemory[] = [],
-): HqHandLedgerMemory {
-  const sourceEventIdsByDefinition = new Map<number, MatchEventId[]>();
-  for (const entry of knownEntries) {
-    sourceEventIdsByDefinition.set(entry.definitionId, [
-      ...(sourceEventIdsByDefinition.get(entry.definitionId) ?? []),
-      entry.eventId,
-    ]);
-  }
-  const safeDefinitions = countKnownDefinitionEntries(
-    knownEntries.map((entry) => entry.definitionId),
-  ).map((definition) => ({
-    ...definition,
-    sourceEventIds: sortedUnique(
-      sourceEventIdsByDefinition.get(definition.definitionId) ?? [],
-    ),
-  }));
-  const activeCandidateGroups = hqCandidateGroupsWithinAvailableSlots(
-    candidateGroups,
-    Math.max(0, handCount - knownEntries.length),
-  );
-  const candidateRemainderCount = activeCandidateGroups.reduce(
-    (sum, group) =>
-      sum + Math.max(0, group.candidateCount - group.departureCount),
-    0,
-  );
-
-  return {
-    safeDefinitions,
-    unknownRestCount: Math.max(
-      0,
-      handCount - knownEntries.length - candidateRemainderCount,
-    ),
-    candidateGroups: activeCandidateGroups,
-    sourceEventIds: sortedUnique([
-      ...knownEntries.map((entry) => entry.eventId),
-      ...activeCandidateGroups.map((group) => group.sourceEventId),
-    ]),
-    invalidationReasons: invalidationReasons.slice(),
-  };
-}
-
-function currentHqKnownEntriesForHandCount(
-  knownEntries: KnownHqHandEntry[],
-  handCount: number,
-): KnownHqHandEntry[] {
-  if (handCount <= 0) return [];
-  if (knownEntries.length <= handCount) return knownEntries.slice();
-  return knownEntries.slice(-handCount);
-}
-
-function hqCandidateGroupsWithinAvailableSlots(
-  candidateGroups: HqHandCandidateGroupMemory[],
-  availableSlots: number,
-): HqHandCandidateGroupMemory[] {
-  let remainingSlots = availableSlots;
-  const selected: HqHandCandidateGroupMemory[] = [];
-  for (const group of candidateGroups.slice(-6).reverse()) {
-    if (group.candidateCount <= 0 && group.unknownCandidateCount <= 0) continue;
-    const groupRemainder = Math.max(
-      0,
-      group.candidateCount - group.departureCount,
-    );
-    if (groupRemainder > 0) {
-      if (remainingSlots <= 0) continue;
-      remainingSlots -= groupRemainder;
-    }
-    selected.push(group);
-  }
-  return selected.reverse();
-}
-
-function hqHiddenInstallDepartureMemory(
-  event: BeliefEventClassification,
-  knownCards: KnownHqHandEntry[],
-  handCountBeforeDeparture: number | undefined,
-): HqHiddenInstallDepartureMemory {
-  if (knownCards.length === 0) return { safeEntries: [] };
-
-  const placement = event.installPlacement ?? "unknown";
-  const isInstall = event.actionType === "install_card";
-  const departureKind = isInstall ? "hidden_install" : "unknown_departure";
-  const matchingCandidateEntries =
-    placement === "unknown"
-      ? knownCards.slice()
-      : knownCards.filter((card) =>
-          hqDefinitionMatchesInstallPlacement(card.definitionId, placement),
-        );
-  if (handCountBeforeDeparture === undefined) {
-    const possibleDepartures = new Set(matchingCandidateEntries.map((entry) => entry.key));
-    return { safeEntries: knownCards.filter((entry) => !possibleDepartures.has(entry.key)) };
-  }
-  if (handCountBeforeDeparture < knownCards.length) return { safeEntries: [] };
-  const unknownCandidateCount = handCountBeforeDeparture - knownCards.length;
-  if (
-    placement !== "unknown" &&
-    matchingCandidateEntries.length === 0 &&
-    unknownCandidateCount > 0
-  ) {
-    const candidateGroup = {
-      groupId: `${event.eventId}:${departureKind}:${placement}:${event.serverId ?? "hq"}`,
-      reason: isInstall
-        ? `hidden_${placement}_install_unknown_candidates`
-        : "unknown_hq_departure_candidates",
-      sourceEventId: event.eventId,
-      ...(event.serverId ? { serverId: event.serverId } : {}),
-      ...(event.installedPositionKey
-        ? { installedPositionKey: event.installedPositionKey }
-        : {}),
-      installPlacement: placement,
-      candidateDefinitions: [],
-      candidateCount: 0,
-      unknownCandidateCount,
-      departureCount: 1,
-      basis: [
-        `install_placement:${placement}`,
-        ...(event.serverId ? [`server:${event.serverId}`] : []),
-        ...(event.installedPositionKey
-          ? [`installed_position:${event.installedPositionKey}`]
-          : []),
-        "known_candidates:0",
-        `unknown_candidates:${unknownCandidateCount}`,
-        "known_cards_do_not_match_install_placement",
-      ],
-    };
-    return {
-      safeEntries: knownCards.slice(),
-      candidateGroup,
-    };
-  }
-  const useAllKnownAsFallback = matchingCandidateEntries.length === 0;
-  const candidateEntries = useAllKnownAsFallback
-    ? knownCards.slice()
-    : matchingCandidateEntries;
-  const candidateKeys = new Set(candidateEntries.map((entry) => entry.key));
-  const safeEntries = useAllKnownAsFallback
-    ? []
-    : knownCards.filter((entry) => !candidateKeys.has(entry.key));
-  const candidateDefinitions = countKnownDefinitionEntries(
-    candidateEntries.map((entry) => entry.definitionId),
-  );
-  const candidateCount = candidateDefinitions.reduce(
-    (sum, candidate) => sum + candidate.count,
-    0,
-  );
-
-  return {
-    safeEntries,
-    candidateGroup: {
-      groupId: `${event.eventId}:${departureKind}:${placement}:${event.serverId ?? "hq"}`,
-      reason: isInstall
-        ? useAllKnownAsFallback
-          ? "hidden_install_no_matching_known_candidates"
-          : `hidden_${placement}_install_candidates`
-        : "unknown_hq_departure_candidates",
-      sourceEventId: event.eventId,
-      ...(event.serverId ? { serverId: event.serverId } : {}),
-      ...(event.installedPositionKey
-        ? { installedPositionKey: event.installedPositionKey }
-        : {}),
-      installPlacement: placement,
-      candidateDefinitions,
-      candidateCount,
-      unknownCandidateCount,
-      departureCount: 1,
-      basis: [
-        `departure_kind:${departureKind}`,
-        `install_placement:${placement}`,
-        ...(event.serverId ? [`server:${event.serverId}`] : []),
-        ...(event.installedPositionKey
-          ? [`installed_position:${event.installedPositionKey}`]
-          : []),
-        `known_candidates:${candidateCount}`,
-        `unknown_candidates:${unknownCandidateCount}`,
-        ...(useAllKnownAsFallback
-          ? ["candidate_filter_fallback:all_known"]
-          : []),
-      ],
-    },
-  };
-}
-
-function reconcileHqCandidateGroups(
-  event: BeliefEventClassification,
-  definitionId: number | undefined,
-  knownCards: KnownHqHandEntry[],
-  candidateGroups: HqHandCandidateGroupMemory[],
-  invalidationReasons: string[],
-): void {
-  if (!definitionId || !event.serverId || candidateGroups.length === 0) return;
-  if (!hqCandidateReconciliationEvent(event)) return;
-
-  const matchingServerGroups = candidateGroups
-    .map((group, index) => ({ group, index }))
-    .filter(({ group }) => group.serverId === event.serverId);
-  const exactPosition = event.installedPositionKey
-    ? matchingServerGroups.find(
-        ({ group }) =>
-          group.installedPositionKey === event.installedPositionKey,
-      )
-    : undefined;
-  const groupIndex =
-    exactPosition?.index ??
-    (matchingServerGroups.length === 1 ? matchingServerGroups[0]!.index : -1);
-  if (groupIndex < 0) return;
-  const group = candidateGroups[groupIndex]!;
-  const matchedCandidate = group.candidateDefinitions.find(
-    (candidate) => candidate.definitionId === definitionId,
-  );
-  if (!matchedCandidate && group.unknownCandidateCount <= 0) {
-    invalidationReasons.push(
-      `hq_candidate_reveal_mismatch:${group.sourceEventId}->${event.eventId}:${definitionId}`,
-    );
-    return;
-  }
-
-  const remainingCandidateDefinitions = matchedCandidate
-    ? subtractOneKnownDefinitionCount(group.candidateDefinitions, definitionId)
-    : group.candidateDefinitions;
-  rememberCandidateDefinitionsAsSafeHqEntries(
-    knownCards,
-    event.eventId,
-    group.sourceEventId,
-    remainingCandidateDefinitions,
-  );
-  candidateGroups.splice(groupIndex, 1);
-  invalidationReasons.push(
-    matchedCandidate
-      ? `hq_candidate_reconciled:${group.sourceEventId}->${event.eventId}:${definitionId}`
-      : `hq_candidate_reconciled_unknown_install:${group.sourceEventId}->${event.eventId}:${definitionId}`,
-  );
-}
-
 function hqCandidateReconciliationEvent(
   event: BeliefEventClassification,
 ): boolean {
@@ -1442,221 +1443,6 @@ function hqCandidateReconciliationEvent(
     event.family === "steal" ||
     event.family === "score"
   );
-}
-
-function subtractOneKnownDefinitionCount(
-  definitions: KnownDefinitionCountMemory[],
-  definitionId: number,
-): KnownDefinitionCountMemory[] {
-  return definitions.flatMap((definition) => {
-    if (definition.definitionId !== definitionId) return [definition];
-    const count = definition.count - 1;
-    return count > 0 ? [{ ...definition, count }] : [];
-  });
-}
-
-function rememberCandidateDefinitionsAsSafeHqEntries(
-  knownCards: KnownHqHandEntry[],
-  eventId: MatchEventId,
-  candidateSourceEventId: MatchEventId,
-  definitions: KnownDefinitionCountMemory[],
-): void {
-  let index = 0;
-  for (const definition of definitions) {
-    for (let copy = 0; copy < definition.count; copy += 1) {
-      knownCards.push({
-        key: `${eventId}:candidate_reconciled:${candidateSourceEventId}:${definition.definitionId}:${index}`,
-        definitionId: definition.definitionId,
-        eventId,
-      });
-      index += 1;
-    }
-  }
-}
-
-function deriveHiddenRemoteCandidateMemory(
-  input: AiDecisionInput,
-  history: PublicGameEvent[],
-  classifications: BeliefEventClassification[],
-  rndKnowledgeTimeline: RndKnowledgeTimeline | undefined,
-): HiddenRemoteCandidateMemory[] {
-  const eventsById = new Map(history.map((event) => [event.eventId, event]));
-  const knownCards: KnownHqHandEntry[] = [];
-  const memories: HiddenRemoteCandidateMemory[] = [];
-  const knownRndDrawByEventId = new Map(
-    (rndKnowledgeTimeline?.knownDraws ?? []).map((draw) => [
-      draw.drawEventId,
-      draw,
-    ]),
-  );
-
-  for (const classification of classifications) {
-    const event = eventsById.get(classification.eventId);
-    const definitionId = event
-      ? publicKnownCardDefinitionId(event, classification)
-      : undefined;
-    const fullHqRevealDefinitions = event
-      ? hqPrivateLookDefinitions(event)
-      : [];
-    if (fullHqRevealDefinitions.length > 0) {
-      knownCards.length = 0;
-      fullHqRevealDefinitions.forEach((knownDefinitionId, index) => {
-        knownCards.push({
-          key: `${classification.eventId}:private_look:${index}`,
-          definitionId: knownDefinitionId,
-          eventId: classification.eventId,
-        });
-      });
-      continue;
-    }
-    if (isRunnerHqAccess(classification) && definitionId) {
-      rememberObservedHqAccessDefinitionWithConsistencyCheck(
-        knownCards,
-        [],
-        observedHqHandCountAfter(event, input),
-        classification.eventId,
-        definitionId,
-      );
-      continue;
-    }
-    reconcileHiddenRemoteCandidateMemories(
-      classification,
-      definitionId,
-      memories,
-    );
-
-    const adjustment = hqHandMemoryAdjustment(classification, definitionId);
-    if (!adjustment) continue;
-
-    const knownRndDraw = knownRndDrawByEventId.get(classification.eventId);
-    if (adjustment.kind === "unknown_arrival" && knownRndDraw) {
-      for (const [index, drawnDefinitionId] of knownRndDraw.definitionIds.entries()) {
-        knownCards.push({
-          key: `${classification.eventId}:rnd_top_draw:${index}`,
-          definitionId: drawnDefinitionId,
-          eventId: classification.eventId,
-        });
-      }
-      continue;
-    }
-    if (adjustment.kind === "remove_known" && definitionId) {
-      const removeIndex = knownCards.findIndex(
-        (card) => card.definitionId === definitionId,
-      );
-      if (removeIndex >= 0) knownCards.splice(removeIndex, 1);
-      continue;
-    }
-    if (adjustment.kind === "unknown_departure") {
-      const departure =
-        classification.actionType === "install_card"
-          ? hqHiddenInstallDepartureMemory(
-              classification,
-              knownCards,
-              observedHqHandCountBefore(event),
-            )
-          : undefined;
-      if (
-        classification.actionType === "install_card" &&
-        classification.serverId &&
-        beliefRemoteServerId(classification.serverId) &&
-        departure?.candidateGroup
-      ) {
-        const { candidateGroup } = departure;
-        const candidateDefinitions = candidateGroup.candidateDefinitions;
-        const knownCandidateCount = candidateDefinitions.reduce(
-          (sum, candidate) => sum + candidate.count,
-          0,
-        );
-        const totalCandidateCount =
-          knownCandidateCount + candidateGroup.unknownCandidateCount;
-        const agendaCandidateCount = candidateDefinitions.reduce(
-          (sum, candidate) =>
-            beliefDefinitionType(candidate.definitionId) === "agenda"
-              ? sum + candidate.count
-              : sum,
-          0,
-        );
-        const relevantTrashCandidateCount = candidateDefinitions.reduce(
-          (sum, candidate) => {
-            const type = beliefDefinitionType(candidate.definitionId);
-            const trashCost = beliefDefinitionTrashCost(candidate.definitionId);
-            return (type === "asset" || type === "upgrade") &&
-              trashCost !== undefined &&
-              input.playerView.own.credits >= trashCost + 1
-              ? sum + candidate.count
-              : sum;
-          },
-          0,
-        );
-        memories.push({
-          serverId: classification.serverId,
-          ...(candidateGroup.installedPositionKey
-            ? {
-                installedPositionKey: candidateGroup.installedPositionKey,
-              }
-            : {}),
-          candidateCount: totalCandidateCount,
-          unknownCandidateCount: candidateGroup.unknownCandidateCount,
-          agendaCandidateCount,
-          relevantTrashCandidateCount,
-          candidateDefinitions,
-          exhaustive:
-            candidateGroup.unknownCandidateCount === 0 &&
-            knownCandidateCount > 0,
-          sourceEventId: classification.eventId,
-          ...(candidateGroup.installPlacement
-            ? { installPlacement: candidateGroup.installPlacement }
-            : {}),
-          basis: [
-            `known_hq_candidates:${knownCandidateCount}`,
-            `unique_candidates:${candidateDefinitions.length}`,
-            `unknown_candidates:${candidateGroup.unknownCandidateCount}`,
-            ...candidateGroup.basis,
-          ],
-        });
-      }
-      knownCards.length = 0;
-      if (departure) knownCards.push(...departure.safeEntries);
-    }
-    if (
-      adjustment.kind === "hidden_zone_reordered" &&
-      hiddenZoneReorderChangesHq(classification)
-    ) {
-      knownCards.length = 0;
-    }
-  }
-
-  return memories.slice(-6);
-}
-
-function reconcileHiddenRemoteCandidateMemories(
-  event: BeliefEventClassification,
-  definitionId: number | undefined,
-  memories: HiddenRemoteCandidateMemory[],
-): void {
-  if (!definitionId || !event.serverId || memories.length === 0) return;
-  if (!hqCandidateReconciliationEvent(event)) return;
-
-  const matchingMemories = memories
-    .map((memory, index) => ({ memory, index }))
-    .filter(
-      ({ memory }) =>
-        memory.serverId === event.serverId &&
-        (memory.unknownCandidateCount > 0 ||
-          memory.candidateDefinitions.some(
-            (candidate) => candidate.definitionId === definitionId,
-          )),
-    );
-  const exactPosition = event.installedPositionKey
-    ? matchingMemories.find(
-        ({ memory }) =>
-          memory.installedPositionKey === event.installedPositionKey,
-      )
-    : undefined;
-  const memoryIndex =
-    exactPosition?.index ??
-    (matchingMemories.length === 1 ? matchingMemories[0]!.index : -1);
-  if (memoryIndex >= 0) memories.splice(memoryIndex, 1);
 }
 
 /** An activated source can leave its installed position in the same event. */
@@ -1894,59 +1680,6 @@ function observedHqHandCountAfter(
   if (event?.stateVersionAfter === input.playerView.stateVersion)
     return input.playerView.opponent.handCount;
   return undefined;
-}
-
-function rememberObservedHqAccessDefinition(
-  knownCards: Array<{ key: string; definitionId: number; eventId: MatchEventId }>,
-  eventId: MatchEventId,
-  definitionId: number,
-): void {
-  if (knownCards.some((card) => card.definitionId === definitionId)) return;
-  knownCards.push({
-    key: `${eventId}:access:${knownCards.length}`,
-    definitionId,
-    eventId,
-  });
-}
-
-function rememberObservedHqAccessDefinitionWithConsistencyCheck(
-  knownCards: KnownHqHandEntry[],
-  candidateGroups: HqHandCandidateGroupMemory[],
-  handCount: number | undefined,
-  eventId: MatchEventId,
-  definitionId: number,
-  invalidationReasons?: string[],
-): void {
-  if (
-    hqAccessContradictsCompleteHandMemory(
-      knownCards,
-      candidateGroups,
-      handCount,
-      definitionId,
-    )
-  ) {
-    knownCards.length = 0;
-    candidateGroups.length = 0;
-    invalidationReasons?.push(
-      `${HQ_ALL_KNOWN_CONTRADICTION_WARNING}:${eventId}`,
-    );
-  }
-  rememberObservedHqAccessDefinition(knownCards, eventId, definitionId);
-}
-
-function hqAccessContradictsCompleteHandMemory(
-  knownCards: KnownHqHandEntry[],
-  candidateGroups: HqHandCandidateGroupMemory[],
-  handCount: number | undefined,
-  definitionId: number,
-): boolean {
-  return (
-    handCount !== undefined &&
-    handCount > 0 &&
-    knownCards.length >= handCount &&
-    candidateGroups.length === 0 &&
-    !knownCards.some((card) => card.definitionId === definitionId)
-  );
 }
 
 function countKnownDefinitionEntries(
@@ -2219,7 +1952,11 @@ function hqHandMemoryAdjustment(
           reason: `unknown_hq_card_${event.family}`,
         };
   }
-  if (event.family === "move") {
+  if (
+    event.family === "move" &&
+    event.hiddenZoneMutation?.changesHq &&
+    event.hiddenZoneMutation.contentsChanged
+  ) {
     return definitionId
       ? { kind: "remove_known", reason: "known_hq_card_moved" }
       : { kind: "unknown_departure", reason: "hidden_zone_move_changed_hq" };
@@ -2263,7 +2000,7 @@ function deriveRunnerOpponentModel(
   classifications: BeliefEventClassification[],
   rndTopFreshness: RndTopFreshnessMemory | undefined,
   knownPositionMemory: KnownPositionMemory[],
-  hqHandMemory: KnownHqHandMemory | undefined,
+  hqHandMemory: KnownHqHandMemory,
   hiddenRemoteCandidateMemory: HiddenRemoteCandidateMemory[],
   remoteRootTypeDeductions: RemoteRootTypeDeduction[],
 ): RunnerOpponentModel {
@@ -2372,17 +2109,7 @@ function deriveRunnerOpponentModel(
         invalidationReasons: [],
       } satisfies RndTopFreshnessMemory),
     knownPositionMemory,
-    hqHandMemory:
-      hqHandMemory ??
-      ({
-        handCount: input.playerView.opponent.handCount,
-        knownDefinitions: [],
-        knownCount: 0,
-        allCardsKnown: false,
-        sourceEventIds: [],
-        invalidationReasons: [],
-        ledger: deriveHqHandLedger([], input.playerView.opponent.handCount, []),
-      } satisfies KnownHqHandMemory),
+    hqHandMemory,
     hiddenRemoteCandidateMemory,
     remoteRootTypeDeductions,
   };
