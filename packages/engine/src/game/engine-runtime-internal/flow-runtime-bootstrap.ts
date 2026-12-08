@@ -1,5 +1,12 @@
-import { recordRunStartOtherFortIceMoveWindow, runStartOtherFortIceMoveOptions } from "../run/run-start-other-fort-ice-move";
-import { recordRunStartIceStrengthWindow, runStartIceStrengthOptions } from "../run/run-start-ice-strength";
+import { runStartRedirectCostForDefinition } from "../run/run-start-redirect-facts";
+import {
+  recordRunStartOtherFortIceMoveWindow,
+  runStartOtherFortIceMoveOptions,
+} from "../run/run-start-other-fort-ice-move";
+import {
+  recordRunStartIceStrengthWindow,
+  runStartIceStrengthOptions,
+} from "../run/run-start-ice-strength";
 import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import * as runtimePorts from "./runtime-port-bindings";
@@ -376,19 +383,13 @@ export function configureFlowRuntimeBootstrap() {
     state: GameState,
     sourceCardId: CardInstanceId,
   ): number {
-    const utility = runtimePorts.corpUtilityImplementationForCard(
-      state,
-      sourceCardId,
+    const credits = runStartRedirectCostForDefinition(
+      definitionFor(state, sourceCardId).id,
     );
-    if (
-      utility?.kind !== "start_run_redirect_to_source_fort" ||
-      utility.timing !== "run_start" ||
-      utility.redirectTarget !== "source_fort"
-    )
-      throw new Error("Die Run-Redirect-Quelle ist nicht legal.");
-    const credits = Math.max(0, Math.floor(utility.cost.credits));
-    if (!Number.isInteger(credits))
-      throw new Error("Die Run-Redirect-Kosten sind ungueltig.");
+    if (credits === undefined || !Number.isSafeInteger(credits) || credits < 0)
+      throw new Error(
+        "Die Run-Redirect-Quelle oder ihre Kosten sind ungültig.",
+      );
     return credits;
   }
 

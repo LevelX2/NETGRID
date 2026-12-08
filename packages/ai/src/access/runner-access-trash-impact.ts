@@ -1,3 +1,4 @@
+import { visibleRunStartRedirects } from "@netgrid/engine";
 import type { PlanningCardView } from "@netgrid/cards/planning";
 import type { VisibleCard } from "@netgrid/shared";
 import {
@@ -38,6 +39,26 @@ export type RunnerAccessTrashImpactAssessment = Readonly<{
   impactClasses: readonly RunnerAccessTrashImpactClass[];
   evidenceCodes: readonly string[];
 }>;
+
+export function removesVisibleRunStartRedirect(
+  view: AccessImpactDecisionContext["playerView"],
+  instanceId: string | undefined,
+): boolean {
+  if (!instanceId) return false;
+  const options = visibleRunStartRedirects(view, "");
+  const source = options.find(
+    (option) => option.sourceCardInstanceId === instanceId,
+  );
+  return (
+    source !== undefined &&
+    !options.some(
+      (option) =>
+        option.targetServerId === source.targetServerId &&
+        option.sourceCardInstanceId !== source.sourceCardInstanceId &&
+        option.costCredits <= source.costCredits,
+    )
+  );
+}
 
 /** Pure canonical projection entry point used by generic fixtures and runtime. */
 export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
@@ -102,10 +123,17 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     0,
     facts.prospectiveHostedCredits * 140 - facts.prospectiveRezCost * 180,
   );
+  const removedRedirect =
+    params.decisionContext &&
+    removesVisibleRunStartRedirect(
+      params.decisionContext.playerView,
+      params.accessed.instanceId,
+    );
   const strategicImpactValue =
     Math.max(
       facts.strategicImpactRating,
       deckRecovery?.strategicImpactRating ?? 0,
+      removedRedirect ? 2 : 0,
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
   const storedScoreSupportValue = facts.transferableAdvancementCounters * 400;

@@ -138,6 +138,7 @@ export type RunnerPathPassability =
   | "reachable"
   | "unknown_post_rez"
   | "unknown_tag_receipt"
+  | "blocked_by_run_start_redirect"
   | "blocked_missing_coverage"
   | "blocked_by_random_break_damage_hand_buffer"
   | "blocked_by_visible_damage_hand_buffer"
@@ -376,6 +377,17 @@ export type RunnerRunTargetEvaluation = {
   pathCost: number;
   futureClicksLost?: number;
   routeQuote?: RunnerRunRouteQuote;
+  /** Public Corp options attached to this exact start action. */
+  runStartRedirects?: Array<
+    import("@netgrid/engine").VisibleRunStartRedirect & {
+      reachability: RunnerRunRouteQuote["reachability"] | "unknown";
+      knownCost?: number;
+      unknownIceCount?: number;
+      openingDamage?: number;
+      openingFlatline?: boolean;
+    }
+  >;
+  openingEncounterDamage?: { amount: number; flatline: boolean };
   creditsAfterRun: number;
   runCommitment: "probe_only" | "full_path";
   unknownUnrezzedIceCount?: number;
