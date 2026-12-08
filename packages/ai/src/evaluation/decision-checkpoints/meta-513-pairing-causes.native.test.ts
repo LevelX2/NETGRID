@@ -1,3 +1,4 @@
+import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -104,8 +105,12 @@ it.each([true, false])(
     if (!terminal) input.playerView.opponent.agendaPoints = 0;
     const { d, pf } = decide(input);
     if (terminal) {
-      expect(d.actionId).toBe("rs.r1");
-      expect(pf.selectedPlan?.moduleId).toBe("runner.contest_remote");
+      const target = evaluateRunnerRunTargets({ input }).find(
+        (candidate) =>
+          candidate.targetServerId === "r1" &&
+          candidate.runActionProjection.sourceKind === "basic_action",
+      )!;
+      expectBoundTerminalCashPreparation(input, d, target);
     } else {
       expect(d.actionId).toBe("rb");
       expect(pf.selectedPlan?.moduleId).toBe("runner.defense_and_recovery");
