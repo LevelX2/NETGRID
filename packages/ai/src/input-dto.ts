@@ -1198,6 +1198,11 @@ function sanitizePlayerView(
     throw new Error("Invalid Engine run encounter-entry tax quote.");
   }
   if (
+    view.runnerNextTurnBasicClicks !== undefined &&
+    !isNonNegativeSafeInteger(view.runnerNextTurnBasicClicks)
+  )
+    throw new Error("Invalid Engine Runner next-turn base click forecast.");
+  if (
     view.runnerNextTurnCreditClicks !== undefined &&
     (!Number.isSafeInteger(view.runnerNextTurnCreditClicks) ||
       view.runnerNextTurnCreditClicks < 0)
@@ -1390,6 +1395,9 @@ function sanitizePlayerView(
     ...(mandatoryGrossDraw === undefined
       ? {}
       : { corpMandatoryGrossDrawCount: mandatoryGrossDraw }),
+    ...(view.runnerNextTurnBasicClicks !== undefined
+      ? { runnerNextTurnBasicClicks: view.runnerNextTurnBasicClicks }
+      : {}),
     ...(view.runnerNextTurnCreditClicks !== undefined
       ? { runnerNextTurnCreditClicks: view.runnerNextTurnCreditClicks }
       : {}),
