@@ -5,7 +5,10 @@ import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  residentPlanPortfolioSnapshot,
+  resetResidentPlanPortfolioMemory,
+} from "../../plans/resident-plan-portfolio-memory";
 function native() {
   const cp = JSON.parse(
     readFileSync(
@@ -38,14 +41,27 @@ it("keeps the existing free unconfigured Sentry answer instead of buying a secon
     selected.type === "install_card" &&
       referencesDefaultDeckCard(selected.source, 150),
   ).toBe(false);
-  expect(decision.decisionDebug!.planFirstDecision!).toMatchObject({
-    rootPlanInstanceId: "pc7ebuiw5dxhlbzbf1nhcs4p4z",
-    selectedPlan: { moduleId: "runner.economy" },
-    selectedStep: {
-      stepId:
-        "pc7ebuiw5dxhlbzbf1nhcs4p4z:fund:runner-portfolio-credit-reserve",
-    },
-    route: { actionId: "rb", stateVersion: 279 },
+  expect(selected).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "rd" },
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  expect(
+    runnerPendingFreeSubtypeCoverageRole(input, input.ownDeckCapabilities),
+  ).toBe("breaker_sentry");
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  const root = residentPlanPortfolioSnapshot(input)!.instances.find(
+    (p) => p.instanceId === plan.rootPlanInstanceId,
+  )!;
+  expect(root).toMatchObject({
+    moduleId: "runner.pressure_central",
+    target: { kind: "server", id: selected.payload.serverId },
+  });
+  expect(plan.leafExecutorInstanceId).toBe(root.instanceId);
+  expect(plan.route).toMatchObject({
+    actionId: selected.actionId,
+    stateVersion: input.playerView.stateVersion,
+    stepId: plan.selectedStep!.stepId,
   });
 });
 

@@ -10,7 +10,7 @@ import {
   release577Fixtures,
   replay577,
   schlaghund577,
-} from "./meta-577.native.test-support";
+} from "../test-fixtures/meta-577.native.test-support";
 
 afterEach(release577Fixtures);
 describe("native conditional damage is never liquid income", () => {

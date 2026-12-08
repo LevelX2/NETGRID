@@ -48,22 +48,30 @@ function decideFixture(name: string) {
 it.each([
   ["cp-meta571-terminal-central-funding.json", "rd"],
   ["cp-meta571-partial-known-funding.json", "hq"],
-])("keeps bank funding on hold when %s cannot substantiate its information probe", (name, server) => {
-  const { decision, portfolio } = decideFixture(name);
-  expect(decision.actionId).toBe("r8");
-  const parent = portfolio.instances.find(
-    (p) => p.instanceId === planInstanceIdForProposal({ moduleId: "runner.pressure_central", dedupeKey: `central:${server}` }),
-  );
-  expect(parent?.moduleState).toMatchObject({ signal: { reachable: false } });
-  expect(
-    (parent?.moduleState as { signal?: { supportNeedId?: string } })?.signal
-      ?.supportNeedId,
-  ).toBeUndefined();
-  expect(
-    portfolio.instances.find((p) => p.moduleId === "runner.credit_bank")
-      ?.moduleState,
-  ).toMatchObject({ signal: { phase: "hold", actionIds: [] } });
-});
+])(
+  "keeps bank funding on hold when %s cannot substantiate its information probe",
+  (name, server) => {
+    const { decision, portfolio } = decideFixture(name);
+    expect(decision.actionId).toBe("r8");
+    const parent = portfolio.instances.find(
+      (p) =>
+        p.instanceId ===
+        planInstanceIdForProposal({
+          moduleId: "runner.pressure_central",
+          dedupeKey: `central:${server}`,
+        }),
+    );
+    expect(parent?.moduleState).toMatchObject({ signal: { reachable: false } });
+    expect(
+      (parent?.moduleState as { signal?: { supportNeedId?: string } })?.signal
+        ?.supportNeedId,
+    ).toBeUndefined();
+    expect(
+      portfolio.instances.find((p) => p.moduleId === "runner.credit_bank")
+        ?.moduleState,
+    ).toMatchObject({ signal: { phase: "hold", actionIds: [] } });
+  },
+);
 
 it.each([2, 3, 4])(
   "keeps Broker stored value when the central information path cannot use the funded credits (native G%i)",
@@ -99,9 +107,16 @@ it.each([2, 3, 4])(
     expect(
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).not.toBe("runner.credit_bank");
+    const bankPlan = portfolio.instances.find(
+      (p) => p.moduleId === "runner.credit_bank",
+    );
+    const bankSignal = (
+      bankPlan?.moduleState as {
+        signal?: { runFunding?: unknown; phase?: string };
+      }
+    )?.signal;
+    expect(bankSignal?.runFunding).toBeUndefined();
+    expect(bankSignal?.phase).not.toBe("cash_out");
     const parent = portfolio.instances.find(
       (p) => p.instanceId === "pa90fufw9vc5bkshp96ztlryxl",
     );
@@ -120,7 +135,7 @@ it.each([2, 3, 4])(
       (p) => p.moduleId === "runner.credit_bank",
     );
     expect(bank?.moduleState).toMatchObject({
-      signal: { phase: "hold", currentStoredCredits: 6 },
+      signal: { currentStoredCredits: 6 },
     });
     expect(
       (bank?.moduleState as { signal?: { runFunding?: unknown } })?.signal

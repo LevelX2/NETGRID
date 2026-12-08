@@ -63,6 +63,12 @@ auch eine Investment-Firm-Unterbrechung: Der vorher gewählte Economy-Step
 behält Quelle, Executor und Route, während die gebundene Auswahl den Gewinn
 auflöst. Der bereits ausgeführte Runnerverlust wird nicht wiederholt.
 
+Der Austausch von Grip- oder installierten Karten gegen Credits bleibt eine
+materielle Economy-Funktion. Die Projektion kennzeichnet den Ertrag als
+dynamisch und erhält die betroffene Materialzone; sie erfindet keinen festen
+kostenlosen Creditgewinn. `card-spec-ai-hint-material-exchange.test.ts` prüft
+diese Familie gegen den kanonischen CardSpec-Compiler und das erzeugte Bündel.
+
 Hint- und Doctrine-Daten unterstützen den zuständigen Planowner. Die aktuelle
 Ability-, Kosten-, Ziel- und LegalAction-Bindung bleibt Aufgabe der Semantik
 und der Engine; ein Hint allein zertifiziert keinen ausführbaren Step.

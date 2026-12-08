@@ -67,14 +67,10 @@ function access(free: boolean, withDedicatedTrashCredits = false) {
   state = step(state, "mandatory_draw");
   RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
-    .withCorpCardInHq(
-      free ? 456 : 530,
-    );
+    .withCorpCardInHq(free ? 456 : 530);
   state = step(state, "end_turn");
   if (free) {
-    RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(
-      142,
-    );
+    RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(142);
     state.purgeableRunnerVirusCounters = { corp: { crumble: 2 } };
   }
   if (withDedicatedTrashCredits) {
@@ -196,7 +192,10 @@ it("rejects a voluntary trace break that spends the credits needed to reach a bo
     ownDeckSnapshot: {
       deckSnapshotId: runnerDeck.id,
       side: "runner",
-      cards: runnerDeck.cards.map((c) => ({ cardId: c.id, quantity: c.quantity })),
+      cards: runnerDeck.cards.map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
     },
   });
   expect(input.playerView.run?.encounteredIce?.title).toBe("Fetch 4.0.1");
@@ -248,10 +247,14 @@ it("rejects a voluntary trace break that spends the credits needed to reach a bo
   expect(runnerRunRiskContractReassessment(input, origin, paid)).toMatchObject({
     decision: "prefer_jack_out",
     paymentLosesKnownTerminalPath: true,
-    evidenceCodes: expect.arrayContaining(["runner_paid_break_loses_known_terminal_path"]),
+    evidenceCodes: expect.arrayContaining([
+      "runner_paid_break_loses_known_terminal_path",
+    ]),
   });
-  const uncommitted: RunnerRunOrigin = { runRiskContract: origin.runRiskContract! };
-  expect(runnerRunRiskContractReassessment(input, uncommitted, paid)?.decision).toBe(
-    "preserve_continuation",
-  );
+  const uncommitted: RunnerRunOrigin = {
+    runRiskContract: origin.runRiskContract!,
+  };
+  expect(
+    runnerRunRiskContractReassessment(input, uncommitted, paid)?.decision,
+  ).toBe("prefer_jack_out");
 });

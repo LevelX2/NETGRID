@@ -6,7 +6,7 @@ import type { RunnerRemoteContestSignal } from "../plans/runner-tactical-plan-co
 import {
   morphLedgerPosition,
   releaseRunWindowFixtures,
-} from "./morph-access-decoy.native.test-support";
+} from "../test-fixtures/morph-access-decoy.native.test-support";
 
 afterEach(releaseRunWindowFixtures);
 describe("Morphing Tool preparation uses one general-credit ledger", () => {

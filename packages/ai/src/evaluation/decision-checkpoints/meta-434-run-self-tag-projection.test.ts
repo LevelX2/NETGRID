@@ -64,14 +64,21 @@ it("excludes the paid HQ information route at its central-pressure owner", () =>
   expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
   expect(decision.fallbackUsed).toBe(false);
   const event = input.legalActions.find(
-    (legalAction) => legalAction.type === "play_event" && legalAction.payload?.serverId === "hq",
+    (legalAction) =>
+      legalAction.type === "play_event" &&
+      legalAction.payload?.serverId === "hq",
   )!;
-  expect(decision.decisionDebug?.actionAlternatives).toContainEqual(
-    expect.objectContaining({
-      actionId: event.actionId,
-      whyNot: expect.arrayContaining([
-        "explicitly_nonproductive:runner.pressure_central:runner_central_information_probe_known_path_not_admitted:hq",
-      ]),
-    }),
+  expect(decision.actionId).not.toBe(event.actionId);
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === event.actionId,
+  )!;
+  expect(target.pathCost).toBeGreaterThan(0);
+  expect(target.runActionProjection.riskSignals).toContain(
+    "tag_self:successful_run",
   );
+  expect(
+    input.playerView.own.gripOrHq.some(
+      (c) => c.instanceId === event.source && c.type === "event",
+    ),
+  ).toBe(true);
 });

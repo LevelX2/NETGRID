@@ -1,3 +1,4 @@
+import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
@@ -82,10 +83,10 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
         step === 0
           ? f.bid.input
           : buildAiDecisionInput(state, "runner", {
-                difficulty: "hard",
-                profileId: f.bid.input.profileId,
-                ownDeckSnapshot: snapshot,
-              });
+              difficulty: "hard",
+              profileId: f.bid.input.profileId,
+              ownDeckSnapshot: snapshot,
+            });
       lastInput = input;
       const before = JSON.stringify(input);
       const decision = chooseAiAction(input);
@@ -221,10 +222,7 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
       riskTolerance: "terminal_remote_last_chance",
       requiredHandBuffer: 0,
     });
-    expect(decision.actionId).toBe("rs.r1");
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).toBe("runner.contest_remote");
+    expectBoundTerminalCashPreparation(input, decision, target);
     expect(decision.fallbackUsed).toBe(false);
     expect(JSON.stringify(input)).toBe(before);
   });
