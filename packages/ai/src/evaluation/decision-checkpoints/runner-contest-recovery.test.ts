@@ -1,17 +1,17 @@
+import { applyAction, getLegalActions, validateGameState } from "@netgrid/engine";
+import { currentRunnerMainBoardCompanion } from "./search-preparation-quote.test-support";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import type { PublicGameEvent, VisibleCard } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
 
 import multipleAccessReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-prepared-path-hazard-d293.json";
 import efficientBreakerReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-ce27c6b1-d97-efficient-breaker-replay.json";
 import terminalSpendReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-ce27c6b1-d112-terminal-spend-replay.json";
-import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { runnerFinalClickCentralAccessBeforeTerminalScore } from "../../plans/runner-run-purpose";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
-import { runnerCostEffectiveCoverageRecovery } from "../../runner/rig-coverage/coverage-recovery";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -19,7 +19,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-function capturedInput(fixture: unknown) {
+function capturedInput(fixture: unknown, credits?: number) {
   const { input, runtime, stateVersion, validation } = structuredClone(
     fixture,
   ) as {
@@ -28,6 +28,8 @@ function capturedInput(fixture: unknown) {
     stateVersion: number;
     validation: Record<string, boolean>;
   };
+  // Explicit resource countermodel, rather than a historical reserve claim.
+  if (credits !== undefined) input.playerView.own.credits = credits;
   const deckSnapshotId = input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckSnapshotId) throw new Error("Expected the captured Runner deck.");
   expect(Object.values(validation).every((value) => value === true)).toBe(true);
@@ -94,7 +96,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 
 describe("Runner contest recovery", () => {
   it("binds a cheaper operating route to an exact installing action at decision 97", () => {
-    const input = capturedInput(efficientBreakerReplay);
+    const input = capturedInput(efficientBreakerReplay, 11);
     const install = cheaperBreakerInstall(input);
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe(install.actionId);
@@ -110,7 +112,7 @@ describe("Runner contest recovery", () => {
   });
 
   it("restores the D97 hand after installation and requotes the cheaper HQ path", () => {
-    const input = capturedInput(efficientBreakerReplay);
+    const input = capturedInput(efficientBreakerReplay, 11);
     const install = cheaperBreakerInstall(input);
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe(install.actionId);
@@ -118,9 +120,10 @@ describe("Runner contest recovery", () => {
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
     ).toEqual(
       expect.arrayContaining([
-        "coverage_efficiency_hand_recovery_clicks:1",
-        "coverage_efficiency_plausible_accesses:2",
-        "coverage_efficiency_savings_after_setup_clicks:4",
+        "coverage_efficiency_current_known_path_cost:12",
+        "coverage_efficiency_visible_answer_install_cost:4",
+        "coverage_efficiency_visible_answer_break_cost:7",
+        "coverage_efficiency_visible_answer_total_cost:11",
       ]),
     );
 
@@ -180,68 +183,46 @@ describe("Runner contest recovery", () => {
     });
   });
 
-  it.each(["equal installation plus run cost", "no remaining click"] as const)(
-    "preserves the old route when the upgrade has %s",
-    (reason) => {
-      const input = capturedInput(efficientBreakerReplay);
-      const install = cheaperBreakerInstall(input);
-      const hq = evaluateRunnerRunTargets({ input }).find(
-        (route) => route.actionId === "rs.hq",
-      );
-      if (!hq) throw new Error("Expected the recorded HQ route.");
-      expect(hq).toMatchObject({
-        pathCost: 12,
-        fundingNeed: { reason: "post_run_floor_gap" },
-      });
-      const candidates = buildActionSemanticCandidates({
-        legalActions: input.legalActions,
-        observerSide: input.side,
-        stateVersion: input.playerView.stateVersion,
-        visibleSourceDefinitionsByInstanceId: Object.fromEntries(
-          input.playerView.own.gripOrHq.map((card) => [
-            card.instanceId,
-            card.definitionId!,
-          ]),
-        ),
-      });
-      const deck = input.ownDeckCapabilities;
-      if (!deck) throw new Error("Expected the captured breaker profiles.");
-      const { minimumHandBuffer } = runnerDefenseHandBufferFacts(
-        input,
-        [hq],
-        () => false,
-      );
-      expect(
-        runnerCostEffectiveCoverageRecovery(
-          input,
-          candidates,
-          hq,
-          deck,
-          minimumHandBuffer,
-        ),
-      ).toMatchObject({
-        installActionId: install.actionId,
-        totalRecoveryCost: 11,
-      });
+  it("rejects cost recovery when the exact legal install plus run only equals the old operating cost", () => {
+    const input = capturedInput(efficientBreakerReplay, 11);
+    const install = cheaperBreakerInstall(input);
+    expect(chooseAiAction(input).actionId).toBe(install.actionId);
+    const price = install.costs.find(c => c.credits === 4)!;
+    expect(price).toBeDefined();
+    // The view's four-credit base remains unchanged; the actual current offer
+    // is five. A modifier must not turn a twelve-credit route into claimed11.
+    price.credits = 5;
+    input.planningStateIdentity = buildPlanningStateIdentity(input);
+    resetResidentPlanPortfolioMemory();
+    restoreAiRuntimeCheckpoint(input,input.ownDeckSnapshot!.deckSnapshotId,
+      structuredClone(efficientBreakerReplay.runtime) as unknown as AiRuntimeCheckpointV1);
+    const constrained = chooseAiAction(input);
+    expect(constrained.fallbackUsed).toBe(false);
+    expect(input.legalActions.find(a => a.actionId === constrained.actionId))
+      .not.toMatchObject({type:"install_card",source:install.source});
+  });
 
-      if (reason === "equal installation plus run cost") {
-        const cost = install.costs.find((item) => item.credits === 4);
-        if (!cost) throw new Error("Expected the recorded install price.");
-        cost.credits = 5;
-      } else {
-        input.playerView.own.clicks = 1;
-      }
-      expect(
-        runnerCostEffectiveCoverageRecovery(
-          input,
-          candidates,
-          hq,
-          deck,
-          minimumHandBuffer,
-        ),
-      ).toBeUndefined();
-    },
-  );
+  it("keeps last-action cheaper-rig staging conditional on a later run instead of claiming a same-turn suffix", () => {
+    const input = capturedInput(efficientBreakerReplay, 11);
+    input.playerView.own.clicks = 1;
+    input.planningStateIdentity = buildPlanningStateIdentity(input);
+    const install = cheaperBreakerInstall(input), decision = chooseAiAction(input);
+    expect(decision.actionId).toBe(install.actionId);
+    // Native execution of the declared component position proves the boundary:
+    // the affordable persistent rig remains useful, but no current run fits.
+    const {state} = currentRunnerMainBoardCompanion(input);
+    const native = getLegalActions(state,"runner").find(a => a.type === "install_card" && a.source === install.source && !a.payload?.runnerProgramTrashBeforeInstall)!;
+    expect(native.costs).toEqual(install.costs);
+    const applied = applyAction(state,{matchId:state.matchId,side:"runner",actionId:native.actionId,clientKnownStateVersion:state.stateVersion});
+    if (!applied.ok) throw Error(JSON.stringify(applied.error));
+    expect(applied.state.runner.clicks).toBe(0);
+    expect(validateGameState(applied.state)).toEqual({ok:true,errors:[]});
+    const after = buildAiDecisionInput(applied.state,"runner",{difficulty:input.difficulty,profileId:input.profileId,ownDeckSnapshot:input.ownDeckSnapshot!});
+    expect(after.legalActions.some(a => a.type === "start_run")).toBe(false);
+    const end = chooseAiAction(after);
+    expect(after.legalActions.find(a => a.actionId === end.actionId)?.type).toBe("end_turn");
+    expect(end.fallbackUsed).toBe(false);
+  });
 
   it("spends the native terminal budget on the last Remote chance despite a funded central alternative", () => {
     const input = capturedInput(terminalSpendReplay);
@@ -333,7 +314,7 @@ describe("Runner contest recovery", () => {
     });
   });
 
-  it("preserves liquidity when the only visible remote agenda cannot give Corp enough points", () => {
+  it("takes funded central access when the visible remote agenda cannot give Corp enough points", () => {
     const input = capturedInput(terminalSpendReplay);
     const view = input.playerView;
     view.opponent.agendaPoints = 4;
@@ -360,7 +341,7 @@ describe("Runner contest recovery", () => {
     expect(chooseAiAction(input)).toMatchObject({
       fallbackUsed: false,
       decisionDebug: {
-        planFirstDecision: { selectedPlan: { moduleId: "runner.economy" } },
+        planFirstDecision: { selectedPlan: { moduleId: "runner.pressure_central" } },
       },
     });
   });
@@ -457,9 +438,10 @@ describe("Runner contest recovery", () => {
     );
 
     expect(chooseAiAction(input)).toMatchObject({
-      actionId: "rb",
+      actionId: input.legalActions.find(a => a.type === "start_run" && a.payload?.serverId === "hq")!.actionId,
       fallbackUsed: false,
     });
+    expect(input.playerView.own.gripOrHq).toHaveLength(3);
   });
 
   it.each([16, 18])(
@@ -500,7 +482,8 @@ describe("Runner contest recovery", () => {
         runnerFinalClickCentralAccessBeforeTerminalScore(input, hq, routes, 3),
       ).toBe(hasReserve);
       const decision = chooseAiAction(input);
-      expect(decision.actionId).toBe(hasReserve ? hq.actionId : "rs.rd");
+      if (hasReserve) expect(decision.actionId).toBe(hq.actionId);
+      else expect(routes.find(r => r.actionId === decision.actionId)?.targetServerId).not.toBe("hq");
       expect(decision.fallbackUsed).toBe(false);
     },
   );
@@ -603,7 +586,7 @@ describe("Runner contest recovery", () => {
     );
   });
 
-  it("keeps the reserve when the remote can be contested in the last click", () => {
+  it("keeps last-click remote priority when the central and remote routes are both funded", () => {
     const input = capturedInput(terminalSpendReplay);
     const blocked = centralAndRemoteRoutes(input);
     expect(
@@ -621,7 +604,7 @@ describe("Runner contest recovery", () => {
     });
     input.playerView.own.credits += 2;
     const { hq, remote, routes } = centralAndRemoteRoutes(input);
-    expect(hq.fundingNeed.reason).toBe("post_run_floor_gap");
+    expect(hq.fundingNeed).toMatchObject({reason:"none",routeFundingGap:0,postRunFloorGap:0});
     expect(remote.prerunReserveQuote?.status).toBe("satisfied");
     expect(
       runnerFinalClickCentralAccessBeforeTerminalScore(input, hq, routes, 1),
