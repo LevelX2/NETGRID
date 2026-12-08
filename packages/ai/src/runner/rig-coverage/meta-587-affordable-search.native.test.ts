@@ -65,6 +65,8 @@ function acquisition(input: AiDecisionInputWithDeckCapabilities) {
     "breaker_sentry",
   );
   const target = inventory.find((c) => c.cardId === targetDefinitionId)!;
+  if (held.installCost === undefined)
+    throw Error("Current held breaker price missing");
   expect(held.installCost).toBeGreaterThan(input.playerView.own.credits);
   expect(target).toMatchObject({
     confidence: "high",
@@ -164,12 +166,12 @@ it.each([
   if (boundary === "affordable_hand")
     input.playerView.own.credits = gap.answerInstallCost!;
   if (boundary === "no_memory")
-    input.playerView.own.memoryUsed = input.playerView.own.memoryLimit;
+    input.playerView.own.memoryUsed = input.playerView.own.memoryLimit!;
   if (boundary === "full_hand")
     input.playerView.own.maxHandSize = input.playerView.own.gripOrHq.length;
   if (boundary === "no_stack_copy") {
     target.quantityKnownInDeck = 0;
-    target.locations = ["in_heap"];
+    target.locations = [];
   }
   if (boundary === "insufficient_cash") input.playerView.own.credits = 0;
   if (boundary === "non_stack_search")

@@ -2717,6 +2717,14 @@ Auswahlversion. Die Neuentdeckung während der Zahlung darf diese Bindung nicht
 Executor unter seinem ursprünglichen Root reaktiviert. Widersprüchliche oder
 fehlende Suchbindungen werden sichtbar abgewiesen; die Fortsetzung wählt kein
 neues Suchziel (SP-656, Paarung 555/R5/G11/D155–157).
+Die Engine kann die zahlbare Fortsetzung neben weiterhin legalem optionalem
+Bank-Support anbieten. Wählt der Planscheduler diesen Fortsetzungskopf, bleibt
+er dieselbe ursprüngliche Auswahl. Er durchläuft dieselben Quellen-, Ziel-,
+Root- und Versionsprüfungen wie die Engine-Fensterauflösung; eine neue
+Auswahlversion darf die alte Bindung nicht ersetzen. Eine freiwillige weitere
+Bankzahlung ist kein notwendiger Zwischenschritt, wenn die aktuelle
+Engine-Fortsetzung bereits zahlbar ist.
+
 
 Vor der Quellenaction prüft derselbe Development-Owner jedes strategische
 Programmziel gegen genau diese aktuelle LegalAction. Bei direkter Installation

@@ -1,4 +1,5 @@
-import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import type { PlanSchedulerResult } from "../../plans/plan-scheduler";
+import { reconcileSelectedRunnerCostPenaltySupportOrigin } from "../../runner/run-window/run-window-cost-continuation";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -12,7 +13,6 @@ import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { DevelopmentState } from "../../runner/hand-development/development-types";
 function checkpoint(d: 155 | 156 | 157) {
   const suffix = d === 157 ? "-failed" : "";
@@ -56,60 +56,131 @@ function begin() {
   return { cp, runtime, pending };
 }
 afterEach(resetResidentPlanPortfolioMemory);
-it("preserves the native selected program target through Chiba support and resumes the same development executor", () => {
-  const { cp, pending } = begin();
-  const target = 247;
-  const support = checkpoint(156).input;
-  const before = JSON.stringify([support.playerView, support.legalActions]);
-  const paid = chooseAiAction(support);
-  const paidAction = support.legalActions.find((a) => a.actionId === paid.actionId)!;
-  expect(visibleSourceDefinitionsByInstanceId(support.playerView)[paidAction.source]).toBe(191);
-  expect(paid.fallbackUsed).toBe(false);
-  expect(JSON.stringify([support.playerView, support.legalActions])).toBe(
-    before,
+it("resumes the already payable search without consuming optional support and retains the original target selection", () => {
+  const { runtime, pending } = begin();
+  const selected = (
+    runtime.residentPlanPortfolio!.instances.find(
+      (i) => i.instanceId === pending.executorInstanceId,
+    )!.moduleState as DevelopmentState
+  ).signal.programSearchCommitment!;
+  const input = checkpoint(156).input;
+  const before = JSON.stringify([input.playerView, input.legalActions]);
+  const continuation = input.legalActions.find(
+    (a) => a.payload?.runnerCostPenaltySupportContinuation === true,
+  )!;
+  const support = input.legalActions.find(
+    (a) =>
+      a.payload?.costPenaltySupportOriginalActionId ===
+      pending.originalActionId,
+  )!;
+  expect(support.payload?.costPenaltySupportRunnerCreditTarget).toBe(
+    input.playerView.own.credits,
   );
-  const state = residentPlanPortfolioSnapshot(support)!.instances.find(
-    (i) => i.instanceId === pending.executorInstanceId,
-  )!.moduleState as DevelopmentState;
-  expect(state.signal.programSearchCommitment).toMatchObject({
-    targetDefinitionId: target,
-    selectedActionId: pending.originalActionId,
-    plannedAtStateVersion: 154,
-    selectedAtStateVersion: 154,
-  });
-  const input = checkpoint(157).input;
-  const unchanged = JSON.stringify([input.playerView, input.legalActions]);
+  expect(continuation.actionId).toBe(pending.originalActionId);
   const resumed = chooseAiAction(input);
-  expect(resumed.actionId).toBe(pending.originalActionId);
-  expect(
-    input.legalActions.some(
-      (a) => a.actionId === resumed.actionId && a.expiresAtStateVersion === 156,
-    ),
-  ).toBe(true);
+  expect(resumed.actionId).toBe(continuation.actionId);
+  expect(resumed.actionId).not.toBe(support.actionId);
   expect(resumed.fallbackUsed).toBe(false);
-  expect(resumed.timeoutUsed).not.toBe(true);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   expect(portfolio.rootForegroundInstanceId).toBe(pending.rootPlanInstanceId);
   expect(portfolio.executorInstanceId).toBe(pending.executorInstanceId);
-  const final = portfolio.instances.find(
+  const state = portfolio.instances.find(
     (i) => i.instanceId === pending.executorInstanceId,
-  )!;
-  expect(final.executionState).toBe("executor");
-  expect(
-    (final.moduleState as DevelopmentState).signal.programSearchCommitment,
-  ).toMatchObject({
-    targetDefinitionId: target,
+  )!.moduleState as DevelopmentState;
+  // The actual selected record comes from today's begin(), not a plan hash.
+  expect(state.signal.programSearchCommitment).toMatchObject({
+    sourceCardInstanceId: continuation.source,
+    targetDefinitionId: selected.targetDefinitionId,
     selectedActionId: pending.originalActionId,
-    plannedAtStateVersion: 154,
-    selectedAtStateVersion: 154,
-    engineContinuationAtStateVersion: 156,
+    plannedAtStateVersion: pending.selectedAtStateVersion,
+    selectedAtStateVersion: pending.selectedAtStateVersion,
+    engineContinuationAtStateVersion: input.playerView.stateVersion,
   });
-  expect(JSON.stringify([input.playerView, input.legalActions])).toBe(
-    unchanged,
-  );
-  expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
-  expect(cp.input.playerView.stateVersion).toBe(154);
+  expect(portfolio.pendingRunnerCostPenaltySupportOrigin).toBeUndefined();
+  expect(JSON.stringify([input.playerView, input.legalActions])).toBe(before);
 });
+it("retains the selected search through an explicitly selected optional support step and its funded continuation", () => {
+  const { runtime, pending } = begin(),
+    supportInput = checkpoint(156).input;
+  const support = supportInput.legalActions.find(
+    (a) =>
+      a.payload?.costPenaltySupportOriginalActionId ===
+      pending.originalActionId,
+  )!;
+  // Component control: this current legal optional bank is deliberately
+  // selected. It does not claim that today's chooser prefers it when ready.
+  const result: Extract<PlanSchedulerResult, { lane: "engine_window" }> = {
+    lane: "engine_window",
+    actionId: support.actionId,
+    portfolio: structuredClone(runtime.residentPlanPortfolio!),
+    origin: {
+      rootPlanInstanceId: pending.rootPlanInstanceId,
+      leafPlanInstanceId: pending.executorInstanceId,
+      side: "runner",
+      windowKind: "optional_ability",
+      windowId: String(support.payload!.costPenaltySupportWindowId),
+      stateVersion: supportInput.playerView.stateVersion,
+      timingPoint: supportInput.playerView.timingPoint,
+    },
+    diagnostics: [
+      {
+        stage: "window",
+        code: "plan_bound_runner_cost_penalty_support_action",
+      },
+    ],
+  };
+  reconcileSelectedRunnerCostPenaltySupportOrigin(
+    supportInput,
+    result,
+    runtime.residentPlanPortfolio,
+  );
+  expect(result.portfolio!.pendingRunnerCostPenaltySupportOrigin).toMatchObject(
+    {
+      originalActionId: pending.originalActionId,
+      selectedAtStateVersion: pending.selectedAtStateVersion,
+      windowId: support.payload!.costPenaltySupportWindowId,
+    },
+  );
+  const input = checkpoint(157).input;
+  const gained = support.payload!.gainCreditsAmount;
+  if (typeof gained !== "number") throw Error("Current bank gain missing");
+  expect(input.playerView.own.credits).toBe(
+    supportInput.playerView.own.credits -
+      support.costs.reduce((n, c) => n + (c.credits ?? 0), 0) +
+      gained,
+  );
+  expect(
+    input.playerView.own.rig?.some((c) => c.instanceId === support.source),
+  ).toBe(false);
+  expect(
+    input.playerView.own.heapOrArchives.some(
+      (c) => c.instanceId === support.source,
+    ),
+  ).toBe(true);
+  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, {
+    ...runtime,
+    residentPlanPortfolio: result.portfolio!,
+  });
+  const before = JSON.stringify(input.playerView),
+    decision = chooseAiAction(input);
+  expect(decision.actionId).toBe(pending.originalActionId);
+  const portfolio = residentPlanPortfolioSnapshot(input)!;
+  expect(portfolio.rootForegroundInstanceId).toBe(pending.rootPlanInstanceId);
+  expect(portfolio.executorInstanceId).toBe(pending.executorInstanceId);
+  expect(
+    (
+      portfolio.instances.find(
+        (i) => i.instanceId === pending.executorInstanceId,
+      )!.moduleState as DevelopmentState
+    ).signal.programSearchCommitment,
+  ).toMatchObject({
+    selectedActionId: pending.originalActionId,
+    selectedAtStateVersion: pending.selectedAtStateVersion,
+    engineContinuationAtStateVersion: input.playerView.stateVersion,
+  });
+  expect(JSON.stringify(input.playerView)).toBe(before);
+});
+
 it.each(["target", "source", "version", "missing-selection", "root"])(
   "fails closed rather than reconstructing a %s mismatch during native payment support",
   (kind) => {
@@ -136,6 +207,15 @@ it.each(["target", "source", "version", "missing-selection", "root"])(
       input.ownDeckSnapshot!.deckSnapshotId,
       runtime,
     );
-    expect(() => chooseAiAction(input)).toThrow(PlanResolutionFailure);
+    expect(() => chooseAiAction(input)).toThrow(
+      expect.objectContaining({
+        code:
+          kind === "root" ? "window_origin_missing" : "invalid_support_graph",
+        context: expect.objectContaining({
+          owner: kind === "root" ? "continuation" : "support_graph",
+          unresolvedActionIds: [pending.originalActionId],
+        }),
+      }),
+    );
   },
 );
