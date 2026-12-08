@@ -5,7 +5,14 @@ import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
  * quote/routing metadata. Each declaration remains bound to its native payload. */
 export function currentActionExecutionParameters(action: LegalAction) {
   const parameters = action.executionParameters;
-  const tagSelection = action.payload?.removeTagAmount;
+  // Only an on-play variable selection requires this declaration. The basic
+  // remove_tag receipt adds the actual removed amount after execution; that
+  // result is not a selector and must not rename its observed invocation.
+  const tagSelection =
+    action.type === "play_event" &&
+    action.payload?.cardImplementationTagMode === "up_to_amount"
+      ? action.payload.removeTagAmount
+      : undefined;
   if (
     (tagSelection !== undefined &&
       parameters?.removeTagAmount !== tagSelection) ||

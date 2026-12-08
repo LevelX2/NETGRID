@@ -1614,7 +1614,11 @@ allein rechtfertigt keinen Stärkeverlust, der einen bisher nicht bezahlbaren
 oder nicht möglichen sichtbaren ETR-Bruch erlaubt. Unvollständige Sicht- oder
 Brechquotes bleiben ausdrücklich unbekannt und begründen keinen sicheren Nutzen.
 Das ist eine begrenzte aktuelle Bewertung, keine Prognose eines garantierten
-Programmtrashs oder des optimalen dauerhaften Verschleißbestands.
+Programmtrashs oder des optimalen dauerhaften Verschleißbestands. Die sofortige
+Counterzahlung kann zugleich bedingte Subroutinen gewerteter Agenden aktivieren.
+Vorher und nachher werden jeweils mit ihrem eigenen vollständigen Engine-Paket
+und ihrer eigenen ETR-Anzahl bepreist; eine unveränderte Anzahl ist keine
+Projektionsvoraussetzung. Der positive Validator prüft beide Mengen getrennt.
 Quelle, Run, Choice, StateVersion und Option bleiben im ausgewählten
 Defense-Step gebunden; der Payloadresolver überträgt nur diese Entscheidung.
 Die spätere Programmzielwahl verwendet den vorhandenen Programmtrash-Owner.

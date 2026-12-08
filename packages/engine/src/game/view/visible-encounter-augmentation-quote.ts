@@ -129,14 +129,16 @@ export function visibleEncounterAugmentationQuote(
     ice.instanceId,
     afterIce,
   );
-  if (!after || remaining(after) !== remainingEndTheRunCount)
-    throw Error("encounter_augmentation_projection_invalid");
+  if (!after) throw Error("encounter_augmentation_projection_invalid");
   const exchange = (
     s: GameState,
     card: VisibleCard,
     quote: VisibleEffectiveIceRunQuote,
   ): VisibleCorpEncounterBreakExchangeQuote | null => {
-    if (!remainingEndTheRunCount) return null;
+    // The immediate counter can activate scored conditional subroutines.
+    // Each real option owns its complete post-transition packet and price.
+    const count = remaining(quote);
+    if (!count) return null;
     if (isCurrentTemporaryIceEncounter(s, ice.instanceId))
       return {
         context: "temporary_encounter",
@@ -150,7 +152,7 @@ export function visibleEncounterAugmentationQuote(
           ice.instanceId,
           card,
           quote,
-          remainingEndTheRunCount,
+          count,
         ),
       };
     return visibleCurrentIceBreakExchange(
@@ -158,7 +160,7 @@ export function visibleEncounterAugmentationQuote(
       ice.instanceId,
       card,
       quote,
-      remainingEndTheRunCount,
+      count,
     );
   };
   return {
