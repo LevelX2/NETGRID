@@ -6020,6 +6020,11 @@ export type PlayerView = {
     };
     counterDisplays?: CounterDisplay[];
     statuses?: VisibleServerStatus[];
+    /** Corp-private proof that fixed rez branches compose in this Archives window. */
+    corpArchivesFixedRezComposition?: {
+      stateVersion: number;
+      iceOrder: CardInstanceId[];
+    };
     /** Corp-private current-turn quote; assumes unchanged installed sources. */
     corpAdvancePlanQuote?: {
       schemaVersion: "corp-basic-advance-plan-v1";
