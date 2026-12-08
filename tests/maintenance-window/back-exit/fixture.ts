@@ -20,6 +20,7 @@ export const corpDeck = {
   cards: [
     ...DEMO_DECKS.demo_corp_001.cards,
     { id: 700, quantity: 2 },
+    { id: 117, quantity: 1 },
     { id: 527, quantity: 1 },
     { id: 57, quantity: 1 },
     { id: 599, quantity: 2 },

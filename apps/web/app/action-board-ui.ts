@@ -12,6 +12,7 @@ import type { AccessPresentationId } from "./access-reveal-ui";
 import {
   isCardDefinitionId,
   isRemoteServerId,
+  type CardDefinitionId,
   type MatchEventId,
   type PublicGameEvent,
   type Side,
@@ -27,6 +28,7 @@ import type {
 import { actionHasAbility } from "./action-payload";
 import {
   publicCardTitle,
+  requirePublicCardTitle,
   type PublicCardPresentationsById,
 } from "./public-card-presentation";
 import {
@@ -4166,6 +4168,7 @@ export function fieldCardChoiceInfo(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   selectedOptionIds: SelectionId[],
   locale: AppLocale | string = "de",
+  cardPresentationsById?: PublicCardPresentationsById,
 ): FieldCardChoiceInfo {
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
   const maxSelections = Math.max(
@@ -4194,7 +4197,11 @@ export function fieldCardChoiceInfo(
           ? "choiceSelectFieldCard"
           : "choiceSelectFieldCards",
     ),
-    prompt: choicePromptPresentationLabel(choice, locale),
+    prompt: choicePromptPresentationLabel(
+      choice,
+      locale,
+      cardPresentationsById,
+    ),
     counterLabel: exactSelection
       ? `${selectedCount}/${maxSelections}`
       : `${selectedCount}/${minSelections}-${maxSelections}`,
@@ -4386,10 +4393,16 @@ export function runCurrentIceLabel(view: PlayerView): string | null {
   return `ICE ${position.iceIndex + 1}`;
 }
 
-function runCurrentIceTargetLabel(view: PlayerView): string | null {
+function runCurrentIceTargetLabel(
+  view: PlayerView,
+  cardPresentationsById?: PublicCardPresentationsById,
+): string | null {
   const iceLabel = runCurrentIceLabel(view);
   const activeIce = view.run?.encounteredIce ?? view.run?.approachedIce;
-  const title = activeIce?.known === false ? null : activeIce?.title;
+  const title = activeIce?.known
+    ? (publicCardTitle(activeIce.definitionId, cardPresentationsById) ??
+      activeIce.title)
+    : null;
   if (title && iceLabel) return `${title} (${iceLabel})`;
   return title ?? iceLabel;
 }
@@ -4659,7 +4672,7 @@ export function runAwareActionButtonLabel(
     iceLabel &&
     action.payload?.iceId === activeRunIceInstanceId(view)
   ) {
-    return `${base} gegen ${runCurrentIceTargetLabel(view) ?? iceLabel}`;
+    return `${base} gegen ${runCurrentIceTargetLabel(view, cardPresentationsById) ?? iceLabel}`;
   }
   return base;
 }
@@ -4793,7 +4806,7 @@ function localizedRunAwareActionButtonLabel(
   )
     return actionPresentationText(locale, "runActionAgainstIce", {
       action: base,
-      ice: runCurrentIceTargetLabel(view) ?? iceLabel,
+      ice: runCurrentIceTargetLabel(view, cardPresentationsById) ?? iceLabel,
     });
   return base;
 }
@@ -5684,7 +5697,13 @@ export function choiceOptionPresentationLabel(
         const amount = Number(metadata?.creditCost);
         if (Number.isFinite(amount) && amount >= 0)
           return actionPresentationText(locale, "choiceRezCardForCredits", {
-            card: cardTitle ?? "City Surveillance",
+            card:
+              cardTitle ??
+              requirePublicCardTitle(
+                LEGACY_CHOICE_CARD_IDS.citySurveillance,
+                cardPresentationsById,
+                normalizedLocale,
+              ),
             amount,
             credits: creditLabel(amount),
           });
@@ -5742,7 +5761,13 @@ export function choiceOptionPresentationLabel(
         metadata?.optionKind === "play_identity_donor"
       )
         return actionPresentationText(locale, "choicePlayCard", {
-          card: cardTitle ?? "Identity Donor",
+          card:
+            cardTitle ??
+            requirePublicCardTitle(
+              LEGACY_CHOICE_CARD_IDS.identityDonor,
+              cardPresentationsById,
+              normalizedLocale,
+            ),
         });
       if (metadata?.optionKind === "flatline_replacement_installed")
         return actionPresentationText(locale, "choiceTriggerCard", {
@@ -5844,12 +5869,18 @@ export function choiceOptionPresentationLabel(
     }
     case "investment_firm_redirect": {
       const amount = Number(option.value);
+      if (amount === 0)
+        return actionPresentationText(locale, "choiceDoNotRedirectCredits");
       if (Number.isFinite(amount))
-        return actionPresentationText(
-          locale,
-          amount === 0 ? "choiceDoNotRedirectCredits" : "choiceRedirectCredits",
-          { amount, total: amount * 2 },
-        );
+        return actionPresentationText(locale, "choiceRedirectCredits", {
+          amount,
+          total: amount * 2,
+          card: requirePublicCardTitle(
+            LEGACY_CHOICE_CARD_IDS.investmentFirm,
+            cardPresentationsById,
+            normalizedLocale,
+          ),
+        });
       break;
     }
     case "black_ice_or_bad_publicity":
@@ -6195,7 +6226,13 @@ export function choiceOptionPresentationLabel(
       break;
     case "aardvark_rez":
       if (optionPresentation(option) === "rez_trash_worm")
-        return actionPresentationText(locale, "choiceRezAardvark");
+        return actionPresentationText(locale, "choiceRezCard", {
+          card: requirePublicCardTitle(
+            LEGACY_CHOICE_CARD_IDS.aardvark,
+            cardPresentationsById,
+            normalizedLocale,
+          ),
+        });
       break;
     case "shuffle_grip":
       if (optionPresentation(option) === "shuffle_grip")
@@ -6624,11 +6661,35 @@ function recoveryChoiceCreditCost(
   return cost;
 }
 
+// These legacy choice kinds already name a specific card. Keep those
+// public references independent of the language of their surrounding text.
+export const SECURITY_PURGE_CARD_DEFINITION_ID = 428;
+
+const LEGACY_CHOICE_CARD_IDS = {
+  aardvark: 561,
+  citySurveillance: 525,
+  gypsyScheduleAnalyzer: 42,
+  identityDonor: 170,
+  incubator: 246,
+  investmentFirm: 541,
+  playfulAi: 316,
+  pleaseDontChokeAnyone: 64,
+  priorityRequisition: 424,
+  satelliteMonitors: 25,
+  worm: 286,
+} as const;
+
 export function choicePromptPresentationLabel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  const titleOf = (definitionId: CardDefinitionId | undefined) =>
+    requirePublicCardTitle(
+      definitionId,
+      cardPresentationsById,
+      normalizeActionPresentationLocale(locale),
+    );
   if (
     choice.presentationKey === "generic_select_cards" &&
     cardChoiceUsesOrderedSelection(choice)
@@ -6735,6 +6796,9 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(
         locale,
         "choicePromptDelayedInstallDestination",
+        {
+          card: titleOf(choice.sourceCardDefinitionId),
+        },
       );
     case "run_start_exposure": {
       const quote = choice.runnerRunStartExposure;
@@ -6837,7 +6901,10 @@ export function choicePromptPresentationLabel(
     case "access_ability":
       return actionPresentationText(locale, "choicePromptAccessAbility");
     case "aardvark_rez":
-      return actionPresentationText(locale, "choicePromptAardvarkRez");
+      return actionPresentationText(locale, "choicePromptAardvarkRez", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.aardvark),
+        target: titleOf(LEGACY_CHOICE_CARD_IDS.worm),
+      });
     case "advancement_move":
       return actionPresentationText(locale, "choicePromptAdvancementMove");
     case "advancement_placement":
@@ -6857,7 +6924,9 @@ export function choicePromptPresentationLabel(
     case "counter_prevention":
       return actionPresentationText(locale, "choicePromptCounterPrevention");
     case "crash_draw":
-      return actionPresentationText(locale, "choicePromptCrashDraw");
+      return actionPresentationText(locale, "choicePromptCrashDraw", {
+        card: titleOf(choice.sourceCardDefinitionId),
+      });
     case "credit_loss_spend":
       return actionPresentationText(locale, "choicePromptCreditLossSpend");
     case "damage_prevention":
@@ -6894,22 +6963,29 @@ export function choicePromptPresentationLabel(
         return actionPresentationText(locale, "choicePromptDrawAmount");
       return actionPresentationText(locale, "choicePromptExtraDraw");
     case "free_rez_ice":
-      return actionPresentationText(locale, "choicePromptFreeRezIce");
+      return actionPresentationText(locale, "choicePromptFreeRezIce", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.priorityRequisition),
+      });
     case "gypsy_reveal":
-      return actionPresentationText(locale, "choicePromptGypsyReveal");
+      return actionPresentationText(locale, "choicePromptGypsyReveal", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.gypsyScheduleAnalyzer),
+      });
     case "hidden_resource_after_meat_damage":
       return actionPresentationText(
         locale,
         "choicePromptHiddenResourceAfterMeatDamage",
       );
     case "incubator_transform":
-      return actionPresentationText(locale, "choicePromptIncubatorTransform");
+      return actionPresentationText(locale, "choicePromptIncubatorTransform", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.incubator),
+      });
     case "investment_firm_redirect":
       return actionPresentationText(
         locale,
         "choicePromptInvestmentFirmRedirect",
         {
           amount: Math.max(0, choice.options.length - 1),
+          card: titleOf(LEGACY_CHOICE_CARD_IDS.investmentFirm),
         },
       );
     case "jack_out_after_rez":
@@ -6920,9 +6996,14 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(
         locale,
         "choicePromptPdcaDamageReplacement",
+        {
+          card: titleOf(LEGACY_CHOICE_CARD_IDS.pleaseDontChokeAnyone),
+        },
       );
     case "playful_ai_split":
-      return actionPresentationText(locale, "choicePromptPlayfulAiSplit");
+      return actionPresentationText(locale, "choicePromptPlayfulAiSplit", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.playfulAi),
+      });
     case "rd_cut":
       return actionPresentationText(locale, "choicePromptRdCut");
     case "resource_trash_for_credits":
@@ -6942,13 +7023,25 @@ export function choicePromptPresentationLabel(
     case "run_bit_spend":
       return actionPresentationText(locale, "choicePromptRunBitSpend");
     case "runner_draw_tax":
-      return actionPresentationText(locale, "choicePromptRunnerDrawTax");
+      return actionPresentationText(locale, "choicePromptRunnerDrawTax", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.citySurveillance),
+      });
     case "runner_draw_tax_rez":
-      return actionPresentationText(locale, "choicePromptRunnerDrawTaxRez");
+      return actionPresentationText(locale, "choicePromptRunnerDrawTaxRez", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.citySurveillance),
+      });
     case "satellite_monitors":
-      return actionPresentationText(locale, "choicePromptSatelliteMonitors");
+      return actionPresentationText(locale, "choicePromptSatelliteMonitors", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.satelliteMonitors),
+      });
     case "security_purge_targets":
-      return actionPresentationText(locale, "choicePromptSecurityPurgeTargets");
+      return actionPresentationText(
+        locale,
+        "choicePromptSecurityPurgeTargets",
+        {
+          card: titleOf(SECURITY_PURGE_CARD_DEFINITION_ID),
+        },
+      );
     case "setup_mulligan":
       return actionPresentationText(locale, "choicePromptSetupMulligan");
     case "shuffle_grip": {
@@ -6996,7 +7089,9 @@ export function choicePromptPresentationLabel(
     case "trace_success_cancel":
       return actionPresentationText(locale, "choicePromptTraceSuccessCancel");
     case "vacuum_link":
-      return actionPresentationText(locale, "choicePromptVacuumLink");
+      return actionPresentationText(locale, "choicePromptVacuumLink", {
+        card: titleOf(choice.sourceCardDefinitionId),
+      });
     default:
       if (choice.presentationKey) {
         const exhaustivePresentationKey: never = choice.presentationKey;

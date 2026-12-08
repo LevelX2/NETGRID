@@ -1,3 +1,4 @@
+import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // ARCH-6 read-only View-Helfer.
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
@@ -49,6 +50,21 @@ export function visibleChoice(
       choiceId: choice.choiceId,
       side: choice.side,
       source: choice.source,
+      ...(!choice.sourceCardInstanceId &&
+      actorView.side === "runner" &&
+      choice.source === "v120.event_modification.prevent" &&
+      state.pendingOnPlayDamageContinuation &&
+      state.imminentEvent?.source.definitionId ===
+        state.pendingOnPlayDamageContinuation.sourceDefinitionId &&
+      state.imminentEvent.source.instanceId ===
+        state.pendingOnPlayDamageContinuation.sourceCardId
+        ? {
+            sourceCardInstanceId:
+              state.pendingOnPlayDamageContinuation.sourceCardId,
+            sourceCardDefinitionId:
+              state.pendingOnPlayDamageContinuation.sourceDefinitionId,
+          }
+        : {}),
       ...(choice.sourceCardInstanceId
         ? { sourceCardInstanceId: choice.sourceCardInstanceId }
         : {}),
@@ -147,6 +163,15 @@ export function visibleChoice(
               actorView,
             );
             return quote ? { runnerPreventionQuote: quote } : {};
+          })(),
+          ...(() => {
+            const quote = runnerTrashPreventionOptionQuote(
+              state,
+              choice,
+              option,
+              actorView,
+            );
+            return quote ? { runnerTrashPreventionQuote: quote } : {};
           })(),
           ...(iceInstallQuote ? { corpIceInstallQuote: iceInstallQuote } : {}),
           ...(programTrashQuote

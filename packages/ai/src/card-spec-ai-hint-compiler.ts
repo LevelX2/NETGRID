@@ -3283,15 +3283,16 @@ function appendMakeRunProjection(
     overlay.functionSignals.push("economy.trash_credit");
   }
   if ((effect.accessCount ?? 1) > 1)
-    overlay.effects.push({
-      kind: "multiaccess",
-      scope: server,
-      timing: "successful_run",
-      resource: "cards",
-      target: "run.additional_access",
-      amount: (effect.accessCount ?? 1) - 1,
-      finite: true,
-    });
+    for (const scope of runScopes)
+      overlay.effects.push({
+        kind: "multiaccess",
+        scope,
+        timing: "successful_run",
+        resource: "cards",
+        target: "run.additional_access",
+        amount: (effect.accessCount ?? 1) - 1,
+        finite: true,
+      });
   if (effect.bypassFirstIce === true) {
     overlay.effects.push({
       kind: "future_encounter_effect",
@@ -5659,6 +5660,22 @@ function deriveRoles(
     ? withoutUnique
     : engine;
   const cardType = entry.facts.type;
+  // Activated run tools retain the same declared central payoffs as events.
+  for (const ability of engine.abilities ?? [])
+    for (const effect of ability.effects) {
+      if (
+        ability.kind !== "activated" ||
+        effect.kind !== "make_run" ||
+        (effect.accessCount ?? 1) <= 1
+      )
+        continue;
+      const servers =
+        effect.target.kind === "central_server"
+          ? [effect.target.server]
+          : (effect.target.allowedServers ?? []);
+      if (servers.includes("rd")) roles.add("multiaccess_rnd");
+      if (servers.includes("hq")) roles.add("multiaccess_hq");
+    }
   if (engine.relativeIce?.dynamicTraceSubroutines !== undefined)
     for (const role of ["ice", "tag_ice"]) roles.add(role);
   if (cardType === "identity") {

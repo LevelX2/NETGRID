@@ -1,3 +1,4 @@
+import { runnerRunSpendDeclarationWindow } from "./run-window-spend-declaration";
 import { runnerRunStartExposureWindow } from "./run-window-start-exposure";
 import { runnerRdReorderWindow } from "./run-window-rd-reorder-choice";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -62,6 +63,8 @@ export function buildRunnerRunWindowSignals({
   >;
   runTargets: readonly RunnerRunTargetEvaluation[];
 }) {
+  const spendDeclaration = runnerRunSpendDeclarationWindow(input, previous);
+  if (spendDeclaration) return { runWindows: [spendDeclaration] };
   const rdOrder = runnerRdReorderWindow(input, previous);
   if (rdOrder) return { runWindows: [rdOrder] };
   const exposure = runnerRunStartExposureWindow(input, economy, previous);

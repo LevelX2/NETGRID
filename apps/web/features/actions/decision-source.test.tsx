@@ -85,16 +85,17 @@ function maintenanceChoice() {
 
 describe("decision source card", () => {
   it.each(["de", "en", "fr"] as const)(
-    "names Back Online above the real maintenance prompt in %s, independently of card language",
+    "uses the selected card name above the real maintenance prompt in %s",
     (locale) => {
       const state = maintenanceChoice();
       const before = hashState(state);
       const native = getPlayerView(state, "runner");
       expect(native.pendingChoice?.sourceCardDefinitionId).toBe(694);
       expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
-      const expectedTitle = locale === "de" ? "Wieder am Netz" : "Back Online";
       for (const view of [native, buildMatchPlayerOffer(native)]) {
         for (const cardLanguage of ["de", "en", "fr"] as const) {
+          const expectedTitle =
+            cardLanguage === "de" ? "Wieder am Netz" : "Back Online";
           const html = renderPanel(view, locale, cardLanguage);
           expect(html).toContain('data-testid="generic-choice-panel"');
           expect(html).toContain(

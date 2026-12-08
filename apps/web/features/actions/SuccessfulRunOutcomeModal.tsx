@@ -3,7 +3,7 @@ import type { SuccessfulRunOutcomePresentation } from "../../app/successful-run-
 import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
-import { useLocale, useTranslations } from "use-intl/react";
+import { useTranslations } from "use-intl/react";
 import { WindowEventIcon } from "./WindowEventIcon";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 
@@ -19,7 +19,7 @@ export function SuccessfulRunOutcomeModal({
   onDismiss(): void;
 }) {
   const t = useTranslations("Actions.runOutcome");
-  const displayText = useCardDisplayTextResolver(useLocale());
+  const displayText = useCardDisplayTextResolver();
   const sourceTitle = displayText(
     outcome.sourceDefinitionId,
     outcome.sourceTitle,

@@ -972,6 +972,12 @@ export function buildRunnerMainActions(
                 cardImplementationTagAmount: selection.amount,
               }
             : {};
+          const tagVariantMetadata = {
+            ...eventAbilityMetadata,
+            ...(selection.selected
+              ? { executionParameters: { removeTagAmount: selection.amount } }
+              : {}),
+          };
           const tagSelectionLabel = selection.selected
             ? ` (${selection.amount} ${selection.amount === 1 ? "Tag" : "Tags"} entfernen)`
             : "";
@@ -990,7 +996,7 @@ export function buildRunnerMainActions(
                 ...eventCapabilityBinding?.payload,
                 ...selectedTagPayload,
               },
-              eventAbilityMetadata,
+              tagVariantMetadata,
             ),
           );
           if (
@@ -1028,7 +1034,7 @@ export function buildRunnerMainActions(
                   additionalSourceDispositionCreditCost:
                     onPlaySourceDisposition.additionalCreditCost,
                 },
-                eventAbilityMetadata,
+                tagVariantMetadata,
               ),
             );
           }

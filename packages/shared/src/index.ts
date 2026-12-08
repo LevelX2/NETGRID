@@ -1,4 +1,10 @@
 export type {
+  RunnerSelfDamageEconomyQuote,
+  RunnerSelfDamageEconomyOutcome,
+  RunnerDamageFundingResponse,
+} from "./runner-self-damage-economy-quote";
+export type { RunnerProgramPreservationQuote } from "./runner-program-preservation-quote";
+export type {
   RunnerTagCreditExchangeQuote,
   RunnerTagCreditExchangeBudget,
   RunnerTagCreditExchangeOutcome,
@@ -1494,6 +1500,7 @@ export type VisibleChoiceOption = ChoiceOption & {
   runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerPreventionQuote?: RunnerPreventionOptionQuote;
+  runnerTrashPreventionQuote?: import("./runner-trash-prevention-quote").RunnerTrashPreventionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
@@ -3744,6 +3751,10 @@ export type CorpInstalledCardCostQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  /** Engine-declared scalar execution selectors, bound to equal current payload
+   * values. Quotes and presentation/provenance metadata do not belong here. */
+  executionParameters?: Record<string, string | number | boolean>;
+
   corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
@@ -3766,6 +3777,7 @@ export type LegalAction = EncounterActionTargets & {
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
   corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
   runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
+  runnerProgramSearchPreparationQuote?: import("./runner-program-search-preparation-quote").RunnerProgramSearchPreparationQuote;
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
@@ -3773,6 +3785,8 @@ export type LegalAction = EncounterActionTargets & {
   runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
   runnerTagActionQuote?: import("./runner-tag-receipt-quote").RunnerTagActionQuote;
+  runnerSelfDamageEconomyQuote?: import("./runner-self-damage-economy-quote").RunnerSelfDamageEconomyQuote;
+  runnerProgramPreservationQuote?: import("./runner-program-preservation-quote").RunnerProgramPreservationQuote;
   runnerTagCreditExchangeQuote?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote;
   runnerTagCreditExchangeRunQuotes?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote[];
   /** Corp-private current access cost projection; never a public offer field. */
@@ -4047,7 +4061,10 @@ export type CorpZoneTransitionProjection = {
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
 export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
-export type { RunnerMaintenanceFundingOption } from "./runner-normal-maintenance-preparation-quote";
+export type {
+  RunnerMaintenanceFundingOption,
+  RunnerMaintenanceDiscountOption,
+} from "./runner-normal-maintenance-preparation-quote";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {
@@ -9048,3 +9065,5 @@ export type {
   CorpRootToHqQuote,
   CorpRootAccessRemovalBudget,
 } from "./corp-root-to-hq-quote";
+
+export type { RunnerTrashPreventionQuote } from "./runner-trash-prevention-quote";

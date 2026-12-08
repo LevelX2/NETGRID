@@ -1,3 +1,5 @@
+import { selectedRunnerFundingDamageResponse } from "../runner/economy/self-damage-funding-continuation";
+import { selectedRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
 import { selectedRunnerRunStartExposure } from "../runner/run-window/run-window-start-exposure";
 import {
   hqUpgradeSource,
@@ -531,6 +533,13 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  const spendDeclaration = selectedRunnerRunSpendDeclaration(
+    input,
+    action,
+    currentPortfolio,
+  );
+  if (spendDeclaration)
+    return resolved(spendDeclaration, "bound_runner_run_spend_declaration");
   if (
     input.side === "runner" &&
     (choice.source === "maintenance.normal_completion_draw" ||
@@ -1879,6 +1888,13 @@ export function selectedChoicesForDecision(
         "resident_run_paid_prevention",
       );
     if (choice.source === "v120.event_modification.prevent") {
+      const fundingResponse = selectedRunnerFundingDamageResponse(
+        input,
+        action,
+        currentPortfolio,
+      );
+      if (fundingResponse)
+        return resolved(fundingResponse, "bound_runner_funding_damage");
       const selectedDamagePreventionOptionId =
         selectedRunnerOptionalChoiceOptionId(
           input,

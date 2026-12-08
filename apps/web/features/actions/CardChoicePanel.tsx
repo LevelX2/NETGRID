@@ -32,6 +32,7 @@ import {
   isDataFortReclamationRezChoice,
   newBloodReorderTargetSequenceHint,
   runnerProgramInstallTrashChoiceInfo,
+  SECURITY_PURGE_CARD_DEFINITION_ID,
 } from "../../app/action-board-ui";
 import { CardView } from "../cards/CardView";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
@@ -46,7 +47,11 @@ import {
 } from "./card-choice-order-badge";
 import { WindowEventIcon } from "./WindowEventIcon";
 import { windowEventIconKindForChoice } from "./window-event-icon-kind";
-import { publicCardTitle } from "../../app/public-card-presentation";
+import {
+  publicCardTitle,
+  requirePublicCardTitle,
+  type PublicCardPresentationsById,
+} from "../../app/public-card-presentation";
 import {
   useCardDisplayPresentations,
   useCardDisplayTextResolver,
@@ -98,10 +103,11 @@ export function CardChoicePanel({
     selectedOptionIds: SelectionId[],
   ): void;
 }) {
-  const t = useTranslations("Actions.cardChoice");
+  const translate = useTranslations("Actions.cardChoice");
   const locale = useLocale();
   const cardPresentationsById = useCardDisplayPresentations();
-  const displayText = useCardDisplayTextResolver(locale);
+  const t = cardChoiceTranslator(translate, cardPresentationsById);
+  const displayText = useCardDisplayTextResolver();
   const visibleCardTitle = (card: VisibleCard | undefined) =>
     card?.known
       ? displayText(card.definitionId, card.title ?? "").title
@@ -457,6 +463,36 @@ export function CardChoicePanel({
 }
 
 type CardChoiceTranslator = (key: any, values?: any) => string;
+
+// Older card-specific headers and instructions already disclose these identities.
+const CARD_CHOICE_MESSAGE_CARD_IDS: Readonly<Record<string, number>> = {
+  "title.dataFortOrder": 409,
+  "title.dataFortRez": 409,
+  "title.herman": 118,
+  "title.newBlood": 506,
+  "readonly.securityPurgeTitle": SECURITY_PURGE_CARD_DEFINITION_ID,
+  "readonly.mysteryBoxTitle": 255,
+  "readonly.securityPurgeQuestion": SECURITY_PURGE_CARD_DEFINITION_ID,
+  "readonly.mysteryBoxQuestion": 255,
+  "question.useSource": 322,
+  "effect.dataFortRez": 409,
+  "effect.sneakFreeMu": 322,
+};
+
+export function cardChoiceTranslator(
+  translate: CardChoiceTranslator,
+  cardPresentationsById: PublicCardPresentationsById,
+): CardChoiceTranslator {
+  return (key, values) => {
+    const definitionId = CARD_CHOICE_MESSAGE_CARD_IDS[key];
+    return definitionId === undefined
+      ? translate(key, values)
+      : translate(key, {
+          ...values,
+          card: requirePublicCardTitle(definitionId, cardPresentationsById),
+        });
+  };
+}
 
 export function cardChoiceTitle(
   choice: VisibleChoice,

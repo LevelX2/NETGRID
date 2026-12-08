@@ -13,9 +13,7 @@ import {
   runnerInformationProbeCanUseQuotedPath,
   runPurposeForEvaluation,
 } from "../../plans/runner-run-purpose";
-import {
-  type RunnerPlanDomain,
-} from "../../plans/runner-tactical-plan-contracts";
+import { type RunnerPlanDomain } from "../../plans/runner-tactical-plan-contracts";
 import {
   bestRunTargetsByServer,
   runnerRunFundingSupport,
@@ -733,6 +731,22 @@ export function buildRunnerRemoteContestSignals({
             candidates,
             evaluation,
             evaluation.targetServerId,
+          ) &&
+          !(
+            runnerKnownAgendaRunEvaluationIsCertified(
+              input,
+              candidates,
+              evaluation,
+              evaluation.targetServerId,
+              "funding",
+            ) &&
+            (runnerRunFundingSupport(
+              input,
+              economy,
+              evaluation,
+              runTargets,
+              candidates,
+            )?.routeActionIds.length ?? 0) > 0
           )
         ) {
           return false;
@@ -1028,15 +1042,24 @@ export function buildRunnerRemoteContestSignals({
   ];
   const coverageCanAlreadyRun = coverageGaps.some((gap) => {
     const conversion = gap.sameTurnRunConversion;
-    return conversion?.installProjection === "current_legal_action" &&
-      terminalContestThreat?.remoteServerIds.includes(gap.targetServerId ?? "") &&
+    return (
+      conversion?.installProjection === "current_legal_action" &&
+      terminalContestThreat?.remoteServerIds.includes(
+        gap.targetServerId ?? "",
+      ) &&
       conversion.bankCashOutActionId === undefined &&
       conversion.requiredCredits <= input.playerView.own.credits &&
-      conversion.requiredClicksAfterFunding <= input.playerView.own.clicks;
+      conversion.requiredClicksAfterFunding <= input.playerView.own.clicks
+    );
   });
-  const bypassSearch = forgoUnsafeRunCapacity || coverageCanAlreadyRun
-    ? undefined
-    : runnerTerminalBypassSearchSignal(input, terminalContestThreat, runTargets);
+  const bypassSearch =
+    forgoUnsafeRunCapacity || coverageCanAlreadyRun
+      ? undefined
+      : runnerTerminalBypassSearchSignal(
+          input,
+          terminalContestThreat,
+          runTargets,
+        );
   const remoteContestDrafts: RunnerRemoteContestSignalDraft[] = [
     ...baseRemoteContestDrafts,
     ...(bypassSearch ? [bypassSearch] : []),

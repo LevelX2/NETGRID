@@ -85,6 +85,7 @@ function offerChoiceOption(
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     corpRunStartOptionQuote: _corpRunStartOptionQuote,
     runnerPreventionQuote: _runnerPreventionQuote,
+    runnerTrashPreventionQuote: _runnerTrashPreventionQuote,
     runnerRunPaymentQuote: _runnerRunPaymentQuote,
     ...facts
   } = option;
@@ -172,6 +173,8 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         corpHandPreparationQuote: _corpHandPreparationQuote,
         corpScoreDrawQuote: _corpScoreDrawQuote,
         runnerInstallDiscountQuote: _runnerInstallDiscountQuote,
+        runnerProgramSearchPreparationQuote:
+          _runnerProgramSearchPreparationQuote,
         corpActivatedDrawQuote: _corpActivatedDrawQuote,
         runnerDrawTaxQuote: _runnerDrawTaxQuote,
         runnerMaintenanceHandRepairQuote: _runnerMaintenanceHandRepairQuote,
@@ -187,6 +190,8 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         corpDrawHorizonQuote: _corpDrawHorizonQuote,
         corpRootInstallOptionQuotes: _corpRootInstallOptionQuotes,
         runnerTagActionQuote: _runnerTagActionQuote,
+        runnerSelfDamageEconomyQuote: _runnerSelfDamageEconomyQuote,
+        runnerProgramPreservationQuote: _runnerProgramPreservationQuote,
         runnerTagCreditExchangeQuote: _runnerTagCreditExchangeQuote,
         runnerTagCreditExchangeRunQuotes: _runnerTagCreditExchangeRunQuotes,
         corpAccessRecoveryQuote: _corpAccessRecoveryQuote,

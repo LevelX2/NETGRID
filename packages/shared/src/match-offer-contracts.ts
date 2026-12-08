@@ -114,6 +114,7 @@ export type OfferedChoiceOption = Omit<
   | "corpIceInstallQuote"
   | "subroutineModeQuote"
   | "corpDrawChoiceQuote"
+  | "runnerTrashPreventionQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;
@@ -153,6 +154,8 @@ export type OfferedLegalAction = Omit<
   | "runnerProgramSwapQuote"
   | "corpIceRezPaymentQuote"
   | "corpIceRezReservePreparationQuote"
+  | "runnerSelfDamageEconomyQuote"
+  | "runnerProgramPreservationQuote"
   | "runnerTagCreditExchangeQuote"
   | "runnerTagCreditExchangeRunQuotes"
 > & {

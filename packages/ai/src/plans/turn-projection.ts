@@ -796,7 +796,7 @@ export function boundCurrentStepProjection(
     );
     if (!selfDamageOutcome) return undefined;
     return {
-      liquidCreditCost: quoted.creditCost,
+      liquidCreditCost: selfDamageOutcome.liquidCreditCost ?? quoted.creditCost,
       boundaryKind: "private_observation",
       selfDamageOutcome,
     };

@@ -1,3 +1,4 @@
+import { programPreservationAssessment } from "./program-preservation-assessment";
 import {
   runnerPrivateLookReplacement,
   runnerPrivateLookReplacementAssessment,
@@ -1202,10 +1203,8 @@ function runnerRunWindowActionAssessment(
         runnerRunWindowEncounterRequiredHandFloor(runOrigin),
       )
     : undefined;
-  const programPreservationPayment = runnerProgramPreservationPaymentValue(
-    input,
-    action,
-  );
+  const programPreservation = programPreservationAssessment(input, action);
+  if (programPreservation?.admissible === false) return programPreservation;
   const strengthPumpSavings = runnerRunStrengthCurrentPumpSavings(
     input,
     candidate,
@@ -1252,6 +1251,7 @@ function runnerRunWindowActionAssessment(
       : undefined;
   const currentEncounterPayment = !exclusion
     ? (encounterPayment ??
+      programPayment ??
       completeEncounterBreakerPayment(input, action) ??
       completeCancellableEncounterPayment(input, action))
     : undefined;
@@ -1307,7 +1307,8 @@ function runnerRunWindowActionAssessment(
     };
   const currentEncounterEconomics =
     currentEncounterPayment &&
-    currentPaidRisk?.decision === "preserve_continuation"
+    (currentPaidRisk?.decision === "preserve_continuation" ||
+      (programPayment && !preservingProgramBreakAvailable))
       ? currentRunRemainingIce(input).length > 0 &&
         currentRunRemainderSupportsExactEtrPricing(input)
         ? pureEndRunEncounterEconomics(input, currentEncounterPayment)
@@ -1373,16 +1374,14 @@ function runnerRunWindowActionAssessment(
           ? { value: encounterEconomics.value }
           : strengthPumpSavings !== undefined
             ? { value: 350 + Math.min(80, strengthPumpSavings * 10) }
-            : programPreservationPayment !== undefined
-              ? { value: programPreservationPayment }
-              : accessTrashImpact
-                ? {
-                    value:
-                      action.type === "trash_accessed_card"
-                        ? accessTrashImpact.margin
-                        : -accessTrashImpact.margin,
-                  }
-                : {}),
+            : accessTrashImpact
+              ? {
+                  value:
+                    action.type === "trash_accessed_card"
+                      ? accessTrashImpact.margin
+                      : -accessTrashImpact.margin,
+                }
+              : {}),
         evidenceCodes: [
           accessAction
             ? "runner_access_window_action_plan_admissible"
@@ -1644,19 +1643,6 @@ function runnerPostPassDerezAndEndRunAssessment(
       `runner_run_target:${run.attackedServerId}`,
     ],
   };
-}
-
-function runnerProgramPreservationPaymentValue(
-  input: AiDecisionInput,
-  action: LegalAction,
-): number | undefined {
-  const payment = action.payload?.payOrTrashProgramSubroutinePayment;
-  if (typeof payment !== "number" || payment <= 0) return undefined;
-  const installedProgramCount = (input.playerView.own.rig ?? []).filter(
-    (card) => card.type === "program",
-  ).length;
-  if (installedProgramCount === 0) return undefined;
-  return 1_000 + installedProgramCount * 100;
 }
 
 export function runnerExactRunWindowPhaseActionIds(

@@ -208,6 +208,13 @@ export type RunnerRunAccessCommitmentSignal = {
 };
 
 export type RunnerRunWindowSignal = {
+  spendDeclarationChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    source: string;
+    optionId: string;
+  };
   rdReorderChoice?: {
     actionId: string;
     choiceId: string;

@@ -1,3 +1,4 @@
+import { sanitizeRunnerTrashPreventionQuote } from "../../actions/runner-trash-prevention-quote";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -76,14 +77,44 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
   )
     return fail();
   const options = choice.options
-    .filter(
-      (o) =>
-        o.selectable !== false &&
-        o.metadata?.preventionSourceIndex !== undefined,
-    )
+    .filter((o) => o.selectable !== false)
     .map((option) => {
-      const m = option.metadata!,
-        index = m.preventionSourceIndex!;
+      const quote = sanitizeRunnerTrashPreventionQuote(
+        option.runnerTrashPreventionQuote,
+        {
+          side: input.side,
+          stateVersion: input.playerView.stateVersion,
+          choice,
+          optionId: option.id,
+        },
+      );
+      if (
+        !quote?.complete ||
+        quote.runId !== input.playerView.run?.runId ||
+        quote.outcomes.some(
+          (o) =>
+            o.currentEncounterIce &&
+            o.currentEncounterIce.instanceId !==
+              input.playerView.run?.encounteredIce?.instanceId,
+        )
+      )
+        return fail();
+      if (!targets && option.id === "pass")
+        return {
+          option,
+          card: undefined,
+          index: undefined,
+          credits: 0,
+          amount: 0,
+          entersMaintenance: false,
+          drawAmount: 0,
+          targetValue: 0,
+          poolCreditCost: 0,
+          quote,
+        };
+      const m = option.metadata;
+      if (!m || m.preventionSourceIndex === undefined) return fail();
+      const index = m.preventionSourceIndex!;
       const card = input.playerView.own.rig?.find(
         (c) => c.instanceId === m.sourceCardInstanceId,
       );
@@ -143,6 +174,7 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
       }
       return {
         option,
+        quote,
         card,
         index,
         credits: m.creditCost!,
@@ -153,7 +185,10 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
         poolCreditCost: targets ? m.preventionPoolCreditCost! : 0,
       };
     });
-  if (!options.length || (targets && options.length !== choice.options.length))
+  if (
+    !options.length ||
+    (!targets && !options.some((o) => o.option.id === "pass"))
+  )
     return fail();
   return { action, choice, options };
 }

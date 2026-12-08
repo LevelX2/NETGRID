@@ -105,13 +105,19 @@ Kartennamen und ausgeschriebene Regeltexte in Kartenlisten, Deckbau,
 Kartenvorschau, Tischansicht, Kartenauswahl und Aufdecklisten folgen ebenfalls
 der Kartensprache. `resolveCardDisplayText` verwendet für Titel den gemeinsamen
 `publicCardTitle`-Resolver und für Regeltexte die öffentliche Textprojektion.
-Auswahl- und Aktionsformatierer erhalten eine abgeleitete Präsentation mit den
-gewählten Titeln; der Katalog wird dabei nicht verändert. Mengenbuttons und
+Auswahl- und Aktionsformatierer erhalten den gewählten Titel als `displayTitle`
+in einer abgeleiteten Präsentation. Der öffentliche Katalogtitel bleibt die
+Quelle für die Auflösung. Mengenbuttons und
 Auswahlbestätigungen nennen denselben Titel wie die zugehörige Karte.
 
-Kartennamen in UI-Aktionstexten und der ICE-Zeile im Run-Kopf folgen der
-Oberflächensprache über `useCardDisplayPresentations`. Die gedruckten Karten
-behalten ihre unabhängig gewählte Kartensprache. Im Kartenmenü entfällt
+Kartennamen in UI-Aktionstexten und der ICE-Zeile im Run-Kopf folgen über
+`useCardDisplayPresentations` derselben Kartensprache wie die Karten selbst.
+Aktionsverben und Dialogtexte folgen der Oberflächensprache. Die
+Auswahltexte beziehen Kartennamen über ihre gebundene Definitions-ID. Ältere
+kartenspezifische Auswahlarten, deren Text bereits eine bestimmte Karte offen
+benennt, verwenden für diese Namen feste Katalogverweise. Bei fehlender
+Titelauflösung meldet der Formatierer die fehlende Definition.
+Im Kartenmenü entfällt
 der eigene Kartenname vollständig; Standardaktionen wie Rezzen verwenden
 den gemeinsamen Aktionsformatter. Rezvarianten, Rabattquellen
 und zum Derezz gewähltes ICE bleiben über die strukturierten Aktionsdaten
@@ -119,7 +125,7 @@ unterscheidbar. `run-card-language.test.tsx` prüft den gerenderten Dialog in
 allen neun Kombinationen aus Oberflächen- und Kartensprache sowie verdecktes
 ICE; PlayerView und LegalActions bleiben unverändert.
 
-Kartennamen in Ereignisfenstern folgen ebenfalls der Oberflächensprache:
+Kartennamen in Ereignisfenstern folgen ebenfalls der Kartensprache.
 Zugriffsergebnisse, Schadensquellen, Aufdeckquellen, erfolgreiche Runs und
 Trace-Verhinderungsquellen verwenden sichtbare Definitions-IDs und denselben
 Titelresolver. Zugriffsergebnisse enthalten Ereignisart und handelnde Seite;

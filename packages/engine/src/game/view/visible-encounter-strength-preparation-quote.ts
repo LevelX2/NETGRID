@@ -149,15 +149,12 @@ export function visibleEncounterStrengthPreparationQuote(
   const iceImplementation = cardImplementationForDefinitionId(ice.definitionId);
   if (
     (requiredImplementations.has(ice.definitionId) && !iceImplementation) ||
-    (iceImplementation && !closed(iceImplementation, ["cardDefinitionId"])) ||
+    (iceImplementation && !localIcePreparationScope(iceImplementation)) ||
     (iceImplementation &&
       iceImplementation.cardDefinitionId !== ice.definitionId) ||
     iceDefinition.strengthModel.kind !== "fixed" ||
     !closed(iceDefinition.strengthModel, ["kind", "value"]) ||
-    !iceDefinition.subroutines?.length ||
-    iceDefinition.subroutines.some(
-      (s) => s.type !== "end_the_run" || !closed(s, ["id", "type"]),
-    )
+    !iceDefinition.subroutines?.some((s) => s.type === "end_the_run")
   )
     return incomplete("fixed_end_the_run_ice_required");
   // Installation forecasts retain the narrow unchanged background. A real
@@ -227,7 +224,21 @@ export function visibleEncounterStrengthPreparationQuote(
     throw new Error(
       "Encounter strength preparation has no canonical conditional run quote.",
     );
-  const remainingEndTheRunCount = before.subroutines.length;
+  if (
+    before.conditionalEncounterEffects?.length ||
+    after.conditionalEncounterEffects?.length ||
+    before.encounterTemporaryTraceCredits !== undefined ||
+    after.encounterTemporaryTraceCredits !== undefined
+  )
+    return incomplete("conditional_encounter_projection_required");
+  // Price the actual stopping packet, not every printed subroutine. Other
+  // ordinary subroutines may be left unbroken by the Runner; counting them as
+  // mandatory breaks falsely invents a denial on mixed ICE.
+  const remainingEndTheRunCount = before.subroutines.filter(
+    (s) => s.type === "end_the_run",
+  ).length;
+  if (!remainingEndTheRunCount)
+    return incomplete("current_hard_end_the_run_required");
   return {
     ...binding,
     complete: true,
@@ -350,4 +361,38 @@ function backgroundIsLocal(
       return false;
   }
   return true;
+}
+
+/** This preparation retains the current packet. Optional Corp encounter
+ * augmentation can be declined; it is not silently projected as a paid use.
+ * Fixed self-geometry is unchanged by installing/rezzing this non-ICE source.
+ * Other triggers, random encounters and external modifiers stay unresolved. */
+function localIcePreparationScope(
+  implementation: NonNullable<
+    ReturnType<typeof cardImplementationForDefinitionId>
+  >,
+) {
+  if (
+    !closed(implementation, ["cardDefinitionId", "modifiers", "iceEncounter"])
+  )
+    return false;
+  if (
+    implementation.modifiers?.some(
+      (m) =>
+        m.kind !== "ice_strength" ||
+        !Number.isSafeInteger(m.amount) ||
+        m.activeWhile !== "rezzed" ||
+        m.sourceZone !== "corp_installed" ||
+        m.appliesTo.side !== "corp" ||
+        m.appliesTo.cardType !== "ice" ||
+        m.appliesTo.sourceCardOnly !== true,
+    )
+  )
+    return false;
+  const encounter = implementation.iceEncounter;
+  return (
+    !encounter ||
+    encounter.kind === "optional_counter_for_subroutine" ||
+    encounter.kind === "optional_strength_with_encounter_end_counter"
+  );
 }
