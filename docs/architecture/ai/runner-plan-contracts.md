@@ -7018,36 +7018,35 @@ Routen tragen beim bestehenden Development-Owner sichtbar
 behält ihren Economy-Owner. Eine allgemeine Optimierung gemischter Reparaturen
 ist damit ausdrücklich nicht nachgewiesen.
 
-### Offene Kosten- und Pfadbewertung bezahlter Trashverhinderung
+### Kosten- und Pfadbewertung bezahlter Trashverhinderung
 
-Die aktuelle zweistufige ICE-Trashverhinderung ist mechanisch und an dieselbe
-Runplaninstanz gebunden, bewertet aber noch keinen echten Verzicht.
-`paidTrashPreventionFacts` übernimmt nur Optionen mit
-`preventionSourceIndex`; das angebotene `pass` fehlt in der Bewertung.
-`currentMaintenancePreventionSelection` wählt deshalb stets eine verfügbare
-Quelle beziehungsweise deren höchstbewertetes Ziel. Der Preis dient nur dem
-Vergleich zwischen Schutzangeboten. Rig und aktueller weiterer Begegnungspfad
-werden nach Quellenwartung nicht neu quotiert.
+Der bestehende Run-Owner bewertet Schutz und den angebotenen Verzicht vor der
+Invocation. Die Engine projiziert beide über dieselben nativen Choice-,
+Zahlungs-, Wartungs- und Trashübergänge wie die Ausführung. Beim zweistufigen
+Schutz werden die aktuell angebotenen Ziele einzeln betrachtet; Bank-Support
+verwendet seine echten Aktionen und die gebundene Wiederaufnahme. Die Quote
+enthält keine zukünftigen Action-IDs. Neue Informationen, weitere unaufgelöste
+Reaktionen und erschöpfte Projektionsgrenzen bleiben ausdrücklich unbekannt.
 
-Der native Gegenfall verwendet Leibwächter 712 als einzigen aktiven
-Sentry-Breaker, Narkose 686 als bedrohtes Programm und Maultier 691 mit noch
-auflösbarer Runende-Subroutine. Bei 53 Runnercredits sind Schutz und Verzicht
-legal. Die KI wählt Quelle und Ziel im Run-Owner, bezahlt einen Credit und
-überlastet den einzigen Breaker. Danach fehlen die Brechaktionen und die
-reguläre Fortsetzung beendet den Run. Die angebotene Passroute trasht das
-bedrohte Programm, erhält den Leibwächter und lässt den Runner die Runende-
-Subroutine nativ brechen und bis zur Bewegung gelangen. Beide Varianten
-sind über Engineaktionen und Replay/StateHash nachgewiesen. Die bestehende
-Regression unter `tests/maintenance-window/bodyguard/` belegt bisher
-überwiegend erfolgreiche Schutzwahl und Zahlungsbindung.
+Nach vollständiger Zahlung werden Rig, Kapazität, alle sichtbaren ICE und das
+verbleibende Begegnungspaket frisch abgeleitet. Bereits verbrauchte gehostete,
+Bad-Publicity- und temporäre Runmittel stehen im Folgepfad nicht nochmals zur
+Verfügung. Ein nachweislich erreichbarer Runpfad hat Vorrang vor dem Erhalt
+installierten Kartenwerts. Bei gleichem Pfadstatus vergleicht der Run-Owner
+Kartenverlust, Quellenwartung und bezahlte Poolcredits. Der Current Step und
+der Payloadresolver übertragen nur die bereits gebundene Quellen-/Zielwahl;
+Bank-Fortsetzungen eröffnen keine erneute Auswahl.
 
-Der Ursachen-Fix gehört in denselben Run-Owner: Engine-Fakten für die gesamte
-Quellenzahlung und ihre Rig-/Pfadfolgen, ein gleichwertig bewertetes Passangebot
-und eine vor der Payload gebundene Quellen-/Zielentscheidung. Schutzwert,
-Creditreserve und der mögliche Verlust des aktuellen Runzwecks werden dort
-abgewogen. Quellenwahl bleibt bis zur tatsächlichen Zielzahlung unbezahlt;
-Bank- und zweckgebundene Zahlungsfortsetzungen behalten ihre exakten Bindungen.
-Ein zusätzlicher Chooser oder eine Karten-ID-Regel ist dafür nicht nötig.
+Der native Leibwächter-/Narkose-/Maultier-Gegenfall verzichtet trotz reichlich
+Geld auf Schutz, wenn sonst der einzige Sentry-Breaker überlastet würde, und
+bricht danach die Runende-Subroutine bis zur Bewegung. Ein zweiter Breaker
+macht Schutz sinnvoll. Weitere Fälle prüfen Pool-, gehostete und Bankzahlung,
+Owner-/Options-/Versionsbindung, DTO, öffentlichen Angebotsausschluss,
+Replay/StateHash und den knappen Vorrat nach Schutzkosten.
+
+[Engine-Quote](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts)
+· [Runbewertung](../../../packages/ai/src/runner/run-window/trash-prevention-assessment.ts)
+· [Native Regressionen](../../../packages/ai/src/runner/run-window/trash-prevention.native.test.ts)
 
 ### Bewertung von Verzicht und Verhinderungsfolgen
 
@@ -7093,8 +7092,8 @@ Runende-Bruch, tödlichen Schaden trotz verlorenen Runs, eine normale
 konkurrierende Quelle sowie Du warst nie hier 678 mit und ohne finanzierte
 Ziehsteuer. Sichtbarkeit, unveränderter Ausgangszustand, fehlende/veraltete
 Bindings, echte Plan-/Step-/Routenwahl und Replay/StateHash gehören dazu.
-Die oben beschriebene zweistufige Trashverhinderung besitzt weiterhin ihren
-separaten offenen Kosten-/Pfadbefund; dieser Auftrag ändert sie nicht.
+Die zweistufige Trashverhinderung verwendet den oben beschriebenen separaten
+Kosten-/Pfadvergleich ihres Run-Owners.
 
 ### Bedingter aktueller Zweck eines Rezaufschlag-Runs
 
