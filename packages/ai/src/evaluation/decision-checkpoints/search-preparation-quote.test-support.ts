@@ -25,9 +25,8 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
  * reconstruction. Own inventory is complete; unknown installed Corp cards are
  * inactive neutral fixtures. Other hidden cards and ordering are test filling.
  * Copy every known active public card before deriving install/search costs. */
-export function currentSearchPreparationCompanion(
+export function currentRunnerMainBoardCompanion(
   input: AiDecisionInputWithDeckCapabilities,
-  action: LegalAction,
 ) {
   const view = input.playerView,
     deck = input.ownDeckSnapshot;
@@ -64,6 +63,7 @@ export function currentSearchPreparationCompanion(
   const state = createGameAfterSetup({
     seed: "declared-search-component",
     matchId: input.matchId!,
+    agendaPointsToWin: view.agendaPointsToWin,
     runnerDeck,
     corpDeck: {
       id: "declared-search-component-corp",
@@ -76,6 +76,14 @@ export function currentSearchPreparationCompanion(
       })),
     },
   });
+  const generatedKey = (id: string) => `preparation-native-${id}`;
+  state.cardInstances = Object.fromEntries(Object.values(state.cardInstances).map(c => [
+    generatedKey(c.instanceId), { ...c, instanceId: generatedKey(c.instanceId) },
+  ]));
+  for (const side of ["corp", "runner"] as const)
+    state[side].identity = generatedKey(state[side].identity);
+  state.corp.hq = state.corp.hq.map(generatedKey);
+  state.corp.rd = state.corp.rd.map(generatedKey);
   state.stateVersion = view.stateVersion;
   state.turnSerial = view.turnSerial!;
   state.activeSide = "runner";
@@ -106,24 +114,18 @@ export function currentSearchPreparationCompanion(
     destination: () => string[],
     unknownDefinition?: number,
   ) => {
-    const id = card.known
-      ? card.instanceId
-      : Object.values(state.cardInstances).find(
-          (c) =>
-            c.definitionId === unknownDefinition && !used.has(c.instanceId),
-        )?.instanceId;
-    if (
-      !id ||
-      used.has(id) ||
-      !state.cardInstances[id] ||
-      (card.known &&
-        state.cardInstances[id]!.definitionId !== card.definitionId)
-    )
-      throw Error(
-        "Component physical card binding unavailable: " + card.instanceId,
-      );
+    const definition = card.known ? card.definitionId : unknownDefinition;
+    const owner = definition && CARD_DEFINITIONS_BY_ID[definition]?.side;
+    const copy = Object.values(state.cardInstances).find(c =>
+      c.owner === owner && c.definitionId === definition && !used.has(c.instanceId));
+    if (!copy) throw Error(`Component physical inventory missing: ${definition}`);
+    const id = card.known ? card.instanceId : copy.instanceId;
+    if (used.has(id)) throw Error(`Component source already placed: ${id}`);
+    removeFromAllZones(state, copy.instanceId);
+    const placed = state.cardInstances[copy.instanceId]!;
+    delete state.cardInstances[copy.instanceId];
+    state.cardInstances[id] = { ...placed, instanceId: id };
     used.add(id);
-    removeFromAllZones(state, id);
     destination().push(id);
     Object.assign(state.cardInstances[id]!, {
       zone,
@@ -192,6 +194,9 @@ export function currentSearchPreparationCompanion(
   state.runner.credits = view.own.credits;
   state.runner.clicks = view.own.clicks;
   state.runner.tags = view.own.tags;
+  if (view.own.coreDamage === undefined) throw Error("Current own core damage missing");
+  state.runner.coreDamage = view.own.coreDamage;
+  state.corp.clicks = view.opponent.clicks;
   state.corp.credits = view.opponent.credits;
   state.runner.memoryUsed = state.runner.rig.programs.reduce(
     (n, id) =>
@@ -229,20 +234,7 @@ export function currentSearchPreparationCompanion(
     );
   const valid = validateGameState(state);
   if (!valid.ok) throw Error(JSON.stringify(valid.errors));
-  const current = getLegalActions(state, "runner").find(
-    (a) => a.actionId === action.actionId,
-  );
-  if (
-    !current ||
-    current.source !== action.source ||
-    current.expiresAtStateVersion !== action.expiresAtStateVersion ||
-    current.abilityRef?.sourceAbilityId !==
-      action.abilityRef?.sourceAbilityId ||
-    !current.runnerProgramSearchPreparationQuote
-  )
-    throw Error("Current component search action binding unavailable");
-  return {
-    quote: current.runnerProgramSearchPreparationQuote,
+  return { state, actions: getLegalActions(state, "runner"),
     modelStateHash: hashState(state),
     assumptions: [
       "complete_own_deck_minus_known_outside_stack",
@@ -252,4 +244,38 @@ export function currentSearchPreparationCompanion(
       "component_cost_quote_not_historical_game_state",
     ],
   };
+}
+
+function matchingPreparationOffer(actions: readonly LegalAction[], action: LegalAction) {
+  const same = actions.filter(a => a.type === action.type && a.source === action.source &&
+    a.abilityRef?.sourceAbilityId === action.abilityRef?.sourceAbilityId &&
+    a.payload?.selectedSubtype === action.payload?.selectedSubtype &&
+    !!a.payload?.runnerProgramTrashBeforeInstall === !!action.payload?.runnerProgramTrashBeforeInstall);
+  const costs = (a: LegalAction) => JSON.stringify(a.costs.map(c => Object.entries(c).sort()));
+  const current = same.find(a => costs(a) === costs(action));
+  if (!current) throw Error(`Current preparation source/capability/cost binding unavailable: ${action.type}:${action.source}`);
+  return current;
+}
+
+export function currentSearchPreparationCompanion(input: AiDecisionInputWithDeckCapabilities, action: LegalAction) {
+  const model = currentRunnerMainBoardCompanion(input);
+  const current = matchingPreparationOffer(model.actions, action);
+  if (!current.runnerProgramSearchPreparationQuote) throw Error("Current native search preparation quote missing");
+  return { ...model, action: current, quote: current.runnerProgramSearchPreparationQuote };
+}
+
+/** Explicit current-rule preparation component. Only native quotes whose actual
+ * source, capability, install variant and costs agree replace the old offers.
+ * This does not claim that independent captured observations are a native game. */
+export function bindCurrentRunnerPreparationQuotes(captured: AiDecisionInputWithDeckCapabilities) {
+  const input = structuredClone(captured);
+  const model = currentRunnerMainBoardCompanion(input);
+  input.legalActions = input.legalActions.map(action => {
+    const nativeFamily = model.actions.filter(a => a.source === action.source && a.type === action.type &&
+      (a.runnerPostPassDerezQuote || a.runnerProgramSearchPreparationQuote));
+    if (!nativeFamily.length) return action;
+    return matchingPreparationOffer(nativeFamily, action);
+  });
+  input.playerView.legalActions = input.legalActions;
+  return input;
 }
