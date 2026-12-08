@@ -18,6 +18,7 @@
         "baseCount": 1,
         "virusDrawCount": 0
       },
+      "corpMandatoryGrossDrawCount": 1,
       "runnerNextTurnCreditClicks": 3,
       "traceRulesProfile": "modern_open",
       "turnSerial": 56,

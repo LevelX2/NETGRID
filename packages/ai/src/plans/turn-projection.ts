@@ -12,6 +12,7 @@ import {
   isMaintenancePreventionChoice,
 } from "../runner/run-window/maintenance-prevention-choice";
 import { currentCorpHandArchiveChoicePrice } from "../corp/hand-management/hand-archive-choice-facts";
+import { currentCorpHqRetainPaymentChoicePrice } from "../runtime/corp-hq-retain-payment-facts";
 import {
   currentCorpHandArchiveAbility,
   currentCorpHandArchiveRestoration,
@@ -207,76 +208,8 @@ export function boundCurrentStepProjection(
     candidate.actionType === "remove_tag" &&
     input.playerView.own.tags > 0 &&
     (cost.creditCost ?? 0) > 0;
-  const encounterStrengthAction = input.legalActions.find(
-    (a) => a.actionId === candidate.actionId,
-  );
-  const encounterStrength =
-    encounterStrengthAction &&
-    currentRunnerEncounterIceStrengthFacts(input, encounterStrengthAction);
-  if (
-    !encounterStrength &&
-    !(
-      encounterStrengthAction &&
-      ((encounterStrengthAction.type === "resolve_choice" &&
-        isMaintenancePreventionChoice(input)) ||
-        currentCorpHandArchiveChoicePrice(
-          input,
-          encounterStrengthAction,
-          archiveOptions,
-        ) ||
-        currentCorpRootToHqSelection(input)?.action.actionId ===
-          encounterStrengthAction.actionId)
-    ) &&
-    !input.legalActions.some(
-      (a) =>
-        a.actionId === candidate.actionId &&
-        (currentCorpHandArchiveAbility(input, a) ||
-          currentCorpHandArchiveRestoration(input, a)),
-    ) &&
-    !runPayment &&
-    !breakerPayment &&
-    !programInstallPayment &&
-    !eventPayment &&
-    !tagPayment &&
-    !input.legalActions.some(
-      (a) =>
-        a.actionId === candidate.actionId &&
-        (a.corpIceRezPaymentQuote !== undefined ||
-          (a.type === "resolve_choice" &&
-            input.playerView.pendingChoice?.corpIceRezPayment !== undefined)),
-    ) &&
-    !input.legalActions.some(
-      (a) =>
-        a.actionId === candidate.actionId &&
-        (a.runnerActivatedDrawQuote !== undefined ||
-          a.runnerMaintenanceHandRepairQuote !== undefined ||
-          currentRunnerBreakerRepairFacts(input, a) !== undefined ||
-          currentRunnerInformationRepairFacts(input, a) !== undefined ||
-          currentPostBreakDerezRepairFacts(input, a) !== undefined),
-    ) &&
-    !input.legalActions.some(
-      (a) =>
-        a.actionId === candidate.actionId &&
-        currentCentralMultiaccessRepairFacts(input, a) !== undefined,
-    ) &&
-    !input.legalActions.some(
-      (a) =>
-        a.actionId === candidate.actionId &&
-        (a.corpMaintenancePreparationQuote !== undefined ||
-          a.corpIceMaintenanceRepairQuote !== undefined ||
-          a.maintenanceIncomeRepairQuote !== undefined ||
-          a.runnerPrepaidRunQuote !== undefined),
-    ) &&
-    cost.additionalCosts.every((field) => field === "agendaPointCost") &&
-    !options.requiresObservedState
-  )
-    return undefined;
-  const extras = cost.additionalCosts.filter(
-    (field) => field !== "agendaPointCost",
-  );
-
   const action = input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
+    (a) => a.actionId === candidate.actionId,
   );
   if (
     !action ||
@@ -286,6 +219,53 @@ export function boundCurrentStepProjection(
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return undefined;
+
+  const encounterStrength = currentRunnerEncounterIceStrengthFacts(
+    input,
+    action,
+  );
+  const handChoicePrice =
+    currentCorpHandArchiveChoicePrice(input, action, archiveOptions) ??
+    currentCorpHqRetainPaymentChoicePrice(input, action, archiveOptions);
+  const handArchive =
+    currentCorpHandArchiveAbility(input, action) ??
+    currentCorpHandArchiveRestoration(input, action);
+  const rescue = currentCorpRootToHqSelection(input);
+  if (
+    !encounterStrength &&
+    !(
+      action.type === "resolve_choice" && isMaintenancePreventionChoice(input)
+    ) &&
+    !handChoicePrice &&
+    rescue?.action.actionId !== action.actionId &&
+    !handArchive &&
+    !runPayment &&
+    !breakerPayment &&
+    !programInstallPayment &&
+    !eventPayment &&
+    !tagPayment &&
+    action.corpIceRezPaymentQuote === undefined &&
+    !(
+      action.type === "resolve_choice" &&
+      input.playerView.pendingChoice?.corpIceRezPayment !== undefined
+    ) &&
+    action.runnerActivatedDrawQuote === undefined &&
+    action.runnerMaintenanceHandRepairQuote === undefined &&
+    currentRunnerBreakerRepairFacts(input, action) === undefined &&
+    currentRunnerInformationRepairFacts(input, action) === undefined &&
+    currentPostBreakDerezRepairFacts(input, action) === undefined &&
+    currentCentralMultiaccessRepairFacts(input, action) === undefined &&
+    action.corpMaintenancePreparationQuote === undefined &&
+    action.corpIceMaintenanceRepairQuote === undefined &&
+    action.maintenanceIncomeRepairQuote === undefined &&
+    action.runnerPrepaidRunQuote === undefined &&
+    cost.additionalCosts.every((field) => field === "agendaPointCost") &&
+    !options.requiresObservedState
+  )
+    return undefined;
+  const extras = cost.additionalCosts.filter(
+    (field) => field !== "agendaPointCost",
+  );
 
   const quoted = costProfileForAction(action);
   if (
@@ -422,9 +402,6 @@ export function boundCurrentStepProjection(
           ? "private_observation"
           : "engine_continuation",
     };
-  const handArchive =
-    currentCorpHandArchiveAbility(input, action) ??
-    currentCorpHandArchiveRestoration(input, action);
   if (handArchive && extras.length === 0)
     return {
       liquidCreditCost: handArchive.cost.credits,
@@ -443,20 +420,14 @@ export function boundCurrentStepProjection(
           ? "private_observation"
           : "engine_continuation",
     };
-  const rescue = currentCorpRootToHqSelection(input);
   if (rescue?.action.actionId === action.actionId && extras.length === 0)
     return {
       liquidCreditCost: rescue.paidCredits,
       boundaryKind: "engine_continuation",
     };
-  const archiveChoicePrice = currentCorpHandArchiveChoicePrice(
-    input,
-    action,
-    archiveOptions,
-  );
-  if (archiveChoicePrice && extras.length === 0)
+  if (handChoicePrice && extras.length === 0)
     return {
-      liquidCreditCost: archiveChoicePrice.credits,
+      liquidCreditCost: handChoicePrice.credits,
       boundaryKind: "engine_continuation",
     };
   if (

@@ -34,17 +34,19 @@ export function hqUpgradeActivationSignals(
   candidates: readonly ActionSemanticCandidate[],
 ): CorpHandManagementSignal[] {
   if (input.side !== "corp" || input.playerView.pendingChoice) return [];
-  return candidates.flatMap((candidate) => {
-    const action = input.legalActions.find(
-      (a) => a.actionId === candidate.actionId,
-    );
+  const byActionId = new Map(
+    input.legalActions.map((action) => [action.actionId, action]),
+  );
+  const bySource = new Map<string, string[]>();
+  for (const candidate of candidates) {
+    const action = byActionId.get(candidate.actionId);
     if (
       !action ||
       action.type !== "activated_card_ability" ||
       !candidate.sourceDefinitionId ||
       candidate.abilityBindingMethod !== "canonical_capability_id"
     )
-      return [];
+      continue;
     const ability = planningCardByDefinitionId(
       candidate.sourceDefinitionId,
     )?.engine.abilities?.find(
@@ -60,7 +62,7 @@ export function hqUpgradeActivationSignals(
       ability.effects.length !== 1 ||
       effect?.kind !== "install_hq_upgrades_same_fort_then_draw"
     )
-      return [];
+      continue;
     // The Engine authorizes at least one affordable installation. This bounded
     // hand-development route claims no protective or economic value for an upgrade.
     if (!candidate.corpDrawHorizonQuote)
@@ -78,23 +80,26 @@ export function hqUpgradeActivationSignals(
       !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate) ||
       !corpDrawCandidatePreservesHandCapacity(input, candidate)
     )
-      return [];
-    return [
-      {
-        ...shape(input),
-        handPlanId: `hq-upgrades:${action.source}`,
-        phase: "hq_upgrade_install" as const,
-        actionIds: [action.actionId],
-        exactActionRoute: true,
-        routeAllowed: true,
-        priorityClass: "P5" as const,
-        value: 250,
-        evidenceCode: "corp_hq_upgrade_install_and_refill",
-        concretePurposeCode:
-          "Develop HQ upgrades with the current legal installation bundle, then observe the draw.",
-      },
-    ];
-  });
+      continue;
+    const existing = bySource.get(action.source);
+    if (existing) existing.push(action.actionId);
+    else bySource.set(action.source, [action.actionId]);
+  }
+  const hand = shape(input);
+  return [...bySource].map(([source, actionIds]) => ({
+    ...hand,
+    handPlanId: `hq-upgrades:${source}`,
+    phase: "hq_upgrade_activation",
+    actionIds,
+    routeValues: Object.fromEntries(actionIds.map((id) => [id, 250])),
+    exactActionRoute: true,
+    routeAllowed: true,
+    priorityClass: "P5",
+    value: 250,
+    evidenceCode: "corp_hq_upgrade_install_and_refill",
+    concretePurposeCode:
+      "Develop HQ upgrades with the current legal installation bundle, then observe the draw.",
+  }));
 }
 
 function choiceFacts(input: AiDecisionInput, action: LegalAction) {
@@ -225,12 +230,13 @@ export function selectedHqUpgradeChoice(
     (i) => i.instanceId === portfolio.executorInstanceId,
   );
   const state = executor?.moduleState as HandState | undefined;
-  const binding = state?.signal.hqUpgradeChoiceBinding;
+  const binding =
+    state?.kind === "hand" && state.signal?.phase === "hq_upgrade_install"
+      ? state.signal.hqUpgradeChoiceBinding
+      : undefined;
   if (
     executor?.moduleId !== "corp.hand_and_agenda_management" ||
     executor.executionState !== "executor" ||
-    state?.kind !== "hand" ||
-    state.signal.phase !== "hq_upgrade_install" ||
     portfolio?.stateVersion !== input.playerView.stateVersion ||
     !binding ||
     binding.actionId !== action.actionId ||
@@ -239,6 +245,9 @@ export function selectedHqUpgradeChoice(
     binding.sourceId !== f.c.sourceCardInstanceId ||
     binding.fingerprint !== f.fingerprint ||
     binding.selectedOptionIds.length < f.c.minSelections ||
+    binding.selectedOptionIds.length > f.c.maxSelections ||
+    new Set(binding.selectedOptionIds).size !==
+      binding.selectedOptionIds.length ||
     !binding.selectedOptionIds.every((id) => f.options.some((o) => o.id === id))
   )
     throw unresolvedChoiceFailure(

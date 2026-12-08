@@ -12,6 +12,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import type { CardCorpUtilityImplementation } from "../../ability-engine/definition-types";
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { isSecretSpendGuessTargetedBypassRunChoiceSource } from "./choice-sources";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
@@ -220,9 +221,29 @@ export function startCorpHqCardToRdChoice(
   };
 }
 
-export function startCorpHqRetainPaymentChoice(
+function corpHqRetainPrice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
-  sourceCardId: string,
+  sourceCardId: CardInstanceId,
+): number {
+  const definition = host.cards.definitionFor(sourceCardId);
+  const effects = engineCardByDefinitionId(definition.id)?.engine.abilities
+    ?.flatMap((ability) => ability.kind === "on_play" ? ability.effects : [])
+    .filter((effect) => effect.kind === "corp_discard_hq_with_retain_payment");
+  const effect = effects?.length === 1 ? effects[0] : undefined;
+  if (
+    !effect ||
+    !Number.isSafeInteger(effect.retainCostPerCard) ||
+    effect.retainCostPerCard < 0
+  ) {
+    throw new Error("corp_hq_retention_price_unbound");
+  }
+  return effect.retainCostPerCard;
+}
+
+function startCorpHqRetainPaymentChoice(
+  host: HiddenZoneNonSearchChoiceHandlerHost,
+  sourceCardId: CardInstanceId,
+  retainCostPerCard: number,
 ): void {
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
@@ -232,16 +253,25 @@ export function startCorpHqRetainPaymentChoice(
     choiceId: `runner_successful_hq_run_corp_pay_to_retain_hq_${host.state.stateVersion + 1}`,
     side: "corp",
     source: `runner.successful_hq_run_corp_pay_to_retain_hq:${sourceCardId}:${host.state.stateVersion + 1}`,
-    prompt: "HQ-Karten fuer je 2 Credits behalten",
+    sourceCardInstanceId: sourceCardId,
+    sourceCardDefinitionId: host.cards.definitionFor(sourceCardId).id,
+    prompt: `HQ-Karten für je ${retainCostPerCard} Credits behalten`,
     kind: "select_cards",
     options: host.state.corp.hq.map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
-      return { id: `card_${cardId}`, label: definition.title, value: cardId };
+      return {
+        id: `card_${cardId}`,
+        label: definition.title,
+        value: cardId,
+        metadata: { creditCost: retainCostPerCard },
+      };
     }),
     minSelections: 0,
     maxSelections: Math.min(
       host.state.corp.hq.length,
-      Math.floor(host.state.corp.credits / 2),
+      retainCostPerCard === 0
+        ? host.state.corp.hq.length
+        : Math.floor(host.state.corp.credits / retainCostPerCard),
     ),
     stateVersion: host.state.stateVersion + 1,
     visibility: "hidden_info_barrier",
@@ -255,8 +285,8 @@ export function startCorpDiscardHqWithRetainPaymentChoice(
     retainCostPerCard: number;
   },
 ): { publicPayload: HiddenZonePayload } {
-  if (input.retainCostPerCard !== 2)
-    throw new Error("Corp-HQ-Retain-Zahlung muss 2 Credits pro Karte kosten.");
+  if (input.retainCostPerCard !== corpHqRetainPrice(host, input.sourceCardId))
+    throw new Error("corp_hq_retention_source_price_changed");
   if (host.state.corp.hq.length === 0) {
     host.legalAction.payload = {
       ...(host.legalAction.payload ?? {}),
@@ -271,7 +301,7 @@ export function startCorpDiscardHqWithRetainPaymentChoice(
     };
     return { publicPayload: host.legalAction.payload ?? {} };
   }
-  startCorpHqRetainPaymentChoice(host, input.sourceCardId);
+  startCorpHqRetainPaymentChoice(host, input.sourceCardId, input.retainCostPerCard);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     v1922RunnerEventAbility: "successful_hq_run_corp_pay_to_retain_hq",
@@ -639,7 +669,19 @@ function resolveCorpHqRetainPaymentChoice(
     retainedIds.some((cardId) => !host.state.corp.hq.includes(cardId))
   )
     throw new Error("Eine gewaehlte HQ-Karte ist nicht legal.");
-  const cost = retainedIds.length * 2;
+  const sourceCardId = choice.sourceCardInstanceId;
+  if (
+    !sourceCardId ||
+    choice.source !==
+      `runner.successful_hq_run_corp_pay_to_retain_hq:${sourceCardId}:${choice.stateVersion}` ||
+    host.cards.definitionFor(sourceCardId).id !== choice.sourceCardDefinitionId
+  ) {
+    throw new Error("corp_hq_retention_source_unbound");
+  }
+  const price = corpHqRetainPrice(host, sourceCardId);
+  if (choice.options.some((option) => option.metadata?.creditCost !== price))
+    throw new Error("corp_hq_retention_source_price_changed");
+  const cost = retainedIds.length * price;
   if (host.state.corp.credits < cost)
     throw new Error("Die Korp kann die behaltenen HQ-Karten nicht bezahlen.");
   const discardedIds = host.state.corp.hq.filter(
