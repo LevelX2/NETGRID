@@ -201,3 +201,34 @@ it.each(["hosted", "bad_publicity"] as const)(
     assertReplay(before, after);
   },
 );
+
+it("keeps the temporary-credit record closed after a positive current DTO control", () => {
+  const f = fixture([712, 686]),
+    state = threaten(encounter(f), f.installed[686]![0]!);
+  state.run!.runnerRunTemporaryCredits = {
+    sourceDefinitionId: 712,
+    remaining: 1,
+    returnUnusedAtRunEnd: true,
+  };
+  const good = input(state);
+  expect(() =>
+    buildAiDecisionInputDto({ ...good, eventTail: [] }),
+  ).not.toThrow();
+  for (const kind of ["extra", "missing", "return", "definition"] as const) {
+    const bad = structuredClone(good),
+      q = bad.playerView.pendingChoice!.options.find(
+        (o) => o.id === "pass",
+      )!.runnerTrashPreventionQuote!;
+    if (!q.complete) throw Error(q.reason);
+    const pool = q.outcomes[0]!.runCredits.runnerRunTemporaryCredits!;
+    if (kind === "extra")
+      Object.assign(pool, { futureActionId: "not-current" });
+    if (kind === "missing")
+      Reflect.deleteProperty(pool, "returnUnusedAtRunEnd");
+    if (kind === "return") Object.assign(pool, { returnUnusedAtRunEnd: false });
+    if (kind === "definition") Object.assign(pool, { sourceDefinitionId: 0 });
+    expect(() => buildAiDecisionInputDto({ ...bad, eventTail: [] })).toThrow(
+      "invalid_runner_trash_prevention_quote",
+    );
+  }
+});

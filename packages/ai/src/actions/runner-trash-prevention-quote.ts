@@ -1,5 +1,6 @@
 import {
   isRunId,
+  isCardDefinitionId,
   type RunnerTrashPreventionQuote,
   type VisibleChoiceRequest,
 } from "@netgrid/shared";
@@ -96,9 +97,19 @@ export function sanitizeRunnerTrashPreventionQuote(
       !Number.isSafeInteger(o.runCredits.badPublicityCredits) ||
       o.runCredits.badPublicityCredits! < 0 ||
       (o.runCredits.runnerRunTemporaryCredits &&
-        (!Number.isSafeInteger(
-          o.runCredits.runnerRunTemporaryCredits.remaining,
-        ) ||
+        (!closed(o.runCredits.runnerRunTemporaryCredits, [
+          "sourceDefinitionId",
+          "remaining",
+          "returnUnusedAtRunEnd",
+        ]) ||
+          o.runCredits.runnerRunTemporaryCredits.returnUnusedAtRunEnd !==
+            true ||
+          !isCardDefinitionId(
+            o.runCredits.runnerRunTemporaryCredits.sourceDefinitionId,
+          ) ||
+          !Number.isSafeInteger(
+            o.runCredits.runnerRunTemporaryCredits.remaining,
+          ) ||
           o.runCredits.runnerRunTemporaryCredits.remaining < 0 ||
           !o.runCredits.runnerRunTemporaryCredits.sourceDefinitionId)) ||
       (o.currentEncounterIce &&
