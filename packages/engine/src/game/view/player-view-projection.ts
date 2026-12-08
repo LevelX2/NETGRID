@@ -63,6 +63,7 @@ import {
   quoteCorpCentralAccesses,
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
+import { quoteCorpArchivesFixedRezComposition } from "./post-install-rez-composition";
 import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
@@ -229,9 +230,16 @@ export function buildPlayerViewProjection(
           : {}),
       };
     });
+    const corpArchivesFixedRezComposition =
+      side === "corp" && server.id === "archives"
+        ? quoteCorpArchivesFixedRezComposition(state, ice)
+        : undefined;
     return {
       id: server.id,
       label: server.label,
+      ...(corpArchivesFixedRezComposition
+        ? { corpArchivesFixedRezComposition }
+        : {}),
       ...(advancePlanQuote ? { corpAdvancePlanQuote: advancePlanQuote } : {}),
       ...(side === "runner"
         ? {

@@ -1481,6 +1481,16 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
+      ...(view.side === "corp" &&
+      server.id === "archives" &&
+      Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder)
+        ? {
+            corpArchivesFixedRezComposition: {
+              stateVersion: server.corpArchivesFixedRezComposition.stateVersion,
+              iceOrder: [...server.corpArchivesFixedRezComposition.iceOrder],
+            },
+          }
+        : {}),
       ...(view.side === "corp" && server.corpAdvancePlanQuote
         ? {
             corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(

@@ -5362,16 +5362,27 @@ verwendet dieselbe Disposition, behält konkrete Parent-Bindungen und den
 Schutz vor entscheidender Agenda-Exposition aber bei. Weder Installation noch
 garantierter Zugriffsschaden werden aus einer Ambush-Rolle abgeleitet.
 
-Bei unmittelbar offenen Archives bewertet der bestehende Discard-Plan die
+Bei erreichbaren Archives bewertet der bestehende Discard-Plan die
 bekannten Agendapunkte aus eigenen Archives zusammen mit Runnerpunkten und
-dem gesamten neuen Discard-Batch. Eine dadurch sofort siegentscheidende
+dem gesamten neuen Discard-Batch. Defense prüft den direkten Archivlauf
+auch bei mehreren ICE-Schichten und berechnet die sichtbare Runner-
+Creditvorbereitung mit einem reservierten Run-Klick. Für mehrere Schichten
+mit ungerezzed ICE bindet die Engine die Reihenfolge und bestätigt, dass die
+festen Rezvarianten unabhängig sind. Der Zugendabwurf behandelt den Pfad als
+erreichbar, wenn der Runner ihn bei jeder dieser Rezvarianten bezahlen kann.
+Bereits gerezzte Schichten bleiben in jeder Variante erhalten. Der Vergleich
+deckt dadurch auch spätere Änderungen des Corp-Rezbudgets ab. Fehlende
+Nachweise, bedingte Pfade und mehr als sechs ungerezzte Schichten bleiben
+unbestimmt. Eine dadurch sofort siegentscheidende
 Exposition hat Vorrang vor einer Nichtagenda-Retention; der Schutz konkreter
 Planbindungen bleibt für nichtterminale Abwürfe erhalten. Unbekannte
 Agendapunkte in diesem erreichbaren Zielgebiet scheitern fail-closed. Die
 bereits ausgewählte Handplaninstanz bindet weiter genau dieselbe
 Engine-Choice, Action und StateVersion; der Payload-Resolver bewertet nicht
 erneut und öffentliche Archives-Spiegel ersetzen die eigene Zonenprojektion
-nicht.
+nicht. Native Gegenläufe prüfen denselben Abwurf bis zum tatsächlichen
+Archivzugriff, mit und ohne ausreichende Credits für beide Rez- und
+Breakzahlungen sowie nach drei Runner-Vorbereitungsklicks.
 
 Der Hand-Owner vergleicht die vollständigen legalen Abwurfgruppen anhand
 des verbleibenden HQ. Bis zu 128 Kombinationen werden vollständig verglichen.

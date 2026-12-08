@@ -5,6 +5,7 @@ import type {
   GameState,
   SubroutineDefinition,
   VisibleEffectiveSubroutine,
+  VisibleCard,
   VisibleCorpIcePostInstallFortIce,
   VisibleCorpIcePostInstallRezComposition,
 } from "@netgrid/shared";
@@ -857,11 +858,94 @@ function implementationRefusal(
   return undefined;
 }
 
-/** Static, deliberately narrow independence proof. No rules are simulated and
- * no unknown family, effect or private inactive source receives a positive fact. */
 export function certifyPostInstallRezComposition(
   state: GameState,
   ice: readonly VisibleCorpIcePostInstallFortIce[],
+): VisibleCorpIcePostInstallRezComposition {
+  if (state.pendingChoice)
+    return { status: "not_certified", reason: "unmodeled_state_dependency" };
+  return certifyFixedRezComposition(state, ice);
+}
+
+/** The two hand choices only move cards between HQ and Archives and can
+ * spend cash. Certify the board's fixed rez branches, never their funding. */
+export function quoteCorpArchivesFixedRezComposition(
+  state: GameState,
+  ice: readonly VisibleCard[],
+) {
+  const choice = state.pendingChoice;
+  if (ice.length < 2 || ice.every((card) => card.rezzed === true))
+    return undefined;
+  if (choice?.side !== "corp" || choice.stateVersion !== state.stateVersion)
+    return undefined;
+  if (
+    !(
+      (state.timingPoint === "corp_discard.select_cards" &&
+        choice.source === "discard_phase") ||
+      (state.activeSide === "runner" &&
+        choice.source.startsWith(
+          "runner.successful_hq_run_corp_pay_to_retain_hq:",
+        ))
+    )
+  )
+    return undefined;
+
+  const layers: VisibleCorpIcePostInstallFortIce[] = [];
+  for (const card of ice) {
+    if (
+      card.known !== true ||
+      !card.definitionId ||
+      card.type !== "ice" ||
+      card.owner !== "corp" ||
+      card.controller !== "corp"
+    )
+      return undefined;
+    const knownIce = {
+      ...card,
+      known: true as const,
+      definitionId: card.definitionId,
+      type: "ice" as const,
+    };
+    if (card.rezzed === true && card.effectiveRunQuote) {
+      layers.push({
+        ...knownIce,
+        rezzed: true,
+        effectiveRunQuote: card.effectiveRunQuote,
+      });
+      continue;
+    }
+    const rez = card.effectiveRezCostQuote;
+    const run = card.effectivePostRezRunQuote;
+    if (
+      card.rezzed !== false ||
+      rez?.complete !== true ||
+      rez.costKind !== "fixed" ||
+      run?.complete !== true
+    )
+      return undefined;
+    layers.push({
+      ...knownIce,
+      rezzed: false,
+      effectiveRezCostQuote: rez,
+      effectivePostRezRunQuote: run,
+    });
+  }
+  if (
+    certifyFixedRezComposition(state, layers, "before_runner_run").status !==
+    "independent_fixed_branches"
+  )
+    return undefined;
+  return {
+    stateVersion: state.stateVersion,
+    iceOrder: layers.map((card) => card.instanceId),
+  };
+}
+
+/** Static independence proof shared by install and current-board previews. */
+function certifyFixedRezComposition(
+  state: GameState,
+  ice: readonly VisibleCorpIcePostInstallFortIce[],
+  horizon: "current_board" | "before_runner_run" = "current_board",
 ): VisibleCorpIcePostInstallRezComposition {
   const refuse = (
     reason: Refusal,
@@ -872,7 +956,6 @@ export function certifyPostInstallRezComposition(
   if (
     state.run ||
     state.trace ||
-    state.pendingChoice ||
     state.pendingCorpCreditGainReplacement ||
     state.eventModificationHarness ||
     state.specialZoneHarness ||
@@ -917,6 +1000,14 @@ export function certifyPostInstallRezComposition(
       return refuse("unmodeled_card_mechanics");
     const inFort = fortIds.has(id);
     if (implementation) {
+      const lifecycle = implementation.lifecycle;
+      if (
+        horizon === "before_runner_run" &&
+        (lifecycle?.on_runner_run_start?.length ||
+          (state.activeSide === "corp" &&
+            lifecycle?.start_of_runner_turn?.length))
+      )
+        return refuse("unmodeled_state_dependency");
       const reason = implementationRefusal(implementation, {
         inFort,
         willRez: inFort && !instance.rezzed,
