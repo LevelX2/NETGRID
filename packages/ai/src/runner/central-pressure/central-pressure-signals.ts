@@ -1497,12 +1497,18 @@ export function buildRunnerCentralPressureSignals({
               evaluation,
               terminalCentralAccess,
             );
+          // A possible win on the current click can admit a direct probe.
+          // Funding an expensive probe first needs an actual last chance.
+          const informationFundingPathAdmitted =
+            executionMode !== "information" ||
+            terminalRemoteUnreachableCentralLastChance ||
+            runnerInformationProbeKnownPathIsAdmitted(evaluation);
           const fundingSupport =
             winningArchivesRun ||
             lastClickFundedCentralAccess ||
             safetyBlocked ||
             !pressureCadence.routeAvailable ||
-            !informationKnownPathAdmitted
+            !informationFundingPathAdmitted
               ? undefined
               : runnerRunFundingSupport(
                   input,

@@ -14,7 +14,7 @@ import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfol
 
 const KRASH_INSTANCE_ID = "c1jt";
 const STREETWARE_DEFINITION_ID = 208;
-const TEMPLE_MICROCODE_OUTLET_DEFINITION_ID = 326;
+const THE_SHORT_CIRCUIT_DEFINITION_ID = 389;
 
 describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
   it.each([
@@ -50,8 +50,8 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.expectation.acceptableActions = [
         {
-          type: "play_event",
-          sourceDefinitionId: TEMPLE_MICROCODE_OUTLET_DEFINITION_ID,
+          type: "activated_card_ability",
+          sourceDefinitionId: THE_SHORT_CIRCUIT_DEFINITION_ID,
         },
       ];
     });
