@@ -930,16 +930,69 @@ die konkrete Archiv-Action. Normale und spekulative Zugriffe behalten ihre
 jeweiligen Prioritätsklassen.
 
 Ein HQ-Zugriff ohne Diebstahl oder Trash verbraucht die gewöhnliche
-Zugriffskadenz. Bei einem legalen Basisrun mit garantiertem, finanziertem
-Normalzugriff prüft der Zentraldruck den nächsten HQ-Zugriff erneut, wenn
-weiterhin unbekannte Karten oder ein konkreter bezahlbarer Zugriffsertrag
-vorliegen. Das HQ-Gedächtnis liefert den aktuellen Grenznutzen. Der
-TurnPlanner vergleicht die Route mit den anderen Klickoptionen. Bestehende
-Reserve-, Handpuffer- und Sicherheitsprüfungen gelten auch für diese
-Route. Nach dem tatsächlichen Zugriff wird neu geplant. Das native
-Fixture aus `match_910071d4b10c4a02`, Entscheidung 19, belegt den Folge-Run
-unter derselben Zentraldruckinstanz.
+Zugriffskadenz. Ein belegter Informationsgewinn aus dem gerade beendeten
+Zugriff oder eine größere von der Engine belegte Zugriffstiefe kann einen
+finanzierten HQ-Basisrun mit Normalzugriff erneut zulassen. Der
+Zentraldruck berücksichtigt einen aktuell lohnenden Zugriffsertrag und
+eigenständige Run-Erträge separat. Der TurnPlanner vergleicht die
+zugelassenen Routen mit den anderen Klickoptionen. Nach dem tatsächlichen
+Zugriff wird neu geplant.
 
+Für bekannte HQ-Karten teilen Zentraldruck und Run-Window die fachliche
+Trashbewertung. Der Zentraldruck bewertet den Druck mit den nach dem
+konkreten sicheren Pfad verbleibenden allgemeinen Credits, der
+aktuellen Reserve und der belegbaren Kartenwirkung. Der gedruckte
+Trashpreis liefert die Planungsbasis, bis die Engine den tatsächlichen
+Zahlungsweg im Zugriff bindet. Ein bezahlbarer Trash kann fachlich
+unterliegen. Sichere und mögliche Kopien liefern die Grenzen für
+Trefferchancen im normalen zufälligen Zugriff. Schätzungen nominaler
+Zugriffstiefe können den Grenznutzen informieren, während eine zusätzliche
+Zugriffstiefe für eine erneute Zulassung die veröffentlichte Engine-Zahl
+braucht. Ein vollständig bekannter HQ-Bestand ohne Zugriffsertrag liefert
+keinen eigenen Grund für einen weiteren Klick. Bleibt in jedem möglichen
+Bestand mindestens eine Karte unidentifiziert und kann ein zufälliger
+Einzelzugriff bei mehr als der Hälfte der möglichen Treffer neues Wissen
+liefern, erhält der freie Run seinen Informationswert auch bei bekannten
+Kandidaten. Der D50-Gegenfall aus `match_d1532f829371a95f` behält zwei
+sichere Karten und lässt bei fünf Handkarten den kostenlosen HQ-Run zu.
+Mögliche Kandidaten ohne belegte Kopie in HQ rechtfertigen keinen teuren
+Informationsrun auf einen bekannten Pfad. Für den Vergleich mit R&D
+zählen sicher bekannte Karten mit geringem HQ-Ertrag auch dann, wenn
+weitere HQ-Kandidaten einen möglichen Ertrag offenlassen.
+
+Die Regressionsfälle aus `match_8f30c57337f1af9d` prüfen den fehlenden
+Trashnutzen vor dem Run (D131), den tatsächlichen Verzicht (D142),
+den verbrauchten Informationszugriff (D146) und die kostenpflichtige
+Wiederholung (D306). Der gebundene D19 aus `match_910071d4b10c4a02`
+belegt die weiterhin zulässige Folge-Route unter demselben
+Zentraldruckplan. Native Gegenfälle prüfen bezahlten Trash, tatsächlichen
+Verzicht, bekannten Agenda-Diebstahl und einen Folge-Run nach neuer
+Information.
+
+#### HQ-Wissen bei verdeckten Installationen
+
+`BeliefState` leitet HQ und die betroffenen verdeckten Installationen
+aus einer gemeinsamen Folge side-sicherer Beobachtungen ab. Jeder
+beobachtete verdeckte Abgang verbraucht eine passende Karte aus jedem
+noch möglichen HQ-Bestand. Ein späterer Rez oder Zugriff schränkt einen
+Abgang über dessen `installedPositionKey` ein. Die übrigen Abgänge bleiben
+dabei wirksam. Die Projektion führt Mindestmengen in HQ, mögliche
+bekannte Kopien und Grenzen für unidentifizierte Karten. Eine
+vollständig bekannte Hand erfordert dieselbe konkrete Multimenge in
+allen zulässigen Beständen.
+
+Die Rekonstruktion fasst gleiche HQ-Multimengen zusammen. Aufdeckungen
+aus dem aktuellen Ereignispräfix werden an ihren jeweiligen Abgang
+gebunden. Für weiter verdeckte Installationen führt das Modell die mit
+dem jeweiligen HQ-Bestand vereinbaren Kandidaten. Ein späterer
+Entscheidungspunkt rekonstruiert mit den dann zusätzlich beobachteten
+Ereignissen. Unsichere Quellenbindung bleibt unsicher. Ein Widerspruch
+wird mit Eventbezug ausgewiesen, die tatsächliche Beobachtung bleibt
+erhalten. Die bei einem reinen Zugriff oder einer Einsicht belegte
+HQ-Größe begrenzt den Bestand vor dem Eintrag der frisch beobachteten
+Karten. D168 aus `match_8f30c57337f1af9d` belegt den Fall Jenny Jett.
+Kontrollierte native Spiele prüfen zwei tatsächlich installierte und
+später in beiden Reihenfolgen gerezzte ICE.
 Die Aktionsdiagnostik jeder Zentralroute führt den ausgewerteten Belief-Stand.
 Ein öffentlich beobachteter Corp-Draw invalidiert die bekannte R&D-Spitze
 und verändert die Zugriffsbewertung. Die D112-Gegenprobe hält die LegalActions
@@ -1488,6 +1541,38 @@ nicht; andere produktive Zielserver behalten ihre eigenen ausführbaren Heads.
 - eine konkrete fehlende Antwort benannt ist;
 - ein Draw diese Antwort plausibel liefern kann;
 - Handüberlauf und verbleibende Folgeaktionen den Plan nicht entwerten.
+
+### Folgen einer Run-Umlenkung
+
+Die Run-Zielbewertung vergleicht den Run bei Corp-Verzicht mit jeder
+sichtbaren und bezahlbaren Runstart-Umlenkung. Die Engine liefert Instanz,
+Fort und Preis. Reine Installations-/Rez-Credits zählen bei der Zahlung
+nicht. Bei erfolgreicher Umlenkung verwendet die Bewertung das tatsächlich
+angegriffene Fort und zieht den Umlenkungspreis vom Corp-Guthaben ab.
+An das ursprünglich vorgeschriebene Fort gebundene Erfolgswirkungen
+entfallen, wenn die Bedingung nicht mehr erfüllt ist. Mehrere Kopien am
+selben Fort teilen dieselbe Pfadquote.
+
+Der gemeinsame Folgenvergleich verwendet das für den Runner ungünstigste
+verfügbare Ergebnis. Er bewertet Zugriff, Fortsetzungskosten,
+Netz-/Fleisch-/Kernschaden und möglichen Programmverlust, auch durch einen
+Trace. Die Schadensquote berücksichtigt aufgebrauchte Prävention und die
+aktuelle Handgröße. Unbekanntes ICE bleibt bedingt. Eine bekannte tödliche
+Umlenkung oder eine schädigende Eröffnung mit versperrtem Zugriff sperrt die
+Runroute in Zentral- und Remote-Planung. Ein sicherer, gleichwertiger Zugriff
+am Ausweichfort behält seinen Wert, während der Zugriff auf das ursprünglich
+gewählte Fort weiterhin bedingt ist.
+
+Im laufenden Run vergleicht `runner.convert_run_window` diese Folgen mit dem
+vollständig quotierten Break. Die Engine erzeugt die Zielbretter nach
+Umlenkungszahlung und nativer Encounter-Aufräumung. Die Projektion endet vor
+den Eintrittseffekten des nächsten ICE. Sie bindet den aktuellen
+Continue-Kopf und die einzelne noch aufzulösende Deflector-Subroutine.
+Ungeklärte frühere Subroutinen erfordern ein neues Fenster. Die Bewertung
+beginnt mit dem aktuellen Guthaben, Rig und Handstand. Ein bezahlbarer
+Break wird bevorzugt, wenn er den besseren Pfad erhält. Der direkte Angriff
+auf eine sicher erreichbare Umlenkungsquelle behält den Trash-Ertrag für die
+entfallenden gegnerischen Optionen.
 
 ### Vertikale Implementierung des Remote-Contests
 
@@ -2399,14 +2484,6 @@ ihn an die angebotene kanonische Fähigkeit. Ohne aktuell gebundene
 Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
 Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
 Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
-
-Materialtausch erhält im gemeinsamen Capability-Compiler sowohl seine
-Creditfunktion als auch das Hand- oder Brettverlustrisiko. Der variable Ertrag
-bleibt `dynamic` ohne behaupteten verfügbaren Betrag; eine Zielpräferenz oder
-der Preis pro getrashter Karte ersetzt keine aktuelle Material-/Kostenquote.
-Kartenprofil und konkretes Fähigkeitenprofil verwenden denselben Producer.
-`card-spec-ai-hint-material-exchange.test.ts` prüft auch entfernte Funktionen,
-Nullertrag und abweichende Umtauschkurse ohne feste Karten-Sonderbehandlung.
 
 Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
 aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
@@ -4304,6 +4381,7 @@ unfinanzierbare Route führt zur Nullansage. Verdecktes ICE bleibt eine
 Informationsgrenze und erhöht die Ansage nicht um hypothetische Preise.
 Die Ausführung reicht die bewertete Option des Runplans weiter. Die Engine
 verrechnet ausgegebene und verfallene Credits und öffnet das folgende Fenster.
+
 
 Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
 Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
@@ -6957,12 +7035,7 @@ Run-Owner. Der bekannte Präfix enthält Embryonale KI / Fetal AI 62 mit drei
 Punkten und zwei Netzschaden sowie Feindliche Übernahme / Hostile Takeover
 415 mit einem Punkt. Bei leerer Runnerhand ordnet die KI die sichere Agenda
 zuerst ein. Mit tatsächlich installierter ausreichender Prävention wählt sie
-die höherwertige Agenda. Die anschließende Präventionsbewertung erhält
-auch die tatsächliche Teilschadensreduktion noch tödlicher Alternativen.
-Ein auf null begrenzter Handwert darf wirksame Teilprävention nicht mit
-Verzicht gleichsetzen. Mehrere Quellen werden über ihre jeweils frischen
-Engine-Angebote genutzt; eine erste Teilreduktion behauptet noch kein sicheres
-Endergebnis. Der native Zugriff prüft die ganze Folge und ihren Verbrauch. Native Varianten unter
+die höherwertige Agenda. Native Varianten unter
 `packages/ai/src/runner/run-window/private-rd-order.native.test.ts` prüfen
 zusätzlich Selbst-Stealpreise einschließlich null, verbrauchte Prävention,
 gemeinsames Mehrzugriffsbudget und Präfixgrößen eins, zwei und vier.
@@ -7048,9 +7121,9 @@ ohne Abschaltungspreis behält ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
 dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur
-Engine-angebotene eigene installierte Programme und bevorzugt unter mehreren
-bedrohten Zielen deren gedruckten Installationswert. Er erfindet keine
-zukünftige Schutzwirkung. Der vollständige Creditpreis und der aktuell
+Engine-angebotene eigene installierte Programme. Der unten beschriebene
+Kosten-/Pfadvergleich priorisiert den erhaltenen Runpfad vor Kartenwert und
+Quellenpreis. Er erfindet keine zukünftige Schutzwirkung. Der vollständige Creditpreis und der aktuell
 quotierte Poolverbrauch bleiben getrennt: Quellenwahl kostet noch nichts,
 zweckgebundene Credits und ein zuerst geöffnetes Zahlungsfenster werden nicht
 als sofortiger Poolabzug verrechnet. Die gewählte Zieloption erhält die normale
@@ -7065,36 +7138,35 @@ Routen tragen beim bestehenden Development-Owner sichtbar
 behält ihren Economy-Owner. Eine allgemeine Optimierung gemischter Reparaturen
 ist damit ausdrücklich nicht nachgewiesen.
 
-### Offene Kosten- und Pfadbewertung bezahlter Trashverhinderung
+### Kosten- und Pfadbewertung bezahlter Trashverhinderung
 
-Die aktuelle zweistufige ICE-Trashverhinderung ist mechanisch und an dieselbe
-Runplaninstanz gebunden, bewertet aber noch keinen echten Verzicht.
-`paidTrashPreventionFacts` übernimmt nur Optionen mit
-`preventionSourceIndex`; das angebotene `pass` fehlt in der Bewertung.
-`currentMaintenancePreventionSelection` wählt deshalb stets eine verfügbare
-Quelle beziehungsweise deren höchstbewertetes Ziel. Der Preis dient nur dem
-Vergleich zwischen Schutzangeboten. Rig und aktueller weiterer Begegnungspfad
-werden nach Quellenwartung nicht neu quotiert.
+Der bestehende Run-Owner bewertet Schutz und den angebotenen Verzicht vor der
+Invocation. Die Engine projiziert beide über dieselben nativen Choice-,
+Zahlungs-, Wartungs- und Trashübergänge wie die Ausführung. Beim zweistufigen
+Schutz werden die aktuell angebotenen Ziele einzeln betrachtet; Bank-Support
+verwendet seine echten Aktionen und die gebundene Wiederaufnahme. Die Quote
+enthält keine zukünftigen Action-IDs. Neue Informationen, weitere unaufgelöste
+Reaktionen und erschöpfte Projektionsgrenzen bleiben ausdrücklich unbekannt.
 
-Der native Gegenfall verwendet Leibwächter 712 als einzigen aktiven
-Sentry-Breaker, Narkose 686 als bedrohtes Programm und Maultier 691 mit noch
-auflösbarer Runende-Subroutine. Bei 53 Runnercredits sind Schutz und Verzicht
-legal. Die KI wählt Quelle und Ziel im Run-Owner, bezahlt einen Credit und
-überlastet den einzigen Breaker. Danach fehlen die Brechaktionen und die
-reguläre Fortsetzung beendet den Run. Die angebotene Passroute trasht das
-bedrohte Programm, erhält den Leibwächter und lässt den Runner die Runende-
-Subroutine nativ brechen und bis zur Bewegung gelangen. Beide Varianten
-sind über Engineaktionen und Replay/StateHash nachgewiesen. Die bestehende
-Regression unter `tests/maintenance-window/bodyguard/` belegt bisher
-überwiegend erfolgreiche Schutzwahl und Zahlungsbindung.
+Nach vollständiger Zahlung werden Rig, Kapazität, alle sichtbaren ICE und das
+verbleibende Begegnungspaket frisch abgeleitet. Bereits verbrauchte gehostete,
+Bad-Publicity- und temporäre Runmittel stehen im Folgepfad nicht nochmals zur
+Verfügung. Ein nachweislich erreichbarer Runpfad hat Vorrang vor dem Erhalt
+installierten Kartenwerts. Bei gleichem Pfadstatus vergleicht der Run-Owner
+Kartenverlust, Quellenwartung und bezahlte Poolcredits. Der Current Step und
+der Payloadresolver übertragen nur die bereits gebundene Quellen-/Zielwahl;
+Bank-Fortsetzungen eröffnen keine erneute Auswahl.
 
-Der Ursachen-Fix gehört in denselben Run-Owner: Engine-Fakten für die gesamte
-Quellenzahlung und ihre Rig-/Pfadfolgen, ein gleichwertig bewertetes Passangebot
-und eine vor der Payload gebundene Quellen-/Zielentscheidung. Schutzwert,
-Creditreserve und der mögliche Verlust des aktuellen Runzwecks werden dort
-abgewogen. Quellenwahl bleibt bis zur tatsächlichen Zielzahlung unbezahlt;
-Bank- und zweckgebundene Zahlungsfortsetzungen behalten ihre exakten Bindungen.
-Ein zusätzlicher Chooser oder eine Karten-ID-Regel ist dafür nicht nötig.
+Der native Leibwächter-/Narkose-/Maultier-Gegenfall verzichtet trotz reichlich
+Geld auf Schutz, wenn sonst der einzige Sentry-Breaker überlastet würde, und
+bricht danach die Runende-Subroutine bis zur Bewegung. Ein zweiter Breaker
+macht Schutz sinnvoll. Weitere Fälle prüfen Pool-, gehostete und Bankzahlung,
+Owner-/Options-/Versionsbindung, DTO, öffentlichen Angebotsausschluss,
+Replay/StateHash und den knappen Vorrat nach Schutzkosten.
+
+[Engine-Quote](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts)
+· [Runbewertung](../../../packages/ai/src/runner/run-window/trash-prevention-assessment.ts)
+· [Native Regressionen](../../../packages/ai/src/runner/run-window/trash-prevention.native.test.ts)
 
 ### Bewertung von Verzicht und Verhinderungsfolgen
 
@@ -7140,8 +7212,8 @@ Runende-Bruch, tödlichen Schaden trotz verlorenen Runs, eine normale
 konkurrierende Quelle sowie Du warst nie hier 678 mit und ohne finanzierte
 Ziehsteuer. Sichtbarkeit, unveränderter Ausgangszustand, fehlende/veraltete
 Bindings, echte Plan-/Step-/Routenwahl und Replay/StateHash gehören dazu.
-Die oben beschriebene zweistufige Trashverhinderung besitzt weiterhin ihren
-separaten offenen Kosten-/Pfadbefund; dieser Auftrag ändert sie nicht.
+Die zweistufige Trashverhinderung verwendet den oben beschriebenen separaten
+Kosten-/Pfadvergleich ihres Run-Owners.
 
 ### Bedingter aktueller Zweck eines Rezaufschlag-Runs
 

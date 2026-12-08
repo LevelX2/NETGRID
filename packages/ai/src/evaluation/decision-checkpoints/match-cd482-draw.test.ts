@@ -20,14 +20,14 @@ it("D26 uses the fully funded known R&D path before a speculative overflowing Se
     input.ownDeckSnapshot!.deckSnapshotId,
     runtime,
   );
+  const draw = input.legalActions.find(
+    (a) => a.type === "play_event" && a.payload?.drawCardsAmount === 5,
+  )!;
+  expect(draw).toBeDefined();
   const decision = chooseAiAction(input);
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  const draw = input.legalActions.find(
-    (a) => a.payload?.drawCardsAmount === 5,
-  )!;
-  expect(draw).toBeDefined();
   expect(input.playerView.own.gripOrHq.length - 1 + 5).toBeGreaterThan(
     input.playerView.own.maxHandSize,
   );
@@ -48,6 +48,19 @@ it("D26 uses the fully funded known R&D path before a speculative overflowing Se
     root: "runner.pressure_central",
     executor: "runner.pressure_central",
   });
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === action.actionId,
+  )!;
+  expect(target).toMatchObject({
+    pathCost: 1,
+    creditsAfterRun: 2,
+    fundingNeed: { reason: "none" },
+    routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+  });
+  expect(
+    input.playerView.own.gripOrHq.some((c) => c.instanceId === draw.source),
+  ).toBe(true);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
 });
 
 function captureAt(index: number) {

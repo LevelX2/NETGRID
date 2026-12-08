@@ -77,7 +77,9 @@ export function configureApplyActionCoreHost(
           );
           if (choiceError)
             throw Error(`action_quote_choice_invalid:${choiceError}`);
-          const next = cloneGameStateForAction(state);
+          const next = options?.mutateOwnedProjection
+            ? state
+            : cloneGameStateForAction(state);
           const projectedAction = structuredClone(action);
           const transition = () =>
             performLegalActionTransition(

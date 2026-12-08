@@ -1,28 +1,147 @@
-import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import {
+  currentCorpHqRetainPaymentFacts,
+  isCorpHqRetainPaymentChoice,
+  maximumHqRetentionCount,
+  validateHqRetentionOptions,
+} from "../../runtime/corp-hq-retain-payment-facts";
 import { corpDefensePackageRetentionPairs } from "../defense/corp-defense-package-retention";
+import { assessCorpArchivesPaidAccess } from "../defense/corp-defense-layer-certification";
 import { discardOptionInstanceId } from "../../runtime/discard-choice-option";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import {
+  exactCurrentChoiceAction,
+  unresolvedChoiceFailure,
+} from "../../runtime/plan-bound-choice-contract";
+import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
+import type { HandState } from "./hand-management-plan-module";
+import type { CorpHandManagementSignal } from "./hand-management-types";
 
 type PendingChoice = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
 >;
 type PendingChoiceOption = PendingChoice["options"][number];
 type KeepScore = { readonly total: number };
-const RETAIN_COST_PER_CARD = 2;
 const CORP_REZ_AND_DEVELOPMENT_RESERVE = 5;
+export function corpHqRetainPaymentSignal(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  keep: DiscardKeepScorer | undefined,
+): CorpHandManagementSignal | undefined {
+  if (!isCorpHqRetainPaymentChoice(input)) return;
+  const action = exactCurrentChoiceAction(
+    input,
+    input.playerView.pendingChoice,
+  );
+  if (
+    !action ||
+    !keep ||
+    !candidates.some(
+      (candidate) =>
+        candidate.actionId === action.actionId &&
+        candidate.semanticActionType === "choice.resolve",
+    )
+  ) {
+    throw new PlanResolutionFailure("window_origin_missing", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((offer) => offer.type),
+      owner: "plan_module",
+      removalCondition:
+        "Materialize the current Hand-owned HQ retention action.",
+    });
+  }
+  const { choice, sourceCardId, price } = currentCorpHqRetainPaymentFacts(
+    input,
+    action,
+  );
+  const selected = selectedCorpHqRetainPaymentOptionIds(
+    input,
+    choice,
+    choice.options,
+    price,
+    keep,
+  );
+  const { gripOrHq, maxHandSize } = input.playerView.own;
+  return {
+    handPlanId: `hq-retain-payment:${choice.choiceId}`,
+    phase: "hq_retain_payment_window",
+    actionIds: [action.actionId],
+    exactActionRoute: true,
+    agendaCount: gripOrHq.filter((card) => card.type === "agenda").length,
+    handSize: gripOrHq.length,
+    maximumHandSize: maxHandSize,
+    value: 1000,
+    priorityClass: "P3",
+    evidenceCode:
+      selected.length > 0
+        ? "corp_hq_retention_pay_for_selected_cards"
+        : "corp_hq_retention_decline_payment",
+    concretePurposeCode:
+      "Bind payment and exact cards to keep in the current HQ retention window.",
+    hqRetainChoiceBinding: {
+      actionId: action.actionId,
+      choiceId: choice.choiceId,
+      stateVersion: choice.stateVersion,
+      sourceId: sourceCardId,
+      price,
+      selectedOptionIds: selected,
+    },
+  };
+}
+
+export function selectedCorpHqRetainPayment(
+  input: AiDecisionInput,
+  action: LegalAction,
+  portfolio: ResidentPlanPortfolio | undefined,
+): string[] {
+  const { choice, sourceCardId, price } = currentCorpHqRetainPaymentFacts(
+    input,
+    action,
+  );
+  const executor = portfolio?.instances.find(
+    (entry) => entry.instanceId === portfolio.executorInstanceId,
+  );
+  const state = executor?.moduleState as HandState | undefined;
+  const binding =
+    state?.kind === "hand" && state.signal?.phase === "hq_retain_payment_window"
+      ? state.signal.hqRetainChoiceBinding
+      : undefined;
+  if (
+    portfolio?.stateVersion !== input.playerView.stateVersion ||
+    executor?.moduleId !== "corp.hand_and_agenda_management" ||
+    executor.executionState !== "executor" ||
+    !binding ||
+    binding.actionId !== action.actionId ||
+    binding.choiceId !== choice.choiceId ||
+    binding.stateVersion !== choice.stateVersion ||
+    binding.sourceId !== sourceCardId ||
+    binding.price !== price
+  ) {
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Transfer the exact selection from the current HQ retention executor.",
+    );
+  }
+  validateHqRetentionOptions(input, action, choice, binding.selectedOptionIds);
+  return [...binding.selectedOptionIds];
+}
 
 export function selectedCorpHqRetainPaymentOptionIds(
   input: AiDecisionInput,
   choice: PendingChoice,
   selectableOptions: readonly PendingChoiceOption[],
+  retainCostPerCard: number,
   scoreKeepCandidate: (input: AiDecisionInput, card: VisibleCard) => KeepScore,
-): string[] | undefined {
-  if (
-    input.side !== "corp" ||
-    choice.kind !== "select_cards" ||
-    !choice.source.startsWith("runner.successful_hq_run_corp_pay_to_retain_hq:")
-  )
-    return undefined;
+): string[] {
   const fail = (): never => {
     throw new PlanResolutionFailure("invalid_player_view_card_projection", {
       side: input.side,
@@ -36,24 +155,29 @@ export function selectedCorpHqRetainPaymentOptionIds(
   };
   const absoluteAffordableCount = Math.min(
     choice.maxSelections,
-    selectableOptions.length,
-    Math.floor(input.playerView.own.credits / RETAIN_COST_PER_CARD),
+    maximumHqRetentionCount(
+      input.playerView.own.credits,
+      retainCostPerCard,
+      selectableOptions.length,
+    ),
   );
   const count = Math.max(
     choice.minSelections,
     Math.min(
       choice.maxSelections,
-      selectableOptions.length,
-      Math.max(
-        0,
-        Math.floor(
-          (input.playerView.own.credits - CORP_REZ_AND_DEVELOPMENT_RESERVE) /
-            RETAIN_COST_PER_CARD,
+      maximumHqRetentionCount(
+        Math.max(
+          0,
+          input.playerView.own.credits - CORP_REZ_AND_DEVELOPMENT_RESERVE,
         ),
+        retainCostPerCard,
+        selectableOptions.length,
       ),
     ),
   );
   if (
+    !Number.isSafeInteger(retainCostPerCard) ||
+    retainCostPerCard < 0 ||
     !Number.isSafeInteger(absoluteAffordableCount) ||
     !Number.isSafeInteger(count) ||
     count < 0 ||
@@ -83,11 +207,16 @@ export function selectedCorpHqRetainPaymentOptionIds(
   const archives = input.playerView.servers.find(
     (server) => server.id === "archives",
   );
-  const archivesOpen =
-    archives !== undefined &&
-    archives.ice.length === 0 &&
-    archives.statuses?.some((status) => status.kind === "run_prohibited") !==
-      true;
+  const archivesAccessAfterRetaining = (retainedCount: number) =>
+    archives
+      ? assessCorpArchivesPaidAccess(
+          input,
+          archives,
+          "current_runner_turn",
+          input.playerView.own.credits - retainCostPerCard * retainedCount,
+        )
+      : "unknown";
+  const archivesReachable = archivesAccessAfterRetaining(count) === "reachable";
   const points = (card: VisibleCard): number => {
     if (card.known !== true || typeof card.type !== "string") return fail();
     if (card.type !== "agenda") return 0;
@@ -101,7 +230,7 @@ export function selectedCorpHqRetainPaymentOptionIds(
   };
   // Own zones are complete. The public Archives mirror is not the inventory.
   let exposedBeforeRetention = 0;
-  if (archivesOpen) {
+  if (archivesReachable) {
     if (
       !Number.isSafeInteger(input.playerView.agendaPointsToWin) ||
       input.playerView.agendaPointsToWin < 1 ||
@@ -117,7 +246,7 @@ export function selectedCorpHqRetainPaymentOptionIds(
       ].reduce((sum, card) => sum + points(card), 0);
   }
   if (!Number.isSafeInteger(exposedBeforeRetention)) return fail();
-  const requiredRetainedPoints = archivesOpen
+  const requiredRetainedPoints = archivesReachable
     ? Math.max(
         0,
         exposedBeforeRetention - input.playerView.agendaPointsToWin + 1,
@@ -128,7 +257,7 @@ export function selectedCorpHqRetainPaymentOptionIds(
     instanceId: entry.card.instanceId,
     optionId: entry.option.id,
     score: entry.score,
-    agendaPoints: archivesOpen ? points(entry.card) : 0,
+    agendaPoints: archivesReachable ? points(entry.card) : 0,
   }));
   if (rankedOptions.some((option) => !Number.isFinite(option.score)))
     return fail();
@@ -167,7 +296,18 @@ export function selectedCorpHqRetainPaymentOptionIds(
       }
     }
   }
-  for (let size = count; size <= maximumCount; size++) {
+  const safeAtReserve = selections[count]!.get(requiredRetainedPoints);
+  if (safeAtReserve) return selectedOptionIds(safeAtReserve);
+  // A lower payment can preserve a certified ICE stop when retaining cards
+  // at the ordinary reserve would leave a winning Archives access.
+  for (let size = count - 1; size >= choice.minSelections; size--) {
+    if (archivesAccessAfterRetaining(size) !== "blocked") continue;
+    const affordable = [...selections[size]!.values()].sort(
+      compareSelections,
+    )[0];
+    if (affordable) return selectedOptionIds(affordable);
+  }
+  for (let size = count + 1; size <= maximumCount; size++) {
     const safe = selections[size]!.get(requiredRetainedPoints);
     if (safe) return selectedOptionIds(safe);
   }

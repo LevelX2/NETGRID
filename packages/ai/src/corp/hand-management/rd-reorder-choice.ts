@@ -142,17 +142,19 @@ export function selectedCorpRdReorderChoice(
     executor = portfolio?.instances.find(
       (i) =>
         i.instanceId === portfolio.executorInstanceId &&
-        i.moduleId === "corp.hand_and_agenda_management",
+        i.moduleId === "corp.hand_and_agenda_management" &&
+        i.executionState === "executor",
     ),
     state = executor?.moduleState as HandState | undefined,
-    binding = state?.signal.rdReorderChoiceBinding;
+    binding =
+      state?.kind === "hand" && state.signal?.phase === "rd_reorder_window"
+        ? state.signal.rdReorderChoiceBinding
+        : undefined;
   const requirement = action.choiceRequirements?.[0],
     quote = input.playerView.corpCentralAccessQuotes?.find(
       (q) => q.serverId === "rd",
     );
   if (
-    state?.kind !== "hand" ||
-    state.signal.phase !== "rd_reorder_window" ||
     portfolio?.stateVersion !== input.playerView.stateVersion ||
     input.side !== "corp" ||
     choice?.side !== "corp" ||
@@ -164,7 +166,8 @@ export function selectedCorpRdReorderChoice(
     requirement.minSelections !== choice.options.length ||
     requirement.maxSelections !== choice.options.length ||
     !choice ||
-    binding?.choiceId !== choice.choiceId ||
+    !binding ||
+    binding.choiceId !== choice.choiceId ||
     binding.stateVersion !== choice.stateVersion ||
     binding.actionId !== action.actionId ||
     binding.sourceCardInstanceId !== choice.sourceCardInstanceId ||

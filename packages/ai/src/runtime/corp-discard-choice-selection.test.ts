@@ -243,8 +243,15 @@ describe("funded Archives exposure (SP-798)", () => {
       selected: "Corporate War",
     },
     {
-      name: "unpayable break",
+      name: "break paid after preparation",
       runnerCredits: 1,
+      reachable: true,
+      selected: "Minotaur",
+    },
+    {
+      name: "unpayable break after all available preparation",
+      runnerCredits: 0,
+      runnerActions: 2,
       reachable: false,
       selected: "Corporate War",
     },
@@ -295,6 +302,7 @@ describe("funded Archives exposure (SP-798)", () => {
 function engineArchivesDiscardInput(options: {
   rig?: boolean;
   runnerCredits?: number;
+  runnerActions?: number;
   corpCredits?: number;
   missingQuote?: boolean;
   runnerMatchpoint?: boolean;
@@ -365,6 +373,8 @@ function engineArchivesDiscardInput(options: {
   }
   state.corp.credits = options.corpCredits ?? 22;
   state.runner.credits = options.runnerCredits ?? 7;
+  if (options.runnerActions !== undefined)
+    state.runnerActionsPerTurnOverride = options.runnerActions;
   state.phase = "corp_action_phase";
   state.timingPoint = "corp_action.main";
   state.corp.clicks = 0;

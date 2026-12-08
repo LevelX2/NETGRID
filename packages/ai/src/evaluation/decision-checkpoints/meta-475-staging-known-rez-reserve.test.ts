@@ -66,6 +66,10 @@ describe("pairing 475: local central rez reserve respects current exact allocati
     const { input, runtime } = checkpoint();
     const { domain, candidate } = discovery(input, runtime);
     expect(domain.centralDefenseAllocation.status).toBe("known");
+    expect(
+      input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
+        .effectiveRezCostQuote,
+    ).toMatchObject({ complete: true, finalCredits: 10 });
     expect(input.playerView.own.credits).toBe(11);
     expect(candidate.costProfile.creditCost).toBe(2);
     expect(

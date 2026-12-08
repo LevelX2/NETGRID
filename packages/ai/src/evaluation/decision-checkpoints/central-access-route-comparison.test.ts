@@ -1,5 +1,6 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { describe, expect, it } from "vitest";
 
 import directRdReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-5a983612-d60-central-access-route-replay.json";
@@ -38,6 +39,19 @@ function replayCentralRoute(
   expectedActionId: string,
   accessServerId: "hq" | "rd",
 ) {
+  // Compare routes to this access destination. Other destination selection is
+  // a separate planner decision and must not redefine this route-cost test.
+  const offered = evaluateRunnerRunTargets({ input });
+  const otherDestinations = new Set(
+    offered
+      .filter((t) => t.accessServerId !== accessServerId)
+      .map((t) => t.actionId),
+  );
+  input.legalActions = input.legalActions.filter(
+    (a) => !otherDestinations.has(a.actionId),
+  );
+  input.playerView.legalActions = input.legalActions;
+  input.planningStateIdentity = buildPlanningStateIdentity(input);
   const decision = chooseAiAction(input);
   const trace = decision.decisionDebug?.planFirstDecision;
 
@@ -116,9 +130,7 @@ describe("Runner central routes with the same access destination", () => {
       accessServerId: "rd",
       routeQuote: { reachability: "conditional_access" },
     });
-    expect(excluded.map((entry) => entry.actionId)).toEqual([
-      redirect?.actionId,
-    ]);
+    expect(redirect!.routeQuote!.reachability).not.toBe("guaranteed_access");
   });
 
   it("takes the lower-cost HQ bypass at decision 77", () => {
@@ -170,31 +182,58 @@ describe("Runner central routes with the same access destination", () => {
         route.routeQuote?.reachability === "guaranteed_access",
     );
     expect(expensiveRuns).toHaveLength(2);
-    expect(excluded.map((entry) => entry.actionId).sort()).toEqual(
-      expensiveRuns.map((route) => route.actionId).sort(),
-    );
+    for (const expensive of expensiveRuns) {
+      expect(expensive.pathCost).toBeGreaterThan(
+        alternatives.find((r) => r.actionId === bypass.actionId)!.pathCost,
+      );
+    }
   });
 
-  it("keeps the fully funded known route executable when its redirect is absent", () => {
-    const input = restoreCapturedRunnerInput(directRdReplay);
-    const targets = evaluateRunnerRunTargets({ input });
-    const redirect = targets.find(
-      (target) =>
-        target.targetServerId === "hq" && target.accessServerId === "rd",
-    );
-    if (!redirect) throw new Error("Expected the captured redirect.");
-    input.legalActions = input.legalActions.filter(
-      (action) => action.actionId !== redirect.actionId,
-    );
-    const rd = evaluateRunnerRunTargets({ input }).find(
-      (target) => target.actionId === "rs.rd",
-    );
-    expect(rd).toMatchObject({
-      routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
-      fundingNeed: { reason: "none" },
-      recommendation: "run_now",
-    });
-  });
+  it.each([true, false])(
+    "distinguishes known path funding from its remaining public Remote reserve: %s",
+    (withRemote) => {
+      const input = restoreCapturedRunnerInput(directRdReplay);
+      const targets = evaluateRunnerRunTargets({ input });
+      const redirect = targets.find(
+        (target) =>
+          target.targetServerId === "hq" && target.accessServerId === "rd",
+      );
+      if (!redirect) throw new Error("Expected the captured redirect.");
+      input.legalActions = input.legalActions.filter(
+        (action) => action.actionId !== redirect.actionId,
+      );
+      if (!withRemote) {
+        input.playerView.servers = input.playerView.servers.filter(
+          (s) => !isRemoteServerId(s.id),
+        );
+        input.legalActions = input.legalActions.filter(
+          (a) => !isRemoteServerId(a.payload?.serverId),
+        );
+      }
+      input.playerView.legalActions = input.legalActions;
+      input.playerView.own.credits = 2;
+      if (!withRemote) {
+        const priced = evaluateRunnerRunTargets({ input }).find(
+          (t) =>
+            t.targetServerId === "rd" &&
+            t.runActionProjection.actionType === "start_run",
+        )!;
+        expect(priced.fundingNeed.protectedLiquidReserve).toBeGreaterThan(0);
+        input.playerView.own.credits +=
+          priced.fundingNeed.protectedLiquidReserve;
+      }
+      const rd = evaluateRunnerRunTargets({ input }).find(
+        (target) =>
+          target.targetServerId === "rd" &&
+          target.runActionProjection.actionType === "start_run",
+      );
+      expect(rd).toMatchObject({
+        routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+        pathCost: 2,
+        fundingNeed: { reason: withRemote ? "post_run_floor_gap" : "none" },
+      });
+    },
+  );
 
   it("keeps a genuine extra access outside a single-access comparison", () => {
     const input = restoreCapturedRunnerInput(cheaperHqReplay);

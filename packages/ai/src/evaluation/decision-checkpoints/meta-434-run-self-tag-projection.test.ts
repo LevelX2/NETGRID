@@ -85,4 +85,17 @@ it("prices the self-tagged paid HQ route below the currently funded basic access
     root: "runner.pressure_central",
     target: { kind: "server", id: "hq" },
   });
+  expect(decision.actionId).not.toBe(event.actionId);
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === event.actionId,
+  )!;
+  expect(target.pathCost).toBeGreaterThan(0);
+  expect(target.runActionProjection.riskSignals).toContain(
+    "tag_self:successful_run",
+  );
+  expect(
+    input.playerView.own.gripOrHq.some(
+      (c) => c.instanceId === event.source && c.type === "event",
+    ),
+  ).toBe(true);
 });

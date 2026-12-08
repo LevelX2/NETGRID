@@ -17,7 +17,10 @@ export type {
   CorpRunStartOptionQuote,
   CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
-export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+export type {
+  RunnerClassicDeflectionQuote,
+  RunnerRunContinuationBoard,
+} from "./runner-run-continuation-board";
 export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
 export type {
   RunnerPrivateRdOrderQuote,
@@ -1500,6 +1503,7 @@ export type VisibleChoiceOption = ChoiceOption & {
   runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerPreventionQuote?: RunnerPreventionOptionQuote;
+  runnerTrashPreventionQuote?: import("./runner-trash-prevention-quote").RunnerTrashPreventionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
@@ -5959,6 +5963,9 @@ export type PlayerView = {
 
   rulesFormatId: import("./rules-format").RulesFormatId;
   rulesFormatRevision: string;
+  /** Public next-turn base action budget after outstanding action debt.
+   * Card grants and later turn-start effects are outside this baseline. */
+  runnerNextTurnBasicClicks?: number;
   /** Public baseline next-turn clicks available for credits, reserving one run.
    * Excludes optional income, extra-action cards and unseen draws. */
   runnerNextTurnCreditClicks?: number;
@@ -6002,12 +6009,16 @@ export type PlayerView = {
     };
     /** Runner-private, authoritative trace payment and base-link choices. */
     runnerTraceSupportQuote?: VisibleRunnerTraceSupportQuote;
+    /** Runner view of the current installed and counter bonus to ordinary HQ access. */
+    runnerHqAccessBonus?: number;
     /** Public Bad Publicity converted into run-only credits at run start. */
     availableBadPublicityRunCredits?: number;
   };
   opponent: {
     identity: VisibleCard;
     credits: number;
+    /** Public portion of Corp credits restricted to installation and rez costs. */
+    installRezOnlyCredits?: number;
     clicks: number;
     agendaPoints: number;
     tags: number;
@@ -6036,6 +6047,13 @@ export type PlayerView = {
     };
     counterDisplays?: CounterDisplay[];
     statuses?: VisibleServerStatus[];
+    /** Corp-private proof that fixed rez branches compose in this Archives window. */
+    corpArchivesFixedRezComposition?: {
+      stateVersion: number;
+      iceOrder: CardInstanceId[];
+      /** Upper bound on total ICE rez spending in the direct post-cleanup run. */
+      rezCreditCeiling?: number;
+    };
     /** Corp-private current-turn quote; assumes unchanged installed sources. */
     corpAdvancePlanQuote?: {
       schemaVersion: "corp-basic-advance-plan-v1";
@@ -6066,6 +6084,8 @@ export type PlayerView = {
     baseCount: number;
     virusDrawCount: number;
   };
+  /** Corp-only count under the current board before a known draw replacement returns cards. */
+  corpMandatoryGrossDrawCount?: number;
   /** Corp-only installed draw functions, assuming the source is operational. */
   corpInstalledDrawQuotes?: CorpInstalledDrawQuote[];
   corpScoreCreditGainQuotes?: CorpScoreCreditGainQuote[];
@@ -6074,6 +6094,7 @@ export type PlayerView = {
   corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
   run?: {
     runId?: RunId;
+    classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
     /** Public Engine fact; a run opportunity, not a guarantee of legality or access. */
     followupRunOpportunity?: "after_run" | "after_successful_run";
     /** Remaining runs of public event sequences, independent of run success. */
@@ -9057,3 +9078,5 @@ export type {
   CorpRootToHqQuote,
   CorpRootAccessRemovalBudget,
 } from "./corp-root-to-hq-quote";
+
+export type { RunnerTrashPreventionQuote } from "./runner-trash-prevention-quote";

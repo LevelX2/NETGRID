@@ -10,6 +10,7 @@ import type {
 
 import {
   assessCorpScoreProtection,
+  compareExactProbabilities,
   type KnownCorpScoreProtectionAssessment,
 } from "../../runtime/corp-score-protection-assessment";
 import {
@@ -74,6 +75,60 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
     exposure.maximumPoints + input.playerView.opponent.agendaPoints >=
       input.playerView.agendaPointsToWin
   ) {
+    // Compare the actual current rez with a separately certified inner route
+    // whose outer ICE stay unrezzed. This reserves cash, never promotes that
+    // conditional branch to a simultaneous rez composition.
+    const betterInner =
+      route.after &&
+      currentRunFollowupRezAssessments(
+        input,
+        route.sourceCardInstanceId,
+      ).filter((alternative) => {
+        const comparison = compareExactProbabilities(
+          alternative.after.runnerAccessSuccessProbability,
+          route.after!.runnerAccessSuccessProbability,
+        );
+        return (
+          comparison !== undefined &&
+          (comparison < 0 ||
+            (comparison === 0 &&
+              alternative.after.runnerCreditsRemainingOnBestAccessPath <
+                route.after!.runnerCreditsRemainingOnBestAccessPath))
+        );
+      })[0];
+    if (betterInner) {
+      const requiredCreditsAfterRez =
+        betterInner.credits +
+        (route.currentEncounterDefense?.activationCredits ?? 0);
+      // A zero-resource current defense can keep the cash milestone on its
+      // own merit; this does not certify the conditional inner composition.
+      // Paid heads must additionally preserve that quote's skipped-ICE scope.
+      const independentFreeHead =
+        route.totalRezCredits === 0 &&
+        (route.currentEncounterDefense?.activationCredits ?? 0) === 0 &&
+        route.quote.mandatoryAdditionalCosts.agendaPoints === 0;
+      const preservesReserve =
+        (independentFreeHead ||
+          betterInner.requiresUnrezzedIceIds?.includes(
+            route.sourceCardInstanceId,
+          ) !== true) &&
+        availableCreditsAfterRez >= requiredCreditsAfterRez;
+      return {
+        preservesReserve,
+        requiredCreditsAfterRez,
+        availableCreditsAfterRez,
+        scoreProjectIds: [],
+        immediateRezIceIds: [betterInner.iceId],
+        currentRunFollowupIceId: betterInner.iceId,
+        opportunity: {
+          reason: "current_terminal_access",
+          preservesReserve,
+          requiredCredits: requiredCreditsAfterRez,
+          claims: [],
+          unknownServerIds: [],
+        },
+      };
+    }
     const defense = assessCorpTerminalAgendaDefense(
       input,
       route.targetServerId,
@@ -298,12 +353,29 @@ export function exactCurrentRunFollowupStoppingRez(
   input: AiDecisionInput,
   currentIceId: string,
 ): { iceId: string; credits: number } | undefined {
+  return currentRunFollowupRezAssessments(input, currentIceId)
+    .filter(
+      (route) => route.after.runnerAccessSuccessProbability.numerator === 0,
+    )
+    .map(({ iceId, credits }) => ({ iceId, credits }))
+    .sort((a, b) => a.credits - b.credits || a.iceId.localeCompare(b.iceId))[0];
+}
+
+function currentRunFollowupRezAssessments(
+  input: AiDecisionInput,
+  currentIceId: string,
+): Array<{
+  iceId: string;
+  credits: number;
+  after: KnownCorpScoreProtectionAssessment;
+  requiresUnrezzedIceIds?: readonly string[];
+}> {
   const position = input.playerView.run?.position;
-  if (!position || position.kind !== "ice") return undefined;
+  if (!position || position.kind !== "ice") return [];
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === position.serverId,
   );
-  if (!server) return undefined;
+  if (!server) return [];
   const futureIce = server.ice.slice(0, Math.max(0, position.iceIndex));
   return futureIce
     .filter((ice) => ice.instanceId !== currentIceId)
@@ -316,7 +388,11 @@ export function exactCurrentRunFollowupStoppingRez(
       // Preserve a stopping continuation only when declining the current rez
       // can actually fund it. An already unaffordable inner ICE cannot claim
       // cash from an independently productive current encounter.
-      if (!quote || quote.totalRezCredits > input.playerView.own.credits)
+      if (
+        !quote ||
+        quote.quote.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+        quote.totalRezCredits > input.playerView.own.credits
+      )
         return [];
       const after = assessProtectionAfterRezzing(
         input,
@@ -325,14 +401,34 @@ export function exactCurrentRunFollowupStoppingRez(
         ice.instanceId,
         visibleRunnerRunOnlyCredits(input.playerView.run),
       );
-      return after && after.runnerAccessSuccessProbability.numerator === 0
-        ? [{ iceId: ice.instanceId, credits: quote.totalRezCredits }]
+      const postRez = ice.effectivePostRezRunQuote;
+      const continuation = postRez?.complete
+        ? postRez.unrezzedOuterContinuation
+        : undefined;
+      return after
+        ? [
+            {
+              iceId: ice.instanceId,
+              credits: quote.totalRezCredits,
+              after,
+              ...(continuation
+                ? { requiresUnrezzedIceIds: continuation.skippedIceIds }
+                : {}),
+            },
+          ]
         : [];
     })
     .sort(
       (left, right) =>
-        left.credits - right.credits || left.iceId.localeCompare(right.iceId),
-    )[0];
+        compareExactProbabilities(
+          left.after.runnerAccessSuccessProbability,
+          right.after.runnerAccessSuccessProbability,
+        )! ||
+        left.after.runnerCreditsRemainingOnBestAccessPath -
+          right.after.runnerCreditsRemainingOnBestAccessPath ||
+        left.credits - right.credits ||
+        left.iceId.localeCompare(right.iceId),
+    );
 }
 
 function assessProtectionAfterRezzing(

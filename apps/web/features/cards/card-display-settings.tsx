@@ -1,7 +1,7 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import { createContext, useCallback, useContext, useMemo } from "react";
-import { useLocale } from "use-intl/react";
 
+import { publicCardTitle } from "../../app/public-card-presentation";
 import { localCardImageUrl } from "./card-image-service";
 import { resolveCardDisplayText } from "./card-display-text";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
@@ -106,18 +106,23 @@ export function useCardDisplayTextResolver(language?: CardLanguage) {
   );
 }
 
-/** UI titles follow the interface locale; printed cards keep their own language. */
+/** Bind the selected card title before formatting the surrounding UI text. */
 export function useCardDisplayPresentations() {
   const presentations = useCatalogCardPresentations();
-  const displayText = useCardDisplayTextResolver(useLocale());
+  const { cardLanguage } = useCardImagePreference();
   return useMemo(
     () =>
       Object.fromEntries(
         Object.entries(presentations).map(([id, card]) => [
           id,
-          { ...card, title: displayText(Number(id), card.title).title },
+          {
+            ...card,
+            displayTitle:
+              publicCardTitle(Number(id), presentations, cardLanguage) ??
+              card.title,
+          },
         ]),
       ),
-    [displayText, presentations],
+    [cardLanguage, presentations],
   );
 }

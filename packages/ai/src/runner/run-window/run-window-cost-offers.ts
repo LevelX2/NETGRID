@@ -104,6 +104,39 @@ export function originalPaymentSelectionReachesWindow(
   );
 }
 
+function paymentOriginHasResidentOwner(
+  previous: ResidentPlanPortfolio | undefined,
+): boolean {
+  const origin = previous?.pendingRunnerCostPenaltySupportOrigin;
+  if (!previous || !origin) return false;
+  // Mandatory rule windows have a separately bound rules executor, rather
+  // than a strategic resident plan. Their exact window is checked below.
+  if (origin.rootPlanInstanceId === "rules")
+    return origin.executorInstanceId === "rules.window_resolution";
+  const root = previous.instances.find(
+    (p) =>
+      p.instanceId === origin.rootPlanInstanceId &&
+      p.side === "runner" &&
+      // Resident roots may attach to an external rules window. Match the
+      // portfolio kernel's resident-root boundary, rather than requiring no parent.
+      !previous.instances.some(
+        (parent) => parent.instanceId === p.parentInstanceId,
+      ),
+  );
+  let owner = previous.instances.find(
+    (p) => p.instanceId === origin.executorInstanceId && p.side === "runner",
+  );
+  const seen = new Set<string>();
+  while (root && owner && !seen.has(owner.instanceId)) {
+    if (owner.instanceId === root.instanceId) return true;
+    seen.add(owner.instanceId);
+    owner = previous.instances.find(
+      (p) => p.instanceId === owner!.parentInstanceId && p.side === "runner",
+    );
+  }
+  return false;
+}
+
 export function resolvePlanBoundRunnerCostPenaltyContinuation(
   context: PlanSchedulerContext,
   previous: ResidentPlanPortfolio | undefined,
@@ -132,6 +165,7 @@ export function resolvePlanBoundRunnerCostPenaltyContinuation(
       originalPaymentSelectionReachesWindow(context.input, previous, windowId);
     if (
       !origin ||
+      !paymentOriginHasResidentOwner(previous) ||
       previous?.side !== "runner" ||
       previous.stateVersion > context.input.playerView.stateVersion ||
       windowId === undefined ||
@@ -171,10 +205,11 @@ export function resolvePlanBoundRunnerCostPenaltyContinuation(
   }
   const action =
     continuationActions.length === 1 ? continuationActions[0] : undefined;
-  const windowId =
-    isRunnerPaymentWindowId(action?.payload?.runnerCostPenaltySupportWindowId)
-      ? action.payload.runnerCostPenaltySupportWindowId
-      : undefined;
+  const windowId = isRunnerPaymentWindowId(
+    action?.payload?.runnerCostPenaltySupportWindowId,
+  )
+    ? action.payload.runnerCostPenaltySupportWindowId
+    : undefined;
   const supportActions = context.input.legalActions.filter(
     (legalAction) => legalAction.actionId !== action?.actionId,
   );
@@ -199,6 +234,7 @@ export function resolvePlanBoundRunnerCostPenaltyContinuation(
   if (
     !action ||
     !origin ||
+    !paymentOriginHasResidentOwner(previous) ||
     previous?.side !== "runner" ||
     previous.stateVersion > context.input.playerView.stateVersion ||
     origin.originalActionId !== action.actionId ||

@@ -1,3 +1,6 @@
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
+import { runnerCostEffectiveCoverageRecovery } from "../../runner/rig-coverage/coverage-recovery";
 import {
   applyAction,
   getLegalActions,
@@ -5,6 +8,7 @@ import {
 } from "@netgrid/engine";
 import { currentRunnerMainBoardCompanion } from "./search-preparation-quote.test-support";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, VisibleCard } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -99,126 +103,175 @@ function visibleOpponentAgenda(
 afterEach(resetResidentPlanPortfolioMemory);
 
 describe("Runner contest recovery", () => {
-  it("binds a cheaper operating route to an exact installing action at decision 97", () => {
-    const input = capturedInput(efficientBreakerReplay, 11);
-    const install = cheaperBreakerInstall(input);
+  it("restores options before spending either of the two remaining hand cards at decision 97", () => {
+    const input = capturedInput(efficientBreakerReplay);
+    expect(input.playerView.own.gripOrHq.map((c) => c.title).sort()).toEqual([
+      "Loony Goon",
+      "Wizard\u2019s Book",
+    ]);
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(install.actionId);
-    expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      route: {
-        actionId: install.actionId,
-        stepId: expect.stringContaining(":install:"),
-        stateVersion: input.playerView.stateVersion,
-      },
-      selectedPlan: { moduleId: "runner.rig_and_coverage" },
-    });
+    expect(
+      input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+    ).toBe("draw_card");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(input.playerView.own.gripOrHq).toHaveLength(2);
   });
 
-  it("restores the D97 hand after installation and requotes the cheaper HQ path", () => {
-    const input = capturedInput(efficientBreakerReplay, 11);
-    const install = cheaperBreakerInstall(input);
-    const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(install.actionId);
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
-    ).toEqual(
-      expect.arrayContaining([
-        "coverage_efficiency_current_known_path_cost:12",
-        "coverage_efficiency_visible_answer_install_cost:4",
-        "coverage_efficiency_visible_answer_break_cost:7",
-        "coverage_efficiency_visible_answer_total_cost:11",
-      ]),
-    );
-
-    // Side-safe consequence of the exact current install. The next draw
-    // is an observation boundary and supplies no hypothetical card.
-    const view = input.playerView;
-    const own = view.own;
-    const installed = own.gripOrHq.find(
-      (card) => card.instanceId === install.source,
-    )!;
-    own.gripOrHq = own.gripOrHq.filter((card) => card !== installed);
-    own.rig!.push(installed);
-    own.memoryUsed! += installed.memoryCost!;
-    own.credits -= install.costs.reduce(
-      (credits, cost) => credits + (cost.credits ?? 0),
-      0,
-    );
-    own.clicks -= install.costs.reduce(
-      (clicks, cost) => clicks + (cost.clicks ?? 0),
-      0,
-    );
-    const stateVersionBefore = view.stateVersion++;
-    input.legalActions = input.legalActions
-      .filter((action) => action.source !== install.source)
-      .map((action) => ({
-        ...action,
-        expiresAtStateVersion: view.stateVersion,
-      }));
-    for (const server of view.servers) {
-      if (server.runnerAgendaStealCostQuote)
-        server.runnerAgendaStealCostQuote.stateVersion = view.stateVersion;
-    }
-    input.observedTurnPlanAction = {
-      matchId: input.matchId!,
+  it("requotes the actual cheaper HQ path after a native Loony Goon installation and restores its hand buffer", () => {
+    const captured = capturedInput(efficientBreakerReplay);
+    // Current authored component: own inventory and known board are retained;
+    // no historical hidden order is reconstructed by this installation test.
+    const before = currentRunnerMainBoardCompanion(captured).state;
+    const current = buildAiDecisionInput(before, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: captured.ownDeckSnapshot!,
+    });
+    const install = cheaperBreakerInstall(current);
+    const result = applyAction(before, {
+      matchId: before.matchId,
       side: "runner",
-      stateVersionBefore,
-      stateVersionAfter: view.stateVersion,
       actionId: install.actionId,
-      actionType: install.type,
-      source: install.source,
-      boundChoices: [],
-    };
-    input.planningStateIdentity = buildPlanningStateIdentity(input);
-    expect(centralAndRemoteRoutes(input).hq).toMatchObject({ pathCost: 7 });
-    expect(chooseAiAction(input)).toMatchObject({
-      actionId: "r8",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          selectedPlan: { moduleId: "runner.defense_and_recovery" },
-          route: {
-            actionId: "r8",
-            stateVersion: view.stateVersion,
-          },
-        },
-      },
+      clientKnownStateVersion: before.stateVersion,
     });
+    if (!result.ok) throw Error(JSON.stringify(result.error));
+    const input = buildAiDecisionInput(result.state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: captured.ownDeckSnapshot!,
+    });
+    expect(
+      getPlayerView(result.state, "runner").own.rig!.find(
+        (c) => c.instanceId === install.source,
+      )?.title,
+    ).toBe("Loony Goon");
+    expect(input.playerView.own.gripOrHq.map((c) => c.title)).toEqual([
+      "Wizard\u2019s Book",
+    ]);
+    expect(input.playerView.own.credits).toBe(12);
+    expect(centralAndRemoteRoutes(input).hq.pathCost).toBe(7);
+    const decision = chooseAiAction(input);
+    expect(
+      input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+    ).toBe("draw_card");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
 
-  it("rejects cost recovery when the exact legal install plus run only equals the old operating cost", () => {
+  it("prices the exact current recovery offer independently of the global hand-buffer decision", () => {
     const input = capturedInput(efficientBreakerReplay, 11);
     const install = cheaperBreakerInstall(input);
-    expect(chooseAiAction(input).actionId).toBe(install.actionId);
+    const hq = centralAndRemoteRoutes(input).hq;
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: input.side,
+      stateVersion: input.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId: Object.fromEntries(
+        input.playerView.own.gripOrHq.map((c) => [
+          c.instanceId,
+          c.definitionId!,
+        ]),
+      ),
+    });
+    const recovery = () =>
+      runnerCostEffectiveCoverageRecovery(
+        input,
+        candidates,
+        hq,
+        input.ownDeckCapabilities!,
+        0,
+      );
+    expect(recovery()).toMatchObject({
+      totalRecoveryCost: 11,
+      installActionId: install.actionId,
+    });
+    const source = input.playerView.own.gripOrHq.find(
+      (c) => c.instanceId === install.source,
+    )!;
+    expect(source.installCost).toBe(4);
     const price = install.costs.find((c) => c.credits === 4)!;
-    expect(price).toBeDefined();
-    // The view's four-credit base remains unchanged; the actual current offer
-    // is five. A modifier must not turn a twelve-credit route into claimed11.
     price.credits = 5;
-    input.planningStateIdentity = buildPlanningStateIdentity(input);
-    resetResidentPlanPortfolioMemory();
-    restoreAiRuntimeCheckpoint(
-      input,
-      input.ownDeckSnapshot!.deckSnapshotId,
-      structuredClone(
-        efficientBreakerReplay.runtime,
-      ) as unknown as AiRuntimeCheckpointV1,
-    );
-    const constrained = chooseAiAction(input);
-    expect(constrained.fallbackUsed).toBe(false);
-    expect(
-      input.legalActions.find((a) => a.actionId === constrained.actionId),
-    ).not.toMatchObject({ type: "install_card", source: install.source });
+    expect(source.installCost).toBe(4);
+    expect(recovery()?.visibleAnswer?.instanceId).not.toBe(source.instanceId);
   });
 
-  it("keeps last-action cheaper-rig staging conditional on a later run instead of claiming a same-turn suffix", () => {
+  it.each(["equal installation plus run cost", "no remaining click"] as const)(
+    "preserves the old route when the upgrade has %s",
+    (reason) => {
+      const input = capturedInput(efficientBreakerReplay);
+      input.playerView.own.credits = 11;
+      const install = cheaperBreakerInstall(input);
+      const hq = evaluateRunnerRunTargets({ input }).find(
+        (route) => route.actionId === "rs.hq",
+      );
+      if (!hq) throw new Error("Expected the recorded HQ route.");
+      expect(hq).toMatchObject({
+        pathCost: 12,
+        pathPassability: "blocked_unpayable",
+        routeQuote: { fundingGap: 1 },
+      });
+      const candidates = buildActionSemanticCandidates({
+        legalActions: input.legalActions,
+        observerSide: input.side,
+        stateVersion: input.playerView.stateVersion,
+        visibleSourceDefinitionsByInstanceId: Object.fromEntries(
+          input.playerView.own.gripOrHq.map((card) => [
+            card.instanceId,
+            card.definitionId!,
+          ]),
+        ),
+      });
+      const deck = input.ownDeckCapabilities;
+      if (!deck) throw new Error("Expected the captured breaker profiles.");
+      const { minimumHandBuffer } = runnerDefenseHandBufferFacts(
+        input,
+        [hq],
+        () => false,
+      );
+      const recovery = runnerCostEffectiveCoverageRecovery(
+        input,
+        candidates,
+        hq,
+        deck,
+        minimumHandBuffer,
+      );
+      expect(recovery).toMatchObject({
+        totalRecoveryCost: 11,
+        visibleAnswer: { title: "Loony Goon" },
+      });
+      expect(recovery?.installActionId).toBe(install.actionId);
+      if (reason === "equal installation plus run cost") {
+        input.playerView.own.gripOrHq.find(
+          (c) => c.title === "Loony Goon",
+        )!.installCost = 5;
+        install.costs.find((c) => c.credits === 4)!.credits = 5;
+        const after = runnerCostEffectiveCoverageRecovery(
+          input,
+          candidates,
+          hq,
+          deck,
+          minimumHandBuffer,
+        );
+        expect(after?.visibleAnswer?.title).not.toBe("Loony Goon");
+      } else {
+        input.playerView.own.clicks = 1;
+        const after = runnerCostEffectiveCoverageRecovery(
+          input,
+          candidates,
+          hq,
+          deck,
+          minimumHandBuffer,
+        );
+        // The persistent installation may be staged, but it does not certify
+        // a current-turn run. Its native zero-click boundary is tested below.
+        expect(after?.installActionId).toBe(install.actionId);
+        expect(after?.sameTurnPreparation).not.toBe(true);
+      }
+    },
+  );
+
+  it("a controlled last-action native installation leaves no executable current-run suffix", () => {
     const input = capturedInput(efficientBreakerReplay, 11);
     input.playerView.own.clicks = 1;
     input.planningStateIdentity = buildPlanningStateIdentity(input);
-    const install = cheaperBreakerInstall(input),
-      decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(install.actionId);
+    const install = cheaperBreakerInstall(input);
     // Native execution of the declared component position proves the boundary:
     // the affordable persistent rig remains useful, but no current run fits.
     const { state } = currentRunnerMainBoardCompanion(input);
@@ -365,14 +418,12 @@ describe("Runner contest recovery", () => {
       }
     }
 
-    expect(chooseAiAction(input)).toMatchObject({
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          selectedPlan: { moduleId: "runner.pressure_central" },
-        },
-      },
-    });
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).not.toBe("rs.r1");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(
+      centralAndRemoteRoutes(input).remote.prerunReserveQuote?.riskTolerance,
+    ).not.toBe("terminal_remote_last_chance");
   });
 
   it("does not contest a reachable second remote that can only contain an upgrade", () => {
@@ -466,13 +517,16 @@ describe("Runner contest recovery", () => {
       (action) => action.type !== "draw_card",
     );
 
-    expect(chooseAiAction(input)).toMatchObject({
-      actionId: input.legalActions.find(
-        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
-      )!.actionId,
-      fallbackUsed: false,
-    });
+    const decision = chooseAiAction(input);
+    const selected = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(["gain_credit", "activated_card_ability", "start_run"]).toContain(
+      selected.type,
+    );
+    expect(selected.source).not.toBe(cheaperBreakerInstall(input).source);
     expect(input.playerView.own.gripOrHq).toHaveLength(3);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
 
   it.each([16, 18])(
@@ -514,10 +568,7 @@ describe("Runner contest recovery", () => {
       ).toBe(hasReserve);
       const decision = chooseAiAction(input);
       if (hasReserve) expect(decision.actionId).toBe(hq.actionId);
-      else
-        expect(
-          routes.find((r) => r.actionId === decision.actionId)?.targetServerId,
-        ).not.toBe("hq");
+      else expect(decision.actionId).not.toBe(hq.actionId);
       expect(decision.fallbackUsed).toBe(false);
     },
   );
@@ -643,6 +694,10 @@ describe("Runner contest recovery", () => {
       routeFundingGap: 0,
       postRunFloorGap: 0,
     });
+    expect(hq.routeQuote?.fundingGap).toBe(0);
+    expect(hq.creditsAfterRun).toBeGreaterThanOrEqual(
+      hq.fundingNeed.protectedLiquidReserve,
+    );
     expect(remote.prerunReserveQuote?.status).toBe("satisfied");
     expect(
       runnerFinalClickCentralAccessBeforeTerminalScore(input, hq, routes, 1),

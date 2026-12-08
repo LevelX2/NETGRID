@@ -1,3 +1,4 @@
+import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-empty-fort-trash-d358.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -82,6 +83,21 @@ describe("meta 403 post-success fort sabotage", () => {
       const exclusion = runnerStrategicExchangeHardExclusion(input, candidate);
       if (count === 1) {
         expect(exclusion).toBeUndefined();
+        resetResidentPlanPortfolioMemory();
+        restoreAiRuntimeCheckpoint(
+          input,
+          input.ownDeckSnapshot!.deckSnapshotId,
+          capture.runtime,
+        );
+        const decision = chooseAiAction(input);
+        expect(decision.fallbackUsed).toBe(false);
+        expect(
+          decision.decisionDebug?.planFirstDecision?.dispositions.some(
+            (d) =>
+              d.actionId === action.actionId &&
+              d.disposition === "explicitly_nonproductive",
+          ),
+        ).toBe(false);
       } else {
         expect(exclusion).toBe(
           count === 0

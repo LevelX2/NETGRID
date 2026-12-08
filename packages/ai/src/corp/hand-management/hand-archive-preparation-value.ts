@@ -5,10 +5,7 @@ import {
   corpHandArchiveFunction,
 } from "../../actions/corp-hand-archive-facts";
 import type { CorpHandArchiveDrawHorizonPreparation } from "../../plans/corp-defense-contracts";
-import {
-  corpHandArchiveCurrentNeed,
-  corpHandArchiveMandatoryDrawCount,
-} from "./hand-archive-owner";
+import { corpHandArchiveCurrentNeed } from "./hand-archive-owner";
 
 /** Conditional preparation of the existing closed one-action function.
  * No future action is created and no card moves before its actual activation. */
@@ -49,14 +46,14 @@ export function corpHandArchivePreparationValue(
     !Number.isSafeInteger(cost.clicks) ||
     cost.clicks < 0 ||
     !Number.isSafeInteger(cost.credits) ||
-    cost.credits < 0 ||
-    corpHandArchiveCurrentNeed(input, target) !==
-      "restore_mandatory_draw_horizon"
+    cost.credits < 0
   )
     return undefined;
-  const requiredDrawCount = corpHandArchiveMandatoryDrawCount(input);
+  const need = corpHandArchiveCurrentNeed(input, target);
+  if (need?.kind !== "restore_mandatory_draw_horizon") return undefined;
+  const requiredDrawCount = need.mandatoryDrawCount;
   const currentDeckCount = input.playerView.own.stackOrRdCount;
-  const recyclingActions = Math.max(1, requiredDrawCount - currentDeckCount);
+  const recyclingActions = need.requiredUses;
   // The recovered source leaves Archives before the future function can use it.
   const remainingTargets = corpFaceupNonAgendaArchives(input).filter(
     (card) => card.instanceId !== target.instanceId,

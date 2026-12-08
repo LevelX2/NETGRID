@@ -69,6 +69,10 @@ it.each([
         recommendation: "run_now",
       });
       expect(basic.runActionPayoff.riskPenalty).toBe(0);
+      expect(basic.runActionProjection.successfulRunSelfTags ?? 0).toBe(0);
+      expect(
+        input.playerView.own.gripOrHq.some((c) => c.definitionId === 373),
+      ).toBe(true);
       expect(action).toMatchObject({
         type: "start_run",
         payload: { serverId: "hq" },

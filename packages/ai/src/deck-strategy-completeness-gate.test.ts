@@ -51,6 +51,13 @@ describe("deck strategy completeness gate", () => {
           periodical,
           `${deck.name}: regular AI template lost its productive line`,
         ).toBeDefined();
+        expect(
+          Object.values(profile.strategyScores).some(
+            (score) =>
+              score.anchorEvidence.length > 0 ||
+              score.supportEvidence.length > 0,
+          ),
+        ).toBe(true);
         expect(profile.secondaryStrategies).toEqual([]);
         for (const [strategyId, score] of Object.entries(
           profile.strategyScores,
@@ -88,8 +95,32 @@ describe("deck strategy completeness gate", () => {
       }
     }
 
-    // Growth by historical lists cannot dilute the original productive floor.
     expect(productiveDeckCount).toBeGreaterThanOrEqual(50);
+  });
+
+  it("keeps missing deck support explicit rather than manufacturing productive strategies", () => {
+    const runner = buildDeckStrategyProfile(
+      standardSnapshot("TRQ 13 – Masochism Rules"),
+    );
+    expect(runner.primaryStrategies).toEqual([]);
+    expect(
+      runner.strategyScores["runner.search.breaker"]?.runtimeBlockers,
+    ).toEqual(
+      expect.arrayContaining([
+        "hard_support_gap:missing_wall_coverage",
+        "hard_support_gap:missing_code_gate_coverage",
+      ]),
+    );
+    const corp = buildDeckStrategyProfile(
+      standardSnapshot("TRQ 8 – Rent-to-Own – Grundfassung"),
+    );
+    expect(
+      corp.strategyScores["corp.remote_scoring"]?.finalScore,
+    ).toBeGreaterThanOrEqual(45);
+    expect(
+      corp.strategyScores["corp.remote_scoring"]?.runtimeBlockers,
+    ).toContain("hard_support_gap:low_rez_economy");
+    expect(corp.primaryStrategies).not.toContain("corp.remote_scoring");
   });
 
   it.each(["TRQ 25 – Stealthy Mystery Box", "TRQ 25 – Silence Sucks"])(

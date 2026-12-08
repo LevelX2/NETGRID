@@ -97,6 +97,7 @@ export type RunActionProjection = {
   accessServerId?: string;
   structure: RunnerRunActionStructure;
   accessPayoffSignals: string[];
+  baseAccessDepth?: number;
   accessReplacement?: string;
   accessReplacementCreditLoss?: number;
   accessReplacementRequiresCorpCredits?: boolean;
@@ -138,6 +139,7 @@ export type RunnerPathPassability =
   | "reachable"
   | "unknown_post_rez"
   | "unknown_tag_receipt"
+  | "blocked_by_run_start_redirect"
   | "blocked_missing_coverage"
   | "blocked_by_random_break_damage_hand_buffer"
   | "blocked_by_visible_damage_hand_buffer"
@@ -352,6 +354,12 @@ export type RunnerFortIceTrashObjective = Readonly<{
   followupPayoff: RunnerAccessPayoff;
 }>;
 
+export type RunnerHqAccessAssessment = {
+  accessDepth: number;
+  quotedDepth?: number;
+  informationChance: number;
+};
+
 export type RunnerRunTargetEvaluation = {
   schemaVersion: typeof RUNNER_RUN_TARGET_EVALUATION_SCHEMA_VERSION;
   targetServerId: string;
@@ -368,6 +376,7 @@ export type RunnerRunTargetEvaluation = {
   accessPayoffRequiresFunding?: true;
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio?: number;
+  hqAccess?: RunnerHqAccessAssessment;
   multiaccessAvailable: boolean;
   pathPassability: RunnerPathPassability;
   missingCoverage?: NonNullable<
@@ -376,6 +385,18 @@ export type RunnerRunTargetEvaluation = {
   pathCost: number;
   futureClicksLost?: number;
   routeQuote?: RunnerRunRouteQuote;
+  /** Public Corp options attached to this exact start action. */
+  runStartRedirects?: Array<
+    import("@netgrid/engine").VisibleRunStartRedirect & {
+      reachability: RunnerRunRouteQuote["reachability"] | "unknown";
+      knownCost?: number;
+      unknownIceCount?: number;
+      openingDamage?: number;
+      openingFlatline?: boolean;
+      consequence?: import("./runner-redirect-outcome").RunnerRedirectOutcome;
+    }
+  >;
+  redirectOutcome?: import("./runner-redirect-outcome").RunnerRedirectOutcome;
   creditsAfterRun: number;
   runCommitment: "probe_only" | "full_path";
   unknownUnrezzedIceCount?: number;

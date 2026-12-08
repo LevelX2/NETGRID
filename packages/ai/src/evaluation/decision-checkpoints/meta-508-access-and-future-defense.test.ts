@@ -166,6 +166,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
       sourceCardInstanceId: action.source,
       targetServerId: "archives",
     },
+    disposition: expect.stringMatching(/^(productive|funding_only)$/),
   });
   const noPath = structuredClone(positive);
   noPath.playerView.opponent.rig = [];

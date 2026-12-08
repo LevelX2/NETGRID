@@ -47,6 +47,7 @@ import {
 import {
   CardChoicePanel,
   cardChoiceTitle,
+  cardChoiceTranslator,
   enrichVisibleChoiceCardsFromView,
 } from "./CardChoicePanel";
 import { DiscardChoicePanel, FieldCardChoicePanel } from "./ChoicePanels";
@@ -290,7 +291,10 @@ export function LegalActionsPanel({
           >
             <h2>
               <Search size={16} />
-              {cardChoiceTitle(cardChoice, cardChoiceT)}
+              {cardChoiceTitle(
+                cardChoice,
+                cardChoiceTranslator(cardChoiceT, cardPresentationsById),
+              )}
             </h2>
             <p className="meta">
               {choicePromptPresentationLabel(

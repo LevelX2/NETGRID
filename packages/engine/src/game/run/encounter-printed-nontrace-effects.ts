@@ -1,3 +1,6 @@
+import { mustServer } from "../state/card-server-lookup";
+import { resetBreakerStrength } from "./run-end-cleanup";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import {
@@ -25,6 +28,11 @@ import {
   loseRunnerCredits,
   loseRunnerActions,
 } from "../state/economy-mutation";
+import {
+  classicDeflectorCanTarget,
+  classicDeflectorCreditCost,
+  classicDeflectorEntryIndex,
+} from "./classic-deflector-facts";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 
 type ActiveRun = NonNullable<GameState["run"]>;
@@ -113,7 +121,6 @@ export type EncounterPrintedNonTraceHost = {
       encounteredIceId: CardInstanceId,
       legalAction?: LegalAction,
     ) => void;
-    resetBreakerStrength?: () => void;
     finishRun?: (successful: boolean, legalAction?: LegalAction) => void;
     applyRunnerForgoNextAction?: () => void;
   };
@@ -391,7 +398,7 @@ function resolveClassicDeflectorSubroutine(
   if (!sourceIceId)
     throw new Error("Deflector-Subroutine braucht ein Encounter-ICE.");
   const targets = eligibleClassicDeflectorTargets(host, targetProfile);
-  const cost = Math.max(0, Math.floor(options.subroutine.deflectorCost ?? 0));
+  const cost = classicDeflectorCreditCost(options.subroutine);
   if (targets.length === 0) {
     markSubroutineResolved(run, options.subroutineIndex);
     appendResolvedSubroutineEffect(
@@ -413,7 +420,7 @@ function resolveClassicDeflectorSubroutine(
     return { handled: true, ...options.source, stateChanged: false };
   }
   if (cost > 0) {
-    if (host.state.corp.credits < cost) {
+    if (corpGeneralCreditAvailability(host.state) < cost) {
       markSubroutineResolved(run, options.subroutineIndex);
       appendResolvedSubroutineEffect(
         options.legalAction,
@@ -559,7 +566,7 @@ export function resolveClassicDeflectorChoice(
   if (!targets.some((server) => server.id === targetServerId))
     throw new Error("Das Deflector-Ziel ist nicht mehr legal.");
   if (context.cost > 0) {
-    if (host.state.corp.credits < context.cost)
+    if (corpGeneralCreditAvailability(host.state) < context.cost)
       throw new Error("Die Korp kann den Deflector nicht bezahlen.");
     host.payment.spendCorpCredits(context.cost);
   }
@@ -666,18 +673,11 @@ export function applyClassicDeflectorRedirect(
     paidCredits: number;
   },
 ): void {
-  const server = host.servers.mustServer(input.targetServerId);
-  cleanupEncounterDurationMarkers(
-    host.encounter.resolutionHost,
+  const { run, server, rezzedIceIndex } = prepareClassicDeflectorRedirect(
+    host.state,
+    input.targetServerId,
     input.legalAction,
   );
-  host.callbacks?.resetBreakerStrength?.();
-  const run = mustRun(host.state);
-  const rezzedIceIndex = outermostRezzedIceIndex(host, server);
-  run.attackedServerId = server.id;
-  delete run.postPassPayOrEndRun;
-  delete run.corpPostPassIceReturnToHq;
-  delete run.postPassCancellableFutureIceStrength;
   if (rezzedIceIndex !== undefined) {
     const encounteredIceId = server.ice[rezzedIceIndex]!;
     run.position = {
@@ -737,27 +737,35 @@ export function applyClassicDeflectorRedirect(
   });
 }
 
+/** Shared transition boundary before a redirected encounter can open a
+ * new choice or consume a random draw. */
+export function prepareClassicDeflectorRedirect(
+  state: GameState,
+  targetServerId: Exclude<ServerId, "new_remote">,
+  legalAction?: LegalAction,
+) {
+  const server = mustServer(state, targetServerId);
+  cleanupEncounterDurationMarkers({ state }, legalAction);
+  resetBreakerStrength(state);
+  const run = mustRun(state);
+  const rezzedIceIndex = classicDeflectorEntryIndex(
+    server.ice,
+    (iceId) => state.cardInstances[iceId]?.rezzed === true,
+  );
+  run.attackedServerId = server.id;
+  delete run.postPassPayOrEndRun;
+  delete run.corpPostPassIceReturnToHq;
+  delete run.postPassCancellableFutureIceStrength;
+  return { run, server, rezzedIceIndex };
+}
+
 function eligibleClassicDeflectorTargets(
   host: EncounterPrintedNonTraceHost,
   target: DeflectorTarget,
 ): CorpServer[] {
-  if (target === "archives") return [host.servers.mustServer("archives")];
-  return host.state.corp.servers
-    .slice()
-    .filter((server) =>
-      target === "subsidiary_data_fort" ? server.kind === "remote" : true,
-    );
-}
-
-function outermostRezzedIceIndex(
-  host: EncounterPrintedNonTraceHost,
-  server: CorpServer,
-): number | undefined {
-  for (let index = server.ice.length - 1; index >= 0; index -= 1) {
-    const iceId = server.ice[index]!;
-    if (host.state.cardInstances[iceId]?.rezzed === true) return index;
-  }
-  return undefined;
+  return host.state.corp.servers.filter((server) =>
+    classicDeflectorCanTarget(target, server.id),
+  );
 }
 
 function markSubroutineResolved(run: ActiveRun, subroutineIndex: number): void {

@@ -129,6 +129,15 @@ describe("pairing 557 current preparation and post-install income", () => {
           input.playerView.own.credits - cost,
         ),
       ).toMatchObject({ incomePerClick: 2, recoveryClicks: 2, creditGain: 4 });
+      // Compare the income investment with credit preparation, independently
+      // of another destination's already payable Run.
+      input.legalActions = input.legalActions.filter(
+        (a) =>
+          a.type !== "start_run" &&
+          !(a.type === "play_event" && a.payload?.serverId),
+      );
+      input.playerView.legalActions = input.legalActions;
+      input.planningStateIdentity = buildPlanningStateIdentity(input);
       const warm = restoreMeta557Window(input),
         before = JSON.stringify(input);
       const result = chooseAiAction(input),

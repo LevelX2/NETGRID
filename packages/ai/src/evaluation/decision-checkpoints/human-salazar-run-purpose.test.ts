@@ -98,6 +98,63 @@ it("binds the public terminal remote deadline to the run purpose and reserve at 
   expect(signal.encounterCreditSpendLimit).toBeUndefined();
 });
 
+it("revalidates each independently observed run purpose before program and ETR payment", () => {
+  const entry = fixture("cp-human-salazar-d154-run-entry.json");
+  restore(entry);
+  const started = decide(entry);
+  expectBoundTerminalCashPreparation(
+    entry.input,
+    started.decision,
+    evaluateRunnerRunTargets({ input: entry.input }).find(
+      (t) =>
+        t.targetServerId === "r1" &&
+        entry.input.legalActions.some(
+          (a) => a.actionId === t.actionId && a.type === "start_run",
+        ),
+    )!,
+  );
+  // The next captured position is a separately observed run, not the native
+  // suffix of today's optional funding choice. Restore its own bound origin.
+  resetResidentPlanPortfolioMemory();
+
+  const program = fixture("cp-human-salazar-d155-program-payment.json");
+  restore(program);
+  const paid = decide(program);
+  expect(paid.action).toMatchObject({
+    type: "break_subroutine",
+    payload: {
+      iceId: program.input.playerView.run!.encounteredIce!.instanceId,
+      subroutineIndex: 0,
+    },
+  });
+  expect(paid.action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)).toBe(2);
+  expect(paid.trace.rootPlanInstanceId).toBe(started.parent.instanceId);
+
+  const continuation = fixture("cp-human-salazar-d156-run-continuation.json");
+  resetResidentPlanPortfolioMemory();
+  restore(continuation);
+  const continued = decide(continuation);
+  // The independent position no longer affords its remaining hard stop;
+  // retaining the contest origin does not authorize an unfunded payment.
+  expect(continued.action).toMatchObject({
+    type: "continue_run",
+    costs: [],
+    payload: { encounterContinue: true, encounterWillEndRun: true },
+  });
+  expect(continued.trace.selectedPlan?.moduleId).toBe(
+    "runner.convert_run_window",
+  );
+  expect(continued.trace.rootPlanInstanceId).toBe(started.parent.instanceId);
+  const observed = continuation.runtime.residentPlanPortfolio!.instances.find(
+    (p) => p.moduleId === "runner.contest_remote",
+  )!.moduleState as { signal: RunnerRemoteContestSignal };
+  expect(observed.signal.purpose).toBe("information");
+  expect(continued.signal.purpose).toBe(observed.signal.purpose);
+  expect(continued.signal.runRiskContract?.reserveQuote.riskTolerance).toBe(
+    "standard",
+  );
+});
+
 it("keeps the ordinary zero-budget information run and its payment stop", () => {
   const entry = fixture("cp-human-salazar-d51-information-entry.json");
   restore(entry);

@@ -132,6 +132,11 @@ it.each([
     const input = buildAiDecisionInput(state, "runner", options);
     const selected = chooseAiAction(input, { persistTacticalPlanMemory: true });
     if (constraint === "unrezzed ICE") {
+      expect(
+        input.playerView.servers
+          .find((s) => s.id === "r1")!
+          .ice.some((c) => c.rezzed === false),
+      ).toBe(true);
       const target = evaluateRunnerRunTargets({ input }).find(
         (t) => t.targetServerId === "r1",
       )!;

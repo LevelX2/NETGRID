@@ -25,15 +25,15 @@ export function currentRunnerResourceModel<T extends AiDecisionInput>(
     view = input.playerView;
   if (input.side !== "runner")
     return { ...input, ...buildAiDecisionInputDto(input) };
-  const rig = view.own.rig;
-  if (!rig) throw Error("resource_model_runner_rig_missing");
+  const ownRig = view.own.rig;
+  if (!ownRig) throw Error("resource_model_own_rig_required");
   const required = input.legalActions.filter((a) => {
     if (
       !["play_event", "activated_card_ability"].includes(a.type) ||
       a.runnerDrawTaxQuote
     )
       return false;
-    const card = [...view.own.gripOrHq, ...rig].find(
+    const card = [...view.own.gripOrHq, ...ownRig].find(
       (c) => c.instanceId === a.source,
     );
     const ability =
@@ -64,7 +64,7 @@ export function currentRunnerResourceModel<T extends AiDecisionInput>(
     view.run
   )
     throw Error("resource_model_requires_runner_main");
-  const own = [...view.own.gripOrHq, ...rig];
+  const own = [...view.own.gripOrHq, ...ownRig];
   const publicCards = view.servers
     .flatMap((s) => [...s.ice, ...s.root])
     .filter((c) => c.rezzed === true);
@@ -166,7 +166,7 @@ export function currentRunnerResourceModel<T extends AiDecisionInput>(
     place(c, { side: "runner", zone: "grip" }),
   );
   state.runner.rig = { programs: [], hardware: [], resources: [] };
-  for (const c of rig) {
+  for (const c of ownRig) {
     const bucket =
       c.type === "program" || c.installedAsRunnerProgram
         ? "programs"
@@ -205,6 +205,7 @@ export function currentRunnerResourceModel<T extends AiDecisionInput>(
   state.runner.coreDamage = view.own.coreDamage!;
   state.runner.memoryUsed = view.own.memoryUsed!;
   state.runner.memoryLimit = view.own.memoryLimit!;
+  state.corp.credits = view.opponent.credits;
   state.phase = "runner_action_phase";
   state.timingPoint = "runner_action.main";
   state.activeSide = "runner";

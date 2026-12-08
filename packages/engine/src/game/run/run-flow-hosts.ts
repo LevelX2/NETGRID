@@ -973,7 +973,6 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             iceId,
             actionToResolve,
           ),
-        resetBreakerStrength: () => host.ice.resetBreakerStrength(state),
         finishRun: (successful, actionToResolve) =>
           host.callbacks.finishRun(state, successful, actionToResolve),
         applyRunnerForgoNextAction: () =>

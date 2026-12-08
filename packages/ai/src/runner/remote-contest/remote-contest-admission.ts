@@ -159,6 +159,7 @@ export function runnerTerminalRemoteContestIsDirectlyMandatory(
   );
   return (
     runnerCoverageGapIsTerminalRemoteThreat(input, evaluation) &&
+    !evaluation.runStartRedirects?.length &&
     evaluation.prerunReserveQuote?.status !== "blocked" &&
     !runnerTerminalNonlethalDamageContestAlreadyFailedThisTurn(
       input,

@@ -55,6 +55,7 @@ import {
   purgePurgeableRunnerVirusCounters,
   purgeableRunnerVirusCounterAmount,
   purgeableRunnerVirusCounterTotal,
+  runnerActionsPerTurn,
 } from "../turn/turn-basic-execution";
 import {
   createDamageImminentEvent,
@@ -471,11 +472,6 @@ export function createStateRuntimeResolvers(
         (Number.isInteger(cost.credits) && cost.credits ? cost.credits : 0),
       0,
     );
-  }
-
-  function runnerActionsPerTurn(state: GameState): number {
-    const override = Math.floor(state.runnerActionsPerTurnOverride ?? 4);
-    return Math.max(0, override);
   }
 
   function agendaPoints(state: GameState, side: Side): number {

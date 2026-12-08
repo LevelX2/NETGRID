@@ -1,5 +1,6 @@
 import { currentRunnerMainBoardCompanion } from "../evaluation/decision-checkpoints/search-preparation-quote.test-support";
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
+import { currentRunnerResourceModel } from "../test-fixtures/current-runner-resource-model.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -77,6 +78,7 @@ describe("real preparation admission in meta 461", () => {
       (r) => r.actionId === target.actionId,
     )!;
     expect(fundedProbe.recommendation).toBe("run_now");
+    expect(fundedProbe.routeQuote?.fundingGap).toBe(0);
     expect(fundedProbe.routeQuote?.reachability).toBe("conditional_access");
     expect(
       runnerSameTurnAccessPreparationFitsTarget(
@@ -212,6 +214,7 @@ describe("real preparation admission in meta 461", () => {
         : a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
     );
     expect(rejected).toBeDefined();
+    Object.assign(input, currentRunnerResourceModel(input));
     restoreAiRuntimeCheckpoint(
       input,
       checkpoint.input.ownDeckSnapshot.deckSnapshotId,
@@ -337,30 +340,7 @@ describe("preparation preserves an admitted parent after its own spend", () => {
       ...cp.input,
       ...buildAiDecisionInputDto(cp.input),
     };
-    const draws = input.legalActions.filter(
-      (a) =>
-        a.type === "play_event" &&
-        Number(a.payload?.drawCardsAmount) > 0 &&
-        !a.runnerDrawTaxQuote,
-    );
-    if (draws.length) {
-      const model = currentRunnerMainBoardCompanion(input);
-      for (const old of draws) {
-        const native = model.actions.find(
-          (a) =>
-            a.type === old.type &&
-            a.source === old.source &&
-            a.abilityRef?.sourceAbilityId === old.abilityRef?.sourceAbilityId,
-        );
-        expect(native?.costs).toEqual(old.costs);
-        expect(native?.runnerDrawTaxQuote).toBeDefined();
-        if (!native) throw new Error("Missing current draw-resource offer");
-        input.legalActions = input.legalActions.map((a) =>
-          a === old ? native : a,
-        );
-      }
-      input.playerView.legalActions = input.legalActions;
-    }
+    Object.assign(input, currentRunnerResourceModel(input));
     restoreAiRuntimeCheckpoint(
       input,
       cp.input.ownDeckSnapshot.deckSnapshotId,

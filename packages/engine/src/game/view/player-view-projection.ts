@@ -1,7 +1,13 @@
+import { runnerHqAccessBonusForState } from "../access/breach-state";
+import { runnerClassicDeflectionQuote } from "./runner-classic-deflection-quote";
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
+import {
+  runnerActionDebtPending,
+  runnerActionsPerTurn,
+} from "../turn/turn-basic-execution";
 import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
 import { traceStartReactionQuote } from "./trace-start-reaction-quote";
-import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { corpMandatoryDrawCounts } from "../hidden-zone/corp-draw-counts";
 import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
 import { visibleCorpScoreCreditGainQuotes } from "./visible-corp-score-credit-gain-quote";
 import { visibleRunnerPostPassCounterPreparations } from "./runner-post-pass-counter-preparation";
@@ -63,6 +69,7 @@ import {
   quoteCorpCentralAccesses,
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
+import { quoteCorpArchivesFixedRezComposition } from "./post-install-rez-composition";
 import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
@@ -229,9 +236,16 @@ export function buildPlayerViewProjection(
           : {}),
       };
     });
+    const corpArchivesFixedRezComposition =
+      side === "corp" && server.id === "archives"
+        ? quoteCorpArchivesFixedRezComposition(state, ice)
+        : undefined;
     return {
       id: server.id,
       label: server.label,
+      ...(corpArchivesFixedRezComposition
+        ? { corpArchivesFixedRezComposition }
+        : {}),
       ...(advancePlanQuote ? { corpAdvancePlanQuote: advancePlanQuote } : {}),
       ...(side === "runner"
         ? {
@@ -328,9 +342,13 @@ export function buildPlayerViewProjection(
   const successfulRunFortIceTrashQuote = runnerSide
     ? runnerActiveSuccessfulRunFortIceTrashQuote(state)
     : undefined;
+  const classicDeflectionQuote = runnerSide
+    ? runnerClassicDeflectionQuote(state, legalActions, encounteredIceRunQuote)
+    : undefined;
   const run = state.run
     ? {
         runId: state.run.runId,
+        ...(classicDeflectionQuote ? { classicDeflectionQuote } : {}),
         ...(successfulRunFortIceTrashQuote
           ? { successfulRunFortIceTrashQuote }
           : {}),
@@ -618,6 +636,12 @@ export function buildPlayerViewProjection(
 
   const tagReceiptDamage =
     side === "runner" ? visibleRunnerTagReceiptDamageQuote(state) : undefined;
+  const mandatoryCorpDraw =
+    side === "corp" ? corpMandatoryDrawCounts(state) : undefined;
+  const runnerNextTurnBasicClicks = Math.max(
+    0,
+    runnerActionsPerTurn(state) - runnerActionDebtPending(state),
+  );
   const view: PlayerView = {
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
@@ -625,16 +649,8 @@ export function buildPlayerViewProjection(
     ...(tagReceiptDamage
       ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
       : {}),
-    runnerNextTurnCreditClicks: Math.max(
-      0,
-      Math.floor(state.runnerActionsPerTurnOverride ?? 4) -
-        1 -
-        Math.max(
-          0,
-          Math.floor(state.runnerTurnFlags?.forgoNextActionsPending ?? 0),
-        ) -
-        Number(state.runnerTurnFlags?.forgoNextActionPending === true),
-    ),
+    runnerNextTurnBasicClicks,
+    runnerNextTurnCreditClicks: Math.max(0, runnerNextTurnBasicClicks - 1),
     ...(state.corp.badPublicity > 0
       ? { runnerNextRunBadPublicityCredits: state.corp.badPublicity }
       : {}),
@@ -668,6 +684,7 @@ export function buildPlayerViewProjection(
           freeNetOrCoreDamagePreventionRemaining:
             visibleFreeNetOrCoreDamagePreventionRemaining(state),
           runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(state),
+          runnerHqAccessBonus: runnerHqAccessBonusForState(state),
           availableBadPublicityRunCredits: Math.max(
             0,
             Math.floor(state.corp.badPublicity),
@@ -676,12 +693,6 @@ export function buildPlayerViewProjection(
       : {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
           clicks: state.corp.clicks,
           corpFutureFlexibleClicks: visibleCorpFutureFlexibleClicks(state),
           agendaPoints: agendaPoints(state, "corp"),
@@ -721,6 +732,18 @@ export function buildPlayerViewProjection(
       ? {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
+          ...(state.corpTemporaryInstallRezCredits
+            ? {
+                installRezOnlyCredits:
+                  state.corp.credits - corpGeneralCreditAvailability(state),
+              }
+            : {}),
+          ...(state.corpTemporaryInstallRezCredits
+            ? {
+                installRezOnlyCredits:
+                  state.corp.credits - corpGeneralCreditAvailability(state),
+              }
+            : {}),
           clicks: state.corp.clicks,
           agendaPoints: agendaPoints(state, "corp"),
           tags: state.runner.tags,
@@ -760,9 +783,10 @@ export function buildPlayerViewProjection(
             visibleRunnerPostPassCounterPreparations(state, visibleServers),
         }
       : {}),
-    ...(side === "corp"
+    ...(mandatoryCorpDraw
       ? {
-          corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state),
+          corpMandatoryBaseDrawQuote: mandatoryCorpDraw.base,
+          corpMandatoryGrossDrawCount: mandatoryCorpDraw.gross,
           corpInstalledDrawQuotes: visibleCorpInstalledDrawQuotes(state),
           corpScoreCreditGainQuotes: visibleCorpScoreCreditGainQuotes(state),
         }

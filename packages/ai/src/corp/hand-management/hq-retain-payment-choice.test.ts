@@ -19,6 +19,7 @@ describe("Corp HQ retain payment choice", () => {
       input,
       choice,
       choice.options,
+      2,
       (_input, candidate) => ({
         total:
           candidate.instanceId === "high"
@@ -42,6 +43,7 @@ describe("Corp HQ retain payment choice", () => {
       input,
       choice,
       choice.options,
+      2,
       (_input, candidate) => ({ total: Number(candidate.instanceId) }),
     );
     expect(selected).toEqual(
@@ -58,6 +60,7 @@ describe("Corp HQ retain payment choice", () => {
       input,
       choice,
       choice.options,
+      2,
       () => ({ total: 100 }),
     );
 
@@ -155,7 +158,10 @@ function nativeRetain(kind = "terminal") {
     ),
   );
   expect(Object.values(f.validation).every((v) => v === true)).toBe(true);
-  return f.input as AiDecisionInput;
+  const input = f.input as AiDecisionInput;
+  // Compare the retention policy with a current Runner action available.
+  input.playerView.opponent.clicks = 1;
+  return input;
 }
 function retain(input: AiDecisionInput) {
   const before = JSON.stringify(input),
@@ -164,6 +170,7 @@ function retain(input: AiDecisionInput) {
     input,
     choice,
     choice.options,
+    2,
     (_input, card) => ({ total: card.type === "ice" ? 10000 : 0 }),
   );
   expect(JSON.stringify(input)).toBe(before);

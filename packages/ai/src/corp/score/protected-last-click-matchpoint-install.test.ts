@@ -167,6 +167,8 @@ it("retains the full score funding gap while admitting separately funded last-cl
     totalScoreReserveCredits: 3,
   });
   expect(signal.feasible).toBe(false);
+  // Ordinary staging can remain useful; it does not certify the funded score.
+  expect(signal.fundingGap).toBeGreaterThan(0);
   const actual = game.decision();
   expect(actual.decision.actionId).toBe(install.actionId);
   expect(

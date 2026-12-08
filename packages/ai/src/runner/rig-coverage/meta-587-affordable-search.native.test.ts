@@ -1,3 +1,4 @@
+import { bindCurrentRunnerMainComponentQuotes } from "../../evaluation/decision-checkpoints/search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { runnerAffordableCoverageSearchActionIds } from "./coverage-search-alternatives";
@@ -32,10 +33,9 @@ function captured() {
     runtime: AiRuntimeCheckpointV1;
   };
   expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-  return {
-    ...cp,
-    input: { ...cp.input, ...buildAiDecisionInputDto(cp.input) },
-  };
+  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
+  bindCurrentRunnerMainComponentQuotes(input);
+  return { ...cp, input };
 }
 function acquisition(input: AiDecisionInputWithDeckCapabilities) {
   const source = input.playerView.own.gripOrHq.find(

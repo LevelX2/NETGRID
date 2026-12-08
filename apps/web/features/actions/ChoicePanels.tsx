@@ -42,7 +42,12 @@ export function FieldCardChoicePanel({
 }) {
   const locale = useLocale();
   const cardPresentationsById = useCardDisplayPresentations();
-  const info = fieldCardChoiceInfo(choice, selected, locale);
+  const info = fieldCardChoiceInfo(
+    choice,
+    selected,
+    locale,
+    cardPresentationsById,
+  );
   const hqBottom = isHqBottomCardChoice(choice);
   const immediate = isImmediateHqBottomCardChoice(choice);
   const auxiliaryOptions = fieldCardChoiceAuxiliaryOptions(choice);

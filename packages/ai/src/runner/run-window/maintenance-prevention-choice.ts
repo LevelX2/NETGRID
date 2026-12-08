@@ -6,6 +6,7 @@ import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { unresolvedChoiceFailure } from "../../runtime/plan-bound-choice-contract";
 
+import { selectPaidTrashPreventionOption } from "./trash-prevention-assessment";
 import { runnerPreventionChoiceFacts } from "./prevention-choice-facts";
 import { selectRunnerPreventionOption } from "./prevention-choice-assessment";
 
@@ -53,17 +54,7 @@ export function currentMaintenancePreventionSelection(input: AiDecisionInput) {
     return { ...q, selected: selectRunnerPreventionOption(input, q.options) };
   }
   const q = paidTrashPreventionFacts(input)!;
-  const selected = q.options
-    .slice()
-    .sort(
-      (a, b) =>
-        b.targetValue - a.targetValue ||
-        b.amount - a.amount ||
-        Number(a.entersMaintenance) - Number(b.entersMaintenance) ||
-        b.drawAmount - a.drawAmount ||
-        a.credits - b.credits ||
-        a.option.id.localeCompare(b.option.id),
-    )[0]!;
+  const selected = selectPaidTrashPreventionOption(input, q.options);
   return { ...q, selected };
 }
 /** Price transfer for the already bound invocation; no policy rerun. */
@@ -181,7 +172,7 @@ export function rebindMaintenancePreventionAfterPaymentSupport(
     binding.actionId !== action.actionId ||
     binding.choiceId !== q.choice.choiceId ||
     binding.stateVersion !== pending.selectedAtStateVersion ||
-    binding.sourceId !== selected.card.instanceId ||
+    binding.sourceId !== selected.card?.instanceId ||
     binding.sourceIndex !== selected.index ||
     binding.creditCost !== selected.credits ||
     !binding.entersMaintenance

@@ -1,6 +1,9 @@
-import { DEFAULT_TRACE_RULES_PROFILE } from "@netgrid/shared";
-import { corpVisibleBoardCompanion } from "../evaluation/decision-checkpoints/corp-visible-board-companion.test-support";
-import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
+import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
+import {
+  quoteCorpDrawOperationZoneTransition,
+  corpZoneTransitionProjectionPayload,
+} from "../../../engine/src/game/hidden-zone/corp-zone-transition-projection";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -64,10 +67,8 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain("pbdq9qo2j7h919e58ns3d9h9nh");
     expect(portfolio).toContain('"actionIds":["play-overtime"]');
     expect(portfolio).not.toContain(fixture.installPrepared.actionId);
-    expect(portfolio).not.toContain("p2btcios09wllgc3khmfqcqa7d");
   });
 
   it("keeps Hostile Takeover protection unknown without native after-install facts or Overtime", () => {
@@ -102,10 +103,8 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain("pbdq9qo2j7h919e58ns3d9h9nh");
     expect(portfolio).toContain('"actionIds":["play-overtime"]');
     expect(portfolio).not.toContain(fixture.installPrepared.actionId);
-    expect(portfolio).not.toContain("p2btcios09wllgc3khmfqcqa7d");
   });
 
   it("keeps Corporate Downsizing protection unknown without native after-install facts or Overtime", () => {
@@ -119,7 +118,7 @@ describe("plan-first Corp card variant contracts", () => {
     expectUnknownInstallWithoutNativeFacts(fixture);
   });
 
-  it("retains the net-one Annual Reviews draw under its existing score-protection owner", () => {
+  it("retains the net-two Annual Reviews draw under its existing score-protection owner", () => {
     const fixture = annualReviewsFixture({
       startingHandSize: 4,
       includeBlockedScoreParent: true,
@@ -170,8 +169,10 @@ describe("plan-first Corp card variant contracts", () => {
     const decision = chooseCorpAction(fixture.input);
     expect(decision.actionId).toBe(credit.actionId);
     expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(fixture.input)),
-    ).not.toContain("pa1d7j8c33k25iup8n8nyo9r2g");
+      residentPlanPortfolioSnapshot(fixture.input)!.instances.some(
+        (p) => p.moduleId === "corp.score_agenda",
+      ),
+    ).toBe(false);
   });
 
   it("routes a visible HQ agenda through its exact P4 remote-lock removal step", () => {
@@ -201,7 +202,6 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_score_remote_creation_lock_removal:agenda-lock:new_remote",
       ]),
     );
-    expect(portfolio).toContain("p81h60o14i7jctvpfdamw0hpj9");
     expect(portfolio).toContain(`"actionIds":["${unlock.actionId}"]`);
   });
 
@@ -520,7 +520,7 @@ function annualReviewsFixture(params: {
   });
   const fillerOne = corpCard("filler-operation-1", 495, "operation");
   const fillerTwo = corpCard("filler-operation-2", 510, "operation");
-  let annualReviews = playAnnualReviews(annual);
+  const annualReviews = playAnnualReviews(annual);
   const basicDraw = legalAction(
     "c8",
     "corp",
@@ -574,27 +574,51 @@ function annualReviewsFixture(params: {
       },
     ],
   });
-  const declared = input as AiDecisionInputWithDeckCapabilities;
-  expect(input.playerView.opponent.discardCount).toBe(0);
-  input.playerView.opponent.discardCards = [];
-  input.playerView.traceRulesProfile = DEFAULT_TRACE_RULES_PROFILE;
-  input.playerView.own.stackOrRdCount =
-    declared.ownDeckSnapshot!.cards.reduce((n, c) => n + c.quantity, 0) -
-    input.playerView.own.gripOrHq.length;
-  bindSyntheticAgendaInstallQuotes(input, { refreshExisting: true });
-  const model = corpVisibleBoardCompanion(declared, {
-    missingVisibility: "standard_installation",
+  // Explicit native draw component: the operation is physically in HQ and
+  // the declared R&D contains ten ordinary cards, without draw modifiers.
+  const state = createGameAfterSetup({
+    seed: "annual-reviews-count-component",
+    corpDeck: {
+      id: "annual-reviews-count-component",
+      name: "Declared draw component",
+      side: "corp",
+      identity: 3,
+      cards: [
+        { id: ANNUAL_REVIEWS, quantity: 1 },
+        { id: 1, quantity: 10 + params.startingHandSize - 1 },
+      ],
+    },
   });
-  const current = model.input.legalActions.find(
-    (a) => a.type === "play_operation" && a.source === annual.instanceId,
-  );
-  if (!current) throw Error("Current native Annual Reviews offer missing");
-  expect(current.costs).toEqual(annualReviews.costs);
-  input.legalActions = input.legalActions.map((a) =>
-    a === annualReviews ? current : a,
-  );
-  input.playerView.legalActions = input.legalActions;
-  annualReviews = current;
+  RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(ANNUAL_REVIEWS)
+    .withCorpCredits(8);
+  while (state.corp.hq.length < params.startingHandSize) {
+    const id = state.corp.rd.pop()!;
+    state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
+    state.corp.hq.push(id);
+  }
+  const id = state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === ANNUAL_REVIEWS,
+  )!;
+  const source = state.cardInstances[id]!;
+  delete state.cardInstances[id];
+  source.instanceId = annual.instanceId;
+  state.cardInstances[source.instanceId] = source;
+  state.corp.hq = state.corp.hq.map((c) => (c === id ? source.instanceId : c));
+  state.stateVersion = input.playerView.stateVersion;
+  state.corp.clicks = input.playerView.own.clicks;
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const quote = quoteCorpDrawOperationZoneTransition(state, annualReviews)!;
+  expect(quote).toMatchObject({
+    grossDrawCount: 3,
+    sourceHqConsumptionCount: 1,
+    netHqDelta: 2,
+  });
+  annualReviews.payload = {
+    ...annualReviews.payload,
+    ...corpZoneTransitionProjectionPayload(quote),
+  };
   return { input, annualReviews, basicDraw };
 }
 

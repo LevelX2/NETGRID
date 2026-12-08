@@ -1,4 +1,7 @@
-import { bindCurrentRunnerPreparationQuotes } from "./search-preparation-quote.test-support";
+import {
+  bindCurrentRunnerPreparationQuotes,
+  bindCurrentRunnerMainComponentQuotes,
+} from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -23,6 +26,7 @@ it("removes the native G4D13 parentless ready Spinal economy producer while reta
     ...current,
     ...buildAiDecisionInputDto(current),
   } as AiDecisionInputWithDeckCapabilities;
+  bindCurrentRunnerMainComponentQuotes(input);
   expect(input.playerView.own.rig).toHaveLength(0);
   restoreAiRuntimeCheckpoint(
     input,

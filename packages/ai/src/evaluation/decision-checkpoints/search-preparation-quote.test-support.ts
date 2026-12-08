@@ -43,6 +43,8 @@ export function currentRunnerMainBoardCompanion(
     ...view.opponent.scoreArea,
     ...view.own.scoreArea,
     ...view.servers.flatMap((s) => [...s.ice, ...s.root]),
+    ...(view.specialZones?.setAside ?? []),
+    ...(view.specialZones?.removedFromGame ?? []),
   ];
   const corpDefinitions = new Set(
     publicCorp.flatMap((c) =>
@@ -135,9 +137,11 @@ export function currentRunnerMainBoardCompanion(
     state.cardInstances[id] = { ...placed, instanceId: id };
     used.add(id);
     destination().push(id);
+    const controller = zone.side === "special" ? card.controller : zone.side;
+    if (!controller) throw Error("Component special-zone controller missing");
     Object.assign(state.cardInstances[id]!, {
       zone,
-      controller: zone.side,
+      controller,
       advancementCounters: card.known ? (card.advancementCounters ?? 0) : 0,
       faceup: card.known && card.faceup === true,
       rezzed: card.known && card.rezzed === true,
@@ -172,6 +176,30 @@ export function currentRunnerMainBoardCompanion(
       { side: "runner", zone: "scoreArea" },
       () => state.runner.scoreArea,
     );
+  state.specialZones = { setAside: [], removedFromGame: [] };
+  for (const [cards, zone, destination] of [
+    [view.specialZones?.setAside ?? [], "set_aside", "setAside"],
+    [
+      view.specialZones?.removedFromGame ?? [],
+      "removed_from_game",
+      "removedFromGame",
+    ],
+  ] as const) {
+    for (const card of cards) {
+      if (!card.known || !card.owner || !card.controller || !card.definitionId)
+        throw Error("Component special-zone physical facts missing");
+      place(
+        card,
+        {
+          side: "special",
+          zone,
+          visibility: card.owner === input.side ? "side_private" : "public",
+          ...(card.owner === input.side ? { visibilitySide: card.owner } : {}),
+        },
+        () => state.specialZones![destination],
+      );
+    }
+  }
   state.corp.scoreArea = [];
   for (const c of view.opponent.scoreArea)
     place(c, { side: "corp", zone: "scoreArea" }, () => state.corp.scoreArea);
@@ -315,4 +343,35 @@ export function bindCurrentRunnerPreparationQuotes(
   });
   input.playerView.legalActions = input.legalActions;
   return input;
+}
+
+/** Enrich only absent exact-current component quotes; negative controls stay intact. */
+export function bindCurrentRunnerMainComponentQuotes(
+  input: AiDecisionInputWithDeckCapabilities,
+) {
+  const current = currentRunnerMainBoardCompanion(input).actions;
+  const fields = [
+    "runnerPostPassDerezQuote",
+    "runnerActivatedDrawQuote",
+    "runnerInstallDiscountQuote",
+    "runnerProgramSearchPreparationQuote",
+    "runnerDrawTaxQuote",
+    "runnerNormalMaintenancePreparationQuote",
+  ] as const;
+  for (const action of input.legalActions) {
+    const offer = current.find(
+      (a) =>
+        a.actionId === action.actionId &&
+        a.type === action.type &&
+        a.source === action.source &&
+        a.abilityRef?.sourceAbilityId === action.abilityRef?.sourceAbilityId &&
+        a.expiresAtStateVersion === action.expiresAtStateVersion &&
+        JSON.stringify(a.costs) === JSON.stringify(action.costs),
+    );
+    if (!offer) continue;
+    for (const field of fields)
+      if (action[field] === undefined && offer[field] !== undefined)
+        Object.assign(action, { [field]: structuredClone(offer[field]) });
+  }
+  input.playerView.legalActions = input.legalActions;
 }

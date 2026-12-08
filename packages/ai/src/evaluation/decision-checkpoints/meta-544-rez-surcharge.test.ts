@@ -106,12 +106,11 @@ for (const [game, index] of [
             "terminal_remote_coverage:r1",
           ]),
         });
-        expect(decision.decisionDebug?.actionAlternatives).toContainEqual(
+        expect(plan?.portfolio).toContainEqual(
           expect.objectContaining({
-            actionId: "rs.hq",
-            whyNot: expect.arrayContaining([
-              "candidate_plan:pa7nez1ioecg7mf06q1uwqq57o:ready",
-            ]),
+            moduleId: "runner.pressure_central",
+            target: { kind: "server", id: "hq" },
+            viability: "ready",
           }),
         );
       } else {

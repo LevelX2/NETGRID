@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import p926ExposeGrip from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g31-expose-grip.json";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
@@ -58,6 +59,8 @@ function decide(
   ).toBe(true);
   const plan = decision.decisionDebug!.planFirstDecision!;
   return {
+    input,
+    decision,
     actionId,
     selectedActionId: decision.actionId,
     plan,
@@ -107,9 +110,10 @@ it.each([
     }
     expect(canRefill.dispositions).toEqual([]);
     expect(canRefill.selectedActionId).toBe(canRefill.actionId);
-    expect(canRefill.plan.rootPlanInstanceId).toBe(
-      "pa90fufw9vc5bkshp96ztlryxl",
-    );
+    expectCurrentPlanBinding(canRefill.input, canRefill.decision, {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: "rd" },
+    });
     expect(canRefill.plan.route).toMatchObject({
       actionId: canRefill.actionId,
       stateVersion: cp.input.playerView.stateVersion,
@@ -117,7 +121,7 @@ it.each([
   },
 );
 
-it("keeps the search nonproductive when no current owner has a useful target", () => {
+it("keeps a Grip-neutral one-shot search unused without a bound target", () => {
   const guarded = decide(search, 311);
   expect(guarded.dispositions).toEqual([
     {
@@ -142,11 +146,13 @@ it("keeps the search nonproductive when no current owner has a useful target", (
 });
 
 it("executes a bound mandatory search that returns the spent card count to Grip", () => {
-  expect(boundSearch.stateHash).toBe("fnv1a:afe9fa72");
   const ready = decide(boundSearch, 311);
   expect(ready.selectedActionId).toBe(ready.actionId);
   expect(ready.dispositions).toEqual([]);
-  expect(ready.plan.rootPlanInstanceId).toBe("p5s1qdgqrafrs3n2kss1t9ct7m");
+  expectCurrentPlanBinding(ready.input, ready.decision, {
+    root: "runner.rig_and_coverage",
+    target: { kind: "capability", id: "breaker_code_gate" },
+  });
   expect(ready.plan.route).toMatchObject({
     actionId: ready.actionId,
     stateVersion: boundSearch.input.playerView.stateVersion,
@@ -240,7 +246,6 @@ it("P926 expose uses the current Grip disposition without blocking the turn", ()
   const input = structuredClone(
     p926ExposeGrip.input,
   ) as unknown as AiDecisionInputWithDeckCapabilities;
-  expect(p926ExposeGrip.stateHash).toBe("fnv1a:9aef60d4");
   expect(input.playerView.stateVersion).toBe(43);
   expect(input.playerView.own.clicks).toBe(1);
   const expose = input.legalActions.find(

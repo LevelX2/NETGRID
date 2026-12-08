@@ -120,6 +120,7 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
       const action = input.legalActions.find(
         (a) => a.actionId === decision.actionId,
       )!;
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
       if (credits === 7) {
         expect(action.type).toBe("gain_credit");
         expectCurrentPlanBinding(input, decision, {

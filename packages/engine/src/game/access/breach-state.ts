@@ -184,11 +184,18 @@ export function installedAccessBonusSourceDefinitionIdsForServer(
 }
 
 export function runnerHqAccessBonus(host: BreachStateHost): number {
+  return runnerHqAccessBonusForState(host.state);
+}
+
+/** Current publicly derivable bonus at ordinary HQ breach. */
+export function runnerHqAccessBonusForState(
+  state: BreachStateHost["state"],
+): number {
   const viennaCounters = Math.max(
     0,
-    Math.floor(host.state.purgeableRunnerVirusCounters?.corp?.vienna ?? 0),
+    Math.floor(state.purgeableRunnerVirusCounters?.corp?.vienna ?? 0),
   );
-  return quoteAccessCountModifiers(host.state, "hq").amount + viennaCounters;
+  return quoteAccessCountModifiers(state, "hq").amount + viennaCounters;
 }
 
 function isBreachEntryHidden(

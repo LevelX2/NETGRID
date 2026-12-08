@@ -4,6 +4,8 @@ export type ActionQuoteProjectionOptions = {
   /** Stop the native tag continuation before its captured damage packets.
    * The returned prefix is a quote input, never a playable/replay state. */
   deferTagDamage?: true;
+  /** Continue a previous projection that the caller owns exclusively. */
+  mutateOwnedProjection?: true;
 };
 export type ActionQuoteTransition = { state: GameState; action: LegalAction };
 

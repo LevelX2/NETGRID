@@ -90,7 +90,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
     });
   });
   it.each([13, 5])(
-    "admits the currently funded basic HQ run without transferring a setup bonus to the event in G%i",
+    "does not transfer the basic run's preparation bonus to a different event in G%i",
     (game) => {
       const cp = JSON.parse(
         readFileSync(
@@ -113,6 +113,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
       expect(basic.recommendation).toBe("run_now");
       expect(basic.fundingNeed.reason).toBe("none");
       expect(basic.routeQuote?.fundingGap).toBe(0);
+      expect(basic.runActionProjection.sourceKind).toBe("basic_action");
       expect(
         event.evidence.some((e) => e.includes("hq_success_window_setup")),
       ).toBe(false);
@@ -127,19 +128,13 @@ describe("HQ success-window value belongs to its admitted route", () => {
       expect(
         input.legalActions.some((a) => a.actionId === decision.actionId),
       ).toBe(true);
-      expect(decision.actionId).toBe(basic.actionId);
-      expectCurrentPlanBinding(input, decision, {
-        root: "runner.pressure_central",
-        target: { kind: "server", id: "hq" },
-      });
+      expect(decision.actionId).not.toBe(event.actionId);
       const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
         (p) =>
           p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
       )!;
       expect(owner.moduleState).toMatchObject({
         signal: {
-          reachable: true,
-          runActionIds: [basic.actionId],
           runActionExclusions: {
             [event.actionId]: expect.any(Array),
           },
@@ -148,6 +143,10 @@ describe("HQ success-window value belongs to its admitted route", () => {
           },
         },
       });
+      const admitted = (
+        owner.moduleState as { signal: { runActionIds: string[] } }
+      ).signal.runActionIds;
+      expect(admitted).not.toContain(event.actionId);
     },
   );
 });

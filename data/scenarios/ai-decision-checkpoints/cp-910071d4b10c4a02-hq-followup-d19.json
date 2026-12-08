@@ -1362,6 +1362,25 @@
         },
         {
           "actionId": "rh.ca9.ca9.60",
+          "runnerDrawTaxQuote": {
+            "schemaVersion": 1,
+            "actionId": "rh.ca9.ca9.60",
+            "stateVersion": 33,
+            "sourceCardInstanceId": "ca9",
+            "sourceDefinitionId": 46,
+            "assumption": "pay_available_credits_for_direct_draw_taxes",
+            "creditsBeforeAction": 4,
+            "cost": {
+              "clicks": 2,
+              "credits": 1
+            },
+            "complete": true,
+            "drawCount": 2,
+            "sourceCount": 0,
+            "projectedCreditsPaid": 0,
+            "projectedTagsAdded": 0,
+            "creditsAfterResourceEffectsAndTaxes": 7
+          },
           "side": "runner",
           "type": "play_event",
           "label": "Panzer Run spielen",
@@ -1418,6 +1437,25 @@
         },
         {
           "actionId": "rh.czt.czt.223",
+          "runnerDrawTaxQuote": {
+            "schemaVersion": 1,
+            "actionId": "rh.czt.czt.223",
+            "stateVersion": 33,
+            "sourceCardInstanceId": "czt",
+            "sourceDefinitionId": 161,
+            "assumption": "pay_available_credits_for_direct_draw_taxes",
+            "creditsBeforeAction": 4,
+            "cost": {
+              "clicks": 1,
+              "credits": 0
+            },
+            "complete": true,
+            "drawCount": 2,
+            "sourceCount": 0,
+            "projectedCreditsPaid": 0,
+            "projectedTagsAdded": 0,
+            "creditsAfterResourceEffectsAndTaxes": 5
+          },
           "side": "runner",
           "type": "play_event",
           "label": "Cruising for Netwatch spielen",
@@ -1547,9 +1585,7 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 33
         }
-      ],
-      "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      ]
     },
     "eventTail": [
       {
@@ -2571,6 +2607,25 @@
       },
       {
         "actionId": "rh.ca9.ca9.60",
+        "runnerDrawTaxQuote": {
+          "schemaVersion": 1,
+          "actionId": "rh.ca9.ca9.60",
+          "stateVersion": 33,
+          "sourceCardInstanceId": "ca9",
+          "sourceDefinitionId": 46,
+          "assumption": "pay_available_credits_for_direct_draw_taxes",
+          "creditsBeforeAction": 4,
+          "cost": {
+            "clicks": 2,
+            "credits": 1
+          },
+          "complete": true,
+          "drawCount": 2,
+          "sourceCount": 0,
+          "projectedCreditsPaid": 0,
+          "projectedTagsAdded": 0,
+          "creditsAfterResourceEffectsAndTaxes": 7
+        },
         "side": "runner",
         "type": "play_event",
         "label": "Panzer Run spielen",
@@ -2627,6 +2682,25 @@
       },
       {
         "actionId": "rh.czt.czt.223",
+        "runnerDrawTaxQuote": {
+          "schemaVersion": 1,
+          "actionId": "rh.czt.czt.223",
+          "stateVersion": 33,
+          "sourceCardInstanceId": "czt",
+          "sourceDefinitionId": 161,
+          "assumption": "pay_available_credits_for_direct_draw_taxes",
+          "creditsBeforeAction": 4,
+          "cost": {
+            "clicks": 1,
+            "credits": 0
+          },
+          "complete": true,
+          "drawCount": 2,
+          "sourceCount": 0,
+          "projectedCreditsPaid": 0,
+          "projectedTagsAdded": 0,
+          "creditsAfterResourceEffectsAndTaxes": 5
+        },
         "side": "runner",
         "type": "play_event",
         "label": "Cruising for Netwatch spielen",
@@ -2772,7 +2846,6 @@
         "aiControllerSchemaVersion": "0.99.0",
         "simulationSchemaVersion": "0.99.0"
       },
-      "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
       "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
       "campaignValuePolicyVersion": "campaign-value-policy-v1",
       "cardRegistryRulesContext": {
@@ -2795,11 +2868,11 @@
         "planModuleSetFingerprint": "turn-plan-module-set-v1",
         "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
       },
-      "fingerprint": "fnv1a:99880efa"
+      "fingerprint": "fnv1a:ef11f2bd"
     },
     "planningStateIdentity": {
       "stateVersion": 33,
-      "sideSafePlanningFingerprint": "fnv1a:0f3b94f0"
+      "sideSafePlanningFingerprint": "fnv1a:44be503d"
     },
     "observedTurnPlanAction": {
       "matchId": "match_910071d4b10c4a02",
@@ -10113,11 +10186,11 @@
         "runtimeInstanceId": "runner-turn-planner-runtime-v1",
         "createdAtStateIdentity": {
           "stateVersion": 33,
-          "sideSafePlanningFingerprint": "fnv1a:0f3b94f0"
+          "sideSafePlanningFingerprint": "fnv1a:44be503d"
         },
         "lastValidatedStateIdentity": {
           "stateVersion": 33,
-          "sideSafePlanningFingerprint": "fnv1a:0f3b94f0"
+          "sideSafePlanningFingerprint": "fnv1a:44be503d"
         },
         "phases": [
           {
@@ -10214,7 +10287,7 @@
         "routeKey": "fnv1a:4fed7a57",
         "stateIdentity": {
           "stateVersion": 33,
-          "sideSafePlanningFingerprint": "fnv1a:0f3b94f0"
+          "sideSafePlanningFingerprint": "fnv1a:44be503d"
         },
         "currentBinding": {
           "actionId": "rh.czt.czt.223",

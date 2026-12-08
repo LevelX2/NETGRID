@@ -201,6 +201,8 @@ describe("funded run redirection from an agenda-free fort", () => {
       side: "corp",
       zone: "archives",
     };
+    state.cardInstances[spare.instanceId]!.rezzed = false;
+    state.cardInstances[spare.instanceId]!.faceup = true;
     state.corp.archives.push(spare.instanceId);
     state.cardInstances[agenda.instanceId]!.zone = {
       side: "corp",
@@ -212,7 +214,10 @@ describe("funded run redirection from an agenda-free fort", () => {
       rezzed: true,
       faceup: true,
     });
-    server.root = [agenda.instanceId, plaza.instanceId];
+    state.corp.servers.find((s) => s.id === "r1")!.root = [
+      agenda.instanceId,
+      plaza.instanceId,
+    ];
     expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
     expect(placement(readInput(), "r1").signal).toBeUndefined();
   });

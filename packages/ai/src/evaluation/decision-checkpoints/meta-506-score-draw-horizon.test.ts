@@ -102,7 +102,9 @@ it.each(["absent", "stale", "contradictory"])(
       expect(p.corpScoreMandatoryDrawQuoteSchemaVersion).toBe(
         "corp-score-mandatory-draw-horizon-v1",
       );
-      delete p.corpScoreMandatoryDrawQuoteSchemaVersion;
+      for (const key of Object.keys(p))
+        if (key.startsWith("corpScoreMandatoryDraw"))
+          delete p[key as keyof typeof p];
     }
     if (boundary === "stale")
       p.corpScoreMandatoryDrawQuoteStateVersion =

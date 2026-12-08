@@ -179,7 +179,7 @@ it.each([
         continue;
       }
       expect(decision).toMatchObject({
-        actionId: "cn",
+        actionId: resolve.actionId,
         fallbackUsed: false,
         timeoutUsed: false,
         selectedChoices: {
@@ -191,8 +191,8 @@ it.each([
         selectedPlan: { moduleId: "corp.defend_servers" },
         route: {
           planInstanceId: executor,
-          stepId: executor + ":allocate",
-          actionId: "cn",
+          stepId: plan!.selectedStep!.stepId,
+          actionId: resolve.actionId,
           stateVersion: state.stateVersion,
         },
       });
@@ -224,6 +224,11 @@ it.each([
       );
     }
     expect(installedServers.size).toBe(installedCount);
+    expect(
+      state.corp.hq.some(
+        (id) => state.cardInstances[id]!.definitionId === secondIce,
+      ),
+    ).toBe(installedCount === 1);
     expect(state.pendingChoice).toBeUndefined();
     expect(hashState(before)).toBe(initialHash);
     const replay = replayEvents(

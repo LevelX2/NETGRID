@@ -4022,7 +4022,7 @@ export default function Page() {
       payload.playerView.publicEvents,
       catalogDetailsById,
       {
-        cardLanguage: locale,
+        cardLanguage,
         cardPresentationsById: catalogCardPresentationsById,
       },
     );
@@ -4108,7 +4108,7 @@ export default function Page() {
     catalogCardPresentationsById,
     presentationIndexStatus,
     chronicleTranslate,
-    locale,
+    cardLanguage,
   ]);
 
   useEffect(() => {

@@ -286,10 +286,10 @@ describe("card-choice language and compulsory selection audit", () => {
   );
 
   it.each([
-    ["de", de, "en", "Reservestation"],
-    ["en", en, "de", "Reserve Substation"],
+    ["de", de, "en", "Reserve Substation"],
+    ["en", en, "de", "Reservestation"],
   ] as const)(
-    "uses %s UI names for trace payments and revealed cards independently of printed card language",
+    "uses the printed card language for trace payments and revealed cards with %s UI",
     (locale, messages, cardLanguage, title) => {
       const card = {
         instanceId: "visible",

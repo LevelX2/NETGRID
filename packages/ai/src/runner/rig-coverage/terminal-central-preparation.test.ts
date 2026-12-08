@@ -28,6 +28,9 @@ describe("terminal central access preserves its quoted preparation", () => {
     expect(rd.recommendation).toBe("run_now");
     expect(rd.routeQuote?.fundingGap).toBe(0);
     expect(rd.creditsAfterRun).toBeGreaterThanOrEqual(0);
+    expect(input.playerView.own.credits).toBeGreaterThanOrEqual(
+      rd.routeQuote!.knownCost,
+    );
     expect(rd.routeQuote).toMatchObject({
       reachability: "guaranteed_access",
       knownCost: 5,

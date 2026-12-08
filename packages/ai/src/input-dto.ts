@@ -1,3 +1,4 @@
+import { sanitizeRunnerTrashPreventionQuote } from "./actions/runner-trash-prevention-quote";
 import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
 import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
 import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
@@ -702,6 +703,11 @@ const PUBLIC_PAYLOAD_PRIMITIVE_KEYS = new Set<string>([
   "corpDeckId",
   "corpMandatoryDraw",
   "corpMandatoryDrawCompleted",
+  "corpRootToHqReturned",
+  "corpRootToHqTargetDefinitionId",
+  "corpPostPassIceAbility",
+  "returnedToHq",
+  "returnedCardDefinitionId",
   "corpMandatoryCardCount",
   "corpMandatoryAdditionalCardCount",
   "corpMandatoryTotalBaseDrawCount",
@@ -776,8 +782,6 @@ const PUBLIC_PAYLOAD_STRING_ARRAY_KEYS = new Set([
   "returnedCardDefinitionIds",
   "revealedCardDefinitionIds",
   "exposedCardDefinitionIds",
-  "knownHqDefinitionIds",
-  "knownRndDefinitionIds",
 ]);
 
 const PUBLIC_AMOUNT_KEYS = new Set([
@@ -912,7 +916,9 @@ export class AiDecisionChronicle {
       .map((event) => toPublicEventForSide(event, side));
     const projected = (prefix?.projected ?? []).concat(added);
     const sanitized = (prefix?.sanitized ?? []).concat(
-      added.map((event) => freezeEventValue(sanitizePublicGameEvent(event))),
+      added.map((event) =>
+        freezeEventValue(sanitizePublicGameEvent(event, side)),
+      ),
     );
     Object.freeze(projected);
     projectedAiHistories.set(projected, { side, events: sanitized });
@@ -957,7 +963,9 @@ export function buildAiDecisionInputDto(
     throw new Error("AI input chronicle actor side mismatch.");
   const sanitizedPublicEvents = cached
     ? cached.events.slice()
-    : params.playerView.publicEvents.map(sanitizePublicGameEvent);
+    : params.playerView.publicEvents.map((event) =>
+        sanitizePublicGameEvent(event, params.side),
+      );
   const corpRestrictedCreditRouteQuotes = params.corpRestrictedCreditRouteQuotes
     ?.length
     ? sanitizeCorpRestrictedCreditRouteQuotes(
@@ -982,6 +990,7 @@ export function buildAiDecisionInputDto(
       params.playerView.publicEvents,
       sanitizedPublicEvents,
       params.eventTail,
+      params.side,
     ),
     // Both surfaces normally originate from the exact same native offer set.
     // Preserve independent caller-owned copies without parsing every embedded
@@ -1017,6 +1026,7 @@ function sanitizeEventTail(
   publicEvents: readonly PublicGameEvent[],
   sanitizedPublicEvents: PublicGameEvent[],
   eventTail: readonly PublicGameEvent[],
+  side: Side,
 ): PublicGameEvent[] {
   if (eventTail === publicEvents) return sanitizedPublicEvents;
   if (eventTail.length === 0) return [];
@@ -1029,7 +1039,7 @@ function sanitizeEventTail(
   ) {
     return sanitizedPublicEvents.slice(suffixStart);
   }
-  return eventTail.map(sanitizePublicGameEvent);
+  return eventTail.map((event) => sanitizePublicGameEvent(event, side));
 }
 
 function sanitizePlayerView(
@@ -1119,6 +1129,51 @@ function sanitizePlayerView(
       view.own.installRezOnlyCredits > view.own.credits)
   )
     throw new Error("Invalid Engine Corp install/rez-only credit pool.");
+  if (
+    view.opponent.installRezOnlyCredits !== undefined &&
+    (view.side !== "runner" ||
+      !Number.isSafeInteger(view.opponent.installRezOnlyCredits) ||
+      view.opponent.installRezOnlyCredits < 0 ||
+      view.opponent.installRezOnlyCredits > view.opponent.credits)
+  )
+    throw new Error(
+      "Invalid Engine visible Corp install/rez-only credit pool.",
+    );
+  const classicDeflection = view.run?.classicDeflectionQuote;
+  if (classicDeflection) {
+    const continuation = view.legalActions.find(
+      (action) =>
+        action.actionId === classicDeflection.actionId &&
+        action.type === "continue_run" &&
+        action.encounterSubroutineIds?.length === 1 &&
+        action.encounterSubroutineIds[0] === classicDeflection.subroutineId,
+    );
+    if (
+      view.side !== "runner" ||
+      classicDeflection.stateVersion !== view.stateVersion ||
+      classicDeflection.sourceIceInstanceId !==
+        view.run?.encounteredIce?.instanceId ||
+      !continuation ||
+      !Number.isSafeInteger(classicDeflection.costCredits) ||
+      classicDeflection.costCredits < 0 ||
+      classicDeflection.destinations.length === 0 ||
+      new Set(classicDeflection.destinations.map(({ serverId }) => serverId))
+        .size !== classicDeflection.destinations.length ||
+      classicDeflection.destinations.some(
+        ({ serverId, entryIndex, board }) =>
+          !view.servers.some(({ id }) => id === serverId) ||
+          board.servers.length !== 1 ||
+          board.servers[0]?.id !== serverId ||
+          board.corpCredits !==
+            view.opponent.credits - classicDeflection.costCredits ||
+          (entryIndex !== undefined &&
+            (!Number.isSafeInteger(entryIndex) ||
+              entryIndex < 0 ||
+              board.servers[0]?.ice[entryIndex]?.rezzed !== true)),
+      )
+    )
+      throw new Error("Invalid Engine current deflection continuation quote.");
+  }
   const corpPunishRouteQuoteSet = sanitizeCorpPunishRouteQuoteSet(view);
   if (
     view.run?.bypassFirstIceRemaining !== undefined &&
@@ -1143,12 +1198,18 @@ function sanitizePlayerView(
     throw new Error("Invalid Engine run encounter-entry tax quote.");
   }
   if (
+    view.runnerNextTurnBasicClicks !== undefined &&
+    !isNonNegativeSafeInteger(view.runnerNextTurnBasicClicks)
+  )
+    throw new Error("Invalid Engine Runner next-turn base click forecast.");
+  if (
     view.runnerNextTurnCreditClicks !== undefined &&
     (!Number.isSafeInteger(view.runnerNextTurnCreditClicks) ||
       view.runnerNextTurnCreditClicks < 0)
   )
     throw new Error("Invalid Engine Runner next-turn credit-click forecast.");
   const mandatoryDraw = view.corpMandatoryBaseDrawQuote;
+  const mandatoryGrossDraw = view.corpMandatoryGrossDrawCount;
   const installedDraws = view.corpInstalledDrawQuotes;
   const scoreGains = view.corpScoreCreditGainQuotes;
   const postPassPreparations = view.runnerPostPassCounterPreparations;
@@ -1229,6 +1290,15 @@ function sanitizePlayerView(
       mandatoryDraw.baseCount <= mandatoryDraw.virusDrawCount)
   ) {
     throw new Error("Invalid Engine Corp mandatory base draw quote.");
+  }
+  if (
+    mandatoryGrossDraw !== undefined &&
+    (view.side !== "corp" ||
+      !mandatoryDraw ||
+      !isNonNegativeSafeInteger(mandatoryGrossDraw) ||
+      mandatoryGrossDraw < mandatoryDraw.baseCount)
+  ) {
+    throw new Error("Invalid Engine Corp mandatory gross draw count.");
   }
   const futureCorpClicks = view.own.corpFutureFlexibleClicks;
   if (
@@ -1321,6 +1391,12 @@ function sanitizePlayerView(
             virusDrawCount: mandatoryDraw.virusDrawCount,
           },
         }
+      : {}),
+    ...(mandatoryGrossDraw === undefined
+      ? {}
+      : { corpMandatoryGrossDrawCount: mandatoryGrossDraw }),
+    ...(view.runnerNextTurnBasicClicks !== undefined
+      ? { runnerNextTurnBasicClicks: view.runnerNextTurnBasicClicks }
       : {}),
     ...(view.runnerNextTurnCreditClicks !== undefined
       ? { runnerNextTurnCreditClicks: view.runnerNextTurnCreditClicks }
@@ -1436,6 +1512,12 @@ function sanitizePlayerView(
             ),
           }
         : {}),
+      ...(view.side === "runner" &&
+      typeof view.own.runnerHqAccessBonus === "number" &&
+      Number.isSafeInteger(view.own.runnerHqAccessBonus) &&
+      view.own.runnerHqAccessBonus >= 0
+        ? { runnerHqAccessBonus: view.own.runnerHqAccessBonus }
+        : {}),
       ...(view.own.availableBadPublicityRunCredits !== undefined
         ? {
             availableBadPublicityRunCredits:
@@ -1446,6 +1528,10 @@ function sanitizePlayerView(
     opponent: {
       identity: sanitizeVisibleCard(view.opponent.identity),
       credits: view.opponent.credits,
+      ...(view.side === "runner" &&
+      view.opponent.installRezOnlyCredits !== undefined
+        ? { installRezOnlyCredits: view.opponent.installRezOnlyCredits }
+        : {}),
       clicks: view.opponent.clicks,
       agendaPoints: view.opponent.agendaPoints,
       tags: view.opponent.tags,
@@ -1473,6 +1559,27 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
+      ...(view.side === "corp" &&
+      server.id === "archives" &&
+      Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
+      (server.corpArchivesFixedRezComposition.rezCreditCeiling === undefined ||
+        Number.isSafeInteger(
+          server.corpArchivesFixedRezComposition.rezCreditCeiling,
+        ))
+        ? {
+            corpArchivesFixedRezComposition: {
+              stateVersion: server.corpArchivesFixedRezComposition.stateVersion,
+              iceOrder: [...server.corpArchivesFixedRezComposition.iceOrder],
+              ...(server.corpArchivesFixedRezComposition.rezCreditCeiling !==
+              undefined
+                ? {
+                    rezCreditCeiling:
+                      server.corpArchivesFixedRezComposition.rezCreditCeiling,
+                  }
+                : {}),
+            },
+          }
+        : {}),
       ...(view.side === "corp" && server.corpAdvancePlanQuote
         ? {
             corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
@@ -1608,6 +1715,27 @@ function sanitizePlayerView(
               ? { followupRunOpportunity: view.run.followupRunOpportunity }
               : {}),
             attackedServerId: view.run.attackedServerId,
+            ...(classicDeflection
+              ? {
+                  classicDeflectionQuote: {
+                    stateVersion: classicDeflection.stateVersion,
+                    actionId: classicDeflection.actionId,
+                    sourceIceInstanceId: classicDeflection.sourceIceInstanceId,
+                    subroutineId: classicDeflection.subroutineId,
+                    costCredits: classicDeflection.costCredits,
+                    destinations: classicDeflection.destinations.map(
+                      ({ serverId, entryIndex, board }) => ({
+                        serverId,
+                        ...(entryIndex !== undefined ? { entryIndex } : {}),
+                        board: sanitizeRunnerRunContinuationBoard(
+                          board,
+                          view.stateVersion,
+                        ),
+                      }),
+                    ),
+                  },
+                }
+              : {}),
             ...(view.side === "runner" &&
             view.run.successfulRunSpendCreditsToDeny === true
               ? { successfulRunSpendCreditsToDeny: true as const }
@@ -4090,6 +4218,42 @@ function sanitizeVisibleChoiceRequest(
               }
             : {};
         })(),
+        ...(() => {
+          const q = sanitizeRunnerTrashPreventionQuote(
+            option.runnerTrashPreventionQuote,
+            {
+              side: playerViewSide,
+              stateVersion: playerViewStateVersion,
+              choice,
+              optionId: option.id,
+            },
+          );
+          return q
+            ? {
+                runnerTrashPreventionQuote: q.complete
+                  ? {
+                      ...q,
+                      outcomes: q.outcomes.map((o) => ({
+                        ...o,
+                        after: sanitizeRunnerRunContinuationBoard(
+                          o.after,
+                          q.stateVersion,
+                        ),
+                        ...(o.currentEncounterIce
+                          ? {
+                              currentEncounterIce:
+                                sanitizeVisibleCardWithOptions(
+                                  o.currentEncounterIce,
+                                  { allowEncounteredIceRunQuote: true },
+                                ),
+                            }
+                          : {}),
+                      })),
+                    }
+                  : q,
+              }
+            : {};
+        })(),
         ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
         ...(option.publicLabel !== undefined
@@ -5085,7 +5249,10 @@ function sanitizeResolvedGameEffect<Id extends string | number>(
   };
 }
 
-function sanitizePublicGameEvent(event: PublicGameEvent): PublicGameEvent {
+function sanitizePublicGameEvent(
+  event: PublicGameEvent,
+  side: Side,
+): PublicGameEvent {
   if (!isMatchEventId(event.eventId)) {
     throw new Error("invalid_public_game_event_id");
   }
@@ -5101,12 +5268,13 @@ function sanitizePublicGameEvent(event: PublicGameEvent): PublicGameEvent {
     ...(event.visibilityClass
       ? { visibilityClass: event.visibilityClass }
       : {}),
-    publicPayload: sanitizePublicPayload(event.publicPayload),
+    publicPayload: sanitizePublicPayload(event.publicPayload, side),
   };
 }
 
 function sanitizePublicPayload(
   payload: Record<string, unknown>,
+  side: Side,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = sanitizeAllowedPrimitiveRecord(
     payload,
@@ -5123,6 +5291,27 @@ function sanitizePublicPayload(
   }
   if (payload.corpRdDrawOrderUnresolved === true)
     result.corpRdDrawOrderUnresolved = true;
+  // The Engine projects this ordered definition list only for the Runner who
+  // resolved the private look. Counts and numeric identity tokens survive DTO.
+  const privateLookDefinitionsKey =
+    side === "runner" &&
+    payload.actor === "runner" &&
+    payload.hiddenZoneAction === "p3_33_private_look"
+      ? payload.privateLookZone === "hq"
+        ? "knownHqDefinitionIds"
+        : payload.privateLookZone === "rd"
+          ? "knownRndDefinitionIds"
+          : undefined
+      : undefined;
+  if (
+    privateLookDefinitionsKey &&
+    payload[privateLookDefinitionsKey] !== undefined
+  ) {
+    const ids = payload[privateLookDefinitionsKey];
+    if (!Array.isArray(ids) || !ids.every(isCardDefinitionId))
+      throw new Error("invalid_private_look_definition_ids");
+    result[privateLookDefinitionsKey] = [...ids];
+  }
   for (const key of PUBLIC_PAYLOAD_STRING_ARRAY_KEYS) {
     const value = sanitizeStringArray(payload[key]);
     if (value) result[key] = value;
