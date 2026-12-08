@@ -69,7 +69,7 @@ it("cashes the mature bank when basic income cannot fund the known run, then tak
   expect(input.legalActions.find(a => a.actionId === result.actionId)).toMatchObject({type:"activated_card_ability",source:bank.instanceId,payload:{cardImplementationAbilityKey:"withdraw_credits"}});
   expectCurrentPlanBinding(input,result,{root:"runner.credit_bank",executor:"runner.credit_bank"});
   if (!result.actionId) throw Error("Current bank offer missing");
-  const payout = applyAction(state,{matchId:state.matchId,side:"runner",actionId:result.actionId,clientKnownStateVersion:state.stateVersion,selectedChoices:result.selectedChoices});
+  const payout = applyAction(state,{matchId:state.matchId,side:"runner",actionId:result.actionId,clientKnownStateVersion:state.stateVersion,...(result.selectedChoices ? {selectedChoices:result.selectedChoices} : {})});
   if (!payout.ok) throw Error(JSON.stringify(payout.error));
   expect(payout.state.runner.credits).toBe(state.runner.credits + stored);
   expect(payout.state.runner.clicks).toBe(1);

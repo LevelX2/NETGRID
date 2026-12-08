@@ -98,7 +98,7 @@ describe("native meta499 HQ conversion", () => {
     expect(choice.selectedChoices?.selectedOptionIds).toEqual([option.id]);
     expect(choice.selectedChoices?.choiceId).toBe(after.input.playerView.pendingChoice!.choiceId);
     if (!choice.actionId) throw Error("Current shuffle action missing");
-    const applied = applyAction(native.state,{matchId:native.state.matchId,side:"corp",actionId:choice.actionId,clientKnownStateVersion:native.state.stateVersion,selectedChoices:choice.selectedChoices});
+    const applied = applyAction(native.state,{matchId:native.state.matchId,side:"corp",actionId:choice.actionId,clientKnownStateVersion:native.state.stateVersion,...(choice.selectedChoices ? {selectedChoices:choice.selectedChoices} : {})});
     expect(applied.ok).toBe(true);
     if (!applied.ok) throw Error(JSON.stringify(applied.error));
     expect(applied.state.corp.hq).not.toContain(agenda.instanceId);

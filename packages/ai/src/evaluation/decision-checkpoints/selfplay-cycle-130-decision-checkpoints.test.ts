@@ -33,7 +33,9 @@ it("retains the current native run-window owner through the second partial Force
     expect(choice).toBeDefined();
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({fallbackUsed:false,timeoutUsed:false});
-    const selected = choice.options.find(o => o.id === decision.selectedChoices?.selectedOptionIds?.[0])!;
+    const ids = decision.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(ids) || ids.length !== 1 || typeof ids[0] !== "string") throw Error("Missing exact prevention selection");
+    const selected = choice.options.find(o => o.id === ids[0])!;
     expect(selected.metadata).toMatchObject({optionKind:"prevent_damage",amount});
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
