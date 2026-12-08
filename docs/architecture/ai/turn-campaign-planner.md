@@ -1815,53 +1815,27 @@ Nach dem Draw:
 
 ### 7.4 Handinventar und Cleanup-Projektion
 
-Die Implementierung führt kein zweites paralleles Handbewertungssystem ein.
-Sie erweitert das bereits vor der Draw-Arbitration erzeugte
-`CorpHandInventoryFacts`:
+Der Corp-Pfad indexiert die bekannten HQ-Karten, ihre Duplikate und die
+heute quotierten Handänderungen einmal je Entscheidung. Die vorläufigen
+Dispositionen beeinflussen Kapazitätsentlastung und Punish-Suche. Nach
+der Zulassung werden Claims und Action-Dispositionen mit demselben
+Inventar abgeglichen. Der Corp-TurnPlanner übernimmt sie beim Aufbau
+seines Projektionsframes. Nach neuen Informationen oder einer tatsächlichen
+Handänderung gilt das Inventar des neuen Engine-Zustands.
 
-1. Jede eigene Handkarteninstanz wird klassifiziert, auch wenn sie aktuell
-   keine LegalAction besitzt.
-2. Daraus entsteht eine planwirksame, weiterhin side-sichere
-   `CorpHandPlanningInventory`-Projektion.
-3. Jede Linie projiziert Handgröße und Cleanup-Pflicht.
-4. Bei unvermeidbarem Discard wird die beste aktuell legal begründbare
-   Cleanup-Variante bewertet, nicht pauschal der durchschnittliche
-   Kartenwert abgezogen.
-5. Nach Draw oder anderer Handänderung wird das Inventar neu erstellt.
-
-```ts
-type CorpHandPlanningDisposition =
-  | "current_plan_route"
-  | "support_for_need"
-  | "blocked_but_developable"
-  | "campaign_hold"
-  | "redundant"
-  | "currently_dead"
-  | "discard_candidate"
-  | "assessment_unknown";
-
-type CorpHandPlanningRecord = {
-  cardInstanceId: string;
-  disposition: CorpHandPlanningDisposition;
-  relatedPlanInstanceIds: string[];
-  relatedNeedIds: string[];
-  retentionHorizon?: PlanDeadline;
-  blockerIds: string[];
-  redundancyGroupId?: string;
-  retentionEvidenceCodes: string[];
-};
-```
-
-Vor einer tatsächlichen Discard-Choice müssen 100 Prozent der eigenen
-Handkarten eine Retention- oder Discardbewertung besitzen.
-`assessment_unknown` bleibt sichtbar und darf nicht still als
-`discard_candidate` behandelt werden. Dies erweitert
-`CorpHandInventoryFacts`; es entsteht kein zweites Inventarsystem.
-
-Ein Draw bei voller Hand muss den Wert der wahrscheinlich verdrängten
-Ressource, die Cleanup-Aktion beziehungsweise Pflichtresolution und die
-dadurch verlorene Planoption tragen. Ein generischer
-`draw-for-score-material`-Status darf diese Prüfung nicht umgehen.
+Die Einstufung beruht auf typisierten Claims und Action-Dispositionen.
+`assessment_unknown` bleibt unverändert sichtbar und macht die Abdeckung
+unvollständig. Diagnosetexte beschreiben die Einstufung. Die tatsächliche
+Cleanup-Auswahl vergleicht aktuell legale Abwurfsätze mit den belegten
+Planbindungen, der Archivsicherheit und dem Kartenwert des verbleibenden
+HQ. Unbekannte zukünftige Ziehkarten erhalten erst nach Beobachtung eine
+Abwurf- oder Retentionsbewertung. Ein Draw bei voller Hand trägt die
+vorhandenen Kosten und Risiken aus Handkapazität, Abwurf und konkreter
+Planoption durch die jeweilige Zulassung.
+[Inventarfakten](../../../packages/ai/src/corp/hand-management/hand-inventory-facts.ts)
+· [Corp-Kontext](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+· [Corp-TurnPlanner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+· [Abwurfauswahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
 
 ### 7.5 Zugabschluss
 

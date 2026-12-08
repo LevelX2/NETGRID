@@ -20,7 +20,7 @@ import {
   startCardImplementationTrashOwnInstalledCardsForCreditsChoice,
   startRunnerGripTrashForCreditsChoice,
   startSecretSpendGuessThenTargetedBypassRunHideChoice,
-  startCorpHqRetainPaymentChoice,
+  startCorpDiscardHqWithRetainPaymentChoice,
   type HiddenZoneNonSearchChoiceHandlerHost,
 } from "./nonsearch-choice-handlers";
 
@@ -639,9 +639,17 @@ describe("hidden-zone nonsearch choice handlers", () => {
   it("retains selected HQ cards, discards the rest, and pays stable cost", () => {
     const keep = "keep" as CardInstanceId;
     const discard = "discard" as CardInstanceId;
-    const host = makeHost({ corpHq: [keep, discard] });
+    const host = makeHost({
+      corpHq: [keep, discard],
+      definitions: {
+        [sourceId]: definition(325, "event", "Synchronized Attack"),
+      },
+    });
 
-    startCorpHqRetainPaymentChoice(host, sourceId);
+    startCorpDiscardHqWithRetainPaymentChoice(host, {
+      sourceCardId: sourceId,
+      retainCostPerCard: 2,
+    });
     host.playerAction = playerAction([`card_${keep}`]);
     const result = handleHiddenZoneNonSearchChoice(host);
 

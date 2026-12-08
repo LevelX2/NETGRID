@@ -316,6 +316,12 @@ export function prepareCorpTurnPlanner(params: {
     rulesContext,
     stateIdentity,
     turnKey: params.context.turnKey,
+    handDispositions: new Map(
+      domain?.handInventoryFacts?.records.map((record) => [
+        record.sourceInstanceId,
+        record.planningDisposition,
+      ]),
+    ),
   });
   const obligationPreservingHeads = heads.filter((head) => {
     const candidate = params.context.actionCandidates.find(
@@ -867,21 +873,7 @@ function dispositionsForUnmaterializedSpecializedLines(params: {
     }
   }
   for (const signal of params.domain.handManagement) {
-    const actionIds =
-      signal.actionIds ??
-      params.candidates
-        .filter(
-          (candidate) =>
-            (!signal.sourceInstanceId ||
-              candidate.sourceCardInstanceId === signal.sourceInstanceId) &&
-            (!signal.sourceDefinitionIds ||
-              (candidate.sourceDefinitionId !== undefined &&
-                signal.sourceDefinitionIds.includes(
-                  candidate.sourceDefinitionId,
-                ))),
-        )
-        .map((candidate) => candidate.actionId);
-    for (const actionId of actionIds) {
+    for (const actionId of signal.actionIds) {
       addClaim(
         actionId,
         "corp.hand_and_agenda_management",

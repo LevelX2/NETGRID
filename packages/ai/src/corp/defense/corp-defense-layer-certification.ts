@@ -223,56 +223,66 @@ function corpCertifiedDefenseLayer(
   };
 }
 
-/** Certifies a direct next-turn Archives run against one funded, known layer.
+/** Certifies direct Archives access through known, jointly funded ICE.
  * The projected Archives root is its discard pile.
  * The hand plan owns how terminal agenda exposure changes its discard batch.
  */
 export function corpArchivesHasCertifiedPaidAccess(
   input: AiDecisionInput,
   server: AiDecisionInput["playerView"]["servers"][number],
+  window: "next_runner_turn" | "current_runner_turn" = "next_runner_turn",
 ): boolean {
   const view = input.playerView;
   const runnerRig = view.opponent.rig;
+  const currentTurn = window === "current_runner_turn";
   if (
-    view.phase !== "corp_discard_phase" ||
     server.id !== "archives" ||
-    server.ice.length !== 1 ||
     server.statuses?.some((status) => status.kind === "run_prohibited") ||
-    (view.runnerNextTurnCreditClicks ?? 0) < 1 ||
-    !runnerRig
+    (currentTurn
+      ? view.activeSide !== "runner" || view.opponent.clicks < 1 || view.run
+      : view.phase !== "corp_discard_phase" ||
+        (view.runnerNextTurnCreditClicks ?? 0) < 1)
   ) {
     return false;
   }
-  const ice = server.ice[0]!;
-  const rez = ice.effectiveRezCostQuote;
-  if (
-    ice.rezzed !== true &&
-    (rez?.complete !== true || rez.costKind !== "fixed")
-  ) {
-    return false;
+  if (currentTurn && server.ice.length === 0) return true;
+  if ((!currentTurn && server.ice.length !== 1) || !runnerRig) return false;
+  const financedIce = new Set<string>();
+  let visibleCorpCredits = view.own.credits;
+  let availableAgendaPoints = view.own.agendaPoints;
+  for (const ice of server.ice) {
+    const rez = ice.effectiveRezCostQuote;
+    if (
+      ice.rezzed !== true &&
+      (rez?.complete !== true || rez.costKind !== "fixed")
+    ) {
+      return false;
+    }
+    const layer = corpCertifiedDefenseLayer(input, server.id, ice);
+    if (
+      !layer ||
+      layer.credits > visibleCorpCredits ||
+      layer.agendaPoints > availableAgendaPoints
+    ) {
+      return false;
+    }
+    financedIce.add(ice.instanceId);
+    visibleCorpCredits -= layer.credits;
+    availableAgendaPoints -= layer.agendaPoints;
   }
-  const layer = corpCertifiedDefenseLayer(input, server.id, ice);
-  if (
-    !layer ||
-    layer.credits > view.own.credits ||
-    layer.agendaPoints > view.own.agendaPoints
-  ) {
-    return false;
-  }
-  const visibleCorpCredits = view.own.credits - layer.credits;
   const runOnlyCredits = view.runnerNextRunBadPublicityCredits ?? 0;
   const assessment = assessEngineCertifiedPostRezIcePath(
-    [ice],
+    server.ice,
     server.id,
     view.stateVersion,
-    new Set([ice.instanceId]),
+    financedIce,
     runnerRig,
     runnerRunPathCreditBudgetWithVisiblePools(
       view.opponent.credits + runOnlyCredits,
       runnerRig,
       {
         liquidCredits: view.opponent.credits,
-        creditPoolHorizon: "next_runner_turn",
+        creditPoolHorizon: currentTurn ? "current" : "next_runner_turn",
       },
     ),
     [],
@@ -287,7 +297,7 @@ export function corpArchivesHasCertifiedPaidAccess(
     },
   );
   return (
-    assessment.assessedKnownIceCount === 1 &&
+    assessment.assessedKnownIceCount === server.ice.length &&
     assessment.canReachAccess &&
     !assessment.conditionalAccessReasons?.length &&
     !assessment.conditionalRiskReasons?.length &&

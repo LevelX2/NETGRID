@@ -905,12 +905,6 @@ function contributeCorpActionDispositionForCandidate(
       domain,
       candidate,
     ) &&
-    !domain.handManagement.some(
-      (signal) =>
-        signal.handPlanId === "draw-for-score-material" &&
-        signal.drawAttemptState?.remainingAttempts === 1 &&
-        signal.actionIds?.includes(candidate.actionId) === true,
-    ) &&
     !domain.defenseNeeds.some(
       (signal) =>
         (signal.kind === "score_protection_draw" ||
@@ -1477,7 +1471,7 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
       mandatoryGrossDrawCount:
         transition.status === "guaranteed"
           ? transition.projection.mandatoryGrossDrawCountAfter
-          : undefined,
+          : input.playerView.corpMandatoryGrossDrawCount,
       netDeckConsumption: netDeckConsumption!,
       terminalNeedBeforeMandatoryDraw:
         admittedTerminalDraw ||

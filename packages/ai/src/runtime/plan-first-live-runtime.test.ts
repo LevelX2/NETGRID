@@ -5466,16 +5466,12 @@ describe("authoritative plan-first live runtime", () => {
         signal: {
           phase: "draw_filter_window",
           actionIds: [action.actionId],
-          drawFilterChoiceBinding: {
+          cardChoiceBinding: {
             actionId: action.actionId,
             choiceId,
-            observedAtStateVersion: input.playerView.stateVersion,
+            stateVersion: input.playerView.stateVersion,
+            source: input.playerView.pendingChoice.source,
             selectedOptionIds: ["bottom-operation"],
-            bottomedCardInstanceIds: [lowValueCard.instanceId],
-            retainedCardInstanceIds: [
-              retainedAgenda.instanceId,
-              ...additionalCards.map((card) => card.instanceId),
-            ],
           },
         },
       },
@@ -5616,18 +5612,12 @@ describe("authoritative plan-first live runtime", () => {
         signal: {
           phase: "hq_shuffle_window",
           actionIds: [action.actionId],
-          hqShuffleChoiceBinding: {
+          cardChoiceBinding: {
             actionId: action.actionId,
             choiceId,
-            observedAtStateVersion: input.playerView.stateVersion,
+            stateVersion: input.playerView.stateVersion,
+            source: input.playerView.pendingChoice.source,
             selectedOptionIds: [`shuffle-${agendas[0]?.instanceId}`],
-            shuffledCardInstanceIds: [agendas[0]?.instanceId],
-            retainedCardInstanceIds: [
-              agendas[1]?.instanceId,
-              agendas[2]?.instanceId,
-              operation.instanceId,
-              ice.instanceId,
-            ],
           },
         },
       },

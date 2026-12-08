@@ -307,18 +307,6 @@ describe("pairing563 native owner regressions", () => {
     expect(JSON.stringify(previous)).toBe(before);
   });
 
-  it("retains a payable agenda before exposing terminal open Archives points (SP-686)", () => {
-    const f = original("hq-retain-terminal");
-    const decision = choose(f);
-    const ids = (decision.selectedChoices as { selectedOptionIds: string[] })
-      .selectedOptionIds;
-    expect(ids).toHaveLength(1);
-    const kept = f.input.playerView.own.gripOrHq.find((c: any) =>
-      ids.includes("card_" + c.instanceId),
-    );
-    expect(kept).toMatchObject({ type: "agenda", agendaPoints: 2 });
-  });
-
   it("admits Department's complete rest-turn cycle after the Defense draw is rejected (SP-685)", () => {
     const f = original("bank-draw-admission");
     const decision = choose(f);

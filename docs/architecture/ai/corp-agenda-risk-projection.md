@@ -869,3 +869,60 @@ Nach der Testkorrektur bestanden alle 515 zuvor ausgewählten Prüfungen.
 Die Typprüfungen für Engine und KI sowie die Prüfungen für Quellstruktur,
 KI-Hinweise und Paketgrenzen bestanden beim Laufzeitvergleich.
 [Planungstest](../../../packages/ai/src/runtime/plan-first-live-runtime.test.ts)
+
+### Corp-Handmanagement in kontrollierten Stellungen
+
+Auf `4836d6862` unter Windows mit Node.js 24.22.3 ergaben zwölf warme
+Messungen je Engine-Stellung folgende Mediane. Der Eingabeaufbau lief
+auf frischen Kopien, die Zugwahl auf der fertig aufgebauten Eingabe
+mit zurückgesetztem Match-Planungsspeicher.
+
+| Stellung | Legale Aktionen | KI-Eingabe | KI-Zugwahl |
+| --- | ---: | ---: | ---: |
+| 5 HQ-Karten, 3 Forts | 20 | 16,6 ms | 13,5 ms |
+| 5 HQ-Karten, 7 Forts | 33 | 19,1 ms | 15,1 ms |
+| Cleanup, 10 HQ-Karten, davon 5 abzulegen | 1 | 5,9 ms | 5,4 ms |
+
+Im separaten CPU-Profil der beiden normalen Zugwahlen belegten
+Handinventar und Claim-Aufbereitung zusammen rund 1,3–1,4 % der
+gemessenen Zeit. Beim Cleanup entfielen rund 15 % auf die Auswahl des
+Abwurfsatzes. In einer eigenen Corp-Sicht mit drei Aktentresor-
+Installationsorten belegte der Vorbereitungspfad rund 60 % des Profils
+dieser Sicht. Er projiziert Installation und Rez pro Angebot nativ.
+Der Median dieser Sicht lag bei 3,6 ms. Diese Werte betreffen
+einzelne kontrollierte Stellungen mit kurzer Historie und getrennte
+Aufrufe der Engine und KI.
+[Handinventar und Claims](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+· [Abwurfauswahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
+· [Engine-Vorbereitungsquote](../../../packages/engine/src/game/view/corp-hand-preparation-quote.ts)
+
+#### Vergleich nach der Revision des Handmanagements
+
+Zwei gepaarte Läufe unter Windows mit Node.js 24.22.3 verglichen denselben
+nativen Ausgangszustand mit `4836d6862`. Nach dem Aufwärmen wechselte die
+Reihenfolge der Varianten. Die Engine-Sichten wurden je Stellung 40-mal
+gemessen. Der Strukturvergleich prüfte die gesamte Corp-Sicht beider
+Stände einschließlich aller Angebote und Vorbereitungsquoten. Der
+zusätzliche Pflichtziehwert wurde separat geprüft.
+
+| Corp-Sicht im zweiten Lauf | Bisher | Revision | Gepaarte Ersparnis |
+| --- | ---: | ---: | ---: |
+| Aktentresor mit einem Installationsangebot | 1,71 ms | 1,41 ms | 0,27 ms (14 %) |
+| Aktentresor mit drei Installationsangeboten | 3,69 ms | 2,91 ms | 0,72 ms (19 %) |
+| Bereits installierter Aktentresor | 0,56 ms | 0,66 ms | −0,10 ms |
+
+Im ersten Lauf betrug die gepaarte Ersparnis bei drei Angeboten 23 %.
+In beiden Läufen waren 37 von 40 Paaren schneller. Die Engine setzt
+den nativen Rez im bereits isolierten Installationszustand fort und
+ermittelt für diesen Schritt nur das aktuelle Rezangebot der Quelle.
+
+Für den allgemeinen Eingabeaufbau und die anschließende Zugwahl gab es
+je 32 Messpaare mit zurückgesetztem Planungsspeicher. In den zwei Stellungen
+mit fünf HQ-Karten dauerte der Eingabeaufbau im zweiten Lauf im Paarmedian
+4,4 beziehungsweise 15,6 ms länger (7 %). Beim Cleanup mit zehn HQ-Karten
+waren es 0,25 ms für die Eingabe und 0,29 ms für die Wahl. In den drei
+Kontrollen ergab der Vergleich dieselben gewählten Aktionen und Optionen.
+Das CPU-Profil des Eingabeaufbaus zeigte in beiden Ständen den größten
+Rechenaufwand bei Zustandskopien, Hashbildung und der Prüfung der
+Engine-Fakten. Der schnellere Vorbereitungsschritt ist eine lokale
+Ersparnis für Corp-Stellungen mit quotierter Handfunktionsinstallation.

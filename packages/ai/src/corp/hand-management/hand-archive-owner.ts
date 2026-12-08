@@ -23,82 +23,79 @@ import {
 } from "../../runtime/plan-bound-choice-contract";
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
-import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentCorpInstalledDrawQuote } from "../../actions/corp-installed-draw-quote";
 import { currentCorpActivatedDrawFacts } from "../../actions/corp-activated-draw-facts";
-import { corpCandidatePreservesVoluntaryDrawHorizon } from "../../runtime/corp-draw-action-facts";
+import {
+  corpCandidatePreservesVoluntaryDrawHorizon,
+  requireCorpMandatoryGrossDrawCount,
+} from "../../runtime/corp-draw-action-facts";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
+import type { CorpHandInventoryFacts } from "./hand-inventory-facts";
 
-export function corpHandArchiveMandatoryDrawCount(
-  input: AiDecisionInput,
-): number {
-  const count = input.playerView.corpMandatoryBaseDrawQuote?.baseCount;
-  if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 1)
-    throw new PlanResolutionFailure("engine_quote_contract_failed", {
-      side: input.side,
-      stateVersion: input.playerView.stateVersion,
-      timingPoint: input.playerView.timingPoint,
-      legalActionTypes: input.legalActions.map((action) => action.type),
-      owner: "rules_contract",
-      removalCondition:
-        "Supply the current Engine mandatory-draw count for the Archives recycling horizon.",
-    });
-  return count;
-}
+type CorpHandArchiveNeed =
+  | { kind: "refill_thin_hq"; priority: "P5"; requiredUses: 1 }
+  | {
+      kind: "restore_mandatory_draw_horizon";
+      priority: "P2" | "P3";
+      requiredUses: number;
+      mandatoryDrawCount: number;
+      targetCount: number;
+    };
 
 export function corpHandArchiveCurrentNeed(
   input: AiDecisionInput,
   card: VisibleCard,
-) {
+): CorpHandArchiveNeed | undefined {
   const ability = card.definitionId
       ? corpHandArchiveFunction(card.definitionId)
       : undefined,
     e = ability?.effects[0];
+  const { gripOrHq, maxHandSize, stackOrRdCount } = input.playerView.own;
   if (
     (e?.kind === "corp_draw_then_discard" ||
       e?.kind === "corp_rd_top_reorder_then_draw") &&
-    input.playerView.own.gripOrHq.length <= 2 &&
-    input.playerView.own.stackOrRdCount >=
-      currentCorpInstalledDrawQuote(
-        input,
-        card,
-        ability!.capabilityKey,
-        e.drawCount,
-      ).requiredRdCount
-  )
-    return "refill_thin_hq" as const;
-  if (
-    e?.kind === "corp_faceup_archives_card_to_rd_bottom" &&
-    input.playerView.own.stackOrRdCount <
-      Math.max(2, corpHandArchiveMandatoryDrawCount(input)) &&
-    corpFaceupNonAgendaArchives(input).length > 0
-  )
-    return "restore_mandatory_draw_horizon" as const;
-  return undefined;
+    gripOrHq.length <= 2
+  ) {
+    const draw = currentCorpInstalledDrawQuote(
+      input,
+      card,
+      ability!.capabilityKey,
+      e.drawCount,
+    );
+    const gain =
+      draw.netRdConsumption -
+      (e.kind === "corp_draw_then_discard" ? e.discardCount : 0);
+    if (
+      gain > 0 &&
+      gripOrHq.length + gain <= maxHandSize &&
+      stackOrRdCount >= draw.requiredRdCount
+    ) {
+      return { kind: "refill_thin_hq", priority: "P5", requiredUses: 1 };
+    }
+  }
+  if (e?.kind === "corp_faceup_archives_card_to_rd_bottom") {
+    const mandatoryDrawCount = requireCorpMandatoryGrossDrawCount(input);
+    const shortfall = mandatoryDrawCount - stackOrRdCount;
+    if (stackOrRdCount < Math.max(2, mandatoryDrawCount))
+      return {
+        kind: "restore_mandatory_draw_horizon",
+        priority: shortfall > 0 ? "P2" : "P3",
+        requiredUses: Math.max(1, shortfall),
+        mandatoryDrawCount,
+        targetCount: corpFaceupNonAgendaArchives(input).length,
+      };
+  }
 }
-/** An actual next-draw shortfall is survival; an optional buffer remains P3. */
-export function corpHandArchivePriority(
-  input: AiDecisionInput,
-  need: ReturnType<typeof corpHandArchiveCurrentNeed>,
-): "P2" | "P3" | "P5" {
-  return need === "restore_mandatory_draw_horizon"
-    ? input.playerView.own.stackOrRdCount <
-      corpHandArchiveMandatoryDrawCount(input)
-      ? "P2"
-      : "P3"
-    : "P5";
-}
-export function corpHandArchiveRequiredUses(
-  input: AiDecisionInput,
-  need: ReturnType<typeof corpHandArchiveCurrentNeed>,
-) {
-  return need === "restore_mandatory_draw_horizon"
-    ? Math.max(
-        1,
-        corpHandArchiveMandatoryDrawCount(input) -
-          input.playerView.own.stackOrRdCount,
-      )
-    : 1;
+
+export function corpHandArchiveNeedIsFunded(
+  need: CorpHandArchiveNeed,
+  availableClicks: number,
+): boolean {
+  return (
+    availableClicks >= need.requiredUses &&
+    (need.kind !== "restore_mandatory_draw_horizon" ||
+      need.targetCount >= need.requiredUses)
+  );
 }
 /** A recognized legal function stays hand-owned after its bounded need ends. */
 export function corpHandArchiveNoNeedDisposition(
@@ -116,13 +113,24 @@ export function corpHandArchiveNoNeedDisposition(
       source: repair.target,
       effect: corpHandArchiveFunction(repair.target.definitionId!)!.effects[0]!,
     });
-  if (!facts || corpHandArchiveCurrentNeed(input, facts.source)) return;
+  if (!facts) return;
+  const need = corpHandArchiveCurrentNeed(input, facts.source);
+  if (
+    need &&
+    corpHandArchiveNeedIsFunded(
+      need,
+      input.playerView.own.clicks - (repair?.cost.clicks ?? 0),
+    ) &&
+    (!repair || input.playerView.own.credits >= repair.cost.credits)
+  )
+    return;
   return {
     actionId: action.actionId,
     disposition: "explicitly_nonproductive",
     ownerModuleId: "corp.hand_and_agenda_management",
-    evidenceCode:
-      facts.effect.kind === "corp_faceup_archives_card_to_rd_bottom"
+    evidenceCode: need
+      ? `corp_hand_archive_unfunded:${need.kind}`
+      : facts.effect.kind === "corp_faceup_archives_card_to_rd_bottom"
         ? "corp_hand_archive_current_mandatory_draw_horizon_sufficient"
         : input.playerView.own.gripOrHq.length <= 2
           ? "corp_hand_archive_optional_draw_conflicts_with_mandatory_horizon"
@@ -137,23 +145,26 @@ export function corpHandArchiveFunctionSignals(
 ): CorpHandManagementSignal[] {
   if (
     input.side !== "corp" ||
+    input.playerView.timingPoint !== "corp_action.main" ||
     input.playerView.run ||
     input.playerView.pendingChoice
   )
     return [];
+  const candidateByAction = new Map(
+    candidates.map((candidate) => [candidate.actionId, candidate]),
+  );
   const repairs = input.legalActions
     .flatMap((action) => {
       const r = currentCorpHandArchiveRestoration(input, action),
         need = r && corpHandArchiveCurrentNeed(input, r.target);
       return r &&
         need &&
-        input.playerView.own.clicks >=
-          r.cost.clicks + corpHandArchiveRequiredUses(input, need) &&
-        (need !== "restore_mandatory_draw_horizon" ||
-          corpFaceupNonAgendaArchives(input).length >=
-            corpHandArchiveRequiredUses(input, need)) &&
+        corpHandArchiveNeedIsFunded(
+          need,
+          input.playerView.own.clicks - r.cost.clicks,
+        ) &&
         input.playerView.own.credits >= r.cost.credits &&
-        candidates.some((c) => c.actionId === action.actionId)
+        candidateByAction.has(action.actionId)
         ? [{ action, r, need }]
         : [];
     })
@@ -180,16 +191,42 @@ export function corpHandArchiveFunctionSignals(
       handPlanId: `restore-hand-archive:${r.target.instanceId}`,
       phase: "hand_archive_restoration",
       actionIds: [action.actionId],
+      routeValues: { [action.actionId]: 200 - r.cost.credits },
       exactActionRoute: true,
       routeAllowed: true,
-      concretePurposeCode: `Restore the installed function for ${need}, using its exact current legal payment.`,
-      priorityClass: corpHandArchivePriority(input, need),
+      concretePurposeCode: `Restore the installed function for ${need.kind}, using its exact current legal payment.`,
+      priorityClass: need.priority,
       value: 200 - r.cost.credits,
-      evidenceCode: `corp_hand_archive_restoration:${need}:${r.mode}`,
+      evidenceCode: `corp_hand_archive_restoration:${need.kind}:${r.mode}`,
     });
   }
+  type CurrentUse = Omit<
+    Extract<CorpHandManagementSignal, { routeValues: unknown }>,
+    "actionIds" | "routeValues" | "value"
+  >;
+  const uses = new Map<
+    string,
+    {
+      signal: CurrentUse;
+      routes: Record<string, number>;
+      bestValue: number;
+    }
+  >();
+  const addUse = (signal: CurrentUse, actionId: string, value: number) => {
+    const existing = uses.get(signal.handPlanId);
+    if (existing) {
+      existing.routes[actionId] = value;
+      existing.bestValue = Math.max(existing.bestValue, value);
+    } else {
+      uses.set(signal.handPlanId, {
+        signal,
+        routes: { [actionId]: value },
+        bestValue: value,
+      });
+    }
+  };
   for (const action of input.legalActions) {
-    const candidate = candidates.find((c) => c.actionId === action.actionId);
+    const candidate = candidateByAction.get(action.actionId);
     const direct = currentCorpActivatedDrawFacts(input, action);
     if (direct) {
       const zone =
@@ -213,22 +250,23 @@ export function corpHandArchiveFunctionSignals(
           zone.projection.netHqDelta > Math.max(1, direct.cost.clicks)) &&
         corpCandidatePreservesVoluntaryDrawHorizon(input, candidate!)
       ) {
-        result.push({
-          ...shape,
-          handPlanId: `use-hand-archive:${direct.sourceCardInstanceId}`,
-          phase: "hand_archive_restoration",
-          actionIds: [action.actionId],
-          exactActionRoute: true,
-          routeAllowed: true,
-          concretePurposeCode:
-            "Refill thin HQ with the bound draw ability after its full source cost, then observe the new hand.",
-          priorityClass: "P5",
-          value:
-            zone.projection.netHqDelta * 100 -
+        addUse(
+          {
+            ...shape,
+            handPlanId: `use-hand-archive:${direct.sourceCardInstanceId}:${direct.sourceAbilityId}`,
+            phase: "hand_archive_restoration",
+            exactActionRoute: true,
+            routeAllowed: true,
+            concretePurposeCode:
+              "Refill thin HQ with the bound draw ability after its full source cost, then observe the new hand.",
+            priorityClass: "P5",
+            evidenceCode: "corp_hand_archive_current_function:activated_draw",
+          },
+          action.actionId,
+          zone.projection.netHqDelta * 100 -
             direct.cost.credits * 10 -
             (direct.cost.consumesSource ? 50 : 0),
-          evidenceCode: "corp_hand_archive_current_function:activated_draw",
-        });
+        );
       }
       continue;
     }
@@ -239,55 +277,62 @@ export function corpHandArchiveFunctionSignals(
       actionMatchesCurrentDecision(input, action)
     ) {
       const quote = corpZoneTransitionProjectionStatus(candidate, action);
-      const mandatoryDrawCount =
-        input.playerView.corpMandatoryBaseDrawQuote?.baseCount;
-      if (!Number.isSafeInteger(mandatoryDrawCount) || mandatoryDrawCount! < 1)
-        throw unresolvedChoiceFailure(
-          input,
-          action,
-          "Require the current Engine mandatory-draw quote before voluntary HQ refill.",
-        );
       if (
         quote.status === "guaranteed" &&
         quote.projection.kind === "draw_then_bottom_one_hq_into_rd" &&
         shape.handSize <= 2 &&
         quote.projection.netHqDelta > 0 &&
         shape.handSize + quote.projection.netHqDelta <= shape.maximumHandSize &&
-        input.playerView.own.stackOrRdCount -
-          quote.projection.netRdConsumption >=
-          mandatoryDrawCount!
+        corpCandidatePreservesVoluntaryDrawHorizon(input, candidate)
       ) {
-        result.push({
-          ...shape,
-          handPlanId: `use-hand-archive:${action.source}`,
-          phase: "hand_archive_restoration",
-          actionIds: [action.actionId],
-          exactActionRoute: true,
-          routeAllowed: true,
-          concretePurposeCode:
-            "Refill thin HQ through the selected draw/bottom mode, then observe the new hand.",
-          priorityClass: "P5",
-          value: 250,
-          evidenceCode: "corp_hand_archive_current_function:draw_bottom",
-        });
+        addUse(
+          {
+            ...shape,
+            handPlanId: `use-hand-archive:${action.source}`,
+            phase: "hand_archive_restoration",
+            exactActionRoute: true,
+            routeAllowed: true,
+            concretePurposeCode:
+              "Refill thin HQ through the selected draw/bottom mode, then observe the new hand.",
+            priorityClass: "P5",
+            evidenceCode: "corp_hand_archive_current_function:draw_bottom",
+          },
+          action.actionId,
+          250,
+        );
       }
       continue;
     }
     const q = currentCorpHandArchiveAbility(input, action),
       need = q && corpHandArchiveCurrentNeed(input, q.source);
-    if (!q || !need || !candidates.some((c) => c.actionId === action.actionId))
+    if (
+      !q ||
+      !need ||
+      !candidate ||
+      !corpHandArchiveNeedIsFunded(need, input.playerView.own.clicks)
+    )
       continue;
+    addUse(
+      {
+        ...shape,
+        handPlanId: `use-hand-archive:${q.source.instanceId}`,
+        phase: "hand_archive_restoration",
+        exactActionRoute: true,
+        routeAllowed: true,
+        concretePurposeCode: `Use the available installed function for ${need.kind}, then observe the actual new hand/deck.`,
+        priorityClass: need.priority,
+        evidenceCode: `corp_hand_archive_current_function:${need.kind}`,
+      },
+      action.actionId,
+      250,
+    );
+  }
+  for (const { signal, routes, bestValue } of uses.values()) {
     result.push({
-      ...shape,
-      handPlanId: `use-hand-archive:${q.source.instanceId}`,
-      phase: "hand_archive_restoration",
-      actionIds: [action.actionId],
-      exactActionRoute: true,
-      routeAllowed: true,
-      concretePurposeCode: `Use the available installed function for ${need}, then observe the actual new hand/deck.`,
-      priorityClass: corpHandArchivePriority(input, need),
-      value: 250,
-      evidenceCode: `corp_hand_archive_current_function:${need}`,
+      ...signal,
+      actionIds: Object.keys(routes),
+      routeValues: routes,
+      value: bestValue,
     });
   }
   return result;
@@ -296,6 +341,7 @@ export function corpHandArchiveChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   keep: DiscardKeepScorer | undefined,
+  inventory?: CorpHandInventoryFacts,
 ): CorpHandManagementSignal | undefined {
   const c = input.playerView.pendingChoice;
   if (input.side !== "corp" || !c?.source.startsWith("corp_hand_archive."))
@@ -351,7 +397,13 @@ export function corpHandArchiveChoiceSignal(
     );
     selected = [ranked[0]!.option.id];
   } else if (q.mode === "draw_discard") {
-    const batch = selectedCorpDiscardChoiceOptionIds(input, c, c.options, keep);
+    const batch = selectedCorpDiscardChoiceOptionIds(
+      input,
+      c,
+      c.options,
+      keep,
+      inventory ? { inventory } : undefined,
+    );
     if (!batch)
       throw unresolvedChoiceFailure(
         input,
@@ -422,10 +474,15 @@ export function selectedCorpHandArchiveOptions(
     state = e?.moduleState as
       | { kind?: unknown; signal?: CorpHandManagementSignal }
       | undefined,
-    b = state?.signal?.handArchiveChoiceBinding,
+    b =
+      state?.signal?.phase === "hand_archive_window"
+        ? state.signal.handArchiveChoiceBinding
+        : undefined,
     q = currentCorpHandArchiveChoiceFacts(input, action);
   if (
     e?.moduleId !== "corp.hand_and_agenda_management" ||
+    e.executionState !== "executor" ||
+    portfolio?.stateVersion !== input.playerView.stateVersion ||
     state?.kind !== "hand" ||
     state.signal?.phase !== "hand_archive_window" ||
     !b ||
@@ -435,6 +492,7 @@ export function selectedCorpHandArchiveOptions(
     b.sourceId !== q.source.instanceId ||
     b.selectedOptionIds.length < q.choice.minSelections ||
     b.selectedOptionIds.length > q.choice.maxSelections ||
+    new Set(b.selectedOptionIds).size !== b.selectedOptionIds.length ||
     b.selectedOptionIds.some(
       (id) =>
         !q.choice.options.some((o) => o.id === id && o.selectable !== false),

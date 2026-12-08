@@ -19,7 +19,7 @@ import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-r
 import { maxHandSize } from "../../ability-engine/effective-values";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { definitionFor } from "../state/card-server-lookup";
-import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { corpMandatoryDrawCounts } from "./corp-draw-counts";
 import { guaranteedNextCorpTurnFlexibleClicks } from "../turn/corp-future-action-budget";
 import { applyCreditGain } from "../economy/credit-gain";
 import { cloneGameStateForAction } from "../apply-action-state";
@@ -159,10 +159,12 @@ function recyclingBudget(
       });
     }
   }
+  const mandatoryDraw = corpMandatoryDrawCounts(state);
   return {
     rdCount: state.corp.rd.length,
-    mandatoryDrawCount: corpMandatoryBaseDrawQuote(state).baseCount,
-    drawsBeforeActionWindow: corpMandatoryBaseDrawQuote(state).baseCount,
+    mandatoryDrawCount: mandatoryDraw.gross,
+    drawsBeforeActionWindow: mandatoryDraw.gross,
+    netDrawsBeforeActionWindow: mandatoryDraw.net,
     availableActions: guaranteedNextCorpTurnFlexibleClicks(state),
     generalCredits: corpGeneralCreditAvailability(state) - expiring,
     basicCreditGain: gain.creditedAmount,
