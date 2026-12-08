@@ -85,6 +85,7 @@ function offerChoiceOption(
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     corpRunStartOptionQuote: _corpRunStartOptionQuote,
     runnerPreventionQuote: _runnerPreventionQuote,
+    runnerTrashPreventionQuote: _runnerTrashPreventionQuote,
     runnerRunPaymentQuote: _runnerRunPaymentQuote,
     ...facts
   } = option;

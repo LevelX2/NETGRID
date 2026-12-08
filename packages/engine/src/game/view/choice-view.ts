@@ -1,3 +1,4 @@
+import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // ARCH-6 read-only View-Helfer.
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
@@ -162,6 +163,15 @@ export function visibleChoice(
               actorView,
             );
             return quote ? { runnerPreventionQuote: quote } : {};
+          })(),
+          ...(() => {
+            const quote = runnerTrashPreventionOptionQuote(
+              state,
+              choice,
+              option,
+              actorView,
+            );
+            return quote ? { runnerTrashPreventionQuote: quote } : {};
           })(),
           ...(iceInstallQuote ? { corpIceInstallQuote: iceInstallQuote } : {}),
           ...(programTrashQuote

@@ -1500,6 +1500,7 @@ export type VisibleChoiceOption = ChoiceOption & {
   runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerPreventionQuote?: RunnerPreventionOptionQuote;
+  runnerTrashPreventionQuote?: import("./runner-trash-prevention-quote").RunnerTrashPreventionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
@@ -9059,3 +9060,5 @@ export type {
   CorpRootToHqQuote,
   CorpRootAccessRemovalBudget,
 } from "./corp-root-to-hq-quote";
+
+export type { RunnerTrashPreventionQuote } from "./runner-trash-prevention-quote";

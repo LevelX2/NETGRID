@@ -1,3 +1,4 @@
+import { sanitizeRunnerTrashPreventionQuote } from "./actions/runner-trash-prevention-quote";
 import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
 import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
 import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
@@ -4098,6 +4099,42 @@ function sanitizeVisibleChoiceRequest(
                         q.after,
                         q.stateVersion,
                       ),
+                    }
+                  : q,
+              }
+            : {};
+        })(),
+        ...(() => {
+          const q = sanitizeRunnerTrashPreventionQuote(
+            option.runnerTrashPreventionQuote,
+            {
+              side: playerViewSide,
+              stateVersion: playerViewStateVersion,
+              choice,
+              optionId: option.id,
+            },
+          );
+          return q
+            ? {
+                runnerTrashPreventionQuote: q.complete
+                  ? {
+                      ...q,
+                      outcomes: q.outcomes.map((o) => ({
+                        ...o,
+                        after: sanitizeRunnerRunContinuationBoard(
+                          o.after,
+                          q.stateVersion,
+                        ),
+                        ...(o.currentEncounterIce
+                          ? {
+                              currentEncounterIce:
+                                sanitizeVisibleCardWithOptions(
+                                  o.currentEncounterIce,
+                                  { allowEncounteredIceRunQuote: true },
+                                ),
+                            }
+                          : {}),
+                      })),
                     }
                   : q,
               }
