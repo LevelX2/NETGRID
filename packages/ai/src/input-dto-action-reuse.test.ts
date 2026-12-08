@@ -13,9 +13,13 @@ it("shares sanitization of one native offer set while preserving independent out
     "Gain",
     { credits: 0, clicks: 1 },
     {
-      payload: { amount: 2, privateUnknownField: "must-be-removed" },
+      payload: {
+        cardId: "known-source",
+        privateUnknownField: "must-be-removed",
+      },
     },
   );
+  action.executionParameters = { cardId: "known-source" };
   const input = aiInput("corp", [action]);
   expect(input.playerView.legalActions).toBe(input.legalActions);
   const dto = buildAiDecisionInputDto(input);
@@ -25,6 +29,14 @@ it("shares sanitization of one native offer set while preserving independent out
   expect(dto.legalActions[0]!.payload).not.toHaveProperty(
     "privateUnknownField",
   );
+  expect(dto.legalActions[0]!.executionParameters).toEqual({
+    cardId: "known-source",
+  });
+  dto.legalActions[0]!.executionParameters!.cardId = "changed-source";
+  expect(dto.playerView.legalActions[0]!.executionParameters).toEqual({
+    cardId: "known-source",
+  });
+  expect(action.executionParameters).toEqual({ cardId: "known-source" });
   dto.legalActions[0]!.costs[0]!.credits = 99;
   expect(dto.playerView.legalActions[0]!.costs[0]!.credits).toBe(0);
   expect(action.costs[0]!.credits).toBe(0);
@@ -47,3 +59,23 @@ it("sanitizes distinct source offer sets independently and checks both actors", 
     "AI input LegalAction side mismatch",
   );
 });
+
+it.each(["privateUnknownField", "quoteJson", "stateVersion"])(
+  "does not transport %s through declared execution parameters",
+  (key) => {
+    const action = legalAction(
+      "invalid-selector",
+      "corp",
+      "gain_credit",
+      "Gain",
+      { credits: 0 },
+      {
+        payload: { [key]: "must-not-become-a-selector" },
+      },
+    );
+    action.executionParameters = { [key]: "must-not-become-a-selector" };
+    expect(() => buildAiDecisionInputDto(aiInput("corp", [action]))).toThrow(
+      "engine_quote_contract_failed",
+    );
+  },
+);

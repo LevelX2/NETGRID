@@ -1,3 +1,6 @@
+import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
+import { isPureMaintenanceSupport } from "../../actions/maintenance-discount-profile";
+import { applyMaintenanceDiscountEvaluations } from "./maintenance-discount-development";
 import { currentTagCreditExchangeQuote } from "../../actions/runner-tag-credit-exchange-quote";
 import { assessTagCreditExchange } from "../run-window/tag-credit-exchange-assessment";
 import {
@@ -304,7 +307,10 @@ export function evaluateRunnerHandDevelopment(
     params,
     applyInstallDiscountEvaluations(
       params.input,
-      applyMaintenanceFundingEvaluations(params.input, evaluations),
+      applyMaintenanceDiscountEvaluations(
+        params.input,
+        applyMaintenanceFundingEvaluations(params.input, evaluations),
+      ),
     ),
   ).sort(
     (left, right) =>
@@ -527,6 +533,11 @@ function evaluateHandCard(
 ): RunnerHandDevelopmentEvaluation {
   const { card } = context;
   const rigDemandBinding = runnerRigDemandBindingForCard(params, card);
+  const unboundProgramSearchSetup =
+    context.legalAction?.type === "install_card" &&
+    isSingleUseProgramSearchSource(card.definitionId) &&
+    !context.answersVisibleCoverageNeed &&
+    (rigDemandBinding?.boundDemandIds.length ?? 0) === 0;
   const prospectiveRecoveryInfrastructure =
     doctrineSupportsProspectiveRecoveryInfrastructure(params, context);
   const initialDevelopmentRole = roleForCard(context, params);
@@ -568,6 +579,12 @@ function evaluateHandCard(
           developmentRole,
           baseNeed,
         );
+  if (unboundProgramSearchSetup && persistentInstallEvaluation) {
+    persistentInstallEvaluation.finalInstallFit = -900;
+    persistentInstallEvaluation.evidence.push(
+      "single_use_search_setup_has_no_bound_consumer",
+    );
+  }
   const adjustedNeed =
     (developmentRole === "draw_or_search_engine" &&
       recoveryOnlySearchHasNoVisibleTarget(params.input, context)) ||
@@ -582,10 +599,11 @@ function evaluateHandCard(
           baseNeed,
           persistentInstallEvaluation,
         );
-  const currentNeed =
-    developmentRole === "defense_support" &&
-    context.legalAction?.type === "install_card" &&
-    defenseSupportNeed(params.input, context) === "none"
+  const currentNeed = unboundProgramSearchSetup
+    ? "none"
+    : developmentRole === "defense_support" &&
+        context.legalAction?.type === "install_card" &&
+        defenseSupportNeed(params.input, context) === "none"
       ? "none"
       : params.rigDemandProjection &&
           runnerRigDemandScopedCard(context.card, developmentRole) &&
@@ -615,16 +633,19 @@ function evaluateHandCard(
     currentNeed,
     persistentInstallEvaluation,
   );
-  const fundingNeed = fundingNeedForCard(
-    params.input,
-    context,
-    availability,
-    persistentInstallEvaluation,
-  );
+  const fundingNeed = unboundProgramSearchSetup
+    ? undefined
+    : fundingNeedForCard(
+        params.input,
+        context,
+        availability,
+        persistentInstallEvaluation,
+      );
   const liquidityTiming = liquidityTimingForCard(context, developmentRole);
-  const deferReason =
-    context.signals.requiresHostedIcebreaker &&
-    context.hostableIcebreakerAvailable !== true
+  const deferReason = unboundProgramSearchSetup
+    ? "no_current_need"
+    : context.signals.requiresHostedIcebreaker &&
+        context.hostableIcebreakerAvailable !== true
       ? "no_current_need"
       : deferReasonForCard(
           availability,
@@ -634,13 +655,15 @@ function evaluateHandCard(
           persistentInstallEvaluation,
           fundingNeed,
         );
-  const priority = priorityForCard({
-    availability,
-    developmentRole,
-    strategicFit,
-    currentNeed,
-    ...(persistentInstallEvaluation ? { persistentInstallEvaluation } : {}),
-  });
+  const priority = unboundProgramSearchSetup
+    ? 0
+    : priorityForCard({
+        availability,
+        developmentRole,
+        strategicFit,
+        currentNeed,
+        ...(persistentInstallEvaluation ? { persistentInstallEvaluation } : {}),
+      });
   const activationPrerequisites: RunnerHandDevelopmentActivationPrerequisite[] =
     [
       ...(context.signals.requiresSameTurnAccess
@@ -941,6 +964,8 @@ function roleForCard(
   params: EvaluateRunnerHandDevelopmentParams,
 ): RunnerHandDevelopmentRole {
   const text = context.signals.text;
+  if (isPureMaintenanceSupport(context.card.definitionId))
+    return "maintenance_support";
   // The opponent's mandatory draw is pressure, not our own draw/search.
   if (runnerEffectsProvideCorpForcedDraw(context.signals.structuredEffects))
     return "access_payoff";
@@ -1161,6 +1186,8 @@ function currentNeedForCard(
     return "none";
   }
   switch (role) {
+    case "maintenance_support":
+      return "none";
     case "delayed_install_engine":
       return runnerDelayedInstallDemandCount(params.input) > 0 ||
         runnerStagedShellCounterDemand(params.input) > 0

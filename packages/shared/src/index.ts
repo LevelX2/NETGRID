@@ -3750,6 +3750,10 @@ export type CorpInstalledCardCostQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  /** Engine-declared scalar execution selectors, bound to equal current payload
+   * values. Quotes and presentation/provenance metadata do not belong here. */
+  executionParameters?: Record<string, string | number | boolean>;
+
   corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
@@ -3772,6 +3776,7 @@ export type LegalAction = EncounterActionTargets & {
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
   corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
   runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
+  runnerProgramSearchPreparationQuote?: import("./runner-program-search-preparation-quote").RunnerProgramSearchPreparationQuote;
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
@@ -4055,7 +4060,10 @@ export type CorpZoneTransitionProjection = {
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
 export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
-export type { RunnerMaintenanceFundingOption } from "./runner-normal-maintenance-preparation-quote";
+export type {
+  RunnerMaintenanceFundingOption,
+  RunnerMaintenanceDiscountOption,
+} from "./runner-normal-maintenance-preparation-quote";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {

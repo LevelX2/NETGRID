@@ -1614,7 +1614,11 @@ allein rechtfertigt keinen Stärkeverlust, der einen bisher nicht bezahlbaren
 oder nicht möglichen sichtbaren ETR-Bruch erlaubt. Unvollständige Sicht- oder
 Brechquotes bleiben ausdrücklich unbekannt und begründen keinen sicheren Nutzen.
 Das ist eine begrenzte aktuelle Bewertung, keine Prognose eines garantierten
-Programmtrashs oder des optimalen dauerhaften Verschleißbestands.
+Programmtrashs oder des optimalen dauerhaften Verschleißbestands. Die sofortige
+Counterzahlung kann zugleich bedingte Subroutinen gewerteter Agenden aktivieren.
+Vorher und nachher werden jeweils mit ihrem eigenen vollständigen Engine-Paket
+und ihrer eigenen ETR-Anzahl bepreist; eine unveränderte Anzahl ist keine
+Projektionsvoraussetzung. Der positive Validator prüft beide Mengen getrennt.
 Quelle, Run, Choice, StateVersion und Option bleiben im ausgewählten
 Defense-Step gebunden; der Payloadresolver überträgt nur diese Entscheidung.
 Die spätere Programmzielwahl verwendet den vorhandenen Programmtrash-Owner.
@@ -5090,6 +5094,24 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+Generische HQ-Überlaufkonversion darf keine funktionale Platzierungsentscheidung
+von Defense oder Economy ersetzen. Installationskandidaten mit typisiertem
+`rootToHqRescue` oder `conditional_start_of_turn_economy` erhalten ausschließlich
+über den zuständigen Fachowner einen Aufbauzweck. Eine dort abgelehnte
+Installation wird nicht wegen des frei werdenden HQ-Platzes erneut zugelassen.
+Der bisherige Ausschluss fachlich gebundener Aktions-IDs bleibt zusätzlich
+wirksam; unabhängig nützliche zulässige Handkonversionen behalten ihren Weg.
+
+`conditional-placement.native.test.ts` rekonstruiert zwei gespeicherte
+Modellcup-Positionen aus nativen Kommandopräfixen mit jedem Zwischenhash und
+prüft danach einen ausdrücklich kalten Neuplan. Hinterausgang ohne
+Rettungsempfänger und Rechenzeit ohne freigegebenen Einkommensaufbau werden
+nicht als Handbereinigung installiert. Die tatsächlich gewählte Konkurrenzaktion
+läuft durch die Engine und Replay/StateHash. Die regulär entdeckte
+`root-to-hq-preparation.native.test.ts` sichert auch den sinnvollen Aufbau,
+Rez/Reparatur und Rettung; `conditional-start-income.native.test.ts` erhält den
+bezahlten Einkommensaufbau bis zur tatsächlichen Zugbeginn-Gutschrift.
+
 Die gebündelte HQ-Upgradeinstallation mit anschließendem Ziehen gehört für
 ihren begrenzten Handentwicklungsauftrag ebenfalls diesem Owner.
 `hq-upgrade-install.ts` erkennt die kanonische Fähigkeit und bindet die
@@ -5950,6 +5972,20 @@ exakt angegangene ICE eines mehrschichtigen oder zentralen Servers binden;
 der aktuelle Engine-Austausch ersetzt dabei keine Prognose anderer Begegnungen.
 Der aktuelle Schub wird für einen neu verhinderten
 bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
+
+Die lokale Vorbereitung erlaubt auch gemischte feste ICE-Pakete mit
+gewöhnlichen zusätzlichen Subroutinen. Der Break-Stopp vergleicht nur die
+wirklichen harten End-the-Run-Routinen; andere Routinen werden nicht zu
+Pflichtbreaks erklärt. Unveränderte feste eigene ICE-Geometrie ist zulässig.
+Andere optionale eigene Encounter-Erweiterungen bleiben im bedingten
+Vorbereitungszweig abgelehnt und werden in ihrem echten späteren Fenster neu
+bewertet. Maultiers optionale Zusatzroutine wird dadurch nicht vorweggenommen.
+Zufallsstärke, zusätzliche unaufgelöste Pflichtwirkungen und bedingte Trace-
+oder Encounter-Pakete behalten eine explizit unvollständige Quote.
+`encounter-strength-preparation.native.test.ts` prüft Der Zöllner und Maultier
+mit tatsächlich passendem Breaker und beidseits der Finanzierungsgrenze:
+freie Installations-, Rez- und Aktivierungswahl, kontrollierte gegnerische
+Fortsetzung, echte Runbeendigung, späteren Verschleiß und Replay.
 
 Die optionale eigene Begegnungsstärke mit verzögertem Verschleiß verwendet
 denselben Vergleich in `assessEncounterStrengthExchange`.

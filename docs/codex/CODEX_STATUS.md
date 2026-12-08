@@ -1055,8 +1055,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   IDs 626, 631, 643, 645, 730 und 732 geprüft. Es gab keine weitere Ziehung.
   Die freigegebenen Korrekturen bis `33ea8e572`, einschließlich der vorherigen
   Runde, sind mit `4836d6862` lokal nach Main übernommen; beide Checkouts waren
-  danach sauber. Die letzten beiden Befunde sind im eigenen Korrektur-Worktree
-  umgesetzt; ihre Main-Übernahme wartet auf ausdrückliche Nutzerfreigabe.
+  danach sauber. Die letzten beiden Befunde sind mit `f939d05e6` generisch
+  behoben und nach ausdrücklicher Nutzerfreigabe lokal nach Main übernommen.
 
   **Ohne neuen funktionalen Befund im geprüften Umfang:** Sicherheitszone
   verwendet die gemeinsamen örtlichen Trashkostenmodifikatoren einschließlich
@@ -1116,12 +1116,19 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   `runtime/morph-access-decoy.native.test-support.ts` importieren Evaluation;
   `runner/hand-development/maintenance-funding-development.ts` ruft den
   Runziel-Evaluator außerhalb der erlaubten Zuordnung auf. Die Gate-Erwartungen
-  bleiben unverändert. Der vollständige KI-Stand ist wegen der 170 bestätigten
-  Main-Fehlfälle weiterhin nicht grün; die engere Kartenkorrektur behebt sie
-  nicht nebenbei. Die zuvor bestätigten zwei F&E-Präventions-/Überlebensfehler
-  und G33/D246 gehören ebenfalls zu diesem vorhandenen Eingangsbestand.
-  Die Korrekturen bleiben auf
-  `codex/card-generics-audit-round22-20261207`; keine weitere Kartenstichprobe.
+  bleiben unverändert. Der damalige KI-Kontrollstand war mit 170 bestätigten
+  Main-Fehlfällen nicht grün; die engere Kartenkorrektur behob sie nicht nebenbei.
+  Dieser Zähler bezieht sich auf `4836d6862` und belegt nach späteren
+  Integrationen keinen aktuellen Gesamtfehlerstand. Die zwei damaligen
+  F&E-Präventions-/Überlebensfehler und G33/D246 gehören ebenfalls zu diesem
+  dokumentierten Eingangsbestand.
+
+  Die freigegebene Main-Übernahme von `d87ac065a` und `f939d05e6` erhält auch
+  die neueren Main-Änderungen bis `7e48d5fde`. Drei Importkonflikte wurden durch
+  Erhalt beider Erweiterungen gelöst. Alle 57 gezielten Integrationsregressionen
+  für Karten, DTO-Wiederverwendung und aktuelle Fortsetzungen bestehen ebenso
+  wie Shared-/Engine-/KI-Typechecks und die aktiven Struktur-, Hint-, Paket-,
+  Abstraktions- und Credit-Gain-Gates. Keine weitere Kartenstichprobe.
   Die generischen bereits korrigierten Empfangs-/Trace-/Fundingverträge führen
   der [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) und der
   [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md).

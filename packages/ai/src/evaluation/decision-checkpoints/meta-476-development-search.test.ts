@@ -107,6 +107,7 @@ it.each([38, 40])(
         strategy,
         [],
         [],
+        0,
       );
     expect(discovery()).toEqual([]);
     // The historical wrong commitment remains invalid: no resolver substitute.

@@ -1,0 +1,288 @@
+[
+  {
+    "key": "A-R_B-C_1",
+    "config": {
+      "seed": "modellcup-r2:d55c237660d342674aca7fb4:AB:1",
+      "matchId": "modellcup-r2:A:B:1",
+      "maxActions": 3000,
+      "agendaPointsToWin": 7,
+      "runnerDifficulty": "hard",
+      "corpDifficulty": "hard",
+      "runnerProfileId": "runner-ai-v0.9-hard",
+      "corpProfileId": "corp-ai-v0.9-hard",
+      "runnerControllerMode": "current_candidate",
+      "corpControllerMode": "current_candidate",
+      "runnerDeck": {
+        "id": "modellcup_r1_A_runner",
+        "name": "A – Pünktlicher Durchbruch",
+        "side": "runner",
+        "identity": 587,
+        "cards": [
+          {
+            "id": 631,
+            "quantity": 4
+          },
+          {
+            "id": 701,
+            "quantity": 3
+          },
+          {
+            "id": 710,
+            "quantity": 4
+          },
+          {
+            "id": 711,
+            "quantity": 4
+          },
+          {
+            "id": 717,
+            "quantity": 7
+          },
+          {
+            "id": 718,
+            "quantity": 14
+          },
+          {
+            "id": 719,
+            "quantity": 4
+          },
+          {
+            "id": 733,
+            "quantity": 3
+          },
+          {
+            "id": 1217,
+            "quantity": 2
+          }
+        ]
+      },
+      "corpDeck": {
+        "id": "modellcup_r1_B_corp",
+        "name": "Der zweite Bescheid",
+        "side": "corp",
+        "identity": 3,
+        "cards": [
+          {
+            "id": 645,
+            "quantity": 1
+          },
+          {
+            "id": 652,
+            "quantity": 1
+          },
+          {
+            "id": 684,
+            "quantity": 3
+          },
+          {
+            "id": 703,
+            "quantity": 5
+          },
+          {
+            "id": 704,
+            "quantity": 4
+          },
+          {
+            "id": 706,
+            "quantity": 3
+          },
+          {
+            "id": 722,
+            "quantity": 2
+          },
+          {
+            "id": 724,
+            "quantity": 6
+          },
+          {
+            "id": 725,
+            "quantity": 2
+          },
+          {
+            "id": 727,
+            "quantity": 8
+          },
+          {
+            "id": 728,
+            "quantity": 6
+          },
+          {
+            "id": 729,
+            "quantity": 4
+          }
+        ]
+      },
+      "runnerDeckMetadata": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "A – Pünktlicher Durchbruch",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:0cd58b96"
+      },
+      "corpDeckMetadata": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Der zweite Bescheid",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:3a4c7431"
+      }
+    },
+    "prefixActions": 29,
+    "prefixHash": "fnv1a:5e7d9397",
+    "sourceCommit": "d3afa86acd0f6bccad7652c6766fd32e7f9fcdd5",
+    "proofSha256": "fb1eeb24c85878d5f0f7c78acdd20b54e9650dc09d40fa712c26e73a90a51a5d"
+  },
+  {
+    "key": "B-R_A-C_3",
+    "config": {
+      "seed": "modellcup-r2:d55c237660d342674aca7fb4:AB:3",
+      "matchId": "modellcup-r2:B:A:3",
+      "maxActions": 3000,
+      "agendaPointsToWin": 7,
+      "runnerDifficulty": "hard",
+      "corpDifficulty": "hard",
+      "runnerProfileId": "runner-ai-v0.9-hard",
+      "corpProfileId": "corp-ai-v0.9-hard",
+      "runnerControllerMode": "current_candidate",
+      "corpControllerMode": "current_candidate",
+      "runnerDeck": {
+        "id": "modellcup_r1_B_runner",
+        "name": "Drei Karten tief",
+        "side": "runner",
+        "identity": 587,
+        "cards": [
+          {
+            "id": 632,
+            "quantity": 2
+          },
+          {
+            "id": 682,
+            "quantity": 2
+          },
+          {
+            "id": 698,
+            "quantity": 1
+          },
+          {
+            "id": 701,
+            "quantity": 2
+          },
+          {
+            "id": 710,
+            "quantity": 4
+          },
+          {
+            "id": 711,
+            "quantity": 3
+          },
+          {
+            "id": 712,
+            "quantity": 5
+          },
+          {
+            "id": 717,
+            "quantity": 4
+          },
+          {
+            "id": 718,
+            "quantity": 8
+          },
+          {
+            "id": 719,
+            "quantity": 6
+          },
+          {
+            "id": 731,
+            "quantity": 3
+          },
+          {
+            "id": 733,
+            "quantity": 3
+          },
+          {
+            "id": 1217,
+            "quantity": 2
+          }
+        ]
+      },
+      "corpDeck": {
+        "id": "modellcup_r1_A_corp",
+        "name": "A – Zwei Unterschriften",
+        "side": "corp",
+        "identity": 3,
+        "cards": [
+          {
+            "id": 628,
+            "quantity": 6
+          },
+          {
+            "id": 642,
+            "quantity": 2
+          },
+          {
+            "id": 648,
+            "quantity": 4
+          },
+          {
+            "id": 690,
+            "quantity": 13
+          },
+          {
+            "id": 691,
+            "quantity": 4
+          },
+          {
+            "id": 702,
+            "quantity": 1
+          },
+          {
+            "id": 703,
+            "quantity": 4
+          },
+          {
+            "id": 704,
+            "quantity": 2
+          },
+          {
+            "id": 706,
+            "quantity": 3
+          },
+          {
+            "id": 722,
+            "quantity": 6
+          }
+        ]
+      },
+      "runnerDeckMetadata": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "Drei Karten tief",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:b9b37c73"
+      },
+      "corpDeckMetadata": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "A – Zwei Unterschriften",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "originalset_maintenance-window",
+        "formatProfileId": "unlimited",
+        "formatProfileVersion": "classic-2026-12-06",
+        "deckHash": "fnv1a:dd4f6091"
+      }
+    },
+    "prefixActions": 129,
+    "prefixHash": "fnv1a:238ad568",
+    "sourceCommit": "d3afa86acd0f6bccad7652c6766fd32e7f9fcdd5",
+    "proofSha256": "f38abce7a8d715cd558935fe2f0548feb2e84669bfc72cd59516dba56e0b22f7"
+  }
+]

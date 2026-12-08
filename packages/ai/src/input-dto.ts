@@ -1,5 +1,7 @@
 import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
 import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
+import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
+import { currentActionExecutionParameters } from "./actions/action-execution-parameters";
 import { currentTagCreditExchangeQuote } from "./actions/runner-tag-credit-exchange-quote";
 import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
 import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
@@ -471,6 +473,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationEffectKind",
   "cardImplementationTagMode",
   "cardImplementationTagAmount",
+  "removeTagAmount",
   "maintenanceRepairTargetId",
   "maintenanceRepairTargetDefinitionId",
   "maintenanceRepairSecondTargetId",
@@ -4580,6 +4583,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handPreparation = validateCorpHandPreparationQuote(action);
   const scoreDraw = validateCorpScoreDrawQuote(action);
   const installDiscount = validateRunnerInstallDiscountQuote(action);
+  const programSearchPreparation =
+    validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -4597,6 +4602,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     action.payload || action.abilityRef
       ? sanitizeLegalActionPayload(action)
       : undefined;
+  const executionParameters = currentActionExecutionParameters({
+    ...action,
+    payload: payload ?? {},
+  });
   return {
     actionId: action.actionId,
     ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
@@ -4805,6 +4814,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(handPreparation ? { corpHandPreparationQuote: handPreparation } : {}),
     ...(scoreDraw ? { corpScoreDrawQuote: scoreDraw } : {}),
     ...(installDiscount ? { runnerInstallDiscountQuote: installDiscount } : {}),
+    ...(programSearchPreparation
+      ? { runnerProgramSearchPreparationQuote: programSearchPreparation }
+      : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
@@ -4908,6 +4920,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     visibility: action.visibility,
     expiresAtStateVersion: action.expiresAtStateVersion,
     ...(payload ? { payload } : {}),
+    ...(executionParameters ? { executionParameters } : {}),
   };
 }
 
