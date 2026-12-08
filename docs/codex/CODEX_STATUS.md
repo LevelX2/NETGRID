@@ -2,6 +2,38 @@
 
 Stand: 2026-12-08
 
+## Modellcup: geprüfte Kartenbehandlung und Kontrollen
+
+Die Corp-Handverwaltung bindet Installationsvarianten an eine Planidentität,
+verwendet die vollständige nächste Pflichtziehung und bewertet Recycling
+sowie bezahlten HQ-Erhalt vor der Payload. Die zweistufige ICE-Trashprävention
+vergleicht Schutz und Verzicht im bestehenden Run-Owner anhand nativer
+Nachherbretter und des verbleibenden finanzierten Runpfads. Quellenwartung,
+Kartenverlust und bereits ausgegebene Runmittel bleiben berücksichtigt.
+Die führenden Regeln stehen im
+[Corp-Handvertrag](../architecture/ai/corp-plan-contracts.md#installationsrouten-pflichtziehreserve-und-hq-erhalt)
+und im [Run-Schutzvergleich](../architecture/ai/runner-plan-contracts.md#kosten--und-pfadbewertung-bezahlter-trashverhinderung).
+
+Alle acht Cup-Decks sind Unlimited-legal. Zwölf getrennte Kontrollpartien,
+je eine pro gerichteter Paarung mit ursprünglichem Seed, endeten regulär:
+3024 native Aktionen, vollständige Replay-/StateHash-Nachweise und kein
+technischer Abbruch. Elf Sieger und sechs Endhashes stimmen mit den früheren
+Partien überein; B-Runner gegen D-Corp, Spiel 1, gewinnt jetzt der Runner.
+Die vorhandenen 120 Turnierresultate bleiben erhalten. Die Kontrollen
+ersetzen keine komplette neue Turnierwertung. Ariadnes breitere strategische
+Deckeinordnung bleibt begrenzt; daraus ist keine bessere Einzelentscheidung
+in den bisherigen Kontrollstellungen bewiesen.
+
+Der vollständige KI-Lauf umfasst 11510 Tests: 11340 bestanden und 170
+fehlgeschlagen. Alle 170 Fehlfälle und ihre ersten Fehlermeldungen wurden
+auf dem vorherigen Main ebenfalls reproduziert. Im Abgleich ist kein neu
+eingeführter Fehler offen; die allgemeine Suite bleibt rot. Die abschließende
+strengere Prüfung des neuen temporären Creditrecords ist zusätzlich durch
+zehn fokussierte native Tests abgesichert. Shared-/Engine-/KI-Typen,
+KI-Struktur-/Hint-Gates, Engine-Struktur und Paketgrenzen sind geprüft.
+Der lokale Bericht und die Maschinenbelege liegen unter
+`docs/Berichte/2026-12-08_Modellcup-Spielbereitschaft/`.
+
 ## TRQ-Standarddecks und Wundertüte
 
 Die Bibliothek enthält 122 Standarddecks: 60 bisherige und 62 freigegebene
@@ -1765,8 +1797,9 @@ Marker auszahlen oder direkt zur Agenda übertragen, müssen aber den echten
 Abschluss und die zugesagte Liquidität erreichen. Plan- und Fähigkeitsbindungen
 werden an aktuellen Ownern, Knoten und CardSpecs statt an alten ID-Texten geprüft.
 Der lokale Bericht `docs/Berichte/2026-12-07_KI-Test-Ursachenpflege-Restfaelle.html`
-ordnet alte Fälle ihren aktuellen Nachweisen zu. Es wurde kein neuer
-vollständiger KI-Testlauf zur Ermittlung einer Fehlerzahl gestartet.
+ordnet alte Fälle ihren aktuellen Nachweisen zu. Diese Prüfgruppe führte
+keinen eigenen Gesamtzähler; den aktuellen vollständigen Prüfstand nennt
+der Modellcup-Abschnitt oben.
 
 ## Dokumentationsregel
 
