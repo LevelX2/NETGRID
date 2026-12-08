@@ -1,3 +1,4 @@
+import { currentActionExecutionParameters } from "./actions/action-execution-parameters";
 import { currentTagCreditExchangeQuote } from "./actions/runner-tag-credit-exchange-quote";
 import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
 import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
@@ -469,6 +470,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationEffectKind",
   "cardImplementationTagMode",
   "cardImplementationTagAmount",
+  "removeTagAmount",
   "maintenanceRepairTargetId",
   "maintenanceRepairTargetDefinitionId",
   "maintenanceRepairSecondTargetId",
@@ -4595,6 +4597,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     action.payload || action.abilityRef
       ? sanitizeLegalActionPayload(action)
       : undefined;
+  const executionParameters = currentActionExecutionParameters({
+    ...action,
+    payload: payload ?? {},
+  });
   return {
     actionId: action.actionId,
     ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
@@ -4867,6 +4873,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     visibility: action.visibility,
     expiresAtStateVersion: action.expiresAtStateVersion,
     ...(payload ? { payload } : {}),
+    ...(executionParameters ? { executionParameters } : {}),
   };
 }
 

@@ -224,3 +224,13 @@ it("fails closed on a shifted restoration target in the transported setup quote"
   q.discountOptions![0]!.repairTargetIds[0] = f.source;
   expect(() => chooseAiAction(i)).toThrow("engine_quote_contract_failed");
 });
+
+it("fails closed when the canonical maintenance install loses its Engine quote", () => {
+  const f = fixture(),
+    i = input(f.state);
+  const action = i.legalActions.find(
+    (a) => a.source === f.source && a.type === "install_card",
+  )!;
+  delete action.runnerNormalMaintenancePreparationQuote;
+  expect(() => chooseAiAction(i)).toThrow("engine_quote_contract_failed");
+});

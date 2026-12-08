@@ -1,3 +1,4 @@
+import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { visibleRunnerPreparationIncomePerClick } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -18,10 +19,11 @@ export function applyMaintenanceDiscountEvaluations(
     const action = input.legalActions.find(
       (a) => a.actionId === e.legalActionId,
     );
+    if (!action || !hasNormalMaintenanceDiscount(e.definitionId)) return e;
+    const preparations = currentMaintenanceDiscountPreparations(input, action);
     if (
-      !action ||
       action.runnerNormalMaintenancePreparationQuote?.mode !==
-        "install_discount_source"
+      "install_discount_source"
     )
       return e;
     const setupCredits = actionCreditCost(action);
@@ -29,7 +31,7 @@ export function applyMaintenanceDiscountEvaluations(
       actionClickCost(action) *
       visibleRunnerPreparationIncomePerClick(input.playerView.own.rig ?? []);
     const floor = minimumCreditFloorForPersistentInstall(input);
-    const option = currentMaintenanceDiscountPreparations(input, action)
+    const option = preparations
       ?.filter((o) => {
         if (
           o.creditsSaved <= setupCredits ||

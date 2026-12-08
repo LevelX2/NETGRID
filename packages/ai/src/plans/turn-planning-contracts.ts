@@ -1,3 +1,4 @@
+import { currentActionExecutionParameters } from "../actions/action-execution-parameters";
 import type {
   AiDecision,
   AiDecisionInput,
@@ -135,31 +136,20 @@ export function bindTurnPlanChoices(
   selectedChoices: AiDecision["selectedChoices"] | undefined,
 ): CanonicalChoiceBinding[] | undefined {
   const requirements = action.choiceRequirements ?? [];
-  // The Engine can offer several scalar variants of one capability without a
-  // choiceRequirement (for example 0/1/2 tags). These are execution parameters,
-  // not interchangeable invocations. Quotes/provenance describe an offer, not
-  // its chosen effect; keep them out of semantic future routes.
+  // Only Engine-declared native selectors define scalar effect variants.
+  // Technical payload/quote metadata must not change semantic continuations.
   const bindings: CanonicalChoiceBinding[] = Object.entries(
-    action.payload ?? {},
-  )
-    .filter(
-      ([key]) =>
-        !/quote|projection/i.test(key) &&
-        !/stateversion$/i.test(key) &&
-        !["actionid", "matchid", "choiceid", "requestfingerprint"].includes(
-          key.toLowerCase(),
-        ),
-    )
-    .map(([key, parameter]) => {
-      const value = canonicalChoiceValue(parameter);
-      if (!value)
-        throw new TurnPlanningContractError("invalid_action_parameter", [key]);
-      return {
-        choiceId: `action_parameter:${key}`,
-        role: "route_defining",
-        value,
-      };
-    });
+    currentActionExecutionParameters(action) ?? {},
+  ).map(([key, parameter]) => {
+    const value = canonicalChoiceValue(parameter);
+    if (!value)
+      throw new TurnPlanningContractError("invalid_action_parameter", [key]);
+    return {
+      choiceId: `action_parameter:${key}`,
+      role: "route_defining",
+      value,
+    };
+  });
   const paymentSourceIds = action.payload?.runnerInstallPaymentSourceIds;
   const paymentSourceAmounts =
     action.payload?.runnerInstallPaymentSourceAmounts;
@@ -1312,6 +1302,7 @@ function canonicalLegalActionsJson(
       payOrTrashProgramSubroutineIndexes:
         action.payOrTrashProgramSubroutineIndexes,
       payload: omitNonSemanticIdentifiers(action.payload),
+      executionParameters: currentActionExecutionParameters(action),
     }),
   );
   actions.sort((left, right) => left.localeCompare(right));
