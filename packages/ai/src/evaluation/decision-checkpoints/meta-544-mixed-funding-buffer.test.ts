@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -9,7 +11,10 @@ import {
   buildRunnerEconomyPosture,
 } from "../../runner-run-target-evaluation";
 import { runnerRunFundingSupport } from "../../run-analysis/runner-plan-run-funding";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  residentPlanPortfolioSnapshot,
+  resetResidentPlanPortfolioMemory,
+} from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -34,6 +39,7 @@ function native(game: number, decision: number) {
   };
   expect(Object.keys(cp.validation)).toHaveLength(9);
   expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  cp.input = currentRunnerResourceModel(cp.input);
   return cp;
 }
 function funding(cp: ReturnType<typeof native>, server: string) {
@@ -97,7 +103,7 @@ function decide(cp: ReturnType<typeof native>) {
   expect(plan.route?.stateVersion).toBe(cp.input.playerView.stateVersion);
   expect(plan.route?.planInstanceId).toBe(plan.leafExecutorInstanceId);
   expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
-  return { action, plan };
+  return { action, plan, decision };
 }
 it.each([
   [3, 33, "r1"],
@@ -115,10 +121,18 @@ it.each([
     expect(target.prerunReserveQuote?.handBufferGap).toBe(1);
     expect(support?.routeActionIds ?? []).toHaveLength(0);
     const { plan } = decide(cp);
-    expect(plan.leafExecutorInstanceId).not.toBe(
-      "p21mj6ii5vzcnss0ouyl58zxii" +
-        (server === "hq" ? "central%3Ahq" : "remote%3Ar1"),
-    );
+    const executor = residentPlanPortfolioSnapshot(cp.input)!.instances.find(
+      (p) => p.instanceId === plan.leafExecutorInstanceId,
+    )!;
+    const state = executor.moduleState as {
+      kind?: string;
+      need?: { kind?: string; driver?: { targetId?: string } };
+    };
+    expect(
+      state.kind === "economy" &&
+        state.need?.kind === "parent_plan_support" &&
+        state.need.driver?.targetId === server,
+    ).toBe(false);
   },
 );
 it("uses independent R&D pressure while the remote mixed funding route remains impossible", () => {
@@ -130,38 +144,50 @@ it("uses independent R&D pressure while the remote mixed funding route remains i
     activeDamageSourceCount: 1,
   });
   expect(funding(cp, "r1").support?.routeActionIds ?? []).toHaveLength(0);
-  const { action, plan } = decide(cp);
+  const { action, plan, decision } = decide(cp);
   expect(action.actionId).toBe("rs.rd");
-  expect(plan.rootPlanInstanceId).toBe("pa90fufw9vc5bkshp96ztlryxl");
+  expectCurrentPlanBinding(cp.input, decision, {
+    root: "runner.pressure_central",
+    executor: "runner.pressure_central",
+    target: { kind: "server", id: "rd" },
+  });
   expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
 });
 it("preserves ordinary credit funding when the current hand reserve already fits", () => {
   const cp = native(7, 80);
   expect(funding(cp, "r1").support?.routeActionIds[0]).toBe("rb");
-  expect(decide(cp).plan.leafExecutorInstanceId).toBe(
-    "p8dvcw6jj6cbaz1qxlt9ksvoh5",
-  );
+  expectCurrentPlanBinding(cp.input, decide(cp).decision, {
+    root: "runner.contest_remote",
+    executor: "runner.economy",
+    target: { kind: "server", id: "r1" },
+  });
 });
 it("credits Panzer Run's own net draw instead of reserving an unnecessary extra action", () => {
   const cp = native(27, 61);
   const { target, support } = funding(cp, "r1");
   expect(target.prerunReserveQuote?.handBufferGap).toBe(1);
-  const { action, plan } = decide(cp);
+  const { action, plan, decision } = decide(cp);
   expect(support?.routeActionIds[0]).toBe(action.actionId);
   expect(
     visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
   ).toBe(46);
-  expect(plan.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
-  expect(plan.leafExecutorInstanceId).toBe("p8dvcw6jj6cbaz1qxlt9ksvoh5");
+  expectCurrentPlanBinding(cp.input, decision, {
+    root: "runner.contest_remote",
+    executor: "runner.economy",
+    target: { kind: "server", id: "r1" },
+  });
 });
 it("preserves the exact four-click Drine, repair and bound-run sequence", () => {
   const cp = native(30, 264);
   const { support } = funding(cp, "r2");
-  const { action, plan } = decide(cp);
+  const { action, plan, decision } = decide(cp);
   expect(support?.routeActionIds[0]).toBe(action.actionId);
   expect(
     visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
   ).toBe(40);
-  expect(plan.rootPlanInstanceId).toBe("p1p4x83h7yolw2hjtvi0ud06dm");
-  expect(plan.leafExecutorInstanceId).toBe("p8dvdhsdwtl1qdd8vrjbusuktw");
+  expectCurrentPlanBinding(cp.input, decision, {
+    root: "runner.contest_remote",
+    executor: "runner.economy",
+    target: { kind: "server", id: "r2" },
+  });
 });

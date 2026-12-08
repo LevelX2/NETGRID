@@ -7,6 +7,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
 import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import {
   resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../plans/resident-plan-portfolio-memory";
 import { releaseAiMatchRuntime } from "./match-runtime-memory";
@@ -53,9 +54,7 @@ function funding(
   remainingClicks = 1,
 ) {
   const input = original(),
-    actionId = cardRun
-      ? "rh.c9l.rd.c9l"
-      : "rs.rd";
+    actionId = cardRun ? "rh.c9l.rd.c9l" : "rs.rd";
   const target = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === actionId,
   );
@@ -88,13 +87,41 @@ it("does not fund Library Search by randomly discarding the event required by th
   expect(action).toBeDefined();
   expect(action!.expiresAtStateVersion).toBe(input.playerView.stateVersion);
   expect(action!.payload?.damageAmount).toBeUndefined();
-  expect(action!.actionId).toBe("rb");
-  expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "pc7ebuiw5dxhlbzbf1nhcs4p4z",
-  );
-  expect(
-    decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-  ).toBe("pc7ebuiw5dxhlbzbf1nhcs4p4z");
+  expect(action!.type).toBe("gain_credit");
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  const portfolio = residentPlanPortfolioSnapshot(input)!;
+  const root = portfolio.instances.find(
+    (instance) => instance.instanceId === plan.rootPlanInstanceId,
+  )!;
+  const executor = portfolio.instances.find(
+    (instance) => instance.instanceId === plan.leafExecutorInstanceId,
+  )!;
+  expect(root).toMatchObject({
+    moduleId: "runner.pressure_central",
+    target: { kind: "server", id: "rd" },
+  });
+  expect(executor).toMatchObject({
+    moduleId: "runner.economy",
+    parentInstanceId: root.instanceId,
+  });
+  expect(executor.moduleState).toMatchObject({
+    kind: "economy",
+    need: {
+      kind: "parent_plan_support",
+      parentPlanInstanceId: root.instanceId,
+      driver: { kind: "run", targetId: "rd" },
+      currentCreditsAtRevalidation: input.playerView.own.credits,
+      revalidation: {
+        stateVersion: input.playerView.stateVersion,
+        status: "material_parent_open",
+      },
+      routeAssessment: {
+        firstStepActionId: action!.actionId,
+        status: "covered_guaranteed",
+        projectedGap: 0,
+      },
+    },
+  });
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: decision.actionId,
@@ -117,7 +144,9 @@ it("does not certify any random-self-damage funding route for the exact grip-bac
   );
 });
 it("retains the original funded basic run when its zero hand buffer needs no grip source", () => {
-  expect(referencesDefaultDeckCard(funding(false).routeActionIds[0], 40)).toBe(true);
+  expect(referencesDefaultDeckCard(funding(false).routeActionIds[0], 40)).toBe(
+    true,
+  );
   expect(funding(false).routeAssessment.status).toBe("covered_guaranteed");
 });
 it("keeps ordinary credit funding for the same event when its hand source survives", () => {

@@ -1,3 +1,4 @@
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -32,8 +33,7 @@ type ReconstructedDecisionCapture = {
   };
 };
 
-const INSTALL_NERVE_LABYRINTH =
-  "cc.c2wd.r2.c2wd.1";
+const INSTALL_NERVE_LABYRINTH = "cc.c2wd.r2.c2wd.1";
 
 describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
   it("draws for missing HQ defense when no concrete installation remains", () => {
@@ -79,24 +79,29 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
       decision.decisionDebug?.planFirstDecision?.selectedPlan,
     ).toMatchObject({
       moduleId: "corp.defend_servers",
-      instanceId: "penw02zfrkklof54c2nuye5att",
+      instanceId:
+        decision.decisionDebug!.planFirstDecision!.leafExecutorInstanceId,
     });
     expect(
       decision.decisionDebug?.planFirstDecision?.turnPlanning?.selectedLine?.phases.at(
         0,
       ),
     ).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId:
+        decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
       rootModuleId: "corp.defend_servers",
       nodes: [{ semanticActionType: "draw.card" }],
     });
     expect(decision.actionId).not.toBe(INSTALL_NERVE_LABYRINTH);
   });
 
-  it("protects the currently threatened HQ before unfunded extra remote staging", () => {
+  it("funds current liquidity instead of adding ICE without a complete defense improvement", () => {
     const capture = structuredClone(
       d114CaptureJson,
     ) as unknown as ReconstructedDecisionCapture;
+    capture.input = corpVisibleBoardCompanion(capture.input, {
+      missingVisibility: "standard_installation",
+    }).input;
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
       capture.input,
@@ -104,14 +109,25 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
       capture.runtime,
     );
     const decision = chooseAiAction(capture.input);
-    expect(capture.input.legalActions.find(a => a.actionId === decision.actionId)).toMatchObject({
-      type: "install_card", payload: { serverId: "hq" },
+    const selected = capture.input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(selected).toMatchObject({
+      type: "gain_credit",
+      costs: [{ clicks: 1 }],
+      payload: { gainCreditsAmount: 1 },
     });
-    expect(decision.actionId).not.toBe(INSTALL_NERVE_LABYRINTH);
-    expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
+    const hq = capture.input.playerView.servers.find((s) => s.id === "hq")!;
+    expect(hq.ice.map((c) => c.title)).toEqual(["Nerve Labyrinth"]);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.dispositions,
+    ).toContainEqual(
+      expect.objectContaining({
+        ownerModuleId: "corp.defend_servers",
+        evidenceCode:
+          "corp_additional_central_ice_deferred_without_exact_route:hq",
+      }),
     );
-    expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
 });

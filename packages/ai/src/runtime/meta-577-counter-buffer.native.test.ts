@@ -6,7 +6,7 @@ import {
   native577Step,
   release577Fixtures,
   replay577,
-} from "./meta-577.native.test-support";
+} from "../test-fixtures/meta-577.native.test-support";
 
 afterEach(release577Fixtures);
 describe("persistent counter deferral while the survival hand buffer is incomplete", () => {

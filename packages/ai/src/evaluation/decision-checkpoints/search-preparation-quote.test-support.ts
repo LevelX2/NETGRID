@@ -25,9 +25,8 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
  * reconstruction. Own inventory is complete; unknown installed Corp cards are
  * inactive neutral fixtures. Other hidden cards and ordering are test filling.
  * Copy every known active public card before deriving install/search costs. */
-export function currentSearchPreparationCompanion(
+export function currentRunnerMainComponent(
   input: AiDecisionInputWithDeckCapabilities,
-  action: LegalAction,
 ) {
   const view = input.playerView,
     deck = input.ownDeckSnapshot;
@@ -162,6 +161,26 @@ export function currentSearchPreparationCompanion(
       { side: "runner", zone: "scoreArea" },
       () => state.runner.scoreArea,
     );
+  // Own cards outside play remain part of the complete deck accounting.
+  for (const [cards, zone, destination] of [
+    [
+      view.specialZones?.setAside ?? [],
+      "set_aside",
+      () => state.specialZones!.setAside,
+    ],
+    [
+      view.specialZones?.removedFromGame ?? [],
+      "removed_from_game",
+      () => state.specialZones!.removedFromGame,
+    ],
+  ] as const)
+    for (const card of cards) {
+      if (card.owner !== "runner") continue;
+      if (!card.known || !card.controller)
+        throw Error("Own special-zone card must be known");
+      place(card, { side: "special", zone, visibility: "public" }, destination);
+      state.cardInstances[card.instanceId]!.controller = card.controller;
+    }
   state.corp.scoreArea = [];
   for (const c of view.opponent.scoreArea)
     place(c, { side: "corp", zone: "scoreArea" }, () => state.corp.scoreArea);
@@ -192,6 +211,9 @@ export function currentSearchPreparationCompanion(
   state.runner.credits = view.own.credits;
   state.runner.clicks = view.own.clicks;
   state.runner.tags = view.own.tags;
+  if (view.own.coreDamage === undefined)
+    throw Error("Current Runner core damage is required");
+  state.runner.coreDamage = view.own.coreDamage;
   state.corp.credits = view.opponent.credits;
   state.runner.memoryUsed = state.runner.rig.programs.reduce(
     (n, id) =>
@@ -229,6 +251,14 @@ export function currentSearchPreparationCompanion(
     );
   const valid = validateGameState(state);
   if (!valid.ok) throw Error(JSON.stringify(valid.errors));
+  return state;
+}
+
+export function currentSearchPreparationCompanion(
+  input: AiDecisionInputWithDeckCapabilities,
+  action: LegalAction,
+) {
+  const state = currentRunnerMainComponent(input);
   const current = getLegalActions(state, "runner").find(
     (a) => a.actionId === action.actionId,
   );
@@ -252,4 +282,38 @@ export function currentSearchPreparationCompanion(
       "component_cost_quote_not_historical_game_state",
     ],
   };
+}
+
+/** Explicit current test-component quotes, never a productive compatibility path.
+ * Transfer requires exact action identity, source, capability, version and cost.
+ * Existing quotes (including deliberately invalid negative controls) stay intact. */
+export function bindCurrentRunnerMainComponentQuotes(
+  input: AiDecisionInputWithDeckCapabilities,
+) {
+  const state = currentRunnerMainComponent(input);
+  const current = getLegalActions(state, "runner");
+  const fields = [
+    "runnerPostPassDerezQuote",
+    "runnerActivatedDrawQuote",
+    "runnerInstallDiscountQuote",
+    "runnerProgramSearchPreparationQuote",
+    "runnerDrawTaxQuote",
+    "runnerNormalMaintenancePreparationQuote",
+  ] as const;
+  for (const action of input.legalActions) {
+    const offer = current.find(
+      (a) =>
+        a.actionId === action.actionId &&
+        a.type === action.type &&
+        a.source === action.source &&
+        a.abilityRef?.sourceAbilityId === action.abilityRef?.sourceAbilityId &&
+        a.expiresAtStateVersion === action.expiresAtStateVersion &&
+        JSON.stringify(a.costs) === JSON.stringify(action.costs),
+    );
+    if (!offer) continue;
+    for (const field of fields)
+      if (action[field] === undefined && offer[field] !== undefined)
+        Object.assign(action, { [field]: structuredClone(offer[field]) });
+  }
+  input.playerView.legalActions = input.legalActions;
 }

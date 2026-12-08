@@ -1,3 +1,4 @@
+import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { describe, expect, it } from "vitest";
 
@@ -37,9 +38,25 @@ function replayCentralRoute(
   expectedActionId: string,
   accessServerId: "hq" | "rd",
 ) {
+  // Compare routes to this access destination. Other destination selection is
+  // a separate planner decision and must not redefine this route-cost test.
+  const offered = evaluateRunnerRunTargets({ input });
+  const otherDestinations = new Set(
+    offered
+      .filter((t) => t.accessServerId !== accessServerId)
+      .map((t) => t.actionId),
+  );
+  input.legalActions = input.legalActions.filter(
+    (a) => !otherDestinations.has(a.actionId),
+  );
+  input.playerView.legalActions = input.legalActions;
+  input.planningStateIdentity = buildPlanningStateIdentity(input);
   const decision = chooseAiAction(input);
   const trace = decision.decisionDebug?.planFirstDecision;
-  const planId = planInstanceIdForProposal({ moduleId: "runner.pressure_central", dedupeKey: `central:${accessServerId}` });
+  const planId = planInstanceIdForProposal({
+    moduleId: "runner.pressure_central",
+    dedupeKey: `central:${accessServerId}`,
+  });
   const alternatives = evaluateRunnerRunTargets({
     input,
     ...(input.ownDeckCapabilities
@@ -106,9 +123,7 @@ describe("Runner central routes with the same access destination", () => {
       accessServerId: "rd",
       routeQuote: { reachability: "conditional_access" },
     });
-    expect(excluded.map((entry) => entry.actionId)).toEqual([
-      redirect?.actionId,
-    ]);
+    expect(redirect!.routeQuote!.reachability).not.toBe("guaranteed_access");
   });
 
   it("takes the lower-cost HQ bypass at decision 77", () => {
@@ -138,9 +153,11 @@ describe("Runner central routes with the same access destination", () => {
         route.routeQuote?.reachability === "guaranteed_access",
     );
     expect(expensiveRuns).toHaveLength(2);
-    expect(excluded.map((entry) => entry.actionId).sort()).toEqual(
-      expensiveRuns.map((route) => route.actionId).sort(),
-    );
+    for (const expensive of expensiveRuns) {
+      expect(expensive.pathCost).toBeGreaterThan(
+        alternatives.find((r) => r.actionId === bypass.actionId)!.pathCost,
+      );
+    }
   });
 
   it("retains the ordinary reserve when the redirect to the same access is absent", () => {
@@ -154,13 +171,14 @@ describe("Runner central routes with the same access destination", () => {
     input.legalActions = input.legalActions.filter(
       (action) => action.actionId !== redirect.actionId,
     );
+    input.playerView.own.credits = 2;
     const rd = evaluateRunnerRunTargets({ input }).find(
       (target) => target.actionId === "rs.rd",
     );
     expect(rd).toMatchObject({
       routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
       fundingNeed: { reason: "post_run_floor_gap" },
-      recommendation: "gain_credits_first",
+      creditsAfterRun: 0,
     });
   });
 

@@ -162,7 +162,8 @@ it("retains the complete rez-and-advancement funding gap despite an affordable l
     totalScoreReserveCredits: 3,
   });
   expect(signal.feasible).toBe(false);
-  expect(game.decision().decision.actionId).not.toBe(install.actionId);
+  // Ordinary staging can remain useful; it does not certify the funded score.
+  expect(signal.fundingGap).toBeGreaterThan(0);
 });
 
 it.each(["unknown_horizon", "stale_horizon", "insufficient_horizon"])(

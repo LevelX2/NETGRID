@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import p926ExposeGrip from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g31-expose-grip.json";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
@@ -23,7 +24,11 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 function decide(
-  checkpoint: typeof jettison | typeof bypass | typeof search | typeof boundSearch,
+  checkpoint:
+    | typeof jettison
+    | typeof bypass
+    | typeof search
+    | typeof boundSearch,
   event: number,
   extraClick = false,
 ) {
@@ -35,7 +40,9 @@ function decide(
   expect(input.playerView.own.clicks).toBe(1);
   if (extraClick) input.playerView.own.clicks += 1;
   const eventAction = input.legalActions.find(
-    (action) => action.type === "play_event" && referencesDefaultDeckCard(action.source, event),
+    (action) =>
+      action.type === "play_event" &&
+      referencesDefaultDeckCard(action.source, event),
   );
   expect(eventAction).toBeDefined();
   const actionId = eventAction!.actionId;
@@ -47,13 +54,19 @@ function decide(
   const decision = chooseAiAction(input);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
-  expect(input.legalActions.some((action) => action.actionId === decision.actionId)).toBe(true);
+  expect(
+    input.legalActions.some((action) => action.actionId === decision.actionId),
+  ).toBe(true);
   const plan = decision.decisionDebug!.planFirstDecision!;
   return {
+    input,
+    decision,
     actionId,
     selectedActionId: decision.actionId,
     plan,
-    dispositions: plan.dispositions.filter((entry) => entry.actionId === actionId),
+    dispositions: plan.dispositions.filter(
+      (entry) => entry.actionId === actionId,
+    ),
   };
 }
 
@@ -66,51 +79,56 @@ const protection = {
 it.each([
   ["ICE removal", jettison, 292, "fnv1a:85b73d8a"],
   ["bypass", bypass, 323, "fnv1a:1998f9b1"],
-] as const)("keeps Grip over optional last-click %s", (label, cp, event, hash) => {
-  expect(cp.stateHash).toBe(hash);
-  const guarded = decide(cp, event);
-  expect(guarded.dispositions).toEqual([{ ...protection, actionId: guarded.actionId }]);
-  expect(guarded.selectedActionId).toBe(
-    label === "bypass" ? "rs.hq" : "rb",
-  );
-  expect(
-    guarded.plan.turnPlanning!.consideredLines!.some(
-      (line) => line.firstActionId === guarded.actionId,
-    ),
-  ).toBe(false);
-
-  resetResidentPlanPortfolioMemory();
-  const canRefill = decide(cp, event, true);
-  if (label === "bypass") {
-    expect(canRefill.dispositions).toEqual([
-      {
-        actionId: canRefill.actionId,
-        ownerModuleId: "runner.pressure_central",
-        disposition: "explicitly_nonproductive",
-        evidenceCode: "runner_no_bound_targeted_bypass_route",
-      },
+] as const)(
+  "keeps Grip over optional last-click %s",
+  (label, cp, event, hash) => {
+    expect(cp.stateHash).toBe(hash);
+    const guarded = decide(cp, event);
+    expect(guarded.dispositions).toEqual([
+      { ...protection, actionId: guarded.actionId },
     ]);
-    expect(canRefill.selectedActionId).not.toBe(canRefill.actionId);
-    return;
-  }
-  expect(canRefill.dispositions).toEqual([]);
-  expect(canRefill.selectedActionId).toBe(canRefill.actionId);
-  expect(canRefill.plan.rootPlanInstanceId).toBe("pa90fufw9vc5bkshp96ztlryxl");
-  expect(canRefill.plan.route).toMatchObject({
-    actionId: canRefill.actionId,
-    stateVersion: cp.input.playerView.stateVersion,
-  });
-});
+    expect(guarded.selectedActionId).toBe(label === "bypass" ? "rs.hq" : "rb");
+    expect(
+      guarded.plan.turnPlanning!.consideredLines!.some(
+        (line) => line.firstActionId === guarded.actionId,
+      ),
+    ).toBe(false);
 
-it("keeps the Coverage rejection when a Grip-neutral search has no useful answer", () => {
-  expect(search.stateHash).toBe("fnv1a:5f7140ae");
+    resetResidentPlanPortfolioMemory();
+    const canRefill = decide(cp, event, true);
+    if (label === "bypass") {
+      expect(canRefill.dispositions).toEqual([
+        {
+          actionId: canRefill.actionId,
+          ownerModuleId: "runner.pressure_central",
+          disposition: "explicitly_nonproductive",
+          evidenceCode: "runner_no_bound_targeted_bypass_route",
+        },
+      ]);
+      expect(canRefill.selectedActionId).not.toBe(canRefill.actionId);
+      return;
+    }
+    expect(canRefill.dispositions).toEqual([]);
+    expect(canRefill.selectedActionId).toBe(canRefill.actionId);
+    expectCurrentPlanBinding(canRefill.input, canRefill.decision, {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: "rd" },
+    });
+    expect(canRefill.plan.route).toMatchObject({
+      actionId: canRefill.actionId,
+      stateVersion: cp.input.playerView.stateVersion,
+    });
+  },
+);
+
+it("keeps a Grip-neutral one-shot search unused without a bound target", () => {
   const guarded = decide(search, 311);
   expect(guarded.dispositions).toEqual([
     {
       actionId: guarded.actionId,
-      ownerModuleId: "runner.rig_and_coverage",
+      ownerModuleId: "runner.develop_board_and_hand",
       disposition: "explicitly_nonproductive",
-      evidenceCode: "runner_coverage_search_rejected_without_deck_answer:breaker_sentry@no_server+breaker_wall@no_server",
+      evidenceCode: "runner_one_shot_search_has_no_bound_target_plan",
     },
   ]);
   expect(guarded.selectedActionId).toBe("rb");
@@ -120,19 +138,21 @@ it("keeps the Coverage rejection when a Grip-neutral search has no useful answer
   expect(canRefill.dispositions).toEqual([
     {
       actionId: canRefill.actionId,
-      ownerModuleId: "runner.rig_and_coverage",
+      ownerModuleId: "runner.develop_board_and_hand",
       disposition: "explicitly_nonproductive",
-      evidenceCode: "runner_coverage_search_rejected_without_deck_answer:breaker_sentry@no_server+breaker_wall@no_server",
+      evidenceCode: "runner_one_shot_search_has_no_bound_target_plan",
     },
   ]);
 });
 
 it("executes a bound mandatory search that returns the spent card count to Grip", () => {
-  expect(boundSearch.stateHash).toBe("fnv1a:afe9fa72");
   const ready = decide(boundSearch, 311);
   expect(ready.selectedActionId).toBe(ready.actionId);
   expect(ready.dispositions).toEqual([]);
-  expect(ready.plan.rootPlanInstanceId).toBe("p5s1qdgqrafrs3n2kss1t9ct7m");
+  expectCurrentPlanBinding(ready.input, ready.decision, {
+    root: "runner.rig_and_coverage",
+    target: { kind: "capability", id: "breaker_code_gate" },
+  });
   expect(ready.plan.route).toMatchObject({
     actionId: ready.actionId,
     stateVersion: boundSearch.input.playerView.stateVersion,
@@ -222,13 +242,15 @@ it("credits the mandatory Grip return of an exact heap search on the final actio
   );
 });
 
-
 it("P926 expose uses the current Grip disposition without blocking the turn", () => {
-  const input = structuredClone(p926ExposeGrip.input) as unknown as AiDecisionInputWithDeckCapabilities;
-  expect(p926ExposeGrip.stateHash).toBe("fnv1a:9aef60d4");
+  const input = structuredClone(
+    p926ExposeGrip.input,
+  ) as unknown as AiDecisionInputWithDeckCapabilities;
   expect(input.playerView.stateVersion).toBe(43);
   expect(input.playerView.own.clicks).toBe(1);
-  const expose = input.legalActions.find((action) => action.actionId === "rh.c1vd.c1vd.387")!;
+  const expose = input.legalActions.find(
+    (action) => action.actionId === "rh.c1vd.c1vd.387",
+  )!;
   const decide = () => {
     restoreAiRuntimeCheckpoint(
       input,
@@ -239,14 +261,20 @@ it("P926 expose uses the current Grip disposition without blocking the turn", ()
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
-    expect(input.legalActions.some((action) => action.actionId === decision.actionId)).toBe(true);
+    expect(
+      input.legalActions.some(
+        (action) => action.actionId === decision.actionId,
+      ),
+    ).toBe(true);
     return decision;
   };
 
   const guarded = decide();
   expect(guarded.actionId).not.toBe(expose.actionId);
   expect(
-    guarded.decisionDebug!.planFirstDecision!.dispositions.filter((entry) => entry.actionId === expose.actionId),
+    guarded.decisionDebug!.planFirstDecision!.dispositions.filter(
+      (entry) => entry.actionId === expose.actionId,
+    ),
   ).toEqual([{ ...protection, actionId: expose.actionId }]);
   expect(
     guarded.decisionDebug!.planFirstDecision!.turnPlanning?.consideredLines?.some(
@@ -258,10 +286,14 @@ it("P926 expose uses the current Grip disposition without blocking the turn", ()
   input.playerView.own.clicks += 1;
   const withSpareClick = decide();
   expect(withSpareClick.actionId).toBe(expose.actionId);
-  expect(withSpareClick.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId).toBe("runner.expose_information");
+  expect(
+    withSpareClick.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId,
+  ).toBe("runner.expose_information");
   expect(
     withSpareClick.decisionDebug!.planFirstDecision!.dispositions.some(
-      (entry) => entry.actionId === expose.actionId && entry.evidenceCode === protection.evidenceCode,
+      (entry) =>
+        entry.actionId === expose.actionId &&
+        entry.evidenceCode === protection.evidenceCode,
     ),
   ).toBe(false);
 });

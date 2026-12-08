@@ -198,6 +198,14 @@ export function terminalScoreHorizonFixture(
   const shorter = hq(7),
     longer = hq(8);
   hq(5);
+  if (position !== "unknown_rezzed_topology") {
+    // Keep this score-horizon control below the competing HQ exposure: the
+    // two held agendas left after either install are mixed with two concrete
+    // non-agenda cards. Otherwise today's exact HQ inventory owns a separate
+    // five-credit protection claim and the shorter route is not funded.
+    hq(29);
+    hq(30);
+  }
   const superserum = position === "unknown_rezzed_topology" ? hq(6) : undefined;
   // All controlled installations predate the current Corp turn.
   beginCorpDevelopmentTurn(state);

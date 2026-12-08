@@ -2372,6 +2372,33 @@ function appendGenericAbilityEffect(
         : "access.hq_multiaccess",
     );
   }
+  if (
+    effect.kind === "trash_cards_from_grip_for_credits" ||
+    effect.kind === "trash_own_installed_cards_for_credits"
+  ) {
+    if (
+      !Number.isSafeInteger(effect.gainPerTrashed) ||
+      effect.gainPerTrashed < 0
+    )
+      throw Error("card_spec_unknown_material_credit_exchange_shape");
+    if (effect.gainPerTrashed > 0) {
+      // This describes a function, not a quoted available payout. The source
+      // material and the actually retained parent path stay Engine/owner facts.
+      overlay.effects.push({
+        kind: "economy",
+        scope: "runner",
+        timing,
+        resource: "credits",
+        target:
+          effect.kind === "trash_cards_from_grip_for_credits"
+            ? "economy.grip_sacrifice_credits"
+            : "economy.installed_card_sacrifice_credits",
+        amountKind: "dynamic",
+        finite: true,
+      });
+      overlay.functionSignals.push("economy.burst_credit", "economy.generic");
+    }
+  }
   if (effect.kind === "gain_credits") {
     overlay.effects.push({
       kind: ability.kind === "activated" ? "action_economy" : "economy",
@@ -6270,6 +6297,13 @@ function deriveRiskTags(
     )
   )
     risks.push("hidden_zone_change");
+  for (const ability of entry.planning.engine.abilities ?? [])
+    for (const effect of ability.effects ?? []) {
+      if (effect.kind === "trash_cards_from_grip_for_credits")
+        risks.push("grip_trash", "high_opportunity_cost");
+      if (effect.kind === "trash_own_installed_cards_for_credits")
+        risks.push("board_tradeoff", "high_opportunity_cost");
+    }
   if (isSimpleBreaker(entry)) risks.push("encounter");
   if (entry.facts.type === "hardware") risks.push("install_runner");
   if (

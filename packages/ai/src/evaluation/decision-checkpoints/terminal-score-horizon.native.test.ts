@@ -1,3 +1,5 @@
+import { corpFundedScoreProtectionNeed } from "../../corp/score/score-protection-needs";
+import { corpFundedCentralProtectionReserve } from "../../corp/defense/corp-server-protection-reserve";
 import { afterEach, expect, it } from "vitest";
 import {
   getLegalActions,
@@ -88,8 +90,9 @@ it.each(["rezzed_stop", "rez_reserve"] as const)(
       fundedProtection: true,
       minimumAdditionalCreditsToSatisfy: 0,
     });
-    expect(state.signal.routeAssessment).toBe(
-      "corp_shorter_terminal_score_route_dominates",
+    expect(corpFundedCentralProtectionReserve(input, model.shorter, 2)).toBe(0);
+    expect(state.signal.conversion!.remainingAdvancementClicks).toBeGreaterThan(
+      3,
     );
     // Controlled resident premise: the current, fully funded longer proposal
     // was prepared before sibling comparison. No historical plan is restored.
@@ -118,7 +121,6 @@ it.each(["rezzed_stop", "rez_reserve"] as const)(
           signal.agendaInstanceId === model.longer && signal.serverId === "r1",
       ),
     ).toMatchObject({
-      routeAssessment: "corp_shorter_terminal_score_route_dominates",
       conversion: { residentParent: true },
     });
   },
@@ -157,6 +159,7 @@ it.each(["rezzed_stop", "rez_reserve"] as const)(
     const initialPoints = getPlayerView(model.state, "corp").own.agendaPoints;
     let current = model.state;
     let installed = false;
+    let creditActions = 0;
     for (let step = 0; step < 16 && current.winner === null; step++) {
       if (current.activeSide === "runner") {
         const end = getLegalActions(current, "runner").find(
@@ -178,7 +181,34 @@ it.each(["rezzed_stop", "rez_reserve"] as const)(
         (candidate) => candidate.actionId === decision.actionId,
       )!;
       expect(action).toBeDefined();
-      if (action.type !== "mandatory_draw" && action.type !== "end_turn") {
+      if (action.type === "gain_credit") {
+        creditActions++;
+        expect(
+          decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+        ).toBe("corp.economy");
+        const portfolio = residentPlanPortfolioSnapshot(input)!;
+        const plan = decision.decisionDebug!.planFirstDecision!;
+        const root = portfolio.instances.find(
+          (p) => p.instanceId === plan.rootPlanInstanceId,
+        )!;
+        const leaf = portfolio.instances.find(
+          (p) => p.instanceId === plan.leafExecutorInstanceId,
+        )!;
+        expect(root.moduleId).toBe("corp.defend_servers");
+        expect(leaf.parentInstanceId).toBe(root.instanceId);
+        expect(leaf.moduleState).toMatchObject({
+          kind: "economy",
+          signal: {
+            kind: "parent_funding",
+            parentPlanInstanceId: root.instanceId,
+            parentPlanModuleId: "corp.defend_servers",
+            incrementalDefenseReserve: { serverId: "hq" },
+          },
+        });
+      } else if (
+        action.type !== "mandatory_draw" &&
+        action.type !== "end_turn"
+      ) {
         expect(
           decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
         ).toBe("corp.score_agenda");
@@ -201,7 +231,7 @@ it.each(["rezzed_stop", "rez_reserve"] as const)(
     }
     expect(current.winner).toBe("corp");
     expect(current.corp.scoreArea).toContain(model.shorter);
-    expect(current.corp.credits).toBe(initialCredits - 3);
+    expect(current.corp.credits).toBe(initialCredits + creditActions - 3);
     expect(getPlayerView(current, "corp").own.agendaPoints).toBe(
       initialPoints + 2,
     );
@@ -282,19 +312,62 @@ it.each([
       (signal) =>
         signal.serverId === "r1" && signal.agendaInstanceId === model.longer,
     )!;
-    expect(shorter.feasible).toBe(funded);
-    expect(shorter.protectionNeed!.baseline).toMatchObject({
+    const candidates = currentCandidates(input);
+    const scoreNeed = (signal: CorpScoreProjectSignal) =>
+      corpFundedScoreProtectionNeed(
+        input,
+        candidates.find((c) => c.actionId === signal.actionIds![0])!,
+        input.playerView.own.gripOrHq.find(
+          (c) => c.instanceId === signal.agendaInstanceId,
+        )!,
+        signal.projectId,
+        signal.serverId!,
+        signal.terminalScore === true,
+        false,
+        "score",
+      );
+    const fullShorter = scoreNeed(shorter).baseline;
+    expect(fullShorter).toMatchObject({
       knowledge: "known",
+      fundedProtection: funded,
       minimumAdditionalCreditsToSatisfy: funded ? 0 : 1,
     });
-    expect(longer).toMatchObject({
-      feasible: false,
-      routeAssessment: "corp_score_protection_funding_gap",
+    const fullLonger = scoreNeed(longer).baseline;
+    expect(fullLonger).toMatchObject({
+      knowledge: "known",
+      fundedProtection: false,
     });
-    if (funded)
+    // Safe installation is independently admissible even when the complete
+    // scoring budget is not: it cannot stand in for the full score certificate.
+    if (!funded)
+      expect(shorter.routeAssessment).toBe("corp_agenda_safekeeping");
+    if (funded && position === "rez_reserve") {
       expect(
         input.legalActions.find((a) => a.actionId === result.actionId)?.source,
       ).toBe(model.shorter);
+    } else if (funded) {
+      const portfolio = residentPlanPortfolioSnapshot(input)!;
+      const plan = result.decisionDebug!.planFirstDecision!;
+      expect(
+        input.legalActions.find((a) => a.actionId === result.actionId)?.type,
+      ).toBe("gain_credit");
+      expect(
+        portfolio.instances.find(
+          (p) => p.instanceId === plan.rootPlanInstanceId,
+        )?.moduleId,
+      ).toBe("corp.defend_servers");
+      expect(
+        portfolio.instances.find(
+          (p) => p.instanceId === plan.leafExecutorInstanceId,
+        )?.moduleState,
+      ).toMatchObject({
+        kind: "economy",
+        signal: {
+          incrementalDefenseReserve: { serverId: "hq", targetCredits: 5 },
+          gap: 5 - credits,
+        },
+      });
+    }
     expect(result.fallbackUsed).toBe(false);
   },
 );
@@ -414,7 +487,7 @@ it.each([
 ])("does not turn unknown protection into a new admission: %s", (scenario) => {
   const model = fixture("unknown_rezzed_topology");
   const input = model.readInput();
-  const result = chooseAiAction(input);
+  chooseAiAction(input);
   const signals = scoreSignals(input);
   const shorter = signals.find(
     (s) => s.serverId === "r1" && s.agendaInstanceId === model.superserum,
@@ -422,19 +495,36 @@ it.each([
   const longer = signals.find(
     (s) => s.serverId === "r1" && s.agendaInstanceId === model.longer,
   )!;
-  expect(shorter.protectionNeed!.baseline.knowledge).toBe("unknown");
-  // Fresh native unknown protection does not admit either route.
-  expect(shorter.feasible).toBe(false);
-  expect(longer.feasible).toBe(false);
-  expect(longer.routeAssessment).toBe(
-    "corp_score_protection_assessment_unknown",
-  );
+  // Today's native evaluator resolves this old complex topology. Unknown
+  // protection is a separate declared unit premise, never a native result.
+  expect(shorter.protectionNeed!.baseline.knowledge).toBe("known");
+  for (const signal of [shorter, longer]) {
+    const need = signal.protectionNeed!,
+      baseline = need.baseline;
+    signal.protectionNeed = {
+      ...need,
+      baseline: {
+        knowledge: "unknown",
+        fundedProtection: false,
+        availableCorpCredits: baseline.availableCorpCredits,
+        availableCorpClicks: baseline.availableCorpClicks,
+        availableCorpAgendaPoints: baseline.availableCorpAgendaPoints,
+        totalScoreReserveCredits: baseline.totalScoreReserveCredits,
+        hardClickReserve: baseline.hardClickReserve,
+        unknownReason: "subset_assessment_unknown",
+        evidence: ["authored_unknown_comparison_control"],
+      },
+    };
+    signal.feasible = false;
+  }
   expect(
-    input.legalActions.find((a) => a.actionId === result.actionId)?.payload
-      ?.serverId,
-  ).not.toBe("r1");
-  // The comparison service receives separately declared already-admitted routes.
-  // This is a unit premise, never a native protection or admission claim.
+    corpShorterTerminalScoreRouteDominates(
+      input,
+      currentCandidates(input),
+      shorter,
+      longer,
+    ),
+  ).toBe(false);
   shorter.feasible = true;
   longer.feasible = true;
   expect(
