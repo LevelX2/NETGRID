@@ -700,6 +700,9 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     );
     const fundedInput = decisionInput(funded);
     expect(fundedInput.playerView.own.installRezOnlyCredits).toBe(3);
+    expect(getPlayerView(funded, "runner").opponent.installRezOnlyCredits).toBe(
+      3,
+    );
     expect(corpFundedCentralProtectionReserve(fundedInput)).toBe(0);
     expect(
       (fundedInput.corpRestrictedCreditRouteQuotes ?? []).every(
