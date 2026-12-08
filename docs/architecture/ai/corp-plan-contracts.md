@@ -5402,12 +5402,16 @@ dem gesamten neuen Discard-Batch. Defense prüft den direkten Archivlauf
 auch bei mehreren ICE-Schichten und berechnet die sichtbare Runner-
 Creditvorbereitung mit einem reservierten Run-Klick. Für mehrere Schichten
 mit ungerezzed ICE bindet die Engine die Reihenfolge und bestätigt, dass die
-festen Rezvarianten unabhängig sind. Der Zugendabwurf behandelt den Pfad als
-erreichbar, wenn der Runner ihn bei jeder dieser Rezvarianten bezahlen kann.
-Bereits gerezzte Schichten bleiben in jeder Variante erhalten. Der Vergleich
-deckt dadurch auch spätere Änderungen des Corp-Rezbudgets ab. Fehlende
-Nachweise, bedingte Pfade und mehr als sechs ungerezzte Schichten bleiben
-unbestimmt. Eine dadurch sofort siegentscheidende
+festen Rezvarianten unabhängig sind. Bei einem belegbar begrenzten
+Rez-Budget liefert sie zusätzlich dessen Obergrenze für den direkten Lauf
+nach dem Cleanup. Die Obergrenze umfasst verfügbares Geld beim Runnerstart
+und die vorhandenen ICE-Rez-Credits auf gewerteten Agenden. Die Suche zieht
+jeden Rez vom gemeinsamen Budget ab und lässt unbezahlbare Kombinationen
+aus. Bei möglicher neuer Finanzierung prüft sie weiterhin alle festen
+Varianten. Bereits gerezzte Schichten bleiben in jeder Variante erhalten.
+Ein Zugriff gilt als erreichbar, wenn der Runner jeden verbleibenden Pfad
+bezahlen kann. Fehlende Nachweise, bedingte Pfade und mehr als sechs
+ungerezzte Schichten bleiben unbestimmt. Eine dadurch sofort siegentscheidende
 Exposition hat Vorrang vor einer Nichtagenda-Retention; der Schutz konkreter
 Planbindungen bleibt für nichtterminale Abwürfe erhalten. Unbekannte
 Agendapunkte in diesem erreichbaren Zielgebiet scheitern fail-closed. Die
@@ -5415,8 +5419,9 @@ bereits ausgewählte Handplaninstanz bindet weiter genau dieselbe
 Engine-Choice, Action und StateVersion; der Payload-Resolver bewertet nicht
 erneut und öffentliche Archives-Spiegel ersetzen die eigene Zonenprojektion
 nicht. Native Gegenläufe prüfen denselben Abwurf bis zum tatsächlichen
-Archivzugriff, mit und ohne ausreichende Credits für beide Rez- und
-Breakzahlungen sowie nach drei Runner-Vorbereitungsklicks.
+Archivzugriff. Dazu gehören zwei Data Walls mit einem Corp-Credit und
+drei durch Vorbereitung verdienten Runner-Credits sowie der Gegenfall mit
+genügend Credits für beide Rezzes.
 
 Der Hand-Owner vergleicht die vollständigen legalen Abwurfgruppen anhand
 des verbleibenden HQ. Bis zu 128 Kombinationen werden vollständig verglichen.

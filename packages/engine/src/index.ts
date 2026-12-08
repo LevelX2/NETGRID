@@ -4,6 +4,10 @@
  * This facade intentionally contains no gameplay or runtime implementation.
  * Runtime internals live below game/ and engine-runtime-internal.
  */
+export {
+  visibleRunStartRedirects,
+  type VisibleRunStartRedirect,
+} from "./game/run/run-start-redirect-facts";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpActionRisk } from "./game/view/corp-action-risk-projection";
