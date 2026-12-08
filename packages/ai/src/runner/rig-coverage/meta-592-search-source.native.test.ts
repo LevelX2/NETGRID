@@ -8,6 +8,7 @@ import {
 } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { runnerCoverageSearchSourceChoiceBinding } from "./coverage-bindings";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import {
   chooseSearchAction,
   nativeSearchStep,
@@ -245,5 +246,100 @@ it.each([
     expect(() =>
       runnerCoverageSearchSourceChoiceBinding(input, portfolio),
     ).toThrow(/invalid_support_graph/);
+  },
+);
+
+it.each([
+  { credits: 9, lane: "plan" },
+  { credits: 59, lane: "engine_window" },
+])(
+  "binds the executed search through optional payment in the $lane lane",
+  ({ credits, lane }) => {
+    const initial = searchPosition("stack", credits);
+    RealEngineFixtureBuilder.forState(initial).withRunnerResourceInstalled(191);
+    const opening = chooseSearchAction(initial);
+    expect(opening.action.type).toBe("play_event");
+    expect(initial.cardInstances[opening.action.source]!.definitionId).toBe(
+      322,
+    );
+    const root = opening.portfolio!.rootForegroundInstanceId;
+    const executor = opening.portfolio!.executorInstanceId;
+    const opened = nativeSearchStep(initial, opening.action);
+    const commands = [opened.command];
+    let state = opened.state;
+    expect(state.runnerCostPenaltySupportWindow).toBeDefined();
+    const ready = chooseSearchAction(state);
+    expect(
+      ready.input.legalActions.some(
+        (action) =>
+          action.payload?.costPenaltySupportOriginalActionId ===
+          opening.action.actionId,
+      ),
+    ).toBe(true);
+    expect(ready.action.payload?.runnerCostPenaltySupportContinuation).toBe(
+      true,
+    );
+    expect(ready.decision.decisionDebug?.planFirstDecision?.lane).toBe(lane);
+    if (lane === "plan") {
+      expect(
+        ready.decision.decisionDebug?.planFirstDecision?.route,
+      ).toMatchObject({
+        actionId: ready.action.actionId,
+        stateVersion: state.stateVersion,
+      });
+    }
+    expect(ready.portfolio!.executorInstanceId).toBe(executor);
+    const executionVersion = state.stateVersion;
+    const resumed = nativeSearchStep(state, ready.action);
+    commands.push(resumed.command);
+    state = resumed.state;
+    expect(state.pendingChoice?.source).toMatch(
+      /^p3_38\.stack_or_trash_program_install_source:/,
+    );
+    expect(state.stateVersion).toBe(executionVersion + 1);
+    expect(
+      runnerCoverageSearchSourceChoiceBinding(
+        searchInput(state),
+        ready.portfolio,
+      )?.optionId,
+    ).toBe("source_stack");
+    for (const stage of ["source", "target"] as const) {
+      const selected = chooseSearchAction(state);
+      expect(selected.portfolio!.rootForegroundInstanceId).toBe(root);
+      expect(selected.portfolio!.executorInstanceId).toBe(executor);
+      if (stage === "source") {
+        expect(searchChoiceIds(selected.decision)).toEqual(["source_stack"]);
+      } else {
+        const option = selected.input.playerView.pendingChoice!.options.find(
+          (candidate) => candidate.id === searchChoiceIds(selected.decision)[0],
+        );
+        expect(option?.card?.definitionId).toBe(35);
+      }
+      const applied = nativeSearchStep(
+        state,
+        selected.action,
+        selected.decision.selectedChoices,
+      );
+      commands.push(applied.command);
+      state = applied.state;
+    }
+    expect(
+      getPlayerView(state, "runner").own.rig?.some(
+        (card) => card.definitionId === 35,
+      ),
+    ).toBe(true);
+    let replayed = initial;
+    for (const command of commands) {
+      const action = searchInput(replayed).legalActions.find(
+        (a) => a.actionId === command.actionId,
+      );
+      assert.ok(action);
+      replayed = nativeSearchStep(
+        replayed,
+        action,
+        command.selectedChoices,
+      ).state;
+    }
+    expect(hashGameState(replayed)).toBe(hashGameState(state));
   },
 );
