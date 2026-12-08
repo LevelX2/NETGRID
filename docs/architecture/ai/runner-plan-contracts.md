@@ -2382,6 +2382,14 @@ Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
 Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
 Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
 
+Materialtausch erhält im gemeinsamen Capability-Compiler sowohl seine
+Creditfunktion als auch das Hand- oder Brettverlustrisiko. Der variable Ertrag
+bleibt `dynamic` ohne behaupteten verfügbaren Betrag; eine Zielpräferenz oder
+der Preis pro getrashter Karte ersetzt keine aktuelle Material-/Kostenquote.
+Kartenprofil und konkretes Fähigkeitenprofil verwenden denselben Producer.
+`card-spec-ai-hint-material-exchange.test.ts` prüft auch entfernte Funktionen,
+Nullertrag und abweichende Umtauschkurse ohne feste Karten-Sonderbehandlung.
+
 Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
 aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
 erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.
@@ -4261,7 +4269,6 @@ unfinanzierbare Route führt zur Nullansage. Verdecktes ICE bleibt eine
 Informationsgrenze und erhöht die Ansage nicht um hypothetische Preise.
 Die Ausführung reicht die bewertete Option des Runplans weiter. Die Engine
 verrechnet ausgegebene und verfallene Credits und öffnet das folgende Fenster.
-
 
 Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
 Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
@@ -6915,7 +6922,12 @@ Run-Owner. Der bekannte Präfix enthält Embryonale KI / Fetal AI 62 mit drei
 Punkten und zwei Netzschaden sowie Feindliche Übernahme / Hostile Takeover
 415 mit einem Punkt. Bei leerer Runnerhand ordnet die KI die sichere Agenda
 zuerst ein. Mit tatsächlich installierter ausreichender Prävention wählt sie
-die höherwertige Agenda. Native Varianten unter
+die höherwertige Agenda. Die anschließende Präventionsbewertung erhält
+auch die tatsächliche Teilschadensreduktion noch tödlicher Alternativen.
+Ein auf null begrenzter Handwert darf wirksame Teilprävention nicht mit
+Verzicht gleichsetzen. Mehrere Quellen werden über ihre jeweils frischen
+Engine-Angebote genutzt; eine erste Teilreduktion behauptet noch kein sicheres
+Endergebnis. Der native Zugriff prüft die ganze Folge und ihren Verbrauch. Native Varianten unter
 `packages/ai/src/runner/run-window/private-rd-order.native.test.ts` prüfen
 zusätzlich Selbst-Stealpreise einschließlich null, verbrauchte Prävention,
 gemeinsames Mehrzugriffsbudget und Präfixgrößen eins, zwei und vier.
