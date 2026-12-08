@@ -54,9 +54,7 @@ describe("Schematics Search Engine HQ breach", () => {
             { id: 589, quantity: 1 },
             ...DEMO_DECKS.demo_corp_004.cards.filter(
               (entry) =>
-                entry.id !== 606 &&
-                entry.id !== 594 &&
-                entry.id !== 589,
+                entry.id !== 606 && entry.id !== 594 && entry.id !== 589,
             ),
           ],
         },
@@ -66,11 +64,7 @@ describe("Schematics Search Engine HQ breach", () => {
     installRunnerHardwareForTest(state, HQ_INTERFACE);
     const hqRootId = installCorpRootOnHq(state, 606);
     const remoteAssetId = putCorpRootInRemote(state, 594);
-    const remoteIceId = putCorpIceOnServer(
-      state,
-      "r1",
-      589,
-    );
+    const remoteIceId = putCorpIceOnServer(state, "r1", 589);
     state.runner.credits = 20;
 
     const initial = structuredClone(state);
@@ -107,6 +101,21 @@ describe("Schematics Search Engine HQ breach", () => {
     const reviewPayload = reviewEvents(state)[0]!.publicPayload;
     expect(reviewPayload.effectSide).toBe("runner");
     expect(reviewPayload.sourceDefinitionId).toBe(SCHEMATICS);
+    const positions = new Map([
+      [hqRootId, ["hq", "root:0", "606"]],
+      [remoteAssetId, ["r1", "root:0", "594"]],
+      [remoteIceId, ["r1", "ice:0", "589"]],
+    ]);
+    expect(reviewPayload.exposedCardInstanceIds).toBe(exposedIds.join(","));
+    expect(reviewPayload.exposedServerIds).toBe(
+      exposedIds.map((id) => positions.get(id)![0]).join(","),
+    );
+    expect(reviewPayload.exposedPositionKeys).toBe(
+      exposedIds.map((id) => positions.get(id)![1]).join(","),
+    );
+    expect(reviewPayload.publicRevealDefinitionIds).toBe(
+      exposedIds.map((id) => positions.get(id)![2]).join(","),
+    );
     const hiddenHqCardIds =
       state.run?.breach?.queue
         .filter((entry) => entry.zone === "hq")
@@ -151,8 +160,16 @@ describe("Schematics Search Engine HQ breach", () => {
     const remoteAfterReview = runnerViewAfterReview.servers.find(
       (server) => server.id === "r1",
     );
-    expect(remoteAfterReview?.root[0]).toMatchObject({ known: false });
-    expect(remoteAfterReview?.ice[0]).toMatchObject({ known: false });
+    expect(remoteAfterReview?.root[0]).toMatchObject({
+      known: true,
+      definitionId: 594,
+      rezzed: false,
+    });
+    expect(remoteAfterReview?.ice[0]).toMatchObject({
+      known: true,
+      definitionId: 589,
+      rezzed: false,
+    });
 
     let accessCount = 0;
     for (let guard = 0; state.run && guard < 12; guard += 1) {
@@ -258,10 +275,7 @@ function createSchematicsMultiaccessState(seed: string) {
           { id: 594, quantity: 1 },
           { id: 589, quantity: 1 },
           ...DEMO_DECKS.demo_corp_004.cards.filter(
-            (entry) =>
-              entry.id !== 606 &&
-              entry.id !== 594 &&
-              entry.id !== 589,
+            (entry) => entry.id !== 606 && entry.id !== 594 && entry.id !== 589,
           ),
         ],
       },

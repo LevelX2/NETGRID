@@ -1,3 +1,4 @@
+import { installedCorpExposureBindings } from "../events/installed-corp-exposure";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -297,7 +298,14 @@ export function applyHqAccessExposeInstalledCorpCards(
     });
   if (!sourceCardId) return;
 
-  const exposedCardIds = unrezzedInstalledCorpCardIds(host);
+  const alreadyExposed = new Set(
+    typeof legalAction.payload?.exposedCardInstanceIds === "string"
+      ? legalAction.payload.exposedCardInstanceIds.split(",").filter(Boolean)
+      : [],
+  );
+  const exposedCardIds = unrezzedInstalledCorpCardIds(host).filter(
+    (cardId) => !alreadyExposed.has(cardId),
+  );
   if (exposedCardIds.length === 0) return;
 
   const existingDefinitionIds =
@@ -315,11 +323,9 @@ export function applyHqAccessExposeInstalledCorpCards(
     legalAction.payload.exposedServerLabels.length > 0
       ? legalAction.payload.exposedServerLabels.split(",")
       : [];
-  const existingExposedCardIds =
-    typeof legalAction.payload?.exposedCardInstanceIds === "string" &&
-    legalAction.payload.exposedCardInstanceIds.length > 0
-      ? legalAction.payload.exposedCardInstanceIds.split(",")
-      : [];
+  const exposure = installedCorpExposureBindings(host.state, exposedCardIds);
+  const exposedServerIds = legalAction.payload?.exposedServerIds;
+  const exposedPositionKeys = legalAction.payload?.exposedPositionKeys;
   const exposedDefinitions = exposedCardIds.map((cardId) =>
     host.cards.definitionFor(cardId),
   );
@@ -369,9 +375,13 @@ export function applyHqAccessExposeInstalledCorpCards(
       ...existingLabels,
       ...exposedCardIds.map((cardId) => installedCorpCardLabel(host, cardId)),
     ].join(","),
-    exposedCardInstanceIds: [
-      ...new Set([...existingExposedCardIds, ...exposedCardIds]),
-    ].join(","),
+    exposedCardInstanceIds: [...alreadyExposed, ...exposedCardIds].join(","),
+    exposedServerIds: [exposedServerIds, exposure.exposedServerIds]
+      .filter(Boolean)
+      .join(","),
+    exposedPositionKeys: [exposedPositionKeys, exposure.exposedPositionKeys]
+      .filter(Boolean)
+      .join(","),
   };
 }
 
