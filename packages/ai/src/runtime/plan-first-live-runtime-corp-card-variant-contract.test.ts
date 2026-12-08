@@ -1,3 +1,6 @@
+import { DEFAULT_TRACE_RULES_PROFILE } from "@netgrid/shared";
+import { corpVisibleBoardCompanion } from "../evaluation/decision-checkpoints/corp-visible-board-companion.test-support";
+import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -534,7 +537,7 @@ function annualReviewsFixture(params: {
     510,
     "operation",
   );
-  const annualReviews = playAnnualReviews(annual);
+  let annualReviews = playAnnualReviews(annual);
   const basicDraw = legalAction(
     "c8",
     "corp",
@@ -588,6 +591,19 @@ function annualReviewsFixture(params: {
       },
     ],
   });
+  const declared = input as AiDecisionInputWithDeckCapabilities;
+  expect(input.playerView.opponent.discardCount).toBe(0);
+  input.playerView.opponent.discardCards = [];
+  input.playerView.traceRulesProfile = DEFAULT_TRACE_RULES_PROFILE;
+  input.playerView.own.stackOrRdCount = declared.ownDeckSnapshot!.cards.reduce((n,c) => n+c.quantity,0) - input.playerView.own.gripOrHq.length;
+  bindSyntheticAgendaInstallQuotes(input, { refresh: true });
+  const model = corpVisibleBoardCompanion(declared, { missingVisibility: "standard_installation" });
+  const current = model.input.legalActions.find(a => a.type === "play_operation" && a.source === annual.instanceId);
+  if (!current) throw Error("Current native Annual Reviews offer missing");
+  expect(current.costs).toEqual(annualReviews.costs);
+  input.legalActions = input.legalActions.map(a => a === annualReviews ? current : a);
+  input.playerView.legalActions = input.legalActions;
+  annualReviews = current;
   return { input, annualReviews, basicDraw };
 }
 

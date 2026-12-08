@@ -139,8 +139,12 @@ it.each([
 ])("rejects incomplete or unadmitted central preparation: %s", (boundary) => {
   const { input } = original();
   if (boundary === "last_click") input.playerView.own.clicks = 1;
-  if (boundary === "memory_without_native_trash_route")
+  if (boundary === "memory_without_native_trash_route") {
     input.playerView.own.memoryUsed = input.playerView.own.memoryLimit!;
+    expect(input.legalActions.some(a => a.payload?.runnerProgramTrashBeforeInstall)).toBe(true);
+    input.legalActions = input.legalActions.filter(a => !a.payload?.runnerProgramTrashBeforeInstall);
+    input.playerView.legalActions = input.legalActions;
+  }
   if (boundary === "missing_install")
     input.legalActions = input.legalActions.filter(
       (a) => a.type !== "install_card",
