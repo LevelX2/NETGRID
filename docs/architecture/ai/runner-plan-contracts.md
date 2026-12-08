@@ -1553,7 +1553,10 @@ Netz-/Fleisch-/Kernschaden und möglichen Programmverlust, auch durch einen
 Trace. Die Schadensquote berücksichtigt aufgebrauchte Prävention und die
 aktuelle Handgröße. Unbekanntes ICE bleibt bedingt. Eine bekannte tödliche
 Umlenkung oder eine schädigende Eröffnung mit versperrtem Zugriff sperrt die
-Runroute in Zentral- und Remote-Planung. Ein sicherer, gleichwertiger Zugriff
+Runroute in Zentral- und Remote-Planung. Ein späterer unbezahlbarer
+ICE-Stopp lässt bereits quotierte Trace-Gefahren am ersten Encounter
+bestehen. Bei versperrtem Zugriff zählt für diese Sperre nur der dort
+erreichbare Subroutinenpräfix. Ein sicherer, gleichwertiger Zugriff
 am Ausweichfort behält seinen Wert, während der Zugriff auf das ursprünglich
 gewählte Fort weiterhin bedingt ist.
 
