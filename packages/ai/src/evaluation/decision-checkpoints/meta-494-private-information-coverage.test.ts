@@ -34,6 +34,7 @@ it.each([
     expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
     const current = bindCurrentRunnerPreparationQuotes(cp.input);
     const input = { ...current, ...buildAiDecisionInputDto(current) };
+    if (!input.ownDeckSnapshot) throw Error("Current own deck snapshot missing");
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot.deckSnapshotId,
