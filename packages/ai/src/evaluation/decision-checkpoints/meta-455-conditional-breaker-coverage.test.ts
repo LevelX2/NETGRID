@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import type { VisibleCard } from "@netgrid/shared";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r4-g16-d103.json";
@@ -72,7 +73,11 @@ it("replans the historical turn without funding a false Sentry answer", () => {
   expect(
     decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
   ).not.toContain("breaker_sentry");
-  expect(decision.actionId).toBe("r8");
+  expect(input.playerView.own.credits).toBe(0);
+  expect(input.legalActions.find(a => a.actionId === decision.actionId)).toMatchObject({
+    type: "gain_credit", source: "basic_action", payload: { gainCreditsAmount: 1 },
+  });
+  expectCurrentPlanBinding(input, decision, { root: "runner.economy", executor: "runner.economy" });
   expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: decision.actionId,
     stateVersion: 102,

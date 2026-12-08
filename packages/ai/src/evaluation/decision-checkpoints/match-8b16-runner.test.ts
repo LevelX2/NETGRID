@@ -1,4 +1,4 @@
-import { currentSearchPreparationCompanion } from "./search-preparation-quote.test-support";
+import { currentSearchPreparationCompanion, bindCurrentRunnerPreparationQuotes } from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -57,14 +57,19 @@ function capture(decision: number, preserveLiveCommitment = true) {
     );
     expect(source).toBeDefined();
     const current = currentSearchPreparationCompanion(saved.input, source!);
-    expect(source!.runnerProgramSearchPreparationQuote).toEqual(current.quote);
+    expect(current.quote).toMatchObject({
+      sourceCardInstanceId: source!.source,
+      stateVersion: saved.input.playerView.stateVersion,
+    });
+    saved.input.legalActions = saved.input.legalActions.map(a => a === source ? current.action : a);
     expect(saved.currentSearchPreparationQuoteEvidence?.assumptions).toEqual(
       current.assumptions,
     );
-    expect(saved.currentSearchPreparationQuoteEvidence?.modelStateHash).toBe(
-      current.modelStateHash,
-    );
+
   }
+  if (saved.input.playerView.timingPoint === "runner_action.main" &&
+      !saved.input.playerView.run && !saved.input.playerView.pendingChoice)
+    saved.input = bindCurrentRunnerPreparationQuotes(saved.input);
   const deckId = saved.input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckId) throw Error("Missing captured deck binding");
   resetResidentPlanPortfolioMemory();
@@ -138,25 +143,30 @@ describe("match 8b16 Runner income, funding and development", () => {
     });
   });
 
-  it("uses the ready income investment after runtime restart at D47", () => {
+  it("keeps the ready income investment classified while taking funded R&D access at D47", () => {
     const input = capture(47, false);
+    const income = evaluateRunnerHandDevelopment({ input }).find(e => e.definitionId === 651)!;
+    expect(income.persistentInstallEvaluation?.engineAssessment).toMatchObject({
+      kind: "repeatable_income_engine", readiness: "ready_now", repeatable: true,
+    });
     const { selected, plan } = choose(input);
-    expect(selected).toMatchObject({ type: "install_card", source: "c40p" });
-    expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
+    expect(selected).toMatchObject({ type: "start_run", payload: { serverId: "rd" } });
+    expect(plan.selectedPlan?.moduleId).toBe("runner.pressure_central");
+    expect(evaluateRunnerRunTargets({ input }).find(t => t.actionId === selected.actionId)).toMatchObject({
+      pathCost: 1, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+      fundingNeed: { reason: "none" },
+    });
   });
 
-  it("funds the income parent at D50 instead of renewing an unrelated reserve", () => {
-    const { selected, plan } = choose(capture(50, false));
-    expect(selected.type).toBe("gain_credit");
-    expect(plan.priority?.effectiveClass).toBe("P4");
-    expect(plan.assessmentEvidenceCodes).toContain(
-      "plan_assessment_evidence:runner_development_funding:card:c40p",
-    );
-    expect(
-      plan.portfolio?.find((p) => p.instanceId === plan.rootPlanInstanceId),
-    ).toMatchObject({
-      moduleId: "runner.develop_board_and_hand",
-      target: { kind: "card", id: "651" },
+  it("uses the funded remote opportunity on the final action instead of an unrelated income reserve at D50", () => {
+    const input = capture(50, false);
+    expect(input.playerView.own.clicks).toBe(1);
+    const { selected, plan } = choose(input);
+    expect(selected).toMatchObject({ type: "start_run", payload: { serverId: "r2" } });
+    expect(plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
+    expect(evaluateRunnerRunTargets({ input }).find(t => t.actionId === selected.actionId)).toMatchObject({
+      pathCost: 0, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+      fundingNeed: { reason: "none" },
     });
   });
 

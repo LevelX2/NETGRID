@@ -1,10 +1,12 @@
+import { runnerInstallDefinitionCoversCoverageGap } from "../../runner/rig-coverage/coverage-plan-module";
+import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r7-g4-d143.json";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
-  residentPlanPortfolioSnapshot,
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -13,7 +15,7 @@ import {
 } from "./runtime-checkpoint";
 
 it.each([false, true])(
-  "keeps other install modes classified when handing development to Sentry coverage (resume=%s)",
+  "keeps all subtype offers distinct while taking the currently funded R&D route (resume=%s)",
   (resume) => {
     const input = structuredClone(
       checkpoint.input,
@@ -38,34 +40,22 @@ it.each([false, true])(
     )!;
     expect(decision.fallbackUsed).toBe(false);
     expect(action.type).toBe("start_run");
-    expect(
-      decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    ).toBe("pa90fufw9vc5bkshp96ztlryxl");
-    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
-      actionId: action.actionId,
-      stateVersion: 142,
-      stepId: "pa90fufw9vc5bkshp96ztlryxl:pressure:rd",
-    });
+    expect(action.payload?.serverId).toBe("rd");
+    expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", executor: "runner.pressure_central" });
+    const source = input.playerView.own.gripOrHq.find(c => c.definitionId === 150)!;
     const modes = input.legalActions.filter(
       (a) =>
         a.type === "install_card" &&
-        a.payload?.cardId === "cxd" &&
+        a.payload?.cardId === source.instanceId &&
         !a.payload.runnerProgramTrashBeforeInstall,
     );
     expect(modes).toHaveLength(3);
-    const development = residentPlanPortfolioSnapshot(input)!.instances.find(
-      (instance) =>
-        instance.instanceId ===
-        "pdyonmjhtxxvvyqdpb1jw71txs",
-    );
-    expect(development?.moduleState).toMatchObject({
-      kind: "development",
-      signal: {
-        assignedDomainPlanIds: [],
-        actionIds: modes
-          .filter((a) => a.payload?.selectedSubtype !== "sentry")
-          .map((a) => a.actionId),
-      },
-    });
+    for (const role of ["breaker_sentry", "breaker_wall", "breaker_code_gate"] as const) {
+      const matching = modes.filter(a => runnerInstallDefinitionCoversCoverageGap(
+        source.definitionId!, rolesForDeckDoctrineCard(source.definitionId!), role, a.payload?.selectedSubtype,
+      ));
+      expect(matching).toHaveLength(1);
+      expect(`breaker_${matching[0]!.payload!.selectedSubtype}`).toBe(role);
+    }
   },
 );

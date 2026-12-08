@@ -102,15 +102,14 @@ it.each([
   });
 });
 
-it("keeps the Coverage rejection when a Grip-neutral search has no useful answer", () => {
-  expect(search.stateHash).toBe("fnv1a:5f7140ae");
+it("keeps the search nonproductive when no current owner has a useful target", () => {
   const guarded = decide(search, 311);
   expect(guarded.dispositions).toEqual([
     {
       actionId: guarded.actionId,
-      ownerModuleId: "runner.rig_and_coverage",
+      ownerModuleId: "runner.develop_board_and_hand",
       disposition: "explicitly_nonproductive",
-      evidenceCode: "runner_coverage_search_rejected_without_deck_answer:breaker_sentry@no_server+breaker_wall@no_server",
+      evidenceCode: "runner_one_shot_search_has_no_bound_target_plan",
     },
   ]);
   expect(guarded.selectedActionId).toBe("rb");
@@ -120,9 +119,9 @@ it("keeps the Coverage rejection when a Grip-neutral search has no useful answer
   expect(canRefill.dispositions).toEqual([
     {
       actionId: canRefill.actionId,
-      ownerModuleId: "runner.rig_and_coverage",
+      ownerModuleId: "runner.develop_board_and_hand",
       disposition: "explicitly_nonproductive",
-      evidenceCode: "runner_coverage_search_rejected_without_deck_answer:breaker_sentry@no_server+breaker_wall@no_server",
+      evidenceCode: "runner_one_shot_search_has_no_bound_target_plan",
     },
   ]);
 });

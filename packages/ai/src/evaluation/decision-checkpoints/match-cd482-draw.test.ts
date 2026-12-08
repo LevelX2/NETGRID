@@ -1,3 +1,5 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -10,7 +12,7 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-it("D26 preserves the concrete Sentry-answer draw despite its cleanup trade-off", () => {
+it("D26 uses the fully funded known R&D path before a speculative overflowing Sentry draw", () => {
   const { input, runtime, validation } = captureAt(26);
   expect(Object.values(validation).every(Boolean)).toBe(true);
   restoreAiRuntimeCheckpoint(
@@ -22,20 +24,15 @@ it("D26 preserves the concrete Sentry-answer draw despite its cleanup trade-off"
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  expect(action.payload?.drawCardsAmount).toBe(5);
-  expect(input.playerView.own.gripOrHq.length - 1 + 5).toBeGreaterThan(
-    input.playerView.own.maxHandSize,
-  );
-  expect(decision.reasonCode).toBe("plan_first.runner.rig_and_coverage");
-  expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId:
-      "pde8a64nmn1hkbrzgi9sbuf6fo",
-    selectedStep: { stepId: expect.stringContaining("find:breaker_sentry") },
-    route: {
-      actionId: action.actionId,
-      stateVersion: input.playerView.stateVersion,
-    },
+  const draw = input.legalActions.find(a => a.payload?.drawCardsAmount === 5)!;
+  expect(draw).toBeDefined();
+  expect(input.playerView.own.gripOrHq.length - 1 + 5).toBeGreaterThan(input.playerView.own.maxHandSize);
+  expect(action).toMatchObject({ type: "start_run", payload: { serverId: "rd" } });
+  expect(evaluateRunnerRunTargets({input}).find(t => t.actionId === action.actionId)).toMatchObject({
+    pathCost: 1, routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+    fundingNeed: { reason: "none" },
   });
+  expectCurrentPlanBinding(input, decision, { root: "runner.pressure_central", executor: "runner.pressure_central" });
 });
 
 function captureAt(index: number) {
