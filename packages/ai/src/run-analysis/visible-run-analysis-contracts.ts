@@ -290,6 +290,8 @@ export type KnownRezzedIcePathAssessment = {
   successfulRunTollCredits?: number;
   futureClicksLost?: number;
   visibleIceRunHazards?: VisibleIceRunHazard[];
+  /** Hazards already quoted at outer ICE before a later unpayable stop. */
+  visibleIceRunHazardsBeforeBlock?: VisibleIceRunHazard[];
   visibleIceHazardPenalty?: number;
   visibleIceHazardAvoidanceCost?: number;
   creditsAfterAvoidingVisibleIceHazards?: number;

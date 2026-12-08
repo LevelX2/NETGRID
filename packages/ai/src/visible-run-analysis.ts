@@ -973,36 +973,46 @@ function assessKnownRezzedIcePathBranch(
           ).assessment;
       }
       if (!breakAssessment) {
-        return blockedPathAssessment(
-          visibleBreakCost,
-          creditBudget.credits,
-          iceIndex,
-          effectiveIce.definitionId,
-          effectiveIce.subtypes,
-          visibleBreakCost,
-          firstKnownIceBreakable,
-          assessedKnownIceCount,
-          "ice_unbreakable",
-        );
+        return {
+          ...blockedPathAssessment(
+            visibleBreakCost,
+            creditBudget.credits,
+            iceIndex,
+            effectiveIce.definitionId,
+            effectiveIce.subtypes,
+            visibleBreakCost,
+            firstKnownIceBreakable,
+            assessedKnownIceCount,
+            "ice_unbreakable",
+          ),
+          ...(visibleIceRunHazards.length
+            ? { visibleIceRunHazardsBeforeBlock: visibleIceRunHazards }
+            : {}),
+        };
       }
       const payment = projectBreakerCreditPayment(
         creditBudget,
         breakAssessment,
       );
       if (!payment.affordable) {
-        return blockedPathAssessment(
-          visibleBreakCost + breakAssessment.cost,
-          payment.creditsAfterPath,
-          iceIndex,
-          effectiveIce.definitionId,
-          effectiveIce.subtypes,
-          visibleBreakCost,
-          firstKnownIceBreakable,
-          assessedKnownIceCount,
-          visibleBreakCost > 0
-            ? "later_ice_unaffordable_after_prior_ice_cost"
-            : "ice_unaffordable",
-        );
+        return {
+          ...blockedPathAssessment(
+            visibleBreakCost + breakAssessment.cost,
+            payment.creditsAfterPath,
+            iceIndex,
+            effectiveIce.definitionId,
+            effectiveIce.subtypes,
+            visibleBreakCost,
+            firstKnownIceBreakable,
+            assessedKnownIceCount,
+            visibleBreakCost > 0
+              ? "later_ice_unaffordable_after_prior_ice_cost"
+              : "ice_unaffordable",
+          ),
+          ...(visibleIceRunHazards.length
+            ? { visibleIceRunHazardsBeforeBlock: visibleIceRunHazards }
+            : {}),
+        };
       }
       visibleBreakCost += breakAssessment.cost;
       if (breakAssessment.conditionalRiskReason)

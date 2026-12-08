@@ -176,6 +176,55 @@ describe("Runner run-start redirection", () => {
   });
 });
 
+it("rejects a redirect with unavoidable opening trace damage and no access", () => {
+  const state = runnerState("redirect-trace-damage-before-wall", 2);
+  state.runner.credits = 0;
+  addRezzedCorpRootForTest(state, 132, "r1", "siren");
+  addRezzedCorpIceForTest(state, 491, "r1", "wall-of-static");
+  const outerIce = addRezzedCorpIceForTest(state, 72, "r1", "chihuahua");
+
+  const route = hqRoute(state);
+  expect(route.runStartRedirects?.[0]?.consequence).toMatchObject({
+    reachability: "no_access",
+    damage: 1,
+    openingDamage: 1,
+    lethal: false,
+  });
+  const redirected = applyChoice(
+    startHq(state),
+    "corp",
+    "redirect_" + route.runStartRedirects![0]!.sourceCardInstanceId,
+  );
+  expect(redirected.run?.encounteredIceId).toBe(outerIce);
+  const trace = apply(
+    redirected,
+    "runner",
+    (action) => action.type === "continue_run",
+  );
+  const withBid = applyChoice(trace, "corp", "bid_1");
+  const afterTrace = applyChoice(withBid, "runner", "bid_0");
+  expect(afterTrace.runner.grip).toHaveLength(state.runner.grip.length - 1);
+
+  expect(route.pathPassability).toBe("blocked_by_run_start_redirect");
+});
+
+it("does not count trace damage from behind an impassable opening ICE", () => {
+  const state = runnerState("redirect-trace-damage-behind-wall", 2);
+  state.runner.credits = 0;
+  addRezzedCorpRootForTest(state, 132, "r1", "siren");
+  addRezzedCorpIceForTest(state, 72, "r1", "chihuahua");
+  addRezzedCorpIceForTest(state, 491, "r1", "wall-of-static");
+
+  const route = hqRoute(state);
+  expect(route.runStartRedirects?.[0]?.consequence).toMatchObject({
+    reachability: "no_access",
+    damage: 0,
+    openingDamage: 0,
+    lethal: false,
+  });
+  expect(route.pathPassability).toBe("reachable");
+});
+
 function addVisibleAgenda(
   state: ReturnType<typeof runnerState>,
   server: "r1" | "r2",
