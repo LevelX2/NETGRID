@@ -14,7 +14,7 @@ export function corpArchivesRecyclingFeasibility(
     return { needed: 0, feasible: false };
   const needed = Math.max(
     0,
-    f.mandatoryDrawCount - (f.rdCount - f.drawsBeforeActionWindow),
+    f.mandatoryDrawCount - (f.rdCount - f.netDrawsBeforeActionWindow),
   );
   if (needed === 0)
     return {

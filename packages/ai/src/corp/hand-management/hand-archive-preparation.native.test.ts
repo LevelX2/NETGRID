@@ -203,10 +203,19 @@ it.each(["no_need", "no_function_click", "cannot_pay"])(
   },
 );
 
-it.each([674, 683])(
-  "prepares hand function %s from the actual HQ installation through rez and draw",
-  (id) => {
+it.each([
+  [674, false],
+  [683, false],
+  [674, true],
+] as const)(
+  "prepares hand function %s through rez and draw with an existing fort %s",
+  (id, existingFort) => {
     let state = initial(id, true);
+    if (existingFort)
+      RealEngineFixtureBuilder.forState(state).withRezzedCorpIceOnServer(
+        "r1",
+        642,
+      );
     const before = structuredClone(state);
     const source = state.corp.hq.find(
       (card) => state.cardInstances[card]!.definitionId === id,
@@ -218,12 +227,23 @@ it.each([674, 683])(
       expect(
         head.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
       ).toBe("corp.hand_and_agenda_management");
-      if (type === "install_card")
+      if (type === "install_card") {
+        expect(
+          head.input.legalActions
+            .filter(
+              (action) =>
+                action.source === source &&
+                action.corpHandPreparationQuote?.complete,
+            )
+            .map((action) => action.payload?.serverId)
+            .sort(),
+        ).toEqual(existingFort ? ["new_remote", "r1"] : ["new_remote"]);
         expect(head.action.corpHandPreparationQuote).toMatchObject({
           complete: true,
           handCountAfterPreparation: 0,
           draw: { sourceCardInstanceId: source },
         });
+      }
       state = apply(state, head.action, head.decision.selectedChoices);
     }
     for (let n = 0; state.pendingChoice && n < 6; n++) {

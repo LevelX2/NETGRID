@@ -5299,13 +5299,13 @@ Score-/Hand-/Defense-Abwägung bestehen. Die Auswahl wird vor dem Score
 gebunden, die Choice trifft keine neue Entscheidung.
 
 `hand-draw-horizon.ts` bindet eine unmittelbar verfügbare, garantierte
-Engine-Zonenänderung als `preserve_draw_horizon`, wenn weniger als drei Karten
-in R&D verbleiben und die exakte Aktion diesen Horizont auf mindestens drei
-Karten wiederherstellt. Quelle, Action und StateVersion bleiben gebunden;
-unaufgelöste Ziel-/Choice-Anforderungen und unbekannte Nettoquoten liefern
-keinen solchen Nachweis. Der Hand-Owner führt diese Erholung mit P2 aus und
-revalidiert danach. Die Handkapazität richtet sich nach der tatsächlichen
-Nettoänderung; ein Refresh kann trotz Ziehen die Hand verkleinern. Auch die
+Engine-Zonenänderung als `preserve_draw_horizon`. Der Übergang erhält P2,
+wenn er eine aktuelle Pflichtziehlücke mit dem vollständigen Bruttobedarf
+des Nachherzustands schließt. Ein zusätzlicher Puffer auf drei Karten hat
+P3 und erhält ebenfalls den folgenden Pflichtbedarf. Quelle, Action und
+StateVersion bleiben gebunden. Die Handkapazität richtet sich nach der
+tatsächlichen Nettoänderung. Ein Refresh kann trotz Ziehen die Hand
+verkleinern. Auch die
 allgemeine Draw-Zulassung erhält beide Nettoänderungen mit ihrem Vorzeichen.
 Ein vollständig und aktuell quotierter Refresh kann beim Ziehen HQ verkleinern
 und R&D auffüllen. Zentralverteidigung kann den aktuellen Draw zur Antwortsuche
@@ -5471,6 +5471,50 @@ kartenbezogene Instanz zugeordnet. Ein breiter
 diese Zuordnung wiederholt scheitert, wird daraus anhand konkreter
 Spielevidence ein enger Corp-Entwicklungsdomainvertrag geschnitten.
 
+### Installationsrouten, Pflichtziehreserve und HQ-Erhalt
+
+Die Vorbereitung einer Handfunktion erhält je Quellinstanz einen Plan.
+Mehrere zulässige Forts und Aktionsvarianten bleiben als einzelne Routen
+mit aktueller Action-ID und individuellem Wert erhalten. Dieselbe
+Quellfunktion mithilfe eines normalen oder eines quellgebundenen Klicks
+zu benutzen erzeugt ebenfalls mehrere Routen desselben Ziels. Die
+Engine-Vorbereitungsquote projiziert Installation und Rez über die üblichen
+Übergänge. Für den Rez-Präfix fragt sie nur das relevante Root-Angebot unter
+denselben Fenster-, Schuld- und Aktionsbeschränkungen ab. Der Rez setzt
+die bereits isolierte Installationsprojektion fort. Jede Fortvariante
+beginnt am unveränderten Ausgangszustand.
+[Hand-Vorbereitung](../../../packages/ai/src/corp/hand-management/hand-archive-preparation.ts)
+· [Engine-Vorbereitungsquote](../../../packages/engine/src/game/view/corp-hand-preparation-quote.ts)
+
+Die aktuelle Corp-Sicht enthält den Bruttobedarf der nächsten normalen
+Pflichtziehung unter unverändertem Brett. Die Engine verwendet dieselbe
+Ziehersatzableitung für normale Aktionen, beobachtete Pflichtziehungen
+und vorbereitete Effekte. Die Basiszahl bleibt eine eigene Größe.
+Der Ziehmodus von Einmal durchwischen konsumiert die vollständige aktuelle
+Zonenquote wie die gemeinsame Draw-Disposition. Beim Recycling bestimmt
+der Bruttobedarf die Zahl nötiger Rückführungen. P2 setzt einen realen
+Fehlbetrag und ausreichend Klicks und Ziele für seine vollständige Behebung
+voraus. Der optionale Puffer bleibt P3. Native Gegenfälle prüfen drei, zwei
+und eine Karte in F&E bei einem Bruttobedarf von drei sowie vier und fünf
+Karten vor der Ziehoperation bis zur tatsächlichen Pflichtziehung.
+[Hand-Funktionspfad](../../../packages/ai/src/corp/hand-management/hand-archive-owner.ts)
+· [Native Ziehgrenzen](../../../packages/ai/src/corp/hand-management/hand-mandatory-gross.native.test.ts)
+
+Beim Koordinierten HQ-Angriff bewertet der Hand-Owner bezahlbare Mengen
+und Karten vor der Payload-Auflösung. Die Engine bindet die Quelloperation
+und den kanonischen Preis je aktueller Option. Defense prüft, ob der
+Runner im laufenden Zug noch direkt ins Archiv laufen und die belegte
+ICE-Strecke vollständig bezahlen kann. Ein belegter sofortiger Sieg im
+Archiv kann die gewöhnliche Creditreserve überstimmen. Der kleinste
+bezahlbare Erhalt, der diesen Sieg verhindert, erhält Vorrang.
+Der Current Step verwendet den Preis der tatsächlich gebundenen Auswahl.
+Der Payloadresolver prüft und überträgt die Auswahl. Die native Regression
+prüft ein offenes Archiv mit und ohne Restklick, Läufe durch einzelne und
+mehrere Sibyl-ICE, die Zahlungsgrenzen sowie die gewöhnliche Reserve.
+Die Gegenläufe belegen den tatsächlichen Zugriff und den Replay-Hash.
+[HQ-Erhalt](../../../packages/ai/src/corp/hand-management/hq-retain-payment-choice.ts)
+· [Native HQ-Zahlung](../../../packages/ai/src/corp/hand-management/hq-retain-payment.native.test.ts)
+
 ### Ziehhorizont und Fortnutzen gebündelter HQ-Upgradeinstallationen
 
 `corp-install-draw-projection.ts` quotiert vor dem aktuellen Fähigkeitsschritt
@@ -5534,8 +5578,6 @@ sein. Nach Rez wird die wirkliche Aktivierungsaction neu von der Engine
 angefordert und im bestehenden Score-Parent bewertet. Eine zukünftige Action-ID
 wird nicht erfunden. Der Regressionstest aus 461 R9 G5 D207 belegt den zuvor
 fehlenden Rezschritt vor dem sofortigen Gewinn.
-
-Die Behaltezahlung nach erfolgreichem HQ-Angriff liegt beim Hand-Owner in `corp/hand-management/hq-retain-payment-choice.ts`. Bei offenen Archives ohne ICE und ohne Runverbot bewertet er die eigene vollständige Archives-/HQ-Agendaexposition einschließlich Runnerpunkten. Eine bezahlbare Auswahl, die terminale Exposition beseitigt, hat Vorrang; dafür wird nur die kleinste zusätzlich nötige Kartenanzahl bezahlt. Nichtterminale oder auch mit vollständiger Zahlung unvermeidbare Exposition behält die normale Rez-/Entwicklungsreserve. Fehlende Optionenbindungen oder Agendapunkte scheitern strukturiert; der Payload-Einstieg konsumiert die Owner-Auswahl.
 
 Ein zukünftiger Score-Kostenboden erzeugt keinen aktuellen Geldauftrag, wenn
 der Score-Owner den Installationspfad wegen bekannten fehlenden Schutzes
@@ -5610,7 +5652,7 @@ zulassen. Dafür müssen Rückgewinnung, aktueller tatsächlicher Rez und alle
 benötigten Funktionsklicks gemeinsam finanziert sein. Die verbleibenden offenen
 Nichtagenda-Archivziele müssen für jede benötigte Rückführung ausreichen; die
 zurückgewonnene Quelle selbst zählt nicht mehr dazu. Der Pflichtbedarf stammt
-aus `corpMandatoryBaseDrawQuote.baseCount`, der den Virusanteil bereits enthält.
+aus dem aktuellen Bruttobedarf einschließlich Viren und Ziehersatz.
 In der echten Rez-Choice werden Bedarf, Ziele und Budget aus dem neuen
 Engine-Frame erneut geprüft. Fehlende Pflichtziehfakten scheitern sichtbar;
 unbekannte Zusatzkosten oder Funktionen erhalten keine Zulassung. Erst nach
@@ -5683,10 +5725,9 @@ sichtbar. Die tatsächliche private Choice bleibt beim Hand-Executor.
 `tests/maintenance-window/shift-planner/ai-horizon.native.test.ts` prüft
 Pflichtzahlen eins und zwei, Virus und Agenda, Ziehersatz, Rez und Reparatur,
 unabhängige Sicht-/Ziehzahlen, die zweite Draw-/Discard-Funktion und fehlerhafte
-Bindungen durch den echten
-DTO- und Planpfad bis zur nächsten nativen Pflichtziehung samt Replay.
-Die weiter unten beschriebene fehlende funktionale Installation aus HQ bleibt
-eine gesonderte Vorbereitungslücke.
+Bindungen durch den echten DTO- und Planpfad bis zur nächsten nativen
+Pflichtziehung samt Replay. Die funktionale Installation aus HQ verwendet
+denselben Bruttobedarf unter der quotierten Installations- und Rezfolge.
 
 ### Gemeinsamer Ziehhorizont normaler Nachschuboperationen
 
@@ -5733,8 +5774,9 @@ Capability, Ziel und StateVersion. Die Engine verwendet
 Die normale Runzahlung verbraucht auslaufende Run-Credits korrekt; reine
 Installations-/Rezcredits bezahlen diese Rücknahme nicht.
 
-Die Vorher-/Nachherfakten enthalten den bekannten Pflichtdraw-Untergrenzwert,
-F&E und offene Archivziele, bleibende Credits, Handgröße und Handkapazität,
+Die Vorher-/Nachherfakten enthalten den aktuellen Bruttobedarf und den
+Nettoverbrauch der vorherigen Pflichtziehung, F&E und offene Archivziele,
+bleibende Credits, Handgröße und Handkapazität,
 bekannte Creditpflichten sowie bereits gerezzte unbedingte Recyclingfunktionen
 mit tatsächlicher normaler Wartung und Aktivierungskosten. Die nächste freie
 Aktionskapazität kommt aus `game/turn/corp-future-action-budget.ts`, denselben

@@ -6050,6 +6050,8 @@ export type PlayerView = {
     baseCount: number;
     virusDrawCount: number;
   };
+  /** Corp-only count under the current board before a known draw replacement returns cards. */
+  corpMandatoryGrossDrawCount?: number;
   /** Corp-only installed draw functions, assuming the source is operational. */
   corpInstalledDrawQuotes?: CorpInstalledDrawQuote[];
   corpScoreCreditGainQuotes?: CorpScoreCreditGainQuote[];

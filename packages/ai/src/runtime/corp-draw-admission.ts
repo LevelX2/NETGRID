@@ -6,7 +6,6 @@ export type CorpDrawAdmissionPriority = "P1" | "P2" | "P3" | "P4" | "P5" | "P6";
 export type CorpDrawAdmissionPurpose =
   | "score_defense_answer_search"
   | "central_defense_answer_search"
-  | "score_material_search"
   | "punish_component_search";
 
 export type CorpDrawCapacityReleaseRoute = {
@@ -82,7 +81,6 @@ export function assessCorpDrawAdmission(params: {
     mandatoryGrossDrawCount?: number | undefined;
     terminalNeedBeforeMandatoryDraw: boolean;
   };
-  allowFinalClickScoreMaterialReplacement?: boolean;
   currentFundingHeadActionId?: string;
   punishSearch?: {
     nextMandatoryDrawCount: number | undefined;
@@ -163,13 +161,6 @@ export function assessCorpDrawAdmission(params: {
         projectedHandAfterDraw + mandatoryCount - params.maximumHandSize,
       )
     : undefined;
-  const exactCompositeScoreMaterialRotation =
-    validProjection &&
-    params.purpose === "score_material_search" &&
-    selfContainedDispositionCount > 0 &&
-    cardsDrawn > selfContainedDispositionCount &&
-    clickCost <= params.currentClicks &&
-    !cleanupExposureUncovered;
   const exactCapacityReleaseRoutes = validProjection
     ? params.capacityReleaseRoutes
         .filter(
@@ -260,23 +251,12 @@ export function assessCorpDrawAdmission(params: {
   } else if (cleanupExposureUncovered) {
     disposition = "blocked_cleanup_exposure";
   } else if (projectedEndTurnOverflow > 0) {
-    disposition = exactCompositeScoreMaterialRotation
-      ? "admitted"
-      : exactCapacityReleaseRoutes.length > 0
-        ? "defer_for_capacity_release"
-        : params.purpose === "central_defense_answer_search" &&
-            existingEndTurnOverflow <= 1 &&
-            additionalEndTurnOverflow === 1
-          ? "admitted"
-          : params.purpose === "score_material_search" &&
-              existingEndTurnOverflow === 0 &&
-              additionalEndTurnOverflow === 1 &&
-              netHandDelta === 1 &&
-              clickCost <= params.currentClicks &&
-              (clickCost < params.currentClicks ||
-                params.allowFinalClickScoreMaterialReplacement === true)
-            ? "admitted"
-            : "blocked_end_turn_overflow";
+    disposition =
+      params.purpose === "central_defense_answer_search" &&
+      existingEndTurnOverflow <= 1 &&
+      additionalEndTurnOverflow === 1
+        ? "admitted"
+        : "blocked_end_turn_overflow";
   } else if (
     netHandDelta > 0 &&
     projectedHandAfterDraw >= params.maximumHandSize &&
@@ -334,9 +314,6 @@ export function assessCorpDrawAdmission(params: {
         "none"
       }`,
       `corp_draw_capacity_release_value:${boundedCapacityReleaseValue}`,
-      `corp_draw_final_click_score_material_replacement:${
-        params.allowFinalClickScoreMaterialReplacement === true
-      }`,
       ...(params.currentFundingHeadActionId
         ? [
             `corp_draw_competing_current_funding:${params.currentFundingHeadActionId}`,

@@ -112,7 +112,7 @@ export function corpOptionalStartDrawSignal(
     optionalStartDrawChoiceBinding: {
       actionId: action.actionId,
       choiceId: choice.choiceId,
-      observedAtStateVersion: input.playerView.stateVersion,
+      stateVersion: input.playerView.stateVersion,
       selectedOptionId,
     },
     value: 1000,

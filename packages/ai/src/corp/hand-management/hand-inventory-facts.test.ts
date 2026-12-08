@@ -211,7 +211,7 @@ describe("Corp hand inventory facts", () => {
       requiredDiscardsIfTurnEndedNow: 1,
       availableSlotsBeforeCleanup: 0,
       singleCardDrawWouldIncreaseDiscard: true,
-      dispositionCoverageComplete: true,
+      dispositionCoverageComplete: false,
       assessmentUnknownInstanceIds: ["unsafe", "unsupported"],
       discardCandidateInstanceIds: ["duplicate-a", "duplicate-b"],
     });
@@ -246,7 +246,7 @@ describe("Corp hand inventory facts", () => {
     });
     expect(facts.records[0]).not.toHaveProperty("sourceDefinitionId");
     expect(facts.cleanupProjection).toMatchObject({
-      dispositionCoverageComplete: true,
+      dispositionCoverageComplete: false,
       assessmentUnknownInstanceIds: ["unknown-own-card"],
     });
   });
@@ -273,6 +273,37 @@ describe("Corp hand inventory facts", () => {
       status: "under_capacity",
       actionableCardCount: 0,
     });
+  });
+
+  it("uses typed assessment instead of words in the evidence text", () => {
+    const input = corpInput([card("setup", "setup", "asset")]);
+    const source = claim(
+      "corp.hand_and_agenda_management",
+      "setup-plan",
+      [],
+      ["setup"],
+      "missing_optional_opportunity",
+    );
+    const known = buildCorpHandInventoryFacts({
+      input,
+      candidates: [],
+      domainClaims: [{ ...source, readiness: "blocked" }],
+      actionDispositions: [],
+    })!;
+    const unknown = buildCorpHandInventoryFacts({
+      input,
+      candidates: [],
+      domainClaims: [
+        { ...source, readiness: "assessment_unknown", evidenceCode: "pending" },
+      ],
+      actionDispositions: [],
+    })!;
+    expect(known.records[0]?.planningDisposition).toBe(
+      "blocked_but_developable",
+    );
+    expect(known.cleanupProjection.dispositionCoverageComplete).toBe(true);
+    expect(unknown.records[0]?.planningDisposition).toBe("assessment_unknown");
+    expect(unknown.cleanupProjection.dispositionCoverageComplete).toBe(false);
   });
 });
 
