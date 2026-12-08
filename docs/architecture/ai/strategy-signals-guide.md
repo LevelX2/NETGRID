@@ -1,6 +1,6 @@
 # NETGRID Guide V3: Taktiksignale und Strategieanker
 
-Stand: 2026-06-02
+Stand: 2026-12-08
 Status: Arbeitsleitfaden für künftige AI-Semantik-Reviews
 Version: V3 nach AI020-1 bis AI026-Erkenntnissen
 
@@ -2655,3 +2655,22 @@ Nachkorrektur-Checks müssen die korrigierte Fachregel explizit prüfen.
 
 Test-/V08-Karten müssen getrennt reportet werden.
 ```
+
+## Katalog-Gate und historische Decklisten
+
+Reguläre KI-Deckvorlagen benötigen weiterhin eine produktive, tatsächlich
+unterstützte Strategielinie. Der Katalog enthält daneben unverändert übernommene
+historische Listen aus Periodika. Ihre belegte Herkunft ist eine Katalogkategorie,
+keine Zusage, dass die aktuelle Strategietaxonomie jede historische Kombination
+bereits als produktive Linie abbildet. Fehlende Economy, fehlende Zugriffsdeckung
+oder reine Supportlinien bleiben im Profil sichtbar und dürfen keinen erfundenen
+Strategieanker erhalten.
+
+Das Vollständigkeitsgate prüft alle aktiven Listen deterministisch gegen sämtliche
+Strategieziele und Kartenprovenienzen. Jede reguläre KI-Vorlage bleibt produktiv;
+der Katalog behält mindestens 50 produktive Decks. Historische Listen dürfen nur
+mit expliziten fachlichen Runtime-Blockern neutral bleiben. Harte Supportblocker
+müssen zu tatsächlich gemeldeten Supportlücken gehören, fehlende Anker und zu
+niedrige Scores werden mit ihren jeweiligen Fakten geprüft. Weder Deckname,
+Quell-ID noch PDF-Hash begründen eine Ausnahme. Eine neue produktive historische
+Linie benötigt ihre echten Fähigkeiten, Unterstützung und Runtime-Zuständigkeit.
