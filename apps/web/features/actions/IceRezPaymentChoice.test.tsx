@@ -84,8 +84,8 @@ it("shows the compulsory contribution and offers only the optional remainder", (
   expect(html.match(/type="number"/g)).toHaveLength(1);
   expect(html.match(/value="0"/g)).toHaveLength(1);
   expect(html).toContain("Verpflichtender Reservebeitrag: 2");
-  expect(html).toContain("Reservestation");
-  expect(html).not.toContain("Reserve Substation");
+  expect(html).toContain("Reserve Substation");
+  expect(html).not.toContain("Reservestation");
   expect(html).toContain("Normaler Creditpool: 1 von 1");
   expect(html).not.toContain('type="submit" disabled=""');
 });
@@ -97,6 +97,6 @@ it("requires sufficient chosen funding before confirming and uses English labels
   expect(markup(0, "en")).toContain("at least 1 credit from reserves");
   expect(markup(1, "en")).toContain("Normal credit pool: 1 of 1");
   expect(markup(1, "en")).toContain("Compulsory reserve contribution: 2");
-  expect(markup(1, "en")).toContain("Reserve Substation");
-  expect(markup(1, "en")).not.toContain("Reservestation");
+  expect(markup(1, "en")).toContain("Reservestation");
+  expect(markup(1, "en")).not.toContain("Reserve Substation");
 });

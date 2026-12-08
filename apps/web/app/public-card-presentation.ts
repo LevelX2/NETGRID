@@ -4,6 +4,8 @@ import type { CardLanguage } from "../features/settings/settings-model";
 import { localizedCardTitle } from "./card-image-manifest";
 export type PublicCardPresentation = {
   title: string;
+  /** Title already resolved in the selected card language for this view. */
+  displayTitle?: string;
   type?: string;
   localizations?: CardTextLocalizations;
 };
@@ -24,6 +26,7 @@ export function publicCardTitle(
   if (definitionId === undefined) return undefined;
   const presentation = presentationsById?.[definitionId];
   return (
+    presentation?.displayTitle ??
     (language
       ? (presentation?.localizations?.[language]?.title ??
         localizedCardTitle(definitionId, language))

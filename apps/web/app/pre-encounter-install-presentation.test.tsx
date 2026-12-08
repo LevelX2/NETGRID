@@ -141,10 +141,9 @@ describe("pre-encounter program installation presentation", () => {
               expect(label).not.toMatch(/Hot-Plug Bay|Troublemaker/);
           }
           const html = renderPanel(view, locale);
-          expect(html).toContain(sourceName);
-          expect(html).toContain(programName);
-          if (locale === "de")
-            expect(html).not.toMatch(/Hot-Plug Bay|Troublemaker/);
+          expect(html).toContain("Hot-Plug Bay");
+          expect(html).toContain("Troublemaker");
+          expect(html).not.toMatch(/Wechselschacht|Störenfried/);
           const missing = {
             ...view,
             own: {

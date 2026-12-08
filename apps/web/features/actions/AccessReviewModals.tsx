@@ -126,7 +126,7 @@ export function AccessRevealModal({
   onDismiss(): void;
 }) {
   const locale = useLocale();
-  const displayText = useCardDisplayTextResolver(locale);
+  const displayText = useCardDisplayTextResolver();
   const cardPresentationsById = useCardDisplayPresentations();
   const t = useTranslations("Actions.access");
   const { primaryActions, declineAction } = accessRevealActionGroups(
@@ -497,7 +497,7 @@ function AccessDamageStage({
 }) {
   const t = useTranslations("Actions.access");
   const damageT = useTranslations("Actions.damage");
-  const displayText = useCardDisplayTextResolver(useLocale());
+  const displayText = useCardDisplayTextResolver();
   const typeLabel = t(`damageType.${cue.damageType}`);
   const sourceLabel = cue.sourceDefinitionId
     ? displayText(cue.sourceDefinitionId, cue.sourceLabel).title
@@ -574,7 +574,7 @@ export function ExposeReviewModal({
   onDismiss(): void;
 }) {
   const t = useTranslations("Actions.access");
-  const displayText = useCardDisplayTextResolver(useLocale());
+  const displayText = useCardDisplayTextResolver();
   const outermostIce = review.outermostIce;
   return (
     <div
