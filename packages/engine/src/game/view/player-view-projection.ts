@@ -1,7 +1,7 @@
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
 import { traceStartReactionQuote } from "./trace-start-reaction-quote";
-import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { corpMandatoryDrawCounts } from "../hidden-zone/corp-draw-counts";
 import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
 import { visibleCorpScoreCreditGainQuotes } from "./visible-corp-score-credit-gain-quote";
 import { visibleRunnerPostPassCounterPreparations } from "./runner-post-pass-counter-preparation";
@@ -618,6 +618,8 @@ export function buildPlayerViewProjection(
 
   const tagReceiptDamage =
     side === "runner" ? visibleRunnerTagReceiptDamageQuote(state) : undefined;
+  const mandatoryCorpDraw =
+    side === "corp" ? corpMandatoryDrawCounts(state) : undefined;
   const view: PlayerView = {
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
@@ -760,9 +762,10 @@ export function buildPlayerViewProjection(
             visibleRunnerPostPassCounterPreparations(state, visibleServers),
         }
       : {}),
-    ...(side === "corp"
+    ...(mandatoryCorpDraw
       ? {
-          corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state),
+          corpMandatoryBaseDrawQuote: mandatoryCorpDraw.base,
+          corpMandatoryGrossDrawCount: mandatoryCorpDraw.gross,
           corpInstalledDrawQuotes: visibleCorpInstalledDrawQuotes(state),
           corpScoreCreditGainQuotes: visibleCorpScoreCreditGainQuotes(state),
         }

@@ -481,6 +481,13 @@ describe("Corp tactical plan modules", () => {
         ...signal,
         phase: "discard_window",
         actionIds: [choice.actionId],
+        cardChoiceBinding: {
+          actionId: choice.actionId,
+          choiceId: "discard",
+          stateVersion: 10,
+          source: "discard_phase",
+          selectedOptionIds: [],
+        },
       }),
     ).toEqual([choice.actionId]);
     expect(module.discover(context(candidates, {}))).toEqual([]);

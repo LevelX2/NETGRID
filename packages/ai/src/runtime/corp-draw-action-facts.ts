@@ -4,6 +4,35 @@ import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { corpZoneTransitionProjectionStatus } from "../actions/action-economy-projection";
 import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "./corp-draw-admission";
+import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+
+export function requireCorpMandatoryGrossDrawCount(
+  input: AiDecisionInput,
+): number {
+  const {
+    corpMandatoryGrossDrawCount: gross,
+    corpMandatoryBaseDrawQuote: base,
+  } = input.playerView;
+  if (
+    typeof gross !== "number" ||
+    !Number.isSafeInteger(gross) ||
+    !base ||
+    !Number.isSafeInteger(base.baseCount) ||
+    base.baseCount < 1 ||
+    gross < base.baseCount
+  ) {
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((action) => action.type),
+      owner: "rules_contract",
+      removalCondition:
+        "Supply the current Engine mandatory gross draw before any known return to R&D.",
+    });
+  }
+  return gross;
+}
 
 export function exactCurrentCorpDrawAdmissionProjection(
   input: AiDecisionInput,
@@ -143,6 +172,7 @@ export function corpCandidatePreservesVoluntaryDrawHorizon(
     remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
     mandatoryBaseDrawCount:
       input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
+    mandatoryGrossDrawCount: input.playerView.corpMandatoryGrossDrawCount,
     netDeckConsumption: netDeckConsumption!,
     terminalNeedBeforeMandatoryDraw,
   });

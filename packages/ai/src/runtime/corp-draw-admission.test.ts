@@ -163,99 +163,6 @@ describe("Corp draw admission", () => {
     });
   });
 
-  it("admits one final-click replacement draw but blocks larger cleanup overflow", () => {
-    expect(
-      assessment({
-        handSize: 5,
-        maximumHandSize: 5,
-        currentClicks: 1,
-        allowFinalClickScoreMaterialReplacement: true,
-        consequenceFacts: consequenceFacts({ safeDiscardCandidateCount: 1 }),
-      }),
-    ).toMatchObject({ disposition: "admitted" });
-    expect(
-      assessment({
-        handSize: 5,
-        maximumHandSize: 5,
-        currentClicks: 1,
-        allowFinalClickScoreMaterialReplacement: true,
-        consequenceFacts: consequenceFacts({ safeDiscardCandidateCount: 1 }),
-        drawProjection: {
-          cardsDrawn: 2,
-          netDeckConsumption: 2,
-          netHandDelta: 2,
-          selfContainedDispositionCount: 0,
-          clickCost: 1,
-        },
-      }),
-    ).toMatchObject({ disposition: "blocked_cleanup_exposure" });
-  });
-
-  it("admits one bounded score-material draw at full HQ only with safe discard capacity", () => {
-    expect(
-      assessment({
-        handSize: 5,
-        maximumHandSize: 5,
-        currentClicks: 2,
-        consequenceFacts: consequenceFacts({ safeDiscardCandidateCount: 1 }),
-      }),
-    ).toMatchObject({
-      disposition: "admitted",
-      projectedHandAfterDraw: 6,
-      projectedEndTurnOverflow: 1,
-    });
-  });
-
-  it("admits an exact composite score-material rotation when its cleanup overflow is covered", () => {
-    expect(
-      assessment({
-        handSize: 5,
-        maximumHandSize: 5,
-        currentClicks: 2,
-        consequenceFacts: consequenceFacts({ safeDiscardCandidateCount: 3 }),
-        drawProjection: {
-          cardsDrawn: 5,
-          netDeckConsumption: 4,
-          netHandDelta: 3,
-          selfContainedDispositionCount: 1,
-          clickCost: 2,
-        },
-      }),
-    ).toMatchObject({
-      disposition: "admitted",
-      projectedEndTurnOverflow: 3,
-      selfContainedDispositionCount: 1,
-      evidence: expect.arrayContaining([
-        "corp_draw_self_contained_disposition_count:1",
-      ]),
-    });
-  });
-
-  it("admits a final-click score-material replacement only when the owning plan authorizes it", () => {
-    expect(
-      assessment({
-        handSize: 5,
-        maximumHandSize: 5,
-        currentClicks: 1,
-        consequenceFacts: consequenceFacts({ safeDiscardCandidateCount: 1 }),
-      }),
-    ).toMatchObject({ disposition: "blocked_end_turn_overflow" });
-    expect(
-      assessment({
-        handSize: 5,
-        maximumHandSize: 5,
-        currentClicks: 1,
-        allowFinalClickScoreMaterialReplacement: true,
-        consequenceFacts: consequenceFacts({ safeDiscardCandidateCount: 1 }),
-      }),
-    ).toMatchObject({
-      disposition: "admitted",
-      evidence: expect.arrayContaining([
-        "corp_draw_final_click_score_material_replacement:true",
-      ]),
-    });
-  });
-
   it("admits one additional overflow card only for a bounded central-defense search", () => {
     expect(
       assessment({
@@ -277,7 +184,7 @@ describe("Corp draw admission", () => {
 
     expect(
       assessment({
-        purpose: "score_material_search",
+        purpose: "score_defense_answer_search",
         handSize: 6,
         maximumHandSize: 5,
         currentClicks: 3,
@@ -373,7 +280,7 @@ function assessment(
     routeId: "draw-route",
     ownerModuleId: "corp.hand_and_agenda_management",
     actionId: "draw",
-    purpose: "score_material_search",
+    purpose: "score_defense_answer_search",
     priorityClass: "P4",
     remainingAttempts: 1,
     handSize: 4,

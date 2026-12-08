@@ -6,6 +6,7 @@ import {
   uniqueCleanupBinding,
 } from "../../actions/unique-cleanup-facts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import { unresolvedChoiceFailure } from "../../runtime/plan-bound-choice-contract";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 import type { HandState } from "./hand-management-plan-module";
 
@@ -23,7 +24,11 @@ export function corpUniqueCleanupSignal(
         entry.semanticActionType === "choice.resolve",
     )
   )
-    throw Error("corp_unique_cleanup_semantics_missing");
+    throw unresolvedChoiceFailure(
+      input,
+      facts.action,
+      "Materialize the current Hand-owned unique cleanup action.",
+    );
   const ranked = facts.options
     .slice()
     .sort(
@@ -67,9 +72,14 @@ export function selectedCorpUniqueCleanup(
   if (
     portfolio?.stateVersion !== input.playerView.stateVersion ||
     state?.kind !== "hand" ||
-    !state.signal.actionIds?.includes(action.actionId)
+    state.signal?.phase !== "unique_cleanup" ||
+    !state.signal.actionIds.includes(action.actionId)
   )
-    throw Error("corp_unique_cleanup_executor_missing");
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Resolve unique cleanup only from the current Hand executor's bound choice.",
+    );
   return boundUniqueCleanupSelection(
     input,
     action,

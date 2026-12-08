@@ -7,10 +7,8 @@ import { corpCardRoutePreservesScoreReserve } from "../defense/defense-discovery
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import {
   corpHandArchiveCurrentNeed,
-  corpHandArchivePriority,
-  corpHandArchiveRequiredUses,
+  corpHandArchiveNeedIsFunded,
 } from "./hand-archive-owner";
-import { corpFaceupNonAgendaArchives } from "../../actions/corp-hand-archive-facts";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 import { currentCorpHandPreparationQuote } from "../../actions/corp-hand-preparation-quote";
 import { corpHandArchiveFunction } from "../../actions/corp-hand-archive-facts";
@@ -25,34 +23,34 @@ export function corpHandArchivePreparationSignals(
   scoreProjects: readonly CorpScoreProjectSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): CorpHandManagementSignal[] {
+  const candidatesById = new Map(candidates.map((c) => [c.actionId, c]));
   return [
     ...corpHandInstallPreparationSignals(
       input,
-      candidates,
+      candidatesById,
       scoreProjects,
       allocation,
     ),
     ...input.legalActions.flatMap((action) => {
       const facts = currentCorpHandArchiveRez(input, action);
-      const candidate = candidates.find((c) => c.actionId === action.actionId);
-      const need = facts && corpHandArchiveCurrentNeed(input, facts.source);
+      if (!facts) return [];
+      const candidate = candidatesById.get(action.actionId);
+      const need = corpHandArchiveCurrentNeed(input, facts.source);
       if (
-        !facts ||
         !candidate ||
         !need ||
         candidate.costProfile.costKnownStatus !== "known" ||
         candidate.costProfile.additionalCosts.length ||
         candidate.costProfile.creditCost !== facts.cost.credits ||
         candidate.costProfile.clickCost !== facts.cost.clicks ||
-        input.playerView.own.clicks <
-          facts.cost.clicks + corpHandArchiveRequiredUses(input, need) ||
-        (need === "restore_mandatory_draw_horizon" &&
-          corpFaceupNonAgendaArchives(input).length <
-            corpHandArchiveRequiredUses(input, need)) ||
+        !corpHandArchiveNeedIsFunded(
+          need,
+          input.playerView.own.clicks - facts.cost.clicks,
+        ) ||
         input.playerView.own.credits < facts.cost.credits
       )
         return [];
-      const priority = corpHandArchivePriority(input, need);
+      const priority = need.priority;
       if (
         !corpCardRoutePreservesScoreReserve(
           input,
@@ -77,6 +75,7 @@ export function corpHandArchivePreparationSignals(
           sourceInstanceId: facts.source.instanceId,
           sourceDefinitionIds: [facts.source.definitionId!],
           actionIds: [action.actionId],
+          routeValues: { [action.actionId]: 200 - facts.cost.credits },
           exactActionRoute: true,
           routeAllowed: true,
           agendaCount: input.playerView.own.gripOrHq.filter(
@@ -84,10 +83,10 @@ export function corpHandArchivePreparationSignals(
           ).length,
           handSize: input.playerView.own.gripOrHq.length,
           maximumHandSize: input.playerView.own.maxHandSize,
-          concretePurposeCode: `Rez the installed source for ${need}, preserve one actual function action, then revalidate.`,
+          concretePurposeCode: `Rez the installed source for ${need.kind} with its required function actions funded, then revalidate.`,
           priorityClass: priority,
           value: 200 - facts.cost.credits,
-          evidenceCode: `corp_hand_archive_prepare_rez:${need}`,
+          evidenceCode: `corp_hand_archive_prepare_rez:${need.kind}`,
         } satisfies CorpHandManagementSignal,
       ];
     }),
@@ -96,15 +95,22 @@ export function corpHandArchivePreparationSignals(
 
 function corpHandInstallPreparationSignals(
   input: AiDecisionInput,
-  candidates: readonly ActionSemanticCandidate[],
+  candidatesById: ReadonlyMap<string, ActionSemanticCandidate>,
   scoreProjects: readonly CorpScoreProjectSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): CorpHandManagementSignal[] {
-  return input.legalActions.flatMap((action) => {
+  const bySource = new Map<
+    string,
+    {
+      definitionId: number;
+      routes: Array<{ actionId: string; value: number }>;
+    }
+  >();
+  for (const action of input.legalActions) {
     const facts = currentCorpHandPreparationQuote(input, action);
-    if (!facts?.quote.complete) return [];
+    if (!facts?.quote.complete) continue;
     const q = facts.quote,
-      candidate = candidates.find((c) => c.actionId === action.actionId);
+      candidate = candidatesById.get(action.actionId);
     const obligation = input.playerView.own.corpEndTurnCreditObligation;
     if (
       !candidate ||
@@ -163,27 +169,39 @@ function corpHandInstallPreparationSignals(
         q.clicksAfterPreparation - 1,
       )
     )
-      return [];
-    return [
-      {
-        handPlanId: `prepare-hand-archive:${facts.source.instanceId}`,
-        phase: "hand_archive_preparation",
-        sourceInstanceId: facts.source.instanceId,
-        sourceDefinitionIds: [facts.source.definitionId!],
-        actionIds: [action.actionId],
-        exactActionRoute: true,
-        routeAllowed: true,
-        agendaCount: input.playerView.own.gripOrHq.filter(
-          (c) => c.type === "agenda",
-        ).length,
-        handSize: input.playerView.own.gripOrHq.length,
-        maximumHandSize: input.playerView.own.maxHandSize,
-        concretePurposeCode:
-          "Install the needed hand function with its native rez and draw horizon funded, then revalidate.",
-        priorityClass: "P5",
-        value: 200 - q.installCost.credits - q.rezCredits,
-        evidenceCode: "corp_hand_archive_prepare_install:refill_thin_hq",
-      } satisfies CorpHandManagementSignal,
-    ];
-  });
+      continue;
+    const route = {
+      actionId: action.actionId,
+      value: 200 - q.installCost.credits - q.rezCredits,
+    };
+    const existing = bySource.get(facts.source.instanceId);
+    if (existing) existing.routes.push(route);
+    else
+      bySource.set(facts.source.instanceId, {
+        definitionId: q.sourceDefinitionId,
+        routes: [route],
+      });
+  }
+  const { gripOrHq, maxHandSize } = input.playerView.own;
+  const agendaCount = gripOrHq.filter((c) => c.type === "agenda").length;
+  return [...bySource].map(([sourceInstanceId, { definitionId, routes }]) => ({
+    handPlanId: `prepare-hand-archive:${sourceInstanceId}`,
+    phase: "hand_archive_preparation",
+    sourceInstanceId,
+    sourceDefinitionIds: [definitionId],
+    actionIds: routes.map((route) => route.actionId),
+    routeValues: Object.fromEntries(
+      routes.map((route) => [route.actionId, route.value]),
+    ),
+    exactActionRoute: true,
+    routeAllowed: true,
+    agendaCount,
+    handSize: gripOrHq.length,
+    maximumHandSize: maxHandSize,
+    concretePurposeCode:
+      "Install the needed hand function with its native rez and draw horizon funded, then revalidate.",
+    priorityClass: "P5",
+    value: Math.max(...routes.map((route) => route.value)),
+    evidenceCode: "corp_hand_archive_prepare_install:refill_thin_hq",
+  }));
 }

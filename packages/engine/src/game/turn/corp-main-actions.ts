@@ -248,6 +248,7 @@ import { maintenanceRepairActions } from "../access/maintenance-access-protectio
 
 export function buildCorpMainActions(
   host: CorpMainActionGenerationHost,
+  onlyRootRezSourceId?: CardInstanceId,
 ): LegalAction[] {
   const state = host.state;
   const action = host.actions.buildLegalAction;
@@ -337,6 +338,7 @@ export function buildCorpMainActions(
 
   const actions: LegalAction[] = [];
   if (state.actionEconomy?.pendingOffer?.side === "corp") {
+    if (onlyRootRezSourceId !== undefined) return [];
     const offer = state.actionEconomy.pendingOffer;
     return [
       action(
@@ -376,6 +378,21 @@ export function buildCorpMainActions(
         },
       ),
     ];
+  }
+  if (state.corp.clicks > 0 && corpActionDebtPending(state) > 0)
+    return onlyRootRezSourceId === undefined
+      ? [buildCorpForgoActionDebtAction(state)]
+      : [];
+  if (onlyRootRezSourceId !== undefined) {
+    const server = state.corp.servers.find((entry) =>
+      entry.root.includes(onlyRootRezSourceId),
+    );
+    if (!server) return [];
+    const rez = rootRezAction(onlyRootRezSourceId, server.label);
+    if (!rez) return [];
+    if (state.corp.clicks <= 0) return [rez];
+    if (edgerunnerTempsInstallActionsRemaining(state) > 0) return [];
+    return filterActionsForRestrictedExtraActions(state, "corp", [rez]);
   }
   for (const server of state.corp.servers) {
     for (const id of server.root) {
@@ -449,9 +466,6 @@ export function buildCorpMainActions(
       pushPaidAbilities(actions, id);
     actions.push(buildCorpEndTurnAction(state));
     return actions;
-  }
-  if (corpActionDebtPending(state) > 0) {
-    return [buildCorpForgoActionDebtAction(state)];
   }
   if (purgeableRunnerVirusCounterTotal(state) > 0) {
     actions.push(buildPurgeableRunnerVirusPurgeAction(state));

@@ -1,4 +1,8 @@
-import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
+import {
+  type AiDecisionInput,
+  type LegalAction,
+  type VisibleCard,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
@@ -9,18 +13,26 @@ import {
   type PlanSchedulerResult,
 } from "../../plans/plan-scheduler";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
-import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
+import {
+  exactCurrentChoiceAction,
+  unresolvedChoiceFailure,
+} from "../../runtime/plan-bound-choice-contract";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
 import { corpArchivesToHqOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
 import { corpHandDispositionScore } from "./hand-disposition-score";
+import type { CorpHandInventoryFacts } from "./hand-inventory-facts";
 import { discardOptionInstanceId } from "../../runtime/discard-choice-option";
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import {
   selectedDiscardChoiceOptionIds,
   type DiscardChoiceKeepScore,
 } from "../../runtime/discard-choice-selection";
-import { type CorpHandManagementSignal } from "./hand-management-types";
+import type {
+  CorpHandCardChoicePhase,
+  CorpHandManagementSignal,
+} from "./hand-management-types";
+import type { HandState } from "./hand-management-plan-module";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { isExactScoreRecoveryChoiceOwner } from "../score/score-recovery-choice-owner";
 import {
@@ -273,6 +285,7 @@ export function corpDiscardWindowSignal(
   candidates: readonly ActionSemanticCandidate[],
   discardKeepScore: DiscardKeepScorer | undefined,
   domain?: CorpPlanDomain,
+  inventory?: CorpHandInventoryFacts,
 ): CorpHandManagementSignal | undefined {
   const selection = corpHandChoiceSelection(
     input,
@@ -280,6 +293,7 @@ export function corpDiscardWindowSignal(
     discardKeepScore,
     "discard",
     domain,
+    inventory,
   );
   if (!selection) return undefined;
   const { choice, resolveAction } = selection;
@@ -293,7 +307,8 @@ export function corpDiscardWindowSignal(
         card.known &&
         (card.type === "agenda" ||
           (card.definitionId !== undefined &&
-            planningCardFactsByDefinitionId(card.definitionId)?.type === "agenda")),
+            planningCardFactsByDefinitionId(card.definitionId)?.type ===
+              "agenda")),
     ).length,
     handSize: input.playerView.own.gripOrHq.length,
     maximumHandSize: input.playerView.own.maxHandSize,
@@ -301,20 +316,14 @@ export function corpDiscardWindowSignal(
       "Resolve the current Corp overflow with the best retained legal hand.",
     priorityClass: "P5",
     routeAllowed: true,
-    discardChoiceBinding: {
+    cardChoiceBinding: {
       actionId: resolveAction.actionId,
       choiceId: choice.choiceId,
-      observedAtStateVersion: input.playerView.stateVersion,
+      stateVersion: input.playerView.stateVersion,
+      source: choice.source,
       selectedOptionIds: selection.selectedOptionIds,
-      discardedCardInstanceIds: selection.selectedCardInstanceIds,
-      retainedCardInstanceIds: selection.retainedCardInstanceIds,
-      evidenceCodes: [
-        "corp_discard_owned_by_hand_plan",
-        "corp_discard_selection_bound_to_current_choice",
-        "corp_discard_ranked_by_plan_protection_and_batch_exposure",
-        ...selection.evidenceCodes,
-      ],
     },
+    diagnosticEvidence: selection.evidenceCodes,
     value: 1_000,
     evidenceCode: "corp_discard_owned_by_hand_plan",
   };
@@ -343,7 +352,8 @@ export function corpStrategicPlanningGroupDrawChoiceSignal(
         card.known &&
         (card.type === "agenda" ||
           (card.definitionId !== undefined &&
-            planningCardFactsByDefinitionId(card.definitionId)?.type === "agenda")),
+            planningCardFactsByDefinitionId(card.definitionId)?.type ===
+              "agenda")),
     ).length,
     handSize: input.playerView.own.gripOrHq.length,
     maximumHandSize: input.playerView.own.maxHandSize,
@@ -351,18 +361,12 @@ export function corpStrategicPlanningGroupDrawChoiceSignal(
       "Resolve Strategic Planning Group by bottoming the lowest keep-value card from the exact draw.",
     priorityClass: "P5",
     routeAllowed: true,
-    drawFilterChoiceBinding: {
+    cardChoiceBinding: {
       actionId: resolveAction.actionId,
       choiceId: choice.choiceId,
-      observedAtStateVersion: input.playerView.stateVersion,
+      stateVersion: input.playerView.stateVersion,
+      source: choice.source,
       selectedOptionIds: selection.selectedOptionIds,
-      bottomedCardInstanceIds: selection.selectedCardInstanceIds,
-      retainedCardInstanceIds: selection.retainedCardInstanceIds,
-      evidenceCodes: [
-        "corp_spg_draw_filter_owned_by_hand_plan",
-        "corp_spg_draw_filter_bound_to_current_choice",
-        "corp_spg_draw_filter_ranked_by_generic_keep_value",
-      ],
     },
     value: 1_000,
     evidenceCode: "corp_spg_draw_filter_owned_by_hand_plan",
@@ -392,7 +396,8 @@ export function corpCorporateShuffleHqChoiceSignal(
         card.known &&
         (card.type === "agenda" ||
           (card.definitionId !== undefined &&
-            planningCardFactsByDefinitionId(card.definitionId)?.type === "agenda")),
+            planningCardFactsByDefinitionId(card.definitionId)?.type ===
+              "agenda")),
     ).length,
     handSize: input.playerView.own.gripOrHq.length,
     maximumHandSize: input.playerView.own.maxHandSize,
@@ -400,18 +405,12 @@ export function corpCorporateShuffleHqChoiceSignal(
       "Complete Corporate Shuffle by returning the lowest keep-value HQ card to R&D.",
     priorityClass: "P5",
     routeAllowed: true,
-    hqShuffleChoiceBinding: {
+    cardChoiceBinding: {
       actionId: resolveAction.actionId,
       choiceId: choice.choiceId,
-      observedAtStateVersion: input.playerView.stateVersion,
+      stateVersion: input.playerView.stateVersion,
+      source: choice.source,
       selectedOptionIds: selection.selectedOptionIds,
-      shuffledCardInstanceIds: selection.selectedCardInstanceIds,
-      retainedCardInstanceIds: selection.retainedCardInstanceIds,
-      evidenceCodes: [
-        "corp_corporate_shuffle_hq_owned_by_hand_plan",
-        "corp_corporate_shuffle_hq_bound_to_current_choice",
-        "corp_corporate_shuffle_hq_ranked_by_generic_keep_value",
-      ],
     },
     value: 1_000,
     evidenceCode: "corp_corporate_shuffle_hq_owned_by_hand_plan",
@@ -424,13 +423,12 @@ function corpHandChoiceSelection(
   discardKeepScore: DiscardKeepScorer | undefined,
   kind: "discard" | "strategic_planning_group" | "corporate_shuffle",
   domain?: CorpPlanDomain,
+  inventory?: CorpHandInventoryFacts,
 ):
   | {
       choice: NonNullable<AiDecisionInput["playerView"]["pendingChoice"]>;
       resolveAction: AiDecisionInput["legalActions"][number];
       selectedOptionIds: string[];
-      selectedCardInstanceIds: string[];
-      retainedCardInstanceIds: string[];
       evidenceCodes: readonly string[];
     }
   | undefined {
@@ -560,6 +558,7 @@ function corpHandChoiceSelection(
           discardKeepScore,
           {
             requiredCardIds,
+            ...(inventory ? { inventory } : {}),
             acuteDefenseCardIds: corpAcuteDefenseHandOptions(
               input,
               domain?.centralDefenseAllocation,
@@ -594,23 +593,59 @@ function corpHandChoiceSelection(
             baseKeepScore: discardKeepScore(decisionInput, card),
           }),
       );
-  const selectedOptionIdSet = new Set(selectedOptionIds);
-  const selectedCardInstanceIds = selectableOptions
-    .filter((option) => selectedOptionIdSet.has(option.id))
-    .map(discardOptionInstanceId)
-    .filter((instanceId): instanceId is string => instanceId !== undefined);
-  const selectedCardInstanceIdSet = new Set(selectedCardInstanceIds);
   return {
     choice,
     resolveAction,
     selectedOptionIds,
-    selectedCardInstanceIds,
     evidenceCodes: corpDiscardBatch?.evidenceCodes ?? [],
-    retainedCardInstanceIds: optionInstanceIds.filter(
-      (instanceId): instanceId is string =>
-        instanceId !== undefined && !selectedCardInstanceIdSet.has(instanceId),
-    ),
   };
+}
+
+export function selectedCorpHandCardChoice(
+  input: AiDecisionInput,
+  action: LegalAction,
+  portfolio: ResidentPlanPortfolio | undefined,
+  phase: CorpHandCardChoicePhase,
+): string[] {
+  const choice = input.playerView.pendingChoice;
+  const executor = portfolio?.instances.find(
+    (instance) => instance.instanceId === portfolio.executorInstanceId,
+  );
+  const state = executor?.moduleState as HandState | undefined;
+  const binding =
+    state?.kind === "hand" && state.signal?.phase === phase
+      ? state.signal.cardChoiceBinding
+      : undefined;
+  const selected = binding?.selectedOptionIds;
+  if (
+    !choice ||
+    exactCurrentChoiceAction(input, choice) !== action ||
+    executor?.moduleId !== "corp.hand_and_agenda_management" ||
+    executor.executionState !== "executor" ||
+    portfolio?.stateVersion !== input.playerView.stateVersion ||
+    !binding ||
+    binding.actionId !== action.actionId ||
+    binding.choiceId !== choice.choiceId ||
+    binding.stateVersion !== choice.stateVersion ||
+    binding.source !== choice.source ||
+    !selected ||
+    selected.length < choice.minSelections ||
+    selected.length > choice.maxSelections ||
+    new Set(selected).size !== selected.length ||
+    selected.some(
+      (id) =>
+        !choice.options.some(
+          (option) => option.id === id && option.selectable !== false,
+        ),
+    )
+  ) {
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Transfer only the current Hand executor's bound selectable cards.",
+    );
+  }
+  return [...selected];
 }
 
 export function resolvePlanBoundCorpArchivesToHqChoice(

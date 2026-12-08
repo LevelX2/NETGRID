@@ -81,7 +81,17 @@ export function strategicPlanningGroupDrawReplacementProjection(
 
 /** Execution and every count-only draw quote share this source and amount. */
 function currentCorpDrawReplacement(state: GameState) {
-  const sourceId = strategicPlanningGroupSourceIds(state)[0];
+  let sourceId: CardInstanceId | undefined;
+  for (const server of state.corp.servers) {
+    for (const cardId of server.root) {
+      if (
+        (sourceId === undefined || cardId < sourceId) &&
+        isActiveStrategicPlanningGroup(state, cardId)
+      ) {
+        sourceId = cardId;
+      }
+    }
+  }
   if (!sourceId) return;
   const sourceDefinitionId = mustInstance(state.cardInstances, sourceId)
     .definitionId as CardDefinitionId;
@@ -123,7 +133,8 @@ export function resolveStrategicPlanningGroupDrawChoice(
     transaction.replacementSourceCardInstanceId !== sourceId ||
     choice.source !==
       `card_implementation.strategic_planning_group_draw:${sourceId}:${transaction.transactionId}` ||
-    !strategicPlanningGroupSourceIds(state).includes(sourceId)
+    !isActiveStrategicPlanningGroup(state, sourceId) ||
+    !state.corp.servers.some((server) => server.root.includes(sourceId))
   )
     throw new Error("Strategic Planning Group ist nicht mehr aktiv.");
   const selectedOptionId = selectedChoiceOptionIds(
@@ -170,28 +181,20 @@ function selectedChoiceOptionIds(
   return raw.filter((value): value is string => typeof value === "string");
 }
 
-function strategicPlanningGroupSourceIds(state: GameState): CardInstanceId[] {
-  const servers = state.corp.servers ?? [];
-  return servers
-    .flatMap((server) => server.root)
-    .filter((cardId): cardId is CardInstanceId => {
-      const instance = state.cardInstances[cardId];
-      if (
-        !instance ||
-        instance.controller !== "corp" ||
-        instance.rezzed !== true ||
-        instance.zone.side !== "corp" ||
-        instance.zone.zone !== "serverRoot"
-      )
-        return false;
-      return (
-        cardImplementationForDefinitionId(
-          instance.definitionId as CardDefinitionId,
-        )?.corpUtility?.kind === "corp_draw_extra_then_bottom_one" &&
-        CARD_DEFINITIONS_BY_ID[instance.definitionId]?.side === "corp"
-      );
-    })
-    .sort();
+function isActiveStrategicPlanningGroup(
+  state: GameState,
+  cardId: CardInstanceId,
+): boolean {
+  const instance = state.cardInstances[cardId];
+  return (
+    instance?.controller === "corp" &&
+    instance.rezzed &&
+    instance.zone.side === "corp" &&
+    instance.zone.zone === "serverRoot" &&
+    cardImplementationForDefinitionId(instance.definitionId)?.corpUtility
+      ?.kind === "corp_draw_extra_then_bottom_one" &&
+    CARD_DEFINITIONS_BY_ID[instance.definitionId]?.side === "corp"
+  );
 }
 
 function completeStrategicPlanningGroupDraw(

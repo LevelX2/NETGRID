@@ -81,7 +81,7 @@ import type {
   CorpEconomyDevelopmentSignal,
   CorpEconomyStartRezChoiceSignal,
 } from "../corp/economy/economy-types";
-import type { CorpHandManagementSignal } from "../corp/hand-management/hand-management-types";
+import { selectedCorpHandCardChoice } from "../corp/hand-management/hand-choice-bindings";
 import { isExactScoreRecoveryChoiceOwner } from "../corp/score/score-recovery-choice-owner";
 import { isExactDefenseRecoveryChoiceOwner } from "../corp/defense/defense-recovery-choice-owner";
 import { selectedCorpDelayedSuccessOptionId } from "../corp/defense/delayed-success-choice-binding";
@@ -128,7 +128,8 @@ import { selectedBidChoiceOptionId } from "./bid-choice-option";
 import { selectableChoiceOptions } from "./choice-option";
 import { corpInstalledHardwareTrashOperationProfile } from "./corp-canonical-card-facts";
 import { selectedCorpHardwareTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
-import { selectedCorpHqRetainPaymentOptionIds } from "../corp/hand-management/hq-retain-payment-choice";
+import { selectedCorpHqRetainPayment } from "../corp/hand-management/hq-retain-payment-choice";
+import { isCorpHqRetainPaymentChoice } from "./corp-hq-retain-payment-facts";
 import { selectedCorpProgramTrashChoiceOptionIds } from "./corp-program-trash-choice";
 import { selectedCorpTraceHardwareTrashChoiceOptionIds } from "./corp-trace-hardware-trash-choice";
 import { selectedCorpStartOfTurnOrderChoiceOptionId } from "./corp-start-of-turn-order-choice";
@@ -200,36 +201,6 @@ export type SelectedChoicesForDecisionDependencies = {
   ) => readonly AiHintStructuredEffect[];
 };
 
-function selectedCorpDiscardOptionIdsFromResidentHandPlan(
-  input: AiDecisionInput,
-  action: LegalAction,
-  choice: PendingChoice,
-  portfolio: ResidentPlanPortfolio | undefined,
-): string[] {
-  const executor = portfolio?.instances.find(
-    (instance) => instance.instanceId === portfolio.executorInstanceId,
-  );
-  const moduleState = executor?.moduleState as
-    | { kind?: unknown; signal?: CorpHandManagementSignal }
-    | undefined;
-  const binding = moduleState?.signal?.discardChoiceBinding;
-  if (
-    executor?.moduleId !== "corp.hand_and_agenda_management" ||
-    moduleState?.kind !== "hand" ||
-    moduleState.signal?.phase !== "discard_window" ||
-    binding?.actionId !== action.actionId ||
-    binding.choiceId !== choice.choiceId ||
-    binding.observedAtStateVersion !== input.playerView.stateVersion
-  ) {
-    throw unresolvedChoiceFailure(
-      input,
-      action,
-      "The Corp hand plan must bind the exact discard choice and legal action before the resolver completes its payload.",
-    );
-  }
-  return [...binding.selectedOptionIds];
-}
-
 function selectedRunnerDiscardOptionIdsFromResidentDefensePlan(
   input: AiDecisionInput,
   action: LegalAction,
@@ -283,66 +254,6 @@ function selectedRunnerDiscardOptionIdsFromResidentDefensePlan(
       input,
       action,
       "The Runner defense plan must bind the required number of distinct, selectable discard options.",
-    );
-  }
-  return [...binding.selectedOptionIds];
-}
-
-function selectedCorpDrawFilterOptionIdsFromResidentHandPlan(
-  input: AiDecisionInput,
-  action: LegalAction,
-  choice: PendingChoice,
-  portfolio: ResidentPlanPortfolio | undefined,
-): string[] {
-  const executor = portfolio?.instances.find(
-    (instance) => instance.instanceId === portfolio.executorInstanceId,
-  );
-  const moduleState = executor?.moduleState as
-    | { kind?: unknown; signal?: CorpHandManagementSignal }
-    | undefined;
-  const binding = moduleState?.signal?.drawFilterChoiceBinding;
-  if (
-    executor?.moduleId !== "corp.hand_and_agenda_management" ||
-    moduleState?.kind !== "hand" ||
-    moduleState.signal?.phase !== "draw_filter_window" ||
-    binding?.actionId !== action.actionId ||
-    binding.choiceId !== choice.choiceId ||
-    binding.observedAtStateVersion !== input.playerView.stateVersion
-  ) {
-    throw unresolvedChoiceFailure(
-      input,
-      action,
-      "The Corp hand plan must bind the exact Strategic Planning Group choice and legal action before the resolver completes its payload.",
-    );
-  }
-  return [...binding.selectedOptionIds];
-}
-
-function selectedCorpHqShuffleOptionIdsFromResidentHandPlan(
-  input: AiDecisionInput,
-  action: LegalAction,
-  choice: PendingChoice,
-  portfolio: ResidentPlanPortfolio | undefined,
-): string[] {
-  const executor = portfolio?.instances.find(
-    (instance) => instance.instanceId === portfolio.executorInstanceId,
-  );
-  const moduleState = executor?.moduleState as
-    | { kind?: unknown; signal?: CorpHandManagementSignal }
-    | undefined;
-  const binding = moduleState?.signal?.hqShuffleChoiceBinding;
-  if (
-    executor?.moduleId !== "corp.hand_and_agenda_management" ||
-    moduleState?.kind !== "hand" ||
-    moduleState.signal?.phase !== "hq_shuffle_window" ||
-    binding?.actionId !== action.actionId ||
-    binding.choiceId !== choice.choiceId ||
-    binding.observedAtStateVersion !== input.playerView.stateVersion
-  ) {
-    throw unresolvedChoiceFailure(
-      input,
-      action,
-      "The Corp hand plan must bind the exact Corporate Shuffle HQ choice and legal action before the resolver completes its payload.",
     );
   }
   return [...binding.selectedOptionIds];
@@ -929,11 +840,11 @@ export function selectedChoicesForDecision(
     )
   ) {
     return resolved(
-      selectedCorpDrawFilterOptionIdsFromResidentHandPlan(
+      selectedCorpHandCardChoice(
         input,
         action,
-        choice,
         currentPortfolio,
+        "draw_filter_window",
       ),
       "resident_corp_spg_draw_filter",
     );
@@ -944,11 +855,11 @@ export function selectedChoicesForDecision(
     choice.source.startsWith("classic.corporate_shuffle_hq_to_rd:")
   ) {
     return resolved(
-      selectedCorpHqShuffleOptionIdsFromResidentHandPlan(
+      selectedCorpHandCardChoice(
         input,
         action,
-        choice,
         currentPortfolio,
+        "hq_shuffle_window",
       ),
       "resident_corp_corporate_shuffle_hq",
     );
@@ -964,11 +875,11 @@ export function selectedChoicesForDecision(
   if (choice.kind === "select_cards" && choice.source === "discard_phase") {
     if (input.side === "corp") {
       return resolved(
-        selectedCorpDiscardOptionIdsFromResidentHandPlan(
+        selectedCorpHandCardChoice(
           input,
           action,
-          choice,
           currentPortfolio,
+          "discard_window",
         ),
         "resident_corp_hand_discard",
       );
@@ -1664,14 +1575,11 @@ export function selectedChoicesForDecision(
     );
     if (runSearch)
       return resolved(runSearch, "bound_runner_run_program_search");
-    const retainedHqCards = selectedCorpHqRetainPaymentOptionIds(
-      input,
-      choice,
-      selectableOptions,
-      dependencies.discardKeepScore,
-    );
-    if (retainedHqCards) {
-      return resolved(retainedHqCards, "corp_hq_retain_payment");
+    if (isCorpHqRetainPaymentChoice(input)) {
+      return resolved(
+        selectedCorpHqRetainPayment(input, action, currentPortfolio),
+        "corp_hq_retain_payment",
+      );
     }
     const remoteExpose = selectedRunnerRemoteExposeChoiceOptionIds(
       input,

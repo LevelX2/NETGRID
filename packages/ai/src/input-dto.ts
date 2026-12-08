@@ -1149,6 +1149,7 @@ function sanitizePlayerView(
   )
     throw new Error("Invalid Engine Runner next-turn credit-click forecast.");
   const mandatoryDraw = view.corpMandatoryBaseDrawQuote;
+  const mandatoryGrossDraw = view.corpMandatoryGrossDrawCount;
   const installedDraws = view.corpInstalledDrawQuotes;
   const scoreGains = view.corpScoreCreditGainQuotes;
   const postPassPreparations = view.runnerPostPassCounterPreparations;
@@ -1229,6 +1230,15 @@ function sanitizePlayerView(
       mandatoryDraw.baseCount <= mandatoryDraw.virusDrawCount)
   ) {
     throw new Error("Invalid Engine Corp mandatory base draw quote.");
+  }
+  if (
+    mandatoryGrossDraw !== undefined &&
+    (view.side !== "corp" ||
+      !mandatoryDraw ||
+      !isNonNegativeSafeInteger(mandatoryGrossDraw) ||
+      mandatoryGrossDraw < mandatoryDraw.baseCount)
+  ) {
+    throw new Error("Invalid Engine Corp mandatory gross draw count.");
   }
   const futureCorpClicks = view.own.corpFutureFlexibleClicks;
   if (
@@ -1322,6 +1332,9 @@ function sanitizePlayerView(
           },
         }
       : {}),
+    ...(mandatoryGrossDraw === undefined
+      ? {}
+      : { corpMandatoryGrossDrawCount: mandatoryGrossDraw }),
     ...(view.runnerNextTurnCreditClicks !== undefined
       ? { runnerNextTurnCreditClicks: view.runnerNextTurnCreditClicks }
       : {}),

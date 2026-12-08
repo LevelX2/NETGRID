@@ -201,20 +201,23 @@ export function selectedCorpScoreBuildChoice(
     (i) => i.instanceId === portfolio.executorInstanceId,
   );
   const state = executor?.moduleState as HandState | undefined;
-  const binding = state?.signal.scoreBuildChoiceBinding;
+  const binding =
+    state?.kind === "hand" && state.signal?.phase === "score_build_window"
+      ? state.signal.scoreBuildChoiceBinding
+      : undefined;
   if (
     executor?.moduleId !== "corp.hand_and_agenda_management" ||
     executor.executionState !== "executor" ||
     portfolio?.stateVersion !== input.playerView.stateVersion ||
-    state?.kind !== "hand" ||
-    state.signal.phase !== "score_build_window" ||
     !binding ||
     binding.actionId !== action.actionId ||
     binding.choiceId !== f.choice.choiceId ||
     binding.stateVersion !== f.choice.stateVersion ||
     binding.sourceId !== f.source.instanceId ||
     binding.fingerprint !== f.fingerprint ||
-    !f.choice.options.some((o) => o.id === binding.selectedOptionId)
+    !f.choice.options.some(
+      (o) => o.id === binding.selectedOptionId && o.selectable !== false,
+    )
   )
     throw unresolvedChoiceFailure(
       input,
