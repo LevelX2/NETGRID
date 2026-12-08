@@ -260,6 +260,19 @@ export function drawTaxDecisionFromPayload(
   return "auto";
 }
 
+export function runnerActionsPerTurn(state: GameState): number {
+  return Math.max(0, Math.floor(state.runnerActionsPerTurnOverride ?? 4));
+}
+
+export function runnerActionDebtPending(state: GameState): number {
+  return (
+    Math.max(
+      0,
+      Math.floor(state.runnerTurnFlags?.forgoNextActionsPending ?? 0),
+    ) + Number(state.runnerTurnFlags?.forgoNextActionPending === true)
+  );
+}
+
 export function corpActionDebtPending(state: GameState): number {
   return requireNonNegativeSafeInteger(
     state.corpActionDebt?.forgoActionsPending ?? 0,

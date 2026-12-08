@@ -151,15 +151,29 @@ describe("public next-turn basic run preparation", () => {
 
   it("reserves the run click and subtracts existing action debt without exposing grip", () => {
     const state = createGameAfterSetup({ seed: "next-run-preparation" });
-    expect(getPlayerView(state, "corp").runnerNextTurnCreditClicks).toBe(3);
+    expect(getPlayerView(state, "corp")).toMatchObject({
+      runnerNextTurnBasicClicks: 4,
+      runnerNextTurnCreditClicks: 3,
+    });
     ensureRunnerTurnFlags(state).forgoNextActionsPending = 2;
     const before = hashState(state);
     const view = getPlayerView(state, "corp");
-    expect(view.runnerNextTurnCreditClicks).toBe(1);
+    expect(view).toMatchObject({
+      runnerNextTurnBasicClicks: 2,
+      runnerNextTurnCreditClicks: 1,
+    });
     expect(view.opponent).not.toHaveProperty("gripOrHq");
     expect(hashState(state)).toBe(before);
+    state.runnerActionsPerTurnOverride = 3;
+    expect(getPlayerView(state, "corp")).toMatchObject({
+      runnerNextTurnBasicClicks: 1,
+      runnerNextTurnCreditClicks: 0,
+    });
     state.runnerActionsPerTurnOverride = 2;
-    expect(getPlayerView(state, "corp").runnerNextTurnCreditClicks).toBe(0);
+    expect(getPlayerView(state, "corp")).toMatchObject({
+      runnerNextTurnBasicClicks: 0,
+      runnerNextTurnCreditClicks: 0,
+    });
   });
 });
 
@@ -1700,7 +1714,9 @@ describe("PlayerView projection", () => {
       getPlayerView(state, side).servers.find((server) => server.id === "r1")!
         .root[0]!;
     const exposure = () =>
-      (["corp", "runner"] as const).map((side) => rootCard(side).publiclyExposedInRoot);
+      (["corp", "runner"] as const).map(
+        (side) => rootCard(side).publiclyExposedInRoot,
+      );
     expect(rootCard("corp").known).toBe(true);
     expect(rootCard("runner").known).toBe(false);
     expect(exposure()).toEqual([undefined, undefined]);

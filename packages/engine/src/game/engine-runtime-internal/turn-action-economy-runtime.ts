@@ -11,6 +11,7 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { buildLegalAction as action } from "../turn/action-builders";
+import { runnerActionDebtPending } from "../turn/turn-basic-execution";
 import {
   definitionFor,
   runnerInstalledCardIds,
@@ -49,8 +50,7 @@ export function addRunnerFutureActionDebt(
 
 export function consumeRunnerFutureActionDebt(state: GameState): number {
   const flags = ensureRunnerTurnFlags(state);
-  let pending = Math.max(0, Math.floor(flags.forgoNextActionsPending ?? 0));
-  if (flags.forgoNextActionPending === true) pending += 1;
+  let pending = runnerActionDebtPending(state);
   flags.forgoNextActionPending = false;
   if (pending <= 0) {
     flags.forgoNextActionsPending = pending;

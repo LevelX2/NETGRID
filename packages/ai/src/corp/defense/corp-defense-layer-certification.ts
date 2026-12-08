@@ -257,13 +257,17 @@ export function assessCorpArchivesPaidAccess(
     return "unknown";
   if (server.ice.length === 0) return "reachable";
 
-  const prepClicks = currentTurn ? 0 : view.runnerNextTurnCreditClicks;
-  if (
-    prepClicks === undefined ||
-    !Number.isSafeInteger(prepClicks) ||
-    (!currentTurn && (view.phase !== "corp_discard_phase" || prepClicks < 1))
-  )
-    return "unknown";
+  let prepClicks = 0;
+  if (!currentTurn) {
+    const basicClicks = view.runnerNextTurnBasicClicks;
+    if (
+      view.phase !== "corp_discard_phase" ||
+      !isFiniteNonNegativeInteger(basicClicks) ||
+      basicClicks === 0
+    )
+      return "unknown";
+    prepClicks = basicClicks - 1;
+  }
   const expiringCredits = currentTurn
     ? 0
     : (view.own.installRezOnlyCredits ?? 0);

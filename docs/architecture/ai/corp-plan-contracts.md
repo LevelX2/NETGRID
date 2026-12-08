@@ -359,6 +359,17 @@ aktuell verstärkte ICE bleibt ausführbar. Nach einem sofortigen Sieg erhält
 der spätere Stärkezuwachs keinen Zusatzwert. Paarung 657 D55 sichert die
 native Wahl eines wirkenden Ziels statt der ungeschützten Archives ab.
 
+Die Score-Finanzierung bis zum nächsten Zug und die Zugriffsexposition brauchen
+getrennte native Gegenproben. Im Matchpoint-Fixture mit vier Corp-Credits
+stoppt Puzzle den vorbereiteten Run. Unlisted Research Lab erreicht den Sieg
+im folgenden Corp-Zug mit einem Credit-Klick zwischen den zwei verbleibenden
+Advances. Theorem Proof benötigt in derselben kontrollierten Fortsetzung zwei
+zusätzliche Runnerzüge. Im zweiten Fixture bei fünf Credits erreicht der
+Runner nach Ziehen und Installation von Krash beide Agendas und gewinnt in
+beiden Varianten im selben Runnerzug. Die Schutzprognose braucht in dieser
+Stellung eine Antwort auf den möglichen Breaker-Einbau. Die [Matchpoint-Fixtures](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test-support.ts)
+binden die Ausgangsstellungen für die weitere Prüfung.
+
 Ein bereits zugelassenes, aktuell ausführbares terminales Scoreprojekt erhält
 P3 auch dann, wenn die Wertung einen weiteren eigenen Zug benötigt. Es darf
 nicht allein wegen fehlender unmittelbarer Wertung auf P4 hinter den Aufbau
@@ -5387,8 +5398,11 @@ garantierter Zugriffsschaden werden aus einer Ambush-Rolle abgeleitet.
 Bei erreichbaren Archives bewertet der bestehende Discard-Plan die
 bekannten Agendapunkte aus eigenen Archives zusammen mit Runnerpunkten und
 dem gesamten neuen Discard-Batch. Defense prüft den direkten Archivlauf
-auch bei mehreren ICE-Schichten und berechnet die sichtbare Runner-
-Creditvorbereitung mit einem reservierten Run-Klick. Für mehrere Schichten
+auch bei mehreren ICE-Schichten. Die Engine liefert die regulären
+Grundklicks nach Aktionsschuld. Ein verbliebener Klick trägt den direkten
+Run. Weitere Klicks stehen für die sichtbare Creditvorbereitung zur
+Verfügung. Bei erschöpftem Grundbudget bleibt die Prognose hinter ICE offen.
+Für mehrere Schichten
 mit ungerezzed ICE bindet die Engine die Reihenfolge und bestätigt, dass die
 festen Rezvarianten unabhängig sind. Bei einem belegbar begrenzten
 Rez-Budget liefert sie zusätzlich dessen Obergrenze für den direkten Lauf
