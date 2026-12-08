@@ -187,6 +187,8 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         corpDrawHorizonQuote: _corpDrawHorizonQuote,
         corpRootInstallOptionQuotes: _corpRootInstallOptionQuotes,
         runnerTagActionQuote: _runnerTagActionQuote,
+        runnerSelfDamageEconomyQuote: _runnerSelfDamageEconomyQuote,
+        runnerProgramPreservationQuote: _runnerProgramPreservationQuote,
         runnerTagCreditExchangeQuote: _runnerTagCreditExchangeQuote,
         runnerTagCreditExchangeRunQuotes: _runnerTagCreditExchangeRunQuotes,
         corpAccessRecoveryQuote: _corpAccessRecoveryQuote,

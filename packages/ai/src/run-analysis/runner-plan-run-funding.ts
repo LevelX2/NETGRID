@@ -1,3 +1,4 @@
+import { runnerKnownAgendaRunEvaluationIsCertified } from "./runner-plan-run-route-facts";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { type AiDecisionInput } from "@netgrid/shared";
 import {
@@ -62,6 +63,15 @@ export function runnerRunFundingSupport(
   const terminalKnownPathGap =
     runnerTerminalRemoteLastChanceKnownPathFundingGap(input, evaluation);
   const urgentPayoff = runnerRunHasExactUrgency(input, evaluation);
+  const knownAgendaGap = runnerKnownAgendaRunEvaluationIsCertified(
+    input,
+    candidates,
+    evaluation,
+    evaluation.targetServerId,
+    "funding",
+  )
+    ? evaluation.routeQuote!.fundingGap
+    : undefined;
   const hasStructuredFundingNeed =
     evaluation.fundingNeed !== undefined &&
     evaluation.fundingNeed.reason !== "none";
@@ -104,6 +114,7 @@ export function runnerRunFundingSupport(
   });
   if (
     !admission.admitted &&
+    knownAgendaGap === undefined &&
     terminalVisibleHazardFundingGap === undefined &&
     terminalKnownPathGap === undefined &&
     terminalPreparationGap === undefined
@@ -111,6 +122,7 @@ export function runnerRunFundingSupport(
     return undefined;
   }
   const conservativeGap =
+    knownAgendaGap ??
     terminalKnownPathGap ??
     terminalVisibleHazardFundingGap ??
     terminalPreparationGap ??
@@ -160,21 +172,36 @@ export function runnerRunFundingSupport(
       ? "acute_hard_plan_blocker"
       : "current_foreground_plan",
     targetCredits: input.playerView.own.credits + conservativeGap,
-    ...(conditionalTerminalFunding
+    ...(knownAgendaGap !== undefined
       ? {
-          acceptFundedRun: (fundedInput, fundedTarget) =>
-            fundedTarget.actionId === evaluation.actionId &&
-            fundedTarget.targetServerId === evaluation.targetServerId &&
-            runnerTerminalRemoteContestIsDirectlyMandatory(
+          acceptFundedRun: (
+            fundedInput: AiDecisionInput,
+            fundedTarget: RunnerRunTargetEvaluation,
+          ) =>
+            runnerKnownAgendaRunEvaluationIsCertified(
               fundedInput,
+              candidates,
               fundedTarget,
+              evaluation.targetServerId,
             ) &&
             (!options || options.acceptFundedRun(fundedInput, fundedTarget)),
         }
-      : options
-        ? { acceptFundedRun: options.acceptFundedRun }
-        : {}),
-    ...(terminalKnownPathGap !== undefined ||
+      : conditionalTerminalFunding
+        ? {
+            acceptFundedRun: (fundedInput, fundedTarget) =>
+              fundedTarget.actionId === evaluation.actionId &&
+              fundedTarget.targetServerId === evaluation.targetServerId &&
+              runnerTerminalRemoteContestIsDirectlyMandatory(
+                fundedInput,
+                fundedTarget,
+              ) &&
+              (!options || options.acceptFundedRun(fundedInput, fundedTarget)),
+          }
+        : options
+          ? { acceptFundedRun: options.acceptFundedRun }
+          : {}),
+    ...(knownAgendaGap !== undefined ||
+    terminalKnownPathGap !== undefined ||
     (terminalVisibleHazardFundingGap !== undefined &&
       !conditionalTerminalFunding)
       ? { requireCompleteKnownPath: true }

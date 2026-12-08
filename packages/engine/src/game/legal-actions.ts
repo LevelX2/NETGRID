@@ -1,3 +1,5 @@
+import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
+import { visibleRunnerProgramPreservationQuote } from "./view/runner-program-preservation-quote";
 import { visibleRunnerTagCreditExchangeQuote } from "./view/runner-tag-credit-exchange-quote";
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
@@ -518,6 +520,19 @@ export function buildLegalActions(
       getLegalActions,
     );
     if (tagQuote) action.runnerTagActionQuote = tagQuote;
+    const selfDamage = visibleRunnerSelfDamageEconomyQuote(
+      host.state,
+      action,
+      getLegalActions,
+    );
+    if (selfDamage) action.runnerSelfDamageEconomyQuote = selfDamage;
+    const programPreservation = visibleRunnerProgramPreservationQuote(
+      host.state,
+      action,
+      getLegalActions,
+    );
+    if (programPreservation)
+      action.runnerProgramPreservationQuote = programPreservation;
     const exchange = visibleRunnerTagCreditExchangeQuote(host.state, action);
     if (exchange) action.runnerTagCreditExchangeQuote = exchange;
     if (action.side === "runner" && action.type === "start_run") {

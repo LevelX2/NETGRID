@@ -7092,3 +7092,78 @@ ab. `normal-maintenance-draw.native.test.ts` sichert die getrennten aktuellen
 Wahlen mehrerer aktiver Kopien; die Engine-Quoteregression variiert Beträge
 1, 3 und 5 bis zum tatsächlichen Draw. Beide nativen AI-Dateien gehören zum
 regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.
+
+## Programm-Schutz und Eigen-Schaden als Finanzierung
+
+`runner.convert_run_window` bewertet eine reine noch offene
+`trash_installed_program_unless_runner_pays`-Folge über die aktuelle
+`runnerProgramPreservationQuote`. Die Engine führt den angebotenen Kopf und
+jede zulässige gegnerische Programmwahl auf isolierten Zuständen aus. Jede
+Folge enthält das neu abgeleitete gesamte Brett einschließlich Rig, Kapazität,
+relativen ICE und Zugriffspreisen. Der Run-Owner verwendet darauf den
+bestehenden bekannten Remote-Payoff-Dienst samt verbleibendem Pfad. Eine
+Zahlung, die einen anders erreichbar bleibenden bekannten Zielerfolg verliert,
+ist unzulässig; bleibt derselbe Erfolg erhalten, darf der Programmschutz
+Vorrang vor einem verlustreichen Verzicht erhalten. Die normale vollständige
+Begegnungskostenbewertung und die gebundene Runreserve bleiben maßgeblich;
+ein fester Schutzbonus oder eine Gewichtung nach bloßer Programmzahl entfällt.
+
+Geordneter Eigen-Schaden vor unbedingtem Einkommen erhält eine aktuelle
+`runnerSelfDamageEconomyQuote` aus derselben kanonischen On-play-Fähigkeit
+und denselben Engine-Übergängen wie die Ausführung. Sie enthält alle
+unterstützten eigenen Präventionsfolgen mit tatsächlichem Preis, Creditgewinn,
+Handrest, Schaden, Flatline und neuem Brett. Der bereits als Quellkosten
+verbrauchte Handkopf gehört nicht zu den möglichen Schadensabwürfen. Die
+Engine zertifiziert jeden Ressourcenbefund gegen sämtliche möglichen
+Abwürfe; keine konkrete Überlebendenidentität wird angenommen. Verschiedene
+Ressourcenbretter, weitere Reaktionen, verdeckte Ziehfolgen und ausgeschöpfte
+Projektionsgrenzen liefern ausdrücklich `complete: false` ohne Ergebniszahlen.
+
+Der bestehende Funding-Owner prüft diese Varianten einzeln mit derselben
+vollständigen Elternpfad-Zulassung. Gewöhnliche ausreichende Finanzierung
+bleibt vorrangig. Unter vollständig nachgewiesenen Schadensrouten bevorzugt
+er weniger tatsächlichen Schaden, weniger Klicks und weniger Antwortschritte;
+verbleibende Liquidität und Hand unterscheiden danach gleichwertige Routen.
+Der ausgewählte aktuelle Quellenkopf behält die konkrete Ergebnisvariante im
+`RunnerFundingRouteAssessment`. `runner.economy` materialisiert genau deren
+Kosten und Handdelta. Die gemeinsame Zugrestsuche übernimmt den bereits
+materialisierten Kandidaten der Ownerroute einschließlich ihrer Bindungen;
+ein erneuter Lookup im allgemeinen Rohangebot würde diese Fakten verlieren.
+Fehlt eine erforderliche Ergebnisbindung, scheitert der Pfad strukturiert.
+Der Zugplan projiziert nur bis zur Beobachtungsgrenze;
+nach zufälligem Schaden behauptet er weder benannte Handkarten noch deren
+zukünftige Aktionen. Ein aktueller Schadenspräfix darf nur an erster Stelle
+der Ressourcenroute stehen. Spätere Einnahmen zahlen keine früheren Kosten.
+
+Eine unterfinanzierte bekannte Agenda darf eine prospektive Fundingprüfung
+beginnen, wenn der übrige Pfad bereits genau bekannt ist. Diese Zulassung
+behauptet keinen jetzt ausführbaren Zugriff. Der Fundingdienst muss die
+vollständige Route einschließlich Run-Klick, Handpuffer und Zusatzpreis
+nachweisen und den nachfinanzierten Pfad erneut gegen die gewöhnliche aktuelle
+Known-Agenda-Zertifizierung prüfen, bevor Remote-Parent und Finanzierungskopf
+materialisierbar sind. Unbekannte ICE und unvollständige Einkommen bleiben
+gesperrt.
+
+Öffnet der wirklich gespielte Finanzierungskopf eine Präventionschoice,
+behält sie denselben Remote-Root und Economy-Executor. Quelle und Definition
+stammen aus dem tatsächlichen bevorstehenden Schadensereignis. Die
+Fortsetzung bindet die aktuelle Action, Choice, StateVersion und genau die
+vorher bewertete Quellen-/Mengenfolge; der Payloadresolver trifft keine neue
+Ressourcenentscheidung. Diese Fortsetzung gilt wie ihre Quellenquote nur vor
+einem Run; ein gespeicherter Finanzierungsnachweis beansprucht keine spätere
+Run-Prävention. Dort bleibt der bestehende Run-Owner zuständig. Fehlende oder widersprüchliche Bindungen scheitern
+mit `window_origin_missing`. Beide neuen Quoteformen verwenden im DTO und
+Fachleser denselben positiven Validator mit vollständiger Feldliste und
+verlassen weder die berechtigte KI-Sicht noch den privaten Quotevertrag.
+
+Reguläre Regressionen führen
+`packages/ai/src/runtime/maintenance-window-final-two.native.test.ts`,
+`packages/ai/src/actions/runner-native-outcome-quotes.test.ts` sowie die
+Engine-Tests `game/view/program-preservation.native.test.ts` und
+`game/view/self-damage-economy.native.test.ts`. Die Mungo-Gegenfälle beginnen
+kontrolliert im echten Encounter und beweisen keine freie Runstartwahl.
+Die Stresstest-Gegenfälle behalten alle legalen Konkurrenzaktionen und wählen
+den Finanzierungskopf frei: ohne Schutz, mit freiem Schutz und mit vorher
+bezahlbarer Prävention bis zum echten Agendasieg und identischem Replayhash.
+Ein tödlicher Gegenfall, verbrauchter Schutz, unabhängige Schadens-/Gewinnwerte,
+alle gegnerischen Programmziele und veränderte Bindungen sichern die Grenzen.

@@ -1055,7 +1055,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   IDs 626, 631, 643, 645, 730 und 732 geprüft. Es gab keine weitere Ziehung.
   Die freigegebenen Korrekturen bis `33ea8e572`, einschließlich der vorherigen
   Runde, sind mit `4836d6862` lokal nach Main übernommen; beide Checkouts waren
-  danach sauber. Die neuen Befunde sind noch nicht umgesetzt.
+  danach sauber. Die letzten beiden Befunde sind im eigenen Korrektur-Worktree
+  umgesetzt; ihre Main-Übernahme wartet auf ausdrückliche Nutzerfreigabe.
 
   **Ohne neuen funktionalen Befund im geprüften Umfang:** Sicherheitszone
   verwendet die gemeinsamen örtlichen Trashkostenmodifikatoren einschließlich
@@ -1068,57 +1069,59 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   bezahlten Ziehowner sowie die generische Erstschadensbelohnung; Development
   bindet Annahme/Verzicht, Kopien, leeren Stack und bezahlbare Ziehsteuer.
 
-  **Offen, P1 – Mungo (645):** Die Engine verwendet korrekt die gemeinsame
-  Pay-or-Trash-Programmsubroutine und Corp-Defense-Zielwahl. Die Runnerbewertung
-  `runnerProgramPreservationPaymentValue` in
-  `packages/ai/src/runner/run-window/run-window-assessment.ts` setzt dagegen
-  einen pauschalen Wert von `1000 + Programmzahl * 100` an. Die bestehende
-  Reservekorrektur verhindert die Zahlung nur bei einem verfügbaren,
-  reservewahrenden vollständigen Break, nicht bei einer besseren Verzichtslinie.
-  Native Gegenprobe `audit-mongoose-5`: Runner 5 Punkte, 5 Credits, ein Programm
-  224, Mungo als einziges ICE vor einer bekannten 2-Punkte-Agenda 404 und einem
-  aktiven Red Herrings 578. Die KI zahlt unter `runner.convert_run_window` 2
-  Credits; mit den übrigen 3 kann sie den Zusatzpreis 5 nicht bezahlen. Verzicht,
-  tatsächlicher Corp-Trash des einzigen Programms und derselbe Zugriff gewinnen
-  mit 7 Punkten. Mit 7 Anfangscredits gewinnt auch die Schutz-Zahlung und erhält
-  das Programm. Alle vier ausgeführten Wege reproduzieren ihren StateHash im
-  Replay. Der Runstart ist eine kontrollierte native Fortsetzung, keine behauptete
-  freie KI-Runwahl. Erforderlich ist ein gemeinsamer Vergleich der aktuellen
-  Zahlungs- und Verzichtsfolgen einschließlich gegnerischer Programmwahl,
-  anschließendem Rig/Pfad, Zugriffspreis und unmittelbarem Sieg im Run-Owner;
-  ein anderer fester Schutzbonus behebt die Ursache nicht.
+  **Korrigiert – Mungo (645):** Der Run-Owner vergleicht aktuelle native
+  Zahlungs- und Verzichtsfolgen einschließlich aller gegnerischen Programmziele,
+  neuem Rig, Restpfad und Zugriffspreis. Die Zahlung verwendet das gemeinsame
+  vollständige Begegnungskostenmodell; der pauschale Schutzbonus entfällt.
+  Mit 5 Credits verzichtet die KI auf Schutz und gewinnt nach tatsächlichem
+  Corp-Programmtrash die bekannte Agenda mit Zusatzpreis 5. Mit 7 Credits
+  bezahlt sie den Schutz, gewinnt ebenfalls und behält das Programm. Beide
+  kontrollierten nativen Encounter-Fortsetzungen reproduzieren ihren Replayhash.
 
-  **Offen, P1 – Bezahlter Stresstest (730):** Geordneter Eigen-Netzschaden,
-  Prävention, Flatline und spätere Auszahlung sind Engine-seitig generisch
-  korrekt. Der Economy-/Fundingpfad erhält aber keinen ausführbaren,
-  verbrauchsbasierten Selbstschadenspräfix zum vorhandenen Runziel.
-  `plans/current-self-damage-outcome.ts` akzeptiert ausschließlich unpräventablen
-  Schaden; `runtime/runner-exact-funding-routes.ts` und die Handbudgetdienste
-  rechnen mit der nominellen Schadensmenge statt tatsächlicher Prävention.
-  Native Gegenproben `audit-stress-false` und `audit-stress-true`: Runner
-  5 Punkte, 0 Credits, 2 Aktionen, Stresstest plus 3 weitere Handkarten; bekannte
-  2-Punkte-Agenda 404 mit aktivem Red Herrings 578, ohne ICE. Die freie KI-Wahl
-  startet F&E und markiert den Stresstest als
-  `runner_self_damage_economy_requires_bound_parent_funding`. Der tatsächlich
-  angebotene Stresstest, seine native Schadensauflösung, Run und Zugriff bezahlen
-  dagegen den Zusatzpreis 5 und gewinnen mit 7 Punkten. Mit Shield 273 bleiben
-  alle drei übrigen Handkarten erhalten; ohne Shield bleibt eine. Beide Wege
-  reproduzieren ihren StateHash im Replay. Die kontrolliert ausgeführte
-  Alternative ist kein Nachweis eines frei gewählten Finanzierungskopfs.
-  Erforderlich sind gemeinsame aktuelle Engine-Fakten nach Quellkosten und
-  tatsächlicher Schadensprävention sowie die Zulassung beim vorhandenen
-  Finanzierungs-/Remote-Owner. Spätere 5 Credits dürfen weder vorherige
-  Präventions-/Ziehpreise zahlen noch tödliche Fälle verdecken.
+  **Korrigiert – Bezahlter Stresstest (730):** Aktuelle Engine-Quotes teilen
+  Ausführung, Quellkosten, Prävention, Verbrauch und tatsächliche Auszahlung.
+  Jeder Ressourcenbefund wird gegen alle möglichen Schadensabwürfe geprüft.
+  Funding bewertet die eigenen Antwortvarianten am vollständigen Zielpfad und
+  behält die gewählte Folge im bestehenden Economy-Executor. Zusätzlich ist
+  die vorzeitige Verwerfung bekannter, nur unterfinanzierter Remote-Agenden
+  behoben: Erst der vollständig finanzierte und erneut quotierte Pfad eröffnet
+  den Parent. Die gemeinsame Zugrestsuche behält außerdem den vom Fachmodul
+  materialisierten Kandidaten; ein Rohkandidaten-Lookup darf dessen konkrete
+  Ergebnisbindung nicht verlieren. Die KI wählt den Stresstest nun frei und gewinnt den bekannten
+  5-Credit-Zugriff ohne Schutz, mit Shield und mit vorher bezahlbarer Prävention.
+  Ein tödlicher Kopf bleibt gesperrt; spätere Credits finanzieren keinen
+  früheren Schutz. Root, Executor und aktuelle Choice-Bindung bleiben erhalten.
 
-  **Nachweisumfang:** 152 vorhandene fokussierte Fälle bestehen: 47 im AI-Paket,
-  96 Engine-/Basisfälle einschließlich nativer Mungo-/Tagentfernung und 9
-  tatsächlich gerenderte Chronikfälle für Stresstest und Erstschadensziehung.
-  Zusätzlich wurden die sechs genannten Vergleichswege mit regulären
-  LegalActions und deterministischem Replay ausgeführt. Die bisherigen Tests
-  belegen bei Mungo überwiegend Zahlung und gebundene Auflösung, beim Stresstest
-  die spätere Schadenschoice und einen tödlichen Verzichtsfall; der sinnvolle
-  Zahlungsverzicht beziehungsweise der frei gewählte sichere Finanzierungskopf
-  fehlen als reguläre KI-Gegenfälle. Es wurde keine Produktivlogik verändert.
+  **Nachweisumfang:** Alle 49 neuen regulären Regressionen bestehen:
+  native Gewinner- und Gegenfälle, Quellen-/Choice-Bindung, positive
+  DTO-Verträge, tatsächliche Präventionspreise und -verbräuche sowie sämtliche
+  gegnerischen Programmziele. Der abschließende Engine-/Mungo-Lauf besteht
+  mit 24 Fällen, die 9 gerenderten Chronikfälle in DE/EN/FR aus beiden
+  Sichten ebenfalls. Shared-, Engine- und KI-Typverträge sowie die aktiven
+  Struktur-, Hint-, Paket-, Abstraktions- und Credit-Gain-Gates sind geprüft.
+  Die wiederverwendbaren Verträge und Nachweisorte stehen im
+  [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md#programm-schutz-und-eigen-schaden-als-finanzierung).
+
+  Der vollständige KI-Lauf am Kontrollstand umfasst 11.428 Fälle in
+  1.336 Dateien: 11.256 bestehen, 172 scheitern. Die gezielte Wiederholung
+  sämtlicher 172 benannter Fehlfälle aus 88 Dateien auf unverändertem Main
+  `4836d6862` reproduziert 170 Fehler; zwei Fälle bestehen dort. Die beiden
+  eigenen Rückwirkungen sind danach ursächlich behoben: Der Programmvergleich
+  verwendet den bestehenden Access-Adapter, und die Funding-Fortsetzung
+  beansprucht keine spätere Run-Prävention. Der erneute gezielte Kontrolllauf
+  umfasst 87 Fälle: 84 bestehen einschließlich des betroffenen nativen
+  Simulationstests und der neuen Kontext-Gegenprobe. Die drei übrigen
+  Architekturfehler entsprechen der Main-Gegenprobe: Testhilfen unter
+  `runtime/meta-577.native.test-support.ts` und
+  `runtime/morph-access-decoy.native.test-support.ts` importieren Evaluation;
+  `runner/hand-development/maintenance-funding-development.ts` ruft den
+  Runziel-Evaluator außerhalb der erlaubten Zuordnung auf. Die Gate-Erwartungen
+  bleiben unverändert. Der vollständige KI-Stand ist wegen der 170 bestätigten
+  Main-Fehlfälle weiterhin nicht grün; die engere Kartenkorrektur behebt sie
+  nicht nebenbei. Die zuvor bestätigten zwei F&E-Präventions-/Überlebensfehler
+  und G33/D246 gehören ebenfalls zu diesem vorhandenen Eingangsbestand.
+  Die Korrekturen bleiben auf
+  `codex/card-generics-audit-round22-20261207`; keine weitere Kartenstichprobe.
   Die generischen bereits korrigierten Empfangs-/Trace-/Fundingverträge führen
   der [Runner-Vertrag](../architecture/ai/runner-plan-contracts.md) und der
   [Corp-Vertrag](../architecture/ai/corp-plan-contracts.md).

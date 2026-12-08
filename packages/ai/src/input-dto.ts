@@ -1,3 +1,5 @@
+import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
+import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
 import { currentTagCreditExchangeQuote } from "./actions/runner-tag-credit-exchange-quote";
 import { validateRootRunStartMovementProjection } from "./actions/root-run-start-movement-projection";
 import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
@@ -4620,6 +4622,45 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(() => {
       const q = sanitizeRunnerTagActionQuote(action);
       return q ? { runnerTagActionQuote: q } : {};
+    })(),
+    ...(() => {
+      const q = currentSelfDamageEconomyQuote(action);
+      return q
+        ? {
+            runnerSelfDamageEconomyQuote: q.complete
+              ? {
+                  ...q,
+                  outcomes: q.outcomes.map((o) => ({
+                    ...o,
+                    responses: o.responses.map((r) => ({ ...r })),
+                    after: sanitizeRunnerRunContinuationBoard(
+                      o.after,
+                      action.expiresAtStateVersion,
+                    ),
+                  })),
+                }
+              : q,
+          }
+        : {};
+    })(),
+    ...(() => {
+      const q = currentProgramPreservationQuote(undefined, action);
+      return q
+        ? {
+            runnerProgramPreservationQuote: q.complete
+              ? {
+                  ...q,
+                  outcomes: q.outcomes.map((o) => ({
+                    lostProgramInstanceIds: o.lostProgramInstanceIds.slice(),
+                    after: sanitizeRunnerRunContinuationBoard(
+                      o.after,
+                      action.expiresAtStateVersion,
+                    ),
+                  })),
+                }
+              : q,
+          }
+        : {};
     })(),
     ...(() => {
       const q = currentTagCreditExchangeQuote(action);
