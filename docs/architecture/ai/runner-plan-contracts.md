@@ -1099,6 +1099,13 @@ beide Ausgaben ab und prüft Zugriff, Stealzahlung und Sicherheitsreserve.
 Eine bereits ausführbare Contest- oder konkrete Installationsfolge behält ihren
 Vorrang. Der verdeckte Root wird weiterhin nach dem öffentlichen Wertungsfenster
 bewertet.
+Die gemeinsame Aktionsklassifizierung übernimmt ausdrücklich gebundene
+Remote- und Zentralvorbereitungen als unabhängige Owner-Nachweise. Ein
+Coverage-Plan darf seine eigene Suchverwendung wegen eines fehlenden Breakers
+oder einer unvollständigen temporären Route ablehnen; daraus entsteht kein
+globaler Ausschluss einer vom anderen Run-Owner gebundenen Vorbereitung.
+Zurückgewiesene Zentralvorbereitungen liefern diesen Nachweis nicht.
+
 
 Der Resolver übernimmt ausschließlich das im Remote-Step gebundene eigene
 Suchziel aus der aktuellen Engine-Choice. Die ausgeführte Suche öffnet ein
@@ -1768,6 +1775,18 @@ garantierte Trace-/Breakreserve ist keine Betriebskostenersparnis einer
 neuen Installation. Zulassung verlangt niedrigere vollständige
 Installations- plus Pfadkosten als die so gequotete bestehende Abdeckung.
 Gleiche Kosten erzeugen keinen Effizienzbedarf, auch bei kostenloser Kopie.
+Für eine aktuell angebotene Handinstallation stammt der Preis aus deren
+konkreter `LegalAction`, einschließlich Modifikatoren; `VisibleCard.installCost`
+ist der Basispreis und ersetzt diesen Nachweis nicht. Eine noch unbezahlbare
+Handantwort trägt lediglich die bestehende, ausdrücklich als solche benannte
+Basispreis-Schätzung für spätere Finanzierung. Ihre tatsächliche Installation
+wird im neuen Frame erneut anhand des aktuellen Angebots zugelassen.
+Eine dauerhafte, günstigere Rig-Installation aus dieser bedingten Recovery darf
+auch den letzten Klick verwenden. Sie verspricht keinen anschließenden Run im
+aktuellen Zug; die native Folge muss dann den Zug beenden. Die folgende
+Sofortvorbereitung einer durch Reserve zurückgestellten, bereits finanzierten
+Route hat dagegen ihren eigenen vollständigen Install-/Zieh-/Run-Horizont.
+
 Das gilt auch für einen technisch finanzierten Zentralpfad, den seine
 allgemeine Nach-Run-Reserve zurückstellt. Hier bindet Coverage nur eine
 bereits legale Handinstallation, die den Pfad inklusive Installationskosten
