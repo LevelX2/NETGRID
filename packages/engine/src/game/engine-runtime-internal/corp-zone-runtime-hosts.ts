@@ -21,14 +21,16 @@ import {
 import { rezCard as executeRezCard } from "../rez/rez-card";
 import { buildLegalAction } from "../turn/action-builders";
 import { hiddenVisibleCardId } from "../view/hidden-card-slot";
+import {
+  installedCorpCardServerContext,
+  installedCorpExposureBindings,
+} from "../mechanics/installed-corp-exposure";
 
 export function createCorpZoneRuntimeHosts(
   deps: RuntimeDeps,
   links: ChoiceHiddenZoneRuntimeLinks,
 ): import("./corp-zone-runtime-port").CorpZoneRuntimePort {
-  const {
-    selectedChoiceCardIds,
-  } = links;
+  const { selectedChoiceCardIds } = links;
 
   function corpZoneChoiceHandlerHost(
     state: GameState,
@@ -155,19 +157,6 @@ export function createCorpZoneRuntimeHosts(
     };
   }
 
-  function installedCorpCardServerContext(
-    state: GameState,
-    cardId: CardInstanceId,
-  ): { server: CorpServer; area: "root" | "ice"; index: number } | undefined {
-    for (const server of state.corp.servers) {
-      const rootIndex = server.root.indexOf(cardId);
-      if (rootIndex >= 0) return { server, area: "root", index: rootIndex };
-      const iceIndex = server.ice.indexOf(cardId);
-      if (iceIndex >= 0) return { server, area: "ice", index: iceIndex };
-    }
-    return undefined;
-  }
-
   function exposeInstalledCorpCardTargets(
     state: GameState,
     scope: "inside_data_fort" | "any_installed",
@@ -184,24 +173,6 @@ export function createCorpZoneRuntimeHosts(
       }
     }
     return targets;
-  }
-
-  function installedCorpExposureBindings(
-    state: GameState,
-    cardIds: readonly CardInstanceId[],
-  ): { exposedServerIds: string; exposedPositionKeys: string } {
-    const positions = cardIds.map((cardId) => {
-      const context = installedCorpCardServerContext(state, cardId);
-      if (!context)
-        throw new Error("Dem Expose-Ziel fehlt die aktuelle Serverposition.");
-      return context;
-    });
-    return {
-      exposedServerIds: positions.map(({ server }) => server.id).join(","),
-      exposedPositionKeys: positions
-        .map(({ area, index }) => `${area}:${index}`)
-        .join(","),
-    };
   }
 
   function exposeInstalledCorpCardLabel(

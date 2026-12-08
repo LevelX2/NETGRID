@@ -1444,6 +1444,15 @@ vor dem Routenwechsel bleibt eine tatsächlich benötigte Child-Bindung erhalten
 Die gespeicherten Entscheidungen D159/D160 aus Paarung 425 prüfen beide Seiten
 dieses Übergangs mit den historischen LegalActions und Runtime-Checkpoints.
 
+Die Discovery einer solchen gebundenen Vorbereitung verlangt noch keinen
+bereits erreichbaren Folgerun: Der aktuelle Vorbereitungsschritt kann gerade
+dessen Blocker beseitigen. Davon getrennt bleiben die bereits zugelassenen,
+positiv bewerteten Kampagnenköpfe, mit denen Coverage seine Vorbereitung
+abstimmt. Diese beiden Mengen dürfen in der gemeinsamen Disposition nicht
+zusammenfallen. Die drei Kontrollen in
+`runtime/runner-targeted-ice-trash-plan.test.ts` sichern Entfernung gerezzten
+und ungerezzten ICE sowie die Rez-oder-Trash-Variante ab.
+
 Öffnet eine gezielte ICE-Vorbereitung ein Zahlungsfenster, behält der
 ursprüngliche Zentral- oder Remoteplan sein gewähltes ICE, auch wenn der
 Einkommensplan eine Bank aktiviert. Bei der Fortsetzung prüft der Owner

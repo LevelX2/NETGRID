@@ -2032,11 +2032,11 @@ export function runnerActionDispositions(
   )) {
     addDisposition(disposition);
   }
+  // A bound preparation may precede a reachable run. Keep its discovery
+  // separate from the already-admitted campaign heads used by Coverage.
   const remotePreparationActionIds = new Set(
-    domain.remoteContests.flatMap((signal) =>
-      signal.reachable && signal.marginalValue > 0
-        ? (signal.preparationActionIds ?? [])
-        : [],
+    domain.remoteContests.flatMap(
+      (signal) => signal.preparationActionIds ?? [],
     ),
   );
   const admittedCampaignPreparationActionIds = new Set([
@@ -2045,7 +2045,11 @@ export function runnerActionDispositions(
         ? (signal.preparationActionIds ?? [])
         : [],
     ),
-    ...remotePreparationActionIds,
+    ...domain.remoteContests.flatMap((signal) =>
+      signal.reachable && signal.marginalValue > 0
+        ? (signal.preparationActionIds ?? [])
+        : [],
+    ),
   ]);
   addRunnerCoverageRejectedSearchDispositions(
     domain,

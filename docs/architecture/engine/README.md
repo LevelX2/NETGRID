@@ -87,6 +87,12 @@ installierten Position. `game/view/installed-exposure-memory.ts` liest dafür
 ausschließlich öffentliche Beobachtungs- und Brettänderungsdaten. Ersetzen,
 Verschieben oder Umordnen hebt die betroffene Positionsbindung auf; eine
 verdeckte Ersatzkarte erbt keine Identität. Die Karte bleibt ungerezzet.
+Alle Mehrfach-Expose-Produzenten, einschließlich des Zugriffs-Triggers,
+verwenden `game/mechanics/installed-corp-exposure.ts` für dieselbe vollständige
+Instanz-/Fort-/Positionsbindung. Karten, Definitionen und Positionen stammen
+aus einer identisch geordneten Beobachtungsmenge; wiederholte Teilwirkungen
+duplizieren ihre Einträge nicht. Fehlende Bindungen bleiben ein sichtbarer
+Produzentenfehler und werden im PlayerView nicht still übergangen.
 Bekanntes ungerezztes ICE erhält aktuelle, bedingte Rezpreis- und
 Begegnungsquotes mit `runnerKnownIceRezQuotes`. Dieser öffentliche Vertrag
 enthält keine privaten Corp-Aktionsvarianten oder Ressourcentauschpfade.
