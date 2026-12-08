@@ -274,7 +274,10 @@ describe("native free rez before Defense funding", () => {
         stateVersion: current.stateVersion,
       });
       expect(p?.route?.planInstanceId).toBe(p?.leafExecutorInstanceId);
-      expectCurrentPlanBinding(input, d, {root: index < 2 ? "corp.defend_servers" : "corp.score_agenda", executor: index < 2 ? "corp.economy" : "corp.defend_servers"});
+      expectCurrentPlanBinding(input, d, {
+        root: index < 2 ? "corp.defend_servers" : "corp.score_agenda",
+        executor: index < 2 ? "corp.economy" : "corp.defend_servers",
+      });
       if (index === 2) expect(current.corp.credits).toBe(7);
       current = advance(current, { side: "corp", actionId: a.actionId });
     }

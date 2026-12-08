@@ -365,11 +365,13 @@ export function quoteEncounterAfterFixedPayment(
       !source?.definitionId ||
       !ability ||
       ability.kind !== "break_subroutine" ||
-      action.payload?.cardImplementationCapabilityBindingKind !== "card_spec_capability_key" ||
+      action.payload?.cardImplementationCapabilityBindingKind !==
+        "card_spec_capability_key" ||
       action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
       action.abilityRef.sourceAbilityId !==
         canonicalCapabilityId(source.definitionId, ability.capabilityKey) ||
-      action.payload.cardImplementationAbilityId !== action.abilityRef.sourceAbilityId
+      action.payload.cardImplementationAbilityId !==
+        action.abilityRef.sourceAbilityId
     )
       throw new PlanResolutionFailure("missing_action_semantics", {
         side: input.side,

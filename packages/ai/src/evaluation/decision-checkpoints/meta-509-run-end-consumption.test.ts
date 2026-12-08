@@ -290,12 +290,24 @@ it("requires exact offered open continuation payment and rejects an unknown inne
   expect(pureEndRunEncounterEconomics(unknown, payment!)).toBeUndefined();
 });
 
-it.each(["source", "capability", "binding"] as const)("rejects an unbound current Break consumption %s", kind => {
-  const {input} = engineInput("g13d22");
-  const rent = input.playerView.own.rig.find((c: {title:string}) => c.title === "Rent-I-Con")!;
-  const action = input.legalActions.find((a: {type:string,source:string}) => a.type === "break_subroutine" && a.source === rent.instanceId)!;
-  if (kind === "source") action.abilityRef.sourceCardInstanceId = "other-program";
-  if (kind === "capability") action.abilityRef.sourceAbilityId++;
-  if (kind === "binding") delete action.payload.cardImplementationCapabilityBindingKind;
-  expect(() => pureEndRunEncounterPayment(input,action)).toThrow(expect.objectContaining({code:"missing_action_semantics"}));
-});
+it.each(["source", "capability", "binding"] as const)(
+  "rejects an unbound current Break consumption %s",
+  (kind) => {
+    const { input } = engineInput("g13d22");
+    const rent = input.playerView.own.rig.find(
+      (c: { title: string }) => c.title === "Rent-I-Con",
+    )!;
+    const action = input.legalActions.find(
+      (a: { type: string; source: string }) =>
+        a.type === "break_subroutine" && a.source === rent.instanceId,
+    )!;
+    if (kind === "source")
+      action.abilityRef.sourceCardInstanceId = "other-program";
+    if (kind === "capability") action.abilityRef.sourceAbilityId++;
+    if (kind === "binding")
+      delete action.payload.cardImplementationCapabilityBindingKind;
+    expect(() => pureEndRunEncounterPayment(input, action)).toThrow(
+      expect.objectContaining({ code: "missing_action_semantics" }),
+    );
+  },
+);

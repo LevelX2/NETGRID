@@ -111,15 +111,17 @@ describe("human match c0b46: funded Runner development", () => {
       const choice = input.playerView.pendingChoice!;
       expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
       const optionIds = decision.selectedChoices?.selectedOptionIds;
-      if (!Array.isArray(optionIds) || optionIds.some(id => typeof id !== "string")) throw Error("Expected current discard option IDs");
-      const discarded = optionIds.map(
-        (id) => {
-          const option = choice.options.find((o) => o.id === id)!;
-          return input.playerView.own.gripOrHq.find(
-            (c) => c.instanceId === option.value,
-          )!;
-        },
-      );
+      if (
+        !Array.isArray(optionIds) ||
+        optionIds.some((id) => typeof id !== "string")
+      )
+        throw Error("Expected current discard option IDs");
+      const discarded = optionIds.map((id) => {
+        const option = choice.options.find((o) => o.id === id)!;
+        return input.playerView.own.gripOrHq.find(
+          (c) => c.instanceId === option.value,
+        )!;
+      });
       expect(discarded.map((c) => c.title)).toEqual(["Fall Guy"]);
       expect(
         input.playerView.own.gripOrHq.filter(

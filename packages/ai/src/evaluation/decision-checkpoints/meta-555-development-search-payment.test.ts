@@ -129,39 +129,48 @@ it("installs the held Rent-I-Con through actual Chiba payment and restores the s
   ).toHaveLength(1);
   expect(view.opponent).not.toHaveProperty("gripOrHq");
 });
-it.each(["action", "expiry", "window", "root", "executor", "foreign-root", "foreign-executor"] as const)(
-  "rejects a mismatched current payment %s binding",
-  (kind) => {
-    const { input, runtime } = paidInstallation();
-    const pending =
-      runtime.residentPlanPortfolio!.pendingRunnerCostPenaltySupportOrigin!;
+it.each([
+  "action",
+  "expiry",
+  "window",
+  "root",
+  "executor",
+  "foreign-root",
+  "foreign-executor",
+] as const)("rejects a mismatched current payment %s binding", (kind) => {
+  const { input, runtime } = paidInstallation();
+  const pending =
+    runtime.residentPlanPortfolio!.pendingRunnerCostPenaltySupportOrigin!;
+  runtime.residentPlanPortfolio!.pendingRunnerCostPenaltySupportOrigin = {
+    ...pending,
+    ...(kind === "action" ? { originalActionId: "other-installation" } : {}),
+    ...(kind === "window" ? { windowId: pending.windowId! + 1 } : {}),
+    ...(kind === "root" ? { rootPlanInstanceId: "missing-owner" } : {}),
+    ...(kind === "executor" ? { executorInstanceId: "missing-executor" } : {}),
+  };
+  if (kind === "foreign-root" || kind === "foreign-executor") {
+    const foreign = runtime.residentPlanPortfolio!.instances.find(
+      (p) =>
+        p.instanceId !== pending.rootPlanInstanceId &&
+        p.parentInstanceId === undefined,
+    )!;
+    expect(foreign).toBeDefined();
     runtime.residentPlanPortfolio!.pendingRunnerCostPenaltySupportOrigin = {
       ...pending,
-      ...(kind === "action" ? { originalActionId: "other-installation" } : {}),
-      ...(kind === "window" ? { windowId: pending.windowId! + 1 } : {}),
-      ...(kind === "root" ? { rootPlanInstanceId: "missing-owner" } : {}),
-      ...(kind === "executor"
-        ? { executorInstanceId: "missing-executor" }
-        : {}),
+      ...(kind === "foreign-root"
+        ? { rootPlanInstanceId: foreign.instanceId }
+        : { executorInstanceId: foreign.instanceId }),
     };
-    if (kind === "foreign-root" || kind === "foreign-executor") {
-      const foreign = runtime.residentPlanPortfolio!.instances.find(p => p.instanceId !== pending.rootPlanInstanceId && p.parentInstanceId === undefined)!;
-      expect(foreign).toBeDefined();
-      runtime.residentPlanPortfolio!.pendingRunnerCostPenaltySupportOrigin = {
-        ...pending,
-        ...(kind === "foreign-root" ? {rootPlanInstanceId: foreign.instanceId} : {executorInstanceId: foreign.instanceId}),
-      };
-    }
-    if (kind === "expiry")
-      input.legalActions.find(
-        (a) => a.payload?.runnerCostPenaltySupportContinuation === true,
-      )!.expiresAtStateVersion--;
-    resetResidentPlanPortfolioMemory();
-    expect(() => {
-      restoreAiRuntimeCheckpoint(input, snapshot.deckSnapshotId, runtime, {
-        preserveLiveCommitment: true,
-      });
-      chooseAiAction(input);
-    }).toThrow(PlanResolutionFailure);
-  },
-);
+  }
+  if (kind === "expiry")
+    input.legalActions.find(
+      (a) => a.payload?.runnerCostPenaltySupportContinuation === true,
+    )!.expiresAtStateVersion--;
+  resetResidentPlanPortfolioMemory();
+  expect(() => {
+    restoreAiRuntimeCheckpoint(input, snapshot.deckSnapshotId, runtime, {
+      preserveLiveCommitment: true,
+    });
+    chooseAiAction(input);
+  }).toThrow(PlanResolutionFailure);
+});
