@@ -880,14 +880,15 @@ Die für die aktuelle Entscheidung neu berechnete Planungsidentität lebt
 auf der Eingabe dieser Entscheidung. Der vom Aufrufer gelieferte Stand
 bleibt als Vergleichspunkt für Replay und Diagnose erhalten.
 
-Ein Informationsrun veröffentlicht keinen Credit-Finanzierungsbedarf, wenn
-seine bekannten Pfadkosten schon unabhängig vom Geld die eigene
-Informationszulassung verletzen. Finanzierung und direkte Ausführung teilen
-denselben Zweck-/Pfadkostenvertrag; mehr liquide Credits ändern weder den
-Runzweck noch die zulässigen bekannten Kosten. Konkrete HQ-Erfolgsfenster,
-bekannter Teilpayoff und die bestehenden terminalen Ausnahmen behalten ihre
-eigenen Bindungen. Die nativen Zustände aus Paarung 571 prüfen die Bank als
-korrekt gebundenen Executor eines zuvor fälschlich veröffentlichten Bedarfs.
+Ein HQ-Zugriff ohne belegten Zugriffsertrag und ein noch zu finanzierender
+R&D-Zugriff ohne belegten Zugriffsertrag behalten ihren Informationszweck.
+Mehr liquide Credits ändern weder den Zweck noch die Pfadkostengrenze der
+Informationsprobe. Ein möglicher Sieg kann einen Direktzugriff am eigenen
+Matchpoint zulassen. Einen vorgeschalteten Finanzierungsschritt für eine
+teure Informationsprobe trägt nur die belegte terminale Letztchance. Konkrete
+HQ-Erfolgsfenster und bekannte Zugriffserträge behalten ihre eigene Bindung.
+Korrigierte Gegenproben prüfen bereits finanzierten Remotedruck in D105 und
+die zurückgehaltene Bankauszahlung im terminalen Fall aus Paarung 571.
 
 Die terminale Central-Letztchancen-Ausnahme setzt zusätzlich voraus, dass kein
 anderer aktuell legaler Remote-Run einen garantiert erreichbaren, finanzierten

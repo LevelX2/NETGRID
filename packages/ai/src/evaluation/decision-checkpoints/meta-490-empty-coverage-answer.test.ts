@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -19,7 +20,7 @@ it.each([
   { name: "g25-d46", onlyHq: true },
   { name: "g38-d208", onlyHq: false },
 ])(
-  "binds coverage or HQ funding in $name with only HQ offered=$onlyHq",
+  "binds coverage or independent liquidity in $name with only HQ offered=$onlyHq",
   ({ name, onlyHq }) => {
     const fixture = JSON.parse(
       readFileSync(
@@ -37,9 +38,10 @@ it.each([
     } as AiDecisionInput;
     bindPublicBoardStealQuoteCompanion(input);
     if (onlyHq) {
-      // Isolate the certified HQ need from the other current run offers.
+      // Isolate the HQ offer to distinguish liquidity from certified run funding.
       input.legalActions = input.legalActions.filter(
-        (action) => action.payload?.serverId !== "rd" &&
+        (action) =>
+          action.payload?.serverId !== "rd" &&
           action.payload?.serverId !== "archives",
       );
       input.playerView.legalActions = input.legalActions;
@@ -54,9 +56,8 @@ it.each([
         accessPayoffRequiresFunding: true,
       });
       const unquoted = structuredClone(input);
-      delete unquoted.playerView.servers.find(
-        (server) => server.id === "r1",
-      )!.runnerAgendaStealCostQuote;
+      delete unquoted.playerView.servers.find((server) => server.id === "r1")!
+        .runnerAgendaStealCostQuote;
       expect(
         evaluateRunnerRunTargets({ input: unquoted }).find(
           (entry) => entry.actionId === target.actionId,
@@ -78,14 +79,31 @@ it.each([
     expect(decision.fallbackUsed).toBe(false);
     if (onlyHq) {
       expect(decision.actionId).toBe("rb");
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "p3bckraiba865d5xfnzk3r03v0",
-        route: {
-          actionId: decision.actionId,
-          stateVersion: input.playerView.stateVersion,
+      const { portfolio } = expectCurrentPlanBinding(input, decision, {
+        root: "runner.economy",
+        executor: "runner.economy",
+      });
+      expect(
+        evaluateRunnerRunTargets({ input }).find(
+          (target) => target.actionId === "rs.hq",
+        ),
+      ).toMatchObject({
+        accessPayoff: "unknown",
+        routeQuote: { reachability: "conditional_access", fundingGap: 0 },
+        fundingNeed: { reason: "post_run_floor_gap", postRunFloorGap: 1 },
+      });
+      const hq = portfolio.instances.find(
+        (plan) =>
+          plan.moduleId === "runner.pressure_central" &&
+          plan.target?.id === "hq",
+      );
+      expect(hq?.moduleState).toMatchObject({
+        signal: {
+          reachable: false,
+          evidenceCode: "runner_central_pressure_below_material_value:hq",
         },
       });
+      expect(hq?.moduleState).not.toHaveProperty("signal.supportNeedId");
       return;
     }
     expect(decision.actionId).toBe("r8");
