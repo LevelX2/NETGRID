@@ -12,7 +12,10 @@ import type {
 import { projectRemoteRootValue } from "../access/remote-root-value-projection";
 import { rolesMatch } from "../role-match";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import { assessRunnerAccessTrashImpactFromPlanningCard } from "../access/runner-access-trash-impact";
+import {
+  assessRunnerAccessTrashImpactFromPlanningCard,
+  removesVisibleRunStartRedirect,
+} from "../access/runner-access-trash-impact";
 import { currentCorpDeckRecoveryImpact } from "../access/corp-deck-recovery-impact";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
@@ -169,7 +172,14 @@ export function projectKnownRemoteTrashCommitment(
       removalCondition: `Bind the observed Corp trash target ${params.definitionId} to its canonical planning card.`,
     });
   }
+  const opensRunRoutes = removesVisibleRunStartRedirect(
+    input.playerView,
+    params.visibleCard?.instanceId,
+  );
   const baseEvidence = [
+    ...(opensRunRoutes
+      ? ["known_remote_root_trash_removes_run_start_redirect"]
+      : []),
     ...support.evidence,
     ...targetProfile.evidence,
     ...reserveQuote.evidence,
@@ -288,7 +298,7 @@ export function projectKnownRemoteTrashCommitment(
     accessDecision: "trash",
     contestable: true,
     knownNoCurrentPayoff: false,
-    score: 150,
+    score: opensRunRoutes ? 330 : 150,
     penalty: 0,
     reasons: [
       "known_remote_trash_target",

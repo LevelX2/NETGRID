@@ -1,4 +1,7 @@
-import { currentSearchPreparationCompanion } from "./search-preparation-quote.test-support";
+import {
+  bindCurrentRunnerMainComponentQuotes,
+  currentSearchPreparationCompanion,
+} from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -65,6 +68,8 @@ function capture(decision: number, preserveLiveCommitment = true) {
       current.modelStateHash,
     );
   }
+  if (!saved.input.playerView.run && !saved.input.playerView.pendingChoice)
+    bindCurrentRunnerMainComponentQuotes(saved.input);
   const deckId = saved.input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckId) throw Error("Missing captured deck binding");
   resetResidentPlanPortfolioMemory();
@@ -138,27 +143,28 @@ describe("match 8b16 Runner income, funding and development", () => {
     });
   });
 
-  it("uses the ready income investment after runtime restart at D47", () => {
-    const input = capture(47, false);
-    const { selected, plan } = choose(input);
-    expect(selected).toMatchObject({ type: "install_card", source: "c40p" });
-    expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
-  });
-
-  it("funds the income parent at D50 instead of renewing an unrelated reserve", () => {
-    const { selected, plan } = choose(capture(50, false));
-    expect(selected.type).toBe("gain_credit");
-    expect(plan.priority?.effectiveClass).toBe("P4");
-    expect(plan.assessmentEvidenceCodes).toContain(
-      "plan_assessment_evidence:runner_development_funding:card:c40p",
-    );
-    expect(
-      plan.portfolio?.find((p) => p.instanceId === plan.rootPlanInstanceId),
-    ).toMatchObject({
-      moduleId: "runner.develop_board_and_hand",
-      target: { kind: "card", id: "651" },
-    });
-  });
+  it.each([47, 50])(
+    "takes an already funded access without spending the held income source at D%i",
+    (index) => {
+      const input = capture(index, false);
+      const income = input.playerView.own.gripOrHq.find(
+        (c) => c.title === "Front Money",
+      );
+      expect(income).toBeDefined();
+      const { selected } = choose(input);
+      expect(selected.type).toBe("start_run");
+      const target = evaluateRunnerRunTargets({ input }).find(
+        (t) => t.actionId === selected.actionId,
+      )!;
+      expect(target.routeQuote).toMatchObject({
+        reachability: "guaranteed_access",
+        fundingGap: 0,
+      });
+      expect(target.fundingNeed.reason).toBe("none");
+      expect(selected.source).not.toBe(income!.instanceId);
+      if (index === 50) expect(input.playerView.own.clicks).toBe(1);
+    },
+  );
 
   it("preserves the complete payable breaker route as a funding gap at D104", () => {
     const input = capture(104);

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -59,23 +60,40 @@ it("prepares the native cheaper full mitigation route instead of calling Codecra
     actionId: "rc.c1e9.c1e9",
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
         selectedPlan: {
           moduleId: "runner.rig_and_coverage",
-          parentInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
         },
-        route: { actionType: "install_card", stateVersion: 219 },
+        route: {
+          actionType: "install_card",
+          stateVersion: input.playerView.stateVersion,
+        },
       },
     },
+  });
+  expectCurrentPlanBinding(input, result, {
+    root: "runner.pressure_central",
+    executor: "runner.rig_and_coverage",
+    target: { kind: "server", id: "rd" },
   });
   const selected = result.decisionDebug!.planFirstDecision!;
   expect(selected.leafExecutorInstanceId).toBe(
     selected.selectedPlan!.instanceId,
   );
 });
-it("retains the native draw while the installation would consume the last required buffer card", () => {
-  const { result } = decide("before-buffer");
-  expect(result.actionId).toBe("r8");
+it("retains the required buffer cards while funding the currently blocked run", () => {
+  const { input, result } = decide("before-buffer");
+  const selected = input.legalActions.find(
+    (a) => a.actionId === result.actionId,
+  )!;
+  expect(selected).toMatchObject({
+    type: "gain_credit",
+    source: "basic_action",
+  });
+  expect(input.playerView.own.gripOrHq).toHaveLength(4);
+  expect(
+    evaluateRunnerRunTargets({ input }).find((t) => t.targetServerId === "r1")!
+      .fundingNeed.postRunFloorGap,
+  ).toBeGreaterThan(0);
 });
 it("does not install a same-turn preparation after the native final click", () => {
   const { result } = decide("last-click");

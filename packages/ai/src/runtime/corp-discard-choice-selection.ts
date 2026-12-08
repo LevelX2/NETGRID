@@ -1,6 +1,6 @@
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 
-import { corpArchivesHasCertifiedPaidAccess } from "../corp/defense/corp-defense-layer-certification";
+import { assessCorpArchivesPaidAccess } from "../corp/defense/corp-defense-layer-certification";
 import { corpHandDispositionScore } from "../corp/hand-management/hand-disposition-score";
 import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 import { prepareCorpPunishHandRetention } from "../corp/punish/punish-hand-retention";
@@ -60,15 +60,11 @@ export function selectedCorpDiscardChoiceOptionIds(
   const archives = input.playerView.servers.find(
     (server) => server.id === "archives",
   );
-  const openArchives =
-    archives !== undefined &&
-    archives.ice.length === 0 &&
-    archives.statuses?.some((status) => status.kind === "run_prohibited") !==
-      true;
   const archivesReachable =
-    openArchives ||
-    (archives !== undefined &&
-      corpArchivesHasCertifiedPaidAccess(input, archives));
+    archives !== undefined &&
+    assessCorpArchivesPaidAccess(input, archives, "next_runner_turn") ===
+      "reachable";
+  const openArchives = archivesReachable && archives.ice.length === 0;
   if (count <= 0) {
     return {
       selectedOptionIds: [],

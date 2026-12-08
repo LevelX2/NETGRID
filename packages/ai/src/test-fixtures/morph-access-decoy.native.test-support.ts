@@ -22,9 +22,9 @@ import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-dev
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
-import { buildAiDecisionInput } from "./ai-decision-input";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
-import { releaseAiMatchRuntime } from "./match-runtime-memory";
+import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 
 const matches = new Set<string>();

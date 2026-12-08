@@ -1,4 +1,7 @@
-import { planInstanceIdForProposal } from "../plans/plan-instance";
+import {
+  instantiatePlanProposal,
+  planInstanceIdForProposal,
+} from "../plans/plan-instance";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +12,23 @@ import {
   reconcileSelectedRunnerCostPenaltySupportOrigin,
   resolvePlanBoundRunnerCostPenaltyContinuation,
 } from "../runner/run-window/run-window-cost-continuation";
+
+const coverageRootId = planInstanceIdForProposal({
+  moduleId: "runner.rig_and_coverage",
+  dedupeKey: "rig-root",
+});
+const hqRootId = planInstanceIdForProposal({
+  moduleId: "runner.pressure_central",
+  dedupeKey: "central:hq",
+});
+const runExecutorId = planInstanceIdForProposal({
+  moduleId: "runner.convert_run_window",
+  dedupeKey: "run:211",
+});
+const remoteRootId = planInstanceIdForProposal({
+  moduleId: "runner.contest_remote",
+  dedupeKey: "remote:r1",
+});
 
 describe("Runner cost/penalty support plan continuation", () => {
   it.each([
@@ -191,9 +211,9 @@ describe("Runner cost/penalty support plan continuation", () => {
     );
     const originalPortfolio = originalResult.portfolio;
     expect(originalPortfolio.pendingRunnerCostPenaltySupportOrigin).toEqual({
-      rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      executorInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      sourceStepId: "pexuq96ntqvwxa2lhsbue8pj2p:find",
+      rootPlanInstanceId: coverageRootId,
+      executorInstanceId: coverageRootId,
+      sourceStepId: `${coverageRootId}:find`,
       originalActionId: originalAction.actionId,
       selectedAtStateVersion: 90,
     });
@@ -229,8 +249,8 @@ describe("Runner cost/penalty support plan continuation", () => {
       actionId: originalAction.actionId,
       reasonCode: "plan_bound_runner_cost_penalty_support_continuation",
       origin: {
-        rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-        leafPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
+        rootPlanInstanceId: coverageRootId,
+        leafPlanInstanceId: coverageRootId,
         side: "runner",
         windowKind: "optional_ability",
         windowId: "91",
@@ -242,7 +262,7 @@ describe("Runner cost/penalty support plan continuation", () => {
 
   it("preserves an exact coverage-search binding while payment support preempts its executor", () => {
     const originalAction = paymentAction(90);
-    const ownerId = "pexuq96ntqvwxa2lhsbue8pj2p";
+    const ownerId = coverageRootId;
     const targetCardId = "runner_rent_i_con_3";
     const previous = portfolio(90, "rig-root");
     previous.instances = [
@@ -349,7 +369,7 @@ describe("Runner cost/penalty support plan continuation", () => {
     "preserves an exact %s binding while payment support preempts its executor",
     (family) => {
       const originalAction = paymentAction(90);
-      const ownerId = "pa7nez1ioecg7mf06q1uwqq57o";
+      const ownerId = hqRootId;
       const previous = portfolio(90, "central:hq");
       previous.rootForegroundInstanceId = ownerId;
       previous.executorInstanceId = ownerId;
@@ -437,7 +457,7 @@ describe("Runner cost/penalty support plan continuation", () => {
     "preserves an exact coverage $phase binding while payment support preempts its executor",
     ({ phase, actionIdsField }) => {
       const originalAction = paymentAction(90);
-      const ownerId = "pexuq96ntqvwxa2lhsbue8pj2p";
+      const ownerId = coverageRootId;
       const previous = portfolio(90, "rig-root");
       previous.instances = [
         {
@@ -531,9 +551,9 @@ describe("Runner cost/penalty support plan continuation", () => {
     const originalAction = paymentAction(90);
     const previous = portfolio(90, "rig-root");
     previous.pendingRunnerCostPenaltySupportOrigin = {
-      rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      executorInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      sourceStepId: "pexuq96ntqvwxa2lhsbue8pj2p:find",
+      rootPlanInstanceId: coverageRootId,
+      executorInstanceId: coverageRootId,
+      sourceStepId: `${coverageRootId}:find`,
       originalActionId: originalAction.actionId,
       selectedAtStateVersion: 90,
     };
@@ -559,16 +579,16 @@ describe("Runner cost/penalty support plan continuation", () => {
     const originalAction = paymentAction(90);
     const previous = portfolio(90, "rig-root");
     previous.selectedActionOrigin = {
-      rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      executorInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
+      rootPlanInstanceId: coverageRootId,
+      executorInstanceId: coverageRootId,
       selectedActionId: originalAction.actionId,
       selectedAtStateVersion: 90,
       immediateChoicePolicy: "trash_lowest_visible_drawn_card",
     };
     previous.pendingRunnerCostPenaltySupportOrigin = {
-      rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      executorInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      sourceStepId: "pexuq96ntqvwxa2lhsbue8pj2p:find",
+      rootPlanInstanceId: coverageRootId,
+      executorInstanceId: coverageRootId,
+      sourceStepId: `${coverageRootId}:find`,
       originalActionId: originalAction.actionId,
       selectedAtStateVersion: 90,
       windowId: 91,
@@ -715,8 +735,8 @@ describe("Runner cost/penalty support plan continuation", () => {
       expect(
         engineWindowResult.portfolio?.pendingRunnerCostPenaltySupportOrigin,
       ).toEqual({
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        executorInstanceId: "p8ppnipfz9zlcs65p8lztvb68y",
+        rootPlanInstanceId: hqRootId,
+        executorInstanceId: runExecutorId,
         sourceStepId: "run.encounter_ice:225",
         originalActionId: originalAction.actionId,
         selectedAtStateVersion: 225,
@@ -747,8 +767,8 @@ describe("Runner cost/penalty support plan continuation", () => {
     originalAction.payload = { choiceId, choiceKind: "bid_amount" };
     const previous = directRunRootPortfolio(65);
     previous.selectedActionOrigin = {
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootPlanInstanceId: remoteRootId,
+      executorInstanceId: remoteRootId,
       selectedActionId: "rs.r1",
       selectedAtStateVersion: 65,
       immediateChoicePolicy: "resolve_runner_run_start_order",
@@ -855,8 +875,8 @@ describe("Runner cost/penalty support plan continuation", () => {
     expect(
       engineWindowResult.portfolio?.pendingRunnerCostPenaltySupportOrigin,
     ).toEqual({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootPlanInstanceId: remoteRootId,
+      executorInstanceId: remoteRootId,
       sourceStepId: "run.encounter_ice:69",
       originalActionId: originalAction.actionId,
       selectedAtStateVersion: 69,
@@ -915,8 +935,8 @@ describe("Runner cost/penalty support plan continuation", () => {
       actionId: support.actionId,
       reasonCode: "plan_bound_runner_cost_penalty_support_action",
       origin: {
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafPlanInstanceId: "p8ppnipfz9zlcs65p8lztvb68y",
+        rootPlanInstanceId: hqRootId,
+        leafPlanInstanceId: runExecutorId,
         side: "runner",
         windowKind: "optional_ability",
         windowId: "91",
@@ -997,9 +1017,9 @@ describe("Runner cost/penalty support plan continuation", () => {
     const continuation = continuedPaymentAction(92, "runner.play.other");
     const previous = portfolio(91, "economy-root");
     previous.pendingRunnerCostPenaltySupportOrigin = {
-      rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      executorInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      sourceStepId: "pexuq96ntqvwxa2lhsbue8pj2p:find",
+      rootPlanInstanceId: coverageRootId,
+      executorInstanceId: coverageRootId,
+      sourceStepId: `${coverageRootId}:find`,
       originalActionId: "runner.play.original",
       selectedAtStateVersion: 90,
       windowId: 91,
@@ -1022,9 +1042,9 @@ describe("Runner cost/penalty support plan continuation", () => {
     const support = supportAction(91, "runner.play.original");
     const previous = portfolio(90, "rig-root");
     previous.pendingRunnerCostPenaltySupportOrigin = {
-      rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      executorInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      sourceStepId: "pexuq96ntqvwxa2lhsbue8pj2p:find",
+      rootPlanInstanceId: coverageRootId,
+      executorInstanceId: coverageRootId,
+      sourceStepId: `${coverageRootId}:find`,
       originalActionId: "runner.play.original",
       selectedAtStateVersion: 90,
     };
@@ -1057,8 +1077,8 @@ describe("Runner cost/penalty support plan continuation", () => {
       actionId: "runner.play.original",
       reasonCode: "plan_bound_runner_cost_penalty_support_continuation",
       origin: {
-        rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-        leafPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
+        rootPlanInstanceId: coverageRootId,
+        leafPlanInstanceId: coverageRootId,
         side: "runner",
         windowKind: "optional_ability",
         windowId: "91",
@@ -1082,9 +1102,9 @@ describe("Runner cost/penalty support plan continuation", () => {
     const support = supportAction(91, "runner.play.original");
     const previous = portfolio(90, "rig-root");
     previous.pendingRunnerCostPenaltySupportOrigin = {
-      rootPlanInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      executorInstanceId: "pexuq96ntqvwxa2lhsbue8pj2p",
-      sourceStepId: "pexuq96ntqvwxa2lhsbue8pj2p:find",
+      rootPlanInstanceId: coverageRootId,
+      executorInstanceId: coverageRootId,
+      sourceStepId: `${coverageRootId}:find`,
       originalActionId: "runner.play.original",
       selectedAtStateVersion: 90,
     };
@@ -1364,21 +1384,62 @@ function portfolio(stateVersion: number, root: string): ResidentPlanPortfolio {
     moduleId: moduleId,
     dedupeKey: root,
   });
+  const instance = instantiatePlanProposal(
+    {
+      moduleId,
+      moduleVersion: "1",
+      dedupeKey: root,
+      side: "runner",
+      strategyLineIds: [],
+      executionClass: "bounded_sequence",
+      initialViability: "ready",
+      persistencePolicy: "flexible_support",
+      retentionPolicy: {
+        blockedStateVersionTtl: 8,
+        dormantStateVersionTtl: 4,
+        completedHistoryStateVersionTtl: 2,
+        abandonWhenTargetMissing: true,
+        protectedWhileNeedOpen: true,
+        protectedWhileCommitted: true,
+      },
+      phase: "draw_for_answer",
+      milestone: "answer",
+      moduleState:
+        moduleId === "runner.rig_and_coverage"
+          ? {
+              kind: "coverage",
+              phase: "draw_for_answer",
+              gap: {
+                requiredRole: "breaker_sentry",
+                drawForAnswerActionIds: ["runner.play.original"],
+              },
+            }
+          : {},
+      blockers: [],
+      resumeConditions: [],
+      completionConditions: [],
+      abandonmentConditions: [],
+      evidenceRefs: [],
+    },
+    stateVersion,
+  );
+  instance.executionState = "executor";
+  instance.portfolioRole = "foreground";
   return {
     schemaVersion: "resident-plan-portfolio-v2",
     side: "runner",
     stateVersion,
     rootForegroundInstanceId: instanceId,
     executorInstanceId: instanceId,
-    instances: [],
+    instances: [instance],
     completionHistory: [],
     transitions: [],
   };
 }
 
 function runPortfolio(stateVersion: number): ResidentPlanPortfolio {
-  const rootPlanInstanceId = "pa7nez1ioecg7mf06q1uwqq57o";
-  const executorInstanceId = "p8ppnipfz9zlcs65p8lztvb68y";
+  const rootPlanInstanceId = hqRootId;
+  const executorInstanceId = runExecutorId;
   return {
     schemaVersion: "resident-plan-portfolio-v2",
     side: "runner",
@@ -1415,7 +1476,7 @@ function runPortfolio(stateVersion: number): ResidentPlanPortfolio {
 }
 
 function directRunRootPortfolio(stateVersion: number): ResidentPlanPortfolio {
-  const instanceId = "p1p4xezjcxov79rno40lq3f7rv";
+  const instanceId = remoteRootId;
   return {
     schemaVersion: "resident-plan-portfolio-v2",
     side: "runner",

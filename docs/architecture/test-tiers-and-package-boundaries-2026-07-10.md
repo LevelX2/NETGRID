@@ -1,6 +1,6 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 ## Verbindliche Teststufen
 
@@ -46,7 +46,10 @@ mit der Ausgabe von `vitest list --filesOnly --json`. Der Check übernimmt
 die Auswahlargumente aus dem jeweiligen Paket-Testbefehl und aus `test:root`.
 Fehlende, zusätzliche und mehrfach registrierte Dateien machen den Check rot.
 Jede Testdatei hat einen eigenen Einstieg. Gemeinsame Fixtures und
-Fallmodule lassen sich importieren. Die Selbsttests prüfen sowohl die
+Fallmodule lassen sich importieren. Reine native Testhelfer mit Abhängigkeiten
+auf höhere Evaluationsschichten liegen unter `test-fixtures`; der Suffix
+`.test-support.ts` befreit eine Datei unter `runtime` nicht von dessen
+produktiver Abhängigkeitsrichtung. Die Selbsttests prüfen sowohl die
 Ausführung eines importierten Fallmoduls als auch die Diagnose bei einem
 Import einer separat registrierten Suite, einem eingeschränkten Suchpfad
 oder einem fehlenden Testbefehl. Abgebrochene Prozesse und
@@ -211,6 +214,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   des Zuges. Änderungen an solchen Pflichtrecords führen betroffene positive
   Modelle und deren nachträgliche Brettänderungen gemeinsam nach. Eine
   Type-Assertion auf eingelesenes JSON beweist dessen Gültigkeit nicht.
+  Gemeinsame Zonen- und Countermutationen dürfen eine Karteninstanz ersetzen.
+  Nach dem Übergang wird die aktuelle Instanz erneut über ihre gebundene ID
+  aus `state.cardInstances` gelesen; eine vorher gehaltene Objektreferenz ist
+  kein aktueller Zustandsfakt. Vor der nächsten nativen Aktion wird der
+  vollständig arrangierte Zustand validiert.
   Kontrollierte aktuelle Testpositionen behaupten keinen historischen
   Replay-Präfix; ihre nativen Fortsetzungen behalten Zustandsvalidierung,
   Zahlungsprüfung und Replay-Hashvergleich. Ein alter Gesamthash ersetzt
@@ -235,6 +243,13 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   geänderte Fähigkeit muss die bestehende Routenbindung ungültig machen.
   Festgeschriebene Hashtexte und frühere Instanznamen ersetzen diese
   Beziehungen nicht.
+  Negative Runtime-Kontrollen unterscheiden eine ungültige Altfortsetzung
+  von einer regulär neu gewählten aktuellen Route. Sie beschädigen die
+  tatsächlich konsumierte Bindung und prüfen Quelle, Step und Owner; eine
+  erneut gleiche `selectedAtStateVersion` allein belegt keine Altübernahme.
+  Ein neuer Kopf braucht sein aktuelles Angebot und einen nativen oder
+  gleichwertigen Ausführungsnachweis. Ein beliebiger gefangener Fehler gilt
+  nicht als erfolgreicher negativer Bindungstest.
   Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
   aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
   Native Einreichungen verwenden die Seite der gebundenen LegalAction.
@@ -450,15 +465,15 @@ eine unabhängige Baseline-Abweichung vorliegt.
 Der [Paketgrenzencheck](../../scripts/check-package-boundaries.mjs) legt fest,
 welche anderen NETGRID-Pakete eine Schicht direkt importieren darf.
 
-| Paket | Erlaubte direkte NETGRID-Abhängigkeiten |
-| --- | --- |
-| `shared`, `runtime-data` | keine |
-| `cards` | `shared` |
-| `catalog` | `cards` (Katalogdaten über `cards/server`), `runtime-data`, `shared` |
-| `card-images` | `catalog` |
-| `decks` | `catalog`, `shared` |
-| `engine` | `cards/engine`, `shared` |
-| `ai` | `cards/planning`, `catalog`, `decks`, `engine`, `runtime-data`, `shared` |
+| Paket                    | Erlaubte direkte NETGRID-Abhängigkeiten                                  |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `shared`, `runtime-data` | keine                                                                    |
+| `cards`                  | `shared`                                                                 |
+| `catalog`                | `cards` (Katalogdaten über `cards/server`), `runtime-data`, `shared`     |
+| `card-images`            | `catalog`                                                                |
+| `decks`                  | `catalog`, `shared`                                                      |
+| `engine`                 | `cards/engine`, `shared`                                                 |
+| `ai`                     | `cards/planning`, `catalog`, `decks`, `engine`, `runtime-data`, `shared` |
 
 Normale Webclient-Module erhalten Spielinformationen über die Sicht der
 jeweiligen Seite. Der Guard sperrt direkte Engine-, KI- und Katalogimporte

@@ -1128,6 +1128,18 @@ Rez-Teilmengen übernimmt sie nicht. Die native Fortsetzungsregression prüft
 Ablehnen des äußeren Rez, Bewegung, tatsächlichen inneren Rez und Begegnung
 gegen die vorausgehende Quote sowie Run- und Outer-Drift durch das KI-DTO.
 
+Bei terminalem aktuellem Zugriff vergleicht der Defense-Owner auch partielle
+Schutzwirkungen der heutigen Rez-Alternativen: zuerst die exakte
+Zugriffswahrscheinlichkeit, bei Gleichstand die verbleibenden Runner-Credits.
+Eine stärkere finanzierbare innere Schicht kann deshalb die nötigen Credits
+vor einer schwächeren äußeren Steuer reservieren. Deren aktuelle
+Aktivierungskosten bleiben zusätzlich gebunden. Fehlende, veraltete oder zu
+einem anderen Run beziehungsweise Outer-Zustand gehörende Quotes begründen
+keine Reserve. Die Keeper-Regression in
+`meta-474-terminal-partial-defense-reserve.test.ts` prüft tatsächliche
+ICE-Mitgliedschaft, Ablehnen, Bewegung, vier Credits Rez und die verbleibende
+Corp-Kasse sowie die Gegenfälle an der Finanzierungsgrenze.
+
 Die Einschränkung auf den aktuellen Runabschnitt gilt für dessen angegriffenes
 Fort. Installierte ICE auf anderen Forts behalten dieselbe native, bedingte
 Post-Rez-Projektion des aktuellen sichtbaren Bretts wie außerhalb eines Runs.
@@ -5384,16 +5396,32 @@ verwendet dieselbe Disposition, behält konkrete Parent-Bindungen und den
 Schutz vor entscheidender Agenda-Exposition aber bei. Weder Installation noch
 garantierter Zugriffsschaden werden aus einer Ambush-Rolle abgeleitet.
 
-Bei unmittelbar offenen Archives bewertet der bestehende Discard-Plan die
+Bei erreichbaren Archives bewertet der bestehende Discard-Plan die
 bekannten Agendapunkte aus eigenen Archives zusammen mit Runnerpunkten und
-dem gesamten neuen Discard-Batch. Eine dadurch sofort siegentscheidende
+dem gesamten neuen Discard-Batch. Defense prüft den direkten Archivlauf
+auch bei mehreren ICE-Schichten und berechnet die sichtbare Runner-
+Creditvorbereitung mit einem reservierten Run-Klick. Für mehrere Schichten
+mit ungerezzed ICE bindet die Engine die Reihenfolge und bestätigt, dass die
+festen Rezvarianten unabhängig sind. Bei einem belegbar begrenzten
+Rez-Budget liefert sie zusätzlich dessen Obergrenze für den direkten Lauf
+nach dem Cleanup. Die Obergrenze umfasst verfügbares Geld beim Runnerstart
+und die vorhandenen ICE-Rez-Credits auf gewerteten Agenden. Die Suche zieht
+jeden Rez vom gemeinsamen Budget ab und lässt unbezahlbare Kombinationen
+aus. Bei möglicher neuer Finanzierung prüft sie weiterhin alle festen
+Varianten. Bereits gerezzte Schichten bleiben in jeder Variante erhalten.
+Ein Zugriff gilt als erreichbar, wenn der Runner jeden verbleibenden Pfad
+bezahlen kann. Fehlende Nachweise, bedingte Pfade und mehr als sechs
+ungerezzte Schichten bleiben unbestimmt. Eine dadurch sofort siegentscheidende
 Exposition hat Vorrang vor einer Nichtagenda-Retention; der Schutz konkreter
 Planbindungen bleibt für nichtterminale Abwürfe erhalten. Unbekannte
 Agendapunkte in diesem erreichbaren Zielgebiet scheitern fail-closed. Die
 bereits ausgewählte Handplaninstanz bindet weiter genau dieselbe
 Engine-Choice, Action und StateVersion; der Payload-Resolver bewertet nicht
 erneut und öffentliche Archives-Spiegel ersetzen die eigene Zonenprojektion
-nicht.
+nicht. Native Gegenläufe prüfen denselben Abwurf bis zum tatsächlichen
+Archivzugriff. Dazu gehören zwei Data Walls mit einem Corp-Credit und
+drei durch Vorbereitung verdienten Runner-Credits sowie der Gegenfall mit
+genügend Credits für beide Rezzes.
 
 Der Hand-Owner vergleicht die vollständigen legalen Abwurfgruppen anhand
 des verbleibenden HQ. Bis zu 128 Kombinationen werden vollständig verglichen.
@@ -5524,16 +5552,21 @@ Karten vor der Ziehoperation bis zur tatsächlichen Pflichtziehung.
 
 Beim Koordinierten HQ-Angriff bewertet der Hand-Owner bezahlbare Mengen
 und Karten vor der Payload-Auflösung. Die Engine bindet die Quelloperation
-und den kanonischen Preis je aktueller Option. Defense prüft, ob der
-Runner im laufenden Zug noch direkt ins Archiv laufen und die belegte
-ICE-Strecke vollständig bezahlen kann. Ein belegter sofortiger Sieg im
-Archiv kann die gewöhnliche Creditreserve überstimmen. Der kleinste
-bezahlbare Erhalt, der diesen Sieg verhindert, erhält Vorrang.
-Der Current Step verwendet den Preis der tatsächlich gebundenen Auswahl.
-Der Payloadresolver prüft und überträgt die Auswahl. Die native Regression
-prüft ein offenes Archiv mit und ohne Restklick, Läufe durch einzelne und
-mehrere Sibyl-ICE, die Zahlungsgrenzen sowie die gewöhnliche Reserve.
-Die Gegenläufe belegen den tatsächlichen Zugriff und den Replay-Hash.
+und den kanonischen Preis je aktueller Option. Defense beurteilt den
+direkten Archivzugriff im laufenden Runnerzug mit dem Guthaben nach der
+geplanten Zahlung. ICE mit aktuell gebundener fester Rezquote oberhalb
+dieses Budgets geht ungerezzed in den betrachteten Pfad ein. Unsichere
+Rezreihenfolgen und unvollständige Quotes führen zum Status `unknown`.
+
+Ein sicherer Erhalt bei der gewöhnlichen Zahlung hat Vorrang. Bleibt ein
+belegter sofortiger Agenda-Sieg, prüft der Hand-Owner zunächst, ob eine
+geringere Zahlung bei einem verbleibenden Runnerklick einen belegten
+ICE-Stopp finanziert. Anschließend prüft er, ob zusätzliche bezahlbare
+Agendaerhaltung den Sieg abwendet. Der Current Step verwendet den Preis
+der tatsächlich gebundenen Auswahl. Der Payloadresolver prüft und
+überträgt die Auswahl. Native Regressionen decken offene und bezahlte
+ICE-Pfade, den Wegfall der Rez-Finanzierung durch die HQ-Zahlung sowie die
+gewöhnliche Reserve bis zum tatsächlichen Zugriff und Replay ab.
 [HQ-Erhalt](../../../packages/ai/src/corp/hand-management/hq-retain-payment-choice.ts)
 · [Native HQ-Zahlung](../../../packages/ai/src/corp/hand-management/hq-retain-payment.native.test.ts)
 

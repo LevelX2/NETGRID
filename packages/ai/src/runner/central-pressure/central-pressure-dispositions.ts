@@ -59,6 +59,16 @@ export function runnerCentralRunDispositions(params: {
             0,
       );
       if (executableRoute) continue;
+      const redirectBlock =
+        evaluation.pathPassability === "blocked_by_run_start_redirect"
+          ? evaluation.evidence.find((code) =>
+              code.startsWith("runner_run_start_redirect_blocked:"),
+            )
+          : undefined;
+      if (redirectBlock) {
+        add(evaluation.actionId, redirectBlock);
+        continue;
+      }
       const exactExclusion = matchingSignals
         .map((signal) => signal.runActionExclusions?.[evaluation.actionId]?.[0])
         .find((evidence) => evidence !== undefined);
@@ -165,7 +175,11 @@ export function runnerDirectCentralRunDispositions({
     if (
       candidate.semanticActionType === "run.make_run" &&
       (!evaluation ||
-        !runnerMatchesExactDirectRunEvaluation(legalActions, candidates, evaluation))
+        !runnerMatchesExactDirectRunEvaluation(
+          legalActions,
+          candidates,
+          evaluation,
+        ))
     )
       continue;
     const pressureSignal = signals.find(

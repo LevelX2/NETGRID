@@ -25122,7 +25122,19 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "abilities_on_play_trash_own_installed_cards_for_credits"
+            "capabilityKey": "abilities_on_play_trash_own_installed_cards_for_credits",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.installed_card_sacrifice_credits",
+                "amountKind": "dynamic",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["economy.burst_credit", "economy.generic"]
           }
         ],
         "targetProfiles": [
@@ -25143,9 +25155,27 @@
             "hiddenInfoPolicy": "public_or_controller_known_only"
           }
         ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.installed_card_sacrifice_credits",
+            "amountKind": "dynamic",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["economy.burst_credit", "economy.generic"],
         "tacticSignals": ["economy.card"],
-        "actionTacticSignals": ["economy.card"],
+        "actionTacticSignals": [
+          "economy.card",
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
+        "riskTags": ["board_tradeoff", "high_opportunity_cost"],
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
@@ -25284,7 +25314,19 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "abilities_on_play_trash_cards_from_grip_for_credits"
+            "capabilityKey": "abilities_on_play_trash_cards_from_grip_for_credits",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.grip_sacrifice_credits",
+                "amountKind": "dynamic",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["economy.burst_credit", "economy.generic"]
           }
         ],
         "targetProfiles": [
@@ -25299,9 +25341,27 @@
             "hiddenInfoPolicy": "public_or_controller_known_only"
           }
         ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.grip_sacrifice_credits",
+            "amountKind": "dynamic",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["economy.burst_credit", "economy.generic"],
         "tacticSignals": ["economy.card"],
-        "actionTacticSignals": ["economy.card"],
+        "actionTacticSignals": [
+          "economy.card",
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
+        "riskTags": ["grip_trash", "high_opportunity_cost"],
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
