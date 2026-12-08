@@ -1,4 +1,8 @@
 import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
+import {
   runnerGeneralCreditsAfterCompletedPath,
   runnerRunPathCreditBudgetAfterEncounter,
 } from "../../run-analysis/visible-run-credit-budget";
@@ -343,6 +347,43 @@ export function quoteEncounterAfterFixedPayment(
       removalCondition:
         "A completed current encounter quote must return its exact credit ledger and carried breaker strength.",
     });
+  const selectedBreakSources: string[] = [];
+  if (action.type === "break_subroutine") {
+    const source = input.playerView.own.rig?.find(
+      (c) => c.instanceId === action.source && c.known,
+    );
+    const ability =
+      source?.definitionId &&
+      planningCardByDefinitionId(
+        source.definitionId,
+      )?.engine.icebreakerAbilities?.find(
+        (a) =>
+          a.kind === "break_subroutine" &&
+          a.capabilityKey === action.payload?.cardImplementationAbilityKey,
+      );
+    if (
+      !source?.definitionId ||
+      !ability ||
+      ability.kind !== "break_subroutine" ||
+      action.payload?.cardImplementationCapabilityBindingKind !== "card_spec_capability_key" ||
+      action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
+      action.abilityRef.sourceAbilityId !==
+        canonicalCapabilityId(source.definitionId, ability.capabilityKey) ||
+      action.payload.cardImplementationAbilityId !== action.abilityRef.sourceAbilityId
+    )
+      throw new PlanResolutionFailure("missing_action_semantics", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: input.legalActions.map((a) => a.type),
+        unresolvedActionIds: [action.actionId],
+        owner: "action_semantics",
+        removalCondition:
+          "Bind a fixed current break payment to its canonical breaker capability before pricing its source consequence.",
+      });
+    if (ability.special?.kind === "run_end_trash_source_if_used")
+      selectedBreakSources.push(source.instanceId);
+  }
   const after = runnerGeneralCreditsAfterCompletedPath(
     path.creditBudgetAfterPath,
   );
@@ -359,7 +400,12 @@ export function quoteEncounterAfterFixedPayment(
         path.carriedBreakerStrengthAfterPath,
         path.maintenanceSourceIds,
       ),
-      runEndTrashSourceIds: path.runEndTrashSourceIds ?? [],
+      runEndTrashSourceIds: [
+        ...new Set([
+          ...selectedBreakSources,
+          ...(path.runEndTrashSourceIds ?? []),
+        ]),
+      ],
       budget: path.creditBudgetAfterPath,
     },
   };

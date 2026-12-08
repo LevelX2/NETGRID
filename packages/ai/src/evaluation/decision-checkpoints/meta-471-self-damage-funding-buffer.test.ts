@@ -116,7 +116,8 @@ it.each([
         decision.decisionDebug?.planFirstDecision?.selectedPlan,
       ).toMatchObject({
         moduleId: "runner.economy",
-        parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        parentInstanceId:
+          decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
         parentNeedId: "run-support:remote:r1",
       });
       return;
@@ -129,11 +130,14 @@ it.each([
     }
     const source = cardInstanceIdForCopy("runner", 40, game === 33 ? 2 : 1);
     expect(decision.actionId).toBe(`rh.${source}.${source}.${amount}`);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "p1p4xezjcxov79rno40lq3f7rv",
-    );
+    const plan = decision.decisionDebug!.planFirstDecision!;
     expect(
-      decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    ).toBe("p8dvcw6jj6cbaz1qxlt9ksvoh5");
+      plan.portfolio.find((p) => p.instanceId === plan.rootPlanInstanceId),
+    ).toMatchObject({
+      moduleId: "runner.contest_remote",
+      target: { kind: "server", id: "r1" },
+    });
+    expect(plan.leafExecutorInstanceId).toBe(plan.selectedPlan!.instanceId);
+    expect(plan.selectedPlan?.moduleId).toBe("runner.economy");
   },
 );

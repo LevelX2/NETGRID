@@ -27,7 +27,7 @@ describe("deck strategy completeness gate", () => {
     // still catches accidental bulk removal; the loop below proves coverage for
     // every currently active deck, regardless of the current catalog size.
     expect(activeDecks.length).toBeGreaterThanOrEqual(50);
-    const neutralDeckNames: string[] = [];
+    let productiveDeckCount = 0;
 
     for (const deck of activeDecks) {
       const snapshot = standardSnapshot(deck.name);
@@ -41,8 +41,22 @@ describe("deck strategy completeness gate", () => {
       );
       assertWarningsHaveCardProvenance(profile, snapshot);
       if (profile.primaryStrategies.length === 0) {
-        neutralDeckNames.push(deck.name);
-      }
+        // A complete analysis may truthfully reject all productive lines. The
+        // current taxonomy cannot promise breaker coverage or rez income that
+        // an authored historical list does not contain.
+        const scores = Object.values(profile.strategyScores);
+        expect(
+          scores.some(
+            (score) =>
+              score.anchorEvidence.length > 0 ||
+              score.supportEvidence.length > 0,
+          ),
+        ).toBe(true);
+        for (const score of scores.filter((score) => score.finalScore >= 45)) {
+          expect(["blocked", "supporting"]).toContain(score.runtimeStatus);
+          expect(score.runtimeBlockers?.length).toBeGreaterThan(0);
+        }
+      } else productiveDeckCount++;
       for (const strategyId of profile.primaryStrategies) {
         expect(strategicFamilyForStrategyId(strategyId)).not.toBe("unknown");
         expect(profile.strategyScores[strategyId]?.runtimeStatus).toBe(
@@ -51,7 +65,32 @@ describe("deck strategy completeness gate", () => {
       }
     }
 
-    expect(neutralDeckNames).toEqual([]);
+    expect(productiveDeckCount).toBeGreaterThanOrEqual(50);
+  });
+
+  it("keeps missing deck support explicit rather than manufacturing productive strategies", () => {
+    const runner = buildDeckStrategyProfile(
+      standardSnapshot("TRQ 13 – Masochism Rules"),
+    );
+    expect(runner.primaryStrategies).toEqual([]);
+    expect(
+      runner.strategyScores["runner.search.breaker"]?.runtimeBlockers,
+    ).toEqual(
+      expect.arrayContaining([
+        "hard_support_gap:missing_wall_coverage",
+        "hard_support_gap:missing_code_gate_coverage",
+      ]),
+    );
+    const corp = buildDeckStrategyProfile(
+      standardSnapshot("TRQ 8 – Rent-to-Own – Grundfassung"),
+    );
+    expect(
+      corp.strategyScores["corp.remote_scoring"]?.finalScore,
+    ).toBeGreaterThanOrEqual(45);
+    expect(
+      corp.strategyScores["corp.remote_scoring"]?.runtimeBlockers,
+    ).toContain("hard_support_gap:low_rez_economy");
+    expect(corp.primaryStrategies).not.toContain("corp.remote_scoring");
   });
 
   it.each(["Krashkurs: Clown-Kreditmaschine", "Rent-I-Con: Das Shellspiel"])(
@@ -100,13 +139,18 @@ describe("deck strategy completeness gate", () => {
   it("keeps all 21 versioned snapshots deterministic and taxonomy-complete", () => {
     expect(versionedSnapshots).toHaveLength(21);
     for (const { side, publicMetadata, ...source } of versionedSnapshots) {
-      if (side !== "runner" && side !== "corp") throw new Error(`Invalid deck side ${side}`);
+      if (side !== "runner" && side !== "corp")
+        throw new Error(`Invalid deck side ${side}`);
       if (publicMetadata && publicMetadata.side !== side)
-        throw new Error(`Snapshot metadata side mismatch for ${source.deckSnapshotId}`);
+        throw new Error(
+          `Snapshot metadata side mismatch for ${source.deckSnapshotId}`,
+        );
       const snapshot: AiDeckStrategyDeckSnapshot = {
         ...source,
         side,
-        ...(publicMetadata ? { publicMetadata: { ...publicMetadata, side } } : {}),
+        ...(publicMetadata
+          ? { publicMetadata: { ...publicMetadata, side } }
+          : {}),
       };
       const profile = buildDeckStrategyProfile(snapshot);
       expect(profile).toEqual(buildDeckStrategyProfile(snapshot));

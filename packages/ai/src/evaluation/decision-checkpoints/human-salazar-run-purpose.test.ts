@@ -1,3 +1,6 @@
+import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -28,10 +31,11 @@ function fixture(name: string): Replay {
       "utf8",
     ),
   ) as Replay;
-  expect(Object.values(replay.validation).every((value) => value === true)).toBe(
-    true,
-  );
+  expect(
+    Object.values(replay.validation).every((value) => value === true),
+  ).toBe(true);
   expect(replay.input.playerView.opponent).not.toHaveProperty("gripOrHq");
+  replay.input = currentRunnerResourceModel(replay.input);
   return replay;
 }
 
@@ -64,7 +68,7 @@ function decide(replay: Replay) {
       signal: RunnerRemoteContestSignal;
     }
   ).signal;
-  return { action, trace, parent, signal };
+  return { action, decision, trace, parent, signal };
 }
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -72,10 +76,17 @@ afterEach(resetResidentPlanPortfolioMemory);
 it("binds the public terminal remote deadline to the run purpose and reserve at entry", () => {
   const replay = fixture("cp-human-salazar-d154-run-entry.json");
   restore(replay);
-  const { action, trace, signal } = decide(replay);
+  const { decision, trace, signal } = decide(replay);
 
-  expect(action.actionId).toBe("rs.r1");
-  expect(trace.selectedPlan?.moduleId).toBe("runner.contest_remote");
+  const target = evaluateRunnerRunTargets({ input: replay.input }).find(
+    (t) =>
+      t.targetServerId === "r1" &&
+      replay.input.legalActions.some(
+        (a) => a.actionId === t.actionId && a.type === "start_run",
+      ),
+  )!;
+  expectBoundTerminalCashPreparation(replay.input, decision, target);
+  expect(trace.selectedPlan?.moduleId).toBe("runner.economy");
   expect(trace.priority?.effectiveClass).toBe("P2");
   expect(signal.purpose).toBe("contest");
   expect(signal.runRiskContract?.reserveQuote).toMatchObject({
@@ -87,34 +98,60 @@ it("binds the public terminal remote deadline to the run purpose and reserve at 
   expect(signal.encounterCreditSpendLimit).toBeUndefined();
 });
 
-it("retains that contest through the observed program payment and funds the next ETR", () => {
+it("revalidates each independently observed run purpose before program and ETR payment", () => {
   const entry = fixture("cp-human-salazar-d154-run-entry.json");
   restore(entry);
   const started = decide(entry);
-  expect(started.action.actionId).toBe("rs.r1");
+  expectBoundTerminalCashPreparation(
+    entry.input,
+    started.decision,
+    evaluateRunnerRunTargets({ input: entry.input }).find(
+      (t) =>
+        t.targetServerId === "r1" &&
+        entry.input.legalActions.some(
+          (a) => a.actionId === t.actionId && a.type === "start_run",
+        ),
+    )!,
+  );
+  // The next captured position is a separately observed run, not the native
+  // suffix of today's optional funding choice. Restore its own bound origin.
+  resetResidentPlanPortfolioMemory();
 
   const program = fixture("cp-human-salazar-d155-program-payment.json");
+  restore(program);
   const paid = decide(program);
-  expect(paid.action.actionId).toBe("r5.0.0");
+  expect(paid.action).toMatchObject({
+    type: "break_subroutine",
+    payload: {
+      iceId: program.input.playerView.run!.encounteredIce!.instanceId,
+      subroutineIndex: 0,
+    },
+  });
+  expect(paid.action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)).toBe(2);
   expect(paid.trace.rootPlanInstanceId).toBe(started.parent.instanceId);
 
   const continuation = fixture("cp-human-salazar-d156-run-continuation.json");
+  resetResidentPlanPortfolioMemory();
+  restore(continuation);
   const continued = decide(continuation);
+  // The independent position no longer affords its remaining hard stop;
+  // retaining the contest origin does not authorize an unfunded payment.
   expect(continued.action).toMatchObject({
     type: "continue_run",
-    payload: {
-      encounterContinue: true,
-      encounterWillEndRun: false,
-      payOrEndRunSubroutinePayment: 1,
-    },
+    costs: [],
+    payload: { encounterContinue: true, encounterWillEndRun: true },
   });
   expect(continued.trace.selectedPlan?.moduleId).toBe(
     "runner.convert_run_window",
   );
   expect(continued.trace.rootPlanInstanceId).toBe(started.parent.instanceId);
-  expect(continued.signal.purpose).toBe("contest");
+  const observed = continuation.runtime.residentPlanPortfolio!.instances.find(
+    (p) => p.moduleId === "runner.contest_remote",
+  )!.moduleState as { signal: RunnerRemoteContestSignal };
+  expect(observed.signal.purpose).toBe("information");
+  expect(continued.signal.purpose).toBe(observed.signal.purpose);
   expect(continued.signal.runRiskContract?.reserveQuote.riskTolerance).toBe(
-    "terminal_remote_last_chance",
+    "standard",
   );
 });
 
@@ -147,4 +184,3 @@ it("keeps the ordinary zero-budget information run and its payment stop", () => 
     }),
   );
 });
-

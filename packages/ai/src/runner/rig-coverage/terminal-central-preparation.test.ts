@@ -24,7 +24,10 @@ describe("terminal central access preserves its quoted preparation", () => {
     const rd = evaluateRunnerRunTargets({ input }).find(
       (target) => target.actionId === "rs.rd",
     )!;
-    expect(rd.recommendation).toBe("gain_credits_first");
+    expect(rd.recommendation).toBe("run_now");
+    expect(input.playerView.own.credits).toBeGreaterThanOrEqual(
+      rd.routeQuote!.knownCost,
+    );
     expect(rd.routeQuote).toMatchObject({
       reachability: "guaranteed_access",
       knownCost: 5,
@@ -48,7 +51,11 @@ describe("terminal central access preserves its quoted preparation", () => {
     );
     const decision = chooseAiAction(input);
     const plan = decision.decisionDebug?.planFirstDecision;
-    const root = "pa90fufw9vc5bkshp96ztlryxl";
+    const root = plan!.rootPlanInstanceId;
+    expect(plan!.portfolio.find((p) => p.instanceId === root)).toMatchObject({
+      moduleId: "runner.pressure_central",
+      target: { kind: "server", id: "rd" },
+    });
     expect(decision.actionId).toBe(preparationAction.actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(plan?.rootPlanInstanceId).toBe(root);

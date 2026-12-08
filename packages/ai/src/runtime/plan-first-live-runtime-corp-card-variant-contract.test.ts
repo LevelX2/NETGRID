@@ -1,3 +1,9 @@
+import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
+import {
+  quoteCorpDrawOperationZoneTransition,
+  corpZoneTransitionProjectionPayload,
+} from "../../../engine/src/game/hidden-zone/corp-zone-transition-projection";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -61,14 +67,8 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain(
-      "pbdq9qo2j7h919e58ns3d9h9nh",
-    );
     expect(portfolio).toContain('"actionIds":["play-overtime"]');
     expect(portfolio).not.toContain(fixture.installPrepared.actionId);
-    expect(portfolio).not.toContain(
-      "p2btcios09wllgc3khmfqcqa7d",
-    );
   });
 
   it("keeps Hostile Takeover protection unknown without native after-install facts or Overtime", () => {
@@ -103,14 +103,8 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_assessment_evidence:corp_same_turn_score_conversion:gain_action_capacity",
       ]),
     );
-    expect(portfolio).toContain(
-      "pbdq9qo2j7h919e58ns3d9h9nh",
-    );
     expect(portfolio).toContain('"actionIds":["play-overtime"]');
     expect(portfolio).not.toContain(fixture.installPrepared.actionId);
-    expect(portfolio).not.toContain(
-      "p2btcios09wllgc3khmfqcqa7d",
-    );
   });
 
   it("keeps Corporate Downsizing protection unknown without native after-install facts or Overtime", () => {
@@ -175,8 +169,10 @@ describe("plan-first Corp card variant contracts", () => {
     const decision = chooseCorpAction(fixture.input);
     expect(decision.actionId).toBe(credit.actionId);
     expect(
-      JSON.stringify(residentPlanPortfolioSnapshot(fixture.input)),
-    ).not.toContain("pa1d7j8c33k25iup8n8nyo9r2g");
+      residentPlanPortfolioSnapshot(fixture.input)!.instances.some(
+        (p) => p.moduleId === "corp.score_agenda",
+      ),
+    ).toBe(false);
   });
 
   it("routes a visible HQ agenda through its exact P4 remote-lock removal step", () => {
@@ -205,9 +201,6 @@ describe("plan-first Corp card variant contracts", () => {
         "plan_step_capability:unlock_score_remote_creation",
         "plan_assessment_evidence:corp_score_remote_creation_lock_removal:agenda-lock:new_remote",
       ]),
-    );
-    expect(portfolio).toContain(
-      "p81h60o14i7jctvpfdamw0hpj9",
     );
     expect(portfolio).toContain(`"actionIds":["${unlock.actionId}"]`);
   });
@@ -317,13 +310,10 @@ describe("plan-first Corp card variant contracts", () => {
 
   it("marks remote-lock removal nonproductive without an exact score parent", () => {
     const unlock = precisionBriberyUnlock();
-    const gain = legalAction(
-      "cb",
-      "corp",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const gain = legalAction("cb", "corp", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("corp", [unlock, gain, endTurn()]);
     input.decisionId = "corp-card-variant:precision-bribery:no-parent";
     input.playerView.own.credits = 5;
@@ -360,13 +350,10 @@ describe("plan-first Corp card variant contracts", () => {
     );
     const x1 = corporateGuardRTemps(source, 1);
     const x2 = corporateGuardRTemps(source, 2);
-    const gain = legalAction(
-      "cb",
-      "corp",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const gain = legalAction("cb", "corp", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("corp", [x1, x2, gain, endTurn()]);
     input.decisionId = "corp-card-variant:future-recurring:no-parent";
     input.playerView.own.credits = 5;
@@ -437,12 +424,19 @@ function expectUnknownInstallWithoutNativeFacts(fixture: {
     stateVersion: fixture.input.playerView.stateVersion,
   }).find((action) => action.actionId === fixture.installPrepared.actionId)!;
   const [project] = scoreProjectForCandidate(
-    fixture.input, candidate, undefined, undefined, false, false,
+    fixture.input,
+    candidate,
+    undefined,
+    undefined,
+    false,
+    false,
   );
   expect(project).toMatchObject({
     feasible: false,
     routeAssessment: "corp_score_protection_assessment_unknown",
-    protectionNeed: { agendaInstallProtection: { assessment: { knowledge: "unknown" } } },
+    protectionNeed: {
+      agendaInstallProtection: { assessment: { knowledge: "unknown" } },
+    },
   });
   expect(corpScoreProjectAssessmentIsUnknown(project!)).toBe(true);
 }
@@ -524,16 +518,8 @@ function annualReviewsFixture(params: {
     advancementRequirement: 3,
     agendaPoints: 1,
   });
-  const fillerOne = corpCard(
-    "filler-operation-1",
-    495,
-    "operation",
-  );
-  const fillerTwo = corpCard(
-    "filler-operation-2",
-    510,
-    "operation",
-  );
+  const fillerOne = corpCard("filler-operation-1", 495, "operation");
+  const fillerTwo = corpCard("filler-operation-2", 510, "operation");
   const annualReviews = playAnnualReviews(annual);
   const basicDraw = legalAction(
     "c8",
@@ -588,6 +574,51 @@ function annualReviewsFixture(params: {
       },
     ],
   });
+  // Explicit native draw component: the operation is physically in HQ and
+  // the declared R&D contains ten ordinary cards, without draw modifiers.
+  const state = createGameAfterSetup({
+    seed: "annual-reviews-count-component",
+    corpDeck: {
+      id: "annual-reviews-count-component",
+      name: "Declared draw component",
+      side: "corp",
+      identity: 3,
+      cards: [
+        { id: ANNUAL_REVIEWS, quantity: 1 },
+        { id: 1, quantity: 10 + params.startingHandSize - 1 },
+      ],
+    },
+  });
+  RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(ANNUAL_REVIEWS)
+    .withCorpCredits(8);
+  while (state.corp.hq.length < params.startingHandSize) {
+    const id = state.corp.rd.pop()!;
+    state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
+    state.corp.hq.push(id);
+  }
+  const id = state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === ANNUAL_REVIEWS,
+  )!;
+  const source = state.cardInstances[id]!;
+  delete state.cardInstances[id];
+  source.instanceId = annual.instanceId;
+  state.cardInstances[source.instanceId] = source;
+  state.corp.hq = state.corp.hq.map((c) => (c === id ? source.instanceId : c));
+  state.stateVersion = input.playerView.stateVersion;
+  state.corp.clicks = input.playerView.own.clicks;
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const quote = quoteCorpDrawOperationZoneTransition(state, annualReviews)!;
+  expect(quote).toMatchObject({
+    grossDrawCount: 3,
+    sourceHqConsumptionCount: 1,
+    netHqDelta: 2,
+  });
+  annualReviews.payload = {
+    ...annualReviews.payload,
+    ...corpZoneTransitionProjectionPayload(quote),
+  };
   return { input, annualReviews, basicDraw };
 }
 

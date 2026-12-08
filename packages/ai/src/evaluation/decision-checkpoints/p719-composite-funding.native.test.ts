@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { afterEach, expect, it } from "vitest";
 import game27 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r05-g27-d211-composite-funding.json";
@@ -53,11 +54,14 @@ it.each([game27, game25])(
       return;
     }
     expect(decision.actionId).toBe(payout.actionId);
+    expectCurrentPlanBinding(cp.input, decision, {
+      root: "runner.contest_remote",
+      executor: "runner.credit_bank",
+      target: { kind: "server", id: "r1" },
+    });
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
       selectedPlan: {
         moduleId: "runner.credit_bank",
-        parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
         parentNeedId: "run-support:remote:r1",
       },
       route: {

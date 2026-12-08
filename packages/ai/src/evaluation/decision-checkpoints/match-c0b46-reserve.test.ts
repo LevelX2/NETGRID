@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -56,18 +58,41 @@ describe("human match c0b46: funded Runner development", () => {
     expect(decision.actionId).toBe("rb");
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.selectedPlan?.moduleId).toBe("runner.economy");
-    expect(plan?.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.contest_remote",
+      executor: "runner.economy",
+      target: { kind: "server", id: "r1" },
+    });
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
   it.each([105, 178])(
-    "funds current run projects instead of speculative coverage in D%i",
+    "uses the current funded route or its actual funding gap in D%i",
     (index) => {
       const input = capture(index);
       const decision = chooseAiAction(input);
-      expect(decision.actionId).toBe("rb");
-      expect(
-        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-      ).toBe("runner.economy");
+      const selected = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      if (index === 105) {
+        expect(selected).toMatchObject({
+          type: "start_run",
+          payload: { serverId: "r1" },
+        });
+        expect(
+          evaluateRunnerRunTargets({ input }).find(
+            (t) => t.actionId === selected.actionId,
+          ),
+        ).toMatchObject({
+          pathCost: 2,
+          routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+          fundingNeed: { reason: "none" },
+        });
+      } else {
+        expect(selected.type).toBe("gain_credit");
+        expect(
+          decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+        ).toBe("runner.economy");
+      }
       expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     },
   );
@@ -83,10 +108,24 @@ describe("human match c0b46: funded Runner development", () => {
       ).toHaveLength(2);
       const original = JSON.stringify(input);
       const decision = chooseAiAction(input);
-      expect(decision.selectedChoices).toEqual({
-        choiceId: "discard_runner_81",
-        selectedOptionIds: ["card_c2ay"],
-      });
+      const choice = input.playerView.pendingChoice!;
+      expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+      const optionIds = decision.selectedChoices?.selectedOptionIds;
+      if (!Array.isArray(optionIds) || optionIds.some(id => typeof id !== "string")) throw Error("Expected current discard option IDs");
+      const discarded = optionIds.map(
+        (id) => {
+          const option = choice.options.find((o) => o.id === id)!;
+          return input.playerView.own.gripOrHq.find(
+            (c) => c.instanceId === option.value,
+          )!;
+        },
+      );
+      expect(discarded.map((c) => c.title)).toEqual(["Fall Guy"]);
+      expect(
+        input.playerView.own.gripOrHq.filter(
+          (c) => !discarded.includes(c) && c.title === "Score!",
+        ),
+      ).toHaveLength(2);
       expect(
         decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
       ).toBe("runner.defense_and_recovery");

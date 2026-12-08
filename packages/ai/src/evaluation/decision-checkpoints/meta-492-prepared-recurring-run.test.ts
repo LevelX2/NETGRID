@@ -1,3 +1,4 @@
+import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -25,7 +26,7 @@ it.each(["native_four_point_remote", "ordinary_companion"] as const)(
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
     };
-    const input = checkpoint.input;
+    const input = currentRunnerResourceModel(checkpoint.input);
     if (variant === "ordinary_companion") {
       input.playerView.opponent.agendaPoints = 2;
       expect(runnerTerminalContestThreat(input)).toBeUndefined();
@@ -53,8 +54,6 @@ it.each(["native_four_point_remote", "ordinary_companion"] as const)(
       fundingGap: 0,
     });
     const before = JSON.stringify(input),
-      beforeFingerprint =
-        input.planningStateIdentity!.sideSafePlanningFingerprint,
       decision = chooseAiAction(input);
     expect(decision.actionId).toBe(release.actionId);
     expect(decision.reasonCode).toBe(
@@ -70,19 +69,11 @@ it.each(["native_four_point_remote", "ordinary_companion"] as const)(
     else
       expect(
         decision.decisionDebug?.planFirstDecision?.portfolio.find(
-          (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+          (instance) =>
+            instance.instanceId ===
+            decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
         )?.moduleId,
       ).toBe("runner.contest_remote");
-    const after = structuredClone(input);
-    if (variant === "ordinary_companion") {
-      // Changing the public score invalidates only this derived identity.
-      // Engine facts and every other input field remain immutable.
-      expect(after.planningStateIdentity!.sideSafePlanningFingerprint).not.toBe(
-        beforeFingerprint,
-      );
-      after.planningStateIdentity!.sideSafePlanningFingerprint =
-        beforeFingerprint;
-    }
-    expect(JSON.stringify(after)).toBe(before);
+    expect(JSON.stringify(input)).toBe(before);
   },
 );

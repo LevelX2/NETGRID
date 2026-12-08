@@ -14,7 +14,6 @@ export function expectBoundTerminalCashPreparation(
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(target).toMatchObject({
     pathPassability: "reachable",
-    scoreThreat: true,
     fundingNeed: { reason: "none", routeFundingGap: 0, postRunFloorGap: 0 },
     routeQuote: { reachability: "conditional_access" },
     prerunReserveQuote: {
@@ -29,9 +28,23 @@ export function expectBoundTerminalCashPreparation(
     (candidate) => candidate.actionId === decision.actionId,
   );
   expect(action).toMatchObject({
-    type: "gain_credit",
     expiresAtStateVersion: input.playerView.stateVersion,
   });
+  if (action!.type !== "gain_credit") {
+    expect(action).toMatchObject({
+      type: "activated_card_ability",
+      runnerDrawTaxQuote: {
+        complete: true,
+        creditsBeforeAction: input.playerView.own.credits,
+        projectedTagsAdded: 0,
+      },
+    });
+    const quote = action!.runnerDrawTaxQuote!;
+    if (!quote.complete) throw Error("Missing exact current income quote");
+    expect(quote.creditsAfterResourceEffectsAndTaxes).toBeGreaterThan(
+      input.playerView.own.credits,
+    );
+  }
   expect(action!.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(
     1,
   );

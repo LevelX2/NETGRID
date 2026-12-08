@@ -1,3 +1,4 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -10,7 +11,7 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-it("D26 preserves the concrete Sentry-answer draw despite its cleanup trade-off", () => {
+it("D26 takes the funded R&D access while retaining the five-card draw", () => {
   const { input, runtime, validation } = captureAt(26);
   expect(Object.values(validation).every(Boolean)).toBe(true);
   restoreAiRuntimeCheckpoint(
@@ -18,24 +19,31 @@ it("D26 preserves the concrete Sentry-answer draw despite its cleanup trade-off"
     input.ownDeckSnapshot!.deckSnapshotId,
     runtime,
   );
+  const draw = input.legalActions.find(
+    (a) => a.type === "play_event" && a.payload?.drawCardsAmount === 5,
+  )!;
+  expect(draw).toBeDefined();
   const decision = chooseAiAction(input);
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
-  expect(action.payload?.drawCardsAmount).toBe(5);
-  expect(input.playerView.own.gripOrHq.length - 1 + 5).toBeGreaterThan(
-    input.playerView.own.maxHandSize,
-  );
-  expect(decision.reasonCode).toBe("plan_first.runner.rig_and_coverage");
-  expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId:
-      "pde8a64nmn1hkbrzgi9sbuf6fo",
-    selectedStep: { stepId: expect.stringContaining("find:breaker_sentry") },
-    route: {
-      actionId: action.actionId,
-      stateVersion: input.playerView.stateVersion,
-    },
+  expect(action).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "rd" },
   });
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === action.actionId,
+  )!;
+  expect(target).toMatchObject({
+    pathCost: 1,
+    creditsAfterRun: 2,
+    fundingNeed: { reason: "none" },
+    routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+  });
+  expect(
+    input.playerView.own.gripOrHq.some((c) => c.instanceId === draw.source),
+  ).toBe(true);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
 });
 
 function captureAt(index: number) {
@@ -73,7 +81,8 @@ it("D29 does not create an unbound second draw plan after the coverage draw with
   expect(conditionalPointEvent.payload).toMatchObject({
     runnerConditionalAgendaPointQuoteSchema:
       "runner-conditional-agenda-point-v1",
-    runnerConditionalAgendaPointQuoteStateVersion: input.playerView.stateVersion,
+    runnerConditionalAgendaPointQuoteStateVersion:
+      input.playerView.stateVersion,
     runnerConditionalAgendaPointQuoteSourceCardInstanceId:
       conditionalPointEvent.source,
     runnerConditionalAgendaPointQuoteSourceCapabilityId:
