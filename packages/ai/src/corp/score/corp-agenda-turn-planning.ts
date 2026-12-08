@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { agendaLineWindowFacts } from "./agenda-line-window-facts";
 import { type CorpAgendaWindowRisk } from "../defense/corp-agenda-window-risk";
@@ -491,9 +492,16 @@ function createLine(
     (preparation?.creditCost ?? 0);
   let grossLiquidity = 0;
   let economyGain = 0;
+  let gainDebt = params.input.playerView.own.corpCreditGainDebt ?? 0;
   for (const candidate of line.actions) {
-    const gain = currentGeneralLiquidGain(candidate);
-    if (gain === undefined) continue;
+    const gross = currentGeneralLiquidGain(candidate);
+    if (gross === undefined) continue;
+    const debtPayment = settleCorpCreditGainDebt(
+      candidate.economyProjection?.corpStandardCreditGain ?? 0,
+      gainDebt,
+    );
+    gainDebt = debtPayment.remainingDebt;
+    const gain = gross - debtPayment.intercepted;
     grossLiquidity += gain;
     economyGain += gain - creditCost(candidate);
   }

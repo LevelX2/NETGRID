@@ -1,3 +1,4 @@
+import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
 import { runnerHqAccessBonusForState } from "../access/breach-state";
 import { runnerClassicDeflectionQuote } from "./runner-classic-deflection-quote";
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
@@ -693,8 +694,17 @@ export function buildPlayerViewProjection(
       : {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
+          ...(state.corpTemporaryInstallRezCredits
+            ? {
+                installRezOnlyCredits:
+                  state.corp.credits - corpGeneralCreditAvailability(state),
+              }
+            : {}),
           clicks: state.corp.clicks,
           corpFutureFlexibleClicks: visibleCorpFutureFlexibleClicks(state),
+          ...(corpCreditGainDebtRemaining(state) > 0
+            ? { corpCreditGainDebt: corpCreditGainDebtRemaining(state) }
+            : {}),
           agendaPoints: agendaPoints(state, "corp"),
           gripOrHq: state.corp.hq.map((id) => {
             const visibleCard = visibleOwnCard(state, id);
@@ -732,12 +742,6 @@ export function buildPlayerViewProjection(
       ? {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
           ...(state.corpTemporaryInstallRezCredits
             ? {
                 installRezOnlyCredits:

@@ -1591,6 +1591,7 @@ export type ChoiceRequest = {
   continuation?: ChoiceContinuation;
   prompt: string;
   presentationKey?: ChoicePresentationKey;
+  resolutionKind?: "corp_credit_gain_allocation";
   kind: ChoiceKind;
   options: ChoiceOption[];
   minSelections: number;
@@ -6000,6 +6001,8 @@ export type PlayerView = {
     freeNetOrCoreDamagePreventionRemaining?: number;
     /** Corp-private flexible clicks for the next two Corp turns from currently known grants and debt. */
     corpFutureFlexibleClicks?: [number, number];
+    /** Outstanding mandatory interception of standard credit gains, visible to Corp only. */
+    corpCreditGainDebt?: number;
     /** Corp-private current mandatory payment; insufficient credits lose the game. */
     corpEndTurnCreditObligation?: {
       creditsDue: number;

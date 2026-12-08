@@ -27,10 +27,14 @@ export type CorpHostedBankInvestment = {
 
 export type CorpEconomyFundingRouteAssessment = {
   routeId: string;
-  status: FundingRouteSearchResult["bestRoute"]["status"];
+  status:
+    | FundingRouteSearchResult["bestRoute"]["status"]
+    | "partial_guaranteed"
+    | "search_incomplete";
   reliability: FundingRouteSearchResult["bestRoute"]["reliability"];
   headActionId?: string;
   evidence: string[];
+  fundingProgress?: { targetCredits: number; projectedCredits: number };
   hostedCreditBankCycle?: import("@netgrid/shared").CorpHostedCreditBankCycleQuote;
   freeRezPayoutPreparation?: CorpFreeRezPayoutPreparation;
   currentTurnDefenseFunding?: {

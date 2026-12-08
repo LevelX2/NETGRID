@@ -594,7 +594,7 @@ export function selectedChoicesForDecision(
     );
   if (
     input.side === "corp" &&
-    choice.source.startsWith("investment_firm.credit_gain:")
+    choice.resolutionKind === "corp_credit_gain_allocation"
   )
     return resolved(
       selectedCorpLiquidGainOption(input, action, currentPortfolio),

@@ -5089,7 +5089,7 @@ describe("Corp core plan modules", () => {
     );
 
     expect(fundingRouteAssessment).toMatchObject({
-      status: "covered_guaranteed",
+      status: "partial_guaranteed",
       reliability: "guaranteed",
       headActionId: "bbs-payout",
     });
@@ -5200,7 +5200,7 @@ describe("Corp core plan modules", () => {
     const instance = instantiatePlanProposal(proposal, 10);
 
     expect(fundingRouteAssessment).toMatchObject({
-      status: "covered_guaranteed",
+      status: "partial_guaranteed",
       reliability: "guaranteed",
       headActionId: "basic-credit",
     });
@@ -5538,7 +5538,7 @@ describe("Corp core plan modules", () => {
     const instance = instantiatePlanProposal(proposal, 10);
 
     expect(fundingRouteAssessment).toMatchObject({
-      status: "covered_guaranteed",
+      status: "partial_guaranteed",
       reliability: "guaranteed",
       headActionId: "basic-credit",
     });

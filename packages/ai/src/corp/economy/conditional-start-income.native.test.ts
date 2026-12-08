@@ -154,7 +154,46 @@ it("installs, rezzes and earns the conditional payout through the native Economy
     r = decide(state);
   expect(hashState(state)).toBe(hash);
   expect(r.a).toMatchObject({ type: "install_card", source });
+  expect(
+    JSON.parse(String(r.a.payload?.corpEconomyRootInstallationPriceJson)),
+  ).toMatchObject({
+    complete: true,
+    payable: true,
+    actionId: r.a.actionId,
+    sourceCardId: source,
+    targetServerId: fort,
+    stateVersion: state.stateVersion,
+    installCredits: 0,
+    rezCredits: 2,
+    generalCreditsAfterSetup: 6,
+  });
+  expect(JSON.stringify(buildMatchPlayerOffer(r.i.playerView))).not.toContain(
+    "corpEconomyRootInstallationPriceJson",
+  );
   expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
+  const reserve = corpEconomyDevelopmentCampaigns(r.i, candidates(r.i), [
+    {
+      projectId: "reserved-score-budget",
+      phase: "select_agenda",
+      agendaPoints: 2,
+      sameTurnCloseout: false,
+      terminalScore: false,
+      feasible: false,
+      evidenceCode: "controlled_score_reserve",
+      fundingMilestone: {
+        kind: "score_credit_milestone",
+        basis: { kind: "score_conversion_floor" },
+        observedCredits: 8,
+        targetCredits: 7,
+        remainingGap: 0,
+        priorityClass: "P2",
+        hardness: "hard",
+        deadline: "current_turn",
+        releaseCondition: "parent_invalidated_or_higher_priority_preemption",
+      },
+    },
+  ]);
+  expect(reserve.some((s) => s.actionIds.includes(r.a.actionId))).toBe(false);
   state = r.after;
   const next = decide(state);
   expect(next.a).toMatchObject({ type: "rez_card", source });

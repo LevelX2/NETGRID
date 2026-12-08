@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpEconomyNeedSignal } from "./economy-types";
@@ -93,7 +94,10 @@ export function corpHostedBankTurnPlanningQuote(params: {
   });
   const value = cycle
     ? cycle.netLiquidCreditGain - cycle.totalClickCost
-    : payout!.conversion.netLiquidCreditGain - payout!.conversion.clickCost;
+    : settleCorpCreditGainDebt(
+        payout!.conversion.grossLiquidCreditGain,
+        input.playerView.own.corpCreditGainDebt ?? 0,
+      ).poolGain - payout!.conversion.clickCost;
   const nextMilestoneId = cycle
     ? "quoted_bank_cycle_paid"
     : "current_bank_pool_paid";

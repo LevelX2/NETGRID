@@ -3971,6 +3971,35 @@ Replay mit veralteten StateHashes nachzuladen.
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 
+Die Engine veröffentlicht die ausstehende Pfändung künftiger Creditgewinne
+nur in der eigenen Corp-Sicht. Funding und Zugprojektion verwenden dieselbe
+Tilgungsrechnung wie die Engine. Bruttogewinn, Tilgung und im Pool verfügbare
+Credits bleiben getrennt. Die Restschuld wird über die bewerteten Schritte
+fortgeschrieben. Ein Pfändungsschritt kann Teil einer bezahlbaren Folge sein,
+ohne bereits liquide Finanzierung zu leisten.
+
+Die aktuelle Fundingroute bindet Zielbetrag und projizierten Pool getrennt.
+`covered_guaranteed` bescheinigt die vollständige Deckung, `partial_guaranteed`
+einen gebundenen Fortschritt bei offenem Restbedarf. `search_incomplete`
+kennzeichnet ein erschöpftes Suchbudget ohne vollständigen Beleg. Die Suche
+verwendet reguläre Restaktionen und aktuell quotierte Nutzungsgrenzen. Sichere
+Ertragsobergrenzen schließen unmögliche Zweige früh aus. Lediglich der
+aktuell gebundene Kopf ist ausführbar.
+
+Der Aufbau eines wirtschaftlichen Nodes verwendet die private Engine-Quote
+für dessen tatsächliche Installation mit folgendem Rez. Sie bindet Quelle,
+Ziel, aktuelles Angebot und StateVersion. Der Engine-Pfad prüft den Aufbau auf
+einer isolierten Projektion einschließlich regulärer Zahlungsquellen. Economy
+vergleicht den vollständigen Quellpreis mit der Score-Reserve und den nach
+Setup verbleibenden allgemeinen Pool mit der Defense-Reserve. Offene Responses
+und nicht unterstützte Zusatzkosten haben keinen behaupteten Folgepreis.
+
+Der Löser für Creditgewinn-Zuweisungen wird über `corp_credit_gain_allocation`
+an die bereits ausgewählte Economy-Route gebunden. Die kartenspezifische
+Darstellung bleibt Teil der Engine-Presentation. Der Scheduler validiert und
+bindet Economy-Kandidaten für seinen aktuellen Entscheidungskontext einmal.
+Nach der nächsten Engine-Aktion werden Fakten und Kandidaten neu abgeleitet.
+
 Die bestehende `corp-start-of-turn-order-choice.ts` löst die aktuelle
 Engine-Reihenfolge vollständig angebotener reiner Zugbeginn-Gutschriften
 unter `rules.window_resolution` auf. Der kanonische Profilnachweis verlangt

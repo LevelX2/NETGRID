@@ -1,3 +1,9 @@
+import { decisionDerivedValue } from "../../decision-derived-cache";
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
+import {
+  compactPlanInstanceId,
+  CORP_DEFENSE_PORTFOLIO,
+} from "../../plans/compact-plan-identity";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
@@ -18,7 +24,19 @@ import type {
   CorpEconomyParentFundingSignal,
 } from "./economy-types";
 
+const defensePortfolioId = compactPlanInstanceId(CORP_DEFENSE_PORTFOLIO);
+
+const bankCycleQuoteKey = Symbol("corp hosted bank cycle quotes");
+
 export function currentCorpHostedBankCycleQuotes(
+  input: AiDecisionInput,
+): readonly CorpHostedCreditBankCycleQuote[] {
+  return decisionDerivedValue(input, bankCycleQuoteKey, () =>
+    readCorpHostedBankCycleQuotes(input),
+  );
+}
+
+function readCorpHostedBankCycleQuotes(
   input: AiDecisionInput,
 ): CorpHostedCreditBankCycleQuote[] {
   return input.legalActions.flatMap((action) => {
@@ -49,6 +67,7 @@ export function currentCorpHostedBankCycleQuotes(
     const card = server?.root.find(
       (c) => c.instanceId === q?.sourceCardInstanceId,
     );
+    const debt = input.playerView.own.corpCreditGainDebt ?? 0;
     const numbers = q && [
       q.stateVersion,
       q.currentCredits,
@@ -83,11 +102,16 @@ export function currentCorpHostedBankCycleQuotes(
       q.loadCredits <= 1 ||
       q.cashoutCredits !==
         q.currentHostedCredits + q.loadExecutions * q.loadCredits ||
-      q.netLiquidCreditGain !== q.cashoutCredits - q.setupCreditCost ||
+      q.netLiquidCreditGain !==
+        settleCorpCreditGainDebt(q.cashoutCredits, debt).poolGain -
+          q.setupCreditCost ||
       q.baselineLiquidCreditGain !==
-        (q.currentHostedCredits > 0
-          ? q.currentHostedCredits + q.currentClicks - 1
-          : q.currentClicks) ||
+        settleCorpCreditGainDebt(
+          q.currentHostedCredits > 0
+            ? q.currentHostedCredits + q.currentClicks - 1
+            : q.currentClicks,
+          debt,
+        ).poolGain ||
       q.extraLiquidCredits !==
         q.netLiquidCreditGain - q.baselineLiquidCreditGain ||
       q.extraLiquidCredits <= 0 ||
@@ -163,8 +187,8 @@ function admitsIncrementalInstallFunding(
   if (
     !context ||
     !reserve ||
-    signal.parentPlanInstanceId !==
-      "penw02zfrkklof54c2nuye5att" ||
+    signal.parentPlanModuleId !== CORP_DEFENSE_PORTFOLIO.moduleId ||
+    signal.parentPlanInstanceId !== defensePortfolioId ||
     signal.immediateDefenseConversion !== true ||
     reserve.targetCredits !== input.playerView.own.credits + signal.gap ||
     reserve.targetCredits <= q.currentCredits + q.baselineLiquidCreditGain ||
@@ -210,9 +234,12 @@ function admitsIncrementalInstallFunding(
     const available = {
       credits:
         q.currentCredits +
-        (q.currentHostedCredits > 0
-          ? q.currentHostedCredits + basicActions - 1
-          : basicActions),
+        settleCorpCreditGainDebt(
+          q.currentHostedCredits > 0
+            ? q.currentHostedCredits + basicActions - 1
+            : basicActions,
+          input.playerView.own.corpCreditGainDebt ?? 0,
+        ).poolGain,
       clicks: q.currentClicks - basicActions,
     };
     const window = corpFundedDefenseContinuationWindow({
@@ -243,8 +270,8 @@ export function corpHostedBankCycleForParentFunding(
     signal.scoreFundingMilestone?.deadline === "multi_turn" &&
     signal.gap >= input.playerView.own.clicks;
   const installedDefenseFunding =
-    signal.parentPlanInstanceId ===
-      "penw02zfrkklof54c2nuye5att" &&
+    signal.parentPlanModuleId === CORP_DEFENSE_PORTFOLIO.moduleId &&
+    signal.parentPlanInstanceId === defensePortfolioId &&
     signal.incrementalDefenseReserve !== undefined &&
     signal.incrementalDefenseReserve.targetCredits ===
       input.playerView.own.credits + signal.gap &&

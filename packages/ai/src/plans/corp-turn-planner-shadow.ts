@@ -341,6 +341,7 @@ export function prepareCorpTurnPlanner(params: {
       requiredCredits === undefined
         ? undefined
         : boundCurrentStepProjection(input, candidate, head.invocation),
+      input.playerView.own.corpCreditGainDebt,
     );
   });
   const urgentPriorityClass = highestUrgentPriorityClass(

@@ -26,7 +26,10 @@ import {
   invalidateEngineFactFrame,
   readEngineFactInFrame,
 } from "./engine-fact-frame";
-import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
+import {
+  visibleEconomyRootInstallationPrice,
+  visibleRootRezPreparationQuote,
+} from "./view/visible-root-rez-preparation-quote";
 import { quoteCorpInstallDrawHorizon } from "./install/corp-install-draw-projection";
 import {
   installCorpRootCardFromEffect,
@@ -737,10 +740,16 @@ export function buildLegalActions(
       () => projectCurrentCardPreparationForQuote(host.state, action),
     );
     if (rootRescue) action.corpRootToHqQuote = rootRescue;
+    let preparedRoot: GameState | undefined;
+    const projectRoot = () =>
+      (preparedRoot ??= projectCurrentCardPreparationForQuote(
+        host.state,
+        action,
+      ));
     const rootPreparation = visibleRootRezPreparationQuote(
       host.state,
       action,
-      () => projectCurrentCardPreparationForQuote(host.state, action),
+      projectRoot,
       undefined,
       (projected, sourceId) => {
         if (!defaultHostFactory)
@@ -774,6 +783,17 @@ export function buildLegalActions(
       action.payload = {
         ...action.payload,
         corpRootRezPreparationQuoteJson: JSON.stringify(rootPreparation),
+      };
+    const economyInstallation = visibleEconomyRootInstallationPrice(
+      host.state,
+      action,
+      projectRoot,
+    );
+    if (economyInstallation)
+      action.payload = {
+        ...action.payload,
+        corpEconomyRootInstallationPriceJson:
+          JSON.stringify(economyInstallation),
       };
     const counterRepair = visibleIceCounterRepairQuote(host.state, action, () =>
       projectCurrentActivatedAbilityForQuote(host.state, action),

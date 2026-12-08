@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import {
   isRemoteServerId,
   corpAdvancementSacrificeQuote,
@@ -381,11 +382,16 @@ function conversionPathForDesiredTarget(
       projection.creditCost > input.playerView.own.credits
     )
       continue;
+    const liquidGain = settleCorpCreditGainDebt(
+      projection.grossLiquidCreditGain!,
+      input.playerView.own.corpCreditGainDebt ?? 0,
+    ).poolGain;
+    if (liquidGain <= projection.creditCost) continue;
     fundingPrefixes.push({
       actionId: action.actionId,
       clickCost: projection.clickCost,
       creditCost: projection.creditCost,
-      grossCreditGain: projection.grossLiquidCreditGain!,
+      grossCreditGain: liquidGain,
     });
   }
   for (const fundingPrefix of fundingPrefixes)

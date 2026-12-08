@@ -122,7 +122,7 @@ export function resolveCorpLiquidGainWindow(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith("investment_firm.credit_gain:")
+    choice?.resolutionKind !== "corp_credit_gain_allocation"
   )
     return undefined;
   const action = exactCurrentChoiceAction(input, choice);

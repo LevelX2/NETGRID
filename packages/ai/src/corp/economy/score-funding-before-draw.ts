@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { CorpScoreProtectionDrawSignal } from "../../plans/corp-defense-contracts";
@@ -33,7 +34,8 @@ export function compareCorpScoreProtectionDrawWithCurrentPool({
     protection.targetServerId !== draw.serverId ||
     protection.observedAtStateVersion !== stateVersion ||
     protection.baseline.knowledge !== "known" ||
-    route.status !== "covered_guaranteed" ||
+    (route.status !== "covered_guaranteed" &&
+      route.status !== "partial_guaranteed") ||
     route.reliability !== "guaranteed" ||
     !actionMatchesCurrentDecision(input, action)
   ) {
@@ -97,7 +99,13 @@ export function compareCorpScoreProtectionDrawWithCurrentPool({
   if (!payout || payout.amount <= 1 || availableClicks < 1) return undefined;
 
   const creditsWithClicks = (clicks: number) =>
-    Math.min(payout.pool, payout.amount * Math.min(payout.executions, clicks));
+    settleCorpCreditGainDebt(
+      Math.min(
+        payout.pool,
+        payout.amount * Math.min(payout.executions, clicks),
+      ),
+      input.playerView.own.corpCreditGainDebt ?? 0,
+    ).poolGain;
   const beforeDraw = creditsWithClicks(availableClicks);
   const afterDraw = creditsWithClicks(availableClicks - 1);
   const bank = input.playerView.own.credits;

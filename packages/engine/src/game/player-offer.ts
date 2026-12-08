@@ -20,6 +20,7 @@ import { getLegalActions } from "./legal-actions";
 const internalOfferPayloadKeys = [
   "corpPostPassIceMoveQuoteJson",
   "corpRootRezPreparationQuoteJson",
+  "corpEconomyRootInstallationPriceJson",
   "corpTrashProtectionQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",
   "corpIceCounterRepairQuoteJson",
@@ -107,6 +108,7 @@ function offerChoice(choice: VisibleChoiceRequest): OfferedChoiceRequest {
   const {
     options,
     continuation: _continuation,
+    resolutionKind: _resolutionKind,
     agendaPurgeArchivesProtectionQuote: _agendaProtection,
     ...facts
   } = choice;

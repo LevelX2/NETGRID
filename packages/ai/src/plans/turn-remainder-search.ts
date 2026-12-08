@@ -486,7 +486,11 @@ function applyOffer(params: {
   const creditCost = candidate.costProfile.creditCost ?? 0;
   const liquidCreditCost =
     currentStepProjection?.liquidCreditCost ?? creditCost;
-  const creditDelta = exactCreditDelta(candidate, currentStepProjection);
+  const creditDelta = exactCreditDelta(
+    candidate,
+    currentStepProjection,
+    frame.corpCreditGainDebt,
+  );
   const obligation = params.offer.creditObligationAfterAction;
   if (
     !candidatePreservesMandatoryCreditObligation(
@@ -494,6 +498,7 @@ function applyOffer(params: {
       currentCredits,
       obligation,
       currentStepProjection,
+      frame.corpCreditGainDebt,
     )
   ) {
     return { ok: false, reasonCode: "priority_obligation_violated" };
@@ -715,13 +720,15 @@ export function candidatePreservesMandatoryCreditObligation(
   currentCredits: number,
   requiredCredits: number | undefined,
   currentStepProjection?: BoundCurrentStepProjection,
+  corpCreditGainDebt?: number,
 ): boolean {
   if (requiredCredits === undefined) return true;
   return (
     candidateCostsAreExact(candidate, currentStepProjection !== undefined) &&
     Number.isSafeInteger(requiredCredits) &&
     requiredCredits >= 0 &&
-    currentCredits + exactCreditDelta(candidate, currentStepProjection) >=
+    currentCredits +
+      exactCreditDelta(candidate, currentStepProjection, corpCreditGainDebt) >=
       Math.min(currentCredits, requiredCredits)
   );
 }
@@ -1071,7 +1078,10 @@ function lineDominates(
       if (leftValue < rightValue) strictlyBetter = true;
     }
   }
+  const remainingDebt = (line: TurnRemainderSearchLine) =>
+    line.projectedFrame.corpCreditGainDebt ?? 0;
   if (
+    remainingDebt(left) > remainingDebt(right) ||
     left.projectedFrame.ownCredits.minimum <
       right.projectedFrame.ownCredits.minimum ||
     left.projectedFrame.actionCapacityLedger.unrestricted.minimum <
@@ -1080,6 +1090,7 @@ function lineDominates(
     return false;
   }
   if (
+    remainingDebt(left) < remainingDebt(right) ||
     left.projectedFrame.ownCredits.minimum >
       right.projectedFrame.ownCredits.minimum ||
     left.projectedFrame.actionCapacityLedger.unrestricted.minimum >
@@ -1129,6 +1140,8 @@ function compareLines(
       left.projectedFrame.actionCapacityLedger.unrestricted.minimum ||
     right.projectedFrame.ownCredits.minimum -
       left.projectedFrame.ownCredits.minimum ||
+    (left.projectedFrame.corpCreditGainDebt ?? 0) -
+      (right.projectedFrame.corpCreditGainDebt ?? 0) ||
     left.steps.length - right.steps.length ||
     left.lineId.localeCompare(right.lineId)
   );
