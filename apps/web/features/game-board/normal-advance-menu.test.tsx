@@ -55,7 +55,11 @@ function cards(locale: AppLocale) {
   return Object.fromEntries(
     listPublicCardViews().map((card) => [
       card.cardDefinitionId,
-      { ...card, title: card.localizations?.[locale]?.title ?? card.title },
+      {
+        ...card,
+        title: card.localizations?.[locale]?.title ?? card.title,
+        displayTitle: card.localizations?.[locale]?.title ?? card.title,
+      },
     ]),
   );
 }
@@ -66,7 +70,7 @@ function render(
   surface: "menu" | "list",
   onAction = vi.fn(),
 ) {
-  const catalog = cards(locale);
+  const catalog = cards("en");
   const actions = view.legalActions.filter((a) => a.source === target);
   const split = splitLegalActions(actions);
   return renderToStaticMarkup(
@@ -150,17 +154,12 @@ it.each(["de", "en", "fr"] as const)(
         expect(new Set(rendered.map(label)).size).toBe(2);
         expect(label(rendered[0]!)).toContain("+1");
         expect(label(rendered[1]!)).toContain("+2");
-        expect(label(rendered[1]!)).toContain(cards(locale)[CARD]!.title);
+        expect(label(rendered[1]!)).toContain(cards("en")[CARD]!.title);
         for (const props of rendered) {
           expect(label(props)).toContain(verbs[locale]);
           expect(label(props)).not.toContain(cards(locale)[ON_CALL]!.title);
           expect(label(props)).toBe(
-            runAwareActionButtonLabel(
-              view,
-              props.action,
-              cards(locale),
-              locale,
-            ),
+            runAwareActionButtonLabel(view, props.action, cards("en"), locale),
           );
         }
         expect(html).not.toMatch(

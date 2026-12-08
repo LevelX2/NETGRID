@@ -136,7 +136,7 @@ describe("card choice context above the cards", () => {
         markup.indexOf("</header>"),
       );
       expect(header).toContain(
-        "id=\"card-choice-source\">Tessa Ried, Disposition</strong>",
+        "id=\"card-choice-source\">Tessa Ried, Dispatch</strong>",
       );
       expect(header).toContain('class="cardChoiceInstruction"');
       expect(header).toContain(
@@ -223,9 +223,7 @@ describe("card choice context above the cards", () => {
         markup.indexOf("<header"),
         markup.indexOf("</header>"),
       );
-      expect(header).toContain(
-        locale === "de" ? "Strategieplanungsgruppe" : "Strategic Planning Group",
-      );
+      expect(header).toContain("Strategic Planning Group");
       expect(header).toContain(destination);
       expect(header).toContain(remaining);
       expect(markup).toContain('aria-describedby="card-choice-context"');
@@ -265,7 +263,7 @@ describe("card choice context above the cards", () => {
   });
 
   it.each(["de", "en", "fr"] as const)(
-    "keeps %s printed cards separate from UI names in the header and confirmation",
+    "uses %s card names in the header and confirmation",
     (language) => {
       const option = {
         id: 1,
@@ -292,7 +290,7 @@ describe("card choice context above the cards", () => {
         markup.indexOf("<header"),
         markup.indexOf("</header>"),
       );
-      expect(header).toContain("Hot-Plug Bay");
+      expect(header).toContain(title);
       expect(markup).toContain(`Card ${title}`);
       const question = cardChoiceQuestion(
         pending,
@@ -303,20 +301,20 @@ describe("card choice context above the cards", () => {
             selected.card?.definitionId,
             selected.label,
             "",
-            "en",
+            language,
             presentations,
           ).title,
       );
-      expect(question).toContain("Hot-Plug Bay");
+      expect(question).toContain(title);
       expect(pending).toEqual(original);
     },
   );
 
   it.each([
-    ["de", de, "en", "Wechselschacht"],
-    ["en", en, "de", "Hot-Plug Bay"],
+    ["de", de, "en", "Hot-Plug Bay"],
+    ["en", en, "de", "Wechselschacht"],
   ] as const)(
-    "uses %s UI names in the discard list without exposing hidden identities",
+    "uses the selected card names in the discard list with %s UI and hides unknown cards",
     (locale, messages, cardLanguage, title) => {
       const options = [
         {
@@ -364,7 +362,7 @@ describe("card choice context above the cards", () => {
       expect(markup).toContain("Hidden card");
       expect(markup.split(title)).toHaveLength(2);
       expect(markup).not.toContain(
-        locale === "de" ? "Hot-Plug Bay" : "Wechselschacht",
+        cardLanguage === "de" ? "Hot-Plug Bay" : "Wechselschacht",
       );
     },
   );

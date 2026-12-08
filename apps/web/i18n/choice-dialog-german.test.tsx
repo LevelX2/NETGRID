@@ -221,8 +221,8 @@ describe("German selection dialogs", () => {
       );
       const html = renderDialog(view);
       expect(html).toContain('data-testid="generic-choice-panel"');
-      expect(html).toContain("Makler");
-      expect(html).not.toContain("Broker");
+      expect(html).toContain("Broker");
+      expect(html).not.toContain("Makler");
       expect(view).toEqual(before);
     }
   });
@@ -261,8 +261,8 @@ describe("German selection dialogs", () => {
       ).toBe("Unbekanntes ICE");
       const html = renderDialog(view);
       expect(html).toContain('data-testid="generic-choice-panel"');
-      expect(html).toContain(title);
-      expect(html).not.toContain(cards[491]!.title);
+      expect(html).toContain(cards[491]!.title);
+      expect(html).not.toContain(title);
       expect(view).toEqual(before);
     }
   });
