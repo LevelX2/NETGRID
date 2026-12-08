@@ -7001,9 +7001,9 @@ ohne Abschaltungspreis behält ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
 dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur
-Engine-angebotene eigene installierte Programme und bevorzugt unter mehreren
-bedrohten Zielen deren gedruckten Installationswert. Er erfindet keine
-zukünftige Schutzwirkung. Der vollständige Creditpreis und der aktuell
+Engine-angebotene eigene installierte Programme. Der unten beschriebene
+Kosten-/Pfadvergleich priorisiert den erhaltenen Runpfad vor Kartenwert und
+Quellenpreis. Er erfindet keine zukünftige Schutzwirkung. Der vollständige Creditpreis und der aktuell
 quotierte Poolverbrauch bleiben getrennt: Quellenwahl kostet noch nichts,
 zweckgebundene Credits und ein zuerst geöffnetes Zahlungsfenster werden nicht
 als sofortiger Poolabzug verrechnet. Die gewählte Zieloption erhält die normale
