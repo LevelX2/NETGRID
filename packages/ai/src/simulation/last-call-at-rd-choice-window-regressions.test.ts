@@ -86,7 +86,7 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       state.corp.rd = state.corp.rd.filter((id) => id !== agenda.instanceId);
       state.corp.scoreArea.push(agenda.instanceId);
       Object.assign(agenda, {
-        zone: { side: "corp", zone: "score" },
+        zone: { side: "corp", zone: "scoreArea" },
         faceup: true,
         rezzed: false,
       });
@@ -103,7 +103,7 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       );
       state.runner.scoreArea.push(agenda.instanceId);
       Object.assign(agenda, {
-        zone: { side: "runner", zone: "score" },
+        zone: { side: "runner", zone: "scoreArea" },
         faceup: true,
         rezzed: false,
       });
@@ -294,7 +294,7 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       state.corp.rd = state.corp.rd.filter((id) => id !== agenda.instanceId);
       state.runner.scoreArea.push(agenda.instanceId);
       Object.assign(agenda, {
-        zone: { side: "runner", zone: "score" },
+        zone: { side: "runner", zone: "scoreArea" },
         faceup: true,
       });
     }

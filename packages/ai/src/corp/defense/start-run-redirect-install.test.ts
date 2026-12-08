@@ -197,12 +197,12 @@ describe("funded run redirection from an agenda-free fort", () => {
     removeEverywhere(state, agenda.instanceId);
     removeEverywhere(state, spare.instanceId);
     removeEverywhere(state, plaza.instanceId);
-    spare.zone = { side: "corp", zone: "archives" };
+    state.cardInstances[spare.instanceId]!.zone = { side: "corp", zone: "archives" };
     state.corp.archives.push(spare.instanceId);
-    agenda.zone = { side: "corp", zone: "serverRoot", serverId: "r1" };
-    plaza.zone = { side: "corp", zone: "serverRoot", serverId: "r1" };
-    plaza.rezzed = true;
-    plaza.faceup = true;
+    state.cardInstances[agenda.instanceId]!.zone = { side: "corp", zone: "serverRoot", serverId: "r1" };
+    Object.assign(state.cardInstances[plaza.instanceId]!, {
+      zone: { side: "corp", zone: "serverRoot", serverId: "r1" }, rezzed: true, faceup: true,
+    });
     server.root = [agenda.instanceId, plaza.instanceId];
     expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
     expect(placement(readInput(), "r1").signal).toBeUndefined();

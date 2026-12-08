@@ -65,11 +65,11 @@ function discovery(
   return { domain, candidate, candidates };
 }
 
-describe("pairing 475: local central rez reserve survives unknown global allocation", () => {
+describe("pairing 475: local central rez reserve respects current exact allocation", () => {
   it("rejects the original extra layer that consumes an independently quoted ten-credit reserve", () => {
     const { input, runtime } = checkpoint();
     const { domain, candidate } = discovery(input, runtime);
-    expect(domain.centralDefenseAllocation.status).toBe("unknown");
+    expect(domain.centralDefenseAllocation.status).toBe("known");
     expect(input.playerView.own.credits).toBe(11);
     expect(candidate.costProfile.creditCost).toBe(2);
     expect(
