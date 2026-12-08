@@ -1483,6 +1483,32 @@ nicht; andere produktive Zielserver behalten ihre eigenen ausführbaren Heads.
 - ein Draw diese Antwort plausibel liefern kann;
 - Handüberlauf und verbleibende Folgeaktionen den Plan nicht entwerten.
 
+### Umlenkung zu Beginn eines Runs
+
+Die gemeinsame Runner-Runbewertung prüft vor der Zulassung den Pfad bei
+Corp-Verzicht und alle sichtbaren Runstart-Umlenkungen auf andere Forts.
+Die Engine liefert Instanz, Zielfort und kanonischen Preis je potenzieller
+Quelle. Sichtbare Corp-Credits begrenzen die Optionen. Die Engine prüft bei
+der tatsächlichen Choice die verfügbaren Zahlungsmittel und die Ziellegalität
+erneut. Die Archives-Ablage ist keine installierte Quelle.
+
+Die Runbewertung quotiert das alternative Fort mit dem dortigen ICE, der
+Runner-Zahlung und dem Corp-Guthaben nach dem Umlenkungspreis. Erfolge, die an
+das ursprünglich vorgeschriebene Fort gebunden sind, entfallen auf der
+Alternativroute. Mehrere Kopien am selben Fort bleiben als Quellen erkennbar
+und können dieselbe Pfadquote teilen. Bereits eine mögliche Umlenkung macht
+den Zugriff auf das gewählte Fort bedingt und schließt die zwingende Zulassung
+als terminalen Contest aus. Die Rangfolge setzt den positiven Wert eines vom
+Corp-Verzicht abhängigen Zugriffs herab.
+
+Ein auf dem Zielpfad erkennbarer tödlicher Eröffnungsencounter oder eine
+schadende Eröffnung mit bekannt versperrtem Zugriff sperrt die betroffene
+Runroute in Zentral- und Remote-Planung. Unbekanntes ICE bleibt unbekannt.
+Nach einem tatsächlichen Run bewertet derselbe Owner alle noch möglichen
+Umlenkungen mit den neuen sichtbaren ICE- und Ressourcenfakten. Bei einem
+finanzierbaren sicheren Zugang berücksichtigt die Zugriffsplanung, welche
+Umlenkungsoption das Trashen einer sichtbaren Quelle entfernt.
+
 ### Vertikale Implementierung des Remote-Contests
 
 Ein terminaler Remote-Contest darf einen bekannten festen Trace-Tag annehmen,
