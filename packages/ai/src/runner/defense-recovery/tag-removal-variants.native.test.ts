@@ -87,6 +87,18 @@ it.each([1, 2])(
       expect(result.state.runner.tags).toBe(0);
       expect(result.state.runner.credits).toBe(1);
       expect(result.state.runner.clicks).toBe(3);
+      // The next real decision consumes the Engine's applied-action receipt.
+      const next = buildAiDecisionInput(result.state, "runner", {
+        difficulty: "hard",
+        ownDeckSnapshot: input.ownDeckSnapshot!,
+      });
+      expect(next.observedTurnPlanAction?.boundChoices).toContainEqual({
+        choiceId: "action_parameter:removeTagAmount",
+        role: "route_defining",
+        value: { kind: "number", value: tags },
+      });
+      const continuation = chooseAiAction(next);
+      expect(continuation.fallbackUsed || continuation.timeoutUsed).toBe(false);
       const replay = replayEvents(
         state,
         result.state.eventLog.slice(state.eventLog.length),
