@@ -2289,18 +2289,26 @@ select {
 }
 
 .deckSlotMenu {
-  position: absolute;
-  z-index: 120;
-  top: calc(100% + 5px);
-  left: 0;
-  width: 100%;
-  max-height: min(360px, 55vh);
-  overflow-y: auto;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: var(--text);
+  overflow: hidden;
   padding: 4px;
   border: 1px solid var(--deck-slot-accent);
   border-radius: 7px;
   background: var(--panel);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.deckSlotMenu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.deckSlotMenuList {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .deckSlotGroup + .deckSlotGroup {
@@ -2450,6 +2458,7 @@ select {
   cursor: default;
 }
 .deckSlotFilter {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -2485,11 +2494,6 @@ select {
 .matchStartDecks .deckSlotTrigger > .deckSlotName {
   overflow: visible;
   white-space: normal;
-}
-
-.matchStartDecks > .runner .deckSlotMenu {
-  top: auto;
-  bottom: calc(100% + 5px);
 }
 
 .matchStartDecks .deckSlotControlRow .deckSlotControl {
@@ -2536,9 +2540,6 @@ select {
   }
   .deckSlotControlRow .deckSlotControl {
     flex: 1 1 0;
-  }
-  .deckSlotMenu {
-    width: 100cqw;
   }
 }
 

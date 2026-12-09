@@ -98,6 +98,7 @@ import { visibleEncounterStrengthPreparationQuote } from "./view/visible-encount
 import { visibleIceCounterRepairQuote } from "./view/visible-ice-counter-repair-quote";
 
 import { visibleMaintenanceAccessQuote } from "./view/visible-maintenance-access-quote";
+import { visibleCorpAccessDamagePaymentQuote } from "./view/visible-corp-access-damage-payment-quote";
 import { visibleMaintenancePreparationQuote } from "./view/visible-maintenance-preparation-quote";
 import { visibleMaintenanceIncomeRepairQuote } from "./view/visible-maintenance-income-repair-quote";
 import { visibleIceMaintenanceRepairQuote } from "./view/visible-ice-maintenance-repair-quote";
@@ -520,6 +521,8 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const accessDamagePayment = visibleCorpAccessDamagePaymentQuote(host.state, action);
+    if (accessDamagePayment) action.corpAccessDamagePaymentQuote = accessDamagePayment;
     const scoreDraw = visibleCorpScoreDrawQuote(host.state, action);
     if (scoreDraw) action.corpScoreDrawQuote = scoreDraw;
     const tagQuote = visibleRunnerTagActionQuote(

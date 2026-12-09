@@ -146,6 +146,7 @@ export type OfferedLegalAction = Omit<
   | "actionId"
   | "choiceRequirements"
   | "corpScoreRecoveryQuote"
+  | "corpAccessDamagePaymentQuote"
   | "runEncounterProjectionQuote"
   | "runnerActivatedDrawQuote"
   | "runnerNormalMaintenancePreparationQuote"
@@ -174,7 +175,9 @@ export type OfferedPlayerView = Omit<
   | "corpPunishRouteQuoteSet"
   | "trace"
   | "servers"
+  | "run"
 > & {
+  run?: Omit<NonNullable<PlayerView["run"]>, "corpKnownAgendaStealCreditCeiling">;
   servers: Omit<
     PlayerView["servers"][number],
     "corpAgendaRootPlacement" | "corpRemoteRezPlanning"

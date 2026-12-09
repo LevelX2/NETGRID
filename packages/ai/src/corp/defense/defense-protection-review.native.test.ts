@@ -1,5 +1,6 @@
 import {
   applyAction,
+  buildMatchPlayerOffer,
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
@@ -7,12 +8,17 @@ import {
   replayEvents,
 } from "@netgrid/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { expect, it } from "vitest";
 import {
+  breakCurrentSubroutine,
   ONR_V1_1_2K_CORP_DECK,
   ONR_V1_1_2K_RUNNER_DECK,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { passCorpApproachRezWindowIfOpen } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { advanceSmokeRunToAccess } from "../../../../engine/src/test-fixtures/until-it-smokes-fixture";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -80,6 +86,128 @@ function apply(state: GameState, action: LegalAction): GameState {
   if (!result.ok) throw new Error(result.error.message);
   return result.state;
 }
+
+it.each([
+  { runnerCredits: 6, runnerPoints: 4, stealCredits: 0, mustRez: false },
+  { runnerCredits: 0, runnerPoints: 4, stealCredits: 0, mustRez: true },
+  { runnerCredits: 6, runnerPoints: 3, stealCredits: 0, mustRez: true },
+  { runnerCredits: 5, runnerPoints: 4, stealCredits: 5, mustRez: true },
+])(
+  "weighs a paid ICE rez with $runnerCredits runner credits, $runnerPoints points and $stealCredits steal credits",
+  ({ runnerCredits, runnerPoints, stealCredits, mustRez }) => {
+    const scoredDefinition = runnerPoints === 4 ? 432 : 408;
+    const model = currentPosition(
+      `terminal-rez-${runnerCredits}-${runnerPoints}-${stealCredits}`,
+      [417, 491, scoredDefinition, ...(stealCredits > 0 ? [578] : [])],
+      [233],
+    );
+    model.board
+      .withCorpHqSize(0)
+      .withCorpCredits(3)
+      .withCorpRemoteRoot("r1", 417)
+      .withCorpIceOnServer("r1", 491)
+      .withRunnerProgramInstalled(233);
+    if (stealCredits > 0) {
+      model.board.withCorpRemoteRoot("r1", 578, 0, {
+        faceup: true,
+        rezzed: true,
+      });
+    }
+    const scored = Object.values(model.state.cardInstances).find(
+      (card) => card.definitionId === scoredDefinition,
+    )!;
+    removeFromAllZones(model.state, scored.instanceId);
+    model.state.runner.scoreArea.push(scored.instanceId);
+    Object.assign(scored, {
+      controller: "runner",
+      zone: { side: "runner", zone: "scoreArea" },
+      faceup: true,
+      rezzed: false,
+    });
+    model.state.runner.memoryUsed = 1;
+    model.state.corp.clicks = 0;
+    const runnerTurn = apply(
+      model.state,
+      getLegalActions(model.state, "corp").find(
+        (action) => action.type === "end_turn",
+      )!,
+    );
+    const runner = RealEngineFixtureBuilder.forState(runnerTurn)
+      .withRunnerClicks(1)
+      .withRunnerCredits(runnerCredits + 6);
+    const start = getLegalActions(runnerTurn, "runner").find(
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "r1",
+    )!;
+    const startCredits = start.costs.reduce(
+      (total, cost) => total + (cost.credits ?? 0),
+      0,
+    );
+    runner.withRunnerCredits(runnerCredits + startCredits);
+    const running = apply(runnerTurn, start);
+    expect(running.runner.credits).toBe(runnerCredits);
+    const nativeInput = model.readInput(running);
+    const input = buildAiDecisionInputDto(nativeInput);
+    expect(input.playerView.run?.corpKnownAgendaStealCreditCeiling).toEqual({
+      runId: running.run?.runId,
+      stateVersion: running.stateVersion,
+      serverId: "r1",
+      credits: stealCredits,
+    });
+    expect(
+      getPlayerView(running, "runner", { includeCorpRemotePlanning: true }).run,
+    ).not.toHaveProperty("corpKnownAgendaStealCreditCeiling");
+    expect(buildMatchPlayerOffer(nativeInput.playerView).run).not.toHaveProperty(
+      "corpKnownAgendaStealCreditCeiling",
+    );
+    const rez = input.legalActions.find((action) => action.type === "rez_ice");
+    const decline = input.legalActions.find(
+      (action) => action.type === "decline_rez",
+    );
+    expect(rez).toBeDefined();
+    expect(decline).toBeDefined();
+    const ice = input.playerView.servers.find((server) => server.id === "r1")!
+      .ice[0]!;
+    expect(ice.effectiveRezResourceExchangeQuote).toMatchObject({
+      complete: true,
+      runnerBreak: {
+        requiredCredits: 1,
+        canPayFromCurrentCredits: runnerCredits > 0,
+      },
+    });
+
+    expect(input.playerView.opponent.agendaPoints).toBe(runnerPoints);
+    const decision = chooseAiAction(nativeInput);
+    expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
+    const chosen = mustRez ? rez! : decline!;
+    expect(decision.actionId).toBe(chosen.actionId);
+    const applied = apply(running, chosen);
+    expect(applied.corp.credits).toBe(mustRez ? 0 : 3);
+    expect(applied.cardInstances[ice.instanceId]?.rezzed).toBe(mustRez);
+
+    if (runnerCredits === 0) {
+      const stopped = advanceSmokeRunToAccess(applied);
+      expect(stopped.run).toBeUndefined();
+      expect(stopped.runner.scoreArea).toEqual(running.runner.scoreArea);
+    }
+    if (!mustRez) {
+      // Continue the alternative from the same native rez offer.
+      const encounter = passCorpApproachRezWindowIfOpen(apply(running, rez!));
+      const broken = breakCurrentSubroutine(encounter, 233, 0);
+      expect(broken.runner.credits).toBe(runnerCredits - 1);
+      const access = advanceSmokeRunToAccess(broken);
+      const accessCard = getLegalActions(access, "runner").find(
+        (action) => action.type === "access_card",
+      );
+      const accessed = accessCard ? apply(access, accessCard) : access;
+      const steal = getLegalActions(accessed, "runner").find(
+        (action) => action.type === "steal_agenda",
+      );
+      expect(steal).toBeDefined();
+      expect(apply(accessed, steal!).winner).toBe("runner");
+    }
+  },
+);
 
 it("keeps the existing native post-rez geometry in a funded installation comparison", () => {
   const model = currentPosition("bound-post-rez", [449, 491, 408], [713]);

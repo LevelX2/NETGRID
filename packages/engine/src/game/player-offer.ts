@@ -148,6 +148,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
   const runFacts = run && { ...run };
   if (runFacts) {
     delete runFacts.successfulRunFortIceTrashQuote;
+    delete runFacts.corpKnownAgendaStealCreditCeiling;
     if (runFacts.approachedIce)
       runFacts.approachedIce = offerCard(runFacts.approachedIce);
     if (runFacts.encounteredIce)
@@ -182,6 +183,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
           _runnerNormalMaintenancePreparationQuote,
         corpHandPreparationQuote: _corpHandPreparationQuote,
         corpScoreDrawQuote: _corpScoreDrawQuote,
+        corpScoreDevelopmentQuote: _corpScoreDevelopmentQuote,
         runnerInstallDiscountQuote: _runnerInstallDiscountQuote,
         runnerProgramSearchPreparationQuote:
           _runnerProgramSearchPreparationQuote,
@@ -205,6 +207,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerTagCreditExchangeQuote: _runnerTagCreditExchangeQuote,
         runnerTagCreditExchangeRunQuotes: _runnerTagCreditExchangeRunQuotes,
         corpAccessRecoveryQuote: _corpAccessRecoveryQuote,
+        corpAccessDamagePaymentQuote: _corpAccessDamagePaymentQuote,
         runnerPrepaidRunQuote: _runnerPrepaidRunQuote,
         maintenanceIncomeRepairQuote: _maintenanceIncomeRepairQuote,
         corpIceMaintenanceRepairQuote: _corpIceMaintenanceRepairQuote,

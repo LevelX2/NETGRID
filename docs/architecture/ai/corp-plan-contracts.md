@@ -1107,17 +1107,20 @@ Ambush und reicht die entdeckten Ambush-Fakten zur Score-Reconciliation zurück.
 Anschließend komponiert sie die verbleibenden Defense-, Economy- und Handbedarfe.
 Es entsteht kein zweiter Planvergleich außerhalb des Schedulers/TurnPlanners.
 
-Die aktuelle Restzugsuche projiziert bei Installationen und Advances Kosten,
-aber noch keine vollständige Boardänderung samt folgenden Score-LegalActions.
-Ein exakter Score-Head endet deshalb an einer expliziten Projektionsgrenze,
-bevor ein fremder Plan die verbleibenden Klicks gebunden übernehmen kann.
-Ein prognostizierter Meilenstein wie `agenda_advanced` ist nach der bloßen
-Installation noch nicht erreicht. Der Folgezustand wird regulär neu entdeckt
-und bewertet; Prioritätsklassen, Schutz- und Fundingzulassung bleiben beim
-bestehenden Owner. Das ist keine zusätzliche Sperre für mehrzügige Scores und
-kein Nachweis, dass jede Nebenaktion einen Scorezug kostet. Eine zukünftige
-vollständige semantische Scoreprojektion kann diese Grenze ersetzen, wenn sie
-Boardfortschritt, Kosten und Meilensteinerfüllung gemeinsam nachweist.
+Für eine gebundene Agenda-Installation oder einen Standard-Advance führt die
+Engine einen begrenzten deterministischen Abschnitt über aktuelle native
+Aktionen aus. Der Score-Owner bindet das Ergebnis an dieselbe Agenda und
+denselben Fortplan. Die Restzugsuche übernimmt daraus Zonenwechsel,
+Fortbindung, Advancement, Klicks, liquide Credits und gegebenenfalls bereits
+projizierte Wertungspunkte. Die aktuelle Ausführungsbindung bleibt am ersten
+Schritt. Priorität, Schutz und Funding folgen dem bestehenden Score-Vertrag.
+
+Über den Runner-Zug hinaus gilt die Route bedingt. Das Zitat benennt den
+fehlenden Advancement, das flexible Klickbudget des nächsten Corp-Zugs,
+den Finanzierungsbedarf und die Brutto-Pflichtziehung. Die KI prüft Agenda,
+Fort, Kosten und Ausführbarkeit in den tatsächlichen Folgezuständen erneut.
+Eine Wahl, verdeckte Zustandsänderung oder unbelegte Anschlussroute beendet
+die Projektion am letzten belegten Zustand.
 
 `corp/defense/corp-score-protection-routes.ts` und
 `corp/defense/corp-defense-layer-certification.ts` bleiben Schutzdienste außerhalb
@@ -1478,7 +1481,12 @@ ermittelten Credit-Gap für `corp.economy`. Jede freiwillige P6-Hauptaktion,
 die diesem Parent zugerechnet wird, verbraucht dieselbe Doctrine-Cadence;
 gegnerzugseitige Rez-Responses und höherpriorisierte Score-Schritte zählen
 nicht dazu. Ob ein solcher P6-Schritt den Zug erhält, entscheidet allein der
-TurnPlanner aus vollständigen Restzuglinien und Prioritäten.
+TurnPlanner aus vollständigen Restzuglinien und Prioritäten. Der Remote-Parent
+veröffentlicht eigene Schutz- und Finanzierungsbedarfe nur bei offener Cadence.
+Nach Ausschöpfen des Kontingents behält er sein Fort und seinen Reifezustand.
+Defense kann andere Forts wieder regulär berücksichtigen. Konkrete
+Score-Parents behalten ihre eigenen gebundenen Schutzbedarfe. Im nächsten
+Corp-Zug kann derselbe Remote-Parent erneut Support anfordern.
 
 Die sofortige Ausführbarkeit einer solchen Defense-Installation erzeugt
 keine auslaufende P3-Gelegenheit. `immediateInstallSupport` hält den aktuellen
@@ -2531,15 +2539,21 @@ eigenständig. D30 und D33 aus `match_d09dda4456c9eefc` binden den Wechsel
 zu HQ. Eine einzelne frühere HQ-Sichtung und unmittelbar wirksamer
 Remote-Schutz prüfen die Grenzen der Priorisierung.
 
-Bei zwei öffentlich belegten Eingängen zum selben spielentscheidenden
-Zentralzugriff vergleicht Defense die tatsächlich leichter erreichbare
-Route. Ein finanzierter Ausbau des schwächeren Eingangs ist vorzuziehen,
-wenn er dessen Zugriffsquote oder Breakkosten nachweislich verbessert und
-die bisher finanzierte Deckung des anderen Eingangs aus der gemeinsamen
-Bank erhalten bleibt. Die verfügbare Restbank und Agendapunkte für andere
-Schutzbedarfe dürfen dabei gegenüber dem direkten Ausbau nicht sinken.
+Bei mehreren öffentlich belegten Eingängen zum selben spielentscheidenden
+Zentralzugriff vergleicht Defense die vollständige Menge der bekannten
+Zugangswege. Die höchste Zugriffschance entscheidet zuerst. Bei gleicher
+Chance zählt das auf dem Zugriffsweg verbleibende Runner-Guthaben. Bleibt
+der schwächste Eingang gleich, entscheidet der nächstschwächste. Ein
+Alternativausbau benötigt die aktuelle LegalAction und den finanzierten
+Schutzgewinn am eigenen Eingang. Die gequoteten Reserven für alle anderen
+Eingänge werden gemeinsam in Credits und Agendapunkten erhalten. Auch
+verbindliche Score-Reserven und die Restmittel der Vergleichsroute fließen in
+die Zulassung ein. Fehlende Pfadbelege lassen die gemeinsame Bewertung offen.
+
 P742 G11/D277 prüft die über Archives umgeleitete HQ-Route mit und ohne
-sichtbare Umleitung.
+sichtbare Umleitung am produktiven Plan. Der
+[Vergleich mit drei Eingängen](../../../packages/ai/src/corp/defense/terminal-entry-protection.test.ts)
+prüft mit gebundenen Modellwerten die Rangfolge und das geteilte Budget.
 
 Vor einer ausgewählten ICE-Installation kann Defense eine kostenlose Root-Rez
 als exakt gebundene Kostenvorbereitung ausführen. Die Engine veröffentlicht
@@ -3506,15 +3520,19 @@ Der actor-sichere D7-
 Checkpoint `match-52de-defense-reserve.test.ts` prüft HQ-Erhalt, letzten Klick,
 Zusatzruns, ausreichendes Budget, Matchpoint, unbekannte Quotes und Determinismus.
 
-Davon getrennt bleibt die Wirksamkeit reiner bezahlter Rez-Tax bei einem
-terminalen Zugriff prüfpflichtig. In Match 52de/D38 zertifiziert die Engine
-3 Corp-Credits für Wall of Static und 1 Runner-Credit zum Brechen mit Dwarf.
-Der Runner besitzt 6 Credits und greift auf die spielentscheidende Agenda zu.
-Die lokale Route bleibt als `exact_resource_exchange` produktiv; mangels
-Folgerun greift keine serverübergreifende Reserve. Ein exakt quotierter
-Ressourcentausch belegt hier keinen verhinderten Steal. Der offene
-Bewertungsauftrag gehört zu `corp.defend_servers`, nicht zu den Spielregeln;
-ein anderes einzelnes Rez ist noch kein Nachweis einer rettenden Gesamtlinie.
+Bei einem spielentscheidenden Zugriff prüft Defense den Wert eines bezahlten
+Rez für den laufenden Run. Bleibt der Zugriff sicher und reichen die
+verbleibenden allgemeinen Runner-Credits für alle bekannten Steal-Kosten,
+verwirft der Owner einen reinen Ressourcentausch. Ein solcher Rez kann Teil
+einer finanzierten Schutzfolge bleiben, wenn diese den Zugriff reduziert oder
+das Steal-Budget unter die quotierte Kostengrenze drückt. Die Engine liefert
+die Kostengrenze für die bekannten Agenda-Ziele in einem Remote oder in
+Archives im privaten, an Run und StateVersion gebundenen Corp-Input. Der
+Verzicht gilt auch beim letzten Runnerklick. Der
+[native Gegenfall zu 52de/D38](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+prüft den Verzicht auf die Zahlung von drei Credits gegen einen Credit
+Breakkosten, den bei knappen Runner-Credits wirksamen Rez und die Behandlung
+des gleichen Ressourcentauschs bei gewöhnlichem Zugriff.
 
 Eine Rez-Entscheidung ist ein fenstergebundener Urgent-Response-Modus
 desselben Verteidigungsplans. Solange dieses Fenster offen ist, beschränkt es
@@ -3647,14 +3665,13 @@ gebundenes eigenes Inventar; fehlende Fakten bleiben unknown. Der Fact
 beschreibt eine Möglichkeit, keine Zielwahrscheinlichkeit. Der bestehende
 globale Defenseowner lässt sie zur exakten Install-/Fundingprüfung zu.
 
-Paarung 739, G4 D174 zeigt die Grenze der qualitativen Bewertung nach der
-Zulassung. Die Data-Wall-Installationen auf HQ, Archives und Remote 1
-erhalten im Verteidigungsvergleich jeweils den Wert 18. Die KI wählt HQ. Der
-folgende Runner-Zug erreicht HQ mit öffentlich installiertem Shredder Uplink
-Protocol über das freie Archives. Bei der Bewertung einer besseren
-Allokation sind der zusätzliche Schutz am gemeinsamen Zugriffsziel, die
-Rezreserve, die Breakkosten des Runners und seine bezahlbaren Ausweichrouten
-gemeinsam zu prüfen.
+Die historische Fehlwahl in Paarung 739, G4 D174 betraf den Zugang zu HQ
+über freies Archives. Die Data-Wall-Installationen auf HQ, Archives und
+Remote 1 erhielten jeweils den Wert 18. Die KI wählte HQ. Der Runner
+erreichte HQ anschließend über das öffentlich installierte Shredder Uplink
+Protocol. Der gemeinsame Zugangsvergleich berücksichtigt diese Ausweichroute,
+sobald Zugriffsziel, aktuelle Pfade und die Finanzierung vollständig belegt
+sind.
 
 Für einen offenen, legalen Eintritt zu einer unmittelbar siegbringenden
 Zentralagenda kann eine einzelne feste Trace-ICE-Schicht den direkten
@@ -5357,9 +5374,26 @@ Der Resolver revalidiert diese Fakten; Änderungen scheitern fail-closed.
 Die nativen G3/D108- und G4/D180-Präfixe aus Paarung530 belegen identisches
 Runner-/Breaker-Cleanup mit drei erhaltenen Corpcredits. G1/D296 mit weiterem
 Access, G26/D95 mit überlebendem Breaker und G31/D405 mit persistentem
-Runnercounter erhalten die Zahlung. Andere bezahlte Zugriffseffekte behalten
-ihre bisherige Aktivierung. Die Bewertung ihres längerfristigen Nutzens bleibt
-eine gesonderte offene Aufgabe.
+Runnercounter erhalten die Zahlung. Die Bewertung des längerfristigen
+Nutzens von Countern und gemischten Effekten bleibt eine offene Aufgabe.
+
+Bei einem einzelnen bezahlten festen Schadenspaket quotiert die Engine die
+tatsächlich angebotenen Optionen. Für die Zahlung verwendet sie den echten
+Übergang bis zum gebundenen Schadensereignis. Vor Zufallsabwürfen bewertet sie
+die sichtbaren Präventionsantworten mit dem gemeinsamen Damage-Packet-Owner.
+Die private Quote bindet Quelle, Run, Choice, Action und StateVersion und
+enthält ausschließlich Mengen. Unaufgelöste Antworten bleiben ausdrücklich
+unbekannt. Nummerierte Angebote enthalten diese Quote nicht.
+
+Ambush vergleicht den dauerhaften Creditverbrauch mit dem geringsten
+belegten Nutzen unter den gequoteten Antworten. Ein sichtbar tödlicher Ausgang
+rechtfertigt Zahlung im jeweiligen Zweig. Sonst zählen je zwei für eine
+verlorene Handkarte oder installierte Karte sowie die verbrauchten
+Runner-Credits. Gleichstand und unbekannter Nutzen führen zum Verzicht.
+Die native Regression für Versiegelte Lieferung belegt Zahlung ohne
+Prävention und Verzicht mit bezahlbarem Angebot trotz eines verbleibenden
+Schadenspunkts nach Force Shield. Der Payload-Resolver prüft die gebundene
+Quote erneut und überträgt die ausgewählte Option.
 Der Window-Resolver besitzt keine eigene Zahlungsstrategie und darf nur die
 exakte Auswahl des aktuellen Ambush-Executors vervollständigen. Fehlende oder
 veraltete Bindungen scheitern fail-closed. Die menschliche Zahlung bleibt

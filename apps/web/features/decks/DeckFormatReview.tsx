@@ -1,11 +1,9 @@
 "use client";
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
-import { publicCardTitle } from "../../app/public-card-presentation";
 import { RULES_FORMAT_PRESENTATION, type RulesFormatId } from "@netgrid/shared";
 import type { DeckFormatReport } from "@netgrid/decks";
 import { useTranslations } from "use-intl/react";
 import { DeckFormatBadges } from "./DeckFormatBadges";
-import { localizedDeckValidationIssues } from "../../i18n/deck-validation";
+import { useDeckValidationIssues } from "./useDeckValidationIssues";
 
 export function DeckFormatReview({
   reports,
@@ -19,9 +17,7 @@ export function DeckFormatReview({
   error?: string;
 }) {
   const t = useTranslations("Decks.formats");
-  const issueT = useTranslations("Decks.issues");
-  const cardPresentations = useCatalogCardPresentations();
-  const cardTitle = (id: number) => publicCardTitle(id, cardPresentations);
+  const validationIssues = useDeckValidationIssues();
   return (
     <section className="deckFormatReview" aria-label={t("formats")}>
       <small>{t(onPreferred ? "preferred" : "formats")}</small>
@@ -48,11 +44,7 @@ export function DeckFormatReview({
             {report.formatLegal && !report.playable ? (
               <p>{t("unavailable")}</p>
             ) : null}
-            {localizedDeckValidationIssues(
-              report.validation,
-              issueT,
-              cardTitle,
-            ).map((reason, index) => (
+            {validationIssues(report.validation).map((reason, index) => (
               <p key={index}>{reason}</p>
             ))}
           </div>
