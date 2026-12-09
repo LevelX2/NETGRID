@@ -157,11 +157,19 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
   }
   return {
     ...facts,
-    servers: servers.map((server) => ({
-      ...server,
-      ice: server.ice.map(offerCard),
-      root: server.root.map(offerCard),
-    })),
+    servers: servers.map(
+      ({
+        corpAgendaRootPlacement: _corpAgendaRootPlacement,
+        corpRemoteRezPlanning: _corpRemoteRezPlanning,
+        ice,
+        root,
+        ...server
+      }) => ({
+        ...server,
+        ice: ice.map(offerCard),
+        root: root.map(offerCard),
+      }),
+    ),
     ...(traceFacts ? { trace: traceFacts } : {}),
     ...(runFacts ? { run: runFacts } : {}),
     legalActions: legalActions.map((action, index) => {

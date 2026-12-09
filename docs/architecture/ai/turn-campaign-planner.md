@@ -799,13 +799,15 @@ Rootwechsel, ein verletztes hartes Commitment oder ein ungeklärter
 exklusiver Ressourcenkonflikt macht die Linie ungültig; es ist kein weicher
 Malus.
 
-Ein `projected_turn_end` beschreibt die erwartete Restkapazität.
-Der produktive Corp-TurnPlanner zertifiziert den ausgewählten Kopf von
-`corp.complete_turn` im real erreichten Zustand und vor der Ausführung über
-`certifyCurrentTurnCompletion`. Der Nachweis bindet Regel- und
-Zustandsfingerprint, das aktuelle Engine-Angebot und die gewählte Invocation.
-Restklicks, offen gebliebene Pflichten oder ungeklärte Angebote verhindern
-das Zertifikat. Dies gilt auch bei Wiederaufnahme eines Commitments.
+Ein `projected_turn_end` beschreibt die erwartete Restkapazität. Die
+Ausführung von `end_turn` braucht eine aktuelle Freigabe. Der produktive
+Corp-TurnPlanner zertifiziert den ausgewählten Kopf von `corp.complete_turn`
+im real erreichten Zustand über `certifyCurrentTurnCompletion`. Der
+Nachweis bindet Regel- und Zustandsfingerprint, das aktuelle Engine-Angebot
+und die gewählte Invocation. Jede aktuelle Invocation-Variante braucht eine
+Klassifikation. Restklicks, offen gebliebene Pflichten, `assessment_unknown`
+und unaufgelöste Invocations verhindern das Zertifikat. Dies gilt auch bei
+Wiederaufnahme eines Commitments.
 
 Corp-`end_turn` schließt das Hauptaktionsfenster an einer Engine-Grenze.
 Die actor-private Quote übernimmt die native Zahlung und unterscheidet
