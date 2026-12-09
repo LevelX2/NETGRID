@@ -14,8 +14,48 @@ import type {
 } from "./virus-pressure-types";
 // Convert the tactical impact scale into the Corp planner's defense utility.
 const IMPACT_PER_DEFENSE_UTILITY = 250;
+const PURGE_ACTION_TYPES = [
+  "counter.purge_virus",
+  "counter.purge_runner_virus",
+] as const;
 
 export function createCorpVirusPressureModule(): PlanModule {
+  const routesByCandidates = new WeakMap<
+    PlanSchedulerContext["actionCandidates"],
+    Map<string, PlanMaterialization["candidates"]>
+  >();
+
+  function purgeCandidates(
+    context: PlanSchedulerContext,
+    signal: CorpVirusPressureSignal,
+  ): PlanMaterialization["candidates"] {
+    if (
+      signal.stateVersion !== context.input.playerView.stateVersion ||
+      !signal.purgeUseful
+    )
+      return [];
+
+    const candidates = context.actionCandidates;
+    let routes = routesByCandidates.get(candidates);
+    if (!routes) {
+      routes = new Map();
+      for (const candidate of candidates) {
+        if (
+          !PURGE_ACTION_TYPES.some(
+            (type) => type === candidate.semanticActionType,
+          )
+        )
+          continue;
+        const route = { candidate, stepValue: 1 };
+        const matching = routes.get(candidate.actionId);
+        if (matching) matching.push(route);
+        else routes.set(candidate.actionId, [route]);
+      }
+      routesByCandidates.set(candidates, routes);
+    }
+    return routes.get(signal.actionId) ?? [];
+  }
+
   return {
     moduleId: "corp.respond_to_virus_pressure",
     side: "corp",
@@ -54,10 +94,7 @@ export function createCorpVirusPressureModule(): PlanModule {
         stepId: `${instance.instanceId}:purge`,
         capability: {
           capabilityId: "purge_visible_runner_viruses",
-          semanticActionTypes: [
-            "counter.purge_virus",
-            "counter.purge_runner_virus",
-          ],
+          semanticActionTypes: [...PURGE_ACTION_TYPES],
         },
         purpose: "Remove strategically material visible virus pressure.",
       },
@@ -67,23 +104,4 @@ export function createCorpVirusPressureModule(): PlanModule {
       ),
     }),
   };
-}
-
-function purgeCandidates(
-  context: PlanSchedulerContext,
-  signal: CorpVirusPressureSignal,
-): PlanMaterialization["candidates"] {
-  if (
-    signal.stateVersion !== context.input.playerView.stateVersion ||
-    !signal.purgeUseful
-  )
-    return [];
-  return context.actionCandidates
-    .filter(
-      (candidate) =>
-        candidate.actionId === signal.actionId &&
-        (candidate.semanticActionType === "counter.purge_virus" ||
-          candidate.semanticActionType === "counter.purge_runner_virus"),
-    )
-    .map((candidate) => ({ candidate, stepValue: 1 }));
 }

@@ -26,6 +26,46 @@ import { buildCorpVirusPressureSignals } from "./virus-pressure-signals";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+it("uses the current Engine subroutines for the ICE purge bonus", () => {
+  const { state: active, ice, source } = fixture();
+  exactHq(active, [source]);
+  Object.assign(active.cardInstances[ice]!, {
+    rezzed: true,
+    faceup: true,
+    counters: { pattel: 2 },
+  });
+  const overloaded = structuredClone(active);
+  overloaded.cardInstances[ice]!.maintenance = true;
+  expect(validateGameState(active).ok).toBe(true);
+  expect(validateGameState(overloaded).ok).toBe(true);
+
+  const inspect = (state: typeof active) => {
+    const input = nativeInput(state, "corp");
+    const visible = input.playerView.servers
+      .find((server) => server.id === "hq")
+      ?.ice.find((card) => card.instanceId === ice);
+    const purge = operation(state, source, "purge_location", ice);
+    const signal = buildCorpVirusPressureSignals(input).find(
+      (entry) => entry.actionId === purge.actionId,
+    );
+    expect(signal?.virusCounters).toBe(2);
+    return { visible, purge, signal };
+  };
+  const whileActive = inspect(active);
+  const whileOverloaded = inspect(overloaded);
+  expect(whileActive.visible?.effectiveRunQuote?.subroutines).toEqual([
+    expect.objectContaining({ type: "choose_mode" }),
+  ]);
+  expect(whileOverloaded.visible?.effectiveRunQuote?.subroutines).toEqual([]);
+  expect(
+    whileActive.signal!.impactValue - whileOverloaded.signal!.impactValue,
+  ).toBe(450);
+  expect(
+    apply(overloaded, whileOverloaded.purge).cardInstances[ice]?.counters
+      ?.pattel,
+  ).toBeUndefined();
+});
+
 it.each([5, 6])(
   "chooses recurring action relief over $0 Pox markers at the same local purge cost",
   (archiveCounters) => {

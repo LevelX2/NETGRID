@@ -3792,6 +3792,8 @@ export type CorpTurnCompletionQuote = {
   | { transition: "engine_continuation" }
 );
 
+export type { CorpAccessDamagePaymentQuote, CorpAccessDamagePaymentOutcome } from "./corp-access-damage-payment-quote";
+
 export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */
@@ -3837,6 +3839,7 @@ export type LegalAction = EncounterActionTargets & {
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
+  corpAccessDamagePaymentQuote?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote;
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;

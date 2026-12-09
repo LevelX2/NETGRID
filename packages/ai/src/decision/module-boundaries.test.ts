@@ -898,40 +898,13 @@ describe("AI module boundaries", () => {
     expect(violations).toEqual([]);
   });
 
-  it("keeps Corp board triage behind its runtime owner", () => {
-    const allowedFilesBySymbol = new Map<string, Set<string>>([
-      [
-        "semanticRuntimeCorpBoardTriage",
-        new Set(["runtime/semantic-runtime-corp-board-triage.ts"]),
-      ],
-    ]);
-    const allowedOwnerDirectoryBySymbol = new Map<string, string>([
-      ["semanticRuntimeCorpBoardTriage", "runtime/corp-scoreline/"],
-    ]);
+  it("keeps the former Corp board triage out of production", () => {
     const violations = collectSourceFiles(srcDir)
-      .filter((file) => !file.endsWith(".test.ts"))
-      .flatMap((file) => {
-        const content = readFileSync(file, "utf8");
-        const relative = relativeFile(file);
-        return [...allowedFilesBySymbol.entries()].flatMap(
-          ([symbol, allowedFiles]) => {
-            const allowedOwnerDirectory =
-              allowedOwnerDirectoryBySymbol.get(symbol);
-            if (
-              !content.includes(symbol) ||
-              allowedFiles.has(relative) ||
-              (allowedOwnerDirectory !== undefined &&
-                relative.startsWith(allowedOwnerDirectory))
-            ) {
-              return [];
-            }
-            return [
-              `${relative} references ${symbol} outside Corp board triage ownership`,
-            ];
-          },
-        );
-      });
-
+      .filter((file) => !/.(?:test|test-support).ts$/.test(file))
+      .filter((file) =>
+        readFileSync(file, "utf8").includes("semanticRuntimeCorpBoardTriage"),
+      )
+      .map(relativeFile);
     expect(violations).toEqual([]);
   });
 

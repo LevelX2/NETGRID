@@ -7,6 +7,7 @@ export type PublicCardPresentation = {
   /** Title already resolved in the selected card language for this view. */
   displayTitle?: string;
   type?: string;
+  setId?: string;
   localizations?: CardTextLocalizations;
 };
 
