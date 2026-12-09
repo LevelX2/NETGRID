@@ -1,6 +1,5 @@
 "use client";
 
-import { type CardDefinitionId } from "@netgrid/shared";
 import {
   createContext,
   createElement,
@@ -9,7 +8,7 @@ import {
 } from "react";
 
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
-import type { CardTextLocalizations } from "../../i18n/card-rule-translations";
+import type { CatalogPresentationCard } from "./catalog-types";
 
 const EMPTY_CARD_PRESENTATIONS: PublicCardPresentationsById = {};
 
@@ -34,12 +33,7 @@ export function useCatalogCardPresentations(): PublicCardPresentationsById {
 }
 
 export function catalogCardPresentationsFor(
-  cards: readonly {
-    catalogCardId: CardDefinitionId;
-    title: string;
-    type: string;
-    localizations?: CardTextLocalizations;
-  }[],
+  cards: readonly CatalogPresentationCard[],
 ): PublicCardPresentationsById {
   return Object.fromEntries(
     cards.map((card) => [
@@ -47,6 +41,7 @@ export function catalogCardPresentationsFor(
       {
         title: card.title,
         type: card.type,
+        setId: card.setId,
         ...(card.localizations ? { localizations: card.localizations } : {}),
       },
     ]),
