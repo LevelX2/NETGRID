@@ -313,7 +313,7 @@ it("quotes the dependent inner stop before rezzing the outer ICE", () => {
   ).toBeUndefined();
   expect(
     getPlayerView(model.state, "runner", {
-      includeCorpRemoteRezPlanning: true,
+      includeCorpRemotePlanning: true,
     }).servers.find((server) => server.id === "r1")?.corpRemoteRezPlanning,
   ).toBeUndefined();
   expect(hashState(model.state)).toBe(hash);
