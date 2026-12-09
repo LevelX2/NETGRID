@@ -7,13 +7,8 @@ import {
   type BoundaryActionAssessment,
 } from "../../plans/turn-projection";
 
-/**
- * The current-head search does not project installation or advancement onto
- * the board and cannot materialize their subsequent advance/score actions.
- * An admitted score campaign therefore revalidates at that real state before
- * it can declare its milestone complete and hand remaining clicks to a sibling.
- * This is a projection boundary, not a priority claim or a locked campaign.
- */
+/** Stop when this Score head has no certified development prefix for the
+ * admitted route. Its subsequent actions still require actual LegalActions. */
 export function scoreMilestoneBoundary(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,

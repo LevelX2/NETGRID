@@ -1092,6 +1092,13 @@ function cutoverDebug(
 ): AiTurnPlanningDebug {
   const phase = commitment.phases[commitment.cursor.phaseIndex]!;
   const node = phase.nodes[commitment.cursor.nodeIndex]!;
+  const scoreDevelopment = source.selectedLine.scoreDevelopment;
+  const boundScoreDevelopment =
+    commitment.sourcePlanId === source.selectedLine.lineId &&
+    scoreDevelopment?.actionId === head.currentBinding.actionId &&
+    scoreDevelopment.stateVersion === head.currentBinding.stateVersion
+      ? scoreDevelopment
+      : undefined;
   const selectedBoundary =
     source.shadowComparison?.shadowActionId === head.currentBinding.actionId
       ? source.boundary
@@ -1109,8 +1116,12 @@ function cutoverDebug(
         commitment.phases.at(-1)?.transition.kind === "observation_boundary"
           ? "observation_boundary"
           : "bounded_search_horizon",
-      projectedFrameKey:
-        commitment.lastValidatedStateIdentity.sideSafePlanningFingerprint,
+      projectedFrameKey: boundScoreDevelopment
+        ? source.selectedLine.projectedFrameKey
+        : commitment.lastValidatedStateIdentity.sideSafePlanningFingerprint,
+      ...(boundScoreDevelopment
+        ? { scoreDevelopment: boundScoreDevelopment }
+        : {}),
       cursor: structuredClone(commitment.cursor),
       phases: commitment.phases.map((entry) => ({
         phaseId: entry.phaseId,

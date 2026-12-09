@@ -1107,17 +1107,20 @@ Ambush und reicht die entdeckten Ambush-Fakten zur Score-Reconciliation zurück.
 Anschließend komponiert sie die verbleibenden Defense-, Economy- und Handbedarfe.
 Es entsteht kein zweiter Planvergleich außerhalb des Schedulers/TurnPlanners.
 
-Die aktuelle Restzugsuche projiziert bei Installationen und Advances Kosten,
-aber noch keine vollständige Boardänderung samt folgenden Score-LegalActions.
-Ein exakter Score-Head endet deshalb an einer expliziten Projektionsgrenze,
-bevor ein fremder Plan die verbleibenden Klicks gebunden übernehmen kann.
-Ein prognostizierter Meilenstein wie `agenda_advanced` ist nach der bloßen
-Installation noch nicht erreicht. Der Folgezustand wird regulär neu entdeckt
-und bewertet; Prioritätsklassen, Schutz- und Fundingzulassung bleiben beim
-bestehenden Owner. Das ist keine zusätzliche Sperre für mehrzügige Scores und
-kein Nachweis, dass jede Nebenaktion einen Scorezug kostet. Eine zukünftige
-vollständige semantische Scoreprojektion kann diese Grenze ersetzen, wenn sie
-Boardfortschritt, Kosten und Meilensteinerfüllung gemeinsam nachweist.
+Für eine gebundene Agenda-Installation oder einen Standard-Advance führt die
+Engine einen begrenzten deterministischen Abschnitt über aktuelle native
+Aktionen aus. Der Score-Owner bindet das Ergebnis an dieselbe Agenda und
+denselben Fortplan. Die Restzugsuche übernimmt daraus Zonenwechsel,
+Fortbindung, Advancement, Klicks, liquide Credits und gegebenenfalls bereits
+projizierte Wertungspunkte. Die aktuelle Ausführungsbindung bleibt am ersten
+Schritt. Priorität, Schutz und Funding folgen dem bestehenden Score-Vertrag.
+
+Über den Runner-Zug hinaus gilt die Route bedingt. Das Zitat benennt den
+fehlenden Advancement, das flexible Klickbudget des nächsten Corp-Zugs,
+den Finanzierungsbedarf und die Brutto-Pflichtziehung. Die KI prüft Agenda,
+Fort, Kosten und Ausführbarkeit in den tatsächlichen Folgezuständen erneut.
+Eine Wahl, verdeckte Zustandsänderung oder unbelegte Anschlussroute beendet
+die Projektion am letzten belegten Zustand.
 
 `corp/defense/corp-score-protection-routes.ts` und
 `corp/defense/corp-defense-layer-certification.ts` bleiben Schutzdienste außerhalb
