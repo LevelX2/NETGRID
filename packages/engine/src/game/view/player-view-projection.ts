@@ -80,7 +80,10 @@ import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-b
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
 import { visibleOwnCorpScoredAgenda } from "./visible-corp-archives-install-abilities";
 import { visibleServerStatuses } from "./server-status-view";
-import { quotePublicServerAgendaStealCost } from "../../ability-engine/steal-cost-modifiers";
+import {
+  quoteKnownAgendaStealCreditCeiling,
+  quotePublicServerAgendaStealCost,
+} from "../../ability-engine/steal-cost-modifiers";
 import {
   visibleRunnerTraceBidCapacity,
   visibleRunnerTraceSupportQuote,
@@ -382,9 +385,29 @@ export function buildPlayerViewProjection(
   const classicDeflectionQuote = runnerSide
     ? runnerClassicDeflectionQuote(state, legalActions, encounteredIceRunQuote)
     : undefined;
+  const accessServerOverride =
+    state.run && successfulRunEffectTargetMatches(state.run)
+      ? state.run.accessServerOverride
+      : undefined;
+  const accessServerId =
+    state.run?.breach?.serverId ?? accessServerOverride ?? state.run?.attackedServerId;
+  const knownAgendaStealCredits =
+    includeCorpRemotePlanning && accessServerId !== undefined
+      ? quoteKnownAgendaStealCreditCeiling(state, accessServerId)
+      : undefined;
   const run = state.run
     ? {
         runId: state.run.runId,
+        ...(accessServerId !== undefined && knownAgendaStealCredits !== undefined
+          ? {
+              corpKnownAgendaStealCreditCeiling: {
+                runId: state.run.runId,
+                stateVersion: state.stateVersion,
+                serverId: accessServerId,
+                credits: knownAgendaStealCredits,
+              },
+            }
+          : {}),
         ...(classicDeflectionQuote ? { classicDeflectionQuote } : {}),
         ...(successfulRunFortIceTrashQuote
           ? { successfulRunFortIceTrashQuote }
@@ -393,10 +416,7 @@ export function buildPlayerViewProjection(
         ...(successfulRunSpendCreditsToDeny
           ? { successfulRunSpendCreditsToDeny: true as const }
           : {}),
-        ...(state.run.accessServerOverride &&
-        successfulRunEffectTargetMatches(state.run)
-          ? { accessServerOverride: state.run.accessServerOverride }
-          : {}),
+        ...(accessServerOverride ? { accessServerOverride } : {}),
         ...(state.run.runEndTrashUsedBreakerIdsThisRun?.length
           ? {
               runEndTrashUsedBreakerIdsThisRun: [
