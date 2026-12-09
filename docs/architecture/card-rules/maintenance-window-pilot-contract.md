@@ -21,6 +21,20 @@ Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
 
+### Agenda-Subtypen
+
+Auf Abruf und Aus den Resten sind **Anlagen**. Wir nennen das Effizienz,
+An allen Fronten und Für eine bessere Zukunft sind **Graue Operationen**.
+Bauplan nach Maß und Betrieb auf Verschleiß tragen **Forschung**,
+Notfallvollmacht ist eine **Schwarze Operation**. Die CardSpecs führen diese
+Untertypen für den Kartenpool und für die deutschen und englischen Drucke.
+Die passenden bestehenden Kartenmodifikatoren und Runner-Effekte greifen
+über dieselben Subtypregeln wie bei Originalset, Proteus und Classic.
+
+Der nächste Großauftrag bleibt ohne Subtyp. Bei dieser Agenda mit
+3 Entwicklung und 1 Punkt würde ein einzelner Rabatt für Graue Operationen
+Installation und Wertung im selben regulären Korpzug ermöglichen.
+
 ### Rechenzeit zu vermieten / Cycles for Lease (706)
 
 Die Common-Node mit Printing `maintenance_window_mw-c45` (MW-C45), Rez 2 und

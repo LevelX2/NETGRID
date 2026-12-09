@@ -51275,7 +51275,7 @@
     },
     {
       "cardId": 638,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ac3eb55e62733072",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0ea466fe756b972a",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:c3e066bdcf477de1",
       "hint": {
         "cardId": 638,
@@ -51726,7 +51726,7 @@
     },
     {
       "cardId": 646,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:34aa5e96288b20fa",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:803d7126232712b2",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ba2d4a3e979c090a",
       "hint": {
         "cardId": 646,
@@ -51810,7 +51810,8 @@
           "corp_during_run_paid_ability",
           "score_agenda",
           "scored_counter",
-          "source_counter_cost"
+          "source_counter_cost",
+          "subtype_asset"
         ]
       }
     },
@@ -51863,7 +51864,7 @@
     },
     {
       "cardId": 648,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:047c567994a3a44d",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:d8b4ee0173e74ddd",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:0c3b769f335e7ae3",
       "hint": {
         "cardId": 648,
@@ -52472,7 +52473,7 @@
     },
     {
       "cardId": 656,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:6fb300d585a4e3e1",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3424b2b950d22d0d",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:427931bfe9f422f3",
       "hint": {
         "cardId": 656,
@@ -52529,7 +52530,8 @@
         "requiredMechanics": [
           "hosted_counters",
           "restricted_credit_pool",
-          "score_agenda"
+          "score_agenda",
+          "subtype_asset"
         ]
       }
     },
@@ -53260,7 +53262,7 @@
     },
     {
       "cardId": 667,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ad716af7d703ad03",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:b05c6fd73f983f6b",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:9b10fff77688d2db",
       "hint": {
         "cardId": 667,
@@ -55551,7 +55553,7 @@
     },
     {
       "cardId": 697,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:724dac5b600b0177",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:d689718e222ff20a",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:9b10fff77688d2db",
       "hint": {
         "cardId": 697,
@@ -55960,7 +55962,7 @@
     },
     {
       "cardId": 702,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:6b124bbf6fd1c0f3",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:665ab488b1b4d66c",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 702,
@@ -57439,7 +57441,7 @@
     },
     {
       "cardId": 724,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:c9f10c9dc3846031",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:04971665b7b25889",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 724,
