@@ -4,6 +4,7 @@ import type {
   CardInstance,
   CardInstanceId,
   CorpServer,
+  GameEvent,
   GameState,
   LegalAction,
   PlayerAction,
@@ -11,6 +12,7 @@ import type {
   SpecialZoneState,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { runnerRemembersInstalledExposure } from "../view/installed-exposure-memory";
 import type { RunnerAccessActionHost } from "./access-actions";
 import {
   advanceArchivesBreachPastNonDecisionCards,
@@ -531,6 +533,8 @@ describe("access flow execution", () => {
       publicRevealTitles: "1151438755||1663273972",
       exposedServerLabels: "r1 root,r1 ICE 1",
       exposedCardInstanceIds: "asset,ice",
+      exposedServerIds: "r1,r1",
+      exposedPositionKeys: "root:0,ice:0",
     });
     expect(state.pendingChoice).toMatchObject({
       side: "runner",
@@ -546,6 +550,29 @@ describe("access flow execution", () => {
     );
     expect(JSON.stringify(legalAction.payload)).not.toMatch(
       /"cardInstances"|"privatePayload"|"hq"\s*:/,
+    );
+    // The actual producer must leave a complete observation after the review.
+    state.eventLog = [{ publicPayload: legalAction.payload } as GameEvent];
+    expect(
+      runnerRemembersInstalledExposure(
+        state,
+        "asset" as CardInstanceId,
+        "root",
+      ),
+    ).toBe(true);
+    expect(
+      runnerRemembersInstalledExposure(state, "ice" as CardInstanceId, "ice"),
+    ).toBe(true);
+    const replacementId = "replacement" as CardInstanceId;
+    state.cardInstances[replacementId] = {
+      ...state.cardInstances.asset!,
+      instanceId: replacementId,
+    };
+    state.corp.servers.find((server) => server.id === "r1")!.root = [
+      replacementId,
+    ];
+    expect(runnerRemembersInstalledExposure(state, replacementId, "root")).toBe(
+      false,
     );
   });
 

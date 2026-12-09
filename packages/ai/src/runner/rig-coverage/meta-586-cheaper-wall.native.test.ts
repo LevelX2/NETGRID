@@ -123,18 +123,18 @@ describe("native same-turn cheaper breaker replacement", () => {
     expect(
       assessment.selectedCandidates.map((c) => c.card?.definitionId),
     ).toEqual([259]);
-    const discardedIds = new Set(
+    const lost = new Set(
       assessment.selectedCandidates.map((c) => c.card!.instanceId),
     );
-    const retained = input.playerView.own.rig!.filter(
-      (c) => !discardedIds.has(c.instanceId),
-    );
-    expect(retained.map((c) => c.definitionId)).toEqual(
-      expect.arrayContaining([226, 235]),
-    );
-    expect(retained.flatMap((c) => visibleBreakerRoles(c))).toEqual(
-      expect.arrayContaining(["decoder", "killer"]),
-    );
+    const before = visibleBreakerRoleCounts(input.playerView.own.rig!);
+    const after = visibleBreakerRoleCounts([
+      ...input.playerView.own.rig!.filter((c) => !lost.has(c.instanceId)),
+      input.playerView.own.gripOrHq.find((c) => c.definitionId === 248)!,
+    ]);
+    for (const role of ["decoder", "killer"]) {
+      expect(before.get(role)).toBeGreaterThan(0);
+      expect(after.get(role)).toBe(before.get(role));
+    }
   });
 
   it.each(["low-confidence", "restriction", "new-risk", "unknown-incoming"])(

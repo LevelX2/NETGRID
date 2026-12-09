@@ -38,7 +38,7 @@ it.each([
     } as AiDecisionInput;
     bindPublicBoardStealQuoteCompanion(input);
     if (onlyHq) {
-      // Isolate the HQ offer to distinguish liquidity from certified run funding.
+      // Isolate HQ offers. This does not certify fresh HQ knowledge or a funding need.
       input.legalActions = input.legalActions.filter(
         (action) =>
           action.payload?.serverId !== "rd" &&
@@ -78,10 +78,24 @@ it.each([
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
     if (onlyHq) {
-      expect(decision.actionId).toBe("rb");
-      const { portfolio } = expectCurrentPlanBinding(input, decision, {
-        root: "runner.economy",
-        executor: "runner.economy",
+      const { root, executor, action, portfolio } = expectCurrentPlanBinding(
+        input,
+        decision,
+        {
+          root: "runner.economy",
+          executor: "runner.economy",
+          target: { kind: "capability", id: "runner-portfolio-credit-reserve" },
+        },
+      );
+      expect(action.type).toBe("gain_credit");
+      expect(root.instanceId).toBe(executor.instanceId);
+      expect(root.parentInstanceId).toBeUndefined();
+      expect(root.moduleState).toMatchObject({
+        kind: "economy",
+        need: {
+          kind: "portfolio_reserve",
+          currentCreditsAtRevalidation: input.playerView.own.credits,
+        },
       });
       expect(
         evaluateRunnerRunTargets({ input }).find(

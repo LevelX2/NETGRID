@@ -1,7 +1,3 @@
-import {
-  installedCorpCardServerContext,
-  installedCorpExposureBindings,
-} from "../events/installed-corp-exposure";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
   CardDefinition,
@@ -25,14 +21,16 @@ import {
 import { rezCard as executeRezCard } from "../rez/rez-card";
 import { buildLegalAction } from "../turn/action-builders";
 import { hiddenVisibleCardId } from "../view/hidden-card-slot";
+import {
+  installedCorpCardServerContext,
+  installedCorpExposureBindings,
+} from "../mechanics/installed-corp-exposure";
 
 export function createCorpZoneRuntimeHosts(
   deps: RuntimeDeps,
   links: ChoiceHiddenZoneRuntimeLinks,
 ): import("./corp-zone-runtime-port").CorpZoneRuntimePort {
-  const {
-    selectedChoiceCardIds,
-  } = links;
+  const { selectedChoiceCardIds } = links;
 
   function corpZoneChoiceHandlerHost(
     state: GameState,

@@ -6,6 +6,10 @@ import {
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { decisionDerivedValue } from "../../decision-derived-cache";
+import {
+  runnerKnownCentralAccessPayoff,
+  runnerKnownRemoteAccessPayoff,
+} from "../../runtime/runner-known-access-payoff-context";
 import { scoreForPayoff } from "../../run-analysis/access-payoff-value";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
@@ -19,10 +23,6 @@ import {
 } from "../../run-analysis/visible-run-credit-budget";
 import { currentRunRemainingIce } from "../../runtime/current-encounter";
 import { runnerEncounterCreditBudgetForInput } from "../../runtime/runner-encounter-credit-budget";
-import {
-  runnerKnownCentralAccessPayoff,
-  runnerKnownRemoteAccessPayoff,
-} from "../../runtime/runner-known-access-payoff-context";
 import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
 import {
   assessKnownRezzedIcePath,

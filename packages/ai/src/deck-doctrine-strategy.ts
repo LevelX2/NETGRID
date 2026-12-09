@@ -1,10 +1,12 @@
+import {
+  configurableDeckCoverageCandidates,
+  deckBreakerCoverage,
+} from "./deck-breaker-coverage";
+import type { KnownHintBreakerCoverage } from "./hint-ontology";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { Side } from "@netgrid/shared";
 import { strategyGoalsData } from "@netgrid/runtime-data/strategy-goals";
-import {
-  AI_HINTS_BY_CARD,
-  RUNTIME_CARDS,
-} from "./ai-hints";
+import { AI_HINTS_BY_CARD, RUNTIME_CARDS } from "./ai-hints";
 import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
 import type {
   AiHintActionCapacityProfile,
@@ -29,7 +31,7 @@ import {
 // verwendeten Strategiequellen erhöhen. Das Standarddeck-Guide-Gate prüft die
 // resultierenden Profile zusätzlich vollständig.
 export const DECK_STRATEGY_PROFILE_ANALYSIS_REVISION =
-  "deck-strategy-profile-v2" as const;
+  "deck-strategy-profile-v3" as const;
 
 export type DeckStrategyConfidence = "low" | "medium" | "high";
 
@@ -73,6 +75,11 @@ export type RunnerDeckStrategyProfiles = {
     sentry: CoverageBucket;
     universal: CoverageBucket;
     special: CoverageBucket;
+    configurationCapacity?: {
+      copies: number;
+      availableTypes: string[];
+      maximumSimultaneousTypes: number;
+    };
   };
   economyProfile: {
     generic: number;
@@ -318,6 +325,7 @@ type DeckCardStrategyFacts = {
   requiredMechanics: string[];
   riskTags: string[];
   accessBreakerCoverageBlocked: boolean;
+  configurableCoverageCandidates?: readonly KnownHintBreakerCoverage[];
   effects: AiHintStructuredEffect[];
   targetProfiles: Array<AiHintEffectTargetProfile | AiHintTargetProfileV1>;
   hasActionDebt: boolean;
@@ -382,6 +390,7 @@ const HARD_PRODUCTIVE_GAPS = new Set([
   "missing_code_gate_coverage",
   "weak_sentry_coverage",
   "weak_breaker_coverage",
+  "insufficient_simultaneous_breaker_coverage",
   "low_economy_support",
   "low_rez_economy",
   "insufficient_etr_ice",
@@ -572,7 +581,7 @@ function deckStrategyStats(
   const cards: DeckCardStrategyFacts[] = [];
   const sortedCards = snapshot.cards
     .slice()
-    .sort((left, right) => (left.cardId - right.cardId));
+    .sort((left, right) => left.cardId - right.cardId);
 
   for (const entry of sortedCards) {
     const quantity = Math.max(0, entry.quantity);
@@ -596,6 +605,9 @@ function deckStrategyStats(
     const lineSupport = sortedUnique(hint?.lineSupport ?? []);
     const strategicRoles = sortedUnique(hint?.strategicRole ?? []);
     const accessBreakerCoverageBlocked = breakerProfileBlocksAccessCoverage(
+      hint?.breakerProfile,
+    );
+    const configurableCoverageCandidates = configurableDeckCoverageCandidates(
       hint?.breakerProfile,
     );
 
@@ -631,6 +643,9 @@ function deckStrategyStats(
         requiredMechanics: sortedUnique(hint?.requiredMechanics ?? []),
         riskTags: sortedUnique(hint?.riskTags ?? []),
         accessBreakerCoverageBlocked,
+        ...(configurableCoverageCandidates
+          ? { configurableCoverageCandidates }
+          : {}),
         effects: hint?.effects ?? [],
         targetProfiles: hint?.targetProfiles ?? [],
         hasActionDebt:
@@ -1312,12 +1327,7 @@ function breakerCoverageSupport(
   stats: DeckStrategyStats,
   dimension: string,
 ): { score: number; evidence: DeckStrategyEvidence[] } {
-  const universal = accessCapableSignalCount(stats, "breaker.universal");
-  const wall = universal + accessCapableSignalCount(stats, "breaker.wall");
-  const codeGate =
-    universal + accessCapableSignalCount(stats, "breaker.code_gate");
-  const sentry = universal + accessCapableSignalCount(stats, "breaker.sentry");
-  const covered = [wall, codeGate, sentry].filter((count) => count > 0).length;
+  const covered = deckBreakerCoverage(stats.cards).maximumSimultaneousTypes;
   const conditionalAccessCount = generalConditionalAccessCount(stats);
   const score =
     covered === 3
@@ -1343,6 +1353,18 @@ function breakerCoverageSupport(
                 signal,
                 reason: `support:${dimension}`,
               }))
+          : []),
+        ...(!card.accessBreakerCoverageBlocked &&
+        card.configurableCoverageCandidates?.length
+          ? [
+              {
+                cardId: card.cardId,
+                quantity: card.quantity,
+                source: "cardHint" as const,
+                signal: "breaker.configurable_coverage",
+                reason: `support:${dimension}:configurable_copy_capacity`,
+              },
+            ]
           : []),
         ...card.functionSignals
           .filter((signal) => CONDITIONAL_GENERAL_ACCESS_SIGNAL_IDS.has(signal))
@@ -1574,28 +1596,16 @@ function runnerGapsForDimension(
   switch (dimension) {
     case "breakerCoverage": {
       const gaps: string[] = [];
-      const universal = accessCapableSignalCount(stats, "breaker.universal");
-      const missingCoverage = [
-        {
-          kind: "wall",
-          missing:
-            accessCapableSignalCount(stats, "breaker.wall") + universal === 0,
-          hardGap: "missing_wall_coverage",
-        },
-        {
-          kind: "code_gate",
-          missing:
-            accessCapableSignalCount(stats, "breaker.code_gate") + universal ===
-            0,
-          hardGap: "missing_code_gate_coverage",
-        },
-        {
-          kind: "sentry",
-          missing:
-            accessCapableSignalCount(stats, "breaker.sentry") + universal === 0,
-          hardGap: "weak_sentry_coverage",
-        },
-      ].filter((entry) => entry.missing);
+      const capacity = deckBreakerCoverage(stats.cards);
+      if (capacity.insufficientSimultaneousCopies)
+        return ["insufficient_simultaneous_breaker_coverage"];
+      const missingCoverage = capacity.missingTypes.map((kind) => ({
+        kind,
+        hardGap:
+          kind === "sentry"
+            ? "weak_sentry_coverage"
+            : `missing_${kind}_coverage`,
+      }));
       const conditionalBridgeAvailable =
         missingCoverage.length === 1 &&
         generalConditionalAccessCount(stats) >= 2;
@@ -1834,6 +1844,7 @@ function buildRunnerProfiles(
     stats,
     runnerEffectsProvideTagPrevention,
   );
+  const configurationCapacity = deckBreakerCoverage(stats.cards);
   const universal = accessCapableSignalCount(stats, "breaker.universal");
   const special =
     accessCapableSignalCount(stats, "breaker.ap") +
@@ -1862,6 +1873,16 @@ function buildRunnerProfiles(
       ),
       universal: coverageBucket(universal, search),
       special: coverageBucket(special, search),
+      ...(configurationCapacity.configurableCopies > 0
+        ? {
+            configurationCapacity: {
+              copies: configurationCapacity.configurableCopies,
+              availableTypes: configurationCapacity.availableTypes,
+              maximumSimultaneousTypes:
+                configurationCapacity.maximumSimultaneousTypes,
+            },
+          }
+        : {}),
     },
     economyProfile: {
       generic: stats.functionSignalCounts["economy.generic"] ?? 0,
@@ -2101,7 +2122,7 @@ function sortedEvidence(
       `${entry.cardId}:${entry.quantity}:${entry.source}:${entry.signal ?? ""}:${entry.strategyId ?? ""}:${entry.role ?? ""}:${entry.reason}`,
   ).sort(
     (left, right) =>
-      (left.cardId - right.cardId) ||
+      left.cardId - right.cardId ||
       left.source.localeCompare(right.source) ||
       (left.signal ?? "").localeCompare(right.signal ?? "") ||
       (left.strategyId ?? "").localeCompare(right.strategyId ?? "") ||

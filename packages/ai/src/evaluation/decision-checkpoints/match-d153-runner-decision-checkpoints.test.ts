@@ -32,7 +32,7 @@ import { activeRunRootPlan } from "../../runner/run-window/run-window-origin";
 import { runnerRunRiskContractReassessment } from "../../runner/run-window/run-window-assessment";
 
 describe("match D153 Runner decision checkpoints", () => {
-  it("takes the already funded R&D access when the existing empty Broker is unavailable", () => {
+  it("takes the currently funded R&D route even when the empty bank is unavailable", () => {
     const cp = fixture(releaseRemotePlanD131Json);
     const state = cp.engine.testOnlyGameState;
     const id = "c29e";
@@ -328,7 +328,7 @@ describe("match D153 Runner decision checkpoints", () => {
       noJunkyardCashoutD124Json,
     ],
     [
-      "F04 takes the already funded R&D access before another remote-reserve investment at D131",
+      "F04 takes currently funded R&D before staging the remote reserve at D131",
       releaseRemotePlanD131Json,
     ],
     [

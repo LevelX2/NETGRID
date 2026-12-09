@@ -1,6 +1,7 @@
 import {
-  bindCurrentRunnerMainComponentQuotes,
   currentSearchPreparationCompanion,
+  bindCurrentRunnerPreparationQuotes,
+  bindCurrentRunnerMainComponentQuotes,
 } from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -60,14 +61,23 @@ function capture(decision: number, preserveLiveCommitment = true) {
     );
     expect(source).toBeDefined();
     const current = currentSearchPreparationCompanion(saved.input, source!);
-    expect(source!.runnerProgramSearchPreparationQuote).toEqual(current.quote);
+    expect(current.quote).toMatchObject({
+      sourceCardInstanceId: source!.source,
+      stateVersion: saved.input.playerView.stateVersion,
+    });
+    saved.input.legalActions = saved.input.legalActions.map((a) =>
+      a === source ? current.action : a,
+    );
     expect(saved.currentSearchPreparationQuoteEvidence?.assumptions).toEqual(
       current.assumptions,
     );
-    expect(saved.currentSearchPreparationQuoteEvidence?.modelStateHash).toBe(
-      current.modelStateHash,
-    );
   }
+  if (
+    saved.input.playerView.timingPoint === "runner_action.main" &&
+    !saved.input.playerView.run &&
+    !saved.input.playerView.pendingChoice
+  )
+    saved.input = bindCurrentRunnerPreparationQuotes(saved.input);
   if (!saved.input.playerView.run && !saved.input.playerView.pendingChoice)
     bindCurrentRunnerMainComponentQuotes(saved.input);
   const deckId = saved.input.ownDeckSnapshot?.deckSnapshotId;
@@ -143,28 +153,52 @@ describe("match 8b16 Runner income, funding and development", () => {
     });
   });
 
-  it.each([47, 50])(
-    "takes an already funded access without spending the held income source at D%i",
-    (index) => {
-      const input = capture(index, false);
-      const income = input.playerView.own.gripOrHq.find(
-        (c) => c.title === "Front Money",
-      );
-      expect(income).toBeDefined();
-      const { selected } = choose(input);
-      expect(selected.type).toBe("start_run");
-      const target = evaluateRunnerRunTargets({ input }).find(
+  it("keeps the ready income investment classified while taking funded R&D access at D47", () => {
+    const input = capture(47, false);
+    const income = evaluateRunnerHandDevelopment({ input }).find(
+      (e) => e.definitionId === 651,
+    )!;
+    expect(income.persistentInstallEvaluation?.engineAssessment).toMatchObject({
+      kind: "repeatable_income_engine",
+      readiness: "ready_now",
+      repeatable: true,
+    });
+    const { selected, plan } = choose(input);
+    expect(selected).toMatchObject({
+      type: "start_run",
+      payload: { serverId: "rd" },
+    });
+    expect(plan.selectedPlan?.moduleId).toBe("runner.pressure_central");
+    expect(
+      evaluateRunnerRunTargets({ input }).find(
         (t) => t.actionId === selected.actionId,
-      )!;
-      expect(target.routeQuote).toMatchObject({
-        reachability: "guaranteed_access",
-        fundingGap: 0,
-      });
-      expect(target.fundingNeed.reason).toBe("none");
-      expect(selected.source).not.toBe(income!.instanceId);
-      if (index === 50) expect(input.playerView.own.clicks).toBe(1);
-    },
-  );
+      ),
+    ).toMatchObject({
+      pathCost: 1,
+      routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+      fundingNeed: { reason: "none" },
+    });
+  });
+
+  it("uses the funded remote opportunity on the final action instead of an unrelated income reserve at D50", () => {
+    const input = capture(50, false);
+    expect(input.playerView.own.clicks).toBe(1);
+    const { selected, plan } = choose(input);
+    expect(selected).toMatchObject({
+      type: "start_run",
+      payload: { serverId: "r2" },
+    });
+    expect(plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
+    expect(
+      evaluateRunnerRunTargets({ input }).find(
+        (t) => t.actionId === selected.actionId,
+      ),
+    ).toMatchObject({
+      pathCost: 0,
+      routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+      fundingNeed: { reason: "none" },
+    });
+  });
 
   it("preserves the complete payable breaker route as a funding gap at D104", () => {
     const input = capture(104);

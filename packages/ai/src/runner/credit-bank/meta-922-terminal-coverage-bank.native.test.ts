@@ -1,3 +1,5 @@
+import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -129,17 +131,21 @@ it.each([
     }
     const input = buildAiDecisionInput(state, "runner", options);
     const selected = chooseAiAction(input, { persistTacticalPlanMemory: true });
-    if (constraint !== "unrezzed ICE")
-      expect(selected).toMatchObject({
-        actionId: runAction,
-        reasonCode: "plan_first." + owner,
-      });
-    else
+    if (constraint === "unrezzed ICE") {
       expect(
         input.playerView.servers
           .find((s) => s.id === "r1")!
           .ice.some((c) => c.rezzed === false),
       ).toBe(true);
+      const target = evaluateRunnerRunTargets({ input }).find(
+        (t) => t.targetServerId === "r1",
+      )!;
+      expectBoundTerminalCashPreparation(input, selected, target);
+    } else
+      expect(selected).toMatchObject({
+        actionId: runAction,
+        reasonCode: "plan_first." + owner,
+      });
     expect(residentPlanPortfolioSnapshot(input)?.instances).not.toContainEqual(
       expect.objectContaining({
         moduleId: "runner.credit_bank",

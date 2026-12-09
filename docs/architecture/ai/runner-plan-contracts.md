@@ -153,6 +153,12 @@ erhalten; LegalAction, Projektion und Zugriffsziel teilen denselben Matcher.
 Der native Gegenfall prüft die inaktive und die aktive Variante desselben
 finanzierten Kartenruns.
 
+Begegnungs- und Umleitungsvergleiche lesen bekannte zentrale und entfernte
+Zugriffswerte über `runtime/runner-known-access-payoff-context.ts`. Der Adapter
+führt beide Varianten zum vorhandenen jeweiligen Payoff-Owner zurück;
+Run-Window-Module importieren diese Auswerter nicht direkt. Bedingtes Guthaben,
+Rig und tatsächliches Zugriffsziel werden unverändert mitgegeben.
+
 Die Zugriffskadenz bindet Karten- und Choice-Runs über den öffentlichen
 `ResolvedGameEffect.start_run`, normale Runaktionen über ihren primären
 `start_run`-Vertrag. Bei einer Umleitung zählt das tatsächliche Zugriffsziel,
@@ -884,11 +890,12 @@ Ein HQ-Zugriff ohne belegten Zugriffsertrag und ein noch zu finanzierender
 R&D-Zugriff ohne belegten Zugriffsertrag behalten ihren Informationszweck.
 Mehr liquide Credits ändern weder den Zweck noch die Pfadkostengrenze der
 Informationsprobe. Ein möglicher Sieg kann einen Direktzugriff am eigenen
-Matchpoint zulassen. Einen vorgeschalteten Finanzierungsschritt für eine
-teure Informationsprobe trägt nur die belegte terminale Letztchance. Konkrete
+Matchpoint zulassen. Vor einer teuren Informationsprobe braucht der
+Finanzierungsschritt entweder die belegte terminale Letztchance oder am
+Matchpoint eine vollständig quotierte Route nach der Zahlung. Konkrete
 HQ-Erfolgsfenster und bekannte Zugriffserträge behalten ihre eigene Bindung.
-Korrigierte Gegenproben prüfen bereits finanzierten Remotedruck in D105 und
-die zurückgehaltene Bankauszahlung im terminalen Fall aus Paarung 571.
+Die Gegenproben prüfen den finanzierten Remote in D105 sowie die gewöhnliche
+Informationsprobe und den gedeckten Matchpoint-Zugriff aus Paarung 571.
 
 Die terminale Central-Letztchancen-Ausnahme setzt zusätzlich voraus, dass kein
 anderer aktuell legaler Remote-Run einen garantiert erreichbaren, finanzierten
@@ -1153,6 +1160,12 @@ beide Ausgaben ab und prüft Zugriff, Stealzahlung und Sicherheitsreserve.
 Eine bereits ausführbare Contest- oder konkrete Installationsfolge behält ihren
 Vorrang. Der verdeckte Root wird weiterhin nach dem öffentlichen Wertungsfenster
 bewertet.
+Die gemeinsame Aktionsklassifizierung übernimmt ausdrücklich gebundene
+Remote- und Zentralvorbereitungen als unabhängige Owner-Nachweise. Ein
+Coverage-Plan darf seine eigene Suchverwendung wegen eines fehlenden Breakers
+oder einer unvollständigen temporären Route ablehnen; daraus entsteht kein
+globaler Ausschluss einer vom anderen Run-Owner gebundenen Vorbereitung.
+Zurückgewiesene Zentralvorbereitungen liefern diesen Nachweis nicht.
 
 Der Resolver übernimmt ausschließlich das im Remote-Step gebundene eigene
 Suchziel aus der aktuellen Engine-Choice. Die ausgeführte Suche öffnet ein
@@ -1438,6 +1451,15 @@ Coverage-Reconciliation erhält unabhängig weiterhin sinnvolle Breakersuchen;
 vor dem Routenwechsel bleibt eine tatsächlich benötigte Child-Bindung erhalten.
 Die gespeicherten Entscheidungen D159/D160 aus Paarung 425 prüfen beide Seiten
 dieses Übergangs mit den historischen LegalActions und Runtime-Checkpoints.
+
+Die Discovery einer solchen gebundenen Vorbereitung verlangt noch keinen
+bereits erreichbaren Folgerun: Der aktuelle Vorbereitungsschritt kann gerade
+dessen Blocker beseitigen. Davon getrennt bleiben die bereits zugelassenen,
+positiv bewerteten Kampagnenköpfe, mit denen Coverage seine Vorbereitung
+abstimmt. Diese beiden Mengen dürfen in der gemeinsamen Disposition nicht
+zusammenfallen. Die drei Kontrollen in
+`runtime/runner-targeted-ice-trash-plan.test.ts` sichern Entfernung gerezzten
+und ungerezzten ICE sowie die Rez-oder-Trash-Variante ab.
 
 Öffnet eine gezielte ICE-Vorbereitung ein Zahlungsfenster, behält der
 ursprüngliche Zentral- oder Remoteplan sein gewähltes ICE, auch wenn der
@@ -1854,6 +1876,18 @@ garantierte Trace-/Breakreserve ist keine Betriebskostenersparnis einer
 neuen Installation. Zulassung verlangt niedrigere vollständige
 Installations- plus Pfadkosten als die so gequotete bestehende Abdeckung.
 Gleiche Kosten erzeugen keinen Effizienzbedarf, auch bei kostenloser Kopie.
+Für eine aktuell angebotene Handinstallation stammt der Preis aus deren
+konkreter `LegalAction`, einschließlich Modifikatoren; `VisibleCard.installCost`
+ist der Basispreis und ersetzt diesen Nachweis nicht. Eine noch unbezahlbare
+Handantwort trägt lediglich die bestehende, ausdrücklich als solche benannte
+Basispreis-Schätzung für spätere Finanzierung. Ihre tatsächliche Installation
+wird im neuen Frame erneut anhand des aktuellen Angebots zugelassen.
+Eine dauerhafte, günstigere Rig-Installation aus dieser bedingten Recovery darf
+auch den letzten Klick verwenden. Sie verspricht keinen anschließenden Run im
+aktuellen Zug; die native Folge muss dann den Zug beenden. Die folgende
+Sofortvorbereitung einer durch Reserve zurückgestellten, bereits finanzierten
+Route hat dagegen ihren eigenen vollständigen Install-/Zieh-/Run-Horizont.
+
 Das gilt auch für einen technisch finanzierten Zentralpfad, den seine
 allgemeine Nach-Run-Reserve zurückstellt. Hier bindet Coverage nur eine
 bereits legale Handinstallation, die den Pfad inklusive Installationskosten
@@ -2795,6 +2829,23 @@ Auswahlversion. Die Neuentdeckung während der Zahlung darf diese Bindung nicht
 Executor unter seinem ursprünglichen Root reaktiviert. Widersprüchliche oder
 fehlende Suchbindungen werden sichtbar abgewiesen; die Fortsetzung wählt kein
 neues Suchziel (SP-656, Paarung 555/R5/G11/D155–157).
+Die Engine kann die zahlbare Fortsetzung neben weiterhin legalem optionalem
+Bank-Support anbieten. Wählt der Planscheduler diesen Fortsetzungskopf, bleibt
+er dieselbe ursprüngliche Auswahl. Er durchläuft dieselben Quellen-, Ziel-,
+Root- und Versionsprüfungen wie die Engine-Fensterauflösung; eine neue
+Auswahlversion darf die alte Bindung nicht ersetzen. Eine freiwillige weitere
+Bankzahlung ist kein notwendiger Zwischenschritt, wenn die aktuelle
+Engine-Fortsetzung bereits zahlbar ist.
+Die abgearbeitete Zahlungs-Origin endet bei dieser Übergabe. Der offene Bedarf
+und das ursprüngliche Suchziel bleiben im zuständigen Executor gespeichert.
+Coverage bindet `selectedSearchStateVersion` über seinen bestehenden Binder
+an die tatsächlich ausgeführte Quellenaction: Die nächste native Choice muss
+unmittelbar auf diese Version folgen. Bei Development bleiben die ursprüngliche
+Auswahlversion und die separate Engine-Continuation-Bindung erhalten. Ein
+Versionsfeld darf nicht ohne seinen jeweiligen Consumer als unveränderlicher
+Auswahlzeitpunkt behandelt werden. Regressionen prüfen beide Schedulerpfade
+und die vollständige native Folge aus Zahlung, Quellenwahl und Programmwahl;
+ein korrekter aktueller Ausführungskopf allein belegt diese Übergabe nicht.
 
 Vor der Quellenaction prüft derselbe Development-Owner jedes strategische
 Programmziel gegen genau diese aktuelle LegalAction. Bei direkter Installation
@@ -6477,6 +6528,12 @@ Investitions- und Runhorizontbewertung liegt daneben in
 ob ein aktives Investment Runs bis zur Auszahlung zurückstellt. Der Run-Owner
 wendet diese Zurückstellung auf seine eigenen aktuellen Routen an. Halten
 übernimmt keine unabhängigen Draw-, Entwicklungs- oder Economy-Actions.
+Eine technisch finanzierte Informationsprobe und ihre positive Runquote
+beweisen deshalb noch keinen aktuell ausführbaren TurnPlanner-Kopf. Tests
+trennen die Run-Zulassung vom laufenden Einkommens-Commitment und prüfen den
+positiven Gegenfall ohne diese Quelle auf einem neu gequoteten nativen Brett.
+Die bestehende Ressourcenquelle wird dabei über den normalen Zonen-Owner
+entfernt; alte Current-Quotes oder Planköpfe werden nicht weiterverwendet.
 `recurring-economy-dispositions.ts` weist unproduktive Installationsalternativen
 zurück; bereits aktive Installationsrouten, exakte Coverage-Zwecke und zuvor
 dispositionierte Actions bleiben geschützt.
@@ -7354,3 +7411,15 @@ den Finanzierungskopf frei: ohne Schutz, mit freiem Schutz und mit vorher
 bezahlbarer Prävention bis zum echten Agendasieg und identischem Replayhash.
 Ein tödlicher Gegenfall, verbrauchter Schutz, unabhängige Schadens-/Gewinnwerte,
 alle gegnerischen Programmziele und veränderte Bindungen sichern die Grenzen.
+
+### Feste Begegnungszahlungen und Quellenverbrauch
+
+Die Projektion einer bereits angebotenen Break-Aktion erhält die Folgen ihrer
+exakt gebundenen kanonischen Fähigkeit. Entfernte Subroutinen aus der restlichen
+Begegnungsquote entfernen keinen bereits ausgelösten Quellenverbrauch. Der
+vollständige Zahlungs- und Restpfad vereinigt diese Quellen; bereits für das
+Run-Ende gebundene Quellen zählen bei der marginalen Bewertung genau einmal.
+Eine Pump-Aktion löst den ausschließlich an Brechen gebundenen Verbrauch nicht
+aus. Fehlende aktuelle Fähigkeitsbindungen scheitern sichtbar. Die Regression
+`meta-509-run-end-consumption.test.ts` vergleicht native gleich teure Zahlwege,
+neue und bereits gebundene Quellen sowie den bekannten Restpfad.

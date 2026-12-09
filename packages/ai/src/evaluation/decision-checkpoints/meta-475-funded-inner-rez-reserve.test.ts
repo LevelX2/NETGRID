@@ -1,3 +1,4 @@
+import { assessCorpTerminalAgendaDefense } from "../../corp/defense/corp-terminal-agenda-defense";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -68,7 +69,7 @@ function bindInnerRezCompanion(input: AiDecisionInputWithDeckCapabilities) {
   }
 }
 
-function checkpoint(game: 23 | 26) {
+function checkpoint(game: 23 | 26, credits?: number) {
   const cp = JSON.parse(
     readFileSync(
       new URL(
@@ -83,6 +84,7 @@ function checkpoint(game: 23 | 26) {
     validation: Record<string, boolean>;
   };
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  if (credits !== undefined) cp.input.playerView.own.credits = credits;
   bindCurrentCentralAccessCompanion(cp.input, 1);
   bindInnerRezCompanion(cp.input);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
@@ -164,16 +166,15 @@ describe("pairing 475: current-run reserve requires a fundable inner stopping re
   it.each([
     [23, 9, true, 0],
     [23, 10, false, 10],
-    // Five credits for Dumpster leave the full ten-credit Baskerville reserve.
-    [23, 15, true, 10],
+    // Money fits, but the inner proof requires the outer ICE to remain unrezzed.
+    [23, 15, false, 10],
     [26, 9, true, 2],
     [26, 10, false, 12],
     [26, 12, true, 12],
   ] as const)(
     "keeps exact inner stopping reserve at game %i / %i credits",
     (game, credits, preservesReserve, requiredCreditsAfterRez) => {
-      const { input, route } = checkpoint(game);
-      input.playerView.own.credits = credits;
+      const { input, route } = checkpoint(game, credits);
       expect(
         assessCorpExactIceRezAgainstScoreReserves({
           input,
@@ -183,4 +184,40 @@ describe("pairing 475: current-run reserve requires a fundable inner stopping re
       ).toMatchObject({ preservesReserve, requiredCreditsAfterRez });
     },
   );
+  it("preserves the compatible inner proof even when the excluded outer rez would leave enough credits", () => {
+    const { input, route } = checkpoint(23, 15);
+    const defense = assessCorpTerminalAgendaDefense(
+      input,
+      route.targetServerId,
+      "current-terminal-run",
+    );
+    if (!defense) throw new Error("Missing current terminal defense proof");
+    expect(defense.best.selectedRezCosts).toHaveLength(1);
+    const selected = defense.best.selectedRezCosts[0]!;
+    expect(selected.iceInstanceId).not.toBe(route.sourceCardInstanceId);
+    expect(selected.credits).toBe(10);
+    const inner = input.playerView.servers
+      .find((s) => s.id === route.targetServerId)!
+      .ice.find((c) => c.instanceId === selected.iceInstanceId)!;
+    expect(inner.effectivePostRezRunQuote).toMatchObject({
+      complete: true,
+      unrezzedOuterContinuation: {
+        runId: input.playerView.run!.runId,
+        assumption: "outer_ice_remain_unrezzed",
+        skippedIceIds: expect.arrayContaining([route.sourceCardInstanceId]),
+      },
+    });
+    const reserve = assessCorpExactIceRezAgainstScoreReserves({
+      input,
+      route,
+      scoreProjects: [],
+    });
+    expect(reserve.availableCreditsAfterRez).toBeGreaterThanOrEqual(
+      reserve.requiredCreditsAfterRez,
+    );
+    expect(reserve).toMatchObject({
+      preservesReserve: false,
+      requiredCreditsAfterRez: 10,
+    });
+  });
 });

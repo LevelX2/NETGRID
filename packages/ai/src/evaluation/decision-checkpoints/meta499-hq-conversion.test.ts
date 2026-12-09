@@ -1,4 +1,13 @@
-import { bindCurrentConditionalRezModel } from "../../test-fixtures/current-conditional-rez-model.test-support";
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -23,8 +32,58 @@ function checkpoint(name: string) {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
   };
-  if (input.side === "corp") bindCurrentConditionalRezModel(input);
   return { cp, input };
+}
+
+function nativeShufflePosition() {
+  const { input: captured } = checkpoint("meta499-g35-d195-score-parent");
+  // Authored fixed-protection control: the unresolved on-rez source is held
+  // in HQ, where it contributes no invented future encounter effect.
+  const { state: beforeState } = corpVisibleBoardCompanion(captured, {
+    missingVisibility: "standard_installation",
+    modify: (state) => {
+      const rd = state.corp.servers.find((s) => s.id === "rd")!;
+      const id = rd.ice.find(
+        (id) => state.cardInstances[id]!.definitionId === 96,
+      )!;
+      if (!id) throw Error("Explicit conditional on-rez control missing");
+      removeFromAllZones(state, id);
+      state.corp.hq.push(id);
+      Object.assign(state.cardInstances[id]!, {
+        zone: { side: "corp", zone: "hq" },
+        faceup: false,
+        rezzed: false,
+      });
+    },
+  });
+  const options = {
+    difficulty: captured.difficulty,
+    profileId: captured.profileId,
+    ownDeckSnapshot: (
+      captured as Parameters<typeof corpVisibleBoardCompanion>[0]
+    ).ownDeckSnapshot!,
+  };
+  const before = buildAiDecisionInput(beforeState, "corp", options);
+  const score = chooseAiAction(before);
+  if (!score.actionId) throw Error("Current score action missing");
+  expect(
+    before.legalActions.find((a) => a.actionId === score.actionId)?.type,
+  ).toBe("score_agenda");
+  const result = applyAction(beforeState, {
+    matchId: beforeState.matchId,
+    side: "corp",
+    actionId: score.actionId,
+    clientKnownStateVersion: beforeState.stateVersion,
+  });
+  if (!result.ok) throw Error(JSON.stringify(result.error));
+  expect(validateGameState(result.state)).toEqual({ ok: true, errors: [] });
+  return {
+    beforeState,
+    before,
+    score,
+    state: result.state,
+    input: buildAiDecisionInput(result.state, "corp", options),
+  };
 }
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -57,31 +116,49 @@ describe("native meta499 HQ conversion", () => {
   });
 
   it("binds the endangered HQ matchpoint shuffle at the original score parent", () => {
-    const before = checkpoint("meta499-g35-d195-score-parent");
-    const after = checkpoint("meta499-g35-d196-hq-shuffle");
-    restoreAiRuntimeCheckpoint(
-      before.input,
-      before.cp.input.ownDeckSnapshot.deckSnapshotId,
-      before.cp.runtime,
-    );
-    const score = chooseAiAction(before.input);
-    expect(score.actionId).toBe("cr.c2id.c2id");
-    expect(
-      score.decisionDebug?.planFirstDecision?.portfolio.find(
-        (instance) =>
-          instance.instanceId ===
-          score.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-      )?.moduleId,
-    ).toBe("corp.score_agenda");
+    const native = nativeShufflePosition();
+    const after = {
+      input: native.input,
+      cp: checkpoint("meta499-g35-d196-hq-shuffle").cp,
+    };
+    const agenda = after.input.playerView.own.gripOrHq.find(
+      (c) => c.type === "agenda",
+    )!;
+    const option = after.input.playerView.pendingChoice!.options.find(
+      (o) => o.value === agenda.instanceId,
+    )!;
+    expect(option).toBeDefined();
+    expectCurrentPlanBinding(native.before, native.score, {
+      root: "corp.score_agenda",
+      executor: "corp.score_agenda",
+    });
     const choice = chooseAiAction(after.input);
     expect(choice.fallbackUsed).toBe(false);
-    expect(
-      after.input.legalActions.some((a) => a.actionId === choice.actionId),
-    ).toBe(true);
-    expect(choice.selectedChoices?.selectedOptionIds).toEqual(["card_c2jx"]);
+    expect(choice.selectedChoices?.selectedOptionIds).toEqual([option.id]);
     expect(choice.selectedChoices?.choiceId).toBe(
-      after.input.playerView.pendingChoice?.choiceId,
+      after.input.playerView.pendingChoice!.choiceId,
     );
+    if (!choice.actionId) throw Error("Current shuffle action missing");
+    const applied = applyAction(native.state, {
+      matchId: native.state.matchId,
+      side: "corp",
+      actionId: choice.actionId,
+      clientKnownStateVersion: native.state.stateVersion,
+      ...(choice.selectedChoices
+        ? { selectedChoices: choice.selectedChoices }
+        : {}),
+    });
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw Error(JSON.stringify(applied.error));
+    expect(applied.state.corp.hq).not.toContain(agenda.instanceId);
+    expect(applied.state.corp.rd).toContain(agenda.instanceId);
+    expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(
+      native.beforeState,
+      applied.state.eventLog.slice(native.beforeState.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(applied.state));
     // The resolver consumes the exact recorded parent binding. Restoring the
     // historical parent with its empty selection must still produce no shuffle.
     resetResidentPlanPortfolioMemory();
@@ -104,7 +181,7 @@ describe("native meta499 HQ conversion", () => {
   ] as const)(
     "retains matchpoint protection when the native relocation proof is %s",
     (countercase) => {
-      const { input } = checkpoint("meta499-g35-d196-hq-shuffle");
+      const { input } = nativeShufflePosition();
       const card = input.playerView.own.gripOrHq.find(
         (c) => c.type === "agenda",
       )!;
@@ -156,4 +233,20 @@ describe("native meta499 HQ conversion", () => {
       );
     },
   );
+  it("does not claim lower destination exposure from an unresolved on-rez projection", () => {
+    const { input } = checkpoint("meta499-g35-d196-hq-shuffle");
+    const source = input.playerView.servers
+      .find((s) => s.id === "rd")!
+      .ice.find((c) => c.definitionId === 96)!;
+    expect(source.effectivePostRezRunQuote).toMatchObject({
+      complete: false,
+      reason: "on_rez_lifecycle_projection_required",
+    });
+    const agenda = input.playerView.own.gripOrHq.find(
+      (c) => c.type === "agenda",
+    )!;
+    expect(
+      corpTerminalHqAgendaShuffleExposure(input, agenda.instanceId),
+    ).toBeUndefined();
+  });
 });

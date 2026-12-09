@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-12-07
+Stand: 2026-12-09
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
@@ -60,6 +60,17 @@ der zuständige Owner prüft nach der Bereinigung die tatsächlich verbliebenen
 Ziele und Kosten erneut. `choiceContinuationOriginAction` ist ausschließlich
 aktionslokal und wird vor Zustandsprüfung und Hashbildung verbraucht.
 
+## Sichtbare zweckgebundene Corp-Credits
+
+Der Installations-/Rez-Pool ist bereits im angezeigten Gesamtguthaben enthalten.
+`game/view/player-view-projection.ts` leitet dessen eingeschränkten Anteil einmal
+über `corpGeneralCreditAvailability` ab und veröffentlicht dieselbe Menge im
+eigenen Corp-Blick sowie im öffentlichen Gegnerblick des Runners. Eine
+seitenabhängig fehlende Menge darf kein Consumer durch vermutete Null oder
+einen zweiten Ressourcenleser ersetzen. Die native Auszahlungsregression prüft
+beide Sichten; die KI-Sequenz zusätzlich zweckgebundene Finanzierung, tatsächliches
+Rezzen und die anschließende Einnahme.
+
 ## PlayerView-Stealquotes
 
 Die Runner-PlayerView veröffentlicht vollständige aktuelle Steal-Creditquotes
@@ -87,9 +98,12 @@ installierten Position. `game/view/installed-exposure-memory.ts` liest dafür
 ausschließlich öffentliche Beobachtungs- und Brettänderungsdaten. Ersetzen,
 Verschieben oder Umordnen hebt die betroffene Positionsbindung auf; eine
 verdeckte Ersatzkarte erbt keine Identität. Die Karte bleibt ungerezzet.
-Mehrfach-Exposes einschließlich der Bauplan-Suchmaschine verwenden die
-vorhandene gemeinsame Zuordnung. Fort, Position und Definition gehören
-in der Reihenfolge der tatsächlich exponierten Karten zum selben Ereignis.
+Alle Mehrfach-Expose-Produzenten, einschließlich des Zugriffs-Triggers,
+verwenden `game/mechanics/installed-corp-exposure.ts` für dieselbe vollständige
+Instanz-/Fort-/Positionsbindung. Karten, Definitionen und Positionen stammen
+aus einer identisch geordneten Beobachtungsmenge; wiederholte Teilwirkungen
+duplizieren ihre Einträge nicht. Fehlende Bindungen bleiben ein sichtbarer
+Produzentenfehler und werden im PlayerView nicht still übergangen.
 Bekanntes ungerezztes ICE erhält aktuelle, bedingte Rezpreis- und
 Begegnungsquotes mit `runnerKnownIceRezQuotes`. Dieser öffentliche Vertrag
 enthält keine privaten Corp-Aktionsvarianten oder Ressourcentauschpfade.
