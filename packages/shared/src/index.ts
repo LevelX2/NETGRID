@@ -6074,6 +6074,8 @@ export type VisibleCorpRemoteRezPlanning = Readonly<{
       }>
   );
 
+export type { RunnerAccessAgendaImpactQuote } from "./runner-access-agenda-impact-quote";
+
 export type PlayerView = {
   /** Runner-private conditional first-receipt facts; no future tag is promised. */
   runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
@@ -6214,6 +6216,8 @@ export type PlayerView = {
   /** Present only in the Corp's own PlayerView; never a Runner-information surface. */
   corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
   run?: {
+    /** Actor-safe Agenda counterfactual for the current access decision. */
+    agendaImpactQuote?: import("./runner-access-agenda-impact-quote").RunnerAccessAgendaImpactQuote;
     runId?: RunId;
     classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
     /** Corp-private sufficient credits for known agendas at the current access destination. */

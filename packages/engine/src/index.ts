@@ -10,6 +10,7 @@ export {
 } from "./game/run/run-start-redirect-facts";
 export { settleCorpCreditGainDebt } from "./game/economy/credit-gain";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
+export { quoteRunnerAccessAgendaImpact } from "./game/view/runner-access-agenda-impact-quote";
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
 export {
