@@ -106,6 +106,22 @@ export type CorpScoreReserve = Readonly<{
   hardClickReserve: number;
 }>;
 
+/** The current and rez bills still need cash. Only the matching agenda's
+ * advancement reserve can move one credit to its following Corp turn. */
+export function reserveOneAdvanceCreditNextCorpTurn(
+  reserve: CorpScoreReserve,
+  agendaInstanceId: string,
+): CorpScoreReserve {
+  return {
+    ...reserve,
+    creditBreakdown: reserve.creditBreakdown.map((item) =>
+      item.reserveId === `remaining_advancement:${agendaInstanceId}`
+        ? { ...item, credits: item.credits - 1 }
+        : item,
+    ),
+  };
+}
+
 export type CorpFundedScoreProtectionIceInput = CorpScoreProtectionIceInput &
   Readonly<{
     effectiveRezCostQuote?: VisibleCorpRezCostQuote;
