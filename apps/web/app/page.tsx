@@ -7179,6 +7179,12 @@ export default function Page() {
                       onDock={() => setActionPanelMode("docked")}
                     >
                       <LegalActionsPanel
+                        cardPreview={{
+                          cardDetailsById: catalogDetailsById,
+                          cardDetailRequests: catalogDetailRequests,
+                          displayMode: cardDisplayMode,
+                          onFocusCard: focusCard,
+                        }}
                         view={activeView}
                         primaryActions={floatingPanelPrimaryActions}
                         contextualActions={floatingPanelContextualActions}
@@ -7352,6 +7358,12 @@ export default function Page() {
                           />
                         ) : (
                           <LegalActionsPanel
+                            cardPreview={{
+                              cardDetailsById: catalogDetailsById,
+                              cardDetailRequests: catalogDetailRequests,
+                              displayMode: cardDisplayMode,
+                              onFocusCard: focusCard,
+                            }}
                             view={activeView}
                             primaryActions={legalActionSplit.primaryActions}
                             contextualActions={selectedPanelContextActions}

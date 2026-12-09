@@ -1,3 +1,5 @@
+import { createRuntimeCardsById } from "@netgrid/catalog";
+import { fixture as sheetPileFixture } from "../../../../tests/maintenance-window/sheet-pile/fixture";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   buildMatchPlayerOffer,
@@ -24,10 +26,11 @@ import { LegalActionsPanel } from "./LegalActionsPanel";
 const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
-    .filter((card) => card.cardDefinitionId === 694)
+    .filter((card) => [694, 703].includes(card.cardDefinitionId))
     .map((card) => [card.cardDefinitionId, card]),
 );
 const noop = () => {};
+const details = createRuntimeCardsById();
 
 function renderPanel(
   view: PlayerView,
@@ -46,6 +49,15 @@ function renderPanel(
           }}
         >
           <LegalActionsPanel
+            cardPreview={{
+              cardDetailsById: details,
+              cardDetailRequests: {
+                failedDetailIds: new Set(),
+                requestCardDetail: () => {},
+              },
+              displayMode: "placeholder",
+              onFocusCard: () => {},
+            }}
             view={view}
             primaryActions={view.legalActions}
             contextualActions={[]}
@@ -98,17 +110,47 @@ describe("decision source card", () => {
             cardLanguage === "de" ? "Wieder am Netz" : "Back Online";
           const html = renderPanel(view, locale, cardLanguage);
           expect(html).toContain('data-testid="generic-choice-panel"');
+          expect(html).toContain(`>${expectedTitle}</button>`);
           expect(html).toContain(
-            `<span>${messages[locale].Actions.cardChoice.sourceLabel}</span><strong>${expectedTitle}</strong>`,
+            'class="chronicleCardName decisionSourceCardLink',
+          );
+          expect(html).not.toContain(
+            `<span>${messages[locale].Actions.cardChoice.sourceLabel}</span>`,
           );
           expect(html.indexOf('data-testid="choice-source-card"')).toBeLessThan(
-            html.indexOf('<p class="meta">'),
+            html.indexOf('<p class="meta genericChoicePrompt">'),
           );
           expect(
             html.match(/data-testid="generic-choice-button"/g),
           ).toHaveLength(2);
           expect(html).not.toContain(state.pendingChoice!.sourceCardInstanceId);
         }
+      }
+      expect(hashState(state)).toBe(before);
+    },
+  );
+
+  it.each(["de", "en", "fr"] as const)(
+    "shows the bound Spundwand source and separated question in %s",
+    (locale) => {
+      const state = sheetPileFixture().state;
+      const before = hashState(state);
+      const native = getPlayerView(state, "corp");
+      expect(native.pendingChoice?.sourceCardDefinitionId).toBe(703);
+      expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const html = renderPanel(view, locale, "de");
+        expect(html).toContain(">Spundwand</button>");
+        expect(html).toContain('class="meta genericChoicePrompt"');
+        expect(html).toContain(
+          'aria-describedby="chronicle-card-tooltip-703-choice-source-',
+        );
+        expect(html).not.toContain(
+          `<span>${messages[locale].Actions.cardChoice.sourceLabel}</span>`,
+        );
+        expect(html.match(/data-testid="generic-choice-button"/g)).toHaveLength(
+          2,
+        );
       }
       expect(hashState(state)).toBe(before);
     },
