@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -37,9 +38,10 @@ it.each([
     } as AiDecisionInput;
     bindPublicBoardStealQuoteCompanion(input);
     if (onlyHq) {
-      // Isolate the certified HQ need from the other current run offers.
+      // Isolate HQ offers. This does not certify fresh HQ knowledge or a funding need.
       input.legalActions = input.legalActions.filter(
-        (action) => action.payload?.serverId !== "rd" &&
+        (action) =>
+          action.payload?.serverId !== "rd" &&
           action.payload?.serverId !== "archives",
       );
       input.playerView.legalActions = input.legalActions;
@@ -54,9 +56,8 @@ it.each([
         accessPayoffRequiresFunding: true,
       });
       const unquoted = structuredClone(input);
-      delete unquoted.playerView.servers.find(
-        (server) => server.id === "r1",
-      )!.runnerAgendaStealCostQuote;
+      delete unquoted.playerView.servers.find((server) => server.id === "r1")!
+        .runnerAgendaStealCostQuote;
       expect(
         evaluateRunnerRunTargets({ input: unquoted }).find(
           (entry) => entry.actionId === target.actionId,
@@ -77,13 +78,23 @@ it.each([
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
     if (onlyHq) {
-      expect(decision.actionId).toBe("rb");
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "p3bckraiba865d5xfnzk3r03v0",
-        route: {
-          actionId: decision.actionId,
-          stateVersion: input.playerView.stateVersion,
+      const { root, executor, action } = expectCurrentPlanBinding(
+        input,
+        decision,
+        {
+          root: "runner.economy",
+          executor: "runner.economy",
+          target: { kind: "capability", id: "runner-portfolio-credit-reserve" },
+        },
+      );
+      expect(action.type).toBe("gain_credit");
+      expect(root.instanceId).toBe(executor.instanceId);
+      expect(root.parentInstanceId).toBeUndefined();
+      expect(root.moduleState).toMatchObject({
+        kind: "economy",
+        need: {
+          kind: "portfolio_reserve",
+          currentCreditsAtRevalidation: input.playerView.own.credits,
         },
       });
       return;

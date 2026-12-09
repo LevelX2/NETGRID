@@ -6,8 +6,10 @@ import {
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { decisionDerivedValue } from "../../decision-derived-cache";
-import { evaluateKnownCentralAccessPayoff } from "../../known-central-access-payoff";
-import { evaluateKnownRemoteAccessPayoff } from "../../known-remote-access-payoff";
+import {
+  runnerKnownCentralAccessPayoff,
+  runnerKnownRemoteAccessPayoff,
+} from "../../runtime/runner-known-access-payoff-context";
 import { scoreForPayoff } from "../../run-analysis/access-payoff-value";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
@@ -108,11 +110,11 @@ function encounterOutcome(params: {
     ? server.id
     : (oldRun.accessServerOverride ?? server.id);
   const remote = isRemoteServerId(accessServer)
-    ? evaluateKnownRemoteAccessPayoff(accessInput, accessServer)
+    ? runnerKnownRemoteAccessPayoff(accessInput, accessServer)
     : undefined;
   const central = remote
     ? undefined
-    : evaluateKnownCentralAccessPayoff(accessInput, accessServer);
+    : runnerKnownCentralAccessPayoff(accessInput, accessServer);
   const knownPayoff = remote ?? central!;
   return quoteRunnerRedirectOutcome({
     input: framed,
