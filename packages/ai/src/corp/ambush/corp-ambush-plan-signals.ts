@@ -23,6 +23,7 @@ import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
+import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
 import { reconstructBeliefState } from "../../belief-state";
 import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
 
@@ -126,6 +127,7 @@ export function buildCorpAmbushPlanSignals(params: {
         params.candidates,
         source,
         undefined,
+        params.reservedScoreServerIds,
       );
       return signal ? [signal] : [];
     },
@@ -458,8 +460,12 @@ function visibleGripAmbushSignal(
   candidates: readonly ActionSemanticCandidate[],
   source: VisibleCard,
   previous: CorpAmbushSignal | undefined,
+  reservedScoreServerIds: ReadonlySet<string> | undefined,
 ): CorpAmbushSignal | undefined {
   const runProhibition = hasFreeAccessRunProhibition(source.definitionId!);
+  const occupiesScoreSlot = source.type === "asset" || source.type === "agenda";
+  const reservesScoreSlot = (serverId: string) =>
+    occupiesScoreSlot && reservedScoreServerIds?.has(serverId) === true;
   const ranked = candidates
     .filter(
       (candidate) =>
@@ -472,7 +478,7 @@ function visibleGripAmbushSignal(
           isAmbushRemoteInstallServer(id) ||
           (runProhibition && (id === "hq" || id === "rd")),
       );
-      if (!serverId) return [];
+      if (!serverId || reservesScoreSlot(serverId)) return [];
       const legalAction = input.legalActions.find(
         (action) =>
           action.actionId === candidate.actionId &&
@@ -502,21 +508,25 @@ function visibleGripAmbushSignal(
           serverId,
           serverValue:
             prohibitionValue ??
-            (serverId === previous?.serverId ? 20 : 0) +
-              (serverId === "new_remote"
-                ? 80
-                : 100 + Math.min(4, server?.ice.length ?? 0) * 25),
+            (server ? ordinaryAmbushServerValue(input, server) : 80),
         },
       ];
     })
     .sort(
       (left, right) =>
         right.serverValue - left.serverValue ||
+        Number(right.serverId === previous?.serverId) -
+          Number(left.serverId === previous?.serverId) ||
+        left.creditCost - right.creditCost ||
         left.serverId.localeCompare(right.serverId) ||
         left.candidate.actionId.localeCompare(right.candidate.actionId),
     );
   const selected = ranked[0];
-  if (runProhibition && !selected) return undefined;
+  if (
+    !selected &&
+    (runProhibition || (previous && reservesScoreSlot(previous.serverId)))
+  )
+    return undefined;
   const serverId = selected?.serverId ?? previous?.serverId ?? "new_remote";
   const plannedAtStateVersion =
     previous?.plannedAtStateVersion ?? input.playerView.stateVersion;
@@ -556,6 +566,35 @@ function visibleGripAmbushSignal(
         }
       : {}),
   };
+}
+
+function ordinaryAmbushServerValue(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+): number {
+  const view = input.playerView;
+  const access = assessCorpScoreProtection({
+    serverIce: server.ice,
+    runnerRig: view.opponent.rig ?? [],
+    runnerSetAside: view.specialZones?.setAside ?? [],
+    ...(view.opponent.memoryUsed !== undefined
+      ? { runnerMemoryUsed: view.opponent.memoryUsed }
+      : {}),
+    ...(view.opponent.memoryLimit !== undefined
+      ? { runnerMemoryLimit: view.opponent.memoryLimit }
+      : {}),
+    runnerCredits: view.opponent.credits,
+    runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
+    runnerCreditPoolHorizon: "next_runner_turn",
+    maximumRunnerAccessSuccessProbability: { numerator: 1, denominator: 2 },
+  });
+  // A known accessible fort can lure the Runner. A visible stop and an
+  // unquoted path both rank below an open new remote.
+  if (access.knowledge === "unknown") return 70;
+  if (access.runnerAccessSuccessProbability.numerator === 0) return 60;
+  const tax =
+    view.opponent.credits - access.runnerCreditsRemainingOnBestAccessPath;
+  return 100 + Math.min(20, tax);
 }
 
 export function corpCandidateIsAmbushInstall(
@@ -756,6 +795,7 @@ function accessWindowRezRoutes(
 }
 
 function continuedAmbushSignals(params: {
+  reservedScoreServerIds?: ReadonlySet<string>;
   reservedScoreCredits?: number;
   input: AiDecisionInput;
   candidates: readonly ActionSemanticCandidate[];
@@ -803,6 +843,7 @@ function continuedAmbushSignals(params: {
         params.candidates,
         visibleGripSource,
         signal as CorpAmbushSignal,
+        params.reservedScoreServerIds,
       );
       return next ? [next] : [];
     }
