@@ -5353,9 +5353,26 @@ Der Resolver revalidiert diese Fakten; Änderungen scheitern fail-closed.
 Die nativen G3/D108- und G4/D180-Präfixe aus Paarung530 belegen identisches
 Runner-/Breaker-Cleanup mit drei erhaltenen Corpcredits. G1/D296 mit weiterem
 Access, G26/D95 mit überlebendem Breaker und G31/D405 mit persistentem
-Runnercounter erhalten die Zahlung. Andere bezahlte Zugriffseffekte behalten
-ihre bisherige Aktivierung. Die Bewertung ihres längerfristigen Nutzens bleibt
-eine gesonderte offene Aufgabe.
+Runnercounter erhalten die Zahlung. Die Bewertung des längerfristigen
+Nutzens von Countern und gemischten Effekten bleibt eine offene Aufgabe.
+
+Bei einem einzelnen bezahlten festen Schadenspaket quotiert die Engine die
+tatsächlich angebotenen Optionen. Für die Zahlung verwendet sie den echten
+Übergang bis zum gebundenen Schadensereignis. Vor Zufallsabwürfen bewertet sie
+die sichtbaren Präventionsantworten mit dem gemeinsamen Damage-Packet-Owner.
+Die private Quote bindet Quelle, Run, Choice, Action und StateVersion und
+enthält ausschließlich Mengen. Unaufgelöste Antworten bleiben ausdrücklich
+unbekannt. Nummerierte Angebote enthalten diese Quote nicht.
+
+Ambush vergleicht den dauerhaften Creditverbrauch mit dem geringsten
+belegten Nutzen unter den gequoteten Antworten. Ein sichtbar tödlicher Ausgang
+rechtfertigt Zahlung im jeweiligen Zweig. Sonst zählen je zwei für eine
+verlorene Handkarte oder installierte Karte sowie die verbrauchten
+Runner-Credits. Gleichstand und unbekannter Nutzen führen zum Verzicht.
+Die native Regression für Versiegelte Lieferung belegt Zahlung ohne
+Prävention und Verzicht mit bezahlbarem Angebot trotz eines verbleibenden
+Schadenspunkts nach Force Shield. Der Payload-Resolver prüft die gebundene
+Quote erneut und überträgt die ausgewählte Option.
 Der Window-Resolver besitzt keine eigene Zahlungsstrategie und darf nur die
 exakte Auswahl des aktuellen Ambush-Executors vervollständigen. Fehlende oder
 veraltete Bindungen scheitern fail-closed. Die menschliche Zahlung bleibt
