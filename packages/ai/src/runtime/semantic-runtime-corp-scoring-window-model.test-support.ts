@@ -31,7 +31,7 @@ import {
   semanticRuntimeCorpCentralPressure,
   semanticRuntimeCorpHasAgendaInHq,
   strongestExistingScoringRemote,
-} from "./corp-scoreline/semantic-runtime-corp-scoring-window-projection";
+} from "./corp-scoreline/semantic-runtime-corp-scoring-window-projection.test-support";
 
 const CORP_SCORING_WINDOW_DECISION_CACHE_KEY = Symbol("corp-scoring-window");
 type CorpScoringWindowDecisionCache = WeakMap<

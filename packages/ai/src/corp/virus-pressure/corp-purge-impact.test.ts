@@ -23,106 +23,96 @@ import {
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
-import { describe, expect, it } from "vitest";
-import {
-  assessCorpPurgeImpact,
-  corpPurgeHasVisibleStrategicPressure,
-  corpPurgeImpactScoreComponent,
-} from "./corp-purge-impact";
+import { describe, expect, it, vi } from "vitest";
+import { createCorpPurgeImpactEvaluator } from "./corp-purge-impact";
 
-describe("corpPurgeImpactScoreComponent", () => {
-  it("strongly rejects spending the turn on one counter during scoreline repair", () => {
-    const component = corpPurgeImpactScoreComponent(
-      inputWithVirusCounters(1),
+describe("Corp purge impact", () => {
+  it("reads installed ICE counters once and only for an offer that can remove them", () => {
+    const input = inputWithRunnerVirusCounters({ tax: 2 });
+    const ice = input.playerView.servers.find((server) => server.id === "rd")!
+      .ice[0]!;
+    const counters = vi.fn(() => ({ pattel: 2 }));
+    Object.defineProperty(ice, "counters", { get: counters });
+    const assess = createCorpPurgeImpactEvaluator(input);
+    expect(assess(runnerVirusPurgeAction())?.activeCounterTotal).toBe(2);
+    expect(counters).not.toHaveBeenCalled();
+    expect(assess(purgeAction())?.activeCounterTotal).toBe(4);
+    expect(assess(purgeAction())?.activeCounterTotal).toBe(4);
+    expect(counters).toHaveBeenCalledTimes(1);
+  });
+  it("rejects spending the turn on one counter on dangerous ICE", () => {
+    const impact = createCorpPurgeImpactEvaluator(inputWithVirusCounters(1))(
       purgeAction(),
-      { primary: "protect_score_remote", severity: "high" },
     );
-
-    expect(component?.value).toBeLessThanOrEqual(-4950);
-    expect(component?.reason).toContain("purge_visible_counter_total:1");
-    expect(component?.reason).toContain("purge_urgent_scoreline:true");
-    expect(component?.reason).toContain("purge_click_cost:3");
+    expect(impact?.value).toBeLessThan(0);
+    expect(impact).toMatchObject({
+      totalCounters: 1,
+      criticalIceCount: 1,
+      clickCost: 3,
+    });
   });
 
-  it("allows multiple counters on critical ICE to create positive purge value outside an urgent scoreline", () => {
-    const component = corpPurgeImpactScoreComponent(
-      inputWithVirusCounters(2),
+  it("allows multiple counters on critical ICE to create positive purge value", () => {
+    const impact = createCorpPurgeImpactEvaluator(inputWithVirusCounters(2))(
       purgeAction(),
-      { primary: "low_value", severity: "low" },
     );
-
-    expect(component?.value).toBeGreaterThan(0);
-    expect(component?.reason).toContain("purge_visible_counter_total:2");
-    expect(component?.reason).toContain("purge_critical_ice_count:1");
-    expect(component?.reason).toContain("purge_urgent_scoreline:false");
+    expect(impact?.value).toBeGreaterThan(0);
+    expect(impact).toMatchObject({ totalCounters: 2, criticalIceCount: 1 });
   });
 
   it("rejects purge when no visible virus counter would be removed", () => {
     expect(
-      corpPurgeImpactScoreComponent(inputWithVirusCounters(0), purgeAction(), {
-        primary: "low_value",
-        severity: "low",
-      })?.value,
+      createCorpPurgeImpactEvaluator(inputWithVirusCounters(0))(purgeAction())
+        ?.value,
     ).toBe(-6000);
   });
 
   it("rejects one inactive Highlighter plus one inactive Garbage counter", () => {
-    const component = corpPurgeImpactScoreComponent(
-      inputWithRunnerVirusCounters({ highlighter: 1, garbage: 1 }),
+    const input = inputWithRunnerVirusCounters({ highlighter: 1, garbage: 1 });
+    const impact = createCorpPurgeImpactEvaluator(input)(
       runnerVirusPurgeAction(),
-      { primary: "protect_rd", severity: "critical" },
     );
-
-    expect(component?.value).toBe(-6000);
-    expect(component?.reason).toContain("purge_visible_counter_total:2");
-    expect(component?.reason).toContain("purge_active_counter_total:0");
-    expect(component?.reason).toContain(
-      "purge_active_runner_counter_types:none",
-    );
+    expect(impact).toMatchObject({
+      value: -6000,
+      totalCounters: 2,
+      activeCounterTotal: 0,
+      activeRunnerCounterTypes: [],
+    });
   });
 
   it("keeps two Highlighter counters as an active R&D multiaccess threat", () => {
-    const component = corpPurgeImpactScoreComponent(
-      inputWithRunnerVirusCounters({ highlighter: 2 }),
+    const input = inputWithRunnerVirusCounters({ highlighter: 2 });
+    const impact = createCorpPurgeImpactEvaluator(input)(
       runnerVirusPurgeAction(),
-      { primary: "low_value", severity: "low" },
     );
-
-    expect(component?.value).toBeGreaterThan(4500);
-    expect(component?.reason).toContain("purge_active_counter_total:2");
-    expect(component?.reason).toContain(
-      "purge_active_runner_counter_types:highlighter",
-    );
+    expect(impact?.value).toBeGreaterThan(4500);
+    expect(impact).toMatchObject({
+      activeCounterTotal: 2,
+      activeRunnerCounterTypes: ["highlighter"],
+    });
   });
 
   it("does not let the first Highlighter counter inflate an active Garbage threshold", () => {
-    const component = corpPurgeImpactScoreComponent(
-      inputWithRunnerVirusCounters({ highlighter: 1, garbage: 2 }),
+    const input = inputWithRunnerVirusCounters({ highlighter: 1, garbage: 2 });
+    const impact = createCorpPurgeImpactEvaluator(input)(
       runnerVirusPurgeAction(),
-      { primary: "protect_rd", severity: "critical" },
     );
-
-    expect(component?.value).toBeLessThan(2500);
-    expect(component?.reason).toContain("purge_active_counter_total:2");
-    expect(component?.reason).toContain(
-      "purge_active_runner_counter_types:garbage",
-    );
+    expect(impact?.value).toBeLessThan(2500);
+    expect(impact).toMatchObject({
+      activeCounterTotal: 2,
+      activeRunnerCounterTypes: ["garbage"],
+    });
   });
 
-  it("admits the generic purge plan only after visible impact becomes positive", () => {
-    expect(
-      corpPurgeHasVisibleStrategicPressure(
-        inputWithRunnerVirusCounters({ tax: 1 }),
-        runnerVirusPurgeAction(),
-      ),
-    ).toBe(false);
-    expect(
-      corpPurgeHasVisibleStrategicPressure(
-        inputWithRunnerVirusCounters({ tax: 2 }),
-        runnerVirusPurgeAction(),
-      ),
-    ).toBe(true);
-  });
+  it.each([1, 2])(
+    "uses the same threshold for signal admission with %i Tax counters",
+    (tax) => {
+      const input = inputWithRunnerVirusCounters({ tax });
+      expect(buildCorpVirusPressureSignals(input)[0]?.purgeUseful).toBe(
+        tax === 2,
+      );
+    },
+  );
 });
 
 it.each([0, 1, 2])(
@@ -292,23 +282,18 @@ it("binds the standard purge's full counter scope and Proteus Purge's narrower s
   const proteus = legalActions.find(
     (action) => action.type === "purge_runner_virus_counters",
   )!;
-  const posture = { primary: "low_value", severity: "low" } as const;
-  const standardImpact = corpPurgeImpactScoreComponent(
-    input,
-    standard,
-    posture,
-  );
-  expect(standardImpact?.reason).toContain("purge_visible_counter_total:6");
-  expect(assessCorpPurgeImpact(input, standard, posture)).toMatchObject({
+  const assessPurge = createCorpPurgeImpactEvaluator(input);
+  const standardImpact = assessPurge(standard);
+  expect(standardImpact).toMatchObject({
+    totalCounters: 6,
     activeCounterTotal: 6,
     recurringActionLoss: 0,
   });
   expect(standardImpact?.value).toBeGreaterThan(0);
-  const proteusImpact = corpPurgeImpactScoreComponent(input, proteus, posture);
-  expect(proteusImpact?.reason).toContain("purge_visible_counter_total:2");
-  expect(proteusImpact?.reason).toContain(
-    "purge_active_runner_counter_types:tax",
-  );
+  expect(assessPurge(proteus)).toMatchObject({
+    totalCounters: 2,
+    activeRunnerCounterTypes: ["tax"],
+  });
   const apply = (action: LegalAction) => {
     const result = applyAction(state, {
       matchId: state.matchId,
@@ -397,16 +382,13 @@ it.each([
       ({ type }) => type === "purge_virus_counters",
     )!;
     expect(action).toBeDefined();
-    const impact = assessCorpPurgeImpact(input, action, {
-      primary: "low_value",
-      severity: "low",
-    });
+    const impact = createCorpPurgeImpactEvaluator(input)(action);
     expect(impact).toMatchObject({
       activeCounterTotal: 1,
       recurringActionLoss: 1,
       clickCost: 3,
     });
-    expect(impact!.component.value > 0).toBe(useful);
+    expect(impact!.value > 0).toBe(useful);
     const signal = buildCorpVirusPressureSignals(input).find(
       ({ actionId }) => actionId === action.actionId,
     )!;
@@ -504,12 +486,7 @@ it.each([1, 2])(
       baseCount: 2,
       virusDrawCount: 1,
     });
-    expect(
-      assessCorpPurgeImpact(input, action, {
-        primary: "low_value",
-        severity: "low",
-      }),
-    ).toMatchObject({
+    expect(createCorpPurgeImpactEvaluator(input)(action)).toMatchObject({
       activeCounterTotal: 1,
       removesMandatoryDrawShortfall: remaining === 1,
     });
@@ -627,7 +604,12 @@ function inputWithVirusCounters(amount: number): AiDecisionInput {
     type: "ice",
     known: true,
     rezzed: true,
-    rulesText: "Do 2 net damage. End the run.",
+    effectiveRunQuote: {
+      iceInstanceId: "bug-zapper",
+      iceDefinitionId: 70,
+      effectiveStrength: 3,
+      subroutines: [{ id: "stop", type: "end_the_run" }],
+    },
     counters: amount > 0 ? { virus: amount } : {},
   } as VisibleCard;
   return {
@@ -909,7 +891,6 @@ it.each([
     } satisfies LegalAction;
     input.legalActions = view.legalActions = [purge, install];
 
-    expect(corpPurgeHasVisibleStrategicPressure(input, purge)).toBe(useful);
     expect(buildCorpVirusPressureSignals(input)).toEqual([
       expect.objectContaining({
         actionId: purge.actionId,
@@ -961,7 +942,6 @@ it.each([
     const signal = buildCorpVirusPressureSignals(input).find(
       ({ actionId }) => actionId === purge.actionId,
     );
-    expect(corpPurgeHasVisibleStrategicPressure(input, purge)).toBe(useful);
     expect(signal).toMatchObject({
       virusCounters: 1,
       actionCost: 3,

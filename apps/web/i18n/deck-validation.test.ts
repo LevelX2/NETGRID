@@ -65,6 +65,47 @@ describe("localized structured deck validation", () => {
       }
     },
   );
+  it("uses the card language and shows the set instead of the card ID", () => {
+    const validation: DeckValidationResult = {
+      ok: false,
+      errors: ["raw"],
+      warnings: [],
+      totalCards: 45,
+      agendaPoints: null,
+      issues: [
+        {
+          code: "card_outside_pool",
+          severity: "error",
+          params: { cardId: 139 },
+        },
+      ],
+    };
+    const translate = createTranslator({
+      locale: "en",
+      messages: en.Decks.issues,
+    });
+    const cards = {
+      139: {
+        title: "Boring Bit",
+        setId: "proteus",
+        localizations: { de: { title: "Bohrkopf", rulesText: "" } },
+      },
+    };
+    const [german] = localizedDeckValidationIssues(validation, translate, {
+      cards,
+      cardLanguage: "de",
+    });
+    const [english] = localizedDeckValidationIssues(validation, translate, {
+      cards,
+      cardLanguage: "en",
+    });
+    expect(german).toBe(
+      translate("card_outside_pool", { cardId: "Bohrkopf (Proteus)" }),
+    );
+    expect(english).toBe(
+      translate("card_outside_pool", { cardId: "Boring Bit (Proteus)" }),
+    );
+  });
   it("distinguishes lower and upper agenda bounds and localizes warnings", () => {
     const validation: DeckValidationResult = {
       ok: false,

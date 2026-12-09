@@ -1,3 +1,4 @@
+import { sanitizeCorpScoreDevelopmentQuote } from "./corp/score/score-development-quote";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
   isRemoteServerId,
@@ -4750,6 +4751,7 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 import { validateCorpRootToHqQuote } from "./actions/corp-root-to-hq-facts";
 import { validateCorpAccessRecoveryQuote } from "./actions/corp-access-recovery-facts";
 import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
+import { validateCorpAccessDamagePaymentQuote } from "./actions/corp-access-damage-payment-facts";
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
 import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
@@ -4863,6 +4865,7 @@ function sanitizeCorpTurnCompletionQuote(action: LegalAction) {
 }
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
@@ -4890,6 +4893,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const rootRescueQuote = validateCorpRootToHqQuote(action);
   const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
+  const accessDamagePaymentQuote = validateCorpAccessDamagePaymentQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
   const iceMaintenanceRepair = validateIceMaintenanceRepairQuote(action);
@@ -4908,6 +4912,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   });
   return {
     actionId: action.actionId,
+    ...(scoreDevelopment ? { corpScoreDevelopmentQuote: scoreDevelopment } : {}),
     ...(action.corpTurnCompletionQuote
       ? { corpTurnCompletionQuote: sanitizeCorpTurnCompletionQuote(action) }
       : {}),
@@ -5174,6 +5179,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(rootRescueQuote ? { corpRootToHqQuote: rootRescueQuote } : {}),
     ...(accessRecoveryQuote
       ? { corpAccessRecoveryQuote: accessRecoveryQuote }
+      : {}),
+    ...(accessDamagePaymentQuote
+      ? { corpAccessDamagePaymentQuote: accessDamagePaymentQuote }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
