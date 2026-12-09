@@ -3766,11 +3766,27 @@ export type CorpInstalledCardCostQuote = {
   cleanupOptionIds?: string[];
 };
 
+export type CorpTurnCompletionQuote = {
+  actionId: string;
+  stateVersion: number;
+} & (
+  | {
+      transition:
+        | "corp_discard"
+        | "runner_turn_start"
+        | "obligation_debt_unpaid";
+      creditsPaid: number;
+    }
+  | { transition: "engine_continuation" }
+);
+
 export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */
   executionParameters?: Record<string, string | number | boolean>;
 
+  /** Actor-private fact for the current Corp action-window exit. */
+  corpTurnCompletionQuote?: CorpTurnCompletionQuote;
   corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;

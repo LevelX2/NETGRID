@@ -227,6 +227,11 @@ export function buildScoredAgendaAbilityActionsForCard(
           {
             cardId: agendaId,
             actionEconomyAbility: "pdca_counter_gain_action",
+            scoreConversionCapability: "gain_action_capacity",
+            gainActionsAmount: 1,
+            actionCapacityRestriction: "unrestricted",
+            cardImplementationSourceCounterType: "pdca",
+            cardImplementationSourceCounterCost: 1,
             sourceDefinitionId: definition.id,
             counterType: "pdca",
             removeCounterAmount: 1,

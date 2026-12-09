@@ -6,6 +6,7 @@ import {
   type Side,
 } from "@netgrid/shared";
 import {
+  activeEndTurnTagSourceIds,
   resolveEndTurnTagSequence,
   resumeEndTurnTagSequence,
   type EndTurnTagContinuationHost,
@@ -327,17 +328,7 @@ export function createTurnEndRuntimeResolvers(
     return {
       state,
       sources: {
-        activeSourceIds: () =>
-          deps
-            .rezzedCorpRootCardIds(state)
-            .filter((cardId: CardInstanceId) =>
-              deps.hasCorpUtilityKind(
-                state,
-                cardId,
-                "end_turn_tag_if_runner_received_tag",
-              ),
-            )
-            .sort(),
+        activeSourceIds: () => activeEndTurnTagSourceIds(state),
         definitionId: (cardId) => definitionFor(state, cardId).id,
       },
       tags: {

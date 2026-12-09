@@ -294,14 +294,14 @@ export type CorpEconomyOptionalActionCapacitySignal = CorpEconomySignalBase & {
   sourceDefinitionId: number;
   actionIds: [string];
   decision: "accept" | "decline";
-  rejectedActionId: string;
+  rejectedActionId?: string;
   restriction:
     | "unrestricted"
     | "install_only"
     | "program_install_only"
     | "run_only";
   allowedActionTypes: string[];
-  followupActionCapacity: 1;
+  followupActionCapacity: number;
   observedAtStateVersion: number;
   completion: {
     kind: "offer_consumed";
