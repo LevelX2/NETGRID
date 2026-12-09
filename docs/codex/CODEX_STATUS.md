@@ -59,8 +59,12 @@ in den bisherigen Kontrollstellungen bewiesen.
 
 ## TRQ-Standarddecks und Wundertüte
 
-Die Bibliothek enthält 122 Standarddecks: 60 bisherige und 62 freigegebene
-TRQ-Listen mit DE-/EN-Anleitungen, Quellenbindung und historischen Mengen.
+Die Bibliothek enthält 124 Standarddecks: 60 bisherige, 62 freigegebene
+TRQ-Listen und die zwei übernommenen Einzeldeck-Sieger der zweiten Modellcup-
+Abgabe. Auftragstakt (Corp, 45 Karten, 18 Agendapunkte) und Drei Karten tief
+auf Vorschuss (Runner, 45 Karten) behalten die exakten Turniermengen und sind
+als Unlimited-Standarddecks mit DE-/EN-Anleitungen verfügbar. Quellenbindung
+und historische Mengen der TRQ-Listen bleiben erhalten.
 Panzer Division enthält die genehmigte zusätzliche Corporate Downsizing
 (45 Karten, 18 Agendapunkte). Der gemeinsame Mystery-Box-Installationspfad
 verarbeitet Trashschutz, Backup-Zielersatz und anschließende MU-Bereinigung
