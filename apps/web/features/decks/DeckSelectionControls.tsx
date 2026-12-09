@@ -41,10 +41,6 @@ type DeckSlotLocalDeck = {
   formatReports?: DeckFormatReport[];
 };
 
-type DeckPublicMetadataSummary = {
-  deckName: string;
-};
-
 type DeckSlotOption = {
   value: string;
   label: string;
@@ -495,27 +491,6 @@ export function DeckSlotSelect({
           onDismiss={dismissGuide}
         />
       ) : null}
-    </div>
-  );
-}
-
-export function DeckMetadataLine({
-  entries,
-}: {
-  entries: Array<{
-    label: string;
-    metadata: DeckPublicMetadataSummary | undefined;
-  }>;
-}) {
-  const visible = entries.filter((entry) => entry.metadata);
-  if (visible.length === 0) return null;
-  return (
-    <div className="deckMetadataLine">
-      {visible.map((entry) => (
-        <span key={entry.label}>
-          {entry.label}: {entry.metadata!.deckName}
-        </span>
-      ))}
     </div>
   );
 }

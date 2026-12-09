@@ -3,6 +3,7 @@ import { SELECTABLE_CARD_SETS } from "../../packages/shared/src/card-sets";
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
+import { MATCH_START_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import { BASE_URL } from "./helpers/match-flow";
 
 test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", async ({
@@ -94,6 +95,12 @@ for (const locale of ["de", "en", "fr"] as const) {
   }, testInfo) => {
     test.setTimeout(120_000);
     const messages = { de, en, fr }[locale];
+    const selectedSetNames = SELECTABLE_CARD_SETS.filter(
+      ({ setId }) =>
+        setId === "originalset-v1" || setId === "maintenance-window",
+    )
+      .map((set) => set.displayNames[locale])
+      .join(" + ");
     await context.addCookies([
       { name: "netgrid.locale", value: locale, url: BASE_URL },
     ]);
@@ -116,10 +123,18 @@ for (const locale of ["de", "en", "fr"] as const) {
     ).toBeChecked();
     await disclosure.locator("summary").press("Escape");
     await expect(disclosure).not.toHaveAttribute("open", "");
-    await expect(disclosure.locator("summary")).toContainText("1");
+    await expect(disclosure.locator("summary")).toHaveText(selectedSetNames);
     await expectContained(matchPicker, 320);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (key) => window.localStorage.getItem(key),
+          MATCH_START_SETTINGS_STORAGE_KEY,
+        ),
+      )
+      .toContain('"matchCardPool":"originalset_maintenance-window"');
     await page.reload();
-    await expect(disclosure.locator("summary")).toContainText("1");
+    await expect(disclosure.locator("summary")).toHaveText(selectedSetNames);
     await disclosure.locator("summary").click();
     await expect(
       page.getByTestId("match-card-pool-maintenance-window"),
