@@ -1,3 +1,4 @@
+import { sanitizeCorpScoreDevelopmentQuote } from "./corp/score/score-development-quote";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
   isRemoteServerId,
@@ -4843,6 +4844,7 @@ function sanitizeCorpTurnCompletionQuote(action: LegalAction) {
 }
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
@@ -4888,6 +4890,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   });
   return {
     actionId: action.actionId,
+    ...(scoreDevelopment ? { corpScoreDevelopmentQuote: scoreDevelopment } : {}),
     ...(action.corpTurnCompletionQuote
       ? { corpTurnCompletionQuote: sanitizeCorpTurnCompletionQuote(action) }
       : {}),
