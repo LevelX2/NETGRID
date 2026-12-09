@@ -1,5 +1,8 @@
 import { decisionEventHistory } from "../../decision-event-history";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
 import { validOptionalCardDefinitionIds } from "../../card-definition-id-input";
 import {
   type AiDecisionInput,
@@ -553,10 +556,33 @@ function factsFor(
   if (maximumAccessibleAgendaPointValue === undefined) return undefined;
   const { agendaPointCounts: _agendaPointCounts, ...publicCardFacts } = cards;
   void _agendaPointCounts;
-  const threat =
-    cards.populationCardCount === 0
-      ? "none"
-      : maximumAccessibleAgendaPointValue >= matchpoint
+  const accessHasMaterialValue =
+    serverId === "hq"
+      ? cards.agendaCardCount > 0 ||
+        cards.importantTrashableCardCount > 0 ||
+        server.root.length > 0 ||
+        runnerRig.some((card) => {
+          if (!card.known || !card.rezzed || card.definitionId === undefined)
+            return false;
+          const engine = planningCardByDefinitionId(card.definitionId)?.engine;
+          const counterGain = engine?.virusCounter?.addOnSuccessfulRun;
+          const hqCounterGain =
+            counterGain !== undefined &&
+            (counterGain.server === "hq" ||
+              counterGain.server === "central" ||
+              counterGain.server === "any") &&
+            (!counterGain.requiresPassedIce || server.ice.length > 0);
+          return (
+            hqCounterGain ||
+            engine?.uniqueDirectLongtail?.kind ===
+              "successful_run_end_credit_resource"
+          );
+        })
+      : cards.populationCardCount > 0;
+  // Record every access. Only pressure with a potential payoff creates HQ urgency.
+  const threat = !accessHasMaterialValue
+    ? "none"
+    : maximumAccessibleAgendaPointValue >= matchpoint
       ? "terminal"
       : quote.isMultiaccess || pressure.successful > 0
         ? "acute"
