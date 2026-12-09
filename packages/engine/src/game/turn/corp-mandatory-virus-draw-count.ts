@@ -1,5 +1,6 @@
 import type {
   GameState,
+  PurgeableRunnerVirusCounterBucket,
   PurgeableRunnerVirusCounterType,
 } from "@netgrid/shared";
 import { CARD_IMPLEMENTATIONS } from "../../card-implementations/registry";
@@ -7,11 +8,14 @@ import { purgeableRunnerVirusCounterAmount } from "./turn-basic-execution";
 
 /** Shared rule authority for actual Corp start draws and current planning facts. */
 export function virusCounterDrawsAtCorpStart(state: GameState): number {
+  return virusCounterDrawsForCorpPool(state.purgeableRunnerVirusCounters?.corp);
+}
+
+export function virusCounterDrawsForCorpPool(
+  pool: PurgeableRunnerVirusCounterBucket | undefined,
+): number {
   return corpStartVirusDrawCount((counterType) =>
-    purgeableRunnerVirusCounterAmount(
-      state.purgeableRunnerVirusCounters?.corp,
-      counterType,
-    ),
+    purgeableRunnerVirusCounterAmount(pool, counterType),
   );
 }
 

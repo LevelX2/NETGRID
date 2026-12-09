@@ -4,7 +4,7 @@ import {
   scoringWindowHorizon,
   scoringWindowRezBudget,
   scoringWindowRunnerExposureCreditActions,
-} from "./semantic-runtime-corp-scoring-window-projection";
+} from "./semantic-runtime-corp-scoring-window-projection.test-support";
 import {
   agendaCard,
   corpAction,

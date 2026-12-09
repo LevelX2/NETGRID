@@ -5,6 +5,8 @@ import type {
   LegalAction,
   Side,
 } from "@netgrid/shared";
+import { corpUtilityImplementationForDefinition } from "../play/corp-operation-resolution";
+import { mustInstance } from "../state/card-server-lookup";
 
 export type EndTurnTagContinuationHost = {
   state: GameState;
@@ -21,6 +23,21 @@ export type EndTurnTagContinuationHost = {
   };
   finishEndTurn: (side: Side, legalAction: LegalAction) => void;
 };
+
+export function activeEndTurnTagSourceIds(state: GameState): CardInstanceId[] {
+  return state.corp.servers
+    .flatMap((server) =>
+      server.root.filter((id) => {
+        const instance = mustInstance(state.cardInstances, id);
+        return (
+          instance.rezzed &&
+          corpUtilityImplementationForDefinition(instance.definitionId)
+            ?.kind === "end_turn_tag_if_runner_received_tag"
+        );
+      }),
+    )
+    .sort();
+}
 
 type SequenceContinuation = {
   side: Side;

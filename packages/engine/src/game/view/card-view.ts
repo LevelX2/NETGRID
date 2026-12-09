@@ -15,6 +15,7 @@ import { resolvedDefinitionFor as effectiveDefinitionFor } from "../state/card-s
 import {
   hiddenRunnerResourceSlotId,
   hiddenVisibleCardId,
+  runnerResourceDefinitionCanBeConcealed,
 } from "./hidden-card-slot";
 export { hiddenRunnerResourceSlotId } from "./hidden-card-slot";
 // ARCH-6 read-only View-Helfer.
@@ -1290,8 +1291,7 @@ export function isConcealedRunnerResource(
   if (!state.runner.rig.resources.includes(id)) return false;
   const instance = state.cardInstances[id];
   if (!instance || instance.faceup) return false;
-  const definition = definitionFor(state, id);
-  return definition.type === "resource" && cardHasSubtype(definition, "hidden");
+  return runnerResourceDefinitionCanBeConcealed(definitionFor(state, id));
 }
 
 export function resolveHiddenRunnerResourceSlot(

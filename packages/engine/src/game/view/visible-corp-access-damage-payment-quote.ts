@@ -1,0 +1,142 @@
+import type {
+  CorpAccessDamagePaymentOutcome,
+  CorpAccessDamagePaymentQuote,
+  GameState,
+  ImminentEvent,
+  LegalAction,
+} from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { projectLegalActionTransitionForQuote } from "../action-quote-projection";
+import { quoteDamagePacketSequence } from "../damage/damage-packet-quote";
+import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
+import { isConcealedRunnerResource } from "./card-view";
+
+export function visibleCorpAccessDamagePaymentQuote(
+  state: GameState,
+  action: LegalAction,
+): CorpAccessDamagePaymentQuote | undefined {
+  const choice = state.pendingChoice;
+  if (
+    action.side !== "corp" ||
+    action.type !== "resolve_choice" ||
+    !choice?.source.startsWith("p3_35.access_payment:")
+  )
+    return undefined;
+  const sourceCardInstanceId = choice.sourceCardInstanceId;
+  const sourceDefinitionId = choice.sourceCardDefinitionId;
+  const run = state.run;
+  const requirement = action.choiceRequirements?.[0];
+  const [, source, index, , version] = choice.source.split(":");
+  if (
+    !sourceCardInstanceId ||
+    source !== sourceCardInstanceId ||
+    !sourceDefinitionId ||
+    state.cardInstances[sourceCardInstanceId]?.definitionId !==
+      sourceDefinitionId ||
+    !index ||
+    !/^(0|[1-9]\d*)$/.test(index) ||
+    !run ||
+    run.accessedCardId !== sourceCardInstanceId ||
+    choice.side !== "corp" ||
+    choice.stateVersion !== state.stateVersion ||
+    version !== String(state.stateVersion) ||
+    action.timingPoint !== "access.resolve_card" ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    requirement?.choiceId !== choice.choiceId ||
+    requirement.optionIds.length !== 2 ||
+    !requirement.optionIds.includes("pay") ||
+    !requirement.optionIds.includes("decline")
+  )
+    throw Error("corp_access_damage_payment_quote_binding_invalid");
+  const effect =
+    cardImplementationForDefinitionId(sourceDefinitionId)?.accessEffects?.[
+      Number(index)
+    ];
+  if (effect?.cost?.kind !== "corp_may_pay_credits")
+    throw Error("corp_access_damage_payment_quote_source_invalid");
+  if (effect.effects.length !== 1 || effect.effects[0]?.kind !== "damage")
+    return undefined;
+  const binding = {
+    schemaVersion: "corp-access-damage-payment-v1" as const,
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+    runId: run.runId,
+    choiceId: choice.choiceId,
+    choiceSource: choice.source,
+    sourceCardInstanceId,
+    sourceDefinitionId,
+    paidCredits: effect.cost.amount,
+  };
+  if (state.corp.credits < binding.paidCredits)
+    return { ...binding, complete: false, reason: "payment_transition_boundary" };
+  if (
+    state.runner.rig.resources.some((id) =>
+      isConcealedRunnerResource(state, id),
+    )
+  )
+    return { ...binding, complete: false, reason: "concealed_runner_response" };
+
+  const select = (id: "pay" | "decline") => ({
+    choiceId: choice.choiceId,
+    selectedOptionIds: [id],
+  });
+  const declined = projectLegalActionTransitionForQuote(
+    state,
+    action,
+    select("decline"),
+  ).state;
+  let packet: ImminentEvent | undefined;
+  const { state: paid, action: paidAction } =
+    projectLegalActionTransitionForQuote(state, action, select("pay"), {
+      captureDamage: (event) => {
+        if (packet)
+          throw Error("corp_access_damage_payment_quote_multiple_packets");
+        packet = event;
+      },
+    });
+  if (
+    !packet ||
+    declined.pendingChoice ||
+    paid.pendingChoice ||
+    state.randomCounter !== declined.randomCounter ||
+    state.randomCounter !== paid.randomCounter ||
+    declined.runner.grip.length !== state.runner.grip.length ||
+    paid.runner.grip.length !== state.runner.grip.length ||
+    paidAction.payload?.ambushPaidCost !== binding.paidCredits ||
+    declined.corp.credits - paid.corp.credits !== binding.paidCredits
+  )
+    return {
+      ...binding,
+      complete: false,
+      reason: "payment_transition_boundary",
+    };
+
+  const damage = quoteDamagePacketSequence(paid, [packet], "corp");
+  if (!damage.complete) return { ...binding, ...damage };
+  const initialInstalled = runnerInstalledCardIds(declined);
+  const outcomes = new Map<string, CorpAccessDamagePaymentOutcome>();
+  for (const result of damage.outcomes) {
+    const installed = new Set(runnerInstalledCardIds(result.state));
+    const outcome = {
+      runnerGripCardsLost: declined.runner.grip.length - result.handCount,
+      runnerInstalledCardsLost: initialInstalled.filter(
+        (id) => !installed.has(id),
+      ).length,
+      runnerCreditsSpent: Math.max(
+        0,
+        declined.runner.credits - result.state.runner.credits,
+      ),
+      visibleFlatline: result.flatline,
+    };
+    outcomes.set(JSON.stringify(outcome), outcome);
+  }
+  const temporaryCreditsSpent =
+    (declined.trace?.corpTemporaryTraceCredits?.remaining ?? 0) -
+    (paid.trace?.corpTemporaryTraceCredits?.remaining ?? 0);
+  return {
+    ...binding,
+    complete: true,
+    durableCorpCreditsSpent: binding.paidCredits - temporaryCreditsSpent,
+    outcomes: [...outcomes.values()],
+  };
+}

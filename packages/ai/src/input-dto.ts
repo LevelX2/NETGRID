@@ -1,3 +1,4 @@
+import { sanitizeCorpScoreDevelopmentQuote } from "./corp/score/score-development-quote";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
   isRemoteServerId,
@@ -1073,6 +1074,7 @@ function sanitizePlayerView(
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
+  const knownAgendaStealCredits = view.run?.corpKnownAgendaStealCreditCeiling;
   if (
     fortTrash &&
     (view.side !== "runner" ||
@@ -1581,6 +1583,19 @@ function sanitizePlayerView(
         ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
         : {}),
       ...(view.side === "corp" &&
+      isRemoteServerId(server.id) &&
+      server.corpAgendaRootPlacement?.serverId === server.id &&
+      server.corpAgendaRootPlacement.stateVersion === view.stateVersion &&
+      typeof server.corpAgendaRootPlacement.canReceiveAgenda === "boolean"
+        ? {
+            corpAgendaRootPlacement: {
+              serverId: server.id,
+              stateVersion: view.stateVersion,
+              canReceiveAgenda: server.corpAgendaRootPlacement.canReceiveAgenda,
+            },
+          }
+        : {}),
+      ...(view.side === "corp" &&
       server.id === "archives" &&
       Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
       (server.corpArchivesFixedRezComposition.rezCreditCeiling === undefined ||
@@ -1728,6 +1743,25 @@ function sanitizePlayerView(
       ? {
           run: {
             ...(view.run.runId ? { runId: view.run.runId } : {}),
+            ...(view.side === "corp" &&
+            knownAgendaStealCredits !== undefined &&
+            knownAgendaStealCredits.runId === view.run.runId &&
+            knownAgendaStealCredits.stateVersion === view.stateVersion &&
+            knownAgendaStealCredits.serverId ===
+              (view.run.breach?.serverId ??
+                view.run.accessServerOverride ??
+                view.run.attackedServerId) &&
+            Number.isSafeInteger(knownAgendaStealCredits.credits) &&
+            knownAgendaStealCredits.credits >= 0
+              ? {
+                  corpKnownAgendaStealCreditCeiling: {
+                    runId: knownAgendaStealCredits.runId,
+                    stateVersion: knownAgendaStealCredits.stateVersion,
+                    serverId: knownAgendaStealCredits.serverId,
+                    credits: knownAgendaStealCredits.credits,
+                  },
+                }
+              : {}),
             ...(view.run.pendingSequenceRunCount !== undefined
               ? { pendingSequenceRunCount: view.run.pendingSequenceRunCount! }
               : {}),
@@ -4717,6 +4751,7 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 import { validateCorpRootToHqQuote } from "./actions/corp-root-to-hq-facts";
 import { validateCorpAccessRecoveryQuote } from "./actions/corp-access-recovery-facts";
 import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
+import { validateCorpAccessDamagePaymentQuote } from "./actions/corp-access-damage-payment-facts";
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
 import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
@@ -4794,7 +4829,43 @@ function sanitizeRunnerRunContinuationBoard(
   };
 }
 
+function sanitizeCorpTurnCompletionQuote(action: LegalAction) {
+  const quote = action.corpTurnCompletionQuote!;
+  if (
+    action.type !== "end_turn" ||
+    action.source !== "game_rule" ||
+    action.side !== "corp" ||
+    action.timingPoint !== "corp_action.main" ||
+    quote.actionId !== action.actionId ||
+    quote.stateVersion !== action.expiresAtStateVersion
+  ) {
+    throw new Error("Invalid Corp turn completion quote binding.");
+  }
+  const binding = {
+    actionId: quote.actionId,
+    stateVersion: quote.stateVersion,
+  };
+  if (quote.transition === "engine_continuation")
+    return { ...binding, transition: quote.transition };
+  if (
+    !["corp_discard", "runner_turn_start", "obligation_debt_unpaid"].includes(
+      quote.transition,
+    ) ||
+    !Number.isSafeInteger(quote.creditsPaid) ||
+    quote.creditsPaid < 0 ||
+    (quote.transition === "obligation_debt_unpaid" && quote.creditsPaid !== 0)
+  ) {
+    throw new Error("Invalid Corp turn completion quote outcome.");
+  }
+  return {
+    ...binding,
+    transition: quote.transition,
+    creditsPaid: quote.creditsPaid,
+  };
+}
+
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
@@ -4822,6 +4893,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const rootRescueQuote = validateCorpRootToHqQuote(action);
   const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
+  const accessDamagePaymentQuote = validateCorpAccessDamagePaymentQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
   const iceMaintenanceRepair = validateIceMaintenanceRepairQuote(action);
@@ -4840,6 +4912,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   });
   return {
     actionId: action.actionId,
+    ...(scoreDevelopment ? { corpScoreDevelopmentQuote: scoreDevelopment } : {}),
+    ...(action.corpTurnCompletionQuote
+      ? { corpTurnCompletionQuote: sanitizeCorpTurnCompletionQuote(action) }
+      : {}),
     ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
     ...(action.corpRootInstallOptionQuotes
       ? {
@@ -5103,6 +5179,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(rootRescueQuote ? { corpRootToHqQuote: rootRescueQuote } : {}),
     ...(accessRecoveryQuote
       ? { corpAccessRecoveryQuote: accessRecoveryQuote }
+      : {}),
+    ...(accessDamagePaymentQuote
+      ? { corpAccessDamagePaymentQuote: accessDamagePaymentQuote }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }

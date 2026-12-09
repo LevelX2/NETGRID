@@ -843,6 +843,30 @@ die Panels nicht verbreitern oder über deren Rand schieben.
 In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
 Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
+## Spielstart
+
+Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
+Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
+darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
+wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
+Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
+allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
+erklärt, dass das Originalset immer dazugehört.
+
+Angemeldete Accounts erscheinen beim Erstellen und Beitreten in einer kompakten
+Zeile mit Anzeigenamen und Account-Kennzeichnung. Gäste geben ihren Namen
+im Eingabefeld ein.
+
+Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
+über die gesamte Formularbreite. Decknamen dürfen umbrechen. Deckmenüs liegen
+über dem Formular und passen ihre Höhe an den sichtbaren Bereich an. Die
+Runner-Auswahl öffnet bevorzugt oberhalb der Deckzeilen, die Korp-Auswahl
+unterhalb. Der Filter bleibt sichtbar, während die Deckliste separat scrollt.
+Vorschau und
+Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
+schmalen Ansichten rückt die Deckauswahl unter ihre Beschriftung. Die Hinweise
+unter den Decks nennen zusätzliche Angaben zur KI-Deckwahl oder zum Testaufbau.
+
 ## Deckeditorlayout
 
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
@@ -873,6 +897,10 @@ Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
 Auf schmaleren Displays bleiben Liste und Details untereinander und die
 gesamte Seite scrollbar.
 
+Die Detailüberschrift zeigt den Kartennamen in der gewählten Kartensprache.
+Bei deutscher oder französischer Kartensprache folgt ein abweichender
+englischer Name in Klammern.
+
 Hat ein Eintrag der Trefferliste den Tastaturfokus, wechseln Pfeil hoch und
 Pfeil runter zur vorherigen beziehungsweise nächsten sichtbaren Karte.
 Pos1 und Ende wählen den ersten beziehungsweise letzten Treffer. Fokus und
@@ -887,6 +915,8 @@ Suchfeldbedienung im Firefox.
 - Startseite und Replay laden den Präsentationsindex über
   `/api/cards/catalog/presentation`. Er enthält Karten-ID, Titel, Typ und Set.
   Die Startseite verwendet das Set auch zur Auswahl verfügbarer Decks.
+  Deckfehlermeldungen zeigen bei bekannten Karten den Titel in der gewählten
+  Kartensprache und das Set aus demselben Präsentationsindex.
 - Der Deckeditor lädt `/api/cards/catalog/decks` gesammelt. Die Antwort enthält
   die Daten für Formatfilter, Listen und Tooltips, Regeltextsuche und
   numerische Sortierung. Die Ansicht verwendet denselben Datensatz für diese

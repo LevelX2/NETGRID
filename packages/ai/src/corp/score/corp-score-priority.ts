@@ -35,8 +35,8 @@ export function corpScorePriorityClass(
 /**
  * Returns only the current, Engine-quoted credit delta that makes an already
  * installed score-defense portfolio satisfy its parent's protection policy.
- * Unknown protection futures remain local and never manufacture a funding
- * objective.
+ * A funded native install projection resolves the install's current cash
+ * demand. Unknown protection never supplies a funding objective.
  */
 export function knownScoreProtectionFundingGap(
   signal: Pick<CorpScoreProjectSignal, "projectId" | "protectionNeed">,
@@ -45,7 +45,10 @@ export function knownScoreProtectionFundingGap(
   if (
     !need ||
     need.parentProjectId !== signal.projectId ||
-    need.baseline.knowledge !== "known"
+    need.baseline.knowledge !== "known" ||
+    (need.agendaInstallProtection?.observedAtStateVersion ===
+      need.observedAtStateVersion &&
+      need.agendaInstallProtection.assessment.fundedProtection)
   ) {
     return undefined;
   }

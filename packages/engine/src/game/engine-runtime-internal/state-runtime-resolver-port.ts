@@ -124,13 +124,6 @@ export type StateRuntimeResolverPort = {
   parseVirusCounterPurgePreserveOption: (
     optionId: string,
   ) => VirusCounterPurgePreserveTarget | undefined;
-  restorePurgePreservedVirusCounters: (
-    state: GameState,
-    selectedOptionIds: string[],
-  ) => {
-    preserved: number;
-    preservedCardDefinitionIds: CardDefinitionId[];
-  };
   resolveVirusCounterPurgePreserveChoice: (
     state: GameState,
     legalAction: LegalAction,

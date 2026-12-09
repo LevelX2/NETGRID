@@ -1,0 +1,35 @@
+import type { CardDefinitionId, CardInstanceId, RunId } from "./index";
+
+export type CorpAccessDamagePaymentOutcome = {
+  runnerGripCardsLost: number;
+  runnerInstalledCardsLost: number;
+  runnerCreditsSpent: number;
+  visibleFlatline: boolean;
+};
+
+/** Corp-private comparison of both offered options for one fixed damage packet. */
+export type CorpAccessDamagePaymentQuote = {
+  schemaVersion: "corp-access-damage-payment-v1";
+  actionId: string;
+  stateVersion: number;
+  runId: RunId;
+  choiceId: string;
+  choiceSource: string;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  paidCredits: number;
+} & (
+  | {
+      complete: false;
+      reason:
+        | "concealed_runner_response"
+        | "payment_transition_boundary"
+        | "damage_response_required"
+        | "damage_quote_budget_exhausted";
+    }
+  | {
+      complete: true;
+      durableCorpCreditsSpent: number;
+      outcomes: CorpAccessDamagePaymentOutcome[];
+    }
+);

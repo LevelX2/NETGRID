@@ -414,7 +414,6 @@ export let installedVirusCounterPurgePreserveSourceIds: RuntimePortGroups["state
 export let virusCounterPurgePreserveTargets: RuntimePortGroups["stateRuntimeResolvers"]["virusCounterPurgePreserveTargets"];
 export let startVirusCounterPurgePreserveChoice: RuntimePortGroups["stateRuntimeResolvers"]["startVirusCounterPurgePreserveChoice"];
 export let parseVirusCounterPurgePreserveOption: RuntimePortGroups["stateRuntimeResolvers"]["parseVirusCounterPurgePreserveOption"];
-export let restorePurgePreservedVirusCounters: RuntimePortGroups["stateRuntimeResolvers"]["restorePurgePreservedVirusCounters"];
 export let resolveVirusCounterPurgePreserveChoice: RuntimePortGroups["stateRuntimeResolvers"]["resolveVirusCounterPurgePreserveChoice"];
 export let availableRunnerProgramInstallCredits: RuntimePortGroups["stateRuntimeResolvers"]["availableRunnerProgramInstallCredits"];
 export let runnerCanPayInstallCost: RuntimePortGroups["stateRuntimeResolvers"]["runnerCanPayInstallCost"];
@@ -1152,8 +1151,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.stateRuntimeResolvers.startVirusCounterPurgePreserveChoice;
   parseVirusCounterPurgePreserveOption =
     ports.stateRuntimeResolvers.parseVirusCounterPurgePreserveOption;
-  restorePurgePreservedVirusCounters =
-    ports.stateRuntimeResolvers.restorePurgePreservedVirusCounters;
   resolveVirusCounterPurgePreserveChoice =
     ports.stateRuntimeResolvers.resolveVirusCounterPurgePreserveChoice;
   availableRunnerProgramInstallCredits =

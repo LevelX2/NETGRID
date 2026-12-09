@@ -965,6 +965,40 @@ function centralProtectionClaimLost(
   return undefined;
 }
 
+const GLOBAL_DEFENSE_SCORE_RESERVE: CorpScoreReserve = {
+  creditBreakdown: [],
+  hardClickReserve: 0,
+};
+const GLOBAL_DEFENSE_ACCESS_TARGET = { numerator: 1, denominator: 2 };
+
+export function assessGlobalDefenseEntrance(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  available: Readonly<{ credits: number; clicks: number }> = input.playerView.own,
+) {
+  const view = input.playerView;
+  return assessBestFundedCorpScoreProtection({
+    serverIce: server.ice,
+    serverRoot: server.root,
+    runnerRig: view.opponent.rig ?? [],
+    runnerSetAside: view.specialZones?.setAside ?? [],
+    ...(view.opponent.memoryUsed !== undefined
+      ? { runnerMemoryUsed: view.opponent.memoryUsed }
+      : {}),
+    ...(view.opponent.memoryLimit !== undefined
+      ? { runnerMemoryLimit: view.opponent.memoryLimit }
+      : {}),
+    runnerCredits: view.opponent.credits,
+    targetServerId: server.id,
+    observedAtStateVersion: view.stateVersion,
+    availableCorpCredits: available.credits,
+    availableCorpClicks: available.clicks,
+    availableCorpAgendaPoints: view.own.agendaPoints,
+    scoreReserve: GLOBAL_DEFENSE_SCORE_RESERVE,
+    maximumRunnerAccessSuccessProbability: GLOBAL_DEFENSE_ACCESS_TARGET,
+  });
+}
+
 export function corpGlobalDefenseInstallRouteAssessment(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -1030,7 +1064,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
   const server = input.playerView.servers.find(
     (candidateServer) => candidateServer.id === serverId,
   );
-  if (!action || (serverId !== "new_remote" && !server)) {
+  if (!action || !server) {
     return {
       knowledge: "unknown",
       evidenceCode:
@@ -1195,11 +1229,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
         "corp_global_defense_cannot_overlayer_an_unbound_empty_remote",
     };
   }
-  const scoreReserve: CorpScoreReserve = {
-    creditBreakdown: [],
-    hardClickReserve: 0,
-  };
-  const serverIce = server?.ice ?? [];
+  const serverIce = server.ice;
   const unrealizedCentralLayersLackObservedPressure =
     (serverId === "hq" || serverId === "rd") &&
     serverIce.length >= 3 &&
@@ -1218,10 +1248,6 @@ export function corpGlobalDefenseInstallRouteAssessment(
         "corp_central_unrealized_layers_require_observed_access_pressure",
     };
   }
-  const maximumRunnerAccessSuccessProbability = {
-    numerator: 1,
-    denominator: 2,
-  };
   const hasResidentRemoteAgenda = input.playerView.servers.some(
     (candidateServer) =>
       isRemoteServerId(candidateServer.id) &&
@@ -1249,27 +1275,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
       action.source,
       serverId,
     );
-  const baseline = assessBestFundedCorpScoreProtection({
-    serverIce,
-    ...(server ? { serverRoot: server.root } : {}),
-    runnerRig: input.playerView.opponent.rig ?? [],
-    runnerSetAside: input.playerView.specialZones?.setAside ?? [],
-    ...(input.playerView.opponent.memoryUsed !== undefined
-      ? { runnerMemoryUsed: input.playerView.opponent.memoryUsed }
-      : {}),
-    ...(input.playerView.opponent.memoryLimit !== undefined
-      ? { runnerMemoryLimit: input.playerView.opponent.memoryLimit }
-      : {}),
-    runnerCredits: input.playerView.opponent.credits,
-    targetServerId:
-      serverId as CorpFundedRemoteAccessRiskNeed["targetServerId"],
-    observedAtStateVersion: input.playerView.stateVersion,
-    availableCorpCredits: available.credits,
-    availableCorpClicks: available.clicks,
-    availableCorpAgendaPoints: input.playerView.own.agendaPoints,
-    scoreReserve,
-    maximumRunnerAccessSuccessProbability,
-  });
+  const baseline = assessGlobalDefenseEntrance(input, server, available);
   if (baseline.knowledge === "unknown") {
     return {
       knowledge: "unknown",
@@ -1302,10 +1308,10 @@ export function corpGlobalDefenseInstallRouteAssessment(
     observedAtStateVersion: input.playerView.stateVersion,
     objective: {
       kind: "funded_remote_access_risk",
-      maximumRunnerAccessSuccessProbability,
+      maximumRunnerAccessSuccessProbability: GLOBAL_DEFENSE_ACCESS_TARGET,
       policySource: "corp_global_defense_visible_access_risk",
     },
-    scoreReserve,
+    scoreReserve: GLOBAL_DEFENSE_SCORE_RESERVE,
     baseline,
   };
   const isEmptyCentral =

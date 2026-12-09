@@ -5,7 +5,8 @@ import {
   type RulesFormatId,
 } from "@netgrid/shared";
 
-import { Activity, Bot, Flag, Link2 } from "lucide-react";
+import { Activity, Bot, Link2 } from "lucide-react";
+import { useId, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -31,6 +32,7 @@ export function MatchStartChoiceSections({
   onMatchFormat,
   onSeriesGamesPlanned,
   onMatchCardPool,
+  children,
 }: {
   rulesFormatId: RulesFormatId;
   onRulesFormat(format: RulesFormatId): void;
@@ -42,13 +44,15 @@ export function MatchStartChoiceSections({
   onMatchFormat(format: MatchFormatSelection): void;
   onSeriesGamesPlanned(games: MatchStartSeriesGames): void;
   onMatchCardPool(cardPool: MatchCardPoolSelection): void;
+  children: ReactNode;
 }) {
   const t = useTranslations("MatchStart.choices");
+  const seriesHelpId = useId();
   return (
     <>
       <section className="matchStartSection" aria-label={t("playModeTitle")}>
         <p className="eyebrow">{t("playModeTitle")}</p>
-        <div className="choiceCardGrid playModeCards">
+        <div className="matchStartChoices">
           {(["human_vs_human", "human_vs_ai", "ai_vs_ai"] as PlayMode[]).map(
             (option) => {
               const Icon =
@@ -60,57 +64,44 @@ export function MatchStartChoiceSections({
               return (
                 <button
                   key={option}
-                  className={`choiceCard ${playMode === option ? "active" : ""}`}
+                  className="matchStartChoice"
                   onClick={() => onPlayMode(option)}
                   type="button"
                   aria-pressed={playMode === option}
+                  title={t(`playMode.${option}.description`)}
                   data-testid={`play-mode-${option.replaceAll("_", "-")}`}
                 >
-                  <Icon size={18} />
-                  <span>
-                    <strong>{t(`playMode.${option}.title`)}</strong>
-                    <small>{t(`playMode.${option}.description`)}</small>
-                  </span>
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{t(`playMode.${option}.title`)}</span>
                 </button>
               );
             },
           )}
         </div>
       </section>
-      <section className="matchStartSection" aria-label={t("goalAriaLabel")}>
+      <section className="matchStartSection" aria-label={t("formatTitle")}>
         <p className="eyebrow">{t("formatTitle")}</p>
-        <div className="choiceCardGrid formatCards">
-          {MATCH_FORMAT_OPTIONS.map((option) => {
-            return (
+        <div className="matchStartFormatRow">
+          <div className="matchStartChoices">
+            {MATCH_FORMAT_OPTIONS.map((option) => (
               <button
                 key={option}
-                className={`choiceCard ${matchFormat === option ? "active" : ""}`}
+                className="matchStartChoice"
                 onClick={() => onMatchFormat(option)}
                 type="button"
                 aria-pressed={matchFormat === option}
+                title={t(`format.${option}.description`)}
                 data-testid={`match-format-${option.replaceAll("_", "-")}`}
               >
-                <Flag size={18} />
-                <span>
-                  <strong>{t(`format.${option}.title`)}</strong>
-                  <small>{t(`format.${option}.description`)}</small>
-                </span>
+                <span>{t(`format.${option}.title`)}</span>
               </button>
-            );
-          })}
-        </div>
-        {matchFormat !== "rules_match" ? (
-          <label className="seriesLengthControl">
-            <span>
-              <strong>{t("seriesGames")}</strong>
-              <small>
-                {matchFormat === "two_game_side_swap"
-                  ? t("seriesHelp")
-                  : t("repeatHelp")}
-              </small>
-            </span>
+            ))}
+          </div>
+          {matchFormat !== "rules_match" ? (
             <select
+              className="matchStartSeriesLength"
               aria-label={t("seriesAriaLabel")}
+              aria-describedby={seriesHelpId}
               value={seriesGamesPlanned}
               onChange={(event) =>
                 onSeriesGamesPlanned(
@@ -125,43 +116,51 @@ export function MatchStartChoiceSections({
                 </option>
               ))}
             </select>
-          </label>
+          ) : null}
+        </div>
+        {matchFormat !== "rules_match" ? (
+          <p className="matchStartNote matchStartSeriesHelp" id={seriesHelpId}>
+            {matchFormat === "two_game_side_swap"
+              ? t("seriesHelp")
+              : t("repeatHelp")}
+          </p>
         ) : null}
       </section>
-      <section className="matchStartSection" aria-label={t("cardPool")}>
-        <div className="matchRulesFormatRow">
-          <p className="eyebrow">{t("cardPool")}</p>
-          <label>
-            {t("rulesFormat")}
-            <select
-              value={rulesFormatId}
-              onChange={(event) =>
-                onRulesFormat(event.target.value as RulesFormatId)
-              }
-              data-testid="rules-format-select"
-            >
-              {RULES_FORMAT_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {RULES_FORMAT_PRESENTATION[id].symbol ===
-                  RULES_FORMAT_PRESENTATION[id].name
-                    ? RULES_FORMAT_PRESENTATION[id].name
-                    : `${RULES_FORMAT_PRESENTATION[id].symbol} ${RULES_FORMAT_PRESENTATION[id].name}`}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <CardSetPicker
-          variant="compact"
-          selection={Object.fromEntries(
-            matchCardPoolSetIds(matchCardPool).map((id) => [id, true]),
-          )}
-          testIdPrefix="match-card-pool"
-          onSelectionChange={(selection) =>
-            onMatchCardPool(matchCardPoolFromAddons(selection))
-          }
-        />
-      </section>
+      <div className="formGrid matchStartSettings">
+        {children}
+        <label className="matchStartRulesFormat">
+          {t("rulesFormat")}
+          <select
+            value={rulesFormatId}
+            onChange={(event) =>
+              onRulesFormat(event.target.value as RulesFormatId)
+            }
+            data-testid="rules-format-select"
+          >
+            {RULES_FORMAT_IDS.map((id) => (
+              <option key={id} value={id}>
+                {RULES_FORMAT_PRESENTATION[id].symbol ===
+                RULES_FORMAT_PRESENTATION[id].name
+                  ? RULES_FORMAT_PRESENTATION[id].name
+                  : `${RULES_FORMAT_PRESENTATION[id].symbol} ${RULES_FORMAT_PRESENTATION[id].name}`}
+              </option>
+            ))}
+          </select>
+        </label>
+        <section className="matchStartCardPool" aria-label={t("cardPool")}>
+          <p>{t("cardPool")}</p>
+          <CardSetPicker
+            variant="compact"
+            selection={Object.fromEntries(
+              matchCardPoolSetIds(matchCardPool).map((id) => [id, true]),
+            )}
+            testIdPrefix="match-card-pool"
+            onSelectionChange={(selection) =>
+              onMatchCardPool(matchCardPoolFromAddons(selection))
+            }
+          />
+        </section>
+      </div>
     </>
   );
 }

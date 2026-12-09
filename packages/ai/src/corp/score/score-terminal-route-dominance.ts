@@ -13,14 +13,13 @@ export function corpWinningScoreSiblingDominates(
   winning: CorpScoreProjectSignal,
   preparation: CorpScoreProjectSignal,
 ): boolean {
-  const need = winning.protectionNeed;
-  const protection = need?.baseline;
   const head =
     winning.actionIds?.length === 1
       ? candidates.find(
           (candidate) => candidate.actionId === winning.actionIds![0],
         )
       : undefined;
+  const protection = currentInstallProtection(input, winning, head?.actionId);
   return Boolean(
     winning.feasible &&
     preparation.feasible &&
@@ -47,9 +46,6 @@ export function corpWinningScoreSiblingDominates(
       head,
       winning.serverId,
     ) &&
-    need?.parentProjectId === winning.projectId &&
-    need.targetServerId === winning.serverId &&
-    need.observedAtStateVersion === input.playerView.stateVersion &&
     protection?.knowledge === "known" &&
     protection.fundedProtection &&
     protection.preservesScoreCreditReserve &&
@@ -120,22 +116,30 @@ export function corpShorterTerminalScoreRouteDominates(
   ) {
     return false;
   }
-  const nextBaseline = shorter.protectionNeed?.baseline;
-  const previousBaseline = longer.protectionNeed?.baseline;
+  const shorterProtection = currentInstallProtection(
+    input,
+    shorter,
+    nextHead.actionId,
+  );
+  const longerProtection = currentInstallProtection(
+    input,
+    longer,
+    previousHead.actionId,
+  );
   if (
-    nextBaseline?.knowledge === "known" &&
-    previousBaseline?.knowledge === "known"
+    shorterProtection?.knowledge === "known" &&
+    longerProtection?.knowledge === "known"
   ) {
     const risk = compareExactProbabilities(
-      nextBaseline.protection.runnerAccessSuccessProbability,
-      previousBaseline.protection.runnerAccessSuccessProbability,
+      shorterProtection.protection.runnerAccessSuccessProbability,
+      longerProtection.protection.runnerAccessSuccessProbability,
     );
     return (
       risk !== undefined &&
       risk <= 0 &&
-      nextBaseline.preservesScoreCreditReserve &&
-      nextBaseline.minimumAdditionalCreditsToSatisfy === 0 &&
-      nextBaseline.agendaPointsAfterDefense + shorter.agendaPoints >=
+      shorterProtection.preservesScoreCreditReserve &&
+      shorterProtection.minimumAdditionalCreditsToSatisfy === 0 &&
+      shorterProtection.agendaPointsAfterDefense + shorter.agendaPoints >=
         input.playerView.agendaPointsToWin
     );
   }
@@ -145,8 +149,8 @@ export function corpShorterTerminalScoreRouteDominates(
     (s) => s.id === shorter.serverId,
   );
   return (
-    nextBaseline?.knowledge === "unknown" &&
-    previousBaseline?.knowledge === "unknown" &&
+    shorterProtection?.knowledge === "unknown" &&
+    longerProtection?.knowledge === "unknown" &&
     !next.runnerStealIsMatchpoint &&
     !previous.runnerStealIsMatchpoint &&
     server !== undefined &&
@@ -155,4 +159,25 @@ export function corpShorterTerminalScoreRouteDominates(
     input.playerView.own.credits >=
       nextHead.costProfile.creditCost! + next.remainingScoreCredits
   );
+}
+
+function currentInstallProtection(
+  input: AiDecisionInput,
+  project: CorpScoreProjectSignal,
+  actionId: string | undefined,
+) {
+  const need = project.protectionNeed;
+  const projection = need?.agendaInstallProtection;
+  const version = input.playerView.stateVersion;
+  if (
+    !need ||
+    !projection ||
+    projection.actionId !== actionId ||
+    projection.observedAtStateVersion !== version ||
+    need.observedAtStateVersion !== version ||
+    need.parentProjectId !== project.projectId ||
+    need.targetServerId !== project.serverId
+  )
+    return undefined;
+  return projection.assessment;
 }

@@ -42,6 +42,14 @@ export type {
 } from "./corp-installed-draw-quote";
 export type { CorpDrawChoiceQuote } from "./corp-draw-choice-quote";
 export type { CorpScoreDrawQuote } from "./corp-score-draw-quote";
+import { isCorpScoreDevelopmentQuote, type CorpScoreDevelopmentQuote } from "./corp-score-development-quote";
+export {
+  CORP_SCORE_DEVELOPMENT_VERSION,
+  MAX_CORP_SCORE_DEVELOPMENT_STEPS,
+  isCorpScoreDevelopmentQuote,
+  type CorpScoreDevelopmentCheckpoint,
+  type CorpScoreDevelopmentQuote,
+} from "./corp-score-development-quote";
 import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type {
@@ -122,7 +130,11 @@ export * from "./card-sets";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";
-import { isRemoteServerId, type ServerId } from "./server-ids";
+import {
+  isRemoteServerId,
+  type RemoteServerId,
+  type ServerId,
+} from "./server-ids";
 export {
   isRemoteServerId,
   type RemoteServerId,
@@ -3766,11 +3778,29 @@ export type CorpInstalledCardCostQuote = {
   cleanupOptionIds?: string[];
 };
 
+export type CorpTurnCompletionQuote = {
+  actionId: string;
+  stateVersion: number;
+} & (
+  | {
+      transition:
+        | "corp_discard"
+        | "runner_turn_start"
+        | "obligation_debt_unpaid";
+      creditsPaid: number;
+    }
+  | { transition: "engine_continuation" }
+);
+
+export type { CorpAccessDamagePaymentQuote, CorpAccessDamagePaymentOutcome } from "./corp-access-damage-payment-quote";
+
 export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */
   executionParameters?: Record<string, string | number | boolean>;
 
+  /** Actor-private fact for the current Corp action-window exit. */
+  corpTurnCompletionQuote?: CorpTurnCompletionQuote;
   corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
@@ -3792,6 +3822,7 @@ export type LegalAction = EncounterActionTargets & {
   runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
   corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
+  corpScoreDevelopmentQuote?: CorpScoreDevelopmentQuote;
   runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
   runnerProgramSearchPreparationQuote?: import("./runner-program-search-preparation-quote").RunnerProgramSearchPreparationQuote;
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
@@ -3808,6 +3839,7 @@ export type LegalAction = EncounterActionTargets & {
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
+  corpAccessDamagePaymentQuote?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote;
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
@@ -6016,6 +6048,13 @@ export type VisibleTraceState = {
   successful?: boolean;
 };
 
+/** Corp-private agenda placement fact independent of the current action window. */
+export type VisibleCorpAgendaRootPlacement = Readonly<{
+  serverId: RemoteServerId;
+  stateVersion: number;
+  canReceiveAgenda: boolean;
+}>;
+
 /** Corp-private fixed-rez projections for the current fort and state. */
 export type VisibleCorpRemoteRezPlanning = Readonly<{
   stateVersion: number;
@@ -6118,6 +6157,7 @@ export type PlayerView = {
     label: string;
     ice: VisibleCard[];
     root: VisibleCard[];
+    corpAgendaRootPlacement?: VisibleCorpAgendaRootPlacement;
     corpRemoteRezPlanning?: VisibleCorpRemoteRezPlanning;
     /** Runner-only lower bound from public active/persisted server modifiers; excludes hidden agenda self-costs. */
     runnerAgendaStealCostQuote?: {
@@ -6176,6 +6216,13 @@ export type PlayerView = {
   run?: {
     runId?: RunId;
     classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
+    /** Corp-private sufficient credits for known agendas at the current access destination. */
+    corpKnownAgendaStealCreditCeiling?: Readonly<{
+      runId: RunId;
+      stateVersion: number;
+      serverId: Exclude<ServerId, "new_remote">;
+      credits: number;
+    }>;
     /** Public Engine fact; a run opportunity, not a guarantee of legality or access. */
     followupRunOpportunity?: "after_run" | "after_successful_run";
     /** Remaining runs of public event sequences, independent of run success. */
@@ -6612,6 +6659,7 @@ export type AiTurnPlanningDebug = {
       | "bounded_search_horizon";
     projectedFrameKey: string;
     cursor: { phaseIndex: number; nodeIndex: number };
+    scoreDevelopment?: Extract<CorpScoreDevelopmentQuote, { complete: true }>;
     phases: Array<{
       phaseId: string;
       rootPlanInstanceId: string;
@@ -8614,6 +8662,7 @@ function isAiTurnPlanningDebugLine(value: unknown): boolean {
       "projectedFrameKey",
       "cursor",
       "phases",
+      "scoreDevelopment",
     ]) &&
     typeof candidate.lineId === "string" &&
     [
@@ -8631,6 +8680,9 @@ function isAiTurnPlanningDebugLine(value: unknown): boolean {
     typeof (cursor as Record<string, unknown>).nodeIndex === "number" &&
     Number.isSafeInteger((cursor as Record<string, unknown>).nodeIndex) &&
     Number((cursor as Record<string, unknown>).nodeIndex) >= 0 &&
+    (candidate.scoreDevelopment === undefined ||
+      (isCorpScoreDevelopmentQuote(candidate.scoreDevelopment) &&
+        candidate.scoreDevelopment.complete)) &&
     Array.isArray(candidate.phases) &&
     candidate.phases.every(isAiTurnPlanningDebugPhase)
   );

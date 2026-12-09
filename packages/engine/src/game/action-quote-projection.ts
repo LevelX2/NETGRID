@@ -1,13 +1,50 @@
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import type {
+  GameState,
+  ImminentEvent,
+  LegalAction,
+  PlayerAction,
+} from "@netgrid/shared";
 
 export type ActionQuoteProjectionOptions = {
   /** Stop the native tag continuation before its captured damage packets.
    * The returned prefix is a quote input, never a playable/replay state. */
   deferTagDamage?: true;
+  /** Capture the native damage event before responses or random discards. */
+  captureDamage?: (event: ImminentEvent) => void;
   /** Continue a previous projection that the caller owns exclusively. */
   mutateOwnedProjection?: true;
 };
 export type ActionQuoteTransition = { state: GameState; action: LegalAction };
+
+const damageCaptures = new WeakMap<
+  GameState,
+  NonNullable<ActionQuoteProjectionOptions["captureDamage"]>
+>();
+
+export function withDamageCaptureForQuote(
+  state: GameState,
+  capture: NonNullable<ActionQuoteProjectionOptions["captureDamage"]>,
+  transition: () => void,
+): void {
+  if (damageCaptures.has(state))
+    throw Error("action_quote_damage_capture_already_bound");
+  damageCaptures.set(state, capture);
+  try {
+    transition();
+  } finally {
+    damageCaptures.delete(state);
+  }
+}
+
+export function captureDamageForQuote(
+  state: GameState,
+  event: ImminentEvent,
+): boolean {
+  const capture = damageCaptures.get(state);
+  if (!capture) return false;
+  capture(event);
+  return true;
+}
 
 /** An install/rez preparation stops before new private information. Comparing
  * zone membership here never publishes or predicts the contents of a draw. */

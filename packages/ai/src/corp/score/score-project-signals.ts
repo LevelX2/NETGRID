@@ -37,6 +37,7 @@ import {
   corpMatureRemoteAffordableDefenseLayerCertification,
   corpRemoteHasBoundedStagedIce,
 } from "../defense/corp-defense-layer-certification";
+import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 import { type CorpFundedRemoteAccessRiskNeed } from "../../runtime/corp-funded-score-protection";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import {
@@ -1273,36 +1274,10 @@ export function corpAgendaInstallHasCertifiedNearTermScoreHorizon(
   const action = input.legalActions.find(
     (legalAction) => legalAction.actionId === candidate.actionId,
   );
-  const payload = action?.payload;
-  const requirement =
-    payload?.agendaInstallScoreHorizonQuoteAdvancementRequirement;
-  const maximumCurrentTurnAdvances =
-    payload?.agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances;
-  const remainingAdvancesAfterCurrentTurn =
-    payload?.agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn;
-  const nextCorpTurnGuaranteedFlexibleClicks =
-    payload?.agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks;
   return (
-    action?.side === "corp" &&
-    action.type === "install_card" &&
-    action.payload?.placement === "root" &&
-    action.expiresAtStateVersion === input.playerView.stateVersion &&
-    payload?.agendaInstallScoreHorizonQuoteSchemaVersion ===
-      CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION &&
-    payload.agendaInstallScoreHorizonQuoteComplete === true &&
-    payload.agendaInstallScoreHorizonQuoteCardId ===
-      candidate.sourceCardInstanceId &&
-    payload.agendaInstallScoreHorizonQuoteTargetServerId === serverId &&
-    payload.agendaInstallScoreHorizonQuoteExpiresAtStateVersion ===
-      input.playerView.stateVersion &&
-    isFiniteNonNegativeInteger(requirement) &&
-    isFiniteNonNegativeInteger(maximumCurrentTurnAdvances) &&
-    maximumCurrentTurnAdvances <= requirement &&
-    isFiniteNonNegativeInteger(remainingAdvancesAfterCurrentTurn) &&
-    remainingAdvancesAfterCurrentTurn ===
-      requirement - maximumCurrentTurnAdvances &&
-    isFiniteNonNegativeInteger(nextCorpTurnGuaranteedFlexibleClicks) &&
-    remainingAdvancesAfterCurrentTurn <= nextCorpTurnGuaranteedFlexibleClicks
+    action?.source === candidate.sourceCardInstanceId &&
+    action.payload?.serverId === serverId &&
+    readCorpAgendaInstallScoreHorizon(input, action) !== undefined
   );
 }
 

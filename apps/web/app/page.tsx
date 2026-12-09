@@ -1,7 +1,6 @@
 "use client";
 import {
   DEFAULT_RULES_FORMAT,
-  RULES_FORMAT_PRESENTATION,
   isRulesFormatId,
   type RulesFormatId,
 } from "@netgrid/shared";
@@ -193,7 +192,6 @@ import {
   deriveMatchStart,
   matchStartLobbyBlocksSetup,
   matchStartPlayerClockLabel,
-  matchStartSummary,
   parseJoinLinkInput,
   type HumanAiSideSelection,
   type HumanSideSelection,
@@ -348,7 +346,6 @@ import type {
 } from "../features/decks/deck-api-types";
 import {
   deckFingerprint,
-  deckMetadataFromEditable,
   normalizeDeckTablePileSortMode,
   type DeckCardEntry,
   type DeckEditorMode,
@@ -2199,45 +2196,6 @@ export default function Page() {
     standardDecks,
   );
   const matchStartLocalDecks = localDecks.map(withFormats);
-  const selectedRunnerSnapshot =
-    runnerSnapshots.find(
-      (snapshot) => snapshot.deckSnapshotId === selectedRunnerSnapshotId,
-    ) ?? null;
-  const selectedCorpSnapshot =
-    corpSnapshots.find(
-      (snapshot) => snapshot.deckSnapshotId === selectedCorpSnapshotId,
-    ) ?? null;
-  const selectedParticipantBRunnerSnapshot =
-    runnerSnapshots.find(
-      (snapshot) =>
-        snapshot.deckSnapshotId === selectedParticipantBRunnerSnapshotId,
-    ) ?? null;
-  const selectedParticipantBCorpSnapshot =
-    corpSnapshots.find(
-      (snapshot) =>
-        snapshot.deckSnapshotId === selectedParticipantBCorpSnapshotId,
-    ) ?? null;
-  const runnerLocalDeck =
-    matchStartLocalDecks.find(
-      (deck) =>
-        deck.deckId === selectedRunnerLocalDeckId && deck.side === "runner",
-    ) ?? null;
-  const corpLocalDeck =
-    matchStartLocalDecks.find(
-      (deck) => deck.deckId === selectedCorpLocalDeckId && deck.side === "corp",
-    ) ?? null;
-  const participantBRunnerLocalDeck =
-    matchStartLocalDecks.find(
-      (deck) =>
-        deck.deckId === selectedParticipantBRunnerLocalDeckId &&
-        deck.side === "runner",
-    ) ?? null;
-  const participantBCorpLocalDeck =
-    matchStartLocalDecks.find(
-      (deck) =>
-        deck.deckId === selectedParticipantBCorpLocalDeckId &&
-        deck.side === "corp",
-    ) ?? null;
   const currentAccountMatchStartPreferences =
     accountMatchStartPreferencesFromUi({
       playMode,
@@ -2564,31 +2522,6 @@ export default function Page() {
         stored.selectedParticipantBCorpLocalDeckId,
       );
   }, [accountSession.status]);
-  const randomStandardMetadata = { deckName: noticeT("randomStandardDeck") };
-  const participantARunnerMetadata =
-    runnerDeckSource === RANDOM_STANDARD_DECK_SOURCE
-      ? randomStandardMetadata
-      : runnerDeckSource === "local"
-        ? deckMetadataFromEditable(runnerLocalDeck)
-        : selectedRunnerSnapshot?.publicMetadata;
-  const participantACorpMetadata =
-    corpDeckSource === RANDOM_STANDARD_DECK_SOURCE
-      ? randomStandardMetadata
-      : corpDeckSource === "local"
-        ? deckMetadataFromEditable(corpLocalDeck)
-        : selectedCorpSnapshot?.publicMetadata;
-  const participantBRunnerMetadata =
-    participantBRunnerDeckSource === RANDOM_STANDARD_DECK_SOURCE
-      ? randomStandardMetadata
-      : participantBRunnerDeckSource === "local"
-        ? deckMetadataFromEditable(participantBRunnerLocalDeck)
-        : selectedParticipantBRunnerSnapshot?.publicMetadata;
-  const participantBCorpMetadata =
-    participantBCorpDeckSource === RANDOM_STANDARD_DECK_SOURCE
-      ? randomStandardMetadata
-      : participantBCorpDeckSource === "local"
-        ? deckMetadataFromEditable(participantBCorpLocalDeck)
-        : selectedParticipantBCorpSnapshot?.publicMetadata;
   const matchStart = deriveMatchStart({
     playMode,
     humanSideSelection,
@@ -2603,9 +2536,6 @@ export default function Page() {
   const isAiVsAiMatch = session?.mode === "ai_vs_ai";
   const humanOpponentIsAi = isHumanVsAiMatchMode(session?.mode);
   const effectiveStartMatchFormat = matchFormat;
-  const isAiVsAiStartSeries =
-    gameMode === "ai_vs_ai" &&
-    effectiveStartMatchFormat === "two_game_side_swap";
   const aiTurnPresentation = effectiveAiTurnPresentation(payload);
   const currentCorpRunAutoPassKey =
     session && payload?.playerView.run?.runId
@@ -2650,26 +2580,6 @@ export default function Page() {
     (isAiVsAiMatch ||
       (aiPacingFallbackDelay !== null &&
         (aiPacingFallbackDelay === 0 || aiPacingFallbackVisible))),
-  );
-  const startSummary = matchStartSummary({
-    playMode,
-    matchFormat: effectiveStartMatchFormat,
-    seriesGamesPlanned,
-    matchCardPool,
-    humanSideSelection,
-    humanAiSideSelection,
-    aiDeckPolicy,
-    testSetupMode,
-  }).concat(
-    RULES_FORMAT_PRESENTATION[rulesFormatId].name,
-    gameMode !== "ai_vs_ai" && playerClockMode === "player_clock"
-      ? [
-          noticeT("playerTime", {
-            minutes: playerClockMinutes,
-            grace: playerClockGraceSeconds,
-          }),
-        ]
-      : [noticeT("noPlayerTime")],
   );
   const playerClockDetailControlsDisabled = matchStartSettingsLoaded
     ? playerClockMode === "none"
@@ -2761,62 +2671,6 @@ export default function Page() {
     secondaryDecksEligible &&
     joinMatchIdTrimmed.length > 0 &&
     (joinTokenTrimmed.length > 0 || canJoinViaOpenLan);
-  const visibleDeckMetadataEntries =
-    gameMode === "ai_vs_ai"
-      ? aiDeckPolicyUsesPrimaryDeckSlots
-        ? [
-            {
-              label: isAiVsAiStartSeries
-                ? gameT("deckLabel.aiARunner")
-                : gameT("deckLabel.runnerAi"),
-              metadata: participantARunnerMetadata,
-            },
-            {
-              label: isAiVsAiStartSeries
-                ? gameT("deckLabel.aiACorp")
-                : gameT("deckLabel.corpAi"),
-              metadata: participantACorpMetadata,
-            },
-            ...(isAiVsAiStartSeries && aiDeckPolicy === "selected"
-              ? [
-                  {
-                    label: gameT("deckLabel.aiBRunner"),
-                    metadata: participantBRunnerMetadata,
-                  },
-                  {
-                    label: gameT("deckLabel.aiBCorp"),
-                    metadata: participantBCorpMetadata,
-                  },
-                ]
-              : []),
-          ]
-        : []
-      : [
-          {
-            label: gameT("deckLabel.yourRunner"),
-            metadata: participantARunnerMetadata,
-          },
-          {
-            label: gameT("deckLabel.yourCorp"),
-            metadata: participantACorpMetadata,
-          },
-          ...(!useSecondaryDeckSlots
-            ? []
-            : [
-                {
-                  label: hasAiOpponent
-                    ? gameT("deckLabel.aiRunner")
-                    : gameT("deckLabel.bRunner"),
-                  metadata: participantBRunnerMetadata,
-                },
-                {
-                  label: hasAiOpponent
-                    ? gameT("deckLabel.aiCorp")
-                    : gameT("deckLabel.bCorp"),
-                  metadata: participantBCorpMetadata,
-                },
-              ]),
-        ];
   const selectedLocalDeck =
     localDecks.find((deck) => deck.deckId === selectedLocalDeckId) ?? null;
   const selectedDeck = selectedLocalDeck;
@@ -6241,6 +6095,7 @@ export default function Page() {
       const details = localizedDeckValidationIssues(
         result.validation,
         deckIssueT,
+        { cards: catalogCardPresentationsById, cardLanguage },
       ).join(" ");
       throw new Error(
         deckValidationT("notMatchReady", { name: deck.name, details }),
@@ -6650,7 +6505,6 @@ export default function Page() {
                               selectedCorpLocalDeckId={selectedCorpLocalDeckId}
                               isHumanVsHuman={isHumanVsHuman}
                               testSetupMode={testSetupMode}
-                              startSummary={startSummary}
                               hasAiOpponent={hasAiOpponent}
                               humanSideSelection={humanSideSelection}
                               countdownSeconds={countdownSeconds}
@@ -6683,9 +6537,6 @@ export default function Page() {
                                 selectedParticipantBCorpLocalDeckId
                               }
                               aiSlotDisabled={aiSlotDisabled}
-                              visibleDeckMetadataEntries={
-                                visibleDeckMetadataEntries
-                              }
                               onPlayMode={updatePlayMode}
                               onMatchFormat={setMatchFormat}
                               onSeriesGamesPlanned={setSeriesGamesPlanned}
