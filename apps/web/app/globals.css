@@ -7294,6 +7294,33 @@ select {
   border-radius: 6px;
 }
 
+.genericChoicePanel {
+  display: grid;
+  gap: 12px;
+}
+
+.genericChoicePanel > h2 {
+  margin: 0;
+}
+
+.decisionSourceCard {
+  min-width: 0;
+}
+
+.decisionSourceCard .decisionSourceCardLink {
+  padding: 4px 9px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.genericChoicePanel .genericChoicePrompt {
+  margin: 2px 0;
+  line-height: 1.5;
+  color: var(--text);
+}
+
 .choiceCards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

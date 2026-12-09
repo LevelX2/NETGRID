@@ -157,6 +157,12 @@ it.each(["de", "en", "fr"] as const)(
               }}
             >
               <LegalActionsPanel
+                cardPreview={{
+                  cardDetailsById: {},
+                  cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+                  displayMode: "placeholder",
+                  onFocusCard: () => {},
+                }}
                 view={view}
                 primaryActions={view.legalActions}
                 contextualActions={[]}

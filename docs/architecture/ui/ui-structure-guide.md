@@ -580,13 +580,21 @@ beiden Sichten. Offene Reihenfolgefragen verschwinden nach ihrer gebundenen
 Auflösung aus der normalen Ergebnisanzeige.
 
 Auch einfache Entscheidungen im `LegalActionsPanel` zeigen vor der Frage
-die auslösende Karte als „Ausgelöst durch“. Der Titel kommt ausschließlich
+die auslösende Karte als kompakten Kartenlink aus der Chronik, ohne zusätzliches
+„Ausgelöst durch“. Frage, Quelle und Antworten stehen mit getrennten Abständen.
+Hover und Tastaturfokus zeigen den gemeinsamen Chronik-Tooltip mit dessen
+Sprach-, Darstellungs- und Größeneinstellungen; ein Klick öffnet die
+Kartenvorschau. Dock und schwebendes Aktionspanel lesen dafür denselben
+Kartendetail-Cache und Abruf wie die Chronik. Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
 Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
-`features/actions/decision-source.test.tsx` prüft die native Wartungsentscheidung
-von Wieder am Netz und das nummerierte Matchangebot in DE/EN/FR unabhängig
-von der Kartensprache.
+`features/actions/decision-source.test.tsx` prüft die nativen Entscheidungen
+von Wieder am Netz und Spundwand sowie die nummerierten Matchangebote in
+DE/EN/FR unabhängig von der Kartensprache. Die Firefox-Prüfung
+`tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
+nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
+zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
 
 Auswahlaufforderungen und Antwortoptionen verwenden die Oberflächensprache
 für den Dialogtext. Eingesetzte Kartennamen folgen der Kartensprache.
