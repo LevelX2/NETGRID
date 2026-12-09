@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-12-07
+Stand: 2026-12-09
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 

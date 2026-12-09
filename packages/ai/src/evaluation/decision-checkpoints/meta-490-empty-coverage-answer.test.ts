@@ -20,7 +20,7 @@ it.each([
   { name: "g25-d46", onlyHq: true },
   { name: "g38-d208", onlyHq: false },
 ])(
-  "binds coverage or HQ funding in $name with only HQ offered=$onlyHq",
+  "binds coverage or independent liquidity in $name with only HQ offered=$onlyHq",
   ({ name, onlyHq }) => {
     const fixture = JSON.parse(
       readFileSync(
