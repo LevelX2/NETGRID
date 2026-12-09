@@ -1,7 +1,7 @@
 import { AiDecisionInput, LegalAction, VisibleCard } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
-import { semanticRuntimeCorpScoringWindowAssessment } from "../semantic-runtime-corp-scoring-window";
+import { semanticRuntimeCorpScoringWindowAssessment } from "../semantic-runtime-corp-scoring-window-model.test-support";
 import {
   scoringWindowAccessAssessment,
   scoringWindowPostRezProtectionAssessment,

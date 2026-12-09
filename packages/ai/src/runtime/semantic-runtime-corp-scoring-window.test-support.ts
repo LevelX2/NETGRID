@@ -6,7 +6,7 @@ import {
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
-import { semanticRuntimeCorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window";
+import { semanticRuntimeCorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window-model.test-support";
 
 export function assess(input: AiDecisionInput, action: LegalAction) {
   return semanticRuntimeCorpScoringWindowAssessment(

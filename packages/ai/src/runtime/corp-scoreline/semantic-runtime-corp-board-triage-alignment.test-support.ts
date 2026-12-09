@@ -7,7 +7,7 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate";
 import type {
   CorpBoardTriage,
   CorpBoardTriageDependencies,
-} from "./semantic-runtime-corp-board-triage-contracts";
+} from "./semantic-runtime-corp-board-triage-contracts.test-support";
 import {
   actionBuildsScoreRemote,
   actionCreatesPurgeActionDebt,
@@ -28,7 +28,7 @@ import {
   triageIsLastViableDeckoutMatchpoint,
   triageNeedsFunding,
   triageReason,
-} from "./semantic-runtime-corp-board-triage-actions";
+} from "./semantic-runtime-corp-board-triage-actions.test-support";
 import {
   actionAcceleratesScoreline,
   actionClosesScoreNow,
@@ -40,7 +40,7 @@ import {
   actionPushesUnsafeScoreline,
   sameTargetRezIsDefinitelyBad,
   sameTargetRezMissesCriticalCentralStop,
-} from "./semantic-runtime-corp-board-triage-policies";
+} from "./semantic-runtime-corp-board-triage-policies.test-support";
 
 const TRIAGE_ALIGNMENT_BONUS = 850;
 const TRIAGE_MISMATCH_HIGH = -4200;

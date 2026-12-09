@@ -3994,6 +3994,14 @@ Bewertung und Materialisierung. Die Live-Runtime ruft die Signalbildung auf;
 die Registry registriert die Factory. Gemeinsame taktische Planstandards liegen
 in `plans/corp-tactical-module-support.ts`. Sichtbare zentrale Druck- und
 Pflichtzieh-Fakten bleiben gemeinsam nutzbare Eingaben der Purge-Bewertung.
+Der Owner erfasst die sichtbaren Marker für die benötigten Bereiche
+einmal pro Entscheidung. Gemeinsame Virus-Pools lassen sich ohne Scan der
+installierten Karten auswerten. Die übrigen Angebote greifen auf die
+Fakten für den Basis-Purge, die Korp, ein Fort oder ein einzelnes ICE zu.
+Entdeckung, Bewertung und Materialisierung teilen die Zuordnung der
+Purge-Kandidaten nach Action-ID. Der ICE-Bonus
+verwendet wirksame Engine-Subroutinen aus der aktuellen oder gebundenen
+Post-Rez-Quote. Überlastetes ICE mit leerer Quote erhält keinen Bonus.
 
 Counter unter ihrer aktiven Wirkungsschwelle erhöhen weder den sichtbaren
 Druck noch den materiellen Purge-Wert. Crumble benötigt wie Garbage,

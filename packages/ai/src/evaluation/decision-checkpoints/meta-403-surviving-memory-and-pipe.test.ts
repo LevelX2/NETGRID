@@ -8,10 +8,7 @@ import funding36Json from "../../../../../data/scenarios/ai-decision-checkpoints
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { reconstructBeliefState } from "../../belief-state";
 import { deriveObservedRemoteNoProgressAccessMemory } from "../../access/access-outcome-memory";
-import {
-  corpPurgeHasVisibleStrategicPressure,
-  corpPurgeImpactScoreComponent,
-} from "../../corp/virus-pressure/corp-purge-impact";
+import { createCorpPurgeImpactEvaluator } from "../../corp/virus-pressure/corp-purge-impact";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -167,7 +164,7 @@ describe("meta 403 surviving observations and persistent action denial", () => {
       action = input.legalActions.find(
         (a) => a.type === "purge_runner_virus_counters",
       )!;
-    expect(corpPurgeHasVisibleStrategicPressure(input, action)).toBe(true);
+    expect(createCorpPurgeImpactEvaluator(input)(action)?.value).toBeGreaterThan(0);
     const result = choose(purgeJson);
     expect(result.actionId).toBe(action.actionId);
     expect(
@@ -180,20 +177,14 @@ describe("meta 403 surviving observations and persistent action denial", () => {
         (a) => a.type === "purge_runner_virus_counters",
       )!;
     input.playerView.own.stackOrRdCount = 1;
-    expect(corpPurgeHasVisibleStrategicPressure(input, action)).toBe(false);
+    expect(createCorpPurgeImpactEvaluator(input)(action)?.value).toBeLessThanOrEqual(0);
   });
-  it("keeps urgent scoring ahead of the one-counter recovery value", () => {
+  it("drops the purge value when the recurring marker is gone", () => {
     const { input } = capture(purgeJson),
       action = input.legalActions.find(
         (a) => a.type === "purge_runner_virus_counters",
       )!;
-    expect(
-      corpPurgeImpactScoreComponent(input, action, {
-        primary: "score_now",
-        severity: "critical",
-      })?.value,
-    ).toBeLessThan(0);
     input.playerView.own.identity.counterDisplays = [];
-    expect(corpPurgeHasVisibleStrategicPressure(input, action)).toBe(false);
+    expect(createCorpPurgeImpactEvaluator(input)(action)?.value).toBeLessThan(0);
   });
 });

@@ -9,7 +9,7 @@ import {
 import { chooseCorpAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildCorpVirusPressureSignals } from "./virus-pressure-signals";
-import { assessCorpPurgeImpact } from "./corp-purge-impact";
+import { createCorpPurgeImpactEvaluator } from "./corp-purge-impact";
 import {
   nativeInput,
   apply,
@@ -160,12 +160,7 @@ it.each(["server", "ice"] as const)(
       corpZoneTransitionProjectionMandatoryBaseDrawCountAfter: 5,
       corpZoneTransitionProjectionMandatoryVirusDrawCountAfter: 4,
     });
-    expect(
-      assessCorpPurgeImpact(input, action, {
-        primary: "low_value",
-        severity: "low",
-      }),
-    ).toBeUndefined();
+    expect(createCorpPurgeImpactEvaluator(input)(action)).toBeUndefined();
   },
 );
 

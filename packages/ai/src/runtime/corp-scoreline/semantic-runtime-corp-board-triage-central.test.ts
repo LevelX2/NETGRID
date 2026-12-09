@@ -3,9 +3,9 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   semanticRuntimeCorpBoardTriage,
   semanticRuntimeCorpBoardTriageActionComponent,
-} from "../semantic-runtime-corp-board-triage";
-import { existingReadyRemoteCanReceiveScoreline } from "./semantic-runtime-corp-board-triage-actions";
-import { existingScoreRemoteOutletExists } from "./semantic-runtime-corp-board-triage-policies";
+} from "../semantic-runtime-corp-board-triage-model.test-support";
+import { existingReadyRemoteCanReceiveScoreline } from "./semantic-runtime-corp-board-triage-actions.test-support";
+import { existingScoreRemoteOutletExists } from "./semantic-runtime-corp-board-triage-policies.test-support";
 import {
   agendaCard,
   assetCard,
