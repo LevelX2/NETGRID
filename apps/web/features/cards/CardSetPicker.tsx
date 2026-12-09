@@ -33,18 +33,9 @@ export function CardSetPicker({
   const compact = variant === "compact";
   const checked = (setId: string) =>
     (compact && setId === BASE_CARD_SET_ID) || selection[setId] === true;
-  const selectedCount = sets.filter((set) => checked(set.setId)).length;
+  const selectedSets = sets.filter((set) => checked(set.setId));
   const base = sets.find((set) => set.setId === BASE_CARD_SET_ID);
   if (compact && !base) throw new Error("card_set_picker_base_missing");
-  const summary =
-    compact && base
-      ? selectedCount === 1
-        ? base.displayNames[locale]
-        : t("baseAndAddons", {
-            base: base.displayNames[locale],
-            count: selectedCount - 1,
-          })
-      : t("title");
   const selectAll = (enabled: boolean) =>
     onSelectionChange(
       Object.fromEntries(
@@ -111,7 +102,10 @@ export function CardSetPicker({
   );
   const countLabel = (
     <span className="cardSetPickerCount" aria-live="polite">
-      {t("selectedCount", { selected: selectedCount, total: sets.length })}
+      {t("selectedCount", {
+        selected: selectedSets.length,
+        total: sets.length,
+      })}
     </span>
   );
   return (
@@ -127,18 +121,24 @@ export function CardSetPicker({
             }}
           >
             <summary>
-              <span className="cardSetPickerSummary">{summary}</span>
-              {countLabel}
+              <span className="cardSetPickerSummary">
+                {selectedSets
+                  .map((set) => set.displayNames[locale])
+                  .join(" + ")}
+              </span>
               <ChevronDown size={16} aria-hidden="true" />
             </summary>
             <div className="cardSetPickerList">
-              {actions}
+              <div className="cardSetPickerHeader">
+                {countLabel}
+                {actions}
+              </div>
               {options}
+              <p className="cardSetPickerHelp" id={helpId}>
+                {t("alwaysIncluded", { base: base!.displayNames[locale] })}
+              </p>
             </div>
           </details>
-          <p className="cardSetPickerHelp" id={helpId}>
-            {t("alwaysIncluded", { base: base!.displayNames[locale] })}
-          </p>
         </>
       ) : (
         <>

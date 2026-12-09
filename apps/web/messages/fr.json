@@ -787,7 +787,7 @@
       "startsRunner": "Vous commencez sous le nom de Runner.",
       "startsCorp": "Vous commencez sous le nom de Corp.",
       "sideRandomized": "Le premier côté est randomisé au début du jeu.",
-      "randomSide": "Choisissez au hasard",
+      "randomSide": "Aléatoire",
       "corp": "Corp",
       "summary": {
         "playMode": {

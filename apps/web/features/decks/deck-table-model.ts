@@ -1,5 +1,5 @@
 import { type CardDefinitionId } from "@netgrid/shared";
-import type { DeckPublicMetadata, Side } from "@netgrid/shared";
+import type { Side } from "@netgrid/shared";
 
 type CatalogCardSummary = {
   side: Side;
@@ -787,23 +787,5 @@ export function distributeDeckTableByInstallCost(
         entries: reorderDeckTableEntries(entries),
       };
     }),
-  };
-}
-
-export function deckMetadataFromEditable(
-  deck: EditableDeck | null,
-): DeckPublicMetadata | undefined {
-  if (!deck) return undefined;
-  return {
-    side: deck.side,
-    identityCardId: deck.identityCardId,
-    deckName: deck.name,
-    cardPoolSnapshotId: deck.cardPoolSnapshotId,
-    ...(deck.cardPoolVersion ? { cardPoolVersion: deck.cardPoolVersion } : {}),
-    formatProfileId: deck.formatProfileId,
-    ...(deck.formatProfileVersion
-      ? { formatProfileVersion: deck.formatProfileVersion }
-      : {}),
-    deckHash: "wird beim Start geprüft",
   };
 }
