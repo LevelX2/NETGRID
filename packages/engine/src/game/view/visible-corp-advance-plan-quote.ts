@@ -1,5 +1,5 @@
 import type { GameState, LegalAction, PlayerView, ServerId } from "@netgrid/shared";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { normalRootAdvanceRewardForSource } from "../turn/normal-advance-rewards";
 import { basicAdvanceQuote } from "../../mechanics/corp-development";
 
 /** Conditional on the same installed sources. No choices, actions or RNG are executed. */
@@ -14,8 +14,7 @@ export function visibleCorpAdvancePlanQuote(
   if (!server) throw Error("corp_advance_plan_server_missing");
   const sources = server.root.slice().sort().flatMap(sourceCardId => {
     const source = state.cardInstances[sourceCardId]!;
-    if (source.controller !== "corp" || source.maintenance) return [];
-    const reward = cardImplementationForDefinitionId(source.definitionId)?.normalAdvanceReward;
+    const reward = normalRootAdvanceRewardForSource(state, sourceCardId);
     if (!reward) return [];
     const rez = source.rezzed ? undefined : legalActions.find(a =>
       a.type === "rez_card" && a.source === sourceCardId && a.side === "corp" &&
@@ -28,11 +27,7 @@ export function visibleCorpAdvancePlanQuote(
       ...(rez ? { rez: { actionId: rez.actionId,
         credits: rez.costs.reduce((sum,c) => sum + c.credits!, 0) } } : {}) }];
   });
-  const hasRewardSource = server.root.some(id => {
-    const source = state.cardInstances[id]!;
-    return source.controller === "corp" && !source.maintenance &&
-      cardImplementationForDefinitionId(source.definitionId)?.normalAdvanceReward !== undefined;
-  });
+  const hasRewardSource = server.root.some(id => normalRootAdvanceRewardForSource(state, id) !== undefined);
   if (!hasRewardSource) return;
   const history = state.normalRootAdvanceThisTurn;
   const consumed = history !== undefined && history.turnSerial === state.turnSerial &&
