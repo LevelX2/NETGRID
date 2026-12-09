@@ -1,6 +1,10 @@
 import { visibleRunStartRedirects } from "@netgrid/engine";
 import type { PlanningCardView } from "@netgrid/cards/planning";
-import type { VisibleCard } from "@netgrid/shared";
+import type {
+  RunnerAccessAgendaImpactQuote,
+  VisibleCard,
+} from "@netgrid/shared";
+import type { runnerAccessScorePrevention } from "./runner-access-score-prevention";
 import {
   currentCorpDeckRecoveryImpact,
   type AccessImpactDecisionContext,
@@ -75,6 +79,8 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   minimumCreditFloor?: number;
   parentReservedCredits?: number;
   decisionContext?: AccessImpactDecisionContext;
+  scorePrevention?: ReturnType<typeof runnerAccessScorePrevention>;
+  agendaStealImpact?: RunnerAccessAgendaImpactQuote["steal"] | undefined;
 }): RunnerAccessTrashImpactAssessment | undefined {
   const planning = params.planningCard;
   if (
@@ -137,6 +143,19 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
   const storedScoreSupportValue = facts.transferableAdvancementCounters * 400;
+  const steal = params.agendaStealImpact;
+  const remainingSteal = steal?.currentRun;
+  const creditsAfterDenial =
+    params.runnerCredits - (params.scorePrevention?.cost ?? generalCreditCost);
+  const blocksCurrentSteal =
+    remainingSteal != null &&
+    remainingSteal.before <= params.runnerCredits &&
+    remainingSteal.after > creditsAfterDenial;
+  const enablesKnownSteal =
+    remainingSteal?.target === "known_agenda" &&
+    remainingSteal.before > params.runnerCredits &&
+    remainingSteal.after <= creditsAfterTrash;
+  const stealSavings = (steal?.futureRunCostReduction ?? 0) * 180;
   const visibleImpactValue =
     storedEconomyValue +
     prospectiveEconomyValue +
@@ -144,7 +163,8 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     actionEconomyValue +
     strategicImpactValue +
     hazardImpactValue +
-    storedScoreSupportValue;
+    storedScoreSupportValue +
+    stealSavings;
   const uncertaintyPenalty = facts.uncertainVisibleImpact ? 80 : 0;
   const opportunityCost = generalCreditCost * 180;
   const reserveDeficit = Math.max(0, requiredReserve - creditsAfterTrash);
@@ -157,12 +177,19 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     reserveDeficit - reserveDeficitBefore,
   );
   const liquidityPenalty = additionalReserveDeficit * 180;
-  const margin =
+  const ordinaryMargin =
     visibleImpactValue -
     uncertaintyPenalty -
     opportunityCost -
     liquidityPenalty;
+  const margin = blocksCurrentSteal
+    ? Math.min(-1_000, ordinaryMargin)
+    : params.scorePrevention || enablesKnownSteal
+      ? Math.max(1_000, ordinaryMargin)
+      : ordinaryMargin;
   const protectedEconomyReserve =
+    !params.scorePrevention &&
+    !enablesKnownSteal &&
     renewableEconomy &&
     params.minimumCreditFloor !== undefined &&
     creditsAfterTrash < requiredReserve;
@@ -224,6 +251,20 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       `runner_access_trash_additional_reserve_deficit:${additionalReserveDeficit}`,
       `runner_access_trash_margin:${margin}`,
       `runner_access_trash_recommendation:${recommendation}`,
+      ...(steal
+        ? [
+            `runner_access_steal_future_cost_reduction:${steal.futureRunCostReduction}`,
+            `runner_access_steal_current_blocked_by_trash:${blocksCurrentSteal}`,
+            `runner_access_steal_enabled_by_trash:${enablesKnownSteal}`,
+          ]
+        : []),
+      ...(params.scorePrevention
+        ? [
+            `runner_access_score_prevention_sources:${params.scorePrevention.removedSourceIds.join(",")}`,
+            `runner_access_score_prevention_credit_cost:${params.scorePrevention.cost}`,
+            `runner_access_score_prevention_remaining_advancement:${params.scorePrevention.maxAdvancement}`,
+          ]
+        : []),
     ],
   };
 }

@@ -7,6 +7,7 @@ import {
   quoteCorpScoreDevelopment,
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
+  quoteRunnerAccessAgendaImpact,
   withEngineFactFrame,
   withEngineFactFrameForState,
 } from "@netgrid/engine";
@@ -196,6 +197,10 @@ function buildAiDecisionInputInFrame(
         )
       : riskQuotedActions;
   playerView.legalActions = legalActions;
+  if (playerView.run) {
+    const agendaImpactQuote = quoteRunnerAccessAgendaImpact(state, playerView);
+    if (agendaImpactQuote) playerView.run.agendaImpactQuote = agendaImpactQuote;
+  }
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
     const resolution = legalActions.find(

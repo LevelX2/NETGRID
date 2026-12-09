@@ -5466,6 +5466,29 @@ sichtbar. Die Bewertung selbst wird dadurch nicht verändert. Paarung 522,
 G5 D123, und native kostenlose sowie kostenpflichtige Gegenfälle sichern
 diese Trennung ab.
 
+Beim Zugriff auf installierte Upgrades vergleicht der Run-Window-Owner
+Agenda-Folgen anhand der Engine-Quote `runner-access-agenda-impact-v1`.
+Diese ist an Run, Fort, StateVersion und das aktuelle Trash-Angebot gebunden.
+Sie prüft bezahlbare Kombinationen bekannter Kopien und die im Fort
+verbleibende Entwicklungskapazität nach einer normalen Agenda-Installation.
+Zusatzmarker bei der ersten normalen Entwicklung und bezahlte lokale
+Markerplatzierungen mit Kartenopfer werden gemeinsam finanziert. Jedes
+Opfer und jede Rez-Zahlung gehen einmal in die Rechnung ein. Aus bereits beobachteten Agenden
+ermittelt der Owner mögliche Wertungsschwellen. Er priorisiert verhinderte
+Sofortsiege und bevorzugt den günstigsten Satz mit gleichem Ergebnis.
+Unbekannte Zugriffe beenden den bekannten Präfix. Neue Zugriffe werden mit
+den dann sichtbaren Kopien erneut bewertet. Der Vergleich setzt vorhandene
+Quellen und Guthaben voraus. Unbekannte HQ-Inhalte, neue Quellen und weitere
+Wertungswege bleiben außerhalb seiner Aussage.
+
+Öffentliche Upgrade-Aufpreise für Agenda-Diebstahl bewertet der Owner für
+den aktuellen Zugriff und für einen späteren Run getrennt. Quelleffekte,
+die nach dem Trash bis zum Ende des Runs weitergelten, bleiben in der
+aktuellen Kostenquote enthalten. Würde der Trash das verfügbare Guthaben
+unter den noch nötigen Preis eines bevorstehenden Diebstahls drücken,
+hat die Zugriffszahlung Vorrang vor späteren Einsparungen. Eine belegte
+Öffnung eines zuvor unbezahlbaren bekannten Diebstahls zählt unmittelbar.
+
 Trash-Impact ist ausschließlich an eine vorhandene `trash_accessed_card`-
 LegalAction gebunden. `decline_trash` bei einem Agenda-Steal ist keine
 Trash-Alternative und erhält keinen daraus abgeleiteten Verzichtswert.

@@ -4,6 +4,7 @@ import {
   isRemoteServerId,
   readCorpSuccessfulRunInterventionSource,
 } from "@netgrid/shared";
+import { sanitizeRunnerAccessAgendaImpactQuote } from "./actions/runner-access-agenda-impact-facts";
 import { sanitizeRunnerTrashPreventionQuote } from "./actions/runner-trash-prevention-quote";
 import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
 import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
@@ -1073,6 +1074,7 @@ function sanitizePlayerView(
   }
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
+  const agendaImpactQuote = sanitizeRunnerAccessAgendaImpactQuote(view);
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
   const knownAgendaStealCredits = view.run?.corpKnownAgendaStealCreditCeiling;
   if (
@@ -1743,6 +1745,7 @@ function sanitizePlayerView(
       ? {
           run: {
             ...(view.run.runId ? { runId: view.run.runId } : {}),
+            ...(agendaImpactQuote ? { agendaImpactQuote } : {}),
             ...(view.side === "corp" &&
             knownAgendaStealCredits !== undefined &&
             knownAgendaStealCredits.runId === view.run.runId &&
