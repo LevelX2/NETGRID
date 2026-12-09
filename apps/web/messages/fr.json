@@ -3038,6 +3038,6 @@
     "baseOnly": "Set original seul",
     "selectedCount": "{selected} sur {total}",
     "baseAndAddons": "{base} + {count, plural, one {# extension} other {# extensions}}",
-    "alwaysIncluded": "Le {base} est toujours inclus dans les parties."
+    "atLeastOneSet": "Sélectionnez au moins un set. Le set original peut aussi être désélectionné."
   }
 }

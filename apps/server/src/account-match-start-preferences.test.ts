@@ -21,6 +21,21 @@ import {
 } from "./storage-sqlite";
 
 describe("account match-start preferences", () => {
+  it("saves and restores a pool without the Original Set", async () => {
+    const service = new AccountMatchStartPreferenceService(
+      new InMemoryAccountMatchStartPreferenceStorage(),
+      new AccountDeckService(new InMemoryAccountDeckStorage()),
+    );
+    const selected = preference({
+      matchCardPool: "classic_maintenance-window",
+    });
+    expect(await service.save("owner", selected)).toMatchObject({
+      preferences: { matchCardPool: "classic_maintenance-window" },
+    });
+    expect(await service.load("owner")).toMatchObject({
+      preferences: { matchCardPool: "classic_maintenance-window" },
+    });
+  });
   it.each(["invalid", "needs_revalidation"] as const)(
     "revalidates a personal deck instead of trusting the stored %s status",
     async (validationStatus) => {

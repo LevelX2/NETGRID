@@ -47,6 +47,33 @@ const baseDeck = {
 };
 
 describe("deck match card-pool filters", () => {
+  it("excludes Original Set cards when only an extension is selected", () => {
+    const deck = { ...baseDeck, cards: [{ cardId: 651, quantity: 1 }] };
+    expect(
+      editableDeckAllowedForMatchCardPool(
+        deck,
+        "maintenance-window",
+        cardSetsById,
+      ),
+    ).toBe(true);
+    expect(
+      snapshotAllowedForMatchCardPool(deck, "maintenance-window", cardSetsById),
+    ).toBe(true);
+    expect(
+      editableDeckAllowedForMatchCardPool(
+        baseDeck,
+        "maintenance-window",
+        cardSetsById,
+      ),
+    ).toBe(false);
+    expect(
+      snapshotAllowedForMatchCardPool(
+        { ...deck, cards: [...deck.cards, ...baseDeck.cards] },
+        "maintenance-window",
+        cardSetsById,
+      ),
+    ).toBe(false);
+  });
   it("requires an arbitrary future set without adding another special-case filter", () => {
     const cards = { ...cardSetsById, 213: { setId: "future-set" } };
     expect(

@@ -122,7 +122,7 @@ export * from "./account-ui-preferences";
 export {
   isApiMatchCardPool,
   matchCardPoolIncludes,
-  matchCardPoolFromAddons,
+  matchCardPoolFromSelection,
   matchCardPoolSetIds,
   matchCardPoolDisplayName,
 } from "./match-card-pool";
