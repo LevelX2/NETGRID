@@ -58,6 +58,8 @@ describe("catalog detail heading", () => {
             >
               <CatalogPanel
                 cards={[card]}
+                deckUsageDecks={[]}
+                deckUsageStatus="ready"
                 detail={card}
                 detailError={false}
                 filters={null}

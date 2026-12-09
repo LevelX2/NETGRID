@@ -897,6 +897,23 @@ Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
 Auf schmaleren Displays bleiben Liste und Details untereinander und die
 gesamte Seite scrollbar.
 
+Die Detailfläche ordnet ab 720 Pixel eigener Inhaltsbreite die Kartenvorschau
+links und Überschrift, Regeltext sowie Kennzahlen rechts an. Auf schmaleren
+Flächen stehen Überschrift, Karte und Informationen untereinander. Die
+Vorschau reserviert ihre vollständige Höhe; die scrollbare Detailfläche
+komprimiert ihre Inhaltszeilen nicht. Mengenfelder und lange Namen dürfen
+umbrechen. Die Firefox-Geometrieprüfung führt `tests/e2e/catalog-layout.spec.ts`.
+
+„Decks mit dieser Karte“ öffnet einen modalen Dialog mit Deckname,
+Bibliothek und tatsächlicher Kartenanzahl. Er liest die bereits geladenen
+Standarddecks und eigenen Decks des aktuellen Kontos beziehungsweise die
+lokale Gastbibliothek. Lade- und Fehlerzustände bleiben vom vollständigen
+Ergebnis und von einer leeren Trefferliste unterscheidbar. Escape und
+Schließen führen den Fokus zum auslösenden Knopf zurück. Dies gilt auch
+für den Katalog während einer Partie. Daten- und Sprachprüfungen stehen in
+`features/catalog/catalog-card-decks.test.tsx`; die reale Dialogbedienung
+prüft `tests/e2e/catalog-keyboard.spec.ts` im Firefox.
+
 Die Detailüberschrift zeigt den Kartennamen in der gewählten Kartensprache.
 Bei deutscher oder französischer Kartensprache folgt ein abweichender
 englischer Name in Klammern.

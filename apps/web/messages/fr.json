@@ -1251,6 +1251,20 @@
     }
   },
   "Catalog": {
+    "deckUsage": {
+      "button": "Decks contenant cette carte",
+      "title": "Decks contenant « {card} »",
+      "close": "Fermer",
+      "loading": "Chargement de la bibliothèque de decks …",
+      "error": "La bibliothèque de decks n’a pas pu être chargée entièrement.",
+      "summary": "{count, plural, one {# deck contient cette carte.} other {# decks contiennent cette carte.}}",
+      "empty": "Cette carte ne figure dans aucun de vos decks enregistrés ni dans les decks standard.",
+      "deck": "Deck",
+      "library": "Bibliothèque",
+      "quantity": "Quantité",
+      "own": "Deck personnel",
+      "standard": "Deck standard"
+    },
     "title": "Catalogue",
     "summary": "{cards} cartes",
     "filter": "Filtrer",

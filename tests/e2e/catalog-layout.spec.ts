@@ -31,12 +31,12 @@ async function showCatalog(page: Page, activeMatch = false) {
           (_, index) =>
             `<button class="catalogItem"><strong>Karte ${index + 1}</strong><span>Korp · Agenda</span></button>`,
         ).join("")}</div>
-        <article class="catalogDetail">
+        <article class="catalogDetail"><div class="catalogDetailBody">
           <div class="catalogDetailHead"><div><h3>Kartendetails</h3><p class="meta">Korp · Agenda</p></div></div>
-          <div class="catalogImagePreview textFallback"></div>
+          <div class="catalogImagePreview hasImage"><img width="500" height="700" alt="Karte" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='700'%3E%3Crect width='500' height='700' fill='teal'/%3E%3C/svg%3E"></div><div class="catalogDetailInfo">
           <p class="catalogText">${"<span>Ausführlicher Kartentext mit zusätzlichen Fähigkeiten und Erklärungen.</span>".repeat(60)}</p>
           <div class="catalogMetaGrid"><span><strong>3</strong>Agendapunkte</span></div>
-        </article>
+        </div></div></article>
       </div>
     </section>`;
   await page.setContent(
@@ -52,6 +52,8 @@ async function geometry(page: Page) {
     const bounds = (selector: string) => {
       const rect = document.querySelector(selector)!.getBoundingClientRect();
       return {
+        left: rect.left,
+        right: rect.right,
         top: rect.top,
         bottom: rect.bottom,
         width: rect.width,
@@ -63,6 +65,9 @@ async function geometry(page: Page) {
       list: bounds(".catalogList"),
       detail: bounds(".catalogDetail"),
       image: bounds(".catalogImagePreview"),
+      information: bounds(".catalogDetailInfo"),
+      heading: bounds(".catalogDetailHead"),
+      cardImage: bounds(".catalogImagePreview img"),
       documentHeight: document.documentElement.scrollHeight,
       documentWidth: document.documentElement.scrollWidth,
     };
@@ -81,6 +86,9 @@ for (const activeMatch of [false, true]) {
     expect(initial.list.height).toBeGreaterThan(800);
     expect(initial.list.bottom).toBeCloseTo(initial.detail.bottom, 0);
     expect(initial.documentHeight).toBe(1080);
+    expect(initial.image.right).toBeLessThan(initial.information.left);
+    expect(initial.heading.left).toBeGreaterThan(initial.image.right);
+    expect(initial.cardImage.bottom).toBeCloseTo(initial.image.bottom, 0);
 
     await page.setViewportSize({ width: 2560, height: 1440 });
     const enlarged = await geometry(page);
@@ -133,6 +141,10 @@ for (const width of [390, 900]) {
     expect(stacked.detail.top).toBeGreaterThan(stacked.list.bottom);
     expect(stacked.documentWidth).toBe(width);
     expect(stacked.documentHeight).toBeGreaterThan(800);
+    if (width === 390) {
+      expect(stacked.information.top).toBeGreaterThan(stacked.image.bottom);
+      expect(stacked.cardImage.bottom).toBeCloseTo(stacked.image.bottom, 0);
+    }
     await page.locator(".catalogMetaGrid").scrollIntoViewIfNeeded();
     await expect(page.locator(".catalogMetaGrid")).toBeInViewport();
   });

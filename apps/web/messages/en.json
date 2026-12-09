@@ -1284,6 +1284,20 @@
     }
   },
   "Catalog": {
+    "deckUsage": {
+      "button": "Decks containing this card",
+      "title": "Decks containing “{card}”",
+      "close": "Close",
+      "loading": "Loading deck library …",
+      "error": "The deck library could not be fully loaded.",
+      "summary": "{count, plural, one {# deck contains this card.} other {# decks contain this card.}}",
+      "empty": "This card is not in any of your saved decks or standard decks.",
+      "deck": "Deck",
+      "library": "Library",
+      "quantity": "Quantity",
+      "own": "Own deck",
+      "standard": "Standard deck"
+    },
     "title": "Catalog",
     "summary": "{cards} cards",
     "filter": "Filter",

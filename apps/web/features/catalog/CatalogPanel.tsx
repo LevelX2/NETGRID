@@ -5,6 +5,7 @@ import type { AppLocale } from "../../i18n/locale";
 import {
   ChevronDown,
   ChevronUp,
+  Layers3,
   Search,
   SlidersHorizontal,
   X,
@@ -48,6 +49,12 @@ import {
   usePreferredCardImageSource,
 } from "../cards/card-display-settings";
 import { CatalogAiHintPanel } from "./CatalogSupportPanels";
+import { CatalogCardDecksDialog } from "./CatalogCardDecksDialog";
+import {
+  catalogDecksWithCard,
+  type CatalogUsageDeck,
+} from "./catalog-card-decks";
+import type { CatalogLoadStatus } from "./catalog-types";
 
 type CatalogAiHints = {
   roles: string[];
@@ -126,6 +133,8 @@ const CATALOG_TYPE_FILTER_GROUPS: Array<{
 
 export function CatalogPanel({
   cards,
+  deckUsageDecks,
+  deckUsageStatus,
   detail,
   detailError,
   filters,
@@ -151,6 +160,8 @@ export function CatalogPanel({
   onClearTypeFilters,
 }: {
   cards: CatalogCardSummary[];
+  deckUsageDecks: readonly CatalogUsageDeck[];
+  deckUsageStatus: CatalogLoadStatus;
   detail: CatalogCardDetail | null;
   detailError: boolean;
   filters: CatalogFilters | null;
@@ -187,8 +198,10 @@ export function CatalogPanel({
     cardLanguage,
   );
   const [catalogImageUnavailable, setCatalogImageUnavailable] = useState(false);
+  const [deckUsageOpen, setDeckUsageOpen] = useState(false);
   useEffect(() => {
     setCatalogImageUnavailable(false);
+    setDeckUsageOpen(false);
   }, [detail?.catalogCardId, catalogImageSource.src]);
 
   const catalogImageUrl = catalogImageUnavailable
@@ -419,7 +432,7 @@ export function CatalogPanel({
         </div>
         <article className="catalogDetail">
           {detail ? (
-            <>
+            <div className="catalogDetailBody">
               <div className="catalogDetailHead">
                 <div>
                   <h3>
@@ -485,59 +498,69 @@ export function CatalogPanel({
                   />
                 )}
               </div>
-              <p className="catalogText">
-                {rulesTextLines(rulesText).map((line, index) => (
-                  <span
-                    key={`${detail.catalogCardId}-rules-${index}`}
-                    className={
-                      isSubroutineRuleLine(detail.type, rulesText, line)
-                        ? "subroutineLine"
-                        : undefined
-                    }
-                  >
-                    {shouldAddFallbackSubroutineMarker(
-                      detail.type,
-                      rulesText,
-                      line,
-                    ) ? (
-                      <SubroutineIcon />
-                    ) : null}
-                    {renderRuleTextSegments(
-                      line,
-                      `${detail.catalogCardId}-rules-${index}`,
-                    )}
-                  </span>
-                ))}
-              </p>
-              <div className="catalogMetaGrid">
-                {Object.entries(detail.numeric)
-                  .filter(([, value]) => value !== null)
-                  .map(([key, value]) => (
-                    <span key={key}>
-                      <strong>{value}</strong>
-                      {key}
+              <div className="catalogDetailInfo">
+                <button
+                  type="button"
+                  className="button catalogDeckUsageButton"
+                  onClick={() => setDeckUsageOpen(true)}
+                >
+                  <Layers3 size={16} aria-hidden="true" />
+                  {t("deckUsage.button")}
+                </button>
+                <p className="catalogText">
+                  {rulesTextLines(rulesText).map((line, index) => (
+                    <span
+                      key={`${detail.catalogCardId}-rules-${index}`}
+                      className={
+                        isSubroutineRuleLine(detail.type, rulesText, line)
+                          ? "subroutineLine"
+                          : undefined
+                      }
+                    >
+                      {shouldAddFallbackSubroutineMarker(
+                        detail.type,
+                        rulesText,
+                        line,
+                      ) ? (
+                        <SubroutineIcon />
+                      ) : null}
+                      {renderRuleTextSegments(
+                        line,
+                        `${detail.catalogCardId}-rules-${index}`,
+                      )}
                     </span>
                   ))}
-                {detailRarityLabel ? (
-                  <span>
-                    <strong>{detailRarityLabel}</strong>
-                    {t("rarity")}
-                  </span>
+                </p>
+                <div className="catalogMetaGrid">
+                  {Object.entries(detail.numeric)
+                    .filter(([, value]) => value !== null)
+                    .map(([key, value]) => (
+                      <span key={key}>
+                        <strong>{value}</strong>
+                        {key}
+                      </span>
+                    ))}
+                  {detailRarityLabel ? (
+                    <span>
+                      <strong>{detailRarityLabel}</strong>
+                      {t("rarity")}
+                    </span>
+                  ) : null}
+                </div>
+                {detail.aiInspector || detail.aiHints ? (
+                  <CatalogAiHintPanel
+                    hints={detail.aiHints ?? null}
+                    inspector={detail.aiInspector ?? null}
+                    aiSupportedLabel={t("status.ai_supported")}
+                  />
+                ) : null}
+                {detail.blockReasons.length > 0 ? (
+                  <p className="notice catalogNotice">
+                    {detail.blockReasons.join(" ")}
+                  </p>
                 ) : null}
               </div>
-              {detail.aiInspector || detail.aiHints ? (
-                <CatalogAiHintPanel
-                  hints={detail.aiHints ?? null}
-                  inspector={detail.aiInspector ?? null}
-                  aiSupportedLabel={t("status.ai_supported")}
-                />
-              ) : null}
-              {detail.blockReasons.length > 0 ? (
-                <p className="notice catalogNotice">
-                  {detail.blockReasons.join(" ")}
-                </p>
-              ) : null}
-            </>
+            </div>
           ) : detailError ? (
             <p className="meta" role="alert">
               {t("loadFailed")}
@@ -547,6 +570,18 @@ export function CatalogPanel({
           )}
         </article>
       </div>
+      {deckUsageOpen && detail ? (
+        <CatalogCardDecksDialog
+          cardTitle={displayTitle}
+          decks={catalogDecksWithCard(
+            detail.catalogCardId,
+            deckUsageDecks,
+            locale,
+          )}
+          status={deckUsageStatus}
+          onDismiss={() => setDeckUsageOpen(false)}
+        />
+      ) : null}
     </section>
   );
 }
