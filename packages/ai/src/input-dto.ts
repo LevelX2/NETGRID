@@ -1581,6 +1581,19 @@ function sanitizePlayerView(
         ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
         : {}),
       ...(view.side === "corp" &&
+      isRemoteServerId(server.id) &&
+      server.corpAgendaRootPlacement?.serverId === server.id &&
+      server.corpAgendaRootPlacement.stateVersion === view.stateVersion &&
+      typeof server.corpAgendaRootPlacement.canReceiveAgenda === "boolean"
+        ? {
+            corpAgendaRootPlacement: {
+              serverId: server.id,
+              stateVersion: view.stateVersion,
+              canReceiveAgenda: server.corpAgendaRootPlacement.canReceiveAgenda,
+            },
+          }
+        : {}),
+      ...(view.side === "corp" &&
       server.id === "archives" &&
       Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
       (server.corpArchivesFixedRezComposition.rezCreditCeiling === undefined ||
