@@ -156,6 +156,7 @@ export type BoundaryActionAssessment = {
 export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
   boundaryKind: TurnBoundaryKind;
+  immediateOutcomeCodes?: string[];
   selfDamageOutcome?: CurrentSelfDamageOutcome;
   /** One currently bound hand installation; the Engine continuation forces a fresh frame. */
   handInstall?: { cardInstanceId: string; handCapacityDelta: number };
@@ -220,6 +221,15 @@ export function boundCurrentStepProjection(
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return undefined;
+
+  const completion = action.corpTurnCompletionQuote;
+  if (completion && completion.transition !== "engine_continuation") {
+    return {
+      liquidCreditCost: completion.creditsPaid,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: [`corp_turn_completion:${completion.transition}`],
+    };
+  }
 
   const encounterStrength = currentRunnerEncounterIceStrengthFacts(
     input,
@@ -803,13 +813,32 @@ export function boundCurrentStepProjection(
     };
   }
 
+  const capacity = candidate.actionCapacityProjection;
+  const sourceCounterType = payload.cardImplementationSourceCounterType;
+  const sourceCounterCost = payload.cardImplementationSourceCounterCost;
+  const currentScoredCounterConversion =
+    input.side === "corp" &&
+    action.type === "trigger_ability" &&
+    capacity?.kind === "immediate_unrestricted_gain" &&
+    capacity.reliability === "guaranteed" &&
+    typeof sourceCounterType === "string" &&
+    isNonNegativeInteger(sourceCounterCost) &&
+    input.playerView.own.scoreArea.some(
+      (card) =>
+        card.instanceId === action.source &&
+        Object.entries(card.counters ?? {}).some(
+          ([key, amount]) =>
+            key === sourceCounterType && amount >= sourceCounterCost,
+        ),
+    );
   if (
-    action.type === "activated_card_ability" &&
+    (currentScoredCounterConversion ||
+      (action.type === "activated_card_ability" &&
+        typeof payload.cardImplementationAbilityId === "number")) &&
     typeof payload.cardImplementationSourceCounterType === "string" &&
     payload.cardImplementationSourceCounterType.length > 0 &&
     isNonNegativeInteger(payload.cardImplementationSourceCounterCost) &&
     payload.cardImplementationSourceCounterCost > 0 &&
-    typeof payload.cardImplementationAbilityId === "number" &&
     candidate.sourceCardInstanceId === action.source &&
     extras.every((field) =>
       [

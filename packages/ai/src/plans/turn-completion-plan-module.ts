@@ -6,7 +6,19 @@ import type {
   PlanModule,
   PlanSchedulerContext,
 } from "./plan-scheduler";
-import { isStandardEndTurnCandidate } from "./plan-early-end-turn";
+import {
+  isStandardEndTurnCandidate,
+  unresolvedVoluntaryActionIds,
+} from "./plan-early-end-turn";
+
+type CompletionOffer = {
+  actionCandidates: PlanSchedulerContext["actionCandidates"];
+  actionDispositions: PlanSchedulerContext["actionDispositions"];
+  stateVersion: number;
+  candidates: PlanSchedulerContext["actionCandidates"];
+};
+
+const completionOffers = new WeakMap<PlanSchedulerContext, CompletionOffer>();
 
 type TurnCompletionState = {
   kind: "turn_completion";
@@ -19,8 +31,8 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
     moduleId,
     side,
     discover: (context) => {
-      const candidates = standardEndTurnCandidates(context);
-      if (candidates.length === 0 || !turnCompletionIsAdmissible(context)) {
+      const candidates = admissibleCompletionCandidates(context);
+      if (candidates.length === 0) {
         return [];
       }
       return [
@@ -59,37 +71,47 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
   };
 }
 
-function turnCompletionIsAdmissible(context: PlanSchedulerContext): boolean {
-  if (context.input.playerView.own.clicks > 0) return false;
-  const explicitlyNonproductive = new Set(
-    (context.actionDispositions ?? [])
-      .filter((entry) => entry.disposition === "explicitly_nonproductive")
-      .map((entry) => entry.actionId),
-  );
-  const productiveCandidates = context.actionCandidates.filter(
-    (candidate) =>
-      !isStandardEndTurnCandidate(candidate) &&
-      !explicitlyNonproductive.has(candidate.actionId),
-  );
-  return productiveCandidates.length === 0;
-}
+function admissibleCompletionCandidates(context: PlanSchedulerContext) {
+  if (context.input.playerView.own.clicks !== 0) return [];
+  const { actionCandidates, actionDispositions } = context;
+  const { stateVersion } = context.input.playerView;
+  const cached = completionOffers.get(context);
+  if (
+    cached?.stateVersion === stateVersion &&
+    cached.actionCandidates === actionCandidates &&
+    cached.actionDispositions === actionDispositions
+  ) {
+    return cached.candidates;
+  }
 
-function standardEndTurnCandidates(context: PlanSchedulerContext) {
-  return context.actionCandidates.filter(
+  const standardOffers = actionCandidates.filter(
     (candidate) =>
       isStandardEndTurnCandidate(candidate) &&
       candidate.actorSide === context.input.side &&
-      candidate.stateVersion === context.input.playerView.stateVersion,
+      candidate.stateVersion === stateVersion,
   );
+  const candidates =
+    standardOffers.length > 0 &&
+    unresolvedVoluntaryActionIds(context).length === 0
+      ? standardOffers
+      : [];
+  completionOffers.set(context, {
+    actionCandidates,
+    actionDispositions,
+    stateVersion,
+    candidates,
+  });
+  return candidates;
 }
 
 function completionCandidates(
   instance: PlanInstance,
   context: PlanSchedulerContext,
 ) {
-  if (!turnCompletionIsAdmissible(context)) return [];
+  const candidates = admissibleCompletionCandidates(context);
+  if (candidates.length === 0) return candidates;
   const current = completionState(instance);
-  return standardEndTurnCandidates(context).filter((candidate) =>
+  return candidates.filter((candidate) =>
     current.standardEndTurnActionIds.includes(candidate.actionId),
   );
 }

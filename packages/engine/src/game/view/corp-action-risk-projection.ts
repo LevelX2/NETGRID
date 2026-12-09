@@ -3,12 +3,14 @@ import {
   type CorpActionRiskProjection,
   type CorpAgendaRiskContinuation,
   type CorpRunnerWindowRiskProjection,
+  type CorpTurnCompletionQuote,
   type GameState,
   type LegalAction,
   type PlayerView,
   type VisibleCard,
 } from "@netgrid/shared";
 import { applyAction } from "../apply-action";
+import { activeEndTurnTagSourceIds } from "../turn/end-turn-tag-continuation";
 import {
   projectCurrentPlayerView,
   selectCurrentPlayerView,
@@ -20,7 +22,65 @@ export function quoteCorpActionRisk(
   action: LegalAction,
   options: { includeAgendaContinuations?: boolean } = {},
 ): CorpActionRiskProjection | undefined {
-  return projectCorpActionRisk(state, action, options.includeAgendaContinuations);
+  return projectCorpActionRisk(
+    state,
+    action,
+    options.includeAgendaContinuations,
+  );
+}
+
+/** Quote only the public exit and completed Corp payment, before further choices. */
+export function quoteCorpTurnCompletion(
+  state: GameState,
+  action: LegalAction,
+): CorpTurnCompletionQuote {
+  if (
+    action.side !== "corp" ||
+    action.type !== "end_turn" ||
+    action.source !== "game_rule" ||
+    action.timingPoint !== "corp_action.main" ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    state.corp.clicks !== 0
+  ) {
+    throw new Error("invalid_corp_turn_completion_quote_binding");
+  }
+  const binding = {
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+  };
+  // Stop before any possible reaction. The quote must not reveal whether the
+  // Runner actually has a prevention response.
+  if (
+    state.runnerTurnFlags?.runnerReceivedTagThisTurn === true &&
+    activeEndTurnTagSourceIds(state).length > 0
+  ) {
+    return { ...binding, transition: "engine_continuation" };
+  }
+  const result = applyAction(
+    state,
+    {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    },
+    { publicEventsMode: "latest" },
+  );
+  if (!result.ok) {
+    throw new Error(
+      `native_corp_turn_completion_rejected:${result.error.code}`,
+    );
+  }
+  const after = result.state;
+  const payment = result.event.publicPayload.obligationDebtPaymentPaid;
+  const creditsPaid = typeof payment === "number" ? payment : 0;
+  if (result.event.publicPayload.obligationDebtPaymentFailed === true)
+    return { ...binding, transition: "obligation_debt_unpaid", creditsPaid };
+  if (after.phase === "corp_discard_phase")
+    return { ...binding, transition: "corp_discard", creditsPaid };
+  if (after.activeSide === "runner")
+    return { ...binding, transition: "runner_turn_start", creditsPaid };
+  return { ...binding, transition: "engine_continuation" };
 }
 
 function projectCorpActionRisk(

@@ -47,6 +47,7 @@ import { corpRepeatableActionIncomeProfile } from "./repeatable-income-profile";
 import {
   type CorpEconomyImmediateOperationSignal,
   type CorpEconomyOperationThresholdSignal,
+  type CorpEconomyOptionalActionCapacitySignal,
   type CorpEconomyVisibleCardWithdrawalSignal,
 } from "./economy-types";
 
@@ -95,8 +96,8 @@ export function corpCandidateIsImmediateRootRezEconomySource(
 export function corpOptionalActionCapacityConversions(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
-): CorpCorePlanDomain["economyNeeds"] {
-  return candidates.flatMap((candidate) => {
+): CorpEconomyOptionalActionCapacitySignal[] {
+  return candidates.flatMap<CorpEconomyOptionalActionCapacitySignal>((candidate) => {
     const projection = candidate.actionCapacityProjection;
     const accept = input.legalActions.find(
       (action) => action.actionId === candidate.actionId,
@@ -111,12 +112,40 @@ export function corpOptionalActionCapacityConversions(
       typeof candidate.sourceDefinitionId !== "number" ||
       projection?.timing !== "immediate" ||
       projection.reliability !== "guaranteed" ||
-      projection.followupActionCapacity !== 1 ||
+      projection.followupActionCapacity <= 0 ||
       projection.preExistingActionCost !== 0 ||
       projection.restriction === "unknown" ||
-      accept?.payload?.actionEconomyAbility !== "accept_extra_action_offer"
+      !accept
     ) {
       return [];
+    }
+    const capacity = {
+      kind: "resolve_optional_action_capacity_offer" as const,
+      needId: `optional-action-capacity:${candidate.sourceCardInstanceId}:${input.playerView.stateVersion}`,
+      sourceInstanceId: candidate.sourceCardInstanceId,
+      sourceDefinitionId: candidate.sourceDefinitionId,
+      restriction: projection.restriction,
+      allowedActionTypes: [...projection.allowedActionTypes],
+      followupActionCapacity: projection.followupActionCapacity,
+      observedAtStateVersion: input.playerView.stateVersion,
+      completion: { kind: "offer_consumed" as const },
+      urgentForScore: false,
+    };
+    if (accept.payload?.actionEconomyAbility !== "accept_extra_action_offer") {
+      // A current activation can be left unused without an Engine decline.
+      // Its unrestricted gain can fund a normal action in the same turn.
+      return projection.restriction === "unrestricted" &&
+        accept.costs.length === 0 &&
+        (projection.sourceCounterCost ?? 0) > 0
+        ? [
+            {
+              ...capacity,
+              actionIds: [candidate.actionId],
+              decision: "accept",
+              evidenceCode: "corp_current_counter_conversion_grants_an_action",
+            },
+          ]
+        : [];
     }
     const decline = input.legalActions.find(
       (action) =>
@@ -160,19 +189,10 @@ export function corpOptionalActionCapacityConversions(
       : candidate.actionId;
     return [
       {
-        kind: "resolve_optional_action_capacity_offer" as const,
-        needId: `optional-action-capacity:${candidate.sourceCardInstanceId}:${input.playerView.stateVersion}`,
-        sourceInstanceId: candidate.sourceCardInstanceId,
-        sourceDefinitionId: candidate.sourceDefinitionId,
+        ...capacity,
         actionIds: [selectedActionId],
-        decision: acceptOffer ? ("accept" as const) : ("decline" as const),
+        decision: acceptOffer ? "accept" : "decline",
         rejectedActionId,
-        restriction: projection.restriction,
-        allowedActionTypes: [...projection.allowedActionTypes],
-        followupActionCapacity: 1 as const,
-        observedAtStateVersion: input.playerView.stateVersion,
-        completion: { kind: "offer_consumed" as const },
-        urgentForScore: false,
         evidenceCode: "corp_optional_action_capacity_offer_accepted",
       },
     ];
