@@ -881,3 +881,12 @@ Formattertest genügt deshalb nicht. Die native gerenderte Regression
 `apps/web/app/maintenance-audit-native-chronicle.test.tsx` prüft beide Sichten
 und den einfachen wie vollständigen Modus. Fehlende Ergebnisbindungen
 scheitern mit einer konkreten Diagnose statt mit erfundenem Ziel.
+
+Öffentliche, an die ausgespielte Karte gebundene Folgen eines Run-Preps
+gehören wie bei anderen Preps in den gemeinsamen Haupteintrag. Der Runstart
+wird um die tatsächlich aufgelösten Effekte ergänzt; eine zweite Meldung
+mit derselben Quelle entfällt. Fremde Quellen und spätere eigenständige
+Ereignisse behalten ihre Einträge. `through-the-sparks-chronicle.test.ts`
+prüft Durch die Funken mit HQ/R&D, tatsächlichem Netzwerkschaden und Flatline
+sowie in DE/EN/FR aus beiden Sichten und im einfachen und vollständigen
+Chronikmodus. Replay und StateHash bleiben geprüft.
