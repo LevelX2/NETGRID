@@ -2,7 +2,7 @@
   "schemaVersion": "netgrid-standard-deck-guides-v2",
   "guideSetId": "netgrid-standard-deck-guides-2.0.0",
   "catalogId": "netgrid-standard-decks-1.0.0",
-  "analyzedAt": "2026-12-08",
+  "analyzedAt": "2026-12-09",
   "guides": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -17,10 +17,7 @@
           "corp.ambush_bluff",
           "corp.damage_kill"
         ],
-        "secondaryStrategyIds": [
-          "corp.remote_scoring",
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.remote_scoring", "corp.rush_score"],
         "reviewStatus": "plausible"
       },
       "contentByLocale": {
@@ -233,9 +230,7 @@
           "corp.remote_scoring",
           "corp.overadvance_value"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:7d44a12f",
@@ -596,10 +591,7 @@
           "corp.remote_scoring",
           "corp.damage_kill"
         ],
-        "secondaryStrategyIds": [
-          "corp.ambush_bluff",
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.ambush_bluff", "corp.rush_score"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:2fd409a4",
@@ -819,10 +811,7 @@
           "corp.remote_scoring",
           "corp.asset_economy"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score",
-          "corp.fast_advance"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score", "corp.fast_advance"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:ebaf281b",
@@ -929,10 +918,7 @@
           "corp.damage_kill",
           "corp.fast_advance"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score",
-          "corp.remote_scoring"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score", "corp.remote_scoring"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:50602ea8",
@@ -1039,10 +1025,7 @@
           "corp.remote_scoring",
           "corp.rush_score"
         ],
-        "secondaryStrategyIds": [
-          "corp.ambush_bluff",
-          "corp.damage_kill"
-        ],
+        "secondaryStrategyIds": ["corp.ambush_bluff", "corp.damage_kill"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:bfc4913e",
@@ -1149,9 +1132,7 @@
           "corp.damage_kill",
           "corp.rush_score"
         ],
-        "secondaryStrategyIds": [
-          "corp.remote_scoring"
-        ],
+        "secondaryStrategyIds": ["corp.remote_scoring"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:c4a03e10",
@@ -1692,10 +1673,7 @@
           "corp.tag_trace_punish",
           "corp.damage_kill"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score",
-          "corp.remote_scoring"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score", "corp.remote_scoring"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:2b44e7dc",
@@ -1913,10 +1891,7 @@
           "corp.remote_scoring",
           "corp.central_stabilize"
         ],
-        "secondaryStrategyIds": [
-          "corp.damage_kill",
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.damage_kill", "corp.rush_score"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:f7360a8a",
@@ -2162,10 +2137,7 @@
           "corp.economy_rez_reserve",
           "corp.damage_kill"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score",
-          "corp.action_tempo"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score", "corp.action_tempo"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:0ca6f5d6",
@@ -2383,9 +2355,7 @@
           "corp.asset_economy",
           "corp.fast_advance"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:1e1c598f",
@@ -2584,9 +2554,7 @@
           "runner.rnd_pressure",
           "runner.interface_closeout"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -2682,9 +2650,7 @@
           "runner.search.breaker",
           "runner.survival_defense"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:c3934ab4",
@@ -2991,10 +2957,7 @@
       "sourceAnalysisHash": "deck-analysis:6f5e95e6",
       "reviewedAt": "2026-11-05",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.search.breaker",
-          "runner.rig_first"
-        ],
+        "primaryStrategyIds": ["runner.search.breaker", "runner.rig_first"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -3199,9 +3162,7 @@
           "runner.survival_defense",
           "runner.hq_pressure"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:153db0cc",
@@ -3303,10 +3264,7 @@
       "sourceAnalysisHash": "deck-analysis:088cfc33",
       "reviewedAt": "2026-11-05",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.run_event_tempo",
-          "runner.rig_first"
-        ],
+        "primaryStrategyIds": ["runner.run_event_tempo", "runner.rig_first"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -3562,10 +3520,7 @@
           "runner.run_event_tempo",
           "runner.interface_closeout"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first",
-          "runner.search.breaker"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first", "runner.search.breaker"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:26fffebe",
@@ -3686,10 +3641,7 @@
           "runner.interface_closeout",
           "runner.survival_defense"
         ],
-        "secondaryStrategyIds": [
-          "runner.run_event_tempo",
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.run_event_tempo", "runner.rig_first"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:ed0428d7",
@@ -3786,10 +3738,7 @@
           "runner.rnd_pressure",
           "runner.run_event_tempo"
         ],
-        "secondaryStrategyIds": [
-          "runner.hq_pressure",
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.hq_pressure", "runner.rig_first"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:1d162103",
@@ -4372,10 +4321,7 @@
           "runner.search.breaker",
           "runner.interface_closeout"
         ],
-        "secondaryStrategyIds": [
-          "runner.run_event_tempo",
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.run_event_tempo", "runner.rig_first"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:2c52a024",
@@ -4705,9 +4651,7 @@
           "runner.interface_closeout",
           "runner.search.breaker"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:29335045",
@@ -5027,10 +4971,7 @@
           "runner.interface_closeout",
           "runner.run_event_tempo"
         ],
-        "secondaryStrategyIds": [
-          "runner.search.breaker",
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.search.breaker", "runner.rig_first"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:253d1373",
@@ -5234,10 +5175,7 @@
           "corp.tag_trace_punish",
           "corp.ambush_bluff"
         ],
-        "secondaryStrategyIds": [
-          "corp.remote_scoring",
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.remote_scoring", "corp.rush_score"],
         "reviewStatus": "plausible"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:2d7bdfbf",
@@ -5475,10 +5413,7 @@
           "corp.fast_advance",
           "corp.remote_scoring"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score",
-          "corp.ambush_bluff"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score", "corp.ambush_bluff"],
         "reviewStatus": "observe"
       },
       "sourceAnalysisInputHash": "deck-analysis-input:b56ae2ab",
@@ -5736,9 +5671,7 @@
           "runner.rnd_pressure",
           "runner.rig_first"
         ],
-        "secondaryStrategyIds": [
-          "runner.interface_closeout"
-        ],
+        "secondaryStrategyIds": ["runner.interface_closeout"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -6312,10 +6245,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:688e0069",
       "reviewedAt": "2026-12-08",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.search.breaker",
-          "runner.rig_first"
-        ],
+        "primaryStrategyIds": ["runner.search.breaker", "runner.rig_first"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -6805,10 +6735,7 @@
           "runner.remote_contest",
           "runner.hq_pressure"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first",
-          "runner.remote_trash"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first", "runner.remote_trash"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -7019,10 +6946,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:2c8eaf31",
       "reviewedAt": "2026-12-07",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.rig_first",
-          "runner.survival_defense"
-        ],
+        "primaryStrategyIds": ["runner.rig_first", "runner.survival_defense"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -7358,9 +7282,7 @@
           "corp.remote_scoring",
           "corp.rush_score"
         ],
-        "secondaryStrategyIds": [
-          "corp.damage_kill"
-        ],
+        "secondaryStrategyIds": ["corp.damage_kill"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -7675,9 +7597,7 @@
           "runner.interface_closeout",
           "runner.rig_first"
         ],
-        "secondaryStrategyIds": [
-          "runner.run_event_tempo"
-        ],
+        "secondaryStrategyIds": ["runner.run_event_tempo"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -8548,9 +8468,7 @@
           "runner.survival_defense",
           "runner.search.breaker"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -8794,9 +8712,7 @@
           "runner.search.breaker",
           "runner.hq_pressure"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -8891,9 +8807,7 @@
           "corp.damage_kill",
           "corp.remote_scoring"
         ],
-        "secondaryStrategyIds": [
-          "corp.fast_advance"
-        ],
+        "secondaryStrategyIds": ["corp.fast_advance"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -8998,9 +8912,7 @@
           "corp.remote_scoring",
           "corp.damage_kill"
         ],
-        "secondaryStrategyIds": [
-          "corp.ambush_bluff"
-        ],
+        "secondaryStrategyIds": ["corp.ambush_bluff"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -9105,10 +9017,7 @@
           "corp.draw_engine",
           "corp.fast_advance"
         ],
-        "secondaryStrategyIds": [
-          "corp.damage_kill",
-          "corp.remote_scoring"
-        ],
+        "secondaryStrategyIds": ["corp.damage_kill", "corp.remote_scoring"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -9198,10 +9107,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:b0de39e1",
       "reviewedAt": "2026-12-07",
       "analysis": {
-        "primaryStrategyIds": [
-          "corp.remote_scoring",
-          "corp.fast_advance"
-        ],
+        "primaryStrategyIds": ["corp.remote_scoring", "corp.fast_advance"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -9310,9 +9216,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:98631a99",
       "reviewedAt": "2026-12-07",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.survival_defense"
-        ],
+        "primaryStrategyIds": ["runner.survival_defense"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -9413,9 +9317,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:7143e098",
       "reviewedAt": "2026-12-08",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.survival_defense"
-        ],
+        "primaryStrategyIds": ["runner.survival_defense"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -9511,9 +9413,7 @@
           "corp.remote_scoring",
           "corp.rush_score"
         ],
-        "secondaryStrategyIds": [
-          "corp.ambush_bluff"
-        ],
+        "secondaryStrategyIds": ["corp.ambush_bluff"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -9737,10 +9637,7 @@
           "corp.remote_scoring",
           "corp.deck_recycle_engine"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score",
-          "corp.damage_kill"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score", "corp.damage_kill"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -9855,9 +9752,7 @@
           "runner.run_event_tempo",
           "runner.interface_closeout"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -9962,9 +9857,7 @@
           "runner.run_event_tempo",
           "runner.interface_closeout"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -10079,10 +9972,7 @@
           "corp.remote_scoring",
           "corp.damage_kill"
         ],
-        "secondaryStrategyIds": [
-          "corp.fast_advance",
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.fast_advance", "corp.rush_score"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -10157,9 +10047,7 @@
           "corp.damage_kill",
           "corp.ambush_bluff"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -10244,10 +10132,7 @@
           "corp.remote_scoring",
           "corp.ambush_bluff"
         ],
-        "secondaryStrategyIds": [
-          "corp.damage_kill",
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.damage_kill", "corp.rush_score"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -10342,9 +10227,7 @@
           "corp.damage_kill",
           "corp.ambush_bluff"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -10439,9 +10322,7 @@
           "corp.damage_kill",
           "corp.ambush_bluff"
         ],
-        "secondaryStrategyIds": [
-          "corp.rush_score"
-        ],
+        "secondaryStrategyIds": ["corp.rush_score"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -10536,9 +10417,7 @@
           "runner.run_event_tempo",
           "runner.search.breaker"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -10812,10 +10691,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:1ea1199e",
       "reviewedAt": "2026-12-07",
       "analysis": {
-        "primaryStrategyIds": [
-          "corp.fast_advance",
-          "corp.remote_scoring"
-        ],
+        "primaryStrategyIds": ["corp.fast_advance", "corp.remote_scoring"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -11126,10 +11002,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:b65d055c",
       "reviewedAt": "2026-12-07",
       "analysis": {
-        "primaryStrategyIds": [
-          "corp.fast_advance",
-          "corp.ambush_bluff"
-        ],
+        "primaryStrategyIds": ["corp.fast_advance", "corp.ambush_bluff"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -11325,9 +11198,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:27a8697a",
       "reviewedAt": "2026-12-07",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.survival_defense"
-        ],
+        "primaryStrategyIds": ["runner.survival_defense"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -11428,9 +11299,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:a7d0f07e",
       "reviewedAt": "2026-12-07",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.survival_defense"
-        ],
+        "primaryStrategyIds": ["runner.survival_defense"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -11531,9 +11400,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:0c6cdc94",
       "reviewedAt": "2026-12-08",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.survival_defense"
-        ],
+        "primaryStrategyIds": ["runner.survival_defense"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -11759,9 +11626,7 @@
           "runner.survival_defense",
           "runner.hq_pressure"
         ],
-        "secondaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -12297,9 +12162,7 @@
           "corp.damage_kill",
           "corp.rush_score"
         ],
-        "secondaryStrategyIds": [
-          "corp.ambush_bluff"
-        ],
+        "secondaryStrategyIds": ["corp.ambush_bluff"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -12374,10 +12237,7 @@
           "corp.fast_advance",
           "corp.deck_recycle_engine"
         ],
-        "secondaryStrategyIds": [
-          "corp.damage_kill",
-          "corp.action_tempo"
-        ],
+        "secondaryStrategyIds": ["corp.damage_kill", "corp.action_tempo"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -12482,10 +12342,7 @@
           "corp.fast_advance",
           "corp.deck_recycle_engine"
         ],
-        "secondaryStrategyIds": [
-          "corp.damage_kill",
-          "corp.action_tempo"
-        ],
+        "secondaryStrategyIds": ["corp.damage_kill", "corp.action_tempo"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -12675,9 +12532,7 @@
           "runner.rnd_pressure",
           "runner.rig_first"
         ],
-        "secondaryStrategyIds": [
-          "runner.interface_closeout"
-        ],
+        "secondaryStrategyIds": ["runner.interface_closeout"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -12782,10 +12637,7 @@
           "runner.interface_closeout",
           "runner.search.breaker"
         ],
-        "secondaryStrategyIds": [
-          "runner.rnd_pressure",
-          "runner.rig_first"
-        ],
+        "secondaryStrategyIds": ["runner.rnd_pressure", "runner.rig_first"],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
@@ -12853,6 +12705,236 @@
           ],
           "weaknesses": [
             "Ohne früh gefundene Box oder Trashschutz stockt die Strategie. Zufällige Programmangebote und langsamer Aufbau lassen schnellen Korpdecks Zeit."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_modellcup_auftragstakt",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:a90a1a56",
+      "sourceAnalysisHash": "deck-analysis:c840f763",
+      "sourceAnalysisInputHash": "deck-analysis-input:4f97c808",
+      "reviewedAt": "2026-12-09",
+      "analysis": {
+        "primaryStrategyIds": ["corp.remote_scoring", "corp.rush_score"],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "Score small agendas early, then use their payouts and Line Nine to keep scoring behind affordable ICE.",
+          "deckIdea": "Six The Next Big Contract, four On Standby and two Made-to-Measure Blueprint supply 18 agenda points in 45 cards. Sixteen ICE protect the first scoring fort. Five Line Nine support scoring from HQ; money comes from Security Pays, successful contracts and Thanks for Stopping By.",
+          "gamePlan": {
+            "opening": "Protect vulnerable HQ and R&D entrances, keep enough credits to rez a stopper and establish a scoring fort. Score an early small agenda instead of waiting for several support cards.",
+            "midgame": "Keep Line Nine in the scoring fort. One already active copy lets you install, advance twice and score a 3/1 agenda in three actions. Pay the additional counter and keep the remaining defense funded.",
+            "endgame": "Turn further small agendas into the last points. Use a second active Line Nine for a 4/2 scoring line when the full setup and advancement costs are covered. Keep central access expensive while finishing."
+          },
+          "keyCards": [
+            {
+              "cardId": 688,
+              "title": "The Next Big Contract",
+              "role": "Six 3/1 agendas; each score pays two credits per current agenda point."
+            },
+            {
+              "cardId": 722,
+              "title": "Line Nine",
+              "role": "Five copies; the first basic advance in this fort each turn can buy an extra counter from each active copy."
+            },
+            {
+              "cardId": 690,
+              "title": "Security Pays",
+              "role": "Eight copies finance development and rez reserves, with an extra credit while installed ICE remains unrezzed."
+            },
+            {
+              "cardId": 656,
+              "title": "On Standby",
+              "role": "Four 4/2 agendas; scored copies provide credits restricted to ICE rez costs."
+            },
+            {
+              "cardId": 695,
+              "title": "Thanks for Stopping By",
+              "role": "Four zero-credit operations reduce Runner credits and finance the Corp after a qualifying run turn."
+            }
+          ],
+          "pilotingTips": [
+            "A scored The Next Big Contract pays two credits per agenda point already in your score area, including its own point. Later contracts can finance the next scoring sequence.",
+            "On Standby credits pay ICE rez costs; they are not advancement money.",
+            "Security Pays gives its extra credit only while at least one installed ICE is unrezzed. Keep a rez reserve rather than rezzing merely for appearances.",
+            "Thanks for Stopping By requires a run during the previous Runner turn and at least two current Runner credits."
+          ],
+          "weaknesses": [
+            "Twelve agenda cards expose many targets to HQ and R&D multiaccess.",
+            "Multiple Line Nine copies need paid setup and can be trashed; ordinary protected scoring must remain viable.",
+            "Outside the normal draw and Made-to-Measure Blueprint, card replenishment is limited. Missing early scoring windows gives the Runner time to finish a rig."
+          ]
+        },
+        "de": {
+          "summary": "Werte kleine Agenden früh und halte mit ihren Erträgen und Linie Neun den Druck hinter bezahlbarem ICE aufrecht.",
+          "deckIdea": "Sechs Der nächste Großauftrag, vier Auf Abruf und zwei Bauplan nach Maß liefern 18 Agendapunkte bei 45 Karten. Sechzehn ICE schützen das erste Wertungsfort. Fünf Linie Neun unterstützen Wertungen aus HQ; Geld liefern Sicherheit zahlt sich aus, gewertete Großaufträge und Danke für Ihren Besuch.",
+          "gamePlan": {
+            "opening": "Schütze gefährdete Zugänge zu HQ und F&E, halte Geld für einen echten Stopp zurück und baue ein Wertungsfort. Werte eine frühe kleine Agenda, statt auf mehrere Unterstützungskarten zu warten.",
+            "midgame": "Lege Linie Neun ins Wertungsfort. Mit einer bereits aktiven Kopie lässt sich eine 3/1-Agenda in drei Aktionen installieren, zweimal entwickeln und werten. Bezahle den Zusatzmarker und halte die verbleibende Verteidigung finanziert.",
+            "endgame": "Hole die fehlenden Punkte über weitere kleine Agenden. Nutze eine zweite aktive Linie Neun für eine 4/2-Wertung, wenn der gesamte Aufbau und die Entwicklung bezahlt sind. Halte währenddessen die Zentralzugriffe teuer."
+          },
+          "keyCards": [
+            {
+              "cardId": 688,
+              "title": "The Next Big Contract",
+              "role": "Sechs 3/1-Agenden; jede Wertung zahlt zwei Credits je aktuellem eigenen Agendapunkt."
+            },
+            {
+              "cardId": 722,
+              "title": "Line Nine",
+              "role": "Fünf Kopien; beim ersten grundlegenden Entwickeln im Fort je Zug kann jede aktive Kopie einen Zusatzmarker kaufen."
+            },
+            {
+              "cardId": 690,
+              "title": "Security Pays",
+              "role": "Acht Kopien finanzieren Entwicklung und Rezreserve, mit Zusatzcredit bei installiertem ungerezztem ICE."
+            },
+            {
+              "cardId": 656,
+              "title": "On Standby",
+              "role": "Vier 4/2-Agenden; gewertete Kopien stellen ausschließlich für ICE-Rezkosten nutzbare Credits bereit."
+            },
+            {
+              "cardId": 695,
+              "title": "Thanks for Stopping By",
+              "role": "Vier Operationen ohne Spielcreditkosten entziehen nach einem passenden Runzug Runnercredits und finanzieren die Corp."
+            }
+          ],
+          "pilotingTips": [
+            "Der nächste Großauftrag zahlt bei der Wertung zwei Credits je eigenem Agendapunkt einschließlich seines eigenen Punkts. Spätere Aufträge können die nächste Wertungsfolge finanzieren.",
+            "Die Credits auf Auf Abruf bezahlen ICE-Rezkosten, keine Entwicklung.",
+            "Sicherheit zahlt sich aus bringt den Zusatzcredit nur mit mindestens einem installierten ungerezzten ICE. Halte eine Rezreserve, statt ohne aktuellen Zweck zu rezzen.",
+            "Danke für Ihren Besuch verlangt einen begonnenen Run im vorherigen Runnerzug und mindestens zwei aktuelle Runnercredits."
+          ],
+          "weaknesses": [
+            "Zwölf Agendakarten bieten viele Ziele für Mehrfachzugriffe auf HQ und F&E.",
+            "Mehrere Linie Neun benötigen bezahlten Aufbau und sind trashbar; gewöhnliche geschützte Wertungen müssen weiter möglich bleiben.",
+            "Neben dem normalen Ziehen und Bauplan nach Maß gibt es wenig Kartennachschub. Verpasste frühe Wertungsfenster geben dem Runner Zeit für sein Rig."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:2c4f7da8",
+      "sourceAnalysisHash": "deck-analysis:74a03a0a",
+      "sourceAnalysisInputHash": "deck-analysis-input:c5078a35",
+      "reviewedAt": "2026-12-09",
+      "analysis": {
+        "primaryStrategyIds": ["runner.rig_first", "runner.hq_pressure"],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "Build the relevant breaker first, fund repeated runs and turn affordable HQ or R&D openings into extra accesses.",
+          "deckIdea": "Four Crowbar, four Tuning Fork and five Bodyguard provide direct breaker access through drawing. Eight Just a Small Favor and six Look What Turned Up support setup. Panorama 2.0, Through the Sparks and Just One More File supply alternative central multiaccess runs; two Front Money add installed run funding.",
+          "gamePlan": {
+            "opening": "Use zero-credit economy and draw to find the breaker needed by the current ICE. Install that answer before a second copy or an optional support program. Pay the normal installation credits after Look What Turned Up.",
+            "midgame": "Choose the affordable central run: Panorama for reusable multiaccess, a run event for an immediate window or a normal run against an exposed agenda. Use Front Money only when its funded run has a concrete purpose.",
+            "endgame": "Keep the last access attempt financed. Maintain Panorama when another use is worth the action and credits; otherwise use a held run event. Hold enough cards for damage and retain the breaker needed by the remaining path."
+          },
+          "keyCards": [
+            {
+              "cardId": 718,
+              "title": "Just a Small Favor",
+              "role": "Eight copies give two credits and replace themselves with one draw."
+            },
+            {
+              "cardId": 719,
+              "title": "Look What Turned Up",
+              "role": "Six copies draw two and may install a held program or hardware without another action, paying normal credits."
+            },
+            {
+              "cardId": 651,
+              "title": "Front Money",
+              "role": "Two installed sources provide two credits per ordinary activation or four credits and a run on overload."
+            },
+            {
+              "cardId": 701,
+              "title": "Panorama 2.0",
+              "role": "Two copies provide reusable HQ/R&D multiaccess; repair an overloaded copy before using it again."
+            },
+            {
+              "cardId": 731,
+              "title": "Through the Sparks",
+              "role": "Three immediate multiaccess run events; the additional unpreventable net damage costs a hand card."
+            },
+            {
+              "cardId": 712,
+              "title": "Bodyguard",
+              "role": "Five sentry breakers; its paid overload protection disables further abilities until maintenance."
+            }
+          ],
+          "pilotingTips": [
+            "One breaker of each type plus Panorama uses all four starting MU. Extra copies do not supply extra memory.",
+            "Front Money costs four credits to install. Its ordinary activation gives two credits; its overload activation gives four and starts a run that must then be legal and affordable. Maintenance costs one action and three credits.",
+            "An overloaded Bodyguard cannot continue breaking sentry subroutines. Compare the remaining path before using its protection ability.",
+            "In This Order can arrange the top three R&D cards before access; it does not itself grant additional accesses.",
+            "Lena pays after a turn in which you initiated a run; success is not required."
+          ],
+          "weaknesses": [
+            "There is no breaker tutor, so a missing type can delay a crucial run despite thirteen breaker copies.",
+            "Through the Sparks costs one unpreventable net damage to play. Fragment Catcher cannot prevent that cost.",
+            "Deep ICE layers can exhaust money. Repeated overload maintenance consumes actions and credits, and premature support installation can slow the rig."
+          ]
+        },
+        "de": {
+          "summary": "Installiere zuerst den benötigten Breaker, finanziere wiederholte Runs und verwandle günstige HQ- oder F&E-Fenster in zusätzliche Zugriffe.",
+          "deckIdea": "Vier Brechstange, vier Stimmgabel und fünf Leibwächter erschließen die Breaker über Ziehen. Acht Nur eine Kleinigkeit und sechs Das lag hier noch unterstützen den Aufbau. Panorama 2.0, Durch die Funken und Nur noch eine Datei liefern alternative Mehrfachzugriffs-Runs auf Zentralen; zwei Vorschüsse ergänzen installierte Runfinanzierung.",
+          "gamePlan": {
+            "opening": "Finde mit kostenloser Wirtschaft und Ziehen den Breaker für das aktuell störende ICE. Installiere diese Antwort vor einer zweiten Kopie oder optionaler Unterstützung. Bezahle nach Das lag hier noch die normalen Installationscredits.",
+            "midgame": "Wähle den bezahlbaren Zentralrun: Panorama für wiederholbare Mehrfachzugriffe, ein Runereignis für ein sofortiges Fenster oder einen normalen Run auf eine offene Agenda. Nutze Vorschuss für einen finanzierten Run mit konkretem Ziel.",
+            "endgame": "Halte den letzten Zugriffsversuch bezahlt. Warte Panorama, wenn eine weitere Nutzung die Aktion und Credits wert ist; verwende sonst ein gehaltenes Runereignis. Bewahre genug Handkarten gegen Schaden und den Breaker für den verbleibenden Pfad."
+          },
+          "keyCards": [
+            {
+              "cardId": 718,
+              "title": "Just a Small Favor",
+              "role": "Acht Kopien geben zwei Credits und ersetzen sich durch eine gezogene Karte."
+            },
+            {
+              "cardId": 719,
+              "title": "Look What Turned Up",
+              "role": "Sechs Kopien ziehen zwei und können ein gehaltenes Programm oder eine Hardware ohne weitere Aktion zu normalen Creditkosten installieren."
+            },
+            {
+              "cardId": 651,
+              "title": "Front Money",
+              "role": "Zwei installierte Quellen geben normal zwei Credits oder gegen Überlastung vier Credits samt Run."
+            },
+            {
+              "cardId": 701,
+              "title": "Panorama 2.0",
+              "role": "Zwei Kopien liefern wiederverwendbare HQ-/F&E-Mehrfachzugriffe; vor erneuter Nutzung wird die überlastete Kopie gewartet."
+            },
+            {
+              "cardId": 731,
+              "title": "Through the Sparks",
+              "role": "Drei unmittelbare Mehrfachzugriffs-Runs; der zusätzliche unverhinderbare Netzschaden kostet eine Handkarte."
+            },
+            {
+              "cardId": 712,
+              "title": "Bodyguard",
+              "role": "Fünf Sentry-Breaker; sein bezahlter Überlastungsschutz schaltet weitere Fähigkeiten bis zur Wartung ab."
+            }
+          ],
+          "pilotingTips": [
+            "Je ein Breaker jeder Sorte und Panorama belegen alle vier Start-MU. Weitere Kopien schaffen keinen zusätzlichen Speicher.",
+            "Vorschuss kostet vier Credits zum Installieren. Die normale Aktivierung gibt zwei Credits; die Überlastung gibt vier und beginnt einen danach legalen und bezahlbaren Run. Wartung kostet eine Aktion und drei Credits.",
+            "Ein überlasteter Leibwächter kann keine weiteren Sentry-Subroutinen brechen. Prüfe vor dem Schutzmodus den verbleibenden Pfad.",
+            "In dieser Reihenfolge kann die obersten drei F&E-Karten vor dem Zugriff anordnen; die Karte gewährt selbst keinen zusätzlichen Zugriff.",
+            "Lena zahlt nach einem Zug mit begonnenem Run; Erfolg ist dafür nicht nötig."
+          ],
+          "weaknesses": [
+            "Es gibt keinen Breaker-Tutor. Trotz dreizehn Breakerkopien kann der fehlende Typ einen entscheidenden Run verzögern.",
+            "Durch die Funken verlangt einen unverhinderbaren Netzschaden als Spielpreis. Splitterfänger kann diesen Preis nicht verhindern.",
+            "Tiefe ICE-Schichten zehren am Geld. Wiederholte Wartung kostet Aktionen und Credits; zu früher Unterstützungsaufbau kann das Rig verzögern."
           ]
         }
       }

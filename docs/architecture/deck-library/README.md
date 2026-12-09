@@ -28,7 +28,7 @@ zusätzlichen Freigabeprozess.
 ## Historische TRQ-Listen
 
 Der Katalog enthält 62 freigegebene Listen aus den 25 Ausgaben von Top Runners’
-Quarterly, zusätzlich zu den bisherigen 60 Standarddecks. Alle haben gebundene
+Quarterly, neben 62 weiteren Standarddecks. Alle haben gebundene
 DE-/EN-Anleitungen. Heft, Seiten und PDF-Hash stehen als `source.periodical`
 bei der Liste; ausgewählte offene Alternativen und die Panzer-Anpassung sind
 explizit ausgewiesen. Nur Panzer Division wird um eine Corporate Downsizing
@@ -43,6 +43,25 @@ Die Anleitungen vermitteln die heutigen kanonischen Wirkungen einschließlich
 Errata; historische Aussagen über geschützte Locks sind keine Regelautorität.
 Eine gültige Liste oder gebundene Anleitung belegt keine gemessene Spielstärke
 und keine vollständige Ausführung ihres Plans durch die KI.
+
+## Übernommene Modellcup-Decks
+
+Die Bibliothek enthält 124 aktive Standarddecks. Auf ausdrücklichen Nutzerwunsch
+sind die beiden erfolgreichsten Einzeldecks der zweiten Modellcup-Abgabe mit
+unveränderten Kartenmengen als Unlimited-Listen enthalten:
+
+- **Auftragstakt** (`standard_corp_modellcup_auftragstakt`): 45 Karten,
+  18 Agendapunkte; kleine Agenden, bezahlbares ICE und Linie Neun.
+- **Drei Karten tief auf Vorschuss**
+  (`standard_runner_modellcup_drei_karten_tief_auf_vorschuss`): 45 Karten;
+  direkte Breakerabdeckung, Runfinanzierung und zentrale Mehrfachzugriffe.
+
+Die Quell-Deck-IDs und Quellversionen bleiben bei `source` im Katalog gebunden.
+Beide haben geprüfte deutsche und englische Spielanleitungen. Die Auswahl
+beruht auf 20 beziehungsweise 19 Siegen aus je 30 Spielen gegen drei feste
+gegnerische Decks im zweiten Modellcup; sie ist keine allgemeine Siegprognose.
+Der lokale Ergebnisnachweis liegt unter
+`docs/Berichte/2026-12-08_Modellcup-Revision2-120/`.
 
 ## Profile für Standarddecks
 

@@ -1,21 +1,15 @@
 {
   "schemaVersion": "netgrid-standard-deck-curation-v1",
   "curationId": "netgrid-standard-deck-curation-2026-07-18",
-  "curatedAt": "2026-12-04",
+  "curatedAt": "2026-12-09",
   "policy": {
-    "normalUiClassifications": [
-      "standard"
-    ],
-    "hiddenClassifications": [
-      "internal_ai",
-      "test_fixture",
-      "retire"
-    ],
+    "normalUiClassifications": ["standard"],
+    "hiddenClassifications": ["internal_ai", "test_fixture", "retire"],
     "retireMeans": "not copied into the active standard catalog; source evidence remains untouched"
   },
   "localDeckLibrary": {
     "counts": {
-      "standard": 60,
+      "standard": 62,
       "internal_ai": 2,
       "retire": 1,
       "test_fixture": 10
@@ -591,6 +585,22 @@
         "classification": "standard",
         "reason": "user_requested_monowall_rez_and_install_discount",
         "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis"
+      },
+      {
+        "sourceDeckId": "modellcup_a_revision2_corp_20261208",
+        "name": "Auftragstakt",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_modellcup_revision2_side_winner",
+        "standardDeckId": "standard_corp_modellcup_auftragstakt"
+      },
+      {
+        "sourceDeckId": "modellcup_b_r2_drei_karten_tief_auf_vorschuss",
+        "name": "Drei Karten tief auf Vorschuss",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_modellcup_revision2_side_winner",
+        "standardDeckId": "standard_runner_modellcup_drei_karten_tief_auf_vorschuss"
       }
     ]
   },
