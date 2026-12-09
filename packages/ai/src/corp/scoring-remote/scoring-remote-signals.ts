@@ -127,9 +127,11 @@ export function buildCorpScoringRemoteProjectSignals(
       ? "assessment_unknown"
       : maturity.fundedTargetReached
         ? "payload_ready"
-        : maturity.stagedTargetReached
-          ? "fund_rez_path"
-          : "harden_to_protection_target";
+        : maturity.rezSearchIncomplete
+          ? "assessment_unknown"
+          : maturity.stagedTargetReached
+            ? "fund_rez_path"
+            : "harden_to_protection_target";
   const cadence = remoteCadence(
     params.input,
     params.previous,
@@ -171,7 +173,7 @@ export function buildCorpScoringRemoteProjectSignals(
         phase === "harden_to_protection_target"
           ? `remote_protection_below_target:${targetServerId}`
           : phase === "fund_rez_path"
-            ? `remote_staged_path_requires_funding:${targetServerId}:${need?.minimum ?? 0}`
+             ? `remote_staged_path_requires_funding:${targetServerId}`
             : phase === "payload_ready"
               ? `remote_payload_ready:${targetServerId}`
               : phase === "leased_to_score_project"
@@ -320,8 +322,8 @@ function remoteNeed(
     params.phase === "fund_rez_path" &&
     params.maturity.knowledge === "known"
   ) {
-    const minimum = params.maturity.minimumRezFundingGap ?? 0;
-    if (minimum <= 0) return undefined;
+    const minimum = params.maturity.minimumRezFundingGap;
+    if (minimum === undefined || minimum <= 0) return undefined;
     return {
       needId: `${prefix}:funding`,
       parentProjectId: STRATEGIC_SCORE_REMOTE_PROJECT_ID,

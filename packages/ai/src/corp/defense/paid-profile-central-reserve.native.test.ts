@@ -167,7 +167,7 @@ it.each([
   },
 );
 
-it("excludes exactly the paid HQ instance and retains the claim if a different instance is named", () => {
+it("leaves a nominal HQ rez price out of the reserve when it buys no access reduction", () => {
   const state = stateWith(8, 3);
   state.cardInstances.c2q5!.rezzed = true;
   state.cardInstances.c2q5!.faceup = true;
@@ -177,7 +177,7 @@ it("excludes exactly the paid HQ instance and retains the claim if a different i
     selectedServerId: "hq",
     evidence: { hq: { threat: "material" }, rd: { threat: "none" } },
   } as typeof allocation;
-  expect(corpSpendConsumesKnownCentralRezReserve(input, hq, 0, 0)).toBe(true);
+  expect(corpSpendConsumesKnownCentralRezReserve(input, hq, 0, 0)).toBe(false);
   expect(
     corpSpendConsumesKnownCentralRezReserve(input, hq, 0, 0, paidScope),
   ).toBe(false);
@@ -186,7 +186,7 @@ it("excludes exactly the paid HQ instance and retains the claim if a different i
       ...paidScope,
       paidIceInstanceId: "c2q5",
     }),
-  ).toBe(true);
+  ).toBe(false);
 });
 
 it("retains the distinct terminal-score funding exception at a genuine terminal exposure and preserves its cash reserve", () => {

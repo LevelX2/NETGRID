@@ -165,11 +165,10 @@ function buildAiDecisionInputInFrame(
       ...expectedDeckSnapshot,
     },
   );
-  const playerView = getPlayerView(
-    state,
-    side,
-    options.chronicle ? { publicEventLimit: 0 } : {},
-  );
+  const playerView = getPlayerView(state, side, {
+    ...(options.chronicle ? { publicEventLimit: 0 } : {}),
+    ...(side === "corp" ? { includeCorpRemoteRezPlanning: true } : {}),
+  });
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
   playerView.legalActions = deferredNormalAdvanceActions(

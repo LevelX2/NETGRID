@@ -71,6 +71,7 @@ import {
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
 import { quoteCorpArchivesFixedRezComposition } from "./post-install-rez-composition";
+import { quoteCorpRemoteRezPlanning } from "./corp-remote-rez-planning";
 import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
@@ -91,7 +92,7 @@ export function buildPlayerViewProjection(
   state: GameState,
   side: Side,
   legalActions: LegalAction[],
-  options: { publicEventLimit?: number } = {},
+  options: { publicEventLimit?: number; includeCorpRemoteRezPlanning?: boolean } = {},
 ): PlayerView {
   const accessProgress = state.run?.breach
     ? accessProgressForBreach(state.run.breach)
@@ -247,12 +248,17 @@ export function buildPlayerViewProjection(
       side === "corp" && server.id === "archives"
         ? quoteCorpArchivesFixedRezComposition(state, ice)
         : undefined;
+    const corpRemoteRezPlanning =
+      side === "corp" && options.includeCorpRemoteRezPlanning
+        ? quoteCorpRemoteRezPlanning(state, server, ice)
+        : undefined;
     return {
       id: server.id,
       label: server.label,
       ...(corpArchivesFixedRezComposition
         ? { corpArchivesFixedRezComposition }
         : {}),
+      ...(corpRemoteRezPlanning ? { corpRemoteRezPlanning } : {}),
       ...(advancePlanQuote ? { corpAdvancePlanQuote: advancePlanQuote } : {}),
       ...(side === "runner"
         ? {

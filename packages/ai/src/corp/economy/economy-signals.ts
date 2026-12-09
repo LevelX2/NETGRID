@@ -719,7 +719,8 @@ export function corpEconomyDevelopmentCampaigns(
                 project,
                 input.playerView.stateVersion,
                 current.projectedCredits,
-                (!maturity.stagedTargetReached &&
+                (!maturity.rezSearchIncomplete &&
+                  !maturity.stagedTargetReached &&
                   maturity.stagedPath.accessStatus !== "conditional" &&
                   maturity.stagedPath.accessStatus !== "unknown") ||
                   (maturity.minimumRezFundingGap !== undefined &&

@@ -9,7 +9,10 @@ import {
   resolveEncounterAugmentation,
 } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
-import { RUNNER_RUN_START_EXPOSURE_SOURCE } from "@netgrid/shared";
+import {
+  readCorpSuccessfulRunInterventionSource,
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
+} from "@netgrid/shared";
 import {
   UNIQUE_CLEANUP_SOURCE,
   resolveUniqueCheckpoint,
@@ -830,7 +833,7 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
-    state.pendingChoice.source.startsWith("p3_54.delayed_success") ||
+    readCorpSuccessfulRunInterventionSource(state.pendingChoice.source) !== undefined ||
     state.pendingChoice.source.startsWith(
       "classic.indiscriminate_response_team:",
     )

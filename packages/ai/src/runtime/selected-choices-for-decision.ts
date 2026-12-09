@@ -31,7 +31,12 @@ import {
   parseCardDefinitionId,
   validOptionalCardDefinitionIds,
 } from "../card-definition-id-input";
-import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
+import {
+  CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  isCardDefinitionId,
+  readCorpSuccessfulRunInterventionSource,
+  traceCorpPaymentBalance,
+} from "@netgrid/shared";
 import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
 import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
@@ -1260,7 +1265,8 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("p3_54.delayed_success:")
+    readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
+      CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND
   ) {
     return resolved(
       selectedCorpDelayedSuccessOptionId(

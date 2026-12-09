@@ -76,9 +76,21 @@ describe("meta 403 round 7 concrete plan feasibility", () => {
       .filter(s => s.phase === "install_agenda" && s.serverId === "r1" && s.protectionNeed);
     expect(signals.length).toBeGreaterThan(0);
     expect(signals.every(s => !s.feasible && s.protectionNeed!.baseline.fundedProtection === false)).toBe(true);
-    expect(action.type).toBe("install_card");
-    expect(plan?.selectedPlan?.moduleId).toBe("corp.defend_servers");
-    expect(plan?.selectedPlan?.parentNeedId).toBeDefined();
+    expect(action).toMatchObject({
+      type: "install_card",
+      payload: { placement: "root", serverId: "r1" },
+    });
+    expect(plan?.selectedPlan?.moduleId).toBe("corp.score_agenda");
+    const selected = residentPlanPortfolioSnapshot(input)!.instances.find(
+      (instance) => instance.instanceId === plan?.rootPlanInstanceId,
+    );
+    expect(selected?.moduleState).toMatchObject({
+      signal: {
+        agendaInstanceId: action.source,
+        sameTurnConversionProof: "engine_quoted_path",
+        feasible: true,
+      },
+    });
     expect(plan?.route).toMatchObject({ actionId: action.actionId, stateVersion: input.playerView.stateVersion });
   });
 });

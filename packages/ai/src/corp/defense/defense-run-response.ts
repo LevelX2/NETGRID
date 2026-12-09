@@ -426,20 +426,6 @@ export function corpRunDefenseAbilityAssessment(
   };
 }
 
-function visibleIceDefenseValue(card: VisibleCard): number {
-  const strength =
-    typeof card.strength === "number" && Number.isFinite(card.strength)
-      ? Math.max(0, card.strength)
-      : 0;
-  const rulesText = card.rulesText?.toLowerCase() ?? "";
-  return (
-    strength +
-    (rulesText.includes("end the run") ? 4 : 0) +
-    (rulesText.includes("damage") ? 2 : 0) +
-    (rulesText.includes("trash a program") ? 2 : 0)
-  );
-}
-
 export function corpFutureEncounterRezSupportAssessment(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
