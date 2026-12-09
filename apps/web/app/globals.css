@@ -3106,16 +3106,97 @@ select {
 
 .catalogDetail {
   min-width: 0;
-  display: grid;
-  gap: 12px;
-  align-content: start;
+  display: block;
+  container-type: inline-size;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
 }
 
+.catalogDetailBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "heading" "preview" "info";
+  gap: 16px;
+  align-items: start;
+}
+
+.catalogDetailInfo {
+  grid-area: info;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.catalogDeckUsageButton {
+  justify-self: start;
+}
+.catalogDetailHead > div {
+  min-width: 0;
+}
+.catalogDetailHead h3 {
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 720px) {
+  .catalogDetailBody {
+    grid-template-columns: clamp(230px, 25dvh, 360px) minmax(0, 1fr);
+    grid-template-rows: max-content 1fr;
+    grid-template-areas: "preview heading" "preview info";
+    column-gap: 24px;
+  }
+}
+
+.catalogCardDecksDialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--panel);
+  overflow: auto;
+}
+.catalogCardDecksDialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+.catalogCardDecksContent {
+  padding: 20px;
+}
+.catalogCardDecksHead {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.catalogCardDecksHead h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.catalogCardDecksHead button {
+  flex-shrink: 0;
+}
+.catalogCardDecksTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.catalogCardDecksTable th,
+.catalogCardDecksTable td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.catalogCardDecksTable th:last-child,
+.catalogCardDecksTable td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .catalogDetailHead {
+  grid-area: heading;
   display: flex;
   align-items: start;
   justify-content: space-between;
@@ -3178,6 +3259,8 @@ select {
 }
 
 .catalogMetaGrid span {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: grid;
   gap: 3px;
   padding: 8px;
@@ -3393,10 +3476,12 @@ select {
 }
 
 .catalogImagePreview {
+  grid-area: preview;
+  align-self: start;
   position: relative;
   width: min(230px, 100%);
   aspect-ratio: 5 / 7;
-  margin: 10px auto 12px;
+  margin: 0 auto;
   overflow: hidden;
   border-radius: 8px;
 }

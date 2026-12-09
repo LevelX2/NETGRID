@@ -332,6 +332,7 @@ import { OptionsDialog } from "../features/app-shell/OptionsDialog";
 import { UndoPanel } from "../features/app-shell/UndoPanel";
 import { OptionsPanel } from "../features/settings/OptionsPanel";
 import { CatalogPanel } from "../features/catalog/CatalogPanel";
+import { catalogDeckLibrary } from "../features/catalog/catalog-card-decks";
 import { useCatalogWorkspace } from "../features/catalog/useCatalogWorkspace";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 import { DeckEditorPanel } from "../features/decks/DeckEditorPanel";
@@ -823,6 +824,7 @@ export default function Page() {
     useState<DeckSnapshot | null>(null);
   const [localDecks, setLocalDecks] = useState<EditableDeck[]>([]);
   const [localDecksLoaded, setLocalDecksLoaded] = useState(false);
+  const [localDecksLoadError, setLocalDecksLoadError] = useState(false);
   const deckLibraryWrites = useRef<Promise<void>>(Promise.resolve());
   const [accountDeckRecords, setAccountDeckRecords] = useState<AccountDeck[]>(
     [],
@@ -1210,6 +1212,16 @@ export default function Page() {
   });
   const actionInputDisabled =
     Boolean(payload?.winner) || connection !== "online" || actionPending;
+  const catalogDeckUsageDecks = useMemo(
+    () => catalogDeckLibrary(localDecks, standardDecks),
+    [localDecks, standardDecks],
+  );
+  const catalogDeckUsageStatus =
+    accountSession.status === "loading" || !localDecksLoaded
+      ? "loading"
+      : localDecksLoadError
+        ? "error"
+        : standardDeckCatalogState.phase;
   const visibleWorkspace = session && payload ? activeMatchWorkspace : entryTab;
   const matchPublicEvents = payload?.playerView.publicEvents;
   const successfulRunOutcome = useMemo(
@@ -1641,6 +1653,8 @@ export default function Page() {
   useEffect(() => {
     if (accountSession.status === "loading") return;
     let cancelled = false;
+    setLocalDecksLoaded(false);
+    setLocalDecksLoadError(false);
     async function loadDeckLibrary() {
       if (accountSession.account) {
         try {
@@ -1653,6 +1667,7 @@ export default function Page() {
           if (!cancelled) {
             setLocalDecks([]);
             setAccountDeckRecords([]);
+            setLocalDecksLoadError(true);
             setNotice(noticeT("personalDecksLoadFailed"));
           }
         } finally {
@@ -1675,6 +1690,7 @@ export default function Page() {
       } catch (error) {
         if (!cancelled) {
           applyLoadedDecks([]);
+          setLocalDecksLoadError(true);
           setNotice(noticeT("fileDeckLibraryUnavailable"));
         }
       } finally {
@@ -6700,7 +6716,11 @@ export default function Page() {
                       />
                     ) : null}
                     {entryTab === "catalog" ? (
-                      <CatalogPanel {...catalogPanelProps} />
+                      <CatalogPanel
+                        {...catalogPanelProps}
+                        deckUsageDecks={catalogDeckUsageDecks}
+                        deckUsageStatus={catalogDeckUsageStatus}
+                      />
                     ) : null}
                     {entryTab === "decks" ? (
                       <DeckEditorPanel
@@ -7630,7 +7650,11 @@ export default function Page() {
                   ) : (
                     <ActiveMatchWorkspaceArea
                       workspace={activeMatchWorkspace}
-                      catalogPanelProps={catalogPanelProps}
+                      catalogPanelProps={{
+                        ...catalogPanelProps,
+                        deckUsageDecks: catalogDeckUsageDecks,
+                        deckUsageStatus: catalogDeckUsageStatus,
+                      }}
                       deckEditorPanelProps={{
                         mode: deckEditorMode,
                         onModeChange: setDeckEditorMode,

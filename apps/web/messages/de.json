@@ -1284,6 +1284,20 @@
     }
   },
   "Catalog": {
+    "deckUsage": {
+      "button": "Decks mit dieser Karte",
+      "title": "Decks mit „{card}“",
+      "close": "Schließen",
+      "loading": "Deckbibliothek wird geladen …",
+      "error": "Die Deckbibliothek konnte nicht vollständig geladen werden.",
+      "summary": "{count, plural, one {# Deck enthält diese Karte.} other {# Decks enthalten diese Karte.}}",
+      "empty": "Diese Karte ist in keinem deiner gespeicherten Decks oder Standarddecks enthalten.",
+      "deck": "Deck",
+      "library": "Bibliothek",
+      "quantity": "Anzahl",
+      "own": "Eigenes Deck",
+      "standard": "Standarddeck"
+    },
     "title": "Katalog",
     "summary": "{cards} Karten",
     "filter": "Filter",
