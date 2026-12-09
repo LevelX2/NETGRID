@@ -149,6 +149,10 @@ const labels = {
   },
 };
 const subtypeLabels = {
+  asset: { de: "Anlage", en: "Asset" },
+  black_ops: { de: "Schwarze Operation", en: "Black Ops" },
+  gray_ops: { de: "Graue Operation", en: "Gray Ops" },
+  research: { de: "Forschung", en: "Research" },
   ambush: { de: "Hinterhalt", en: "Ambush" },
   region: "Region",
   virus: "Virus",
