@@ -68,6 +68,7 @@ import {
   projectInternalRunnerRunActions,
   publicRunActionProjection,
   runnerRunProjectionPreservesNormalAccess,
+  runnerHqBasicAccessCoversHand,
   type InternalRunActionProjection,
 } from "./actions/run-action-projection";
 import {
@@ -1980,9 +1981,19 @@ function runActionPayoffForTarget(
       `run_action_payoff:${targetKind}:conditional_current_rez_tax_future_payment_unknown`,
     );
   }
-  if (projectionHasAccessSignal(projection, targetKind, "multiaccess")) {
+  const expressedMultiaccess = projectionHasAccessSignal(
+    projection,
+    targetKind,
+    "multiaccess",
+  );
+  const hqAccessCapped =
+    targetKind === "hq" && runnerHqBasicAccessCoversHand(input.playerView);
+  const multiaccessAvailable = expressedMultiaccess && !hqAccessCapped;
+  if (multiaccessAvailable) {
     values.immediateAccessValue += 90;
     evidence.add(`run_action_payoff:${targetKind}:multiaccess`);
+  } else if (expressedMultiaccess) {
+    evidence.add("run_action_payoff:hq:additional_access_capped_by_hand_count");
   }
   if (projectionHasAccessSignal(projection, targetKind, "hq_info")) {
     values.immediateAccessValue += 60;
@@ -2038,11 +2049,6 @@ function runActionPayoffForTarget(
     values.riskPenalty += 25;
     evidence.add(`run_action_payoff:${targetKind}:risk_penalty`);
   }
-  const multiaccessAvailable = projectionHasAccessSignal(
-    projection,
-    targetKind,
-    "multiaccess",
-  );
   return finalizeRunPayoff(values, multiaccessAvailable, [...evidence].sort());
 }
 

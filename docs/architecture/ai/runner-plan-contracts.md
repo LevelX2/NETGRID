@@ -918,6 +918,13 @@ Restpfad werden danach neu geprüft. Ohne Verlustfrist bleibt mehrzügiger
 Abriss regulär bewertbar. Die API-Checkpoints 5C95/D209 und D214 sichern
 die unveränderte erste Chance und ihre Fortsetzung am letzten Klick.
 
+Der Zentraldruck begrenzt HQ-Mehrfachzugriff auf die öffentlich sichtbare
+HQ-Handgröße. Deckt der Grundzugriff mit den bereits installierten Boni
+das ganze HQ, erhält der Kartenrun keinen Wert für weitere Zugriffe.
+Ein gleichwertiger sicherer Basisrun erspart den Kartenverbrauch und
+gegebenenfalls den Preis. Andere belegte Folgen des Kartenruns behalten
+ihren eigenen Wert.
+
 Im letzten Klick vergleicht der Zentraldruck aktuelle Basis- und Kartenruns
 mit normalem Zugriff auf HQ oder R&D, wenn eine öffentlich begründete
 terminale Bedrohung im Remote ansteht. Eine bekannte Remote-Agenda muss
@@ -6001,6 +6008,15 @@ Fakten. Fremde Runs, Server, Executor, Choices oder Ereignislücken erlauben
 keine Ursprungsübernahme. Paarung 570/R3/G38 prüft zwei Gebote sechs und
 die Chiba-Auszahlung erst vor der zweiten Zahlung samt Engine-Replay.
 
+Bei einem offenen Trace mit festem Tag-Effekt vergleicht die bestehende
+Gebotsbewertung Nullgebot und kleinstes wirksames Schutzgebot. Die Engine
+projiziert beide bis zum selben erzwungenen Run-Ende und führt die bezahlbare
+Standardentfernung der erhaltenen Tags im Nullzweig aus. Ein fortsetzbarer
+Run, eine offene Reaktion oder eine relevante Zustandsänderung endet als
+unvollständige Gegenprobe. Die Bewertung tauscht das Schutzgebot nur gegen
+das Nullgebot, wenn die Ersparnis nach der Tag-Entfernung deren Klickaufwand
+überwiegt und keine sichtbare Tag-Bestrafung Vorrang hat.
+
 Die klassische Blind-Trace-Bewertung verwendet nur auswählbare Gebote
 der aktuellen Engine-Choice. Die Engine projiziert den Subroutinenindex
 für die sichtbare, tatsächlich auslösende Begegnungsquelle. Bei direktem
@@ -6593,6 +6609,14 @@ einen Hostdienst und lässt sich mit den vorhandenen Investment-, Run- und
 Coverage-Regressionen prüfen. Schwellen, Prioritäten und bisherige Grenzen
 der historischen Quellenzuordnung bleiben unverändert. Der Nutzen liegt in
 lokal nachvollziehbarer Einkommensplanung, nicht in zusätzlicher Spielstärke.
+
+Bei einer Unique-Einkommensquelle gleicht Handentwicklung die einfache
+Installation einer weiteren Kopie mit der aktuell angebotenen Reparatur der
+installierten Kopie ab. Stellt die Reparatur dieselbe wiederkehrende Funktion
+mit höchstens denselben Klick- und Creditkosten wieder her, entfällt der
+Installationszweck. Unabhängige Installationseffekte behalten ihren eigenen
+Nutzen. Der Economy-Owner prüft die Dringlichkeit der Reparatur weiterhin,
+auch am Matchpoint.
 
 ## 12. `runner.resource_lifecycle`
 
