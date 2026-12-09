@@ -14,7 +14,11 @@ export {
 } from "../repair-reactive-group/fixture";
 export { trimRd } from "../shift-planner/fixture";
 
-export function fixture(spg = false, extraRunnerCards: readonly number[] = []) {
+export function fixture(
+  spg = false,
+  extraRunnerCards: readonly number[] = [],
+  extraCorpCards: readonly number[] = [],
+) {
   let state = createGameAfterSetup({
     seed: "system-housekeeping",
     corpDeck: {
@@ -26,6 +30,7 @@ export function fixture(spg = false, extraRunnerCards: readonly number[] = []) {
         { id: 658, quantity: 2 },
         { id: 6, quantity: 1 },
         { id: 91, quantity: 1 },
+        ...extraCorpCards.map((id) => ({ id, quantity: 1 })),
       ],
     },
     runnerDeck: {

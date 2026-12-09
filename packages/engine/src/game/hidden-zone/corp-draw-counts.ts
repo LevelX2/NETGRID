@@ -20,12 +20,12 @@ export function corpMandatoryDrawCounts(state: GameState) {
 export function corpDrawCounts(
   stateBeforeDraw: GameState,
   baseDrawCount: number,
+  mandatory = corpMandatoryBaseDrawQuote(stateBeforeDraw),
 ) {
   const replacement = strategicPlanningGroupDrawReplacementProjection(
     stateBeforeDraw,
     baseDrawCount,
   );
-  const mandatory = corpMandatoryBaseDrawQuote(stateBeforeDraw);
   const mandatoryReplacement =
     baseDrawCount === 0
       ? strategicPlanningGroupDrawReplacementProjection(
