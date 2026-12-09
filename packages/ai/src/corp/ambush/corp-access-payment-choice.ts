@@ -1,6 +1,7 @@
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { currentCorpAccessDamagePaymentQuote } from "../../actions/corp-access-damage-payment-facts";
 
 import {
   accessStrengthTargetsExpireBeforeNextEncounter,
@@ -8,6 +9,7 @@ import {
 } from "./access-target-expiry";
 
 const ACCESS_PAYMENT_SOURCE = "p3_35.access_payment";
+const LOST_RUNNER_CARD_VALUE = 2;
 
 export function corpAccessPaymentChoiceSignal(
   input: AiDecisionInput,
@@ -101,7 +103,32 @@ export function corpAccessPaymentChoiceSignal(
   const targetExpiry = noOpCertified
     ? undefined
     : accessStrengthTargetsExpireBeforeNextEncounter(input, effect);
-  const declinePayment = noOpCertified || targetExpiry !== undefined;
+  const singleDamage =
+    effect.effects.length === 1 && effect.effects[0]?.kind === "damage";
+  const damageQuote = singleDamage
+    ? currentCorpAccessDamagePaymentQuote(input, action, choice, creditCost)
+    : undefined;
+  if (singleDamage && !damageQuote) return undefined;
+  const damagePaymentWorthwhile =
+    damageQuote?.complete === true &&
+    damageQuote.outcomes.every(
+      (outcome) =>
+        outcome.visibleFlatline ||
+        outcome.runnerCreditsSpent +
+          LOST_RUNNER_CARD_VALUE *
+            (outcome.runnerGripCardsLost + outcome.runnerInstalledCardsLost) >
+          damageQuote.durableCorpCreditsSpent,
+    );
+  const declinePayment =
+    noOpCertified ||
+    targetExpiry !== undefined ||
+    (damageQuote !== undefined && !damagePaymentWorthwhile);
+  const damageEvidence =
+    damageQuote?.complete === true
+      ? damagePaymentWorthwhile
+        ? "corp_access_payment_damage_outweighs_cost"
+        : "corp_access_payment_damage_does_not_outweigh_cost"
+      : "corp_access_payment_damage_outcome_unknown";
   return {
     commitmentVersion: "corp_ambush_commitment_v1",
     ambushId: `access-payment:${choice.choiceId}`,
@@ -114,7 +141,9 @@ export function corpAccessPaymentChoiceSignal(
       ? "decline_engine_certified_empty_access_effect"
       : targetExpiry
         ? "decline_strength_effect_expiring_before_next_encounter"
-        : "activate_current_paid_access_effect",
+        : damageQuote && !damagePaymentWorthwhile
+          ? "decline_paid_access_damage"
+          : "activate_current_paid_access_effect",
     assignedDomainPlanIds: ["corp.ambush_bluff"],
     duplicateAlreadyInstalled: false,
     affordableOrSupportable: true,
@@ -125,7 +154,9 @@ export function corpAccessPaymentChoiceSignal(
       ? "corp_access_payment_declines_certified_no_op"
       : targetExpiry
         ? "corp_access_payment_declines_bound_run_end_target_expiry"
-        : "corp_access_payment_current_activation",
+        : damageQuote
+          ? damageEvidence
+          : "corp_access_payment_current_activation",
     accessPaymentChoiceBinding: {
       actionId: action.actionId,
       choiceId: choice.choiceId,
@@ -135,6 +166,7 @@ export function corpAccessPaymentChoiceSignal(
       creditCost,
       noOpCertified,
       ...(targetExpiry ? { targetExpiry } : {}),
+      ...(damageQuote ? { damageQuote } : {}),
     },
   };
 }

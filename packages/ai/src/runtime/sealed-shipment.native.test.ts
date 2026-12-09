@@ -8,7 +8,12 @@ import {
 } from "@netgrid/engine";
 import { beforeEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
-import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../plans/resident-plan-portfolio-memory";
+import { selectedChoicesForDecision } from "./selected-choices-for-decision";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { validateCorpActivatedDrawQuote } from "../actions/corp-activated-draw-facts";
 import {
@@ -56,6 +61,27 @@ it.each([false, true])(
     )!;
     expect(action.type).toBe("resolve_choice");
     expect(action.expiresAtStateVersion).toBe(state.stateVersion);
+    expect(action.corpAccessDamagePaymentQuote).toMatchObject({
+      complete: true,
+      paidCredits: 2,
+      durableCorpCreditsSpent: 2,
+      outcomes: [
+        {
+          runnerGripCardsLost: 3,
+          runnerInstalledCardsLost: 0,
+          runnerCreditsSpent: 0,
+          visibleFlatline: false,
+        },
+      ],
+    });
+    for (const side of ["corp", "runner"] as const) {
+      const offer = buildMatchPlayerOffer(getPlayerView(state, side));
+      expect(
+        offer.legalActions.every(
+          (entry) => !("corpAccessDamagePaymentQuote" in entry),
+        ),
+      ).toBe(true);
+    }
     expect(decision.selectedChoices).toMatchObject({
       choiceId: state.pendingChoice!.choiceId,
       selectedOptionIds: ["pay"],
@@ -87,6 +113,77 @@ it.each([false, true])(
     expect(replay.actualFinalStateHash).toBe(hashState(result.state));
   },
 );
+
+it("declines the affordable access damage when free prevention leaves only a low-value hit", () => {
+  const { state: start } = fixture({ credits: 2 });
+  RealEngineFixtureBuilder.forState(start).withRunnerProgramInstalled(240);
+  const state = access(start);
+  const input = drawInput(state);
+  const choice = input.playerView.pendingChoice!;
+  expect(input.playerView.own.credits).toBe(2);
+  expect(
+    choice.options.find((option) => option.id === "pay")?.metadata,
+  ).toMatchObject({ creditCost: 2, accessPaymentNoOpCertified: false });
+  const decision = chooseAiAction(input);
+  const offer = input.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  )!;
+  const plan = decision.decisionDebug?.planFirstDecision;
+  expect(plan?.selectedPlan?.moduleId).toBe("corp.ambush_and_bluff");
+  expect(plan?.route).toMatchObject({
+    actionId: offer.actionId,
+    stateVersion: state.stateVersion,
+  });
+  expect(decision.selectedChoices).toEqual({
+    choiceId: choice.choiceId,
+    selectedOptionIds: ["decline"],
+  });
+  expect(offer.corpAccessDamagePaymentQuote).toMatchObject({
+    complete: true,
+    outcomes: expect.arrayContaining([
+      {
+        runnerGripCardsLost: 1,
+        runnerInstalledCardsLost: 0,
+        runnerCreditsSpent: 0,
+        visibleFlatline: false,
+      },
+    ]),
+  });
+  const changed = structuredClone(input);
+  const changedOffer = changed.legalActions.find(
+    (action) => action.actionId === offer.actionId,
+  )!;
+  const changedQuote = changedOffer.corpAccessDamagePaymentQuote!;
+  if (!changedQuote.complete) throw Error("Expected current damage outcomes");
+  changedQuote.outcomes[0]!.runnerCreditsSpent++;
+  expect(() =>
+    selectedChoicesForDecision(
+      changed,
+      changedOffer,
+      {} as never,
+      residentPlanPortfolioSnapshot(input),
+    ),
+  ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));
+
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: offer.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: decision.selectedChoices!,
+  });
+  if (!result.ok) throw new Error(result.error.message);
+  expect(result.state.corp.credits).toBe(2);
+  expect(result.state.runner.grip).toEqual(state.runner.grip);
+  expect(result.state.randomCounter).toBe(state.randomCounter);
+  expect(result.state.pendingChoice).toBeUndefined();
+  const replay = replayEvents(
+    state,
+    result.state.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(result.state));
+});
 
 function drawInput(
   state: ReturnType<typeof fixture>["state"],

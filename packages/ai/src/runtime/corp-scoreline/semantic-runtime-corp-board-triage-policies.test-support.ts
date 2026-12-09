@@ -28,9 +28,9 @@ import {
 import type {
   CorpScoringWindowAssessment,
   CorpScoringWindowAgendaStealSeverity,
-} from "../semantic-runtime-corp-scoring-window";
+} from "../semantic-runtime-corp-scoring-window-model.test-support";
 import { semanticRuntimeVisibleSourceCard } from "../visible-card-lookup";
-import { corpStrategicKillLineFundingActive } from "../corp-visible-kill-line";
+import { corpStrategicKillLineFundingActive } from "../corp-visible-kill-line.test-support";
 import {
   corpScorelineAllowsMultiTurnDevelopment,
   corpScorelineFeasibilityForDecisionInput,
@@ -41,7 +41,7 @@ import type {
   CorpBoardTriageSeverity,
   ForcedScorelineClockPressure,
   ScoredLegalAction,
-} from "./semantic-runtime-corp-board-triage-contracts";
+} from "./semantic-runtime-corp-board-triage-contracts.test-support";
 import {
   actionBuildsScoreRemote,
   actionCandidateHasVisibleSignal,
@@ -60,7 +60,7 @@ import {
   existingReadyRemoteCanReceiveScoreline,
   requireCorpTriageOpponentView,
   legalEconomyActionExists,
-} from "./semantic-runtime-corp-board-triage-actions";
+} from "./semantic-runtime-corp-board-triage-actions.test-support";
 
 export function scoredLegalAction(
   input: AiDecisionInput,

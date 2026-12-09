@@ -1,11 +1,12 @@
 import type { DeckValidationResult } from "@netgrid/decks";
+import { useTranslations } from "use-intl/react";
 import { localizedDeckValidationIssues } from "../../i18n/deck-validation";
+import { useCardImagePreference } from "../cards/card-display-settings";
+import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 
 type DeckSnapshotView = {
   deckHash: string;
 };
-
-import { useTranslations } from "use-intl/react";
 
 export function DeckValidationSummary({
   validation,
@@ -16,6 +17,8 @@ export function DeckValidationSummary({
 }) {
   const t = useTranslations("Decks.validation");
   const issueT = useTranslations("Decks.issues");
+  const cards = useCatalogCardPresentations();
+  const { cardLanguage } = useCardImagePreference();
   if (!validation) return null;
   return (
     <div className={`deckValidation ${validation.ok ? "ok" : "bad"}`}>
@@ -27,7 +30,10 @@ export function DeckValidationSummary({
           : ""}
       </span>
       {snapshot ? <small>{snapshot.deckHash}</small> : null}
-      {localizedDeckValidationIssues(validation, issueT).map((message) => (
+      {localizedDeckValidationIssues(validation, issueT, {
+        cards,
+        cardLanguage,
+      }).map((message) => (
         <small key={message}>{message}</small>
       ))}
     </div>

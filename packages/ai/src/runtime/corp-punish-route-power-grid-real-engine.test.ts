@@ -3,7 +3,9 @@ import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
+  hashState,
   quoteCorpPunishRoute,
+  replayEvents,
 } from "@netgrid/engine";
 import {
   DEMO_DECKS,
@@ -25,7 +27,11 @@ import {
 } from "../corp/punish/punish-route-quote-input";
 
 const POWER_GRID = 511;
-const POWER_GRID_CAPABILITY_ID = canonicalCapabilityId(POWER_GRID, capabilityKey("corp_utility_installed_hardware_trash_by_counter"));
+const CLOSED_ACCOUNTS = 497;
+const POWER_GRID_CAPABILITY_ID = canonicalCapabilityId(
+  POWER_GRID,
+  capabilityKey("corp_utility_installed_hardware_trash_by_counter"),
+);
 const RD_INTERFACE = 351;
 const SIMPLE_HARDWARE = 602;
 const CYBERNETICS = 339;
@@ -33,6 +39,7 @@ const UMBRELLA_POLICY = 398;
 
 const CORP_DECK = withCards(DEMO_DECKS.demo_corp_001, "power-grid-quote-corp", [
   POWER_GRID,
+  CLOSED_ACCOUNTS,
 ]);
 const RUNNER_DECK = withCards(
   DEMO_DECKS.demo_runner_001,
@@ -42,14 +49,14 @@ const RUNNER_DECK = withCards(
 
 describe("Power Grid decision-local real-Engine punish quote", () => {
   it("executes the exact X=1 LegalAction and resolves a real X<N target choice deterministically", () => {
-    let state = powerGridState("power-grid-execute", 3, {
+    let state = powerGridState("power-grid-execute", 1, {
       hardware: [RD_INTERFACE, SIMPLE_HARDWARE, CYBERNETICS],
     });
     const input = decisionInput(state);
     const actions = powerGridActions(input.legalActions);
     expect(
       actions.map((action) => action.payload?.hardwareTrashByCounterTrashCount),
-    ).toEqual([0, 1, 2]);
+    ).toEqual([0, 1]);
     const [request] = buildBoundedCorpPunishRouteRequests(input);
     if (!request) throw new Error("Missing executable Power Grid request.");
     expect(request.steps[0]?.currentLegalActionId).toBe(actions[1]!.actionId);
@@ -70,27 +77,6 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
         ],
       },
     });
-    const xTwoRequest = structuredClone(request);
-    xTwoRequest.steps[0]!.currentLegalActionId = actions[2]!.actionId;
-    const xTwoQuote = quoteCorpPunishRoute(state, xTwoRequest);
-    expect(xTwoQuote).toMatchObject({
-      ok: true,
-      quote: {
-        complete: true,
-        totalActionCredits: 2,
-        steps: [
-          {
-            credits: 2,
-            currentLegalAction: { actionId: actions[2]!.actionId },
-            hardwareTrashProjection: {
-              selectedX: 2,
-              legalMaximumX: 2,
-            },
-          },
-        ],
-      },
-    });
-
     const quoted = withDecisionLocalCorpPunishRouteQuotes(input, (request) =>
       quoteCorpPunishRoute(state, request),
     );
@@ -114,7 +100,7 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
             excludedSubtype: "cybernetics",
             minimumX: 0,
             selectedX: 1,
-            legalMaximumX: 2,
+            legalMaximumX: 1,
             creditsPerX: 1,
             preventionKnowledge: "none_visible",
           },
@@ -174,6 +160,70 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.rig.hardware).toHaveLength(hardwareBefore - 1);
   });
+
+  it.each([
+    { runnerCredits: 1, expectedSource: POWER_GRID },
+    { runnerCredits: 18, expectedSource: CLOSED_ACCOUNTS },
+  ])(
+    "compares the real payoff of hardware trash and $runnerCredits lost credits",
+    ({ runnerCredits, expectedSource }) => {
+      const before = powerGridState("power-grid-and-closed-accounts", 3, {
+        hardware: [RD_INTERFACE, SIMPLE_HARDWARE, CYBERNETICS],
+      });
+      before.runner.credits = runnerCredits;
+      moveCorpCardToHq(before, CLOSED_ACCOUNTS);
+      const input = decisionInput(before);
+      const provider = vi.fn(
+        (request: Parameters<typeof quoteCorpPunishRoute>[1]) =>
+          quoteCorpPunishRoute(before, request),
+      );
+      const decision = chooseCorpAction(input, {
+        quoteCorpPunishRoute: provider,
+      });
+      const requestedHeads = new Set(
+        provider.mock.calls.map(
+          ([request]) => request.steps[0]?.currentLegalActionId,
+        ),
+      );
+      const hardwareOffers = powerGridActions(input.legalActions).slice(1);
+      expect(hardwareOffers).toHaveLength(2);
+      expect(
+        hardwareOffers.every((offer) => requestedHeads.has(offer.actionId)),
+      ).toBe(true);
+      const offer = input.legalActions.find(
+        (action) => action.actionId === decision.actionId,
+      )!;
+      expect(before.cardInstances[offer.source]?.definitionId).toBe(
+        expectedSource,
+      );
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("corp.execute_punish_sequence");
+      let after = applyDecision(before, decision);
+      if (expectedSource === POWER_GRID) {
+        expect(offer.payload?.hardwareTrashByCounterTrashCount).toBe(2);
+        expect(after.pendingChoice?.minSelections).toBe(2);
+        const targets = chooseCorpAction(decisionInput(after));
+        after = applyDecision(after, targets);
+        expect(
+          after.runner.rig.hardware.map(
+            (id) => after.cardInstances[id]?.definitionId,
+          ),
+        ).toEqual([CYBERNETICS]);
+        expect(after.corp.credits).toBe(before.corp.credits - 2);
+      } else {
+        expect(after.runner.credits).toBe(0);
+        expect(after.runner.rig.hardware).toEqual(before.runner.rig.hardware);
+        expect(after.corp.credits).toBe(before.corp.credits - 1);
+      }
+      const replay = replayEvents(
+        before,
+        after.eventLog.slice(before.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(after));
+    },
+  );
 
   it("funds an exact one-credit gap under the punish parent, then re-quotes, plays and resolves the choice", () => {
     let state = powerGridState("power-grid-funding", 0, {
@@ -343,7 +393,7 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
         const forged = structuredClone(result);
         const head = forged.quote.steps[0]!;
         if (drift === "current action drift") {
-          head.currentLegalAction!.actionId = actions[2]!.actionId;
+          head.currentLegalAction!.actionId = actions[0]!.actionId;
         } else if (drift === "capability drift") {
           head.sourceCapabilityId = Number.MAX_SAFE_INTEGER;
         } else {
