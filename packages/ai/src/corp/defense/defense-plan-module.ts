@@ -34,7 +34,12 @@ import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation
 import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import {
+  CORP_DEFENSE_PORTFOLIO,
+  CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
+} from "../../plans/compact-plan-identity";
 import {
   assessment,
   corpDomainIfAvailable,
@@ -46,7 +51,7 @@ import {
   DefenseState,
   type CorpCorePlanDomain,
 } from "../../plans/corp-core-plan-contracts";
-import {
+import type {
   CorpDefenseSignal,
   CorpGenericDefenseSignal,
   CorpScoreProtectionDrawSignal,
@@ -105,17 +110,16 @@ import {
 
 export function defenseModule(): PlanModule {
   return {
-    moduleId: "corp.defend_servers",
+    moduleId: CORP_DEFENSE_PORTFOLIO.moduleId,
     side: "corp",
     discover: (context) => {
       const currentDomain = domain(context);
-      const signals = validDefenseSignals(currentDomain.defenseNeeds, context);
-      if (signals.length === 0) return [];
-      const selectedBand = selectedDefensePortfolioBand(
+      const { signals, selectedBand } = evaluateDefensePortfolio(
         context,
-        signals,
+        currentDomain.defenseNeeds,
         currentDomain.centralDefenseAllocation,
       );
+      if (signals.length === 0) return [];
       const candidates = selectedBand.candidates;
       const priorityClass = selectedBand.priorityClass;
       const scoreProtectionRoute =
@@ -130,8 +134,7 @@ export function defenseModule(): PlanModule {
       const resourceGaps = defenseResourceGaps(selectedBand);
       return [
         proposal({
-          moduleId: "corp.defend_servers",
-          dedupeKey: "server-defense-portfolio",
+          ...CORP_DEFENSE_PORTFOLIO,
           moduleState: {
             kind: "defense",
             signals,
@@ -190,10 +193,9 @@ export function defenseModule(): PlanModule {
     assess: (instance, context, portfolio) => {
       state<DefenseState>(instance);
       const currentDomain = domain(context);
-      const signals = validDefenseSignals(currentDomain.defenseNeeds, context);
-      const selectedBand = selectedDefensePortfolioBand(
+      const { selectedBand } = evaluateDefensePortfolio(
         context,
-        signals,
+        currentDomain.defenseNeeds,
         currentDomain.centralDefenseAllocation,
       );
       const priorityClass: PriorityClass =
@@ -215,10 +217,9 @@ export function defenseModule(): PlanModule {
     materialize: (instance, _assessment, context) => {
       state<DefenseState>(instance);
       const currentDomain = domain(context);
-      const signals = validDefenseSignals(currentDomain.defenseNeeds, context);
-      const selectedBand = selectedDefensePortfolioBand(
+      const { selectedBand } = evaluateDefensePortfolio(
         context,
-        signals,
+        currentDomain.defenseNeeds,
         currentDomain.centralDefenseAllocation,
       );
       const scoreProtectionRoute =
@@ -385,6 +386,18 @@ function defensePriorityRank(priorityClass: PriorityClass): number {
 }
 
 function defenseCandidates(
+  context: PlanSchedulerContext,
+  signal: CorpDefenseSignal,
+): PlanMaterialization["candidates"] {
+  const cache = defenseEvaluationFrame(context).routes;
+  const cached = cache.get(signal);
+  if (cached) return cached;
+  const routes = bindDefenseCandidates(context, signal);
+  cache.set(signal, routes);
+  return routes;
+}
+
+function bindDefenseCandidates(
   context: PlanSchedulerContext,
   signal: CorpDefenseSignal,
 ): PlanMaterialization["candidates"] {
@@ -894,11 +907,7 @@ function genericDefenseFundingAlternativeExists(
       (need) =>
         need.kind === "parent_funding" &&
         need.parentNeedId === signal.defenseId &&
-        need.parentPlanInstanceId ===
-          planInstanceIdForProposal({
-            moduleId: "corp.defend_servers",
-            dedupeKey: "server-defense-portfolio",
-          }) &&
+        need.parentPlanInstanceId === CORP_DEFENSE_PORTFOLIO_INSTANCE_ID &&
         need.restrictedCreditFunding !== undefined,
     );
     return (
@@ -959,15 +968,6 @@ function scoreProtectionInstallActionMatches(
   );
 }
 
-function defensePortfolioCandidates(
-  context: PlanSchedulerContext,
-  signals: readonly CorpDefenseSignal[],
-  centralAllocation?: CorpCentralDefenseAllocation,
-): PlanMaterialization["candidates"] {
-  return selectedDefensePortfolioBand(context, signals, centralAllocation)
-    .candidates;
-}
-
 type SelectedDefensePortfolioBand =
   | Readonly<{
       kind: "score";
@@ -981,6 +981,82 @@ type SelectedDefensePortfolioBand =
       priorityClass: "P2" | "P3" | "P5" | "P6";
       candidates: PlanMaterialization["candidates"];
     }>;
+
+type DefensePortfolioEvaluation = Readonly<{
+  signals: readonly CorpDefenseSignal[];
+  selectedBand: SelectedDefensePortfolioBand;
+  materializedActionIds: ReadonlySet<string>;
+}>;
+
+type DefenseEvaluationFrame = {
+  domain: PlanSchedulerContext["domain"];
+  actionCandidates: PlanSchedulerContext["actionCandidates"];
+  legalActions: AiDecisionInput["legalActions"];
+  turnKey: string;
+  routes: Map<CorpDefenseSignal, PlanMaterialization["candidates"]>;
+  portfolios: Map<
+    readonly CorpDefenseSignal[],
+    Map<CorpCentralDefenseAllocation | undefined, DefensePortfolioEvaluation>
+  >;
+};
+
+const defenseFrames = Symbol("corp defense planning facts");
+
+function defenseEvaluationFrame(
+  context: PlanSchedulerContext,
+): DefenseEvaluationFrame {
+  // The incomplete discovery domain and each projected decision use their own
+  // frame. Executor and parent admission still use the current portfolio.
+  const frames = decisionDerivedValue(
+    context.input,
+    defenseFrames,
+    (): DefenseEvaluationFrame[] => [],
+  );
+  const frame = frames.find((entry) =>
+    entry.domain === context.domain &&
+    entry.actionCandidates === context.actionCandidates &&
+    entry.legalActions === context.input.legalActions &&
+    entry.turnKey === context.turnKey,
+  );
+  if (frame) return frame;
+  const next: DefenseEvaluationFrame = {
+    domain: context.domain,
+    actionCandidates: context.actionCandidates,
+    legalActions: context.input.legalActions,
+    turnKey: context.turnKey,
+    routes: new Map(),
+    portfolios: new Map(),
+  };
+  frames.push(next);
+  return next;
+}
+
+function evaluateDefensePortfolio(
+  context: PlanSchedulerContext,
+  signals: readonly CorpDefenseSignal[],
+  centralAllocation?: CorpCentralDefenseAllocation,
+): DefensePortfolioEvaluation {
+  const frame = defenseEvaluationFrame(context);
+  const proposals = frame.portfolios.get(signals) ?? new Map();
+  const existing = proposals.get(centralAllocation);
+  if (existing) return existing;
+  const valid = validDefenseSignals(signals, context);
+  const selectedBand = selectedDefensePortfolioBand(
+    context,
+    valid,
+    centralAllocation,
+  );
+  const evaluation = {
+    signals: valid,
+    selectedBand,
+    materializedActionIds: new Set(
+      selectedBand.candidates.map(({ candidate }) => candidate.actionId),
+    ),
+  };
+  proposals.set(centralAllocation, evaluation);
+  frame.portfolios.set(signals, proposals);
+  return evaluation;
+}
 
 function exactScoreProtectionParentNeedId(
   context: PlanSchedulerContext,
@@ -1008,10 +1084,7 @@ function exactScoreProtectionParentNeedId(
       legalActionTypes: context.input.legalActions.map((action) => action.type),
       unresolvedActionIds: [signal.actionId],
       owner: "support_graph",
-      planInstanceId: planInstanceIdForProposal({
-        moduleId: "corp.defend_servers",
-        dedupeKey: "server-defense-portfolio",
-      }),
+      planInstanceId: CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
       removalCondition:
         "Bind the global defense provider to the exact current protection need of its score parent.",
     });
@@ -1064,10 +1137,7 @@ function exactRemoteProtectionParentNeedId(
       legalActionTypes: context.input.legalActions.map((action) => action.type),
       unresolvedActionIds: signal.actionIds ?? [],
       owner: "support_graph",
-      planInstanceId: planInstanceIdForProposal({
-        moduleId: "corp.defend_servers",
-        dedupeKey: "server-defense-portfolio",
-      }),
+      planInstanceId: CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
       removalCondition:
         "Bind remote-defense support only to the exact current state-bound protection need of the resident scoring-remote parent.",
     });
@@ -1110,8 +1180,7 @@ function selectedDefensePortfolioBand(
   signals: readonly CorpDefenseSignal[],
   centralAllocation?: CorpCentralDefenseAllocation,
 ): SelectedDefensePortfolioBand {
-  const validSignals = validDefenseSignals(signals, context);
-  const genericSignals = validSignals.filter(isGenericDefenseSignal);
+  const genericSignals = signals.filter(isGenericDefenseSignal);
   const selectedGenericBand = selectedGenericDefensePortfolioBand(
     context,
     genericSignals,
@@ -1119,38 +1188,38 @@ function selectedDefensePortfolioBand(
   );
   const scoreProtectionRoute = selectedScoreProtectionRoute(
     context,
-    validSignals,
+    signals,
   );
-  const scorelineCentralTaxSignals = genericSignals.filter(
-    (signal) =>
-      signal.phase === "install_ice" &&
-      signal.installRoute?.progressKind === "scoreline_central_tax_allocation",
-  );
-  const scorelineCentralTaxSignalsWithSupport = [
-    ...scorelineCentralTaxSignals,
-    ...genericSignals.filter(
+  if (scoreProtectionRoute?.signal.kind === "score_protection_draw") {
+    const taxSignals = genericSignals.filter(
       (signal) =>
-        signal.iceInstallCostSupportActionId !== undefined &&
-        scorelineCentralTaxSignals.some((install) =>
-          install.actionIds?.includes(signal.iceInstallCostSupportActionId!),
-        ),
-    ),
-  ];
-  const scorelineCentralTaxCandidates = genericDefensePortfolioCandidates(
-    context,
-    scorelineCentralTaxSignalsWithSupport,
-    centralAllocation,
-  );
-  if (
-    scoreProtectionRoute?.signal.kind === "score_protection_draw" &&
-    scorelineCentralTaxCandidates.length > 0
-  ) {
-    return {
-      kind: "generic",
-      eligibleSignals: scorelineCentralTaxSignalsWithSupport,
-      priorityClass: "P3",
-      candidates: scorelineCentralTaxCandidates,
-    };
+        signal.phase === "install_ice" &&
+        signal.installRoute?.progressKind === "scoreline_central_tax_allocation",
+    );
+    if (taxSignals.length > 0) {
+      const withSupport = [
+        ...taxSignals,
+        ...genericSignals.filter((signal) => {
+          const actionId = signal.iceInstallCostSupportActionId;
+          return (
+            actionId !== undefined &&
+            taxSignals.some((install) => install.actionIds?.includes(actionId))
+          );
+        }),
+      ];
+      const candidates = genericDefensePortfolioCandidates(
+        context,
+        withSupport,
+        centralAllocation,
+      );
+      if (candidates.length > 0)
+        return {
+          kind: "generic",
+          eligibleSignals: withSupport,
+          priorityClass: "P3",
+          candidates,
+        };
+    }
   }
   const genericPriority = selectedGenericBand.priorityClass;
   const genericCandidates = selectedGenericBand.candidates;
@@ -1349,21 +1418,17 @@ export function corpDefensePlanningSignals(
   signals: readonly CorpDefenseSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): readonly CorpDefenseSignal[] {
-  const allocated = new Set(
-    allocatedCentralPlacementSignals(
-      context,
-      urgentDefenseBand(
-        context,
-        signals.filter(
-          (signal): signal is CorpGenericDefenseSignal =>
-            signal.kind === "generic",
-        ),
-      ),
-      allocation,
-    ),
+  const { selectedBand, materializedActionIds } = evaluateDefensePortfolio(
+    context,
+    signals,
+    allocation,
   );
-  return signals.filter(
-    (signal) => signal.kind !== "generic" || allocated.has(signal),
+  if (selectedBand.kind === "score") return [selectedBand.route.signal];
+  return selectedBand.eligibleSignals.filter(
+    (signal) =>
+      defenseCandidates(context, signal).some(({ candidate }) =>
+        materializedActionIds.has(candidate.actionId),
+      ) || genericDefenseFundingAlternativeExists(context, signal),
   );
 }
 
@@ -1393,7 +1458,8 @@ function allocatedCentralPlacementSignals(
     (signal) =>
       !isDefensePlacementPhase(signal.phase) ||
       (signal.serverId !== "hq" && signal.serverId !== "rd") ||
-      signal.serverId === allocation.selectedServerId,
+      signal.serverId === allocation.selectedServerId ||
+      isFundedTerminalClosure(signal),
   );
 }
 
@@ -1625,7 +1691,7 @@ function selectedExactGenericDefenseRoutes(
   signals: readonly CorpGenericDefenseSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): PlanMaterialization["candidates"] {
-  const exactIceRoutes = signals
+  const exactIceRoutes: GenericIceInstallRoute[] = signals
     .filter(
       (
         signal,
@@ -1704,15 +1770,8 @@ function selectedExactGenericDefenseRoutes(
       ];
     } else if (
       allocation?.status === "known" &&
-      allocation.canonicalNearTieCandidateServerIds.length === 2 &&
-      hqRoutes.length > 0 &&
-      rdRoutes.length > 0
+      allocation.canonicalNearTieCandidateServerIds.length !== 2
     ) {
-      eligibleRoutes = [
-        [...hqRoutes].sort(compareGenericExactInstallRoutes)[0]!,
-        [...rdRoutes].sort(compareGenericExactInstallRoutes)[0]!,
-      ];
-    } else if (allocation?.status === "known") {
       const selectedCentralRoutes =
         allocation.selectedServerId === "hq" ? hqRoutes : rdRoutes;
       const fallbackCentralRoutes =
@@ -1740,21 +1799,17 @@ function selectedExactGenericDefenseRoutes(
       // while an independently quoted terminal closure is executable now.
       // Keep the allocated route first when it actually has a legal head.
       const independentTerminalClosures = fallbackCentralRoutes.filter(
-        (route) =>
-          route.signal.urgent &&
-          route.signal.centralPressure === "terminal" &&
-          route.projection.funded &&
-          route.projection.preservesReserves &&
-          route.projection.effect === "satisfied",
+        (route) => isFundedTerminalClosure(route.signal),
+      );
+      const allocatedClosure = selectedCentralRoutes.some((route) =>
+        isFundedTerminalClosure(route.signal),
       );
       const allocatedCentralRoutes =
-        selectedCentralRoutes.length > 0
-          ? selectedCentralRoutes
-          : independentTerminalClosures.length > 0
-            ? independentTerminalClosures
-            : fallbackCentralRoutes.length > 0 &&
-                !allocationLocked &&
-                fallbackHasIndependentValue
+        independentTerminalClosures.length > 0 && !allocatedClosure
+          ? independentTerminalClosures
+          : selectedCentralRoutes.length > 0
+            ? selectedCentralRoutes
+            : !allocationLocked && fallbackHasIndependentValue
               ? fallbackCentralRoutes
               : [];
       // The allocation orders HQ against R&D. It must not remove an exact
@@ -1771,18 +1826,29 @@ function selectedExactGenericDefenseRoutes(
       ];
     }
   }
-  if (
-    allocation?.status === "known" &&
-    allocation.canonicalNearTieCandidateServerIds.length === 2
-  ) {
-    return eligibleRoutes.map(({ candidate, stepValue }) => ({
-      candidate,
-      stepValue,
-    }));
-  }
   const sorted = [...eligibleRoutes].sort(compareGenericExactInstallRoutes);
   const selected =
     strongerTerminalEntryProtection(context.input, sorted) ?? sorted[0];
+  if (
+    selected === sorted[0] &&
+    selected &&
+    centralServerForRoute(selected) !== undefined &&
+    allocation?.status === "known" &&
+    allocation.canonicalNearTieCandidateServerIds.length === 2
+  ) {
+    const hq = sorted.find((route) => centralServerForRoute(route) === "hq");
+    const rd = sorted.find((route) => centralServerForRoute(route) === "rd");
+    if (
+      hq &&
+      rd &&
+      compareGenericExactInstallOutcome(hq, rd) === 0 &&
+      knownExactInstallRouteCreditCost(hq.projection) ===
+        knownExactInstallRouteCreditCost(rd.projection) &&
+      hq.projection.after.totalSelectedAgendaPointCost ===
+        rd.projection.after.totalSelectedAgendaPointCost
+    )
+      return [hq, rd].map(({ candidate, stepValue }) => ({ candidate, stepValue }));
+  }
   return selected
     ? [{ candidate: selected.candidate, stepValue: selected.stepValue }]
     : supportRoutes;
@@ -1794,6 +1860,18 @@ type GenericIceInstallRoute = {
   projection: KnownCorpFundedIceInstallRouteProjection;
   stepValue: number;
 };
+
+function isFundedTerminalClosure(signal: CorpGenericDefenseSignal): boolean {
+  const route = signal.installRoute;
+  return (
+    signal.urgent &&
+    signal.centralPressure === "terminal" &&
+    route?.disposition === "productive" &&
+    route.projection.funded &&
+    route.projection.preservesReserves &&
+    route.projection.after.protection.runnerAccessSuccessProbability.numerator === 0
+  );
+}
 
 /** The same Agenda can be reached through two different forts. Improve the
  * cheaper reachable entrance only if the funded defense of the other remains
@@ -1909,27 +1987,34 @@ function selectedCentralAccessRiskRemains(
 }
 
 function compareGenericExactInstallRoutes(
-  left: {
-    candidate: ActionSemanticCandidate;
-    signal: CorpGenericDefenseSignal;
-    projection: KnownCorpFundedIceInstallRouteProjection;
-  },
-  right: {
-    candidate: ActionSemanticCandidate;
-    signal: CorpGenericDefenseSignal;
-    projection: KnownCorpFundedIceInstallRouteProjection;
-  },
+  left: GenericIceInstallRoute,
+  right: GenericIceInstallRoute,
 ): number {
-  const urgencyComparison =
+  return (
     genericDefenseRouteUrgencyRank(right.signal) -
-    genericDefenseRouteUrgencyRank(left.signal);
-  if (urgencyComparison !== 0) return urgencyComparison;
+      genericDefenseRouteUrgencyRank(left.signal) ||
+    compareGenericExactInstallOutcome(left, right) ||
+    knownExactInstallRouteCreditCost(left.projection) -
+      knownExactInstallRouteCreditCost(right.projection) ||
+    Number(isRemoteServerId(left.signal.serverId)) -
+      Number(isRemoteServerId(right.signal.serverId)) ||
+    technicalCompare(left.candidate.actionId, right.candidate.actionId)
+  );
+}
+
+function compareGenericExactInstallOutcome(
+  left: GenericIceInstallRoute,
+  right: GenericIceInstallRoute,
+): number {
   if (
     left.signal.installRoute?.disposition !==
     right.signal.installRoute?.disposition
   ) {
     return left.signal.installRoute?.disposition === "productive" ? -1 : 1;
   }
+  const fundingComparison =
+    Number(right.projection.funded) - Number(left.projection.funded);
+  if (fundingComparison !== 0) return fundingComparison;
   const effectRank = { satisfied: 0, progress: 1, no_progress: 2 };
   const effectComparison =
     effectRank[left.projection.effect] - effectRank[right.projection.effect];
@@ -1941,19 +2026,8 @@ function compareGenericExactInstallRoutes(
   if (probabilityComparison !== undefined && probabilityComparison !== 0) {
     return probabilityComparison;
   }
-  const runnerCreditTaxComparison =
-    left.projection.after.protection.runnerCreditsRemainingOnBestAccessPath -
+  return left.projection.after.protection.runnerCreditsRemainingOnBestAccessPath -
     right.projection.after.protection.runnerCreditsRemainingOnBestAccessPath;
-  if (runnerCreditTaxComparison !== 0) return runnerCreditTaxComparison;
-  const costComparison =
-    knownExactInstallRouteCreditCost(left.projection) -
-    knownExactInstallRouteCreditCost(right.projection);
-  return (
-    costComparison ||
-    Number(isRemoteServerId(left.signal.serverId)) -
-      Number(isRemoteServerId(right.signal.serverId)) ||
-    technicalCompare(left.candidate.actionId, right.candidate.actionId)
-  );
 }
 
 function genericDefenseRouteUrgencyRank(
@@ -1979,7 +2053,7 @@ export function corpDefensePortfolioHasExecutableRoute(
   centralAllocation?: CorpCentralDefenseAllocation,
 ): boolean {
   return (
-    defensePortfolioCandidates(context, signals, centralAllocation).length > 0
+    evaluateDefensePortfolio(context, signals, centralAllocation).selectedBand.candidates.length > 0
   );
 }
 
@@ -2189,12 +2263,8 @@ export function corpDefenseMaterializedActionIds(
   signals: readonly CorpDefenseSignal[],
   centralAllocation?: CorpCentralDefenseAllocation,
 ): ReadonlySet<string> {
-  const validSignals = validDefenseSignals(signals, context);
-  return new Set(
-    defensePortfolioCandidates(context, validSignals, centralAllocation).map(
-      (route) => route.candidate.actionId,
-    ),
-  );
+  return evaluateDefensePortfolio(context, signals, centralAllocation)
+    .materializedActionIds;
 }
 
 export function corpDefenseActionDispositions(
@@ -2202,20 +2272,16 @@ export function corpDefenseActionDispositions(
   signals: readonly CorpDefenseSignal[],
   centralAllocation?: CorpCentralDefenseAllocation,
 ): CorpDefenseActionDisposition[] {
-  const validSignals = validDefenseSignals(signals, context);
-  const materializedRoutes = defensePortfolioCandidates(
+  const {
+    signals: validSignals,
+    selectedBand,
+    materializedActionIds,
+  } = evaluateDefensePortfolio(
     context,
-    validSignals,
+    signals,
     centralAllocation,
   );
-  const materializedActionIds = new Set(
-    materializedRoutes.map((route) => route.candidate.actionId),
-  );
-  const selectedBand = selectedDefensePortfolioBand(
-    context,
-    validSignals,
-    centralAllocation,
-  );
+  const materializedRoutes = selectedBand.candidates;
   const eligibleSignals =
     selectedBand.kind === "generic" ? selectedBand.eligibleSignals : [];
   const scoreProtectionSignals = validSignals.filter(

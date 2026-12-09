@@ -244,6 +244,34 @@ describe("resident Corp scoring remote project", () => {
     expect(signal?.need).toBeUndefined();
   });
 
+  it.each([false, true])(
+    "keeps an incomplete search actionable only with funded proof (%s)",
+    (fundedTargetReached) => {
+      const maturity = {
+        knowledge: "known" as const,
+        observedAtStateVersion: 10,
+        policyVersion: "corp-remote-protection-v1" as const,
+        fundedPath: pathQuote(),
+        stagedPath: pathQuote(),
+        targetBand: "taxing" as const,
+        fundedTargetReached,
+        stagedTargetReached: true,
+        selectedFundedRezIceIds: fundedTargetReached ? ["ice-1"] : [],
+        rezSearchIncomplete: true as const,
+      };
+      const [signal] = buildCorpScoringRemoteProjectSignals({
+        input: input(),
+        remoteDoctrine: doctrine(),
+        scoreProjects: [],
+        assessMaturityForServer: () => maturity,
+      });
+      expect(signal?.phase).toBe(
+        fundedTargetReached ? "payload_ready" : "assessment_unknown",
+      );
+      expect(signal?.need).toBeUndefined();
+    },
+  );
+
   it("keeps a blocked hypothetical score route unleased and trusts Engine agenda capacity on an occupied root", () => {
     const currentInput = input();
     currentInput.playerView.servers = currentInput.playerView.servers.map(

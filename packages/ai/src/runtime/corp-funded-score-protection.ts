@@ -67,28 +67,47 @@ export function selectCorpFundedAndStagedProtectionRoutes<T>(
     preferAffordableProgress?: (route: T) => boolean;
   }>,
 ): CorpFundedAndStagedRouteSelection<T> {
-  const satisfying = params.routes
-    .filter(params.satisfiesObjective)
-    .slice()
-    .sort(params.compareSatisfying);
-  const affordable = params.routes.filter(
-    (route) => params.totalRezCost(route) <= params.availableRezCredits,
-  );
-  const fundedSatisfying = affordable
-    .filter(params.satisfiesObjective)
-    .slice()
-    .sort(params.compareSatisfying)[0];
-  const affordableProgress = affordable
-    .filter((route) => !params.satisfiesObjective(route))
-    .slice()
-    .sort(params.compareProgress);
-  const preferredProgress = params.preferAffordableProgress
-    ? affordableProgress.find(params.preferAffordableProgress)
-    : undefined;
-  const funded = fundedSatisfying ?? preferredProgress ?? affordableProgress[0];
-  const minimumSatisfying = satisfying[0];
-  const staged =
-    minimumSatisfying ?? params.routes.slice().sort(params.compareProgress)[0];
+  let minimumSatisfying: T | undefined;
+  let fundedSatisfying: T | undefined;
+  let affordableProgress: T | undefined;
+  let preferredProgress: T | undefined;
+  let stagedProgress: T | undefined;
+  for (const route of params.routes) {
+    const affordable = params.totalRezCost(route) <= params.availableRezCredits;
+    if (params.satisfiesObjective(route)) {
+      if (
+        minimumSatisfying === undefined ||
+        params.compareSatisfying(route, minimumSatisfying) < 0
+      )
+        minimumSatisfying = route;
+      if (
+        affordable &&
+        (fundedSatisfying === undefined ||
+          params.compareSatisfying(route, fundedSatisfying) < 0)
+      )
+        fundedSatisfying = route;
+      continue;
+    }
+    if (
+      stagedProgress === undefined ||
+      params.compareProgress(route, stagedProgress) < 0
+    )
+      stagedProgress = route;
+    if (!affordable) continue;
+    if (
+      affordableProgress === undefined ||
+      params.compareProgress(route, affordableProgress) < 0
+    )
+      affordableProgress = route;
+    if (
+      params.preferAffordableProgress?.(route) &&
+      (preferredProgress === undefined ||
+        params.compareProgress(route, preferredProgress) < 0)
+    )
+      preferredProgress = route;
+  }
+  const funded = fundedSatisfying ?? preferredProgress ?? affordableProgress;
+  const staged = minimumSatisfying ?? stagedProgress;
   return {
     ...(funded ? { funded } : {}),
     ...(staged ? { staged } : {}),
@@ -175,6 +194,7 @@ export type KnownCorpFundedScoreProtectionAssessment =
       clicksAfterDefense: number;
       preservesScoreCreditReserve: boolean;
       preservesHardClickReserve: boolean;
+      rezSearchIncomplete?: true;
       minimumSatisfyingRezCost?: number;
       minimumSatisfyingRezCosts?: readonly CorpSelectedRezCost[];
       minimumSatisfyingProtection?: KnownCorpScoreProtectionAssessment;
@@ -396,7 +416,7 @@ type EnumeratedAssessment = Readonly<{
   totalAgendaPointCost: number;
 }>;
 
-const MAX_EXACT_REZ_CANDIDATES = 12;
+const MAX_REZ_ASSESSMENTS = 4096;
 
 type CompleteRezQuoteRead =
   | Readonly<{ status: "unavailable_current_run_projection" }>
@@ -559,27 +579,6 @@ export function assessBestFundedCorpScoreProtection(
       });
     }
   }
-  const candidateIceCount = new Set(
-    candidates.map((candidate) => candidate.ice.instanceId),
-  ).size;
-  if (
-    candidateIceCount > MAX_EXACT_REZ_CANDIDATES ||
-    exactRezSelectionCount(candidates) > 2 ** MAX_EXACT_REZ_CANDIDATES
-  ) {
-    return unknownFundedAssessment(
-      input,
-      "search_space_exceeded",
-      reserve.totalCredits,
-      [
-        "fundedScoreProtectionKnown:false",
-        `rezCandidateCount:${candidateIceCount}`,
-        `rezOptionCount:${candidates.length}`,
-        `maximumExactRezCandidateCount:${MAX_EXACT_REZ_CANDIDATES}`,
-      ],
-    );
-  }
-
-  const selections = enumerateRezSelections(candidates);
   const availableRezCredits = Math.max(
     0,
     input.availableCorpCredits - reserve.totalCredits,
@@ -587,7 +586,33 @@ export function assessBestFundedCorpScoreProtection(
   const knownAssessments: EnumeratedAssessment[] = [];
   const unknownSubsetReasons = new Set<string>();
   let unknownSubsetCount = 0;
+  let minimumWitness: EnumeratedAssessment | undefined;
+  let fundedWitness: EnumeratedAssessment | undefined;
+  const selections = enumerateRezSelections(
+    rezCandidateGroups(candidates),
+    (totalRezCost, totalAgendaPointCost, size) => {
+      if (totalAgendaPointCost > input.availableCorpAgendaPoints) return true;
+      if (input.requireCompleteRezAssessment || !minimumWitness || !fundedWitness)
+        return false;
+      // Future selections only add nonnegative credit and agenda-point costs.
+      // If they cannot improve either satisfying witness, no progress route
+      // can replace these winners. Keep equivalent costs for the exact tie.
+      const costs = (witness: EnumeratedAssessment) =>
+        totalAgendaPointCost - witness.totalAgendaPointCost ||
+        totalRezCost - witness.totalRezCost ||
+        size - witness.selectedRezCosts.length;
+      return costs(minimumWitness) > 0 &&
+        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0);
+    },
+  );
+  let assessedSubsets = 0;
+  let rezSearchIncomplete = false;
+  let provedOptimalWithoutRez = false;
   for (const selection of selections) {
+    if (assessedSubsets++ === MAX_REZ_ASSESSMENTS) {
+      rezSearchIncomplete = true;
+      break;
+    }
     const selectedById = new Map(
       selection.map((candidate) => [candidate.ice.instanceId, candidate.ice]),
     );
@@ -675,6 +700,29 @@ export function assessBestFundedCorpScoreProtection(
       totalAgendaPointCost,
     };
     knownAssessments.push(assessment);
+    // Zero agenda points, credits and rez actions are the absolute minimum
+    // of the ordering, even when optional layers remain unexamined.
+    if (
+      selection.length === 0 &&
+      protection.protectsScore &&
+      !input.requireCompleteRezAssessment &&
+      candidates.length > 0
+    ) {
+      provedOptimalWithoutRez = true;
+      break;
+    }
+    if (protection.protectsScore) {
+      if (
+        !minimumWitness ||
+        satisfyingAssessmentIsBetter(assessment, minimumWitness)
+      )
+        minimumWitness = assessment;
+      if (
+        totalRezCost <= availableRezCredits &&
+        (!fundedWitness || satisfyingAssessmentIsBetter(assessment, fundedWitness))
+      )
+        fundedWitness = assessment;
+    }
   }
   const selectedRoutes = selectCorpFundedAndStagedProtectionRoutes({
     routes: knownAssessments,
@@ -694,7 +742,14 @@ export function assessBestFundedCorpScoreProtection(
       : {}),
   });
   const best = selectedRoutes.funded;
-  const minimumSatisfying = selectedRoutes.minimumSatisfying;
+  if (rezSearchIncomplete && (!best?.protection.protectsScore || input.requireCompleteRezAssessment)) {
+    return unknownFundedAssessment(input, "search_space_exceeded", reserve.totalCredits, [
+      "fundedScoreProtectionKnown:false",
+      `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
+      `knownRezAssessmentCount:${knownAssessments.length}`,
+    ]);
+  }
+  const minimumSatisfying = rezSearchIncomplete ? undefined : selectedRoutes.minimumSatisfying;
   if (
     !best ||
     (input.requireCompleteRezAssessment &&
@@ -760,6 +815,7 @@ export function assessBestFundedCorpScoreProtection(
     clicksAfterDefense,
     preservesScoreCreditReserve,
     preservesHardClickReserve,
+    ...(rezSearchIncomplete ? { rezSearchIncomplete: true as const } : {}),
     fundedProtection,
     ...(minimumSatisfying !== undefined
       ? {
@@ -795,7 +851,11 @@ export function assessBestFundedCorpScoreProtection(
       ...unavailableRezIds.map(
         (id) => `unavailableCurrentRunRez:${id}:active_run_context`,
       ),
+      ...(provedOptimalWithoutRez
+        ? ["rezSearchCompletedByZeroCostOptimum:true"]
+        : []),
       `unknownSubsetCount:${unknownSubsetCount}`,
+      ...(rezSearchIncomplete ? ["rezSearchIncomplete:true"] : []),
       ...[...unknownSubsetReasons]
         .sort()
         .map((reason) => `unknownSubsetReason:${reason}`),
@@ -2323,34 +2383,36 @@ function normalizeScoreReserve(reserve: CorpScoreReserve):
   };
 }
 
-function enumerateRezSelections(
-  candidates: readonly RezCandidate[],
-): RezCandidate[][] {
-  const groups = rezCandidateGroups(candidates);
-  const selections: RezCandidate[][] = [];
-  const visit = (index: number, selected: RezCandidate[]): void => {
-    if (index >= groups.length) {
-      selections.push(selected.slice());
+function* enumerateRezSelections(
+  groups: readonly (readonly RezCandidate[])[],
+  pruned: (credits: number, agendaPoints: number, size: number) => boolean,
+): Generator<readonly RezCandidate[]> {
+  const selected: RezCandidate[] = [];
+  function* visit(
+    from: number,
+    remaining: number,
+    credits: number,
+    agendaPoints: number,
+  ): Generator<readonly RezCandidate[]> {
+    if (pruned(credits, agendaPoints, selected.length + remaining)) return;
+    if (remaining === 0) {
+      yield selected;
       return;
     }
-    visit(index + 1, selected);
-    for (const option of groups[index]!) {
-      selected.push(option);
-      visit(index + 1, selected);
-      selected.pop();
+    for (let index = from; index <= groups.length - remaining; index++) {
+      for (const option of groups[index]!) {
+        selected.push(option);
+        yield* visit(
+          index + 1,
+          remaining - 1,
+          credits + option.selectedCost.credits,
+          agendaPoints + (option.selectedCost.agendaPoints ?? 0),
+        );
+        selected.pop();
+      }
     }
-  };
-  visit(0, []);
-  return selections;
-}
-
-function exactRezSelectionCount(candidates: readonly RezCandidate[]): number {
-  let count = 1;
-  for (const group of rezCandidateGroups(candidates)) {
-    count *= group.length + 1;
-    if (!Number.isSafeInteger(count)) return Number.POSITIVE_INFINITY;
   }
-  return count;
+  for (let size = 0; size <= groups.length; size++) yield* visit(0, size, 0, 0);
 }
 
 function rezCandidateGroups(

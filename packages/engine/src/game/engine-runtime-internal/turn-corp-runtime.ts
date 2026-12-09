@@ -121,6 +121,8 @@ export function createTurnCorpRuntime(
       visibility: "private_to_side",
       continuation: {
         family: "corp_advancement_counter",
+        mode: "place",
+        sourceCapabilityId: sourceAbilityId,
         originActionId: legalAction.actionId,
         createdAtStateVersion: state.stateVersion + 1,
         ...(sourceServerId ? { sourceServerId } : {}),
@@ -328,6 +330,14 @@ export function createTurnCorpRuntime(
       source: `p3_34.move_advancement:${sourceDefinitionId}:${sourceCardId}:${sourceMode}:${maxAmount}:${minimumAmount}:${state.stateVersion + 1}`,
       prompt: `${deps.definitionFor(state, sourceCardId).title}: Advancement-Counter bewegen`,
       presentationKey: "advancement_move",
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: sourceDefinitionId,
+      continuation: {
+        family: "corp_advancement_counter",
+        mode: "move",
+        originActionId: legalAction.actionId,
+        createdAtStateVersion: state.stateVersion + 1,
+      },
       kind: "select_option",
       options,
       minSelections: 1,

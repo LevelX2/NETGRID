@@ -122,7 +122,7 @@ export * from "./card-sets";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";
-import type { ServerId } from "./server-ids";
+import { isRemoteServerId, type ServerId } from "./server-ids";
 export {
   isRemoteServerId,
   type RemoteServerId,
@@ -1666,9 +1666,21 @@ export type ChoiceContinuation =
     }
   | {
       family: "corp_advancement_counter";
+      mode: "place" | "move" | "reward";
+      sourceCapabilityId?: CanonicalCapabilityId;
       sourceServerId?: Exclude<ServerId, "new_remote">;
       originActionId: string;
       createdAtStateVersion: number;
+    }
+  | {
+      family: "corp_start_turn_tag_roll";
+      originActionId: string;
+      createdAtStateVersion: number;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      runAttempts: number;
+      dieFaces: 6;
+      tagOn: number;
     }
   | {
       family: "corp_scored_agenda_hq_shuffle";
@@ -3849,6 +3861,54 @@ export const CORP_FORT_RUN_REZ_SUPPORT_KIND =
 export const CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND =
   "temporary_hq_ice_encounter_after_successful_run" as const;
 
+export type CorpSuccessfulRunInterventionKind =
+  | typeof CORP_FORT_RUN_REZ_SUPPORT_KIND
+  | typeof CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND;
+
+const CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE = "p3_54.delayed_success";
+
+type CorpSuccessfulRunInterventionSource = {
+  sourceCardInstanceId: CardInstanceId;
+  kind: CorpSuccessfulRunInterventionKind;
+  serverId: Exclude<ServerId, "new_remote">;
+  stateVersion: number;
+};
+
+export function corpSuccessfulRunInterventionSource(
+  binding: CorpSuccessfulRunInterventionSource,
+): string {
+  return [
+    CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE,
+    binding.sourceCardInstanceId,
+    binding.kind,
+    binding.serverId,
+    binding.stateVersion,
+  ].join(":");
+}
+
+export function readCorpSuccessfulRunInterventionSource(
+  source: string,
+): CorpSuccessfulRunInterventionSource | undefined {
+  const [family, sourceCardInstanceId, kind, serverId, version, ...extra] =
+    source.split(":");
+  if (
+    family !== CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE ||
+    !sourceCardInstanceId ||
+    (kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND &&
+      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND) ||
+    (serverId !== "hq" && serverId !== "rd" && serverId !== "archives" &&
+      !isRemoteServerId(serverId)) ||
+    version === undefined ||
+    extra.length > 0
+  )
+    return undefined;
+  const stateVersion = Number(version);
+  if (!Number.isSafeInteger(stateVersion) || stateVersion < 0 ||
+      String(stateVersion) !== version)
+    return undefined;
+  return { sourceCardInstanceId, kind, serverId, stateVersion };
+}
+
 /**
  * Engine-certified, actor-private support quote for rezzing a source with the
  * matching CardImplementation fort-run mechanic in the exact final run window
@@ -3857,9 +3917,7 @@ export const CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND =
  */
 export type CorpFortRunRezSupportQuote = {
   schemaVersion: typeof CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION;
-  fortRunKind:
-    | typeof CORP_FORT_RUN_REZ_SUPPORT_KIND
-    | typeof CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND;
+  fortRunKind: CorpSuccessfulRunInterventionKind;
   complete: true;
   sourceCardInstanceId: CardInstanceId;
   targetServerId: Exclude<ServerId, "new_remote">;
@@ -5958,6 +6016,25 @@ export type VisibleTraceState = {
   successful?: boolean;
 };
 
+/** Corp-private fixed-rez projections for the current fort and state. */
+export type VisibleCorpRemoteRezPlanning = Readonly<{
+  stateVersion: number;
+  serverId: Exclude<ServerId, "new_remote">;
+  iceOrder: readonly CardInstanceId[];
+}> &
+  (
+    | Readonly<{ kind: "independent" }>
+    | Readonly<{
+        kind: "projected";
+        complete: boolean;
+        paths: readonly Readonly<{
+          minimumStartingCredits: number;
+          corpBidCreditsAfterRez: number;
+          rezzedIce: readonly VisibleEffectiveIceRunQuote[];
+        }>[];
+      }>
+  );
+
 export type PlayerView = {
   /** Runner-private conditional first-receipt facts; no future tag is promised. */
   runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
@@ -6041,6 +6118,7 @@ export type PlayerView = {
     label: string;
     ice: VisibleCard[];
     root: VisibleCard[];
+    corpRemoteRezPlanning?: VisibleCorpRemoteRezPlanning;
     /** Runner-only lower bound from public active/persisted server modifiers; excludes hidden agenda self-costs. */
     runnerAgendaStealCostQuote?: {
       stateVersion: number;

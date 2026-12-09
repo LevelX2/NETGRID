@@ -47,23 +47,31 @@ export function corpCampaignDescriptors(params: {
       project.openingRush?.status === "qualified"
         ? project.openingRush
         : undefined;
-    if (
-      !openingRush &&
-      ((project.terminalScore && !project.safekeeping) ||
-        project.sameTurnCloseout ||
-        !project.agendaInstanceId)
-    ) {
-      continue;
-    }
+    if (!project.agendaInstanceId) continue;
     const root = rootInstance(
       params.portfolio,
       "corp.score_agenda",
       project.projectId,
     );
     if (!root) continue;
+    const identity = agendaCampaignIdentity(project.projectId);
+    const campaignId = compactCampaignId(identity);
+    const closesInCurrentWindow =
+      project.sameTurnCloseout || (project.terminalScore && !project.safekeeping);
+    // A one-shot route needs no new campaign. An existing campaign still
+    // needs a current descriptor for the final development and score.
+    if (!openingRush && closesInCurrentWindow &&
+      !params.portfolio.campaigns?.some((campaign) =>
+        campaign.campaignId === campaignId &&
+        campaign.origin.rootPlanInstanceId === root.instanceId &&
+        campaign.origin.targetCardInstanceId === project.agendaInstanceId &&
+        campaign.status !== "completed" &&
+        campaign.status !== "abandoned",
+      )
+    ) continue;
     descriptors.push({
-      campaignId: compactCampaignId(agendaCampaignIdentity(project.projectId)),
-      identity: agendaCampaignIdentity(project.projectId),
+      campaignId,
+      identity,
       kind: openingRush ? "opening_rush" : "agenda",
       moduleId: "corp.score_agenda",
       rootPlanInstanceId: root.instanceId,

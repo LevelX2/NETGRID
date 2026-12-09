@@ -285,6 +285,7 @@ export function resumeNormalAdvanceRewards(
     source: NORMAL_ADVANCE_REWARD_SOURCE,
     continuation: {
       family: "corp_advancement_counter",
+      mode: "reward",
       originActionId: pending.originActionId,
       createdAtStateVersion: state.stateVersion + 1,
     },
