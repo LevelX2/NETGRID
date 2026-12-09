@@ -60,6 +60,17 @@ der zuständige Owner prüft nach der Bereinigung die tatsächlich verbliebenen
 Ziele und Kosten erneut. `choiceContinuationOriginAction` ist ausschließlich
 aktionslokal und wird vor Zustandsprüfung und Hashbildung verbraucht.
 
+## Sichtbare zweckgebundene Corp-Credits
+
+Der Installations-/Rez-Pool ist bereits im angezeigten Gesamtguthaben enthalten.
+`game/view/player-view-projection.ts` leitet dessen eingeschränkten Anteil einmal
+über `corpGeneralCreditAvailability` ab und veröffentlicht dieselbe Menge im
+eigenen Corp-Blick sowie im öffentlichen Gegnerblick des Runners. Eine
+seitenabhängig fehlende Menge darf kein Consumer durch vermutete Null oder
+einen zweiten Ressourcenleser ersetzen. Die native Auszahlungsregression prüft
+beide Sichten; die KI-Sequenz zusätzlich zweckgebundene Finanzierung, tatsächliches
+Rezzen und die anschließende Einnahme.
+
 ## PlayerView-Stealquotes
 
 Die Runner-PlayerView veröffentlicht vollständige aktuelle Steal-Creditquotes
