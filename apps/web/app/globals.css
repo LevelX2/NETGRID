@@ -948,7 +948,7 @@ select {
 
 .matchStartConsole {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   padding: 14px;
 }
 
@@ -1062,49 +1062,108 @@ select {
 
 .matchStartSection {
   display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.matchStartChoices {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field-bg);
+}
+
+.matchStartChoice {
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  padding: 4px 8px;
+  text-align: center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.matchStartChoice svg {
+  flex: 0 0 auto;
+}
+
+.matchStartChoice[aria-pressed="true"] {
+  border-color: var(--active-control-border);
+  background: var(--catalog-active-bg);
+}
+
+.matchStartChoice:hover,
+.matchStartChoice:focus-visible {
+  border-color: var(--runner);
+}
+
+.matchStartFormatRow {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.choiceCardGrid {
-  display: grid;
-  gap: 10px;
+.matchStartFormatRow > .matchStartChoices {
+  flex: 1 1 min(100%, 25rem);
 }
 
-.playModeCards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.formatCards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.seriesLengthControl {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  border: 1px solid color-mix(in srgb, var(--runner), var(--line) 62%);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--runner), var(--field-bg) 92%);
-  padding: 9px 10px;
-}
-
-.seriesLengthControl > span,
-.seriesLengthControl strong,
-.seriesLengthControl small {
-  display: block;
-}
-
-.seriesLengthControl small {
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.seriesLengthControl select {
+.matchStartSeriesLength {
   width: auto;
-  min-width: 118px;
-  flex: 0 0 auto;
+  min-height: 44px;
+}
+
+.matchStartSeriesHelp {
+  grid-column: 2;
+}
+
+.matchStartSettings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding: 0;
+}
+
+.matchStartSettings > label {
+  flex: 1 1 min(100%, 8.5rem);
+  min-width: 0;
+}
+
+.matchStartSettings > .matchStartRulesFormat {
+  flex-basis: min(100%, 12.5rem);
+}
+
+.matchStartSettings select,
+.matchStartCardPool .cardSetPickerDisclosure > summary {
+  min-height: 44px;
+}
+
+.matchStartCardPool {
+  flex: 2 1 min(100%, 15rem);
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.matchStartCardPool > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .cardSetPicker {
@@ -1318,6 +1377,10 @@ select {
   font-size: 12px;
 }
 
+.cardSetPickerList .cardSetPickerHelp {
+  margin-top: 6px;
+}
+
 .deckBuilderTypes > .cardSetPicker {
   grid-column: 1 / -1;
 }
@@ -1330,48 +1393,6 @@ select {
   }
 }
 
-.choiceCard {
-  min-width: 0;
-  min-height: 76px;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--text);
-  background: var(--field-bg);
-  padding: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.choiceCard:hover,
-.choiceCard:focus-visible {
-  border-color: var(--runner);
-  outline: 0;
-}
-
-.choiceCard.active {
-  border-color: var(--active-control-border);
-  background: var(--catalog-active-bg);
-}
-
-.choiceCard strong,
-.choiceCard small {
-  display: block;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.choiceCard small {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.25;
-}
-
-.primaryStartGrid,
 .advancedMatchGrid {
   padding: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1447,15 +1468,11 @@ select {
   pointer-events: none;
 }
 
-.sideSelectionField > small {
+.matchStartNote {
+  margin: 0;
   color: var(--muted);
-  font-size: 11px;
-}
-
-.matchStartSummary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .matchStartTraceToggle {
@@ -1478,18 +1495,6 @@ select {
 
 .aiDeckReadiness.blocked strong {
   color: var(--danger);
-}
-
-.matchStartSummary span {
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--system-chip-border);
-  border-radius: 6px;
-  color: var(--system-chip-text);
-  background: var(--system-chip-bg);
-  padding: 5px 8px;
-  font-size: 13px;
 }
 
 .advancedMatchOptions {
@@ -2459,23 +2464,41 @@ select {
   font-size: 11px;
   padding-top: 4px;
 }
-.matchRulesFormatRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.matchRulesFormatRow > label {
-  display: flex;
-  align-items: center;
+.matchStartDecks {
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  font-size: 12px;
 }
-.matchRulesFormatRow select {
-  width: auto;
-  min-height: 32px;
-  padding: 4px 8px;
+
+.matchStartDecks > .deckSlotSelect {
+  grid-template-columns: 10rem minmax(0, 1fr);
+  align-items: center;
+  padding: 7px 10px;
+}
+
+.matchStartDecks .deckSlotHeadingText > small,
+.matchStartDecks .deckSlotActionText {
+  display: none;
+}
+
+.matchStartDecks .deckSlotTrigger > .deckSlotName {
+  overflow: visible;
+  white-space: normal;
+}
+
+.matchStartDecks > .runner .deckSlotMenu {
+  top: auto;
+  bottom: calc(100% + 5px);
+}
+
+.matchStartDecks .deckSlotControlRow .deckSlotControl {
+  flex: 1 1 min(100%, 12rem);
+}
+
+.matchStartDecks .deckGuideButton,
+.matchStartDecks .deckTablePreviewButton {
+  width: 38px;
+  min-width: 38px;
+  padding: 7px;
 }
 
 .deckSlotControlRow {
@@ -3493,19 +3516,6 @@ select {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
-}
-
-.deckMetadataLine {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--section-bg);
-  color: var(--muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
 }
 
 .deckDisplayRow {
@@ -16430,7 +16440,6 @@ select,
 .server,
 .stat,
 .deckMini,
-.deckMetadataLine,
 .simulationResult,
 .deckValidation,
 .catalogMetaGrid span,
@@ -18374,20 +18383,22 @@ select,
     grid-template-columns: 1fr;
   }
 
-  .playModeCards,
-  .formatCards,
-  .primaryStartGrid,
+  .matchStartSection,
+  .matchStartDecks > .deckSlotSelect,
   .advancedMatchGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .seriesLengthControl {
-    align-items: stretch;
-    flex-direction: column;
+  .matchStartSeriesHelp {
+    grid-column: 1;
   }
 
-  .seriesLengthControl select {
-    width: 100%;
+  .matchStartCardPool {
+    flex-basis: 100%;
+  }
+
+  .matchStartChoice > svg {
+    display: none;
   }
 
   .resumeSessionInline {
