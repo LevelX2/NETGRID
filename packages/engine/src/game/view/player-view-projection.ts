@@ -102,6 +102,12 @@ export function buildPlayerViewProjection(
       "PlayerView public event limit must be a nonnegative integer.",
     );
   const runnerSide = side === "runner";
+  const corpRestrictedCreditFields = state.corpTemporaryInstallRezCredits
+    ? {
+        installRezOnlyCredits:
+          state.corp.credits - corpGeneralCreditAvailability(state),
+      }
+    : {};
   const rezIceActionsBySource = new Map<string, LegalAction[]>();
   if (!runnerSide) {
     for (const action of legalActions) {
@@ -694,12 +700,7 @@ export function buildPlayerViewProjection(
       : {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
+          ...corpRestrictedCreditFields,
           clicks: state.corp.clicks,
           corpFutureFlexibleClicks: visibleCorpFutureFlexibleClicks(state),
           ...(corpCreditGainDebtRemaining(state) > 0
@@ -742,12 +743,7 @@ export function buildPlayerViewProjection(
       ? {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
+          ...corpRestrictedCreditFields,
           clicks: state.corp.clicks,
           agendaPoints: agendaPoints(state, "corp"),
           tags: state.runner.tags,

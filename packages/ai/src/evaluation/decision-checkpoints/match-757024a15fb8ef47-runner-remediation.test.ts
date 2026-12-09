@@ -1,9 +1,17 @@
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { currentRunnerMainBoardCompanion } from "./search-preparation-quote.test-support";
+import type { RecurringEconomyState } from "../../runner/recurring-economy/recurring-economy-types";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -106,7 +114,7 @@ describe("match 757024a15fb8ef47 Runner remediation", () => {
     ).toBe(before);
   });
 
-  it("admits a bounded information probe before an unknown zero-cost rez changes the risk", () => {
+  it("keeps a funded probe available while preserving the no-run income commitment", () => {
     const input = native(31);
     expect(input.playerView.opponent.credits).toBe(0);
     expect(input.playerView.own).toMatchObject({ credits: 3, clicks: 3 });
@@ -120,6 +128,84 @@ describe("match 757024a15fb8ef47 Runner remediation", () => {
         .ice.filter((card) => !card.known),
     ).toHaveLength(3);
     const decision = chooseAiAction(input as AiDecisionInput);
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (entry) => entry.actionId === run.actionId,
+    )!;
+    expect(target).toMatchObject({
+      recommendation: "run_now",
+      runCommitment: "probe_only",
+      pathPassability: "reachable",
+      pathCost: 0,
+    });
+    const portfolio = residentPlanPortfolioSnapshot(input)!;
+    const central = portfolio.instances.find(
+      (instance) =>
+        instance.moduleId === "runner.pressure_central" &&
+        instance.target?.id === "rd",
+    )!;
+    expect(central.moduleState).toMatchObject({
+      signal: {
+        reachable: true,
+        runActionIds: expect.arrayContaining([run.actionId]),
+      },
+    });
+    const recurring = portfolio.instances.find(
+      (instance) => instance.moduleId === "runner.recurring_economy",
+    )!.moduleState as RecurringEconomyState;
+    expect(recurring).toMatchObject({
+      phase: "hold",
+      signal: {
+        commitmentActive: true,
+        investmentHorizon: {
+          decision: "wait",
+          invalidatingActionType: "start_run",
+        },
+      },
+    });
+    expect(
+      recurring.signal.investmentHorizon.futureValueAtRisk,
+    ).toBeGreaterThan(0);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.turnPlanning?.heads.some(
+        (head) => head.actionId === run.actionId,
+      ),
+    ).toBe(false);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  });
+
+  it("admits the same bounded probe on a native companion without the no-run income source", () => {
+    const captured = native(31);
+    const { state } = currentRunnerMainBoardCompanion(captured);
+    const income = captured.playerView.own.rig!.find(
+      (card) => card.definitionId === 396,
+    )!;
+    expect(income).toBeDefined();
+    removeFromAllZones(state, income.instanceId);
+    state.runner.heap.push(income.instanceId);
+    Object.assign(state.cardInstances[income.instanceId]!, {
+      zone: { side: "runner", zone: "heap" },
+      faceup: true,
+      rezzed: false,
+    });
+    resetResidentPlanPortfolioMemory();
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: captured.ownDeckSnapshot!,
+    });
+    const run = input.legalActions.find(
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "rd",
+    )!;
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (entry) => entry.actionId === run.actionId,
+    )!;
+    expect(target).toMatchObject({
+      recommendation: "run_now",
+      runCommitment: "probe_only",
+      pathPassability: "reachable",
+      unknownUnrezzedIceCount: 3,
+    });
+    const decision = chooseAiAction(input);
     expect(
       decision.decisionDebug?.planFirstDecision?.turnPlanning?.heads,
     ).toEqual(

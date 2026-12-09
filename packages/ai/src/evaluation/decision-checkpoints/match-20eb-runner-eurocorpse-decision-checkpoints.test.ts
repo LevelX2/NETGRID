@@ -14,7 +14,6 @@ import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfol
 
 const KRASH_INSTANCE_ID = "c1jt";
 const STREETWARE_DEFINITION_ID = 208;
-const TEMPLE_MICROCODE_OUTLET_DEFINITION_ID = 326;
 
 describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
   it.each([
@@ -48,17 +47,23 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
       // inside the existing three-turn automatic payout horizon.
       checkpoint.engine.testOnlyGameState.runner.credits = 7;
       checkpoint.source.kind = "synthetic_companion";
-      checkpoint.expectation.acceptableActions = [
-        {
-          type: "play_event",
-          sourceDefinitionId: TEMPLE_MICROCODE_OUTLET_DEFINITION_ID,
-        },
-      ];
+      // Preserve the fixture's functional Coverage action and plan contract.
+      // Financing readiness does not prescribe which equivalent search source wins.
     });
     const result = runAiDecisionCheckpoint(control);
     expect(result.ok, result.message).toBe(true);
-    const bankId =
-      "pblmj20383eaxot3atgspmt6tr";
+    const bankSource = result.input.playerView.own.rig!.find(
+      (card) => card.definitionId === STREETWARE_DEFINITION_ID,
+    )!;
+    expect(bankSource).toBeDefined();
+    const bank = residentPlanPortfolioSnapshot(result.input)!.instances.find(
+      (instance) =>
+        instance.moduleId === "runner.credit_bank" &&
+        instance.target?.kind === "bank" &&
+        instance.target.id === bankSource.instanceId,
+    )!;
+    expect(bank).toBeDefined();
+    const bankId = bank.instanceId;
     expect(
       result.decision?.decisionDebug?.planFirstDecision?.portfolio,
     ).toEqual(
@@ -74,7 +79,7 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
     );
     const bankAction = result.input.legalActions.find(
       (action) =>
-        action.source === "c1aa" &&
+        action.source === bankSource.instanceId &&
         action.payload?.cardImplementationAddsHostedCredits === true,
     );
     expect(bankAction).toBeDefined();
@@ -88,11 +93,17 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
   it("holds the native bank when its queued payout already covers the remaining budget", () => {
     const result = runAiDecisionCheckpoint(fixture(firstEarlyBankLoadJson));
     expect(result.ok, result.message).toBe(true);
+    const bankSource = result.input.playerView.own.rig!.find(
+      (card) => card.definitionId === STREETWARE_DEFINITION_ID,
+    )!;
+    expect(bankSource).toBeDefined();
     const bank = residentPlanPortfolioSnapshot(result.input)!.instances.find(
       (instance) =>
-        instance.instanceId ===
-        "pblmj20383eaxot3atgspmt6tr",
+        instance.moduleId === "runner.credit_bank" &&
+        instance.target?.kind === "bank" &&
+        instance.target.id === bankSource.instanceId,
     )!;
+    expect(bank).toBeDefined();
     expect(bank.moduleState).toMatchObject({
       phase: "hold",
       signal: {
@@ -106,7 +117,7 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
     expect(
       result.input.legalActions.some(
         (action) =>
-          action.source === "c1aa" &&
+          action.source === bankSource.instanceId &&
           action.payload?.cardImplementationAddsHostedCredits === true,
       ),
     ).toBe(true);
@@ -175,10 +186,7 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "20EB-C04-DRAW-BELOW-HAND-LIMIT";
         checkpoint.expectation = {
-          acceptableActions: [
-            { actionId: "r8" },
-            { actionId: "rx" },
-          ],
+          acceptableActions: [{ actionId: "r8" }, { actionId: "rx" }],
         };
       },
     );

@@ -1497,6 +1497,13 @@ export function buildRunnerCentralPressureSignals({
               evaluation,
               terminalCentralAccess,
             );
+          // A possible win can admit a direct probe. Using the matchpoint
+          // exception to fund it first requires a complete post-funding path.
+          const certifyFundedMatchpointProbe =
+            executionMode === "information" &&
+            terminalCentralAccess &&
+            !terminalRemoteUnreachableCentralLastChance &&
+            !runnerInformationProbeKnownPathIsAdmitted(evaluation);
           const fundingSupport =
             winningArchivesRun ||
             lastClickFundedCentralAccess ||
@@ -1510,6 +1517,15 @@ export function buildRunnerCentralPressureSignals({
                   evaluation,
                   runTargets,
                   candidates,
+                  certifyFundedMatchpointProbe
+                    ? {
+                        requireCompleteKnownPath: true,
+                        acceptFundedRun: (_input, fundedTarget) =>
+                          fundedTarget.actionId === evaluation.actionId &&
+                          fundedTarget.accessServerId === evaluation.accessServerId &&
+                          fundedTarget.accessPayoffContestable !== false,
+                      }
+                    : undefined,
                 );
           const directRunCanConvertNow = runnerRunTargetCanConvertNow(
             input,

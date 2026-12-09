@@ -324,6 +324,7 @@ describe("native free rez before Defense funding", () => {
     "no_click",
     "no_campaign",
     "funded",
+    "missing_parent",
     "other_module",
   ])("does not authorize an unproved preparation: %s", (kind) => {
     const { input, signal, campaigns, candidates } = offers(),
@@ -335,6 +336,7 @@ describe("native free rez before Defense funding", () => {
       ];
     if (kind === "no_click") input.playerView.own.clicks = 0;
     if (kind === "funded") signal.gap = 0;
+    if (kind === "missing_parent") delete signal.parentPlanInstanceId;
     if (kind === "other_module")
       signal.parentPlanModuleId = "corp.complete_turn";
     expect(

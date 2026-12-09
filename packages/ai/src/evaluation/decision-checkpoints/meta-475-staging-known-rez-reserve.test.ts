@@ -61,10 +61,11 @@ function discovery(
   return { domain, candidate, candidates };
 }
 
-describe("pairing 475: local central rez reserve protects the installed ICE", () => {
+describe("pairing 475: local central rez reserve respects current exact allocation", () => {
   it("rejects the original extra layer that consumes an independently quoted ten-credit reserve", () => {
     const { input, runtime } = checkpoint();
     const { domain, candidate } = discovery(input, runtime);
+    expect(domain.centralDefenseAllocation.status).toBe("known");
     expect(
       input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
         .effectiveRezCostQuote,

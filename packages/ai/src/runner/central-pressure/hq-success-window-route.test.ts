@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -74,9 +75,10 @@ describe("HQ success-window value belongs to its admitted route", () => {
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe("rs.hq");
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "pa7nez1ioecg7mf06q1uwqq57o",
-    );
+    expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: "hq" },
+    });
     const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
     )!;
@@ -108,6 +110,9 @@ describe("HQ success-window value belongs to its admitted route", () => {
       const event = targets.find(
         (e) => e.targetServerId === "hq" && e.actionId !== basic.actionId,
       )!;
+      expect(basic.recommendation).toBe("run_now");
+      expect(basic.fundingNeed.reason).toBe("none");
+      expect(basic.routeQuote?.fundingGap).toBe(0);
       expect(basic.runActionProjection.sourceKind).toBe("basic_action");
       expect(
         event.evidence.some((e) => e.includes("hq_success_window_setup")),

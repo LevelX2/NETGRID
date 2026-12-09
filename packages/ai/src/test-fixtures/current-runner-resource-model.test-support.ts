@@ -190,11 +190,21 @@ export function currentRunnerResourceModel<T extends AiDecisionInput>(
     return id;
   });
   state.runner.heap = [];
+  if (
+    ![
+      view.own.tags,
+      view.own.coreDamage,
+      view.own.memoryUsed,
+      view.own.memoryLimit,
+    ].every((n) => Number.isSafeInteger(n) && Number(n) >= 0)
+  )
+    throw Error("resource_model_public_runner_resources_missing");
   state.runner.credits = view.own.credits;
   state.runner.clicks = view.own.clicks;
-  state.runner.tags = view.own.tags ?? 0;
-  state.runner.coreDamage = view.own.coreDamage ?? 0;
-  state.runner.memoryUsed = view.own.memoryUsed ?? 0;
+  state.runner.tags = view.own.tags!;
+  state.runner.coreDamage = view.own.coreDamage!;
+  state.runner.memoryUsed = view.own.memoryUsed!;
+  state.runner.memoryLimit = view.own.memoryLimit!;
   state.corp.credits = view.opponent.credits;
   state.phase = "runner_action_phase";
   state.timingPoint = "runner_action.main";

@@ -1,3 +1,4 @@
+import type { LegalAction } from "@netgrid/shared";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
@@ -56,7 +57,7 @@ it("removes the false active-damage barrier through the existing central plan an
   const decision = chooseAiAction(input),
     plan = decision.decisionDebug!.planFirstDecision!;
   const action = input.legalActions.find(
-    (a: { actionId: string }) => a.actionId === decision.actionId,
+    (a: LegalAction) => a.actionId === decision.actionId,
   )!;
   expect(action.type).toBe("start_run");
   expect(["hq", "rd"]).toContain(action.payload?.serverId);
