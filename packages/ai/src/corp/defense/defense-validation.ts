@@ -948,6 +948,7 @@ function validRezReserveAssessment(value: unknown): boolean {
       [
         "no_followup_click_run",
         "current_terminal_access",
+        "terminal_access_unchanged",
         "current_access_preferred",
         "no_certified_alternative",
         "all_alternatives_funded",

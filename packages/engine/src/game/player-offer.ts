@@ -148,6 +148,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
   const runFacts = run && { ...run };
   if (runFacts) {
     delete runFacts.successfulRunFortIceTrashQuote;
+    delete runFacts.corpKnownAgendaStealCreditCeiling;
     if (runFacts.approachedIce)
       runFacts.approachedIce = offerCard(runFacts.approachedIce);
     if (runFacts.encounteredIce)

@@ -681,7 +681,9 @@ export function buildCorpDefenseNeeds({
                     (need.rezReserveAssessment?.opportunity.reason ===
                       "funded_alternative_protection" ||
                       need.rezReserveAssessment?.opportunity.reason ===
-                        "assessment_unknown")
+                        "assessment_unknown" ||
+                      need.rezReserveAssessment?.opportunity.reason ===
+                        "terminal_access_unchanged")
                       ? [need.evidenceCode]
                       : [],
                   ),
