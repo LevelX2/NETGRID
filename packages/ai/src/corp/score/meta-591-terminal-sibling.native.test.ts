@@ -121,6 +121,7 @@ it("does not displace a prepared agenda with winning-sibling dominance when both
 it.each([
   "blocked_route",
   "stale_protection",
+  "stale_install_projection",
   "unfunded_protection",
   "defense_point_cost",
   "unknown_protection",
@@ -166,12 +167,14 @@ it.each([
   if (kind === "blocked_route") winning.feasible = false;
   if (kind === "stale_protection")
     winning.protectionNeed.observedAtStateVersion--;
+  const projection = winning.protectionNeed.agendaInstallProtection;
+  if (kind === "stale_install_projection") projection.observedAtStateVersion--;
   if (kind === "unfunded_protection")
-    winning.protectionNeed.baseline.fundedProtection = false;
+    projection.assessment.fundedProtection = false;
   if (kind === "defense_point_cost")
-    winning.protectionNeed.baseline.agendaPointsAfterDefense = 3;
+    projection.assessment.agendaPointsAfterDefense = 3;
   if (kind === "unknown_protection")
-    winning.protectionNeed.baseline.knowledge = "unknown";
+    projection.assessment.knowledge = "unknown";
   if (kind === "stale_horizon")
     input.legalActions.find(
       (x) => x.actionId === winning.actionIds[0],

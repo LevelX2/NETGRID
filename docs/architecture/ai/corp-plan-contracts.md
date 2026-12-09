@@ -359,16 +359,29 @@ aktuell verstärkte ICE bleibt ausführbar. Nach einem sofortigen Sieg erhält
 der spätere Stärkezuwachs keinen Zusatzwert. Paarung 657 D55 sichert die
 native Wahl eines wirkenden Ziels statt der ungeschützten Archives ab.
 
-Die Score-Finanzierung bis zum nächsten Zug und die Zugriffsexposition brauchen
-getrennte native Gegenproben. Im Matchpoint-Fixture mit vier Corp-Credits
-stoppt Puzzle den vorbereiteten Run. Unlisted Research Lab erreicht den Sieg
-im folgenden Corp-Zug mit einem Credit-Klick zwischen den zwei verbleibenden
-Advances. Theorem Proof benötigt in derselben kontrollierten Fortsetzung zwei
-zusätzliche Runnerzüge. Im zweiten Fixture bei fünf Credits erreicht der
-Runner nach Ziehen und Installation von Krash beide Agendas und gewinnt in
-beiden Varianten im selben Runnerzug. Die Schutzprognose braucht in dieser
-Stellung eine Antwort auf den möglichen Breaker-Einbau. Die [Matchpoint-Fixtures](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test-support.ts)
-binden die Ausgangsstellungen für die weitere Prüfung.
+Ein vollständig geschützter Matchpoint-Score im direkt folgenden Corp-Zug darf
+einen fehlenden Advance-Credit erst dort verdienen. Die gebundene Enginequote
+muss Kapazität für die verbleibenden Advances und einen zusätzlichen
+Basiscredit-Klick belegen. Vor dem Runner-Zug kann die Folge einen Advance
+vorsehen. Dieser Advance, der Rez und unabhängige Reserven werden aus dem
+vorhandenen Guthaben gedeckt.
+Bekannte Credit-Schuld oder ein durch die Defense verlorener Matchpoint
+verhindern diese Zulassung. Score vergleicht die Schutzbewertung des
+konkreten Einbaus und prüft den aktuellen Advance im nativ projizierten
+Runner-Fenster erneut. Im folgenden Corp-Zug bindet Economy die aktuelle
+Credit-Aktion unter demselben Score-Parent.
+
+Im [nativen Matchpoint-Test](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test.ts)
+installiert die KI bei vier Corp-Credits Unlisted Research Lab und legt vor
+dem Runner-Zug einen Advance. Puzzle stoppt den vorbereiteten Run für zwei
+Credits. Der Score im folgenden Corp-Zug verwendet zwei Advances und einen
+Basiscredit. Zwei verfügbare Klicks reichen für diese Fortsetzung nicht.
+Die kontrollierte Theorem-Proof-Route benötigte zwei zusätzliche
+Runner-Züge. Im zweiten Fixture bei fünf Credits erreicht der Runner nach
+Ziehen und Installation von Krash beide Agendas und gewinnt in beiden
+Varianten im selben Runner-Zug. Die
+[Matchpoint-Fixtures](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test-support.ts)
+binden diese Ausgangsstellungen.
 
 Ein bereits zugelassenes, aktuell ausführbares terminales Scoreprojekt erhält
 P3 auch dann, wenn die Wertung einen weiteren eigenen Zug benötigt. Es darf
@@ -381,8 +394,8 @@ nichtterminaler Fortschritt erhält dadurch keinen Dringlichkeitsbonus.
 Eine Agenda darf auch auf dem letzten Klick installiert werden,
 wenn die aktuelle, exakt an Agenda und Zielserver gebundene Engine-Quote den
 Abschluss im nächsten Corp-Zug bestätigt und der Defense-Owner bereits
-finanzierten Schutz unter Erhalt der vollständigen Score-Creditreserve
-zertifiziert. Bei einer Matchpointagenda muss der gequotete Agendapunktestand
+finanzierten Schutz und den bis zum Score fälligen Creditbedarf mit der
+verfügbaren Aktionskapazität zertifiziert. Bei einer Matchpointagenda muss der gequotete Agendapunktestand
 nach der Defense zusammen mit dem Score weiterhin zum Sieg reichen.
 Fehlende oder veraltete Quotes,
 unzureichende nächste Action Capacity, fehlende Finanzierung und ein durch

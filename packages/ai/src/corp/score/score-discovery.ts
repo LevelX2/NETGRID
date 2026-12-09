@@ -2,6 +2,7 @@ import {
   corpScoreProjectHasCurrentProtectionRequote,
   corpScoreProtectionIsSatisfied,
 } from "./score-protection-needs";
+import { corpScoringProtectionAssessment } from "../defense/agenda-install-risk-projection";
 import { corpLessExposedEmergencyAgendaDominates } from "./score-flood-exposure";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { withCorpTerminalAgendaDefense } from "./score-terminal-defense";
@@ -491,7 +492,9 @@ export function reconcileCorpScoreProjects({
                   (candidate) => candidate.actionId === project.actionIds![0],
                 )
               : undefined;
-          const protection = project.protectionNeed?.baseline;
+          const protection = corpScoringProtectionAssessment(
+            project.protectionNeed,
+          );
           return (
             project.feasible &&
             project.phase === "install_agenda" &&
