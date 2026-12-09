@@ -591,6 +591,7 @@ export function assessBestFundedCorpScoreProtection(
   );
   let assessedSubsets = 0;
   let rezSearchIncomplete = false;
+  let provedOptimalWithoutRez = false;
   for (const selection of selections) {
     if (assessedSubsets++ === MAX_REZ_ASSESSMENTS) {
       rezSearchIncomplete = true;
@@ -683,11 +684,27 @@ export function assessBestFundedCorpScoreProtection(
       totalAgendaPointCost,
     };
     knownAssessments.push(assessment);
+    // Zero agenda points, credits and rez actions are the absolute minimum
+    // of the ordering, even when optional layers remain unexamined.
+    if (
+      selection.length === 0 &&
+      protection.protectsScore &&
+      !input.requireCompleteRezAssessment &&
+      candidates.length > 0
+    ) {
+      provedOptimalWithoutRez = true;
+      break;
+    }
     if (protection.protectsScore) {
-      if (!minimumWitness || satisfyingAssessmentIsBetter(assessment, minimumWitness))
+      if (
+        !minimumWitness ||
+        satisfyingAssessmentIsBetter(assessment, minimumWitness)
+      )
         minimumWitness = assessment;
-      if (totalRezCost <= availableRezCredits &&
-          (!fundedWitness || satisfyingAssessmentIsBetter(assessment, fundedWitness)))
+      if (
+        totalRezCost <= availableRezCredits &&
+        (!fundedWitness || satisfyingAssessmentIsBetter(assessment, fundedWitness))
+      )
         fundedWitness = assessment;
     }
   }
@@ -818,6 +835,9 @@ export function assessBestFundedCorpScoreProtection(
       ...unavailableRezIds.map(
         (id) => `unavailableCurrentRunRez:${id}:active_run_context`,
       ),
+      ...(provedOptimalWithoutRez
+        ? ["rezSearchCompletedByZeroCostOptimum:true"]
+        : []),
       `unknownSubsetCount:${unknownSubsetCount}`,
       ...(rezSearchIncomplete ? ["rezSearchIncomplete:true"] : []),
       ...[...unknownSubsetReasons]

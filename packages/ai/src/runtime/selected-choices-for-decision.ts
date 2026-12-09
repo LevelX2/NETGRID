@@ -13,6 +13,7 @@ import { selectedOptionalGripInstall } from "../runner/hand-development/optional
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedReserveWithdrawal } from "../corp/hosted-credit-withdrawal-choice";
 import { selectedOptionalTrace } from "../corp/punish/optional-trace";
+import { selectedCorpStartTagRoll } from "../corp/punish/start-tag-roll";
 import { selectedNormalAdvanceChoice } from "../corp/normal-advance-choice";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
@@ -94,7 +95,6 @@ import { selectedCorpArchivesRootRezOptionIds } from "./corp-archives-root-choic
 import {
   selectedCorpScoreAdvancementOptionId,
   residentCorpScoredAgendaHqShuffleBinding,
-  selectedCorpSatelliteMonitorsStartOptionId,
   selectedCorpScoredAgendaFreeRezOptionId,
   selectedCorpScoredAgendaIceMarkOptionId,
   selectedCorpScoredAgendaStartDrawChoiceOptionId,
@@ -1144,9 +1144,7 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
-    (choice.continuation?.family === "corp_advancement_counter" ||
-      choice.source.startsWith("p3_34.distribute_advancement:") ||
-      choice.source.startsWith("p3_34.move_advancement:"))
+    choice.continuation?.family === "corp_advancement_counter"
   ) {
     return resolved(
       [
@@ -1279,21 +1277,10 @@ export function selectedChoicesForDecision(
       "resident_corp_delayed_success",
     );
   }
-  if (
-    input.side === "corp" &&
-    choice.kind === "select_option" &&
-    choice.source.startsWith("classic.satellite_monitors:")
-  ) {
+  if (input.side === "corp" && choice.source === "corp.start_turn_tag_roll") {
     return resolved(
-      [
-        selectedCorpSatelliteMonitorsStartOptionId(
-          input,
-          action,
-          choice,
-          selectableOptions,
-        ),
-      ],
-      "corp_satellite_monitors_start",
+      selectedCorpStartTagRoll(input, action, currentPortfolio),
+      "resident_corp_start_tag_roll",
     );
   }
   if (

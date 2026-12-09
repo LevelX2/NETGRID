@@ -537,7 +537,7 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
-  if (state.pendingChoice.source.startsWith("classic.satellite_monitors")) {
+  if (state.pendingChoice.source === "corp.start_turn_tag_roll") {
     host.turn.resolveSatelliteMonitorsStartChoice(
       state,
       legalAction,

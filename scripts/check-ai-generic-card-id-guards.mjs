@@ -63,13 +63,6 @@ const allowedCardIdUses = createAllowances([
     reason:
       "The definition ID validates the scored source of the already selected damage-replacement choice.",
   },
-  {
-    relativePath: "corp/score/score-choice-binding.ts",
-    cardId: 25,
-    category: "lifecycle_binding",
-    reason:
-      "The definition ID validates the visible rezzed source of the already selected Satellite Monitors choice.",
-  },
 ]);
 
 if (process.argv.includes("--self-test")) {

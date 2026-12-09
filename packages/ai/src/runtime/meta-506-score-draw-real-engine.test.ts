@@ -72,6 +72,7 @@ function fixture(
   scored: readonly number[],
   remaining: number,
   withSibling = false,
+  clicks = 0,
 ) {
   const deck = (side: "runner" | "corp"): DeckDefinition => {
     // The scenario needs two Superserum scores. Its captured deck is part of
@@ -127,7 +128,7 @@ function fixture(
       zone: { side: "corp", zone: "archives" },
       faceup: false,
     };
-  state.corp.clicks = 0;
+  state.corp.clicks = clicks;
   const raw = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: cp.input.ownDeckSnapshot,
@@ -231,4 +232,19 @@ it("counts previously scored mandatory sources in the actual LegalAction fact", 
   expect(corpScorePreservesMandatoryDrawHorizon(input, candidate, agenda)).toBe(
     false,
   );
+});
+
+it("does not claim redundant advancement when a ready score would lose on the next draw", () => {
+  const { input, candidate, agenda, score } = fixture([], 1, false, 1);
+  const advance = input.legalActions.find(
+    (action) => action.type === "advance_card" && action.source === agenda.instanceId,
+  );
+  expect(advance).toBeDefined();
+  expect(corpScorePreservesMandatoryDrawHorizon(input, candidate, agenda)).toBe(false);
+  const decision = chooseAiAction(input);
+  const selected = input.legalActions.find((action) => action.actionId === decision.actionId);
+  expect(selected).toBeDefined();
+  expect(selected?.actionId).not.toBe(score.actionId);
+  expect(selected?.actionId).not.toBe(advance!.actionId);
+  expect(decision.fallbackUsed).toBe(false);
 });

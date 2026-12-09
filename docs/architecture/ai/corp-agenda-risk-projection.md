@@ -951,3 +951,26 @@ Die separate Messung der aktuellen Sicht und der nativen Risikoquoten
 zeigt bei sieben Forts zusätzlichen Aufwand in diesem Messblock.
 Die dabei ausgeführten Zustandsübergänge und erzeugten Folgesichten
 sind der Ansatzpunkt für weitere Messungen.
+
+### Wiederverwendung bei Agenda-Konversion und Schutzsuche
+
+Der lokale Vergleich mit `4c52e3c87` verwendete denselben nativen
+Ausgangszustand je Teststellung unter Windows mit Node.js 24.22.3.
+Je Fassung liefen zwölf Aufwärmrunden und 30 Messungen der öffentlichen
+KI-Zugwahl. Eingabeaufbau und Wiederherstellung des Planungsspeichers
+lagen außerhalb der gemessenen Zeit. Aktion, Root, Executor,
+Choice-Auswahl und gelistete Kosten stimmten in allen Kontrollaufrufen
+überein.
+
+| Native Stellung | Median bisher / neu | p95 bisher / neu |
+| --- | ---: | ---: |
+| Volles HQ mit Agenden | 26,4 / 26,4 ms | 29,9 / 33,5 ms |
+| Installierte Score-Beschleunigung | 48,6 / 47,0 ms | 53,7 / 59,1 ms |
+| Counterbank und Defense-Reserve bei 28 Angeboten | 131,7 / 95,3 ms | 176,2 / 123,4 ms |
+
+In der größten Kontrollstellung sank der Median um 28 Prozent. Die
+einfacheren Stellungen zeigen keinen vergleichbaren Zeitgewinn. Die
+Werte messen die komplette KI-Entscheidung über dieselben drei
+kontrollierten Stellungen und getrennte Node-Prozesse.
+[Score-Konversionssuche](../../../packages/ai/src/plans/tactical-plan-corp-score-conversion.ts)
+· [Wartevergleich](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)

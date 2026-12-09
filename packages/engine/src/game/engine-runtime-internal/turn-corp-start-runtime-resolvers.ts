@@ -666,6 +666,11 @@ export function createTurnCorpStartRuntimeResolvers(
           0,
           Math.floor(state.runnerTurnFlags?.runAttemptsLastTurn ?? 0),
         );
+        if (
+          !Number.isSafeInteger(recurringTracePool.tagOn) ||
+          recurringTracePool.tagOn < 1 ||
+          recurringTracePool.tagOn > recurringTracePool.dieFaces
+        ) throw Error("corp_start_turn_tag_roll_face_invalid");
         if (recurringTracePool.optional && runCount > 0) {
           if (!legalAction)
             throw new Error(
@@ -683,7 +688,19 @@ export function createTurnCorpStartRuntimeResolvers(
           state.pendingChoice = {
             choiceId: `classic_satellite_monitors_${state.stateVersion + 1}`,
             side: "corp",
-            source: `classic.satellite_monitors:${cardId}:${state.stateVersion + 1}`,
+            source: "corp.start_turn_tag_roll",
+            sourceCardInstanceId: cardId,
+            sourceCardDefinitionId: definitionId,
+            continuation: {
+              family: "corp_start_turn_tag_roll",
+              originActionId: legalAction.actionId,
+              createdAtStateVersion: state.stateVersion + 1,
+              sourceCardInstanceId: cardId,
+              sourceCardDefinitionId: definitionId,
+              runAttempts: runCount,
+              dieFaces: recurringTracePool.dieFaces,
+              tagOn: recurringTracePool.tagOn,
+            },
             prompt: `${links.publicCardTitle(definitionId)}: Würfelserie ausführen?`,
             presentationKey: "satellite_monitors",
             kind: "select_option",
