@@ -1455,10 +1455,9 @@ Event-Server und die dort sichtbare eigene ICE-Instanz zur gebundenen
 Supportaktion passen. `selectedActionOrigin` ist ein Choice-Vertrag und
 belegt gewöhnliche Corp-Installationsaktionen nicht.
 
-Ein an `corp.score_agenda` verleastes Remote verliert seinen eigenen
-Lifecycle-Need nicht. `feasible` bezeichnet ausschließlich einen aktuell
-ausführbaren eigenen Remote-Step; es ist keine Zulassungsbedingung für den
-Support, der einen blockierten Score-Consumer erst ausführbar macht. Ein
+Ein an `corp.score_agenda` verleastes Remote behält seinen Lifecycle.
+Der Remote-Parent besitzt keinen ausführbaren eigenen Schritt. Für die
+Zulassung von Support zählen der gebundene Bedarf und die offene Cadence. Ein
 Score-Consumer mit exakt gebundener Agenda-Instanz, Zielserver und
 Schutzanforderung darf daher einen `remote-hardening`-Need aktivieren, obwohl
 sein eigener Agenda-Step noch nicht ausführbar ist. Lease und Need werden aus
@@ -1511,8 +1510,9 @@ die eigenständigen Score- und gebundenen Vorbereitungsrouten bleiben separat
 bewertet.
 
 Das Scoring-Remote-Projekt prüft Doctrine und Eröffnungsgrenze vor der
-Schutzbewertung. Nach der Zielbindung wird die Remote-Reife für dieses
-Fort berechnet. Sie verwendet den Engine-zertifizierten geordneten
+Schutzbewertung. Eine gültige bestehende Fortbindung hat Vorrang. Bei
+freier Wiederverwendung bewertet das Projekt aufnahmefähige Forts nach
+finanziertem Schutz und gequotetem Ausbau. Es verwendet den geordneten
 Runpfad mit dem veröffentlichten Trace-Profil und trennt aktuell
 finanzierbare von nur gestagten Rez-Teilmengen. Allgemeine,
 Breaker-, Stealth-, Hosted- und weitere eingeschränkte Runner-Credits bleiben
@@ -1520,9 +1520,28 @@ getrennte Größen. Blockierung, unvermeidbarer Schaden, Tags, Program-Trash,
 Action-Tax und Break-Verhinderung erfüllen ausschließlich ihre versionierten
 Schutzbandverträge; sie werden nicht still in Credits umgerechnet. Effekte
 auf die nächste Begegnung zählen nur, wenn im geordneten Pfad tatsächlich ein
-weiteres ICE folgt. Unvollständige Einzelpfade löschen keine unabhängig
-bekannten Teilmengen; ohne mindestens einen bekannten Pfad lautet der Status
-`assessment_unknown`.
+weiteres ICE folgt. Die qualitative Ausbauprüfung vergleicht zuerst die
+Zugriffslage, dann allgemeine Credit-Tax und Gefährdung. Weniger Schutz vor
+Zugriff kann durch höhere Tax keine Ausbauroute begründen.
+
+Die Corp-KI fordert private Fortfakten außerhalb der Eröffnung an. Die Engine
+bindet sie an StateVersion und ICE-Reihenfolge. Für zertifiziert unabhängige
+feste Rez-Schichten darf die Reifeprüfung Teilmengen bilden. Bei abhängigen
+Schichten quotiert die Engine begrenzte, mit aktuellem Geld ausführbare
+Rez-Präfixe von außen nach innen. Sie verbucht die Kosten vor dem Rez-Effekt
+und berechnet Folgepreise und kommende Begegnungen am bezahlten Nachherbrett.
+Bereits passierte Schichten behalten ihre vorherigen Begegnungsfakten.
+Die Projektion setzt weder variable Rez-Choices noch zusätzliche
+Zahlungsquellen oder künftige Liquidität voraus. Eine unvollständige Suche
+behält bekannte Pfade. Erreicht keiner davon finanziert das Schutzband,
+meldet das Projekt `assessment_unknown` statt einen exakten Funding-Gap
+oder einen weiteren Ausbau zu behaupten.
+
+Die unabhängige Suche prüft zuerst kleine Teilmengen und begrenzt die Zahl
+der Auswertungen. Bereits gefundene zufriedenstellende Routen erlauben es,
+teure oder gleich teure größere Teilmengen ohne mögliche Rangverbesserung
+auszulassen. Die Bestenauswahl bewahrt die fachliche Vergleichsordnung und
+den deterministischen ersten Treffer im exakten Gleichstand.
 
 Die Remote-Contest-Quote hält das allgemeine Guthaben und die sichtbaren
 Breaker-Pools auch bei der Vorfinanzierung getrennt. Für Trashkosten nach
@@ -1534,9 +1553,11 @@ Engine liefert dafür neben Installations- und Post-Install-Rez-Quote auch die
 vollständige effektive Post-Install-Runquote. Nach Ausführung bindet das
 Projekt die tatsächlich entstandene Remote-ID und erhöht die Binding
 Revision. Generische Defense darf weiterhin kein ungebundenes neues Remote
-erfinden. Ein bestehendes Remote wird für eine sichtbare Agenda nur aus einer
-aktuell legalen Engine-Zieloption als aufnahmefähig abgeleitet, nicht aus
-`root.length`.
+erfinden. Ein bestehendes Remote kann eine aktuelle legale Zieloption haben
+oder durch Engine-Fakten als aufnahmefähig gelten. Die strukturelle
+Aufnahmefähigkeit verwendet dieselben Belegungs- und Kartenregeln wie die
+Installationslegalität und bleibt über Klick- und Prioritätswechsel erhalten.
+Ein tatsächlicher Agenda-Einbau benötigt weiterhin eine aktuelle LegalAction.
 
 Sobald der vollständig gestagte Pfad das Schutzband erreicht, wird kein
 weiteres ICE installiert. `corp.economy` finanziert dann den exakten
@@ -1555,7 +1576,7 @@ verbrauchen. Der Defense-Owner dispositioniert eine solche Upgrade-Route
 auch vor einer sonst möglichen HQ-Overflow-Konversion. Unbekannte, veraltete
 oder mit unbelegten Zusatzkosten belastete Quotes begründen keine Reserve.
 
-Bei einer konkreten Scoreline beendet der Remote-Parent seinen eigenen Need,
+Bei einer ausführbaren Scoreline beendet der Remote-Parent seinen eigenen Need,
 wechselt nach `leased_to_score_project` und veröffentlicht keinen zweiten
 Schutzauftrag. `corp.score_agenda` erzeugt seinen eigenen Need und prüft das
 Remote erneut gegen Agenda-Wert, Scoredeadline und sein exaktes Schutzziel.
@@ -1580,7 +1601,9 @@ die bisherige Zugriffsexpositionsbewertung weiterhin nicht vorhergesagt.
 
 Ein vorbereitetes Zielremote bleibt über Economy-, Draw-, Punish- und
 Central-Responses erhalten. Remote-Optionswert, Defense-Wert, Fundingwert und
-Scorewert werden getrennt zugerechnet.
+Scorewert werden getrennt zugerechnet. Nach Erreichen der Cadence-Grenze
+erzeugt der bestehende Bedarf keinen neuen Support-Schritt und beansprucht
+keine Remote-Installationsangebote in der Defense-Discovery.
 
 ### Vertikale Implementierung des Scoring-Remotes
 

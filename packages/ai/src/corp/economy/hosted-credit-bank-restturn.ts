@@ -51,7 +51,10 @@ export function corpHostedBankRestTurnDevelopment(params: {
       ),
     ) ||
     params.remoteProjects.some(
-      (p) => p.need?.capability === "credits" && p.need.minimum > 0,
+      (p) =>
+        p.cadence.open &&
+        p.need?.capability === "credits" &&
+        p.need.minimum > 0,
     ) ||
     params.ambushes.some((p) => p.actionIds.length > 0) ||
     params.punishCampaigns.some((p) => p.feasible)

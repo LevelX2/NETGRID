@@ -126,6 +126,7 @@ export function corpLayeredIceStagingParent(
       (project) =>
         project.serverId === serverId &&
         project.purpose === "scoring_remote" &&
+        project.cadence.open &&
         project.need?.capability === "improve_remote_protection_path",
     )
     .sort((left, right) =>

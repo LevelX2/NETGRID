@@ -67,28 +67,47 @@ export function selectCorpFundedAndStagedProtectionRoutes<T>(
     preferAffordableProgress?: (route: T) => boolean;
   }>,
 ): CorpFundedAndStagedRouteSelection<T> {
-  const satisfying = params.routes
-    .filter(params.satisfiesObjective)
-    .slice()
-    .sort(params.compareSatisfying);
-  const affordable = params.routes.filter(
-    (route) => params.totalRezCost(route) <= params.availableRezCredits,
-  );
-  const fundedSatisfying = affordable
-    .filter(params.satisfiesObjective)
-    .slice()
-    .sort(params.compareSatisfying)[0];
-  const affordableProgress = affordable
-    .filter((route) => !params.satisfiesObjective(route))
-    .slice()
-    .sort(params.compareProgress);
-  const preferredProgress = params.preferAffordableProgress
-    ? affordableProgress.find(params.preferAffordableProgress)
-    : undefined;
-  const funded = fundedSatisfying ?? preferredProgress ?? affordableProgress[0];
-  const minimumSatisfying = satisfying[0];
-  const staged =
-    minimumSatisfying ?? params.routes.slice().sort(params.compareProgress)[0];
+  let minimumSatisfying: T | undefined;
+  let fundedSatisfying: T | undefined;
+  let affordableProgress: T | undefined;
+  let preferredProgress: T | undefined;
+  let stagedProgress: T | undefined;
+  for (const route of params.routes) {
+    const affordable = params.totalRezCost(route) <= params.availableRezCredits;
+    if (params.satisfiesObjective(route)) {
+      if (
+        minimumSatisfying === undefined ||
+        params.compareSatisfying(route, minimumSatisfying) < 0
+      )
+        minimumSatisfying = route;
+      if (
+        affordable &&
+        (fundedSatisfying === undefined ||
+          params.compareSatisfying(route, fundedSatisfying) < 0)
+      )
+        fundedSatisfying = route;
+      continue;
+    }
+    if (
+      stagedProgress === undefined ||
+      params.compareProgress(route, stagedProgress) < 0
+    )
+      stagedProgress = route;
+    if (!affordable) continue;
+    if (
+      affordableProgress === undefined ||
+      params.compareProgress(route, affordableProgress) < 0
+    )
+      affordableProgress = route;
+    if (
+      params.preferAffordableProgress?.(route) &&
+      (preferredProgress === undefined ||
+        params.compareProgress(route, preferredProgress) < 0)
+    )
+      preferredProgress = route;
+  }
+  const funded = fundedSatisfying ?? preferredProgress ?? affordableProgress;
+  const staged = minimumSatisfying ?? stagedProgress;
   return {
     ...(funded ? { funded } : {}),
     ...(staged ? { staged } : {}),

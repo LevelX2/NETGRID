@@ -1,4 +1,5 @@
 import { sanitizeRunnerTrashPreventionQuote } from "./actions/runner-trash-prevention-quote";
+import { isRemoteServerId } from "@netgrid/shared";
 import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
 import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
 import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
@@ -1572,6 +1573,20 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
+      ...(view.side === "corp" &&
+      isRemoteServerId(server.id) &&
+      server.corpAgendaRootPlacement?.stateVersion === view.stateVersion &&
+      typeof server.corpAgendaRootPlacement.canReceiveAgenda === "boolean"
+        ? {
+            corpAgendaRootPlacement: {
+              stateVersion: view.stateVersion,
+              canReceiveAgenda: server.corpAgendaRootPlacement.canReceiveAgenda,
+            },
+          }
+        : {}),
+      ...(view.side === "corp"
+        ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
+        : {}),
       ...(view.side === "corp" &&
       server.id === "archives" &&
       Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
@@ -5968,4 +5983,78 @@ function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
       validateRootRunStartMovementProjection(q);
     return structuredClone(q);
   });
+}
+function sanitizeCorpRemoteRezPlanningFields(
+  server: PlayerView["servers"][number],
+  stateVersion: number,
+): Pick<PlayerView["servers"][number], "corpRemoteRezPlanning"> {
+  const source = server.corpRemoteRezPlanning;
+  if (
+    !isRemoteServerId(server.id) ||
+    source?.stateVersion !== stateVersion ||
+    source.serverId !== server.id ||
+    !Array.isArray(source.iceOrder) ||
+    source.iceOrder.length !== server.ice.length ||
+    !source.iceOrder.every((id, index) => id === server.ice[index]?.instanceId)
+  )
+    return {};
+  const binding = {
+    stateVersion,
+    serverId: server.id,
+    iceOrder: [...source.iceOrder],
+  };
+  if (source.kind === "independent")
+    return { corpRemoteRezPlanning: { ...binding, kind: source.kind } };
+  if (
+    source.kind !== "projected" ||
+    typeof source.complete !== "boolean" ||
+    !Array.isArray(source.paths)
+  )
+    return {};
+  const paths: (typeof source.paths)[number][] = [];
+  for (const path of source.paths as typeof source.paths) {
+    if (
+      !path ||
+      !Number.isSafeInteger(path.minimumStartingCredits) ||
+      path.minimumStartingCredits < 0 ||
+      !Number.isSafeInteger(path.corpBidCreditsAfterRez) ||
+      path.corpBidCreditsAfterRez < 0 ||
+      !Array.isArray(path.rezzedIce)
+    )
+      continue;
+    const quotes: VisibleEffectiveIceRunQuote[] = path.rezzedIce.flatMap(
+      (entry: VisibleEffectiveIceRunQuote) => {
+        const quote = sanitizeVisibleEffectiveIceRunQuote(entry);
+        return quote ? [quote] : [];
+      },
+    );
+    const ids = new Set(quotes.map((quote) => quote.iceInstanceId));
+    if (
+      ids.size !== path.rezzedIce.length ||
+      quotes.some(
+        (quote) =>
+          !server.ice.some(
+            (ice) =>
+              ice.known &&
+              ice.instanceId === quote.iceInstanceId &&
+              ice.definitionId === quote.iceDefinitionId,
+          ),
+      ) ||
+      server.ice.some((ice) => ice.rezzed && !ids.has(ice.instanceId))
+    )
+      continue;
+    paths.push({
+      minimumStartingCredits: path.minimumStartingCredits,
+      corpBidCreditsAfterRez: path.corpBidCreditsAfterRez,
+      rezzedIce: quotes,
+    });
+  }
+  return {
+    corpRemoteRezPlanning: {
+      ...binding,
+      kind: "projected",
+      complete: source.complete && paths.length === source.paths.length,
+      paths,
+    },
+  };
 }
