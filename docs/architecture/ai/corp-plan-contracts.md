@@ -3999,7 +3999,11 @@ Counter unter ihrer aktiven Wirkungsschwelle erhöhen weder den sichtbaren
 Druck noch den materiellen Purge-Wert. Crumble benötigt wie Garbage,
 Highlighter und Cascade mindestens zwei Counter; ein einzelner Vienna-Counter
 ist bereits aktiv. Insbesondere darf Crumble mit einem Counter neben Vienna
-mit einem Counter keine positive Purge-Zulassung erzeugen.
+mit einem Counter keine positive Purge-Zulassung erzeugen. Pox und Fait
+Accompli bilden pro Fort und Markerart getrennte vollständige Paare. Die
+Purge-Bewertung verwendet dieselbe Paarzählung wie die Installationskosten
+und die Agenda-Schwierigkeit der Engine. Insbesondere erzeugen je ein
+Pox- und ein Fait-Marker gemeinsam keine aktive Wirkung.
 
 Signalbildung und materieller Purge-Wert verwenden für gemeinsame
 Corp-Counterpools denselben statischen Engine-Fact
@@ -4061,7 +4065,11 @@ bewertet; die bekannte Pflichtziehrate begrenzt den Horizont zusätzlich.
 Ein positiver dauerhafter Aktionsverlust wird dem bestehenden Virus-Owner als
 kritischer Druck gemeldet. Sofortige Score-Konversion und eine zu kurze
 Restlaufzeit bleiben Gegenargumente, ohne den Counter als wirkungslos zu
-klassifizieren.
+klassifizieren. Das Signal trägt den aus diesen Folgen berechneten
+Wirkungswert bis zur Planbewertung in der bestehenden Defense-Dimension.
+Der Planvergleich verwendet den Wirkungswert in der Nutzenskala des
+Zugplaners. Dadurch entscheidet bei gleich teuren Ortsvarianten der
+nachgewiesene Nutzen der jeweiligen Entfernung.
 
 Stehen beide Seiten einen Punkt vor dem Sieg und bleiben höchstens zwei
 Pflichtdraws, prüft der Owner einen reinen Highlighter-Purge vor dem
@@ -4084,26 +4092,28 @@ LegalAction belegt den Einstieg. Schutz und tatsächliche Wertung bleiben
 beim Score-Owner. Paarung 934/R2/G17 belegt das verlorene Wertungsfenster
 und zwei ausgeführte Alternativen (SP-936).
 
-Die aktuelle Pflichtdraw-Quote kann bereits durch einen aktiven Viruscounter
-über die verbleibenden R&D-Karten steigen. Passt der Pflichtdraw nach Entfernen
-der gequoteten Virus-Draws in R&D und lässt sich die gesamte Purge-Schuld im
-laufenden Corp-Aktionszug abtragen, meldet der Virus-Owner kritischen Druck.
-Die Quote ist die Untergrenze der aktuellen Ziehpflichten. Weitere
-Zieheffekte und neue Viruscounter können den Bedarf bis zum nächsten
-Corp-Zug erhöhen. In Paarung 942/R1/G5 entfernt der Purge bei einer
-R&D-Karte die Pflicht für eine zusätzliche Karte. Die Corp bezahlt die
-Schuld im laufenden Zug und erreicht einen weiteren Corp-Aktionszug.
-Braucht diese gebundene Aktion sämtliche verbleibenden Corp-Aktionen,
-übernimmt der Zugplaner die aktuelle Ziehpflicht als P2-Bedingung für die
-Linie. Der Eintritt in den Purge darf nicht hinter anderen Aktionen
-projiziert werden. Eine validierte P1-Linie kann das Spiel bereits vor
-der Ziehfrist beenden.
+Der Rettungsnachweis vergleicht den R&D-Bestand vor und nach der Aktion
+jeweils mit dem Bruttobedarf der nächsten Pflichtziehung vor einer
+Rückführung. Ein globaler Purge entfernt nur die gequotete Virus-Ziehpflicht,
+die unter allen aktuellen Erhaltungsoptionen entfällt. Der Engine-Fact
+`quoteCorpGlobalPurgeMandatoryGrossDraw` verwendet dazu dieselben
+Erhaltungsquellen und dieselbe Kapazität wie die Runner-Choice. Er berücksichtigt
+den größten tatsächlich erhaltbaren Virus-Ziehbedarf und den unveränderten
+Ziehersatz. Weitere Veränderungen im folgenden Runner-Zug liegen außerhalb
+der Quote.
+
+Passt der gequotete Bruttobedarf in R&D und lässt sich die gesamte Purge-Schuld
+im laufenden Corp-Aktionszug abtragen, meldet der Virus-Owner kritischen Druck.
+Braucht die gebundene Aktion sämtliche verbleibenden Corp-Aktionen, übernimmt
+der Zugplaner die aktuelle Ziehpflicht als P2-Bedingung und schützt den
+rechtzeitigen Eintritt in den Purge. Eine validierte P1-Linie kann das Spiel
+bereits vor der Ziehfrist beenden.
 
 ### Nachherhorizont bei lokalem Purge mit Draw
 
 `CorpZoneTransitionProjection` führt neben Verbrauch und Rückführung die
-verbindlichen Zählfakten `mandatoryBaseDrawCountAfter` und
-`mandatoryVirusDrawCountAfter`. Sie stammen aus der kanonischen
+verbindlichen Zählfakten `mandatoryBaseDrawCountAfter`,
+`mandatoryGrossDrawCountAfter` und `mandatoryVirusDrawCountAfter`. Sie stammen aus der kanonischen
 Pflichtdraw-Ableitung nach den vorausgehenden deterministischen Effekten.
 Für lokale Virusentfernung führt die Engine den vorhandenen Mutationsowner
 auf einer isolierten Kopie aus und quotiert danach den normalen Ziehersatz.
@@ -4113,9 +4123,11 @@ positive AI-DTO-/Faktenpfad führen die neuen Pflichtfelder mit.
 Virusbewertung und gemeinsame Draw-Ablehnung konsumieren dieselbe aktuelle
 Zonenquote. Ein lokaler Purge erhält `removesMandatoryDrawShortfall`, wenn
 sein bezahlbarer Effekt die aktuelle Pflichtziehfrist tatsächlich beseitigt
-und der Bestand nach dem Draw die neue Pflichtmenge deckt. Dieser belegte
-Survival-Bedarf darf den optionalen Dreikartenpuffer überstimmen; unmittelbarer
-Deckverlust und unzureichende oder unbekannte Nachherfakten bleiben geschlossen.
+und der Bestand nach dem Draw den vollständigen Bruttobedarf deckt. Dieser
+belegte Survival-Bedarf darf den optionalen Dreikartenpuffer überstimmen.
+Unmittelbarer Deckverlust und unzureichende oder unbekannte Nachherfakten
+bleiben geschlossen. Die lokale Operation löst keine Erhaltungswahl für
+ausgesetzte Aktionen aus.
 Fremde Orte beseitigen keine unberührten Korp-Marker. Die Erholungshorizonte
 berücksichtigen ebenfalls Nachherbestand und Nachherziehrate.
 
@@ -4128,8 +4140,13 @@ Die reguläre Regression
 `packages/ai/src/corp/virus-pressure/local-purge-draw-horizon.native.test.ts`
 sichert Einmal durchwischen 684 mit einer und drei Restaktionen, drei und vier
 Karten, Korp-/Fort-/ICE-Orten, unzureichendem Vorrat, fehlenden Pflichtfeldern,
-Kosten, Plan-/Step-/Route und Replay. Der positive Pfad reicht bis zur
-tatsächlichen nächsten Pflichtziehung. Die bestehende Operationssuite prüft
+Kosten, Plan-/Step-/Route und Replay. Native Gegenfälle prüfen die
+Bruttoziehung mit Strategic Planning Group, einen globalen Rettungsweg
+gegenüber einem tödlichen lokalen Draw sowie sichere und unsichere
+Erhaltungszweige mit Code Viral Cache bis zur tatsächlichen Pflichtziehung.
+`packages/ai/src/corp/virus-pressure/purge-impact.native.test.ts` prüft
+konkurrierende Ortsvarianten bis zur nächsten Aktionsschuld und den getrennten
+Fortmarker-Effekt an den nativen Kosten. Die bestehende Operationssuite prüft
 weiterhin den normalen Draw-/Bottom-Modus und den verschachtelten Ziehersatz;
 ihre Defense-Fixture erzeugt den aktuellen Zustand nativ statt ein historisches
 Replay mit veralteten StateHashes nachzuladen.

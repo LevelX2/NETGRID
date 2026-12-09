@@ -16,7 +16,9 @@ import { corpActionZoneTransitionProjectionStatus } from "../../actions/action-e
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { endTheRunSubroutineCount } from "../../visible-run-analysis";
 import {
+  activeFortVirusCounterCount,
   quoteConvertibleCentralCounterAmount,
+  quoteCorpGlobalPurgeMandatoryGrossDraw,
   runnerVirusCounterEffectThreshold,
   visibleRunnerNextTurnPreparationCreditGain,
 } from "@netgrid/engine";
@@ -121,12 +123,19 @@ export function assessCorpPurgeImpact(
               entry.serverId === action.payload.targetServerId),
         )
       : [];
-  const standardCounterTotal = [...affected, ...standardServerCounters].reduce(
+  const cardCounterTotal = affected.reduce(
     (sum, entry) => sum + entry.amount,
     0,
   );
+  const activeStandardServerCounters = standardServerCounters.flatMap(
+    (entry) => {
+      const amount = activeFortVirusCounterCount(entry.amount);
+      return amount > 0 ? [{ ...entry, amount }] : [];
+    },
+  );
   const totalCounters =
-    standardCounterTotal +
+    cardCounterTotal +
+    standardServerCounters.reduce((sum, entry) => sum + entry.amount, 0) +
     runnerVirusCounters.reduce((sum, entry) => sum + entry.amount, 0);
   const activeRunnerVirusCounters = runnerVirusCounters.flatMap((entry) => {
     const amount = activeRunnerVirusCounterAmount(input, entry);
@@ -134,12 +143,13 @@ export function assessCorpPurgeImpact(
   });
   const materiallyAffected = [
     ...affected,
-    ...standardServerCounters,
+    ...activeStandardServerCounters,
     ...activeRunnerVirusCounters,
   ];
-  const activeCounterTotal =
-    standardCounterTotal +
-    activeRunnerVirusCounters.reduce((sum, entry) => sum + entry.amount, 0);
+  const activeCounterTotal = materiallyAffected.reduce(
+    (sum, entry) => sum + entry.amount,
+    0,
+  );
   const criticalIce = affected.filter(
     ({ card }) =>
       card.type === "ice" &&
@@ -236,6 +246,20 @@ export function assessCorpPurgeImpact(
   if (clickCost > 3) value -= (clickCost - 3) * 500;
 
   const view = input.playerView;
+  const mandatoryGrossDrawBefore = view.corpMandatoryGrossDrawCount;
+  const hasMandatoryDrawShortfall =
+    isFiniteNonNegativeInteger(mandatoryGrossDrawBefore) &&
+    view.own.stackOrRdCount < mandatoryGrossDrawBefore;
+  const mandatoryGrossDrawAfter = localProjection
+    ? localProjection.mandatoryGrossDrawCountAfter
+    : hasMandatoryDrawShortfall && purgesGlobalRunnerVirusPools
+      ? quoteCorpGlobalPurgeMandatoryGrossDraw(view)
+      : undefined;
+  const hasFundedMandatoryDrawAfter =
+    isFiniteNonNegativeInteger(mandatoryGrossDrawAfter) &&
+    mandatoryGrossDrawAfter > 0 &&
+    isFiniteNonNegativeInteger(remainingDeckCards) &&
+    remainingDeckCards >= mandatoryGrossDrawAfter;
   const removesMandatoryDrawShortfall =
     (local || purgesGlobalRunnerVirusPools) &&
     (local ||
@@ -247,23 +271,29 @@ export function assessCorpPurgeImpact(
     view.timingPoint === "corp_action.main" &&
     clickCost <= view.own.clicks &&
     activeCounterTotal > 0 &&
-    isFiniteNonNegativeInteger(drawQuote?.baseCount) &&
     isFiniteNonNegativeInteger(drawQuote?.virusDrawCount) &&
     drawQuote.virusDrawCount > 0 &&
-    isFiniteNonNegativeInteger(drawsPerWindow) &&
-    drawsPerWindow > 0 &&
-    isFiniteNonNegativeInteger(remainingDeckCards) &&
-    drawsPerWindow <= remainingDeckCards &&
-    input.playerView.own.stackOrRdCount < drawQuote.baseCount;
+    hasMandatoryDrawShortfall &&
+    hasFundedMandatoryDrawAfter;
+  if (
+    hasMandatoryDrawShortfall &&
+    isFiniteNonNegativeInteger(drawQuote?.virusDrawCount) &&
+    drawQuote.virusDrawCount > 0 &&
+    purgesGlobalRunnerVirusPools &&
+    !hasFundedMandatoryDrawAfter
+  ) {
+    value = Math.min(value, 0);
+  }
   if (
     localProjection &&
-    corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
-      remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
-      netDeckConsumption: localProjection.netRdConsumption,
-      mandatoryBaseDrawCount: localProjection.mandatoryBaseDrawCountAfter,
-      mandatoryGrossDrawCount: localProjection.mandatoryGrossDrawCountAfter,
-      terminalNeedBeforeMandatoryDraw: removesMandatoryDrawShortfall,
-    })
+    (!hasFundedMandatoryDrawAfter ||
+      corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+        remainingDeckCardsBeforeDraw: view.own.stackOrRdCount,
+        netDeckConsumption: localProjection.netRdConsumption,
+        mandatoryBaseDrawCount: localProjection.mandatoryBaseDrawCountAfter,
+        mandatoryGrossDrawCount: localProjection.mandatoryGrossDrawCountAfter,
+        terminalNeedBeforeMandatoryDraw: removesMandatoryDrawShortfall,
+      }))
   )
     return undefined;
   if (removesMandatoryDrawShortfall) value = Math.max(value, 1);

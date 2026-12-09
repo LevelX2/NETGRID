@@ -402,7 +402,7 @@ it.each([
       severity: "low",
     });
     expect(impact).toMatchObject({
-      activeCounterTotal: 2,
+      activeCounterTotal: 1,
       recurringActionLoss: 1,
       clickCost: 3,
     });
@@ -413,7 +413,7 @@ it.each([
     expect(signal).toMatchObject({
       actionId: action.actionId,
       stateVersion: state.stateVersion,
-      virusCounters: 2,
+      virusCounters: 1,
       purgeUseful: useful,
       critical: true,
     });
@@ -510,7 +510,7 @@ it.each([1, 2])(
         severity: "low",
       }),
     ).toMatchObject({
-      activeCounterTotal: 2,
+      activeCounterTotal: 1,
       removesMandatoryDrawShortfall: remaining === 1,
     });
     const result = applyAction(state, {

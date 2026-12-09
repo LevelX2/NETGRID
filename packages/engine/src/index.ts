@@ -182,3 +182,5 @@ export {
 } from "./game/view/visible-central-counter-conversion";
 
 export { runnerVirusCounterEffectThreshold } from "./game/counters/runner-virus-counter-effect-threshold";
+export { quoteCorpGlobalPurgeMandatoryGrossDraw } from "./game/counters/virus-purge-preservation";
+export { activeFortVirusCounterCount } from "./mechanics/fort-virus-counter-effects";

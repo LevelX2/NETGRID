@@ -13,6 +13,7 @@ import type {
   PurgeableRunnerVirusCounterType,
   Side,
 } from "@netgrid/shared";
+import { fortVirusCounterEffectCount } from "../mechanics/fort-virus-counter-effects";
 import {
   activeCardImplementationModifiersForCorpRoot,
   activeCardImplementationModifiersForRunnerInstalled,
@@ -76,16 +77,8 @@ export function serverDifficultyIncreaseFromRunCounters(
 ): number {
   const zone = state.cardInstances[agendaId]?.zone;
   if (zone?.side !== "corp" || zone.zone !== "serverRoot") return 0;
-  return Math.max(
-    0,
-    Math.floor(
-      Math.max(
-        0,
-        Math.floor(
-          state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
-        ),
-      ) / 2,
-    ),
+  return fortVirusCounterEffectCount(
+    state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
   );
 }
 
