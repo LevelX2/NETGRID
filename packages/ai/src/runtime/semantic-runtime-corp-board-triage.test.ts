@@ -10,8 +10,8 @@ import {
   semanticRuntimeCorpBoardTriage,
   semanticRuntimeCorpBoardTriageActionComponent,
   type CorpBoardTriageDependencies,
-} from "./semantic-runtime-corp-board-triage";
-import type { CorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window";
+} from "./semantic-runtime-corp-board-triage-model.test-support";
+import type { CorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window-model.test-support";
 import { withDecisionDerivedCache } from "../decision-derived-cache";
 import {
   agendaCard,
