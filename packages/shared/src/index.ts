@@ -5958,6 +5958,25 @@ export type VisibleTraceState = {
   successful?: boolean;
 };
 
+/** Corp-private fixed-rez projections for the current fort and state. */
+export type VisibleCorpRemoteRezPlanning = Readonly<{
+  stateVersion: number;
+  serverId: Exclude<ServerId, "new_remote">;
+  iceOrder: readonly CardInstanceId[];
+}> &
+  (
+    | Readonly<{ kind: "independent" }>
+    | Readonly<{
+        kind: "projected";
+        complete: boolean;
+        paths: readonly Readonly<{
+          minimumStartingCredits: number;
+          corpBidCreditsAfterRez: number;
+          rezzedIce: readonly VisibleEffectiveIceRunQuote[];
+        }>[];
+      }>
+  );
+
 export type PlayerView = {
   /** Runner-private conditional first-receipt facts; no future tag is promised. */
   runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
@@ -6041,6 +6060,12 @@ export type PlayerView = {
     label: string;
     ice: VisibleCard[];
     root: VisibleCard[];
+    /** Corp-private root capacity regardless of clicks or priority. */
+    corpAgendaRootPlacement?: {
+      stateVersion: number;
+      canReceiveAgenda: boolean;
+    };
+    corpRemoteRezPlanning?: VisibleCorpRemoteRezPlanning;
     /** Runner-only lower bound from public active/persisted server modifiers; excludes hidden agenda self-costs. */
     runnerAgendaStealCostQuote?: {
       stateVersion: number;

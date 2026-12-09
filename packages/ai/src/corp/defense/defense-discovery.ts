@@ -280,6 +280,7 @@ export function buildCorpDefenseNeeds({
           if (!serverId || !candidate.sourceDefinitionId) return [];
           const residentRemoteProtectionProject = remoteProjects.find(
             (project) =>
+              project.cadence.open &&
               project.need?.capability === "improve_remote_protection_path",
           );
           if (

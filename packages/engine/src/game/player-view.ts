@@ -5,10 +5,14 @@ import { buildPlayerViewProjection } from "./view/player-view-projection";
 
 export { buildPlayerViewProjection } from "./view/player-view-projection";
 
+type PlayerViewOptions = NonNullable<
+  Parameters<typeof buildPlayerViewProjection>[3]
+>;
+
 export function getPlayerView(
   state: GameState,
   side: Side,
-  options: { publicEventLimit?: number } = {},
+  options: PlayerViewOptions = {},
 ): PlayerView {
   return selectCurrentPlayerView(state, side, options, (view) => view);
 }
@@ -16,7 +20,7 @@ export function getPlayerView(
 export function selectCurrentPlayerView<T>(
   state: GameState,
   side: Side,
-  options: { publicEventLimit?: number },
+  options: PlayerViewOptions,
   select: (view: PlayerView) => T,
 ): T {
   return readEngineFactInFrame(
@@ -27,6 +31,7 @@ export function selectCurrentPlayerView<T>(
       side,
       typeof options.publicEventLimit,
       options.publicEventLimit,
+      options.includeCorpRemoteRezPlanning === true,
     ]),
     () => projectCurrentPlayerView(state, side, options),
     select,
@@ -37,7 +42,7 @@ export function selectCurrentPlayerView<T>(
 export function projectCurrentPlayerView(
   state: GameState,
   side: Side,
-  options: { publicEventLimit?: number },
+  options: PlayerViewOptions,
 ): PlayerView {
   return buildPlayerViewProjection(
     state,

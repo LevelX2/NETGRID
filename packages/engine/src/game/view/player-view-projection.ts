@@ -32,6 +32,8 @@ import { runJackOutAdditionalCost } from "../run/run-duration-payment";
 import { successfulRunEffectTargetMatches } from "../run/run-server-identities";
 import { runnerActiveSuccessfulRunFortIceTrashQuote } from "../turn/runner-fort-ice-trash-quote";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { corpRemoteCanReceiveAgenda } from "../install/corp-root-placement";
+import { definitionFor } from "../state/card-server-lookup";
 import {
   agendaPoints,
   counterDisplaysField,
@@ -71,6 +73,7 @@ import {
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
 import { quoteCorpArchivesFixedRezComposition } from "./post-install-rez-composition";
+import { quoteCorpRemoteRezPlanning } from "./corp-remote-rez-planning";
 import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
@@ -91,7 +94,10 @@ export function buildPlayerViewProjection(
   state: GameState,
   side: Side,
   legalActions: LegalAction[],
-  options: { publicEventLimit?: number } = {},
+  options: {
+    publicEventLimit?: number;
+    includeCorpRemoteRezPlanning?: boolean;
+  } = {},
 ): PlayerView {
   const accessProgress = state.run?.breach
     ? accessProgressForBreach(state.run.breach)
@@ -123,6 +129,12 @@ export function buildPlayerViewProjection(
     side === "corp"
       ? quoteCorpCurrentCentralAccess(state, corpCentralAccessQuotes)
       : undefined;
+  const hqAgendas =
+    runnerSide || !options.includeCorpRemoteRezPlanning
+      ? []
+      : state.corp.hq
+          .map((id) => definitionFor(state, id))
+          .filter((definition) => definition.type === "agenda");
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
     const advancePlanQuote =
@@ -247,12 +259,33 @@ export function buildPlayerViewProjection(
       side === "corp" && server.id === "archives"
         ? quoteCorpArchivesFixedRezComposition(state, ice)
         : undefined;
+    const corpRemoteRezPlanning =
+      options.includeCorpRemoteRezPlanning &&
+      !runnerSide &&
+      server.kind === "remote"
+        ? quoteCorpRemoteRezPlanning(state, server, ice)
+        : undefined;
     return {
       id: server.id,
       label: server.label,
+      ...(!runnerSide &&
+      options.includeCorpRemoteRezPlanning &&
+      server.kind === "remote"
+        ? {
+            corpAgendaRootPlacement: {
+              stateVersion: state.stateVersion,
+              canReceiveAgenda: corpRemoteCanReceiveAgenda(
+                state,
+                server,
+                hqAgendas,
+              ),
+            },
+          }
+        : {}),
       ...(corpArchivesFixedRezComposition
         ? { corpArchivesFixedRezComposition }
         : {}),
+      ...(corpRemoteRezPlanning ? { corpRemoteRezPlanning } : {}),
       ...(advancePlanQuote ? { corpAdvancePlanQuote: advancePlanQuote } : {}),
       ...(side === "runner"
         ? {

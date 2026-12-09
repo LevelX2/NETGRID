@@ -56,8 +56,7 @@ export function buildCorpScoringRemoteDiscovery({
         serverId === "new_remote"
           ? { ice: [], root: [] }
           : playerView.servers.find(
-              (entry) =>
-                entry.id === serverId && isRemoteServerId(entry.id),
+              (entry) => entry.id === serverId && isRemoteServerId(entry.id),
             );
       if (!server) return undefined;
 
@@ -73,6 +72,9 @@ export function buildCorpScoringRemoteDiscovery({
         targetBand,
         serverIce: server.ice,
         serverRoot: server.root,
+        ...("corpRemoteRezPlanning" in server && server.corpRemoteRezPlanning
+          ? { rezPlanning: server.corpRemoteRezPlanning }
+          : {}),
         runnerRig,
         runnerCreditBudget,
         availableCorpRezCredits: availableRemoteRezCredits,
