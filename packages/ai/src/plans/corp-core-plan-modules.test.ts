@@ -1,3 +1,4 @@
+import { CORP_DEFENSE_PORTFOLIO } from "./compact-plan-identity";
 import { planInstanceIdForProposal } from "./plan-instance";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import {
@@ -5091,20 +5092,17 @@ describe("Corp core plan modules", () => {
     expect(fundingRouteAssessment).toMatchObject({
       status: "partial_guaranteed",
       reliability: "guaranteed",
-      headActionId: "bbs-payout",
+      headActionId: bbsPayout.actionId,
+      fundingProgress: {
+        targetCredits: reserve.targetCredits,
+        projectedCredits: 2,
+      },
     });
-    expect(fundingRouteAssessment.evidence).toEqual(
-      expect.arrayContaining([
-        "corp_reserve_incremental_route:true",
-        "corp_reserve_final_target:5",
-        "corp_reserve_incremental_target:2",
-      ]),
-    );
     expect(
       economy
         .materialize(instance, {} as never, corpContext)
         .candidates.map((entry) => entry.candidate.actionId),
-    ).toEqual(["bbs-payout"]);
+    ).toEqual([bbsPayout.actionId]);
   });
 
   it("does not weaken an exact parent-funding requirement into incremental reserve progress", () => {
@@ -5176,7 +5174,10 @@ describe("Corp core plan modules", () => {
       needId: `score-support:${project.projectId}`,
       gap: 5,
       actionIds: [basicCredit.actionId],
-      parentPlanInstanceId: "pbdq9qo2j7h919e58ns3d9h9nh",
+      parentPlanInstanceId: planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: project.projectId,
+      }),
       parentPlanModuleId: "corp.score_agenda" as const,
       parentNeedId: `score-support:${project.projectId}`,
       scoreFundingMilestone: project.fundingMilestone,
@@ -5202,15 +5203,12 @@ describe("Corp core plan modules", () => {
     expect(fundingRouteAssessment).toMatchObject({
       status: "partial_guaranteed",
       reliability: "guaranteed",
-      headActionId: "basic-credit",
+      headActionId: basicCredit.actionId,
+      fundingProgress: {
+        targetCredits: project.fundingMilestone.targetCredits,
+        projectedCredits: 2,
+      },
     });
-    expect(fundingRouteAssessment.evidence).toEqual(
-      expect.arrayContaining([
-        "corp_incremental_score_funding_incremental_route:true",
-        "corp_incremental_score_funding_final_target:6",
-        "corp_incremental_score_funding_incremental_target:2",
-      ]),
-    );
     expect(proposal).toMatchObject({
       parentInstanceId: scoreFunding.parentPlanInstanceId,
       parentNeedId: scoreFunding.parentNeedId,
@@ -5232,7 +5230,7 @@ describe("Corp core plan modules", () => {
       economy
         .materialize(instance, planAssessment, corpContext)
         .candidates.map((entry) => entry.candidate.actionId),
-    ).toEqual(["basic-credit"]);
+    ).toEqual([basicCredit.actionId]);
   });
 
   it.each(["current_turn", "next_corp_turn"] as const)(
@@ -5254,7 +5252,10 @@ describe("Corp core plan modules", () => {
         kind: "parent_funding" as const,
         needId: `score-support:${project.projectId}`,
         parentNeedId: `score-support:${project.projectId}`,
-        parentPlanInstanceId: "pbdq9qo2j7h919e58ns3d9h9nh",
+        parentPlanInstanceId: planInstanceIdForProposal({
+          moduleId: "corp.score_agenda",
+          dedupeKey: project.projectId,
+        }),
         parentPlanModuleId: "corp.score_agenda" as const,
         gap: 5,
         actionIds: [basicCredit.actionId],
@@ -5269,14 +5270,14 @@ describe("Corp core plan modules", () => {
         { credits: 1, clicks: 2 },
       );
       const result = assessCorpEconomyFundingRoute(corpContext, need);
-      expect(result.status).toBe("uncovered");
+      expect(result).toMatchObject({
+        status: "uncovered",
+        fundingProgress: {
+          targetCredits: milestone.targetCredits,
+          projectedCredits: 1,
+        },
+      });
       expect(result.headActionId).toBeUndefined();
-      expect(result.evidence).toContain(
-        "corp_score_funding_hard_deadline_unreachable",
-      );
-      expect(result.evidence).not.toContain(
-        "corp_incremental_score_funding_incremental_route:true",
-      );
     },
   );
 
@@ -5493,7 +5494,7 @@ describe("Corp core plan modules", () => {
       gap: 4,
       actionIds: [basicCredit.actionId],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanInstanceId: planInstanceIdForProposal(CORP_DEFENSE_PORTFOLIO),
       parentPlanModuleId: "corp.defend_servers" as const,
       parentNeedId: defenseParent.defenseId,
       parentPriorityClass: "P2" as const,
@@ -5540,7 +5541,11 @@ describe("Corp core plan modules", () => {
     expect(fundingRouteAssessment).toMatchObject({
       status: "partial_guaranteed",
       reliability: "guaranteed",
-      headActionId: "basic-credit",
+      headActionId: basicCredit.actionId,
+      fundingProgress: {
+        targetCredits: defenseFunding.incrementalDefenseReserve.targetCredits,
+        projectedCredits: 6,
+      },
     });
     expect(proposal.parentInstanceId).toBe(defenseFunding.parentPlanInstanceId);
     expect(proposal.parentNeedId).toBe(defenseFunding.parentNeedId);
@@ -5574,18 +5579,11 @@ describe("Corp core plan modules", () => {
       10,
     );
     expect(planAssessment.priorityValidation.effectiveClass).toBe("P2");
-    expect(fundingRouteAssessment.evidence).toEqual(
-      expect.arrayContaining([
-        "corp_incremental_defense_reserve_incremental_route:true",
-        "corp_incremental_defense_reserve_final_target:9",
-        "corp_incremental_defense_reserve_incremental_target:6",
-      ]),
-    );
     expect(
       economy
         .materialize(instance, {} as never, corpContext)
         .candidates.map((entry) => entry.candidate.actionId),
-    ).toEqual(["basic-credit"]);
+    ).toEqual([basicCredit.actionId]);
   });
 
   it.each([
