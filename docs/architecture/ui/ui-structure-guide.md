@@ -897,6 +897,10 @@ Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
 Auf schmaleren Displays bleiben Liste und Details untereinander und die
 gesamte Seite scrollbar.
 
+Die Detailüberschrift zeigt den Kartennamen in der gewählten Kartensprache.
+Bei deutscher oder französischer Kartensprache folgt ein abweichender
+englischer Name in Klammern.
+
 Hat ein Eintrag der Trefferliste den Tastaturfokus, wechseln Pfeil hoch und
 Pfeil runter zur vorherigen beziehungsweise nächsten sichtbaren Karte.
 Pos1 und Ende wählen den ersten beziehungsweise letzten Treffer. Fokus und
