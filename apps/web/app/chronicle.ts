@@ -9142,10 +9142,6 @@ function shouldMergeCardResolverEffect(
   if (!effect) return false;
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
-  // A run-start title names the run only; other resolved effects need their
-  // own visible entries instead of being suppressed as merged play results.
-  if (actionType === "play_event" && payload.runnerEventRun === true)
-    return false;
   const activatedCardAbility =
     actionType === "activated_card_ability" &&
     stringValue(payload.cardImplementationAbility) === "activated";
