@@ -1478,7 +1478,12 @@ ermittelten Credit-Gap für `corp.economy`. Jede freiwillige P6-Hauptaktion,
 die diesem Parent zugerechnet wird, verbraucht dieselbe Doctrine-Cadence;
 gegnerzugseitige Rez-Responses und höherpriorisierte Score-Schritte zählen
 nicht dazu. Ob ein solcher P6-Schritt den Zug erhält, entscheidet allein der
-TurnPlanner aus vollständigen Restzuglinien und Prioritäten.
+TurnPlanner aus vollständigen Restzuglinien und Prioritäten. Der Remote-Parent
+veröffentlicht eigene Schutz- und Finanzierungsbedarfe nur bei offener Cadence.
+Nach Ausschöpfen des Kontingents behält er sein Fort und seinen Reifezustand.
+Defense kann andere Forts wieder regulär berücksichtigen. Konkrete
+Score-Parents behalten ihre eigenen gebundenen Schutzbedarfe. Im nächsten
+Corp-Zug kann derselbe Remote-Parent erneut Support anfordern.
 
 Die sofortige Ausführbarkeit einer solchen Defense-Installation erzeugt
 keine auslaufende P3-Gelegenheit. `immediateInstallSupport` hält den aktuellen

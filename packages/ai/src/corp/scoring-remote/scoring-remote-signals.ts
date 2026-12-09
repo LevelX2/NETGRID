@@ -152,15 +152,17 @@ export function buildCorpScoringRemoteProjectSignals(
     previousSignal,
     doctrine.investmentBudget.backgroundActionsPerTurn,
   );
-  const need = remoteNeed({
-    phase,
-    serverId: targetServerId,
-    targetBindingRevision,
-    observedAtStateVersion: params.input.playerView.stateVersion,
-    maturity,
-    ...(leasedConsumer ? { consumerSupport: leasedConsumer.support } : {}),
-  });
-  const feasible = need !== undefined && cadence.open;
+  const need = cadence.open
+    ? remoteNeed({
+        phase,
+        serverId: targetServerId,
+        targetBindingRevision,
+        observedAtStateVersion: params.input.playerView.stateVersion,
+        maturity,
+        ...(leasedConsumer ? { consumerSupport: leasedConsumer.support } : {}),
+      })
+    : undefined;
+  const feasible = need !== undefined;
   return [
     {
       projectId: STRATEGIC_SCORE_REMOTE_PROJECT_ID,

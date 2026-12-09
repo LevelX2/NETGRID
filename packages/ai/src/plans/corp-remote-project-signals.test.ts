@@ -304,19 +304,49 @@ describe("resident Corp scoring remote project", () => {
       });
     },
   );
-  it("rebinds the executed TurnPlanner defense install and consumes its cadence once", () => {
+  it("rebinds the installed fort and publishes no further need after spending its turn allowance", () => {
     const { currentInput, previous } = executedRemoteInstall();
-    const [signal] = buildCorpScoringRemoteProjectSignals({
-      input: currentInput,
-      previous,
-      remoteDoctrine: doctrine(),
-      scoreProjects: [],
-      assessMaturityForServer: () => undefined,
-    });
-    expect(signal).toMatchObject({
+    const project = (input: AiDecisionInput, previous: ResidentPlanPortfolio) =>
+      buildCorpScoringRemoteProjectSignals({
+        input,
+        previous,
+        remoteDoctrine: doctrine(),
+        scoreProjects: [],
+        assessMaturityForServer: () => ({
+          knowledge: "known",
+          observedAtStateVersion: input.playerView.stateVersion,
+          policyVersion: "corp-remote-protection-v1",
+          fundedPath: pathQuote(),
+          stagedPath: pathQuote(),
+          targetBand: "taxing",
+          fundedTargetReached: false,
+          stagedTargetReached: false,
+          selectedFundedRezIceIds: [],
+        }),
+      })[0]!;
+    const spent = project(currentInput, previous);
+    expect(spent).toMatchObject({
       serverId: "r2",
       target: { status: "bound", targetBindingRevision: 1 },
+      phase: "harden_to_protection_target",
       cadence: { actionsUsed: 1, open: false },
+      feasible: false,
+    });
+    expect(spent.need).toBeUndefined();
+
+    const nextTurn = input();
+    nextTurn.playerView.turnSerial = 10;
+    nextTurn.playerView.stateVersion += 1;
+    nextTurn.legalActions = nextTurn.legalActions.map((action) => ({
+      ...action,
+      expiresAtStateVersion: nextTurn.playerView.stateVersion,
+    }));
+    const renewed = project(nextTurn, previousPortfolio(spent));
+    expect(renewed.target).toEqual(spent.target);
+    expect(renewed.cadence).toMatchObject({ actionsUsed: 0, open: true });
+    expect(renewed.need).toMatchObject({
+      capability: "improve_remote_protection_path",
+      targetServerId: "r2",
     });
   });
 
