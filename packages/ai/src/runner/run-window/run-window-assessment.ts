@@ -1,3 +1,6 @@
+import { runnerCorpEncounterResponsePaths } from "../../run-analysis/runner-corp-encounter-response";
+import { currentCashOnlyRunEndLoss } from "./run-window-cash-only-exit";
+import { runnerEncounterPaymentForAction } from "../../runtime/runner-encounter-credit-budget";
 import { compareCurrentEncounterDeflection } from "./run-window-deflection";
 import { programPreservationAssessment } from "./program-preservation-assessment";
 import {
@@ -299,8 +302,7 @@ export function runnerRunRiskContractReassessment(
   const generalCredits = continuationBudget.credits;
   // A pre-encounter install supplies its freshly assessed whole path, including
   // the approached ICE. Do not spend that path again from its residual budget.
-  const knownPath =
-    completePreEncounterPath ??
+  const assessPath = (remainingIce: VisibleCard[]) =>
     assessKnownRezzedIcePath(
       remainingIce,
       afterEncounterPayment?.rig ??
@@ -310,6 +312,16 @@ export function runnerRunRiskContractReassessment(
       input.playerView.opponent.credits,
       currentRunPathContext(input),
     );
+  const knownPath =
+    completePreEncounterPath ??
+    runnerCorpEncounterResponsePaths(remainingIce).reduce((worst, path) => {
+      const response = assessPath(path);
+      return (worst.canReachAccess && !response.canReachAccess) ||
+        (worst.canReachAccess === response.canReachAccess &&
+          response.creditsAfterPath < worst.creditsAfterPath)
+        ? response
+        : worst;
+    }, assessPath(remainingIce));
   const corpRezCredits = Math.max(0, input.playerView.opponent.credits);
   const visibleDuringRunRezSupport =
     server.statuses?.some(
@@ -321,7 +333,12 @@ export function runnerRunRiskContractReassessment(
     unknownIcePositions.length > 0 && corpRezExposureActive
       ? Math.max(1, Math.ceil(currentRiskModel.risk * 4))
       : 0;
-  const creditsAfterKnownPath = Math.max(0, knownPath.creditsAfterPath);
+  const scoringRemoteTrashCredits =
+    contract.reserveQuote.scoringRemoteTrashCredits ?? 0;
+  const creditsAfterKnownPath =
+    scoringRemoteTrashCredits > 0 && knownPath.canReachAccess
+      ? runnerGeneralCreditsAfterCompletedPath(knownPath.creditBudgetAfterPath)
+      : Math.max(0, knownPath.creditsAfterPath);
   const riskTolerance =
     contract.reserveQuote.riskTolerance === "terminal_remote_last_chance" &&
     !runnerTargetHasTerminalContestThreat(input, run.attackedServerId)
@@ -343,6 +360,7 @@ export function runnerRunRiskContractReassessment(
     corpRezCredits,
     corpRezExposureActive,
     riskCreditBuffer: currentRiskCreditBuffer,
+    scoringRemoteTrashCredits,
     runnerGripCount: input.playerView.own.gripOrHq.length,
     requiredAccessHandBuffer: terminalContest
       ? 0
@@ -1080,7 +1098,12 @@ function runnerRunWindowActionAssessment(
   const encounterPayment = !planStepExclusion
     ? (preparedProgramPayment ??
       pureEndRunEncounterPayment(input, action) ??
-      nextEncounterDamageMarkerPayment(input, action))
+      nextEncounterDamageMarkerPayment(input, action) ??
+      (currentRunRemainingIce(input).some(
+        (ice) => ice.runnerFutureEncounterAugmentation,
+      )
+        ? completeEncounterBreakerPayment(input, action)
+        : undefined))
     : undefined;
   const optionalQuote =
     !planStepExclusion && !encounterExclusion && runOrigin?.runRiskContract
@@ -1917,6 +1940,44 @@ function completeInformationLockPumpCost(
     : undefined;
 }
 
+function cashOnlyExitDominatesPayment(
+  input: AiDecisionInput,
+  action: LegalAction,
+  origin: RunnerRunOrigin | undefined,
+): boolean {
+  const payment = completeEncounterBreakerPayment(input, action);
+  if (!payment) return true;
+  if (
+    runnerRunRiskContractReassessment(input, origin, payment)?.decision ===
+      "prefer_jack_out" ||
+    origin?.informationBoundaryReassessment?.knownPathReachable === false ||
+    (origin?.purpose === "information" &&
+      origin.encounterCreditSpendLimit !== undefined &&
+      payment.cashCost > origin.encounterCreditSpendLimit)
+  )
+    return true;
+  const remainder = currentRunRemainingIce(input);
+  if (
+    remainder.length === 0 ||
+    !remainder.every((ice) => ice.known && ice.rezzed && ice.effectiveRunQuote)
+  )
+    return false;
+  const server = input.playerView.servers.find(
+    (s) => s.id === input.playerView.run?.attackedServerId,
+  );
+  return Boolean(
+    server &&
+    !assessKnownRezzedIcePath(
+      remainder,
+      payment.rig,
+      payment.budget,
+      server.root,
+      input.playerView.opponent.credits,
+      currentRunPathContext(input),
+    ).canReachAccess,
+  );
+}
+
 function runnerRunWindowPlanStepExclusion(
   input: AiDecisionInput,
   action: AiDecisionInput["legalActions"][number],
@@ -1949,6 +2010,24 @@ function runnerRunWindowPlanStepExclusion(
     action,
     runnerRunWindowEncounterRequiredHandFloor(runOrigin),
   );
+  const cashOnlyExitLoss =
+    action.type === "pump_breaker" || action.type === "break_subroutine"
+      ? currentCashOnlyRunEndLoss(input)
+      : undefined;
+  if (cashOnlyExitLoss !== undefined) {
+    const cashCost = runnerEncounterPaymentForAction(input, action).cashCost;
+    if (
+      cashCost > 0 &&
+      cashCost >= cashOnlyExitLoss &&
+      cashOnlyExitDominatesPayment(input, action, runOrigin)
+    ) {
+      return {
+        key: "run_end_cash_loss_cheaper_than_partial_payment",
+        label: "Das Run-Ende kostet höchstens so viel wie der Break-Schritt",
+        reason: "forced_end_run_cash_loss_without_funded_continuation",
+      };
+    }
+  }
   const informationReassessment = runOrigin?.informationBoundaryReassessment;
   const spendsOnEncounter =
     action.type === "pump_breaker" ||

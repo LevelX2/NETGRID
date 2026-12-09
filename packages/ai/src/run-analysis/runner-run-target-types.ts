@@ -331,6 +331,7 @@ export type RunnerPrerunReserveQuote = {
     | "typed_only"
     | "none";
   requiredCredits: number;
+  scoringRemoteTrashCredits?: number;
   creditGap: number;
   requiredHandBuffer: number;
   handBufferGap: number;

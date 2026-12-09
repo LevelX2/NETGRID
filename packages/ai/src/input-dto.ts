@@ -1631,6 +1631,16 @@ function sanitizePlayerView(
             ),
           }
         : {}),
+      ...(view.side === "runner" && server.runnerScoringRemoteTrashQuote
+        ? {
+            runnerScoringRemoteTrashQuote:
+              sanitizeRunnerScoringRemoteTrashQuote(
+                server.runnerScoringRemoteTrashQuote,
+                server,
+                view.stateVersion,
+              ),
+          }
+        : {}),
       ...(view.side === "runner" && server.runnerAgendaStealCostQuote
         ? {
             runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
@@ -2046,6 +2056,45 @@ function sanitizeCorpAdvancePlanQuote(
   };
 }
 
+function sanitizeRunnerScoringRemoteTrashQuote(
+  quote: NonNullable<
+    PlayerView["servers"][number]["runnerScoringRemoteTrashQuote"]
+  >,
+  server: PlayerView["servers"][number],
+  stateVersion: number,
+) {
+  const known = new Set(
+    server.root.filter((card) => card.known).map((card) => card.instanceId),
+  );
+  if (
+    quote.serverId !== server.id ||
+    quote.stateVersion !== stateVersion ||
+    !quote.alternatives.some(
+      (line) =>
+        line.removedSourceIds.length === 0 && line.runnerCreditCost === 0,
+    ) ||
+    quote.alternatives.some(
+      (line) =>
+        !Number.isSafeInteger(line.runnerCreditCost) ||
+        line.runnerCreditCost < 0 ||
+        !Number.isSafeInteger(line.maxAdvancement) ||
+        line.maxAdvancement < 0 ||
+        new Set(line.removedSourceIds).size !== line.removedSourceIds.length ||
+        line.removedSourceIds.some((id) => !known.has(id)),
+    )
+  )
+    throw Error("runner_scoring_remote_trash_quote_invalid");
+  return {
+    serverId: quote.serverId,
+    stateVersion: quote.stateVersion,
+    alternatives: quote.alternatives.map((line) => ({
+      removedSourceIds: [...line.removedSourceIds],
+      runnerCreditCost: line.runnerCreditCost,
+      maxAdvancement: line.maxAdvancement,
+    })),
+  };
+}
+
 function sanitizeRunnerServerStealCostQuote(
   quote: NonNullable<
     PlayerView["servers"][number]["runnerAgendaStealCostQuote"]
@@ -2364,6 +2413,19 @@ function sanitizeVisibleCardWithOptions(
     effectiveRunQuote.iceDefinitionId === card.definitionId
       ? sanitizeVisibleEffectiveIceRunQuote(effectiveRunQuote)
       : undefined;
+  const augmentation = card.runnerFutureEncounterAugmentation;
+  if (
+    augmentation &&
+    (!sanitizedEffectiveRunQuote ||
+      card.rezzed !== true ||
+      augmentation.iceInstanceId !== card.instanceId ||
+      augmentation.iceDefinitionId !== card.definitionId)
+  ) {
+    throw Error("runner_future_encounter_augmentation_quote_invalid");
+  }
+  const sanitizedAugmentation = augmentation
+    ? sanitizeVisibleEffectiveIceRunQuote(augmentation)
+    : undefined;
   const sanitizedEffectivePostRezRunQuote =
     includeEffectivePostRezRunQuote && effectivePostRezRunQuote
       ? sanitizeVisibleCorpIcePostRezRunQuote(effectivePostRezRunQuote)
@@ -2581,6 +2643,9 @@ function sanitizeVisibleCardWithOptions(
       : {}),
     ...(card.owner !== undefined ? { owner: card.owner } : {}),
     ...(card.controller !== undefined ? { controller: card.controller } : {}),
+    ...(sanitizedAugmentation
+      ? { runnerFutureEncounterAugmentation: sanitizedAugmentation }
+      : {}),
     ...(sanitizedEffectiveRunQuote
       ? {
           effectiveRunQuote: sanitizedEffectiveRunQuote,

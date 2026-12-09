@@ -5498,6 +5498,25 @@ den dann sichtbaren Kopien erneut bewertet. Der Vergleich setzt vorhandene
 Quellen und Guthaben voraus. Unbekannte HQ-Inhalte, neue Quellen und weitere
 Wertungswege bleiben außerhalb seiner Aussage.
 
+Vor einem Remote-Run in der Matchpoint-Phase bindet der Runner die Kosten
+bekannter Kopien mit normalem Entwicklungsbonus an das Runbudget. Die
+Engine beziffert für jede bekannte Kombination den Trashpreis und die
+danach verbleibende Entwicklungskapazität. Die KI reserviert den günstigsten
+Betrag für die stärkste belegte Verringerung möglicher Sofortwertungen.
+Zum Trash verfügbare Credits müssen nach dem ICE verbleiben. Beim Zugang
+gilt erneut die konkrete Trash-Quote mit den inzwischen bekannten Karten.
+Eine mit dem letzten Klick verfügbare Steal-Chance bleibt zulässig.
+
+Bei bekannten gerezzten ICE berücksichtigt die Run-Bewertung öffentliche
+optionale Begegnungsverstärkungen. Die Engine quotiert die jeweilige
+Entscheidung aus dem aktuellen Karten- und Markerzustand. Die KI prüft den
+unveränderten Pfad, Einzelreaktionen sowie die gemeinsame Reaktion der
+betroffenen ICE. Sie berücksichtigt denselben verbleibenden Pfad auch vor
+einer Zahlung im Run. Ist die einzige Folge eines legalen Encounter-Endes
+ein Creditverlust mit anschließendem Run-Ende, verwirft der Run-Window-Owner
+einen gleich teuren oder teureren Zahlungsschritt ohne finanzierbaren
+Fortsetzungspfad. Der Vergleich gilt für dieses konkrete Encounter-Angebot.
+
 Öffentliche Upgrade-Aufpreise für Agenda-Diebstahl bewertet der Owner für
 den aktuellen Zugriff und für einen späteren Run getrennt. Quelleffekte,
 die nach dem Trash bis zum Ende des Runs weitergelten, bleiben in der

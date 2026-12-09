@@ -94,6 +94,9 @@ import {
   traceCorpBaseStrength,
 } from "../trace/trace-rules-profile";
 
+import { runnerFutureEncounterAugmentationQuote } from "./runner-future-encounter-augmentation-quote";
+import { quoteRunnerScoringRemoteTrash } from "./runner-access-agenda-impact-quote";
+
 export function buildPlayerViewProjection(
   state: GameState,
   side: Side,
@@ -137,8 +140,15 @@ export function buildPlayerViewProjection(
         .map((id) => definitionFor(state, id))
         .filter((definition) => definition.type === "agenda")
     : [];
+  const runnerNeedsScoringRemoteTrashQuotes =
+    runnerSide &&
+    state.timingPoint === "runner_action.main" &&
+    agendaPoints(state, "corp") >= state.agendaPointsToWin - 2;
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
+    const runnerScoringRemoteTrashQuote = runnerNeedsScoringRemoteTrashQuotes
+      ? quoteRunnerScoringRemoteTrash(state, server.id)
+      : undefined;
     const advancePlanQuote =
       side === "corp"
         ? visibleCorpAdvancePlanQuote(state, server.id, legalActions)
@@ -161,6 +171,9 @@ export function buildPlayerViewProjection(
           `Known rezzed ICE ${visibleIce.definitionId ?? id} is missing its effective run quote.`,
         );
       }
+      const runnerFutureEncounterAugmentation = runnerSide
+        ? runnerFutureEncounterAugmentationQuote(state, visibleIce)
+        : undefined;
       const effectiveRezCostQuote =
         side === "corp" || visibleIce.known
           ? projectInstalledCorpIceRezCost(state, id)
@@ -241,6 +254,9 @@ export function buildPlayerViewProjection(
           ? { currentEncounterDefenseQuotes }
           : {}),
         ...(effectiveRunQuote ? { effectiveRunQuote } : {}),
+        ...(runnerFutureEncounterAugmentation
+          ? { runnerFutureEncounterAugmentation }
+          : {}),
         ...(effectivePostRezRunQuote ? { effectivePostRezRunQuote } : {}),
         ...(side === "runner" && visibleIce.known && visibleIce.rezzed === false
           ? { runnerKnownIceRezQuotes: true as const }
@@ -287,6 +303,9 @@ export function buildPlayerViewProjection(
       ...(corpAgendaRootPlacement ? { corpAgendaRootPlacement } : {}),
       ...(corpRemoteRezPlanning ? { corpRemoteRezPlanning } : {}),
       ...(advancePlanQuote ? { corpAdvancePlanQuote: advancePlanQuote } : {}),
+      ...(runnerScoringRemoteTrashQuote
+        ? { runnerScoringRemoteTrashQuote }
+        : {}),
       ...(side === "runner"
         ? {
             runnerAgendaStealCostQuote: {
