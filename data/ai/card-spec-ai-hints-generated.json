@@ -50360,7 +50360,7 @@
     },
     {
       "cardId": 624,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:79f6d129a1c75b05",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:d948ed4a5d13b9ee",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 624,
@@ -50545,7 +50545,7 @@
     },
     {
       "cardId": 626,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:862274f2813ce1a6",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:df9f3e06ea874c92",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:9cdbcc97ba5b990b",
       "hint": {
         "cardId": 626,
@@ -53617,7 +53617,7 @@
     },
     {
       "cardId": 672,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f1939303f0bd7fdf",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0ed9d986bd4f941a",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:1104cbb1bc8a5a55",
       "hint": {
         "cardId": 672,
@@ -55755,7 +55755,7 @@
     },
     {
       "cardId": 700,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:73222372b1c80cfe",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1d43bfae5d6acb32",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
       "hint": {
         "cardId": 700,
@@ -55813,6 +55813,7 @@
           "repair_card",
           "rez_card",
           "source_text_disable",
+          "subtype_access_control",
           "successful_run_trigger",
           "trash_on_access"
         ]
@@ -56453,7 +56454,7 @@
     },
     {
       "cardId": 709,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:254eba4f2866c15b",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:6e9417d41c1b4a08",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:eb4aee0c9081a870",
       "hint": {
         "cardId": 709,
@@ -57321,7 +57322,7 @@
     },
     {
       "cardId": 722,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:082ff13f234877bb",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1bba7ab33c4bd257",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 722,
@@ -57524,7 +57525,7 @@
     },
     {
       "cardId": 725,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:7a4818fef7eeabda",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:06dca81a15f3c9ce",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
       "hint": {
         "cardId": 725,
@@ -57565,6 +57566,7 @@
         ],
         "requiredMechanics": [
           "rez_card",
+          "subtype_access_control",
           "successful_run_trigger",
           "trash_on_access"
         ]
