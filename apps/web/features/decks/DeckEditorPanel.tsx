@@ -79,7 +79,6 @@ import {
 import { DeckCardThumb } from "./DeckCardThumb";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
-import { DeckMetadataLine } from "./DeckSelectionControls";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
 import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
@@ -112,7 +111,6 @@ import {
   applyDeckTablePileSort,
   deckCardsFromTableLayout,
   deckFingerprint,
-  deckMetadataFromEditable,
   deckStrategyProfileFingerprint,
   deckTableCardTotal,
   deckTableSelectionKey,
