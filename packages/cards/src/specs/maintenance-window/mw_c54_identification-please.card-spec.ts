@@ -34,7 +34,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["access_control"],
       numeric: {
         installCost: null,
         memoryCost: null,

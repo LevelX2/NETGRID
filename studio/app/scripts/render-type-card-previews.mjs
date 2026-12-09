@@ -149,10 +149,15 @@ const labels = {
   },
 };
 const subtypeLabels = {
+  access_control: { de: "Zugriffsschutz", en: "Access Control" },
+  control_system: { de: "Leittechnik", en: "Control System" },
   asset: { de: "Anlage", en: "Asset" },
   black_ops: { de: "Schwarze Operation", en: "Black Ops" },
   gray_ops: { de: "Graue Operation", en: "Gray Ops" },
   research: { de: "Forschung", en: "Research" },
+  chip: "Chip",
+  sabotage: "Sabotage",
+  transactions: { de: "Transaktionen", en: "Transactions" },
   ambush: { de: "Hinterhalt", en: "Ambush" },
   region: "Region",
   virus: "Virus",

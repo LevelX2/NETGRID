@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 04.12.2026
+Stand: 09.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -37,19 +37,26 @@ Installation und Wertung im selben regulären Korpzug ermöglichen.
 
 ### Subtypen im übrigen Wartungsfenster-Bestand
 
-Die Bestandsprüfung der 116 aktiven CardSpecs zeigt folgende Abdeckung.
+Die folgenden Typzeilen beziehen sich auf die 116 aktiven CardSpecs.
 Die CardSpecs führen künftige Karten und Änderungen.
 
 | Typ | Mit Subtyp | Befund |
 | --- | ---: | --- |
 | ICE | 17 von 17 | 6 Walls, 5 Code Gates, 6 Sentrys. Zusätzlich kommen Killer, Bloodhound und AP vor. |
 | Programme | 12 von 19 | Alle 10 Icebreaker sind getaggt. Die je drei Wall- und Sentry-Breaker verwenden Worm bzw. Killer. Die vier Code-Gate-Breaker binden ihr Ziel über die Breakerfähigkeit. Lichtbogenlampe ist Detection und Störenfried ist Virus. |
-| Nodes | 9 von 12 | Acht führen `node` zusätzlich zum Kartentyp. Versiegelte Lieferung hat den eigenständigen Subtyp Hinterhalt. |
-| Upgrades | 1 von 8 | Stellwerk verwendet Region samt zugehöriger Installationsregel. Die klaren Anlagen- und Ortsmotive der übrigen Upgrades liefern keinen offensichtlichen Sysop-Kandidaten. |
-| Ressourcen | 1 von 11 | Du warst nie hier ist eine Connection. Lena zahlt pünktlich ist ein naheliegender weiterer Kontakt, sofern die Zielbarkeit durch bestehende Karten gewollt ist. |
-| Hardware | 0 von 11 | Bei Morrow M-4 und Kestrel M-2 lohnt der Abgleich mit Chip-Hardware. Ein MU-Bonus allein entscheidet die Unterscheidung zwischen Erweiterung und vollständigem Deck nicht. |
-| Operationen | 0 von 13 | Wir kennen deine Freunde ist anhand der Konzernmaßnahme ein möglicher Black-Ops-Kandidat. Die Entscheidung setzt den Abgleich mit den konkreten Abfragen des Subtyps voraus. |
-| Preps | 0 von 16 | Querverdrahtung ist ein möglicher Sabotage-Kandidat, weil der Prep beim Angriff die gegnerische Verteidigung gezielt schwächt. |
+| Nodes | 12 von 12 | Acht führen `node`. Börse am Südring und Rechenzeit zu vermieten sind Transaktionen, Bauhof Sieben und Peilzentrale sind Anlagen, Versiegelte Lieferung hat Hinterhalt. |
+| Upgrades | 8 von 8 | Drei Leittechnik, drei Zugriffsschutz, Linie Neun als Anlage und Stellwerk als Region. Die Zuordnung führt [Untertypen der Upgrades](#untertypen-der-upgrades). |
+| Ressourcen | 4 von 11 | Du warst nie hier, Lena zahlt pünktlich, Dr. Imanis Hinterhofwerkstatt und Boxenteam sind Connections. |
+| Hardware | 1 von 11 | Morrow M-4 verwendet Chip. |
+| Operationen | 6 von 13 | Der Vorstand sagt Ja, Die Zentrale springt ein und Sicherheit zahlt sich aus sind Transaktionen. Wir kennen deine Freunde und Einsatzprotokoll sind Graue Operationen. Außendienstbudget ist eine Schwarze Operation. |
+| Preps | 2 von 16 | Falsch zugestellt und Querverdrahtung gehören zu Sabotage. |
+
+Die drei zusätzlich ausgezeichneten Ressourcen sind als Kosten für
+*Poisoned Water Supply* wählbar. *On the Fast Track* gewährt nach dem regulären
+Zugriffstrash einer der beiden Transaktions-Nodes 6 Credits. *Frame-Up*
+berücksichtigt Außendienstbudget, wenn der Runner die Operation in einem
+qualifizierenden Run trasht. Die bestehenden Regeln der drei Runnerkarten
+führen Auslösung und Grenzen.
 
 ### Rechenzeit zu vermieten / Cycles for Lease (706)
 
@@ -371,14 +378,19 @@ Encounter-Regressionen verwenden eine testlokale deklarative Fixture.
 
 ### Untertypen der Upgrades
 
-Lastregler, Sicherheitszone und Kalibrierstation behalten ihre leere
-Untertypenliste. Stellwerk ist eine Region mit sofortigem Pflicht-Rez bei
-Installation und Ersetzen einer älteren Region desselben Forts. Keine der
-vier Karten stellt einen Sysop dar. Die lokale Fortwirkung allein verlangt keinen Region-Untertyp;
-auch Original-Upgrades wie Red Herrings besitzen örtliche Effekte ohne diesen
-Untertyp. Für Stellwerk sind diese Regelfolgen ausdrücklich Teil der
-freigegebenen Mechanik. Ein zusätzlicher rein dekorativer Untertyp wird
-nicht eingeführt.
+**Leittechnik / Control System** (`control_system`) kennzeichnet
+Lastregler, Kalibrierstation und Kreuzkupplung. Sie regeln ICE-Leistung,
+Rezzen oder Position auf einem Fort. **Zugriffsschutz / Access Control**
+(`access_control`) kennzeichnet Sicherheitszone, Hinterausgang und Bitte
+ausweisen. Ihre Wirkungen greifen unmittelbar vor oder beim Zugriff.
+Beide neuen Subtypen werden als Kartenmerkmale aus der CardSpec in die
+DE- und EN-Typzeilen übernommen. Timing, Ziele und Kosten ergeben sich aus
+den einzelnen Kartenfähigkeiten.
+
+**Linie Neun** ist eine **Anlage / Asset**. **Stellwerk** ist eine
+**Region** mit sofortigem Pflicht-Rez bei der Installation und Ersetzen
+einer älteren Region desselben Forts. Die sieben weiteren Upgrades
+verwenden ihre regulären Installations- und Rezabläufe.
 
 ### Untertypen des ICE
 
