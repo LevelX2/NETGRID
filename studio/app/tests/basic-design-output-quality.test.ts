@@ -9,6 +9,7 @@ import type { AgentInput } from "../src/adapter.ts";
 import type { WorkerResult } from "../src/contracts.ts";
 import {
   basicDraft,
+  basicProtocol,
   basicSketches,
   elaboratedCards,
 } from "../src/basic-design.ts";
@@ -21,6 +22,7 @@ import {
   materializeInputSource,
 } from "../src/sdk-input-source.ts";
 import { validateResult } from "../src/validation.ts";
+import { protocolFor } from "../src/workflow.ts";
 
 const digest = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -111,6 +113,24 @@ function result(
     nextStep: "Menschlich ansehen.",
   };
 }
+
+test("Upgrade-Autoren erhalten Leittechnik und Zugriffsschutz in den Entwurfsaufträgen", () => {
+  for (const kind of ["perspective", "integration"] as const) {
+    const instructions = basicProtocol({
+      sessionId: "upgrade-design",
+      iteration: 1,
+      kind,
+      targetIds: [],
+      draftHash: null,
+    });
+    assert.match(instructions, /Leittechnik \(control_system\)/);
+    assert.match(instructions, /Zugriffsschutz \(access_control\)/);
+  }
+  assert.match(
+    protocolFor("design"),
+    /Leittechnik \(control_system\).*Zugriffsschutz \(access_control\)/,
+  );
+});
 
 test("Agenda-Teilabgaben brauchen eine ausdrückliche Subtypwahl samt Wechselwirkungen", (t) => {
   const { output, cards } = fixture(t, 1, "perspective", "agenda");

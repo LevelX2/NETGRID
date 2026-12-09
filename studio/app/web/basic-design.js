@@ -32,9 +32,11 @@ window.NetgridBasicDesign = {
       resource: "Ressource",
       event: "Prep",
     };
-    const agendaSubtypeNames = {
+    const subtypeNames = {
+      access_control: "Zugriffsschutz",
       asset: "Anlage",
       black_ops: "Schwarze Operation",
+      control_system: "Leittechnik",
       gray_ops: "Graue Operation",
       research: "Forschung",
     };
@@ -564,10 +566,7 @@ window.NetgridBasicDesign = {
       const subtypeChoice = subtypeIds?.length
         ? subtypeIds
             .map((id) =>
-              card.cardType === "agenda" &&
-              Object.hasOwn(agendaSubtypeNames, id)
-                ? agendaSubtypeNames[id]
-                : id,
+              Object.hasOwn(subtypeNames, id) ? subtypeNames[id] : id,
             )
             .join(" / ")
         : "Ohne Subtyp";
