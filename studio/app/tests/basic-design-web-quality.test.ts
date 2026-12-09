@@ -248,10 +248,17 @@ test(
               ? {
                   proposedRulesText: "1 Aktion:\nErhalte 2 Credits.",
                   subtypeDesign: {
-                    ids: [],
-                    rationale: "Die Werkstatt gehört zu keiner Region.",
+                    ids: [
+                      input.iteration === 1
+                        ? "control_system"
+                        : "access_control",
+                    ],
+                    rationale:
+                      input.iteration === 1
+                        ? "Das Upgrade steuert die ICE-Aktivierung."
+                        : "Das Upgrade wirkt unmittelbar vor dem Zugriff.",
                     interactions:
-                      "Vorhandene Regionen werden beim Einbau nicht ersetzt.",
+                      "Die Typzeile benennt die Funktion des Upgrades.",
                   },
                 }
               : {}),
@@ -455,11 +462,11 @@ test(
       sketches.first().locator(".basic-name-rationale"),
     ).toContainText("Aus dieser Vorbereitung entsteht der Creditgewinn.");
     await expect(
-      sketches.first().locator(".basic-subtype-design"),
-    ).toContainText("Ohne Subtyp");
+      sketches.first().locator(":scope > .basic-subtype-design"),
+    ).toContainText("Leittechnik");
     await expect(
-      sketches.first().locator(".basic-subtype-design"),
-    ).toContainText("Vorhandene Regionen werden beim Einbau nicht ersetzt.");
+      sketches.first().locator(":scope > .basic-subtype-design"),
+    ).toContainText("Das Upgrade steuert die ICE-Aktivierung.");
     await expect(sketches.first()).toContainText("Preparation Plan");
     await expect(sketches.first().getByRole("table")).toContainText(
       "Rezkosten",
@@ -491,6 +498,9 @@ test(
     await expect(page.locator(".result-summary")).toHaveText(
       "Prüfbarer Entwurf in Runde 2.",
     );
+    await expect(
+      sketches.first().locator(":scope > .basic-subtype-design"),
+    ).toContainText("Zugriffsschutz");
     await page
       .getByRole("button", { name: "Diesen Entwurf freigeben und ausarbeiten" })
       .click();

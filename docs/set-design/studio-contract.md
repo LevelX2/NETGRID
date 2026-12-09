@@ -275,8 +275,10 @@ anhand der [Setdesign-Defaults](knowledge/set-design-defaults.md#kartensubtypen)
 Bei jeder Agenda muss der Grundentwurf die technischen Subtyp-IDs, die
 motivische Begründung und die konkreten Wechselwirkungen nennen. Eine bewusst
 leere Liste ist mit Begründung zulässig. Der Vergleich betrachtet insbesondere
-Entwicklungsrabatte, Wertung im selben Zug und Runner-Folgen. Bei anderen
-Kartentypen wird eine fachlich relevante Subtypentscheidung ebenso erfasst.
+Entwicklungsrabatte, Wertung im selben Zug und Runner-Folgen. Neue
+Upgrade-Entwürfe prüfen insbesondere Leittechnik und Zugriffsschutz anhand
+von Funktion und Timing. Eine fachlich relevante Subtypentscheidung wird
+auch bei Upgrades und den weiteren Kartentypen erfasst.
 
 Die Kartenansicht zeigt die Entscheidung vor der menschlichen Freigabe.
 Die Ausarbeitung übernimmt die freigegebene Liste in den sprachneutralen

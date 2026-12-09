@@ -235,11 +235,17 @@ Mehrfachzuordnungen und bei Agenden die Entscheidung für eine leere Liste.
 | ICE | Wall, Code Gate oder Sentry als spielbestimmende Grundklasse. Zusätze wie Killer, Bloodhound und AP mit den Subroutinen und den passenden Breaker-Zielen abgleichen. |
 | Programm | Icebreaker und tatsächliche Brechziele getrennt prüfen. Worm und Killer, gegebenenfalls Noisy oder Stealth, sowie eigenständige Familien wie Virus und Detection berücksichtigen. |
 | Node | Hinterhalt bei einer tatsächlichen Zugriffsfalle und mögliche Familien wie AI, Virus oder Transactions prüfen. `node` wiederholt in Teilen des Bestands den Kartentyp. |
-| Upgrade | Region mit Pflicht-Rez und lokaler Ersetzungsregel, Sysop für eine entsprechende Person und Ambush für eine Zugriffsfalle prüfen. |
+| Upgrade | Prüfe Leittechnik (`control_system`, Control System) für ICE-Steuerung und Zugriffsschutz (`access_control`, Access Control) für Maßnahmen unmittelbar vor oder beim Zugriff. Prüfe außerdem Anlage für feste Einrichtungen, Region mit Pflicht-Rez und lokaler Ersetzungsregel, Sysop für eine entsprechende Person und Hinterhalt für eine Zugriffsfalle. |
 | Operation | Graue oder Schwarze Operation und Transactions nach dem konkreten Konzernvorgang prüfen. Double hat Auswirkungen auf die Ausführung und braucht eine passende Regel. |
 | Hardware | Prüfen, ob ein eigenständiges Deck, ein Chip, Cybernetics, ein Vehicle oder Stealth-Hardware vorliegt. Deck- und Stealth-Wechselwirkungen am konkreten Produkt prüfen. |
 | Ressource | Connection, Hidden, BBS und weitere belegte Familien nach Rolle und Regel prüfen. Verdecktes Ausspielen und Einzigartigkeit in den zugehörigen Regelmerkmalen ausarbeiten. |
 | Prep | Unter anderem Sabotage, Bad Publicity, Double und Random prüfen, wo Motiv und Regel diese Einordnung tragen. |
+
+In Wartungsfenster stehen Lastregler, Kalibrierstation und Kreuzkupplung
+für Leittechnik. Sicherheitszone, Hinterausgang und Bitte ausweisen stehen
+für Zugriffsschutz. Die Funktion und das Timing der einzelnen Karte bestimmen
+ihren Einsatz. Region ist eine gesonderte Entscheidung mit Auswirkung auf
+Installation und Rez.
 
 Die ausgearbeitete `characteristics.subtypes`-Liste führt die technischen IDs.
 Die Typzeile verwendet die passenden deutschen und englischen Bezeichnungen.
