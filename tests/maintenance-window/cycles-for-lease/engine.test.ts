@@ -28,7 +28,7 @@ import {
 
 it("binds the approved normal CardSpec and never pays on rez or before the first Runner turn", () => {
   expect(cardSpec.identity.cardDefinitionId).toBe(CARD);
-  expect(cardSpec.engine.characteristics.subtypes).toEqual([]);
+  expect(cardSpec.engine.characteristics.subtypes).toEqual(["transactions"]);
   expect(cardSpec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-c45",
     collectorNumber: "MW-C45",

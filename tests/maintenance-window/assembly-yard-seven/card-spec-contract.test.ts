@@ -16,7 +16,7 @@ it("registers and freezes the exact approved values, printing and Studio source"
     rezCost: 3,
     trashCost: 4,
   });
-  expect(spec.engine.characteristics.subtypes).toEqual([]);
+  expect(spec.engine.characteristics.subtypes).toEqual(["asset"]);
   expect(spec.engine.abilities![0]).toMatchObject({
     timing: "corp_main",
     costs: [{ kind: "action", amount: 1 }],
