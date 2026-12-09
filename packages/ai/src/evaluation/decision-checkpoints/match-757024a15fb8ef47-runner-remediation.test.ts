@@ -190,7 +190,7 @@ describe("match 757024a15fb8ef47 Runner remediation", () => {
     resetResidentPlanPortfolioMemory();
     const input = buildAiDecisionInput(state, "runner", {
       difficulty: "hard",
-      ownDeckSnapshot: captured.ownDeckSnapshot,
+      ownDeckSnapshot: captured.ownDeckSnapshot!,
     });
     const run = input.legalActions.find(
       (action) =>
