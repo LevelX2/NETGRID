@@ -35,7 +35,7 @@ for (const [locale, width] of [
     page,
     context,
   }) => {
-    const messages = { de, en, fr }[locale].Decks.selection;
+    const messages = { de, en, fr }[locale];
     await context.addCookies([
       { name: "netgrid.locale", value: locale, url: BASE_URL },
     ]);
@@ -53,15 +53,16 @@ for (const [locale, width] of [
     if (!label) throw new Error("match_start_deck_label_missing");
     await selectMatchStartDeck(page, label, PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
     await expect(trigger.locator("svg").first()).toHaveClass(/lucide-layers/);
-    const original = await trigger.innerText();
+    const selectedName = trigger.locator(".deckSlotName");
+    await expect(selectedName).toHaveText(template.name);
     await trigger.click();
     const menu = slot.getByRole("dialog");
     const standardHeading = menu.getByRole("button", {
-      name: messages.groups.standard,
+      name: messages.Decks.selection.groups.standard,
       exact: true,
     });
     const personalHeading = menu.getByRole("button", {
-      name: messages.groups.personal,
+      name: messages.Decks.selection.groups.personal,
       exact: true,
     });
     const standardOption = menu.locator(
@@ -80,11 +81,28 @@ for (const [locale, width] of [
     await expect(personalOption).toBeVisible();
     await personalHeading.click();
     await expect(personalOption).toBeHidden();
-    await expect(trigger).toHaveText(original);
+    await expect(selectedName).toHaveText(template.name);
     await personalHeading.click();
     await personalOption.click();
     await expect(menu).toBeHidden();
-    await expect(trigger).toContainText(personalDeck.name);
+    await expect(selectedName).toHaveText(personalDeck.name);
+    await expect(selectedName).toBeVisible();
+    expect(
+      await selectedName.evaluate(
+        (element) =>
+          element.scrollWidth <= element.clientWidth + 1 &&
+          element.scrollHeight <= element.clientHeight + 1,
+      ),
+    ).toBe(true);
+    const deckRows = await page
+      .locator(".matchStartDecks > .deckSlotSelect")
+      .evaluateAll((slots) =>
+        slots.map((slot) => slot.getBoundingClientRect().toJSON()),
+      );
+    expect(deckRows).toHaveLength(2);
+    expect(deckRows[0].left).toBe(deckRows[1].left);
+    expect(deckRows[0].width).toBe(deckRows[1].width);
+    expect(deckRows[0].bottom).toBeLessThan(deckRows[1].top);
     await expect(trigger.locator("svg").first()).toHaveClass(
       /lucide-user-round/,
     );
@@ -106,7 +124,10 @@ for (const [locale, width] of [
     await expect(trigger).toBeFocused();
     await trigger.click();
     await menu
-      .getByRole("button", { name: messages.groups.personal, exact: true })
+      .getByRole("button", {
+        name: messages.Decks.selection.groups.personal,
+        exact: true,
+      })
       .press("End");
     await expect(personalOption).toBeFocused();
     await personalOption.press("Tab");
@@ -120,11 +141,36 @@ for (const [locale, width] of [
     expect(bounds.left).toBeGreaterThanOrEqual(0);
     expect(bounds.right).toBeLessThanOrEqual(width);
     expect(bounds.overflowing).toBe(false);
-    await page.getByTestId("play-mode-human-vs-human").click();
+    const advancedOptions = page.getByTestId("advanced-match-options");
+    await advancedOptions.locator("summary").click();
     await expect(menu).toBeHidden();
-    await expect(slot.locator(".deckSlotTrigger")).toHaveText(
-      messages.randomStandard,
+    await expect(selectedName).toHaveText(
+      messages.Decks.selection.randomStandard,
     );
+    await advancedOptions.locator("summary").click();
+    const humanVsAi = page.getByTestId("play-mode-human-vs-ai");
+    await humanVsAi.click();
+    await expect(humanVsAi).toHaveAttribute("aria-pressed", "true");
+    const humanVsHuman = page.getByTestId("play-mode-human-vs-human");
+    await humanVsHuman.click();
+    await expect(humanVsHuman).toHaveAttribute("aria-pressed", "true");
+    const seriesLength = page.getByTestId("match-series-games");
+    const format = page.getByTestId("match-format-two-game-side-swap");
+    await format.click();
+    await expect(format).toHaveAttribute("aria-pressed", "true");
+    await expect(seriesLength).toHaveAccessibleDescription(
+      messages.MatchStart.choices.seriesHelp,
+    );
+    await seriesLength.selectOption("4");
+    const repeat = page.getByTestId("match-format-fixed-pairing-repeat");
+    await repeat.click();
+    await expect(repeat).toHaveAttribute("aria-pressed", "true");
+    await expect(seriesLength).toHaveValue("4");
+    await expect(seriesLength).toHaveAccessibleDescription(
+      messages.MatchStart.choices.repeatHelp,
+    );
+    await page.getByTestId("match-format-rules-match").click();
+    await expect(seriesLength).toHaveCount(0);
   });
 }
 
@@ -138,7 +184,9 @@ test("Leere eigene Deckgruppe und getrennte Auswahl pro Seite", async ({
   const slot = page.locator(".deckSlotSelect.runner").first();
   await slot.locator(".deckSlotTrigger").click();
   await expect(
-    slot.getByText(de.Decks.selection.noPersonalDecks),
+    slot
+      .getByRole("group", { name: de.Decks.selection.groups.personal })
+      .getByText(de.Decks.selection.noPersonalDecks),
   ).toBeVisible();
   await page.locator(".deckSlotSelect.corp .deckSlotTrigger").first().click();
   await expect(slot.getByRole("dialog")).toBeHidden();

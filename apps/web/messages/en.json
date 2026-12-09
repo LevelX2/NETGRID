@@ -808,7 +808,7 @@
       "startsRunner": "You start as Runner.",
       "startsCorp": "You start as Corp.",
       "sideRandomized": "The first side is randomized when the game starts.",
-      "randomSide": "Choose randomly",
+      "randomSide": "Random",
       "corp": "Corp",
       "summary": {
         "playMode": {

@@ -843,6 +843,22 @@ die Panels nicht verbreitern oder über deren Rand schieben.
 In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
 Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
+## Spielstart
+
+Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
+Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
+darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
+wechseln. Die eingeklappte Kartenpool-Auswahl nennt die gewählten Sets. Der
+Hinweis zum Pflicht-Originalset steht bei der geöffneten Auswahl.
+
+Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
+über die gesamte Formularbreite. Decknamen dürfen umbrechen. Die Runner-Auswahl
+öffnet nach oben und die Korp-Auswahl nach unten. So bleibt der jeweils andere
+Deckslot anklickbar. Vorschau und
+Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
+schmalen Ansichten rückt die Deckauswahl unter ihre Beschriftung. Die Hinweise
+unter den Decks nennen zusätzliche Angaben zur KI-Deckwahl oder zum Testaufbau.
+
 ## Deckeditorlayout
 
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
