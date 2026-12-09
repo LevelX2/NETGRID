@@ -3345,6 +3345,16 @@ Planverträge; sie werden nicht zu einem pauschalen numerischen
 ist starke HQ-Evidence, aber kein absolutes Gebot, ungeachtet der aktuellen
 Runnerlinie sofort HQ-ICE zu installieren.
 
+Erfolgreiche HQ-Zugriffe bleiben in der Angriffshistorie. Sie begründen
+akuten HQ-Schutzbedarf bei aktuell gefährdeten Agendas, wichtigen
+trashbaren Karten, Karten im Fort oder einem öffentlich erkennbaren
+Ertrag aus erfolgreichen Runs. Bleibt die Beute aus, kann die Corp das
+passende ICE für den finanzierten Schutz der Agenda im Scoring-Remote
+einsetzen. Bei der Zusammenführung zweier Projektionen derselben Agenda
+ergänzt die Kapazitätsquote des nächsten Zuges den aktuellen,
+aktionsgebundenen Schutzbedarf des Score-Projekts. Der Defense-Plan
+prüft die zugehörige Installationsroute und ihre Rez-Reserve.
+
 Das residuale Corp-Deckinventar folgt dem sichtbaren Kartenbesitzer, nicht
 dem Controller einer Zone: Runner-eigene Bonuspunktkarten im Runner-Scorebereich
 werden nicht vom Corp-Snapshot abgezogen. Corp-eigene Karten im öffentlichen
