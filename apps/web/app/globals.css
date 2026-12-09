@@ -982,14 +982,23 @@ select {
 }
 
 .matchStartIdentity.account {
+  justify-self: start;
+  max-width: 100%;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 10px;
   border-color: color-mix(in srgb, var(--success), var(--line) 44%);
   box-shadow: inset 3px 0 0 color-mix(in srgb, var(--success), white 8%);
 }
 
-.matchStartIdentity.account .matchStartIdentityIcon {
-  border-color: color-mix(in srgb, var(--success), var(--line) 38%);
+.matchStartIdentity.account > svg {
   color: color-mix(in srgb, var(--success), white 20%);
-  background: color-mix(in srgb, var(--success), var(--field-bg) 88%);
+}
+
+.matchStartIdentity.account strong {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .matchStartIdentity label {
@@ -1019,13 +1028,6 @@ select {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.matchStartIdentity input[readonly] {
-  cursor: default;
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--success), var(--line) 48%);
-  background: color-mix(in srgb, var(--success), var(--field-bg) 94%);
 }
 
 .playerIdentityBadge {
