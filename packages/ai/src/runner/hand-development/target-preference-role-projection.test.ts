@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { VisibleCard } from "@netgrid/shared";
@@ -97,25 +98,32 @@ describe("target preferences cannot manufacture hand-development capabilities", 
       checkpoint.runtime,
     );
     const decision = chooseAiAction(input);
-    const plan = decision.decisionDebug?.planFirstDecision;
-    const root = "pa7nez1ioecg7mf06q1uwqq57o";
-    const executor =
-      "p9dwwqtm9u3zd1ipcqyqyaojc7";
-    expect(decision.actionId).toBe("r8");
-    expect(decision.fallbackUsed).toBe(false);
-    expect(plan?.rootPlanInstanceId).toBe(root);
-    expect(plan?.leafExecutorInstanceId).toBe(executor);
-    expect(plan?.selectedStep?.parentInstanceId).toBe(root);
-    expect(plan?.route).toMatchObject({
-      planInstanceId: executor,
-      actionId: "r8",
-      stateVersion: checkpoint.stateVersion,
+    const { root, executor, action, plan } = expectCurrentPlanBinding(
+      input,
+      decision,
+      {
+        root: "runner.rig_and_coverage",
+        executor: "runner.rig_and_coverage",
+        target: { kind: "capability", id: "breaker_code_gate" },
+      },
+    );
+    expect(action.type).toBe("draw_card");
+    // The known path justifies independent Coverage; an unconfirmed HQ
+    // access promise does not manufacture a Central parent.
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(root.moduleState).toMatchObject({
+      phase: "draw_for_answer",
+      gap: {
+        requiredRole: "breaker_code_gate",
+        targetServerId: "hq",
+        answerInHand: false,
+      },
     });
-    expect(plan?.executionOrigin).toMatchObject({
-      rootPlanInstanceId: root,
-      leafPlanInstanceId: executor,
+    expect(plan.executionOrigin).toMatchObject({
+      rootPlanInstanceId: root.instanceId,
+      leafPlanInstanceId: executor.instanceId,
       side: "runner",
-      stateVersion: checkpoint.stateVersion,
+      stateVersion: input.playerView.stateVersion,
     });
   });
 

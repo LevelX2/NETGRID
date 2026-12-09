@@ -153,6 +153,12 @@ erhalten; LegalAction, Projektion und Zugriffsziel teilen denselben Matcher.
 Der native Gegenfall prüft die inaktive und die aktive Variante desselben
 finanzierten Kartenruns.
 
+Begegnungs- und Umleitungsvergleiche lesen bekannte zentrale und entfernte
+Zugriffswerte über `runtime/runner-known-access-payoff-context.ts`. Der Adapter
+führt beide Varianten zum vorhandenen jeweiligen Payoff-Owner zurück;
+Run-Window-Module importieren diese Auswerter nicht direkt. Bedingtes Guthaben,
+Rig und tatsächliches Zugriffsziel werden unverändert mitgegeben.
+
 Die Zugriffskadenz bindet Karten- und Choice-Runs über den öffentlichen
 `ResolvedGameEffect.start_run`, normale Runaktionen über ihren primären
 `start_run`-Vertrag. Bei einer Umleitung zählt das tatsächliche Zugriffsziel,
@@ -6520,6 +6526,12 @@ Investitions- und Runhorizontbewertung liegt daneben in
 ob ein aktives Investment Runs bis zur Auszahlung zurückstellt. Der Run-Owner
 wendet diese Zurückstellung auf seine eigenen aktuellen Routen an. Halten
 übernimmt keine unabhängigen Draw-, Entwicklungs- oder Economy-Actions.
+Eine technisch finanzierte Informationsprobe und ihre positive Runquote
+beweisen deshalb noch keinen aktuell ausführbaren TurnPlanner-Kopf. Tests
+trennen die Run-Zulassung vom laufenden Einkommens-Commitment und prüfen den
+positiven Gegenfall ohne diese Quelle auf einem neu gequoteten nativen Brett.
+Die bestehende Ressourcenquelle wird dabei über den normalen Zonen-Owner
+entfernt; alte Current-Quotes oder Planköpfe werden nicht weiterverwendet.
 `recurring-economy-dispositions.ts` weist unproduktive Installationsalternativen
 zurück; bereits aktive Installationsrouten, exakte Coverage-Zwecke und zuvor
 dispositionierte Actions bleiben geschützt.
