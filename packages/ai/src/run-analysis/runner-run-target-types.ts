@@ -377,6 +377,7 @@ export type RunnerRunTargetEvaluation = {
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio?: number;
   hqAccess?: RunnerHqAccessAssessment;
+  hqInspection?: { sourceCardInstanceId: string; unknownHqCards: number };
   multiaccessAvailable: boolean;
   pathPassability: RunnerPathPassability;
   missingCoverage?: NonNullable<

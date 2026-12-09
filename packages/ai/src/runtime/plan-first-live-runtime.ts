@@ -3132,6 +3132,7 @@ function prepareRunnerDomain(
                 evaluation.knownAccessState !== "known_no_current_payoff" &&
                 !(
                   evaluation.targetServerId === "archives" &&
+                  evaluation.hqInspection === undefined &&
                   archivesIsKnownWithoutAgenda(input)
                 ) &&
                 (evaluation.recommendation === "run_now" ||

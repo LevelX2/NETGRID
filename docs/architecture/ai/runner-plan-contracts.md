@@ -875,6 +875,16 @@ die Identität. Ausführbarkeit und Konversionsaktion kommen ausschließlich
 aus dem aktuellen LegalAction-Angebot. Die Engine hält bezahlbare klicklose aktivierte
 Fähigkeiten auch nach der letzten Basisaktion offen.
 
+### HQ-Inspektion über einen Archives-Run
+
+Der Zentraldruck bewertet einen finanzierten Archives-Run auch für eine
+installierte, aktuell nutzbare Zugriffsersetzung, die die gesamte HQ-Hand
+zeigt. Eine Agenda oder ein installierter Root-Zugriff in Archives behält
+seinen eigenen Zugriffswert. Die Bewertung nutzt nur die öffentliche
+Handgröße und den side-sicheren HQ-Beobachtungsstand. Solange die Hand
+vollständig bekannt bleibt, entfällt ein weiterer Inspektionslauf.
+Der Run-Window-Owner prüft das tatsächliche Angebot beim Zugriff erneut.
+
 ### Vertikale Implementierung des Zentraldrucks
 
 `runner/central-pressure/central-pressure-dispositions.ts` bestimmt die
