@@ -1,3 +1,4 @@
+import { runnerArchivesHqInspection } from "./run-analysis/runner-archives-hq-inspection";
 import { runnerTagCreditRunPayoff } from "./runtime/runner-tag-credit-run-payoff";
 import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
 import { scoreForPayoff } from "./run-analysis/access-payoff-value";
@@ -999,8 +1000,24 @@ function evaluateRunnerRunPath(
     creditsAfterRun,
     creditsAfterAction,
   );
+  const hqInspection =
+    targetServerId === "archives" &&
+    accessServerId === "archives" &&
+    !projection.accessReplacement
+      ? runnerArchivesHqInspection(params.input, params.beliefState)
+      : undefined;
+  const inspectionPayoff: ReturnType<typeof payoffForTarget> | undefined =
+    hqInspection && {
+      accessPayoff: "access_bonus",
+      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "not_applicable" },
+      knownAccessState: "known_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: 60 * Math.min(3, hqInspection.unknownHqCards),
+      evidence: ["archives_hq_inspection_new_information"],
+    };
   let payoff =
     replacementPayoff ??
+    inspectionPayoff ??
     payoffForTarget(params, accessServerId, accessTargetKind, economyPosture, {
       creditsAfterPath: Math.max(0, creditsAfterRun),
       visibleBreakCost: pathBeforeDamageBudget.visibleBreakCost ?? 0,
@@ -1675,6 +1692,7 @@ function evaluateRunnerRunPath(
     knownAccessState: payoff.knownAccessState,
     accessNoveltyRatio: payoff.accessNoveltyRatio,
     ...(payoff.hqAccess ? { hqAccess: payoff.hqAccess } : {}),
+    ...(hqInspection ? { hqInspection } : {}),
     multiaccessAvailable,
     pathPassability,
     ...(path.missingCoverage?.length
