@@ -1297,11 +1297,6 @@ select {
   white-space: nowrap;
 }
 
-.cardSetOptionLock {
-  flex: 0 0 auto;
-  color: var(--muted);
-}
-
 .cardSetOption.locked {
   cursor: default;
 }
@@ -1368,7 +1363,6 @@ select {
   padding: 2px;
 }
 
-.cardSetPickerList .cardSetOptionLock,
 .cardSetPickerList .cardSetOptionCount {
   margin-left: auto;
 }
@@ -3486,9 +3480,10 @@ select {
   border-radius: 8px;
 }
 
-.catalogImagePreview.textFallback {
-  border: 1px solid var(--line);
-  box-shadow: var(--card-shadow);
+.catalogImagePreview .cardSlot,
+.catalogImagePreview .card {
+  height: 100%;
+  min-height: 0;
 }
 
 .catalogImagePreview img {
@@ -3499,23 +3494,6 @@ select {
   border: 1px solid var(--card-image-border);
   border-radius: 8px;
   box-shadow: var(--card-shadow);
-}
-
-.catalogImagePreview.hardware .catalogHardwareOverlay,
-.catalogImagePreview.operation .catalogHardwareOverlay {
-  border-radius: 8px;
-}
-
-.catalogHardwareOverlay .hardwareImageOverlayName {
-  font-size: 10px;
-}
-
-.catalogHardwareOverlay .hardwareImageOverlayCost {
-  min-width: 28px;
-  height: 28px;
-  font-size: 16px;
-  top: 8px;
-  right: 8px;
 }
 
 .catalogNotice {

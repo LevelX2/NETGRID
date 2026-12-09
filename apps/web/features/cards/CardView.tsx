@@ -652,16 +652,6 @@ export function CardView({
         ? `${t("card")} ${displayTitle}${instanceMarkerAriaSuffix}${lifecycleMarkerAriaSuffix}${setBadgeAriaSuffix}${archiveFacedown ? `, ${t("archiveFacedown")}` : ""}${inactiveZoneAriaSuffix}${forceCardBack ? `, ${t("backShown")}` : ""}${viewMarkerActive ? `, ${t("beingViewed")}` : ""}${cardStateAria}${modifierBadgeAriaSuffix}`
         : `${t("hiddenCard")}${inactiveZoneAriaSuffix}${modifierBadgeAriaSuffix}`;
 
-  const estimatedTooltipHeight = (): number => {
-    if (showImageTooltip) return 320;
-    const ruleLineCount = rulesTextLines(tooltipRulesText).length;
-    const base = effectiveTooltipMode === "enhanced" ? 132 : 78;
-    return Math.min(
-      320,
-      Math.round((base + ruleLineCount * 20) * tooltipScale),
-    );
-  };
-
   const computedTooltipMaxWidth = (): number => {
     const viewportLimit = Math.max(160, window.innerWidth - 32);
     const unscaled = showImageTooltip ? 220 : 300;
@@ -682,17 +672,24 @@ export function CardView({
 
   const updateTooltipPlacement = () => {
     const element = cardRef.current;
-    if (!element || !tooltipEnabled) return;
+    const tooltip = tooltipRef.current;
+    if (!element || !tooltipEnabled || !tooltip) return;
     const cardRect = element.getBoundingClientRect();
     const visualViewport = window.visualViewport;
     const viewportHeight = visualViewport?.height ?? window.innerHeight;
-    const spaceBelow = viewportHeight - cardRect.bottom;
-    const spaceAbove = cardRect.top;
-    const tooltipHeight = estimatedTooltipHeight();
+    const viewportTop = visualViewport?.offsetTop ?? 0;
+    const viewportBottom = viewportTop + viewportHeight;
+    const margin = 16;
+    const maxHeight = Math.max(1, viewportHeight - margin * 2);
+    const tooltipHeight = Math.min(
+      tooltip.getBoundingClientRect().height,
+      maxHeight,
+    );
+    const spaceBelow = viewportBottom - cardRect.bottom;
+    const spaceAbove = cardRect.top - viewportTop;
     const nextTooltipPlacement =
       spaceBelow < tooltipHeight && spaceAbove > spaceBelow ? "above" : "below";
     const tooltipMaxWidth = computedTooltipMaxWidth();
-    const margin = 16;
     const left = Math.max(
       margin,
       Math.min(cardRect.left + 6, window.innerWidth - tooltipMaxWidth - margin),
@@ -700,11 +697,20 @@ export function CardView({
     const tooltipSizeStyle = showImageTooltip
       ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
       : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
-    const top =
-      nextTooltipPlacement === "below" ? cardRect.bottom + 8 : cardRect.top - 8;
+    const preferredTop =
+      nextTooltipPlacement === "below"
+        ? cardRect.bottom + 8
+        : cardRect.top - 8 - tooltipHeight;
+    const top = Math.max(
+      viewportTop + margin,
+      Math.min(preferredTop, viewportBottom - margin - tooltipHeight),
+    );
     setTooltipPositionStyle({
       left: `${left}px`,
       top: `${top}px`,
+      maxHeight: `${maxHeight}px`,
+      overflowY: "auto",
+      transform: "none",
       ...tooltipSizeStyle,
     });
     setTooltipPlacement(nextTooltipPlacement);
@@ -757,9 +763,23 @@ export function CardView({
   };
 
   useEffect(() => {
-    if (!showTooltip) return;
+    if (!showTooltip || !tooltipRef.current) return;
     updateTooltipPlacement();
-  }, [showTooltip, tooltipMode]);
+    const observer = new ResizeObserver(updateTooltipPlacement);
+    observer.observe(tooltipRef.current);
+    window.addEventListener("resize", updateTooltipPlacement);
+    window.addEventListener("scroll", updateTooltipPlacement, true);
+    window.visualViewport?.addEventListener("resize", updateTooltipPlacement);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateTooltipPlacement);
+      window.removeEventListener("scroll", updateTooltipPlacement, true);
+      window.visualViewport?.removeEventListener(
+        "resize",
+        updateTooltipPlacement,
+      );
+    };
+  }, [showTooltip, tooltipMode, tooltipScale]);
 
   useEffect(() => {
     const closeWhenOtherTooltipPins = (event: Event) => {
@@ -1042,7 +1062,7 @@ export function CardView({
           <CardImage
             className="cardImage"
             src={visualImageUrl}
-            variant="thumb"
+            variant={preview ? "preview" : "thumb"}
             decorative
             onUnavailable={() => setCardImageUnavailable(true)}
           />

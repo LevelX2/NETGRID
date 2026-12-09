@@ -4,7 +4,7 @@ import {
   createGameAfterSetup,
   validateGameState,
 } from "../../packages/engine/src/index";
-import { matchCardPoolFromAddons } from "../../packages/shared/src/index";
+import { matchCardPoolFromSelection } from "../../packages/shared/src/index";
 import {
   AccountDeckService,
   InMemoryAccountDeckStorage,
@@ -54,7 +54,10 @@ describe("personal deck selection through native match setup", () => {
       const participants = resolveParticipantDeckSetup(payload, {
         seed: `personal-decks-${humanSide}`,
         aiPlayer: "player_b",
-        cardPool: matchCardPoolFromAddons({ "maintenance-window": true }),
+        cardPool: matchCardPoolFromSelection({
+          "originalset-v1": true,
+          "maintenance-window": true,
+        }),
       });
       const setup = deckSetupForParticipants(participants, {
         runnerPlayer: humanSide === "runner" ? "player_a" : "player_b",

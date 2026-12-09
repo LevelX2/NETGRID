@@ -1,6 +1,6 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
-import { matchCardPoolFromAddons } from "@netgrid/shared";
+import { matchCardPoolFromSelection } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -29,7 +29,7 @@ describe("Maintenance Window standard decks", () => {
     "publishes the current, valid %s decks from the current set pool",
     (side) => {
       const decks = standards.filter((deck) => deck.side === side);
-      expect(decks.map((deck) => deck.standardDeckId).toSorted()).toEqual(
+      expect(decks.map((deck) => deck.standardDeckId).sort()).toEqual(
         (side === "runner"
           ? [
               "standard_runner_mobile_werkstatt",
@@ -40,7 +40,7 @@ describe("Maintenance Window standard decks", () => {
               "standard_corp_mauerwerk_zum_werkspreis",
               "standard_corp_modellcup_auftragstakt",
             ]
-        ).toSorted(),
+        ).sort(),
       );
 
       for (const deck of decks) {
@@ -267,7 +267,10 @@ describe("Maintenance Window standard decks", () => {
             seed,
             aiPlayers: ["player_a", "player_b"],
             aiDeckPolicy: "selected",
-            cardPool: matchCardPoolFromAddons({ "maintenance-window": true }),
+            cardPool: matchCardPoolFromSelection({
+              "originalset-v1": true,
+              "maintenance-window": true,
+            }),
           },
         );
         const state = createGameAfterSetup({

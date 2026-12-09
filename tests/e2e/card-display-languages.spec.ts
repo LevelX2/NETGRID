@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
   CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
+  CARD_SIZE_SETTINGS_STORAGE_KEY,
 } from "../../apps/web/lib/storage-keys";
 import { BASE_URL } from "./helpers/match-flow";
 
@@ -58,9 +59,9 @@ async function openDeckCard(
   await page
     .getByPlaceholder("Titel, Regeltext, Typ, Subtyp")
     .fill("Hot-Plug Bay");
-  const card = page
-    .locator(".deckLibraryCard")
-    .filter({ hasText: "Hot-Plug Bay" });
+  const card = page.locator(".deckLibraryCard").filter({
+    hasText: settings.card === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+  });
   await expect(card).toHaveCount(1);
   return card;
 }
@@ -165,9 +166,7 @@ for (const mode of ["enhanced", "simple"]) {
       const tooltip = page.locator("body > .cardTooltip");
       await expect(tooltip).toBeVisible();
       await expect(tooltip).toContainText(
-        language === "de"
-          ? "Deine maximale Handgröße"
-          : "Your maximum hand size",
+        language === "de" ? "+1 maximale Handgröße." : "+1 maximum hand size.",
       );
       await expect(tooltip).toContainText(
         language === "de" ? "Wechselschacht" : "Hot-Plug Bay",
@@ -176,3 +175,145 @@ for (const mode of ["enhanced", "simple"]) {
     });
   }
 }
+
+for (const mode of ["image", "enhanced", "simple"] as const) {
+  test(`Katalogkarte übernimmt den ${mode}-Spieltooltip und seine Einstellungen`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ({ imageKey, tooltipKey, scaleKey, mode }) => {
+        localStorage.setItem(
+          imageKey,
+          JSON.stringify({ cardLanguage: "en", showSetBadges: true }),
+        );
+        localStorage.setItem(
+          tooltipKey,
+          JSON.stringify({ language: "de", mode, hoverOpenDelayMs: 300 }),
+        );
+        localStorage.setItem(scaleKey, JSON.stringify({ tooltipPercent: 150 }));
+      },
+      {
+        imageKey: CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
+        tooltipKey: CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
+        scaleKey: CARD_SIZE_SETTINGS_STORAGE_KEY,
+        mode,
+      },
+    );
+    await page.route("**/api/card-images/**", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="140"><rect width="100" height="140" fill="#224466"/></svg>',
+      }),
+    );
+    await page.goto(BASE_URL);
+    await page.getByRole("button", { name: "Katalog", exact: true }).click();
+    await page.locator("#catalogSearch").fill("Hot-Plug Bay");
+    await page
+      .locator(".catalogItem")
+      .filter({ hasText: "Hot-Plug Bay" })
+      .click();
+    const card = page.locator(".catalogImagePreview .card");
+    await expect(card).toBeVisible();
+    await expect(card.locator("img")).not.toHaveAttribute("src", /skin=de/);
+    await expect(card.locator("img")).toHaveAttribute("src", /variant=preview/);
+    await expect(card).not.toHaveAttribute("title");
+    await card.hover();
+    const tooltip = page.locator("body > .cardTooltip");
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveClass(new RegExp(`mode-${mode}`));
+    await expect(tooltip).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(async () => {
+        const bounds = await tooltip.boundingBox();
+        if (!bounds) throw new Error("catalog_tooltip_bounds_missing");
+        return (
+          bounds.y >= 15 &&
+          bounds.y + bounds.height <= page.viewportSize()!.height - 15
+        );
+      })
+      .toBe(true);
+    if (mode === "image") {
+      await expect(tooltip.locator("img")).toHaveAttribute("src", /skin=de/);
+      expect((await tooltip.boundingBox())!.width).toBeCloseTo(330, 0);
+    } else {
+      await expect(tooltip).toContainText("Wechselschacht");
+      await expect(tooltip).toContainText("+1 maximale Handgröße.");
+      await expect(tooltip.locator("img")).toHaveCount(0);
+      await expect(tooltip.locator(".cardTooltipStats")).toHaveCount(
+        mode === "enhanced" ? 1 : 0,
+      );
+    }
+    await page.mouse.move(0, 0);
+    await expect(tooltip).toHaveCount(0);
+    await page.keyboard.press("Tab");
+    await card.focus();
+    await expect(tooltip).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(tooltip).toHaveCount(0);
+    await card.dblclick();
+    await expect(tooltip).toHaveClass(/pinned/);
+    await page.mouse.move(0, 0);
+    await expect(tooltip).toBeVisible();
+    await tooltip.click();
+    await expect(tooltip).toHaveCount(0);
+  });
+}
+
+test("Katalogvorschau zeigt Text bei einem fehlenden Bild und lädt nach Quellenwechsel wieder ein Bild", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    ({ imageKey, tooltipKey }) => {
+      localStorage.setItem(
+        imageKey,
+        JSON.stringify({
+          cardLanguage: "en",
+          cardImageSourcePreference: "netgrid",
+        }),
+      );
+      localStorage.setItem(
+        tooltipKey,
+        JSON.stringify({
+          language: "de",
+          mode: "enhanced",
+          hoverOpenDelayMs: 300,
+        }),
+      );
+    },
+    {
+      imageKey: CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
+      tooltipKey: CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
+    },
+  );
+  await page.route("**/api/card-images/**", (route) =>
+    new URL(route.request().url()).searchParams.get("source") === "netgrid"
+      ? route.fulfill({ status: 404 })
+      : route.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="140"><rect width="100" height="140" fill="#224466"/></svg>',
+        }),
+  );
+  await page.goto(BASE_URL);
+  await page.getByRole("button", { name: "Katalog", exact: true }).click();
+  await page.locator("#catalogSearch").fill("Hot-Plug Bay");
+  await page
+    .locator(".catalogItem")
+    .filter({ hasText: "Hot-Plug Bay" })
+    .click();
+  const card = page.locator(".catalogImagePreview .card");
+  await expect(card).toHaveClass(/textCard/);
+  await expect(card).toContainText("Hot-Plug Bay");
+  await expect(card).toContainText("+1 maximum hand size.");
+  await expect(card.locator("img")).toHaveCount(0);
+  await card.hover();
+  await expect(page.getByRole("tooltip")).toContainText("Wechselschacht");
+  await page.mouse.move(0, 0);
+  await openDisplaySettings(page);
+  await page
+    .getByRole("combobox", { name: "Bevorzugte Bildquelle", exact: true })
+    .selectOption("personal");
+  await page.getByRole("button", { name: "Katalog", exact: true }).click();
+  await expect(card.locator("img")).toHaveAttribute("src", /source=personal/);
+  await expect(card.locator("img")).toHaveJSProperty("naturalWidth", 100);
+  await expect(card).not.toHaveClass(/textCard/);
+});

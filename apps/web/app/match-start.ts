@@ -10,7 +10,7 @@ export {
   matchCardPoolIncludes,
   matchCardPoolSetIds,
   cardSetDisplayName,
-  matchCardPoolFromAddons,
+  matchCardPoolFromSelection,
 } from "@netgrid/shared";
 import { cardSetAiReadinessData as readinessData } from "@netgrid/runtime-data/card-set-ai-readiness";
 
@@ -180,19 +180,15 @@ export function matchCardPoolCardLabel(cardPool: MatchCardPoolSelection): {
   title: string;
   description: string;
 } {
-  const addons = matchCardPoolSetIds(cardPool)
-    .slice(1)
-    .map((id) => cardSetDisplayName(id, "de"));
+  const sets = matchCardPoolSetIds(cardPool).map((id) =>
+    cardSetDisplayName(id, "de"),
+  );
   return {
-    title: addons.length
-      ? [cardSetDisplayName("originalset-v1", "de"), ...addons].join(" & ")
-      : "Nur Originalset",
+    title: sets.length === 1 ? `Nur ${sets[0]}` : sets.join(" & "),
     description:
-      addons.length === 0
-        ? "Zusatzsets werden nicht zugelassen"
-        : addons.length === 1
-          ? `${addons[0]} wird als Zusatzset zugelassen`
-          : "Die gewählten Zusatzsets werden zugelassen",
+      sets.length === 1
+        ? `Nur Karten aus ${sets[0]} werden zugelassen`
+        : "Nur Karten aus den gewählten Sets werden zugelassen",
   };
 }
 
