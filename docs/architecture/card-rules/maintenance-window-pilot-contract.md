@@ -35,6 +35,22 @@ Der nächste Großauftrag bleibt ohne Subtyp. Bei dieser Agenda mit
 3 Entwicklung und 1 Punkt würde ein einzelner Rabatt für Graue Operationen
 Installation und Wertung im selben regulären Korpzug ermöglichen.
 
+### Subtypen im übrigen Wartungsfenster-Bestand
+
+Die Bestandsprüfung der 116 aktiven CardSpecs zeigt folgende Abdeckung.
+Die CardSpecs führen künftige Karten und Änderungen.
+
+| Typ | Mit Subtyp | Befund |
+| --- | ---: | --- |
+| ICE | 17 von 17 | 6 Walls, 5 Code Gates, 6 Sentrys. Zusätzlich kommen Killer, Bloodhound und AP vor. |
+| Programme | 12 von 19 | Alle 10 Icebreaker sind getaggt. Die je drei Wall- und Sentry-Breaker verwenden Worm bzw. Killer. Die vier Code-Gate-Breaker binden ihr Ziel über die Breakerfähigkeit. Lichtbogenlampe ist Detection und Störenfried ist Virus. |
+| Nodes | 9 von 12 | Acht führen `node` zusätzlich zum Kartentyp. Versiegelte Lieferung hat den eigenständigen Subtyp Hinterhalt. |
+| Upgrades | 1 von 8 | Stellwerk verwendet Region samt zugehöriger Installationsregel. Die klaren Anlagen- und Ortsmotive der übrigen Upgrades liefern keinen offensichtlichen Sysop-Kandidaten. |
+| Ressourcen | 1 von 11 | Du warst nie hier ist eine Connection. Lena zahlt pünktlich ist ein naheliegender weiterer Kontakt, sofern die Zielbarkeit durch bestehende Karten gewollt ist. |
+| Hardware | 0 von 11 | Bei Morrow M-4 und Kestrel M-2 lohnt der Abgleich mit Chip-Hardware. Ein MU-Bonus allein entscheidet die Unterscheidung zwischen Erweiterung und vollständigem Deck nicht. |
+| Operationen | 0 von 13 | Wir kennen deine Freunde ist anhand der Konzernmaßnahme ein möglicher Black-Ops-Kandidat. Die Entscheidung setzt den Abgleich mit den konkreten Abfragen des Subtyps voraus. |
+| Preps | 0 von 16 | Querverdrahtung ist ein möglicher Sabotage-Kandidat, weil der Prep beim Angriff die gegnerische Verteidigung gezielt schwächt. |
+
 ### Rechenzeit zu vermieten / Cycles for Lease (706)
 
 Die Common-Node mit Printing `maintenance_window_mw-c45` (MW-C45), Rez 2 und

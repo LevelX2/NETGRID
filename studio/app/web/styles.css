@@ -202,16 +202,19 @@
   .basic-specialist-report {
     margin-block: 14px;
   }
-  .basic-name-rationale {
+  .basic-name-rationale,
+  .basic-subtype-design {
     display: grid;
     gap: 8px;
     margin-block: 16px 22px;
   }
   .basic-name-rationale h4,
+  .basic-subtype-design h4,
   .basic-effect-heading {
     font-size: 0.95rem;
   }
-  .basic-name-rationale p {
+  .basic-name-rationale p,
+  .basic-subtype-design p {
     font-size: 0.9rem;
     white-space: pre-wrap;
   }

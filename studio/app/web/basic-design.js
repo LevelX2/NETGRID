@@ -32,6 +32,12 @@ window.NetgridBasicDesign = {
       resource: "Ressource",
       event: "Prep",
     };
+    const agendaSubtypeNames = {
+      asset: "Anlage",
+      black_ops: "Schwarze Operation",
+      gray_ops: "Graue Operation",
+      research: "Forschung",
+    };
     const statusNames = {
       designing: "Grunddesign in Arbeit",
       design_queued: "Grunddesignrunde eingeplant",
@@ -554,6 +560,17 @@ window.NetgridBasicDesign = {
       const cardText = elaboration
         ? elaboration.texts.de.rulesText
         : card.proposedRulesText;
+      const subtypeIds = values?.subtypes ?? card.subtypeDesign?.ids;
+      const subtypeChoice = subtypeIds?.length
+        ? subtypeIds
+            .map((id) =>
+              card.cardType === "agenda" &&
+              Object.hasOwn(agendaSubtypeNames, id)
+                ? agendaSubtypeNames[id]
+                : id,
+            )
+            .join(" / ")
+        : "Ohne Subtyp";
       const comparisons = el(
         "section",
         "basic-comparisons",
@@ -630,6 +647,20 @@ window.NetgridBasicDesign = {
           el("h4", "", "Name, Motiv und Wirkung"),
           el("p", "", card.nameRationale ?? "Namensherleitung noch offen."),
         ),
+        card.subtypeDesign || subtypeIds?.length
+          ? el(
+              "section",
+              "basic-subtype-design",
+              el("h4", "", "Subtypwahl"),
+              el("p", "", subtypeChoice),
+              card.subtypeDesign
+                ? el("p", "", card.subtypeDesign.rationale)
+                : null,
+              card.subtypeDesign
+                ? el("p", "", card.subtypeDesign.interactions)
+                : null,
+            )
+          : null,
         el("h4", "basic-effect-heading", "Grundeffekt"),
         el("p", "basic-effect", card.effect),
         el(
