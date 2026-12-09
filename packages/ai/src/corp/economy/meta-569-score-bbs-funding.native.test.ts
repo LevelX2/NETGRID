@@ -79,6 +79,7 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
   expect(Object.values(saved.validation).every(Boolean)).toBe(true);
   let expectedParent: string | undefined;
   let expectedNeed: string | undefined;
+  let campaignSource: string | undefined;
   for (const [index, type] of actionTypes.entries()) {
     const input = buildAiDecisionInput(current, "corp", {
       ownDeckSnapshot: saved.input.ownDeckSnapshot!,
@@ -109,6 +110,17 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
     expect(JSON.stringify(input)).toBe(before);
     expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     expect(action.type).toBe(type);
+    if (name === "bbs" && action.type === "install_card") {
+      campaignSource = action.source;
+      expect(current.corp.hq).toContain(campaignSource);
+      expect(current.cardInstances[campaignSource]?.definitionId).toBe(521);
+    }
+    if (name === "bbs") expect(action.source).toBe(campaignSource);
+    if (name === "accounts" && action.type === "play_operation") {
+      expect(current.corp.hq).toContain(action.source);
+      expect(current.cardInstances[action.source]?.definitionId).toBe(493);
+    }
+    const creditsBefore = current.corp.credits;
     if (name === "bbs" && index === 0) {
       const debug = result.decisionDebug!.planFirstDecision!;
       const root = residentPlanPortfolioSnapshot(input)!.instances.find(
@@ -129,8 +141,7 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
         expectedNeed,
       }),
     ).toMatchObject({
-      ...(name === "bbs"
-        ? { rootPlanInstanceId: expectedParent } : {}),
+      ...(name === "bbs" ? { rootPlanInstanceId: expectedParent } : {}),
       selectedPlan: {
         moduleId: "corp.economy",
         ...(name === "bbs"
@@ -148,6 +159,28 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
     expect(applied.ok).toBe(true);
     if (!applied.ok) throw Error("Real Engine prefix rejected");
     current = applied.state;
+    if (name === "bbs") {
+      if (action.type === "install_card") {
+        expect(current.corp.hq).not.toContain(action.source);
+        expect(current.cardInstances[action.source]).toMatchObject({
+          zone: { zone: "serverRoot" },
+          rezzed: false,
+        });
+      } else if (action.type === "rez_card") {
+        expect(current.cardInstances[action.source]?.rezzed).toBe(true);
+        expect(current.corp.credits).toBe(creditsBefore);
+      } else {
+        expect(current.corp.credits - creditsBefore).toBe(2);
+      }
+    }
+    if (name === "accounts" && action.type === "play_operation") {
+      expect(current.corp.hq).not.toContain(action.source);
+      expect(current.corp.archives).toContain(action.source);
+      expect(
+        action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      ).toBe(5);
+      expect(current.corp.credits - creditsBefore).toBe(4);
+    }
     expect(validateGameState(current)).toEqual({ ok: true, errors: [] });
   }
   const replay = replayEvents(

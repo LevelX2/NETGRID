@@ -4187,8 +4187,10 @@ verwerfen eine laufende Funding-Bindung nicht. Erträge gelten erst nach der
 realen Auszahlung als liquide. Paarung 569 G9 D201 belegt Installation,
 kostenlosen Rez und zwei Auszahlungen: vier statt drei Credits bei drei
 normalen Aktionen, durchgehend mit demselben Parent und Engine-Replay.
-G12 D211 erhält zwei Basiskredite und Accounts Receivable mit sechs Credits
-Nettozufluss statt des schwächeren Bankaufbaus.
+G12 D211 erhält zwei Basiskredite und spielt Accounts Receivable. Die
+Operation zahlt neun Credits aus und erhöht den Pool nach fünf Credits
+Spielkosten um vier. Die ganze Folge bringt sechs Credits netto und endet
+bei neun Credits im Pool.
 
 Bei mindestens vier HQ-Karten konkurriert eine freiwillige Basis-Ziehaktion
 für zusätzlichen Fortschutz mit der konkreten Finanzierung desselben

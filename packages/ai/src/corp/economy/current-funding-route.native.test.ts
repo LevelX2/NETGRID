@@ -67,11 +67,19 @@ it("distinguishes debt payment from liquidity and funds the target only after bo
   expect(getPlayerView(short, "runner").opponent).not.toHaveProperty(
     "corpCreditGainDebt",
   );
-  expect(funding(short, 1).route).toMatchObject({
+  const singleClick = funding(short, 1);
+  expect(singleClick.route).toMatchObject({
     status: "uncovered",
-    fundingProgress: { projectedCredits: 0 },
+    fundingProgress: { targetCredits: 1, projectedCredits: 0 },
   });
-  expect(funding(short, 1).route.headActionId).toBeUndefined();
+  expect(singleClick.route.headActionId).toBeUndefined();
+  const shortAfter = apply(
+    short,
+    "corp",
+    (action) => action.type === "gain_credit",
+  );
+  expect(shortAfter.corp).toMatchObject({ credits: 0, clicks: 0 });
+  expect(shortAfter.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();
   const start = position(2, 1);
   const { route, basic, decision, options } = funding(start, 1);
   const frame = buildProjectedDecisionFrame({
@@ -89,8 +97,6 @@ it("distinguishes debt payment from liquidity and funds the target only after bo
     frame,
     certifiedTurnProjectionDeltaFromCandidate({ frame, candidate: head }),
   );
-  expect(firstFrame.ownCredits).toEqual({ minimum: 0, maximum: 0 });
-  expect(firstFrame.corpCreditGainDebt).toBeUndefined();
   const secondFrame = applyCertifiedTurnProjectionDelta(
     firstFrame,
     certifiedTurnProjectionDeltaFromCandidate({
@@ -98,7 +104,6 @@ it("distinguishes debt payment from liquidity and funds the target only after bo
       candidate: head,
     }),
   );
-  expect(secondFrame.ownCredits).toEqual({ minimum: 1, maximum: 1 });
   expect(route).toMatchObject({
     status: "covered_guaranteed",
     headActionId: basic.actionId,
@@ -109,14 +114,27 @@ it("distinguishes debt payment from liquidity and funds the target only after bo
     "corp",
     (action) => action.actionId === route.headActionId,
   );
-  expect(paid.corp.credits).toBe(0);
+  expect(paid.corp).toMatchObject({ credits: 0, clicks: 1 });
   expect(paid.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();
+  expect(firstFrame.ownCredits).toMatchObject({
+    minimum: paid.corp.credits,
+    maximum: paid.corp.credits,
+  });
+  expect(firstFrame.corpCreditGainDebt ?? 0).toBe(
+    paid.actionEconomy?.corpCreditForfeitDebt?.remaining ?? 0,
+  );
   const final = funding(paid, 1).route;
   expect(final.status).toBe("covered_guaranteed");
-  expect(
-    apply(paid, "corp", (action) => action.actionId === final.headActionId).corp
-      .credits,
-  ).toBe(1);
+  const settled = apply(
+    paid,
+    "corp",
+    (action) => action.actionId === final.headActionId,
+  );
+  expect(settled.corp).toMatchObject({ credits: 1, clicks: 0 });
+  expect(secondFrame.ownCredits).toMatchObject({
+    minimum: settled.corp.credits,
+    maximum: settled.corp.credits,
+  });
 });
 
 it("uses five currently available actions for full coverage and reports one action as partial progress", () => {
@@ -134,9 +152,20 @@ it("uses five currently available actions for full coverage and reports one acti
       (action) => action.actionId === route.headActionId,
     );
   }
-  expect(state.corp.credits).toBe(5);
-  expect(funding(position(1), 2).route).toMatchObject({
+  expect(state.corp).toMatchObject({ credits: 5, clicks: 0 });
+  const partialStart = position(1);
+  const partial = funding(partialStart, 2).route;
+  const partialEnd = apply(
+    partialStart,
+    "corp",
+    (action) => action.actionId === partial.headActionId,
+  );
+  expect(partialEnd.corp).toMatchObject({ credits: 1, clicks: 0 });
+  expect(partial).toMatchObject({
     status: "partial_guaranteed",
-    fundingProgress: { targetCredits: 2, projectedCredits: 1 },
+    fundingProgress: {
+      targetCredits: 2,
+      projectedCredits: partialEnd.corp.credits,
+    },
   });
 });

@@ -153,23 +153,33 @@ it("installs, rezzes and earns the conditional payout through the native Economy
     hash = hashState(state),
     r = decide(state);
   expect(hashState(state)).toBe(hash);
-  expect(r.a).toMatchObject({ type: "install_card", source });
-  expect(
-    JSON.parse(String(r.a.payload?.corpEconomyRootInstallationPriceJson)),
-  ).toMatchObject({
+  expect(r.a).toMatchObject({
+    type: "install_card",
+    source,
+    payload: { serverId: fort },
+  });
+  expect(r.after.corp.hq).not.toContain(source);
+  expect(r.after.cardInstances[source]).toMatchObject({
+    zone: { zone: "serverRoot", serverId: fort },
+    rezzed: false,
+  });
+  const price = JSON.parse(
+    String(r.a.payload?.corpEconomyRootInstallationPriceJson),
+  );
+  expect(price).toMatchObject({
     complete: true,
     payable: true,
     actionId: r.a.actionId,
     sourceCardId: source,
     targetServerId: fort,
     stateVersion: state.stateVersion,
-    installCredits: 0,
-    rezCredits: 2,
-    generalCreditsAfterSetup: 6,
   });
-  expect(JSON.stringify(buildMatchPlayerOffer(r.i.playerView))).not.toContain(
-    "corpEconomyRootInstallationPriceJson",
-  );
+  expect(
+    buildMatchPlayerOffer(r.i.playerView).legalActions.every(
+      (action) =>
+        action.payload?.corpEconomyRootInstallationPriceJson === undefined,
+    ),
+  ).toBe(true);
   expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
   const reserve = corpEconomyDevelopmentCampaigns(r.i, candidates(r.i), [
     {
@@ -198,6 +208,17 @@ it("installs, rezzes and earns the conditional payout through the native Economy
   const next = decide(state);
   expect(next.a).toMatchObject({ type: "rez_card", source });
   expect(next.p.selectedPlan?.moduleId).toBe("corp.economy");
+  expect(next.after.cardInstances[source]).toMatchObject({
+    rezzed: true,
+    zone: { zone: "serverRoot", serverId: fort },
+  });
+  expect(r.after.corp.credits).toBe(8);
+  expect(next.after.corp.credits).toBe(6);
+  expect(price).toMatchObject({
+    installCredits: initial.corp.credits - r.after.corp.credits,
+    rezCredits: r.after.corp.credits - next.after.corp.credits,
+    generalCreditsAfterSetup: next.after.corp.credits,
+  });
   state = next.after;
   const before = state.corp.credits;
   state = endRunnerTurn(runnerTurn(state));

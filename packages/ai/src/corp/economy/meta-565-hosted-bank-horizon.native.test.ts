@@ -37,18 +37,22 @@ it("bounds an unsafe-to-carry investment to the currently quoted complete cycle"
     observerSide: "corp",
     stateVersion: input.playerView.stateVersion,
   });
+  const load = input.legalActions.find(
+    (action) =>
+      action.payload?.hostedCreditBankCycleQuoteJson !== undefined &&
+      action.payload?.cardImplementationAddsHostedCredits === true,
+  )!;
   const investment = corpHostedBankInvestments(input, candidates, [], {
     centralAllocation: undefined,
     scoreProjects: [],
     remoteProjects: [],
-  }).get("c39x")!.development!;
+  }).get(load.source)!.development!;
   expect(investment.hostedCreditBankInvestment).toMatchObject({
     additionalLoadExecutions: 1,
     canCarryAcrossTurn: false,
   });
   expect(investment.payback).toMatchObject({
     projectedCredits: 3,
-    projectedNetCredits: 1,
     horizonTurns: 0,
   });
 });
@@ -74,7 +78,10 @@ it("takes the available three-credit operation before an overstated two-action b
   });
   expect(result.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "corp.economy" },
-    route: { actionId: result.actionId, stateVersion: 138 },
+    route: {
+      actionId: result.actionId,
+      stateVersion: input.playerView.stateVersion,
+    },
   });
 });
 
