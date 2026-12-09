@@ -4794,6 +4794,41 @@ function sanitizeRunnerRunContinuationBoard(
   };
 }
 
+function sanitizeCorpTurnCompletionQuote(action: LegalAction) {
+  const quote = action.corpTurnCompletionQuote!;
+  if (
+    action.type !== "end_turn" ||
+    action.source !== "game_rule" ||
+    action.side !== "corp" ||
+    action.timingPoint !== "corp_action.main" ||
+    quote.actionId !== action.actionId ||
+    quote.stateVersion !== action.expiresAtStateVersion
+  ) {
+    throw new Error("Invalid Corp turn completion quote binding.");
+  }
+  const binding = {
+    actionId: quote.actionId,
+    stateVersion: quote.stateVersion,
+  };
+  if (quote.transition === "engine_continuation")
+    return { ...binding, transition: quote.transition };
+  if (
+    !["corp_discard", "runner_turn_start", "obligation_debt_unpaid"].includes(
+      quote.transition,
+    ) ||
+    !Number.isSafeInteger(quote.creditsPaid) ||
+    quote.creditsPaid < 0 ||
+    (quote.transition === "obligation_debt_unpaid" && quote.creditsPaid !== 0)
+  ) {
+    throw new Error("Invalid Corp turn completion quote outcome.");
+  }
+  return {
+    ...binding,
+    transition: quote.transition,
+    creditsPaid: quote.creditsPaid,
+  };
+}
+
 function sanitizeLegalAction(action: LegalAction): LegalAction {
   const drawHorizon = currentCorpDrawHorizonQuote(action);
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
@@ -4840,6 +4875,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   });
   return {
     actionId: action.actionId,
+    ...(action.corpTurnCompletionQuote
+      ? { corpTurnCompletionQuote: sanitizeCorpTurnCompletionQuote(action) }
+      : {}),
     ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
     ...(action.corpRootInstallOptionQuotes
       ? {

@@ -799,13 +799,20 @@ Rootwechsel, ein verletztes hartes Commitment oder ein ungeklärter
 exklusiver Ressourcenkonflikt macht die Linie ungültig; es ist kein weicher
 Malus.
 
-Ein `projected_turn_end` ist noch keine Erlaubnis zu `end_turn`. Es trägt nur
-Annahmen über die erwartete Restkapazität. Erst im real erreichten Zustand
-erzeugt `*.complete_turn` den autoritativen aktuellen
-`CurrentTurnCompletionCertificate` aus dem vollständigen LegalAction- und
-Disposition-Set. Dabei müssen alle aktuellen Invocation-Varianten
-klassifiziert und `assessment_unknown` beziehungsweise unaufgelöste
-Invocations null sein.
+Ein `projected_turn_end` beschreibt die erwartete Restkapazität.
+Der produktive Corp-TurnPlanner zertifiziert den ausgewählten Kopf von
+`corp.complete_turn` im real erreichten Zustand und vor der Ausführung über
+`certifyCurrentTurnCompletion`. Der Nachweis bindet Regel- und
+Zustandsfingerprint, das aktuelle Engine-Angebot und die gewählte Invocation.
+Restklicks, offen gebliebene Pflichten oder ungeklärte Angebote verhindern
+das Zertifikat. Dies gilt auch bei Wiederaufnahme eines Commitments.
+
+Corp-`end_turn` schließt das Hauptaktionsfenster an einer Engine-Grenze.
+Die actor-private Quote übernimmt die native Zahlung und unterscheidet
+Abwurfauswahl, Beginn des Runnerzugs und Zahlungsausfall. Bei einer möglichen
+Tagreaktion hält sie vor der Reaktion an und lässt die Zahlung offen.
+Nach der echten Aktion entscheidet das neue Engine-Angebot über Abwurf,
+Reaktion oder Seitenwechsel.
 
 ### 1.11 `TurnPlanCommitment`
 
