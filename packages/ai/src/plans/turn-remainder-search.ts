@@ -537,7 +537,9 @@ function applyOffer(params: {
         boundaryKind: currentStepProjection.boundaryKind,
         remainingActionCapacity: frame.actionCapacityLedger.unrestricted,
         residualTurnValueBasis: "remaining_capacity",
-        immediateOutcomeCodes: ["current_step_payment_bound"],
+        immediateOutcomeCodes: currentStepProjection.immediateOutcomeCodes ?? [
+          "current_step_payment_bound",
+        ],
       })
     : params.offer.boundaryAfter;
   const boundary = offeredBoundary

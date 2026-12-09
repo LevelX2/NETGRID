@@ -1695,6 +1695,9 @@ function creditObligationAfterHead(
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): number | undefined {
+  // The actual close settles the deadline itself. Preserve the reserve on the
+  // actions leading up to it, then use the exact payment from the Engine quote.
+  if (head.moduleId === "corp.complete_turn") return undefined;
   const due = currentCorpCreditObligation(input);
   // P1 Score roots certify a same-turn terminal win before the payment deadline.
   if (
@@ -2022,6 +2025,17 @@ function boundaryForCandidate(
       input.playerView.own.clicks - (candidate.costProfile.clickCost ?? 0),
     ),
   };
+  if (head?.moduleId === "corp.complete_turn") {
+    return assessTurnObservationBoundary({
+      boundaryKind: "engine_continuation",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["corp_main_action_window_closed"],
+      uncertainty: [
+        { code: "corp_turn_completion_requires_native_observation" },
+      ],
+    });
+  }
   if (candidate.semanticActionType === "corp_window.decline_rez") {
     return assessTurnObservationBoundary({
       boundaryKind: "engine_continuation",
@@ -2631,8 +2645,8 @@ function debugPhases(
       portfolio.instances.find(
         (instance) => instance.instanceId === group.rootPlanInstanceId,
       )?.moduleId ??
-      firstHead?.moduleId ??
-      "corp.complete_turn";
+      firstHead?.moduleId;
+    if (!rootModuleId) throw new Error("corp_turn_plan_phase_root_unbound");
     return {
       phaseId,
       rootPlanInstanceId: group.rootPlanInstanceId,

@@ -5,6 +5,7 @@ import {
   quoteCorpRestrictedCreditRoute,
   quoteCorpAgendaInstallRisk,
   quoteCorpActionRisk,
+  quoteCorpTurnCompletion,
   withEngineFactFrame,
   withEngineFactFrameForState,
 } from "@netgrid/engine";
@@ -174,11 +175,24 @@ function buildAiDecisionInputInFrame(
   playerView.legalActions = deferredNormalAdvanceActions(
     playerView.legalActions,
   );
-  const legalActions = collectCorpAgendaInstallRiskQuotes(playerView, {
+  const riskQuotedActions = collectCorpAgendaInstallRiskQuotes(playerView, {
     action: (action) =>
       quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
     agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
   });
+  const legalActions =
+    side === "corp" && playerView.own.clicks === 0
+      ? riskQuotedActions.map((action) =>
+          action.type === "end_turn" &&
+          action.source === "game_rule" &&
+          action.timingPoint === "corp_action.main"
+            ? {
+                ...action,
+                corpTurnCompletionQuote: quoteCorpTurnCompletion(state, action),
+              }
+            : action,
+        )
+      : riskQuotedActions;
   playerView.legalActions = legalActions;
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
