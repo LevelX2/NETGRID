@@ -207,6 +207,13 @@ Der Regressionstest deckt die zusätzliche Aktion beim Null-Klick-Rez samt
 Kostenprüfung und Replay ab; der KI-Integrationstest deckt kostenloses
 R&D-Recycling nach letzter-Klick-Installation und das nächste Pflichtziehen ab.
 
+Beim PDCA-Counter von Bitte niemanden würgen besteht eine Angebotslücke.
+Die gewertete Agenda kann einen ungenutzten Counter ohne Klickkosten gegen
+eine Aktion tauschen. Der Null-Klick-Zweig in `turn/corp-main-actions.ts`
+überspringt den dafür zuständigen Builder für gewertete Agenda-Fähigkeiten.
+Dadurch kann die Korp den Aktionskopf direkt nach dem letzten Klick verlieren,
+obwohl der Counter weiterhin vorhanden und für diesen Zug ungenutzt ist.
+
 ### Ersetzung bei der Corp-Installation in einem Remote
 
 Beim regulären Installieren aus HQ kann die Corp eine Node in einem vollen

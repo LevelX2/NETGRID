@@ -800,12 +800,22 @@ exklusiver Ressourcenkonflikt macht die Linie ungültig; es ist kein weicher
 Malus.
 
 Ein `projected_turn_end` ist noch keine Erlaubnis zu `end_turn`. Es trägt nur
-Annahmen über die erwartete Restkapazität. Erst im real erreichten Zustand
-erzeugt `*.complete_turn` den autoritativen aktuellen
-`CurrentTurnCompletionCertificate` aus dem vollständigen LegalAction- und
-Disposition-Set. Dabei müssen alle aktuellen Invocation-Varianten
-klassifiziert und `assessment_unknown` beziehungsweise unaufgelöste
-Invocations null sein.
+Annahmen über die erwartete Restkapazität. Im real erreichten Zustand prüft
+`*.complete_turn` die Restklicks und die Disposition der aktuellen
+Aktionskandidaten. Der Zugplan bindet die gewählte Standardaktion an ihr
+aktuelles Engine-Angebot. Der separate Helfer `certifyCurrentTurnCompletion`
+wird in Vertragstests ausgeführt. Seine produktive Anbindung für den
+vollständigen Nachweis über Invocations, offene Pflichten und Restkapazität
+ist offen. Der vollständige Nachweis erfordert die Klassifikation jeder
+aktuellen Invocation-Variante. `assessment_unknown` und unaufgelöste
+Invocations sperren die Freigabe.
+
+Corp-`end_turn` schließt das Hauptaktionsfenster. Die Engine wickelt
+anschließend die fällige Zahlung ab und kann eine Corp-Abwurfauswahl öffnen,
+zum Runner wechseln oder die Partie wegen einer ausgefallenen Zahlung
+beenden. Der heutige Zugplan modelliert diese Aktion als gebundenen
+Aktionskopf. Seine Ressourcenprojektion enthält die fällige Abbuchung und die
+daraus folgende Zustandsgrenze noch nicht.
 
 ### 1.11 `TurnPlanCommitment`
 

@@ -1577,13 +1577,13 @@ erfinden. Ein bestehendes Remote wird für eine sichtbare Agenda nur aus einer
 aktuell legalen Engine-Zieloption als aufnahmefähig abgeleitet, nicht aus
 `root.length`.
 
-Sobald der vollständig gestagte Pfad das Schutzband erreicht, wird kein
-weiteres ICE installiert. `corp.economy` finanziert dann den exakten
-Rezbedarf. Die allgemeine qualitative Grenze von drei Credits bleibt
-erhalten; nur der exakt gebundene Remote-Parent darf einen größeren Gap in
-seinem Doctrine-`targetRecoveryTurns`-Horizont verfolgen. Eine bekannte
-zentrale Rez-Reserve darf dabei weder für Installation noch Finanzierung
-verbraucht werden.
+Ein finanzierter Pfad im Zielband schließt weiteren Ausbau. Für einen
+gestagten Pfad im Zielband übernimmt `corp.economy` die Finanzierung, sobald
+der fehlende Rez-Betrag vollständig belegt ist. Die allgemeine qualitative
+Grenze liegt bei drei Credits. Der exakt gebundene Remote-Parent darf einen
+größeren Gap in seinem Doctrine-`targetRecoveryTurns`-Horizont
+verfolgen. Installation und Finanzierung erhalten eine bekannte zentrale
+Rez-Reserve.
 
 Eine unbekannte globale Central-Allokation löscht keine unabhängig bekannten
 lokalen Reserven. Defense prüft eigene Agenda-Bedrohung und aktuelle,
@@ -1617,9 +1617,28 @@ zugelassenen Wertung unter derselben Kampagne. Den vollständigen Vertrag führt
 Die gegnerische Angriffswahl aufgrund sichtbarer Entwicklungsmarker wird durch
 die bisherige Zugriffsexpositionsbewertung weiterhin nicht vorhergesagt.
 
-Ein vorbereitetes Zielremote bleibt über Economy-, Draw-, Punish- und
-Central-Responses erhalten. Remote-Optionswert, Defense-Wert, Fundingwert und
-Scorewert werden getrennt zugerechnet.
+Das Scoring-Remote-Projekt prüft nach Economy-, Draw-, Punish- und
+Central-Responses die Bindung an das vorhandene Fort erneut. Remote-Optionswert,
+Defense-Wert, Fundingwert und Scorewert werden getrennt zugerechnet.
+
+### Offene Zielbindung bei null Klicks
+
+Bei einer sichtbaren HQ-Agenda hängt die Bindung an das vorhandene Fort vom
+aktuellen Installationsangebot ab. Nach Verbrauch des letzten Klicks kann die
+Planung deshalb ein unverändertes Fort als Ziel verlieren und auf `new_remote`
+wechseln. Die Eignung des vorhandenen Forts braucht einen eigenen Engine-Beleg.
+Die LegalAction belegt die Ausführbarkeit der Agenda-Installation im aktuellen
+Zustand. [Aktuelle Zielprüfung](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
+
+Sobald das freie Fort wieder eine aktuelle Agenda-Installationsoption hat,
+wird es vor `new_remote` berücksichtigt. Im nativen Kontrollfall mit zwei ICE
+wechselte das Ziel nach dem letzten Klick für einen Credit von `r1` zu `new_remote` und
+nach der Pflichtziehung im nächsten Corp-Zug zurück zu `r1`. Die
+`targetBindingRevision` stieg dabei von 0 auf 2. Die Kennungen der Schutz- und
+Finanzierungsbedarfe verwenden diese Revision.
+
+Den aktuellen Vergleich von Zugriffslage, Fortquote und finanzierten
+Rez-Pfaden führt der [Defense-Planvertrag](#gebundener-installations--und-rezvergleich).
 
 ### Vertikale Implementierung des Scoring-Remotes
 
