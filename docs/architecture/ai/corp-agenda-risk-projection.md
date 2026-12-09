@@ -439,6 +439,17 @@ Diese Prüfungen sind native Funktions- und Regressionsnachweise. Eine veränder
 Selbstspiel-Siegquote oder eine Vorhersage des gegnerischen Angriffsziels wird
 daraus nicht abgeleitet.
 
+### Defense-Installationsbewertung
+
+Defense vergleicht das vollständige Fort mit den aktuellen Post-Rez-Quotes
+und schützt gemeinsam finanzierbare Rez-Pfade. Die nativen Regressionen
+prüfen den Installationsvergleich und den günstigsten belegten HQ-Stopp nach
+einem Advance. Die Allokationsproben sichern die zugelassenen Routen für
+HQ, R&D und Archives bis zur Materialisierung ab.
+[Defense-Planvertrag](corp-plan-contracts.md#gebundener-installations--und-rezvergleich)
+· [Native Schutzregressionen](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+· [Allokationsproben](../../../packages/ai/src/corp/defense/defense-allocation-precedence.test.ts)
+
 ## Laufzeit und Optimierungsansätze
 
 Messstand: 2026-12-07, Node.js 24.22.3 unter Windows.
@@ -974,3 +985,8 @@ Werte messen die komplette KI-Entscheidung über dieselben drei
 kontrollierten Stellungen und getrennte Node-Prozesse.
 [Score-Konversionssuche](../../../packages/ai/src/plans/tactical-plan-corp-score-conversion.ts)
 · [Wartevergleich](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+
+Die Kontrollmessung des Defense-Planvertrags erfasst die Wiederverwendung
+der Routenauswahl, die kürzere Teilmengensuche und den Aufwand der nativen
+Fortquote in der Corp-Sicht.
+[Defense-Kontrollmessung](corp-plan-contracts.md#kontrollmessung)
