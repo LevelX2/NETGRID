@@ -1666,9 +1666,21 @@ export type ChoiceContinuation =
     }
   | {
       family: "corp_advancement_counter";
+      mode: "place" | "move" | "reward";
+      sourceCapabilityId?: CanonicalCapabilityId;
       sourceServerId?: Exclude<ServerId, "new_remote">;
       originActionId: string;
       createdAtStateVersion: number;
+    }
+  | {
+      family: "corp_start_turn_tag_roll";
+      originActionId: string;
+      createdAtStateVersion: number;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      runAttempts: number;
+      dieFaces: 6;
+      tagOn: number;
     }
   | {
       family: "corp_scored_agenda_hq_shuffle";

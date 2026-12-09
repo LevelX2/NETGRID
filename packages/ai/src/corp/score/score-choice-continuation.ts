@@ -56,6 +56,7 @@ export function bindSelectedCorpScoreChoiceContinuation(
           family?: unknown;
           selectedActionId?: unknown;
           selectedAtStateVersion?: unknown;
+          originSourceCardId?: unknown;
           targetCardId?: unknown;
           sourceCardId?: unknown;
           amount?: unknown;
@@ -187,6 +188,9 @@ export function bindSelectedCorpScoreChoiceContinuation(
     selectedAtStateVersion: input.playerView.stateVersion,
     targetCardId,
     ...(scoreDrawChoiceBinding ? { scoreDrawChoiceBinding } : {}),
+    ...(continuationFamily === "corp_advancement_counter"
+      ? { originSourceCardId: selectedAction!.source }
+      : {}),
     ...(moveBinding?.kind === "move_advancement"
       ? {
           sourceCardId: moveBinding.sourceCardId,

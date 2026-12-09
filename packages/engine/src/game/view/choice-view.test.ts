@@ -285,6 +285,7 @@ describe("ChoiceView projection", () => {
       ...choiceRequest(state, "corp"),
       continuation: {
         family: "corp_advancement_counter",
+        mode: "place",
         originActionId: "origin-score-action",
         createdAtStateVersion: state.stateVersion,
       },

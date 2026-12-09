@@ -474,6 +474,7 @@ describe("AI input DTO score-conversion contract", () => {
       visibility: "public",
       continuation: {
         family: "corp_advancement_counter",
+        mode: "place",
         originActionId: "ci.test",
         createdAtStateVersion: 1,
       },

@@ -4354,9 +4354,48 @@ function sanitizeChoiceContinuation(
   if (
     value.family === "corp_advancement_counter" &&
     playerViewSide === "corp" &&
-    choiceSide === "corp"
+    choiceSide === "corp" &&
+    ["place", "move", "reward"].includes(value.mode) &&
+    (value.sourceCapabilityId === undefined ||
+      (value.mode === "place" &&
+        Number.isSafeInteger(value.sourceCapabilityId) &&
+        value.sourceCapabilityId > 0))
   )
-    return { ...value };
+    return {
+      family: value.family,
+      mode: value.mode,
+      originActionId: value.originActionId,
+      createdAtStateVersion: stateVersion,
+      ...(value.sourceCapabilityId !== undefined
+        ? { sourceCapabilityId: value.sourceCapabilityId }
+        : {}),
+      ...(value.sourceServerId ? { sourceServerId: value.sourceServerId } : {}),
+    };
+  if (
+    value.family === "corp_start_turn_tag_roll" &&
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    isNonEmptyString(sourceCardInstanceId) &&
+    value.sourceCardInstanceId === sourceCardInstanceId &&
+    isCardDefinitionId(value.sourceCardDefinitionId) &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId &&
+    Number.isSafeInteger(value.runAttempts) &&
+    value.runAttempts > 0 &&
+    value.dieFaces === 6 &&
+    Number.isSafeInteger(value.tagOn) &&
+    value.tagOn >= 1 &&
+    value.tagOn <= value.dieFaces
+  )
+    return {
+      family: value.family,
+      originActionId: value.originActionId,
+      createdAtStateVersion: stateVersion,
+      sourceCardInstanceId,
+      sourceCardDefinitionId: value.sourceCardDefinitionId,
+      runAttempts: value.runAttempts,
+      dieFaces: value.dieFaces,
+      tagOn: value.tagOn,
+    };
   if (
     playerViewSide === "corp" &&
     choiceSide === "corp" &&
