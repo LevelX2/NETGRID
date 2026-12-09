@@ -441,8 +441,14 @@ export function buildCorpDefenseNeeds({
             centralDefenseAllocation.evidence[selectedCentralServerId]
               .threat === "material" &&
             selectedCentralServerHasNoRezzedIce;
+          const offServerPressure = readCorpPublicOffServerAccessThreat(
+            input,
+            serverId,
+          )?.threat;
           const centralPressure =
-            serverId === "hq" || serverId === "rd"
+            offServerPressure === "terminal"
+              ? "terminal"
+              : serverId === "hq" || serverId === "rd"
               ? targetCentralThreat === "acute" ||
                 targetCentralThreat === "terminal" ||
                 (targetCentralThreat === "material" &&
@@ -452,15 +458,9 @@ export function buildCorpDefenseNeeds({
                 : boundedFallbackCoveragePressure
                   ? "material"
                   : undefined
-              : (() => {
-                  const threat = readCorpPublicOffServerAccessThreat(
-                    input,
-                    serverId,
-                  )?.threat;
-                  return threat === "material" || threat === "terminal"
-                    ? threat
-                    : undefined;
-                })();
+              : offServerPressure === "material"
+                ? "material"
+                : undefined;
           const visibleAgendaExposure =
             serverId === "archives" && archivesHasVisibleKnownAgenda(input);
           const visibleAgendaExposureDefense =

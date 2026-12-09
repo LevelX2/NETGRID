@@ -11,9 +11,12 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { expect, it } from "vitest";
 import {
+  breakCurrentSubroutine,
   ONR_V1_1_2K_CORP_DECK,
   ONR_V1_1_2K_RUNNER_DECK,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { passCorpApproachRezWindowIfOpen } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { advanceSmokeRunToAccess } from "../../../../engine/src/test-fixtures/until-it-smokes-fixture";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
@@ -85,16 +88,17 @@ function apply(state: GameState, action: LegalAction): GameState {
 }
 
 it.each([
-  { runnerCredits: 6, runnerPoints: 4, mustRez: false },
-  { runnerCredits: 0, runnerPoints: 4, mustRez: true },
-  { runnerCredits: 6, runnerPoints: 3, mustRez: true },
+  { runnerCredits: 6, runnerPoints: 4, stealCredits: 0, mustRez: false },
+  { runnerCredits: 0, runnerPoints: 4, stealCredits: 0, mustRez: true },
+  { runnerCredits: 6, runnerPoints: 3, stealCredits: 0, mustRez: true },
+  { runnerCredits: 5, runnerPoints: 4, stealCredits: 5, mustRez: true },
 ])(
-  "weighs a paid ICE rez with $runnerCredits runner credits and $runnerPoints points",
-  ({ runnerCredits, runnerPoints, mustRez }) => {
+  "weighs a paid ICE rez with $runnerCredits runner credits, $runnerPoints points and $stealCredits steal credits",
+  ({ runnerCredits, runnerPoints, stealCredits, mustRez }) => {
     const scoredDefinition = runnerPoints === 4 ? 432 : 408;
     const model = currentPosition(
-      `terminal-rez-${runnerCredits}-${runnerPoints}`,
-      [417, 491, scoredDefinition],
+      `terminal-rez-${runnerCredits}-${runnerPoints}-${stealCredits}`,
+      [417, 491, scoredDefinition, ...(stealCredits > 0 ? [578] : [])],
       [233],
     );
     model.board
@@ -103,6 +107,12 @@ it.each([
       .withCorpRemoteRoot("r1", 417)
       .withCorpIceOnServer("r1", 491)
       .withRunnerProgramInstalled(233);
+    if (stealCredits > 0) {
+      model.board.withCorpRemoteRoot("r1", 578, 0, {
+        faceup: true,
+        rezzed: true,
+      });
+    }
     const scored = Object.values(model.state.cardInstances).find(
       (card) => card.definitionId === scoredDefinition,
     )!;
@@ -142,7 +152,7 @@ it.each([
       runId: running.run?.runId,
       stateVersion: running.stateVersion,
       serverId: "r1",
-      credits: 0,
+      credits: stealCredits,
     });
     expect(
       getPlayerView(running, "runner", { includeCorpRemotePlanning: true }).run,
@@ -174,6 +184,28 @@ it.each([
     const applied = apply(running, chosen);
     expect(applied.corp.credits).toBe(mustRez ? 0 : 3);
     expect(applied.cardInstances[ice.instanceId]?.rezzed).toBe(mustRez);
+
+    if (runnerCredits === 0) {
+      const stopped = advanceSmokeRunToAccess(applied);
+      expect(stopped.run).toBeUndefined();
+      expect(stopped.runner.scoreArea).toEqual(running.runner.scoreArea);
+    }
+    if (!mustRez) {
+      // Continue the alternative from the same native rez offer.
+      const encounter = passCorpApproachRezWindowIfOpen(apply(running, rez!));
+      const broken = breakCurrentSubroutine(encounter, 233, 0);
+      expect(broken.runner.credits).toBe(runnerCredits - 1);
+      const access = advanceSmokeRunToAccess(broken);
+      const accessCard = getLegalActions(access, "runner").find(
+        (action) => action.type === "access_card",
+      );
+      const accessed = accessCard ? apply(access, accessCard) : access;
+      const steal = getLegalActions(accessed, "runner").find(
+        (action) => action.type === "steal_agenda",
+      );
+      expect(steal).toBeDefined();
+      expect(apply(accessed, steal!).winner).toBe("runner");
+    }
   },
 );
 
