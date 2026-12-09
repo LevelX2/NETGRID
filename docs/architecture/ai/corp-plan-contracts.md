@@ -2536,15 +2536,21 @@ eigenständig. D30 und D33 aus `match_d09dda4456c9eefc` binden den Wechsel
 zu HQ. Eine einzelne frühere HQ-Sichtung und unmittelbar wirksamer
 Remote-Schutz prüfen die Grenzen der Priorisierung.
 
-Bei zwei öffentlich belegten Eingängen zum selben spielentscheidenden
-Zentralzugriff vergleicht Defense die tatsächlich leichter erreichbare
-Route. Ein finanzierter Ausbau des schwächeren Eingangs ist vorzuziehen,
-wenn er dessen Zugriffsquote oder Breakkosten nachweislich verbessert und
-die bisher finanzierte Deckung des anderen Eingangs aus der gemeinsamen
-Bank erhalten bleibt. Die verfügbare Restbank und Agendapunkte für andere
-Schutzbedarfe dürfen dabei gegenüber dem direkten Ausbau nicht sinken.
+Bei mehreren öffentlich belegten Eingängen zum selben spielentscheidenden
+Zentralzugriff vergleicht Defense die vollständige Menge der bekannten
+Zugangswege. Die höchste Zugriffschance entscheidet zuerst. Bei gleicher
+Chance zählt das auf dem Zugriffsweg verbleibende Runner-Guthaben. Bleibt
+der schwächste Eingang gleich, entscheidet der nächstschwächste. Ein
+Alternativausbau benötigt die aktuelle LegalAction und den finanzierten
+Schutzgewinn am eigenen Eingang. Die gequoteten Reserven für alle anderen
+Eingänge werden gemeinsam in Credits und Agendapunkten erhalten. Auch
+verbindliche Score-Reserven und die Restmittel der Vergleichsroute fließen in
+die Zulassung ein. Fehlende Pfadbelege lassen die gemeinsame Bewertung offen.
+
 P742 G11/D277 prüft die über Archives umgeleitete HQ-Route mit und ohne
-sichtbare Umleitung.
+sichtbare Umleitung am produktiven Plan. Der
+[Vergleich mit drei Eingängen](../../../packages/ai/src/corp/defense/terminal-entry-protection.test.ts)
+prüft mit gebundenen Modellwerten die Rangfolge und das geteilte Budget.
 
 Vor einer ausgewählten ICE-Installation kann Defense eine kostenlose Root-Rez
 als exakt gebundene Kostenvorbereitung ausführen. Die Engine veröffentlicht
@@ -3656,14 +3662,13 @@ gebundenes eigenes Inventar; fehlende Fakten bleiben unknown. Der Fact
 beschreibt eine Möglichkeit, keine Zielwahrscheinlichkeit. Der bestehende
 globale Defenseowner lässt sie zur exakten Install-/Fundingprüfung zu.
 
-Paarung 739, G4 D174 zeigt die Grenze der qualitativen Bewertung nach der
-Zulassung. Die Data-Wall-Installationen auf HQ, Archives und Remote 1
-erhalten im Verteidigungsvergleich jeweils den Wert 18. Die KI wählt HQ. Der
-folgende Runner-Zug erreicht HQ mit öffentlich installiertem Shredder Uplink
-Protocol über das freie Archives. Bei der Bewertung einer besseren
-Allokation sind der zusätzliche Schutz am gemeinsamen Zugriffsziel, die
-Rezreserve, die Breakkosten des Runners und seine bezahlbaren Ausweichrouten
-gemeinsam zu prüfen.
+Die historische Fehlwahl in Paarung 739, G4 D174 betraf den Zugang zu HQ
+über freies Archives. Die Data-Wall-Installationen auf HQ, Archives und
+Remote 1 erhielten jeweils den Wert 18. Die KI wählte HQ. Der Runner
+erreichte HQ anschließend über das öffentlich installierte Shredder Uplink
+Protocol. Der gemeinsame Zugangsvergleich berücksichtigt diese Ausweichroute,
+sobald Zugriffsziel, aktuelle Pfade und die Finanzierung vollständig belegt
+sind.
 
 Für einen offenen, legalen Eintritt zu einer unmittelbar siegbringenden
 Zentralagenda kann eine einzelne feste Trace-ICE-Schicht den direkten
