@@ -85,7 +85,15 @@ import {
 } from "../economy/economy-routes";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
-import { readCorpPublicOffServerAccessThreat } from "./corp-central-defense-facts-adapter";
+import {
+  readCorpPublicOffServerAccessThreat,
+  readKnownCorpCentralAgendaThreat,
+} from "./corp-central-defense-facts-adapter";
+import { assessGlobalDefenseEntrance } from "./corp-defense-domain-signals";
+import {
+  strongerFundedTerminalEntry,
+  type TerminalEntryProtection,
+} from "./terminal-entry-protection";
 import { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
 import { prepareSelectedCorpIceInstallation } from "./corp-ice-install-cost-support";
 import {
@@ -1828,7 +1836,8 @@ function selectedExactGenericDefenseRoutes(
   }
   const sorted = [...eligibleRoutes].sort(compareGenericExactInstallRoutes);
   const selected =
-    strongerTerminalEntryProtection(context.input, sorted) ?? sorted[0];
+    strongerTerminalEntryProtection(context.input, sorted[0], exactIceRoutes) ??
+    sorted[0];
   if (
     selected === sorted[0] &&
     selected &&
@@ -1873,78 +1882,82 @@ function isFundedTerminalClosure(signal: CorpGenericDefenseSignal): boolean {
   );
 }
 
-/** The same Agenda can be reached through two different forts. Improve the
- * cheaper reachable entrance only if the funded defense of the other remains
- * affordable from the remaining shared credits and Agenda points. */
 function strongerTerminalEntryProtection(
   input: AiDecisionInput,
+  primary: GenericIceInstallRoute | undefined,
   routes: readonly GenericIceInstallRoute[],
 ): GenericIceInstallRoute | undefined {
-  const direct = routes[0];
   if (
-    !direct ||
-    direct.signal.centralPressure !== "terminal" ||
-    (direct.signal.serverId !== "hq" && direct.signal.serverId !== "rd") ||
-    direct.projection.before.knowledge !== "known"
+    !primary ||
+    primary.signal.centralPressure !== "terminal" ||
+    primary.projection.before.knowledge !== "known"
   )
     return undefined;
-  const accessServer = direct.signal.serverId;
-  const offServerEntries = input.playerView.servers.filter(
-    (server) =>
-      server.id !== accessServer &&
-      !server.statuses?.some((status) => status.kind === "run_prohibited") &&
-      readCorpPublicOffServerAccessThreat(
-        input,
-        server.id,
-      )?.accessServerIds.includes(accessServer),
-  );
-  if (offServerEntries.length !== 1) return undefined;
-  const entry = offServerEntries[0]!.id;
-  const directBefore = direct.projection.before;
-  return routes.find(({ signal, projection }) => {
-    if (
-      signal.serverId !== entry ||
-      signal.centralPressure !== "terminal" ||
-      signal.installRoute?.disposition !== "productive" ||
-      signal.installRoute.progressKind !== "engine_certified_access" ||
-      signal.installRoute.rezFundingGap !== 0 ||
-      projection.before.knowledge !== "known" ||
-      !projection.preservesReserves ||
-      !projection.selectedRezCosts.some(
-        (cost) => cost.iceInstanceId === projection.sourceCardInstanceId,
-      ) ||
-      projection.creditsAfterDefense -
-        projection.after.totalScoreReserveCredits <
-        directBefore.totalSelectedRezCost ||
-      projection.creditsAfterDefense - directBefore.totalSelectedRezCost <
-        direct.projection.creditsAfterDefense ||
-      projection.after.agendaPointsAfterDefense -
-        directBefore.totalSelectedAgendaPointCost <
-        direct.projection.after.agendaPointsAfterDefense
-    )
-      return false;
-    const weakestPath = projection.before.protection;
-    return (
-      compareEffectiveAccess(weakestPath, directBefore.protection) === 1 &&
-      compareEffectiveAccess(weakestPath, projection.after.protection) === 1
-    );
-  });
-}
 
-function compareEffectiveAccess(
-  left: KnownCorpFundedIceInstallRouteProjection["after"]["protection"],
-  right: KnownCorpFundedIceInstallRouteProjection["after"]["protection"],
-): -1 | 0 | 1 | undefined {
-  const odds = compareExactProbabilities(
-    left.runnerAccessSuccessProbability,
-    right.runnerAccessSuccessProbability,
+  const primaryEntry = primary.projection.targetServerId;
+  const accessServers = new Set([
+    primaryEntry,
+    ...(readCorpPublicOffServerAccessThreat(input, primaryEntry)?.accessServerIds ?? []),
+  ]);
+  const terminalDestinations = [...accessServers].filter(
+    (serverId) =>
+      (serverId === "hq" || serverId === "rd") &&
+      readKnownCorpCentralAgendaThreat({ input, serverId })?.threat === "terminal",
   );
-  if (odds !== 0 || left.runnerAccessSuccessProbability.numerator === 0)
-    return odds;
-  const credits =
-    left.runnerCreditsRemainingOnBestAccessPath -
-    right.runnerCreditsRemainingOnBestAccessPath;
-  return credits > 0 ? 1 : credits < 0 ? -1 : 0;
+  if (terminalDestinations.length !== 1) return undefined;
+  const accessServer = terminalDestinations[0]!;
+  const entries = input.playerView.servers.filter(
+    (server) =>
+      !server.statuses?.some((status) => status.kind === "run_prohibited") &&
+      (server.id === accessServer ||
+        readCorpPublicOffServerAccessThreat(input, server.id)?.accessServerIds.includes(
+          accessServer,
+        ) === true),
+  );
+  if (entries.length < 2) return undefined;
+
+  const protection = new Map<string, TerminalEntryProtection>();
+  for (const entry of entries) {
+    const before = entry.id === primaryEntry
+      ? primary.projection.before
+      : routes.find(
+          (route) =>
+            route.projection.targetServerId === entry.id &&
+            route.projection.before.knowledge === "known",
+        )?.projection.before ?? assessGlobalDefenseEntrance(input, entry);
+    if (before.knowledge !== "known") return undefined;
+    protection.set(entry.id, {
+      access: before.protection,
+      rezCredits: before.totalSelectedRezCost,
+      rezAgendaPoints: before.totalSelectedAgendaPointCost,
+    });
+  }
+
+  const alternatives = routes
+    .filter(({ signal, projection }) =>
+      protection.has(projection.targetServerId) &&
+      signal.installRoute?.disposition === "productive" &&
+      signal.installRoute.progressKind === "engine_certified_access" &&
+      signal.installRoute.rezFundingGap === 0 &&
+      projection.preservesReserves &&
+      projection.selectedRezCosts.some(
+        (cost) => cost.iceInstanceId === projection.sourceCardInstanceId,
+      ),
+    )
+    .sort(compareGenericExactInstallRoutes);
+  const installation = (route: GenericIceInstallRoute) => ({
+    route,
+    serverId: route.projection.targetServerId,
+    access: route.projection.after.protection,
+    creditsAfterDefense: route.projection.creditsAfterDefense,
+    agendaPointsAfterDefense: route.projection.after.agendaPointsAfterDefense,
+    scoreReserveCredits: route.projection.after.totalScoreReserveCredits,
+  });
+  return strongerFundedTerminalEntry(
+    protection,
+    installation(primary),
+    alternatives.filter((route) => route !== primary).map(installation),
+  )?.route;
 }
 
 function selectedCentralAccessRiskRemains(

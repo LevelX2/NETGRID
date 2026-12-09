@@ -6,6 +6,7 @@ import {
   quoteCorpPunishRoute,
 } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
+import { addCorpCardToHqForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import {
   moveCorpCardToHq,
   scoreCorpAgendaForTest,
@@ -99,6 +100,35 @@ it.each([
     replay(before, result.state);
   },
 );
+it("finds a combined P1 flatline when an already tagged Runner can receive a new damaging tag", () => {
+  const { state: before, tag } = setup(1, 5);
+  const meat = addCorpCardToHqForTest(before, 519, "first-tag-followup");
+  before.corp.credits = 10;
+  let state = before;
+  let rootInstanceId: string | undefined;
+  for (const source of [tag, meat]) {
+    const decisionInput = input(state);
+    const decision = chooseAiAction(decisionInput, {
+      quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
+    });
+    const trace = decision.decisionDebug?.planFirstDecision;
+    expect(trace?.priority?.effectiveClass).toBe("P1");
+    expect(trace?.selectedPlan?.moduleId).toBe("corp.execute_punish_sequence");
+    expect(trace?.selectedPlan?.parentInstanceId).toBeDefined();
+    rootInstanceId ??= trace?.selectedPlan?.parentInstanceId;
+    expect(trace?.selectedPlan?.parentInstanceId).toBe(rootInstanceId);
+    expect(trace?.route?.stateVersion).toBe(state.stateVersion);
+    const action = decisionInput.legalActions.find(
+      (offer) => offer.actionId === decision.actionId,
+    )!;
+    expect(action).toMatchObject({ type: "play_operation", source });
+    state = apply(state, action);
+    if (source === tag) expect(state.runner.grip).toHaveLength(3);
+  }
+  expect(state.winner).toBe("corp");
+  replay(before, state);
+});
+
 it("keeps additional tag pressure distinct from a terminal damage route", () => {
   const { state, tag } = setup(0, 1),
     before = structuredClone(state),
@@ -121,19 +151,30 @@ it("keeps additional tag pressure distinct from a terminal damage route", () => 
   );
 });
 it("does not renew the receipt trigger when its agenda is scored later in the same turn", () => {
-  const f = setup(0, 1);
+  const f = setup(0, 5);
   f.state.corp.credits = 2;
   let state = apply(
     f.state,
     getLegalActions(f.state, "corp").find((a) => a.source === f.tag)!,
   );
   scoreCorpAgendaForTest(state, 724);
-  const next = moveCorpCardToHq(state, 499),
-    before = structuredClone(state),
-    i = input(state),
-    d = chooseAiAction(i, {
-      quoteCorpPunishRoute: (r) => quoteCorpPunishRoute(state, r),
-    });
+  state.corp.credits = 10;
+  addCorpCardToHqForTest(state, 519, "spent-tag-followup");
+  const next = moveCorpCardToHq(state, 499);
+  const before = structuredClone(state);
+  const provider = (request: Parameters<typeof quoteCorpPunishRoute>[1]) =>
+    quoteCorpPunishRoute(state, request);
+  const i = withDecisionLocalCorpPunishRouteQuotes(input(state), provider);
+  const combined = i.playerView.corpPunishRouteQuoteSet?.routes.find(
+    (route) =>
+      route.steps[0]?.sourceCardInstanceId === next && route.steps.length === 2,
+  );
+  expect(combined?.complete).toBe(true);
+  expect(combined?.damageEnvelope.effectiveDamage).toEqual({
+    minimum: 5,
+    maximum: 5,
+  });
+  const d = chooseAiAction(i, { quoteCorpPunishRoute: provider });
   const after = apply(
     state,
     getLegalActions(state, "corp").find(
@@ -141,6 +182,7 @@ it("does not renew the receipt trigger when its agenda is scored later in the sa
     )!,
   );
   expect(after.winner).toBeNull();
+  expect(after.runner.grip).toHaveLength(5);
   replay(before, after);
   expect(d.decisionDebug?.planFirstDecision?.priority?.effectiveClass).not.toBe(
     "P1",

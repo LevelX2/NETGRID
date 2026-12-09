@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import purgeCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r3-g4-d199.json";
 import searchCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r3-g23-d60.json";
-import { corpPurgeImpactScoreComponent } from "../../corp/virus-pressure/corp-purge-impact";
+import { createCorpPurgeImpactEvaluator } from "../../corp/virus-pressure/corp-purge-impact";
 import { buildCorpVirusPressureSignals } from "../../corp/virus-pressure/virus-pressure-signals";
 import { createCorpVirusPressureModule } from "../../corp/virus-pressure/virus-pressure-plan-module";
 import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
@@ -37,10 +37,7 @@ it.each([0, 1, 2])(
       virusCounters: crumble >= 2 ? 3 : 1,
       purgeUseful: crumble >= 2,
     });
-    const impact = corpPurgeImpactScoreComponent(input, action, {
-      primary: "low_value",
-      severity: "low",
-    });
+    const impact = createCorpPurgeImpactEvaluator(input)(action);
     expect(impact!.value > 0).toBe(crumble >= 2);
     const context = {
       input,

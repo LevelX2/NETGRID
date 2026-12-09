@@ -6,7 +6,6 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate";
-import { corpPurgeImpactScoreComponent } from "../../corp/virus-pressure/corp-purge-impact";
 import { corpCurrentRunAccessServerId } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { visibleCardDefinition } from "../card-definition-lookup";
 import { createAiHintsByCard } from "../../ai-hints";

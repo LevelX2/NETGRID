@@ -1,7 +1,7 @@
 "use client";
 import type { RulesFormatId } from "@netgrid/shared";
 
-import { BadgeCheck, Keyboard, Link2, UserRound } from "lucide-react";
+import { Keyboard, Link2, UserRound } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -10,6 +10,8 @@ import {
 } from "../decks/DeckSelectionControls";
 
 type DeckSlotSource = "snapshot" | "local" | "random_standard";
+
+import { MatchStartAccountIdentity } from "./MatchStartAccountIdentity";
 
 type JoinLocalDeck = {
   deckId: string;
@@ -94,41 +96,34 @@ export function MatchJoinConsole({
           data-testid="join-link-input"
         />
       </label>
-      <section
-        className={`matchStartIdentity ${identityKind}`}
-        aria-label={t("playerProfile")}
-      >
-        <div className="matchStartIdentityIcon" aria-hidden="true">
-          {identityKind === "account" ? (
-            <BadgeCheck size={22} />
-          ) : (
+      {identityKind === "account" ? (
+        <MatchStartAccountIdentity
+          displayName={displayName}
+          profileLabel={t("playerProfile")}
+          accountLabel={t("account")}
+        />
+      ) : (
+        <section
+          className="matchStartIdentity guest"
+          aria-label={t("playerProfile")}
+        >
+          <div className="matchStartIdentityIcon" aria-hidden="true">
             <UserRound size={22} />
-          )}
-        </div>
-        <label>
-          <span className="matchStartIdentityLabel">
-            <span>
-              {identityKind === "account"
-                ? t("accountDisplayName")
-                : t("guestName")}
+          </div>
+          <label>
+            <span className="matchStartIdentityLabel">
+              <span>{t("guestName")}</span>
+              <span className="playerIdentityBadge guest">{t("guest")}</span>
             </span>
-            <span className={`playerIdentityBadge ${identityKind}`}>
-              {identityKind === "account" ? t("account") : t("guest")}
-            </span>
-          </span>
-          <input
-            aria-label={t("name")}
-            value={displayName}
-            readOnly={identityKind === "account"}
-            onChange={(event) => onDisplayName(event.target.value)}
-          />
-          <small>
-            {identityKind === "account"
-              ? t("accountNameHelp")
-              : t("guestNameHelp")}
-          </small>
-        </label>
-      </section>
+            <input
+              aria-label={t("name")}
+              value={displayName}
+              onChange={(event) => onDisplayName(event.target.value)}
+            />
+            <small>{t("guestNameHelp")}</small>
+          </label>
+        </section>
+      )}
       <div className="deckSlotGrid">
         <DeckSlotSelect
           rulesFormatId={rulesFormatId}

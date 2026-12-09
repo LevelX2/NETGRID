@@ -11,7 +11,11 @@ export {
 export { settleCorpCreditGainDebt } from "./game/economy/credit-gain";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
-export { quoteCorpActionRisk } from "./game/view/corp-action-risk-projection";
+export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
+export {
+  quoteCorpActionRisk,
+  quoteCorpTurnCompletion,
+} from "./game/view/corp-action-risk-projection";
 export {
   withEngineFactFrame,
   withEngineFactFrameForState,
@@ -182,3 +186,5 @@ export {
 } from "./game/view/visible-central-counter-conversion";
 
 export { runnerVirusCounterEffectThreshold } from "./game/counters/runner-virus-counter-effect-threshold";
+export { quoteCorpGlobalPurgeMandatoryGrossDraw } from "./game/counters/virus-purge-preservation";
+export { activeFortVirusCounterCount } from "./mechanics/fort-virus-counter-effects";

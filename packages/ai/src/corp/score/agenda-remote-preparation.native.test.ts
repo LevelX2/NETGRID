@@ -1,7 +1,13 @@
-import { getLegalActions } from "@netgrid/engine";
+import {
+  buildMatchPlayerOffer,
+  getLegalActions,
+  getPlayerView,
+} from "@netgrid/engine";
+import { sanitizeAiDecisionDebug } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { agendaRiskFixture } from "./agenda-risk.native.test-support";
+import { expectScoreCheckpointReplay } from "./score-checkpoint.native.test-support";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -10,6 +16,7 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
     name: "agenda-remote-preparation",
     credits: 20,
   });
+  const initial = game.state;
   game.installIce("hq");
   game.installIce("rd");
   game.perform("gain_credit");
@@ -60,6 +67,43 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
   expect(installed.trace.selectedPlan?.moduleId).toBe("corp.score_agenda");
   expect(installed.trace.rootPlanInstanceId).toBe(scoreParent);
   const agendaId = installed.action.source;
+  const development =
+    installed.trace.turnPlanning?.selectedLine.scoreDevelopment;
+  expect(development).toMatchObject({
+    complete: true,
+    actionId: installed.action.actionId,
+    stateVersion: game.state.stateVersion,
+    agendaCardId: agendaId,
+    serverId: "r1",
+    before: { clicks: 2, agendaPoints: 0, advancement: 0 },
+    after: { clicks: 0, agendaPoints: 0, advancement: 1 },
+    steps: ["advance_agenda"],
+    outcome: {
+      kind: "conditional_next_corp_turn",
+      flexibleClicks: 3,
+      creditClicks: 0,
+      mandatoryDrawCount: 1,
+    },
+  });
+  expect(installed.trace.turnPlanning?.boundary).toMatchObject({
+    kind: "opponent_response_window",
+    optionalityMinimum: 0,
+    optionalityMaximum: 0,
+  });
+  expect(
+    sanitizeAiDecisionDebug(installed.decision.decisionDebug)?.planFirstDecision
+      ?.turnPlanning?.selectedLine.scoreDevelopment,
+  ).toEqual(development);
+  expect(
+    buildMatchPlayerOffer(installed.input.playerView).legalActions.every(
+      (action) => !("corpScoreDevelopmentQuote" in action),
+    ),
+  ).toBe(true);
+  expect(
+    getPlayerView(game.state, "runner").legalActions.every(
+      (action) => action.corpScoreDevelopmentQuote === undefined,
+    ),
+  ).toBe(true);
   game.apply(installed.action);
   expect(
     game.state.corp.servers.find((server) => server.id === "r1")!.ice,
@@ -73,6 +117,11 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
     expect(advance.trace.rootPlanInstanceId).toBe(scoreParent);
     game.apply(advance.action, advance.decision.selectedChoices);
   }
+  expect(game.state.corp.credits).toBe(development?.after.credits);
+  expect(game.state.corp.clicks).toBe(development?.after.clicks);
+  expect(game.state.cardInstances[agendaId]!.advancementCounters).toBe(
+    development?.after.advancement,
+  );
   game.perform("end_turn");
   game.perform(
     "start_run",
@@ -88,7 +137,10 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
   }
   expect(game.state.run).toBeUndefined();
   game.perform("end_turn", () => true, "runner");
+  const rdCount = game.state.corp.rd.length;
   game.perform("mandatory_draw");
+  expect(game.state.corp.rd).toHaveLength(rdCount - 1);
+  let sawCurrentTurnConversion = false;
   for (
     let count = 0;
     game.view().own.agendaPoints === 0 && count < 4;
@@ -98,7 +150,20 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
     expect(scored.action.source).toBe(agendaId);
     expect(scored.trace.rootPlanInstanceId).toBe(scoreParent);
     expect(["advance_card", "score_agenda"]).toContain(scored.action.type);
+    if (scored.action.type === "advance_card") {
+      const current = scored.trace.turnPlanning?.selectedLine.scoreDevelopment;
+      expect(current).toMatchObject({
+        actionId: scored.action.actionId,
+        stateVersion: game.state.stateVersion,
+        outcome: { kind: "scored", wins: false },
+        after: { agendaPoints: 2 },
+      });
+      expect(current?.steps.at(-1)).toBe("score_agenda");
+      sawCurrentTurnConversion = true;
+    }
     game.apply(scored.action, scored.decision.selectedChoices);
   }
+  expect(sawCurrentTurnConversion).toBe(true);
   expect(game.view().own.agendaPoints).toBe(2);
+  expectScoreCheckpointReplay(initial, game.state);
 });

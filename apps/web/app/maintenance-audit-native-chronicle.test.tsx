@@ -79,7 +79,7 @@ it.each(["de", "en", "fr"] as const)(
     ];
     for (const sample of cases)
       for (const side of ["runner", "corp"] as const)
-        for (const simpleMode of [false, true]) {
+        for (const detailMode of ["simple", "full"] as const) {
           const view = getPlayerView(sample.state, side),
             event = view.publicEvents.at(-1)!;
           const html = accessibleCreditMarkup(
@@ -94,8 +94,10 @@ it.each(["de", "en", "fr"] as const)(
                   side={side}
                   cardDetailsById={{}}
                   cardPresentationsById={cards}
+                  displayMode="text-card"
+                  detailMode={detailMode}
                   cardLanguage={locale}
-                  simpleMode={simpleMode}
+                  onFocusCard={() => {}}
                 />
               </IntlProvider>,
             ),

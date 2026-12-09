@@ -76,22 +76,53 @@ export function quoteCorporateShuffleZoneTransition(
   );
 }
 
+type CorpOperationDrawKind =
+  | "draw_cards"
+  | "draw_then_shuffle_one_hq_into_rd"
+  | "draw_then_bottom_one_hq_into_rd"
+  | "purge_location_then_draw";
+
 export function quoteCorpOperationDrawZoneTransition(
   state: GameState,
   action: LegalAction,
   sourceCardInstanceId: CardInstanceId,
   sourceDefinitionId: CardDefinitionId,
   baseDrawCount: number,
-  kind:
-    | "draw_cards"
-    | "draw_then_shuffle_one_hq_into_rd"
-    | "draw_then_bottom_one_hq_into_rd"
-    | "purge_location_then_draw",
+  kind: CorpOperationDrawKind,
   stateBeforeDraw: GameState,
 ): CorpZoneTransitionProjection {
+  return bindCorpOperationDrawZoneTransition({
+    state,
+    action,
+    sourceCardInstanceId,
+    sourceDefinitionId,
+    kind,
+    rdCountBeforeDraw: stateBeforeDraw.corp.rd.length,
+    drawCounts: corpDrawCounts(stateBeforeDraw, baseDrawCount),
+  });
+}
+
+/** Bind reusable count-only facts to the current source, mode and action. */
+export function bindCorpOperationDrawZoneTransition({
+  state,
+  action,
+  sourceCardInstanceId,
+  sourceDefinitionId,
+  kind,
+  rdCountBeforeDraw,
+  drawCounts,
+}: {
+  state: GameState;
+  action: LegalAction;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  kind: CorpOperationDrawKind;
+  rdCountBeforeDraw: number;
+  drawCounts: ReturnType<typeof corpDrawCounts>;
+}): CorpZoneTransitionProjection {
   const { replacement, mandatory, grossDrawCount, mandatoryGrossDrawCount } =
-    corpDrawCounts(stateBeforeDraw, baseDrawCount);
-  const complete = stateBeforeDraw.corp.rd.length >= grossDrawCount;
+    drawCounts;
+  const complete = rdCountBeforeDraw >= grossDrawCount;
   const sourceHqConsumptionCount = state.corp.hq.includes(sourceCardInstanceId)
     ? 1
     : 0;

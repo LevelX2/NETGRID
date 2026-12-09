@@ -21,7 +21,7 @@ vi.mock("@netgrid/cards/planning", async (importOriginal) => {
   };
 });
 
-import { semanticRuntimeCorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window";
+import { semanticRuntimeCorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window-model.test-support";
 import {
   agendaCard,
   assess,

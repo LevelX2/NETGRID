@@ -207,6 +207,12 @@ Der Regressionstest deckt die zusätzliche Aktion beim Null-Klick-Rez samt
 Kostenprüfung und Replay ab; der KI-Integrationstest deckt kostenloses
 R&D-Recycling nach letzter-Klick-Installation und das nächste Pflichtziehen ab.
 
+Der gemeinsame Builder für gewertete Agenda-Fähigkeiten arbeitet ebenfalls
+bis zum Schließen des Hauptaktionsfensters. Bei null Klicks bleiben seine
+klickfreien Angebote verfügbar. Für Bitte niemanden würgen deckt die native
+Regression ab, wie der letzte Klick einen PDCA-Counter erzeugt, dessen Einsatz
+einen Klick wiederherstellt und dieser für einen Credit verbraucht wird.
+
 ### Ersetzung bei der Corp-Installation in einem Remote
 
 Beim regulären Installieren aus HQ kann die Corp eine Node in einem vollen

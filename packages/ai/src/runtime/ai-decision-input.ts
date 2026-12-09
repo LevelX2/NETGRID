@@ -4,7 +4,9 @@ import {
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
   quoteCorpAgendaInstallRisk,
+  quoteCorpScoreDevelopment,
   quoteCorpActionRisk,
+  quoteCorpTurnCompletion,
   withEngineFactFrame,
   withEngineFactFrameForState,
 } from "@netgrid/engine";
@@ -167,18 +169,32 @@ function buildAiDecisionInputInFrame(
   );
   const playerView = getPlayerView(state, side, {
     ...(options.chronicle ? { publicEventLimit: 0 } : {}),
-    ...(side === "corp" ? { includeCorpRemoteRezPlanning: true } : {}),
+    ...(side === "corp" ? { includeCorpRemotePlanning: true } : {}),
   });
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
   playerView.legalActions = deferredNormalAdvanceActions(
     playerView.legalActions,
   );
-  const legalActions = collectCorpAgendaInstallRiskQuotes(playerView, {
+  const riskQuotedActions = collectCorpAgendaInstallRiskQuotes(playerView, {
     action: (action) =>
       quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
     agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
+    score: (action) => quoteCorpScoreDevelopment(state, action),
   });
+  const legalActions =
+    side === "corp" && playerView.own.clicks === 0
+      ? riskQuotedActions.map((action) =>
+          action.type === "end_turn" &&
+          action.source === "game_rule" &&
+          action.timingPoint === "corp_action.main"
+            ? {
+                ...action,
+                corpTurnCompletionQuote: quoteCorpTurnCompletion(state, action),
+              }
+            : action,
+        )
+      : riskQuotedActions;
   playerView.legalActions = legalActions;
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
