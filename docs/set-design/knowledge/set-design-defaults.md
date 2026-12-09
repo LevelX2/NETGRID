@@ -220,6 +220,36 @@ Virusbereinigung entfernt ausschließlich als Virusmarker definierte Marker
 im angegebenen Zielbereich; eine gleiche Wirkung wie eine Stärkesenkung
 begründet keine gemeinsame Markersorte.
 
+## Kartensubtypen
+
+Prüfe bei jedem Grundentwurf, welche bestehenden Subtypen zur Funktion und
+zum Motiv passen. Eine Typzeile kann die Kartenwahl, Ziele, Kosten, das Timing
+oder die Interaktionen mit dem vorhandenen Pool ändern. Entscheidend sind die
+CardSpecs und die konkreten Regeln, die einen Subtyp abfragen. Ein neues
+Schlagwort braucht einen wiederkehrenden fachlichen Zweck. Begründe passende
+Mehrfachzuordnungen und bei Agenden die Entscheidung für eine leere Liste.
+
+| Kartentyp | Im Grundentwurf prüfen |
+| --- | --- |
+| Agenda | Graue Operation (`gray_ops`) für organisierte Konzernvorhaben, Schwarze Operation (`black_ops`) für verdeckte oder besonders rücksichtslose Maßnahmen, Forschung (`research`) für Entwicklung und Erprobung, Anlage (`asset`) für Einrichtungen und verfügbare Kapazität. Bei ausgewählten Karten kommen Zusätze wie Hinterhalt oder KI infrage. Entwicklungsrabatte, neue Wertungsfenster und Runner-Folgen bei Wertung oder Diebstahl konkret prüfen. |
+| ICE | Wall, Code Gate oder Sentry als spielbestimmende Grundklasse. Zusätze wie Killer, Bloodhound und AP mit den Subroutinen und den passenden Breaker-Zielen abgleichen. |
+| Programm | Icebreaker und tatsächliche Brechziele getrennt prüfen. Worm und Killer, gegebenenfalls Noisy oder Stealth, sowie eigenständige Familien wie Virus und Detection berücksichtigen. |
+| Node | Hinterhalt bei einer tatsächlichen Zugriffsfalle und mögliche Familien wie AI, Virus oder Transactions prüfen. `node` wiederholt in Teilen des Bestands den Kartentyp. |
+| Upgrade | Region mit Pflicht-Rez und lokaler Ersetzungsregel, Sysop für eine entsprechende Person und Ambush für eine Zugriffsfalle prüfen. |
+| Operation | Graue oder Schwarze Operation und Transactions nach dem konkreten Konzernvorgang prüfen. Double hat Auswirkungen auf die Ausführung und braucht eine passende Regel. |
+| Hardware | Prüfen, ob ein eigenständiges Deck, ein Chip, Cybernetics, ein Vehicle oder Stealth-Hardware vorliegt. Deck- und Stealth-Wechselwirkungen am konkreten Produkt prüfen. |
+| Ressource | Connection, Hidden, BBS und weitere belegte Familien nach Rolle und Regel prüfen. Verdecktes Ausspielen und Einzigartigkeit in den zugehörigen Regelmerkmalen ausarbeiten. |
+| Prep | Unter anderem Sabotage, Bad Publicity, Double und Random prüfen, wo Motiv und Regel diese Einordnung tragen. |
+
+Die ausgearbeitete `characteristics.subtypes`-Liste führt die technischen IDs.
+Die Typzeile verwendet die passenden deutschen und englischen Bezeichnungen.
+Neue technische IDs benötigen vor dem Kartensatz ihre expliziten Drucklabels
+im gemeinsamen Renderer.
+Regelrelevante Subtypen werden zusammen mit dem Effekt geprüft. Der Abschnitt
+[Agenda-Subtypen im Wartungsfenster](../../architecture/card-rules/maintenance-window-pilot-contract.md#agenda-subtypen)
+zeigt als Gegenfall einen bewusst ausgelassenen Subtyp mit konkreter Auswirkung
+auf die Wertung.
+
 ## Namen und Gestaltung
 
 Namen sollen verständlich, unterscheidbar und für Kartentyp und Motiv passend

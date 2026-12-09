@@ -191,7 +191,7 @@ test(
           advancementRequirement: null,
           agendaPoints: null,
           strength: null,
-          subtypes: [],
+          subtypes: card.subtypeDesign?.ids ?? [],
           unique: false,
         },
         texts: {
@@ -245,7 +245,15 @@ test(
             })),
             effect: "Erhalte 2 Credits nach Vorbereitung.",
             ...(index === 0
-              ? { proposedRulesText: "1 Aktion:\nErhalte 2 Credits." }
+              ? {
+                  proposedRulesText: "1 Aktion:\nErhalte 2 Credits.",
+                  subtypeDesign: {
+                    ids: [],
+                    rationale: "Die Werkstatt gehört zu keiner Region.",
+                    interactions:
+                      "Vorhandene Regionen werden beim Einbau nicht ersetzt.",
+                  },
+                }
               : {}),
             workingValues:
               "Rez 2 Credits; Zugriffstrash 3 Credits; 1 MU; Uncommon; Ein zusätzlicher Hinweis bleibt sichtbar.",
@@ -446,6 +454,12 @@ test(
     await expect(
       sketches.first().locator(".basic-name-rationale"),
     ).toContainText("Aus dieser Vorbereitung entsteht der Creditgewinn.");
+    await expect(
+      sketches.first().locator(".basic-subtype-design"),
+    ).toContainText("Ohne Subtyp");
+    await expect(
+      sketches.first().locator(".basic-subtype-design"),
+    ).toContainText("Vorhandene Regionen werden beim Einbau nicht ersetzt.");
     await expect(sketches.first()).toContainText("Preparation Plan");
     await expect(sketches.first().getByRole("table")).toContainText(
       "Rezkosten",

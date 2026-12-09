@@ -268,6 +268,22 @@ Arbeitswerte stehen tabellarisch; längere Erläuterungen sind abgesetzt.
 Sobald eine ausgearbeitete Fassung vorliegt, zeigt die Karte deren exakte
 Zahlen einschließlich des genehmigten Hinweises.
 
+### Subtypwahl im Grunddesign
+
+Die drei Entwurfsperspektiven und die Zusammenführung prüfen die Typzeile
+anhand der [Setdesign-Defaults](knowledge/set-design-defaults.md#kartensubtypen).
+Bei jeder Agenda muss der Grundentwurf die technischen Subtyp-IDs, die
+motivische Begründung und die konkreten Wechselwirkungen nennen. Eine bewusst
+leere Liste ist mit Begründung zulässig. Der Vergleich betrachtet insbesondere
+Entwicklungsrabatte, Wertung im selben Zug und Runner-Folgen. Bei anderen
+Kartentypen wird eine fachlich relevante Subtypentscheidung ebenso erfasst.
+
+Die Kartenansicht zeigt die Entscheidung vor der menschlichen Freigabe.
+Die Ausarbeitung übernimmt die freigegebene Liste in den sprachneutralen
+Kartenheader und die Begründung in die Designnotizen. Ausdrücklich genehmigte
+Korrekturen im Freigabehinweis haben Vorrang. Das Fachreview prüft die
+mechanischen Folgen anhand der gebundenen Karten und Regeln.
+
 ## Ausarbeitung nach Freigabe
 
 Erst nach dieser Freigabe beginnt die Ausarbeitung mit präzisen Regeltexten,

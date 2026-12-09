@@ -233,7 +233,7 @@ function fullCard(sketch: BasicSketch): SetArtifactContent {
       advancementRequirement: null,
       agendaPoints: null,
       strength: null,
-      subtypes: [],
+      subtypes: sketch.subtypeDesign?.ids ?? [],
       unique: false,
     },
     texts: {
@@ -264,6 +264,16 @@ function output(
       side: target.side ?? (index === 0 ? "corp" : "runner"),
       cardType: target.cardType ?? (index === 0 ? "upgrade" : "resource"),
       workingTitle: `Arbeitskarte ${index + 1}`,
+      ...(target.cardType === "agenda"
+        ? {
+            subtypeDesign: {
+              ids: [],
+              rationale: "Der Auftrag bleibt bewusst ohne Subtyp.",
+              interactions:
+                "Der Gray-Ops-Rabatt würde die 3/1-Agenda in einem Zug wertbar machen.",
+            },
+          }
+        : {}),
       effect: `Attraktive eigene Wirkung in Iteration ${basic.iteration}.`,
       workingValues: "Arbeitskosten ungefähr 2 Credits.",
       function: "Ermöglicht einen eigenen Aufbauweg.",
@@ -2715,6 +2725,10 @@ test("Zusätzliche Einzelfreigabe bindet nur ihren neuen Slot und startet nach F
   });
   drain(store);
   const sibling = structuredClone(store.snapshot().basicDesignCards[1]!);
+  assert.deepEqual(
+    store.basicDesign()!.latestDraft!.cards[0]!.subtypeDesign?.ids,
+    [],
+  );
   const note =
     "Entwicklung 3, 1 Agendapunkt; bei Wertung 2 Credits je eigenem Agendapunkt einschließlich des eigenen Punkts.";
   const order = approveCard(store, 0, note);

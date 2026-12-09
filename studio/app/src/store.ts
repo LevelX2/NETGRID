@@ -2545,7 +2545,12 @@ export class StudioStore {
         session.elaborations.push({
           taskId: task.id,
           draftHash: binding.draftHash!,
-          cards: elaboratedCards(body, targets, session.latestDraft!),
+          cards: elaboratedCards(
+            body,
+            targets,
+            session.latestDraft!,
+            session.approval?.note,
+          ),
         });
         if (this.production && session.purpose === "card_elaboration") {
           const project = this.projects.getProject(session.set.id);
@@ -5294,6 +5299,20 @@ export class StudioStore {
     append("task.objective", task.objective);
     append("task.feedback", input.feedback);
     append("setBrief.body", input.setBrief.body);
+    if (
+      targetSlots.some((slot) => slot.cardType === "agenda") ||
+      input.basicDesign?.scope.targets.some(
+        (target) =>
+          input.basicDesign!.targetIds.includes(target.id) &&
+          target.cardType === null &&
+          target.side !== "runner",
+      )
+    ) {
+      append(
+        "Agenda-Subtypen: Wechselwirkungen im Kartenpool",
+        "Executive Extraction, Genetics-Visionary Acquisition, Artificial Security Directors, Networked Center, Research Bunker, Weapons Depot, Desperate Competitor, Deal with Militech, Hot Tip for WNS, Terrorist Reprisal, Live News Feed.",
+      );
+    }
     if (input.basicDesign)
       for (const card of input.setOverview)
         append(`setOverview:${card.id}`, card.body);
