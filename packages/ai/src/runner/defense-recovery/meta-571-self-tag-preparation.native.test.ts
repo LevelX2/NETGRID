@@ -1,4 +1,5 @@
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -48,55 +49,73 @@ function decide(name: string) {
 it.each([
   "cp-meta571-r1-g8-selftag-preparation",
   "cp-meta571-r2-g37-selftag-preparation",
-])("binds the cheaper complete prevention/run line in %s", (name) => {
-  const { input, decision, portfolio } = decide(name);
-  const action = input.legalActions.find(
-    (a) => a.actionId === decision.actionId,
-  )!;
-  if (name.includes("r1-g8")) {
-    expect(action).toMatchObject({
-      type: "start_run",
-      payload: { serverId: "hq" },
-      source: "basic_action",
-    });
-    const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === action.actionId,
+])(
+  "binds required prevention or the cheaper currently funded basic HQ run in %s",
+  (name) => {
+    const { input, decision, portfolio } = decide(name);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
     )!;
-    expect(target.routeQuote).toMatchObject({
-      reachability: "guaranteed_access",
-      fundingGap: 0,
+    if (name === "cp-meta571-r1-g8-selftag-preparation") {
+      const basic = evaluateRunnerRunTargets({ input }).find(
+        (t) =>
+          t.targetServerId === "hq" &&
+          t.runActionProjection.actionType === "start_run",
+      )!;
+      expect(basic).toMatchObject({
+        pathCost: 1,
+        creditsAfterRun: 6,
+        fundingNeed: { reason: "none" },
+        recommendation: "run_now",
+      });
+      expect(basic.runActionPayoff.riskPenalty).toBe(0);
+      expect(basic.runActionProjection.successfulRunSelfTags ?? 0).toBe(0);
+      expect(
+        input.playerView.own.gripOrHq.some((c) => c.definitionId === 373),
+      ).toBe(true);
+      expect(action).toMatchObject({
+        type: "start_run",
+        payload: { serverId: "hq" },
+      });
+      const { root } = expectCurrentPlanBinding(input, decision, {
+        root: "runner.pressure_central",
+        executor: "runner.pressure_central",
+        target: { kind: "server", id: "hq" },
+      });
+      expect(root.moduleState).not.toHaveProperty(
+        "signal.selfTagPreventionNeed",
+      );
+      return;
+    }
+    expect(action.type).toBe("install_card");
+    expect(referencesDefaultDeckCard(action.source, 373)).toBe(true);
+    const { root } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      executor: "runner.defense_and_recovery",
+      target: { kind: "server", id: "hq" },
     });
-    expect(target.runActionProjection.successfulRunSelfTags ?? 0).toBe(0);
+    const parent = root.instanceId;
+    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
+      parent,
+    );
     expect(
-      input.playerView.own.gripOrHq.some((c) => c.definitionId === 373),
-    ).toBe(true);
-    return;
-  }
-  expect(action.type).toBe("install_card");
-  expect(referencesDefaultDeckCard(action.source, 373)).toBe(true);
-  const parent = portfolio.instances.find(
-    (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
-  )!.instanceId;
-  expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    parent,
-  );
-  expect(
-    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("runner.defense_and_recovery");
-  const support = portfolio.instances.find(
-    (p) =>
-      p.moduleId === "runner.defense_and_recovery" &&
-      p.parentInstanceId === parent,
-  );
-  expect(support?.parentNeedId).toBeDefined();
-  expect(
-    portfolio.instances.find((p) => p.instanceId === parent)?.openNeedIds,
-  ).toContain(support!.parentNeedId);
-  expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
-    stateVersion: input.playerView.stateVersion,
-    actionId: decision.actionId,
-  });
-});
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("runner.defense_and_recovery");
+    const support = portfolio.instances.find(
+      (p) =>
+        p.moduleId === "runner.defense_and_recovery" &&
+        p.parentInstanceId === parent,
+    );
+    expect(support?.parentNeedId).toBeDefined();
+    expect(
+      portfolio.instances.find((p) => p.instanceId === parent)?.openNeedIds,
+    ).toContain(support!.parentNeedId);
+    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+      stateVersion: input.playerView.stateVersion,
+      actionId: decision.actionId,
+    });
+  },
+);
 it.each([
   "cp-meta571-r1-g34-selftag-hand-floor",
   "cp-meta571-r1-g26-paid-selftag",

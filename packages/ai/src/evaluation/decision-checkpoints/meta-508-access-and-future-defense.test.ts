@@ -139,6 +139,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
           c.instanceId === a.source && c.definitionId === 462,
       ),
   );
+  expect(action).toBeDefined();
   const candidate = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "corp",
@@ -156,7 +157,15 @@ it("binds possible off-server paths to real current own agenda exposure, without
       CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
     );
   expect(assess(positive)).toMatchObject({
+    // This is now an authored current position with complete installation and
+    // explicitly empty public Heap evidence, rather than the old raw capture.
     knowledge: "known",
+    projection: {
+      knowledge: "known",
+      actionId: action.actionId,
+      sourceCardInstanceId: action.source,
+      targetServerId: "archives",
+    },
     disposition: expect.stringMatching(/^(productive|funding_only)$/),
   });
   const noPath = structuredClone(positive);
@@ -203,13 +212,29 @@ it("binds possible off-server paths to real current own agenda exposure, without
     threat: "none",
     accessServerIds: [],
   });
-  // Missing future-recovery evidence is not an error on an unconsumed path.
-  // The explicit current off-server threat checks above need no Heap model.
+  // The current authored fixture has a complete, explicitly empty Heap.
+  // Deliberately declare an unmatched physical discard count for the negative.
+  expect(negative.playerView.opponent.discardCount).toBe(
+    negative.playerView.opponent.discardCards.length,
+  );
+  const incompleteHeap = structuredClone(negative);
+  incompleteHeap.playerView.opponent.discardCount++;
+  expect(() => decide({ ...load("g5d172"), input: incompleteHeap })).toThrow(
+    "corp_public_heap_preparation:incomplete_public_heap",
+  );
   // A separate, explicitly action-constrained companion has no recovery +
   // install prefix before the reserved run. Its current exposure stays exact.
   const noRecoveryPrefix = structuredClone(negative);
   noRecoveryPrefix.playerView.runnerNextTurnCreditClicks = 1;
-  decide({ ...load("g5d172"), input: noRecoveryPrefix });
+  const control = decide({ ...load("g5d172"), input: noRecoveryPrefix });
+  expect(
+    noRecoveryPrefix.legalActions.find(
+      (a: { actionId: string }) => a.actionId === control.actionId,
+    ),
+  ).not.toMatchObject({
+    type: "install_card",
+    payload: { serverId: "archives" },
+  });
 });
 it("uses the current breach destination and validates the public DTO destination fail-closed", () => {
   const cp = load("g29d316"),

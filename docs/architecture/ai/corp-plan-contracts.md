@@ -1329,6 +1329,29 @@ aktuellen Varianten und die exakte Eincredit-Action mit unverändertem
 Defense-Owner, Executor, Step und StateVersion.
 Finanzierbare Teilabsicherung terminaler Server bleibt außerdem beim
 Vergleich mit Rezzes auf anderen Servern reservierbar.
+Der gemeinsame Subset-Solver übernimmt im aktuellen Approach zusätzlich den
+expliziten Run-, Fort- und Positionskontext. Eine native innere Quote mit
+`unrezzedOuterContinuation` gilt ausschließlich, wenn Run-ID, Version und die
+vollständige geordnete Liste der unaktivierten äußeren ICE übereinstimmen.
+Teilmengen, die eine dieser äußeren ICE zugleich aktivieren, sind damit nicht
+zertifiziert, auch bei ausreichendem Guthaben. Ein ausdrücklich mit
+`active_run_context` nicht quotierbarer innerer Kandidat bleibt als benannte
+unverfügbare Alternative sichtbar; er löscht keine unabhängig zertifizierte
+Teilmenge. Fehlende, veraltete oder widersprüchliche Pflichtquotes bleiben
+Unknown. `requireCompleteRezAssessment` verlangt weiterhin alle Alternativen.
+Die nativen Kontrollen für Paarung 474 und 568 prüfen aktuelle Engine-Quotes,
+Ausführung und Replay sowie falschen Run, veränderte äußere Schichten, fehlende
+Kosten und veraltete Projektionen.
+Gegenfälle prüfen aktuellen Lauf, die nativen `skippedIceIds`, tatsächliche
+Teilmengenmitgliedschaft und verbleibendes Geld getrennt. Ausreichendes
+Restguthaben ersetzt keine Quotekompatibilität mit der inneren Verteidigung.
+Ressourcenvarianten werden vor dem Erzeugen von Quotes und Routen aufgebaut.
+Auch ein vorgeschalteter Vergleich mit einer besseren inneren Einzelroute
+trägt deren `skippedIceIds` weiter: Genügend Restgeld allein autorisiert keinen
+bezahlten Kopf, der diese Quelle inzwischen rezzt. Ein aktuell gequoteter
+Kopf ohne Credit-, Aktivierungs- oder Agendapunktverbrauch darf seine eigene
+Wirkung ausführen und das Geldziel behalten. Das zertifiziert keine gemeinsame
+bedingte ICE-Komposition; die nächste Engine-Phase wird frisch quotiert.
 
 Die gemeinsame Schutzbewertung benötigt keine noch unbekannte Zufallsstärke
 für einen öffentlichen Breaker, dessen Engine-Abdeckungsquote auf jedem

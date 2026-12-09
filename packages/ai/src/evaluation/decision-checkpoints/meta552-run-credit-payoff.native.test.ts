@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { createHash } from "node:crypto";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
 import { readFileSync } from "node:fs";
@@ -160,19 +161,41 @@ describe("current-rule companions for captured run-credit differential payoff", 
           "runner.pressure_central",
         );
       } else {
-        expect(d.actionId).not.toBe(f.observedActionId);
         const selected = f.input.legalActions.find(
           (a) => a.actionId === d.actionId,
         )!;
+        expect(selected.type).toBe("activated_card_ability");
         expect(selected.expiresAtStateVersion).toBe(
           f.input.playerView.stateVersion,
         );
-        expect(selected.type).toBe("activated_card_ability");
         expect(
-          f.input.playerView.own.rig!.find(
-            (c) => c.instanceId === selected.source,
-          )?.title,
-        ).toBe("Broker");
+          f.input.playerView.own.rig!.some(
+            (c) => c.instanceId === selected.source && c.definitionId === 366,
+          ),
+        ).toBe(true);
+        expect(selected.payload).toMatchObject({
+          cardImplementationAddsHostedCredits: true,
+          hostedCreditAddAmount: 3,
+        });
+        expect(
+          candidates(f.input).find((c) => c.actionId === d.actionId)
+            ?.sourceDefinitionId,
+        ).toBe(366);
+        expectCurrentPlanBinding(f.input, d, {
+          root: "runner.credit_bank",
+          executor: "runner.credit_bank",
+        });
+        expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+          "runner.credit_bank",
+        );
+        expect(d.decisionDebug?.actionAlternatives).toContainEqual(
+          expect.objectContaining({
+            actionId: f.observedActionId,
+            whyNot: expect.arrayContaining([
+              "runner_central_information_waits_for_scoring_remote_reserve:hq",
+            ]),
+          }),
+        );
       }
       expect(d.decisionDebug?.planFirstDecision?.route?.actionId).toBe(
         d.actionId,

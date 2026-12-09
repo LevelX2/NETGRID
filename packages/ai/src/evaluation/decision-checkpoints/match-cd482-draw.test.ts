@@ -1,4 +1,5 @@
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -11,7 +12,7 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-it("D26 takes the funded R&D access while retaining the five-card draw", () => {
+it("D26 uses the fully funded known R&D path before a speculative overflowing Sentry draw", () => {
   const { input, runtime, validation } = captureAt(26);
   expect(Object.values(validation).every(Boolean)).toBe(true);
   restoreAiRuntimeCheckpoint(
@@ -27,9 +28,25 @@ it("D26 takes the funded R&D access while retaining the five-card draw", () => {
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;
+  expect(input.playerView.own.gripOrHq.length - 1 + 5).toBeGreaterThan(
+    input.playerView.own.maxHandSize,
+  );
   expect(action).toMatchObject({
     type: "start_run",
     payload: { serverId: "rd" },
+  });
+  expect(
+    evaluateRunnerRunTargets({ input }).find(
+      (t) => t.actionId === action.actionId,
+    ),
+  ).toMatchObject({
+    pathCost: 1,
+    routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+    fundingNeed: { reason: "none" },
+  });
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    executor: "runner.pressure_central",
   });
   const target = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === action.actionId,

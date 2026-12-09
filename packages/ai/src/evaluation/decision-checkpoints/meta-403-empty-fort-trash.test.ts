@@ -5,6 +5,13 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { runnerStrategicExchangeHardExclusion } from "../../runtime/runner-strategic-exchange";
+import { currentRunnerMainBoardCompanion } from "./search-preparation-quote.test-support";
+import { runnerFortIceTrashActionPayload } from "../../../../engine/src/game/turn/runner-fort-ice-trash-quote";
+import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -12,64 +19,78 @@ import {
 
 describe("meta 403 post-success fort sabotage", () => {
   it.each([0, 1, "missing", "stale"] as const)(
-    "binds the development route to the Engine quote: %s",
+    "binds the actual post-success quote and target membership: %s",
     (count) => {
       const capture = structuredClone(checkpointJson) as unknown as {
         input: AiDecisionInputWithDeckCapabilities;
         runtime: AiRuntimeCheckpointV1;
       };
-      const action = capture.input.legalActions.find(
-        (entry) => entry.abilityRef?.sourceAbilityId === 242,
+      const { input } = capture;
+      const source = input.playerView.own.gripOrHq.find(
+        (c) => c.definitionId === 179,
+      )!;
+      const action = input.legalActions.find(
+        (a) => a.type === "play_event" && a.source === source.instanceId,
       )!;
       expect(action).toBeDefined();
-      const archives = capture.input.playerView.servers.find(
-        (s) => s.id === "archives",
-      )!;
-      expect(archives.ice).toHaveLength(0);
-      if (count !== 0) {
-        const source = capture.input.playerView.servers.find(
-          (s) => s.id !== "archives" && s.ice.some((c) => c.known && c.rezzed),
-        );
-        if (!source)
-          throw Error("Current sabotage control needs an actual rezzed ICE");
-        const ice = source.ice.find((c) => c.known && c.rezzed)!;
-        source.ice = source.ice.filter((c) => c !== ice);
-        archives.ice.push(ice);
-      }
-      bindCurrentFortIceTrashQuotes(capture.input, {
-        lastSuccessfulRunServerId: "archives",
-      });
-      if (count === "missing") {
-        for (const key of Object.keys(action.payload!))
-          if (key.startsWith("runnerFortIceTrash")) delete action.payload![key];
-      }
-      if (count === "stale")
-        action.payload!.runnerFortIceTrashQuoteStateVersion =
-          capture.input.playerView.stateVersion - 1;
-      const dto = buildAiDecisionInputDto(capture.input);
+      const fort = input.playerView.servers.find((s) => s.id === "archives")!;
+      expect(fort.ice).toEqual([]);
       expect(
-        dto.legalActions.find((a) => a.actionId === action.actionId)?.payload,
-      ).toMatchObject(action.payload!);
-      resetResidentPlanPortfolioMemory();
-      restoreAiRuntimeCheckpoint(
-        capture.input,
-        capture.input.ownDeckSnapshot!.deckSnapshotId,
-        capture.runtime,
-      );
-      const decision = chooseAiAction(capture.input);
-      expect(decision.fallbackUsed).toBe(false);
-      expect(
-        capture.input.legalActions.some(
-          (entry) => entry.actionId === decision.actionId,
+        input.eventTail.some(
+          (e) => e.publicPayload.hiddenZoneAction === "archives_breach_reveal",
         ),
       ).toBe(true);
       if (count === 1) {
-        expect(archives.ice).toHaveLength(1);
-        expect(archives.ice[0]!.rezzed).toBe(true);
-        expect(action.payload).toMatchObject({
-          runnerFortIceTrashServerId: "archives",
-          runnerFortIceTrashRezzedIceCount: 1,
-        });
+        // Explicit current-board counterfact. This tests the quote guard, not a
+        // claim that spending seven credits plus three tags wins global priority.
+        const donor = input.playerView.servers.find((s) =>
+          s.ice.some((c) => c.known && c.rezzed),
+        )!;
+        const ice = donor.ice.find((c) => c.known && c.rezzed)!;
+        donor.ice = donor.ice.filter((c) => c.instanceId !== ice.instanceId);
+        fort.ice.push(ice);
+      }
+      const model = currentRunnerMainBoardCompanion(input);
+      model.state.runnerTurnFlags = {
+        ...model.state.runnerTurnFlags!,
+        lastSuccessfulRunServerId: fort.id,
+      };
+      const quote = runnerFortIceTrashActionPayload(
+        model.state,
+        CARD_DEFINITIONS_BY_ID[source.definitionId!]!,
+      );
+      expect(quote.runnerFortIceTrashRezzedIceCount).toBe(count === 1 ? 1 : 0);
+      action.payload = { ...action.payload, ...quote };
+      if (count === "missing")
+        delete action.payload.runnerFortIceTrashQuoteSchemaVersion;
+      if (count === "stale")
+        action.payload.runnerFortIceTrashQuoteStateVersion =
+          input.playerView.stateVersion - 1;
+      expect(
+        buildAiDecisionInputDto(input).legalActions.find(
+          (a) => a.actionId === action.actionId,
+        )?.payload,
+      ).toMatchObject(action.payload);
+      const candidate = buildActionSemanticCandidates({
+        legalActions: input.legalActions,
+        observerSide: "runner",
+        stateVersion: input.playerView.stateVersion,
+        visibleSourceDefinitionsByInstanceId:
+          visibleSourceDefinitionsByInstanceId(input.playerView),
+        cardSemanticProfilesByDefinitionId:
+          buildActionCardSemanticProfilesByDefinitionId(),
+      }).find((c) => c.actionId === action.actionId)!;
+      const exclusion = runnerStrategicExchangeHardExclusion(input, candidate);
+      if (count === 1) {
+        expect(exclusion).toBeUndefined();
+        resetResidentPlanPortfolioMemory();
+        restoreAiRuntimeCheckpoint(
+          input,
+          input.ownDeckSnapshot!.deckSnapshotId,
+          capture.runtime,
+        );
+        const decision = chooseAiAction(input);
+        expect(decision.fallbackUsed).toBe(false);
         expect(
           decision.decisionDebug?.planFirstDecision?.dispositions.some(
             (d) =>
@@ -78,16 +99,23 @@ describe("meta 403 post-success fort sabotage", () => {
           ),
         ).toBe(false);
       } else {
-        expect(decision.actionId).not.toBe(action.actionId);
-        expect(decision.decisionDebug?.planFirstDecision?.dispositions).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({
-              actionId: action.actionId,
-              ownerModuleId: "runner.develop_board_and_hand",
-              disposition: "explicitly_nonproductive",
-            }),
-          ]),
+        expect(exclusion).toBe(
+          count === 0
+            ? "runner_fort_ice_trash_has_no_rezzed_targets"
+            : "runner_fort_ice_trash_quote_incomplete",
         );
+        resetResidentPlanPortfolioMemory();
+        restoreAiRuntimeCheckpoint(
+          input,
+          input.ownDeckSnapshot!.deckSnapshotId,
+          capture.runtime,
+        );
+        const decision = chooseAiAction(input);
+        expect(decision.fallbackUsed).toBe(false);
+        expect(decision.actionId).not.toBe(action.actionId);
+        expect(
+          input.legalActions.some((a) => a.actionId === decision.actionId),
+        ).toBe(true);
       }
     },
   );

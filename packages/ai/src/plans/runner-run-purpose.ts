@@ -42,6 +42,13 @@ export function runPurposeForEvaluation(
   }
   if (evaluation.multiaccessAvailable) return "multiaccess";
   if (
+    evaluation.accessPayoff === "unknown" &&
+    (evaluation.accessTargetKind === "hq" ||
+      (evaluation.accessTargetKind === "rd" &&
+        evaluation.recommendation === "gain_credits_first"))
+  )
+    return "information";
+  if (
     evaluation.recommendation === "run_if_free" &&
     (evaluation.knownAccessState === "unknown" ||
       evaluation.knownAccessState === "fresh")
