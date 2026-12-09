@@ -38,7 +38,7 @@ export function buildCorpVirusPressureSignals(
         stateVersion,
         actionCost: clickCost,
         virusCounters: activeCounterTotal,
-        strategicDamage: activeCounterTotal + recurringActionLoss * 3,
+        impactValue: component.value,
         critical:
           removesMandatoryDrawShortfall ||
           activeCounterTotal >= 3 ||

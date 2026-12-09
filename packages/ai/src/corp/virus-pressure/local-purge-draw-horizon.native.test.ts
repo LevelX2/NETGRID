@@ -1,5 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import {
+  getLegalActions,
   getPlayerView,
   hashState,
   replayEvents,
@@ -14,7 +15,10 @@ import {
   apply,
   offered,
 } from "../../../../../tests/maintenance-window/final-support/fixture";
-import { toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  installRunnerResourceForTest,
+  toRunnerTurnFromCorpMain,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   fixture,
   operation,
@@ -23,8 +27,8 @@ import {
 import { exactHq } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
-function board(deck = 4, markers = 4, clicks = 1) {
-  const f = fixture();
+function board(deck = 4, markers = 4, clicks = 1, spg = false) {
+  const f = fixture(spg);
   exactHq(f.state, [f.source]);
   trimRd(f.state, deck);
   f.state.purgeableRunnerVirusCounters = { corp: { skivviss: markers } };
@@ -40,6 +44,35 @@ function replay(
   const r = replayEvents(before, after.eventLog.slice(before.eventLog.length));
   expect(r.ok, JSON.stringify(r.errors)).toBe(true);
   expect(r.actualFinalStateHash).toBe(hashState(after));
+}
+
+function reachNextMandatoryDraw(state: ReturnType<typeof board>["state"]) {
+  for (;;) {
+    const forgo = getLegalActions(state, "corp").find(
+      (action) => action.type === "forgo_action",
+    );
+    if (!forgo) break;
+    state = apply(state, forgo);
+  }
+  state = toRunnerTurnFromCorpMain(state);
+  state = apply(
+    state,
+    offered(state, "runner", (action) => action.type === "end_turn"),
+  );
+  return apply(
+    state,
+    offered(state, "corp", (action) => action.type === "mandatory_draw"),
+  );
+}
+
+function finishDrawReplacement(state: ReturnType<typeof board>["state"]) {
+  const choice = state.pendingChoice!;
+  expect(choice.source).toContain("strategic_planning_group_draw");
+  return apply(
+    state,
+    offered(state, "corp", (action) => action.type === "resolve_choice"),
+    { choiceId: choice.choiceId, selectedOptionIds: [choice.options[0]!.id] },
+  );
 }
 
 it.each([
@@ -106,15 +139,7 @@ it("survives the actual next mandatory draw after the native local rescue", () =
     input.legalActions.find((a) => a.actionId === decision.actionId)!,
     decision.selectedChoices,
   );
-  state = toRunnerTurnFromCorpMain(state);
-  state = apply(
-    state,
-    offered(state, "runner", (a) => a.type === "end_turn"),
-  );
-  state = apply(
-    state,
-    offered(state, "corp", (a) => a.type === "mandatory_draw"),
-  );
+  state = reachNextMandatoryDraw(state);
   expect(state.winner).toBeNull();
   expect(state.corp.rd).toHaveLength(1);
   replay(f.state, state);
@@ -165,4 +190,242 @@ it("rejects a missing required post-effect draw quote at the current facts bound
   )!;
   delete local.payload!.corpZoneTransitionProjectionMandatoryBaseDrawCountAfter;
   expect(() => chooseCorpAction(input)).toThrow();
+});
+
+it("chooses the global rescue when paying for a local purge leaves too few cards for the next replacement draw", () => {
+  const { state, source } = board(2, 2, 3, true);
+  const input = nativeInput(state, "corp");
+  const local = operation(state, source, "purge_location", "corp");
+  const global = offered(
+    state,
+    "corp",
+    (a) => a.type === "purge_runner_virus_counters",
+  );
+
+  expect(local.payload).toMatchObject({
+    corpZoneTransitionProjectionMandatoryBaseDrawCountAfter: 1,
+    corpZoneTransitionProjectionMandatoryGrossDrawCountAfter: 2,
+  });
+  const signals = buildCorpVirusPressureSignals(input);
+  expect(signals.some((signal) => signal.actionId === local.actionId)).toBe(
+    false,
+  );
+  expect(
+    signals.find((signal) => signal.actionId === global.actionId),
+  ).toMatchObject({
+    removesMandatoryDrawShortfall: true,
+  });
+
+  const decision = chooseCorpAction(input);
+  expect(decision.actionId).toBe(global.actionId);
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("corp.respond_to_virus_pressure");
+  expect(decision.decisionDebug?.planFirstDecision?.route?.actionId).toBe(
+    global.actionId,
+  );
+
+  const localResult = reachNextMandatoryDraw(
+    finishDrawReplacement(apply(state, local)),
+  );
+  expect(localResult.winner).toBe("runner");
+  const rescued = finishDrawReplacement(
+    reachNextMandatoryDraw(apply(state, global, decision.selectedChoices)),
+  );
+  expect(rescued.winner).toBeNull();
+  expect(rescued.corp.rd).toHaveLength(1);
+  replay(state, rescued);
+  replay(state, localResult);
+});
+
+it("recognizes a global rescue when only the current gross draw exceeds R&D", () => {
+  const { state } = board(2, 1, 3, true);
+  exactHq(state, []);
+  trimRd(state, 2);
+  const input = nativeInput(state, "corp");
+  expect(input.playerView.own.stackOrRdCount).toBe(2);
+  expect(input.playerView.corpMandatoryBaseDrawQuote).toEqual({
+    baseCount: 2,
+    virusDrawCount: 1,
+  });
+  expect(input.playerView.corpMandatoryGrossDrawCount).toBe(3);
+  const global = offered(
+    state,
+    "corp",
+    (a) => a.type === "purge_runner_virus_counters",
+  );
+  expect(
+    buildCorpVirusPressureSignals(input).find(
+      (signal) => signal.actionId === global.actionId,
+    )?.removesMandatoryDrawShortfall,
+  ).toBe(true);
+  const decision = chooseCorpAction(input);
+  expect(decision.actionId).toBe(global.actionId);
+  const result = finishDrawReplacement(
+    reachNextMandatoryDraw(apply(state, global, decision.selectedChoices)),
+  );
+  expect(result.winner).toBeNull();
+  replay(state, result);
+});
+
+it("keeps an exact global rescue with an unrelated concealed Runner resource", () => {
+  const { state } = fixture(false, [54]);
+  exactHq(state, []);
+  trimRd(state, 1);
+  state.purgeableRunnerVirusCounters = { corp: { skivviss: 1 } };
+  const hidden = installRunnerResourceForTest(state, 54);
+  state.cardInstances[hidden]!.faceup = false;
+  expect(validateGameState(state).ok).toBe(true);
+  const input = nativeInput(state, "corp");
+  expect(input.playerView.opponent.rig).toEqual(
+    expect.arrayContaining([expect.objectContaining({ known: false })]),
+  );
+  expect(
+    input.playerView.opponent.rig?.some((card) => card.definitionId === 54),
+  ).toBe(false);
+
+  const purge = offered(
+    state,
+    "corp",
+    (a) => a.type === "purge_runner_virus_counters",
+  );
+  const decision = chooseCorpAction(input);
+  expect(decision.actionId).toBe(purge.actionId);
+  const result = reachNextMandatoryDraw(
+    apply(state, purge, decision.selectedChoices),
+  );
+  expect(result.winner).toBeNull();
+  replay(state, result);
+});
+
+it("rejects a global purge when the remaining replacement draw still exceeds R&D", () => {
+  const { state } = board(1, 1, 3, true);
+  exactHq(state, []);
+  trimRd(state, 1);
+  const input = nativeInput(state, "corp");
+  const global = offered(
+    state,
+    "corp",
+    (a) => a.type === "purge_runner_virus_counters",
+  );
+  expect(
+    buildCorpVirusPressureSignals(input).find(
+      (signal) => signal.actionId === global.actionId,
+    ),
+  ).toMatchObject({ purgeUseful: false });
+  expect(chooseCorpAction(input).actionId).not.toBe(global.actionId);
+
+  const lost = reachNextMandatoryDraw(apply(state, global));
+  expect(lost.purgeableRunnerVirusCounters?.corp?.skivviss).toBeUndefined();
+  expect(lost.winner).toBe("runner");
+  replay(state, lost);
+});
+
+it.each(["purge_virus_counters", "purge_runner_virus_counters"] as const)(
+  "withholds a guaranteed rescue for %s when Code Viral Cache can preserve the lethal marker",
+  (actionType) => {
+    const { state } = board(1, 1, 3);
+    exactHq(state, []);
+    trimRd(state, 1);
+    state.poxCountersByServer = { hq: 1 };
+    const cache = installRunnerResourceForTest(state, 367);
+    const input = nativeInput(state, "corp");
+    expect(input.playerView.own.stackOrRdCount).toBe(1);
+    expect(input.playerView.opponent.rig).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ instanceId: cache, known: true }),
+      ]),
+    );
+    expect(validateGameState(state).ok).toBe(true);
+
+    const global = offered(state, "corp", (a) => a.type === actionType);
+    const signal = buildCorpVirusPressureSignals(input).find(
+      (entry) => entry.actionId === global.actionId,
+    );
+    expect(signal?.removesMandatoryDrawShortfall).toBeUndefined();
+    expect(signal?.purgeUseful).toBe(false);
+
+    let result = apply(state, global);
+    const choice = result.pendingChoice!;
+    expect(choice.side).toBe("runner");
+    expect(choice.options.map(({ id }) => id)).toContain(
+      "corp_pool:skivviss:1",
+    );
+    result = apply(
+      result,
+      offered(result, "runner", (a) => a.type === "resolve_choice"),
+      {
+        choiceId: choice.choiceId,
+        selectedOptionIds: ["corp_pool:skivviss:1"],
+      },
+    );
+    const lost = reachNextMandatoryDraw(result);
+    expect(lost.winner).toBe("runner");
+    replay(state, lost);
+  },
+);
+
+it("admits a global rescue that still funds the next draw after the maximum preservation", () => {
+  const { state } = board(3, 4, 3);
+  exactHq(state, []);
+  trimRd(state, 3);
+  installRunnerResourceForTest(state, 367);
+  const input = nativeInput(state, "corp");
+  const global = offered(
+    state,
+    "corp",
+    (a) => a.type === "purge_runner_virus_counters",
+  );
+  expect(
+    buildCorpVirusPressureSignals(input).find(
+      (signal) => signal.actionId === global.actionId,
+    )?.removesMandatoryDrawShortfall,
+  ).toBe(true);
+
+  const decision = chooseCorpAction(input);
+  expect(decision.actionId).toBe(global.actionId);
+  let result = apply(state, global, decision.selectedChoices);
+  const choice = result.pendingChoice!;
+  expect(choice.maxSelections).toBe(2);
+  result = apply(
+    result,
+    offered(result, "runner", (a) => a.type === "resolve_choice"),
+    {
+      choiceId: choice.choiceId,
+      selectedOptionIds: ["corp_pool:skivviss:1", "corp_pool:skivviss:2"],
+    },
+  );
+  expect(result.purgeableRunnerVirusCounters?.corp?.skivviss).toBe(2);
+  result = reachNextMandatoryDraw(result);
+  expect(result.winner).toBeNull();
+  expect(result.corp.rd).toHaveLength(0);
+  replay(state, result);
+});
+
+it("takes the local rescue when a global purge gives the Runner enough preservation to retain lethal draw", () => {
+  const { state, source } = board(2, 3, 3);
+  installRunnerResourceForTest(state, 367);
+  const input = nativeInput(state, "corp");
+  const global = offered(
+    state,
+    "corp",
+    (a) => a.type === "purge_runner_virus_counters",
+  );
+  const local = operation(state, source, "purge_location", "corp");
+  const signals = buildCorpVirusPressureSignals(input);
+  expect(
+    signals.find(({ actionId }) => actionId === global.actionId)?.purgeUseful,
+  ).toBe(false);
+  expect(
+    signals.find(({ actionId }) => actionId === local.actionId),
+  ).toMatchObject({
+    removesMandatoryDrawShortfall: true,
+  });
+  const decision = chooseCorpAction(input);
+  expect(decision.actionId).toBe(local.actionId);
+  const result = reachNextMandatoryDraw(
+    apply(state, local, decision.selectedChoices),
+  );
+  expect(result.winner).toBeNull();
+  replay(state, result);
 });

@@ -12,6 +12,9 @@ import type {
   CorpVirusPressureSignal,
   VirusState,
 } from "./virus-pressure-types";
+// Convert the tactical impact scale into the Corp planner's defense utility.
+const IMPACT_PER_DEFENSE_UTILITY = 250;
+
 export function createCorpVirusPressureModule(): PlanModule {
   return {
     moduleId: "corp.respond_to_virus_pressure",
@@ -41,7 +44,7 @@ export function createCorpVirusPressureModule(): PlanModule {
         instance,
         current.signal.critical ? "P2" : "P5",
         purgeCandidates(context, current.signal).length > 0,
-        current.signal.strategicDamage,
+        current.signal.impactValue / IMPACT_PER_DEFENSE_UTILITY,
         portfolio.executorInstanceId,
         "visible_state_forced",
       );

@@ -4,7 +4,7 @@ export type CorpVirusPressureSignal = {
   stateVersion: number;
   actionCost: number;
   virusCounters: number;
-  strategicDamage: number;
+  impactValue: number;
   critical: boolean;
   purgeUseful: boolean;
   removesMandatoryDrawShortfall?: true;
