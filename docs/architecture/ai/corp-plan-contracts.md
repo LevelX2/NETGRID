@@ -4123,10 +4123,14 @@ bereits vor der Ziehfrist beenden.
 verbindlichen Zählfakten `mandatoryBaseDrawCountAfter`,
 `mandatoryGrossDrawCountAfter` und `mandatoryVirusDrawCountAfter`. Sie stammen aus der kanonischen
 Pflichtdraw-Ableitung nach den vorausgehenden deterministischen Effekten.
-Für lokale Virusentfernung führt die Engine den vorhandenen Mutationsowner
-auf einer isolierten Kopie aus und quotiert danach den normalen Ziehersatz.
-Gezogene Identitäten werden nicht vorhergesagt. Alle Produzenten und der
-positive AI-DTO-/Faktenpfad führen die neuen Pflichtfelder mit.
+Die Engine ermittelt die Fort- und ICE-Positionen beim Erfassen der
+Purge-Orte. Fort- und ICE-Purges teilen dieselbe count-only Ziehquote. Für den
+Purge auf der Korp entfernt derselbe Counter-Owner die Marker auf einer
+isolierten Kopie des gemeinsamen Virus-Pools und leitet daraus die
+Pflichtziehung neu ab. Die Berechnung verwendet die gemeinsamen Engine-Fakten
+für gescorte Agenden und Ziehersatz. Für jedes Angebot bindet die Engine die
+Zahlen an Quelle, Modus, Action-ID und StateVersion. Der positive
+AI-DTO-/Faktenpfad übernimmt diese Felder.
 
 Virusbewertung und gemeinsame Draw-Ablehnung konsumieren dieselbe aktuelle
 Zonenquote. Ein lokaler Purge erhält `removesMandatoryDrawShortfall`, wenn
