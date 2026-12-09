@@ -1043,6 +1043,13 @@ Die Ausnahme verspricht keinen sicheren Score über den Runnerzug.
   Deckout-Konversion, Finanzierungsvorbereitung und explizite Dispositionen;
 - `score-protection-needs.ts`: gewünschter Schutz, verbleibende Scorekosten,
   eigene Reserven und Prüfung des gequoteten Schutzstatus;
+- `score-project-reduction.ts` führt die Routen einer Kampagne zusammen.
+  Die aktuelle Zulassung geht vor dem Phasenrang. Bei gleichwertigen,
+  gequoteten Abschlüssen im selben Zug vergleicht der Owner die gesamten
+  Credit- und Klickkosten. Bei bereits angebotener Wertung erhält ein
+  weiterer Advance über eine gequotete Konversion seinen nachgewiesenen
+  Wertungszweck. Die direkte Agendaerkennung leitet daraus keinen zweiten
+  Advance ab, wenn die Wertung an der Pflichtziehreserve scheitert.
 - `score-plan-module.ts`: Discovery, Assessment, Steps und aktuelle Routen;
 - `corp-score-funding.ts`, `corp-score-priority.ts` und
   `corp-score-defense-continuity.ts`: Funding-Meilensteine, Priorität und
@@ -1060,8 +1067,27 @@ Ausführungsabsicht an die aktuelle Engine-Choice und die LegalAction
 derselben StateVersion. Der gebundene Move oder die vollständige Menge
 gebundener Placements muss zu genau einer angebotenen Option passen.
 Bei Placements darf nur die Reihenfolge der kanonischen Zielsegmente
-abweichen. Fehlende, mehrdeutige oder abweichende Optionen scheitern
-strukturiert.
+abweichen. Der aktuelle Engine-Receipt bindet Modus, Quellinstanz,
+Ursprungsaktion und Version. Bei bezahlter Platzierung führt die kanonisch
+gebundene Fähigkeit zur fachlichen Score-Choice. Fehlende, mehrdeutige oder
+abweichende Optionen scheitern strukturiert.
+
+Direkte und konvertierte Routen übernehmen dieselbe residente Agenda- und
+Fortidentität. Eine bestehende Kampagne veröffentlicht auch beim letzten
+Entwicklungsschritt und bei der Wertung eine aktuelle Zulassung. Ein
+isolierter Sofortscore erzeugt dabei keine zusätzliche Kampagne.
+`score-campaign-identity.replay.test.ts` prüft Advance, Score und Replay
+bei einem im neuen Fort weitergeführten Vorhaben.
+
+Die Konversionssuche wird innerhalb einer Entscheidung pro unverändertem
+Finanzierungskontext wiederverwendet. Score ordnet die Pfade anhand ihres
+ersten gebundenen Angebots zu. Die validierte Installationsprojektion wird
+pro aktueller Aktion geteilt, der Vergleich mit dem unveränderten
+Wartefenster pro Eingabefassung. Angebote und Projektionen unterschiedlicher
+Zustandsrahmen behalten getrennte Fakten. Der gemeinsame Schutzdienst
+darf bei einem bewiesenen Optimum ohne Rez die Suche beenden. Ist eine
+vollständige Prüfung erforderlich oder lässt sich bei erschöpftem Budget
+kein Optimum beweisen, bleibt die offene Quote ausdrücklich unbekannt.
 
 Die Runtime entdeckt zuerst direkte Scorevorhaben, gibt deren Reserven an
 Ambush und reicht die entdeckten Ambush-Fakten zur Score-Reconciliation zurück.
@@ -4917,6 +4943,18 @@ Trace-Gegenwehr, einmaligen Präventionsverbrauch, unveränderten Ausgangsstate
 sowie Unabhängigkeit von verdeckten Gripidentitäten und dem Abwurfseed.
 Runner-Selbsttag und die kombinierte Runfolge führen der
 [Runner-Vertrag](runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
+
+### Freiwilliger Tag-Wurf bei Corp-Zugbeginn
+
+Die Engine publiziert einen eigenen Receipt für Quelle, Ursprungsaktion,
+Version, Zahl der vorausgegangenen Runs, Würfel und Trefferseite. Das
+Wurfangebot bindet `corp.punish_campaign` an die aktuelle Wahl. Der Plan
+bewertet die kostenlose Aussicht auf Tags oder Verbrauch von Runner-Mitteln
+und berücksichtigt sichtbare, beliebig wiederholbare kostenlose
+Tag-Vermeidung. Der Resolver überträgt die gebundene Auswahl. Die Engine
+verbraucht Zufall erst bei ihrer Ausführung. Nummerierte Spielangebote enthalten
+weiterhin nur die Anzeige- und Auswahlfakten. `start-tag-roll.native.test.ts`
+prüft DTO, Owner, Anwendung und deterministisches Replay.
 
 ### Freiwilliger Tag-Trace nach einer Auszahlung
 

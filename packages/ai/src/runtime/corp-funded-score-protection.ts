@@ -546,24 +546,14 @@ export function assessBestFundedCorpScoreProtection(
   const candidateIceCount = new Set(
     candidates.map((candidate) => candidate.ice.instanceId),
   ).size;
-  if (
+  const searchSpaceExceeded =
     candidateIceCount > MAX_EXACT_REZ_CANDIDATES ||
-    exactRezSelectionCount(candidates) > 2 ** MAX_EXACT_REZ_CANDIDATES
-  ) {
-    return unknownFundedAssessment(
-      input,
-      "search_space_exceeded",
-      reserve.totalCredits,
-      [
-        "fundedScoreProtectionKnown:false",
-        `rezCandidateCount:${candidateIceCount}`,
-        `rezOptionCount:${candidates.length}`,
-        `maximumExactRezCandidateCount:${MAX_EXACT_REZ_CANDIDATES}`,
-      ],
-    );
-  }
-
-  const selections = enumerateRezSelections(candidates);
+    exactRezSelectionCount(candidates) > 2 ** MAX_EXACT_REZ_CANDIDATES;
+  // The already active fort may satisfy the objective at the absolute
+  // minimum of the ordering: zero agenda points, credits and rez actions.
+  const selections = searchSpaceExceeded
+    ? [[]]
+    : enumerateRezSelections(candidates);
   const availableRezCredits = Math.max(
     0,
     input.availableCorpCredits - reserve.totalCredits,
@@ -571,6 +561,7 @@ export function assessBestFundedCorpScoreProtection(
   const knownAssessments: EnumeratedAssessment[] = [];
   const unknownSubsetReasons = new Set<string>();
   let unknownSubsetCount = 0;
+  let provedOptimalWithoutRez = false;
   for (const selection of selections) {
     const selectedById = new Map(
       selection.map((candidate) => [candidate.ice.instanceId, candidate.ice]),
@@ -659,6 +650,34 @@ export function assessBestFundedCorpScoreProtection(
       totalAgendaPointCost,
     };
     knownAssessments.push(assessment);
+    if (
+      selection.length === 0 &&
+      protection.protectsScore &&
+      !input.requireCompleteRezAssessment &&
+      candidates.length > 0
+    ) {
+      provedOptimalWithoutRez = true;
+      break;
+    }
+  }
+  if (
+    searchSpaceExceeded &&
+    (input.requireCompleteRezAssessment ||
+      !knownAssessments.some(
+        (assessment) => assessment.protection.protectsScore,
+      ))
+  ) {
+    return unknownFundedAssessment(
+      input,
+      "search_space_exceeded",
+      reserve.totalCredits,
+      [
+        "fundedScoreProtectionKnown:false",
+        `rezCandidateCount:${candidateIceCount}`,
+        `rezOptionCount:${candidates.length}`,
+        `maximumExactRezCandidateCount:${MAX_EXACT_REZ_CANDIDATES}`,
+      ],
+    );
   }
   const selectedRoutes = selectCorpFundedAndStagedProtectionRoutes({
     routes: knownAssessments,
@@ -779,6 +798,9 @@ export function assessBestFundedCorpScoreProtection(
       ...unavailableRezIds.map(
         (id) => `unavailableCurrentRunRez:${id}:active_run_context`,
       ),
+      ...(provedOptimalWithoutRez
+        ? ["rezSearchCompletedByZeroCostOptimum:true"]
+        : []),
       `unknownSubsetCount:${unknownSubsetCount}`,
       ...[...unknownSubsetReasons]
         .sort()
@@ -2307,25 +2329,26 @@ function normalizeScoreReserve(reserve: CorpScoreReserve):
   };
 }
 
-function enumerateRezSelections(
+function* enumerateRezSelections(
   candidates: readonly RezCandidate[],
-): RezCandidate[][] {
+): Generator<readonly RezCandidate[]> {
   const groups = rezCandidateGroups(candidates);
-  const selections: RezCandidate[][] = [];
-  const visit = (index: number, selected: RezCandidate[]): void => {
+  function* visit(
+    index: number,
+    selected: RezCandidate[],
+  ): Generator<readonly RezCandidate[]> {
     if (index >= groups.length) {
-      selections.push(selected.slice());
+      yield selected;
       return;
     }
-    visit(index + 1, selected);
+    yield* visit(index + 1, selected);
     for (const option of groups[index]!) {
       selected.push(option);
-      visit(index + 1, selected);
+      yield* visit(index + 1, selected);
       selected.pop();
     }
-  };
-  visit(0, []);
-  return selections;
+  }
+  yield* visit(0, []);
 }
 
 function exactRezSelectionCount(candidates: readonly RezCandidate[]): number {

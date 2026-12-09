@@ -632,11 +632,23 @@ function choiceContinuation(
       createdAtStateVersion: choice.stateVersion,
     };
   }
-  if (choice.source.startsWith("p3_34.distribute_advancement:")) {
+  if (choice.source === "corp.start_turn_tag_roll") {
+    const continuation = choice.continuation;
+    if (
+      continuation?.family !== "corp_start_turn_tag_roll" ||
+      continuation.originActionId !== legalAction.actionId ||
+      continuation.createdAtStateVersion !== choice.stateVersion
+    ) throw Error("corp_start_turn_tag_roll_origin_invalid");
+    return continuation;
+  }
+  if (choice.continuation?.family === "corp_advancement_counter" &&
+      choice.continuation.mode === "place") {
     if (!choice.advancementDistribution)
       throw Error("advancement_distribution_receipt_missing");
     return {
       family: "corp_advancement_counter",
+      mode: "place",
+      sourceCapabilityId: choice.advancementDistribution.sourceAbilityId,
       originActionId: choice.advancementDistribution.originActionId,
       ...(choice.advancementDistribution.sourceServerId
         ? { sourceServerId: choice.advancementDistribution.sourceServerId }
@@ -644,12 +656,13 @@ function choiceContinuation(
       createdAtStateVersion: choice.stateVersion,
     };
   }
-  if (choice.source.startsWith("p3_34.move_advancement:")) {
-    return {
-      family: "corp_advancement_counter",
-      originActionId: legalAction.actionId,
-      createdAtStateVersion: choice.stateVersion,
-    };
+  if (choice.continuation?.family === "corp_advancement_counter" &&
+      choice.continuation.mode === "move") {
+    if (
+      choice.continuation.originActionId !== legalAction.actionId ||
+      choice.continuation.createdAtStateVersion !== choice.stateVersion
+    ) throw Error("advancement_move_origin_invalid");
+    return choice.continuation;
   }
 
   return undefined;

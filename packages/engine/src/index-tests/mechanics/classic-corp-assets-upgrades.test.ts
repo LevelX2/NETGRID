@@ -439,7 +439,8 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     state = apply(state, "runner", (action) => action.type === "end_turn");
     expect(state.pendingChoice).toMatchObject({
       side: "corp",
-      source: expect.stringContaining("classic.satellite_monitors"),
+      source: "corp.start_turn_tag_roll",
+      continuation: { family: "corp_start_turn_tag_roll", runAttempts: 4, dieFaces: 6, tagOn: 1 },
     });
     expect(state.randomDrawRecords).toHaveLength(randomBefore);
     state = applyChoice(state, "corp", "use");
