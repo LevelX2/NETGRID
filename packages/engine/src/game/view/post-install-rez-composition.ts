@@ -921,6 +921,26 @@ export function quoteCorpArchivesFixedRezComposition(
   )
     return undefined;
 
+  const layers = visibleFixedRezLayers(ice);
+  if (
+    !layers ||
+    certifyFixedRezComposition(state, layers, "before_runner_run").status !==
+      "independent_fixed_branches"
+  )
+    return undefined;
+  const rezCreditCeiling = cleanup
+    ? fixedArchivesRezCreditCeiling(state, layers)
+    : undefined;
+  return {
+    stateVersion: state.stateVersion,
+    iceOrder: layers.map((card) => card.instanceId),
+    ...(rezCreditCeiling !== undefined ? { rezCreditCeiling } : {}),
+  };
+}
+
+export function visibleFixedRezLayers(
+  ice: readonly VisibleCard[],
+): VisibleCorpIcePostInstallFortIce[] | undefined {
   const layers: VisibleCorpIcePostInstallFortIce[] = [];
   for (const card of ice) {
     if (
@@ -961,19 +981,7 @@ export function quoteCorpArchivesFixedRezComposition(
       effectivePostRezRunQuote: run,
     });
   }
-  if (
-    certifyFixedRezComposition(state, layers, "before_runner_run").status !==
-    "independent_fixed_branches"
-  )
-    return undefined;
-  const rezCreditCeiling = cleanup
-    ? fixedArchivesRezCreditCeiling(state, layers)
-    : undefined;
-  return {
-    stateVersion: state.stateVersion,
-    iceOrder: layers.map((card) => card.instanceId),
-    ...(rezCreditCeiling !== undefined ? { rezCreditCeiling } : {}),
-  };
+  return layers;
 }
 
 // Fixed branches prove run effects compose. A funding ceiling also needs

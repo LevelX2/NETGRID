@@ -5,8 +5,15 @@ import type {
   RunnerRunPathCreditBudget,
 } from "../run-analysis/visible-run-analysis-contracts";
 import { normalizeRunnerRunPathCreditBudget } from "../run-analysis/visible-run-credit-budget";
-import type { TraceRulesProfile, VisibleCard } from "@netgrid/shared";
-import { assessEngineCertifiedPostRezIcePath } from "../visible-run-analysis";
+import type {
+  TraceRulesProfile,
+  VisibleCard,
+  VisibleCorpRemoteRezPlanning,
+} from "@netgrid/shared";
+import {
+  assessEngineCertifiedPostRezIcePath,
+  assessKnownRezzedIcePath,
+} from "../visible-run-analysis";
 import {
   selectCorpFundedAndStagedProtectionRoutes,
   type CorpProtectionObjective,
@@ -14,6 +21,7 @@ import {
 
 export const CORP_REMOTE_PROTECTION_POLICY_VERSION =
   "corp-remote-protection-v1" as const;
+const MAX_INDEPENDENT_REZ_ASSESSMENTS = 1024;
 
 export type CorpRemotePathQuote = Readonly<{
   accessStatus: "blocked" | "reachable" | "conditional" | "unknown";
@@ -55,8 +63,9 @@ export type CorpRemoteMaturityAssessment =
       fundedTargetReached: boolean;
       stagedTargetReached: boolean;
       selectedFundedRezIceIds: readonly string[];
-      minimumSatisfyingStagedIceIds: readonly string[];
+      minimumSatisfyingStagedIceIds?: readonly string[];
       minimumRezFundingGap?: number;
+      rezSearchIncomplete?: true;
     }>;
 
 export type CorpRemoteMaturityPathInput = Readonly<{
@@ -128,6 +137,7 @@ export function assessCorpRemoteMaturityFromVisibleServer(
     targetBand: RemoteProtectionTarget;
     serverIce: readonly VisibleCard[];
     serverRoot?: readonly VisibleCard[];
+    rezPlanning?: VisibleCorpRemoteRezPlanning;
     runnerRig: readonly VisibleCard[];
     runnerCreditBudget: RunnerRunPathCreditBudget;
     availableCorpRezCredits: number;
@@ -161,12 +171,19 @@ export function assessCorpRemoteMaturityFromVisibleServer(
     .filter((ice) => ice.rezzed === true)
     .map((ice) => ice.instanceId);
   const candidates = params.serverIce.filter((ice) => ice.rezzed !== true);
-  if (candidates.length > 12) {
-    return unknown(params.observedAtStateVersion, [
-      "rez_search_space_exceeded",
-    ]);
-  }
-  const quotedCandidates = candidates.flatMap((ice) => {
+  const proof = params.rezPlanning;
+  const planning =
+    proof?.stateVersion === params.observedAtStateVersion &&
+    proof.serverId === params.targetServerId &&
+    proof.iceOrder.length === params.serverIce.length &&
+    proof.iceOrder.every(
+      (id, index) => id === params.serverIce[index]?.instanceId,
+    )
+      ? proof
+      : undefined;
+  const quotedCandidates = (
+    planning?.kind === "independent" ? candidates : []
+  ).flatMap((ice) => {
     const quote = ice.effectiveRezCostQuote;
     const runQuote = ice.effectivePostRezRunQuote;
     const known =
@@ -187,54 +204,148 @@ export function assessCorpRemoteMaturityFromVisibleServer(
       runQuote.expiresAtStateVersion === params.observedAtStateVersion;
     return known ? [{ ice, rezCredits: quote.finalCredits }] : [];
   });
-  const routes: Array<{
+  type Route = {
     ids: string[];
     cost: number;
     quote: CorpRemotePathQuote;
     reachesTarget: boolean;
-  }> = [];
+  };
+  const routes: Route[] = [];
   const traceContext =
     params.traceRulesProfile === undefined
       ? {}
       : { traceRulesProfile: params.traceRulesProfile };
-  for (let mask = 0; mask < 2 ** quotedCandidates.length; mask += 1) {
-    const selected = quotedCandidates.filter((_, index) =>
-      Boolean(mask & (1 << index)),
-    );
-    const ids = [...rezzedIds, ...selected.map(({ ice }) => ice.instanceId)];
-    const cost = selected.reduce((sum, entry) => sum + entry.rezCredits, 0);
-    const assessment = assessEngineCertifiedPostRezIcePath(
-      [...params.serverIce],
-      params.targetServerId,
-      params.observedAtStateVersion,
-      new Set(ids),
-      [...params.runnerRig],
-      params.runnerCreditBudget,
-      [...(params.serverRoot ?? [])],
-      Math.max(0, (params.visibleCorpBidCapacity ?? 0) - cost),
-      traceContext,
-    );
+  const ice = [...params.serverIce];
+  const rig = [...params.runnerRig];
+  const root = [...(params.serverRoot ?? [])];
+  const bidCapacity = params.visibleCorpBidCapacity ?? 0;
+  let containsUnknownPath = false;
+  let cheapestSatisfying: Route | undefined;
+  function addRoute(
+    ids: string[],
+    cost: number,
+    assessment: KnownRezzedIcePathAssessment,
+  ) {
     const quote = quotePath({
       assessment,
       expectedKnownIceCount: ids.length,
       runnerCreditBudgetBefore: params.runnerCreditBudget,
     });
-    if (quote.accessStatus === "unknown") continue;
-    routes.push({
-      ids: ids.sort(),
-      cost,
+    if (quote.accessStatus === "unknown") {
+      containsUnknownPath = true;
+      return false;
+    }
+    const reachesTarget = remotePathMeetsProtectionTarget(
       quote,
-      reachesTarget: remotePathMeetsProtectionTarget(
-        quote,
-        objective.targetBand,
+      objective.targetBand,
+    );
+    const route = { ids: [...ids].sort(), cost, quote, reachesTarget };
+    routes.push(route);
+    if (
+      reachesTarget &&
+      (!cheapestSatisfying ||
+        compareMinimumRemoteRoutes(route, cheapestSatisfying) < 0)
+    )
+      cheapestSatisfying = route;
+    return reachesTarget;
+  }
+  function quoteMask(ids: string[], cost: number) {
+    return addRoute(
+      ids,
+      cost,
+      assessEngineCertifiedPostRezIcePath(
+        ice,
+        params.targetServerId,
+        params.observedAtStateVersion,
+        new Set(ids),
+        rig,
+        params.runnerCreditBudget,
+        root,
+        Math.max(0, bidCapacity - cost),
+        traceContext,
       ),
-    });
+    );
+  }
+  const currentMeetsTarget = quoteMask(rezzedIds, 0);
+  let rezSearchIncomplete = candidates.length > 0;
+  if (!currentMeetsTarget && planning?.kind === "independent") {
+    rezSearchIncomplete = quotedCandidates.length !== candidates.length;
+    let remainingBudget = MAX_INDEPENDENT_REZ_ASSESSMENTS - 1;
+    let budgetExhausted = false;
+    const ids = [...rezzedIds];
+    function search(from: number, depth: number, cost: number) {
+      if (depth === 0) {
+        if (remainingBudget === 0) {
+          budgetExhausted = true;
+          return;
+        }
+        remainingBudget--;
+        quoteMask(ids, cost);
+        return;
+      }
+      for (
+        let index = from;
+        index <= quotedCandidates.length - depth && !budgetExhausted;
+        index++
+      ) {
+        const candidate = quotedCandidates[index]!;
+        const nextCost = cost + candidate.rezCredits;
+        if (
+          cheapestSatisfying &&
+          (nextCost > cheapestSatisfying.cost ||
+            (nextCost === cheapestSatisfying.cost &&
+              ids.length + depth > cheapestSatisfying.ids.length))
+        )
+          continue;
+        ids.push(candidate.ice.instanceId);
+        search(index + 1, depth - 1, nextCost);
+        ids.pop();
+      }
+    }
+    for (
+      let size = 1;
+      size <= quotedCandidates.length && !budgetExhausted;
+      size++
+    ) {
+      search(0, size, 0);
+    }
+    rezSearchIncomplete ||= budgetExhausted;
+  } else if (!currentMeetsTarget && planning?.kind === "projected") {
+    rezSearchIncomplete = !planning.complete;
+    for (const route of planning.paths) {
+      const byId = new Map(
+        route.rezzedIce.map((quote) => [quote.iceInstanceId, quote]),
+      );
+      if (!rezzedIds.every((id) => byId.has(id))) {
+        rezSearchIncomplete = true;
+        continue;
+      }
+      const projected = ice.map((card) => {
+        const quote = byId.get(card.instanceId);
+        return quote && quote.iceDefinitionId === card.definitionId
+          ? { ...card, rezzed: true, effectiveRunQuote: quote }
+          : card;
+      });
+      addRoute(
+        [...byId.keys()],
+        route.minimumStartingCredits,
+        assessKnownRezzedIcePath(
+          projected,
+          rig,
+          params.runnerCreditBudget,
+          root,
+          route.corpBidCreditsAfterRez,
+          traceContext,
+        ),
+      );
+    }
   }
   if (routes.length === 0) {
     return unknown(params.observedAtStateVersion, [
       "all_rez_subset_path_assessments_unknown",
     ]);
   }
+  rezSearchIncomplete ||= containsUnknownPath;
   const selectedRoutes = selectCorpFundedAndStagedProtectionRoutes({
     routes,
     availableRezCredits: Math.max(0, params.availableCorpRezCredits),
@@ -261,15 +372,17 @@ export function assessCorpRemoteMaturityFromVisibleServer(
     fundedTargetReached: funded.reachesTarget,
     stagedTargetReached: staged.reachesTarget,
     selectedFundedRezIceIds: funded.ids,
-    minimumSatisfyingStagedIceIds: minimumSatisfying?.ids ?? [],
-    ...(minimumSatisfying
-      ? {
-          minimumRezFundingGap: Math.max(
-            0,
-            minimumSatisfying.cost - params.availableCorpRezCredits,
-          ),
-        }
-      : {}),
+    ...(rezSearchIncomplete
+      ? { rezSearchIncomplete: true }
+      : { minimumSatisfyingStagedIceIds: minimumSatisfying?.ids ?? [] }),
+    ...(funded.reachesTarget
+      ? { minimumRezFundingGap: 0 }
+      : minimumSatisfying && !rezSearchIncomplete
+        ? {
+            minimumRezFundingGap:
+              minimumSatisfying.cost - params.availableCorpRezCredits,
+          }
+        : {}),
   };
 }
 
@@ -334,20 +447,7 @@ export function remoteProtectionPathImproves(
   if (before.accessStatus === "unknown" || after.accessStatus === "unknown") {
     return false;
   }
-  const accessRank = (quote: CorpRemotePathQuote): number =>
-    quote.accessStatus === "blocked"
-      ? 3
-      : quote.accessStatus === "conditional"
-        ? 2
-        : quote.accessStatus === "reachable"
-          ? 1
-          : 0;
-  return (
-    accessRank(after) > accessRank(before) ||
-    after.generalCreditTax > before.generalCreditTax ||
-    restrictedSpend(after) > restrictedSpend(before) ||
-    remoteHazardWeight(after) > remoteHazardWeight(before)
-  );
+  return compareRemoteProtectionPaths(after, before) < 0;
 }
 
 export function requiredGeneralCreditTax(
@@ -484,6 +584,16 @@ function compareRemoteRoutes(
   if (left.reachesTarget !== right.reachesTarget) {
     return left.reachesTarget ? -1 : 1;
   }
+  return (
+    compareRemoteProtectionPaths(left.quote, right.quote) ||
+    compareMinimumRemoteRoutes(left, right)
+  );
+}
+
+export function compareRemoteProtectionPaths(
+  left: CorpRemotePathQuote,
+  right: CorpRemotePathQuote,
+): number {
   const accessRank = (quote: CorpRemotePathQuote): number =>
     quote.accessStatus === "blocked"
       ? 3
@@ -492,18 +602,10 @@ function compareRemoteRoutes(
         : quote.accessStatus === "reachable"
           ? 1
           : 0;
-  const accessComparison = accessRank(right.quote) - accessRank(left.quote);
-  if (accessComparison !== 0) return accessComparison;
-  const generalTaxComparison =
-    right.quote.generalCreditTax - left.quote.generalCreditTax;
-  if (generalTaxComparison !== 0) return generalTaxComparison;
-  const hazardComparison =
-    remoteHazardWeight(right.quote) - remoteHazardWeight(left.quote);
-  if (hazardComparison !== 0) return hazardComparison;
   return (
-    left.cost - right.cost ||
-    left.ids.length - right.ids.length ||
-    left.ids.join("|").localeCompare(right.ids.join("|"))
+    accessRank(right) - accessRank(left) ||
+    right.generalCreditTax - left.generalCreditTax ||
+    remoteHazardWeight(right) - remoteHazardWeight(left)
   );
 }
 

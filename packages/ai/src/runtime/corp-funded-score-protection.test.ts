@@ -183,10 +183,14 @@ describe("assessBestFundedCorpScoreProtection", () => {
   });
 
   it("preserves a certified protecting subset when an optional sibling subset is unknown", () => {
+    const cinderella = fundedIce("cinderella", 440, false);
     const params = {
       serverIce: [
         fundedIce("data-wall", 450, false),
-        fundedIce("cinderella", 440, false),
+        {
+          ...cinderella,
+          effectiveRezCostQuote: { ...cinderella.effectiveRezCostQuote, finalCredits: 1 },
+        },
       ],
       corpCredits: 10,
       threshold: HALF,
@@ -201,7 +205,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
         runnerAccessSuccessProbability: HALF,
       },
     });
-    expect(assessment.evidence).toContain("unknownSubsetCount:2");
+    expect(assessment.evidence).toContain("unknownSubsetCount:1");
     expect(assessment.evidence).toContain(
       "unknownSubsetReason:unsupported_access_relevant_ice_effect",
     );
@@ -213,7 +217,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
     });
   });
 
-  it("fails closed before enumerating a pathological number of rez subsets", () => {
+  it("proves the cheapest satisfying route on a deep fort", () => {
     const assessment = fundedAssessment({
       serverIce: Array.from({ length: 13 }, (_, index) =>
         fundedIce(`filter-${index}`, 456, false),
@@ -223,6 +227,47 @@ describe("assessBestFundedCorpScoreProtection", () => {
     });
 
     expect(assessment).toMatchObject({
+      knowledge: "known",
+      fundedProtection: true,
+      minimumSatisfyingRezCost: 0,
+      selectedRezCosts: [{ iceInstanceId: "filter-0" }],
+    });
+    expect(assessment).not.toHaveProperty("rezSearchIncomplete");
+  });
+
+  it("keeps a funded witness and marks the optimum unknown when the search exhausts its budget", () => {
+    const walls = Array.from({ length: 13 }, (_, index) => {
+      const wall = fundedIce(`wall-${index}`, 449, false);
+      return {
+        ...wall,
+        effectiveRezCostQuote: { ...wall.effectiveRezCostQuote, finalCredits: 0 },
+      };
+    });
+    const stoppingFilter = fundedIce("stopping-filter", 456, false);
+    const params = {
+      serverIce: [
+        ...walls,
+        {
+          ...stoppingFilter,
+          effectiveRezCostQuote: {
+            ...stoppingFilter.effectiveRezCostQuote,
+            finalCredits: 1,
+          },
+        },
+      ],
+      corpCredits: 1,
+      runnerRig: [runnerProgram("jackhammer", 248)],
+      threshold: HALF,
+    };
+    const assessment = fundedAssessment(params);
+    expect(assessment).toMatchObject({
+      knowledge: "known",
+      fundedProtection: true,
+      rezSearchIncomplete: true,
+      selectedRezCosts: [{ iceInstanceId: "stopping-filter" }],
+    });
+    expect(assessment).not.toHaveProperty("minimumSatisfyingRezCost");
+    expect(fundedAssessment({ ...params, requireCompleteRezAssessment: true })).toMatchObject({
       knowledge: "unknown",
       fundedProtection: false,
       unknownReason: "search_space_exceeded",
@@ -661,12 +706,16 @@ describe("corpFundedScoreProtectionCertifiesBinding", () => {
   });
 
   it("fails closed for unknown, unfunded and non-protecting exact baselines", () => {
+    const { effectiveRezCostQuote: _removedQuote, ...unquotedIce } =
+      fundedIce("filter", 456, false);
     const unknown = fundedAssessment({
-      serverIce: Array.from({ length: 13 }, (_, index) =>
-        fundedIce(`filter-${index}`, 456, false),
-      ),
+      serverIce: [unquotedIce],
       corpCredits: 0,
       threshold: HALF,
+    });
+    expect(unknown).toMatchObject({
+      knowledge: "unknown",
+      unknownReason: "missing_rez_cost_quote",
     });
     const unfunded = fundedAssessment({
       serverIce: [

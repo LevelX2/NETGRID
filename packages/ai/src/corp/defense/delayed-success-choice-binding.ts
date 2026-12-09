@@ -90,7 +90,7 @@ export function selectedCorpDelayedSuccessOptionId(
     throw unresolvedChoiceFailure(
       input,
       action,
-      "Complete Dr. Dreff only from the exact current corp.defend_servers choice binding on the successful-run fort and its legal decline or visible HQ-ICE payload.",
+      "Complete the temporary encounter only from the exact current corp.defend_servers choice binding on the successful-run fort and its offered option.",
     );
   }
   return [selectedOption.id];

@@ -8,6 +8,7 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInputDto } from "../input-dto";
+import { corpServerProtectionClaims } from "../corp/defense/corp-server-protection-reserve";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import {
   currentCorpHostedBankCycleQuotes,
@@ -150,11 +151,33 @@ describe("SP-456 exact current all-pool withdrawal at R6 G1/D200", () => {
 });
 
 describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () => {
-  it("preserves the original basic-credit result before the missing producer is supplied", () => {
-    const decision = chooseAiAction(checkpoint().beforeInput);
-    expect(decision.actionId).toBe("cb");
-    expect(decision.decisionDebug?.fallbackUsed).toBe(false);
-  });
+  it.each(["before", "two_click_unrezzed"])(
+    "allows the bound Score preparation with the central stop still funded at %s",
+    (name) => {
+      const cp = checkpoint();
+      const input =
+        name === "before"
+          ? cp.beforeInput
+          : cp.boundaries.find((boundary) => boundary.name === name)!.input;
+      const decision = chooseAiAction(input);
+      const action = input.legalActions.find(
+        (candidate) => candidate.actionId === decision.actionId,
+      )!;
+      const { claims } = corpServerProtectionClaims(input);
+      expect(claims).toContainEqual(
+        expect.objectContaining({ serverId: "rd", credits: 1, terminal: true }),
+      );
+      expect(action).toMatchObject({
+        type: "install_card",
+        costs: [{ clicks: 1, credits: 1 }],
+        payload: { serverId: "r2", placement: "ice" },
+      });
+      expect(input.playerView.own.credits - 1).toBeGreaterThanOrEqual(1);
+      expect(decision.decisionDebug?.fallbackUsed).toBe(false);
+      expect(decision.decisionDebug?.planFirstDecision?.selectedStep?.needId)
+        .toMatch(/^score-protection:.*:r2$/);
+    },
+  );
   it("revalidates the captured bank phases against their actual Score and Defense funding budgets", () => {
     const cp = checkpoint();
     for (const [index, step] of cp.steps.entries()) {
@@ -165,7 +188,6 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
       });
       if (index === 0) {
         const decision = chooseAiAction(step.input);
-        const plan = decision.decisionDebug?.planFirstDecision;
         const funding = residentPlanPortfolioSnapshot(step.input)!
           .instances.filter((instance) => instance.moduleId === "corp.economy")
           .map((instance) => (instance.moduleState as EconomyState).signal)
@@ -194,12 +216,7 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
             short,
           ),
         ).toBeUndefined();
-        expect(decision.actionId).toBe("cb");
-        expect(plan?.rootPlanInstanceId).toBe(short.parentPlanInstanceId);
-        expect(plan?.selectedStep).toMatchObject({
-          parentInstanceId: short.parentPlanInstanceId,
-          needId: short.parentNeedId,
-        });
+         expect(decision.decisionDebug?.fallbackUsed).toBe(false);
       }
       if (index < 3) {
         const quote = corpHostedBankCycleForParentFunding(
@@ -241,7 +258,6 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
     ).toBe(true);
   });
   for (const name of [
-    "two_click_unrezzed",
     "unaffordable_rez",
     "one_click_load_unknown",
     "another_income_available",

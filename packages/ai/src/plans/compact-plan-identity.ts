@@ -31,6 +31,8 @@ export const CORP_DEFENSE_PORTFOLIO = {
   moduleId: "corp.defend_servers",
   dedupeKey: "server-defense-portfolio",
 } as const satisfies PlanInstanceIdentity;
+export const CORP_DEFENSE_PORTFOLIO_INSTANCE_ID =
+  compactPlanInstanceId(CORP_DEFENSE_PORTFOLIO);
 
 export function defenseCampaignIdentity(
   objectiveKey: string = CORP_DEFENSE_PORTFOLIO.dedupeKey,
