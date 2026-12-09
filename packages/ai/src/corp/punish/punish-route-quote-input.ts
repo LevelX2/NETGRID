@@ -10,6 +10,7 @@ import {
   type PlayerView,
   type VisibleCard,
 } from "@netgrid/shared";
+import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { sanitizeCorpPunishRouteQuoteSet } from "../../input-dto";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpPunishFixedCapabilityCost } from "../../runtime/corp-canonical-card-facts";
@@ -33,6 +34,7 @@ type VisiblePunishComponent = {
   adapter: PunishComponentAdapter;
   fixedCost?: { clicks: number; credits: number };
   headAction?: LegalAction;
+  potentialTagReceiptDamage?: number;
 };
 
 export type QuoteCorpPunishRoute = (
@@ -177,13 +179,58 @@ export function buildBoundedCorpPunishRouteRequests(
       tag,
     );
   });
+  // A pre-existing tag satisfies the payoff condition; it says nothing about
+  // a new receipt this turn. Printed reaction amounts only guide probes.
+  const potentialTagReceiptDamage =
+    input.playerView.opponent.tags > 0 && tags.length > 0 && damage.length > 0
+      ? scoredTagReceiptDamage(input.playerView)
+      : 0;
+  const tagReceiptDamageRoutes =
+    potentialTagReceiptDamage > 0
+      ? tags.flatMap((tag) =>
+          boundedDamageCombinations(
+            input.playerView,
+            damage,
+            MAX_PUNISH_ROUTE_STEPS - 1,
+            { ...tag, potentialTagReceiptDamage },
+          ).filter(
+            (route) =>
+              printedRouteDamage(route) + potentialTagReceiptDamage >
+              input.playerView.opponent.handCount,
+          ),
+        )
+      : [];
   const otherPunishRouteComponents = tagHeads.flatMap((tag) =>
-    otherPunish.map((payoff) => [...(tag ? [tag] : []), payoff]),
+    otherPunish.flatMap((payoff) => {
+      if (tag) return [[tag, payoff]];
+      if (payoff.adapter.kind !== "hardware_trash") return [[payoff]];
+      const variants = currentHardwareTrashActions(
+        input,
+        payoff.card.instanceId,
+      );
+      return variants.length > 0
+        ? variants.map((headAction) => [{ ...payoff, headAction }])
+        : [[payoff]];
+    }),
+  );
+  const hardwareTrashRoutes = otherPunishRouteComponents.filter(
+    (route) => route.at(-1)?.adapter.kind === "hardware_trash",
+  );
+  const largestHardwareTrashRoute = hardwareTrashRoutes.reduce<
+    VisiblePunishComponent[] | undefined
+  >(
+    (best, route) =>
+      offeredHardwareTrashCount(route[0]?.headAction) >
+      offeredHardwareTrashCount(best?.[0]?.headAction)
+        ? route
+        : best,
+    undefined,
   );
   const routeComponents = [
     ...agendaFundedDamageRoutes,
     ...standaloneTagRoutes,
     ...damageRouteComponents,
+    ...tagReceiptDamageRoutes,
     ...otherPunishRouteComponents,
   ];
   const selectedRoutes = selectBoundedRoutes(
@@ -192,12 +239,12 @@ export function buildBoundedCorpPunishRouteRequests(
     [
       agendaFundedDamageRoutes,
       standaloneTagRoutes.filter(([tag]) => tag?.headAction !== undefined),
+      tagReceiptDamageRoutes,
       otherPunishRouteComponents.filter(
         (route) => route.at(-1)?.adapter.kind === "other_punish",
       ),
-      otherPunishRouteComponents.filter(
-        (route) => route.at(-1)?.adapter.kind === "hardware_trash",
-      ),
+      hardwareTrashRoutes,
+      ...(largestHardwareTrashRoute ? [[largestHardwareTrashRoute]] : []),
     ],
   );
   return selectedRoutes.map((route, routeIndex) => {
@@ -215,7 +262,7 @@ export function buildBoundedCorpPunishRouteRequests(
       steps: route.map((component, order) => {
         const currentLegalActionId =
           order === 0 && component.adapter.kind === "hardware_trash"
-            ? currentHardwareTrashActionId(input, component.card.instanceId)
+            ? component.headAction?.actionId
             : order === 0 && component.adapter.kind === "tag"
               ? currentDirectTagActionId(input, component.card.instanceId)
               : agendaFundedHeads.get(component.card.instanceId);
@@ -257,10 +304,10 @@ function currentDirectTagActionId(
     )[0]?.actionId;
 }
 
-function currentHardwareTrashActionId(
+function currentHardwareTrashActions(
   input: AiDecisionInput,
   sourceCardInstanceId: string,
-): string | undefined {
+): LegalAction[] {
   return input.legalActions
     .filter((action) => {
       const trashCount = action.payload?.hardwareTrashByCounterTrashCount;
@@ -282,7 +329,11 @@ function currentHardwareTrashActionId(
       (left, right) =>
         legalActionCreditCost(left) - legalActionCreditCost(right) ||
         left.actionId.localeCompare(right.actionId),
-    )[0]?.actionId;
+    );
+}
+
+function offeredHardwareTrashCount(action: LegalAction | undefined): number {
+  return Number(action?.payload?.hardwareTrashByCounterTrashCount ?? 0);
 }
 
 function legalActionCreditCost(
@@ -341,7 +392,7 @@ function visiblePunishComponent(
   return {
     card,
     adapter,
-    ...(headAction ? { headAction } : {}),
+    ...(headAction && adapter.kind !== "hardware_trash" ? { headAction } : {}),
     ...(fixedCost ? { fixedCost } : {}),
   };
 }
@@ -416,12 +467,29 @@ function bestRouteProbes(
     .map(({ route }) => route);
 }
 
-function routeProbeOrder(view: PlayerView, route: VisiblePunishComponent[]) {
-  const head = route[0]!;
-  const damage = route.reduce(
+function scoredTagReceiptDamage(view: PlayerView): number {
+  return view.own.scoreArea.reduce((sum, card) => {
+    if (!card.known || card.definitionId === undefined) return sum;
+    const hint = AI_HINTS_BY_CARD.get(card.definitionId);
+    return (hint?.effects ?? []).reduce(
+      (total, effect) =>
+        effect.firstTagReceiptDamage ? total + (effect.amount ?? 0) : total,
+      sum,
+    );
+  }, 0);
+}
+
+function printedRouteDamage(route: readonly VisiblePunishComponent[]): number {
+  return route.reduce(
     (sum, component) => sum + (component.adapter.damageAmount ?? 0),
     0,
   );
+}
+
+function routeProbeOrder(view: PlayerView, route: VisiblePunishComponent[]) {
+  const head = route[0]!;
+  const damage =
+    printedRouteDamage(route) + (head.potentialTagReceiptDamage ?? 0);
   let clicks = 0;
   let credits = 0;
   let costUnknown = false;
@@ -476,7 +544,12 @@ function uniqueRouteProbes(
                 ? component.headAction.costs
                 : undefined,
             ])
-          : component.card.instanceId,
+          : component.adapter.kind === "hardware_trash" && component.headAction
+            ? JSON.stringify([
+                component.card.instanceId,
+                component.headAction.actionId,
+              ])
+            : component.card.instanceId,
       )
       .join("\u0000");
     if (!byKey.has(key)) byKey.set(key, route);

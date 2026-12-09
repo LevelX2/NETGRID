@@ -33,7 +33,10 @@ export function CardSetPicker({
   const compact = variant === "compact";
   const checked = (setId: string) =>
     (compact && setId === BASE_CARD_SET_ID) || selection[setId] === true;
-  const selectedSets = sets.filter((set) => checked(set.setId));
+  const selectedCount = t("selectedCount", {
+    selected: sets.filter((set) => checked(set.setId)).length,
+    total: sets.length,
+  });
   const base = sets.find((set) => set.setId === BASE_CARD_SET_ID);
   if (compact && !base) throw new Error("card_set_picker_base_missing");
   const selectAll = (enabled: boolean) =>
@@ -100,51 +103,38 @@ export function CardSetPicker({
       })}
     </div>
   );
-  const countLabel = (
-    <span className="cardSetPickerCount" aria-live="polite">
-      {t("selectedCount", {
-        selected: selectedSets.length,
-        total: sets.length,
-      })}
-    </span>
-  );
   return (
     <div className={`cardSetPicker ${variant} ${className}`.trim()}>
       {compact ? (
-        <>
-          <details
-            className="cardSetPickerDisclosure"
-            onKeyDown={(event) => {
-              if (event.key !== "Escape") return;
-              event.currentTarget.open = false;
-              event.currentTarget.querySelector("summary")?.focus();
-            }}
-          >
-            <summary>
-              <span className="cardSetPickerSummary">
-                {selectedSets
-                  .map((set) => set.displayNames[locale])
-                  .join(" + ")}
-              </span>
-              <ChevronDown size={16} aria-hidden="true" />
-            </summary>
-            <div className="cardSetPickerList">
-              <div className="cardSetPickerHeader">
-                {countLabel}
-                {actions}
-              </div>
-              {options}
-              <p className="cardSetPickerHelp" id={helpId}>
-                {t("alwaysIncluded", { base: base!.displayNames[locale] })}
-              </p>
-            </div>
-          </details>
-        </>
+        <details
+          className="cardSetPickerDisclosure"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }}
+        >
+          <summary>
+            <span className="cardSetPickerSummary" aria-live="polite">
+              {selectedCount}
+            </span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="cardSetPickerList">
+            {actions}
+            {options}
+            <p className="cardSetPickerHelp" id={helpId}>
+              {t("alwaysIncluded", { base: base!.displayNames[locale] })}
+            </p>
+          </div>
+        </details>
       ) : (
         <>
           <div className="cardSetPickerHeader">
             <span className="cardSetPickerTitle">{t("title")}</span>
-            {countLabel}
+            <span className="cardSetPickerCount" aria-live="polite">
+              {selectedCount}
+            </span>
             {actions}
           </div>
           {options}

@@ -5007,6 +5007,18 @@ Auswahl behält Vertreter für Tag-Druck, Credit-Denial, Hardware-Trash und
 Schaden gegen Agendapunkte. Ausführbarkeit und Priorität folgen erst aus
 der aktuellen Engine-Quote.
 
+Bei variablem Hardware-Trash bindet jede Anfrage eine konkrete positive
+LegalAction. Auch unter dem gemeinsamen Routencap bleiben die günstige
+Variante und ein Vertreter mit größter angebotener Zielmenge erhalten.
+Fehlt jede positive aktuelle Variante, kann die Engine den finanziellen
+Mindestbedarf quotieren. Der Punish-Owner vergleicht den gequoteten
+Mindestverlust an Runner-Credits und die zertifizierte Trash-Menge mit den
+gesamten Korp-Kosten. Die Wertung sättigt mit wachsender Wirkung und setzt
+ein Hardware-Ziel für den Vergleich mit vier Runner-Credits an.
+Der native Power-Grid-Test weist beide Aktionen am selben Brett nach. Bei
+einem Runner-Credit entfernt die Korp zwei Hardwarekarten für zwei Credits,
+bei achtzehn Runner-Credits spielt sie Closed Accounts.
+
 **Klasse:** `bounded_sequence`
 **Rolle:** P1-/P3-Vordergrund; Kind von `corp.punish_campaign`
 **Status:** registrierter produktiver Owner; Fähigkeitsgrenzen siehe Einstieg.
@@ -5062,6 +5074,16 @@ Der Compiler projiziert `first_runner_tag_each_turn_damage` als typisierten
 Der bestehende Punish-Owner erkennt die Reaktion nur im tatsächlichen eigenen
 Punktebereich. Sie ist weder eine ausführbare Damage-Action noch ein Beleg,
 dass bereits vorhandene Tags den Auslöser verbraucht haben.
+
+Bei bereits getaggtem Runner hält die begrenzte Routenvorauswahl einen
+zusätzlichen Tag-Präfix mit Folge-Damage offen, wenn öffentlich sichtbare
+gewertete Empfangsquellen einen terminalen Beitrag ermöglichen könnten.
+Gedruckte Beträge dienen nur der Vorauswahl. Ein verbrauchter Erstempfang,
+Prävention, tatsächliche Kosten und der Mindestschaden folgen aus der
+gebundenen Engine-Quote. Der native Test zeigt die P1-Route Datenpool® von
+Zetatech und Urban Renewal mit noch nicht ausgelöster Notfallvollmacht, zwei
+zertifizierte aktuelle Schritte unter demselben Root und ein Flatline-Replay.
+Bei bereits ausgelöstem Empfang bleibt dieselbe Kombination unter P1.
 
 Die Engine-Punishquote verwendet den echten Tag-/Trace-Präfix nach dessen
 Quellkosten. Sie hält die normal gebundene Schadensfolge vor Zufallsabwürfen
@@ -5224,6 +5246,15 @@ Karteninstanz, Zielserver und Sequenz. Ist eine Ambush-Installationsaktion
 sichtbar, aber der erforderliche Intent-/Signalvertrag fehlt, schlägt die
 Runtime als fehlende Planmodulabdeckung fail-closed fehl; sie erfindet weder
 einen Rollenplan noch eine generische Entwicklung.
+
+Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
+Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.
+Legale Upgrades belegen diesen Slot nicht. Der Zugriff auf bestehende Forts wird anhand der
+aktiven, Engine-gequoteten ICE und des sichtbaren Runner-Rigs bewertet.
+Ein belegter bezahlbarer Zugriff bietet einen Köder. Ein sichtbarer Stop
+oder eine unbekannte Zugriffsfolge rangiert unter einem offenen neuen
+Remote. Der native Test installiert TRAP! außerhalb des reservierten
+beziehungsweise aktuell nicht erreichbaren Forts.
 
 Jede ausführbare Ambush-Instanz bindet die konkrete sichtbare
 Karteninstanz und die aktuellen `actionIds`. Owner und Materializer prüfen

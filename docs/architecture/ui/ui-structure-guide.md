@@ -848,8 +848,14 @@ Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
 Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
 darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
-wechseln. Die eingeklappte Kartenpool-Auswahl nennt die gewählten Sets. Der
-Hinweis zum Pflicht-Originalset steht bei der geöffneten Auswahl.
+wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
+Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
+allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
+erklärt, dass das Originalset immer dazugehört.
+
+Angemeldete Accounts erscheinen beim Erstellen und Beitreten in einer kompakten
+Zeile mit Anzeigenamen und Account-Kennzeichnung. Gäste geben ihren Namen
+im Eingabefeld ein.
 
 Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
 über die gesamte Formularbreite. Decknamen dürfen umbrechen. Die Runner-Auswahl

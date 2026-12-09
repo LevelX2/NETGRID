@@ -208,3 +208,64 @@ test("Gewählte Standarddecks funktionieren beim Erstellen und Beitreten", async
     await joinContext.close();
   }
 });
+
+test("Spielstart zeigt den Account kompakt und richtet die KI-Felder aus", async ({
+  page,
+  context,
+}) => {
+  const displayName = "Spielstart-Konto";
+  await context.addCookies([
+    { name: "netgrid.locale", value: "de", url: BASE_URL },
+  ]);
+  await page.route("**/api/account/session", (route) =>
+    route.fulfill({
+      json: {
+        account: {
+          accountId: "spielstart",
+          displayName,
+          status: "active",
+          role: "user",
+        },
+        session: {
+          sessionId: "spielstart-session",
+          accountId: "spielstart",
+          authStrength: "local_profile",
+          expiresAt: "2099-01-01T00:00:00Z",
+        },
+        csrfToken: "test-only",
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(BASE_URL);
+  const accountName = page.getByTestId("match-start-account-name");
+  await expect(accountName).toHaveText(displayName);
+  const profile = page.getByRole("region", {
+    name: de.MatchStart.host.playerProfile,
+  });
+  const accountBox = await profile.boundingBox();
+  expect(accountBox?.height).toBeLessThanOrEqual(44);
+
+  await page.getByTestId("play-mode-ai-vs-ai").click();
+  await page.getByTestId("match-format-two-game-side-swap").click();
+  const runnerAi = page.getByRole("combobox", {
+    name: de.MatchStart.host.aiAStartsRunner,
+  });
+  const corpAi = page.getByRole("combobox", {
+    name: de.MatchStart.host.aiBStartsCorp,
+  });
+  const format = page.getByTestId("rules-format-select");
+  await expect(runnerAi).toBeVisible();
+  await expect(corpAi).toBeVisible();
+  const [runnerBox, corpBox, formatBox] = await Promise.all([
+    runnerAi.boundingBox(),
+    corpAi.boundingBox(),
+    format.boundingBox(),
+  ]);
+  expect(runnerBox?.y).toBe(formatBox?.y);
+  expect(corpBox?.y).toBe(formatBox?.y);
+
+  await page.getByRole("button", { name: "Beitreten", exact: true }).click();
+  await expect(page.getByTestId("join-link-input")).toBeVisible();
+  await expect(accountName).toHaveText(displayName);
+});
