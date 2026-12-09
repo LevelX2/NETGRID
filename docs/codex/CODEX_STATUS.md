@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-08
+Stand: 2026-12-09
 
 ## KI-Testbestand: Ursachen behoben und fachlich geprüft
 
@@ -24,12 +24,16 @@ werden als aktuelle Bindungsbeziehung geprüft; eingefrorene Hashes oder
 Plannerreihenfolgen ersetzen keine fachliche Assertion. Dies führt der
 [Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
 
-Die kombinierte Fassung besteht die fokussierte Integrationsprüfung mit
-**398 Tests in 52 Dateien**. Der vollständige Drei-Shard-Lauf des kombinierten
-Codestands steht noch aus. Die Einzelfallzuordnung und lokalen Prüfbelege
-werden unter `docs/Berichte/2026-12-08-KI-Testfehler-170/` gesichert. Die
-bestehenden 120 Turnierresultate bleiben erhalten; es entstehen keine neuen
-Turnierpartien.
+Die kombinierte Fassung besteht den vollständigen Drei-Shard-Lauf mit
+**11.632 Tests in 1.356 Dateien**, ohne Fehler oder übersprungene Tests.
+Engine- und KI-Typecheck sowie Struktur-, Erreichbarkeits- und Paketgrenzen
+sind ebenfalls geprüft. Die native Corp-Ressourcenprojektion führt denselben
+zweckgebundenen Kreditanteil in beiden berechtigten Sichten; Mehrfach-Expose
+teilt seine Positionsbindung auch mit dem Zugriffstrigger. Run-Umleitungen
+lesen Zugriffswerte über den vorhandenen gemeinsamen Owner-Adapter.
+Die lokalen Prüfbelege liegen unter
+`docs/Berichte/2026-12-08-KI-Testfehler-170/`. Die bestehenden 120
+Turnierresultate bleiben erhalten; es entstehen keine neuen Turnierpartien.
 
 ## Modellcup: geprüfte Kartenbehandlung und Kontrollen
 
