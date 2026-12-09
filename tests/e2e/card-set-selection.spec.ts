@@ -68,7 +68,11 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
   await page.unroute("**/api/account/match-start-preferences");
   await page.reload();
   await expect(page.getByTestId("setup-screen")).toBeVisible();
-  await expect(disclosure.locator("summary")).toContainText("Originalset");
+  await expect(disclosure.locator("summary")).toHaveText(
+    de.CardSets.selectedCount
+      .replace("{selected}", "1")
+      .replace("{total}", String(SELECTABLE_CARD_SETS.length)),
+  );
   await expect(
     page.getByText("Account-Vorbelegungen konnten nicht geladen werden.", {
       exact: true,
@@ -95,12 +99,9 @@ for (const locale of ["de", "en", "fr"] as const) {
   }, testInfo) => {
     test.setTimeout(120_000);
     const messages = { de, en, fr }[locale];
-    const selectedSetNames = SELECTABLE_CARD_SETS.filter(
-      ({ setId }) =>
-        setId === "originalset-v1" || setId === "maintenance-window",
-    )
-      .map((set) => set.displayNames[locale])
-      .join(" + ");
+    const selectedCount = messages.CardSets.selectedCount
+      .replace("{selected}", "2")
+      .replace("{total}", String(SELECTABLE_CARD_SETS.length));
     await context.addCookies([
       { name: "netgrid.locale", value: locale, url: BASE_URL },
     ]);
@@ -123,7 +124,7 @@ for (const locale of ["de", "en", "fr"] as const) {
     ).toBeChecked();
     await disclosure.locator("summary").press("Escape");
     await expect(disclosure).not.toHaveAttribute("open", "");
-    await expect(disclosure.locator("summary")).toHaveText(selectedSetNames);
+    await expect(disclosure.locator("summary")).toHaveText(selectedCount);
     await expectContained(matchPicker, 320);
     await expect
       .poll(() =>
@@ -134,7 +135,7 @@ for (const locale of ["de", "en", "fr"] as const) {
       )
       .toContain('"matchCardPool":"originalset_maintenance-window"');
     await page.reload();
-    await expect(disclosure.locator("summary")).toHaveText(selectedSetNames);
+    await expect(disclosure.locator("summary")).toHaveText(selectedCount);
     await disclosure.locator("summary").click();
     await expect(
       page.getByTestId("match-card-pool-maintenance-window"),
