@@ -5,6 +5,10 @@ import {
 } from "../defense/corp-agenda-window-risk";
 import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-risk-projection";
 
+import { decisionDerivedValue } from "../../decision-derived-cache";
+
+const waitWindowRiskKey = Symbol("corp-agenda-wait-window-risk");
+
 type KnownRisk = Extract<CorpAgendaWindowRisk, { knowledge: "known" }>;
 export function corpScoreHasCurrentContestedInstallAdmission(
   input: AiDecisionInput,
@@ -81,7 +85,9 @@ export function compareCorpAgendaInstallWindow(
       continuation.creditsRequiredBeforeNextCorpTurn +
       conditionalPostScoreCredits;
   }
-  const before = assessCorpAgendaWindowRisk(input);
+  const before = decisionDerivedValue(input, waitWindowRiskKey, () =>
+    assessCorpAgendaWindowRisk(input),
+  );
   const after = assessCorpAgendaWindowRisk(
     {
       ...input,

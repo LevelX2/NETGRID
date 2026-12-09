@@ -3,6 +3,7 @@ import { actionMatchesCurrentDecision } from "../../actions/current-legal-action
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { assessCurrentEncounterStrength } from "./current-encounter-strength-quote";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { CORP_DEFENSE_PORTFOLIO_INSTANCE_ID } from "../../plans/compact-plan-identity";
 
 /** Facts and valuation for the existing corp.defend_servers owner. */
 export function assessCorpPaidEncounterDefense(
@@ -66,7 +67,7 @@ export function assessCorpPaidEncounterDefense(
       legalActionTypes: input.legalActions.map((entry) => entry.type),
       unresolvedActionIds: [action.actionId],
       owner: "plan_module",
-      planInstanceId: "penw02zfrkklof54c2nuye5att",
+      planInstanceId: CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
       removalCondition:
         "Bind the exact legal paid encounter ability to its current Engine defense quote in corp.defend_servers.",
     });

@@ -18,6 +18,7 @@ import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { simulationEngineRuntimeOptions } from "../../simulation/engine-selection";
 import { assertAiInputIsSideSafe } from "../../simulation/side-safe-input";
 import { allocateCorpCentralDefenseFromAiFacts } from "../defense/corp-central-defense-facts-adapter";
+import { corpServerProtectionClaims } from "../defense/corp-server-protection-reserve";
 
 type Command = [Side, string, PlayerAction["selectedChoices"]?];
 type Position = { matchId: string; seed: string; stateHash: string };
@@ -333,7 +334,7 @@ it("keeps the funded campaign and reaches its deadline through actual autonomous
   expect(replay.ok && hashState(replay.state)).toBe(hashState(current));
 });
 
-it("allows terminal central defense to preempt the deferred advancement at revalidation", () => {
+it("lets terminal defense draw at revalidation while preserving the reachable R&D stop", () => {
   const { state } = firstCorpTurnAfterDeferral();
   state.agendaPointsToWin = 7;
   const initial = structuredClone(state);
@@ -349,11 +350,28 @@ it("allows terminal central defense to preempt the deferred advancement at reval
       (ice) => ice.instanceId === "c2rx",
     )?.effectiveRunQuote?.encounterStrength,
   ).toBe(-1);
-  expect(action).toMatchObject({
-    type: "install_card",
-    payload: { serverId: "hq" },
-  });
+  expect(corpServerProtectionClaims(input).claims).toContainEqual(
+    expect.objectContaining({ serverId: "rd", credits: 8, terminal: true }),
+  );
+  const hqInstalls = input.legalActions.filter(
+    (candidate) =>
+      candidate.type === "install_card" &&
+      candidate.payload?.placement === "ice" &&
+      candidate.payload.serverId === "hq",
+  );
+  expect(hqInstalls.length).toBeGreaterThan(0);
+  for (const candidate of hqInstalls) {
+    expect(trace.dispositions).toContainEqual(
+      expect.objectContaining({
+        actionId: candidate.actionId,
+        ownerModuleId: "corp.defend_servers",
+        disposition: "explicitly_nonproductive",
+      }),
+    );
+  }
+  expect(action).toMatchObject({ type: "draw_card", source: "basic_action" });
   expect(trace.selectedPlan).toMatchObject({ moduleId: "corp.defend_servers" });
+  expect(trace.priority?.effectiveClass).toBe("P2");
   expect(trace.route).toMatchObject({
     actionId: action.actionId,
     stateVersion: state.stateVersion,
@@ -362,9 +380,8 @@ it("allows terminal central defense to preempt the deferred advancement at reval
   });
   expect(cfoProject(portfolio)?.deferredAdvanceBudget).toBeUndefined();
   const after = execute(state, ["corp", action.actionId]);
-  expect(
-    after.corp.servers.find((server) => server.id === "hq")?.ice,
-  ).toHaveLength(4);
+  expect(after.corp.hq).toHaveLength(state.corp.hq.length + 1);
+  expect(after.corp.credits).toBe(state.corp.credits);
   const replay = replayEvents(initial, after.eventLog.slice(eventStart));
   expect(replay.ok && hashState(replay.state)).toBe(hashState(after));
 });

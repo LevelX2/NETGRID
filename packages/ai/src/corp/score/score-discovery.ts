@@ -1,3 +1,4 @@
+import { uniqueScoreProjects } from "./score-project-reduction";
 import {
   corpScoreProjectHasCurrentProtectionRequote,
   corpScoreProtectionIsSatisfied,
@@ -51,9 +52,8 @@ import {
   corpAgendaRecyclesHqAgendasIntoRd,
   corpPreferredDeckoutAgendaRecycleRouteAvailable,
   corpRemoteCreationUnlockScoreProjects,
-  sameTurnScoreConversionProjectsForCandidate,
+  sameTurnScoreConversionProjects,
   scoreProjectForCandidate,
-  uniqueScoreProjects,
 } from "./score-project-signals";
 export function discoverCorpDirectScoreProjects({
   input,
@@ -75,6 +75,7 @@ export function discoverCorpDirectScoreProjects({
     typeof corpResidentScoreDefenseBinding
   >;
   residentScoreAgendaInstanceId: string | undefined;
+  residentProjectIdentities: ReadonlyMap<string, string>;
 } {
   const residentScoreDefenseBinding = corpResidentScoreDefenseBinding(
     previous,
@@ -139,6 +140,7 @@ export function discoverCorpDirectScoreProjects({
     recentlyCompromisedRemoteIds,
     residentScoreDefenseBinding,
     residentScoreAgendaInstanceId,
+    residentProjectIdentities,
   };
 }
 
@@ -151,6 +153,7 @@ export function reconcileCorpScoreProjects({
   recentlyCompromisedRemoteIds,
   residentScoreDefenseBinding,
   residentScoreAgendaInstanceId,
+  residentProjectIdentities,
   centralDefenseAllocation,
   previous,
 }: {
@@ -164,6 +167,7 @@ export function reconcileCorpScoreProjects({
     typeof corpResidentScoreDefenseBinding
   >;
   residentScoreAgendaInstanceId: string | undefined;
+  residentProjectIdentities: ReadonlyMap<string, string>;
   centralDefenseAllocation: CorpCentralDefenseAllocation;
   previous: ResidentPlanPortfolio | undefined;
 }): {
@@ -221,13 +225,12 @@ export function reconcileCorpScoreProjects({
     ...counterBankScoreProjects,
     ...remoteCreationUnlockScoreProjects,
     ...nextTurnScoreContinuationProjects,
-    ...candidates.flatMap((candidate) =>
-      sameTurnScoreConversionProjectsForCandidate(
-        input,
-        candidate,
-        directScoreProjects,
-        candidates,
-      ),
+    ...sameTurnScoreConversionProjects(
+      input,
+      candidates,
+      directScoreProjects,
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
     ),
   ];
   const assetPreservation = corpAssetPreservingSameTurnScoreRoutes(

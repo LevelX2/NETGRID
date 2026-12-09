@@ -248,7 +248,7 @@ describe("native free rez before Defense funding", () => {
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(improved));
   });
-  it("keeps free setup and real payout under Defense, then revalidates the funded prefix before Score protection", () => {
+  it("keeps free setup and payout under Defense, then installs the newly funded HQ stop", () => {
     const { f, state } = scenarioState();
     let current = structuredClone(state);
     const actions: string[] = [];
@@ -275,18 +275,24 @@ describe("native free rez before Defense funding", () => {
       });
       expect(p?.route?.planInstanceId).toBe(p?.leafExecutorInstanceId);
       expectCurrentPlanBinding(input, d, {
-        root: index < 2 ? "corp.defend_servers" : "corp.score_agenda",
+        root: "corp.defend_servers",
         executor: index < 2 ? "corp.economy" : "corp.defend_servers",
       });
-      if (index === 2) expect(current.corp.credits).toBe(7);
+      if (index === 2) {
+        expect(current.corp.credits).toBe(7);
+        expect(a.payload).toMatchObject({ serverId: "hq", placement: "ice" });
+        expect(p?.assessmentEvidenceCodes).toContain(
+          "engine_certified_global_defense_access_probability_reduced",
+        );
+      }
       current = advance(current, { side: "corp", actionId: a.actionId });
     }
     expect(actions).toEqual([
       "rez_card",
       "activated_card_ability",
-      "draw_card",
+      "install_card",
     ]);
-    expect([current.corp.credits, current.corp.clicks]).toEqual([7, 0]);
+    expect([current.corp.credits, current.corp.clicks]).toEqual([6, 0]);
     const replay = replayEvents(
       state,
       current.eventLog.slice(state.eventLog.length),

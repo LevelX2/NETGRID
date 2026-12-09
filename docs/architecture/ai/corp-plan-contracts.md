@@ -1056,6 +1056,13 @@ Die Ausnahme verspricht keinen sicheren Score über den Runnerzug.
   Deckout-Konversion, Finanzierungsvorbereitung und explizite Dispositionen;
 - `score-protection-needs.ts`: gewünschter Schutz, verbleibende Scorekosten,
   eigene Reserven und Prüfung des gequoteten Schutzstatus;
+- `score-project-reduction.ts` führt die Routen einer Kampagne zusammen.
+  Die aktuelle Zulassung geht vor dem Phasenrang. Bei gleichwertigen,
+  gequoteten Abschlüssen im selben Zug vergleicht der Owner die gesamten
+  Credit- und Klickkosten. Bei bereits angebotener Wertung erhält ein
+  weiterer Advance über eine gequotete Konversion seinen nachgewiesenen
+  Wertungszweck. Die direkte Agendaerkennung leitet daraus keinen zweiten
+  Advance ab, wenn die Wertung an der Pflichtziehreserve scheitert.
 - `score-plan-module.ts`: Discovery, Assessment, Steps und aktuelle Routen;
 - `corp-score-funding.ts`, `corp-score-priority.ts` und
   `corp-score-defense-continuity.ts`: Funding-Meilensteine, Priorität und
@@ -1073,8 +1080,27 @@ Ausführungsabsicht an die aktuelle Engine-Choice und die LegalAction
 derselben StateVersion. Der gebundene Move oder die vollständige Menge
 gebundener Placements muss zu genau einer angebotenen Option passen.
 Bei Placements darf nur die Reihenfolge der kanonischen Zielsegmente
-abweichen. Fehlende, mehrdeutige oder abweichende Optionen scheitern
-strukturiert.
+abweichen. Der aktuelle Engine-Receipt bindet Modus, Quellinstanz,
+Ursprungsaktion und Version. Bei bezahlter Platzierung führt die kanonisch
+gebundene Fähigkeit zur fachlichen Score-Choice. Fehlende, mehrdeutige oder
+abweichende Optionen scheitern strukturiert.
+
+Direkte und konvertierte Routen übernehmen dieselbe residente Agenda- und
+Fortidentität. Eine bestehende Kampagne veröffentlicht auch beim letzten
+Entwicklungsschritt und bei der Wertung eine aktuelle Zulassung. Ein
+isolierter Sofortscore erzeugt dabei keine zusätzliche Kampagne.
+`score-campaign-identity.replay.test.ts` prüft Advance, Score und Replay
+bei einem im neuen Fort weitergeführten Vorhaben.
+
+Die Konversionssuche wird innerhalb einer Entscheidung pro unverändertem
+Finanzierungskontext wiederverwendet. Score ordnet die Pfade anhand ihres
+ersten gebundenen Angebots zu. Die validierte Installationsprojektion wird
+pro aktueller Aktion geteilt, der Vergleich mit dem unveränderten
+Wartefenster pro Eingabefassung. Angebote und Projektionen unterschiedlicher
+Zustandsrahmen behalten getrennte Fakten. Der gemeinsame Schutzdienst
+darf bei einem bewiesenen Optimum ohne Rez die Suche beenden. Ist eine
+vollständige Prüfung erforderlich oder lässt sich bei erschöpftem Budget
+kein Optimum beweisen, bleibt die offene Quote ausdrücklich unbekannt.
 
 Die Runtime entdeckt zuerst direkte Scorevorhaben, gibt deren Reserven an
 Ambush und reicht die entdeckten Ambush-Fakten zur Score-Reconciliation zurück.
@@ -1614,6 +1640,67 @@ Projektionsdienst. Das Remote-Modul besitzt weiterhin keine eigene ICE-,
 Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
+
+### Gebundener Installations- und Rezvergleich
+
+Die globale Installationsbewertung liest das vollständige Ausgangsfort mit
+Root und den aktuellen Begegnungsquotes seiner installierten ICE. Die
+qualitative Entwicklung vergleicht zuerst die Zugriffslage. Bei gleicher
+Zugriffslage zählen Credit-Tax, gebundene Mittel und Gefährdungen. Damit kann
+eine neue äußere Schicht den Schutz verschlechtern, wenn sie einen
+Positionsbonus entfernt und erst dadurch Zugriff ermöglicht.
+
+Für die Reife installierter Remotes liefert die Engine im privaten
+Entscheidungsinput `corpRemoteRezPlanning`. Eine Unabhängigkeitsbescheinigung
+erlaubt die Zusammensetzung fester Rez-Zweige. Bei Wechselwirkungen quotiert
+die Engine geordnete Rez-Präfixe und leitet innere Begegnungen auf dem
+bezahlten Nachherbrett neu ab. Vergangene Begegnungen behalten ihre Fakten.
+Der Beleg bindet Fort, ICE-Reihenfolge und StateVersion. Er beschreibt eine
+bedingte Finanzierung und enthält keine zukünftige Aktions-ID.
+
+Die Teilmengensuche bewertet kurze Rez-Wege zuerst. Sobald ein finanzierter
+und ein bislang günstigster schutzwirksamer Kandidat feststehen, können rein nach
+Kosten und Länge unterlegene Zweige entfallen. Ausstehende Vergleiche bleiben
+bei erreichtem Arbeitsbudget sichtbar. Ein vollständig quotierter finanzierter
+Stopp bleibt nutzbar, auch wenn ein günstigerer Weg noch nicht ausgeschlossen
+werden kann. Der explizite Vollständigkeitsmodus verlangt die gesamte
+relevante Prüfung. Ohne finanzierten Schutzbeleg lässt eine offene Suche die
+Remote-Reife ausdrücklich offen. Ein unbewiesener Mindestpreis löst keinen
+Funding- oder Ausbauauftrag aus.
+
+Discovery, Assessment, Materialisierung, Zugplanung und Disposition lesen
+dieselbe Defense-Bewertung für einen gebundenen Entscheidungsstand. Die
+Wiederverwendung bindet auch die aktuelle Aktionsmenge und den fachlichen
+Kontext. Eine neu projizierte Position oder geänderte Supportbindung erhält
+ihre eigene Bewertung. Zugplanung und Diagnose übernehmen die vom Owner
+zugelassenen Routen sowie belegte offene Finanzierungsbedarfe.
+
+#### Kontrollmessung
+
+Am 09.12.2026 verglich Node.js 24.22.3 unter Windows denselben Engine-Aufbau
+mit dem Ausgangsstand `4c52e3c87`. Die beiden Hauptphasen-Stellungen boten
+acht LegalActions. Jeder `chooseAiAction`-Aufruf begann mit einem leeren
+residenten Portfolio und wählte in beiden Ständen dieselbe Aktion. Die
+Werte sind Mediane nach dem Aufwärmen. Der separate Solver-Aufbau verwendete
+feste Ein-Credit-Stopps und ein leeres sichtbares Runner-Rig.
+
+| Messung | Ausgangsstand | Überarbeitet |
+| --- | ---: | ---: |
+| Entscheidung mit zwei HQ-ICE | 12,79 ms | 13,75 ms |
+| Entscheidung mit acht HQ-ICE | 41,44 ms | 11,77 ms |
+| Auswahl der Defense-Routengruppe bei acht HQ-ICE | 12 | 5 |
+| Prüfung der Defense-Signalliste bei acht HQ-ICE | 20 | 5 |
+| Aufrufe des geteilten Schutzsolvers bei acht HQ-ICE | 38 | 42 |
+| Schutzsolver mit zwölf festen ICE | 137,49 ms | 0,32 ms |
+| Reifevergleich mit zwölf ICE | 30,30 ms | 0,44 ms |
+| Corp-Sicht für das Remote mit zwölf ICE | 2,88 ms | 3,65 ms |
+
+Die getrennte Liquiditäts- und Vorbereitungssicht nutzt zusätzliche
+Solveraufrufe. Die kürzere Teilmengensuche senkt ihren Aufwand im tiefen
+Kontrollaufbau. Mit 13 ICE fand sie weiterhin einen finanzierten Ein-Credit-
+Stopp. Die native Reifequote kostete im selben Aufbau zusätzlichen Aufwand
+in der Corp-Sicht. Die nativen Gegenproben prüfen zusätzlich die Bindung der
+Fortquote, deren Abwesenheit auf Runner-Seite und den identischen Replay-Hash.
 
 Statischer Trashschutz für gespeicherte und installierte Karten wird durch
 `fort-trash-protection.ts` im bestehenden Defense-Owner bewertet.
@@ -2857,6 +2944,13 @@ behält Vorrang; eine agenda-freie Zentrale erzeugt aus dieser Regel keinen
 künstlichen Bedarf. Die Regel ist vollständig symmetrisch und begründet weder
 eine feste HQ-Priorität noch ein dauerhaftes „Core Remote“.
 
+Die zentrale Risikoeinstufung priorisiert vergleichbare Routen. Ein
+finanzierter terminaler Stopp auf der anderen Zentrale bleibt gegenüber
+einem Teilfortschritt am vorbewerteten Fort im Vergleich. Zugelassene
+Archives- und Remote-Routen bleiben auch bei einem HQ-/R&D-Nahgleichstand
+im Schutzvergleich. Eine Engine-Zufallsauswahl setzt zusätzlich vergleichbare
+Zugriffsfolgen sowie gleiche quotierte Ressourcen der konkreten Köpfe voraus.
+
 Die Materialisierung bindet dabei genau eine ICE-Instanz an genau einen
 Zielserver. Alle anderen aktuell legalen ICE-Server-Kombinationen, die nicht
 Teil eines eigenen weiterhin echten Defense-Steps sind, werden vom globalen
@@ -3326,6 +3420,19 @@ erneute Zahlung; brechbares, unbekanntes oder veraltet quotiertes ICE begründet
 keine behauptete Schutzgarantie. Sichtbare Basiscredit-Vorbereitung des Runners
 wird im jeweiligen Zeithorizont berücksichtigt.
 
+Die Ausgabenzulassung schützt gemeinsam finanzierbare Ansprüche. Für ein eher
+teures ICE desselben Forts entsteht keine zusätzliche Reserve, wenn eine
+günstigere vollständig quotierte Alternative den Zugriff bereits stoppt.
+Ein belegter relevanter Tax-Pfad bleibt bei offenem Zugriff als eigener
+Schutzeffekt erkennbar. Gebundene bereits eingerechnete Rez-Kosten reduzieren
+nur den Anspruch mit der betreffenden physischen ICE-Instanz. Eine im
+aktuellen Angebot nachgewiesene Basiscredit-Aktion zählt nur innerhalb der
+verbleibenden Vorbereitungsklicks. Bereits finanzierte Ansprüche werden
+zuerst mit dem Guthaben vor und nach der Ausgabe verglichen. Weitere
+erreichbare Ansprüche verwenden separat den Vorbereitungshorizont. Die
+terminale Scorezulassung vergleicht die tatsächlich verfügbare Liquidität
+ihres gewerteten Präfixes.
+
 Vor der Zulassung einer produktiven aktuellen ICE-Rezroute vergleicht derselbe
 Defense-Owner deren vermiedenen bedingten Agendapunktverlust mit finanzierbaren
 Schutzwegen anderer Server. Ein aktuell möglicher spielentscheidender Zugriff
@@ -3649,7 +3756,12 @@ fortabhängigen ICE-Installationskosten. Dr.-Dreff-Kostenregeln dürfen nicht
 auf Jenny übertragen werden; weitere Karten derselben groben Effektfamilie
 benötigen ebenfalls ein eigenes Modell.
 
-Die nachfolgende Dr.-Dreff-Choice bleibt an `corp.defend_servers` gebunden.
+Die nachfolgende temporäre HQ-ICE-Choice bleibt an
+`corp.defend_servers` gebunden. Der gemeinsame Engine-Choice-Vertrag
+identifiziert die Fähigkeit über ihren mechanischen Typ. Bekanntheit,
+passende Kartendefinition und gerezzte Quellinstanz werden am aktuellen Fort
+geprüft. Die Defense-Instanz wird aus der kanonischen Portfolioidentität
+abgeleitet.
 Defense und Payload-Erzeugung prüfen denselben Choice-Vertrag. Aktueller
 Timingpunkt, StateVersion, Quellinstanz und auswählbare Options-IDs müssen
 mit dem LegalAction-Angebot übereinstimmen. Die private Engine-Choice benennt
@@ -4930,6 +5042,18 @@ Trace-Gegenwehr, einmaligen Präventionsverbrauch, unveränderten Ausgangsstate
 sowie Unabhängigkeit von verdeckten Gripidentitäten und dem Abwurfseed.
 Runner-Selbsttag und die kombinierte Runfolge führen der
 [Runner-Vertrag](runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
+
+### Freiwilliger Tag-Wurf bei Corp-Zugbeginn
+
+Die Engine publiziert einen eigenen Receipt für Quelle, Ursprungsaktion,
+Version, Zahl der vorausgegangenen Runs, Würfel und Trefferseite. Das
+Wurfangebot bindet `corp.punish_campaign` an die aktuelle Wahl. Der Plan
+bewertet die kostenlose Aussicht auf Tags oder Verbrauch von Runner-Mitteln
+und berücksichtigt sichtbare, beliebig wiederholbare kostenlose
+Tag-Vermeidung. Der Resolver überträgt die gebundene Auswahl. Die Engine
+verbraucht Zufall erst bei ihrer Ausführung. Nummerierte Spielangebote enthalten
+weiterhin nur die Anzeige- und Auswahlfakten. `start-tag-roll.native.test.ts`
+prüft DTO, Owner, Anwendung und deterministisches Replay.
 
 ### Freiwilliger Tag-Trace nach einer Auszahlung
 

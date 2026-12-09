@@ -19,7 +19,27 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
 import { corpRunnerWindowProjectionIsBound } from "./corp-action-risk-projection";
 
+import { decisionDerivedValue } from "../../decision-derived-cache";
+
+const installRiskProjectionKey = Symbol("corp-agenda-install-risk-projections");
+
 export function readCorpAgendaInstallRiskProjection(
+  input: AiDecisionInput,
+  action: LegalAction,
+): CorpAgendaInstallRiskProjection {
+  const projections = decisionDerivedValue(
+    input,
+    installRiskProjectionKey,
+    () => new WeakMap<LegalAction, CorpAgendaInstallRiskProjection>(),
+  );
+  const cached = projections.get(action);
+  if (cached) return cached;
+  const projection = parseCorpAgendaInstallRiskProjection(input, action);
+  projections.set(action, projection);
+  return projection;
+}
+
+function parseCorpAgendaInstallRiskProjection(
   input: AiDecisionInput,
   action: LegalAction,
 ): CorpAgendaInstallRiskProjection {

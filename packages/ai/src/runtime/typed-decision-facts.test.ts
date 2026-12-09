@@ -12,7 +12,7 @@ import type { RunnerAccessFacts } from "../access/runner-access-facts";
 
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { reservedAccessTrashCredits } from "../runner/run-window/run-window-access";
-import { uniqueScoreProjects } from "../corp/score/score-project-signals";
+import { uniqueScoreProjects } from "../corp/score/score-project-reduction";
 import { corpScoreProjectNeedsProtectionMaturity } from "../corp/score/score-protection-needs";
 import { accessCommitmentForEvaluation } from "../run-analysis/runner-plan-run-route-facts";
 
@@ -290,4 +290,51 @@ describe("typed Corp protection and score proof", () => {
       "b",
     ]);
   });
+});
+
+it("keeps the admitted head when a higher phase of its campaign is blocked", () => {
+  const advance = {
+    projectId: "agenda:target:r1",
+    agendaPoints: 2,
+    phase: "advance_agenda" as const,
+    feasible: true,
+    terminalScore: false,
+    sameTurnCloseout: false,
+    actionIds: ["advance"],
+    evidenceCode: "current_advance",
+  };
+  const blockedScore = {
+    ...advance,
+    phase: "score_agenda" as const,
+    feasible: false,
+    sameTurnCloseout: true,
+    actionIds: ["score"],
+    evidenceCode: "mandatory_draw_unfunded",
+  };
+  expect(uniqueScoreProjects([advance, blockedScore])).toEqual([advance]);
+  expect(uniqueScoreProjects([blockedScore, advance])).toEqual([advance]);
+});
+
+it("compares the full resource cost of equivalent admitted same-turn routes", () => {
+  const advance = {
+    projectId: "agenda:target:r1",
+    agendaPoints: 2,
+    phase: "advance_agenda" as const,
+    feasible: true,
+    terminalScore: false,
+    sameTurnCloseout: true,
+    sameTurnConversionProof: "engine_quoted_path" as const,
+    sameTurnConversionResourceCost: { stateVersion: 7, credits: 1, clicks: 1 },
+    actionIds: ["advance"],
+    evidenceCode: "ordinary_advance",
+  };
+  const costlyConversion = {
+    ...advance,
+    phase: "convert_agenda" as const,
+    sameTurnConversionResourceCost: { stateVersion: 7, credits: 3, clicks: 1 },
+    actionIds: ["convert"],
+    evidenceCode: "paid_conversion",
+  };
+  expect(uniqueScoreProjects([costlyConversion, advance])).toEqual([advance]);
+  expect(uniqueScoreProjects([advance, costlyConversion])).toEqual([advance]);
 });

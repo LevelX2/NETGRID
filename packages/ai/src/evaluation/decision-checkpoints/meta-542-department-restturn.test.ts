@@ -102,7 +102,7 @@ describe("SP-611 native Department rest-turn comparison", () => {
     ["cp-meta-542-r1-g2-d370-cycle-entry.json"],
     ["cp-meta-542-r1-g2-d371-funding-boundary.json"],
   ])(
-    "keeps the finite bank investment when the published Remote need has no executable provider: %s",
+    "keeps the finite bank investment while the Remote proof is incomplete: %s",
     (name) => {
       const observed: Parameters<
         typeof discovery.buildCorpEconomySignals
@@ -124,7 +124,9 @@ describe("SP-611 native Department rest-turn comparison", () => {
       const { selected, plan } = replayCapture(namedCapture(name));
       expect(
         observed.some((p) =>
-          p.remoteProjects.some((r) => (r.need?.minimum ?? 0) > 0),
+          p.remoteProjects.some(
+            (r) => r.phase === "assessment_unknown" && r.need === undefined,
+          ),
         ),
       ).toBe(true);
       expect(selected.payload?.hostedCreditAddAmount).toBe(3);
@@ -264,7 +266,6 @@ describe("SP-611 native Department rest-turn comparison", () => {
   });
   it.each([
     [4, 273],
-    [15, 314],
     [29, 482],
   ])("keeps the current Score or installation window at G%i D%i", (game, d) => {
     const { selected, plan } = replay(game, d);
@@ -277,6 +278,20 @@ describe("SP-611 native Department rest-turn comparison", () => {
       ).toBe("corp.score_agenda");
       expect(plan?.priority?.effectiveClass).toBe("P1");
     }
+  });
+  it("loads the bank once the quoted central route eliminates the extra install window at G15 D314", () => {
+    const observed: ReturnType<typeof defenseWindow.corpFundedDefenseContinuationWindow>[] = [];
+    const original = defenseWindow.corpFundedDefenseContinuationWindow;
+    vi.spyOn(defenseWindow, "corpFundedDefenseContinuationWindow")
+      .mockImplementation((params) => {
+        const result = original(params);
+        observed.push(result);
+        return result;
+      });
+    const { selected, plan } = replay(15, 314);
+    expect(selected.payload?.hostedCreditAddAmount).toBe(3);
+    expect(plan?.selectedPlan?.moduleId).toBe("corp.economy");
+    expect(observed).toContainEqual({ actionIds: [], unknown: [] });
   });
   it("keeps missing Engine installation quotes explicitly unknown in the payout-window proof", () => {
     const { input } = capture(2, 95);

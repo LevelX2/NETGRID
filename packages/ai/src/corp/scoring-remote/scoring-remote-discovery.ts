@@ -73,6 +73,9 @@ export function buildCorpScoringRemoteDiscovery({
         targetBand,
         serverIce: server.ice,
         serverRoot: server.root,
+        ...("corpRemoteRezPlanning" in server && server.corpRemoteRezPlanning
+          ? { rezPlanning: server.corpRemoteRezPlanning }
+          : {}),
         runnerRig,
         runnerCreditBudget,
         availableCorpRezCredits: availableRemoteRezCredits,

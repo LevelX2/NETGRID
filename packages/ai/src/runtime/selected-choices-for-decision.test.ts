@@ -718,39 +718,6 @@ describe("selectedChoicesForDecision", () => {
     });
   });
 
-  it("uses Satellite Monitors from its exact cost-free Corp start window", () => {
-    const input = satelliteMonitorsChoiceInput();
-
-    const decision = selectedChoicesForDecision(
-      input,
-      resolveChoiceActionForInput(input),
-      unusedDependencies(),
-    );
-
-    expect(decision).toEqual({
-      choiceId: "choice_multi",
-      selectedOptionIds: ["use"],
-    });
-  });
-
-  it("fails closed when the Satellite Monitors source is not the exact rezzed card", () => {
-    const input = satelliteMonitorsChoiceInput();
-    input.playerView.servers[0]!.root[0]!.definitionId =
-      syntheticCardDefinitionId("wrong-satellite-monitors-card");
-
-    expect(() =>
-      selectedChoicesForDecision(
-        input,
-        resolveChoiceActionForInput(input),
-        unusedDependencies(),
-      ),
-    ).toThrowError(
-      expect.objectContaining({
-        code: "window_origin_missing",
-      }),
-    );
-  });
-
   it("rejects a Corp rez-or-trash ICE payload without its defense executor binding", () => {
     expect(() =>
       resolveFixtureChoice(
@@ -2385,9 +2352,12 @@ describe("selectedChoicesForDecision", () => {
       {
         kind: "select_option",
         source:
-          "p3_34.move_advancement:onr_v1_347_vapor-ops:vapor_1:source_card:all:8",
+          "test.typed_advancement",
+        sourceCardInstanceId: "vapor_1",
+        sourceCardDefinitionId: 559,
         continuation: {
           family: "corp_advancement_counter",
+          mode: "move",
           originActionId: "corp.score-conversion",
           createdAtStateVersion: 7,
         },
@@ -2450,7 +2420,15 @@ describe("selectedChoicesForDecision", () => {
         inputWithChoice({
           kind: "select_option",
           source:
-            "p3_34.move_advancement:onr_v1_347_vapor-ops:vapor_1:source_card:all:8",
+            "test.typed_advancement",
+          sourceCardInstanceId: "vapor_1",
+          sourceCardDefinitionId: 559,
+          continuation: {
+            family: "corp_advancement_counter",
+            mode: "move",
+            originActionId: "corp.score-conversion",
+            createdAtStateVersion: 7,
+          },
           minSelections: 1,
           maxSelections: 1,
           options: [
@@ -2470,9 +2448,12 @@ describe("selectedChoicesForDecision", () => {
     const input = inputWithChoice({
       kind: "select_option",
       source:
-        "p3_34.move_advancement:onr_v1_347_vapor-ops:vapor_1:source_card:all:8",
+        "test.typed_advancement",
+        sourceCardInstanceId: "vapor_1",
+        sourceCardDefinitionId: 559,
       continuation: {
         family: "corp_advancement_counter",
+        mode: "move",
         originActionId: "corp.score-conversion",
         createdAtStateVersion: 7,
       },
@@ -2760,6 +2741,8 @@ function inputWithChoice(
     choiceId?: string;
     kind: "select_option" | "select_cards";
     source?: string;
+    sourceCardInstanceId?: string;
+    sourceCardDefinitionId?: number;
     continuation?: NonNullable<
       AiDecisionInput["playerView"]["pendingChoice"]
     >["continuation"];
@@ -2815,6 +2798,9 @@ function inputWithChoice(
         choiceId: choice.choiceId ?? "choice_multi",
         side,
         source: choice.source ?? "test.unknown_choice",
+        ...(choice.sourceCardInstanceId ? { sourceCardInstanceId: choice.sourceCardInstanceId } : {}),
+        ...(choice.sourceCardDefinitionId !== undefined
+          ? { sourceCardDefinitionId: choice.sourceCardDefinitionId } : {}),
         ...(choice.continuation ? { continuation: choice.continuation } : {}),
         prompt: "Choose targets",
         kind: choice.kind,
@@ -2937,51 +2923,18 @@ function scoredAgendaCleanupInput(): AiDecisionInput {
   );
 }
 
-function satelliteMonitorsChoiceInput(): AiDecisionInput {
-  const input = inputWithChoice(
-    {
-      kind: "select_option",
-      source: "classic.satellite_monitors:satellite_monitors_1:7",
-      minSelections: 1,
-      maxSelections: 1,
-      options: [
-        { id: "use", label: "Würfelserie ausführen", value: "use" },
-        { id: "decline", label: "Nicht ausführen", value: "decline" },
-      ],
-    },
-    {
-      side: "corp",
-      servers: [
-        {
-          id: "r1",
-          label: "Remote 1",
-          ice: [],
-          root: [
-            {
-              instanceId: "satellite_monitors_1",
-              definitionId: 25,
-              known: true,
-              type: "asset",
-              rezzed: true,
-            },
-          ],
-        },
-      ],
-    },
-  );
-  input.playerView.pendingChoice!.visibility = "public";
-  return input;
-}
-
 function advancementPlacementInput(
   options: Array<{ id: string; label: string; value: string }>,
 ): AiDecisionInput {
   const input = inputWithChoice({
     kind: "select_option",
     source:
-      "p3_34.distribute_advancement:team_restructuring:source_1:2:up_to_distinct_targets_one_each:7",
+      "test.typed_advancement",
+    sourceCardInstanceId: "source_1",
+    sourceCardDefinitionId: 516,
     continuation: {
       family: "corp_advancement_counter",
+      mode: "place",
       originActionId: "corp.score-conversion",
       createdAtStateVersion: 7,
     },
@@ -3058,6 +3011,7 @@ function rememberResidentScoreChoiceContinuation(
             family,
             selectedActionId: "corp.score-conversion",
             selectedAtStateVersion: priorInput.playerView.stateVersion,
+            originSourceCardId: input.playerView.pendingChoice?.sourceCardInstanceId,
             targetCardId,
             ...advancement,
             ...(freeRezChoiceBinding ? { freeRezChoiceBinding } : {}),

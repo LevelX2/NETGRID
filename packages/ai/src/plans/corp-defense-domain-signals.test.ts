@@ -245,6 +245,24 @@ describe("corp defense domain signals", () => {
 
   it("keeps an already funded central rez route ahead of an additional ICE install", () => {
     const { input, candidate, facts } = layeredRemoteFixture(1, 3, 1);
+    input.playerView.side = "corp";
+    input.playerView.own.agendaPoints = 0;
+    input.playerView.own.gripOrHq.push({
+      instanceId: "hq-agenda",
+      definitionId: 408,
+      known: true,
+      type: "agenda",
+      agendaPoints: 2,
+    } as AiDecisionInput["playerView"]["own"]["gripOrHq"][number]);
+    input.playerView.corpCentralAccessQuotes = (["hq", "rd"] as const).map((serverId) => ({
+      serverId,
+      stateVersion: input.playerView.stateVersion,
+      complete: true,
+      effectiveAccessCount: 1,
+      isMultiaccess: false,
+      sourceDefinitionIds: [],
+      serverBoundEffects: [],
+    }));
     const remoteAction = input.legalActions[0]!;
     input.playerView.servers[0]!.ice = [
       {
