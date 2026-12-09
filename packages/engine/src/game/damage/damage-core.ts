@@ -1,4 +1,5 @@
 import { bindCardEffectEventSource } from "./card-effect-event-source";
+import { captureDamageForQuote } from "../action-quote-projection";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -92,6 +93,7 @@ export function resolveDamageOperation(
   };
   const event = createDamageImminentEvent(state, request);
   bindCardEffectEventSource(state, legalAction, source, event);
+  if (captureDamageForQuote(state, event)) return true;
   if (openDamageResolutionWindow(state, event, legalAction)) return true;
   const summary = resolveDamageImminentEvent(state, event);
   setDamagePayload(legalAction, summary);
