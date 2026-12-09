@@ -3,6 +3,7 @@ import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import catalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
+import { CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import { PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID } from "../../packages/runtime-data/src/product-default-decks";
 import {
   BASE_URL,
@@ -141,13 +142,11 @@ for (const [locale, width] of [
     expect(bounds.left).toBeGreaterThanOrEqual(0);
     expect(bounds.right).toBeLessThanOrEqual(width);
     expect(bounds.overflowing).toBe(false);
-    const advancedOptions = page.getByTestId("advanced-match-options");
-    await advancedOptions.locator("summary").click();
+    await page.locator(".entryTabs").getByRole("button").first().click();
     await expect(menu).toBeHidden();
     await expect(selectedName).toHaveText(
       messages.Decks.selection.randomStandard,
     );
-    await advancedOptions.locator("summary").click();
     const humanVsAi = page.getByTestId("play-mode-human-vs-ai");
     await humanVsAi.click();
     await expect(humanVsAi).toHaveAttribute("aria-pressed", "true");
@@ -268,4 +267,78 @@ test("Spielstart zeigt den Account kompakt und richtet die KI-Felder aus", async
   await page.getByRole("button", { name: "Beitreten", exact: true }).click();
   await expect(page.getByTestId("join-link-input")).toBeVisible();
   await expect(accountName).toHaveText(displayName);
+});
+
+test("Deckfilter und Liste bleiben am Formularrand bedienbar", async ({
+  page,
+  context,
+}) => {
+  await context.addCookies([
+    { name: "netgrid.locale", value: "de", url: BASE_URL },
+  ]);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, JSON.stringify({ cardLanguage: "de" })),
+    CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
+  );
+  await page.route("**/api/decks/library", (route) =>
+    route.fulfill({
+      json: {
+        decks: [
+          {
+            ...personalDeck,
+            cards: [...personalDeck.cards, { cardId: 139, quantity: 1 }],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto(BASE_URL);
+  await page.getByTestId("rules-format-select").selectOption("one_fifteenth");
+  await selectMatchStartDeck(
+    page,
+    de.MatchStart.host.yourRunnerDeck,
+    PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+  );
+
+  const runnerMenu = page
+    .locator(".matchStartDecks .runner")
+    .getByRole("dialog");
+  for (const side of ["runner", "corp"] as const) {
+    const slot = page.locator(`.matchStartDecks .${side}`);
+    await slot.locator(".deckSlotTrigger").click();
+    const menu = slot.getByRole("dialog");
+    if (side === "corp") await expect(runnerMenu).toBeHidden();
+
+    await expect(menu).toBeInViewport({ ratio: 0.99 });
+    const checkbox = menu.getByRole("checkbox", {
+      name: de.Decks.selection.showNonMatching,
+    });
+    await expect(checkbox).toBeInViewport({ ratio: 1 });
+    await checkbox.check();
+    await expect(checkbox).toBeChecked();
+    await expect(
+      menu.locator("button.deckSlotOption:disabled").first(),
+    ).toBeVisible();
+    if (side === "runner") {
+      const incompatibleDeck = menu.locator(
+        `[data-deck-value="local:${personalDeck.deckId}"]`,
+      );
+      await expect(incompatibleDeck).toBeDisabled();
+      await expect(incompatibleDeck).toContainText(
+        "Karte Bohrkopf (Proteus) liegt außerhalb des gewählten Kartenpools.",
+      );
+    }
+
+    const list = menu.locator(".deckSlotMenuList");
+    const scrollTop = await list.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+      return element.scrollTop;
+    });
+    expect(scrollTop).toBeGreaterThan(0);
+    await expect(checkbox).toBeInViewport({ ratio: 1 });
+    await checkbox.uncheck();
+    await expect(checkbox).not.toBeChecked();
+    await expect(menu.locator("button.deckSlotOption:disabled")).toHaveCount(0);
+  }
 });
