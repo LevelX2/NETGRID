@@ -4,6 +4,7 @@ import {
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
   quoteCorpAgendaInstallRisk,
+  quoteCorpScoreDevelopment,
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
   withEngineFactFrame,
@@ -179,6 +180,7 @@ function buildAiDecisionInputInFrame(
     action: (action) =>
       quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
     agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
+    score: (action) => quoteCorpScoreDevelopment(state, action),
   });
   const legalActions =
     side === "corp" && playerView.own.clicks === 0

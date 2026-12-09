@@ -3,7 +3,7 @@ import type {
   AiDecisionScoreComponent,
   LegalAction,
 } from "@netgrid/shared";
-import type { CorpScoringWindowAssessment } from "../semantic-runtime-corp-scoring-window";
+import type { CorpScoringWindowAssessment } from "../semantic-runtime-corp-scoring-window-model.test-support";
 
 export type CorpBoardTriagePrimary =
   | "score_now"

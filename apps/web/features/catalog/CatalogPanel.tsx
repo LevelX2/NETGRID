@@ -422,7 +422,12 @@ export function CatalogPanel({
             <>
               <div className="catalogDetailHead">
                 <div>
-                  <h3>{displayTitle}</h3>
+                  <h3>
+                    {displayTitle}
+                    {cardLanguage !== "en" && displayTitle !== detail.title ? (
+                      <span lang="en"> ({detail.title})</span>
+                    ) : null}
+                  </h3>
                   <p className="meta">
                     {t(`sideValue.${detail.side}`)} ·{" "}
                     {formatCardTypeLine(detail)} · {detail.setName} #

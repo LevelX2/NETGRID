@@ -21,14 +21,14 @@ import {
 import type {
   CorpScoringWindowAssessment,
   CorpScoringWindowAgendaStealSeverity,
-} from "../semantic-runtime-corp-scoring-window";
+} from "../semantic-runtime-corp-scoring-window-model.test-support";
 import { semanticRuntimeVisibleSourceCard } from "../visible-card-lookup";
-import { corpStrategicKillLineFundingActive } from "../corp-visible-kill-line";
+import { corpStrategicKillLineFundingActive } from "../corp-visible-kill-line.test-support";
 import type {
   CorpBoardTriage,
   CorpBoardTriageDependencies,
   ScoredLegalAction,
-} from "./semantic-runtime-corp-board-triage-contracts";
+} from "./semantic-runtime-corp-board-triage-contracts.test-support";
 
 export function corpLegalActions(input: AiDecisionInput): LegalAction[] {
   return input.legalActions.filter((action) => action.side === "corp");

@@ -10,7 +10,7 @@ import type {
   CorpBoardTriageDependencies,
   ForcedScorelineClockPressure,
   ScoredLegalAction,
-} from "./corp-scoreline/semantic-runtime-corp-board-triage-contracts";
+} from "./corp-scoreline/semantic-runtime-corp-board-triage-contracts.test-support";
 import {
   actionBuildsScoreRemote,
   corpLegalActions,
@@ -19,7 +19,7 @@ import {
   requireCorpTriageOpponentView,
   legalEconomyActionExists,
   normalizedCorpBoardTriageValue,
-} from "./corp-scoreline/semantic-runtime-corp-board-triage-actions";
+} from "./corp-scoreline/semantic-runtime-corp-board-triage-actions.test-support";
 import { semanticRuntimeVisibleSourceCard } from "./visible-card-lookup";
 import {
   actionClosesScoreNow,
@@ -45,8 +45,8 @@ import {
   scoreRemoteNeedsProtection,
   scoreRemoteRequiredRezFloor,
   triageSeverityFromScoringWindow,
-} from "./corp-scoreline/semantic-runtime-corp-board-triage-policies";
-import { semanticRuntimeCorpBoardTriageActionComponentForTriage } from "./corp-scoreline/semantic-runtime-corp-board-triage-alignment";
+} from "./corp-scoreline/semantic-runtime-corp-board-triage-policies.test-support";
+import { semanticRuntimeCorpBoardTriageActionComponentForTriage } from "./corp-scoreline/semantic-runtime-corp-board-triage-alignment.test-support";
 import {
   corpScorelineAllowsMultiTurnDevelopment,
   corpScorelineFeasibilityForDecisionInput,
@@ -58,9 +58,9 @@ export type {
   CorpBoardTriageDependencies,
   CorpBoardTriagePrimary,
   CorpBoardTriageSeverity,
-} from "./corp-scoreline/semantic-runtime-corp-board-triage-contracts";
+} from "./corp-scoreline/semantic-runtime-corp-board-triage-contracts.test-support";
 
-export { normalizedCorpBoardTriageValue } from "./corp-scoreline/semantic-runtime-corp-board-triage-actions";
+export { normalizedCorpBoardTriageValue } from "./corp-scoreline/semantic-runtime-corp-board-triage-actions.test-support";
 
 const CORP_BOARD_TRIAGE_DECISION_CACHE_KEY = Symbol("corp-board-triage");
 type CorpBoardTriageDecisionCache = WeakMap<object, CorpBoardTriage>;

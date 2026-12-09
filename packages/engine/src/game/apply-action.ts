@@ -1,4 +1,4 @@
-import { configureActionQuoteProjector } from "./action-quote-projection";
+import { configureActionQuoteProjector, withDamageCaptureForQuote } from "./action-quote-projection";
 import { withDeferredTagDamageQuote } from "./damage/tag-damage-reactions";
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { invalidateEngineFactFrame } from "./engine-fact-frame";
@@ -88,9 +88,13 @@ export function configureApplyActionCoreHost(
               projectedAction,
               submission,
             );
-          if (options?.deferTagDamage)
-            withDeferredTagDamageQuote(next, transition);
-          else transition();
+          const project = () =>
+            options?.deferTagDamage
+              ? withDeferredTagDamageQuote(next, transition)
+              : transition();
+          if (options?.captureDamage)
+            withDamageCaptureForQuote(next, options.captureDamage, project);
+          else project();
           return { state: next, action: projectedAction };
         }
       : undefined,

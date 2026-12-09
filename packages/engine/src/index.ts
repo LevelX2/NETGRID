@@ -11,6 +11,7 @@ export {
 export { settleCorpCreditGainDebt } from "./game/economy/credit-gain";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
+export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
 export {
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,

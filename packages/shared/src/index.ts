@@ -42,6 +42,14 @@ export type {
 } from "./corp-installed-draw-quote";
 export type { CorpDrawChoiceQuote } from "./corp-draw-choice-quote";
 export type { CorpScoreDrawQuote } from "./corp-score-draw-quote";
+import { isCorpScoreDevelopmentQuote, type CorpScoreDevelopmentQuote } from "./corp-score-development-quote";
+export {
+  CORP_SCORE_DEVELOPMENT_VERSION,
+  MAX_CORP_SCORE_DEVELOPMENT_STEPS,
+  isCorpScoreDevelopmentQuote,
+  type CorpScoreDevelopmentCheckpoint,
+  type CorpScoreDevelopmentQuote,
+} from "./corp-score-development-quote";
 import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type {
@@ -3784,6 +3792,8 @@ export type CorpTurnCompletionQuote = {
   | { transition: "engine_continuation" }
 );
 
+export type { CorpAccessDamagePaymentQuote, CorpAccessDamagePaymentOutcome } from "./corp-access-damage-payment-quote";
+
 export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */
@@ -3812,6 +3822,7 @@ export type LegalAction = EncounterActionTargets & {
   runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
   corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
+  corpScoreDevelopmentQuote?: CorpScoreDevelopmentQuote;
   runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
   runnerProgramSearchPreparationQuote?: import("./runner-program-search-preparation-quote").RunnerProgramSearchPreparationQuote;
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
@@ -3828,6 +3839,7 @@ export type LegalAction = EncounterActionTargets & {
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
+  corpAccessDamagePaymentQuote?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote;
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
@@ -6647,6 +6659,7 @@ export type AiTurnPlanningDebug = {
       | "bounded_search_horizon";
     projectedFrameKey: string;
     cursor: { phaseIndex: number; nodeIndex: number };
+    scoreDevelopment?: Extract<CorpScoreDevelopmentQuote, { complete: true }>;
     phases: Array<{
       phaseId: string;
       rootPlanInstanceId: string;
@@ -8649,6 +8662,7 @@ function isAiTurnPlanningDebugLine(value: unknown): boolean {
       "projectedFrameKey",
       "cursor",
       "phases",
+      "scoreDevelopment",
     ]) &&
     typeof candidate.lineId === "string" &&
     [
@@ -8666,6 +8680,9 @@ function isAiTurnPlanningDebugLine(value: unknown): boolean {
     typeof (cursor as Record<string, unknown>).nodeIndex === "number" &&
     Number.isSafeInteger((cursor as Record<string, unknown>).nodeIndex) &&
     Number((cursor as Record<string, unknown>).nodeIndex) >= 0 &&
+    (candidate.scoreDevelopment === undefined ||
+      (isCorpScoreDevelopmentQuote(candidate.scoreDevelopment) &&
+        candidate.scoreDevelopment.complete)) &&
     Array.isArray(candidate.phases) &&
     candidate.phases.every(isAiTurnPlanningDebugPhase)
   );

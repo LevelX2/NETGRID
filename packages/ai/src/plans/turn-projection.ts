@@ -1003,6 +1003,7 @@ export type TurnProjectionDelta = {
     serverId?: string;
     advancementDelta?: number;
   }>;
+  removedServerIds?: string[];
   usageAdds: string[];
   publicEventFactAdds: string[];
   reservations: ProjectedResourceReservation[];
@@ -1302,6 +1303,10 @@ export function applyCertifiedTurnProjectionDelta(
       ),
     });
   }
+  const serverPostures =
+    delta.boardUpdates.length || delta.removedServerIds?.length
+      ? projectServerPostures(frame, zones, delta)
+      : undefined;
   if (delta.forgetHandIdentities) zones.set("own_hand", []);
   const ownHandCount = addRanges(frame.ownHand.count, delta.handCountDelta);
   const ownHandCapacity =
@@ -1344,6 +1349,7 @@ export function applyCertifiedTurnProjectionDelta(
     ownKnownBoard: [...board.values()].sort((left, right) =>
       left.instanceId.localeCompare(right.instanceId),
     ),
+    ...(serverPostures ? { serverPostures } : {}),
     usageLedger: sortedUnique([...frame.usageLedger, ...delta.usageAdds]),
     publicEventFacts: sortedUnique([
       ...frame.publicEventFacts,
@@ -1632,6 +1638,40 @@ function applyRestrictedCapacityDelta(
   }
   return [...tokens.values()].sort((left, right) =>
     left.tokenId.localeCompare(right.tokenId),
+  );
+}
+
+function projectServerPostures(
+  frame: ProjectedDecisionFrame,
+  zones: Map<string, string[]>,
+  delta: TurnProjectionDelta,
+): ProjectedDecisionFrame["serverPostures"] {
+  const serverPostures = new Map(
+    frame.serverPostures.map((entry) => [entry.serverId, { ...entry }]),
+  );
+  for (const update of delta.boardUpdates) {
+    if (update.serverId && !serverPostures.has(update.serverId)) {
+      serverPostures.set(update.serverId, {
+        serverId: update.serverId,
+        ownIceCount: 0,
+        ownRootCount: 0,
+        visibleOpponentCardCount: 0,
+      });
+    }
+  }
+  for (const id of delta.removedServerIds ?? []) {
+    serverPostures.delete(id);
+    zones.delete("server:" + id + ":root");
+    zones.delete("server:" + id + ":ice");
+  }
+  for (const server of serverPostures.values()) {
+    server.ownIceCount =
+      zones.get("server:" + server.serverId + ":ice")?.length ?? 0;
+    server.ownRootCount =
+      zones.get("server:" + server.serverId + ":root")?.length ?? 0;
+  }
+  return [...serverPostures.values()].sort((left, right) =>
+    left.serverId.localeCompare(right.serverId),
   );
 }
 

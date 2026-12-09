@@ -10,7 +10,7 @@ import {
 } from "./public-runner-rig-companion.test-support";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
-import { scoringWindowPostRezProtectionAssessment } from "../../runtime/corp-scoreline/semantic-runtime-corp-scoring-window-projection";
+import { scoringWindowPostRezProtectionAssessment } from "../../runtime/corp-scoreline/semantic-runtime-corp-scoring-window-runner-pressure";
 
 describe("match 3bb14 Corp remediation decision checkpoints", () => {
   it.each([scoredOnlyTimingJson, realisticScoreHorizonJson])(

@@ -29,6 +29,7 @@ import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import { currentCorpCreditObligation } from "./corp-credit-obligation";
 import { corpAgendaSafekeepingCreditReserve } from "../corp/defense/agenda-safekeeping-reserve";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import { scoreDevelopmentForHead } from "../corp/score/score-development-projection";
 import { scoreMilestoneBoundary } from "../corp/score/score-milestone-boundary";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { candidatePreservesMandatoryCreditObligation } from "./turn-remainder-search";
@@ -1742,6 +1743,9 @@ function offersForHeads(params: {
       head.candidateId,
     ]);
   }
+  const scoreProjectsById = new Map(
+    params.scoreProjects.map((project) => [project.projectId, project]),
+  );
   const urgentHeadIds = params.urgentPriorityClass
     ? params.heads
         .filter((head) => head.priorityClass === params.urgentPriorityClass)
@@ -1775,6 +1779,15 @@ function offersForHeads(params: {
       candidate,
       params.scoreProjects,
     );
+    const scoreDevelopment = scoreDevelopmentForHead({
+      input: params.input,
+      head,
+      candidate,
+      project: head.rootPlanDedupeKey
+        ? scoreProjectsById.get(head.rootPlanDedupeKey)
+        : undefined,
+      mandatoryCredits,
+    });
     const dependencyVariants =
       params.urgentPriorityClass &&
       head.priorityClass !== params.urgentPriorityClass
@@ -1843,6 +1856,7 @@ function offersForHeads(params: {
           : {}),
         ...(boundary ? { boundaryAfter: boundary } : {}),
         ...(currentStepProjection ? { currentStepProjection } : {}),
+        ...(scoreDevelopment ? { scoreDevelopment } : {}),
       } satisfies TurnRemainderSearchOffer;
     });
   });
@@ -2268,6 +2282,9 @@ function debugForShadow(params: {
         selectedLine?.projectedFrame.projectedFrameKey ?? params.entryFrameKey,
       cursor: { phaseIndex: 0, nodeIndex: 0 },
       phases,
+      ...(selectedLine?.scoreDevelopment
+        ? { scoreDevelopment: selectedLine.scoreDevelopment }
+        : {}),
     },
     ...(selectedLine && selectedHead
       ? {
