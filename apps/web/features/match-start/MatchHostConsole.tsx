@@ -1,15 +1,7 @@
 "use client";
 import type { RulesFormatId } from "@netgrid/shared";
 
-import {
-  BadgeCheck,
-  Bot,
-  Building2,
-  Dices,
-  UserPlus,
-  UserRound,
-  Zap,
-} from "lucide-react";
+import { Bot, Building2, Dices, UserPlus, UserRound, Zap } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -30,6 +22,7 @@ import {
   DeckSlotSelect,
   type DeckSlotSnapshot,
 } from "../decks/DeckSelectionControls";
+import { MatchStartAccountIdentity } from "./MatchStartAccountIdentity";
 import { MatchStartAdvancedOptions } from "./MatchStartAdvancedOptions";
 import { MatchStartChoiceSections } from "./MatchStartChoiceSections";
 import { StandardDeckCatalogStatus } from "./StandardDeckCatalogStatus";
@@ -226,6 +219,8 @@ export function MatchHostConsole({
   const t = useTranslations("MatchStart.host");
   const isAiVsAiSeries =
     gameMode === "ai_vs_ai" && matchFormat === "two_game_side_swap";
+  const isObserver = gameMode === "ai_vs_ai";
+  const profileLabel = isObserver ? t("observerProfile") : t("playerProfile");
   const setupNote =
     playMode === "human_vs_human"
       ? testSetupMode
@@ -236,49 +231,35 @@ export function MatchHostConsole({
         : t(`summary.simulationPolicy.${aiDeckPolicy}`);
   return (
     <div className="matchStartConsole">
-      <section
-        className={`matchStartIdentity ${identityKind}`}
-        aria-label={
-          gameMode === "ai_vs_ai" ? t("observerProfile") : t("playerProfile")
-        }
-      >
-        <div className="matchStartIdentityIcon" aria-hidden="true">
-          {identityKind === "account" ? (
-            <BadgeCheck size={22} />
-          ) : (
+      {identityKind === "account" ? (
+        <MatchStartAccountIdentity
+          displayName={displayName}
+          profileLabel={profileLabel}
+          accountLabel={t("account")}
+        />
+      ) : (
+        <section className="matchStartIdentity guest" aria-label={profileLabel}>
+          <div className="matchStartIdentityIcon" aria-hidden="true">
             <UserRound size={22} />
-          )}
-        </div>
-        <label>
-          <span className="matchStartIdentityLabel">
-            <span>
-              {identityKind === "account"
-                ? t("accountDisplayName")
-                : gameMode === "ai_vs_ai"
-                  ? t("observerName")
-                  : t("guestName")}
+          </div>
+          <label>
+            <span className="matchStartIdentityLabel">
+              <span>{isObserver ? t("observerName") : t("guestName")}</span>
+              <span className="playerIdentityBadge guest">{t("guest")}</span>
             </span>
-            <span className={`playerIdentityBadge ${identityKind}`}>
-              {identityKind === "account" ? t("account") : t("guest")}
-            </span>
-          </span>
-          <input
-            value={displayName}
-            onChange={(event) => onDisplayName(event.target.value)}
-            aria-label={t("name")}
-            readOnly={identityKind === "account"}
-            autoComplete="nickname"
-            maxLength={80}
-          />
-          <small>
-            {identityKind === "account"
-              ? t("accountNameHelp")
-              : gameMode === "ai_vs_ai"
-                ? t("observerNameHelp")
-                : t("guestNameHelp")}
-          </small>
-        </label>
-      </section>
+            <input
+              value={displayName}
+              onChange={(event) => onDisplayName(event.target.value)}
+              aria-label={t("name")}
+              autoComplete="nickname"
+              maxLength={80}
+            />
+            <small>
+              {isObserver ? t("observerNameHelp") : t("guestNameHelp")}
+            </small>
+          </label>
+        </section>
+      )}
       <MatchStartChoiceSections
         rulesFormatId={rulesFormatId}
         onRulesFormat={onRulesFormat}
