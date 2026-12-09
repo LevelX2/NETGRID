@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 04.12.2026
+Stand: 09.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -34,6 +34,26 @@ Die passenden bestehenden Kartenmodifikatoren und Runner-Effekte greifen
 Der nächste Großauftrag bleibt ohne Subtyp. Bei dieser Agenda mit
 3 Entwicklung und 1 Punkt würde ein einzelner Rabatt für Graue Operationen
 Installation und Wertung im selben regulären Korpzug ermöglichen.
+
+### Weitere Kartensubtypen
+
+Die übrigen freigegebenen Typzeilen folgen den regulären CardSpecs.
+
+| Subtyp | Karten |
+| --- | --- |
+| Chip | Morrow M-4 |
+| Connection | Lena zahlt pünktlich, Dr. Imanis Hinterhofwerkstatt, Boxenteam |
+| Transaktionen | Börse am Südring, Rechenzeit zu vermieten, Der Vorstand sagt Ja, Die Zentrale springt ein, Sicherheit zahlt sich aus |
+| Anlage | Bauhof Sieben, Peilzentrale |
+| Graue Operation | Wir kennen deine Freunde, Einsatzprotokoll |
+| Schwarze Operation | Außendienstbudget |
+| Sabotage | Falsch zugestellt, Querverdrahtung |
+
+Die drei Ressourcen sind als Kosten für *Poisoned Water Supply* wählbar.
+*On the Fast Track* gewährt nach dem regulären Zugriffstrash einer der beiden
+Transaktions-Nodes 6 Credits. *Frame-Up* berücksichtigt Außendienstbudget,
+wenn der Runner die Operation in einem qualifizierenden Run trasht. Die
+bestehenden Regeln der drei Runnerkarten führen Auslösung und Grenzen.
 
 ### Rechenzeit zu vermieten / Cycles for Lease (706)
 

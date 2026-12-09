@@ -519,13 +519,76 @@ describe("Proteus PRO015 Bad-Publicity Run/Replacement Suite", () => {
     expect(state.corp.badPublicity).toBe(1);
   });
 
+  it.each([
+    [637, true],
+    [706, true],
+    [707, false],
+  ] as const)(
+    "uses the actual Wartungsfenster node subtype in On the Fast Track (%s)",
+    (definitionId, transactions) => {
+      let state = baseState(`wartungsfenster-transactions-${definitionId}`);
+      const prep = addRunnerGripCard(state, 172, "fast_track");
+      const target = addCorpRootCard(
+        state,
+        definitionId,
+        "trashed_node",
+        "r1",
+        true,
+      );
+      const hasPlay = (position: GameState) =>
+        getLegalActions(position, "runner").some(
+          (action) =>
+            action.type === "play_event" && action.payload?.cardId === prep,
+        );
+      expect(hasPlay(state)).toBe(false);
+      state = takeRunnerAction(
+        state,
+        (action) =>
+          action.type === "start_run" && action.payload?.serverId === "r1",
+      );
+      state = trashAccessedCard(state);
+      expect(state.corp.archives).toContain(target);
+      expect(hasPlay(state)).toBe(transactions);
+      if (!transactions) return;
+      const before = state.runner.credits;
+      state = playRunnerEvent(state, prep);
+      expect(state.runner.credits).toBe(before + 6);
+    },
+  );
+
+  it.each([
+    [727, 2],
+    [728, 1],
+  ] as const)(
+    "uses the actual Wartungsfenster operation subtype in Frame-Up (%s)",
+    (definitionId, badPublicity) => {
+      let state = baseState(`wartungsfenster-frame-up-${definitionId}`);
+      const frameUp = addRunnerGripCard(state, FRAME_UP, "frame_up_operation");
+      const kilroy = addRunnerGripCard(state, 308, "kilroy");
+      clearCorpZone(state, "hq");
+      addCorpHqCard(state, SCORCHED_EARTH, "plain_hq_access");
+      state = takeRunnerAction(
+        state,
+        (action) =>
+          action.type === "start_run" && action.payload?.serverId === "hq",
+      );
+      state = takeRunnerAction(
+        state,
+        (action) => action.type === "access_card",
+      );
+      clearCorpZone(state, "rd");
+      const target = addCorpRdCard(state, definitionId, "trashed_operation");
+      state = playRunnerEvent(state, kilroy, "rd");
+      state = trashAccessedCard(state);
+      expect(state.corp.archives).toContain(target);
+      state = playRunnerEvent(state, frameUp);
+      expect(state.corp.badPublicity).toBe(badPublicity);
+    },
+  );
+
   it("resolves Live News Feed tags and Bad Publicity from encounter, rez, and steal production hooks", () => {
     let state = baseState("pro015-live-news-feed");
-    const fallGuyId = addRunnerGripCard(
-      state,
-      373,
-      "live_news_fall_guy",
-    );
+    const fallGuyId = addRunnerGripCard(state, 373, "live_news_fall_guy");
     state = takeRunnerAction(
       state,
       (action) =>
@@ -639,13 +702,7 @@ describe("Proteus PRO015 Bad-Publicity Run/Replacement Suite", () => {
       SUBLIMINAL_CORRUPTION,
       "subliminal",
     );
-    addCorpRootCard(
-      state,
-      ADVERTISEMENT,
-      "advertisement_remote",
-      "r1",
-      true,
-    );
+    addCorpRootCard(state, ADVERTISEMENT, "advertisement_remote", "r1", true);
     state.runner.credits = 30;
     const before = structuredClone(state);
 
