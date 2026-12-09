@@ -169,8 +169,16 @@ export type OfferedLegalAction = Omit<
 
 export type OfferedPlayerView = Omit<
   PlayerView,
-  "legalActions" | "pendingChoice" | "corpPunishRouteQuoteSet" | "trace"
+  | "legalActions"
+  | "pendingChoice"
+  | "corpPunishRouteQuoteSet"
+  | "trace"
+  | "servers"
 > & {
+  servers: Omit<
+    PlayerView["servers"][number],
+    "corpAgendaRootPlacement" | "corpRemoteRezPlanning"
+  >[];
   legalActions: OfferedLegalAction[];
   pendingChoice?: OfferedChoiceRequest;
   trace?: Omit<

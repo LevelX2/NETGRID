@@ -122,7 +122,11 @@ export * from "./card-sets";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";
-import { isRemoteServerId, type ServerId } from "./server-ids";
+import {
+  isRemoteServerId,
+  type RemoteServerId,
+  type ServerId,
+} from "./server-ids";
 export {
   isRemoteServerId,
   type RemoteServerId,
@@ -6016,6 +6020,13 @@ export type VisibleTraceState = {
   successful?: boolean;
 };
 
+/** Corp-private agenda placement fact independent of the current action window. */
+export type VisibleCorpAgendaRootPlacement = Readonly<{
+  serverId: RemoteServerId;
+  stateVersion: number;
+  canReceiveAgenda: boolean;
+}>;
+
 /** Corp-private fixed-rez projections for the current fort and state. */
 export type VisibleCorpRemoteRezPlanning = Readonly<{
   stateVersion: number;
@@ -6118,6 +6129,7 @@ export type PlayerView = {
     label: string;
     ice: VisibleCard[];
     root: VisibleCard[];
+    corpAgendaRootPlacement?: VisibleCorpAgendaRootPlacement;
     corpRemoteRezPlanning?: VisibleCorpRemoteRezPlanning;
     /** Runner-only lower bound from public active/persisted server modifiers; excludes hidden agenda self-costs. */
     runnerAgendaStealCostQuote?: {
