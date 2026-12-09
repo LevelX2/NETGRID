@@ -1573,9 +1573,15 @@ Engine liefert dafür neben Installations- und Post-Install-Rez-Quote auch die
 vollständige effektive Post-Install-Runquote. Nach Ausführung bindet das
 Projekt die tatsächlich entstandene Remote-ID und erhöht die Binding
 Revision. Generische Defense darf weiterhin kein ungebundenes neues Remote
-erfinden. Ein bestehendes Remote wird für eine sichtbare Agenda nur aus einer
-aktuell legalen Engine-Zieloption als aufnahmefähig abgeleitet, nicht aus
-`root.length`.
+erfinden. Die Neuwahl eines bestehenden Remotes für eine sichtbare Agenda
+stützt sich auf eine aktuelle legale Engine-Zieloption. Eine bestehende
+Zielbindung verwendet zusätzlich die private Engine-Projektion
+`corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion. Sie
+prüft die Root-Platzierung einschließlich freier und austauschbarer Plätze
+unabhängig von verbleibenden Klicks und dem aktiven Spieler. Fehlt bei der
+Corp eine Agenda auf der Hand, gilt die allgemeine Platzierungsregel für
+eine spätere Agenda. Jede tatsächliche Installation bindet weiterhin eine
+aktuelle LegalAction.
 
 Ein finanzierter Pfad im Zielband schließt weiteren Ausbau. Für einen
 gestagten Pfad im Zielband übernimmt `corp.economy` die Finanzierung, sobald
@@ -1618,27 +1624,21 @@ Die gegnerische Angriffswahl aufgrund sichtbarer Entwicklungsmarker wird durch
 die bisherige Zugriffsexpositionsbewertung weiterhin nicht vorhergesagt.
 
 Das Scoring-Remote-Projekt prüft nach Economy-, Draw-, Punish- und
-Central-Responses die Bindung an das vorhandene Fort erneut. Remote-Optionswert,
-Defense-Wert, Fundingwert und Scorewert werden getrennt zugerechnet.
+Central-Responses erneut, ob das vorhandene Fort für den Scoreplan geeignet
+ist. Ein vorbereitetes Zielfort behält seine `targetBindingRevision` über den
+letzten Klick, den Runner-Zug und den Beginn des nächsten Corp-Zugs. Ein
+fehlender Platzierungsnachweis ohne aktuelle Agenda-Installationsoption hält
+die Zielbindung im Status `assessment_unknown` ohne weiteren Support-Need.
+Verschwindet das Fort, ist der Root für eine Agenda ungeeignet oder übernimmt
+ein anderes Projekt das Ziel, gibt der Plan die Bindung frei. Ein eigener
+Score-Consumer kann das bestehende Fort regulär übernehmen. Der
+[Engine-Regressionstest](../../../packages/ai/src/plans/corp-remote-project-signals.test.ts)
+prüft Zugwechsel, Root-Belegung und Reservierung.
 
-### Offene Zielbindung bei null Klicks
-
-Bei einer sichtbaren HQ-Agenda hängt die Bindung an das vorhandene Fort vom
-aktuellen Installationsangebot ab. Nach Verbrauch des letzten Klicks kann die
-Planung deshalb ein unverändertes Fort als Ziel verlieren und auf `new_remote`
-wechseln. Die Eignung des vorhandenen Forts braucht einen eigenen Engine-Beleg.
-Die LegalAction belegt die Ausführbarkeit der Agenda-Installation im aktuellen
-Zustand. [Aktuelle Zielprüfung](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
-
-Sobald das freie Fort wieder eine aktuelle Agenda-Installationsoption hat,
-wird es vor `new_remote` berücksichtigt. Im nativen Kontrollfall mit zwei ICE
-wechselte das Ziel nach dem letzten Klick für einen Credit von `r1` zu `new_remote` und
-nach der Pflichtziehung im nächsten Corp-Zug zurück zu `r1`. Die
-`targetBindingRevision` stieg dabei von 0 auf 2. Die Kennungen der Schutz- und
-Finanzierungsbedarfe verwenden diese Revision.
-
-Den aktuellen Vergleich von Zugriffslage, Fortquote und finanzierten
-Rez-Pfaden führt der [Defense-Planvertrag](#gebundener-installations--und-rezvergleich).
+Remote-Optionswert, Defense-Wert, Fundingwert und Scorewert werden getrennt
+zugerechnet. Den aktuellen Vergleich von Zugriffslage, Fortquote und
+finanzierten Rez-Pfaden führt der
+[Defense-Planvertrag](#gebundener-installations--und-rezvergleich).
 
 ### Vertikale Implementierung des Scoring-Remotes
 
