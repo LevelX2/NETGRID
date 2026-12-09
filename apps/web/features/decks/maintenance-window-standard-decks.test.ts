@@ -1,6 +1,6 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
-import { matchCardPoolFromAddons } from "@netgrid/shared";
+import { matchCardPoolFromSelection } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
 import { snapshotAllowedForMatchCardPool } from "./deck-match-filters";
@@ -16,11 +16,17 @@ describe("Maintenance Window standard-deck selection", () => {
       "standard_runner_mobile_werkstatt",
       "standard_corp_geplanter_verschleiss",
       "standard_corp_mauerwerk_zum_werkspreis",
+      "standard_corp_modellcup_auftragstakt",
+      "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
     ]);
     for (const deck of decks) {
       for (const pool of [
-        matchCardPoolFromAddons({ "maintenance-window": true }),
-        matchCardPoolFromAddons({
+        matchCardPoolFromSelection({
+          "originalset-v1": true,
+          "maintenance-window": true,
+        }),
+        matchCardPoolFromSelection({
+          "originalset-v1": true,
           classic: true,
           proteus: true,
           "maintenance-window": true,
@@ -29,9 +35,25 @@ describe("Maintenance Window standard-deck selection", () => {
         expect(snapshotAllowedForMatchCardPool(deck, pool, cardsById)).toBe(
           true,
         );
+      const withoutOriginal = snapshotAllowedForMatchCardPool(
+        deck,
+        "maintenance-window",
+        cardsById,
+      );
+      expect(withoutOriginal).toBe(
+        [
+          "standard_corp_geplanter_verschleiss",
+          "standard_corp_modellcup_auftragstakt",
+          "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+        ].includes(deck.standardDeckId),
+      );
       for (const pool of [
-        matchCardPoolFromAddons({}),
-        matchCardPoolFromAddons({ classic: true, proteus: true }),
+        matchCardPoolFromSelection({ "originalset-v1": true }),
+        matchCardPoolFromSelection({
+          "originalset-v1": true,
+          classic: true,
+          proteus: true,
+        }),
       ])
         expect(snapshotAllowedForMatchCardPool(deck, pool, cardsById)).toBe(
           false,

@@ -60,6 +60,13 @@ sein; `printings[].setId` verbindet die Karte mit ihrem Set. Kosten, Typ,
 Seltenheit und Sprachfassungen stammen aus derselben aktuellen Kartenfassung.
 Entwürfe und Regelwissen werden verlinkt statt als zweite Registry gepflegt.
 
+Die 44 Vital-Karten des Originalsets übernehmen dessen ursprüngliche
+Seltenheitskategorie: 22 Korp-Agenden und 22 Runner-Karten. „Vital“ bezeichnet
+Grundbausteine des damaligen Kartenangebots, keine Spielstärke. Maßgeblich
+für die Anzeige bleibt `printings[].rarity` der jeweiligen CardSpec; die
+historische Einordnung beschreibt auch
+[Netrunner Central](https://www.arasaka.de/content/introduction/whatisnetrunner.html).
+
 Die SetSpec enthält außerdem `displayNames` mit vollständigen Namen für `de`,
 `en` und `fr` sowie `cardPoolRole`. Das Originalset verwendet `base`, normale
 Erweiterungen `addon`, technische System- und Testsets `internal`. Die bestehende
@@ -73,8 +80,9 @@ deren reguläre Implementierungs- und Deckverträge.
 
 Katalog und Deckbau verwenden direkte Schalter, der Spielstart eine kompakte
 aufklappbare Liste. Alle drei werden aus derselben Set-Projektion aufgebaut.
-Das Originalset bleibt nur beim Spielstart fest ausgewählt; im Katalog und
-Deckbau ist es ein normaler Anzeigefilter. Kartenzahlen beziehen sich auf den
+Auch das Originalset ist in allen drei Flächen unabhängig abwählbar. Beim
+Spielstart bleibt mindestens ein Set ausgewählt; im Katalog und Deckbau
+dürfen die Anzeigefilter leer sein. Kartenzahlen beziehen sich auf den
 jeweiligen Such- und Seitenkontext. Neue normale Sets erhalten keine eigene
 UI-Verzweigung oder zusätzliche Aufnahmefreigabe.
 
@@ -111,10 +119,14 @@ wirklichen Weg durch die Anwendung prüfen:
 | Spiel und KI              | Die Engine bietet gültige Aktionen an, die Ausführung revalidiert sie und die KI benutzt ihre bestehenden Owner.   |
 | Spielanzeige              | UI-Filter, Titel, Werte, DE/EN-Regeltexte und Bilder zeigen den tatsächlich geladenen Stand.                       |
 
-Der Match-Kartenpool besteht aus dem festen Präfix `originalset` und den
-ausgewählten kanonischen Erweiterungs-IDs, alphabetisch sortiert und mit `_`
-getrennt, etwa `originalset_classic_maintenance-window_proteus`. Set-IDs
-enthalten selbst keine Unterstriche. Es gibt keine Liste aller Kombinationen.
+Der Match-Kartenpool enthält genau die ausgewählten Sets, mindestens eines.
+Ist das Originalset gewählt, steht sein Token `originalset` zuerst; die
+übrigen kanonischen Set-IDs folgen alphabetisch sortiert und mit `_` getrennt,
+etwa `originalset_classic_maintenance-window_proteus`. Ohne Originalset sind
+beispielsweise `proteus` und `classic_maintenance-window` gültige Pools.
+`matchCardPoolFromSelection` erhält die vollständige Auswahl und ergänzt
+kein Set. Deckfilter und serverseitige Validierung schließen Karten aus
+abgewählten Sets aus. Set-IDs enthalten selbst keine Unterstriche. Es gibt keine Liste aller Kombinationen.
 Parser und Deckfilter leiten die zulässigen IDs aus derselben Set-Projektion
 ab; unbekannte, doppelte oder nichtkanonisch geordnete IDs werden abgewiesen.
 Account-Vorbelegungen werden auch beim Empfang im Webclient auf diesen
@@ -159,10 +171,10 @@ weitere Profile werden gezielt ergänzt. Ein Set muss nicht alle Typen enthalten
 | Upgrade (`upgrade`)       | Rez- und Trashkosten, Typ und Text                   |
 | Programm (`program`)      | Installationskosten, MU und gegebenenfalls Stärke    |
 | Icebrecher (`program`)    | Installationskosten, MU, Stärke und Brechfähigkeiten |
-| Hardware (`hardware`)     | Installationskosten, Typ und dauerhafte Fähigkeiten |
-| Ressource (`resource`)    | Installationskosten, Typ und dauerhafte Fähigkeiten |
-| Operation (`operation`)   | Spielkosten, Bedingungen und Effekttext             |
-| Event/Prep (`event`)      | Spielkosten, Bedingungen und Effekttext             |
+| Hardware (`hardware`)     | Installationskosten, Typ und dauerhafte Fähigkeiten  |
+| Ressource (`resource`)    | Installationskosten, Typ und dauerhafte Fähigkeiten  |
+| Operation (`operation`)   | Spielkosten, Bedingungen und Effekttext              |
+| Event/Prep (`event`)      | Spielkosten, Bedingungen und Effekttext              |
 
 Art Brief und Zuschnitt beziehen sich auf das konkrete Bildfenster. Figuren,
 Hände und wichtige Verbindungen müssen darin lesbar bleiben. Der vorhandene

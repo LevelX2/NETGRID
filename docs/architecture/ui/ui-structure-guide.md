@@ -851,7 +851,8 @@ darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
 wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
 Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
 allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
-erklärt, dass das Originalset immer dazugehört.
+erklärt, dass mindestens ein Set ausgewählt bleibt. Auch das Originalset
+lässt sich abwählen, sobald ein anderes Set ausgewählt ist.
 
 Angemeldete Accounts erscheinen beim Erstellen und Beitreten in einer kompakten
 Zeile mit Anzeigenamen und Account-Kennzeichnung. Gäste geben ihren Namen
@@ -903,6 +904,13 @@ Flächen stehen Überschrift, Karte und Informationen untereinander. Die
 Vorschau reserviert ihre vollständige Höhe; die scrollbare Detailfläche
 komprimiert ihre Inhaltszeilen nicht. Mengenfelder und lange Namen dürfen
 umbrechen. Die Firefox-Geometrieprüfung führt `tests/e2e/catalog-layout.spec.ts`.
+
+Die Katalogvorschau verwendet dieselbe `CardView` wie das Spiel. Ihr Tooltip
+übernimmt die gemeinsamen Einstellungen für Sprache, Bild/Text/Kompakt,
+Größe und Verzögerung sowie Fokusbedienung und Anheften per Doppelklick.
+Die gemeinsame Kartenansicht misst den geöffneten Tooltip nach Bild-, Größen-
+und Fensteränderungen neu und hält ihn innerhalb des sichtbaren Fensters.
+Überhohe Inhalte scrollen innerhalb des Tooltips.
 
 „Decks mit dieser Karte“ öffnet einen modalen Dialog mit Deckname,
 Bibliothek und tatsächlicher Kartenanzahl. Er liest die bereits geladenen

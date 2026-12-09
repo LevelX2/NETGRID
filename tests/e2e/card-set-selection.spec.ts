@@ -4,7 +4,7 @@ import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import { MATCH_START_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
-import { BASE_URL } from "./helpers/match-flow";
+import { BASE_URL, selectMatchStartDeck } from "./helpers/match-flow";
 
 test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", async ({
   page,
@@ -140,6 +140,32 @@ for (const locale of ["de", "en", "fr"] as const) {
     await expect(
       page.getByTestId("match-card-pool-maintenance-window"),
     ).toBeChecked();
+    await expect(requiredBase).toBeEnabled();
+    await requiredBase.uncheck();
+    await expect(requiredBase).not.toBeChecked();
+    await expect(
+      page.getByTestId("match-card-pool-maintenance-window"),
+    ).toBeDisabled();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (key) => localStorage.getItem(key),
+          MATCH_START_SETTINGS_STORAGE_KEY,
+        ),
+      )
+      .toContain('"matchCardPool":"maintenance-window"');
+    await page.reload();
+    await expect(disclosure.locator("summary")).toHaveText(
+      messages.CardSets.selectedCount
+        .replace("{selected}", "1")
+        .replace("{total}", String(SELECTABLE_CARD_SETS.length)),
+    );
+    await disclosure.locator("summary").click();
+    await expect(requiredBase).not.toBeChecked();
+    await expect(requiredBase).toBeEnabled();
+    await expect(
+      page.getByTestId("match-card-pool-maintenance-window"),
+    ).toBeChecked();
     await matchPicker
       .getByRole("button", { name: messages.CardSets.baseOnly, exact: true })
       .click();
@@ -219,3 +245,38 @@ for (const locale of ["de", "en", "fr"] as const) {
     }
   });
 }
+
+test("Spielstart verwendet ausschließlich die gewählten Wartungsfenster-Decks ohne Originalset", async ({
+  page,
+}) => {
+  await page.goto(BASE_URL);
+  await expect(page.getByTestId("setup-screen")).toBeVisible({
+    timeout: 45_000,
+  });
+  await page.getByTestId("play-mode-human-vs-human").click();
+  await page.locator(".cardSetPickerDisclosure > summary").click();
+  await page.getByTestId("match-card-pool-maintenance-window").check();
+  await page.getByTestId("match-card-pool-originalset-v1").uncheck();
+  await page.locator(".cardSetPickerDisclosure > summary").click();
+  const runner =
+    "standard_standard_runner_modellcup_drei_karten_tief_auf_vorschuss_1.0.0";
+  const corp = "standard_standard_corp_modellcup_auftragstakt_1.0.0";
+  await selectMatchStartDeck(page, "Dein Runner-Deck", runner);
+  await selectMatchStartDeck(page, "Dein Korp-Deck", corp);
+  await page.getByLabel("Name", { exact: true }).fill("Nur Wartungsfenster");
+  const request = page.waitForRequest(
+    (request) =>
+      new URL(request.url()).pathname === "/api/matches" &&
+      request.method() === "POST",
+  );
+  await page.getByTestId("create-match").click();
+  const body = (await request).postDataJSON();
+  expect(body.settings.cardPool).toBe("maintenance-window");
+  expect(body.participantADecks).toMatchObject({
+    runnerDeckSnapshotId: runner,
+    corpDeckSnapshotId: corp,
+  });
+  await expect(page.getByTestId("start-lobby")).toBeVisible({
+    timeout: 20_000,
+  });
+});

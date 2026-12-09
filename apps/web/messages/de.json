@@ -3118,6 +3118,6 @@
     "baseOnly": "Nur Originalset",
     "selectedCount": "{selected} von {total}",
     "baseAndAddons": "{base} + {count, plural, one {# Erweiterung} other {# Erweiterungen}}",
-    "alwaysIncluded": "{base} ist beim Spielen immer enthalten."
+    "atLeastOneSet": "Wähle mindestens ein Set. Auch das Originalset lässt sich abwählen."
   }
 }
