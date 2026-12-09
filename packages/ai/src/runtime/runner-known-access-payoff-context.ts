@@ -62,19 +62,20 @@ export function runnerRigHasSuccessfulRunCreditReward(
   });
 }
 
+/** Shared access-owner adapter for a freshly quoted central continuation. */
+export function runnerKnownCentralAccessPayoff(
+  input: AiDecisionInput,
+  serverId: string,
+) {
+  return evaluateKnownCentralAccessPayoff(input, serverId);
+}
+
 /** Shared access-owner adapter for a freshly quoted current Run continuation. */
 export function runnerKnownRemoteAccessPayoff(
   input: AiDecisionInput,
   serverId: string,
 ) {
   return evaluateKnownRemoteAccessPayoff(input, serverId);
-}
-
-export function runnerKnownCentralAccessPayoff(
-  input: AiDecisionInput,
-  serverId: string,
-) {
-  return evaluateKnownCentralAccessPayoff(input, serverId);
 }
 
 export function runnerRemoteHasKnownNoCurrentPayoff(

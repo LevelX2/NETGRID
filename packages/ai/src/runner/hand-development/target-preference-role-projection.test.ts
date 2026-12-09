@@ -98,11 +98,26 @@ describe("target preferences cannot manufacture hand-development capabilities", 
       checkpoint.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("r8");
-    const { plan, root, executor } = expectCurrentPlanBinding(input, decision, {
-      root: "runner.rig_and_coverage",
-      executor: "runner.rig_and_coverage",
-      target: { kind: "capability", id: "breaker_code_gate" },
+    const { root, executor, action, plan } = expectCurrentPlanBinding(
+      input,
+      decision,
+      {
+        root: "runner.rig_and_coverage",
+        executor: "runner.rig_and_coverage",
+        target: { kind: "capability", id: "breaker_code_gate" },
+      },
+    );
+    expect(action.type).toBe("draw_card");
+    // The known path justifies independent Coverage; an unconfirmed HQ
+    // access promise does not manufacture a Central parent.
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(root.moduleState).toMatchObject({
+      phase: "draw_for_answer",
+      gap: {
+        requiredRole: "breaker_code_gate",
+        targetServerId: "hq",
+        answerInHand: false,
+      },
     });
     expect(plan.route).toMatchObject({
       capabilityId: "draw_for_answer_breaker_code_gate",
@@ -111,7 +126,7 @@ describe("target preferences cannot manufacture hand-development capabilities", 
       rootPlanInstanceId: root.instanceId,
       leafPlanInstanceId: executor.instanceId,
       side: "runner",
-      stateVersion: checkpoint.stateVersion,
+      stateVersion: input.playerView.stateVersion,
     });
   });
 

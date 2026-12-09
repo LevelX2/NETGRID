@@ -11104,20 +11104,60 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rc.c29d.c29d"
+        "type": "start_run",
+        "targetServerId": "rd"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
+        "runner.pressure_central"
+      ],
+      "forbiddenPlanKinds": [
         "runner.credit_bank"
-      ],
-      "acceptableCapabilities": [
-        "credit_bank_install"
-      ],
-      "requiredAssessmentEvidence": [
-        "runner_credit_bank_install_ready"
       ]
-    }
+    },
+    "runTargets": [
+      {
+        "targetServerId": "rd",
+        "pathCost": 10,
+        "creditsAfterRun": 9,
+        "recommendation": "run_now"
+      }
+    ]
   },
-  "testModel": {"kind": "controlled_current_rules_position_with_public_context", "formatRevision": "classic-2026-12-06", "sourceStateHashes": ["fnv1a:085f134d"], "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.", "purpose": "F04-remote-plan-revalidation", "assumptions": {"runnerTurnRunHistory": {"current": [], "previous": []}, "corpDevelopment": {"turnSerial": 38, "basicAdvanceCount": 0, "continuouslyInstalledCardIds": ["c2ot", "c2qd", "c2u5", "c2zh", "c3kl", "c3km", "c3lh", "ck6", "ckd", "cl1"]}, "installedIceThisTurn": false, "installedIceLastTurn": false, "runnerActionOrdinal": 75}, "publicContextScope": "Recorded side-safe decision history for known accesses, repetition and current plan context; not a current-rules replay prefix"}
+  "testModel": {
+    "kind": "controlled_current_rules_position_with_public_context",
+    "formatRevision": "classic-2026-12-06",
+    "sourceStateHashes": [
+      "fnv1a:085f134d"
+    ],
+    "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.",
+    "purpose": "F04-remote-plan-revalidation",
+    "assumptions": {
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 38,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2ot",
+          "c2qd",
+          "c2u5",
+          "c2zh",
+          "c3kl",
+          "c3km",
+          "c3lh",
+          "ck6",
+          "ckd",
+          "cl1"
+        ]
+      },
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "runnerActionOrdinal": 75
+    },
+    "publicContextScope": "Recorded side-safe decision history for known accesses, repetition and current plan context; not a current-rules replay prefix"
+  }
 }

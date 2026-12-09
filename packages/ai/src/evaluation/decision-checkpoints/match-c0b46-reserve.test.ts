@@ -1,5 +1,5 @@
-import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -46,7 +46,9 @@ describe("human match c0b46: funded Runner development", () => {
   it("builds a reserve for the established scoring Remote before another cheap HQ information run in D184", () => {
     const input = capture(184);
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rb");
+    expect(
+      input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+    ).toBe("gain_credit");
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.economy");
@@ -55,7 +57,9 @@ describe("human match c0b46: funded Runner development", () => {
   it("funds the same terminal Remote parent before its last uncertain attack in D243", () => {
     const input = capture(243);
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rb");
+    expect(
+      input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+    ).toBe("gain_credit");
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.selectedPlan?.moduleId).toBe("runner.economy");
     expectCurrentPlanBinding(input, decision, {
@@ -66,29 +70,39 @@ describe("human match c0b46: funded Runner development", () => {
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
   it.each([105, 178])(
-    "uses the current funded route or its actual funding gap in D%i",
+    "executes a funded current run or builds its actual reserve instead of speculative coverage in D%i",
     (index) => {
       const input = capture(index);
       const decision = chooseAiAction(input);
-      const selected = input.legalActions.find(
-        (a) => a.actionId === decision.actionId,
+      const remote = evaluateRunnerRunTargets({ input }).find(
+        (t) =>
+          t.targetServerId === "r1" &&
+          t.runActionProjection.actionType === "start_run",
       )!;
       if (index === 105) {
-        expect(selected).toMatchObject({
-          type: "start_run",
-          payload: { serverId: "r1" },
-        });
-        expect(
-          evaluateRunnerRunTargets({ input }).find(
-            (t) => t.actionId === selected.actionId,
-          ),
-        ).toMatchObject({
+        expect(remote).toMatchObject({
           pathCost: 2,
+          creditsAfterRun: 3,
           routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
           fundingNeed: { reason: "none" },
         });
+        const selected = input.legalActions.find(
+          (a) => a.actionId === decision.actionId,
+        )!;
+        expect(selected).toMatchObject({
+          actionId: remote.actionId,
+          type: "start_run",
+          payload: { serverId: "r1" },
+        });
+        expectCurrentPlanBinding(input, decision, {
+          root: "runner.contest_remote",
+          target: { kind: "server", id: "r1" },
+        });
       } else {
-        expect(selected.type).toBe("gain_credit");
+        expect(
+          input.legalActions.find((a) => a.actionId === decision.actionId)
+            ?.type,
+        ).toBe("gain_credit");
         expect(
           decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
         ).toBe("runner.economy");

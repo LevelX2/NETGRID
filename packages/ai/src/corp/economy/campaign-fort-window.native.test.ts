@@ -141,10 +141,18 @@ it.each([
     const installed = execute(state, action);
     if (target === "r1") {
       const trace = decision.decisionDebug!.planFirstDecision!;
-      if (index === 0)
+      if (index === 0) {
+        const parent = residentPlanPortfolioSnapshot(input)!.instances.find(
+          (p) => p.instanceId === trace.rootPlanInstanceId,
+        )!;
+        expect(parent.moduleId).toBe("corp.score_agenda");
         expect(trace.selectedPlan?.parentNeedId).toBe(
-          "score-support:agenda:c2hp:r1",
+          `score-support:${parent.dedupeKey}`,
         );
+      }
+      // All three current native positions preserve a legal agenda replacement
+      // after the exact install/rez/payout prefix, including game14. A site name
+      // alone is no evidence that the campaign would block its score window.
       const rez = getLegalActions(installed, "corp").find(
         (a) => a.type === "rez_card" && a.source === action.source,
       )!;

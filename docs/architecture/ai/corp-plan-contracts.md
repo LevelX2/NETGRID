@@ -1329,6 +1329,29 @@ aktuellen Varianten und die exakte Eincredit-Action mit unverändertem
 Defense-Owner, Executor, Step und StateVersion.
 Finanzierbare Teilabsicherung terminaler Server bleibt außerdem beim
 Vergleich mit Rezzes auf anderen Servern reservierbar.
+Der gemeinsame Subset-Solver übernimmt im aktuellen Approach zusätzlich den
+expliziten Run-, Fort- und Positionskontext. Eine native innere Quote mit
+`unrezzedOuterContinuation` gilt ausschließlich, wenn Run-ID, Version und die
+vollständige geordnete Liste der unaktivierten äußeren ICE übereinstimmen.
+Teilmengen, die eine dieser äußeren ICE zugleich aktivieren, sind damit nicht
+zertifiziert, auch bei ausreichendem Guthaben. Ein ausdrücklich mit
+`active_run_context` nicht quotierbarer innerer Kandidat bleibt als benannte
+unverfügbare Alternative sichtbar; er löscht keine unabhängig zertifizierte
+Teilmenge. Fehlende, veraltete oder widersprüchliche Pflichtquotes bleiben
+Unknown. `requireCompleteRezAssessment` verlangt weiterhin alle Alternativen.
+Die nativen Kontrollen für Paarung 474 und 568 prüfen aktuelle Engine-Quotes,
+Ausführung und Replay sowie falschen Run, veränderte äußere Schichten, fehlende
+Kosten und veraltete Projektionen.
+Gegenfälle prüfen aktuellen Lauf, die nativen `skippedIceIds`, tatsächliche
+Teilmengenmitgliedschaft und verbleibendes Geld getrennt. Ausreichendes
+Restguthaben ersetzt keine Quotekompatibilität mit der inneren Verteidigung.
+Ressourcenvarianten werden vor dem Erzeugen von Quotes und Routen aufgebaut.
+Auch ein vorgeschalteter Vergleich mit einer besseren inneren Einzelroute
+trägt deren `skippedIceIds` weiter: Genügend Restgeld allein autorisiert keinen
+bezahlten Kopf, der diese Quelle inzwischen rezzt. Ein aktuell gequoteter
+Kopf ohne Credit-, Aktivierungs- oder Agendapunktverbrauch darf seine eigene
+Wirkung ausführen und das Geldziel behalten. Das zertifiziert keine gemeinsame
+bedingte ICE-Komposition; die nächste Engine-Phase wird frisch quotiert.
 
 Die gemeinsame Schutzbewertung benötigt keine noch unbekannte Zufallsstärke
 für einen öffentlichen Breaker, dessen Engine-Abdeckungsquote auf jedem
@@ -2264,6 +2287,13 @@ Restpreis. Zweckgebundene Credits dürfen dabei keine später notwendige freie
 Aktivierungszahlung vortäuschen. Die Quote garantiert keinen späteren Run oder
 Fortzutritt. Während eines Runs gilt die Vorbereitung nur im passenden Fort
 vor dem ersten Zugriff; danach wird diese Reaktion nicht nachträglich bewertet.
+
+Auch der Verzicht auf eine angebotene normale Reparatur gehört zu Defense.
+Eine vollständige native Rettungsquote ohne aktuell finanzierten Erhaltungsbedarf
+erhält dieselbe Fachbewertung und eine ausdrückliche Nichtbedarfszuordnung.
+Unvollständige Quotes werden dadurch nicht zu einer sicheren Ablehnung.
+Der native Gegenfall lässt Hinterausgang überlastet, wenn sein Fort keinen
+Rettungsempfänger mehr enthält; die bestehende positive Reparatur bleibt erhalten.
 
 `root-to-hq.ts` bewertet die aktuelle optionale Rettung. Eine gefährdete Agenda
 oder gewöhnliche Node kann gerettet werden; sichere, unbekannte oder als
@@ -5702,6 +5732,13 @@ Tests von Wir kennen deine Freunde 663 sichern weiterhin den unveränderten
 Punish-Owner, öffentliche und verdeckte Slots, Zahlung und Replay.
 
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
+
+Die `root`-Liste des Archives-Forts projiziert den Abwurf und ist kein Nachweis
+installierter Funktionen. Die Setup-Konkurrenz für eine echte HQ-Ziehquelle
+berücksichtigt nur installierte Root-Quellen der übrigen Fortprojektionen.
+Eine offene Archivkarte bleibt auch mit gesetztem `rezzed`-Sichtbarkeitsmerkmal
+eine Abwurfkarte; für sie wird keine installierte Ziehquote angefordert.
+Fehlende Quotes tatsächlicher installierter Quellen scheitern weiterhin sichtbar.
 
 `corp.hand_and_agenda_management` besitzt die aktuellen privaten
 Hand-/Archiv-Choices sowie konkrete Funktionen für dünnes HQ und den fehlenden

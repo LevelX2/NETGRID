@@ -1,3 +1,4 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import assert from "node:assert/strict";
 import { afterEach, describe, expect, it } from "vitest";
@@ -103,12 +104,22 @@ describe("pairing 557 current preparation and post-install income", () => {
   );
 
   it.each(["install-income-order", "install-income-order-tight"] as const)(
-    "installs income before a dominated basic-credit prefix: %s",
+    "prefers income to basic credits within explicit economy alternatives: %s",
     (kind) => {
       const f = meta557Window(kind),
         initial = structuredClone(f.state);
-      const input = f.input,
-        { card, action, cost } = incomeOffer(input);
+      const input = structuredClone(f.input);
+      // Component comparison of income and basic credits. Full run competition
+      // is covered below; these offers are all still current Engine actions.
+      const runIds = new Set(
+        evaluateRunnerRunTargets({ input }).map((t) => t.actionId),
+      );
+      input.legalActions = input.legalActions.filter(
+        (a) => !runIds.has(a.actionId),
+      );
+      input.playerView.legalActions = input.legalActions;
+      input.planningStateIdentity = buildPlanningStateIdentity(input);
+      const { card, action, cost } = incomeOffer(input);
       expect(
         persistentIncomeInstallRecovery(
           input,
@@ -166,6 +177,31 @@ describe("pairing 557 current preparation and post-install income", () => {
       expectMeta557Replay(initial, next);
     },
   );
+
+  it("takes native already funded R&D before optional income installation", () => {
+    const f = meta557Window("install-income-order"),
+      initial = structuredClone(f.state);
+    const result = chooseAiAction(f.input);
+    const selected = f.input.legalActions.find(
+      (a) => a.actionId === result.actionId,
+    )!;
+    const route = evaluateRunnerRunTargets({ input: f.input }).find(
+      (t) => t.actionId === selected.actionId,
+    )!;
+    expect(selected).toMatchObject({
+      type: "start_run",
+      payload: { serverId: "rd" },
+    });
+    expect(route).toMatchObject({
+      recommendation: "run_now",
+      routeQuote: { fundingGap: 0 },
+    });
+    expect(route.creditsAfterRun).toBeGreaterThanOrEqual(0);
+    const next = applyMeta557Step(f.state, selected, result.selectedChoices);
+    expect(next.run?.attackedServerId).toBe("rd");
+    expect(next.runner.grip).toContain(incomeOffer(f.input).card.instanceId);
+    expectMeta557Replay(initial, next);
+  });
 
   it.each(["install-income-order", "install-income-order-tight"] as const)(
     "executes conditional income only after the actual paid installation: %s",

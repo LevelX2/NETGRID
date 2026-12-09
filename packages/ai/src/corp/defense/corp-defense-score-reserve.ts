@@ -100,7 +100,18 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
       const requiredCreditsAfterRez =
         betterInner.credits +
         (route.currentEncounterDefense?.activationCredits ?? 0);
+      // A zero-resource current defense can keep the cash milestone on its
+      // own merit; this does not certify the conditional inner composition.
+      // Paid heads must additionally preserve that quote's skipped-ICE scope.
+      const independentFreeHead =
+        route.totalRezCredits === 0 &&
+        (route.currentEncounterDefense?.activationCredits ?? 0) === 0 &&
+        route.quote.mandatoryAdditionalCosts.agendaPoints === 0;
       const preservesReserve =
+        (independentFreeHead ||
+          betterInner.requiresUnrezzedIceIds?.includes(
+            route.sourceCardInstanceId,
+          ) !== true) &&
         availableCreditsAfterRez >= requiredCreditsAfterRez;
       return {
         preservesReserve,
@@ -357,6 +368,7 @@ function currentRunFollowupRezAssessments(
   iceId: string;
   credits: number;
   after: KnownCorpScoreProtectionAssessment;
+  requiresUnrezzedIceIds?: readonly string[];
 }> {
   const position = input.playerView.run?.position;
   if (!position || position.kind !== "ice") return [];
@@ -389,8 +401,21 @@ function currentRunFollowupRezAssessments(
         ice.instanceId,
         visibleRunnerRunOnlyCredits(input.playerView.run),
       );
+      const postRez = ice.effectivePostRezRunQuote;
+      const continuation = postRez?.complete
+        ? postRez.unrezzedOuterContinuation
+        : undefined;
       return after
-        ? [{ iceId: ice.instanceId, credits: quote.totalRezCredits, after }]
+        ? [
+            {
+              iceId: ice.instanceId,
+              credits: quote.totalRezCredits,
+              after,
+              ...(continuation
+                ? { requiresUnrezzedIceIds: continuation.skippedIceIds }
+                : {}),
+            },
+          ]
         : [];
     })
     .sort(

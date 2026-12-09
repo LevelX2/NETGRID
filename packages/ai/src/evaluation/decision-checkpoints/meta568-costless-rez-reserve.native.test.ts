@@ -1,5 +1,11 @@
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
+import { currentCorpApproach } from "./current-corp-approach.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import { bindCurrentConditionalRezModel } from "../../test-fixtures/current-conditional-rez-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -11,7 +17,6 @@ import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts"
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
-import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -31,9 +36,7 @@ function fixture() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  bindCurrentCentralAccessCompanion(captured.input, 1);
-  bindCurrentConditionalRezModel(captured.input);
-  return captured;
+  return { ...captured, ...currentCorpApproach(captured.input) };
 }
 function quote(input: AiDecisionInputWithDeckCapabilities) {
   const candidates = buildActionSemanticCandidates({
@@ -84,7 +87,7 @@ it("keeps the terminal Dog Pile reserve after the exact costless income even whe
 });
 
 it("executes that same native rez at the existing Defense owner", () => {
-  const { input, runtime } = fixture();
+  const { input, runtime, state } = fixture();
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
     input,
@@ -99,7 +102,8 @@ it("executes that same native rez at the existing Defense owner", () => {
     input.legalActions.find((a) => a.actionId === result.actionId),
   ).toMatchObject({
     type: "rez_ice",
-    source: "cg5",
+    source: input.playerView.servers.find((s) => s.id === "rd")!.ice.at(-1)!
+      .instanceId,
     costs: [{ credits: 0 }],
   });
   expectCurrentPlanBinding(input, result, {
@@ -113,6 +117,23 @@ it("executes that same native rez at the existing Defense owner", () => {
       stateVersion: input.playerView.stateVersion,
     },
   });
+  if (!result.actionId) throw Error("Current native Defense action missing");
+  const applied = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: result.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  expect(applied.ok).toBe(true);
+  if (!applied.ok) throw Error(JSON.stringify(applied.error));
+  expect(applied.state.corp.credits).toBe(state.corp.credits + 2);
+  expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
+  const replay = replayEvents(
+    state,
+    applied.state.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(applied.state));
 });
 
 it.each(["missing", "wrong_bank", "stale"] as const)(

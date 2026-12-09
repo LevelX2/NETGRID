@@ -1,3 +1,4 @@
+import type { LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -63,9 +64,7 @@ describe("pairing563 native owner regressions", () => {
         sourceEventId: 232,
       }),
     );
-    expect(runnerTargetHasTerminalContestThreat(f.input, "r1")).toBe(
-      false,
-    );
+    expect(runnerTargetHasTerminalContestThreat(f.input, "r1")).toBe(false);
     const decision = choose(f);
     expect(
       decision.decisionDebug!.planFirstDecision!.priority!.effectiveClass,
@@ -112,9 +111,7 @@ describe("pairing563 native owner regressions", () => {
         removed.publicPayload.actionType = "trash_accessed_card";
       }
     }
-    expect(runnerTargetHasTerminalContestThreat(f.input, "r1")).toBe(
-      true,
-    );
+    expect(runnerTargetHasTerminalContestThreat(f.input, "r1")).toBe(true);
   });
 
   it("preserves the open Remote need through the exact Sneak payment window (SP-684)", () => {
@@ -131,15 +128,31 @@ describe("pairing563 native owner regressions", () => {
     )!;
     expect(parent.openNeedIds).toContain(leaf.parentNeedId);
     expect(leaf.parentInstanceId).toBe(pending.rootPlanInstanceId);
-    expect(portfolio.pendingRunnerCostPenaltySupportOrigin).toMatchObject({
-      rootPlanInstanceId: pending.rootPlanInstanceId,
-      executorInstanceId: pending.executorInstanceId,
-      originalActionId: pending.originalActionId,
-      sourceStepId: pending.sourceStepId,
-      selectedAtStateVersion:
-        decision.actionId === pending.originalActionId
-          ? f.input.playerView.stateVersion
-          : pending.selectedAtStateVersion,
+    const continuation = f.input.legalActions.find(
+      (a: LegalAction) => a.actionId === pending.originalActionId,
+    )!;
+    expect(continuation).toMatchObject({
+      expiresAtStateVersion: f.input.playerView.stateVersion,
+      payload: { runnerCostPenaltySupportContinuation: true },
+    });
+    expect(decision.actionId).toBe(continuation.actionId);
+    expect(pending.selectedAtStateVersion).toBeLessThan(
+      f.input.playerView.stateVersion,
+    );
+    // Payment is complete. Its transient origin ends; the original selected
+    // target and still-open parent need survive. The next Choice is bound to
+    // this actual execution, not the earlier planning selection.
+    expect(portfolio.pendingRunnerCostPenaltySupportOrigin).toBeUndefined();
+    expect(leaf.moduleState).toMatchObject({
+      selectedSearchActionId: pending.originalActionId,
+      selectedSearchStateVersion: f.input.playerView.stateVersion,
+    });
+    expect(parent.moduleId).toBe("runner.contest_remote");
+    expect(leaf.moduleId).toBe("runner.rig_and_coverage");
+    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+      actionId: continuation.actionId,
+      stateVersion: f.input.playerView.stateVersion,
+      planInstanceId: leaf.instanceId,
     });
   });
 
@@ -314,9 +327,7 @@ describe("pairing563 native owner regressions", () => {
       (a: any) => a.actionId === decision.actionId,
     )!;
     expect(action.type).toBe("activated_card_ability");
-    expect(action.source).toBe(
-      "c39x",
-    );
+    expect(action.source).toBe("c39x");
     const quote = JSON.parse(action.payload.hostedCreditBankCycleQuoteJson);
     expect(quote).toMatchObject({
       headKind: "load",

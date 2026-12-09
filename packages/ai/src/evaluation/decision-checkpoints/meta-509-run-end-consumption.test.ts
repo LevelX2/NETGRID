@@ -7,7 +7,7 @@ import {
   getPlayerView,
   hashGameState,
 } from "@netgrid/engine";
-import type { AiDecisionInput, GameState } from "@netgrid/shared";
+import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -121,6 +121,9 @@ it("pays the offered Pay-or-ETR credit instead of newly consuming Rent-I-Con at 
     liquidCreditsAfterPath: 3,
     newRunEndTrashSourceCount: 1,
   });
+  expect(economics(d.input, payment.actionId).value).toBeGreaterThan(
+    economics(d.input, breaking.actionId).value,
+  );
   const consumed = applyAction(d.state, {
     matchId: d.state.matchId,
     side: "runner",
@@ -288,6 +291,23 @@ it("requires exact offered open continuation payment and rejects an unknown inne
   const payment = pureEndRunEncounterPayment(unknown, early);
   expect(payment).toBeDefined();
   expect(pureEndRunEncounterEconomics(unknown, payment!)).toBeUndefined();
+});
+
+it("does not charge a fixed break source twice and requires its actual capability binding", () => {
+  const { input } = engineInput("g13d22");
+  const rent = input.legalActions.find(
+    (a: LegalAction) => a.type === "break_subroutine",
+  )!;
+  input.playerView.run!.runEndTrashUsedBreakerIdsThisRun = [rent.source!];
+  expect(economics(input, rent.actionId).newRunEndTrashSourceCount).toBe(0);
+  const malformed = structuredClone(input);
+  const offered = malformed.legalActions.find(
+    (a: LegalAction) => a.actionId === rent.actionId,
+  )!;
+  delete offered.abilityRef;
+  expect(() => pureEndRunEncounterPayment(malformed, offered)).toThrow(
+    "missing_action_semantics",
+  );
 });
 
 it.each(["source", "capability", "binding"] as const)(

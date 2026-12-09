@@ -1,20 +1,25 @@
-import { applyAction, getPlayerView } from "@netgrid/engine";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
+import { runnerCostEffectiveCoverageRecovery } from "../../runner/rig-coverage/coverage-recovery";
+import {
+  applyAction,
+  getLegalActions,
+  validateGameState,
+} from "@netgrid/engine";
+import { currentRunnerMainBoardCompanion } from "./search-preparation-quote.test-support";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
-import { currentRunnerMainComponent } from "./search-preparation-quote.test-support";
+import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, VisibleCard } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
 
 import multipleAccessReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-prepared-path-hazard-d293.json";
 import efficientBreakerReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-ce27c6b1-d97-efficient-breaker-replay.json";
 import terminalSpendReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-ce27c6b1-d112-terminal-spend-replay.json";
-import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { runnerFinalClickCentralAccessBeforeTerminalScore } from "../../plans/runner-run-purpose";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
-import { runnerCostEffectiveCoverageRecovery } from "../../runner/rig-coverage/coverage-recovery";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -22,7 +27,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-function capturedInput(fixture: unknown) {
+function capturedInput(fixture: unknown, credits?: number) {
   const { input, runtime, stateVersion, validation } = structuredClone(
     fixture,
   ) as {
@@ -31,6 +36,8 @@ function capturedInput(fixture: unknown) {
     stateVersion: number;
     validation: Record<string, boolean>;
   };
+  // Explicit resource countermodel, rather than a historical reserve claim.
+  if (credits !== undefined) input.playerView.own.credits = credits;
   const deckSnapshotId = input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckSnapshotId) throw new Error("Expected the captured Runner deck.");
   expect(Object.values(validation).every((value) => value === true)).toBe(true);
@@ -114,7 +121,7 @@ describe("Runner contest recovery", () => {
     const captured = capturedInput(efficientBreakerReplay);
     // Current authored component: own inventory and known board are retained;
     // no historical hidden order is reconstructed by this installation test.
-    const before = currentRunnerMainComponent(captured);
+    const before = currentRunnerMainBoardCompanion(captured).state;
     const current = buildAiDecisionInput(before, "runner", {
       difficulty: "hard",
       ownDeckSnapshot: captured.ownDeckSnapshot!,
@@ -146,6 +153,43 @@ describe("Runner contest recovery", () => {
       input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
     ).toBe("draw_card");
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  });
+
+  it("prices the exact current recovery offer independently of the global hand-buffer decision", () => {
+    const input = capturedInput(efficientBreakerReplay, 11);
+    const install = cheaperBreakerInstall(input);
+    const hq = centralAndRemoteRoutes(input).hq;
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: input.side,
+      stateVersion: input.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId: Object.fromEntries(
+        input.playerView.own.gripOrHq.map((c) => [
+          c.instanceId,
+          c.definitionId!,
+        ]),
+      ),
+    });
+    const recovery = () =>
+      runnerCostEffectiveCoverageRecovery(
+        input,
+        candidates,
+        hq,
+        input.ownDeckCapabilities!,
+        0,
+      );
+    expect(recovery()).toMatchObject({
+      totalRecoveryCost: 11,
+      installActionId: install.actionId,
+    });
+    const source = input.playerView.own.gripOrHq.find(
+      (c) => c.instanceId === install.source,
+    )!;
+    expect(source.installCost).toBe(4);
+    const price = install.costs.find((c) => c.credits === 4)!;
+    price.credits = 5;
+    expect(source.installCost).toBe(4);
+    expect(recovery()?.visibleAnswer?.instanceId).not.toBe(source.instanceId);
   });
 
   it.each(["equal installation plus run cost", "no remaining click"] as const)(
@@ -192,9 +236,7 @@ describe("Runner contest recovery", () => {
         totalRecoveryCost: 11,
         visibleAnswer: { title: "Loony Goon" },
       });
-      // A cost-only alternative to an unpayable path is not a same-turn
-      // executable installation. It must not invent a current step binding.
-      expect(recovery?.installActionId).toBeUndefined();
+      expect(recovery?.installActionId).toBe(install.actionId);
       if (reason === "equal installation plus run cost") {
         input.playerView.own.gripOrHq.find(
           (c) => c.title === "Loony Goon",
@@ -217,11 +259,50 @@ describe("Runner contest recovery", () => {
           deck,
           minimumHandBuffer,
         );
-        expect(after?.installActionId).toBeUndefined();
+        // The persistent installation may be staged, but it does not certify
+        // a current-turn run. Its native zero-click boundary is tested below.
+        expect(after?.installActionId).toBe(install.actionId);
         expect(after?.sameTurnPreparation).not.toBe(true);
       }
     },
   );
+
+  it("a controlled last-action native installation leaves no executable current-run suffix", () => {
+    const input = capturedInput(efficientBreakerReplay, 11);
+    input.playerView.own.clicks = 1;
+    input.planningStateIdentity = buildPlanningStateIdentity(input);
+    const install = cheaperBreakerInstall(input);
+    // Native execution of the declared component position proves the boundary:
+    // the affordable persistent rig remains useful, but no current run fits.
+    const { state } = currentRunnerMainBoardCompanion(input);
+    const native = getLegalActions(state, "runner").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === install.source &&
+        !a.payload?.runnerProgramTrashBeforeInstall,
+    )!;
+    expect(native.costs).toEqual(install.costs);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: native.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw Error(JSON.stringify(applied.error));
+    expect(applied.state.runner.clicks).toBe(0);
+    expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
+    const after = buildAiDecisionInput(applied.state, "runner", {
+      difficulty: input.difficulty,
+      profileId: input.profileId,
+      ownDeckSnapshot: input.ownDeckSnapshot!,
+    });
+    expect(after.legalActions.some((a) => a.type === "start_run")).toBe(false);
+    const end = chooseAiAction(after);
+    expect(
+      after.legalActions.find((a) => a.actionId === end.actionId)?.type,
+    ).toBe("end_turn");
+    expect(end.fallbackUsed).toBe(false);
+  });
 
   it("spends the native terminal budget on the last Remote chance despite a funded central alternative", () => {
     const input = capturedInput(terminalSpendReplay);
@@ -313,7 +394,7 @@ describe("Runner contest recovery", () => {
     });
   });
 
-  it("preserves liquidity when the only visible remote agenda cannot give Corp enough points", () => {
+  it("takes funded central access when the visible remote agenda cannot give Corp enough points", () => {
     const input = capturedInput(terminalSpendReplay);
     const view = input.playerView;
     view.opponent.agendaPoints = 4;
@@ -590,7 +671,7 @@ describe("Runner contest recovery", () => {
     );
   });
 
-  it("keeps the reserve when the remote can be contested in the last click", () => {
+  it("keeps last-click remote priority when the central and remote routes are both funded", () => {
     const input = capturedInput(terminalSpendReplay);
     const blocked = centralAndRemoteRoutes(input);
     expect(
@@ -608,6 +689,11 @@ describe("Runner contest recovery", () => {
     });
     input.playerView.own.credits += 2;
     const { hq, remote, routes } = centralAndRemoteRoutes(input);
+    expect(hq.fundingNeed).toMatchObject({
+      reason: "none",
+      routeFundingGap: 0,
+      postRunFloorGap: 0,
+    });
     expect(hq.routeQuote?.fundingGap).toBe(0);
     expect(hq.creditsAfterRun).toBeGreaterThanOrEqual(
       hq.fundingNeed.protectedLiquidReserve,
