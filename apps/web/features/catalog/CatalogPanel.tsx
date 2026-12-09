@@ -1,6 +1,10 @@
 "use client";
 
-import { SELECTABLE_CARD_SETS, type CardDefinitionId } from "@netgrid/shared";
+import {
+  SELECTABLE_CARD_SETS,
+  type CardDefinitionId,
+  type CardType,
+} from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import {
   ChevronDown,
@@ -14,11 +18,11 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
-import { CardImage } from "../cards/card-image-service";
+import { CardView } from "../cards/CardView";
+import { enrichVisibleCard } from "../cards/card-view-model";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
-import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
+import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
-import { CardTextPreview } from "../cards/CardTextPreview";
 import {
   CATALOG_RARITY_FILTERS,
   allCatalogProductSets,
@@ -31,12 +35,7 @@ import {
 } from "./catalog-model";
 import { type CatalogAiInspector } from "../../app/ai-hint-inspector-ui";
 import {
-  HardwareImageOverlay,
-  OperationImageOverlay,
   SubroutineIcon,
-  hasGeneratedCardArt,
-  isHardwareCardType,
-  isOperationCardType,
   isSubroutineRuleLine,
   renderRuleTextSegments,
   rulesTextLines,
@@ -46,7 +45,6 @@ import {
   useCardDisplayText,
   useCardDisplayTextResolver,
   useCardImagePreference,
-  usePreferredCardImageSource,
 } from "../cards/card-display-settings";
 import { CatalogAiHintPanel } from "./CatalogSupportPanels";
 import { CatalogCardDecksDialog } from "./CatalogCardDecksDialog";
@@ -188,7 +186,6 @@ export function CatalogPanel({
 }) {
   const t = useTranslations("Catalog");
   const locale = useLocale();
-  const catalogImageSource = usePreferredCardImageSource(detail?.catalogCardId);
   const { cardLanguage } = useCardImagePreference();
   const displayText = useCardDisplayTextResolver();
   const { title: displayTitle, rulesText } = useCardDisplayText(
@@ -197,32 +194,25 @@ export function CatalogPanel({
     detail?.text ?? "",
     cardLanguage,
   );
-  const [catalogImageUnavailable, setCatalogImageUnavailable] = useState(false);
   const [deckUsageOpen, setDeckUsageOpen] = useState(false);
   useEffect(() => {
-    setCatalogImageUnavailable(false);
     setDeckUsageOpen(false);
-  }, [detail?.catalogCardId, catalogImageSource.src]);
+  }, [detail?.catalogCardId]);
 
-  const catalogImageUrl = catalogImageUnavailable
-    ? undefined
-    : catalogImageSource.src;
-  const catalogImageTooltip = cardMetricLine(detail) || undefined;
-  const showCatalogHardwareOverlay =
-    Boolean(catalogImageUrl) &&
-    Boolean(detail) &&
-    isHardwareCardType(detail?.type) &&
-    hasGeneratedCardArt(detail?.catalogCardId);
-  const showCatalogOperationOverlay =
-    Boolean(catalogImageUrl) &&
-    Boolean(detail) &&
-    isOperationCardType(detail?.type) &&
-    hasGeneratedCardArt(detail?.catalogCardId);
-  const catalogImagePreviewMode = showCatalogHardwareOverlay
-    ? "hardware"
-    : showCatalogOperationOverlay
-      ? "operation"
-      : "";
+  const previewCard = detail
+    ? enrichVisibleCard(
+        {
+          instanceId: `catalog-${detail.catalogCardId}`,
+          definitionId: detail.catalogCardId,
+          known: true,
+          side: detail.side,
+          title: detail.title,
+          type: detail.type as CardType,
+          subtypes: detail.subtypes,
+        },
+        { [detail.catalogCardId]: detail },
+      )
+    : null;
   const detailRarityLabel = detail
     ? ((locale === "en"
         ? detail.rarity?.labelEn || detail.rarity?.labelDe
@@ -451,52 +441,15 @@ export function CatalogPanel({
                   {t(`sideValue.${detail.side}`)}
                 </span>
               </div>
-              <div
-                className={`catalogImagePreview ${catalogImagePreviewMode} ${catalogImageUrl ? "hasImage" : "textFallback"}`}
-                {...(catalogImageTooltip ? { title: catalogImageTooltip } : {})}
-              >
-                {catalogImageUrl ? (
-                  <>
-                    <CardImage
-                      src={catalogImageUrl}
-                      variant="preview"
-                      decorative
-                      priority
-                      onUnavailable={() => setCatalogImageUnavailable(true)}
-                      {...(catalogImageTooltip
-                        ? { title: catalogImageTooltip }
-                        : {})}
-                    />
-                    {showCatalogHardwareOverlay ? (
-                      <HardwareImageOverlay
-                        title={displayTitle}
-                        rulesText={rulesText}
-                        className="catalogHardwareOverlay"
-                        {...(detail.numeric.installCost !== null
-                          ? { installCost: detail.numeric.installCost }
-                          : {})}
-                      />
-                    ) : showCatalogOperationOverlay ? (
-                      <OperationImageOverlay
-                        title={displayTitle}
-                        rulesText={rulesText}
-                        className="catalogHardwareOverlay"
-                        {...(detail.numeric.cost !== null
-                          ? { cost: detail.numeric.cost }
-                          : {})}
-                      />
-                    ) : null}
-                  </>
-                ) : (
-                  <CardTextPreview
-                    title={displayTitle}
-                    cardType={detail.type}
-                    typeLine={formatCardTypeLine(detail)}
-                    metricLine={cardMetricLine(detail)}
-                    rulesText={rulesText}
-                    density="preview"
+              <div className="catalogImagePreview">
+                {previewCard ? (
+                  <CardView
+                    key={detail.catalogCardId}
+                    card={previewCard}
+                    preview
+                    displayMode="placeholder"
                   />
-                )}
+                ) : null}
               </div>
               <div className="catalogDetailInfo">
                 <button

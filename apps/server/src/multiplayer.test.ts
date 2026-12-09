@@ -2,7 +2,7 @@ import {
   isCardDefinitionId,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   RULES_FORMAT_REVISION,
-  matchCardPoolFromAddons,
+  matchCardPoolFromSelection,
   type ApiJoinMatchResponse,
   type ApiSidePayload,
   type CardDefinitionId,
@@ -16254,7 +16254,7 @@ function currentMatchFixture(
     {
       cardsById,
       profile: classicFormatProfile("unlimited"),
-      matchCardPool: matchCardPoolFromAddons(
+      matchCardPool: matchCardPoolFromSelection(
         Object.fromEntries(
           cards
             .map((entry) => cardsById[entry.cardId]!.setId)

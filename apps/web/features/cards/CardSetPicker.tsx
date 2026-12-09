@@ -5,7 +5,7 @@ import {
   SELECTABLE_CARD_SETS,
   type CardSetMetadata,
 } from "@netgrid/shared";
-import { Check, ChevronDown, LockKeyhole } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useId } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { AppLocale } from "../../i18n/locale";
@@ -31,10 +31,10 @@ export function CardSetPicker({
   const locale = useLocale() as AppLocale;
   const helpId = useId();
   const compact = variant === "compact";
-  const checked = (setId: string) =>
-    (compact && setId === BASE_CARD_SET_ID) || selection[setId] === true;
+  const checked = (setId: string) => selection[setId] === true;
+  const selectionCount = sets.filter((set) => checked(set.setId)).length;
   const selectedCount = t("selectedCount", {
-    selected: sets.filter((set) => checked(set.setId)).length,
+    selected: selectionCount,
     total: sets.length,
   });
   const base = sets.find((set) => set.setId === BASE_CARD_SET_ID);
@@ -61,7 +61,7 @@ export function CardSetPicker({
   const options = (
     <div className="cardSetPickerOptions" role="group" aria-label={t("title")}>
       {sets.map((set) => {
-        const locked = compact && set.setId === BASE_CARD_SET_ID;
+        const locked = compact && checked(set.setId) && selectionCount === 1;
         const count = counts?.[set.setId];
         const disabled = locked || count === 0;
         return (
@@ -91,13 +91,6 @@ export function CardSetPicker({
             {count !== undefined ? (
               <span className="cardSetOptionCount">{count}</span>
             ) : null}
-            {locked ? (
-              <LockKeyhole
-                className="cardSetOptionLock"
-                size={14}
-                aria-hidden="true"
-              />
-            ) : null}
           </label>
         );
       })}
@@ -124,7 +117,7 @@ export function CardSetPicker({
             {actions}
             {options}
             <p className="cardSetPickerHelp" id={helpId}>
-              {t("alwaysIncluded", { base: base!.displayNames[locale] })}
+              {t("atLeastOneSet")}
             </p>
           </div>
         </details>

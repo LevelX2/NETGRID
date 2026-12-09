@@ -4,7 +4,7 @@ import {
   aiDeckReadinessLabel,
   deriveMatchStart,
   matchCardPoolCardLabel,
-  matchCardPoolFromAddons,
+  matchCardPoolFromSelection,
   matchCardPoolIncludes,
   matchFormatCardLabel,
   matchStartLobbyBlocksSetup,
@@ -132,46 +132,50 @@ describe("V1.0.4 match start derivation", () => {
     });
     expect(matchCardPoolCardLabel("originalset")).toEqual({
       title: "Nur Originalset",
-      description: "Zusatzsets werden nicht zugelassen",
+      description: "Nur Karten aus Originalset werden zugelassen",
     });
     expect(matchCardPoolCardLabel("originalset_classic")).toEqual({
       title: "Originalset & Classic",
-      description: "Classic wird als Zusatzset zugelassen",
+      description: "Nur Karten aus den gewählten Sets werden zugelassen",
     });
     expect(matchCardPoolCardLabel("originalset_proteus")).toEqual({
       title: "Originalset & Proteus",
-      description: "Proteus wird als Zusatzset zugelassen",
+      description: "Nur Karten aus den gewählten Sets werden zugelassen",
     });
     expect(matchCardPoolCardLabel("originalset_classic_proteus")).toEqual({
       title: "Originalset & Classic & Proteus",
-      description: "Die gewählten Zusatzsets werden zugelassen",
+      description: "Nur Karten aus den gewählten Sets werden zugelassen",
     });
   });
 
   it("maps compact card-pool addon toggles to the existing technical pool ids", () => {
     expect(
-      matchCardPoolFromAddons({
+      matchCardPoolFromSelection({
+        "originalset-v1": true,
         classic: false,
         proteus: false,
         "maintenance-window": false,
       }),
     ).toBe("originalset");
     expect(
-      matchCardPoolFromAddons({
+      matchCardPoolFromSelection({
+        "originalset-v1": true,
         classic: true,
         proteus: false,
         "maintenance-window": false,
       }),
     ).toBe("originalset_classic");
     expect(
-      matchCardPoolFromAddons({
+      matchCardPoolFromSelection({
+        "originalset-v1": true,
         classic: false,
         proteus: true,
         "maintenance-window": false,
       }),
     ).toBe("originalset_proteus");
     expect(
-      matchCardPoolFromAddons({
+      matchCardPoolFromSelection({
+        "originalset-v1": true,
         classic: true,
         proteus: true,
         "maintenance-window": false,
@@ -182,6 +186,19 @@ describe("V1.0.4 match start derivation", () => {
     ).toBe(true);
     expect(matchCardPoolIncludes("originalset_proteus", "classic")).toBe(false);
     expect(matchCardPoolIncludes("originalset_proteus", "proteus")).toBe(true);
+  });
+
+  it("labels and produces selected pools without the Original Set", () => {
+    expect(
+      matchCardPoolFromSelection({ "originalset-v1": false, proteus: true }),
+    ).toBe("proteus");
+    expect(matchCardPoolCardLabel("proteus")).toEqual({
+      title: "Nur Proteus",
+      description: "Nur Karten aus Proteus werden zugelassen",
+    });
+    expect(matchCardPoolCardLabel("classic_maintenance-window").title).toBe(
+      "Classic & Wartungsfenster",
+    );
   });
 
   it("parses Join-Links and ignores unknown query parameters", () => {

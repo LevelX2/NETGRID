@@ -45,6 +45,18 @@ describe("match start local settings storage", () => {
     expect(parsed).toEqual(settings);
   });
 
+  it.each(["proteus", "classic_maintenance-window"] as const)(
+    "persists a pool without the Original Set: %s",
+    (matchCardPool) => {
+      const selected = { ...settings, matchCardPool };
+      expect(
+        parseMatchStartSettingsFromStorage(
+          serializeMatchStartSettingsForStorage(selected),
+        ),
+      ).toEqual(selected);
+    },
+  );
+
   it("ignores malformed or incompatible storage payloads", () => {
     expect(parseMatchStartSettingsFromStorage(null)).toBeNull();
     expect(parseMatchStartSettingsFromStorage("{not-json")).toBeNull();

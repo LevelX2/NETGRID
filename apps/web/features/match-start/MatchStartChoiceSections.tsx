@@ -12,7 +12,7 @@ import { useTranslations } from "use-intl/react";
 import {
   MATCH_FORMAT_OPTIONS,
   MATCH_SERIES_GAMES_OPTIONS,
-  matchCardPoolFromAddons,
+  matchCardPoolFromSelection,
   matchCardPoolSetIds,
   type MatchCardPoolSelection,
   type MatchFormatSelection,
@@ -156,7 +156,7 @@ export function MatchStartChoiceSections({
             )}
             testIdPrefix="match-card-pool"
             onSelectionChange={(selection) =>
-              onMatchCardPool(matchCardPoolFromAddons(selection))
+              onMatchCardPool(matchCardPoolFromSelection(selection))
             }
           />
         </section>
