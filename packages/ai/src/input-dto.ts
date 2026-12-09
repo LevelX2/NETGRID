@@ -4,6 +4,7 @@ import {
   isRemoteServerId,
   readCorpSuccessfulRunInterventionSource,
 } from "@netgrid/shared";
+import { sanitizeRunnerTraceExitQuote } from "./actions/runner-trace-exit-facts";
 import { sanitizeRunnerAccessAgendaImpactQuote } from "./actions/runner-access-agenda-impact-facts";
 import { sanitizeRunnerTrashPreventionQuote } from "./actions/runner-trash-prevention-quote";
 import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
@@ -1056,8 +1057,10 @@ function sanitizePlayerView(
   startReactionQuote?: VisibleTraceStartReactionQuote,
   startBoostQuote?: import("@netgrid/shared").VisibleTraceState["startBoostQuote"],
 ): PlayerView {
+  const traceExitBidQuote = sanitizeRunnerTraceExitQuote(view);
   const traceWithoutBoost = view.trace
-    ? (({ startBoostQuote: _quote, ...trace }) => trace)(view.trace)
+    ? (({ startBoostQuote: _boost, runnerExitBidQuote: _exit, ...trace }) =>
+        trace)(view.trace)
     : undefined;
   const tagReceiptDamage = sanitizeRunnerTagReceiptDamageQuote(view);
   const conditionalRig =
@@ -1435,6 +1438,7 @@ function sanitizePlayerView(
       ? {
           trace: {
             ...traceWithoutBoost,
+            ...(traceExitBidQuote ? { runnerExitBidQuote: traceExitBidQuote } : {}),
             ...(startBoostQuote ? { startBoostQuote } : {}),
             ...(startReactionQuote
               ? {

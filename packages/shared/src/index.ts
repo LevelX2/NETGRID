@@ -5972,6 +5972,18 @@ export type VisibleTraceStartReactionQuote = {
 };
 
 export type VisibleTraceState = {
+  /** Runner-private comparison after the same forced run ending. */
+  runnerExitBidQuote?: {
+    stateVersion: number;
+    traceId: TraceId;
+    runId: RunId;
+    actionId: string;
+    choiceId: string;
+    takeTagOptionId: string;
+    avoidTagOptionId: string;
+    cleanupClicks: number;
+    creditSavings: number;
+  };
   startBoostQuote?: {
     stateVersion: number;
     actionId: string;

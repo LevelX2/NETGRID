@@ -8,6 +8,7 @@ import {
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
   quoteRunnerAccessAgendaImpact,
+  quoteRunnerTraceExit,
   withEngineFactFrame,
   withEngineFactFrameForState,
 } from "@netgrid/engine";
@@ -200,6 +201,10 @@ function buildAiDecisionInputInFrame(
   if (playerView.run) {
     const agendaImpactQuote = quoteRunnerAccessAgendaImpact(state, playerView);
     if (agendaImpactQuote) playerView.run.agendaImpactQuote = agendaImpactQuote;
+  }
+  if (playerView.trace) {
+    const exitBidQuote = quoteRunnerTraceExit(state, playerView);
+    if (exitBidQuote) playerView.trace.runnerExitBidQuote = exitBidQuote;
   }
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
