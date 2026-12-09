@@ -100,6 +100,15 @@ export function selectedBidChoiceOptionId(
         ...traceContext,
         ...(traceSuccessEffect ? { traceSuccessEffect } : {}),
       }).option ?? selected;
+    const exit = trace?.runnerExitBidQuote;
+    if (
+      exit?.avoidTagOptionId === selected.id &&
+      exit.choiceId === choice.choiceId &&
+      exit.creditSavings > exit.cleanupClicks &&
+      !runnerFacesVisibleTagPunish(input)
+    ) {
+      return exit.takeTagOptionId;
+    }
     selected =
       runnerRunBudgetPreservingBidOption(
         input,
