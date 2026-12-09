@@ -6095,6 +6095,7 @@ export default function Page() {
       const details = localizedDeckValidationIssues(
         result.validation,
         deckIssueT,
+        { cards: catalogCardPresentationsById, cardLanguage },
       ).join(" ");
       throw new Error(
         deckValidationT("notMatchReady", { name: deck.name, details }),
