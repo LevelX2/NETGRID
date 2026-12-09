@@ -5815,6 +5815,8 @@ export type VisibleAgendaStealCostQuote = {
 };
 
 export type VisibleCard = {
+  /** Runner-only effective quote if the Corp takes the public optional encounter augmentation. */
+  runnerFutureEncounterAugmentation?: VisibleEffectiveIceRunQuote;
   corpStartIncomeQuote?: CorpStartIncomeQuote;
   /** Engine fact: this installed/scored source can participate in its controller's turn-start ordering. */
   turnStartOrderSide?: Side;
@@ -6173,6 +6175,16 @@ export type PlayerView = {
     root: VisibleCard[];
     corpAgendaRootPlacement?: VisibleCorpAgendaRootPlacement;
     corpRemoteRezPlanning?: VisibleCorpRemoteRezPlanning;
+    /** Current visible alternatives for a future normal Remote breach. */
+    runnerScoringRemoteTrashQuote?: {
+      stateVersion: number;
+      serverId: Exclude<ServerId, "new_remote">;
+      alternatives: {
+        removedSourceIds: CardInstanceId[];
+        runnerCreditCost: number;
+        maxAdvancement: number;
+      }[];
+    };
     /** Runner-only lower bound from public active/persisted server modifiers; excludes hidden agenda self-costs. */
     runnerAgendaStealCostQuote?: {
       stateVersion: number;

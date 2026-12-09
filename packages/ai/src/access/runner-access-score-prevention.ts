@@ -59,3 +59,45 @@ export function runnerAccessScorePrevention(
     maxAdvancement: best.maxAdvancement,
   };
 }
+
+/** Minimum cash for a known reduction in the visible matchpoint score line. */
+export function runnerScoringRemoteTrashReserve(
+  view: AccessImpactDecisionContext["playerView"],
+  serverId: string,
+): number | undefined {
+  const quote = view.servers.find(
+    (server) => server.id === serverId,
+  )?.runnerScoringRemoteTrashQuote;
+  if (
+    !quote ||
+    quote.stateVersion !== view.stateVersion ||
+    quote.serverId !== serverId
+  )
+    return undefined;
+  const pointsToWin = view.agendaPointsToWin - view.opponent.agendaPoints;
+  const thresholds = new Set(
+    [...view.own.scoreArea, ...view.opponent.scoreArea].flatMap((card) =>
+      card.type === "agenda" &&
+      card.agendaPoints !== undefined &&
+      card.agendaPoints >= pointsToWin &&
+      card.advancementRequirement !== undefined
+        ? [card.advancementRequirement]
+        : [],
+    ),
+  );
+  const baseline = quote.alternatives.find(
+    (line) => line.removedSourceIds.length === 0,
+  );
+  if (!baseline || !thresholds.size) return undefined;
+  const risk = (markers: number) =>
+    [...thresholds].filter((requirement) => markers >= requirement).length;
+  const baselineRisk = risk(baseline.maxAdvancement);
+  const best = quote.alternatives
+    .map((line) => ({
+      cost: line.runnerCreditCost,
+      risk: risk(line.maxAdvancement),
+    }))
+    .filter((line) => line.risk < baselineRisk)
+    .sort((a, b) => a.risk - b.risk || a.cost - b.cost)[0];
+  return best?.cost;
+}
