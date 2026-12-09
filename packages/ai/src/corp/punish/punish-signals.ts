@@ -43,6 +43,7 @@ import {
 } from "./punish-types";
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
 import { optionalTraceSignals } from "./optional-trace";
+import { corpStartTagRollSignals } from "./start-tag-roll";
 
 export function punishSignals(
   input: AiDecisionInput,
@@ -51,6 +52,8 @@ export function punishSignals(
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): CorpPunishCampaignSignal[] {
+  const startTagRoll = corpStartTagRollSignals(input, candidates);
+  if (startTagRoll.length > 0) return startTagRoll;
   const optionalTrace = optionalTraceSignals(input, candidates);
   if (optionalTrace.length > 0) return optionalTrace;
   const quoted = quotedPunishSignals(input, candidates, previous);

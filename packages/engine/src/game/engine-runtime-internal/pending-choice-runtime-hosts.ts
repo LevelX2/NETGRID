@@ -1589,10 +1589,15 @@ export function createPendingChoiceRuntimeHosts(
   ): void {
     const choice = state.pendingChoice;
     const continuation = state.pendingAddTagContinuation;
+    const offer = choice?.continuation;
     if (
-      !choice?.source.startsWith("classic.satellite_monitors") ||
-      !continuation ||
-      continuation.kind !== "corp_start_turn_satellite_choice"
+      choice?.source !== "corp.start_turn_tag_roll" ||
+      offer?.family !== "corp_start_turn_tag_roll" ||
+      continuation?.kind !== "corp_start_turn_satellite_choice" ||
+      offer.createdAtStateVersion !== choice.stateVersion ||
+      offer.sourceCardInstanceId !== continuation.sourceCardId ||
+      offer.sourceCardDefinitionId !== continuation.sourceDefinitionId ||
+      offer.runAttempts !== continuation.runAttemptsLastTurn
     )
       throw new Error("Es ist keine Satellite-Monitors-Choice offen.");
     const rootCardIds = deps.rezzedCorpRootCardIds(state);
@@ -1638,7 +1643,7 @@ export function createPendingChoiceRuntimeHosts(
         index,
       ]);
       rolls.push(roll);
-      if (roll === 1) tagsAdded += 1;
+      if (roll === offer.tagOn) tagsAdded += 1;
     }
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

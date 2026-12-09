@@ -81,6 +81,11 @@ export function punishMaterialization(
 }
 
 function punishCapability(signal: CorpPunishCampaignSignal) {
+  if (signal.startTagRollChoice)
+    return {
+      capabilityId: "resolve_optional_start_tag_roll",
+      semanticActionTypes: ["choice.resolve"],
+    };
   if (signal.optionalTraceChoice)
     return {
       capabilityId: "resolve_optional_trace",

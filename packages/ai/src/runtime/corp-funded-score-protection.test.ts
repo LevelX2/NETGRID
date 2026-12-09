@@ -229,6 +229,32 @@ describe("assessBestFundedCorpScoreProtection", () => {
     });
   });
 
+  it("keeps a provably optimal active fort above the alternative search bound", () => {
+    const params = {
+      serverIce: [
+        fundedIce("active-wall", 450, true),
+        ...Array.from({ length: 13 }, (_, index) =>
+          fundedIce(`offered-wall-${index}`, 450, false),
+        ),
+      ],
+      corpCredits: 0,
+      runnerRig: [],
+    };
+    expect(fundedAssessment(params)).toMatchObject({
+      knowledge: "known",
+      fundedProtection: true,
+      selectedRezCosts: [],
+      minimumSatisfyingRezCost: 0,
+    });
+    expect(fundedAssessment({
+      ...params,
+      requireCompleteRezAssessment: true,
+    })).toMatchObject({
+      knowledge: "unknown",
+      unknownReason: "search_space_exceeded",
+    });
+  });
+
   it("reports a hard-click blocker independently from the credit gap", () => {
     const assessment = fundedAssessment({
       serverIce: [fundedIce("filter", 456, true)],

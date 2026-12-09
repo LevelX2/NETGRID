@@ -52,6 +52,7 @@ export function normalAdvanceChoiceFacts(input: AiDecisionInput) {
     !source?.known ||
     !reward ||
     choice.continuation?.family !== "corp_advancement_counter" ||
+    choice.continuation.mode !== "reward" ||
     !choice.continuation.originActionId ||
     source.definitionId !== choice.sourceCardDefinitionId ||
     choice.kind !== "select_option" ||
