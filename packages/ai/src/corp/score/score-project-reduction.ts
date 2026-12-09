@@ -95,6 +95,23 @@ export function uniqueScoreProjects(
   for (const value of values) {
     const previous = byProject.get(value.projectId);
     if (previous) {
+      if (
+        previous.phase === "advance_agenda" &&
+        previous.protectionNeed !== undefined &&
+        value.phase === "advance_agenda" &&
+        value.continuationReserve !== undefined &&
+        value.actionIds === undefined &&
+        !value.sameTurnCloseout &&
+        !value.lastDrawScoreSurvival
+      ) {
+        // Next-turn capacity complements the current advance assessment.
+        // Preserve the bound action and protection need for this campaign.
+        byProject.set(value.projectId, {
+          ...previous,
+          continuationReserve: value.continuationReserve,
+        });
+        continue;
+      }
       const valueWinsNow =
         value.feasible && value.sameTurnCloseout && value.terminalScore;
       const previousWinsNow =
