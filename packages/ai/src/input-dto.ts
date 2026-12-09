@@ -1073,6 +1073,7 @@ function sanitizePlayerView(
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
+  const knownAgendaStealCredits = view.run?.corpKnownAgendaStealCreditCeiling;
   if (
     fortTrash &&
     (view.side !== "runner" ||
@@ -1741,6 +1742,25 @@ function sanitizePlayerView(
       ? {
           run: {
             ...(view.run.runId ? { runId: view.run.runId } : {}),
+            ...(view.side === "corp" &&
+            knownAgendaStealCredits !== undefined &&
+            knownAgendaStealCredits.runId === view.run.runId &&
+            knownAgendaStealCredits.stateVersion === view.stateVersion &&
+            knownAgendaStealCredits.serverId ===
+              (view.run.breach?.serverId ??
+                view.run.accessServerOverride ??
+                view.run.attackedServerId) &&
+            Number.isSafeInteger(knownAgendaStealCredits.credits) &&
+            knownAgendaStealCredits.credits >= 0
+              ? {
+                  corpKnownAgendaStealCreditCeiling: {
+                    runId: knownAgendaStealCredits.runId,
+                    stateVersion: knownAgendaStealCredits.stateVersion,
+                    serverId: knownAgendaStealCredits.serverId,
+                    credits: knownAgendaStealCredits.credits,
+                  },
+                }
+              : {}),
             ...(view.run.pendingSequenceRunCount !== undefined
               ? { pendingSequenceRunCount: view.run.pendingSequenceRunCount! }
               : {}),

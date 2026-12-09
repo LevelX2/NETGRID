@@ -6204,6 +6204,13 @@ export type PlayerView = {
   run?: {
     runId?: RunId;
     classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
+    /** Corp-private sufficient credits for known agendas at the current access destination. */
+    corpKnownAgendaStealCreditCeiling?: Readonly<{
+      runId: RunId;
+      stateVersion: number;
+      serverId: Exclude<ServerId, "new_remote">;
+      credits: number;
+    }>;
     /** Public Engine fact; a run opportunity, not a guarantee of legality or access. */
     followupRunOpportunity?: "after_run" | "after_successful_run";
     /** Remaining runs of public event sequences, independent of run success. */

@@ -3511,15 +3511,19 @@ Der actor-sichere D7-
 Checkpoint `match-52de-defense-reserve.test.ts` prüft HQ-Erhalt, letzten Klick,
 Zusatzruns, ausreichendes Budget, Matchpoint, unbekannte Quotes und Determinismus.
 
-Davon getrennt bleibt die Wirksamkeit reiner bezahlter Rez-Tax bei einem
-terminalen Zugriff prüfpflichtig. In Match 52de/D38 zertifiziert die Engine
-3 Corp-Credits für Wall of Static und 1 Runner-Credit zum Brechen mit Dwarf.
-Der Runner besitzt 6 Credits und greift auf die spielentscheidende Agenda zu.
-Die lokale Route bleibt als `exact_resource_exchange` produktiv; mangels
-Folgerun greift keine serverübergreifende Reserve. Ein exakt quotierter
-Ressourcentausch belegt hier keinen verhinderten Steal. Der offene
-Bewertungsauftrag gehört zu `corp.defend_servers`, nicht zu den Spielregeln;
-ein anderes einzelnes Rez ist noch kein Nachweis einer rettenden Gesamtlinie.
+Bei einem spielentscheidenden Zugriff prüft Defense den Wert eines bezahlten
+Rez für den laufenden Run. Bleibt der Zugriff sicher und reichen die
+verbleibenden allgemeinen Runner-Credits für alle bekannten Steal-Kosten,
+verwirft der Owner einen reinen Ressourcentausch. Ein solcher Rez kann Teil
+einer finanzierten Schutzfolge bleiben, wenn diese den Zugriff reduziert oder
+das Steal-Budget unter die quotierte Kostengrenze drückt. Die Engine liefert
+die Kostengrenze für die bekannten Agenda-Ziele in einem Remote oder in
+Archives im privaten, an Run und StateVersion gebundenen Corp-Input. Der
+Verzicht gilt auch beim letzten Runnerklick. Der
+[native Gegenfall zu 52de/D38](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+prüft den Verzicht auf die Zahlung von drei Credits gegen einen Credit
+Breakkosten, den bei knappen Runner-Credits wirksamen Rez und die Behandlung
+des gleichen Ressourcentauschs bei gewöhnlichem Zugriff.
 
 Eine Rez-Entscheidung ist ein fenstergebundener Urgent-Response-Modus
 desselben Verteidigungsplans. Solange dieses Fenster offen ist, beschränkt es

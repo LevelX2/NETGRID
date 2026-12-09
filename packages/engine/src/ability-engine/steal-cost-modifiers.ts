@@ -278,6 +278,28 @@ export function quoteStealCostForKnownAgenda(
   return stealCostQuoteFromModifiers(modifiers);
 }
 
+/** Corp-private sufficient cash for all individually quoted agendas at a known access destination. */
+export function quoteKnownAgendaStealCreditCeiling(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+): number | undefined {
+  const cards =
+    serverId === "archives"
+      ? state.corp.archives
+      : state.corp.servers.find(
+          (server) => server.id === serverId && server.kind === "remote",
+        )?.root;
+  if (!cards) return undefined;
+  let credits = 0;
+  for (const id of cards) {
+    const definition = cardDefinitionForInstance(state, id);
+    if (!definition) return undefined;
+    if (definition.type === "agenda")
+      credits += quoteStealCostForKnownAgenda(state, serverId, id, definition).totalCost;
+  }
+  return Number.isSafeInteger(credits) && credits >= 0 ? credits : undefined;
+}
+
 /**
  * Quotes the current steal cost for an accessed agenda on a server.
  *
