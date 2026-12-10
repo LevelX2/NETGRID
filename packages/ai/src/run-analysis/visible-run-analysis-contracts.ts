@@ -1,4 +1,5 @@
 import type {
+  VisibleCard,
   TraceRulesProfile,
   TraceSuccessEffect,
   VisibleEffectiveIceRunQuote,
@@ -14,6 +15,7 @@ export type IceCardLike = {
   subtypes?: string[];
   strength?: number;
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
+  effectiveRunQuoteUnavailable?: VisibleCard["effectiveRunQuoteUnavailable"];
   /** Internal marker set only after a complete Engine post-rez quote is bound. */
   authoritativePostRezRunProjection?: true;
 };

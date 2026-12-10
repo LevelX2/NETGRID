@@ -6981,6 +6981,7 @@ export function shouldSuppressChronicleEventItem(
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
+    typeof payload.encounterInstalledCardValue === "number" ||
     payload.encounterAugmentationOpened === true ||
     typeof payload.encounterAugmentationAccepted === "boolean" ||
     payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||

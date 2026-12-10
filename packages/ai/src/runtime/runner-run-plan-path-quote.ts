@@ -5,6 +5,7 @@ import {
 } from "../run-analysis/trace-rules-profile-planning";
 import type { RunnerRunPlan } from "./runner-run-plan-snapshot";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
+import { effectiveIceForQuote } from "../run-analysis/visible-run-breaker-path";
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
 import type {
   AiDecisionInput,
@@ -543,6 +544,10 @@ function cheapestKnownIceSequence(params: {
     accessThreatCount,
     new Map(),
     ice.effectiveRunQuote?.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+    [],
+    [...requiredSubroutineIndexes].map(
+      (index) => ice.effectiveRunQuote!.subroutines[index]!,
+    ),
   );
   const breakRoute = assessment
     ? sequenceForActions({
@@ -830,6 +835,9 @@ function pumpBreakSequenceForAction(params: {
     requiredSubroutineIndexes.size,
     strengthAfterPumps,
     ice.effectiveRunQuote?.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+    [...requiredSubroutineIndexes].map(
+      (index) => ice.effectiveRunQuote!.subroutines[index]!,
+    ),
   )?.cost;
   if (postPumpBreakCost === undefined) return undefined;
   const totalPumpCost = requiredPumps * pumpCost;
@@ -1081,6 +1089,7 @@ function breakerCoverageQuotesForIce(
               breaker.strength ?? cardDefinitionStrength(breaker.definitionId),
               ice.effectiveRunQuote
                 ?.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+              accessSubroutines,
             )
           : undefined;
       const currentStrength =
@@ -1505,19 +1514,19 @@ function serverExcludesStealthCredits(
   input: AiDecisionInput,
   serverId: string | undefined,
 ): boolean {
-  return input.playerView.servers
-    .find((server) => server.id === serverId)
-    ?.statuses?.some(
-      (status) => status.kind === "run_payment_restriction" &&
-        status.restriction === "runner_stealth_bit_payment_sources",
-    ) === true;
+  return (
+    input.playerView.servers
+      .find((server) => server.id === serverId)
+      ?.statuses?.some(
+        (status) =>
+          status.kind === "run_payment_restriction" &&
+          status.restriction === "runner_stealth_bit_payment_sources",
+      ) === true
+  );
 }
 
 function effectiveIceStrength(ice: VisibleCard): number | undefined {
-  if (typeof ice.effectiveRunQuote?.effectiveStrength === "number") {
-    return ice.effectiveRunQuote.effectiveStrength;
-  }
-  return typeof ice.strength === "number" ? ice.strength : undefined;
+  return effectiveIceForQuote(ice, ice.effectiveRunQuote).strength;
 }
 
 function iceBreakEstimateInput(

@@ -783,6 +783,17 @@ export type CardPrintedSubroutineImplementation =
 
 export type CardIceEncounterImplementation =
   | {
+      /** Freeze floor(installed matching Runner cards / divisor) at each entry.
+       * The same value adds strength and repeats the declared subroutine.
+       * Installed hosted/inactive cards count; later rig changes do not. */
+      kind: "installed_card_count_strength_and_subroutines";
+      cardTypes: readonly ("program" | "hardware")[];
+      divisor: number;
+      rounding: "down";
+      subroutine: { kind: "end_the_run"; visibility: "public" };
+      visibility: "public";
+    }
+  | {
       kind: "optional_strength_with_encounter_end_counter";
       effect: AddCurrentEncounterIceStrengthEffectImplementation & {
         target: "encountered_ice";

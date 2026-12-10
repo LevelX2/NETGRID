@@ -303,6 +303,36 @@ export function applyPublicRunContinuationContext(
     ])
       if (payload[key] !== undefined) context[key] = payload[key];
   }
+  if (payload?.temporaryEncounterTrashed === true) {
+    if (!isCardDefinitionId(payload.temporaryIceDefinitionId))
+      throw Error("public_temporary_encounter_cleanup_binding_missing");
+    context.temporaryEncounterTrashed = true;
+    context.temporaryIceDefinitionId = payload.temporaryIceDefinitionId;
+    if (payload.successfulRunFinalizedAfterIntervention === true) {
+      if (!isCardDefinitionId(payload.sourceDefinitionId))
+        throw Error("public_temporary_encounter_source_missing");
+      context.sourceDefinitionId = payload.sourceDefinitionId;
+      context.successfulRunFinalizedAfterIntervention = true;
+    }
+  }
+  if (payload?.encounterInstalledCardValue !== undefined) {
+    if (
+      !isCardDefinitionId(payload.encounterInstalledCardSourceDefinitionId) ||
+      !Number.isSafeInteger(payload.encounterInstalledCardCount) ||
+      Number(payload.encounterInstalledCardCount) < 0 ||
+      !Number.isSafeInteger(payload.encounterInstalledCardValue) ||
+      Number(payload.encounterInstalledCardValue) < 0
+    )
+      throw Error("public_encounter_installed_card_snapshot_invalid");
+    if (payload.secretSpendGuessRunAutoPassedIce === true)
+      context.secretSpendGuessRunAutoPassedIce = true;
+    for (const key of [
+      "encounterInstalledCardSourceDefinitionId",
+      "encounterInstalledCardCount",
+      "encounterInstalledCardValue",
+    ])
+      context[key] = payload[key]!;
+  }
   if (payload?.encounterAgendaSubroutineCount !== undefined) {
     const ids = String(payload.encounterAgendaSourceDefinitionIds)
       .split(",")

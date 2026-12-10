@@ -42,7 +42,10 @@ export type {
 } from "./corp-installed-draw-quote";
 export type { CorpDrawChoiceQuote } from "./corp-draw-choice-quote";
 export type { CorpScoreDrawQuote } from "./corp-score-draw-quote";
-import { isCorpScoreDevelopmentQuote, type CorpScoreDevelopmentQuote } from "./corp-score-development-quote";
+import {
+  isCorpScoreDevelopmentQuote,
+  type CorpScoreDevelopmentQuote,
+} from "./corp-score-development-quote";
 export {
   CORP_SCORE_DEVELOPMENT_VERSION,
   MAX_CORP_SCORE_DEVELOPMENT_STEPS,
@@ -2259,6 +2262,15 @@ export type RunState = {
     activationStateVersion: number;
     expires: "encounter_end";
   };
+  /** One receipt per actual encounter; zero is a resolved value, not absence. */
+  encounterInstalledCardSnapshot?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    runId: RunId;
+    stateVersion: number;
+    installedCount: number;
+    value: number;
+  };
   /** Resolved bonuses owned by this encounter, not by a still-installed source. */
   encounterIceStrengthBonuses?: Array<{
     sourceCardInstanceId: CardInstanceId;
@@ -3792,7 +3804,10 @@ export type CorpTurnCompletionQuote = {
   | { transition: "engine_continuation" }
 );
 
-export type { CorpAccessDamagePaymentQuote, CorpAccessDamagePaymentOutcome } from "./corp-access-damage-payment-quote";
+export type {
+  CorpAccessDamagePaymentQuote,
+  CorpAccessDamagePaymentOutcome,
+} from "./corp-access-damage-payment-quote";
 
 export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
@@ -3928,15 +3943,20 @@ export function readCorpSuccessfulRunInterventionSource(
     !sourceCardInstanceId ||
     (kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND &&
       kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND) ||
-    (serverId !== "hq" && serverId !== "rd" && serverId !== "archives" &&
+    (serverId !== "hq" &&
+      serverId !== "rd" &&
+      serverId !== "archives" &&
       !isRemoteServerId(serverId)) ||
     version === undefined ||
     extra.length > 0
   )
     return undefined;
   const stateVersion = Number(version);
-  if (!Number.isSafeInteger(stateVersion) || stateVersion < 0 ||
-      String(stateVersion) !== version)
+  if (
+    !Number.isSafeInteger(stateVersion) ||
+    stateVersion < 0 ||
+    String(stateVersion) !== version
+  )
     return undefined;
   return { sourceCardInstanceId, kind, serverId, stateVersion };
 }
@@ -4718,6 +4738,15 @@ export type IceEncounterGeometry =
   | { kind: "temporary" };
 
 export type VisibleEffectiveIceRunQuote = {
+  /** Exact current receipt or explicitly conditional entry using the same board. */
+  installedCardEncounter?: {
+    assumption: "current_encounter" | "same_installed_cards_at_entry";
+    stateVersion: number;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    installedCount: number;
+    value: number;
+  };
   conditionalIcebreakerStrength?: import("./conditional-icebreaker-strength-quote").ConditionalIcebreakerStrengthQuote;
   /** Exact current-encounter rule, never carried into a later encounter. */
   runnerStrengthReductionsIgnored?: true;
@@ -5897,6 +5926,16 @@ export type VisibleCard = {
   /** Own scored Corp agenda only, including currently unavailable abilities. */
   corpArchivesRootInstallAbilities?: VisibleCorpArchivesRootInstallAbility[];
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
+  /** Explicitly incomplete future encounter; contains no guessed strength or subroutines. */
+  effectiveRunQuoteUnavailable?: {
+    status: "unknown";
+    reason:
+      | "installed_card_visibility_unproven"
+      | "encounter_position_or_rez_unproven";
+    stateVersion: number;
+    iceInstanceId: CardInstanceId;
+    iceDefinitionId: CardDefinitionId;
+  };
   /** Corp-private unless certified by runnerKnownIceRezQuotes or the exact
    * currently exposed approach-viewing context. */
   effectivePostRezRunQuote?: VisibleCorpIcePostRezRunQuote;

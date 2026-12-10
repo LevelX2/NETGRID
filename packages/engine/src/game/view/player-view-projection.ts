@@ -1,3 +1,4 @@
+import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
 import { runnerHqAccessBonusForState } from "../access/breach-state";
 import { runnerClassicDeflectionQuote } from "./runner-classic-deflection-quote";
@@ -173,11 +174,29 @@ export function buildPlayerViewProjection(
         id,
         visibleIce,
       );
+      const unavailableProjection =
+        !effectiveRunQuote &&
+        visibleIce.known &&
+        visibleIce.rezzed === true &&
+        visibleIce.type === "ice"
+          ? installedCardEncounterProjection(state, id)
+          : undefined;
+      const effectiveRunQuoteUnavailable =
+        unavailableProjection?.complete === false && visibleIce.definitionId
+          ? {
+              status: "unknown" as const,
+              reason: unavailableProjection.reason,
+              stateVersion: state.stateVersion,
+              iceInstanceId: id,
+              iceDefinitionId: visibleIce.definitionId,
+            }
+          : undefined;
       if (
         visibleIce.known &&
         visibleIce.rezzed === true &&
         visibleIce.type === "ice" &&
-        !effectiveRunQuote
+        !effectiveRunQuote &&
+        !effectiveRunQuoteUnavailable
       ) {
         throw new Error(
           `Known rezzed ICE ${visibleIce.definitionId ?? id} is missing its effective run quote.`,
@@ -266,6 +285,9 @@ export function buildPlayerViewProjection(
           ? { currentEncounterDefenseQuotes }
           : {}),
         ...(effectiveRunQuote ? { effectiveRunQuote } : {}),
+        ...(effectiveRunQuoteUnavailable
+          ? { effectiveRunQuoteUnavailable }
+          : {}),
         ...(runnerFutureEncounterAugmentation
           ? { runnerFutureEncounterAugmentation }
           : {}),

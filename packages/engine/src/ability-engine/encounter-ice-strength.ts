@@ -231,6 +231,7 @@ export function clearEncounterIceStrengthBonuses(
   const run = state.run;
   if (!run) throw Error("ENCOUNTER_STRENGTH_CLEANUP_RUN_MISSING");
   delete run.encounterIceStrengthBonuses;
+  delete run.encounterInstalledCardSnapshot;
   delete run.encounterIceRunnerReductionProtection;
   delete run.encounterStartSources;
   return resolveEncounterEndIceCounters(state);

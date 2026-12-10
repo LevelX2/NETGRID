@@ -735,6 +735,7 @@ export function startSuccessfulRunInterventionChoice(
                 host.state,
                 cardId,
                 host.cards.definitionFor(cardId),
+                sourceCardId,
               )
             : {}),
         },

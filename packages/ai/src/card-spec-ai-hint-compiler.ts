@@ -5687,6 +5687,11 @@ function deriveRoles(
     ? withoutUnique
     : engine;
   const cardType = entry.facts.type;
+  if (
+    engine.iceEncounter?.kind ===
+    "installed_card_count_strength_and_subroutines"
+  )
+    for (const role of ["ice", "etr_ice", "taxing_ice"]) roles.add(role);
   // Activated run tools retain the same declared central payoffs as events.
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects) {
@@ -9826,6 +9831,17 @@ function deriveClosedExtendedHintEffects(
     }
   }
 
+  if (
+    engine.iceEncounter?.kind ===
+    "installed_card_count_strength_and_subroutines"
+  )
+    effects.push({
+      kind: "etr",
+      scope: "run_path",
+      timing: "encounter_resolution",
+      target: "corp_ice.end_run",
+      amountKind: "dynamic",
+    });
   for (const subroutine of engine.printedSubroutines ?? []) {
     const isRelativeDynamicDamage =
       subroutine.kind === "damage" &&
