@@ -7,6 +7,7 @@ import type {
   LegalAction,
   RunState,
 } from "@netgrid/shared";
+import { icebreakerStrengthMeetsRequirement } from "../../ability-engine/icebreaker-strength-requirement";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
 import { normalizeSubtypeLabel } from "../../ability-engine/card-implementation-modifiers";
 import {
@@ -217,7 +218,7 @@ export function buildRunnerEncounterActions(
           encounteredIceSubtypes,
         ),
     );
-    const pump = breakerAbilities.find(
+    const pumps = breakerAbilities.filter(
       (ability) => ability.type === "pump_strength",
     );
     actions.push(
@@ -232,10 +233,9 @@ export function buildRunnerEncounterActions(
         breakerAbilities,
       ),
     );
-    if (
-      pump &&
-      host.payment.availableRunnerRunCredits(breakerId) >= pump.cost.credits
-    ) {
+    for (const pump of pumps) {
+      if (host.payment.availableRunnerRunCredits(breakerId) < pump.cost.credits)
+        continue;
       const variableStrength = pump.variableStrength;
       if (variableStrength) {
         const maxAmount = Math.max(
@@ -272,7 +272,7 @@ export function buildRunnerEncounterActions(
         actions.push(
           host.actions.buildLegalAction(
             "pump_breaker",
-            `${breaker.title}: Stärke +${pump.amount ?? 1}`,
+            `${breaker.title}: Stärke ${pump.amount! > 0 ? "+" : ""}${pump.amount}`,
             breakerId,
             [{ credits: pump.cost.credits }],
             {
@@ -287,8 +287,11 @@ export function buildRunnerEncounterActions(
     }
     const usableBreakAbilities = breakAbilities.filter((ability) => {
       if (
-        breakerStrength < encounteredIceStrength &&
-        ability.strengthRequirement !== "ignore"
+        !icebreakerStrengthMeetsRequirement(
+          breakerStrength,
+          encounteredIceStrength,
+          ability.strengthRequirement,
+        )
       )
         return false;
       if (

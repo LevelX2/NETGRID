@@ -192,6 +192,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerMaintenanceHandRepairQuote: _runnerMaintenanceHandRepairQuote,
         runnerPostPassDerezQuote: _runnerPostPassDerezQuote,
         runnerPreEncounterInstallQuote: _runnerPreEncounterInstallQuote,
+        runnerInitialPoolInstallQuote: _runnerInitialPoolInstallQuote,
         runnerPrivateRdOrderQuote: _runnerPrivateRdOrderQuote,
         runnerEncounterIceStrengthQuote: _runnerEncounterIceStrengthQuote,
         runnerProgramSwapQuote: _runnerProgramSwapQuote,

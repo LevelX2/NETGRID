@@ -327,7 +327,7 @@ export type CardIcebreakerAbilityImplementation =
         amount: number;
       };
       matches: CardIcebreakerBreakMatcherImplementation;
-      strengthRequirement?: "ignore";
+      strengthRequirement?: "ignore" | "equal";
       onSuccessfulBreak?: readonly CardIcebreakerBreakSideEffectImplementation[];
       special?: CardIcebreakerBreakSpecialImplementation;
       onUse?: readonly CardIcebreakerUseSideEffectImplementation[];
@@ -424,7 +424,7 @@ export type RestrictedHostedCreditSourceImplementation = {
       capacity: number;
       refresh: {
         timing: "start_of_runner_turn";
-        mode: "refill_to_capacity_if_used";
+        mode: "refill_to_capacity_if_used" | "replace_spent_credits";
       };
       availability?: never;
       onEmpty?: never;

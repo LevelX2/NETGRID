@@ -1,5 +1,18 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 
+export function runRemainderStrengthBonusForBreaker(
+  run: GameState["run"],
+  breakerId: CardInstanceId,
+): number {
+  if (!run) return 0;
+  return (
+    (run.breakerState?.strengthModifiersByBreakerInstanceId[breakerId] ?? [])
+      .filter((modifier) => modifier.duration === "current_run")
+      .reduce((sum, modifier) => sum + modifier.amount, 0) +
+    (run.remainderStrengthBonusByBreaker?.[breakerId] ?? 0)
+  );
+}
+
 export type TemporaryBreakerStrengthModifier = NonNullable<
   GameState["temporaryBreakerStrengthModifiersUntilEndOfTurn"]
 >[number];
@@ -65,9 +78,9 @@ export function addTemporaryBreakerStrengthModifierUntilEndOfTurn(
     amount: number;
   },
 ): number {
-  if (!Number.isInteger(input.amount) || input.amount <= 0)
+  if (!Number.isInteger(input.amount) || input.amount === 0)
     throw new Error(
-      "Turn-Icebreaker-Stärkebonus muss eine positive Ganzzahl sein.",
+      "Turn-Icebreaker-Stärkemodifikator muss eine Ganzzahl ungleich null sein.",
     );
   const source = state.cardInstances[input.sourceCardInstanceId];
   if (!source) throw new Error("Turn-Icebreaker-Stärkequelle fehlt.");

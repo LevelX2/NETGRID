@@ -28,6 +28,7 @@ export { quoteCorpRestrictedCreditRoute } from "./game/view/corp-restricted-cred
 export { basicTagActionCosts } from "./game/turn/basic-tag-action-costs";
 export { projectVisibleIceAfterPassiveRunnerInstall } from "./ability-engine/ice-strength-modifiers";
 export { projectVisibleConditionalStrengthForRig } from "./ability-engine/conditional-icebreaker-strength-projection";
+export { icebreakerStrengthMeetsRequirement } from "./ability-engine/icebreaker-strength-requirement";
 export { quoteAgendaDefinitionSelfStealCreditCost } from "./ability-engine/steal-cost-modifiers";
 export { quoteAgendaPurgeArchivesProtection } from "./game/corp/scored-agenda/agenda-purge-archives-protection-quote";
 export { toPublicEventForSide } from "./game/view/public-event-view";

@@ -933,7 +933,10 @@ function formatSemanticChronicleEvent(
     else if (stringValue(payload.serverLabel) || stringValue(payload.serverId))
       titleKey = "event.cardAdvancedAtServer";
   } else if (actionType === "pump_breaker") {
-    titleKey = "event.breakerPumpedByAmount";
+    titleKey =
+      (numberValue(payload.pumpStrengthAmount) ?? 0) < 0
+        ? "event.breakerStrengthReducedByAmount"
+        : "event.breakerPumpedByAmount";
   } else if (actionType === "break_subroutine") {
     const rawSubroutineIndex = numberValue(payload.subroutineIndex);
     const targetIceTitle =
@@ -1177,8 +1180,9 @@ function formatSemanticChronicleEvent(
       count: titleCount,
       card: visibility === "redacted" ? translate("card.unknown") : cardTitle,
       server,
-      strength:
+      strength: Math.abs(
         presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,
+      ),
       ice:
         visibility === "redacted" ? translate("card.unknown") : targetIceTitle,
       number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1,
@@ -4339,6 +4343,12 @@ export function formatChronicleEvent(
     case "pump_breaker":
       category = "run";
       {
+        const pumpDuration =
+          payload.pumpStrengthDuration === "current_run"
+            ? "bis zum Ende des Runs"
+            : payload.pumpStrengthDuration === "current_turn"
+              ? "bis zum Ende des Zuges"
+              : "für diese Begegnung";
         const pumpCount = numberValue(payload.pumpCount);
         const pumpStrengthStart = numberValue(payload.pumpStrengthStart);
         const pumpStrengthTotal = numberValue(payload.pumpStrengthTotal);
@@ -4362,7 +4372,7 @@ export function formatChronicleEvent(
             subject,
             `${cardTitle ?? "einen Icebreaker"} von Stärke ${pumpStrengthStart} auf ${breakerStrengthAfter} gepumpt (${pumpCountLabel}, ${totalStrengthLabel}${totalCostLabel ? `, ${totalCostLabel}` : ""})`,
           );
-          description = `${pumpCountLabel}: ${totalStrengthLabel} für diese Begegnung${totalCostLabel ? `; ${totalCostLabel}` : ""}.`;
+          description = `${pumpCountLabel}: ${totalStrengthLabel} ${pumpDuration}${totalCostLabel ? `; ${totalCostLabel}` : ""}.`;
           chips.push(
             "Breaker",
             pumpCountLabel,
@@ -4373,12 +4383,13 @@ export function formatChronicleEvent(
           break;
         }
         const pumpStrengthAmount = numberValue(payload.pumpStrengthAmount) ?? 1;
+        const signedStrength = `${pumpStrengthAmount >= 0 ? "+" : "−"}${Math.abs(pumpStrengthAmount)}`;
         const pumpBreakerCreditCost = numberValue(
           payload.pumpBreakerCreditCost,
         );
-        description = `${pumpBreakerCreditCost !== undefined ? `${creditText(pumpBreakerCreditCost)}: ` : ""}+${pumpStrengthAmount} Stärke für diese Begegnung${breakerStrengthAfter !== undefined ? `; Stärke danach ${breakerStrengthAfter}` : ""}.`;
+        description = `${pumpBreakerCreditCost !== undefined ? `${creditText(pumpBreakerCreditCost)}: ` : ""}${signedStrength} Stärke ${pumpDuration}${breakerStrengthAfter !== undefined ? `; Stärke danach ${breakerStrengthAfter}` : ""}.`;
         const pumpSummary = [
-          `+${pumpStrengthAmount} Stärke`,
+          `${signedStrength} Stärke`,
           ...(breakerStrengthAfter !== undefined
             ? [`Stärke ${breakerStrengthAfter}`]
             : []),
@@ -4388,7 +4399,7 @@ export function formatChronicleEvent(
         ].join(", ");
         chips.push(
           "Breaker",
-          `+${pumpStrengthAmount} Stärke`,
+          `${signedStrength} Stärke`,
           ...(breakerStrengthAfter !== undefined
             ? [`Stärke ${breakerStrengthAfter}`]
             : []),
