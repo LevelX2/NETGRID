@@ -250,6 +250,14 @@ Deck-Consumer-Diagnosen. PlayerView, LegalActions und PublicEvents werden
 nicht darin dupliziert: Der sichtbare Zustand liegt in `analysisSnapshot`,
 die historischen legalen Angebote im LegalAction-Audit.
 
+Bei der normalen Entwicklung bleiben im LegalAction-Audit auch die vorab
+gebundenen Entwicklungsvarianten erhalten. Die KI entscheidet über dieselben
+Zusatzmarker in der anschließenden Choice und erhält darum den normalen
+Entwicklungskopf. Die Checkpoint-Prüfung validiert das vollständige native
+Angebot und die durch denselben KI-Eingabepfad erzeugte Teilmenge getrennt.
+Das private Match-Replay übernimmt zudem das ursprüngliche Regelformat in
+die Erzeugungskonfiguration, damit der Initialzustand denselben Hash erhält.
+
 Der Maintenance-Replay-Export trennt diesen gebundenen Basisinput von
 entscheidungsnahen Engine-Diensten. Insbesondere fordert die normale
 Corp-Runtime ihre Punish-Routenquotes erst nach dem Basisinput an. Ein
