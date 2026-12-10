@@ -91,6 +91,7 @@ export async function lookupCardImage(
         "generated",
         asset.file,
         request?.searchParams.get("v") === asset.sha256,
+        variant,
         asset.sha256,
       );
     }
@@ -102,6 +103,7 @@ export async function lookupCardImage(
           "localized_de",
           localizedPath,
           request?.searchParams.has("v") ?? false,
+          variant,
         )
       : null;
   }
@@ -109,7 +111,7 @@ export async function lookupCardImage(
     isFullCardImageId(cardId) ||
     GENERATED_CARD_IMAGES[printingId] !== undefined;
   if (sourcePreference === "netgrid" && hasNetgridImage)
-    return lookupEnglishNetgridImage(cardId, printingId, requestUrl);
+    return lookupEnglishNetgridImage(cardId, printingId, request, variant);
 
   // Personal imports currently contain English faces. A requested NETGRID
   // language edition above therefore wins under either source preference.
@@ -136,7 +138,8 @@ export async function lookupCardImage(
   const netgridImage = lookupEnglishNetgridImage(
     cardId,
     printingId,
-    requestUrl,
+    request,
+    variant,
   );
   // A later import can change the selected source at this URL. Do not cache
   // the absence of a preferred personal image as immutable.
@@ -148,9 +151,9 @@ export async function lookupCardImage(
 function lookupEnglishNetgridImage(
   cardId: CardDefinitionId,
   printingId: string,
-  requestUrl: string,
+  request: URL | null,
+  variant: CardImageVariantKind,
 ): CardImageLookupResult | null {
-  const request = safeRequestUrl(requestUrl);
   if (isFullCardImageId(cardId)) {
     const asset = fullCardImageAsset(cardId, "en");
     if (!asset || asset.printingId !== printingId) return null;
@@ -160,6 +163,7 @@ function lookupEnglishNetgridImage(
       "generated",
       asset.file,
       request?.searchParams.get("v") === asset.sha256,
+      variant,
       asset.sha256,
     );
   }
@@ -170,7 +174,8 @@ function lookupEnglishNetgridImage(
     printingId,
     "generated",
     generatedPath,
-    hasVersionParam(requestUrl),
+    request?.searchParams.has("v") ?? false,
+    variant,
   );
 }
 
@@ -184,6 +189,7 @@ function imageResult(
   kind: "generated" | "localized_de",
   relativePath: string,
   versioned: boolean,
+  variant: CardImageVariantKind,
   contentHash?: string,
 ): CardImageLookupResult | null {
   if (!isSafeLocalImagePath(relativePath, kind)) return null;
@@ -198,13 +204,9 @@ function imageResult(
     absolutePath,
     mediaType: "image/webp",
     versioned,
+    variant,
     ...(contentHash ? { contentHash } : {}),
   };
-}
-
-function hasVersionParam(requestUrl: string): boolean {
-  const request = safeRequestUrl(requestUrl);
-  return request?.searchParams.has("v") ?? false;
 }
 
 function safeRequestUrl(requestUrl: string): URL | null {

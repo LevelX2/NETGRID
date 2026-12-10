@@ -1343,6 +1343,7 @@
     "cardTypes": "Card types",
     "noResults": "No results.",
     "loadingResults": "Loading cards…",
+    "loadingDetail": "Loading card details…",
     "loadFailed": "Could not load cards.",
     "yes": "yes",
     "no": "no",

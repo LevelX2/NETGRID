@@ -68,11 +68,36 @@ it("renders German Node attributes in the filter, card list and detail heading",
   );
 });
 
+it("starts the selected card image with priority before the detail arrives", () => {
+  const markup = renderCatalog(
+    {
+      ...card,
+      catalogCardId: 674,
+      title: "Records Vault",
+      side: "corp",
+      type: "asset",
+      localizedTitles: { de: "Aktentresor" },
+    },
+    "de",
+    "de",
+    "Aktentresor",
+    null,
+  );
+  expect(markup).toContain("<strong>Aktentresor</strong>");
+  expect(markup).toContain("Kartendetails werden geladen");
+  const image = markup
+    .match(/<img[^>]+>/g)
+    ?.find((tag) => tag.includes("/api/card-images/674"));
+  expect(image).toContain("variant=preview");
+  expect(image).toContain('loading="eager"');
+});
+
 function renderCatalog(
-  card: PanelCard,
+  card: PanelCard & { localizedTitles?: { de?: string } },
   locale: "de" | "en",
   cardLanguage: AppLocale,
   displayTitle: string,
+  detail: PanelCard | null = card,
 ) {
   return renderToStaticMarkup(
     <IntlProvider
@@ -104,7 +129,7 @@ function renderCatalog(
             cards={[card]}
             deckUsageDecks={[]}
             deckUsageStatus="ready"
-            detail={card}
+            detail={detail}
             detailError={false}
             filters={null}
             resultStatus="ready"

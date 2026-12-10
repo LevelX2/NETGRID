@@ -45,7 +45,7 @@ async function loadCatalogList<Data extends CatalogCardList<unknown>>(
   validate: ((data: Data) => boolean) | undefined,
 ): Promise<CatalogListResult<Data>> {
   try {
-    const response = await fetch(url, { cache: "no-store", signal });
+    const response = await fetch(url, { cache: "no-cache", signal });
     if (!response.ok) return { status: "error" };
     const data = (await response.json()) as Data | null;
     if (!data || !Array.isArray(data.cards) || (validate && !validate(data))) {
