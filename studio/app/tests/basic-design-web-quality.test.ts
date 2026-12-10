@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -1120,5 +1120,196 @@ test(
       sideCounts: { runner: 2, corp: 3 },
     });
     assert.deepEqual(errors, []);
+  },
+);
+
+test(
+  "Firefox führt Originalkarten vom Importdialog direkt zur Kartenfreigabe",
+  { timeout: 30000 },
+  async (t) => {
+    const repositoryFixture = mkdtempSync(
+      path.join(tmpdir(), "netgrid-original-card-web-"),
+    );
+    const rulesText = "Gain 1 credit.";
+    const image = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6wS8AAAAASUVORK5CYII=",
+      "base64",
+    );
+    for (const [file, contents] of [
+      [
+        "packages/cards/src/sets/chrysalid-matrix.set-spec.ts",
+        'export const setSpec = { setId: "chrysalid-matrix" };',
+      ],
+      [
+        "packages/cards/src/generated/card-spec-import-index.ts",
+        'export const GENERATED_CARD_SPEC_SOURCE_REFS = [{ cardDefinitionId: 1, sourcePath: "fixture.ts" }] as const;',
+      ],
+      ["source.txt", rulesText],
+      ["original.png", image],
+    ] as const) {
+      const destination = path.join(repositoryFixture, file);
+      mkdirSync(path.dirname(destination), { recursive: true });
+      writeFileSync(destination, contents);
+    }
+    const store = new StudioStore(
+      path.join(repositoryFixture, "studio.sqlite"),
+      {
+        repository: repositoryFixture,
+        framework: "Firefox-Test für geprüfte Originalfassungen",
+        titles: [],
+        cards: [],
+        authoringSources: [],
+        manifest: [],
+        setBrief: {
+          title: "Test",
+          body: "Test",
+          hash: hash("Test"),
+          sourcePath: "source.txt",
+        },
+      },
+      ["coordinator", "rules-editor", "naming-editor", "implementation"].map(
+        (id) => ({
+          id,
+          name: id,
+          description: id,
+          instructions: id,
+          skillPath: "fixture",
+          revision: hash(id),
+          executable: true,
+        }),
+      ),
+      {
+        designDefaults: {
+          body: "Test",
+          hash: hash("Test"),
+          sourcePath: "source.txt",
+        },
+        production: {
+          runtimeRepository: repository,
+          workspaceRoot: repositoryFixture,
+        },
+      },
+    );
+    const controller = new StudioController(
+      store,
+      {
+        async execute() {
+          throw new Error(
+            "Die Browserfixture startet keine fachlichen Worker.",
+          );
+        },
+      },
+      repository,
+    );
+    const heartbeat = setInterval(() => store.heartbeat(), 1000);
+    const probe = createServer();
+    await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
+    const port = (probe.address() as AddressInfo).port;
+    await new Promise<void>((resolve) => probe.close(() => resolve()));
+    assert.ok(![3100, 8787, 4891].includes(port));
+    const server = createStudioServer(
+      controller,
+      path.join(repository, "studio/app/web"),
+      port,
+    );
+    await new Promise<void>((resolve) =>
+      server.server.listen(port, "127.0.0.1", resolve),
+    );
+    t.after(async () => {
+      clearInterval(heartbeat);
+      server.closeClients();
+      server.server.closeAllConnections();
+      await new Promise<void>((resolve) =>
+        server.server.close(() => resolve()),
+      );
+      store.close();
+      assert.equal(
+        path.dirname(path.resolve(repositoryFixture)),
+        path.resolve(tmpdir()),
+      );
+      rmSync(repositoryFixture, { recursive: true });
+    });
+    const browser = await firefox.launch({ headless: true });
+    const page = await browser.newPage();
+    try {
+      await page.goto(`http://127.0.0.1:${port}/`);
+      await page
+        .getByRole("button", { name: "Originalkarten übernehmen", exact: true })
+        .click();
+      const dialog = page.getByRole("dialog", {
+        name: "Originalkarten übernehmen",
+      });
+      await dialog.locator("input[type=file]").setInputFiles({
+        name: "originalkarten.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(
+          JSON.stringify({
+            setId: "chrysalid-matrix",
+            title: "Originalimport im Firefox",
+            brief: "Technische Kartenübernahme.",
+            cards: [
+              {
+                title: "Gebundene Originalkarte",
+                targetId: "card:import-fixture",
+                side: "corp",
+                cardType: "operation",
+                definitionId: 1031,
+                printing: {
+                  printingId: "cm-import-fixture",
+                  collectorNumber: "CM-C031",
+                },
+                source: {
+                  sourcePath: "source.txt",
+                  sha256: hash(rulesText),
+                  location: "Seite 4",
+                },
+                personalImage: {
+                  sourcePath: "original.png",
+                  sha256: createHash("sha256").update(image).digest("hex"),
+                },
+                rarity: "common",
+                rulesText,
+                characteristics: {
+                  installCost: null,
+                  rezCost: null,
+                  playCost: 0,
+                  trashCost: null,
+                  memoryCost: null,
+                  advancementRequirement: null,
+                  agendaPoints: null,
+                  strength: null,
+                  subtypes: [],
+                  unique: false,
+                },
+              },
+            ],
+          }),
+        ),
+      });
+      await dialog
+        .getByRole("button", { name: "Quellen prüfen", exact: true })
+        .click();
+      await expect(dialog).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", { name: "Originalkarten zur Freigabe" }),
+      ).toBeVisible();
+      assert.deepEqual(store.snapshot().tasks, []);
+      const entry = page.locator('[data-target-id="card:import-fixture"]');
+      await entry.locator(":scope > summary").click();
+      await expect(entry.getByText(rulesText, { exact: true })).toBeVisible();
+      await expect(
+        entry.getByText("source.txt · Seite 4", { exact: true }),
+      ).toBeVisible();
+      await entry
+        .getByRole("button", { name: "Zur Umsetzung freigeben", exact: true })
+        .click();
+      await expect(entry).toHaveCount(0);
+      assert.deepEqual(
+        store.snapshot().tasks.map((task) => task.basicDesign?.kind),
+        ["elaboration", "specialist", "specialist", "specialist"],
+      );
+    } finally {
+      await browser.close();
+    }
   },
 );

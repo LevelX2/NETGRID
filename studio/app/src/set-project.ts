@@ -369,7 +369,9 @@ function locale(value: unknown, field: string): LocaleText {
     rulesText: data.rulesText,
   };
 }
-function characteristics(value: unknown): DesignCharacteristics {
+export function validateDesignCharacteristics(
+  value: unknown,
+): DesignCharacteristics {
   const keys = [
     "installCost",
     "rezCost",
@@ -516,7 +518,7 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
     slotId: id(data.slotId),
     side,
     cardType: choice(data.cardType, CARD_TYPES[side]),
-    characteristics: characteristics(data.characteristics),
+    characteristics: validateDesignCharacteristics(data.characteristics),
     texts: { de, en },
     designNotes: text(
       data.designNotes,

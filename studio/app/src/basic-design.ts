@@ -1,6 +1,9 @@
 import type { WorkerResult } from "./contracts.ts";
 import type { PrintedCardReference } from "./reference-cards.ts";
-import type { SourceSetProduction } from "./source-set-production.ts";
+import type {
+  OriginalCardSource,
+  SourceSetProduction,
+} from "./source-set-production.ts";
 import {
   productionProtocol,
   type CardProduction,
@@ -59,6 +62,7 @@ export type BasicSketch = {
   nameRationale?: string;
   comparisons?: BasicComparison[];
   proposedRulesText?: string;
+  originalSource?: OriginalCardSource;
   subtypeDesign?: { ids: string[]; rationale: string; interactions: string };
   effect: string;
   workingValues: string;
@@ -243,6 +247,7 @@ export type BasicDesignSession = {
     title: string;
     brief: string;
     production?: SourceSetProduction;
+    originalImport?: { repository: string };
   };
   scope: {
     selector: BasicSelection;

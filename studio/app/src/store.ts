@@ -19,7 +19,12 @@ import {
   registeredCardDefinitionIds,
   registeredSetPrintings,
 } from "./normal-card-implementations.ts";
-import { sourceSetProduction } from "./source-set-production.ts";
+import {
+  originalCardImport,
+  sourceSetProduction,
+  validatePersonalSourceImage,
+  verifyOriginalCardSource,
+} from "./source-set-production.ts";
 import {
   designCards,
   linkDesignCards,
@@ -828,7 +833,7 @@ export class StudioStore {
       "Dieser Auftrag hat keine aktuell zu bearbeitenden Karten mehr.",
       409,
     );
-    if (activate && state.run?.id !== order.runId) {
+    if (activate && order.runId && state.run?.id !== order.runId) {
       ensure(
         state.run?.status !== "running",
         "BASIC_DESIGN_BUSY",
@@ -1085,7 +1090,9 @@ export class StudioStore {
         "rules-editor",
         "naming-editor",
         ...(order.purpose === "card_elaboration"
-          ? ["art-director", "implementation"]
+          ? order.set.originalImport
+            ? ["implementation"]
+            : ["art-director", "implementation"]
           : []),
       ])
         this.basicTask(state, order, "specialist", role, targets, [author.id]);
@@ -1156,19 +1163,35 @@ export class StudioStore {
       [production.artifact],
       { kind: "set", setId: production.setId },
     ).records[0];
-    const reserved = data.sessions
+    const originalReservations = data.sessions
       .filter(
-        (other) =>
-          other.id !== session.id &&
-          other.production?.sourceRepository === production.sourceRepository &&
-          other.production.artifact.artifactId !==
-            production.artifact.artifactId,
+        (order) =>
+          !order.sourceOrderId &&
+          order.set.originalImport?.repository === production.sourceRepository,
       )
-      .flatMap((other) =>
-        other.production!.definitionId === undefined
-          ? []
-          : [other.production!.definitionId],
-      );
+      .flatMap((order) => {
+        const scope = order.set.production!;
+        return scope.cards
+          .filter(
+            (card) =>
+              order.set.id !== session.set.id ||
+              card.targetId !== production.artifact.artifactId,
+          )
+          .map((card) => ({ setId: scope.setId, card }));
+      });
+    const reserved = [
+      ...data.sessions.flatMap((other) =>
+        other.id !== session.id &&
+        other.production?.sourceRepository === production.sourceRepository &&
+        (other.set.id !== session.set.id ||
+          other.production.artifact.artifactId !==
+            production.artifact.artifactId) &&
+        other.production.definitionId !== undefined
+          ? [other.production.definitionId]
+          : [],
+      ),
+      ...originalReservations.map(({ card }) => card.definitionId),
+    ];
     if (production.definitionId === undefined)
       production.definitionId =
         existing?.cardDefinitionId ??
@@ -1254,6 +1277,9 @@ export class StudioStore {
           (printing) => printing.definitionId !== production.definitionId,
         ),
         ...otherPrintings,
+        ...originalReservations
+          .filter(({ setId }) => setId === production.setId)
+          .map(({ card }) => card.printing),
       ].some(
         (printing) =>
           printing.printingId === production.printing!.printingId ||
@@ -1431,12 +1457,147 @@ export class StudioStore {
       `${session.title}: Arbeit fortgesetzt.`,
     );
   }
+  importOriginalCards(
+    data: BasicDesignState,
+    payload: Record<string, unknown>,
+  ): void {
+    ensure(
+      this.production && this.designDefaults,
+      "PRODUCTION_UNAVAILABLE",
+      "Originalkartenimport benötigt den aktiven Produktionscontroller.",
+      409,
+    );
+    const repository = this.bundle.repository;
+    const { title, brief, production, targets, sketches } = originalCardImport(
+      payload,
+      repository,
+    );
+    const registeredDefinitions = new Set(
+      registeredCardDefinitionIds(repository),
+    );
+    const registeredPrintings = registeredSetPrintings(
+      repository,
+      production.setId,
+    );
+    const sourceOrders = data.sessions.filter(
+      (order) => !order.sourceOrderId && order.set.production,
+    );
+    for (const card of production.cards) {
+      ensure(
+        !registeredDefinitions.has(card.definitionId) &&
+          !data.sessions.some(
+            (order) =>
+              order.production?.sourceRepository === repository &&
+              order.production.definitionId === card.definitionId,
+          ) &&
+          !sourceOrders.some(
+            (order) =>
+              (!order.set.originalImport ||
+                order.set.originalImport.repository === repository) &&
+              order.set.production!.cards.some(
+                (existing) => existing.definitionId === card.definitionId,
+              ),
+          ),
+        "PRODUCTION_DEFINITION_CONFLICT",
+        `${card.title}: Definition-ID ${card.definitionId} ist bereits vergeben.`,
+        409,
+      );
+      const samePrinting = (existing: typeof card.printing) =>
+        existing.printingId === card.printing.printingId ||
+        existing.collectorNumber === card.printing.collectorNumber;
+      ensure(
+        !registeredPrintings.some(samePrinting) &&
+          !sourceOrders.some(
+            (order) =>
+              order.set.production!.setId === production.setId &&
+              (!order.set.originalImport ||
+                order.set.originalImport.repository === repository) &&
+              order.set.production!.cards.some((existing) =>
+                samePrinting(existing.printing),
+              ),
+          ) &&
+          !data.sessions.some(
+            (order) =>
+              order.production?.sourceRepository === repository &&
+              order.production.setId === production.setId &&
+              order.production.printing &&
+              samePrinting(order.production.printing),
+          ),
+        "PRODUCTION_PRINTING_CONFLICT",
+        `${card.title}: Druckkennung oder Sammlernummer ist bereits vergeben.`,
+        409,
+      );
+    }
+    const setId = `basic-set-${randomUUID()}`;
+    const order: BasicDesignSession = {
+      id: randomUUID(),
+      title,
+      runId: "",
+      set: {
+        kind: "new",
+        id: setId,
+        title,
+        brief,
+        production,
+        originalImport: { repository },
+      },
+      scope: {
+        selector: { kind: "seeds" },
+        targetIds: targets.map((target) => target.id),
+        targets,
+      },
+      status: "awaiting_approval",
+      directives:
+        "Originaltitel, Werte, Rarität und Regelwirkung sind verbindlich. Formuliere bedeutungsgleiche DE-/EN-Regeltexte und verwende das gebundene persönliche Originalbild.",
+      iteration: 0,
+      latestDraft: basicDraft(0, "Originalfassungen zur Freigabe", sketches),
+      iterations: [],
+      approval: null,
+      approvalHistory: [],
+      reason:
+        "Kartendrucke und Dateihashes geprüft. Vergleiche die angezeigten Regeln und Werte mit dem Original und gib die gewünschte Fassung zur Umsetzung frei.",
+      elaborations: [],
+      specialistReports: [],
+      returnToBasic: null,
+    };
+    this.projects.createProject(setId, {
+      title: { de: title, en: title },
+      goal: brief,
+      binding: {
+        setBriefHash: hash(brief),
+        defaultsHash: this.designDefaults.hash,
+        sourceRevision: this.semanticSourceRevision(),
+      },
+      allowedKinds: ["theory", "documentation", "implementation"],
+      phase: "cards",
+    });
+    data.sessions.push(order);
+    data.currentId = order.id;
+    linkDesignCards(data, order);
+    publishDesignCards(
+      data,
+      order,
+      sketches,
+      this.iso(),
+      "Geprüfte Originalfassung",
+    );
+    this.event(
+      "original_cards.ready_for_approval",
+      null,
+      `${title}: ${targets.length} Originalfassungen liegen zur Freigabe vor.`,
+    );
+  }
   basicControl(
     state: State,
     command: string,
     p: Record<string, unknown>,
   ): void {
     const data = this.basicDesignState();
+    if (command === "import_original_cards") {
+      this.importOriginalCards(data, p);
+      this.writeMeta("basic-design", data);
+      return;
+    }
     if (command === "approve_basic_design_card") {
       this.releaseBasicCard(state, data, p);
       this.writeMeta("basic-design", data);
@@ -1851,6 +2012,14 @@ export class StudioStore {
         );
         set = catalog.set;
         ensure(
+          !data.sessions.some(
+            (order) => order.set.id === set.id && order.set.originalImport,
+          ),
+          "ORIGINAL_CARD_DESIGN_UNAVAILABLE",
+          "Dieses Studio-Projekt ist an Originalfassungen gebunden.",
+          409,
+        );
+        ensure(
           p.selection &&
             typeof p.selection === "object" &&
             !Array.isArray(p.selection),
@@ -2093,6 +2262,15 @@ export class StudioStore {
             }
         }
       } else {
+        ensure(
+          !current.set.originalImport ||
+            !["iterate_basic_design", "complete_basic_design_details"].includes(
+              command,
+            ),
+          "ORIGINAL_CARD_DESIGN_UNAVAILABLE",
+          "Diese Kartenfassung ist an das Original gebunden.",
+          409,
+        );
         ensure(
           p.sessionId === current.id &&
             p.draftHash === (current.latestDraft?.hash ?? null) &&
@@ -2390,6 +2568,37 @@ export class StudioStore {
     payload: Record<string, unknown>,
   ): void {
     const order = approveDesignCard(data, payload, this.iso());
+    if (order.set.originalImport) {
+      const repository = this.bundle.repository;
+      ensure(
+        order.set.originalImport.repository === repository,
+        "ORIGINAL_IMPORT_REPOSITORY_CHANGED",
+        "Originalkarten im gebundenen Quellcheckout freigeben.",
+        409,
+      );
+      const source = order.latestDraft!.cards[0]!.originalSource!;
+      const binding = order.set.production!.cards.find(
+        (card) => card.targetId === order.scope.targetIds[0],
+      )!;
+      verifyOriginalCardSource(repository, source);
+      validatePersonalSourceImage(repository, binding.personalImage);
+      ensure(
+        !registeredCardDefinitionIds(repository).includes(binding.definitionId),
+        "PRODUCTION_DEFINITION_CONFLICT",
+        `Definition-ID ${binding.definitionId} ist inzwischen vergeben.`,
+        409,
+      );
+      ensure(
+        !registeredSetPrintings(repository, order.set.production!.setId).some(
+          (printing) =>
+            printing.printingId === binding.printing.printingId ||
+            printing.collectorNumber === binding.printing.collectorNumber,
+        ),
+        "PRODUCTION_PRINTING_CONFLICT",
+        `${binding.title}: Druckkennung oder Sammlernummer ist inzwischen vergeben.`,
+        409,
+      );
+    }
     this.reconcileBasicScopes(state, data);
     const queued =
       state.run?.status === "running" ||
@@ -2531,11 +2740,17 @@ export class StudioStore {
         409,
       );
       const reason = textValue(body.reason, "Ausarbeitungsbegründung", 12000);
-      if (body.outcome === "requires_basic_design")
+      if (body.outcome === "requires_basic_design") {
+        ensure(
+          !session.set.originalImport,
+          "ORIGINAL_CARD_RULE_CONFLICT",
+          reason,
+          422,
+        );
         session.returnToBasic = [session.returnToBasic, reason]
           .filter(Boolean)
           .join("\n");
-      else if (binding.kind === "elaboration") {
+      } else if (binding.kind === "elaboration") {
         ensure(
           body.kind === "basic_design_elaboration",
           "BASIC_DESIGN_OUTPUT_INVALID",
@@ -2555,6 +2770,24 @@ export class StudioStore {
         if (this.production && session.purpose === "card_elaboration") {
           const project = this.projects.getProject(session.set.id);
           const content = session.elaborations.at(-1)!.cards[0]!;
+          const original = session.set.originalImport
+            ? session.latestDraft!.cards[0]!.originalSource
+            : undefined;
+          if (original) {
+            const originalTitle = session.latestDraft!.cards[0]!.workingTitle;
+            ensure(
+              content.kind === "card" &&
+                content.texts.de.title === originalTitle &&
+                content.texts.en.title === originalTitle &&
+                isDeepStrictEqual(
+                  content.characteristics,
+                  original.characteristics,
+                ),
+              "ORIGINAL_CARD_CONTENT_CHANGED",
+              `${originalTitle}: Titel und Werte müssen der freigegebenen Originalfassung entsprechen.`,
+              422,
+            );
+          }
           const author = {
             taskId: task.id,
             inputHash: task.inputHash,
@@ -2590,7 +2823,8 @@ export class StudioStore {
                     (sketch) =>
                       sketch.targetId === `card:${slot.id}` &&
                       sketch.side === slot.side &&
-                      sketch.cardType === slot.cardType,
+                      sketch.cardType === slot.cardType &&
+                      (!original || slot.rarity === original.rarity),
                   ),
               ),
               "BASIC_DESIGN_OUTPUT_INVALID",
@@ -7352,6 +7586,7 @@ export class StudioStore {
       } else if (
         [
           "start_basic_design",
+          "import_original_cards",
           "reconcile_basic_design",
           "select_basic_design",
           "add_basic_design_cards",
@@ -8905,16 +9140,17 @@ export class StudioStore {
           task.basicDesign.draftHash,
           task.basicDesign.approvalHash,
         );
-      const iteration = basic.iterations.find(
-        (entry) => entry.number === task.basicDesign!.iteration,
-      );
+      const previous = basic.set.originalImport
+        ? basic.latestDraft
+        : basic.iterations.find(
+            (entry) => entry.number === task.basicDesign!.iteration,
+          )?.inputDraft;
       ensure(
-        iteration && iteration.inputDraft !== undefined,
+        previous !== undefined,
         "BASIC_DESIGN_INPUT_MISSING",
-        "Die gebundene gemeinsame Eingangsfassung dieser Designrunde fehlt.",
+        "Die gebundene gemeinsame Eingangsfassung fehlt.",
         409,
       );
-      const previous = iteration.inputDraft;
       if (
         task.basicDesign.kind === "production" &&
         task.basicDesign.productionStage === "implementation"
