@@ -1,8 +1,11 @@
+import type { useTranslations } from "use-intl/react";
+
 import { neededDevelopmentLabel } from "./card-detail-lines";
 
 export type CardTextLineCard = {
   type: string;
-  subtypes: string[];
+  subtypes: readonly string[];
+  unique?: boolean;
 };
 
 export type CardTextLineDetail = {
@@ -33,22 +36,38 @@ export function cardMetricLine(
     .join(" · ");
 }
 
-export function formatCardTypeLine(card: CardTextLineCard): string {
-  const type = formatCardTerm(card.type);
-  const subtypes = card.subtypes.map(formatCardTerm).join(" / ");
-  return [type, subtypes].filter(Boolean).join(" - ");
-}
+type CardClassificationTranslate = ReturnType<
+  typeof useTranslations<"Cards.classification">
+>;
 
-export function formatCardTerm(value: string): string {
-  const normalized = value.toLowerCase();
-  if (normalized === "ice") return "ICE";
-  if (normalized === "event") return "Prep";
-  return value
-    .replace(/[_-]+/g, " ")
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
-    .join(" ");
+type CardTypeLabel = Extract<
+  Parameters<CardClassificationTranslate>[0],
+  `type.${string}`
+>;
+type CardSubtypeLabel = Extract<
+  Parameters<CardClassificationTranslate>[0],
+  `subtype.${string}`
+>;
+
+export function formatCardTypeLine(
+  card: CardTextLineCard,
+  translate: CardClassificationTranslate,
+): string {
+  const type = translate(`type.${card.type}` as CardTypeLabel);
+  const subtypes = new Set(
+    card.subtypes.map((subtype) =>
+      subtype.toLowerCase().replace(/[-_ ]+/g, "_"),
+    ),
+  );
+  const hasUniqueSubtype = subtypes.delete("unique");
+  if (card.type === "asset") subtypes.delete("node");
+  const subtypeLine = Array.from(subtypes, (subtype) =>
+    translate(`subtype.${subtype}` as CardSubtypeLabel),
+  ).join(" / ");
+  const unique =
+    card.unique || hasUniqueSubtype ? translate("subtype.unique") : "";
+
+  return [type, subtypeLine, unique].filter(Boolean).join(" – ");
 }
 
 function cardNumericLabel(

@@ -1,4 +1,7 @@
-import { assertCatalogPayloadSafe } from "@netgrid/catalog";
+import {
+  assertCatalogPayloadSafe,
+  catalogCardIsUnique,
+} from "@netgrid/catalog";
 import {
   TEST_CARD_SET_ID,
   testCardsEnabledFromEnvironment,
@@ -54,6 +57,7 @@ export function catalogDeckCardsResponse() {
       side: card.side,
       type: card.type,
       subtypes: card.subtypes,
+      unique: catalogCardIsUnique(card.catalogCardId),
       faction: card.faction,
       setId: card.setId,
       setName: card.setName,

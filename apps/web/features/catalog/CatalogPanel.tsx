@@ -25,6 +25,7 @@ import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
 import {
   CATALOG_RARITY_FILTERS,
+  CATALOG_TYPE_FILTER_GROUPS,
   allCatalogProductSets,
   catalogRarityLabel,
   type CatalogProductSetKey,
@@ -70,6 +71,7 @@ type CatalogCardSummary = {
   side: Side;
   type: string;
   subtypes: string[];
+  unique?: boolean;
   faction: string;
   setId: string;
   rarity?: {
@@ -97,37 +99,6 @@ type CatalogFilters = {
   sides: Side[];
   types: string[];
 };
-
-const RUNNER_CATALOG_TYPE_FILTERS: Array<{
-  key: CatalogTypeFilterKey;
-  label: string;
-}> = [
-  { key: "event", label: "Prep" },
-  { key: "hardware", label: "Hardware" },
-  { key: "resource", label: "Ressource" },
-  { key: "program", label: "Programm" },
-  { key: "icebreaker", label: "Icebrecher" },
-];
-
-const CORP_CATALOG_TYPE_FILTERS: Array<{
-  key: CatalogTypeFilterKey;
-  label: string;
-}> = [
-  { key: "ice", label: "ICE" },
-  { key: "agenda", label: "Agenda" },
-  { key: "asset", label: "Asset" },
-  { key: "upgrade", label: "Upgrade" },
-  { key: "operation", label: "Operation" },
-];
-
-const CATALOG_TYPE_FILTER_GROUPS: Array<{
-  title: string;
-  side: Side;
-  filters: Array<{ key: CatalogTypeFilterKey; label: string }>;
-}> = [
-  { title: "Runner", side: "runner", filters: RUNNER_CATALOG_TYPE_FILTERS },
-  { title: "Korp", side: "corp", filters: CORP_CATALOG_TYPE_FILTERS },
-];
 
 export function CatalogPanel({
   cards,
@@ -185,6 +156,7 @@ export function CatalogPanel({
   onClearTypeFilters(): void;
 }) {
   const t = useTranslations("Catalog");
+  const classification = useTranslations("Cards.classification");
   const locale = useLocale();
   const { cardLanguage } = useCardImagePreference();
   const displayText = useCardDisplayTextResolver();
@@ -358,26 +330,26 @@ export function CatalogPanel({
               {CATALOG_TYPE_FILTER_GROUPS.map((group) => (
                 <div
                   className={`typeFilterGroup ${group.side}`}
-                  key={group.title}
+                  key={group.side}
                 >
                   <div className="typeFilterGroupTitle">
                     {t(`sideValue.${group.side}`)}
                   </div>
                   <div className="typeFilterGrid">
-                    {group.filters.map((filter) => (
+                    {group.filters.map((type) => (
                       <label
-                        className={`typeToggle ${group.side} ${typeFilters[filter.key] ? "checked" : ""}`}
-                        key={filter.key}
+                        className={`typeToggle ${group.side} ${typeFilters[type] ? "checked" : ""}`}
+                        key={type}
                       >
                         <input
-                          checked={typeFilters[filter.key]}
+                          checked={typeFilters[type]}
                           onChange={(event) =>
-                            onTypeFilter(filter.key, event.target.checked)
+                            onTypeFilter(type, event.target.checked)
                           }
                           type="checkbox"
                         />
-                        <span>{t(`type.${filter.key}`)}</span>
-                        <small>{typeCounts[filter.key] ?? 0}</small>
+                        <span>{classification(`type.${type}`)}</span>
+                        <small>{typeCounts[type] ?? 0}</small>
                       </label>
                     ))}
                   </div>
@@ -404,7 +376,8 @@ export function CatalogPanel({
                 {displayText(card.catalogCardId, card.title).title}
               </strong>
               <span>
-                {t(`sideValue.${card.side}`)} · {formatCardTypeLine(card)}
+                {t(`sideValue.${card.side}`)} ·{" "}
+                {formatCardTypeLine(card, classification)}
               </span>
             </button>
           ))}
@@ -433,8 +406,8 @@ export function CatalogPanel({
                   </h3>
                   <p className="meta">
                     {t(`sideValue.${detail.side}`)} ·{" "}
-                    {formatCardTypeLine(detail)} · {detail.setName} #
-                    {detail.collectorNumber}
+                    {formatCardTypeLine(detail, classification)} ·{" "}
+                    {detail.setName} #{detail.collectorNumber}
                   </p>
                 </div>
                 <span className={`sideBadge ${detail.side}`}>

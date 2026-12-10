@@ -28,7 +28,7 @@ function deckBuilderCardGroup(card: CatalogCardSummary | null): string {
   }
   if (card.type === "ice") return "ICE";
   if (card.type === "agenda") return "Agenda";
-  if (card.type === "asset") return "Asset";
+  if (card.type === "asset") return "Node";
   if (card.type === "upgrade") return "Upgrade";
   if (card.type === "operation") return "Operation";
   return card.type || "Karte";
@@ -662,7 +662,7 @@ function deckTableBuildCostGroupName(
 function deckTableTypeGroupOrder(side: Side, label: string): number {
   const labels =
     side === "corp"
-      ? ["ICE", "Agenda", "Asset", "Operation", "Upgrade"]
+      ? ["ICE", "Agenda", "Node", "Operation", "Upgrade"]
       : ["Prep", "Hardware", "Ressource", "Programm", "Icebrecher"];
   const index = labels.indexOf(label);
   return index >= 0 ? index : labels.length;
