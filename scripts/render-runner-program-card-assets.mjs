@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { format } from "prettier";
+import germanMessages from "../apps/web/messages/de.json" with { type: "json" };
 import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
 import { runnerConsoleKindForCardSpec } from "./lib/runner-program-console.mjs";
 import { pathToFileURL } from "node:url";
@@ -57,7 +58,16 @@ const frameSHA256 = hash(
     ),
   ),
 );
-const rendererSHA256 = hash(await readFile(fileURLToPath(import.meta.url)));
+const germanSubtypeLabels = {
+  stealth: germanMessages.Cards.classification.subtype.stealth,
+  noisy: germanMessages.Cards.classification.subtype.noisy,
+};
+const rendererSHA256 = hash(
+  Buffer.concat([
+    await readFile(fileURLToPath(import.meta.url)),
+    Buffer.from(JSON.stringify(germanSubtypeLabels)),
+  ]),
+);
 const measureOnly = process.argv.includes("--measure-only");
 const checkOnly = process.argv.includes("--check");
 const cardOption = process.argv.indexOf("--card");
@@ -125,9 +135,9 @@ for (const source of catalog) {
       "base link": locale === "de" ? "Basis-Link" : "Base Link",
       killer: "Killer",
       virus: "Virus",
-      stealth: "Stealth",
+      stealth: locale === "de" ? germanSubtypeLabels.stealth : "Stealth",
       worm: "Worm",
-      noisy: "Noisy",
+      noisy: locale === "de" ? germanSubtypeLabels.noisy : "Noisy",
       detection: "Detection",
       bad_publicity: locale === "de" ? "Schlechte Publicity" : "Bad Publicity",
     };

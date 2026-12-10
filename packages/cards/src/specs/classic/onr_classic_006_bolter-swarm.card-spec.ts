@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Bolter-Schwarm",
         rulesText:
-          "*Verursache 4 Netzwerkschaden.\n*Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet.\n\nDie Rezkosten von Bolter Swarm sinken um [5], wenn der Runner in diesem Run einen Noisy-Icebreaker genutzt hat.",
+          "*Verursache 4 Netzwerkschaden.\n*Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet.\n\nDie Rezkosten von Bolter Swarm sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",
       },
     },
   },
