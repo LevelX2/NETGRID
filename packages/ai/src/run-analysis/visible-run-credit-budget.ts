@@ -12,6 +12,11 @@ import type {
   RunnerRunPathCreditBudgetInput,
 } from "./visible-run-analysis-contracts";
 import { subtypeKey } from "./visible-run-subtype-key";
+import {
+  breakerCreditUsesAllow,
+  eligibleStealthPaymentSources,
+  runnerBreakerRequiresStealthCredits,
+} from "./stealth-credit-payment";
 
 /** Current Engine pools usable for run payments, but never for Trace or access costs. */
 export function visibleRunnerRunOnlyCredits(
@@ -133,6 +138,7 @@ export function runnerRunPathCreditBudgetWithVisiblePools(
     stealthNonNoisyIcebreakerCredits;
   return {
     credits: normalizeCreditAmount(credits),
+    stealthCreditSourceConstraints: rigBudget.stealthCreditSourceConstraints,
     traceEligibleCredits: traceEligibleCreditAmount(
       normalizeCreditAmount(credits),
       options.liquidCredits,
@@ -189,6 +195,14 @@ export function visibleRunnerRunPathCreditBudgetForRig(
     nonStealthNonNoisyIcebreakerCredits: 0,
     killerCredits: 0,
     stealthNonNoisyIcebreakerCredits: 0,
+    stealthCreditSourceConstraints: {} as NonNullable<
+      RunnerRunPathCreditBudget["stealthCreditSourceConstraints"]
+    > as Record<
+      string,
+      NonNullable<
+        RunnerRunPathCreditBudget["stealthCreditSourceConstraints"]
+      >[string]
+    >,
     stealthCreditsBySourceId: {} as Record<string, number>,
     hostedIcebreakerCreditsByBreakerInstanceId: {} as Record<string, number>,
   };
@@ -202,35 +216,59 @@ export function visibleRunnerRunPathCreditBudgetForRig(
         options.creditPoolHorizon,
       );
       if (amount <= 0) continue;
-      if (use) {
+      const pool = display.creditPool!;
+      const boundBreakers = pool.requireSelfBreakerForIcebreakerUse
+        ? pool.requireHostedBreakerForIcebreakerUse
+          ? []
+          : [card.instanceId]
+        : pool.requireHostedBreakerForIcebreakerUse
+          ? rigCards
+              .filter((candidate) => candidate.hostedOn === card.instanceId)
+              .map((candidate) => candidate.instanceId)
+          : undefined;
+      if (card.subtypes?.some((subtype) => subtypeKey(subtype) === "stealth")) {
+        const creditUses = (pool.uses ?? []).filter(
+          (entry) =>
+            entry === "using_icebreaker_during_run" ||
+            entry === "using_icebreaker_during_run_non_noisy" ||
+            entry === "using_killer_during_run",
+        );
         if (
-          use === "icebreakerCredits" &&
-          display.creditPool?.requireHostedBreakerForIcebreakerUse
-        ) {
-          for (const hostedBreaker of rigCards.filter(
-            (candidate) => candidate.hostedOn === card.instanceId,
-          )) {
-            budget.hostedIcebreakerCreditsByBreakerInstanceId[
-              hostedBreaker.instanceId
-            ] =
-              (budget.hostedIcebreakerCreditsByBreakerInstanceId[
-                hostedBreaker.instanceId
-              ] ?? 0) + amount;
-          }
-          continue;
-        }
-        budget[use] += amount;
-        if (
-          use === "nonNoisyIcebreakerCredits" &&
-          card.subtypes?.some((subtype) => subtypeKey(subtype) === "stealth")
-        ) {
-          budget.stealthNonNoisyIcebreakerCredits += amount;
-          budget.stealthCreditsBySourceId[card.instanceId] =
-            (budget.stealthCreditsBySourceId[card.instanceId] ?? 0) + amount;
-        } else if (use === "nonNoisyIcebreakerCredits") {
-          budget.nonStealthNonNoisyIcebreakerCredits += amount;
-        }
+          boundBreakers ||
+          creditUses.length !== 1 ||
+          creditUses[0] !== "using_icebreaker_during_run_non_noisy" ||
+          !pool.refresh
+        )
+          budget.stealthCreditSourceConstraints[card.instanceId] = {
+            ...(boundBreakers ? { breakerInstanceIds: boundBreakers } : {}),
+            uses: creditUses,
+            renewable: Boolean(pool.refresh),
+          };
+        budget.stealthCreditsBySourceId[card.instanceId] =
+          (budget.stealthCreditsBySourceId[card.instanceId] ?? 0) + amount;
+        budget.stealthNonNoisyIcebreakerCredits += amount;
+        budget.nonNoisyIcebreakerCredits += amount;
+        continue;
       }
+      if (boundBreakers) {
+        for (const id of boundBreakers) {
+          const recipient = rigCards.find(
+            (candidate) => candidate.instanceId === id,
+          );
+          if (
+            !recipient ||
+            !breakerCreditUsesAllow(pool.uses ?? [], recipient.subtypes ?? [])
+          )
+            continue;
+          budget.hostedIcebreakerCreditsByBreakerInstanceId[id] =
+            (budget.hostedIcebreakerCreditsByBreakerInstanceId[id] ?? 0) +
+            amount;
+        }
+        continue;
+      }
+      budget[use] += amount;
+      if (use === "nonNoisyIcebreakerCredits")
+        budget.nonStealthNonNoisyIcebreakerCredits += amount;
     }
   }
   return budget;
@@ -375,6 +413,11 @@ export function normalizeRunnerRunPathCreditBudget(
   }
   return {
     credits: normalizeCreditAmount(budget.credits),
+    ...(budget.stealthCreditSourceConstraints
+      ? {
+          stealthCreditSourceConstraints: budget.stealthCreditSourceConstraints,
+        }
+      : {}),
     traceEligibleCredits: traceEligibleCreditAmount(
       normalizeCreditAmount(budget.credits),
       budget.traceEligibleCredits,
@@ -504,17 +547,30 @@ export function projectBreakerCreditPayment(
   );
   const cashNeeded = Math.max(0, cost - restrictedCredits);
   const budgetAfterPayment = cloneRunnerRunPathCreditBudget(budget);
-  fundRunnerRunPathPayment(budgetAfterPayment, cost);
+  if (!runnerBreakerRequiresStealthCredits(breakAssessment.breakerDefinitionId))
+    fundRunnerRunPathPayment(budgetAfterPayment, cost);
   const creditsAfterPath = budgetAfterPayment.credits - cashNeeded;
-  const affordable = creditsAfterPath >= 0;
+  const affordable = runnerBreakerRequiresStealthCredits(
+    breakAssessment.breakerDefinitionId,
+  )
+    ? restrictedCredits >= cost
+    : creditsAfterPath >= 0;
   if (affordable) spendBreakerCredits(budgetAfterPayment, breakAssessment);
   return {
     affordable:
       affordable &&
       applyPostBreakStealthLosses(budgetAfterPayment, breakAssessment),
     cost,
-    cashSpent: Math.min(budget.credits, cashNeeded),
-    creditsAfterPath,
+    cashSpent: runnerBreakerRequiresStealthCredits(
+      breakAssessment.breakerDefinitionId,
+    )
+      ? 0
+      : Math.min(budget.credits, cashNeeded),
+    creditsAfterPath: runnerBreakerRequiresStealthCredits(
+      breakAssessment.breakerDefinitionId,
+    )
+      ? budget.credits
+      : creditsAfterPath,
   };
 }
 
@@ -522,6 +578,25 @@ export function spendBreakerCredits(
   budget: MutableRunnerRunPathCreditBudget,
   breakAssessment: BreakAssessment,
 ): void {
+  if (
+    runnerBreakerRequiresStealthCredits(breakAssessment.breakerDefinitionId)
+  ) {
+    let remaining = normalizeCreditAmount(breakAssessment.cost);
+    for (const sourceId of eligibleStealthPaymentSources(
+      budget,
+      breakAssessment.breakerInstanceId,
+      breakAssessment.breakerSubtypes,
+    )) {
+      const spent = Math.min(
+        budget.stealthCreditsBySourceId[sourceId] ?? 0,
+        remaining,
+      );
+      spendStealthCreditsFromSource(budget, sourceId, spent);
+      remaining -= spent;
+    }
+    if (remaining > 0) throw new Error("stealth_breaker_payment_unaffordable");
+    return;
+  }
   fundRunnerRunPathPayment(budget, breakAssessment.cost);
   let remainingCost = normalizeCreditAmount(breakAssessment.cost);
   const hostedCredits = Math.min(
@@ -552,14 +627,20 @@ export function spendBreakerCredits(
     );
     budget.nonStealthNonNoisyIcebreakerCredits -= nonStealthSpend;
     remainingCost -= nonStealthSpend;
-    const stealthSpend = Math.min(
-      totalStealthCredits(budget.stealthCreditsBySourceId),
+  }
+  for (const sourceId of eligibleStealthPaymentSources(
+    budget,
+    breakAssessment.breakerInstanceId,
+    breakAssessment.breakerSubtypes,
+  )) {
+    const spent = Math.min(
+      budget.stealthCreditsBySourceId[sourceId] ?? 0,
       remainingCost,
     );
-    spendStealthCredits(budget, stealthSpend);
-    remainingCost -= stealthSpend;
-    refreshNonNoisyCreditTotals(budget);
+    spendStealthCreditsFromSource(budget, sourceId, spent);
+    remainingCost -= spent;
   }
+  refreshNonNoisyCreditTotals(budget);
   spend("icebreakerCredits");
   const cash = Math.min(budget.credits, remainingCost);
   spendGeneralCredits(budget, cash, false);
@@ -668,13 +749,21 @@ export function applicableRestrictedBreakerCredits(
   budget: MutableRunnerRunPathCreditBudget,
   breakAssessment: BreakAssessment,
 ): number {
+  const stealth = eligibleStealthPaymentSources(
+    budget,
+    breakAssessment.breakerInstanceId,
+    breakAssessment.breakerSubtypes,
+  ).reduce((sum, id) => sum + (budget.stealthCreditsBySourceId[id] ?? 0), 0);
+  if (runnerBreakerRequiresStealthCredits(breakAssessment.breakerDefinitionId))
+    return stealth;
   return (
     (budget.hostedIcebreakerCreditsByBreakerInstanceId[
       breakAssessment.breakerInstanceId
     ] ?? 0) +
     budget.icebreakerCredits +
+    stealth +
     (breakerCanUseNonNoisyCredits(breakAssessment)
-      ? budget.nonNoisyIcebreakerCredits
+      ? budget.nonStealthNonNoisyIcebreakerCredits
       : 0) +
     (breakerCanUseKillerCredits(breakAssessment) ? budget.killerCredits : 0)
   );
@@ -715,6 +804,7 @@ export function staticBreakerPaymentAlternatives(
     } {
   if (
     budget.paymentSupportSources?.length ||
+    Object.keys(budget.stealthCreditSourceConstraints ?? {}).length > 0 ||
     Object.values(budget.hostedIcebreakerCreditsByBreakerInstanceId).some(
       (n) => n !== 0,
     )

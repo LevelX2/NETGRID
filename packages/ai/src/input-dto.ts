@@ -3237,6 +3237,9 @@ function sanitizeCounterCreditPool(
       ? { capacity: creditPool.capacity }
       : {}),
     ...(creditPool.uses !== undefined ? { uses: creditPool.uses.slice() } : {}),
+    ...(creditPool.requireSelfBreakerForIcebreakerUse
+      ? { requireSelfBreakerForIcebreakerUse: true as const }
+      : {}),
     ...(creditPool.requireHostedBreakerForIcebreakerUse
       ? { requireHostedBreakerForIcebreakerUse: true as const }
       : {}),

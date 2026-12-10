@@ -2471,6 +2471,12 @@ export type RunState = {
   fullyBrokenPassedIceTrashPendingId?: CardInstanceId;
   forceJackOutAfterEncounterSourceId?: CardInstanceId;
   runEndCounterAwardBreakerIds?: CardInstanceId[];
+  /** Earned by completed breaks in this run; canceled when the source leaves play. */
+  pendingBreakerHostedCredits?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+  }[];
   runOnceBreakTagAndStealthLossUsedBreakerIds?: CardInstanceId[];
   runEndTrashUsedBreakerIdsThisRun?: CardInstanceId[];
   bartmossUsedBreakerIdsThisEncounter?: CardInstanceId[];
@@ -4614,6 +4620,7 @@ export type CounterCreditPool = {
   capacity?: number;
   uses?: readonly CounterCreditUse[];
   requireHostedBreakerForIcebreakerUse?: true;
+  requireSelfBreakerForIcebreakerUse?: true;
   refresh?: {
     timing: CounterCreditRefreshTiming;
     behavior: CounterCreditRefreshBehavior;

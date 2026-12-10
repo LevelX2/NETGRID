@@ -166,7 +166,8 @@ export function runnerRestrictedRunCreditProfileFromPlanningCard(
     !source ||
     !positiveSafeInteger(source.capacity) ||
     source.refresh?.timing !== "start_of_runner_turn" ||
-    source.requireHostedBreakerForIcebreakerUse === true
+    source.requireHostedBreakerForIcebreakerUse === true ||
+    source.requireSelfBreakerForIcebreakerUse === true
   ) {
     return undefined;
   }
@@ -365,8 +366,7 @@ export function runnerNoRunRecurringEconomyProfileFromPlanningCard(
     (ability) =>
       ability.effects.some((effect) => effect.kind === "trash_source"),
   );
-  const installCost =
-    planning.engine.characteristics.numeric.installCost;
+  const installCost = planning.engine.characteristics.numeric.installCost;
   return turnStartCredits > 0 &&
     trashesOnRunStart &&
     nonNegativeSafeInteger(installCost)

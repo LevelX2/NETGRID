@@ -18,6 +18,7 @@ import type { CardSpec } from "./contracts";
 import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec";
 import { cardSpec as installedCountSpec } from "./specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec";
 import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_incident-log.card-spec";
+import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patience.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -35,6 +36,23 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("keeps delayed breaker rewards independent of zero/non-default prices and validates the source restriction", () => {
+    for (const price of [0, 3]) {
+      const spec = JSON.parse(JSON.stringify(patienceSpec));
+      spec.engine.icebreakerAbilities[0].cost.amount = price;
+      spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0].amount = 4;
+      expect(() => validateUntyped(spec)).not.toThrow();
+    }
+    for (const amount of [0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const spec = JSON.parse(JSON.stringify(patienceSpec));
+      spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0].amount = amount;
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+    const spec = JSON.parse(JSON.stringify(patienceSpec));
+    spec.engine.icebreakerCreditSourceRestriction = "ordinary";
+    expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+  });
+
   it("accepts independent installed-card count parameters and rejects ambiguous encounter profiles", () => {
     for (const cardTypes of [
       ["program"],

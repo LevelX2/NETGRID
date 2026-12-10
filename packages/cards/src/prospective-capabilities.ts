@@ -58,6 +58,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   hostedProgramModifiers: "statically_compilable",
   iceEncounter: "requires_engine_quote",
   icebreakerAbilities: "requires_engine_quote",
+  icebreakerCreditSourceRestriction: "statically_compilable",
   icebreakerEncounterStrengthBonus: "statically_compilable",
   icebreakerSubtypeChange: "requires_engine_quote",
   installAdditionalCosts: "statically_compilable",
@@ -464,6 +465,7 @@ function transitionFor(
         return { kind: "play", sourceState: "in_hand", cost: playCost };
       return inPlayTransition(spec, playCost);
     case "icebreakerAbilities":
+    case "icebreakerCreditSourceRestriction":
     case "icebreakerEncounterStrengthBonus":
     case "icebreakerSubtypeChange":
       return { kind: "install", sourceState: "installed", cost: playCost };

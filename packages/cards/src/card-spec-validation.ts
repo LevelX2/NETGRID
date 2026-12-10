@@ -96,6 +96,7 @@ const ENGINE_KEY_LIST = [
   "hostedProgramModifiers",
   "iceEncounter",
   "icebreakerAbilities",
+  "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
   "icebreakerSubtypeChange",
   "installAdditionalCosts",
@@ -972,6 +973,30 @@ export function assertCardSpecContract(spec: CardSpec): void {
             "requires a positive exact amount per other fort",
           );
       }
+    }
+  }
+  if (
+    engine.icebreakerCreditSourceRestriction !== undefined &&
+    engine.icebreakerCreditSourceRestriction !== "stealth"
+  )
+    invalid(
+      "$cardSpec.engine.icebreakerCreditSourceRestriction",
+      "requires the declared stealth payment restriction",
+    );
+  for (const ability of (engine.icebreakerAbilities ?? []) as Array<
+    Record<string, unknown>
+  >) {
+    for (const effect of (ability.onSuccessfulBreak ?? []) as Array<
+      Record<string, unknown>
+    >) {
+      if (
+        effect.kind === "add_source_credits_at_run_end" &&
+        (!Number.isSafeInteger(effect.amount) || Number(effect.amount) <= 0)
+      )
+        invalid(
+          "$cardSpec.engine.icebreakerAbilities.onSuccessfulBreak",
+          "requires a positive exact run-end credit amount",
+        );
     }
   }
   if (engine.icebreakerEncounterStrengthBonus !== undefined) {

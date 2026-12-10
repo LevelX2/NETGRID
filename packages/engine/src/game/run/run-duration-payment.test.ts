@@ -4,7 +4,9 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import * as registry from "../../card-implementations/registry";
+afterEach(() => vi.restoreAllMocks());
 import {
   availableRunnerRunCreditPool,
   availableRunnerRunCredits,
@@ -284,3 +286,85 @@ describe("run duration payment", () => {
     expect(state.cardInstances.sunburst?.counters?.bit).toBe(1);
   });
 });
+
+it("fully Stealth-funded payments exclude cash, bad publicity and temporary run credits and revalidate depletion", () => {
+  const s = makeState();
+  s.cardInstances.breaker!.definitionId = 1041;
+  s.cardInstances.breaker!.counters = { bit: 1 };
+  s.cardInstances.vewy!.counters = { bit: 1 };
+  const host = runDurationPaymentHost(s);
+  expect(availableRunnerRunCredits(host, "breaker")).toBe(2);
+  expect(spendRunnerRunCredits(host, 2, "breaker")).toMatchObject({
+    paid: true,
+    hostedCreditsSpent: 2,
+    normalCreditsSpent: 0,
+    badPublicityCreditsSpent: 0,
+    temporaryRunCreditsSpent: 0,
+  });
+  expect(s.runner.credits).toBe(10);
+  expect(s.run?.badPublicityCredits).toBe(1);
+  expect(s.run?.runnerRunTemporaryCredits?.remaining).toBe(2);
+  const before = structuredClone(s);
+  expect(availableRunnerRunCredits(host, "breaker")).toBe(0);
+  expect(() => spendRunnerRunCredits(host, 1, "breaker")).toThrow();
+  expect(s).toEqual(before);
+  expect(spendRunnerRunCredits(host, 0, "breaker")).toMatchObject({
+    paid: true,
+    amount: 0,
+  });
+});
+
+it.each(["retained", "recurring", "corp"] as const)(
+  "self binding is independent of reserve availability (%s)",
+  (mode) => {
+    const original = registry.cardImplementationForDefinitionId;
+    vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
+      (id) => {
+        const impl = original(id);
+        return id !== 1041 || !impl
+          ? impl
+          : {
+              ...impl,
+              restrictedHostedCreditSource: {
+                counterType: "bit",
+                requireSelfBreakerForIcebreakerUse: true,
+                usableFor: ["using_icebreaker_during_run"],
+                ...(mode === "recurring"
+                  ? ({
+                      capacity: 3,
+                      refresh: {
+                        timing: "start_of_runner_turn",
+                        mode: "refill_to_capacity_if_used",
+                      },
+                    } as const)
+                  : ({
+                      availability:
+                        mode === "corp" ? "corp_scored" : "runner_installed",
+                      onEmpty: "retain",
+                    } as const)),
+              },
+            };
+      },
+    );
+    const s = makeState();
+    s.cardInstances.breaker!.definitionId = 1041;
+    s.cardInstances.breaker!.counters = { bit: 2 };
+    s.cardInstances.vewy!.counters = { bit: 0 };
+    s.cardInstances.other = instance("other", 1041, {
+      side: "runner",
+      zone: "rig",
+    });
+    s.runner.rig.programs.push("other");
+    const host = runDurationPaymentHost(s);
+    expect(availableRunnerRunCredits(host, "other")).toBe(0);
+    expect(availableRunnerRunCredits(host, "breaker")).toBe(
+      mode === "corp" ? 0 : 2,
+    );
+    if (mode !== "corp") {
+      expect(spendRunnerRunCredits(host, 2, "breaker")).toMatchObject({
+        paid: true,
+        normalCreditsSpent: 0,
+      });
+    }
+  },
+);
