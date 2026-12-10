@@ -66,8 +66,8 @@ export function publicContextForAction(
         : deps.pumpAmountForLegalAction(state, legalAction);
     const pumpBreakerCreditCost = deps.creditCostForAction(legalAction);
     context.pumpStrengthAmount = pumpStrengthAmount;
-    if (pumpBreakerCreditCost > 0)
-      context.pumpBreakerCreditCost = pumpBreakerCreditCost;
+    context.pumpBreakerCreditCost = pumpBreakerCreditCost;
+    context.pumpStrengthDuration = legalAction.payload?.pumpStrengthDuration;
     const breakerId =
       typeof legalAction.payload?.breakerId === "string"
         ? legalAction.payload.breakerId

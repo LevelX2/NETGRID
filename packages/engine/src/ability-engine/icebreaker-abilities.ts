@@ -71,7 +71,7 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
   }[];
   runEndHostedCreditsPerSuccessfulBreak?: number;
   breakAllMatchingSubroutines?: boolean;
-  strengthRequirement?: "ignore";
+  strengthRequirement?: "ignore" | "equal";
   additionalCost?: MaintenanceEntryCostDefinition;
   breakAnyMatchingSubset?: boolean;
   special?:
@@ -102,7 +102,8 @@ export function icebreakerAbilityBindingPayload(
     ability.type === "pump_strength" &&
     (typeof ability.amount !== "number" ||
       !Number.isFinite(ability.amount) ||
-      ability.amount <= 0)
+      !Number.isSafeInteger(ability.amount) ||
+      ability.amount === 0)
   ) {
     throw new IcebreakerAbilityBindingError(
       "Die Pump-Staerke der gebundenen Breaker-Faehigkeit fehlt oder ist ungueltig.",
@@ -114,7 +115,10 @@ export function icebreakerAbilityBindingPayload(
     cardImplementationAbilityKey: parsed.capabilityKey,
     cardImplementationAbilityId: ability.id,
     ...(ability.type === "pump_strength"
-      ? { pumpStrengthAmount: ability.amount }
+      ? {
+          pumpStrengthAmount: ability.amount,
+          pumpStrengthDuration: ability.strengthDuration!,
+        }
       : {}),
   };
 }

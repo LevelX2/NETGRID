@@ -1997,6 +1997,8 @@ export type CardInstance = {
   /** Authoritative scoring transition; simultaneous scores share this value. */
   scoredAtStateVersion?: number;
   counters?: Partial<Record<CounterType, number>>;
+  /** Credits actually paid by this installation, due at its next Runner turn start. */
+  hostedCreditsSpentSinceRefresh?: number;
   /** Installed finite credit source excluded from automatic payments until released. */
   hostedCreditsReserved?: true;
   /** Public installed state; repair is independent of active card text. */
@@ -3857,6 +3859,7 @@ export type LegalAction = EncounterActionTargets & {
   corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
+  runnerInitialPoolInstallQuote?: import("./runner-initial-pool-install-quote").RunnerInitialPoolInstallQuote;
   runnerPreEncounterInstallQuote?: import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
   runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
@@ -4611,7 +4614,9 @@ export type CounterCreditPoolKind =
 
 export type CounterCreditRefreshTiming = "start_of_runner_turn";
 
-export type CounterCreditRefreshBehavior = "refill_to_capacity_if_used";
+export type CounterCreditRefreshBehavior =
+  | "refill_to_capacity_if_used"
+  | "replace_spent_credits";
 
 export type CounterCreditPool = {
   kind: CounterCreditPoolKind;
@@ -4624,6 +4629,8 @@ export type CounterCreditPool = {
   refresh?: {
     timing: CounterCreditRefreshTiming;
     behavior: CounterCreditRefreshBehavior;
+    /** Exact public replacement receipt; required for replace_spent_credits. */
+    pendingReplacement?: number;
   };
 };
 

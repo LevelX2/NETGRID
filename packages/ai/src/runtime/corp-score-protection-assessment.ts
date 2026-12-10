@@ -1,3 +1,4 @@
+import { visibleBreakerStrengthPayment } from "../run-analysis/visible-breaker-strength-payment";
 import { carryProjectedBreakerStrength } from "../run-analysis/visible-run-breaker-path";
 import {
   breakerStrengthWithoutEncounterCondition,
@@ -228,10 +229,7 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
     const encounter = visibleBreakerEncounterQuote({
       breakerDefinitionId: breaker.definitionId!,
       breakerInstanceId: breaker.instanceId,
-      breakerStrength: Math.max(
-        conditionalStrengths.get(breaker.instanceId)!,
-        definition!.strength ?? 0,
-      ),
+      breakerStrength: conditionalStrengths.get(breaker.instanceId)!,
       ...(breaker.selectedTargetCardId
         ? { selectedTargetCardId: breaker.selectedTargetCardId }
         : {}),
@@ -256,33 +254,42 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
       option.breakableSubroutineIndexes.includes(0),
     );
     if (breakOptions.length === 0) continue;
-    const deficit = Math.max(
+    const targetStrength = Math.max(
       0,
-      Math.max(
-        0,
-        (quote.encounterStrength ?? quote.effectiveStrength) -
-          strengthReduction,
-      ) - encounter.effectiveStrength,
+      (quote.encounterStrength ?? quote.effectiveStrength) - strengthReduction,
     );
-    const pumpCost =
-      deficit === 0
-        ? 0
-        : Math.min(
-            ...encounter.pumpOptions.map(
-              (option) =>
-                Math.ceil(deficit / option.strengthGain) * option.creditCost,
-            ),
-          );
     // Each offered break has its own strength contract. A finite overload
     // break may ignore strength even when its ordinary sibling needs a pump.
     // It is still a valid one-encounter answer at its real credit price.
     if (
-      breakOptions.some(
-        (option) =>
-          option.creditCost +
-            (option.strengthRequirement === "ignore" ? 0 : pumpCost) <=
-          available,
-      )
+      breakOptions.some((option) => {
+        if (option.strengthRequirement === "ignore")
+          return option.creditCost <= available;
+        // A voluntary reduction has several exact-match outcomes. Without a
+        // complete branch quote it cannot certify that this break is forced.
+        if (option.strengthRequirement === "equal" && strengthReduction > 0)
+          return true;
+        const strengthQuote =
+          option.strengthRequirement === "equal"
+            ? encounter
+            : {
+                ...encounter,
+                effectiveStrength: Math.max(
+                  encounter.effectiveStrength,
+                  definition!.strength ?? 0,
+                ),
+              };
+        const payment = visibleBreakerStrengthPayment(
+          strengthQuote,
+          targetStrength,
+          undefined,
+          option.strengthRequirement,
+        );
+        return (
+          payment.payable &&
+          option.creditCost + (payment.pumpOption?.totalCost ?? 0) <= available
+        );
+      })
     )
       return false;
   }

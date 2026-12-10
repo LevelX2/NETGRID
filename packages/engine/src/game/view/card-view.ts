@@ -1,3 +1,4 @@
+import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { corpStartIncomeQuote } from "./corp-start-income-quote";
 import {
   conditionalIcebreakerStrengthSourceIds,
@@ -742,6 +743,13 @@ function restrictedPoolCounterDisplays(
                     refresh: {
                       timing: restrictedSource.refresh.timing,
                       behavior: restrictedSource.refresh.mode,
+                      ...(restrictedSource.refresh.mode ===
+                      "replace_spent_credits"
+                        ? {
+                            pendingReplacement:
+                              instance.hostedCreditsSpentSinceRefresh ?? 0,
+                          }
+                        : {}),
                     },
                   }
                 : {}),
@@ -1698,30 +1706,6 @@ function iceStrengthBonusFor(
   );
   bonus += cardCounter(state, iceId, "mark");
   return bonus;
-}
-
-function runRemainderStrengthBonusForBreaker(
-  run: GameState["run"],
-  breakerId: CardInstanceId,
-): number {
-  if (!run) return 0;
-  const genericBonus = (
-    (run.breakerState?.strengthModifiersByBreakerInstanceId ?? {})[breakerId] ??
-    []
-  ).reduce(
-    (total, modifier) =>
-      modifier.duration === "current_run"
-        ? total + Math.max(0, Math.floor(modifier.amount))
-        : total,
-    0,
-  );
-  return (
-    genericBonus +
-    Math.max(
-      0,
-      Math.floor(run.remainderStrengthBonusByBreaker?.[breakerId] ?? 0),
-    )
-  );
 }
 
 function poxCountersForServer(
