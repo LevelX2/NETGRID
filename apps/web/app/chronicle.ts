@@ -6945,6 +6945,15 @@ export function shouldSuppressChronicleEventItem(
 ): boolean {
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   const payload = event.publicPayload ?? {};
+  if (
+    resolvedEffectsFromPayload(payload.resolvedEffects).some(
+      (effect) =>
+        effect.kind === "counter_change" &&
+        (effect.reason === "installed_breaker_counter_choice" ||
+          effect.reason === "installed_breaker_counter_result"),
+    )
+  )
+    return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
     isAccessInstalledTrashPayload(payload) ||
@@ -6981,6 +6990,7 @@ export function shouldSuppressChronicleEventItem(
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
+    typeof payload.encounterInstalledCardValue === "number" ||
     payload.encounterAugmentationOpened === true ||
     typeof payload.encounterAugmentationAccepted === "boolean" ||
     payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||

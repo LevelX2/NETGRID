@@ -178,6 +178,17 @@ export function spendRestrictedHostedCredits(
   };
 }
 
+export function breakerRequiresStealthCredits(
+  state: GameState,
+  breakerId?: CardInstanceId,
+): boolean {
+  return Boolean(
+    breakerId &&
+    cardImplementationForDefinitionId(definitionFor(state, breakerId).id)
+      ?.icebreakerCreditSourceRestriction === "stealth",
+  );
+}
+
 export function runnerRunRecurringCreditSourceIds(
   host: RunDurationPaymentHost,
   breakerId?: CardInstanceId,
@@ -215,8 +226,19 @@ export function runnerRunRecurringCreditSourceIds(
     if (!noisyBreaker) return true;
     return !cardHasSubtype(definition, "stealth");
   });
-  return [...new Set([...restrictedSources, ...legacySources])].sort(
-    (left, right) => {
+  return [...new Set([...restrictedSources, ...legacySources])]
+    .filter(
+      (cardId) =>
+        !breakerRequiresStealthCredits(state, breakerId) ||
+        (cardHasSubtype(definitionFor(state, cardId), "stealth") &&
+          !state.cardInstances[cardId]?.maintenance &&
+          (!state.run ||
+            !hasStealthPaymentBlockOnServer(
+              state,
+              state.run.attackedServerId,
+            ))),
+    )
+    .sort((left, right) => {
       const renewable = (cardId: CardInstanceId) =>
         hostedPaymentCounterTypeForSource(state, cardId) ===
           "recurring_credit" ||
@@ -229,8 +251,7 @@ export function runnerRunRecurringCreditSourceIds(
         Number(renewable(right)) - Number(renewable(left)) ||
         (left < right ? -1 : left > right ? 1 : 0)
       );
-    },
-  );
+    });
 }
 
 export function runnerRunRecurringCredits(
@@ -250,7 +271,9 @@ export function availableRunnerRunCreditPool(
 ): number {
   const resources =
     availableRunnerRunCreditsWithoutSupport(host, breakerId) +
-    runnerCostPenaltySupportCreditCapacity(host.state);
+    (breakerRequiresStealthCredits(host.state, breakerId)
+      ? 0
+      : runnerCostPenaltySupportCreditCapacity(host.state));
   const remaining = remainingRunnerRunCreditSpend(host.state);
   return remaining === undefined ? resources : Math.min(resources, remaining);
 }
@@ -286,6 +309,8 @@ export function availableRunnerRunCreditsWithoutSupport(
   breakerId?: CardInstanceId,
 ): number {
   const state = host.state;
+  if (breakerRequiresStealthCredits(state, breakerId))
+    return runnerRunRecurringCredits(host, breakerId);
   return (
     state.runner.credits +
     (state.run?.badPublicityCredits ?? 0) +
@@ -305,6 +330,8 @@ export function bindRunnerBreakerPaymentSupportOpening(
   if (
     (action.type !== "pump_breaker" && action.type !== "break_subroutine") ||
     host.state.runnerCostPenaltySupportWindow ||
+    (typeof breakerId === "string" &&
+      breakerRequiresStealthCredits(host.state, breakerId)) ||
     typeof amount !== "number" ||
     !Number.isSafeInteger(amount) ||
     amount <= host.state.runner.credits ||
@@ -424,6 +451,7 @@ export function spendRunnerRunCredits(
   );
   if (
     legalAction &&
+    !breakerRequiresStealthCredits(host.state, breakerId) &&
     openRunnerCostPenaltySupportWindow(host.state, legalAction, {
       amount,
       availableWithoutSupport,
@@ -455,14 +483,17 @@ export function spendRunnerRunCredits(
   const run = mustRun(host.state);
   recordRunnerRunCreditSpend(host, amount);
   let remaining = amount;
-  const fromBadPublicity = Math.min(run.badPublicityCredits ?? 0, remaining);
+  const stealthOnly = breakerRequiresStealthCredits(host.state, breakerId);
+  const fromBadPublicity = stealthOnly
+    ? 0
+    : Math.min(run.badPublicityCredits ?? 0, remaining);
   if (fromBadPublicity > 0) {
     run.badPublicityCredits = (run.badPublicityCredits ?? 0) - fromBadPublicity;
     remaining -= fromBadPublicity;
   }
   const runTemporaryCredits = run.runnerRunTemporaryCredits;
   const fromRunTemporaryCredits = Math.min(
-    runTemporaryCredits?.remaining ?? 0,
+    stealthOnly ? 0 : (runTemporaryCredits?.remaining ?? 0),
     remaining,
   );
   if (runTemporaryCredits && fromRunTemporaryCredits > 0) {
@@ -803,6 +834,8 @@ function restrictedHostedCreditSourceMatchesUse(
       source.requireHostedBreakerForIcebreakerUse &&
       state.cardInstances[breakerId]?.hostedOn !== cardId
     )
+      return false;
+    if (source.requireSelfBreakerForIcebreakerUse && breakerId !== cardId)
       return false;
     if (use === "using_icebreaker_during_run") return true;
     if (use === "using_icebreaker_during_run_non_noisy")

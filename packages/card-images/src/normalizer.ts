@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import sharp from "sharp";
+import sharp, { type WebpOptions } from "sharp";
 import type { CardImageCropPixels } from "./csv";
 import type {
   CardImageMediaType,
@@ -82,9 +82,9 @@ export async function normalizeCardImage(
     label,
   );
   validateCardDimensions(master.width, master.height, label);
-  const full = await renderDerivative("full", master.content);
-  const preview = await renderDerivative("preview", master.content);
-  const thumb = await renderDerivative("thumb", master.content);
+  const full = await renderCardImageDerivative("full", master.content);
+  const preview = await renderCardImageDerivative("preview", master.content);
+  const thumb = await renderCardImageDerivative("thumb", master.content);
   return {
     sourceHash: sha256(content),
     sourceMediaType,
@@ -184,9 +184,13 @@ function cropRegion(
   return { left: crop.left, top: crop.top, width, height };
 }
 
-async function renderDerivative(
+export async function renderCardImageDerivative(
   kind: Exclude<CardImageVariantKind, "master">,
   master: Buffer,
+  encoding: Pick<WebpOptions, "smartSubsample" | "effort"> = {
+    smartSubsample: true,
+    effort: 4,
+  },
 ): Promise<NormalizedCardImageVariant> {
   const quality = kind === "full" ? 92 : kind === "preview" ? 88 : 84;
   const { data, info } = await sharp(master, {
@@ -198,7 +202,7 @@ async function renderDerivative(
       fit: "inside",
       withoutEnlargement: true,
     })
-    .webp({ quality, smartSubsample: true, effort: 4 })
+    .webp({ quality, ...encoding })
     .toBuffer({ resolveWithObject: true });
   return normalizedVariant(kind, data, info.width, info.height);
 }

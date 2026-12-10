@@ -4,6 +4,7 @@
  * The query is read-only and current-state based. It supports scored agenda and
  * rezzed Corp installed sources but does not contain card-specific strength rules.
  */
+import { requireInstalledCardEncounterSnapshot } from "./encounter-installed-card-snapshot";
 import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -72,6 +73,13 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
   )
     return undefined;
   const quote = ice.effectiveRunQuote;
+  // A new installation changes a future entry count. This marginal, stateless
+  // helper cannot certify the after-board; callers need the native rig projection.
+  if (
+    quote?.installedCardEncounter?.assumption ===
+    "same_installed_cards_at_entry"
+  )
+    return undefined;
   if (
     !ice.known ||
     ice.rezzed !== true ||
@@ -229,6 +237,7 @@ export function iceStrengthModifierBonusFor(
     );
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
+  requireInstalledCardEncounterSnapshot(state, iceId);
   let bonus =
     encounterIceStrengthBonusFor(state, iceId) +
     runIceStrengthBonusFor(state, iceId) +

@@ -111,3 +111,61 @@ Familienklassifikation in `packages/cards/src/prospective-capabilities.test.ts`
 führt `creditLossRecovery` ausdrücklich als `requires_engine_quote`: Eine
 statische Vorschau darf keinen noch nicht eingetretenen Runnerverlust als
 sicheres Reserveeinkommen ausweisen.
+
+## Stealth-Zahlungen und verzögerte Brechvergütung
+
+`icebreakerCreditSourceRestriction: "stealth"` bindet die vollständigen
+Brecherkosten an Stealth-Quellen. Poolcredits, Bad Publicity, allgemeine
+Runcredits und Entnahmehilfen ersetzen diese Quellen nicht. Mehrere
+zulässige Quellen dürfen gemeinsam zahlen. Die unabhängige Quellenoption
+`requireSelfBreakerForIcebreakerUse` bindet eine Reserve an genau ihre
+eigene Instanz; sie ist weder eine Auffüllregel noch eine Verfallsregel.
+`availability`, `refresh`, `onEmpty`, Verwendungszweck und gegebenenfalls
+Hostbindung bleiben eigenständige Bedingungen.
+
+`add_source_credits_at_run_end.amount` im erfolgreichen Brecheffekt ist ein
+positiver ganzzahliger Ertrag je tatsächlich gebrochener Subroutine, unabhängig
+vom bezahlten Preis. Pumpen, abgelehnte Aktionen und noch nicht aufgelöste
+bezahlte Unterbrechungen erzeugen keinen Ertrag. Der Run hält die Quittung
+mit Instanz und Definition bis zu seinem erfolgreichen oder erfolglosen Ende.
+Verlassen der Installation entfernt sie; Wiederinstallation übernimmt sie
+nicht. Eine solche Quittung ist vor Runende kein verfügbares Zahlungsmittel.
+
+Gemeinsame Owner und Aufrufpfade:
+
+- `run-duration-payment.ts` führt Angebotskapazität, Zahlung und erneute
+  Kostenprüfung einschließlich Stealth-Sperren und Instanzbindung.
+- `icebreaker-abilities.ts` übersetzt den parametrisierten Brecheffekt.
+  `runner-breaker-action-execution.ts` meldet bestätigte Einzel-, Gruppen-,
+  freie und erfolgreiche Zufallsbrüche sowie bezahlte Fortsetzungen an
+  `run-end-breaker-credit-awards.ts`.
+- `run-end-cleanup.ts` löst die Quittung einmalig über den vorhandenen
+  `executeHostedCreditAddition`-Mutations- und Ergebnisowner auf.
+  `zone-mutation.ts` verwirft Quittungen ausgeschiedener Installationen.
+  Zugbeginn verwendet weiterhin den gewöhnlichen Lifecycle-Interpreter.
+- `CounterCreditPool`, CardView und KI-DTO erhalten dieselbe Selbstbindung.
+  Im Fachowner `runner.convert_run_window` verwenden aktueller
+  Begegnungsplan und Restpfad die vorhandenen
+  `runner-encounter-credit-budget.ts`/`visible-run-credit-budget.ts`.
+  Der gemeinsame Helfer `stealth-credit-payment.ts` filtert Quellbindungen;
+  er wählt keine Aktion. Wiederkehrende Quellen werden vor angesparten
+  Reserven ausgegeben, anschließend gilt stabile Instanzreihenfolge.
+- Die eingeschränkte statische Wartungsvorschau hat für solche gebundenen
+  Quellen noch keinen Nachherbeweis. Sie kennzeichnet diesen Fall ausdrücklich
+  als unvollständig; sie behauptet keine Finanzierung mit gewöhnlichem Geld.
+- Native und nummerierte Aktionen sowie die DE/EN/FR-Chronik verwenden die
+  bestehenden Brech-, Stärke- und Reserveergebnisse, ohne Kartensondertexte.
+
+Prüfplan: `patience.test.ts` belegt native Installation, Zugladung,
+gemischte Stealth-Zahlung, Stärkegrenze, mehrere Brüche, erfolgloses Runende,
+Quellenverlust, Wiederinstallation, Null-/Mehrkosten und variablen Ertrag,
+Stale-Revalidierung sowie Replay/StateHash. Die Ownerregressionen in
+`run-duration-payment.test.ts` und
+`runner-breaker-action-execution.test.ts` prüfen unabhängige
+Quellenparameter, unzulässige Finanzierung und die bezahlte Fortsetzung.
+`patience.native.test.ts` prüft tatsächliche `chooseAiAction`-Köpfe
+des Runowners bis zur Anwendung, finanzierten Bruch und Nichtfinanzierbarkeit
+trotz Poolguthaben. `patience-chronicle.test.tsx` prüft beide Sichten,
+alle drei UI-Sprachen und nummerierte Angebote. Eine Kombination mit einer
+noch nicht registrierten Begleitkarte ist kein durch diese Tests behaupteter
+nativer Nachweis; gemeinsame Quellenparameter werden separat geprüft.

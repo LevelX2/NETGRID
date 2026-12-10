@@ -42,7 +42,6 @@ import type {
 import type { DeckPublicMetadata, Side } from "@netgrid/shared";
 
 import { deckAgendaStatusForEditor } from "./deck-editor-model";
-import { type DeckStrategyProfileViewerResponse } from "../../app/deck-strategy-profile-ui";
 import {
   CATALOG_RARITY_FILTERS,
   CATALOG_TYPE_FILTER_GROUPS,
@@ -112,7 +111,6 @@ import {
   applyDeckTablePileSort,
   deckCardsFromTableLayout,
   deckFingerprint,
-  deckStrategyProfileFingerprint,
   deckTableCardTotal,
   deckTableSelectionKey,
   defaultDeckTablePileName,
@@ -710,14 +708,6 @@ export function DeckEditorPanel({
   const previewQuantity = previewCard
     ? (deckQuantities.get(previewCard.catalogCardId) ?? 0)
     : 0;
-  const deckStrategyProfileKey = useMemo(
-    () => (selectedDeck ? deckStrategyProfileFingerprint(selectedDeck) : ""),
-    [selectedDeck],
-  );
-  const [deckStrategyProfileResponse, setDeckStrategyProfileResponse] =
-    useState<DeckStrategyProfileViewerResponse | null>(null);
-  const [deckStrategyProfileLoading, setDeckStrategyProfileLoading] =
-    useState(false);
   useEffect(() => {
     if (!standardDeckPreview) {
       setStandardPreviewDraft(null);
@@ -749,50 +739,6 @@ export function DeckEditorPanel({
     personalSelectedDeck?.deckId,
     standardDeckPreview,
   ]);
-  useEffect(() => {
-    if (!selectedDeck) {
-      setDeckStrategyProfileResponse(null);
-      setDeckStrategyProfileLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setDeckStrategyProfileLoading(true);
-    setDeckStrategyProfileResponse(null);
-    void fetch("/api/decks/strategy-profile", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ deck: selectedDeck }),
-    })
-      .then(
-        (response) =>
-          response.json() as Promise<DeckStrategyProfileViewerResponse>,
-      )
-      .then((data) => {
-        if (!cancelled) setDeckStrategyProfileResponse(data);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setDeckStrategyProfileResponse({
-            schemaVersion: "ai007-deck-strategy-viewer-response-v1",
-            taskId: "AI007",
-            status: "unavailable",
-            reason: "Deckprofil konnte nicht berechnet werden",
-            deck: {
-              deckId: selectedDeck.deckId,
-              deckName: selectedDeck.name,
-              side: selectedDeck.side,
-              cardCount: totalCards,
-            },
-          });
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setDeckStrategyProfileLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [deckStrategyProfileKey]);
   useEffect(() => {
     if (
       !selectedDeck ||
@@ -2149,10 +2095,7 @@ export function DeckEditorPanel({
                         }
                       : {})}
                   />
-                  <DeckStrategyProfilePanel
-                    response={deckStrategyProfileResponse}
-                    loading={deckStrategyProfileLoading}
-                  />
+                  <DeckStrategyProfilePanel deck={selectedDeck} cardCount={totalCards} />
                   {deckEditorMode === "table" && tableLayout ? (
                     <DeckTableBoard
                       copyFillTarget={copyFillTarget}

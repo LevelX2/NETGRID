@@ -33,6 +33,9 @@ export function runnerTagReceiptRigBinding(
                   reserved: d.creditPool.reserved === true,
                   capacity: d.creditPool.capacity,
                   uses: d.creditPool.uses?.slice().sort(),
+                  ...(d.creditPool.requireSelfBreakerForIcebreakerUse
+                    ? { requireSelfBreakerForIcebreakerUse: true }
+                    : {}),
                   requireHostedBreakerForIcebreakerUse:
                     d.creditPool.requireHostedBreakerForIcebreakerUse === true,
                   refresh: d.creditPool.refresh

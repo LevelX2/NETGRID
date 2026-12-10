@@ -1,3 +1,4 @@
+import { addCurrentEncounterSubroutines } from "../../ability-engine/encounter-additional-subroutines";
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
   quoteCorpOperationDrawZoneTransition,
@@ -291,53 +292,15 @@ function addCurrentEncounterAdditionalSubroutineForCardImplementation(
     amount?: number;
   },
 ): { publicPayload: RuntimePublicPayload } {
+  void host;
   void legalAction;
-  const run = state.run;
-  if (
-    state.timingPoint !== "run.encounter_ice" ||
-    run?.phase !== "encounter_ice" ||
-    run.encounteredIceId !== sourceCardId
-  )
-    throw new Error(
-      "Encounter-Subroutine kann nur auf das encountered ICE gelegt werden.",
-    );
-  const instance = state.cardInstances[sourceCardId];
-  if (!instance?.rezzed)
-    throw new Error("Encounter-Subroutine braucht gerezzte ICE.");
-  const subroutineKind = input.subroutineKind;
-  if (
-    subroutineKind !== "end_the_run" &&
-    subroutineKind !== "end_the_run_unless_runner_pays"
-  )
-    throw new Error("Encounter-Subroutine-Typ ist nicht unterstuetzt.");
-  let amount: number | undefined;
-  if (subroutineKind === "end_the_run_unless_runner_pays") {
-    amount = Math.max(0, Math.floor(input.amount ?? 0));
-    if (amount <= 0)
-      throw new Error("Pay-or-End-Subroutine braucht einen positiven Betrag.");
-  }
-  host.cards.mustInstance(state.cardInstances, sourceCardId);
-  run.encounterAdditionalSubroutines = [
-    ...(run.encounterAdditionalSubroutines ?? []),
-    {
-      sourceCardInstanceId: sourceCardId,
-      sourceDefinitionId,
-      sourceTitle,
-      subroutineKind,
-      ...(amount !== undefined ? { amount } : {}),
-    },
-  ];
-  const count = run.encounterAdditionalSubroutines.filter(
-    (record) => record.sourceCardInstanceId === sourceCardId,
-  ).length;
-  return {
-    publicPayload: {
-      currentEncounterAdditionalSubroutines: count,
-      currentEncounterAdditionalSubroutineKind: subroutineKind,
-      currentEncounterAdditionalSubroutineSourceDefinitionId:
-        sourceDefinitionId,
-    },
-  };
+  void sourceTitle;
+  return addCurrentEncounterSubroutines(
+    state,
+    sourceCardId,
+    sourceDefinitionId,
+    { ...input, count: 1 },
+  );
 }
 
 function startReturnSourceToGripIfPaidChoice(

@@ -1,3 +1,5 @@
+import { INSTALLED_BREAKER_COUNTER_SOURCE } from "@netgrid/shared";
+import { resolveInstalledBreakerCounterChoice } from "../run/installed-breaker-strength-counters";
 import { ON_PLAY_TAG_CHOICE } from "../../ability-engine/runner-onplay-continuation-state";
 import { resolveOnPlayTagChoice } from "./on-play-tag-removal";
 import {
@@ -323,6 +325,14 @@ function resolvePendingChoiceDomain(
       if (!damageSuspended && !state.winner && state.run)
         host.run.resumeRunStart(state, legalAction);
     }
+    return;
+  }
+  if (
+    state.pendingChoice.source.startsWith(
+      INSTALLED_BREAKER_COUNTER_SOURCE + ":",
+    )
+  ) {
+    resolveInstalledBreakerCounterChoice(state, legalAction, playerAction);
     return;
   }
   if (
@@ -833,7 +843,8 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
-    readCorpSuccessfulRunInterventionSource(state.pendingChoice.source) !== undefined ||
+    readCorpSuccessfulRunInterventionSource(state.pendingChoice.source) !==
+      undefined ||
     state.pendingChoice.source.startsWith(
       "classic.indiscriminate_response_team:",
     )

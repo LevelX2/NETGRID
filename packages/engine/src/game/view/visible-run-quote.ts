@@ -1,3 +1,4 @@
+import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import { conditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
@@ -37,21 +38,30 @@ export function visibleEffectiveIceRunQuote(
     return undefined;
   const definition = CARD_DEFINITIONS_BY_ID[definitionId];
   if (!definition || definition.type !== "ice") return undefined;
-  const subroutines = effectiveIceRunSubroutines(state, iceId, definition).map(
-    (subroutine) => ({
-      ...visibleEffectiveSubroutine(subroutine, {
-        definitionId,
-        title: definition.title,
-      }),
-      ...(subroutine.programTarget === "faceup_runner_controlled_programs"
-        ? {
-            programTarget: subroutine.programTarget,
-            eligibleProgramTargetCount:
-              faceupRunnerControlledProgramIds(state).length,
-          }
-        : {}),
+  const projection = installedCardEncounterProjection(state, iceId);
+  if (!projection.complete) return undefined;
+  const encounterState = projection.state;
+  const snapshot =
+    encounterState.run?.encounteredIceId === iceId
+      ? encounterState.run.encounterInstalledCardSnapshot
+      : undefined;
+  const subroutines = effectiveIceRunSubroutines(
+    encounterState,
+    iceId,
+    definition,
+  ).map((subroutine) => ({
+    ...visibleEffectiveSubroutine(subroutine, {
+      definitionId,
+      title: definition.title,
     }),
-  );
+    ...(subroutine.programTarget === "faceup_runner_controlled_programs"
+      ? {
+          programTarget: subroutine.programTarget,
+          eligibleProgramTargetCount:
+            faceupRunnerControlledProgramIds(state).length,
+        }
+      : {}),
+  }));
   const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
   const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
     ? Math.max(0, Math.floor(state.run?.breakSubroutineAdditionalCost ?? 0))
@@ -67,6 +77,20 @@ export function visibleEffectiveIceRunQuote(
   return {
     iceInstanceId: visibleIce.instanceId,
     iceDefinitionId: definitionId,
+    ...(snapshot
+      ? {
+          installedCardEncounter: {
+            assumption: projection.current
+              ? ("current_encounter" as const)
+              : ("same_installed_cards_at_entry" as const),
+            stateVersion: state.stateVersion,
+            sourceCardInstanceId: iceId,
+            sourceDefinitionId: definitionId,
+            installedCount: snapshot.installedCount,
+            value: snapshot.value,
+          },
+        }
+      : {}),
     ...(conditionalStrength
       ? { conditionalIcebreakerStrength: conditionalStrength }
       : {}),
@@ -90,9 +114,13 @@ export function visibleEffectiveIceRunQuote(
       ? {
           encounterStrength:
             conditionalEncounterStrength === undefined
-              ? visibleIceEncounterStrength(state, iceId, prospectiveRunEffect)
+              ? visibleIceEncounterStrength(
+                  encounterState,
+                  iceId,
+                  prospectiveRunEffect,
+                )
               : visibleConditionalEncounterIceStrength(
-                  state,
+                  encounterState,
                   iceId,
                   conditionalEncounterStrength,
                   prospectiveRunEffect,

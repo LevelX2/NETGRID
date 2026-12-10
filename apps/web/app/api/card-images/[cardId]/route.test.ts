@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ManagedCardImageRuntimeError } from "@netgrid/card-images";
+import { resolveNetgridCardImageRoot } from "@netgrid/card-images/runtime";
 import {
   afterAll,
   beforeAll,
@@ -129,13 +130,13 @@ describe("card image route cache contract", () => {
         absolutePath: imagePath,
         mediaType: "image/webp",
         contentHash: "a".repeat(64),
-        variant: "preview",
+        variant: kind === "personal" ? "preview" : "full",
         collectionRevision: 12,
         versioned: true,
       });
       const response = await GET(
         new Request(
-          "http://netgrid.local/api/card-images/test_card?variant=preview&collectionRevision=12",
+          `http://netgrid.local/api/card-images/test_card?variant=${kind === "personal" ? "preview" : "full"}&collectionRevision=12`,
         ),
         {
           params: Promise.resolve({ cardId: "test_card" }),
@@ -151,6 +152,54 @@ describe("card image route cache contract", () => {
       );
     },
   );
+
+  it("serves a smaller generated preview with its own ETag and revalidates it without a body", async () => {
+    const asset = fullCardImageAsset(674, "de")!;
+    const absolutePath = path.join(resolveNetgridCardImageRoot(), asset.file);
+    const context = { params: Promise.resolve({ cardId: "674" }) };
+    const source = `http://netgrid.local/api/card-images/674?skin=de&v=${asset.sha256}`;
+    const resolved = {
+      cardId: 674,
+      printingId: asset.printingId,
+      kind: "generated",
+      relativePath: asset.file,
+      absolutePath,
+      mediaType: "image/webp",
+      contentHash: asset.sha256,
+      versioned: true,
+    };
+    lookupCardImage.mockResolvedValueOnce({ ...resolved, variant: "full" });
+    const full = await GET(new Request(`${source}&variant=full`), context);
+    expect(full.status).toBe(200);
+    expect(Buffer.from(await full.arrayBuffer())).toEqual(
+      await readFile(absolutePath),
+    );
+
+    lookupCardImage.mockResolvedValue({ ...resolved, variant: "preview" });
+    const previewUrl = `${source}&variant=preview&previewVersion=1`;
+    const preview = await GET(new Request(previewUrl), context);
+    expect(preview.status).toBe(200);
+    expect(preview.headers.get("content-type")).toBe("image/webp");
+    const bytes = Buffer.from(await preview.arrayBuffer());
+    expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
+    expect(bytes.byteLength).toBeLessThan(
+      Number(full.headers.get("content-length")) / 2,
+    );
+    expect(preview.headers.get("content-length")).toBe(
+      String(bytes.byteLength),
+    );
+
+    const etag = preview.headers.get("etag")!;
+    expect(etag).not.toBe(full.headers.get("etag"));
+    const revalidated = await GET(
+      new Request(previewUrl, {
+        headers: { "If-None-Match": etag },
+      }),
+      context,
+    );
+    expect(revalidated.status).toBe(304);
+    expect(await revalidated.text()).toBe("");
+  });
 
   it("returns path-free diagnostics for invalid variants and personal assets", async () => {
     lookupCardImage.mockRejectedValueOnce(

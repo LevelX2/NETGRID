@@ -1711,16 +1711,16 @@ residenten Portfolio und wählte in beiden Ständen dieselbe Aktion. Die
 Werte sind Mediane nach dem Aufwärmen. Der separate Solver-Aufbau verwendete
 feste Ein-Credit-Stopps und ein leeres sichtbares Runner-Rig.
 
-| Messung | Ausgangsstand | Überarbeitet |
-| --- | ---: | ---: |
-| Entscheidung mit zwei HQ-ICE | 12,79 ms | 13,75 ms |
-| Entscheidung mit acht HQ-ICE | 41,44 ms | 11,77 ms |
-| Auswahl der Defense-Routengruppe bei acht HQ-ICE | 12 | 5 |
-| Prüfung der Defense-Signalliste bei acht HQ-ICE | 20 | 5 |
-| Aufrufe des geteilten Schutzsolvers bei acht HQ-ICE | 38 | 42 |
-| Schutzsolver mit zwölf festen ICE | 137,49 ms | 0,32 ms |
-| Reifevergleich mit zwölf ICE | 30,30 ms | 0,44 ms |
-| Corp-Sicht für das Remote mit zwölf ICE | 2,88 ms | 3,65 ms |
+| Messung                                             | Ausgangsstand | Überarbeitet |
+| --------------------------------------------------- | ------------: | -----------: |
+| Entscheidung mit zwei HQ-ICE                        |      12,79 ms |     13,75 ms |
+| Entscheidung mit acht HQ-ICE                        |      41,44 ms |     11,77 ms |
+| Auswahl der Defense-Routengruppe bei acht HQ-ICE    |            12 |            5 |
+| Prüfung der Defense-Signalliste bei acht HQ-ICE     |            20 |            5 |
+| Aufrufe des geteilten Schutzsolvers bei acht HQ-ICE |            38 |           42 |
+| Schutzsolver mit zwölf festen ICE                   |     137,49 ms |      0,32 ms |
+| Reifevergleich mit zwölf ICE                        |      30,30 ms |      0,44 ms |
+| Corp-Sicht für das Remote mit zwölf ICE             |       2,88 ms |      3,65 ms |
 
 Die getrennte Liquiditäts- und Vorbereitungssicht nutzt zusätzliche
 Solveraufrufe. Die kürzere Teilmengensuche senkt ihren Aufwand im tiefen
@@ -3924,6 +3924,15 @@ ICE-Antworten, keine Garantie für den gesamten Run oder künftige Runnerzüge;
 verdeckte Runnerkarten werden nicht einbezogen. Die Engine-Fälle in
 `corp-program-trash-coverage.test.ts` prüfen Zielwirkung, Ersatzbreaker,
 Grenzen, Defense-Ownership, Choice-Bindung und deterministisches Replay.
+
+Gezielte permanente Breaker-Stärkemarker gehören mit der Phase
+`resolve_breaker_counter` ebenfalls zu `corp.defend_servers`. Der Fachowner
+bindet Betrag aus dem kompilierten Semantikprofil, aktuelle Engine-Subroutine,
+Run, Quelle, Choice, Zieloption und StateVersion vor der Zugrestsuche. Die
+begrenzte Bewertung öffentlicher aktueller Kartenwerte behauptet keinen
+hypothetischen Abdeckungsverlust; Stärke und Pumpkosten kommen weiterhin aus
+der Engine. Native Installation, Rezzen, unterschiedliche Zielbewertungen und
+Ausführung führt der [gemeinsame Marker-Vertrag](../card-rules/icebreaker-strength-counters.md).
 
 Hardwarezerstörung nach einem erfolgreichen ICE-Trace bleibt auch nach dem
 Run-Ende bei `corp.defend_servers`. `trace-hardware-trash-choice-facts.ts`

@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./file-write-lock": "./src/file-write-lock.ts",
     "./full-card-encoding": "./src/full-card-encoding.ts",
+    "./generated-preview": "./src/generated-preview.ts",
     "./paths": "./src/paths.ts",
     "./runtime": "./src/runtime-entry.ts"
   },

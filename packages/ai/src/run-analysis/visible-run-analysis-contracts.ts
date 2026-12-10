@@ -1,4 +1,5 @@
 import type {
+  VisibleCard,
   TraceRulesProfile,
   TraceSuccessEffect,
   VisibleEffectiveIceRunQuote,
@@ -14,6 +15,7 @@ export type IceCardLike = {
   subtypes?: string[];
   strength?: number;
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
+  effectiveRunQuoteUnavailable?: VisibleCard["effectiveRunQuoteUnavailable"];
   /** Internal marker set only after a complete Engine post-rez quote is bound. */
   authoritativePostRezRunProjection?: true;
 };
@@ -155,6 +157,21 @@ export type RunnerRunPathCreditBudget = {
   killerCredits?: number;
   stealthNonNoisyIcebreakerCredits?: number;
   stealthCreditsBySourceId?: Readonly<Record<string, number>>;
+  /** Unspecified sources retain the non-noisy recurring pool contract; instance-bound sources carry their exact limits. */
+  stealthCreditSourceConstraints?: Readonly<
+    Record<
+      string,
+      {
+        breakerInstanceIds?: readonly string[];
+        uses: readonly (
+          | "using_icebreaker_during_run"
+          | "using_icebreaker_during_run_non_noisy"
+          | "using_killer_during_run"
+        )[];
+        renewable: boolean;
+      }
+    >
+  >;
   hostedIcebreakerCreditsByBreakerInstanceId?: Readonly<Record<string, number>>;
 };
 
@@ -163,11 +180,15 @@ export type RunnerRunPathCreditBudgetInput = number | RunnerRunPathCreditBudget;
 export type MutableRunnerRunPathCreditBudget = Omit<
   Required<RunnerRunPathCreditBudget>,
   | "runOnlyCredits"
+  | "stealthCreditSourceConstraints"
   | "hostedIcebreakerCreditsByBreakerInstanceId"
   | "paymentSupportSources"
   | "paymentSupportLiquidCredits"
   | "paymentSupportCreditsGained"
 > & {
+  stealthCreditSourceConstraints?: NonNullable<
+    RunnerRunPathCreditBudget["stealthCreditSourceConstraints"]
+  >;
   paymentSupportSources?: NonNullable<
     RunnerRunPathCreditBudget["paymentSupportSources"]
   >;

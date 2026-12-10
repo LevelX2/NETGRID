@@ -1,3 +1,4 @@
+import { requireInstalledCardEncounterSnapshot } from "../../ability-engine/encounter-installed-card-snapshot";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import type {
   CardDefinition,
@@ -33,6 +34,7 @@ export function effectiveIceRunSubroutines(
 ): SubroutineDefinition[] {
   if (definition.type !== "ice") return [];
   if (state.cardInstances[iceId]?.maintenance === true) return [];
+  requireInstalledCardEncounterSnapshot(state, iceId);
   const printedSubroutines =
     printedSubroutinesForCardImplementation(definition) ??
     definition.subroutines ??
