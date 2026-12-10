@@ -1381,6 +1381,29 @@ export function chronicleEventDetail(
       amount: sources.length,
     });
   };
+  const encounterInstalledCardValue = n("encounterInstalledCardValue");
+  if (encounterInstalledCardValue !== undefined) {
+    const source = name(d("encounterInstalledCardSourceDefinitionId"));
+    const count = n("encounterInstalledCardCount");
+    if (!source || count === undefined)
+      throw Error("chronicle_encounter_installed_card_snapshot_missing");
+    return {
+      title:
+        t("details.encounterInstalledCardSnapshot", {
+          source,
+          count,
+          value: encounterInstalledCardValue,
+        }) +
+        (b("secretSpendGuessRunAutoPassedIce") === true
+          ? " " + t("details.encounterAutoPassed", { source })
+          : "") +
+        (encounterAgendaCount !== undefined
+          ? " " + encounterAgendaDetail()
+          : ""),
+      category: "run",
+      visibility: "public",
+    };
+  }
   if (
     encounterAgendaCount !== undefined &&
     b("encounterAugmentationAccepted") === undefined
@@ -2594,12 +2617,11 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
-  if (
-    b("temporaryEncounterTrashed") === true &&
-    b("successfulRunFinalizedAfterIntervention") === true
-  )
+  if (b("temporaryEncounterTrashed") === true)
     return say(
-      "temporaryEncounterFinished",
+      b("successfulRunFinalizedAfterIntervention") === true
+        ? "temporaryEncounterFinished"
+        : "temporaryEncounterRunEnded",
       { ice: name(d("temporaryIceDefinitionId")) ?? target },
       undefined,
       "run",

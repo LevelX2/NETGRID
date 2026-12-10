@@ -16,6 +16,7 @@ import { canonicalSerialize } from "./serializable";
 import { minimalCardSpec } from "./test-fixtures";
 import type { CardSpec } from "./contracts";
 import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec";
+import { cardSpec as installedCountSpec } from "./specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec";
 import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_incident-log.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
@@ -34,6 +35,35 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("accepts independent installed-card count parameters and rejects ambiguous encounter profiles", () => {
+    for (const cardTypes of [
+      ["program"],
+      ["hardware"],
+      ["hardware", "program"],
+    ]) {
+      const spec = JSON.parse(JSON.stringify(installedCountSpec));
+      Object.assign(spec.engine.iceEncounter, { cardTypes, divisor: 3 });
+      expect(() => assertCardSpecContract(spec)).not.toThrow();
+    }
+    for (const change of [
+      { divisor: 0 },
+      { divisor: -1 },
+      { divisor: 1.5 },
+      { cardTypes: [] },
+      { cardTypes: ["resource"] },
+      { cardTypes: ["program", "program"] },
+      { rounding: "up" },
+      { visibility: "owner" },
+      { subroutine: { kind: "end_the_run", visibility: "public", amount: 2 } },
+      { subroutine: { kind: "do_damage", visibility: "public" } },
+      { recalculateDuringEncounter: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(installedCountSpec));
+      Object.assign(spec.engine.iceEncounter, change);
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+  });
+
   it("limits conditional optional traces to resumable Corp effect boundaries", () => {
     expect(() => assertCardSpecContract(incidentLogSpec)).not.toThrow();
     for (const change of [

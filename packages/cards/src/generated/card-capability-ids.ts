@@ -982,4 +982,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [732, "first_damage_optional_draw"],
   [732, "paid_draw_three"],
   [1217, "on_play_draw_then_remove_tags"],
+  [1026, "encounter_installed_card_scaling"],
 ];

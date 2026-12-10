@@ -684,6 +684,52 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
         invalid(path, "requires credit and source maintenance costs");
     }
+  const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
+  if (encounter?.kind === "installed_card_count_strength_and_subroutines") {
+    const path = "$cardSpec.engine.iceEncounter";
+    closedObject(
+      encounter,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "kind",
+        "cardTypes",
+        "divisor",
+        "rounding",
+        "subroutine",
+        "visibility",
+      ]),
+      path,
+    );
+    closedObject(
+      encounter.subroutine,
+      new Set(["kind", "visibility"]),
+      `${path}.subroutine`,
+    );
+    if (
+      identity.cardType !== "ice" ||
+      identity.side !== "corp" ||
+      encounter.visibility !== "public" ||
+      encounter.rounding !== "down" ||
+      !Number.isSafeInteger(encounter.divisor) ||
+      Number(encounter.divisor) <= 0 ||
+      !Array.isArray(encounter.cardTypes) ||
+      !encounter.cardTypes.length ||
+      new Set(encounter.cardTypes).size !== encounter.cardTypes.length ||
+      encounter.cardTypes.some(
+        (type: unknown) => type !== "program" && type !== "hardware",
+      ) ||
+      (encounter.subroutine as Record<string, unknown> | undefined)?.kind !==
+        "end_the_run" ||
+      (encounter.subroutine as Record<string, unknown> | undefined)
+        ?.visibility !== "public"
+    )
+      invalid(
+        path,
+        "requires a positive divisor, distinct installed card types and a public run-end subroutine",
+      );
+  }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);

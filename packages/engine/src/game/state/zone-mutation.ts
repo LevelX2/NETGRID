@@ -50,6 +50,10 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   specialZones.removedFromGame = specialZones.removedFromGame.filter(
     (id) => id !== cardId,
   );
+  if (
+    state.run?.encounterInstalledCardSnapshot?.sourceCardInstanceId === cardId
+  )
+    delete state.run.encounterInstalledCardSnapshot;
   if (wasInstalledCard) {
     state.corpDevelopment.continuouslyInstalledCardIds =
       state.corpDevelopment.continuouslyInstalledCardIds.filter(

@@ -50,7 +50,10 @@ import {
 } from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
-import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
+import {
+  sanitizeVisibleEffectiveIceRunQuote,
+  sanitizeVisibleIceRunQuoteUnavailable,
+} from "./actions/visible-effective-ice-run-quote";
 import { currentRunStartIceMoveTarget } from "./actions/run-start-ice-move-facts";
 import { currentRunStartIceStrengthTarget } from "./actions/run-start-ice-strength-facts";
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
@@ -1438,7 +1441,9 @@ function sanitizePlayerView(
       ? {
           trace: {
             ...traceWithoutBoost,
-            ...(traceExitBidQuote ? { runnerExitBidQuote: traceExitBidQuote } : {}),
+            ...(traceExitBidQuote
+              ? { runnerExitBidQuote: traceExitBidQuote }
+              : {}),
             ...(startBoostQuote ? { startBoostQuote } : {}),
             ...(startReactionQuote
               ? {
@@ -2405,6 +2410,8 @@ function sanitizeVisibleCardWithOptions(
             : {}),
         }
       : undefined;
+  const effectiveRunQuoteUnavailable =
+    sanitizeVisibleIceRunQuoteUnavailable(card);
   const sanitizedEffectiveRunQuote =
     card.known === true &&
     card.type === "ice" &&
@@ -2646,6 +2653,7 @@ function sanitizeVisibleCardWithOptions(
     ...(sanitizedAugmentation
       ? { runnerFutureEncounterAugmentation: sanitizedAugmentation }
       : {}),
+    ...(effectiveRunQuoteUnavailable ? { effectiveRunQuoteUnavailable } : {}),
     ...(sanitizedEffectiveRunQuote
       ? {
           effectiveRunQuote: sanitizedEffectiveRunQuote,
@@ -4984,7 +4992,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   });
   return {
     actionId: action.actionId,
-    ...(scoreDevelopment ? { corpScoreDevelopmentQuote: scoreDevelopment } : {}),
+    ...(scoreDevelopment
+      ? { corpScoreDevelopmentQuote: scoreDevelopment }
+      : {}),
     ...(action.corpTurnCompletionQuote
       ? { corpTurnCompletionQuote: sanitizeCorpTurnCompletionQuote(action) }
       : {}),

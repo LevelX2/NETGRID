@@ -258,7 +258,9 @@ export function requireEffectiveRunQuoteForKnownRezzedIce(
     !quote
   ) {
     throw new Error(
-      `Known rezzed ICE ${ice.definitionId} is missing its authoritative effective run quote.`,
+      ice.effectiveRunQuoteUnavailable
+        ? `ice_encounter_projection_unknown:${ice.effectiveRunQuoteUnavailable.reason}:${ice.instanceId}`
+        : `Known rezzed ICE ${ice.definitionId} is missing its authoritative effective run quote.`,
     );
   }
   return quote;
