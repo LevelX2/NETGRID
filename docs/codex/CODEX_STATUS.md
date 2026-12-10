@@ -116,7 +116,8 @@ der gemeinsamen Set-Auswahl registriert. 5 beziehungsweise 12 Karten sind
 nativ spielbar. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
 Creditreserve-, Zugriffssperr- und Regionsanschlüsse einschließlich ihrer
 KI-Fachowner. Alle fünf übernommenen Matrix-Karten besitzen persönliche englische
-Originalbilder; die zwölf RIP-Karten sind reine Regelkarten.
+Originalbilder. Alle zwölf RIP-Karten besitzen eigene Illustrationen und
+Vollkarten auf Deutsch und Englisch.
 Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt alle
 17 übernommenen und 211 noch offenen Karten.
 

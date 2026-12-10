@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-07
+Stand: 2026-12-10
 
 ## Current-State-Vertrag
 
@@ -12,9 +12,9 @@ StateHash, KI oder Decklegalität.
 
 ## Bildquellen, Komprimierung und Aufräumen
 
-Der reguläre Bildbestand umfasst **698 Karten** mit je einer deutschen und
-englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1397
-WebP-Vollkarten** haben **756 × 1056 px** und belegen **731414706 Byte**.
+Der reguläre Bildbestand umfasst **710 Karten** mit je einer deutschen und
+englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1421
+WebP-Vollkarten** haben **756 × 1056 px** und belegen **743986560 Byte**.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
@@ -151,6 +151,29 @@ Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
 pixelgleich mit diesen Importbildern. Sie dienen als Originalreferenz und
 werden nicht als eigene Illustrationen übernommen.
+
+## Repeat Intrusion Patterns
+
+Die zwölf spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
+Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
+von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
+eigenständig ausgearbeitet. Die ursprünglichen RIP-Regelkarten hatten
+Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expansion-sources.md#repeat-intrusion-patterns)
+führt die Originale.
+
+Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
+bindet die zwölf PNG-Quellen mit ihrem tatsächlichen ImageGen-Prompt und
+Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
+Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
+Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
+verwenden dieselbe Illustration und die gemeinsamen NETGRID-Typrahmen
+mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
+CardSpec-Regeln.
+
+`corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
+alle 24 verlustfreien WebP-Vollkarten und aktiviert ihr
+[Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
 ## Vollkarten und Renderprozess
 
