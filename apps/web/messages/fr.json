@@ -1307,6 +1307,7 @@
     "cardTypes": "Types de cartes",
     "noResults": "Aucun résultat.",
     "loadingResults": "Chargement des cartes…",
+    "loadingDetail": "Chargement des détails de la carte…",
     "loadFailed": "Impossible de charger les cartes.",
     "yes": "oui",
     "no": "non",

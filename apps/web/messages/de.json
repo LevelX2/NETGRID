@@ -1343,6 +1343,7 @@
     "cardTypes": "Kartentypen",
     "noResults": "Keine Treffer.",
     "loadingResults": "Karten werden geladen …",
+    "loadingDetail": "Kartendetails werden geladen …",
     "loadFailed": "Karten konnten nicht geladen werden.",
     "yes": "ja",
     "no": "nein",

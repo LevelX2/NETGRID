@@ -9,6 +9,44 @@ async function openCatalog(page: Page) {
   return page.locator(".catalogItem");
 }
 
+test("catalog opens the list and selected preview while the text index and detail are still loading", async ({
+  page,
+}) => {
+  let releaseTextRequests!: () => void;
+  const textRequestsHeld = new Promise<void>((resolve) => {
+    releaseTextRequests = resolve;
+  });
+  await page.route(
+    (url) =>
+      (url.pathname === "/api/cards/catalog/presentation" &&
+        !url.searchParams.has("view")) ||
+      /\/api\/cards\/catalog\/\d+$/.test(url.pathname),
+    async (route) => {
+      await textRequestsHeld;
+      await route.continue();
+    },
+  );
+  try {
+    const items = await openCatalog(page);
+    const image = page.locator(".catalogImagePreview img");
+    await expect(items.first()).toHaveClass(/\bactive\b/);
+    await expect(page.locator(".catalogDetailInfo")).toHaveAttribute(
+      "role",
+      "status",
+    );
+    await expect(image).toHaveAttribute("loading", "eager");
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    expect(
+      await image.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ).toBeLessThanOrEqual(480);
+  } finally {
+    releaseTextRequests();
+  }
+  await expect(page.locator(".catalogDetailInfo .catalogText")).toBeVisible();
+});
+
 async function expectSelected(page: Page, item: Locator) {
   await expect(item).toBeFocused();
   await expect(item).toHaveClass(/\bactive\b/);
@@ -60,7 +98,8 @@ test("catalog navigation uses filtered results and leaves search keys alone", as
   const results = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return (
-      url.pathname === "/api/cards/catalog" &&
+      url.pathname === "/api/cards/catalog/presentation" &&
+      url.searchParams.get("view") === "browse" &&
       url.searchParams.get("q") === "Wall"
     );
   });
