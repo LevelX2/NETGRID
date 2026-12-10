@@ -460,6 +460,7 @@ function DeckTablePileView({
     deckTableSortRequiresDetails(pile.sortMode) && !numericDetailsReady;
   const sortStatusId = `deck-table-sort-status-${pile.id}`;
   const displayText = useCardDisplayTextResolver();
+  const classification = useTranslations("Cards.classification");
   return (
     <section
       className="deckTablePile"
@@ -619,7 +620,7 @@ function DeckTablePileView({
                     cardId={card.catalogCardId}
                     title={card.title}
                     cardType={card.type}
-                    typeLine={formatCardTypeLine(card)}
+                    typeLine={formatCardTypeLine(card, classification)}
                     metricLine={cardMetricLine(detail)}
                     table
                     {...(detail?.text ? { rulesText: detail.text } : {})}
