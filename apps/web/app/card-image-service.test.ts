@@ -6,6 +6,7 @@ import {
 } from "./card-image-manifest";
 import {
   maintenanceWindowCardImageData,
+  repeatIntrusionPatternsCardImageData,
   localizedDeCardSkinData,
 } from "@netgrid/runtime-data/display-assets";
 import { hasGeneratedCardArt } from "../features/cards/CardTextRendering";
@@ -47,7 +48,10 @@ describe("card image client service", () => {
     }
   });
   it("uses each complete face's own content hash and keeps full faces free of demo overlays", () => {
-    for (const card of maintenanceWindowCardImageData.cards) {
+    for (const card of [
+      ...maintenanceWindowCardImageData.cards,
+      ...repeatIntrusionPatternsCardImageData.cards,
+    ]) {
       expect(isGeneratedCardImageId(card.cardId)).toBe(true);
       expect(hasGeneratedCardArt(card.cardId)).toBe(false);
       expect(localCardImageUrl(card.cardId)).toBe(

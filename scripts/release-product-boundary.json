@@ -22,6 +22,7 @@
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
       "paths": [
         "data/card-assets/maintenance-window/cards.images.json",
+        "data/card-assets/repeat-intrusion-patterns/cards.images.json",
         "data/card-assets/runner-preps/cards.images.json",
         "data/card-assets/runner-programs/cards.images.json",
         "data/card-assets/runner-hardware/cards.images.json",
@@ -35,6 +36,7 @@
       "patterns": [
         "data/card-assets/localized/de/**",
         "data/local-assets/card-images/generated-maintenance-window/*.webp",
+        "data/local-assets/card-images/generated-repeat-intrusion-patterns/*.webp",
         "data/local-assets/card-images/generated-runner-preps/*.webp",
         "data/local-assets/card-images/generated-runner-programs/*.webp",
         "data/local-assets/card-images/generated-runner-hardware/*.webp",
@@ -52,6 +54,7 @@
       "patterns": [
         "data/ai/**",
         "data/card-assets/*.json",
+        "data/card-assets/repeat-intrusion-patterns/art/**",
         "data/card-assets/runner-preps/art/**",
         "data/card-assets/runner-programs/art/**",
         "data/card-assets/runner-hardware/art/**",

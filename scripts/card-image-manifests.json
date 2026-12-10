@@ -11,6 +11,17 @@
       ]
     },
     {
+      "id": "repeat-intrusion-patterns",
+      "exportName": "repeatIntrusionPatternsCardImageData",
+      "schemaVersion": "generated-set-card-images-v1",
+      "cardCount": 12,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "renderer": "scripts/render-repeat-intrusion-patterns-card-assets.mjs"
+    },
+    {
       "id": "runner-preps",
       "exportName": "runnerPrepCardImageData",
       "schemaVersion": "generated-card-images-v1",

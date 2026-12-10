@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "generated-set-card-images-v1",
+  "setId": "repeat-intrusion-patterns",
+  "imageFormat": "full_card",
+  "sourceHashes": {
+    "artworkManifest": "8e1573cce238fa5906fb20d45df49bf007309ed7cfb866b10ccff6979b2987ab",
+    "renderer": "25ea4008a63e1035d88925242a9504d6fa79c15c6340b75394c0a7dc2402d44e",
+    "frames": "58d6a2ee49facec129c07933383e74d714bddad5d9f0c3aa313b6479ce5da39e"
+  },
+  "cards": [
+    {
+      "cardId": 1102,
+      "printingId": "repeat_intrusion_patterns_rip-c002",
+      "printedSpecSHA256": "8cd9af59e3e5ae5a6d61dcf136050ff7a2aa4069ad4b1a8cbcde5baa0b3b0b62",
+      "title": { "de": "Beneficial Merger", "en": "Beneficial Merger" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-de-918204a9dc71ac2d.webp",
+        "sha256": "918204a9dc71ac2d8f989a031a5ce5f025da4aa9d3c611a44fa79fe023b0531f"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-en-cce190531fa41b7a.webp",
+        "sha256": "cce190531fa41b7a7131c0c2b1c298c3ad8855306f95a98821a2a8ef0db997a2"
+      }
+    },
+    {
+      "cardId": 1108,
+      "printingId": "repeat_intrusion_patterns_rip-c008",
+      "printedSpecSHA256": "2283bd275e441670fd1183efa79883a1bd8b8c777769031fd6215dd14fb442b2",
+      "title": { "de": "Research Technology", "en": "Research Technology" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-de-dc0bd4ee9829f219.webp",
+        "sha256": "dc0bd4ee9829f219f7195eea4aaeebb14b4c3eb2922bf970b47e56189f859fe3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-en-34ab65f4f98a9acd.webp",
+        "sha256": "34ab65f4f98a9acd184d9526a77726332236520e9bb064489f61d4d6de52cd31"
+      }
+    },
+    {
+      "cardId": 1119,
+      "printingId": "repeat_intrusion_patterns_rip-c019",
+      "printedSpecSHA256": "69a697362a7be37cdb2d350ed1815d380447decfaed9bb1446444cda7b25a5d5",
+      "title": { "de": "Electric Tripwire", "en": "Electric Tripwire" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-de-63a6aedb74307ab7.webp",
+        "sha256": "63a6aedb74307ab7ad4a4a36fbf7ca4968299bb615cc013c18f02331a500d878"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-en-efa6de7ae7387acb.webp",
+        "sha256": "efa6de7ae7387acb1d05045b554cfb45c4d417d5f01bc03e636bc6d100caf214"
+      }
+    },
+    {
+      "cardId": 1126,
+      "printingId": "repeat_intrusion_patterns_rip-c026",
+      "printedSpecSHA256": "ecd024747b5dfabec40f1ff6f19302cec9cbf7919a533b8bcfc4a94ca9696941",
+      "title": { "de": "Legionnaire", "en": "Legionnaire" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-de-5addacc53877bd6e.webp",
+        "sha256": "5addacc53877bd6e9f9da795c82d724439c04c7b0fd5c7df36bc5d31b021890c"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-en-7a347e2fd4707bf4.webp",
+        "sha256": "7a347e2fd4707bf47980333dfe92c2480f66b6a4e77618a1761904454d716341"
+      }
+    },
+    {
+      "cardId": 1133,
+      "printingId": "repeat_intrusion_patterns_rip-c033",
+      "printedSpecSHA256": "8c4384b8f69649df3e4fb4c2eb5be946189eb66cd652582c00ee60a94c290e81",
+      "title": { "de": "Padlock", "en": "Padlock" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-4e5fc9f3b9a6d291.webp",
+        "sha256": "4e5fc9f3b9a6d291ceadb1d60cfa424c34511b605c0d1900c55c2d2b81bb8123"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-55adf017a0a7734a.webp",
+        "sha256": "55adf017a0a7734af87833ef0315669d63ac20a9a5eedac714547038507479e2"
+      }
+    },
+    {
+      "cardId": 1139,
+      "printingId": "repeat_intrusion_patterns_rip-c039",
+      "printedSpecSHA256": "4a1f5cc33e183b9d9808789cc5d4d195af9ebf43ac308042bfbb5df0f6d18f05",
+      "title": { "de": "Pretty Boy", "en": "Pretty Boy" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-de-9ad217876fa4b076.webp",
+        "sha256": "9ad217876fa4b076fe37b8ff3cb9b4722b08535a2792f551dc97f7171d476677"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-en-96499e3b64577e64.webp",
+        "sha256": "96499e3b64577e64ad39ac7a32e4d3e1ac38d9268bbd5afae20e3ab92b6b998f"
+      }
+    },
+    {
+      "cardId": 1153,
+      "printingId": "repeat_intrusion_patterns_rip-c053",
+      "printedSpecSHA256": "e76ca7ba09566697f46dca287260115a50906f92b79f1b57ccc8b6620c0a50fb",
+      "title": {
+        "de": "Short Development Cycle",
+        "en": "Short Development Cycle"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-de-b469c21aff104027.webp",
+        "sha256": "b469c21aff1040274e347f1a15d040d5c13ef4225e8e2f0f62b373dae7910984"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-en-4eabec9263650443.webp",
+        "sha256": "4eabec9263650443efaa7635a9a98559a57feaca06a7d1cd41aec4783d6dc54c"
+      }
+    },
+    {
+      "cardId": 1164,
+      "printingId": "repeat_intrusion_patterns_rip-c064",
+      "printedSpecSHA256": "95197a5b2d0e6f721de5f1c9f83ee9092eee99ee06ac70b04d87214aed85fd35",
+      "title": { "de": "Microkernal", "en": "Microkernal" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-de-8c5551202eea4a8d.webp",
+        "sha256": "8c5551202eea4a8d4359bd2da1adb122543069f379f2066bfceb8f0e9fa9a168"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-en-4becac6b25fe91ab.webp",
+        "sha256": "4becac6b25fe91ab0dec44111a1ee8ec117409c3453ba5525afb80bc10f890c4"
+      }
+    },
+    {
+      "cardId": 1182,
+      "printingId": "repeat_intrusion_patterns_rip-r005",
+      "printedSpecSHA256": "2f83dba10edcd254eaddff860a046f514f3197dc733334bdb3789095cb1f7230",
+      "title": { "de": "Code-Net™ Prototype", "en": "Code-Net™ Prototype" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-de-2fc72c9ed72ff0da.webp",
+        "sha256": "2fc72c9ed72ff0da387b9c97b2a0cbb8b91e114912a44f1dab0d67cfd9098183"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-en-2416fd3444047d33.webp",
+        "sha256": "2416fd3444047d33590889c6a2699f317d41c1016bdcd1bc191186ce475cee00"
+      }
+    },
+    {
+      "cardId": 1183,
+      "printingId": "repeat_intrusion_patterns_rip-r006",
+      "printedSpecSHA256": "fe46417e53e1482356789d5a57c81d42aa07b243be808e0fd6a7c2d0dd05c3a0",
+      "title": { "de": "Encryption Algorithm", "en": "Encryption Algorithm" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-de-8402825b31ccad55.webp",
+        "sha256": "8402825b31ccad556ee16cd213c7f7b14ce02c677f221df449a04d31389e41a4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-en-6c4476f63ab0af51.webp",
+        "sha256": "6c4476f63ab0af51c9a730682f51fc450fd3cec1a7d3aafe87b36abb52f45cd2"
+      }
+    },
+    {
+      "cardId": 1188,
+      "printingId": "repeat_intrusion_patterns_rip-r011",
+      "printedSpecSHA256": "f89c0301c017fb4a5fa841825ebed4fe59aabf76dedb2cb4c1043ef1a66bdc28",
+      "title": { "de": "Misdirection", "en": "Misdirection" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-de-293761aa2ee146e6.webp",
+        "sha256": "293761aa2ee146e6f4684bee3db1012a89177bf60fb2218ee7bc5c52d3a93618"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-en-c12f5b3fc7e460ea.webp",
+        "sha256": "c12f5b3fc7e460eac5b89f718a1a0fe180fc38e68e67d9a20476ec8c111d926b"
+      }
+    },
+    {
+      "cardId": 1215,
+      "printingId": "repeat_intrusion_patterns_rip-r038",
+      "printedSpecSHA256": "93c34d7670fe17dc4578fcd151aec319074951637cf5207fc3a91ef4fa74dfaf",
+      "title": { "de": "Bio-Status Implants", "en": "Bio-Status Implants" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-de-68ceefa533aba377.webp",
+        "sha256": "68ceefa533aba3776c15465e576246c3e9d09f5a42065bd91eef494d459e5edf"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-en-3d1a94aef420e97e.webp",
+        "sha256": "3d1a94aef420e97e18c39630179c96d37ecba18a57bcb2eba97e3d67b195fbfa"
+      }
+    }
+  ]
+}
