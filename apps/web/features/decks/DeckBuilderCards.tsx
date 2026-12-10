@@ -5,11 +5,7 @@ import { Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useTranslations } from "use-intl/react";
 
-import {
-  cardMetricLine,
-  formatCardTerm,
-  formatCardTypeLine,
-} from "../cards/card-text-lines";
+import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 import { DeckCardThumb } from "./DeckCardThumb";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { useCardDisplayText } from "../cards/card-display-settings";
@@ -19,6 +15,7 @@ type DeckBuilderCard = {
   title: string;
   type: string;
   subtypes: string[];
+  unique?: boolean;
 };
 
 type DeckBuilderDetail = DeckBuilderCard & {
@@ -51,6 +48,8 @@ export function DeckTableLibraryCard({
   onSelect(): void;
 }) {
   const { title } = useCardDisplayText(card.catalogCardId, card.title, "");
+  const classification = useTranslations("Cards.classification");
+  const typeLine = formatCardTypeLine(card, classification);
   return (
     <DeckCardTooltipTrigger
       card={card}
@@ -78,7 +77,7 @@ export function DeckTableLibraryCard({
           cardId={card.catalogCardId}
           title={card.title}
           cardType={card.type}
-          typeLine={formatCardTypeLine(card)}
+          typeLine={typeLine}
           metricLine={cardMetricLine(detail)}
           textDensity="table"
           {...(detail?.text ? { rulesText: detail.text } : {})}
@@ -92,7 +91,7 @@ export function DeckTableLibraryCard({
             : {})}
         />
         <strong>{title}</strong>
-        <span>{formatCardTypeLine(card)}</span>
+        <span>{typeLine}</span>
         {quantity > 0 ? <b>x{quantity}</b> : null}
       </div>
     </DeckCardTooltipTrigger>
@@ -123,6 +122,8 @@ export function DeckLibraryCard({
     detail?.text ?? "",
   );
   const metrics = cardMetricLine(detail);
+  const classification = useTranslations("Cards.classification");
+  const typeLine = formatCardTypeLine(card, classification);
   return (
     <DeckCardTooltipTrigger
       card={card}
@@ -135,7 +136,7 @@ export function DeckLibraryCard({
         cardId={card.catalogCardId}
         title={card.title}
         cardType={card.type}
-        typeLine={formatCardTypeLine(card)}
+        typeLine={typeLine}
         metricLine={metrics}
         {...(detail?.text ? { rulesText: detail.text } : {})}
         {...(detail?.numeric.installCost !== null &&
@@ -148,7 +149,7 @@ export function DeckLibraryCard({
       />
       <div className="deckBuilderCardText">
         <strong>{title}</strong>
-        <span>{formatCardTypeLine(card)}</span>
+        <span>{typeLine}</span>
         {metrics ? <small>{metrics}</small> : null}
         {rulesText ? <p>{rulesText}</p> : null}
       </div>
@@ -205,13 +206,15 @@ export function DeckBuilderPreview({
     detail?.text ?? "",
   );
   const metrics = cardMetricLine(detail);
+  const classification = useTranslations("Cards.classification");
+  const typeLine = formatCardTypeLine(card, classification);
   return (
     <section className="deckBuilderPreview" aria-label={t("preview")}>
       <DeckCardThumb
         cardId={card.catalogCardId}
         title={card.title}
         cardType={card.type}
-        typeLine={formatCardTypeLine(card)}
+        typeLine={typeLine}
         metricLine={metrics}
         preview
         {...(detail?.text ? { rulesText: detail.text } : {})}
@@ -224,9 +227,8 @@ export function DeckBuilderPreview({
           : {})}
       />
       <div className="deckBuilderPreviewText">
-        <span>{deckBuilderCardGroup(card)}</span>
         <strong>{title}</strong>
-        <small>{formatCardTypeLine(card)}</small>
+        <small>{typeLine}</small>
         {metrics ? <small>{metrics}</small> : null}
         <p>{detail ? rulesText : t("textLoading")}</p>
       </div>
@@ -282,6 +284,8 @@ export function DeckListCard({
     "",
   );
   const metrics = cardMetricLine(detail);
+  const classification = useTranslations("Cards.classification");
+  const typeLine = card ? formatCardTypeLine(card, classification) : null;
   return (
     <DeckCardTooltipTrigger
       card={card}
@@ -294,7 +298,7 @@ export function DeckListCard({
         cardId={card?.catalogCardId ?? cardId}
         title={card?.title ?? String(cardId)}
         {...(card?.type ? { cardType: card.type } : {})}
-        {...(card ? { typeLine: formatCardTypeLine(card) } : {})}
+        {...(typeLine ? { typeLine } : {})}
         {...(metrics ? { metricLine: metrics } : {})}
         {...(detail?.text ? { rulesText: detail.text } : {})}
         {...(detail?.numeric.installCost !== null &&
@@ -307,7 +311,7 @@ export function DeckListCard({
       />
       <div className="deckBuilderCardText">
         <strong>{title}</strong>
-        <span>{card ? formatCardTypeLine(card) : t("outsidePool")}</span>
+        <span>{typeLine ?? t("outsidePool")}</span>
         {metrics ? <small>{metrics}</small> : null}
       </div>
       <div className="deckQuantityControls">
@@ -348,14 +352,4 @@ export function DeckListCard({
       </div>
     </DeckCardTooltipTrigger>
   );
-}
-
-function deckBuilderCardGroup(card: DeckBuilderCard | null): string {
-  if (!card) return "Unbekannt";
-  return [
-    formatCardTerm(card.type),
-    card.subtypes.map(formatCardTerm).join(" / "),
-  ]
-    .filter(Boolean)
-    .join(" - ");
 }

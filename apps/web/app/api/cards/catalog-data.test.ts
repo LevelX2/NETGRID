@@ -1112,3 +1112,28 @@ describe("catalog API filters", () => {
     }
   });
 });
+
+it("publishes the canonical unique flag in both catalog views", () => {
+  const response = catalogListResponse(new URLSearchParams({ type: "asset" }));
+  expect(response.status).toBe(200);
+  expect(response.body).toMatchObject({
+    cards: expect.arrayContaining([
+      expect.objectContaining({
+        catalogCardId: 674,
+        type: "asset",
+        unique: true,
+      }),
+      expect.objectContaining({
+        catalogCardId: 723,
+        type: "asset",
+        unique: false,
+      }),
+    ]),
+  });
+  expect(catalogDetailResponse(674).body).toMatchObject({
+    card: { catalogCardId: 674, subtypes: ["node"], unique: true },
+  });
+  expect(catalogDetailResponse(723).body).toMatchObject({
+    card: { catalogCardId: 723, subtypes: ["ambush"], unique: false },
+  });
+});

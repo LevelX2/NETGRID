@@ -26,6 +26,7 @@ export type CatalogCardSummary = {
   side: Side;
   type: string;
   subtypes: string[];
+  unique?: boolean;
   faction: string;
   setId: string;
   rarity?: {
@@ -62,6 +63,7 @@ export type CatalogDeckCard = Pick<
   | "side"
   | "type"
   | "subtypes"
+  | "unique"
   | "faction"
   | "setId"
   | "setName"
