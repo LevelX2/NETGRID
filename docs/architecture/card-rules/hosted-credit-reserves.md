@@ -169,3 +169,31 @@ trotz Poolguthaben. `patience-chronicle.test.tsx` prüft beide Sichten,
 alle drei UI-Sprachen und nummerierte Angebote. Eine Kombination mit einer
 noch nicht registrierten Begleitkarte ist kein durch diese Tests behaupteter
 nativer Nachweis; gemeinsame Quellenparameter werden separat geprüft.
+
+Der gemeinsame Prüfplan umfasst außerdem die Komposition einer
+selbstgebundenen wiederkehrenden Stealth-Quelle mit festem Einzelbruch:
+`one-hand-clapping.test.ts` prüft Installation, gleiche und unzureichende
+Stärke für alle ICE-Klassen, externe Stärke, getrennte Kopien, gemischte
+Zahlung, Erschöpfung ohne Trash, Wiederinstallation, Auffüllung ausschließlich
+zum eigenen Zugbeginn und Replay. Dafür bleiben `on_install`,
+`restrictedHostedCreditSource` mit `requireSelfBreakerForIcebreakerUse`
+und `icebreakerCreditSourceRestriction` eigenständige bestehende Verträge.
+Standard- und Effektinstallation verwenden `executeOnInstall`; die
+wiederkehrende Auffüllung gehört weiterhin zu `refreshRecurringCredits`.
+`one-hand-clapping.native.test.ts` führt den echten Runowner-Kopf bis zum
+bezahlten Bruch aus und prüft das unfinanzierbare Gegenfenster trotz Poolgeld.
+Es entsteht kein zusätzlicher KI-Owner.
+
+Tatsächliche Brechzahlungen erhalten ihren Ergebnisbeleg direkt in
+`spendRunnerRunCredits`, einschließlich Nullpreis und sämtlicher
+öffentlicher Kartenanteile, Pool-, temporärer und Bad-Publicity-Credits.
+Ein noch offenes Finanzierungsfenster erhält keinen Zahlungsbeleg.
+Die Quittung bleibt in der bezahlten Action gebunden; eine Fortsetzung
+zahlt nicht erneut. `applyPublicSubroutineBreakContext` prüft Quellenlisten,
+positive Teilbeträge und deren Summe vor der Veröffentlichung.
+Verdeckte Quellen geben keine Definitionen oder Instanzen preis.
+Die gemeinsame Chronik zeigt diese tatsächlichen Anteile auch im einfachen
+Modus. `one-hand-clapping-chronicle.test.tsx` prüft Installation, Bruch und
+Auffüllung mit Preisen 0, 2 und 3 in DE/EN/FR aus beiden Sichten sowie native
+und nummerierte Angebote; die Zahlungsowner-Regression prüft auch
+gemischte Pool-/Runmittel und inaktive verdeckte Quellen.

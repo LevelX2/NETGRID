@@ -978,6 +978,62 @@ function formatSemanticChronicleEvent(
     } else if (targetIceTitle && rawSubroutineIndex !== undefined) {
       titleKey = "event.numberedSubroutineBroken";
     }
+    if (explicitTitle && payload.breakerCreditsPaid !== undefined) {
+      const paid = numberValue(payload.breakerCreditsPaid);
+      const ids = stringValue(payload.breakerCreditSourceDefinitionIds);
+      const amounts = stringValue(payload.breakerCreditSourceAmounts);
+      if (
+        paid === undefined ||
+        !Number.isSafeInteger(paid) ||
+        paid < 0 ||
+        typeof payload.breakerCreditSourceDefinitionIds !== "string" ||
+        typeof payload.breakerCreditSourceAmounts !== "string"
+      )
+        throw new Error("chronicle_breaker_payment_missing");
+      const sourceIds = ids ? ids.split(",").map(Number) : [];
+      const sourceAmounts = amounts ? amounts.split(",").map(Number) : [];
+      if (
+        sourceIds.length !== sourceAmounts.length ||
+        !sourceAmounts.every((n) => Number.isSafeInteger(n) && n > 0)
+      )
+        throw new Error("chronicle_breaker_payment_sources_invalid");
+      let total = sourceAmounts.reduce((sum, n) => sum + n, 0);
+      const sources = sourceIds.map((id, index) => {
+        const source = publicCardTitle(
+          cardDefinitionIdValue(id),
+          context.cardPresentationsById,
+        );
+        if (!source)
+          throw new Error("chronicle_breaker_payment_source_missing");
+        return translate("event.breakerPaymentSource", {
+          amount: sourceAmounts[index]!,
+          source,
+        });
+      });
+      for (const [field, key] of [
+        ["breakerHiddenHostedCreditsPaid", "event.breakerPaymentHidden"],
+        ["breakerPoolCreditsPaid", "event.breakerPaymentPool"],
+        ["breakerTemporaryCreditsPaid", "event.breakerPaymentTemporary"],
+        ["breakerBadPublicityCreditsPaid", "event.breakerPaymentBadPublicity"],
+      ] as const) {
+        const amount = numberValue(payload[field]);
+        if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+          throw new Error("chronicle_breaker_payment_amount_missing");
+        total += amount;
+        if (amount > 0) sources.push(translate(key, { amount }));
+      }
+      if (total !== paid)
+        throw new Error("chronicle_breaker_payment_total_invalid");
+      explicitTitle +=
+        " " +
+        translate(
+          paid === 0 ? "event.breakerPaymentFree" : "event.breakerPayment",
+          {
+            amount: paid,
+            sources: sources.join(", "),
+          },
+        );
+    }
     if (payload.breakerEnteredMaintenance === true) {
       if (!explicitTitle)
         throw new Error("chronicle_breaker_maintenance_result_missing");

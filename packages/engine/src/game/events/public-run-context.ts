@@ -174,6 +174,40 @@ export function applyPublicSubroutineBreakContext(
   context: Record<string, unknown>,
 ): void {
   if (legalAction.type === "break_subroutine") {
+    if (legalAction.payload?.breakerCreditsPaid !== undefined) {
+      const payload = legalAction.payload;
+      const keys = [
+        "breakerCreditsPaid",
+        "breakerHiddenHostedCreditsPaid",
+        "breakerPoolCreditsPaid",
+        "breakerTemporaryCreditsPaid",
+        "breakerBadPublicityCreditsPaid",
+      ] as const;
+      for (const key of keys) {
+        const value = payload[key];
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw new Error("public_breaker_payment_amount_invalid");
+        context[key] = value;
+      }
+      const ids = payload.breakerCreditSourceDefinitionIds;
+      const amounts = payload.breakerCreditSourceAmounts;
+      if (typeof ids !== "string" || typeof amounts !== "string")
+        throw new Error("public_breaker_payment_sources_missing");
+      const sourceIds = ids === "" ? [] : ids.split(",").map(Number);
+      const sourceAmounts =
+        amounts === "" ? [] : amounts.split(",").map(Number);
+      if (
+        sourceIds.length !== sourceAmounts.length ||
+        !sourceIds.every(isCardDefinitionId) ||
+        !sourceAmounts.every((n) => Number.isSafeInteger(n) && n > 0) ||
+        sourceAmounts.reduce((sum, n) => sum + n, 0) +
+          keys.slice(1).reduce((sum, key) => sum + Number(payload[key]), 0) !==
+          payload.breakerCreditsPaid
+      )
+        throw new Error("public_breaker_payment_split_invalid");
+      context.breakerCreditSourceDefinitionIds = ids;
+      context.breakerCreditSourceAmounts = amounts;
+    }
     if (legalAction.payload?.cardImplementationMaintenanceSourceCost === true) {
       if (
         legalAction.payload.maintenanceSourceCardId !== legalAction.source ||
