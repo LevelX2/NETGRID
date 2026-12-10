@@ -1010,16 +1010,29 @@ function evaluateRunnerRunPath(
     creditsAfterRun,
     creditsAfterAction,
   );
-  const hqInspection =
+  const availableHqInspection =
     targetServerId === "archives" &&
     accessServerId === "archives" &&
     !projection.accessReplacement
       ? runnerArchivesHqInspection(params.input, params.beliefState)
       : undefined;
+  const marginalHqRefreshDeferred =
+    availableHqInspection?.unknownHqCards === 1 &&
+    params.input.playerView.opponent.handCount > 1 &&
+    actionClickCost > 0 &&
+    (params.input.playerView.own.clicks <= actionClickCost ||
+      (creditsAfterRun < economyPosture.desiredCreditReserve &&
+        params.input.legalActions.some((a) => a.type === "gain_credit")));
+  const hqInspection = marginalHqRefreshDeferred
+    ? undefined
+    : availableHqInspection;
   const inspectionPayoff: ReturnType<typeof payoffForTarget> | undefined =
     hqInspection && {
       accessPayoff: "access_bonus",
-      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "not_applicable" },
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
       knownAccessState: "known_payoff",
       accessNoveltyRatio: 0,
       scoreAdjustment: 60 * Math.min(3, hqInspection.unknownHqCards),
@@ -1037,6 +1050,15 @@ function evaluateRunnerRunPath(
         ? { baseAccessDepth: projection.baseAccessDepth }
         : {}),
     });
+  if (marginalHqRefreshDeferred) {
+    payoff = {
+      ...payoff,
+      evidence: [
+        ...payoff.evidence,
+        "archives_hq_inspection_marginal_refresh_deferred",
+      ],
+    };
+  }
   const damageCost =
     projection.action.payload?.unpreventableDamage === true
       ? numberPayloadValue(projection.action, ["damageAmount"])

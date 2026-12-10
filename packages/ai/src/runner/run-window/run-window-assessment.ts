@@ -1,4 +1,4 @@
-import { runnerCorpEncounterResponsePaths } from "../../run-analysis/runner-corp-encounter-response";
+import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 import { currentCashOnlyRunEndLoss } from "./run-window-cash-only-exit";
 import { runnerEncounterPaymentForAction } from "../../runtime/runner-encounter-credit-budget";
 import { compareCurrentEncounterDeflection } from "./run-window-deflection";
@@ -61,6 +61,10 @@ import {
   boundTerminalRandomBreakRescueBreak,
 } from "../remote-contest/remote-contest-random-break-rescue";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import {
+  isVisibleHardEndRunSubroutine,
+  isVisiblePayEndRunSubroutine,
+} from "../../run-analysis/visible-subroutine-semantics";
 import {
   runnerConfirmedDamageRequiredHandFloor,
   runnerCriticalUnknownAccessRequiredHandFloor,
@@ -312,16 +316,10 @@ export function runnerRunRiskContractReassessment(
       input.playerView.opponent.credits,
       currentRunPathContext(input),
     );
-  const knownPath =
-    completePreEncounterPath ??
-    runnerCorpEncounterResponsePaths(remainingIce).reduce((worst, path) => {
-      const response = assessPath(path);
-      return (worst.canReachAccess && !response.canReachAccess) ||
-        (worst.canReachAccess === response.canReachAccess &&
-          response.creditsAfterPath < worst.creditsAfterPath)
-        ? response
-        : worst;
-    }, assessPath(remainingIce));
+  const { ordinary: ordinaryPath, limiting: knownPath } =
+    completePreEncounterPath
+      ? { ordinary: undefined, limiting: completePreEncounterPath }
+      : assessRunnerVisibleEncounterResponses(remainingIce, assessPath);
   const corpRezCredits = Math.max(0, input.playerView.opponent.credits);
   const visibleDuringRunRezSupport =
     server.statuses?.some(
@@ -383,9 +381,36 @@ export function runnerRunRiskContractReassessment(
     currentReserveQuote.handBufferGap === 0 &&
     runnerTargetHasTerminalContestThreat(input, run.attackedServerId) &&
     unpaidTagEncounterKeepsKnownAccess(input, remainingIce, server.root);
+  const currentSubroutines =
+    (afterEncounterPayment?.cost ?? 0) > 0 &&
+    contract.runCommitment === "probe_only" &&
+    run.phase === "encounter_ice" &&
+    ordinaryPath?.canReachAccess === true
+      ? currentEncounteredIceCard(input)?.effectiveRunQuote?.subroutines
+      : undefined;
+  const unresolvedSubroutines = currentSubroutines
+    ? currentEncounterCompleteSubroutineIndexes(input)
+    : undefined;
+  // A probe that has since revealed its route can decline an access payment.
+  // Leave breaks that protect against direct harm to the encounter safety owner.
+  const probePaymentForAccess =
+    currentSubroutines !== undefined &&
+    unresolvedSubroutines !== undefined &&
+    [...unresolvedSubroutines].every((index) => {
+      const subroutine = currentSubroutines[index];
+      return (
+        subroutine !== undefined &&
+        !subroutine.unbrokenRunEffect?.causesDamageOrProgramTrash &&
+        (isVisibleHardEndRunSubroutine(subroutine) ||
+          isVisiblePayEndRunSubroutine(subroutine) ||
+          (subroutine.type === "initiate_trace" &&
+            subroutine.traceSuccessEffect?.type === "add_tag" &&
+            !input.playerView.runnerTagReceiptDamageQuote?.packets.length))
+      );
+    });
   const paymentLosesKnownPathFunding =
     afterEncounterPayment !== undefined &&
-    contract.runCommitment === "full_path" &&
+    (contract.runCommitment === "full_path" || probePaymentForAccess) &&
     remainingIce.every(
       (ice) => ice.known && ice.rezzed === true && ice.effectiveRunQuote,
     ) &&

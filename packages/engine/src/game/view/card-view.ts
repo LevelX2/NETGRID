@@ -59,7 +59,10 @@ import { quoteStealCostForKnownAgenda } from "../../ability-engine/steal-cost-mo
 import { damagePreventionUsedThisTurn } from "../state/turn-flags-counters";
 import { activatedAbilityBindingsForDefinition } from "../../ability-engine/card-capability-binding";
 import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-exposure";
-import { runnerRemembersInstalledExposure } from "./installed-exposure-memory";
+import {
+  runnerRemembersInstalledExposure,
+  runnerRemembersInstalledRootAccess,
+} from "./installed-exposure-memory";
 import { turnStartOrderSide } from "./turn-start-order-source";
 
 const effectiveAgendaDifficultyDeps: EffectiveAgendaDifficultyDependencies = {
@@ -1338,6 +1341,7 @@ export function visibleCorpCard(
   id: CardInstanceId,
   viewer: Side,
   area: "ice" | "root",
+  includeRunnerRootObservations = false,
 ): VisibleCard {
   const instance = mustInstance(state.cardInstances, id);
   const accessed = state.run?.accessedCardId === id;
@@ -1359,6 +1363,14 @@ export function visibleCorpCard(
   const accessedInstalledRootDuringBreach =
     viewer === "runner" &&
     runnerAccessedInstalledRootDuringCurrentBreach(state, id, instance);
+  const rememberedInstalledRootAccess =
+    includeRunnerRootObservations &&
+    viewer === "runner" &&
+    area === "root" &&
+    !instance.faceup &&
+    !accessedInstalledRootDuringBreach &&
+    !rememberedInstalledExposure &&
+    runnerRemembersInstalledRootAccess(state, id);
   const privateRunnerRdAccess =
     viewer === "corp" &&
     accessed &&
@@ -1374,6 +1386,7 @@ export function visibleCorpCard(
     viewedApproachedIce ||
     viewedInstalledExposeCard ||
     rememberedInstalledExposure ||
+    rememberedInstalledRootAccess ||
     state.corp.scoreArea.includes(id) ||
     (state.corp.archives.includes(id) && instance.faceup);
   if (!visible) {

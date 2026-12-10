@@ -101,7 +101,11 @@ export function buildPlayerViewProjection(
   state: GameState,
   side: Side,
   legalActions: LegalAction[],
-  options: { publicEventLimit?: number; includeCorpRemotePlanning?: boolean } = {},
+  options: {
+    publicEventLimit?: number;
+    includeCorpRemotePlanning?: boolean;
+    includeRunnerRootObservations?: boolean;
+  } = {},
 ): PlayerView {
   const accessProgress = state.run?.breach
     ? accessProgressForBreach(state.run.breach)
@@ -146,8 +150,16 @@ export function buildPlayerViewProjection(
     agendaPoints(state, "corp") >= state.agendaPointsToWin - 2;
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
+    const includeRunnerRootObservations =
+      runnerSide &&
+      server.kind === "remote" &&
+      options.includeRunnerRootObservations === true;
     const runnerScoringRemoteTrashQuote = runnerNeedsScoringRemoteTrashQuotes
-      ? quoteRunnerScoringRemoteTrash(state, server.id)
+      ? quoteRunnerScoringRemoteTrash(
+          state,
+          server.id,
+          includeRunnerRootObservations,
+        )
       : undefined;
     const advancePlanQuote =
       side === "corp"
@@ -324,7 +336,13 @@ export function buildPlayerViewProjection(
         server.id === "archives"
           ? visibleCorpArchives(state, side)
           : server.root.map((id) => {
-              const visibleRoot = visibleCorpCard(state, id, side, "root");
+              const visibleRoot = visibleCorpCard(
+                state,
+                id,
+                side,
+                "root",
+                includeRunnerRootObservations,
+              );
               const continuationQuote =
                 side === "corp" && visibleRoot.type === "agenda"
                   ? visibleCorpScoreContinuationQuote(state, id, server.id)
@@ -409,7 +427,9 @@ export function buildPlayerViewProjection(
       ? state.run.accessServerOverride
       : undefined;
   const accessServerId =
-    state.run?.breach?.serverId ?? accessServerOverride ?? state.run?.attackedServerId;
+    state.run?.breach?.serverId ??
+    accessServerOverride ??
+    state.run?.attackedServerId;
   const knownAgendaStealCredits =
     includeCorpRemotePlanning && accessServerId !== undefined
       ? quoteKnownAgendaStealCreditCeiling(state, accessServerId)
@@ -417,7 +437,8 @@ export function buildPlayerViewProjection(
   const run = state.run
     ? {
         runId: state.run.runId,
-        ...(accessServerId !== undefined && knownAgendaStealCredits !== undefined
+        ...(accessServerId !== undefined &&
+        knownAgendaStealCredits !== undefined
           ? {
               corpKnownAgendaStealCreditCeiling: {
                 runId: state.run.runId,

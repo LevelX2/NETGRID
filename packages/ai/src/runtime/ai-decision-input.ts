@@ -171,7 +171,9 @@ function buildAiDecisionInputInFrame(
   );
   const playerView = getPlayerView(state, side, {
     ...(options.chronicle ? { publicEventLimit: 0 } : {}),
-    ...(side === "corp" ? { includeCorpRemotePlanning: true } : {}),
+    ...(side === "corp"
+      ? { includeCorpRemotePlanning: true }
+      : { includeRunnerRootObservations: true }),
   });
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);

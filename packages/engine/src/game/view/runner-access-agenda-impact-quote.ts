@@ -61,13 +61,16 @@ export function quoteRunnerAccessAgendaImpact(
   )
     throw Error("runner_access_agenda_impact_view_binding_invalid");
   const server = state.corp.servers.find((s) => s.id === breach.serverId);
-  if (!server || view.own.credits !== state.runner.credits)
+  const visibleServer = view.servers.find(
+    (entry) => entry.id === breach.serverId,
+  );
+  if (!server || !visibleServer || view.own.credits !== state.runner.credits)
     throw Error("runner_access_agenda_impact_resources_invalid");
   if (!server.root.includes(sourceCardInstanceId)) return;
   const knownRoot = new Set(
-    server.root.filter(
-      (id) => visibleCorpCard(state, id, "runner", "root").known,
-    ),
+    visibleServer.root
+      .filter((card) => card.known)
+      .map((card) => card.instanceId),
   );
   const knownScoreSources = [...knownRoot].filter(
     (id) =>
@@ -158,6 +161,7 @@ export function quoteRunnerAccessAgendaImpact(
 export function quoteRunnerScoringRemoteTrash(
   state: GameState,
   serverId: PlayerView["servers"][number]["id"],
+  includeRunnerRootObservations: boolean,
 ): PlayerView["servers"][number]["runnerScoringRemoteTrashQuote"] {
   if (
     state.run ||
@@ -169,7 +173,14 @@ export function quoteRunnerScoringRemoteTrash(
   const server = state.corp.servers.find((s) => s.id === serverId);
   const knownRoot =
     server?.root.filter(
-      (id) => visibleCorpCard(state, id, "runner", "root").known,
+      (id) =>
+        visibleCorpCard(
+          state,
+          id,
+          "runner",
+          "root",
+          includeRunnerRootObservations,
+        ).known,
     ) ?? [];
   const sources = knownRoot.filter(
     (id) => normalRootAdvanceRewardForSource(state, id) !== undefined,

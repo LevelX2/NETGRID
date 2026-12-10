@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import type { AiDecisionInput } from "@netgrid/shared";
 import {
   addCorpCardToHqForTest,
   addRezzedCorpIceForTest,
@@ -5,6 +7,8 @@ import {
 } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+import { buildAiDecisionInputDto } from "../../input-dto";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -17,11 +21,14 @@ import { assertReplay } from "../../../../../tests/maintenance-window/repair-rea
 import {
   fixture,
   addRunnerCard,
+  reachWindow,
+  start,
 } from "../../../../../tests/maintenance-window/the-walls-have-ears/fixture";
 import {
   encounterIce,
   scoreCorpAgendaForTest,
   scoreRunnerAgendaForTest,
+  toRunnerTurnFromCorpMain,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -184,3 +191,125 @@ it.each([
     }
   },
 );
+
+it.each([
+  [8, "continue_run"],
+  [9, "pump_breaker"],
+] as const)(
+  "reprices the observed HQ probe at %i credits after the outer rez",
+  (credits, actionType) => {
+    const checkpoint = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../../../data/scenarios/ai-decision-checkpoints/cp-781fac2f-hq-encounter-budget-d174.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
+    const input: AiDecisionInput = {
+      ...checkpoint.input,
+      ...buildAiDecisionInputDto(checkpoint.input),
+    };
+    expect(input.playerView.own.credits).toBe(8);
+    // One extra general credit changes the complete price test without
+    // changing any of the current native encounter offers.
+    input.playerView.own.credits = credits;
+    restoreAiRuntimeCheckpoint(
+      input,
+      checkpoint.input.ownDeckSnapshot.deckSnapshotId,
+      checkpoint.runtime,
+    );
+
+    const decision = chooseAiAction(input);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    );
+    expect(action).toMatchObject(
+      actionType === "continue_run"
+        ? { type: actionType, costs: [] }
+        : { type: actionType, source: "c4ea", costs: [{ credits: 2 }] },
+    );
+    expect(decision.fallbackUsed).toBe(false);
+  },
+);
+
+it("reserves trash credits for an accessed scoring upgrade that remains installed", () => {
+  let state = runnerWithRig([[711, "fork"]]);
+  const observed = addRezzedCorpRootForTest(state, 722, "r1", "observed");
+  state.cardInstances[observed]!.rezzed = false;
+  state.cardInstances[observed]!.faceup = false;
+  state.runner.credits = 2;
+  for (const suffix of ["scored-a", "scored-b"]) {
+    addCorpCardToHqForTest(state, 408, suffix);
+    scoreCorpAgendaForTest(state, 408);
+  }
+  const before = structuredClone(state);
+  state = reachWindow(start(state, "r1"));
+  state = apply(
+    state,
+    offered(state, "runner", (a) => a.type === "access_card"),
+  );
+  state = apply(
+    state,
+    offered(state, "runner", (a) => a.type === "decline_trash"),
+  );
+  expect(state.run).toBeUndefined();
+  assertReplay(before, state);
+
+  // The new hidden copy is the same definition in the same fort.
+  const unobserved = addCorpCardToHqForTest(state, 722, "unobserved");
+  state = apply(
+    state,
+    offered(state, "runner", (a) => a.type === "end_turn"),
+  );
+  state = apply(
+    state,
+    offered(state, "corp", (a) => a.type === "mandatory_draw"),
+  );
+  state = apply(
+    state,
+    offered(
+      state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === unobserved &&
+        a.payload?.serverId === "r1",
+    ),
+  );
+  state = toRunnerTurnFromCorpMain(state);
+
+  const rezzed = addRezzedCorpRootForTest(state, 722, "r1", "rezzed");
+  addRezzedCorpIceForTest(state, 704, "r1", "remote-toll");
+  state.corp.credits = 18;
+  state.runner.credits = 6;
+  state.runner.clicks = 2;
+  const input = nativeInput(state, "runner");
+  const remote = input.playerView.servers.find((s) => s.id === "r1")!;
+  expect(remote.root).toMatchObject([
+    { instanceId: observed, known: true, rezzed: false },
+    { known: false, rezzed: false },
+    { instanceId: rezzed, known: true, rezzed: true },
+  ]);
+  const alternatives = remote.runnerScoringRemoteTrashQuote!.alternatives;
+  expect(alternatives).toHaveLength(4);
+  expect(alternatives).toContainEqual(
+    expect.objectContaining({
+      removedSourceIds: [observed, rezzed],
+      runnerCreditCost: 6,
+    }),
+  );
+  expect(JSON.stringify(remote)).not.toContain(unobserved);
+  expect(
+    nativeInput(state, "corp").playerView.servers.find((s) => s.id === "r1"),
+  ).not.toHaveProperty("runnerScoringRemoteTrashQuote");
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === "rs.r1",
+  )!;
+  expect(target.prerunReserveQuote).toMatchObject({
+    scoringRemoteTrashCredits: 6,
+    creditGap: 1,
+  });
+});
