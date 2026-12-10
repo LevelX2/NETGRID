@@ -23,6 +23,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   random_damage: true,
   initiate_trace: true,
   end_the_run_and_trash_source_at_end_of_turn: true,
+  add_icebreaker_strength_penalty: true,
   trash_installed_program: true,
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,

@@ -616,6 +616,7 @@ export function genericDefensePhase(
     value === "resolve_rez_or_trash" ||
     value === "resolve_ice_rez_payment" ||
     value === "resolve_program_trash" ||
+    value === "resolve_breaker_counter" ||
     value === "resolve_hardware_trash" ||
     value === "resolve_subroutine_mode" ||
     value === "resolve_scored_ice_install" ||
@@ -1664,6 +1665,34 @@ function validDefenseChoiceResolution(
       return validCorpRezOrTrashChoiceResolution(resolution, signal);
     case "resolve_hardware_trash":
       return validTraceHardwareTrashResolution(resolution);
+    case "resolve_breaker_counter": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "selectedOptionId",
+            "targetCardInstanceId",
+          ]),
+        ) &&
+        r.kind === "breaker_counter" &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        [
+          r.choiceId,
+          r.choiceSource,
+          r.selectedOptionId,
+          r.targetCardInstanceId,
+        ].every(nonEmptyString) &&
+        r.selectedOptionId === `card_${r.targetCardInstanceId}` &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
     case "resolve_program_trash":
       return (
         Array.isArray(signal.actionIds) &&

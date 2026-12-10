@@ -630,6 +630,11 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: `*End the run unless Runner pays [${number}].`;
     }
   | {
+      kind: "add_icebreaker_strength_penalty";
+      amount: number;
+      text: string;
+    }
+  | {
       kind: "trash_program";
       programTarget?: "faceup_runner_controlled_programs";
       text: "*Trash a program.";

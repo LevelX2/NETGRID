@@ -4009,6 +4009,42 @@ export function chronicleEffectDetail(
   });
   if (
     effect.kind === "counter_change" &&
+    effect.reason === "installed_breaker_counter_choice"
+  ) {
+    if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! <= 0)
+      throw Error("chronicle_breaker_counter_choice_binding_missing");
+    return say("breakerCounterChoice", {}, "run");
+  }
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "installed_breaker_counter_result"
+  ) {
+    const target = publicCardTitle(d("cardDefinitionId"), catalog);
+    const mutation = effect.counterMutation;
+    if (
+      !sourceId ||
+      !target ||
+      !mutation ||
+      mutation.counterType !== "breaker_strength_penalty" ||
+      mutation.operation !== "add"
+    )
+      throw Error("chronicle_breaker_counter_result_binding_missing");
+    return say(
+      "breakerCounterResult",
+      { target, amount: mutation.amount, total: mutation.after },
+      "run",
+    );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType === "add_icebreaker_strength_penalty"
+  ) {
+    if (!sourceId || n("amount") !== 0)
+      throw Error("chronicle_breaker_counter_empty_result_missing");
+    return say("breakerCounterNoTarget", {}, "run");
+  }
+  if (
+    effect.kind === "counter_change" &&
     effect.reason === "encounter_strength_expired"
   ) {
     const target = publicCardTitle(d("cardDefinitionId"), catalog);
@@ -4403,6 +4439,7 @@ export function chronicleEffectDetail(
 }
 
 const COUNTER_TYPES = new Set([
+  "strength_penalty",
   "strain",
   "data_raven",
   "doppelganger",
@@ -4468,7 +4505,7 @@ const COUNTER_ALIASES: Record<string, string> = {
   trace_tag_counter: "data_raven",
   link_reduction_counter: "doppelganger",
   doppelganger_antibody: "doppelganger",
-  breaker_strength_penalty: "pattel",
+  breaker_strength_penalty: "strength_penalty",
   pattel_antibody: "pattel",
   socket_archives: "socket",
   socket_hq: "socket",

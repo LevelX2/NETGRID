@@ -1,4 +1,5 @@
 import { mustServer } from "../state/card-server-lookup";
+import { openInstalledBreakerCounterChoice } from "./installed-breaker-strength-counters";
 import { resetBreakerStrength } from "./run-end-cleanup";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
@@ -250,6 +251,16 @@ export function resolveEncounterPrintedNonTraceEffect(
       ...(suspended ? { suspended: true } : {}),
       stateChanged: true,
     };
+  }
+  if (subroutine.type === "add_icebreaker_strength_penalty") {
+    const suspended = openInstalledBreakerCounterChoice(
+      host.state,
+      definition,
+      subroutine,
+      subroutineIndex,
+      legalAction,
+    );
+    return { handled: true, ...source, suspended, stateChanged: suspended };
   }
   if (subroutine.type === "trash_installed_program") {
     return resolveDirectTrashProgramSubroutine(host, {

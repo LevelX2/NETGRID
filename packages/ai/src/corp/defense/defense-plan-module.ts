@@ -668,6 +668,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
       signal.phase === "resolve_program_trash" ||
+      signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
       signal.phase === "resolve_scored_ice_install" ||
       signal.phase === "resolve_hardware_trash") &&
@@ -1020,11 +1021,12 @@ function defenseEvaluationFrame(
     defenseFrames,
     (): DefenseEvaluationFrame[] => [],
   );
-  const frame = frames.find((entry) =>
-    entry.domain === context.domain &&
-    entry.actionCandidates === context.actionCandidates &&
-    entry.legalActions === context.input.legalActions &&
-    entry.turnKey === context.turnKey,
+  const frame = frames.find(
+    (entry) =>
+      entry.domain === context.domain &&
+      entry.actionCandidates === context.actionCandidates &&
+      entry.legalActions === context.input.legalActions &&
+      entry.turnKey === context.turnKey,
   );
   if (frame) return frame;
   const next: DefenseEvaluationFrame = {
@@ -1194,15 +1196,13 @@ function selectedDefensePortfolioBand(
     genericSignals,
     centralAllocation,
   );
-  const scoreProtectionRoute = selectedScoreProtectionRoute(
-    context,
-    signals,
-  );
+  const scoreProtectionRoute = selectedScoreProtectionRoute(context, signals);
   if (scoreProtectionRoute?.signal.kind === "score_protection_draw") {
     const taxSignals = genericSignals.filter(
       (signal) =>
         signal.phase === "install_ice" &&
-        signal.installRoute?.progressKind === "scoreline_central_tax_allocation",
+        signal.installRoute?.progressKind ===
+          "scoreline_central_tax_allocation",
     );
     if (taxSignals.length > 0) {
       const withSupport = [
@@ -1856,7 +1856,10 @@ function selectedExactGenericDefenseRoutes(
       hq.projection.after.totalSelectedAgendaPointCost ===
         rd.projection.after.totalSelectedAgendaPointCost
     )
-      return [hq, rd].map(({ candidate, stepValue }) => ({ candidate, stepValue }));
+      return [hq, rd].map(({ candidate, stepValue }) => ({
+        candidate,
+        stepValue,
+      }));
   }
   return selected
     ? [{ candidate: selected.candidate, stepValue: selected.stepValue }]
@@ -1878,7 +1881,8 @@ function isFundedTerminalClosure(signal: CorpGenericDefenseSignal): boolean {
     route?.disposition === "productive" &&
     route.projection.funded &&
     route.projection.preservesReserves &&
-    route.projection.after.protection.runnerAccessSuccessProbability.numerator === 0
+    route.projection.after.protection.runnerAccessSuccessProbability
+      .numerator === 0
   );
 }
 
@@ -1897,12 +1901,14 @@ function strongerTerminalEntryProtection(
   const primaryEntry = primary.projection.targetServerId;
   const accessServers = new Set([
     primaryEntry,
-    ...(readCorpPublicOffServerAccessThreat(input, primaryEntry)?.accessServerIds ?? []),
+    ...(readCorpPublicOffServerAccessThreat(input, primaryEntry)
+      ?.accessServerIds ?? []),
   ]);
   const terminalDestinations = [...accessServers].filter(
     (serverId) =>
       (serverId === "hq" || serverId === "rd") &&
-      readKnownCorpCentralAgendaThreat({ input, serverId })?.threat === "terminal",
+      readKnownCorpCentralAgendaThreat({ input, serverId })?.threat ===
+        "terminal",
   );
   if (terminalDestinations.length !== 1) return undefined;
   const accessServer = terminalDestinations[0]!;
@@ -1910,21 +1916,23 @@ function strongerTerminalEntryProtection(
     (server) =>
       !server.statuses?.some((status) => status.kind === "run_prohibited") &&
       (server.id === accessServer ||
-        readCorpPublicOffServerAccessThreat(input, server.id)?.accessServerIds.includes(
-          accessServer,
-        ) === true),
+        readCorpPublicOffServerAccessThreat(
+          input,
+          server.id,
+        )?.accessServerIds.includes(accessServer) === true),
   );
   if (entries.length < 2) return undefined;
 
   const protection = new Map<string, TerminalEntryProtection>();
   for (const entry of entries) {
-    const before = entry.id === primaryEntry
-      ? primary.projection.before
-      : routes.find(
-          (route) =>
-            route.projection.targetServerId === entry.id &&
-            route.projection.before.knowledge === "known",
-        )?.projection.before ?? assessGlobalDefenseEntrance(input, entry);
+    const before =
+      entry.id === primaryEntry
+        ? primary.projection.before
+        : (routes.find(
+            (route) =>
+              route.projection.targetServerId === entry.id &&
+              route.projection.before.knowledge === "known",
+          )?.projection.before ?? assessGlobalDefenseEntrance(input, entry));
     if (before.knowledge !== "known") return undefined;
     protection.set(entry.id, {
       access: before.protection,
@@ -1934,15 +1942,16 @@ function strongerTerminalEntryProtection(
   }
 
   const alternatives = routes
-    .filter(({ signal, projection }) =>
-      protection.has(projection.targetServerId) &&
-      signal.installRoute?.disposition === "productive" &&
-      signal.installRoute.progressKind === "engine_certified_access" &&
-      signal.installRoute.rezFundingGap === 0 &&
-      projection.preservesReserves &&
-      projection.selectedRezCosts.some(
-        (cost) => cost.iceInstanceId === projection.sourceCardInstanceId,
-      ),
+    .filter(
+      ({ signal, projection }) =>
+        protection.has(projection.targetServerId) &&
+        signal.installRoute?.disposition === "productive" &&
+        signal.installRoute.progressKind === "engine_certified_access" &&
+        signal.installRoute.rezFundingGap === 0 &&
+        projection.preservesReserves &&
+        projection.selectedRezCosts.some(
+          (cost) => cost.iceInstanceId === projection.sourceCardInstanceId,
+        ),
     )
     .sort(compareGenericExactInstallRoutes);
   const installation = (route: GenericIceInstallRoute) => ({
@@ -2039,8 +2048,10 @@ function compareGenericExactInstallOutcome(
   if (probabilityComparison !== undefined && probabilityComparison !== 0) {
     return probabilityComparison;
   }
-  return left.projection.after.protection.runnerCreditsRemainingOnBestAccessPath -
-    right.projection.after.protection.runnerCreditsRemainingOnBestAccessPath;
+  return (
+    left.projection.after.protection.runnerCreditsRemainingOnBestAccessPath -
+    right.projection.after.protection.runnerCreditsRemainingOnBestAccessPath
+  );
 }
 
 function genericDefenseRouteUrgencyRank(
@@ -2066,7 +2077,8 @@ export function corpDefensePortfolioHasExecutableRoute(
   centralAllocation?: CorpCentralDefenseAllocation,
 ): boolean {
   return (
-    evaluateDefensePortfolio(context, signals, centralAllocation).selectedBand.candidates.length > 0
+    evaluateDefensePortfolio(context, signals, centralAllocation).selectedBand
+      .candidates.length > 0
   );
 }
 
@@ -2289,11 +2301,7 @@ export function corpDefenseActionDispositions(
     signals: validSignals,
     selectedBand,
     materializedActionIds,
-  } = evaluateDefensePortfolio(
-    context,
-    signals,
-    centralAllocation,
-  );
+  } = evaluateDefensePortfolio(context, signals, centralAllocation);
   const materializedRoutes = selectedBand.candidates;
   const eligibleSignals =
     selectedBand.kind === "generic" ? selectedBand.eligibleSignals : [];
