@@ -727,6 +727,9 @@ function restrictedPoolCounterDisplays(
         ...(restrictedSource
           ? {
               uses: restrictedSource.usableFor.slice(),
+              ...(restrictedSource.requireSelfBreakerForIcebreakerUse
+                ? { requireSelfBreakerForIcebreakerUse: true as const }
+                : {}),
               ...(restrictedSource.requireHostedBreakerForIcebreakerUse
                 ? { requireHostedBreakerForIcebreakerUse: true as const }
                 : {}),

@@ -627,3 +627,37 @@ describe("runner-breaker-action-execution", () => {
     ]);
   });
 });
+
+it.each([1, 4])(
+  "records a delayed award of %s only after the paid break resumes",
+  (amount) => {
+    const s = state(),
+      calls: string[] = [];
+    const host = hostFor(s, calls, {
+      breaker: {
+        breakAbilityForLegalAction: () =>
+          ({
+            type: "break_subroutine",
+            runEndHostedCreditsPerSuccessfulBreak: amount,
+          }) as RuntimeIcebreakerAbility,
+      },
+      fort: { shouldOpenAardvarkInterception: () => true },
+    });
+    const action = legalAction("break_subroutine", {
+      breakerId: BREAKER_ID,
+      subroutineIndex: 0,
+    });
+    handleRunnerBreakerActionExecution(host, action);
+    expect(s.run?.pendingBreakerHostedCredits).toBeUndefined();
+    expect(calls.filter((c) => c.startsWith("spend:"))).toHaveLength(1);
+    resumePaidRunnerBreakerAction(host, action);
+    expect(calls.filter((c) => c.startsWith("spend:"))).toHaveLength(1);
+    expect(s.run?.pendingBreakerHostedCredits).toEqual([
+      {
+        sourceCardId: BREAKER_ID,
+        sourceDefinitionId: 1482612353,
+        amount,
+      },
+    ]);
+  },
+);

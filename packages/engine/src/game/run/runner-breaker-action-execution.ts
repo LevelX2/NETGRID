@@ -21,6 +21,8 @@ import {
   trodeSetIgnoresSubroutine,
 } from "./trode-set";
 
+import { recordRunEndBreakerCreditAward } from "./run-end-breaker-credit-awards";
+
 type ActiveRun = NonNullable<GameState["run"]>;
 type Subroutine = NonNullable<CardDefinition["subroutines"]>[number];
 
@@ -339,6 +341,7 @@ function executeBreakSubroutineAction(
     if (!multiBreak.resolved || multiBreak.suspended) return;
     for (const subroutineIndex of legalAction.subroutineIndexes ?? []) {
       recordBrokenSubroutineBreaker(host, breakerId, subroutineIndex);
+      recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
     }
     recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
     recordBreakerSpecialEffects(host, breakerId, breakAbility, legalAction);
@@ -370,8 +373,10 @@ function executeBreakSubroutineAction(
       legalAction,
     );
     if (breakerId) recordNoisyIcebreakerUse(host, breakerId, legalAction);
-    if (breakerId)
+    if (breakerId) {
+      recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
       recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
+    }
     return;
   }
   host.breaker.assertBreakSubroutineCostQuoteValid(
@@ -439,6 +444,12 @@ function executeBreakSubroutineAction(
         Number(legalAction.payload?.subroutineIndex),
         legalAction,
       );
+      if (
+        host.state.run?.brokenSubroutineIndexes.includes(
+          Number(legalAction.payload?.subroutineIndex),
+        )
+      )
+        recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
       if (breakAbility?.onUseEndRun) host.run.finishRun(false, legalAction);
       return;
     }
@@ -455,6 +466,7 @@ function executeBreakSubroutineAction(
       breakerId,
       Number(legalAction.payload?.subroutineIndex),
     );
+    recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
     recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
     host.fort.applyPostBreakStealthLoss(breakerId, legalAction);
     recordBreakerSpecialEffects(host, breakerId, breakAbility, legalAction);

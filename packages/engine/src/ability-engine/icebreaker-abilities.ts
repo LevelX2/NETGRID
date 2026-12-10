@@ -69,6 +69,7 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
     counterType: "power";
     amount: 1;
   }[];
+  runEndHostedCreditsPerSuccessfulBreak?: number;
   breakAllMatchingSubroutines?: boolean;
   strengthRequirement?: "ignore";
   additionalCost?: MaintenanceEntryCostDefinition;
@@ -310,6 +311,16 @@ function abilityForImplementation(
   const stealthLoss = ability.onSuccessfulBreak?.find(
     (effect) => effect.kind === "lose_bits_from_stealth_sources",
   );
+  const deferredCredits =
+    ability.onSuccessfulBreak?.filter(
+      (effect) => effect.kind === "add_source_credits_at_run_end",
+    ) ?? [];
+  if (
+    deferredCredits.some(
+      (effect) => !Number.isSafeInteger(effect.amount) || effect.amount <= 0,
+    )
+  )
+    throw new Error("breaker_run_end_credit_amount_invalid");
   const specialEffects = specialEffectsForImplementation(ability.special);
   return {
     id: abilityId,
@@ -367,6 +378,14 @@ function abilityForImplementation(
               amount: 1 as const,
             },
           ],
+        }
+      : {}),
+    ...(deferredCredits.length
+      ? {
+          runEndHostedCreditsPerSuccessfulBreak: deferredCredits.reduce(
+            (sum, effect) => sum + effect.amount,
+            0,
+          ),
         }
       : {}),
     ...(ability.special ? { special: ability.special.kind } : {}),

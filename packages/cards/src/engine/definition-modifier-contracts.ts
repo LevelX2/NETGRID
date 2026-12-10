@@ -369,6 +369,7 @@ export type CardIcebreakerBreakMatcherImplementation =
   | { kind: "subroutine_traces" };
 
 export type CardIcebreakerBreakSideEffectImplementation =
+  | { kind: "add_source_credits_at_run_end"; amount: number }
   | {
       kind: "lose_bits_from_stealth_sources";
       amount: number;
@@ -416,6 +417,8 @@ export type RestrictedHostedCreditSourceImplementation = {
   usableFor: readonly RestrictedHostedCreditUse[];
   allowUseWhileOverwritingSource?: true;
   requireHostedBreakerForIcebreakerUse?: true;
+  /** Only this physical source may use its reserve, independent of availability/refresh. */
+  requireSelfBreakerForIcebreakerUse?: true;
 } & (
   | {
       capacity: number;

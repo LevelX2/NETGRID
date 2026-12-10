@@ -57,6 +57,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "hostedProgramModifiers",
   "iceEncounter",
   "icebreakerAbilities",
+  "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
   "icebreakerSubtypeChange",
   "installCapabilities",
