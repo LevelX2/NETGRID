@@ -882,7 +882,11 @@ installierte, aktuell nutzbare Zugriffsersetzung, die die gesamte HQ-Hand
 zeigt. Eine Agenda oder ein installierter Root-Zugriff in Archives behält
 seinen eigenen Zugriffswert. Die Bewertung nutzt nur die öffentliche
 Handgröße und den side-sicheren HQ-Beobachtungsstand. Solange die Hand
-vollständig bekannt bleibt, entfällt ein weiterer Inspektionslauf.
+vollständig bekannt bleibt, entfällt ein weiterer Inspektionslauf. Kennt der
+Runner bereits den Rest der Hand, stellt er eine Ein-Karten-Nachschau zurück,
+wenn sie seinen letzten Klick verbraucht oder eine angebotene Geldaktion zum
+Auffüllen der gewünschten Creditreserve konkurriert. Die erste Inspektion
+einer unbekannten Hand behält ihren Informationswert.
 Der Run-Window-Owner prüft das tatsächliche Angebot beim Zugriff erneut.
 
 ### Vertikale Implementierung des Zentraldrucks
@@ -5501,7 +5505,8 @@ Wertungswege bleiben außerhalb seiner Aussage.
 Vor einem Remote-Run in der Matchpoint-Phase bindet der Runner die Kosten
 bekannter Kopien mit normalem Entwicklungsbonus an das Runbudget. Die
 Engine beziffert für jede bekannte Kombination den Trashpreis und die
-danach verbleibende Entwicklungskapazität. Die KI reserviert den günstigsten
+danach verbleibende Entwicklungskapazität. Auch eine beim Zugriff beobachtete,
+weiterhin an ihre Installation gebundene Kopie zählt. Die KI reserviert den günstigsten
 Betrag für die stärkste belegte Verringerung möglicher Sofortwertungen.
 Zum Trash verfügbare Credits müssen nach dem ICE verbleiben. Beim Zugang
 gilt erneut die konkrete Trash-Quote mit den inzwischen bekannten Karten.
@@ -5512,7 +5517,11 @@ optionale Begegnungsverstärkungen. Die Engine quotiert die jeweilige
 Entscheidung aus dem aktuellen Karten- und Markerzustand. Die KI prüft den
 unveränderten Pfad, Einzelreaktionen sowie die gemeinsame Reaktion der
 betroffenen ICE. Sie berücksichtigt denselben verbleibenden Pfad auch vor
-einer Zahlung im Run. Ist die einzige Folge eines legalen Encounter-Endes
+einer Zahlung im Run. Hat ein Erkundungsrun seine Route aufgedeckt und macht
+eine quotierte Corp-Reaktion den vorher noch bezahlbaren Restpfad für eine
+Zugriffszahlung zu teuer, verwirft der Run-Window-Owner diese Zahlung. An
+Schadens- und Programmschutz gebundene Breaks behalten ihre eigene Prüfung.
+Ist die einzige Folge eines legalen Encounter-Endes
 ein Creditverlust mit anschließendem Run-Ende, verwirft der Run-Window-Owner
 einen gleich teuren oder teureren Zahlungsschritt ohne finanzierbaren
 Fortsetzungspfad. Der Vergleich gilt für dieses konkrete Encounter-Angebot.

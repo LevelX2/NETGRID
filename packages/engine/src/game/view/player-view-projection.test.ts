@@ -1315,7 +1315,10 @@ describe("PlayerView projection", () => {
       const iceId = `authoritative-quote-${definition.id}` as CardInstanceId;
       state.cardInstances[iceId] = {
         ...sourceInstance,
+        instanceId: iceId,
         definitionId: definition.id,
+        owner: "corp",
+        controller: "corp",
         zone: { side: "corp", zone: "serverIce", serverId: "rd" },
         faceup: true,
         rezzed: true,
