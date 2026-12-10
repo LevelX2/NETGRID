@@ -139,8 +139,10 @@ import {
 } from "@netgrid/cards/planning";
 import { sanitizeCorpRestrictedCreditRouteQuotes } from "./runtime/corp-restricted-credit-quote-input";
 import { sanitizeCorpScoreRecoveryQuote } from "./runtime/corp-score-recovery-quote-input";
+import { sanitizeInstalledAgendaScoreQuotes } from "./runner/installed-agenda/installed-agenda-signals";
 
 export type BuildAiDecisionInputDtoParams = {
+  runnerInstalledAgendaScoreQuotes?: AiDecisionInput["runnerInstalledAgendaScoreQuotes"];
   corpRestrictedCreditRouteQuotes?: AiDecisionInput["corpRestrictedCreditRouteQuotes"];
   matchId?: string;
   side: Side;
@@ -157,6 +159,7 @@ export type BuildAiDecisionInputDtoParams = {
 export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "matchId",
   "corpRestrictedCreditRouteQuotes",
+  "runnerInstalledAgendaScoreQuotes",
   "side",
   "playerView",
   "eventTail",
@@ -992,6 +995,15 @@ export function buildAiDecisionInputDto(
     startBoostQuote,
   );
   return {
+    ...(params.runnerInstalledAgendaScoreQuotes?.length &&
+    params.side === "runner"
+      ? {
+          runnerInstalledAgendaScoreQuotes: sanitizeInstalledAgendaScoreQuotes(
+            params,
+            params.runnerInstalledAgendaScoreQuotes,
+          ),
+        }
+      : {}),
     ...(params.matchId !== undefined ? { matchId: params.matchId } : {}),
     ...(corpRestrictedCreditRouteQuotes
       ? { corpRestrictedCreditRouteQuotes }

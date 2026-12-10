@@ -6410,9 +6410,20 @@ export type CorpCentralAccessQuote = {
   }>;
 };
 
+/** Runner-private outcome of scoring an installed card. Continuations name
+ * visible sources, never future action IDs. */
+export type RunnerInstalledAgendaScoreQuote = {
+  stateVersion: number;
+  actionId: string;
+  sourceCardInstanceId: CardInstanceId;
+  agendaPoints: number;
+  winningSources: CardInstanceId[];
+};
+
 export type AiDecisionInput = {
   /** Actor-private, current Engine funding facts; never future action authority. */
   corpRestrictedCreditRouteQuotes?: CorpRestrictedCreditRouteQuote[];
+  runnerInstalledAgendaScoreQuotes?: RunnerInstalledAgendaScoreQuote[];
   /** Actor-private match binding used only for Engine-certified commands. */
   matchId?: string;
   side: Side;
@@ -6734,6 +6745,7 @@ export type AiTurnPlanningDebug = {
   selectedLine: {
     lineId: string;
     stopReason:
+      | "projected_game_end"
       | "projected_turn_end"
       | "observation_boundary"
       | "projection_not_supported"
@@ -7044,6 +7056,7 @@ export type AiTurnPlanningDebug = {
     partitionKey?: string;
     priorityClass?: string;
     stopReason:
+      | "projected_game_end"
       | "projected_turn_end"
       | "observation_boundary"
       | "projection_not_supported"
@@ -8176,6 +8189,7 @@ function isAiTurnPlanningConsideredLines(value: unknown): boolean {
       Array.isArray(line.evidenceCodes) &&
       line.evidenceCodes.every((entry) => typeof entry === "string") &&
       [
+        "projected_game_end",
         "projected_turn_end",
         "observation_boundary",
         "projection_not_supported",
@@ -8748,6 +8762,7 @@ function isAiTurnPlanningDebugLine(value: unknown): boolean {
     ]) &&
     typeof candidate.lineId === "string" &&
     [
+      "projected_game_end",
       "projected_turn_end",
       "observation_boundary",
       "projection_not_supported",

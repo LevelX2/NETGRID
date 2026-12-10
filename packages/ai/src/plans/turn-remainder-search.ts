@@ -36,6 +36,7 @@ export type TurnRemainderSearchBudget = {
 };
 
 export type TurnRemainderSearchOffer = {
+  endsGame?: true;
   head: TurnPlanningHeadCandidate;
   candidate: ActionSemanticCandidate;
   rootPreferenceRank?: number;
@@ -81,6 +82,7 @@ export type TurnRemainderSearchLine = {
   scalarValue: number;
   upperBoundValue: number;
   stopReason:
+    | "game_over"
     | "depth_limit"
     | "turn_capacity_exhausted"
     | "observation_boundary"
@@ -274,7 +276,11 @@ export function searchDeterministicRemainderTurnPlans(params: {
         ];
         if (!prefix || prefixIndex >= maximumPrefixStates) continue;
         anyPrefixAtIndex = true;
-        if (prefix.line.stopReason === "observation_boundary") continue;
+        if (
+          prefix.line.stopReason === "observation_boundary" ||
+          prefix.line.stopReason === "game_over"
+        )
+          continue;
         const partitionFloor = baselineByPartition.get(partition.partitionKey);
         const followupOffers = [...validOffers].sort((left, right) => {
           const leftBound = dependencySatisfiedByPrefix(prefix, left);
@@ -651,7 +657,9 @@ function applyOffer(params: {
   );
   const scalarValue = scalarEvaluation(evaluationValues, params.registry);
   const upperBoundValue =
-    steps.length >= params.maximumDepth || boundary !== undefined
+    params.offer.endsGame ||
+    steps.length >= params.maximumDepth ||
+    boundary !== undefined
       ? scalarValue
       : scalarValue + Math.max(0, params.remainingUpperBoundValue);
   const lineId = turnPlanningFingerprint("turn-remainder-line", {
@@ -660,8 +668,9 @@ function applyOffer(params: {
     projectedFrameKey: projectedFrame.projectedFrameKey,
     coverage: mergedCoverage,
   });
-  const stopReason =
-    boundary !== undefined
+  const stopReason = params.offer.endsGame
+    ? ("game_over" as const)
+    : boundary !== undefined
       ? ("observation_boundary" as const)
       : steps.length >= params.maximumDepth
         ? ("depth_limit" as const)

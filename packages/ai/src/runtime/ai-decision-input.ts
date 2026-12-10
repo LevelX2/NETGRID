@@ -8,6 +8,7 @@ import {
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
   quoteRunnerAccessAgendaImpact,
+  quoteRunnerInstalledAgendaScores,
   quoteRunnerTraceExit,
   withEngineFactFrame,
   withEngineFactFrameForState,
@@ -239,6 +240,10 @@ function buildAiDecisionInputInFrame(
     eventTail:
       options?.eventTail ?? aiDecisionEventTail(playerView.publicEvents),
     legalActions,
+    runnerInstalledAgendaScoreQuotes: quoteRunnerInstalledAgendaScores(
+      state,
+      playerView,
+    ),
     corpRestrictedCreditRouteQuotes: collectCorpRestrictedCreditInstalledQuotes(
       { matchId: state.matchId, side, playerView, legalActions },
       (request) => quoteCorpRestrictedCreditRoute(state, request),
