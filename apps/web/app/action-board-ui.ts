@@ -10,6 +10,7 @@ import {
 } from "../lib/presented-player-view";
 import type { AccessPresentationId } from "./access-reveal-ui";
 import {
+  readInstalledBreakerCounterSource,
   isCardDefinitionId,
   isRemoteServerId,
   type CardDefinitionId,
@@ -761,11 +762,16 @@ export function counterDisplayBadgeView(
     display.creditPool.uses[0] === "normal_maintenance";
   const label = maintenancePool
     ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
-    : display.label;
+    : display.counterType === "breaker_strength_penalty"
+      ? actionPresentationText(locale, "counterStrengthPenalty")
+      : display.label;
   return {
     amount,
     label: `${amount} ${label}`,
-    ariaLabel: maintenancePool ? `${amount} ${label}` : display.ariaLabel,
+    ariaLabel:
+      maintenancePool || display.counterType === "breaker_strength_penalty"
+        ? `${amount} ${label}`
+        : display.ariaLabel,
     shortLabel: `${amount} ${counterDisplayShortLabel(label)}`,
     testId,
     tooltip: counterDisplayTooltipText(display, locale),
@@ -806,6 +812,8 @@ export function counterDisplayTooltipText(
     return actionPresentationText(locale, "tooltipRemap", { amount });
   if (display.counterType === "strain")
     return actionPresentationText(locale, "tooltipIceStrain", { amount });
+  if (display.counterType === "breaker_strength_penalty")
+    return actionPresentationText(locale, "tooltipStrengthPenalty", { amount });
   if (display.id === "pattel")
     return actionPresentationText(locale, "tooltipPattel");
   if (display.counterType === "thought")
@@ -866,8 +874,6 @@ export function counterDisplayTooltipText(
       return `Data Raven: Zu Beginn jedes Runner-Zugs erhält der Runner pro Data-Raven-Counter 1 Tag. Der Runner kann 1 Aktion nehmen und 1 Credit zahlen, um 1 Data-Raven-Counter zu entfernen.`;
     case "link_reduction_counter":
       return `Doppelganger Antibody: Zu Beginn jedes Runner-Zugs verliert der Runner pro Doppelganger-Counter 1 Credit. Der Runner kann 1 Aktion nehmen und 4 Credits zahlen, um 1 Doppelganger-Counter zu entfernen.`;
-    case "breaker_strength_penalty":
-      return `Pattel Antibody: Jeder Pattel-Counter auf einem Icebreaker reduziert dessen Stärke um 1.`;
     case "mark":
       if (display.id === "corporate_retreat_active")
         return "Corporate Retreat: Die Agenda-Fähigkeit ist noch aktiv. Die Korp kann für 1 Aktion 2 Credits nehmen. Sobald die Korp eine Karte installiert oder rezzt, erlischt die Fähigkeit und der Marker verschwindet.";
@@ -6838,6 +6844,16 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptScoredAgendaHqShuffleCredits",
         { rate: presentation.creditPerAgendaPoint },
+      );
+    }
+    case "installed_breaker_strength_counter": {
+      const context = readInstalledBreakerCounterSource(choice.source);
+      if (!context)
+        throw Error("installed_breaker_counter_presentation_binding_missing");
+      return actionPresentationText(
+        locale,
+        "choicePromptInstalledBreakerCounter",
+        { amount: context.amount },
       );
     }
     case "trash_installed_program":

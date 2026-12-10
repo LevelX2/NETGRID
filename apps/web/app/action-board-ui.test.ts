@@ -1251,7 +1251,9 @@ describe("localized action presentation", () => {
         choicePromptPresentationLabel(choice, locale, {
           388: {
             title: "The Shell Traders",
-            localizations: { de: { title: "Die Muschelhändler", rulesText: "" } },
+            localizations: {
+              de: { title: "Die Muschelhändler", rulesText: "" },
+            },
           },
         }),
       ).toContain(locale === "de" ? "Die Muschelhändler" : "The Shell Traders");
@@ -4708,7 +4710,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         usageHint: "status_marker",
       }),
     ).toBe(
-      "Pattel Antibody: Jeder Pattel-Counter auf einem Icebreaker reduziert dessen Stärke um 1.",
+      "Jeder Marker senkt die Stärke dieses Icebreakers um 1. Er ist kein Virusmarker und bleibt erhalten, bis der Icebreaker das Spiel verlässt.",
     );
     expect(
       counterDisplayTooltipText({

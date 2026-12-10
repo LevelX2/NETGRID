@@ -6945,6 +6945,15 @@ export function shouldSuppressChronicleEventItem(
 ): boolean {
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   const payload = event.publicPayload ?? {};
+  if (
+    resolvedEffectsFromPayload(payload.resolvedEffects).some(
+      (effect) =>
+        effect.kind === "counter_change" &&
+        (effect.reason === "installed_breaker_counter_choice" ||
+          effect.reason === "installed_breaker_counter_result"),
+    )
+  )
+    return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
     isAccessInstalledTrashPayload(payload) ||

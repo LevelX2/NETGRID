@@ -12,6 +12,7 @@ import {
 import { buildCorpRezDefenseSignals } from "./defense-rez-discovery";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpProgramTrashDefenseSignals } from "./program-trash-signal";
+import { corpInstalledBreakerCounterSignals } from "./installed-breaker-counter";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
 import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install";
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
@@ -449,18 +450,18 @@ export function buildCorpDefenseNeeds({
             offServerPressure === "terminal"
               ? "terminal"
               : serverId === "hq" || serverId === "rd"
-              ? targetCentralThreat === "acute" ||
-                targetCentralThreat === "terminal" ||
-                (targetCentralThreat === "material" &&
-                  (targetCentralMissingCoverage ||
-                    selectedCentralServerId === serverId))
-                ? targetCentralThreat
-                : boundedFallbackCoveragePressure
+                ? targetCentralThreat === "acute" ||
+                  targetCentralThreat === "terminal" ||
+                  (targetCentralThreat === "material" &&
+                    (targetCentralMissingCoverage ||
+                      selectedCentralServerId === serverId))
+                  ? targetCentralThreat
+                  : boundedFallbackCoveragePressure
+                    ? "material"
+                    : undefined
+                : offServerPressure === "material"
                   ? "material"
-                  : undefined
-              : offServerPressure === "material"
-                ? "material"
-                : undefined;
+                  : undefined;
           const visibleAgendaExposure =
             serverId === "archives" && archivesHasVisibleKnownAgenda(input);
           const visibleAgendaExposureDefense =
@@ -652,6 +653,7 @@ export function buildCorpDefenseNeeds({
         (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
       ),
       ...corpProgramTrashDefenseSignals(input, candidates),
+      ...corpInstalledBreakerCounterSignals(input, candidates),
       ...corpTraceHardwareTrashDefenseSignals(input, candidates),
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),

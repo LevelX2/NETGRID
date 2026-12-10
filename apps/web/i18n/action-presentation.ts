@@ -314,6 +314,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Choose any number of agendas from HQ and show them to the Runner. Gain credits equal to {rate} times their combined agenda points. Then shuffle the chosen cards into R&D.",
   choicePromptTrashInstalledProgram:
     "Choose an installed Runner program to trash.",
+  choicePromptInstalledBreakerCounter:
+    "Choose an installed icebreaker for {amount} −1 strength counters.",
+  counterStrengthPenalty: "−1 strength counters",
+  tooltipStrengthPenalty:
+    "Each counter reduces this icebreaker’s strength by 1. This is not a virus counter; it persists until the icebreaker leaves play.",
   choicePromptGenericBidAmount: "Choose an amount",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "No suitable Base Link card selected for this trace. In Classic, you need its Link ability to spend credits, so you can only bid 0 credits here.",
@@ -900,6 +905,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in R&D gemischt.",
   choicePromptTrashInstalledProgram:
     "Wähle ein installiertes Runner-Programm zum Trashen.",
+  choicePromptInstalledBreakerCounter:
+    "Wähle einen installierten Icebreaker für {amount} −1-Stärkemarker.",
+  counterStrengthPenalty: "−1-Stärkemarker",
+  tooltipStrengthPenalty:
+    "Jeder Marker senkt die Stärke dieses Icebreakers um 1. Er ist kein Virusmarker und bleibt erhalten, bis der Icebreaker das Spiel verlässt.",
   choicePromptGenericBidAmount: "Betrag auswählen",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "Keine passende Basis-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
@@ -1489,6 +1499,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisissez autant de projets du QG que vous le souhaitez et montrez-les au Runner. Gagnez un nombre de crédits égal à {rate} fois la somme de leurs points de projet. Mélangez ensuite les cartes choisies dans R&D.",
   choicePromptTrashInstalledProgram:
     "Choisissez un programme installé du Runner à effacer.",
+  choicePromptInstalledBreakerCounter:
+    "Choisissez un brise-glace installé pour {amount} pions de force −1.",
+  counterStrengthPenalty: "pions de force −1",
+  tooltipStrengthPenalty:
+    "Chaque pion réduit la force de ce brise-glace de 1. Ce n’est pas un pion Virus ; il persiste jusqu’à ce que le brise-glace quitte le jeu.",
   choicePromptGenericBidAmount: "Choisir un montant",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "Aucune carte de liaison de base adaptée n’a été choisie pour cette traque. En Classic, il faut sa capacité de liaison pour dépenser des crédits : vous ne pouvez donc miser que 0 crédit ici.",

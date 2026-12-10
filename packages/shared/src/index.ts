@@ -100,6 +100,12 @@ export type {
   CorpRunRezSurchargeDefinition,
 } from "./corp-run-rez-surcharge";
 export type { RunnerEncounterIceStrengthQuote } from "./runner-encounter-ice-strength-quote";
+export {
+  INSTALLED_BREAKER_COUNTER_SOURCE,
+  installedBreakerCounterSource,
+  readInstalledBreakerCounterSource,
+} from "./installed-breaker-counter-source";
+export type { InstalledBreakerCounterSource } from "./installed-breaker-counter-source";
 import type { DamageRandomSource } from "./damage-random-source";
 export * from "./random-purpose";
 import type { RandomDrawRecord, RandomPurposeCode } from "./random-purpose";
@@ -472,6 +478,7 @@ export type SubroutineType =
   | "random_damage"
   | "initiate_trace"
   | "end_the_run_and_trash_source_at_end_of_turn"
+  | "add_icebreaker_strength_penalty"
   | "trash_installed_program"
   | "trash_installed_program_unless_runner_pays"
   | "set_run_encounter_tax"
@@ -1249,6 +1256,7 @@ export type ChoicePresentationKey =
   | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
+  | "installed_breaker_strength_counter"
   | "generic_select_option"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
