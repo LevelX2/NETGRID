@@ -727,6 +727,9 @@ function restrictedPoolCounterDisplays(
         ...(restrictedSource
           ? {
               uses: restrictedSource.usableFor.slice(),
+              ...(restrictedSource.requireSelfBreakerForIcebreakerUse
+                ? { requireSelfBreakerForIcebreakerUse: true as const }
+                : {}),
               ...(restrictedSource.requireHostedBreakerForIcebreakerUse
                 ? { requireHostedBreakerForIcebreakerUse: true as const }
                 : {}),
@@ -1001,8 +1004,8 @@ function specialCounterDisplays(
     ...singleCounterDisplay(counters.breaker_strength_penalty, {
       id: "breaker_strength_penalty",
       displayKind: "generic_counter",
-      label: "Breaker-Strafcounter",
-      ariaLabelName: "Breaker-Strafcounter",
+      label: "−1-Stärkemarker",
+      ariaLabelName: "−1-Stärkemarker",
       counterType: "breaker_strength_penalty",
       usageHint: "status_marker",
     }),

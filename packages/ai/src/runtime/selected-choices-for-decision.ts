@@ -136,6 +136,7 @@ import { selectedCorpHardwareTrashChoiceOptionIds } from "./corp-hardware-trash-
 import { selectedCorpHqRetainPayment } from "../corp/hand-management/hq-retain-payment-choice";
 import { isCorpHqRetainPaymentChoice } from "./corp-hq-retain-payment-facts";
 import { selectedCorpProgramTrashChoiceOptionIds } from "./corp-program-trash-choice";
+import { selectedCorpInstalledBreakerCounterOptions } from "../corp/defense/installed-breaker-counter";
 import { selectedCorpTraceHardwareTrashChoiceOptionIds } from "./corp-trace-hardware-trash-choice";
 import { selectedCorpStartOfTurnOrderChoiceOptionId } from "./corp-start-of-turn-order-choice";
 import {
@@ -1355,6 +1356,21 @@ export function selectedChoicesForDecision(
       );
     }
     return resolved(selected, "corp_hardware_trash_by_counter");
+  }
+  if (
+    input.side === "corp" &&
+    choice.source.startsWith("subroutine.installed_breaker_strength_counter:")
+  ) {
+    return resolved(
+      selectedCorpInstalledBreakerCounterOptions(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "corp_installed_breaker_counter",
+    );
   }
   if (
     input.side === "corp" &&

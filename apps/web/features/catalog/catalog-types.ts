@@ -78,14 +78,18 @@ export type CatalogDeckCard = Pick<
 export type CatalogCardList<Card> = { cards: Card[] };
 export type CatalogLoadStatus = "loading" | "ready" | "error";
 
-export type CatalogListResponse = {
-  snapshotId: string;
-  snapshotHash: string;
-  cards: CatalogCardSummary[];
-  filters: {
-    sides: Side[];
-    types: string[];
-    statuses: CatalogStatusKey[];
-  };
-  summary: Partial<Record<CatalogStatusKey, number>>;
+export type CatalogBrowseCard = Pick<
+  CatalogCardSummary,
+  "catalogCardId" | "title" | "side" | "type" | "subtypes" | "unique" | "setId"
+> & {
+  localizedTitles?: Partial<Record<"de" | "en" | "fr", string>>;
+  rarity?: Pick<NonNullable<CatalogCardSummary["rarity"]>, "code">;
 };
+
+export type CatalogBrowseList = CatalogCardList<CatalogBrowseCard> & {
+  filters: { sides: Side[]; types: string[] };
+};
+
+export type CatalogBrowseSearch = CatalogCardList<{
+  catalogCardId: CardDefinitionId;
+}>;

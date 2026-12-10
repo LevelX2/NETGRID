@@ -1,0 +1,116 @@
+import { createTranslator } from "use-intl/core";
+import { expect, it } from "vitest";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { toPublicEventForSide } from "../../../packages/engine/src/game/view/public-event-view";
+import {
+  juniperSetup,
+  enterJuniper,
+  apply,
+} from "../../../packages/engine/src/test-fixtures/juniper-samurai-fixture";
+import { breakCurrentSubroutine } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  formatChronicleEvent,
+  formatChronicleEffectItems,
+  shouldSuppressChronicleEventItem,
+  type ChronicleTranslate,
+} from "./chronicle";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+it.each(["de", "en", "fr"] as const)(
+  "renders actual snapshot, individual breaks, pass and run end in %s from both sides",
+  (locale) => {
+    const translate = createTranslator({
+      locale,
+      messages: { de, en, fr }[locale],
+      namespace: "Chronicle",
+      onError: (e) => {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const context = { translate, cardPresentationsById: titles };
+    const auto = enterJuniper(juniperSetup(6));
+    let autoState = apply(
+      auto.before,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    );
+    autoState.run!.secretSpendGuessRunAutoPassIceId = auto.ice;
+    autoState = apply(
+      autoState,
+      "corp",
+      (a) => a.type === "rez_ice" && a.source === auto.ice,
+    );
+    for (const viewer of ["runner", "corp"] as const) {
+      const event = toPublicEventForSide(autoState.eventLog.at(-1)!, viewer);
+      expect(formatChronicleEvent(event, viewer, context).title).toContain(
+        translate("details.encounterAutoPassed", { source: "Juniper Samurai" }),
+      );
+    }
+    for (const count of [0, 1, 5, 6])
+      for (const temporary of [false, true]) {
+        const f = enterJuniper(juniperSetup(count, { temporary }));
+        for (const viewer of ["runner", "corp"] as const) {
+          const event = toPublicEventForSide(f.state.eventLog.at(-1)!, viewer);
+          expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+          expect(formatChronicleEvent(event, viewer, context).title).toBe(
+            translate("details.encounterInstalledCardSnapshot", {
+              source: "Juniper Samurai",
+              count,
+              value: Math.floor(count / 2),
+            }),
+          );
+          let s = f.state;
+          const x = Math.floor(count / 2);
+          for (let i = 0; i < x; i++) {
+            s = breakCurrentSubroutine(s, 266, i);
+            const broken = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
+            expect(shouldSuppressChronicleEventItem(broken)).toBe(false);
+            const shown = formatChronicleEvent(broken, viewer, context).title;
+            expect(shown).toContain("Juniper Samurai");
+            expect(shown).toContain("Raptor");
+            expect(shown).toContain(String(i + 1));
+          }
+          s = apply(s, "runner", (a) => a.type === "continue_run");
+          expect(s.run).toBeDefined();
+          const passed = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
+          expect(shouldSuppressChronicleEventItem(passed)).toBe(false);
+          expect(formatChronicleEvent(passed, viewer, context).title).toContain(
+            "Juniper Samurai",
+          );
+          if (x > 0) {
+            const endedState = apply(
+              f.state,
+              "runner",
+              (a) => a.type === "continue_run",
+            );
+            expect(endedState.run).toBeUndefined();
+            const ended = toPublicEventForSide(
+              endedState.eventLog.at(-1)!,
+              viewer,
+            );
+            const shown = [
+              formatChronicleEvent(ended, viewer, context).title,
+              ...formatChronicleEffectItems(
+                ended,
+                viewer,
+                titles,
+                translate,
+              ).map((i) => i.title),
+            ].join(" ");
+            expect(shown).toContain("Juniper Samurai");
+            expect(shown).not.toMatch(
+              /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
+            );
+          }
+        }
+      }
+  },
+);

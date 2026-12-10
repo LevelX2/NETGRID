@@ -17,7 +17,15 @@
 - UI-Komponenten dürfen keine Legalität erzeugen oder Actions fachlich umdeuten.
 - Die Kartenanzeige am Spieltisch und im Replay verwendet den kompakten
   Präsentationsindex. Die Katalogansicht und der Deckeditor laden ihre
-  jeweiligen Listen beim Öffnen.
+  jeweiligen Listen beim Öffnen. Die Katalogliste erhält kompakte Zeilen
+  einschließlich lokalisierter Titel. Die Volltextsuche ergänzt deren IDs
+  aus dem kanonischen Suchindex und berücksichtigt weiterhin lokalisierten
+  Regeltext aus dem Präsentationsindex. Die erste Liste kann bereits
+  angezeigt werden, während dieser Index noch lädt. Beide Ansichten laufen
+  über dieselbe Route, damit die erste Listenanfrage im lokalen
+  Entwicklungsmodus keine zweite Routenkompilierung auslöst. Das
+  diagnostische KI-Deckprofil lädt beim Aufklappen. Wird es vor der
+  Antwort geschlossen oder verlassen, endet die laufende Anfrage.
 - Hidden-Info bleibt an PlayerView-, PublicEvent-, Reconnect-, Debug- und Tooltip-Grenzen side-safe.
 - Normale Player-UI darf keinen FullState bekommen.
 - `page.tsx` soll nicht wieder neue Sammelbereiche für Card-, Action-, Recent-, Storage- oder Overlay-Helfer aufnehmen.

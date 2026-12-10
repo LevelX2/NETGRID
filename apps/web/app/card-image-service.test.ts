@@ -251,7 +251,7 @@ describe("card image client service", () => {
   it("adds runtime variants only to the protected local image route", () => {
     expect(
       withCardImageVariant("/api/card-images/588?v=current", "thumb"),
-    ).toBe("/api/card-images/588?v=current&variant=thumb");
+    ).toBe("/api/card-images/588?v=current&variant=thumb&previewVersion=1");
     expect(
       withCardImageVariant("https://example.invalid/card.webp", "full"),
     ).toBe("https://example.invalid/card.webp");

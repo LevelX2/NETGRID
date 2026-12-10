@@ -17,6 +17,10 @@ import {
   writeDeckStrategyProfileOpen,
 } from "./deck-strategy-profile-state";
 import {
+  deckStrategyProfileFingerprint,
+  type EditableDeck,
+} from "./deck-table-model";
+import {
   deckStrategyEvidenceKey,
   deckStrategyProfileEntryKey,
   deckStrategyProfileJsonExportFileName,
@@ -42,14 +46,24 @@ function sideLabel(side: "runner" | "corp"): string {
 }
 
 export function DeckStrategyProfilePanel({
-  response,
-  loading,
+  deck,
+  cardCount,
 }: {
-  response: DeckStrategyProfileViewerResponse | null;
-  loading: boolean;
+  deck: EditableDeck;
+  cardCount: number;
 }) {
   const [aiDetailInformationEnabled] = useAiDetailInformationSetting();
   const [isOpen, setIsOpen] = useState(false);
+  const profileKey = useMemo(
+    () => deckStrategyProfileFingerprint(deck),
+    [deck],
+  );
+  const [result, setResult] = useState<{
+    key: string;
+    response: DeckStrategyProfileViewerResponse;
+  } | null>(null);
+  const response = result?.key === profileKey ? result.response : null;
+  const shouldLoad = aiDetailInformationEnabled && isOpen && !response;
   const viewer = response?.status === "available" ? response.viewer : null;
   const unavailableReason =
     response?.status === "unavailable" ? response.reason : null;
@@ -60,6 +74,45 @@ export function DeckStrategyProfilePanel({
       ),
     );
   }, []);
+
+  useEffect(() => {
+    if (!shouldLoad) return;
+    const request = new AbortController();
+    void fetch("/api/decks/strategy-profile", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ deck }),
+      signal: request.signal,
+    })
+      .then(
+        (response) =>
+          response.json() as Promise<DeckStrategyProfileViewerResponse>,
+      )
+      .then((data) => {
+        if (!request.signal.aborted)
+          setResult({ key: profileKey, response: data });
+      })
+      .catch(() => {
+        if (request.signal.aborted) return;
+        setResult({
+          key: profileKey,
+          response: {
+            schemaVersion: "ai007-deck-strategy-viewer-response-v1",
+            taskId: "AI007",
+            status: "unavailable",
+            reason: "Deckprofil konnte nicht berechnet werden",
+            deck: {
+              deckId: deck.deckId,
+              deckName: deck.name,
+              side: deck.side,
+              cardCount,
+            },
+          },
+        });
+      });
+    return () => request.abort();
+  }, [profileKey, shouldLoad]);
+
   if (!aiDetailInformationEnabled) return null;
 
   const togglePanel = () => {
@@ -77,6 +130,7 @@ export function DeckStrategyProfilePanel({
     <section
       className={`deckStrategyPanel ${viewer ? "" : "is-unavailable"}`}
       data-testid="deck-strategy-profile"
+      aria-busy={shouldLoad}
     >
       <div className="deckStrategyHeader">
         <div>
@@ -87,7 +141,7 @@ export function DeckStrategyProfilePanel({
           <p className="meta">
             {viewer
               ? `${sideLabel(viewer.side)} · ${viewer.cardCount} Karten · Diagnostisch · Keine direkte Planungswirkung`
-              : loading
+              : shouldLoad
                 ? "Analyse läuft"
                 : "Diagnostisches KI-Deckprofil"}
           </p>
@@ -107,7 +161,7 @@ export function DeckStrategyProfilePanel({
       </div>
       {isOpen ? (
         viewer ? (
-          <DeckStrategyProfileViewerPanel viewer={viewer} loading={loading} />
+          <DeckStrategyProfileViewerPanel viewer={viewer} />
         ) : (
           <div className="deckStrategyUnavailable">
             <p className="notice">
@@ -115,7 +169,7 @@ export function DeckStrategyProfilePanel({
               KI-Deckprofil nicht verfügbar
             </p>
             <small>
-              {loading
+              {shouldLoad
                 ? "Deckprofil wird berechnet."
                 : (unavailableReason ??
                   "Deckprofil konnte nicht berechnet werden")}
@@ -136,10 +190,8 @@ type DeckStrategyProfileExportStatus =
 
 function DeckStrategyProfileViewerPanel({
   viewer,
-  loading,
 }: {
   viewer: DeckStrategyProfileViewer;
-  loading: boolean;
 }) {
   const primaryRows = viewer.strategies.filter(
     (strategy) =>
@@ -179,7 +231,7 @@ function DeckStrategyProfileViewerPanel({
   };
   const exportStatusLabel = deckStrategyProfileExportStatusLabel(exportStatus);
   return (
-    <div className="deckStrategyContent" aria-busy={loading}>
+    <div className="deckStrategyContent">
       <div className="deckStrategyStatusGrid">
         {viewer.statusEntries.map((entry, index) => (
           <DeckStrategyEntryBadge
@@ -197,12 +249,7 @@ function DeckStrategyProfileViewerPanel({
           <small>{exportFileName}</small>
         </div>
         <div className="deckStrategyExportActions">
-          <button
-            className="button"
-            type="button"
-            onClick={copyProfileJson}
-            disabled={loading}
-          >
+          <button className="button" type="button" onClick={copyProfileJson}>
             {exportStatus === "copied" ? (
               <Check size={14} />
             ) : (
@@ -214,7 +261,6 @@ function DeckStrategyProfileViewerPanel({
             className="button"
             type="button"
             onClick={downloadProfileJson}
-            disabled={loading}
           >
             <Download size={14} />
             JSON speichern

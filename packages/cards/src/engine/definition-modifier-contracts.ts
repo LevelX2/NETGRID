@@ -369,6 +369,7 @@ export type CardIcebreakerBreakMatcherImplementation =
   | { kind: "subroutine_traces" };
 
 export type CardIcebreakerBreakSideEffectImplementation =
+  | { kind: "add_source_credits_at_run_end"; amount: number }
   | {
       kind: "lose_bits_from_stealth_sources";
       amount: number;
@@ -416,6 +417,8 @@ export type RestrictedHostedCreditSourceImplementation = {
   usableFor: readonly RestrictedHostedCreditUse[];
   allowUseWhileOverwritingSource?: true;
   requireHostedBreakerForIcebreakerUse?: true;
+  /** Only this physical source may use its reserve, independent of availability/refresh. */
+  requireSelfBreakerForIcebreakerUse?: true;
 } & (
   | {
       capacity: number;
@@ -630,6 +633,11 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: `*End the run unless Runner pays [${number}].`;
     }
   | {
+      kind: "add_icebreaker_strength_penalty";
+      amount: number;
+      text: string;
+    }
+  | {
       kind: "trash_program";
       programTarget?: "faceup_runner_controlled_programs";
       text: "*Trash a program.";
@@ -782,6 +790,17 @@ export type CardPrintedSubroutineImplementation =
     };
 
 export type CardIceEncounterImplementation =
+  | {
+      /** Freeze floor(installed matching Runner cards / divisor) at each entry.
+       * The same value adds strength and repeats the declared subroutine.
+       * Installed hosted/inactive cards count; later rig changes do not. */
+      kind: "installed_card_count_strength_and_subroutines";
+      cardTypes: readonly ("program" | "hardware")[];
+      divisor: number;
+      rounding: "down";
+      subroutine: { kind: "end_the_run"; visibility: "public" };
+      visibility: "public";
+    }
   | {
       kind: "optional_strength_with_encounter_end_counter";
       effect: AddCurrentEncounterIceStrengthEffectImplementation & {

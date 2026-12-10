@@ -141,6 +141,8 @@ export type CardMechanicalDefinition = {
   selfRezWindows?: readonly CardSelfRezWindowImplementation[];
   iceEncounter?: CardIceEncounterImplementation;
   icebreakerAbilities?: readonly CardIcebreakerAbilityImplementation[];
+  /** Applies to the complete price of every use, including pump and break taxes. */
+  icebreakerCreditSourceRestriction?: "stealth";
   hostedProgramCapacity?: HostedProgramCapacityImplementation;
   hostedProgramModifiers?: readonly HostedProgramModifierImplementation[];
   modifiers?: readonly CardModifierImplementation[];
@@ -374,6 +376,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "installAdditionalCosts"
     | "installTargetBinding"
     | "rezTargetBinding"
+    | "icebreakerCreditSourceRestriction"
     | "icebreakerEncounterStrengthBonus"
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"

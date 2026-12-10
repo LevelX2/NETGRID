@@ -10,6 +10,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import {
+  GENERATED_CARD_IMAGE_PREVIEW_VERSION,
   isGeneratedCardImageId,
   cardImageLanguage,
   LOCAL_CARD_IMAGE_VERSION,
@@ -81,6 +82,8 @@ export function withCardImageVariant(
   if (!src || !variant || !src.startsWith("/api/card-images/")) return src;
   const url = new URL(src, "http://netgrid.local");
   url.searchParams.set("variant", variant);
+  if (variant === "preview" || variant === "thumb")
+    url.searchParams.set("previewVersion", GENERATED_CARD_IMAGE_PREVIEW_VERSION);
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
