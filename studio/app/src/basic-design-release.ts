@@ -56,6 +56,12 @@ export function approveDesignCard(
     payload.note === undefined || payload.note === ""
       ? ""
       : textValue(payload.note, "Kurzer Hinweis zur Umsetzung", 500);
+  ensure(
+    !source.set.originalImport || !note,
+    "ORIGINAL_CARD_NOTE_INVALID",
+    "Originalfassungen werden mit den im Import gebundenen Regeln und Werten freigegeben.",
+    422,
+  );
   const draft = basicDraft(
     card.current.iteration,
     `Zur Umsetzung freigegeben: ${card.current.sketch.workingTitle}.`,
@@ -87,17 +93,19 @@ export function approveDesignCard(
     iteration: card.current.iteration,
     latestDraft: draft,
     // The source round remains on its original order, never copied as a new design round.
-    iterations: [
-      {
-        number: card.current.iteration,
-        directives: source.directives,
-        taskIds: [],
-        perspectives: [],
-        draft: null,
-        decision: null,
-        inputDraft: structuredClone(draft),
-      },
-    ],
+    iterations: source.set.originalImport
+      ? []
+      : [
+          {
+            number: card.current.iteration,
+            directives: source.directives,
+            taskIds: [],
+            perspectives: [],
+            draft: null,
+            decision: null,
+            inputDraft: structuredClone(draft),
+          },
+        ],
     approval,
     approvalHistory: [structuredClone(approval)],
     reason: "Freigegeben; wartet auf den nächsten freien Arbeitsblock.",

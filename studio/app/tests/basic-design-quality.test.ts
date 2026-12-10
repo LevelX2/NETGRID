@@ -3494,8 +3494,7 @@ test("Agentenvergleich übernimmt gedruckte Quellen und lehnt doppelte oder erfu
   });
 });
 
-test("Originalset importiert echte Projektbindung, reservierte CM-Identität und ausschließlich persönliche Bilder", (t) => {
-  const { store } = fixture(t, true, true);
+function originalCardFixture(store: StudioStore) {
   const repository = store.snapshot().sourceRepository;
   const spec = path.join(
     repository,
@@ -3528,6 +3527,156 @@ test("Originalset importiert echte Projektbindung, reservierte CM-Identität und
       },
     ],
   };
+  return original;
+}
+
+test("Originalkarten gehen nach Quellenabgleich direkt zur Freigabe und in die gebundene Produktion", (t) => {
+  const { store, open } = fixture(t, true, true);
+  const production = originalCardFixture(store);
+  const repository = store.snapshot().sourceRepository;
+  const sourcePath = "kartenquelle.txt";
+  const originalRules = "Additional trash cost: 2 credits.";
+  writeFileSync(path.join(repository, sourcePath), originalRules);
+  const card = {
+    ...production.cards[0]!,
+    source: {
+      sourcePath,
+      sha256: hash(originalRules),
+      location: "Seite 2, Karte 15",
+    },
+    rarity: "uncommon",
+    rulesText: originalRules,
+    characteristics: {
+      installCost: null,
+      rezCost: 1,
+      playCost: null,
+      trashCost: 2,
+      memoryCost: null,
+      advancementRequirement: null,
+      agendaPoints: null,
+      strength: null,
+      subtypes: [],
+      unique: false,
+    },
+  };
+  const manifest = {
+    setId: production.setId,
+    title: "Originalkarten · Chrysalid Matrix",
+    brief: "Technische Übernahme des geprüften Originals.",
+    cards: [card],
+  };
+  const revision = store.snapshot().revision;
+  assert.throws(
+    () =>
+      command(store, "import_original_cards", {
+        ...manifest,
+        cards: [
+          card,
+          {
+            ...card,
+            targetId: "card:cm-c020",
+            definitionId: 1020,
+            printing: {
+              printingId: "chrysalid_matrix_cm-c020",
+              collectorNumber: "CM-C020",
+            },
+            source: { ...card.source, sha256: hash("Andere Quelle") },
+          },
+        ],
+      }),
+    { code: "ORIGINAL_SOURCE_CHANGED" },
+  );
+  assert.equal(store.snapshot().revision, revision);
+  assert.deepEqual(store.projects.catalog(), []);
+  command(store, "import_original_cards", manifest);
+  assert.equal(store.snapshot().run, null);
+  assert.deepEqual(store.snapshot().tasks, []);
+  const waiting = store.basicDesign()!;
+  assert.equal(waiting.status, "awaiting_approval");
+  assert.deepEqual(waiting.iterations, []);
+  assert.equal(waiting.latestDraft?.cards[0]?.proposedRulesText, originalRules);
+  assert.deepEqual(
+    waiting.latestDraft?.cards[0]?.originalSource?.characteristics,
+    card.characteristics,
+  );
+  assert.throws(() => command(store, "import_original_cards", manifest), {
+    code: "PRODUCTION_DEFINITION_CONFLICT",
+  });
+  assert.throws(
+    () =>
+      command(store, "iterate_basic_design", {
+        sessionId: waiting.id,
+        draftHash: waiting.latestDraft!.hash,
+        directives: "Neue Kartenwirkung entwerfen.",
+      }),
+    { code: "ORIGINAL_CARD_DESIGN_UNAVAILABLE" },
+  );
+  assert.throws(() => approveCard(store, 0, "Rez kostet 4."), {
+    code: "ORIGINAL_CARD_NOTE_INVALID",
+  });
+
+  store.close();
+  const reopened = open();
+  writeFileSync(path.join(repository, sourcePath), "Geänderte Quelle");
+  assert.throws(() => approveCard(reopened, 0), {
+    code: "ORIGINAL_SOURCE_CHANGED",
+  });
+  assert.equal(reopened.basicDesign()?.status, "awaiting_approval");
+  assert.deepEqual(reopened.snapshot().tasks, []);
+  writeFileSync(path.join(repository, sourcePath), originalRules);
+
+  const released = approveCard(reopened, 0);
+  assert.equal(released.status, "elaborating");
+  assert.deepEqual(released.iterations, []);
+  assert.deepEqual(
+    reopened.snapshot().tasks.map((task) => task.basicDesign?.kind),
+    ["elaboration", "specialist", "specialist", "specialist"],
+  );
+  const author = claim(reopened);
+  assert.equal(
+    author.input.basicDesign?.previousDraft?.cards[0]?.originalSource
+      ?.bindingHash,
+    waiting.latestDraft?.cards[0]?.originalSource?.bindingHash,
+  );
+  const correct = output(author.input);
+  const body = JSON.parse(correct.result.proposal!.body);
+  body.cards[0].texts.en.title = card.title;
+  body.cards[0].characteristics = card.characteristics;
+  body.newSlots[0].rarity = card.rarity;
+  body.newSlots[0].function = "Schützt Karten gegen Trashen.";
+  const drift = structuredClone(body);
+  drift.cards[0].characteristics.rezCost = 8;
+  const token = author.task.attemptToken!;
+  reopened.updateWorker(author.task.id, token, "session", randomUUID());
+  assert.throws(
+    () =>
+      reopened.finish(author.task.id, token, {
+        ...correct,
+        result: result(drift),
+      }),
+    { code: "ORIGINAL_CARD_CONTENT_CHANGED" },
+  );
+  reopened.finish(author.task.id, token, { ...correct, result: result(body) });
+  for (let count = 0; count < 3; count++) finish(reopened, claim(reopened));
+  reopened.advanceProject();
+  assert.equal(reopened.basicDesign()!.status, "producing");
+  const task = reopened
+    .snapshot()
+    .tasks.filter((task) => task.basicDesign?.kind === "production");
+  assert.deepEqual(
+    task.map((entry) => entry.basicDesign?.productionStage),
+    ["implementation"],
+  );
+  const bound = claim(reopened).input.basicDesign!.production!;
+  assert.equal(bound.setId, production.setId);
+  assert.equal(bound.definitionId, card.definitionId);
+  assert.deepEqual(bound.printing, card.printing);
+  assert.deepEqual(bound.personalImage, card.personalImage);
+});
+
+test("Originalset importiert echte Projektbindung, reservierte CM-Identität und ausschließlich persönliche Bilder", (t) => {
+  const { store } = fixture(t, true, true);
+  const original = originalCardFixture(store);
   const start = (production: unknown) =>
     command(store, "start_basic_design", {
       newSet: {

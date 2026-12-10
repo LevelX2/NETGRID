@@ -227,6 +227,15 @@ Die Ergänzung erteilt keine Freigabe zur Ausarbeitung oder Produktion.
 Eine Freigabe bindet ausschließlich die aktuelle Bearbeitungsmenge und deren
 angezeigten Hash. Alte Hashes oder frühere größere Auswahlen werden abgewiesen.
 
+**Originalkarten übernehmen** legt mit `import_original_cards` direkt
+Originalfassungen zur Freigabe vor. Der Controller bindet die geprüften
+Dateihashes, Druckkennung, Transkription, Werte und Rarität an die
+Kartenfassung und beauftragt erst nach menschlicher Freigabe Ausarbeitung,
+Regel-/Namensprüfung, native Umsetzung und persönlichen Bildimport. Es gibt
+keine Grunddesign-Perspektiven oder Zusammenführung. Das
+[Importformat](../runbooks/set-design-studio.md#originalkarten-mit-vorhandenem-kartenbild)
+führt das Runbook.
+
 Am Karteneintrag gibt **Zur Umsetzung freigeben** genau die aktuelle Fassung
 dieser Karte frei. Das optionale kurze Hinweisfeld (höchstens 500 Zeichen)
 gehört verbindlich zur Entscheidung, etwa „Rezkosten 3 statt 2“. Die Skizze

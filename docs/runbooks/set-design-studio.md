@@ -1049,8 +1049,44 @@ globale Nutzerkonfigurationen bleiben unverändert.
 
 ### Originalkarten mit vorhandenem Kartenbild
 
-`start_basic_design` kann unter `newSet.production` einen Originalkartenimport
-an ein bereits registriertes Zusatzset binden. `setId` bezeichnet dabei die
+**Originalkarten übernehmen** öffnet die Auswahl einer JSON-Importdatei.
+Alle Pfade darin beziehen sich auf das gebundene `SourceRepository`. Bereite
+pro Karte die Transkription der gedruckten Regeln, die Werte und ein
+vollständiges PNG des vorhandenen persönlichen Originals vor. Die Importdatei
+kann außerhalb des Quellcheckouts liegen. Die referenzierten Regelquellen und
+PNGs müssen im Quellcheckout vorliegen. Schreibe SHA-256-Summen als 64
+kleingeschriebene Hexzeichen.
+
+**Quellen prüfen** sendet die Importdatei mit `import_original_cards` an den
+Controller. Er prüft die SetSpec, freie Definitionen und Druckkennungen und
+gleicht die Dateien mit ihren SHA-256-Summen ab. Danach zeigt **Originalkarten
+zur Freigabe** die gebundene Transkription, Fundstelle und Kartenwerte. Vergleiche
+die Transkription dort mit dem Original. Die Aktion legt direkt eine
+freigabefähige Fassung an. **Zur Umsetzung freigeben** prüft die Dateien erneut
+und startet die normale fachliche Ausarbeitung und Produktion. Ein
+Regelkonflikt bleibt am Originalauftrag sichtbar.
+
+Die JSON-Datei enthält `setId` für das registrierte Spielset, `title`
+und `brief` für den Studioauftrag und `cards` für die Originalfassungen.
+Jeder Karteneintrag enthält
+
+- `targetId`, `title`, `side`, `cardType` und die freie `definitionId`
+- `printing` mit `printingId` und `collectorNumber`
+- `source` mit `sourcePath`, `sha256` und `location`, beispielsweise „Seite 3, Zeile 1, Spalte 3“
+- `personalImage` mit `sourcePath` und `sha256`
+- `rulesText` als Transkription, `rarity` als `common`, `uncommon` oder `rare` sowie `characteristics`
+
+`characteristics` enthält `installCost`, `rezCost`, `playCost`,
+`trashCost`, `memoryCost`, `advancementRequirement` und `agendaPoints`
+jeweils als Zahl oder `null`. `strength` ist `null`,
+`{"kind":"fixed","value":2}` oder `{"kind":"variable_design","note":"…"}`.
+`subtypes` enthält die technischen Untertyp-IDs und `unique` ist ein Boolean.
+Die importierten Titel, Kartenwerte und Raritäten sind für die Ausarbeitung
+verbindlich.
+
+Der bestehende Grunddesign-Einstieg über `start_basic_design` kann unter
+`newSet.production` ebenfalls einen Originalkartenimport an ein bereits
+registriertes Zusatzset binden. `setId` bezeichnet dabei die
 kanonische SetSpec, nicht die UUID des Studio-Projekts. `cards` enthält in
 derselben Reihenfolge wie `newSet.seeds` für jede Karte `targetId`, `title`,
 `side`, `cardType`, `definitionId`, `printing: {printingId, collectorNumber}`
