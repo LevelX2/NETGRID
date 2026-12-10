@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-programs",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
-  "rendererSHA256": "c6a879f6e5d58a175946a0c6d60679bf0c0c68ab09b546ee4fc86608111eb76b",
+  "frameSHA256": "6bb8c7af79a1a074342b45344e517c99da3206c602126d83070020b7ae2bdc84",
+  "rendererSHA256": "b2d583b0c7d40481b1ea34d386bf606ce52c5e5260854646348b101127b8eb9f",
   "cards": [
     {
       "cardId": 213,
@@ -446,7 +446,7 @@
       "printingId": "onr_v1_011_cloak",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "011",
-      "printedSpecSHA256": "0093dcbc432d0ac1a137ddd9f29a459fb22e3e6edc36d322371aac9c44a85e9a",
+      "printedSpecSHA256": "2bec43064f0d8352e5831a0cdd0ac0ad38e6d51912a4b821d4d8061c72004263",
       "title": { "de": "Tarnmantel", "en": "Cloak" },
       "family": "program",
       "consoleKind": "program",
@@ -460,8 +460,8 @@
         "sha256": "a60d8186e57b49c61a21e6358324fdecd081f9cd150972dd4a059c2f4f616282"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_011_cloak-de-8f3508594541499a.webp",
-        "sha256": "8f3508594541499a9d892494728c9dfc3d07cb1bdf6e3491f53b29f4c3cbf089",
+        "file": "generated-runner-programs/onr_v1_011_cloak-de-e2b9f9af08bcf1b1.webp",
+        "sha256": "e2b9f9af08bcf1b12374a81f4011181a366f6068519d953f8078c83c2177eaf1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1309,7 +1309,7 @@
       "printingId": "onr_v1_031_hammer",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "031",
-      "printedSpecSHA256": "8006137ab295fa6886709a6fb65f8926966b3aa1f5e5b4b245fe86fd4aaa3577",
+      "printedSpecSHA256": "67b628b9823308775a94ccc99586f1343548dfa8571b54a3073818ca467e310f",
       "title": { "de": "Hammer", "en": "Hammer" },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -1323,12 +1323,12 @@
         "sha256": "f443649176748f28282df502ec09f4cd9adf5c6b04df38237dd40cd5ab93ecd3"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_031_hammer-de-0ba2bba2a057da1a.webp",
-        "sha256": "0ba2bba2a057da1a4f0c975fbbf8914de25d6c534d23616c5886b3996a8bb6bb",
+        "file": "generated-runner-programs/onr_v1_031_hammer-de-c60795383550a3fd.webp",
+        "sha256": "c60795383550a3fd616f032532950fa9f92a2bce5552b4e730202474146ef6b1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
-          "typeFont": 33,
+          "typeFont": 30.5,
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
@@ -1481,7 +1481,7 @@
       "printingId": "onr_v1_035_invisibility",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "035",
-      "printedSpecSHA256": "a9f2c3d4c47409383b0199dac34d7982aeebbe31eea29a42618bdab2fa605ea4",
+      "printedSpecSHA256": "19b4e822b9dfd547eb4518bdcafc9bb928ef412b4584faf43812a3dae41501f9",
       "title": { "de": "Unsichtbarkeit", "en": "Invisibility" },
       "family": "program",
       "consoleKind": "program",
@@ -1495,8 +1495,8 @@
         "sha256": "1d11ff689202cd2458971de6428ac60927135d0c5c3db77f59a6c558b03795e4"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_035_invisibility-de-32d5d6199a9a34cf.webp",
-        "sha256": "32d5d6199a9a34cf5548cc39263f9652bf1ecdb7e9dffb94bec45bae059463ee",
+        "file": "generated-runner-programs/onr_v1_035_invisibility-de-ecaa77448fe98541.webp",
+        "sha256": "ecaa77448fe98541e7e8210598a24cf2d7486d1c647c6a2344d19f7c47d96b77",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1524,7 +1524,7 @@
       "printingId": "onr_v1_036_jackhammer",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "036",
-      "printedSpecSHA256": "81fb9a1ba9e33c6b1e2c7e6f40f0e230bef23f8cacc2ce7bbf547d45a03a272a",
+      "printedSpecSHA256": "9ad1c3050fb1c09b7e966e842b6e2914628ec2aad17ef4fe260413517f180506",
       "title": { "de": "Presslufthammer", "en": "Jackhammer" },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -1538,12 +1538,12 @@
         "sha256": "555d462aad8b5062184c9fcce9a8ba6617cdfbd0071f68c51a1d79d224de77c5"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_036_jackhammer-de-ac526b1d3a124cb3.webp",
-        "sha256": "ac526b1d3a124cb3b7a5e777d57f6b6861cb45bbe2202c43e45ea2b50f77e8bc",
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-de-7dda04d1995c0435.webp",
+        "sha256": "7dda04d1995c0435368d6cd91bde1bae513d3d21ae147f0d2be343e97886ae5c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
-          "typeFont": 33,
+          "typeFont": 30.5,
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
@@ -2000,7 +2000,7 @@
       "printingId": "onr_v1_047_pile-driver",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "047",
-      "printedSpecSHA256": "4dbe4691ea2f47676fe8821c97cf0c2e90c0db0f0184b29cd867474aca5338ed",
+      "printedSpecSHA256": "3955f600175f414f93f1a52f53831853fdb404e861679007ebe7971fdf774ac7",
       "title": { "de": "Pfahlramme", "en": "Pile Driver" },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -2014,15 +2014,15 @@
         "sha256": "b3648dc9fd583869bd4bd6574dbf170cc24c983b6cc68ae013285b61f953f568"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_047_pile-driver-de-0f8eb8a528a7d0f5.webp",
-        "sha256": "0f8eb8a528a7d0f5a801040f5729e07231908c6c90359cb900b8d53676f39f84",
+        "file": "generated-runner-programs/onr_v1_047_pile-driver-de-5fdfe2fa7269a27e.webp",
+        "sha256": "5fdfe2fa7269a27e1f2fe37b5b904034e0f6fe933f03359e7f0dbcfca44423ba",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
-          "typeFont": 33,
-          "bottom": 932.23,
+          "typeFont": 30.5,
+          "bottom": 972.82,
           "limit": 977,
-          "lineCount": 6
+          "lineCount": 7
         }
       },
       "en": {
@@ -2258,7 +2258,7 @@
       "printingId": "onr_v1_053_ramming-piston",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "053",
-      "printedSpecSHA256": "1efcf2d5f1d1318a0ee454174359bb08c6a7047f6470b824dcdf54792e698b5f",
+      "printedSpecSHA256": "d4261320d936009f113356168a6aa2396be5fabe06be6e028064deacc8a94d46",
       "title": { "de": "Rammkolben", "en": "Ramming Piston" },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -2272,12 +2272,12 @@
         "sha256": "fb225129cb9a76df603e84b3f1cdc1d2329d6a80ee83d4be25a6dc167ef25967"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_053_ramming-piston-de-9586d859f1f76e05.webp",
-        "sha256": "9586d859f1f76e05d5bb24df268d2d1d7600f05d7cf1bc4ba0e2bebceaf0fb40",
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-de-f5e2fbbe1b4f107a.webp",
+        "sha256": "f5e2fbbe1b4f107a42a3b723af3e2fef8f44115d386ee2bb5885fe318277cd68",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
-          "typeFont": 33,
+          "typeFont": 30.5,
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
@@ -3032,7 +3032,7 @@
       "printingId": "onr_v1_071_vewy-vewy-quiet",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "071",
-      "printedSpecSHA256": "b23cc953263705f7116dbe35971f74574a01b739e59270359ada0beda0510b8a",
+      "printedSpecSHA256": "df109ed876590863e26fab7da1fd5409e31c5f5beb84162b76d085ff661f5768",
       "title": { "de": "Ganz, ganz leise", "en": "Vewy Vewy Quiet" },
       "family": "program",
       "consoleKind": "program",
@@ -3046,8 +3046,8 @@
         "sha256": "e09978c545f005b2f027e96f51559035ff2b9f080c3ac6b6e2637ba695b5bec1"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-de-2903de448f09b31f.webp",
-        "sha256": "2903de448f09b31f286dcf9fec2efb1f6000e9d5407fb33dada4de966c90fb7d",
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-de-5c744a8229a0d20c.webp",
+        "sha256": "5c744a8229a0d20c1476a6e34fcdc0ed762f6e865b0ade4316c44f725f5031bb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3422,7 +3422,7 @@
       "printingId": "onr_proteus_082_bulldozer",
       "sourceSetId": "proteus",
       "collectorNumber": "P082",
-      "printedSpecSHA256": "d2b6d76bfad429b33e951706a4dbe936e5d15babc3fcf5e28f1f7d2e51a1eba1",
+      "printedSpecSHA256": "defbebd67f43df63f9020d7138a52426c75778f72d2192e87f444d1cf7f7eace",
       "title": { "de": "Planierraupe", "en": "Bulldozer" },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -3436,12 +3436,12 @@
         "sha256": "9a4e20c5cea2a94204cedbeead261536524125f15f530b9827f0a571bfde1375"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_082_bulldozer-de-822f1564d60a9794.webp",
-        "sha256": "822f1564d60a9794ccd05f5771f295e2384c8fefde57d6de324561102ca70f4d",
+        "file": "generated-runner-programs/onr_proteus_082_bulldozer-de-8b2f7108eb944fd7.webp",
+        "sha256": "8b2f7108eb944fd78b242cd6bb7017efc9962814a8d8aa6247333606f04c8984",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
-          "typeFont": 33,
+          "typeFont": 30.5,
           "bottom": 972.44,
           "limit": 977,
           "lineCount": 8
@@ -3683,7 +3683,7 @@
       "printingId": "onr_proteus_088_fubar",
       "sourceSetId": "proteus",
       "collectorNumber": "P088",
-      "printedSpecSHA256": "8ad4d13a649c7aeff2960f803139c2ee0ec589ec0302e538045d3329ddd13070",
+      "printedSpecSHA256": "0b1b360e31e671a75c1c74f0f3e6264722d009cd64ab9bee51e4c36c434d1f85",
       "title": { "de": "Totalschaden", "en": "Fubar" },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -3697,12 +3697,12 @@
         "sha256": "68577a6fce277a4ca605e71a54af2cc512a340e1bcb550a9ee4678ef430c658e"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_088_fubar-de-557a4c836f3a2f1b.webp",
-        "sha256": "557a4c836f3a2f1b6133e48353edbfea9e45f08feec14329eb34f75a2edbe209",
+        "file": "generated-runner-programs/onr_proteus_088_fubar-de-376e80a29b3acd54.webp",
+        "sha256": "376e80a29b3acd544e8eebf88356bbc6c635d59a6abbe935a98b4c0e9f33ba38",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
-          "typeFont": 33,
+          "typeFont": 30.5,
           "bottom": 972.44,
           "limit": 977,
           "lineCount": 8
@@ -3941,7 +3941,7 @@
       "printingId": "onr_proteus_094_scaldan",
       "sourceSetId": "proteus",
       "collectorNumber": "P094",
-      "printedSpecSHA256": "99a1f843538daa46b7fb168a632b422b151d592033139f637916bc3650f2ebab",
+      "printedSpecSHA256": "a1ab8271eb1d331428834d102561f36e9c60f0201c40c452bcff4de302aaed21",
       "title": { "de": "Scaldan", "en": "Scaldan" },
       "family": "program",
       "consoleKind": "program",
@@ -4156,7 +4156,7 @@
       "printingId": "onr_proteus_099_viral-pipeline",
       "sourceSetId": "proteus",
       "collectorNumber": "P099",
-      "printedSpecSHA256": "dc81aabd7dfc72566aa8d1de503c15d5c751ddf64de2c1ac487241456599854b",
+      "printedSpecSHA256": "83469be6a3d306b20090c268c6e36ee255016cc475cc5e72844cc259bd38ab9c",
       "title": { "de": "Virenpipeline", "en": "Viral Pipeline" },
       "family": "program",
       "consoleKind": "program",
@@ -4199,7 +4199,7 @@
       "printingId": "onr_proteus_100_wrecking-ball",
       "sourceSetId": "proteus",
       "collectorNumber": "P100",
-      "printedSpecSHA256": "dc74d02c85c3c1166460747aabe1bdb16e3015e1985b3d11d12b6322864dd297",
+      "printedSpecSHA256": "c710ca005fc5ffacfcc731ddd93958c741c1565b3a2df04465bdecf7d7882eba",
       "title": { "de": "Abrissbirne", "en": "Wrecking Ball" },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -4213,12 +4213,12 @@
         "sha256": "f1330dc0f7c33f0df06ae35eda86ea5a1b962e46d2737501fd5061924341c2b3"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-de-2309e705a076dcdc.webp",
-        "sha256": "2309e705a076dcdc6be821cae548fe277dbb8cd9f10ca61111ac0ace8e33e747",
+        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-de-7a52fad9258d1299.webp",
+        "sha256": "7a52fad9258d1299f11f1cfa7cb7f67cef5c0e9f926ef54b76c092be85400fca",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
-          "typeFont": 33,
+          "typeFont": 30.5,
           "bottom": 912.8799999999998,
           "limit": 977,
           "lineCount": 5
@@ -4328,7 +4328,7 @@
       "printingId": "onr_classic_029_ms-todon",
       "sourceSetId": "classic",
       "collectorNumber": "C029",
-      "printedSpecSHA256": "7311a88dd681b557340ec4ec6932ea3c1dc551ab17a35ce6d795427e4edf2e6e",
+      "printedSpecSHA256": "10f20256c0a0da044a36704edc47b0f129302c86c4d081ce3781874d1c97f9d3",
       "title": { "de": "MS-todon", "en": "MS-todon" },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4342,12 +4342,12 @@
         "sha256": "0c1b2dd9a5382d1c2e437f35282f9b8c2ae5ba22b48f646a37cc18387b9a6df4"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_029_ms-todon-de-9383a794f8c98ef5.webp",
-        "sha256": "9383a794f8c98ef5aa7e99cce5a360050473ede664792cf1a9d0a54894b9b364",
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-de-af81f109df216158.webp",
+        "sha256": "af81f109df216158770348da6d2f0c35cb7dfe63da4c07145c4dc5f8a1be9fd1",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
-          "typeFont": 27.5,
+          "typeFont": 26,
           "bottom": 972.82,
           "limit": 977,
           "lineCount": 7

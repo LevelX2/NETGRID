@@ -4,7 +4,8 @@
   "imageFormat": "full_card",
   "sourceHashes": {
     "artworkManifest": "8e1573cce238fa5906fb20d45df49bf007309ed7cfb866b10ccff6979b2987ab",
-    "renderer": "25ea4008a63e1035d88925242a9504d6fa79c15c6340b75394c0a7dc2402d44e",
+    "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
+    "renderer": "07221977602a4d2a83d067b7a087b13eeda1c1e235f3fa9760f848f40a4851d6",
     "frames": "58d6a2ee49facec129c07933383e74d714bddad5d9f0c3aa313b6479ce5da39e"
   },
   "cards": [
@@ -154,11 +155,11 @@
     {
       "cardId": 1188,
       "printingId": "repeat_intrusion_patterns_rip-r011",
-      "printedSpecSHA256": "f89c0301c017fb4a5fa841825ebed4fe59aabf76dedb2cb4c1043ef1a66bdc28",
+      "printedSpecSHA256": "fb80e2b31c68fa249c345eeef6cbafc2ea50b3921f436a3c474b2cc02ece04a4",
       "title": { "de": "Misdirection", "en": "Misdirection" },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-de-293761aa2ee146e6.webp",
-        "sha256": "293761aa2ee146e6f4684bee3db1012a89177bf60fb2218ee7bc5c52d3a93618"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-de-19cc83bfb0fed06e.webp",
+        "sha256": "19cc83bfb0fed06e7fe837ed508d3b4b5bbaf384258981d66bdaad2d2e8d07b2"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-en-c12f5b3fc7e460ea.webp",

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Alle an Deck",
         rulesText:
-          "Führe einen Run auf HQ durch. Greife bei Erfolg auf 3 zusätzliche Karten zu. Während dieses Runs darfst du keine lauten Icebreaker verwenden.",
+          "Führe einen Run auf HQ durch. Greife bei Erfolg auf 3 zusätzliche Karten zu. Während dieses Runs darfst du keine auffälligen Icebreaker verwenden.",
       },
     },
   },

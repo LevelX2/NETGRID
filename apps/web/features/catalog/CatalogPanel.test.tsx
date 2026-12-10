@@ -68,6 +68,32 @@ it("renders German Node attributes in the filter, card list and detail heading",
   );
 });
 
+it.each([
+  ["de", "Tarnung", "Auffällig"],
+  ["en", "Stealth", "Noisy"],
+] as const)(
+  "shows %s subtype names in the catalog list and detail",
+  (locale, stealth, noisy) => {
+    for (const [subtype, label] of [
+      ["stealth", stealth],
+      ["noisy", noisy],
+    ] as const) {
+      const markup = renderCatalog(
+        { ...card, subtypes: ["icebreaker", subtype] },
+        locale,
+        locale,
+        card.title,
+      );
+      expect(markup).toContain(
+        `<span>Runner · ${locale === "de" ? "Programm" : "Program"} – Icebreaker / ${label}</span>`,
+      );
+      expect(markup).toMatch(
+        new RegExp(`<p class="meta">[^<]*${label} · Proteus #P081</p>`),
+      );
+    }
+  },
+);
+
 it("starts the selected card image with priority before the detail arrives", () => {
   const markup = renderCatalog(
     {

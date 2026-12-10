@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { format } from "prettier";
+import germanMessages from "../apps/web/messages/de.json" with { type: "json" };
 import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
 import { cardSpecSourceRefByDefinitionId } from "../packages/cards/src/engine/index.ts";
 import { getPublicCardView } from "../packages/cards/src/server/index.ts";
@@ -55,7 +56,7 @@ const subtypeLabels = {
   code_gate: ["Code Gate", "Code Gate"],
   killer: ["Killer", "Killer"],
   "base link": ["Basisverbindung", "Base Link"],
-  stealth: ["Stealth", "Stealth"],
+  stealth: [germanMessages.Cards.classification.subtype.stealth, "Stealth"],
   cybernetics: ["Kybernetik", "Cybernetics"],
 };
 
@@ -89,6 +90,7 @@ const renderPaths = [
 ];
 const sourceHashes = {
   artworkManifest: hash(artwork),
+  germanStealthLabel: hash(subtypeLabels.stealth[0]),
   renderer: hash(await readFile(fileURLToPath(import.meta.url))),
   frames: hash(
     Buffer.concat(

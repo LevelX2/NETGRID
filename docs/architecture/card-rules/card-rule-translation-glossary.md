@@ -39,6 +39,8 @@ frei geratener Ersatzname bleibt ein Fehler.
 | end the run          | den Run beenden             | mettre fin au piratage     |
 | ICE / piece of ice   | ICE                         | glace                      |
 | icebreaker           | Icebreaker                  | brise-glace                |
+| Stealth (subtype)    | Tarnung                     | Furtivité                  |
+| Noisy (subtype)      | Auffällig                   | Bruyant                    |
 | subroutine           | Subroutine                  | routine                    |
 | break a subroutine   | eine Subroutine brechen     | neutraliser une routine    |
 | rez / rezzed         | rezzen / gerezzt            | rezzer / rezzé             |
@@ -77,6 +79,12 @@ frei geratener Ersatzname bleibt ein Fehler.
 | strength             | Stärke                      | force                      |
 | link                 | Link                        | Link                       |
 | MU                   | MU                          | MU                         |
+
+Die deutsche Typzeile führt **Tarnung** und **Auffällig**. Im Regeltext
+bezeichnen „Karten mit Tarnung“ und „Quellen mit Tarnung“ den Untertyp
+Stealth. Für den Untertyp Noisy steht natürlich flektiert „auffällige
+Icebreaker“. Kataloglisten und eigene deutsche Vollkarten verwenden
+dieselben Untertypnamen.
 
 ## Bedeutungsgrenzen
 
