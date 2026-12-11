@@ -780,17 +780,13 @@ test("Externe Kartennachweise sind sitzungsgebunden und besitzen keine freie Dat
 test("Normale Kartenregistrierung folgt dem aktuellen Projektquellcheckout statt dem Studio-Codecheckout", async (t) => {
   const f = await fixture(t),
     normal = normalImplementationFixture(t);
-  const snapshot = f.store.snapshot();
-  t.mock.method(
-    f.store,
-    "snapshot",
-    () =>
-      ({
-        ...snapshot,
-        sourceRepository: normal.repository,
-        setProject: null,
-      }) as typeof snapshot,
-  );
+  const revision = f.store.executionState().revision;
+  f.store.bundle.repository = normal.repository;
+  t.mock.method(f.store, "snapshot", () => {
+    throw new Error(
+      "Der Kartenpool benötigt keinen vollständigen Arbeitsstand.",
+    );
+  });
   t.mock.method(
     f.store.projects,
     "catalog",
@@ -845,7 +841,7 @@ test("Normale Kartenregistrierung folgt dem aktuellen Projektquellcheckout statt
   const second = await f.request("/api/card-implementations", headers);
   assert.equal(second.status, 200);
   assert.deepEqual(JSON.parse(second.text).records, []);
-  assert.equal(f.store.snapshot().revision, snapshot.revision);
+  assert.equal(f.store.executionState().revision, revision);
   assert.equal(
     (await f.request("/api/card-implementations?repository=private", headers))
       .status,
