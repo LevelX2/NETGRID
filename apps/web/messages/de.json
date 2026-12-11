@@ -1953,6 +1953,7 @@
       "join": "Beitreten",
       "reconnect": "Wieder verbinden",
       "resume": "Fortsetzen",
+      "retryPreferences": "Erneut laden",
       "preferencesLoading": "Account-Vorbelegung wird geladen …",
       "deckLabel": {
         "aiARunner": "KI A · Runner",

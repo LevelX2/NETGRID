@@ -718,6 +718,9 @@ export default function Page() {
     accountMatchStartPreferencesLoadedFor,
     setAccountMatchStartPreferencesLoadedFor,
   ] = useState<string | null>(null);
+  const [preferencesFailedFor, setPreferencesFailedFor] = useState<
+    string | null
+  >(null);
   const [matchStartSettingsLoaded, setMatchStartSettingsLoaded] =
     useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState<3 | 5 | 10>(3);
@@ -2373,6 +2376,7 @@ export default function Page() {
     if (!accountId) {
       accountMatchStartPreferencesBaselineRef.current = null;
       setAccountMatchStartPreferencesLoadedFor(null);
+      setPreferencesFailedFor(null);
       return;
     }
     if (
@@ -2380,6 +2384,7 @@ export default function Page() {
       !localDecksLoaded ||
       !standardDecksLoaded ||
       presentationCards.length === 0 ||
+      preferencesFailedFor === accountId ||
       accountMatchStartPreferencesLoadedFor === accountId
     )
       return;
@@ -2403,13 +2408,14 @@ export default function Page() {
         setAccountMatchStartPreferencesLoadedFor(accountId);
       })
       .catch(() => {
-        if (!cancelled) setNotice(noticeT("preferencesLoadFailed"));
+        if (!cancelled) setPreferencesFailedFor(accountId);
       });
     return () => {
       cancelled = true;
     };
   }, [
     accountMatchStartPreferencesLoadedFor,
+    preferencesFailedFor,
     accountSession.account?.accountId,
     accountSession.status,
     presentationCards.length,
@@ -2588,7 +2594,11 @@ export default function Page() {
       (aiPacingFallbackDelay !== null &&
         (aiPacingFallbackDelay === 0 || aiPacingFallbackVisible))),
   );
+  const preferencesLoadFailed =
+    preferencesFailedFor === accountSession.account?.accountId &&
+    preferencesFailedFor !== null;
   const preferencesLoading = Boolean(
+    !preferencesLoadFailed &&
     accountSession.account &&
     accountMatchStartPreferencesLoadedFor !== accountSession.account.accountId,
   );
@@ -6473,6 +6483,7 @@ export default function Page() {
                           <>
                             <MatchHostConsole
                               preferencesLoading={preferencesLoading}
+                              preferencesLoadFailed={preferencesLoadFailed}
                               deckSelectionInvalid={deckSelectionInvalid}
                               rulesFormatId={rulesFormatId}
                               onRulesFormat={setRulesFormatId}
@@ -6603,7 +6614,18 @@ export default function Page() {
                                 setSelectedParticipantBCorpLocalDeckId
                               }
                             />
-                            {preferencesLoading ? (
+                            {preferencesLoadFailed ? (
+                              <div role="alert" className="matchStartLoading">
+                                {noticeT("preferencesLoadFailed")}{" "}
+                                <button
+                                  type="button"
+                                  className="button subtle"
+                                  onClick={() => setPreferencesFailedFor(null)}
+                                >
+                                  {gameT("retryPreferences")}
+                                </button>
+                              </div>
+                            ) : preferencesLoading ? (
                               <p role="status" className="matchStartLoading">
                                 {gameT("preferencesLoading")}
                               </p>

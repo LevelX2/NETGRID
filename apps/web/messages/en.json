@@ -1953,6 +1953,7 @@
       "join": "Join",
       "reconnect": "Reconnect",
       "resume": "Resume",
+      "retryPreferences": "Try again",
       "preferencesLoading": "Loading account preferences …",
       "deckLabel": {
         "aiARunner": "AI A · Runner",

@@ -86,6 +86,7 @@ export function MatchHostConsole({
   playerClockMinutes,
   playerClockGraceSeconds,
   preferencesLoading,
+  preferencesLoadFailed,
   seed,
   aiTraceStartMode,
   aiDeckPolicy,
@@ -169,6 +170,7 @@ export function MatchHostConsole({
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
   preferencesLoading: boolean;
+  preferencesLoadFailed: boolean;
   seed: string;
   aiTraceStartMode: AiTraceStartMode;
   aiDeckPolicy: AiDeckPolicy;
@@ -230,7 +232,10 @@ export function MatchHostConsole({
         ? t(`summary.aiPolicy.${aiDeckPolicy}`)
         : t(`summary.simulationPolicy.${aiDeckPolicy}`);
   return (
-    <div className="matchStartConsole" aria-busy={preferencesLoading}>
+    <div
+      className="matchStartConsole"
+      aria-busy={preferencesLoadFailed ? undefined : preferencesLoading}
+    >
       {identityKind === "account" ? (
         <MatchStartAccountIdentity
           displayName={displayName}
@@ -390,6 +395,7 @@ export function MatchHostConsole({
         {...FIREFOX_DISABLED_STATE_RESET_PROPS}
         disabled={
           preferencesLoading ||
+          preferencesLoadFailed ||
           standardDeckCatalogBlocksStart ||
           deckSelectionInvalid
         }
