@@ -205,6 +205,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerTagActionQuote: _runnerTagActionQuote,
         runnerSelfDamageEconomyQuote: _runnerSelfDamageEconomyQuote,
         runnerProgramPreservationQuote: _runnerProgramPreservationQuote,
+        runnerRunActionQuote: _runnerRunActionQuote,
         runnerTagCreditExchangeQuote: _runnerTagCreditExchangeQuote,
         runnerTagCreditExchangeRunQuotes: _runnerTagCreditExchangeRunQuotes,
         corpAccessRecoveryQuote: _corpAccessRecoveryQuote,

@@ -179,7 +179,10 @@ export function createCardImplementationEffectAdapters(
   function addCountersToSourceForCardImplementationEffect(
     state: GameState,
     sourceCardId: CardInstanceId,
-    counterType: Extract<CounterType, "ablative" | "trauma" | "boon">,
+    counterType: Extract<
+      CounterType,
+      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+    >,
     amount: number,
   ): CardEffectCounterResult {
     host.addCardCounter(state, sourceCardId, counterType, amount);

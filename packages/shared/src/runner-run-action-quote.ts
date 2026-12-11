@@ -15,7 +15,11 @@ export type RunnerRunActionQuote = {
   capabilityKey: string;
   capabilityId: number;
   price: number;
-  condition: "after_current_action_costs_and_effects";
+  condition:
+    | "after_current_action_costs_and_effects"
+    | "after_current_action_costs_and_effects_before_run_continuation";
+  /** Transfer resolution precedes movement/access and any forced run-end cleanup. */
+  continuation?: "movement" | "forced_jack_out" | "delayed_successful_run";
 } & (
   | { complete: false; reason: "payment_support_choice" | "run_spend_limit" }
   | {

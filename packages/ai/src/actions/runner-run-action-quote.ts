@@ -40,6 +40,7 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
           "capabilityId",
           "price",
           "condition",
+          "continuation",
           "complete",
           "reason",
           "payment",
@@ -49,9 +50,16 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
     ) ||
     q.schemaVersion !== "runner-run-action-quote-v1" ||
     q.visibility !== "runner_private" ||
-    q.condition !== "after_current_action_costs_and_effects" ||
+    (q.condition ===
+    "after_current_action_costs_and_effects_before_run_continuation"
+      ? action.payload?.strengthCounterTransfer !== true ||
+        !["movement", "forced_jack_out", "delayed_successful_run"].includes(
+          q.continuation ?? "",
+        )
+      : q.condition !== "after_current_action_costs_and_effects" ||
+        q.continuation !== undefined) ||
     action.side !== "runner" ||
-    q.actionType !== "trigger_ability" ||
+    !["trigger_ability", "continue_run"].includes(q.actionType) ||
     q.actionType !== action.type ||
     q.actionId !== action.actionId ||
     q.stateVersion !== action.expiresAtStateVersion ||

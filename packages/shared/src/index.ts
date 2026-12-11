@@ -430,6 +430,9 @@ export type CounterType =
   | "kludge"
   | "term"
   | "strain"
+  | "puzzle"
+  | "acid"
+  | "leech"
   | "drip";
 
 /** Card-instance counter identities that the printed Virus purge removes. */
@@ -2257,6 +2260,8 @@ export type RunState = {
     | { kind: "server"; serverId: Exclude<ServerId, "new_remote"> };
   approachedIceId?: CardInstanceId;
   encounteredIceId?: CardInstanceId;
+  /** Paid/actually used abilities, including pumps and unsuccessful random breaks. */
+  usedIcebreakerIdsThisEncounter?: CardInstanceId[];
   /** Active printed beginning triggers, closed by the first pass/Runner action. */
   encounterStartSources?: Array<{
     sourceCardInstanceId: CardInstanceId;
@@ -3100,6 +3105,17 @@ export type RunnerDelayedEffectInstance = {
 };
 
 export type GameState = {
+  /** Captured pass effect: source departure never cancels its pending result. */
+  strengthCounterTransfer?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    sourcePosition: number;
+    usedBreakerIds: CardInstanceId[];
+    targetId?: CardInstanceId;
+    returnActiveSide: Side;
+  };
   rulesFormatId: import("./rules-format").RulesFormatId;
   rulesFormatRevision: string;
   uniqueCleanup?: {

@@ -151,6 +151,7 @@ export function beginEncounter(
   delete run.encounterTemporaryTraceCredits;
   delete run.encounterTemporaryIceStrengthModifiers;
   delete run.encounterAdditionalSubroutines;
+  run.usedIcebreakerIdsThisEncounter = [];
   run.bartmossUsedBreakerIdsThisEncounter = [];
   run.blinkUsedSubroutinesByBreakerThisEncounter = {};
   if (run.nextEncounterNoBreakSubroutines) {

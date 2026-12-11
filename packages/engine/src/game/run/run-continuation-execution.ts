@@ -330,7 +330,11 @@ export function continueRun(
   }
   applyBartmossPostEncounterTrigger(host, run, legalAction);
   movePastCurrentIce(host.movement.host(), legalAction);
-  if (encounteredIceId && !state.run?.corpPostPassIceReturnToHq)
+  if (
+    encounteredIceId &&
+    !state.run?.corpPostPassIceReturnToHq &&
+    !state.strengthCounterTransfer
+  )
     finalizeDelayedSuccessfulRunAfterPassedIce(
       host.encounter.successfulRunInterventionHost(),
       encounteredIceId,

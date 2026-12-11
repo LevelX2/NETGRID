@@ -1,3 +1,4 @@
+import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import {
   advancementPlacementDetails,
   isAdvancementPlacementEffect,
@@ -49,6 +50,8 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const strengthTransfer = strengthCounterTransferDetail(event, context);
+  if (strengthTransfer) return strengthTransfer;
   const accessTrash = accessInstalledTrashDetail(event, context, server);
   if (accessTrash) return accessTrash;
   if (p.hostedCreditWithdrawal) {
@@ -4444,6 +4447,9 @@ export function chronicleEffectDetail(
 
 const COUNTER_TYPES = new Set([
   "strength_penalty",
+  "puzzle",
+  "acid",
+  "leech",
   "strain",
   "data_raven",
   "doppelganger",

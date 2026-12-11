@@ -2,6 +2,42 @@ import { expect, it } from "vitest";
 import { CARD_IMPLEMENTATIONS } from "../card-implementations/registry";
 import { compileInstalledIceCounterSemantics } from "./installed-ice-counter-semantics";
 
+it("keeps all strength-transfer counter types distinct and signed, without importing the strain floor", () => {
+  const source = CARD_IMPLEMENTATIONS.find((i) =>
+    i.fortRunWindows?.some(
+      (w) => w.kind === "transfer_strength_counter_after_pass",
+    ),
+  )!;
+  const rule = source.fortRunWindows!.find(
+    (w) => w.kind === "transfer_strength_counter_after_pass",
+  )!;
+  const types = ["puzzle", "acid", "leech"] as const;
+  const declarations = types.map((counterType, index) => ({
+    ...source,
+    fortRunWindows: [
+      {
+        ...rule,
+        counterType,
+        counterEffect: {
+          ...rule.counterEffect,
+          amountPerCounter: -(index + 1),
+        },
+      },
+    ],
+  }));
+  expect(
+    compileInstalledIceCounterSemantics([
+      ...declarations,
+      postPassDeclaration(-1),
+    ]),
+  ).toEqual([
+    { counterType: "puzzle", amountPerCounter: -1 },
+    { counterType: "acid", amountPerCounter: -2 },
+    { counterType: "leech", amountPerCounter: -3 },
+    { counterType: "strain", amountPerCounter: -1, minimumStrength: 0 },
+  ]);
+});
+
 function postPassDeclaration(amountPerCounter: number) {
   const source = CARD_IMPLEMENTATIONS.find(
     (implementation) =>

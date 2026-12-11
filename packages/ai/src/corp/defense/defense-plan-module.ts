@@ -1,3 +1,4 @@
+import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 import {
@@ -691,6 +692,16 @@ function bindDefenseCandidates(
               action.choiceRequirements?.length === 1 &&
               action.choiceRequirements[0]?.choiceId === resolution.choiceId,
           ),
+      )
+      .map((candidate) => ({ candidate, stepValue: signal.value }));
+  }
+  if (signal.phase === "resolve_strength_counter_transfer") {
+    return context.actionCandidates
+      .filter(
+        (candidate) =>
+          signal.actionIds?.includes(candidate.actionId) &&
+          corpStrengthCounterTransferSignal(context.input, candidate)
+            ?.defenseId === signal.defenseId,
       )
       .map((candidate) => ({ candidate, stepValue: signal.value }));
   }
@@ -2731,7 +2742,8 @@ function urgentDefenseBand(
         signal.phase === "decline_rez" ||
         signal.phase === "activate_run_defense" ||
         signal.phase === "pass_encounter" ||
-        signal.phase === "resolve_post_pass_ice_lifecycle") &&
+        signal.phase === "resolve_post_pass_ice_lifecycle" ||
+        signal.phase === "resolve_strength_counter_transfer") &&
       defenseCandidates(context, signal).length > 0,
   );
   if (urgentWindowSignals.length > 0) return urgentWindowSignals;

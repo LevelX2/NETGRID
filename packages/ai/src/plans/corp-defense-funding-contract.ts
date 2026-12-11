@@ -25,6 +25,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "resolve_breaker_counter" ||
           signal.phase === "resolve_hardware_trash" ||
           signal.phase === "resolve_post_pass_ice_lifecycle" ||
+          signal.phase === "resolve_strength_counter_transfer" ||
           (signal.phase === "draw_for_ice" &&
             signal.centralPressure === "terminal") ||
           signal.phase === "activate_run_defense" ||
