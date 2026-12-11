@@ -30,6 +30,7 @@ const REPORT = 169;
 const BLOCKS = 75;
 const WALL = 457;
 const FETAL = 62;
+const HIDDEN_UPGRADE = 606;
 const runnerDeck: DeckDefinition = {
   ...DEMO_DECKS.demo_runner_001,
   id: "public-multi-expose-runner",
@@ -73,11 +74,16 @@ function apply(
   return result.state;
 }
 
-function fixture(source: CardDefinitionId) {
+function fixture(source: CardDefinitionId, extraCorpCard?: CardDefinitionId) {
   let state = createGameAfterSetup({
     seed: "public-multi-expose",
     runnerDeck,
-    corpDeck,
+    corpDeck: extraCorpCard
+      ? {
+          ...corpDeck,
+          cards: [...corpDeck.cards, { id: extraCorpCard, quantity: 1 }],
+        }
+      : corpDeck,
   });
   state = apply(state, "corp", (a) => a.type === "mandatory_draw");
   RealEngineFixtureBuilder.forState(state).withCorpHqSize(0);
@@ -258,6 +264,37 @@ it("keeps an exposed installed R&D card separate from the hidden deck top", () =
       (entry) => entry.zone === "rd" && /^top/.test(entry.positionKey),
     ),
   ).toBe(false);
+});
+
+it("offers the remaining hidden upgrade after native scoring removes the observed agenda", () => {
+  const initial = fixture(HUNT, HIDDEN_UPGRADE);
+  RealEngineFixtureBuilder.forState(initial)
+    .withCorpRemoteAgenda("r1", 5)
+    .withCorpRemoteRoot("r1", HIDDEN_UPGRADE);
+  const agendaId = initial.corp.servers.find((server) => server.id === "r1")!
+    .root[0];
+  let state = selectCards(playSource(initial, HUNT), [588]);
+  const agendaPosition = { serverId: "r1", area: "root", index: 0 };
+  expect(
+    runnerExposeInstalledOpportunity(input(state)).unseenPositions,
+  ).not.toContainEqual(expect.objectContaining(agendaPosition));
+
+  state = apply(state, "runner", (action) => action.type === "end_turn");
+  state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+  state = apply(
+    state,
+    "corp",
+    (action) => action.type === "score_agenda" && action.source === agendaId,
+  );
+  state = apply(state, "corp", (action) => action.type === "end_turn");
+
+  const current = input(state);
+  expect(
+    current.playerView.servers.find((server) => server.id === "r1")!.root,
+  ).toMatchObject([{ known: false }]);
+  expect(
+    runnerExposeInstalledOpportunity(current).unseenPositions,
+  ).toContainEqual(expect.objectContaining(agendaPosition));
 });
 
 it("resolves the next real expose action toward an unseen target under its selected Information owner", () => {

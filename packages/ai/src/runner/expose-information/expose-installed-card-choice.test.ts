@@ -9,6 +9,7 @@ import {
 describe("runner installed-card expose choice", () => {
   it("prefers an unseen remote root over a previously exposed central ICE", () => {
     const current = input();
+    current.eventTail.push(exposeEvent("hq", "ice", 0));
     const choice = current.playerView.pendingChoice!;
 
     expect(
@@ -36,11 +37,15 @@ describe("runner installed-card expose choice", () => {
 
   it("forgets the ICE slot replaced by a public Singapore City Grid swap", () => {
     const current = input();
-    current.eventTail.push(exposeEvent("r1", "ice", 0), {
-      eventId: 4,
+    current.playerView.servers[1]!.ice.push({
+      instanceId: "untouched-ice",
+      known: false,
+    });
+    current.eventTail.push(exposeEvent("r1", "ice", 0), exposeEvent("r1", "ice", 1, 3), {
+      eventId: 5,
       type: "resolve_choice",
-      stateVersionBefore: 2,
-      stateVersionAfter: 3,
+      stateVersionBefore: 3,
+      stateVersionAfter: 4,
       stateHashAfter: "swap",
       publicPayload: {
         actor: "corp",
@@ -50,15 +55,11 @@ describe("runner installed-card expose choice", () => {
         iceIndex: 0,
       },
     });
-    expect(runnerExposeInstalledOpportunity(current).unseenPositions).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          serverId: "r1",
-          area: "ice",
-          index: 0,
-        }),
-      ]),
-    );
+    expect(
+      runnerExposeInstalledOpportunity(current).unseenPositions
+        .filter((position) => position.serverId === "r1" && position.area === "ice")
+        .map((position) => position.index),
+    ).toEqual([0]);
   });
 
   it("diagnoses a required expose target with no visible position binding", () => {
@@ -99,10 +100,12 @@ describe("runner installed-card expose choice", () => {
       publicPayload: {
         actor: "runner",
         actionType: "play_event",
-        publicRevealKind: "expose",
+        revealKind: "expose",
+        hiddenZoneAction: "v1911_expose_outermost_ice_each_data_fort",
         exposedServerIds: "hq,r1",
         exposedPositionKeys: "ice:0,ice:0",
-        publicRevealDefinitionIds: "wall,code-gate",
+        publicRevealDefinitionIds: "457,458",
+        revealedCount: 2,
       },
     } as AiDecisionInput["eventTail"][number]);
 
@@ -117,7 +120,7 @@ describe("runner installed-card expose choice", () => {
     const current = input();
     current.eventTail.push(
       exposeEvent("r1", "root", 0),
-      installEvent("r1", "root"),
+      installEvent("r1", "root", { replacedRootIndices: "0" }),
     );
     current.playerView.servers[1]!.root = [
       {
@@ -140,13 +143,64 @@ describe("runner installed-card expose choice", () => {
       ),
     ).toEqual(["card_replacement_remote_root"]);
   });
+
+  it("offers the unseen upgrade after a scored agenda vacates its exposed position", () => {
+    const current = input();
+    current.playerView.servers[1]!.root = [
+      { instanceId: "remaining-upgrade", known: false },
+    ];
+    const choice = current.playerView.pendingChoice!;
+    choice.minSelections = 0;
+    choice.options = [{ id: "card_remaining-upgrade", label: "Remote 1 Root 1" }];
+    current.eventTail.push(exposeEvent("r1", "root", 0), {
+      eventId: 4,
+      type: "score_agenda",
+      stateVersionBefore: 2,
+      stateVersionAfter: 3,
+      stateHashAfter: "hash-scored-exposed-agenda",
+      publicPayload: {
+        actor: "corp",
+        actionType: "score_agenda",
+        serverId: "r1",
+        installPlacement: "root",
+        installedPositionKey: "installed-position-v1:11111111",
+        cardDefinitionId: 588,
+      },
+    });
+
+    expect(selectedRunnerExposeInstalledCardChoiceOptionIds(
+      current, choice, choice.options,
+    )).toEqual(["card_remaining-upgrade"]);
+  });
+
+  it.each(["ice", "root"] as const)("offers only the new %s after an additional installation", (area) => {
+    const current = input();
+    const server = current.playerView.servers[1]!;
+    const observed = server[area][0]!;
+    server[area].push({ instanceId: "new-installation", known: false });
+    const choice = current.playerView.pendingChoice!;
+    choice.minSelections = 0;
+    choice.maxSelections = 2;
+    choice.options = [
+      { id: `card_${observed.instanceId}`, label: "Existing installation" },
+      { id: "card_new-installation", label: "New installation" },
+    ];
+    current.eventTail.push(exposeEvent("r1", area, 0), installEvent("r1", area));
+
+    expect(selectedRunnerExposeInstalledCardChoiceOptionIds(
+      current, choice, choice.options,
+    )).toEqual(["card_new-installation"]);
+  });
 });
 
 function input(): AiDecisionInput {
   return {
     side: "runner",
-    eventTail: [legacyExposeEvent("hq")],
+    eventTail: [],
     playerView: {
+      side: "runner",
+      own: { gripOrHq: [] },
+      opponent: { handCount: 0 },
       publicEvents: [],
       servers: [
         {
@@ -201,26 +255,12 @@ function exposeEvent(
     publicPayload: {
       actor: "runner",
       actionType: "resolve_choice",
+      revealKind: "expose",
       exposedServerId: serverId,
       exposedArea: area,
       exposedIndex: index,
-    },
-  } as AiDecisionInput["eventTail"][number];
-}
-
-function legacyExposeEvent(
-  serverId: string,
-): AiDecisionInput["eventTail"][number] {
-  return {
-    eventId: 2,
-    type: "resolve_choice",
-    stateVersionBefore: 0,
-    stateVersionAfter: 1,
-    stateHashAfter: `hash-legacy-${serverId}`,
-    publicPayload: {
-      actor: "runner",
-      actionType: "resolve_choice",
-      exposedServerId: serverId,
+      exposedCardDefinitionId: area === "root" ? 588 : 457,
+      ...(area === "root" ? { installedPositionKey: "installed-position-v1:11111111" } : {}),
     },
   } as AiDecisionInput["eventTail"][number];
 }
@@ -228,6 +268,7 @@ function legacyExposeEvent(
 function installEvent(
   serverId: string,
   placement: "ice" | "root",
+  facts: Record<string, unknown> = {},
 ): AiDecisionInput["eventTail"][number] {
   return {
     eventId: 4,
@@ -239,7 +280,8 @@ function installEvent(
       actor: "corp",
       actionType: "install_card",
       serverId,
-      placement,
+      installPlacement: placement,
+      ...facts,
     },
   } as AiDecisionInput["eventTail"][number];
 }

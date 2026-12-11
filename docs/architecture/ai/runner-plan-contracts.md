@@ -5826,8 +5826,11 @@ ist der Einstieg in `runner/expose-information/`. Der Owner bündelt:
 - `expose-information-memory.ts`: Erinnerung ausschließlich an eine tatsächlich
   ausgewählte, aktuelle Aufdeckaction dieses Owners.
 - `expose-information-types.ts`: Signale, Planstatus und Erinnerungsdatensatz.
-- `expose-installed-card-choice.ts`: die vorhandene Positions-/Historienbewertung
-  und die Auswahl angebotener Optionswerte beim Aufdecken installierter Karten.
+- `expose-installed-card-choice.ts`: bewertet die aktuellen Fort- und
+  Kartenoptionen anhand von `PlayerView` und dem gemeinsamen Positionswissen
+  aus `BeliefState`. Das Positionswissen unterscheidet weiterhin bekannte
+  Installationen von nachgerückten oder ersetzten Karten. Öffentliche
+  Bewegungs- und Tauschangaben entwerten die betroffenen ICE-Positionen.
 
 Der Owner erhält side-sicheren Input, aktuelle Kandidaten und das vorherige
 Planportfolio. Er benötigt keinen injizierten Runtime-Dienst. Run-Root,

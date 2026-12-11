@@ -5,7 +5,6 @@ import { runnerTagCreditRunPayoff } from "./runtime/runner-tag-credit-run-payoff
 import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
 import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import { isRemoteServerId } from "@netgrid/shared";
-import type { MatchEventId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "./run-analysis/trace-rules-profile-planning";
 import {
   hasRiskyUniversalPressure,
@@ -26,7 +25,6 @@ import {
   RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
   type AiDecisionInput,
   type LegalAction,
-  type PublicGameEvent,
   type VisibleCard,
 } from "@netgrid/shared";
 import {
@@ -2664,17 +2662,13 @@ function accessReplacementPayoffForTarget(
     Math.floor(params.input.playerView.opponent.deckCount),
   );
   const effectiveLookCount = Math.min(requestedLookCount, visibleRdCount);
-  const priorPrivateLookStillCurrent =
-    rdPrivateLookHasNoProvenStateInvalidation(params.input);
-  const addsNewInformation =
-    !priorPrivateLookStillCurrent && knownSequence.length < effectiveLookCount;
+  const addsNewInformation = knownSequence.length < effectiveLookCount;
   const evidence = [
     "central_target:rd",
     "central_access_replacement:private_look_top_rd",
     `central_access_replacement_look_count:${requestedLookCount}`,
     `central_access_replacement_effective_count:${effectiveLookCount}`,
     `central_access_replacement_known_sequence_count:${knownSequence.length}`,
-    `central_access_replacement_prior_private_look_still_current:${priorPrivateLookStillCurrent}`,
     `central_access_replacement_adds_information:${addsNewInformation}`,
   ];
   if (!addsNewInformation) {
@@ -2706,69 +2700,6 @@ function accessReplacementPayoffForTarget(
   };
 }
 
-function rdPrivateLookHasNoProvenStateInvalidation(
-  input: AiDecisionInput,
-): boolean {
-  const events = aiVisibleEvents(input);
-  let latestPrivateLookIndex = -1;
-  for (let index = 0; index < events.length; index += 1) {
-    if (isRunnerRdPrivateLook(events[index]!)) latestPrivateLookIndex = index;
-  }
-  if (latestPrivateLookIndex < 0) return false;
-  return !events.slice(latestPrivateLookIndex + 1).some(rdTopMayHaveChanged);
-}
-
-function aiVisibleEvents(input: AiDecisionInput): PublicGameEvent[] {
-  const byId = new Map<MatchEventId, PublicGameEvent>();
-  for (const event of [...input.playerView.publicEvents, ...input.eventTail]) {
-    const previous = byId.get(event.eventId);
-    if (!previous || previous.stateVersionAfter <= event.stateVersionAfter) {
-      byId.set(event.eventId, event);
-    }
-  }
-  return [...byId.values()].sort(
-    (left, right) =>
-      left.stateVersionBefore - right.stateVersionBefore ||
-      left.eventId - right.eventId,
-  );
-}
-
-function isRunnerRdPrivateLook(event: PublicGameEvent): boolean {
-  return (
-    event.publicPayload.actor === "runner" &&
-    event.publicPayload.hiddenZoneAction === "p3_33_private_look" &&
-    event.publicPayload.privateLookZone === "rd" &&
-    (Array.isArray(event.publicPayload.knownRndDefinitionIds) ||
-      typeof event.publicPayload.knownRndTopDefinitionId === "number")
-  );
-}
-
-function rdTopMayHaveChanged(event: PublicGameEvent): boolean {
-  const actionType = String(event.publicPayload.actionType ?? event.type);
-  const actor = event.publicPayload.actor;
-  if (
-    actor === "corp" &&
-    (actionType === "draw_card" || actionType === "mandatory_draw")
-  ) {
-    return true;
-  }
-  if (
-    actionType === "steal_agenda" ||
-    actionType === "trash_accessed_card" ||
-    actionType === "move_to_removed_from_game" ||
-    actionType === "move_to_set_aside" ||
-    actionType === "return_from_set_aside"
-  ) {
-    return event.publicPayload.serverId === "rd";
-  }
-  return (
-    event.publicPayload.hiddenZoneChangesRd === true &&
-    typeof event.publicPayload.hiddenZoneAffectedCardCount === "number" &&
-    event.publicPayload.hiddenZoneAffectedCardCount > 0 &&
-    (event.publicPayload.hiddenZoneContentsChanged === true ||
-      event.publicPayload.hiddenZoneOrderChanged === true)
-  );
-}
 
 function rankedAccessTargetForServer(
   rankedAccessTargets: readonly RankedKnownRemoteAccessCandidate[] | undefined,
