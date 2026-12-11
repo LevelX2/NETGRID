@@ -237,7 +237,8 @@ function buildSearchToGripResolvedPayloadForResults(
   results: readonly SearchToGripMoveResult[],
 ): HiddenZonePayload {
   const first = results[0];
-  if (!first) throw new Error("Search-to-Grip braucht mindestens eine Karte.");
+  if (!first)
+    throw new Error("Die Auswahl für die Hand braucht mindestens eine Karte.");
   const revealedDefinitionIds = results.map(
     (result) => result.selectedCardDefinitionId,
   );
