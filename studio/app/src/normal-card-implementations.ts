@@ -109,17 +109,14 @@ export function registeredCardDefinitionIds(repository: string): number[] {
   return ids;
 }
 
-export function registeredSetPrintings(repository: string, setId: string) {
+function registeredSetPrintingSources(repository: string, setId: string) {
   return registeredSources(repository)
     .filter((entry) =>
       entry.sourcePath.startsWith(`packages/cards/src/specs/${setId}/`),
     )
     .map((entry) => {
-      const printed = readPrintedCardSpecBinding(
-        readFileSync(path.join(repository, entry.sourcePath), "utf8"),
-        entry.sourcePath,
-        setId,
-      );
+      const body = readFileSync(path.join(repository, entry.sourcePath), "utf8");
+      const printed = readPrintedCardSpecBinding(body, entry.sourcePath, setId);
       const printings = printed.printings.filter(
         (printing) => printing.setId === setId,
       );
@@ -128,11 +125,73 @@ export function registeredSetPrintings(repository: string, setId: string) {
         `${entry.sourcePath}: eindeutige aktuelle Setdruckfassung fehlt.`,
       );
       return {
-        definitionId: entry.cardDefinitionId,
-        ...printings[0]!,
-        collectorNumber: printings[0]!.collectorNumber!,
+        printing: {
+          definitionId: entry.cardDefinitionId,
+          ...printings[0]!,
+          collectorNumber: printings[0]!.collectorNumber!,
+        },
+        printed,
+        specPath: entry.sourcePath,
+        specSHA256: createHash("sha256").update(body).digest("hex"),
       };
     });
+}
+
+export function registeredSetPrintings(repository: string, setId: string) {
+  return registeredSetPrintingSources(repository, setId).map(
+    ({ printing }) => printing,
+  );
+}
+
+type CardImageRevision = CurrentRevision & {
+  source?: "card-spec";
+  printingId?: string;
+};
+
+/** A published illustration can be commissioned for an already registered card. */
+export function normalCardImageImplementations(
+  repository: string,
+  revisions: readonly CardImageRevision[],
+  setId: string,
+) {
+  const studio = revisions.filter((revision) => revision.source !== "card-spec");
+  const originals = revisions.filter((revision) => revision.source === "card-spec");
+  const records = normalCardImplementations(repository, studio, {
+    kind: "set",
+    setId,
+  }).records.map((record) => ({ ...record, source: "studio" as const }));
+  if (!originals.length) return records;
+  const printings = registeredSetPrintingSources(repository, setId);
+  return [
+    ...records,
+    ...originals.map((revision) => {
+      const binding = printings.find(
+        ({ printing }) => printing.printingId === revision.printingId,
+      );
+      valid(
+        binding &&
+          binding.printed.cardDefinitionId === binding.printing.definitionId &&
+          revision.artifactId === `card:${binding.printing.collectorNumber.toLowerCase()}` &&
+          revision.content.kind === "card" &&
+          revision.content.texts.de.title === binding.printed.texts.de.title &&
+          revision.content.texts.en.title === binding.printed.texts.en.title &&
+          /^[a-f0-9]{64}$/.test(revision.hash),
+        `Fehlende CardSpec-Bildbindung für ${revision.artifactId}.`,
+      );
+      return {
+        source: "card-spec" as const,
+        cardId: revision.artifactId,
+        artifactRevisionId: revision.id,
+        artifactHash: revision.hash,
+        cardDefinitionId: binding.printing.definitionId,
+        setId,
+        printingId: binding.printing.printingId,
+        specPath: binding.specPath,
+        specSHA256: binding.specSHA256,
+        matchesStudioReference: false,
+      };
+    }),
+  ];
 }
 
 export function registeredMaintenanceWindowPrintings(repository: string) {

@@ -10,8 +10,8 @@ lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generisc
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
 einschließlich Codeübernahme, KI und persönlichem Originalbild abgeschlossen.
 Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
-in `main` übernommen. Ihre CardSpecs und die NETGRID-Vollbilder führen
-deutsche und englische Fassungen.
+in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
+CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
 spielbaren Stand. Die zwölf RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
@@ -25,11 +25,11 @@ noch keine spielbaren Katalogeinträge.
 
 | Quelle   | App-ID | Karte                                                                                                                             | Typ       | Regelanschluss                                                                                               | Kartenbild                                      |
 | -------- | -----: | --------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| CM-C015 | 1015 | [Mother Hen](../../packages/cards/src/specs/chrysalid-matrix/cm_c015_mother-hen.card-spec.ts) | Upgrade | HQ-/R&D-Trashschutz für gespeicherte und installierte Nodes/Upgrades einschließlich der Quelle; aktive Wirkung bleibt beim Quellentrash bis zum Runende erhalten. | Englisches Original als persönliches Kartenbild |
-| CM-C016 | 1016 | [lady@butterfield.bm](../../packages/cards/src/specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec.ts) | Upgrade | Gehostete Credits aus tatsächlichen erzwungenen Runner-Verlusten; volle Fünfergruppen des Creditpools als Aktionsgewinn und gebundene Zugbeginnentnahme bis 2. | Englisches Original als persönliches Kartenbild |
-| CM-C017 | 1017 | [Remote Retinal Scan](../../packages/cards/src/specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec.ts) | Upgrade | Zugriff sperrt weitere Runstarts auf dasselbe Fort für den restlichen Zug, auch aus zentralen Speicherzonen; der laufende Run bleibt erhalten. | Englisches Original als persönliches Kartenbild |
-| CM-C018 | 1018 | [Berlin City Grid](../../packages/cards/src/specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec.ts) | Upgrade | 4 Credits und lokale installierte Karte einschließlich ICE als Preis für einen Entwicklungsmarker; Ziel nach Kosten sowie verpflichtender Regionsrez und Regionsersetzung. | Englisches Original als persönliches Kartenbild |
-| CM-C023  |   1023 | [Accounting Firewall](../../packages/cards/src/specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec.ts)                   | ICE       | Zwei normale corp_gain_credit-Subroutinen mit je 2 Credits; vollständig im gedruckten Subroutinenvertrag.           | Englisches Original als persönliches Kartenbild |
+| CM-C015 | 1015 | [Mother Hen](../../packages/cards/src/specs/chrysalid-matrix/cm_c015_mother-hen.card-spec.ts) | Upgrade | HQ-/R&D-Trashschutz für gespeicherte und installierte Nodes/Upgrades einschließlich der Quelle; aktive Wirkung bleibt beim Quellentrash bis zum Runende erhalten. | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C016 | 1016 | [lady@butterfield.bm](../../packages/cards/src/specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec.ts) | Upgrade | Gehostete Credits aus tatsächlichen erzwungenen Runner-Verlusten; volle Fünfergruppen des Creditpools als Aktionsgewinn und gebundene Zugbeginnentnahme bis 2. | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C017 | 1017 | [Remote Retinal Scan](../../packages/cards/src/specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec.ts) | Upgrade | Zugriff sperrt weitere Runstarts auf dasselbe Fort für den restlichen Zug, auch aus zentralen Speicherzonen; der laufende Run bleibt erhalten. | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C018 | 1018 | [Berlin City Grid](../../packages/cards/src/specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec.ts) | Upgrade | 4 Credits und lokale installierte Karte einschließlich ICE als Preis für einen Entwicklungsmarker; Ziel nach Kosten sowie verpflichtender Regionsrez und Regionsersetzung. | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C023  |   1023 | [Accounting Firewall](../../packages/cards/src/specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec.ts)                   | ICE       | Zwei normale corp_gain_credit-Subroutinen mit je 2 Credits; vollständig im gedruckten Subroutinenvertrag.           | DE/EN-NETGRID-Vollkarte und englisches Original |
 | CM-C021 | 1021 | [Chinesische Fingerfalle](../../packages/cards/src/specs/chrysalid-matrix/cm_c021_chinese-finger-puzzle.card-spec.ts) | ICE | Übertragbarer Rätselmarker und Selbsttrash | DE/EN-NETGRID-Vollkarte und englisches Original |
 | CM-C025 | 1025 | [Säurewand](../../packages/cards/src/specs/chrysalid-matrix/cm_c025_acid-wall.card-spec.ts) | ICE | Übertragbarer Säuremarker und Selbsttrash | DE/EN-NETGRID-Vollkarte und englisches Original |
 | CM-C026 | 1026 | [Juniper Samurai](../../packages/cards/src/specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec.ts) | ICE | Stärke und Subroutinen aus installierten Programmen und Hardware | DE/EN-NETGRID-Vollkarte und englisches Original |
@@ -72,8 +72,10 @@ Sie sind über ihre stabilen Printing-IDs an die lokale persönliche Collection
 gebunden (`kind: personal`). Die PNG-Quellen und die wiederverwendbare
 CSV-Zuordnung liegen unter
 [docs/source/PrivateScans/expansions/chrysalid-matrix/](../source/PrivateScans/expansions/chrysalid-matrix/).
-Diese Originale gehören zum persönlichen Bildspeicher. Die zehn zuletzt
-abgenommenen Karten besitzen zusätzlich eigene NETGRID-Vollbilder in beiden Sprachen.
+Diese Originale gehören zum persönlichen Bildspeicher. Alle 15 übernommenen
+Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
+beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
+registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
 Die zwölf übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
@@ -92,12 +94,9 @@ und vollständige Kartenbilder in Deutsch und Englisch.
   Engine-/KI-Tests und 21 UI-/Chroniktests auf dem integrierten Stand.
 - CardSpecs, Capability-IDs, Importindex und Hintartefakt sowie die betroffenen
   Typoberflächen werden durch die nativen Produktionsaufträge validiert.
-- Alle vier gebundenen PNG-Hashes und die daraus normalisierten persönlichen
-  Bildassets sind geprüft. Die echte Bildauflösung liefert bei beiden
-  Quellenpräferenzen in DE/EN/FR `personal`. Alle 583 vor diesen vier
-  Importen vorhandenen persönlichen Bindungen bleiben unverändert.
-- Die vier Bildrouten des laufenden Webclients liefern HTTP 200 und exakt
-  die geprüften vollständigen persönlichen Originalassets.
+- Die persönlichen Originale sind über ihre Printing-IDs gebunden und
+  durch ihre PNG-Hashes und normalisierten Bildassets geprüft. Die
+  NETGRID-Vollkarten folgen der gewählten Bildquelle und Sprache.
 
 ## Nummerierung für spätere Übernahmen
 

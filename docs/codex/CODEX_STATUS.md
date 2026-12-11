@@ -109,14 +109,14 @@ Regeln, Originalquellen und aktuelle Schnittstellen führt der
 ## Engine und Karten
 
 Die Zusatzsets **Chrysalid Matrix** und **Repeat Intrusion Patterns** sind in
-der gemeinsamen Set-Auswahl registriert. 5 beziehungsweise 12 Karten sind
+der gemeinsamen Set-Auswahl registriert. 15 beziehungsweise 12 Karten sind
 nativ spielbar. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
 Creditreserve-, Zugriffssperr- und Regionsanschlüsse einschließlich ihrer
-KI-Fachowner. Alle fünf übernommenen Matrix-Karten besitzen persönliche englische
-Originalbilder. Alle zwölf RIP-Karten besitzen eigene Illustrationen und
-Vollkarten auf Deutsch und Englisch.
+KI-Fachowner. Alle 27 übernommenen Karten besitzen eigene Illustrationen und
+NETGRID-Vollkarten auf Deutsch und Englisch. Die 15 Matrix-Karten besitzen
+zusätzlich persönliche englische Originalbilder.
 Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt alle
-17 übernommenen und 211 noch offenen Karten.
+27 übernommenen und 201 noch offenen Karten.
 
 Charon (636, MW-C10) ersetzt Drehkreuz / Turnstile in DE/EN und löst die
 Namenskollision mit Turnstile aus Chrysalid Matrix; Werte und Regeln bleiben gleich.

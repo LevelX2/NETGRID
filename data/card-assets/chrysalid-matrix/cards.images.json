@@ -2,8 +2,80 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "chrysalid-matrix",
   "imageFormat": "full_card",
-  "frameSHA256": "907cfe505c155c8ee3b1bef55f0e66f123f61ef02f361fd8fe1a88cc2ac05c66",
+  "frameSHA256": "fbaba52c6e5c049117d366f8262ba8d54eb53d45e4f9d05126f7b1f45da4bc45",
   "cards": [
+    {
+      "cardId": 1015,
+      "printingId": "chrysalid_matrix_cm-c015",
+      "title": {
+        "de": "Mother Hen",
+        "en": "Mother Hen"
+      },
+      "artworkSHA256": "0e44467e54b26bc9e6219aeeb7730a9d0f797994703dd6231608c58a54c6d96d",
+      "printedSpecSHA256": "fdf91c8bc0d0f9f148edd980ce705d8492d17c956c0ab06b165c42f8b9dc6e49",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c015-en-6117c6e91e377b4f.webp",
+        "sha256": "6117c6e91e377b4f0d779b7fbb6ff7e11889c409791b174e0bd0d27007a64bd9"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c015-de-ae12302b5bcdac26.webp",
+        "sha256": "ae12302b5bcdac26fb76f0204952cc48254478490260fe1e61f793fd53489d9d"
+      }
+    },
+    {
+      "cardId": 1016,
+      "printingId": "chrysalid_matrix_cm-c016",
+      "title": {
+        "de": "lady@butterfield.bm",
+        "en": "lady@butterfield.bm"
+      },
+      "artworkSHA256": "741e7a3296679eb1f8499398b526b28d504d615d609609a6bfdd4c6eeacff651",
+      "printedSpecSHA256": "8424a27213f8f7645c050670412059f10f2622225c274c0511f59eeb61243280",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-en-4cbff368232e428a.webp",
+        "sha256": "4cbff368232e428a002567b15ecf10db5cce8bc866c8cf6538a9af1a68d4f97f"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-de-3cff1d0750b93dac.webp",
+        "sha256": "3cff1d0750b93dac61afb1f70207eca8cbf272d207a55eb77823b3ddfb9c53c0"
+      }
+    },
+    {
+      "cardId": 1017,
+      "printingId": "chrysalid_matrix_cm-c017",
+      "title": {
+        "de": "Remote Retinal Scan",
+        "en": "Remote Retinal Scan"
+      },
+      "artworkSHA256": "018d6564d423bed6462587744cfa2325aecd7e54aa25b3fec6a8ebae1aefdeed",
+      "printedSpecSHA256": "9a0d907bb3dd0087c7d9e480c458b7ff26e9d4799bd4f21610cbe89b6c7b710b",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-en-6a4e83cf3947a556.webp",
+        "sha256": "6a4e83cf3947a556dc5cd91b0505f03e8484f9290d04652b18bb13faac39e131"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-de-fe82d45c9140ca34.webp",
+        "sha256": "fe82d45c9140ca340482e78214c676e9523560009a9198a6a8bf714fd6e61d3c"
+      }
+    },
+    {
+      "cardId": 1018,
+      "printingId": "chrysalid_matrix_cm-c018",
+      "title": {
+        "de": "Berlin City Grid",
+        "en": "Berlin City Grid"
+      },
+      "artworkSHA256": "5441d8c8a98fd320d672cbc42ccb218716f2897ea0ee42f354e63e7f15399d60",
+      "printedSpecSHA256": "d82a603c26cf8d9a0631056d8fa8213e6dba484db5f8105bcfcf5c101d3719ba",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-en-e506bdf93e2a9f31.webp",
+        "sha256": "e506bdf93e2a9f31938d848503fe4f9ab4279a320a3b5d259c7c8d6581ac7344"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-de-b9d04b6a158ec92a.webp",
+        "sha256": "b9d04b6a158ec92af60959f7528355dbe32cc2a2320bcdf832fbf0bd29962cdf"
+      }
+    },
     {
       "cardId": 1021,
       "printingId": "chrysalid_matrix_cm-c021",
@@ -20,6 +92,24 @@
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-727db20c1dc77da0.webp",
         "sha256": "727db20c1dc77da0e4636c9af1905e90527b4b4315e83720e8fe66e4272e71a0"
+      }
+    },
+    {
+      "cardId": 1023,
+      "printingId": "chrysalid_matrix_cm-c023",
+      "title": {
+        "de": "Accounting Firewall",
+        "en": "Accounting Firewall"
+      },
+      "artworkSHA256": "a64b8d55cfbc91a4305e5da6e1235fdbabdcba6175408d27c046bad749fc6d98",
+      "printedSpecSHA256": "09ee6d48fc67562a125f8f5b6a80052b42976e551f91810dfce30619e6b7271c",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-en-59eb74103f9c983a.webp",
+        "sha256": "59eb74103f9c983a5ce642fab2cf83d7f7982082ddc51334bb887a04fb90f0c0"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-de-dd61ec9adfa496dc.webp",
+        "sha256": "dd61ec9adfa496dcfd3a68eb735217c7187dd6f2051f8183d8cbb15031f1cb20"
       }
     },
     {

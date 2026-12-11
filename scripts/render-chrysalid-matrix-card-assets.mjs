@@ -5,7 +5,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalCardImplementations } from "../studio/app/src/normal-card-implementations.ts";
+import {
+  normalCardImageImplementations,
+  registeredSetPrintings,
+} from "../studio/app/src/normal-card-implementations.ts";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const setId = "chrysalid-matrix";
@@ -18,6 +21,11 @@ const publication = await readJson(path.join(artDirectory, "manifest.json"));
 assert.equal(publication.setId, setId);
 const identified = new Set(publication.publishedPrintings);
 assert.equal(identified.size, publication.publishedPrintings.length);
+assert.deepEqual(
+  identified,
+  new Set(registeredSetPrintings(repository, setId).map(({ printingId }) => printingId)),
+  "Every registered Chrysalid Matrix printing needs a published illustration.",
+);
 const selected = publication.assets.filter((asset) =>
   identified.has(asset.printingId),
 );
@@ -28,23 +36,30 @@ assert.equal(
 );
 
 const revisions = selected.map((asset) => ({
-  id: asset.artifactRevisionId,
+  ...(asset.source === "card-spec"
+    ? {
+        source: asset.source,
+        printingId: asset.printingId,
+        id: asset.id,
+        hash: asset.sha256,
+      }
+    : { id: asset.artifactRevisionId, hash: asset.artifactHash }),
   artifactId: asset.cardId,
-  hash: asset.artifactHash,
   content: {
     kind: "card",
     slotId: asset.cardId.slice(5),
     texts: { de: { title: asset.title.de }, en: { title: asset.title.en } },
   },
 }));
-const registrations = normalCardImplementations(repository, revisions, {
-  kind: "set",
+const registrations = normalCardImageImplementations(
+  repository,
+  revisions,
   setId,
-}).records;
+);
 assert.equal(registrations.length, revisions.length);
 for (const binding of registrations) {
   assert.ok(
-    binding.matchesStudioReference,
+    binding.source === "card-spec" || binding.matchesStudioReference,
     `Studio binding differs: ${binding.cardId}`,
   );
   const asset = selected.find(
@@ -65,7 +80,7 @@ if (process.argv.includes("--check")) {
     manifest.cards.map((card) => [
       card.cardId,
       card.printingId,
-      card.artifactHash,
+      card.artworkSHA256 ?? card.artifactHash,
       card.printedSpecSHA256,
     ]),
     registrations
