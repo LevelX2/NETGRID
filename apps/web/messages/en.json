@@ -1406,6 +1406,24 @@
       "unavailable": "The payment sources are currently unavailable.",
       "confirm": "Confirm payment"
     },
+    "traceContext": {
+      "title": "Trace information",
+      "printedBase": "Printed base strength: {amount}",
+      "limit": "Trace bid limit: {amount}",
+      "bonus": "Additional strength bonus: {amount}",
+      "corpStrength": "Corp strength: {amount}",
+      "runnerLink": "Runner link: {amount}",
+      "profile": {
+        "modern_open": "Modern · open",
+        "classic_blind": "Classic · hidden bids",
+        "classic_blind_corp_ties": "Classic · Corp wins ties"
+      },
+      "help": {
+        "modern_open": "The Corp’s bid adds to base strength. The Corp bids openly first; the Runner responds. Ties protect the Runner.",
+        "classic_blind": "Both bids remain hidden until revealed. Trace N is the bid limit. Ties protect the Runner.",
+        "classic_blind_corp_ties": "Both bids remain hidden until revealed. Trace N is the bid limit. The Corp wins ties."
+      }
+    },
     "tracePayment": {
       "bid": "Trace bid: {amount}",
       "available": "up to {amount}",
@@ -2322,6 +2340,8 @@
       "hidden": "Hidden"
     },
     "server": {
+      "rd": "R&D",
+      "runnerDiscard": "Heap",
       "unknown": "a server",
       "archives": "Archives",
       "newRemote": "a new remote",
@@ -2460,6 +2480,7 @@
       "numberedSubroutineBroken": "{subject}: broke subroutine {number} on {ice}.",
       "numberedSubroutineBrokenWithBreaker": "{subject}: broke subroutine {number} on {ice} with {breaker}.",
       "breakerPayment": "Paid {amount, plural, one {# credit} other {# credits}}: {sources}.",
+      "breakerPaymentPoolOnly": "Paid {amount, plural, one {# credit} other {# credits}}.",
       "breakerPaymentFree": "Free of charge.",
       "breakerPaymentSource": "{amount} from {source}",
       "breakerPaymentHidden": "{amount} from facedown sources",

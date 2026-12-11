@@ -592,7 +592,7 @@ export function createCardLifecycleRuntimeHosts(
     legalAction: LegalAction,
   ): void {
     if (!state.runner.grip.includes(sourceCardId))
-      throw new Error("Die Programmquelle liegt nicht mehr im Grip.");
+      throw new Error("Die Programmquelle liegt nicht mehr auf der Hand.");
     const definition = definitionFor(state, sourceCardId);
     if (definition.type !== "program")
       throw new Error(
@@ -683,7 +683,7 @@ export function createCardLifecycleRuntimeHosts(
       );
     const sourceCardId = continuation.sourceCardInstanceId;
     if (!sourceCardId || !state.runner.grip.includes(sourceCardId))
-      throw new Error("Die Programmquelle liegt nicht mehr im Grip.");
+      throw new Error("Die Programmquelle liegt nicht mehr auf der Hand.");
     // The authoritative install action may open this choice immediately before
     // another resolver moves the game into a run. The pending choice freezes
     // all other actions, so resolution remains bound to that validated install

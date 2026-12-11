@@ -129,6 +129,7 @@ export function CardView({
   actions = [],
   actionDisabled = false,
   highlightPlayableHandCard = false,
+  actionMenuAboveMarker = false,
   actionLabelForAction,
   slotClassName,
   instanceMarker,
@@ -164,6 +165,7 @@ export function CardView({
   actions?: LegalAction[];
   actionDisabled?: boolean;
   highlightPlayableHandCard?: boolean;
+  actionMenuAboveMarker?: boolean;
   actionLabelForAction?: (action: LegalAction) => string;
   slotClassName?: string;
   instanceMarker?: string | null;
@@ -205,6 +207,7 @@ export function CardView({
   const { tooltipPercent } = useCardScaleSettings();
   const tooltipViewId = useId();
   const cardRef = useRef<HTMLButtonElement | null>(null);
+  const actionMarkerRef = useRef<HTMLButtonElement | null>(null);
   const tooltipOutsideCloseTimerRef = useRef<ReturnType<
     typeof setTimeout
   > | null>(null);
@@ -1311,7 +1314,7 @@ export function CardView({
           ) : choiceShortcut.selected ? (
             <Check size={11} strokeWidth={2.5} />
           ) : choiceShortcut.icon === "rd" ? (
-            <ZoneIdentityIcon side="corp" kind="rd" label="R&D" />
+            <ZoneIdentityIcon side="corp" kind="rd" label={actionPresentationText(locale, "serverRd")} />
           ) : choiceShortcut.icon === "eye" ? (
             <Eye size={11} strokeWidth={2.35} />
           ) : (
@@ -1359,6 +1362,7 @@ export function CardView({
         : null}
       {hasCardActions ? (
         <button
+          ref={actionMarkerRef}
           className={`cardActionMarker${showCardActions ? " active" : ""}`}
           type="button"
           data-card-action-surface="true"
@@ -1387,7 +1391,8 @@ export function CardView({
         <CardActionsPopover
           card={card}
           actions={actions}
-          anchorRef={cardRef}
+          anchorRef={actionMenuAboveMarker ? actionMarkerRef : cardRef}
+          preferAbove={actionMenuAboveMarker}
           disabled={actionDisabled}
           actionLabelForAction={resolvedActionLabelForAction}
           onAction={onAction!}

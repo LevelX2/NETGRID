@@ -1,3 +1,7 @@
+import {
+  manhuntTraceChoice,
+  chooseTraceAmount,
+} from "../../../../../tests/fixtures/trace-choice";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -25,6 +29,28 @@ import {
 } from "../hidden-zone/search-choice-builders";
 
 describe("ChoiceView projection", () => {
+  it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
+    "binds the trace's actual source for both bidders under %s",
+    (profile) => {
+      let state = manhuntTraceChoice(profile);
+      for (const side of ["corp", "runner"] as const) {
+        const native = getPlayerView(state, side);
+        expect(native.pendingChoice?.sourceCardDefinitionId).toBe(108);
+        expect(native.pendingChoice?.sourceCardInstanceId).toBe(
+          state.trace!.sourceCardInstanceId,
+        );
+        expect(
+          buildMatchPlayerOffer(native).pendingChoice?.sourceCardDefinitionId,
+        ).toBe(108);
+        expect(
+          getPlayerView(state, side === "corp" ? "runner" : "corp")
+            .pendingChoice,
+        ).toBeUndefined();
+        if (side === "corp") state = chooseTraceAmount(state, 2);
+      }
+    },
+  );
+
   it.each([false, true])(
     "publishes Corporate Downsizing results only after confirming its private choice (select agendas: %s)",
     (selectAgendas) => {

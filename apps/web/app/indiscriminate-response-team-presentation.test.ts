@@ -25,7 +25,11 @@ const choice: NonNullable<PlayerView["pendingChoice"]> = {
   kind: "select_option",
   options: [
     { id: "decline", label: "Nicht nutzen", value: "decline" },
-    { id: "shuffle_grip", label: "Grip mischen", value: "shuffle_grip" },
+    {
+      id: "shuffle_grip",
+      label: "Runner-Hand mischen und nachziehen lassen",
+      value: "shuffle_grip",
+    },
   ],
   minSelections: 1,
   maxSelections: 1,
@@ -55,7 +59,10 @@ function outcome(payload: PublicGameEvent["publicPayload"]): PublicGameEvent {
 }
 
 describe.each([
-  ["de", `${source}: Runner-Hand in den Stack mischen und neu ziehen lassen?`],
+  [
+    "de",
+    "Rücksichtsloses Einsatzteam: Runner-Hand in den Stack mischen und neu ziehen lassen?",
+  ],
   ["en", `${source}: Shuffle the Runner's grip into the stack and redraw?`],
   ["fr", `${source} : Mélanger la main du Runner dans la pile et repiocher ?`],
 ] as const)(

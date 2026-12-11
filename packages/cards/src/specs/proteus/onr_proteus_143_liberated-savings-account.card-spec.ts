@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Befreites Sparkonto",
         rulesText:
-          "[7], [T]: Erhalte [11]. Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[7], [T]: Erhalte [11]. Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

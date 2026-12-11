@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Zeit zum Kassieren",
         rulesText:
-          "[T]: Verhindere, dass eine oder mehrere deiner anderen installierten Ressourcen getrasht werden. Nur im Zug der Korp nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[T]: Verhindere, dass eine oder mehrere deiner anderen installierten Ressourcen getrasht werden. Nur im Zug der Korp nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },
     },
   },

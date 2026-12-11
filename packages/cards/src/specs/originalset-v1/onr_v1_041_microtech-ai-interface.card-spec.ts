@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Microtech-KI-Schnittstelle",
         rulesText:
-          "Vor jedem Zugriff auf R&D darfst du beliebig viele Karten von der Oberseite von R&D an die Unterseite verschieben.",
+          "Vor jedem Zugriff auf F&E darfst du beliebig viele Karten von der Oberseite von F&E an die Unterseite verschieben.",
       },
     },
   },

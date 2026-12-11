@@ -6,8 +6,8 @@ export function chronicleServerLabel(
   translate: ChronicleTranslate,
 ): string {
   if (!value) return translate("server.unknown");
-  if (/^archives?$/i.test(value)) return translate("server.archives");
-  if (/^(r&d|rd)$/i.test(value)) return "R&D";
+  if (/^archiv(?:es?)?$/i.test(value)) return translate("server.archives");
+  if (/^(r&d|rd|f&e)$/i.test(value)) return translate("server.rd");
   if (/^hq$/i.test(value)) return "HQ";
   if (value === "new_remote") return translate("server.newRemote");
   if (isRemoteServerId(value))

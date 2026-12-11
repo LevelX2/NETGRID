@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Sicherheitssäuberung",
         rulesText:
-          "Wenn du diese Agenda wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
+          "Wenn du diese Agenda wertest, zeige dem Runner die obersten 3 Karten von F&E. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
       },
     },
   },

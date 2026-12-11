@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Einmal durchwischen",
         rulesText:
-          "Wähle 1:\n\n• Entferne alle Virusmarker von dir, 1 eigenen installierten ICE oder 1 eigenen Datenfort, auch wenn dort keine liegen. Ziehe 1 Karte.\n\n• Ziehe 3 Karten. Lege danach 1 Karte aus HQ verdeckt unter R&D.",
+          "Wähle 1:\n\n• Entferne alle Virusmarker von dir, 1 eigenen installierten ICE oder 1 eigenen Datenfort, auch wenn dort keine liegen. Ziehe 1 Karte.\n\n• Ziehe 3 Karten. Lege danach 1 Karte aus HQ verdeckt unter F&E.",
       },
     },
   },

@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "d2902720a8d610a482508d89b89cd2a35d21535824f7b7d4693b656e98528b62",
   "cards": [
     {
@@ -527,7 +527,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "296",
       "title": { "en": "Off-Site Backups", "de": "Externe Sicherungen" },
-      "printedSpecSHA256": "9c1f8998326f0cf3a6c1d5b6dd720c887b9059282d5f30b81d8812dc2a52f432",
+      "printedSpecSHA256": "7caf808a02810e47fc870288cb53cf305097f19e22ecb49f1c46e8b520701409",
       "rulesTextSHA256": "ea9219a24c51672f31c32b4b559f5e46ed955377d99dc2f75d091c42abf45a00",
       "subtypes": [],
       "frame": { "id": "maintenance-window-operation-v1" },
@@ -539,7 +539,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_296_off-site-backups.webp",
-        "sha256": "11214930a8bf82b5eb33266278eabf97007a8433f5a31294445d1f5da327e8e5"
+        "sha256": "4400adacbe31d0d1fe05458ce3660920c91b8e9c3231535aa20a3719f837ab39"
       },
       "en": {
         "file": "generated-corporation-operations/onr_v1_296_off-site-backups-en-4f3efa81f72be1f8.webp",
@@ -593,7 +593,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "298",
       "title": { "en": "Planning Consultants", "de": "Planungsberater" },
-      "printedSpecSHA256": "6c914bd3ff6a1ece330eb5642f3fa2c25d5d7410492dcea775a2ca5db0914fc8",
+      "printedSpecSHA256": "6c297b9e890c33c9e7fb1efde995aef6e9694cd844096b57a2705d9ef75a5483",
       "rulesTextSHA256": "8afbb20e3a95f0e0621a343d024051e05b4e9749882dd410ca1e8757e2a811e1",
       "subtypes": ["gray ops"],
       "frame": { "id": "maintenance-window-operation-v1" },
@@ -605,7 +605,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_298_planning-consultants.webp",
-        "sha256": "22cd300acf560f4a2a8b01c44b0f122d2c0ce7fc012ecb04098825c67266af0c"
+        "sha256": "51c0c04132b4e409103e778ed513f5e533fd49c02bc7c234331f6714d7d60ca6"
       },
       "en": {
         "file": "generated-corporation-operations/onr_v1_298_planning-consultants-en-bf8059ef2828162e.webp",
@@ -1229,7 +1229,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C017",
       "title": { "en": "Corporate Shuffle", "de": "Konzernrochade" },
-      "printedSpecSHA256": "4600c9408cd6bd84effbd9883ca5cde37472fbc3514bbb82abc58b819a0a4109",
+      "printedSpecSHA256": "7e52383523973f16a65a8d5a54b44c3e008c4e98665083ea32a14beabbbd5425",
       "rulesTextSHA256": "c61719e0754bbfdcb7e3ad98b5208633f54a341986f36e430be50bb6cbb468b7",
       "subtypes": ["double"],
       "frame": { "id": "maintenance-window-operation-v1" },
@@ -1241,7 +1241,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_017_corporate-shuffle.webp",
-        "sha256": "e085e4ca42cfd7c2b4c259c904845daec06ee10624ad7b8f02aa252409ae990c"
+        "sha256": "0b8193b886e5f707d60032e308723ca1338e17010c36f517e77e15ea84410417"
       },
       "en": {
         "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-en-2088056540891a58.webp",
@@ -1262,7 +1262,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C018",
       "title": { "en": "Reclamation Project", "de": "Rückgewinnungsprojekt" },
-      "printedSpecSHA256": "b607af0bb8d953b8d25c5ea643368850cc04e71294ccf4f817d7ddeaf3e2798f",
+      "printedSpecSHA256": "47d0da93f06c8db78f38c865d32902f616e11e468476438a22a0d4d5843a2381",
       "rulesTextSHA256": "18c57e6f8ec8dd33299d7983c15c00f91c04886f5e5f34702080ff2a19e50471",
       "subtypes": ["double"],
       "frame": { "id": "maintenance-window-operation-v1" },
@@ -1274,7 +1274,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_018_reclamation-project.webp",
-        "sha256": "1305d046dff7fb121a33b4f0a6d383c987fcea3e8d63a0050aacdb83f16cac77"
+        "sha256": "d3e821d2a93bd20c9bb82aa2d9928f17f6ba0019c319f65f9f53480fa6a81397"
       },
       "en": {
         "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-fe467beacd6e87a8.webp",

@@ -79,7 +79,7 @@ describe("semantic chronicle localization", () => {
         });
         const item = formatChronicleEvent(resolved, "corp", context);
         expect(item.title).toContain(String(count * 4));
-        expect(item.title).toContain("R&D");
+        expect(item.title).toContain(locale === "de" ? "F&E" : "R&D");
         expect(item.title).not.toBe(scoredItem.title);
         expect(item.title).not.toMatch(/unbekannt|unknown|inconnu/);
         expect(shouldSuppressChronicleEventItem(resolved)).toBe(false);
@@ -131,7 +131,7 @@ describe("semantic chronicle localization", () => {
       for (const fragment of [
         position,
         "Ball and Chain",
-        "R&D",
+        locale === "de" ? "F&E" : "R&D",
         "Rio de Janeiro City Grid",
         roll,
         result,
@@ -168,7 +168,7 @@ describe("semantic chronicle localization", () => {
         ],
       });
       const choiceItem = formatChronicleEvent(result, "corp", { translate: t });
-      expect(choiceItem.title).toContain("R&D");
+      expect(choiceItem.title).toContain(locale === "de" ? "F&E" : "R&D");
       expect(choiceItem.title).toContain("Social Engineering");
       const effects = formatChronicleEffectItems(result, "corp", undefined, t);
       expect(effects).toHaveLength(1);
@@ -274,7 +274,7 @@ describe("semantic chronicle localization", () => {
   );
 
   it.each([
-    ["de", "Der Runner: den Zugriff auf R&D abgeschlossen."],
+    ["de", "Der Runner: den Zugriff auf F&E abgeschlossen."],
     ["en", "The Runner: finished accessing a card on R&D."],
     ["fr", "Le Runner : accès à une carte de R&D terminé."],
   ] as const)(
@@ -1617,8 +1617,8 @@ describe("semantic chronicle localization", () => {
       "Du: Subroutine 1 von Brain Wash mit Krash gebrochen.",
     );
     expect(passed.title).toBe("Du: Brain Wash passiert.");
-    expect(continued.title).toBe("Du: Run auf R&D fortgesetzt.");
-    expect(accessItem.title).toBe("Du: auf Fetal AI in R&D zugegriffen.");
+    expect(continued.title).toBe("Du: Run auf F&E fortgesetzt.");
+    expect(accessItem.title).toBe("Du: auf Fetal AI in F&E zugegriffen.");
     expect(damageItem).toMatchObject({
       title:
         "Du: 2 Netzwerkschaden durch Fetal AI erlitten und dadurch flatlined.",
@@ -1727,7 +1727,7 @@ describe("semantic chronicle localization", () => {
       title: "Credit Blocks: Subroutine 1 beendet den Run.",
       category: "run",
       importance: "important",
-      groupLabel: "Run auf R&D",
+      groupLabel: "Run auf F&E",
       cardDefinitionId: 75,
       cardTitle: "Credit Blocks",
     });
@@ -1861,15 +1861,15 @@ describe("semantic chronicle localization", () => {
     });
 
     expect(firstAccessItem.title).toBe(
-      "Die Runner-KI: Karte 1 von 2: in R&D auf Project Babylon zugegriffen.",
+      "Die Runner-KI: Karte 1 von 2: in F&E auf Project Babylon zugegriffen.",
     );
     expect(plan.suppressedAccessEventIds).toEqual(new Set([100, 102]));
     expect(stolenItem.title).toBe(
-      "Die Runner-KI: Karte 1 von 2: in R&D auf Project Babylon zugegriffen und die Agenda gestohlen.",
+      "Die Runner-KI: Karte 1 von 2: in F&E auf Project Babylon zugegriffen und die Agenda gestohlen.",
     );
     expect(stolenItem.visibility).toBe("public");
     expect(trashedItem.title).toBe(
-      "Die Runner-KI: Karte 2 von 2: in R&D auf PAD Campaign zugegriffen und die Karte getrasht.",
+      "Die Runner-KI: Karte 2 von 2: in F&E auf PAD Campaign zugegriffen und die Karte getrasht.",
     );
     expect(trashedItem.visibility).toBe("public");
   });

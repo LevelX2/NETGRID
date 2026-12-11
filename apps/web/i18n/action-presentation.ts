@@ -146,9 +146,14 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Keep this card's credits out of automatic payments until you release them. Changing this setting costs no action or credits.",
   costSourceMaintenance: "Overload source",
   costSourcesMaintenance: "Overload {count} sources",
+  serverRd: "R&D",
   serverArchives: "Archives",
   serverNewRemote: "new remote",
   serverRemote: "Remote {number}",
+  cardActionsMenu: "Card actions",
+  cardRunMenu: "Start a run",
+  cardRunTargets: "Run targets",
+  cardActionMenuBack: "Back",
   actionRunOn: "Run on {server}",
   actionPlayOn: "Play on {server}",
   actionInstallIn: "Install in {target}",
@@ -605,7 +610,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Im Programmspeicher installieren (bei Bedarf Programme trashen)",
   choiceInstallOnHost: "Auf {card} installieren",
   choiceInstallIceAtServer: "In {server} installieren",
-  choiceInstallLocationArchives: "den Archiven",
+  choiceInstallLocationArchives: "dem Archiv",
   choiceInstallLocationNewRemote: "einem neuen Remote",
   choiceInstallIceAtServerWithX: "In {server} installieren (X={amount})",
   choiceInstallIceAtServerWithEtr:
@@ -625,11 +630,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueRun: "Run fortsetzen",
   actionCorpEncounterPass: "Weiter zum Runner",
   archivesInstallChooseCard:
-    "Offene Node oder offenes Upgrade aus Archives wählen",
+    "Offene Node oder offenes Upgrade aus dem Archiv wählen",
   archivesInstallChooseServer: "Zielfort für {card} wählen",
   archivesInstallBack: "Zurück zur Kartenauswahl",
   archivesInstallCancel: "Auswahl abbrechen",
-  archivesInstallAbility: "{card}: Aus Archives installieren",
+  archivesInstallAbility: "{card}: Aus dem Archiv installieren",
   actionCorpEncounterPassHint:
     "Jetzt keine weitere Begegnungsfähigkeit nutzen. Der Runner handelt als Nächstes in dieser Begegnung; offene Subroutinen bleiben bestehen.",
   actionPostPassKeepIce: "{card}: liegen lassen",
@@ -682,7 +687,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPlayCoreDamage: "Verursache beim Runner {amount} Hirnschaden",
   actionVirusHandDraw: "Ziehe {count} {cards}",
   actionVirusHandDrawDetails:
-    "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter R&D.",
+    "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter F&E.",
   actionVirusHandPurge: "Bereinigen: {target}",
   actionVirusHandPurgeDetails:
     "Entferne alle Virusmarker an dieser Stelle: {target}. Ziehe anschließend {count} {cards}. Andere Marker und Virusprogramme bleiben bestehen.",
@@ -747,9 +752,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Diese Credits bleiben bis zur Freigabe auf der Karte und werden nicht automatisch ausgegeben. Das Umschalten kostet keine Aktion und keine Credits.",
   costSourceMaintenance: "Quelle überlasten",
   costSourcesMaintenance: "{count} Quellen überlasten",
-  serverArchives: "Archive",
+  serverRd: "F&E",
+  serverArchives: "Archiv",
   serverNewRemote: "neuem Remote",
   serverRemote: "Remote {number}",
+  cardActionsMenu: "Kartenaktionen",
+  cardRunMenu: "Run starten",
+  cardRunTargets: "Run-Ziel auswählen",
+  cardActionMenuBack: "Zurück",
   actionRunOn: "Run auf {server}",
   actionPlayOn: "Spielen auf {server}",
   actionInstallIn: "In {target} installieren",
@@ -769,8 +779,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRemoveCounter: "{counter} entfernen",
   actionRemoveCounterFrom: "{counter} von {target} entfernen",
   actionSetAsideCard: "{card} zur Seite legen",
-  actionTakeCardFromHeap: "{card} aus dem Heap auf die Hand nehmen",
-  actionTakeTopHeapCard: "Oberste Heap-Karte auf die Hand nehmen",
+  actionTakeCardFromHeap: "{card} aus der Ablage auf die Hand nehmen",
+  actionTakeTopHeapCard: "Oberste Karte aus der Ablage auf die Hand nehmen",
   groupCards: "Karten ziehen",
   groupCredits: "Credits",
   groupCardAbility: "Kartenfähigkeit",
@@ -818,7 +828,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipPattel:
     "Pattel’s Virus: Jeder Pattel-Counter reduziert die Stärke dieses ICE um 1. Die Pattel-Counter gelten technisch als Virus-Counter und werden durch Virus-Purge entfernt.",
   tooltipThought:
-    "{amount} Thought-Counter\nAb 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von R&D ansehen. Jede installierte Kopie von Deep Thought gibt der Korp bei einem erfolgreichen Run auf R&D 1 Counter.\nMit „{purgeAction}“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
+    "{amount} Thought-Counter\nAb 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von F&E ansehen. Jede installierte Kopie von Deep Thought gibt der Korp bei einem erfolgreichen Run auf F&E 1 Counter.\nMit „{purgeAction}“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   tooltipTesseractAria:
     "Tesseract Fort Construction: zusätzliche Subroutine auf diesem ICE",
   tooltipTesseract: "Tesseract Fort Construction: zusätzliche Subroutine",
@@ -880,18 +890,18 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
-    "Eine offenliegende Nichtagenda aus dem Archiv unter R&D legen",
+    "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
-    "Wähle {count} HQ-Karten über ihre R&D-Symbole und bestätige. Sie kommen verdeckt in Auswahlreihenfolge unter R&D: 1 liegt direkt unter dem bisherigen Stapel.{pass}",
+    "Wähle {count} HQ-Karten über ihre F&E-Symbole und bestätige. Sie kommen verdeckt in Auswahlreihenfolge unter F&E: 1 liegt direkt unter dem bisherigen Stapel.{pass}",
   choicePromptCorpHandArchiveHqOne:
-    "Wähle 1 HQ-Karte über ihr R&D-Symbol.{confirm} Sie wird verdeckt ganz unter R&D gelegt.{pass}",
+    "Wähle 1 HQ-Karte über ihr F&E-Symbol.{confirm} Sie wird verdeckt ganz unter F&E gelegt.{pass}",
   choiceHqBottomConfirmHint: " Bestätige anschließend die Auswahl.",
   choiceHqBottomPassHint: " Zum Passen keine Karte auswählen.",
-  choiceHqBottomTitle: "Karten unter R&D legen",
-  choiceHqBottomSubmit: "Unter R&D legen",
+  choiceHqBottomTitle: "Karten unter F&E legen",
+  choiceHqBottomSubmit: "Unter F&E legen",
   choiceHqBottomOverloadZero: "Ohne Karten überlasten",
-  choiceHqBottomCard: "{card} unter R&D legen",
-  choiceHqBottomSelect: "{card} zum Unterlegen unter R&D auswählen",
+  choiceHqBottomCard: "{card} unter F&E legen",
+  choiceHqBottomSelect: "{card} zum Unterlegen unter F&E auswählen",
   choiceHqBottomUnselect:
     "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
@@ -925,9 +935,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOrderedCards:
     "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
-    "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter R&D (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
+    "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter F&E (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
   choicePromptScoredAgendaHqShuffleCredits:
-    "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in R&D gemischt.",
+    "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in F&E gemischt.",
   choicePromptTrashInstalledProgram:
     "Wähle ein installiertes Runner-Programm zum Trashen.",
   choicePromptInstalledBreakerCounter:
@@ -993,7 +1003,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
   choicePromptFreeRezIce: "{card}: ICE kostenlos rezzen",
-  choicePromptGypsyReveal: "{card}: R&D aufdecken",
+  choicePromptGypsyReveal: "{card}: F&E aufdecken",
   choicePromptHiddenResourceAfterMeatDamage:
     "Verdeckte Ressource nach Fleischschaden nutzen?",
   choicePromptIncubatorTransform: "{card}: Virus-Counter zum Verdoppeln wählen",
@@ -1003,7 +1013,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPaidSourceReturn: "Quelle auf die Hand zurücknehmen?",
   choicePromptPdcaDamageReplacement: "„{card}“ nutzen?",
   choicePromptPlayfulAiSplit: "{card}: Würfelergebnis aufteilen",
-  choicePromptRdCut: "Karten vor dem Zugriff unter R&D legen",
+  choicePromptRdCut: "Karten vor dem Zugriff unter F&E legen",
   choicePromptResourceTrashForCredits:
     "Andere installierte Karte trashen und 2 Credits nehmen?",
   choicePromptReviewCard: "Karte ansehen",
@@ -1128,8 +1138,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceTakeCreditsSetAsideDice:
     "{creditsTaken} {credits} nehmen; {dice} {diceLabel} beiseitelegen",
   choiceTrashCard: "{card} trashen",
-  choiceLeaveInHeap: "Im Heap lassen",
-  choicePayOneReturnToGrip: "1 Credit zahlen und auf die Grip zurücknehmen",
+  choiceLeaveInHeap: "In der Ablage lassen",
+  choicePayOneReturnToGrip: "1 Credit zahlen und auf die Hand zurücknehmen",
   choiceReceiveVirusCounter: "Virus-Counter erhalten",
   choicePayOneWithCard: "{card}: 1 Credit zahlen",
   choiceDoNotRez: "Nicht rezzen",
@@ -1138,7 +1148,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceJackOut: "Ausjacken",
   choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
-  choiceCutCards: "{amount} {cards} unter R&D legen",
+  choiceCutCards: "{amount} {cards} unter F&E legen",
   choiceUseBaseLinkCard: "{card}: Basis-Link {amount} nutzen",
   choiceUsePostBidLinkCard: "{card}: +{amount} Link",
   choiceCancelTraceWithCard: "{card}: Trace-Effekt aufheben",
@@ -1164,10 +1174,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReplaceNoDamage: "Keinen Schaden ersetzen",
   choiceUsePdcaCounters: "{amount} Schaden durch PDCA-Counter ersetzen",
   choicePutCardOnTop: "{card} oben auf den Stack legen",
-  choiceRevealFirstRdCard: "Erste R&D-Karte zeigen",
-  choiceRevealNextRdCard: "Nächste R&D-Karte zeigen",
-  choiceAgendaToHqAndShuffle: "Agenda nach HQ legen und R&D mischen",
-  choiceShuffleAndFinish: "R&D mischen und Effekt abschließen",
+  choiceRevealFirstRdCard: "Erste F&E-Karte zeigen",
+  choiceRevealNextRdCard: "Nächste F&E-Karte zeigen",
+  choiceAgendaToHqAndShuffle: "Agenda nach HQ legen und F&E mischen",
+  choiceShuffleAndFinish: "F&E mischen und Effekt abschließen",
   choiceFinishEffect: "Effekt abschließen",
   choiceDoubleVirusCounterOnCard: "{card} ({amount})",
   choiceDoubleServerCounter: "{counter} auf {server} ({amount})",
@@ -1353,9 +1363,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Les crédits de cette carte sont exclus des paiements automatiques jusqu'à leur libération. Changer ce réglage ne coûte ni action ni crédit.",
   costSourceMaintenance: "Surcharger la source",
   costSourcesMaintenance: "Surcharger {count} sources",
+  serverRd: "R&D",
   serverArchives: "Archives",
   serverNewRemote: "nouveau serveur distant",
   serverRemote: "Serveur distant {number}",
+  cardActionsMenu: "Actions de la carte",
+  cardRunMenu: "Lancer un piratage",
+  cardRunTargets: "Choisir la cible du piratage",
+  cardActionMenuBack: "Retour",
   actionRunOn: "Pirater {server}",
   actionPlayOn: "Jouer sur {server}",
   actionInstallIn: "Installer dans {target}",

@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
+
 import { type SelectionId } from "../../lib/presented-player-view";
 import { Route } from "lucide-react";
 import {
@@ -18,7 +20,7 @@ import {
   iceModifierBadgesForServer,
   runPositionStatusLabel,
   serverBoardRows,
-  serverDisplayLabel,
+  localizedServerDisplayLabel,
   showInstalledCorpState,
   type ActionContext,
 } from "../../app/action-board-ui";
@@ -170,6 +172,10 @@ export function ActiveServerGrid({
             data-testid={`server-row-${row.kind}`}
           >
             {row.servers.map((server) => {
+              const zoneLabel = localizedServerDisplayLabel(
+                server.id,
+                normalizeActionPresentationLocale(locale),
+              );
               const countLabel =
                 server.id === "hq"
                   ? t("handCount", {
@@ -358,11 +364,11 @@ export function ActiveServerGrid({
                             onSelectActionContext({
                               kind: "server",
                               id: server.id,
-                              label: serverDisplayLabel(server.id),
+                              label: zoneLabel,
                             })
                           }
                         >
-                          {serverDisplayLabel(server.id)}
+                          {zoneLabel}
                         </button>
                         {countLabel !== null ? (
                           <span
@@ -408,11 +414,11 @@ export function ActiveServerGrid({
                         <ZoneIdentityIcon
                           side="corp"
                           kind={serverZoneIdentityIconKind(server.id)}
-                          label={serverDisplayLabel(server.id)}
+                          label={zoneLabel}
                         />
                         <ZoneCollapseButton
                           side="corp"
-                          label={serverDisplayLabel(server.id)}
+                          label={zoneLabel}
                           collapsed={serverCollapsed}
                           onToggle={() =>
                             toggleBoardZoneCollapsed(`corp:${server.id}`)
@@ -424,11 +430,11 @@ export function ActiveServerGrid({
                       <div className="serverBody">
                         <ServerCounterStrip
                           displays={server.counterDisplays}
-                          serverLabel={serverDisplayLabel(server.id)}
+                          serverLabel={zoneLabel}
                         />
                         <ServerStatusStrip
                           statuses={server.statuses}
-                          serverLabel={serverDisplayLabel(server.id)}
+                          serverLabel={zoneLabel}
                         />
                         <div
                           className={

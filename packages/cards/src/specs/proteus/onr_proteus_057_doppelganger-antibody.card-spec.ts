@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Doppelgänger-Antikörper",
         rulesText:
-          "Greift der Runner auf Doppelganger Antibody zu, darfst du [2] zahlen, um ihm einen Doppelganger-Counter zu geben, auch wenn die Karte nicht installiert ist. Aus den Archiven gilt dieser Effekt nicht. Für jeden Doppelganger-Counter verliert der Runner zu Beginn jedes seiner Züge [1]. Mit einer Aktion und [4] darf er einen Doppelganger-Counter entfernen. Bei Zugriff aus R&D muss er dir die Karte zeigen.",
+          "Greift der Runner auf Doppelganger Antibody zu, darfst du [2] zahlen, um ihm einen Doppelganger-Counter zu geben, auch wenn die Karte nicht installiert ist. Aus dem Archiv gilt dieser Effekt nicht. Für jeden Doppelganger-Counter verliert der Runner zu Beginn jedes seiner Züge [1]. Mit einer Aktion und [4] darf er einen Doppelganger-Counter entfernen. Bei Zugriff aus F&E muss er dir die Karte zeigen.",
       },
     },
   },

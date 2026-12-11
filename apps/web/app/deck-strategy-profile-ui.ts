@@ -334,7 +334,7 @@ export function formatRunnerStrategicIntentValue(value: string): string {
     case "runner.hq_pressure":
       return "HQ-Druck";
     case "runner.rnd_pressure":
-      return "R&D-Druck";
+      return "F&E-Druck";
     case "runner.remote_contest":
       return "Remote Contest";
     case "runner.remote_trash":
@@ -350,7 +350,7 @@ export function formatRunnerStrategicIntentValue(value: string): string {
     case "runner.bad_publicity_pressure":
       return "Bad-Publicity-Druckmuster";
     case "runner.dedicated_rnd_multiaccess":
-      return "Dediziertes R&D-Multiaccess-Muster";
+      return "Dediziertes F&E-Multiaccess-Muster";
     case "runner.dedicated_hq_multiaccess":
       return "Dediziertes HQ-Multiaccess-Muster";
     default:
