@@ -20,6 +20,7 @@ import {
   runAwareActionButtonLabel,
 } from "./action-board-ui";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -82,7 +83,20 @@ it.each(["de", "en", "fr"] as const)(
         if (kind === "pump") expect(item.title).toContain("3");
         if (kind === "ordinary" || kind === "full" || kind === "partial")
           expect(item.title).toContain(ice);
-        if (kind === "ordinary") expect(item.title).toContain("1");
+        if (kind === "ordinary") {
+          expect(event.publicPayload.breakerCreditsPaid).toBe(1);
+          expect(event.publicPayload.breakerPoolCreditsPaid).toBe(1);
+          expect(item.title).toContain(
+            {
+              de: "1 Credit bezahlt.",
+              en: "Paid 1 credit.",
+              fr: "1 crédit payé.",
+            }[locale],
+          );
+          expect(item.title).not.toContain(
+            translate("event.breakerPaymentPool", { amount: 1 }),
+          );
+        }
         if (kind === "full") expect(item.title).toContain("1, 2");
         if (kind === "partial") expect(item.title).toContain("2");
         if (kind === "full" || kind === "partial") {
@@ -128,6 +142,91 @@ it.each(["de", "en", "fr"] as const)(
           expect(JSON.stringify(event)).not.toContain('"' + id + '"');
       }
     }
+    // Presentation-only variants of the native public payment receipt.
+    // Alternate funding remains visible; invalid totals still fail closed.
+    const paymentEvent = getPlayerView(ordinary, "runner").publicEvents.at(-1)!;
+    for (const side of ["runner", "corp"] as const) {
+      for (const [changes, expectedKey, amount] of [
+        [
+          { breakerCreditsPaid: 0, breakerPoolCreditsPaid: 0 },
+          "event.breakerPaymentFree",
+          0,
+        ],
+        [
+          { breakerPoolCreditsPaid: 0, breakerTemporaryCreditsPaid: 1 },
+          "event.breakerPaymentTemporary",
+          1,
+        ],
+        [
+          { breakerPoolCreditsPaid: 0, breakerBadPublicityCreditsPaid: 1 },
+          "event.breakerPaymentBadPublicity",
+          1,
+        ],
+        [
+          { breakerPoolCreditsPaid: 0, breakerHiddenHostedCreditsPaid: 1 },
+          "event.breakerPaymentHidden",
+          1,
+        ],
+        [
+          { breakerCreditsPaid: 2, breakerTemporaryCreditsPaid: 1 },
+          "event.breakerPaymentPool",
+          1,
+        ],
+      ] as const) {
+        const event = {
+          ...paymentEvent,
+          publicPayload: { ...paymentEvent.publicPayload, ...changes },
+        };
+        const item = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById: presentations,
+        });
+        expect(item.title).toContain(translate(expectedKey, { amount }));
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={[event]}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={presentations}
+              displayMode="text-card"
+              detailMode="simple"
+              cardLanguage={locale}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        expect(accessibleCreditMarkup(html)).toContain(
+          translate(expectedKey, { amount }),
+        );
+        if (
+          "breakerCreditsPaid" in changes &&
+          changes.breakerCreditsPaid === 2
+        ) {
+          expect(item.title).toContain(
+            translate("event.breakerPaymentTemporary", { amount: 1 }),
+          );
+        }
+      }
+      const corrupt = {
+        ...paymentEvent,
+        publicPayload: {
+          ...paymentEvent.publicPayload,
+          breakerPoolCreditsPaid: 2,
+        },
+      };
+      expect(() =>
+        formatChronicleEvent(corrupt, side, {
+          translate,
+          cardPresentationsById: presentations,
+        }),
+      ).toThrow("chronicle_breaker_payment_total_invalid");
+    }
+
     for (const numbered of [false, true]) {
       const native = getPlayerView(pumped, "runner");
       const view = numbered ? buildMatchPlayerOffer(native) : native;

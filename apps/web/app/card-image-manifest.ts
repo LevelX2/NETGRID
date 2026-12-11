@@ -7,7 +7,7 @@ import {
 
 export const LOCAL_CARD_IMAGE_VERSION = "2026-12-06-lossless-webp-assets-4";
 export const LOCALIZED_DE_CARD_IMAGE_VERSION =
-  "2026-12-10-localized-de-webp-22";
+  "2026-12-12-localized-de-webp-24";
 
 export const GENERATED_CARD_IMAGE_PREVIEW_VERSION = "1";
 

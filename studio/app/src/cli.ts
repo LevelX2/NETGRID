@@ -17,6 +17,7 @@ import { assertExecutionSupported, discoverModels } from "./execution.ts";
 import { loadAuthoringSources } from "./authoring-sources.ts";
 import { resolveStudioPaths } from "./paths.ts";
 import { openStudioStore } from "./bootstrap.ts";
+import { assertSharedProductionRepository } from "./shared-production.ts";
 
 const packageDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -112,7 +113,26 @@ try {
     } finally {
       store.close();
     }
+  } else if (command === "adopt-production-worktree") {
+    const orders = option("orders", "").split(",").filter(Boolean);
+    assertSharedProductionRepository(sourceRepository);
+    const { store } = openStudioStore(repository, sourceRepository, storage);
+    try {
+      console.log(
+        JSON.stringify(
+          {
+            repository: sourceRepository,
+            orders: store.adoptSharedProductionOrders(orders),
+          },
+          null,
+          2,
+        ),
+      );
+    } finally {
+      store.close();
+    }
   } else if (command === "serve") {
+    assertSharedProductionRepository(sourceRepository);
     const port = Number(option("port", "4891"));
     ensure(
       Number.isInteger(port) &&
@@ -168,10 +188,12 @@ try {
             (session.production.dataDirectory === storage.dataDirectory &&
               session.production.runtimeRepository === repository &&
               session.production.workspace ===
-                path.join(
-                  storage.workspaceRoot,
-                  `studio-production-${session.id}`,
-                ) &&
+                (session.production.sharedWorkspace
+                  ? sourceRepository
+                  : path.join(
+                      storage.workspaceRoot,
+                      `studio-production-${session.id}`,
+                    )) &&
               session.production.jobDirectory ===
                 path.join(storage.dataDirectory, "jobs", session.id)),
         ),
@@ -298,7 +320,7 @@ try {
     );
   } else
     throw new Error(
-      `Unbekanntes Kommando ${command}. Verfügbar: serve, status, inspect-sources, inspect-authoring, models, inspect-execution, relocate-storage.`,
+      `Unbekanntes Kommando ${command}. Verfügbar: serve, status, inspect-sources, inspect-authoring, models, inspect-execution, relocate-storage, adopt-production-worktree.`,
     );
 } catch (error) {
   console.error(

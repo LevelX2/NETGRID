@@ -413,6 +413,166 @@ describe("resident Corp scoring remote project", () => {
     expect(assessMaturityForServer).not.toHaveBeenCalled();
   });
 
+  it("prices a paid rez and requotes an already active inner ICE before funding more layers", () => {
+    let { state, aiInput } = remoteFixture(
+      "remote-whole-rez-board",
+      [89, 90, 419],
+    );
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpCardInHq(419)
+      .withRezzedCorpIceOnServer("r1", 89)
+      .withCorpIceOnServer("r1", 90)
+      .withCorpCredits(10)
+      .withRunnerCredits(5);
+    const snapshot = structuredClone(state);
+    const currentInput = aiInput(state);
+    expect(state).toEqual(snapshot);
+    const fort = currentInput.playerView.servers.find(
+      (entry) => entry.id === "r1",
+    )!;
+    const [inner, outer] = fort.ice;
+    expect(inner?.effectiveRunQuote?.subroutines).toHaveLength(0);
+    expect(fort.corpRemoteRezPlanning).toMatchObject({
+      kind: "projected",
+      stateVersion: state.stateVersion,
+      paths: [{ minimumStartingCredits: 0, corpBidCreditsAfterRez: 13 }],
+    });
+    const [remote] = buildCorpScoringRemoteDiscovery({
+      input: currentInput,
+      previous: undefined,
+      scoreProjects: [],
+      ambushes: [],
+      availableRemoteRezCredits: 10,
+    });
+    expect(remote).toMatchObject({
+      phase: "payload_ready",
+      maturity: {
+        fundedPath: { accessStatus: "blocked" },
+        fundedTargetReached: true,
+      },
+    });
+    expect(remote?.need).toBeUndefined();
+    expect(
+      getPlayerView(state, "runner", {
+        includeCorpRemotePlanning: true,
+      }).servers.find((entry) => entry.id === "r1")?.corpRemoteRezPlanning,
+    ).toBeUndefined();
+    state = play(state, "corp", (action) => action.type === "end_turn");
+    state = play(
+      state,
+      "runner",
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "r1",
+    );
+    for (
+      let step = 0;
+      step < 8 &&
+      !getLegalActions(state, "corp").some(
+        (action) =>
+          action.type === "rez_ice" && action.source === outer?.instanceId,
+      );
+      step++
+    )
+      state = play(state, "runner", (action) => action.type === "continue_run");
+    state = play(
+      state,
+      "corp",
+      (action) =>
+        action.type === "rez_ice" && action.source === outer?.instanceId,
+    );
+    const nativeFort = getPlayerView(state, "corp").servers.find(
+      (entry) => entry.id === "r1",
+    );
+    expect(nativeFort?.ice[0]?.effectiveRunQuote?.subroutines).toMatchObject([
+      { type: "end_the_run" },
+    ]);
+    expect(state.corp.credits).toBe(13);
+  });
+
+  it("uses the paid outer-to-inner sequence when only the outer rez funds the inner one", () => {
+    const { state, aiInput } = remoteFixture(
+      "remote-sequential-rez-funds",
+      [89, 90, 419],
+    );
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpCardInHq(419)
+      .withCorpIceOnServer("r1", 89)
+      .withCorpIceOnServer("r1", 90)
+      .withCorpCredits(3)
+      .withRunnerCredits(5);
+    const currentInput = aiInput(state);
+    const fort = currentInput.playerView.servers.find(
+      (entry) => entry.id === "r1",
+    )!;
+    const [inner, outer] = fort.ice;
+    expect(fort.corpRemoteRezPlanning).toMatchObject({
+      kind: "projected",
+      paths: [
+        {
+          minimumStartingCredits: 0,
+          corpBidCreditsAfterRez: 6,
+          rezzedIce: [{ iceInstanceId: outer?.instanceId }],
+        },
+        {
+          minimumStartingCredits: 3,
+          corpBidCreditsAfterRez: 0,
+          rezzedIce: [
+            {
+              iceInstanceId: inner?.instanceId,
+              subroutines: [{ type: "end_the_run" }],
+            },
+            { iceInstanceId: outer?.instanceId },
+          ],
+        },
+      ],
+    });
+    const discover = (availableRemoteRezCredits: number) =>
+      buildCorpScoringRemoteDiscovery({
+        input: currentInput,
+        previous: undefined,
+        scoreProjects: [],
+        ambushes: [],
+        availableRemoteRezCredits,
+      })[0];
+    expect(discover(3)?.phase).toBe("payload_ready");
+    const reserved = discover(2);
+    expect(reserved?.maturity).toMatchObject({ fundedTargetReached: false });
+    expect(reserved?.phase).not.toBe("payload_ready");
+  });
+
+  it("prefers known funded protection over a larger fort", () => {
+    const currentInput = input();
+    currentInput.legalActions.push({
+      ...currentInput.legalActions[0]!,
+      actionId: "install-agenda-remote-1",
+      payload: { placement: "root", serverId: "r1" },
+    });
+    const assess = vi.fn((serverId: string) => ({
+      knowledge: "known" as const,
+      observedAtStateVersion: 10,
+      policyVersion: "corp-remote-protection-v1" as const,
+      targetBand: "taxing" as const,
+      fundedPath: {
+        ...pathQuote(),
+        accessStatus:
+          serverId === "r1" ? ("blocked" as const) : ("reachable" as const),
+      },
+      stagedPath: pathQuote(),
+      fundedTargetReached: serverId === "r1",
+      stagedTargetReached: serverId === "r1",
+      selectedFundedRezIceIds: [],
+      minimumSatisfyingStagedIceIds: [],
+    }));
+    const [remote] = buildCorpScoringRemoteProjectSignals({
+      input: currentInput,
+      remoteDoctrine: doctrine(),
+      scoreProjects: [],
+      assessMaturityForServer: assess,
+    });
+    expect(remote?.serverId).toBe("r1");
+    expect(assess).toHaveBeenCalledTimes(2);
+  });
+
   it("re-emits one stable prebuild project and prefers a partially built empty remote", () => {
     const assessMaturityForServer = vi.fn((serverId: string) =>
       serverId === "r2"
@@ -580,7 +740,7 @@ describe("resident Corp scoring remote project", () => {
       protectionNeed: {
         needId: "score-protection:score-agenda-1:r2:revision-4",
         parentProjectId: "score-agenda-1",
-        targetServerId: "r2",
+        targetServerId: "r2" as const,
         observedAtStateVersion,
       },
       feasible: false,
@@ -608,6 +768,14 @@ describe("resident Corp scoring remote project", () => {
         },
       ],
     } as unknown as ResidentPlanPortfolio;
+    expect(
+      buildCorpScoringRemoteProjectSignals({
+        input: nextInput,
+        remoteDoctrine: doctrine({ buildTiming: "on_demand" }),
+        scoreProjects: [scoreProject(10)],
+        assessMaturityForServer: () => undefined,
+      }),
+    ).toEqual([]);
     const [second] = buildCorpScoringRemoteProjectSignals({
       input: nextInput,
       previous,
@@ -624,6 +792,68 @@ describe("resident Corp scoring remote project", () => {
     expect(second?.scoreLeaseId).not.toContain(":11:");
   });
 });
+
+function play(
+  state: GameState,
+  side: Side,
+  matches: (action: LegalAction) => boolean,
+): GameState {
+  const action = getLegalActions(state, side).find(matches);
+  if (!action)
+    throw Error(`native_action_missing:${side}:${state.timingPoint}`);
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  return result.state;
+}
+
+function remoteFixture(seed: string, ids: readonly number[]) {
+  const deck = ORIGINALSET_DEFAULT_DECKS.corp;
+  const corpDeck = {
+    ...deck,
+    cards: [
+      ...deck.cards.filter(({ id }) => !ids.includes(id)),
+      ...ids.map((id) => ({
+        id: id as (typeof deck.cards)[number]["id"],
+        quantity: 1,
+      })),
+    ],
+  };
+  const state = play(
+    createGameAfterSetup({
+      seed,
+      corpDeck,
+      runnerDeck: ORIGINALSET_DEFAULT_DECKS.runner,
+    }),
+    "corp",
+    (action) => action.type === "mandatory_draw",
+  );
+  state.turnSerial = 8;
+  // Leave room for the declared agenda before the first real turn handoff.
+  for (const id of state.corp.hq.splice(4)) {
+    state.corp.rd.push(id);
+    state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+  }
+  beginCorpDevelopmentTurn(state);
+  const aiInput = (current: GameState) => ({
+    ...buildAiDecisionInput(current, "corp", {
+      ownDeckSnapshot: {
+        deckSnapshotId: corpDeck.id,
+        side: "corp",
+        cards: corpDeck.cards.map(({ id, quantity }) => ({
+          cardId: id,
+          quantity,
+        })),
+      },
+    }),
+    ownRemoteDoctrineProfile: doctrine({ protectionTarget: "glacier" }),
+  });
+  return { state, aiInput };
+}
 
 function previousPortfolio(signal: CorpRemoteProjectSignal) {
   return {

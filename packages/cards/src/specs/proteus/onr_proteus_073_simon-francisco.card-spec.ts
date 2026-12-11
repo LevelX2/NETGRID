@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Simon Francisco",
         rulesText:
-          "Installiere Simon Francisco nur in R&D oder im HQ. Während eines Runs, in dem auf Simon Francisco zugegriffen wird, greift der Runner auf eine Karte weniger aus diesem Datenfort zu.",
+          "Installiere Simon Francisco nur in F&E oder im HQ. Während eines Runs, in dem auf Simon Francisco zugegriffen wird, greift der Runner auf eine Karte weniger aus diesem Datenfort zu.",
       },
     },
   },

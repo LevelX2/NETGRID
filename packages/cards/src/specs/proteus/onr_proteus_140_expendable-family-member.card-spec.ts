@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Entbehrlicher Verwandter",
         rulesText:
-          "[1], [T]: Vermeide einen Tag.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[1], [T]: Vermeide einen Tag.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },
     },
   },

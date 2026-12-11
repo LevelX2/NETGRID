@@ -1469,7 +1469,7 @@ describe("PlayerView projection", () => {
       {
         kind: "temporary_return_to_grip",
         label: "Sneak Preview",
-        detail: "Am Runner-Zugende zurück in den Grip, falls noch installiert",
+        detail: "Am Runner-Zugende zurück auf die Hand, falls noch installiert",
       },
     ]);
     expect(corpProgram).not.toHaveProperty("lifecycleMarkers");

@@ -1,10 +1,24 @@
 import type { AiCardHint } from "../../ai-hints";
 
 export function onlyInstallDiscountFunction(hint: AiCardHint | undefined) {
+  // The compiler also carries the Connection subtype as a descriptive effect.
+  // It adds no independent output or install purpose beside the real mechanics.
+  const functions = (hint?.effects ?? []).filter(
+    (effect) =>
+      !(
+        effect.kind === "global_modifier" &&
+        effect.scope === "runner" &&
+        effect.timing === "persistent" &&
+        effect.target === "resource.connection" &&
+        effect.resource === undefined &&
+        effect.amount === undefined
+      ),
+  );
   return (
-    !!hint?.effects?.length &&
-    hint.effects.every(
-      (e) => e.kind === "install_discount" && e.scope === "runner",
+    functions.length > 0 &&
+    functions.every(
+      (effect) =>
+        effect.kind === "install_discount" && effect.scope === "runner",
     )
   );
 }

@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Gideons Pfandhaus",
         rulesText:
-          "Durchsuche deinen Heap nach einer Karte und nimm sie auf deine Hand.",
+          "Durchsuche deine Ablage nach einer Karte und nimm sie auf deine Hand.",
       },
     },
   },

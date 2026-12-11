@@ -11,7 +11,10 @@ import {
 
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 
-import type { CorpRemoteMaturityAssessment } from "../../runtime/corp-remote-maturity-assessment";
+import {
+  compareRemoteProtectionPaths,
+  type CorpRemoteMaturityAssessment,
+} from "../../runtime/corp-remote-maturity-assessment";
 
 import type { RemoteDoctrineProfile } from "../../remote-doctrine-profile";
 
@@ -38,17 +41,17 @@ export function buildCorpScoringRemoteProjectSignals(
     params.remoteDoctrine ??
     (params.input as AiDecisionInputWithDeckCapabilities)
       .ownRemoteDoctrineProfile;
-  if (
-    !doctrine ||
-    !remoteDoctrineAllowsResidentScoreRemote(doctrine, params.scoreProjects)
-  ) {
+  if (!doctrine || isCorpOpeningTurnSerial(params.input.playerView.turnSerial))
     return [];
-  }
-  if (isCorpOpeningTurnSerial(params.input.playerView.turnSerial)) return [];
   const scoreConsumers = params.scoreProjects.map((project) => ({
     project,
-    support: scoreConsumerSupportState(project),
+    support: scoreConsumerSupportState(
+      project,
+      params.input.playerView.stateVersion,
+    ),
   }));
+  if (!remoteDoctrineAllowsResidentScoreRemote(doctrine, scoreConsumers))
+    return [];
   const supportEligibleScoreProjects = scoreConsumers
     .filter(({ support }) => support.kind !== "replan_required")
     .map(({ project }) => project);
@@ -85,6 +88,21 @@ export function buildCorpScoringRemoteProjectSignals(
         ),
     )
     .sort()[0];
+  const maturityByServer = new Map<string, CorpRemoteMaturityAssessment>();
+  const maturityFor = (serverId: string): CorpRemoteMaturityAssessment => {
+    const cached = maturityByServer.get(serverId);
+    if (cached) return cached;
+    const maturity = params.assessMaturityForServer(
+      serverId,
+      doctrine.protectionTarget,
+    ) ?? {
+      knowledge: "unknown",
+      observedAtStateVersion: params.input.playerView.stateVersion,
+      unknownReasons: ["target_path_quote_missing"],
+    };
+    maturityByServer.set(serverId, maturity);
+    return maturity;
+  };
   const targetServerId =
     retainedServerId ??
     scoreLeaseServerId ??
@@ -92,6 +110,7 @@ export function buildCorpScoringRemoteProjectSignals(
       params.input,
       claims,
       supportEligibleScoreProjects,
+      maturityFor,
     ) ??
     "new_remote";
   const targetStatus = targetServerId === "new_remote" ? "unbound" : "bound";
@@ -103,21 +122,13 @@ export function buildCorpScoringRemoteProjectSignals(
     (previousSignal?.target.targetBindingRevision ?? 0) +
     (bindingChanged ? 1 : 0);
   const placementUnknown = previousAvailability === "unknown";
-  const maturity: CorpRemoteMaturityAssessment =
-    (placementUnknown
-      ? undefined
-      : params.assessMaturityForServer(
-          targetServerId,
-          doctrine.protectionTarget,
-        )) ?? {
-      knowledge: "unknown",
-      observedAtStateVersion: params.input.playerView.stateVersion,
-      unknownReasons: [
-        placementUnknown
-          ? "agenda_root_placement_quote_missing_or_invalid"
-          : "target_path_quote_missing",
-      ],
-    };
+  const maturity: CorpRemoteMaturityAssessment = placementUnknown
+    ? {
+        knowledge: "unknown",
+        observedAtStateVersion: params.input.playerView.stateVersion,
+        unknownReasons: ["agenda_root_placement_quote_missing_or_invalid"],
+      }
+    : maturityFor(targetServerId);
   const leasedConsumer = scoreConsumers.find(
     ({ project, support }) =>
       support.kind !== "replan_required" &&
@@ -189,7 +200,7 @@ export function buildCorpScoringRemoteProjectSignals(
         phase === "harden_to_protection_target"
           ? `remote_protection_below_target:${targetServerId}`
           : phase === "fund_rez_path"
-             ? `remote_staged_path_requires_funding:${targetServerId}`
+            ? `remote_staged_path_requires_funding:${targetServerId}`
             : phase === "payload_ready"
               ? `remote_payload_ready:${targetServerId}`
               : phase === "leased_to_score_project"
@@ -199,12 +210,12 @@ export function buildCorpScoringRemoteProjectSignals(
   ];
 }
 
-export function remoteDoctrineAllowsResidentScoreRemote(
-  doctrine: RemoteDoctrineProfile | undefined,
-  scoreProjects: readonly ScoreConsumer[] = [],
+function remoteDoctrineAllowsResidentScoreRemote(
+  doctrine: RemoteDoctrineProfile,
+  scoreConsumers: readonly { support: ScoreConsumerSupportState }[],
 ): boolean {
   if (
-    doctrine?.source.plannerEffect !== "plan_portfolio" ||
+    doctrine.source.plannerEffect !== "plan_portfolio" ||
     doctrine.dependency === "none" ||
     doctrine.protectionTarget === "none" ||
     doctrine.investmentBudget.backgroundActionsPerTurn <= 0 ||
@@ -215,13 +226,12 @@ export function remoteDoctrineAllowsResidentScoreRemote(
     return false;
   }
   if (doctrine.buildTiming === "prebuild") return true;
-  const supportStates = scoreProjects.map(scoreConsumerSupportState);
-  const concreteScoreProject = supportStates.some(
-    (support) => support.kind !== "replan_required",
-  );
-  if (doctrine.buildTiming === "payload_first") return concreteScoreProject;
-  return supportStates.some(
-    (support) =>
+  if (doctrine.buildTiming === "payload_first")
+    return scoreConsumers.some(
+      ({ support }) => support.kind !== "replan_required",
+    );
+  return scoreConsumers.some(
+    ({ support }) =>
       support.kind === "awaiting_remote_protection" ||
       support.kind === "awaiting_funding",
   );
@@ -229,15 +239,19 @@ export function remoteDoctrineAllowsResidentScoreRemote(
 
 export function scoreConsumerSupportState(
   project: ScoreConsumer,
+  observedAtStateVersion?: number,
 ): ScoreConsumerSupportState {
   if (project.feasible === true) return { kind: "executable" };
-  const protectionNeed = protectionNeedBinding(project.protectionNeed);
+  const { protectionNeed } = project;
   if (
     project.agendaInstanceId &&
     project.serverId &&
     project.serverId !== "new_remote" &&
     protectionNeed?.parentProjectId === project.projectId &&
-    protectionNeed.targetServerId === project.serverId
+    protectionNeed.needId.length > 0 &&
+    protectionNeed.targetServerId === project.serverId &&
+    (observedAtStateVersion === undefined ||
+      protectionNeed.observedAtStateVersion === observedAtStateVersion)
   ) {
     return {
       kind: "awaiting_remote_protection",
@@ -262,29 +276,6 @@ export function scoreConsumerSupportState(
     kind: "replan_required",
     reasonCode: "score_consumer_has_no_executable_or_supportable_step",
   };
-}
-
-function protectionNeedBinding(value: unknown):
-  | Readonly<{
-      needId: string;
-      parentProjectId: string;
-      targetServerId: string;
-    }>
-  | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const need = value as Record<string, unknown>;
-  return typeof need.needId === "string" &&
-    need.needId.length > 0 &&
-    typeof need.parentProjectId === "string" &&
-    need.parentProjectId.length > 0 &&
-    typeof need.targetServerId === "string" &&
-    need.targetServerId.length > 0
-    ? {
-        needId: need.needId,
-        parentProjectId: need.parentProjectId,
-        targetServerId: need.targetServerId,
-      }
-    : undefined;
 }
 
 function scoreLeaseIdentity(
@@ -356,6 +347,7 @@ function preferredReusableRemote(
   input: AiDecisionInput,
   claims: readonly CorpRemoteOccupancyClaim[],
   scoreProjects: readonly Readonly<{ serverId?: string }>[],
+  maturityFor: (serverId: string) => CorpRemoteMaturityAssessment,
 ): string | undefined {
   const claimed = new Set(claims.map((claim) => claim.serverId));
   const scoreTargets = new Set(
@@ -365,18 +357,41 @@ function preferredReusableRemote(
         : [],
     ),
   );
-  return input.playerView.servers
-    .filter(
-      (server) =>
-        isRemoteServerId(server.id) &&
-        remoteHasEngineCertifiedVisibleAgendaTarget(input, server.id) &&
-        !claimed.has(server.id) &&
-        !scoreTargets.has(server.id),
-    )
-    .sort(
-      (left, right) =>
-        right.ice.length - left.ice.length || left.id.localeCompare(right.id),
-    )[0]?.id;
+  const servers = input.playerView.servers.filter(
+    (server) =>
+      isRemoteServerId(server.id) &&
+      remoteHasEngineCertifiedVisibleAgendaTarget(input, server.id) &&
+      !claimed.has(server.id) &&
+      !scoreTargets.has(server.id),
+  );
+  const ranked = servers.map((server) => ({
+    server,
+    maturity: maturityFor(server.id),
+  }));
+  return ranked.sort((left, right) => {
+    const a = left.maturity;
+    const b = right.maturity;
+    if (a.knowledge === "known" && b.knowledge === "known") {
+      const comparison =
+        Number(b.fundedTargetReached) - Number(a.fundedTargetReached) ||
+        compareRemoteProtectionPaths(a.fundedPath, b.fundedPath) ||
+        Number(b.stagedTargetReached) - Number(a.stagedTargetReached) ||
+        Number(b.minimumRezFundingGap !== undefined) -
+          Number(a.minimumRezFundingGap !== undefined) ||
+        (a.minimumRezFundingGap !== undefined &&
+        b.minimumRezFundingGap !== undefined
+          ? a.minimumRezFundingGap - b.minimumRezFundingGap
+          : 0) ||
+        compareRemoteProtectionPaths(a.stagedPath, b.stagedPath);
+      if (comparison) return comparison;
+    } else if (a.knowledge !== b.knowledge) {
+      return a.knowledge === "known" ? -1 : 1;
+    }
+    return (
+      right.server.ice.length - left.server.ice.length ||
+      left.server.id.localeCompare(right.server.id)
+    );
+  })[0]?.server.id;
 }
 
 function targetServerAvailability(
@@ -391,8 +406,7 @@ function targetServerAvailability(
   if (!server || !isRemoteServerId(server.id)) return "unavailable";
   if (scoreProjects.some((project) => project.serverId === serverId))
     return "available";
-  if (claims.some((claim) => claim.serverId === serverId))
-    return "unavailable";
+  if (claims.some((claim) => claim.serverId === serverId)) return "unavailable";
 
   const placement = server.corpAgendaRootPlacement;
   if (

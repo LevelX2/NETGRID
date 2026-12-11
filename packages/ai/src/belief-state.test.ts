@@ -92,6 +92,31 @@ describe("belief-state revealed opponent ownership", () => {
 });
 
 describe("belief-state R&D top freshness", () => {
+  it("keeps the known suffix when a shallower private look confirms it is still the same prefix", () => {
+    const first = rndPrivateLookEvent("evt_rd_deep", 1, [588, 596, 594]);
+    const shallower = rndPrivateLookEvent("evt_rd_shallow", 2, [588]);
+    const belief = reconstructBeliefState(runnerInput([first, shallower]));
+    expect(belief.rndTopFreshness?.knownSequenceDefinitionIds).toEqual([
+      588, 596, 594,
+    ]);
+  });
+
+  it("forgets the known R&D prefix after a public hidden card move that changes the deck", () => {
+    const look = rndPrivateLookEvent("evt_rd_deep", 1, [588, 596, 594]);
+    const move = publicEvent("evt_hidden_deck_move", "resolve_choice", 2, {
+      actor: "corp",
+      hiddenZoneMutationKind: "move",
+      hiddenZoneAffectedCardCount: 1,
+      hiddenZoneContentsChanged: true,
+      hiddenZoneOrderChanged: true,
+      hiddenZoneChangesHq: false,
+      hiddenZoneChangesRd: true,
+    });
+    const belief = reconstructBeliefState(runnerInput([look, move]));
+    expect(belief.rndTopFreshness?.freshness).toBe("invalidated");
+    expect(belief.rndTopFreshness?.knownSequenceDefinitionIds).toBeUndefined();
+  });
+
   it("moves the entire observed multi-card Corp draw into HQ in one event", () => {
     const observed = rndPrivateLookEvent("evt_rd_look", 1, [
       596,

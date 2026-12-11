@@ -36,7 +36,8 @@ export function assessRunnerRedirectOutcome(params: {
   hasInstalledPrograms?: boolean;
   paymentCost?: number;
   handCount: number;
-  openingIceIndex?: number;
+  openingIceIndex: number;
+  openingSubroutineIds: readonly string[];
 }): RunnerRedirectOutcome {
   const route = params.route;
   const reachability = route?.reachability ?? "unknown";
@@ -46,12 +47,22 @@ export function assessRunnerRedirectOutcome(params: {
   const direct = canAccess
     ? (params.pathDamage ?? params.opening)
     : params.opening;
+  const isOpeningHazard = (hazard: VisibleIceRunHazard) =>
+    hazard.iceIndex === params.openingIceIndex &&
+    params.openingSubroutineIds.includes(hazard.subroutineId);
   const hazards =
     params.hazards?.filter(
-      (hazard) =>
-        hazard.unavoidable &&
-        (canAccess || hazard.iceIndex === params.openingIceIndex),
+      (hazard) => hazard.unavoidable && (canAccess || isOpeningHazard(hazard)),
     ) ?? [];
+  const openingTraceDamage = hazards
+    .filter(isOpeningHazard)
+    .reduce((sum, hazard) => sum + (hazard.expectedDamage ?? 0), 0);
+  const openingDamage = params.opening
+    ? params.opening.amount + openingTraceDamage
+    : undefined;
+  const openingFlatline =
+    params.opening?.flatline === true ||
+    (openingDamage !== undefined && openingDamage > params.handCount);
   const traceDamage = hazards.reduce(
     (sum, hazard) => sum + (hazard.expectedDamage ?? 0),
     0,
@@ -65,9 +76,7 @@ export function assessRunnerRedirectOutcome(params: {
       ? hazards.filter(({ kind }) => kind === "trace_trash").length
       : 0);
   const lethal =
-    params.opening?.flatline === true ||
-    direct?.flatline === true ||
-    damage > params.handCount;
+    openingFlatline || direct?.flatline === true || damage > params.handCount;
   // Credits, grip and installed programs are independent costs of the same
   // line. Unknown ICE stays conditional and carries no invented damage.
   const access = canAccess && route?.fundingGap === 0 ? params.accessValue : 0;
@@ -87,12 +96,7 @@ export function assessRunnerRedirectOutcome(params: {
     coreDamage,
     programLossRisk,
     lethal,
-    ...(params.opening
-      ? {
-          openingDamage: params.opening.amount,
-          openingFlatline: params.opening.flatline,
-        }
-      : {}),
+    ...(openingDamage !== undefined ? { openingDamage, openingFlatline } : {}),
   };
 }
 
@@ -197,6 +201,8 @@ export function quoteRunnerRedirectOutcome(params: {
             ),
         ).length
       : 0;
+  const hazards =
+    path.visibleIceRunHazardsBeforeBlock ?? path.visibleIceRunHazards;
   return assessRunnerRedirectOutcome({
     accessValue: params.accessValue,
     route,
@@ -206,9 +212,7 @@ export function quoteRunnerRedirectOutcome(params: {
           pathDamage: damage(ice, path.creditsAfterPath, true),
         }
       : {}),
-    ...(path.visibleIceRunHazards
-      ? { hazards: path.visibleIceRunHazards }
-      : {}),
+    ...(hazards ? { hazards } : {}),
     ...(params.paymentCost !== undefined
       ? { paymentCost: params.paymentCost }
       : {}),
@@ -220,6 +224,7 @@ export function quoteRunnerRedirectOutcome(params: {
     forcedProgramLoss,
     handCount: params.handCount,
     openingIceIndex: ice.length - 1,
+    openingSubroutineIds: openingPrefix.map(({ id }) => id),
   });
 }
 

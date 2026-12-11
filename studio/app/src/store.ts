@@ -2,7 +2,11 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { performance } from "node:perf_hooks";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+import {
+  assertSharedProductionRepository,
+  type SavedProductionWork,
+} from "./shared-production.ts";
 import { approveDesignCard } from "./basic-design-release.ts";
 import { basicDesignAdditionScope } from "./basic-design-additions.ts";
 import { rebindProductionRepository } from "./production-repository.ts";
@@ -54,6 +58,7 @@ import path from "node:path";
 import type {
   Card,
   Command,
+  CommandResult,
   Limits,
   Role,
   Run,
@@ -213,7 +218,11 @@ export class StudioStore {
   generation = randomUUID();
   pid: number;
   closed = false;
-  production: { runtimeRepository: string; workspaceRoot: string } | null;
+  production: {
+    runtimeRepository: string;
+    workspaceRoot: string;
+    sharedWorkspace?: true;
+  } | null;
   dataDirectory: string;
   projects: SetProjectRepository;
   designDefaults: { body: string; hash: string; sourcePath: string } | null;
@@ -235,7 +244,11 @@ export class StudioStore {
       now?: () => number;
       pid?: number;
       runtimeRevision?: string;
-      production?: { runtimeRepository: string; workspaceRoot: string };
+      production?: {
+        runtimeRepository: string;
+        workspaceRoot: string;
+        sharedWorkspace?: true;
+      };
       cardReferences?: CardReferenceCorpus;
       designDefaults?: { body: string; hash: string; sourcePath: string };
       projectTarget?: {
@@ -440,6 +453,36 @@ export class StudioStore {
         };
       });
       state.roles = roles;
+      if (
+        this.production?.sharedWorkspace &&
+        priorSources?.repository === bundle.repository &&
+        this.readMeta<string>("runtime-revision") === options.runtimeRevision
+      ) {
+        // A shared production can have changed its own source files before
+        // shutdown. Approval/role bindings still hold; the stage record fences
+        // the actual Git head before execution resumes.
+        const activeSharedRuns = new Set(
+          this.basicDesignState()
+            .sessions.filter(
+              (session) =>
+                session.status === "producing" &&
+                session.production?.sharedWorkspace &&
+                session.production.workspace === bundle.repository,
+            )
+            .map((session) => session.runId),
+        );
+        for (const task of state.tasks)
+          if (
+            activeSharedRuns.has(task.runId) &&
+            task.basicDesign?.kind === "production" &&
+            (task.status === "queued" ||
+              task.error?.code === "CONTROLLER_INTERRUPTED" ||
+              task.error?.code === "CONTROLLER_STOPPING") &&
+            this.loadedRoleIsCurrent(task) &&
+            task.inputCardHash === (this.taskCard(state, task)?.hash ?? null)
+          )
+            task.sourceRevision = sourceRevision;
+      }
       for (const task of state.tasks)
         if (
           task.runId === state.run?.id &&
@@ -537,6 +580,7 @@ export class StudioStore {
       state.revision++;
       this.writeMeta("state", state);
       this.writeMeta("sources", bundle);
+      this.writeMeta("runtime-revision", options.runtimeRevision ?? null);
       this.writeMeta("owner", this.owner());
       this.event(
         "controller.started",
@@ -1445,6 +1489,119 @@ export class StudioStore {
     }
     return true;
   }
+  adoptSharedProductionOrders(orderIds: string[]): string[] {
+    assertSharedProductionRepository(this.bundle.repository);
+    ensure(
+      this.production?.sharedWorkspace,
+      "PRODUCTION_NOT_CONFIGURED",
+      "Gemeinsame Produktion fehlt.",
+      409,
+    );
+    const runtimeRepository = this.production.runtimeRepository;
+    return this.transaction((state) => {
+      ensure(
+        orderIds.length &&
+          new Set(orderIds).size === orderIds.length &&
+          !state.tasks.some((task) => task.status === "running"),
+        "PRODUCTION_ADOPTION_BUSY",
+        "Eindeutige Aufträge und ein untätiger Controller sind für den Wechsel erforderlich.",
+        409,
+      );
+      const data = this.basicDesignState();
+      const titles: string[] = [];
+      for (const id of orderIds) {
+        const session = data.sessions.find((order) => order.id === id);
+        const production = session?.production;
+        ensure(
+          session &&
+            production &&
+            !production.sharedWorkspace &&
+            ["paused", "attention"].includes(session.status) &&
+            !production.results.length,
+          "PRODUCTION_ADOPTION_INVALID",
+          `Auftrag ${id} besitzt keinen offenen Produktionsstand für die Übernahme.`,
+          409,
+        );
+        assertBasicApproval(
+          session,
+          session.latestDraft?.hash,
+          session.approval?.decisionHash,
+        );
+        const pending = state.tasks.filter(
+          (task) =>
+            task.runId === session.runId &&
+            task.basicDesign?.kind === "production" &&
+            task.status !== "accepted",
+        );
+        ensure(
+          pending.length,
+          "PRODUCTION_ADOPTION_INVALID",
+          `Auftrag ${id} besitzt keine offenen Produktionsstufen.`,
+          409,
+        );
+        const oldRecord = JSON.parse(
+          readFileSync(path.join(production.jobDirectory, "job.json"), "utf8"),
+        ) as {
+          artifactHash: string;
+          approvalHash: string;
+          workspace: string;
+          headMergeConflict?: { from: string; originalTree: string };
+        };
+        const conflict = oldRecord.headMergeConflict;
+        ensure(
+          conflict &&
+            oldRecord.artifactHash === production.artifact.hash &&
+            oldRecord.approvalHash === session.approval?.decisionHash &&
+            path.resolve(oldRecord.workspace) ===
+              path.resolve(production.workspace),
+          "PRODUCTION_ADOPTION_EVIDENCE",
+          `Auftrag ${id} benötigt seinen unveränderten gesicherten Autorenbaum.`,
+          409,
+        );
+        const savedWork: SavedProductionWork = {
+          base: conflict.from,
+          tree: conflict.originalTree,
+        };
+        production.savedWork = savedWork;
+        production.workspace = this.bundle.repository;
+        production.sourceRepository = this.bundle.repository;
+        production.runtimeRepository = runtimeRepository;
+        production.sharedWorkspace = true;
+        delete production.sourceIntegration;
+        for (const task of pending) {
+          task.status = "queued";
+          task.sourceRevision = state.sourceRevision;
+          task.roleRevision = state.roles.find(
+            (role) => role.id === task.roleId,
+          )!.revision;
+          task.inputCardHash = this.taskCard(state, task)?.hash ?? null;
+          task.sessionId = null;
+          task.attemptToken = null;
+          task.leaseUntil = null;
+          task.error = null;
+          task.updatedAt = this.iso();
+          delete task.leadRetry;
+          delete task.submissionBlock;
+          if (task.execution) task.execution.observed = null;
+        }
+        const run = this.executionRun(state, session.runId);
+        session.status = "producing";
+        run.status = "running";
+        const reason =
+          "Gesicherte Vorarbeit für die gemeinsame Produktion eingereiht.";
+        run.reason = session.reason = reason;
+        syncDesignCardStatus(data, session);
+        this.event(
+          "production.saved_work_queued",
+          null,
+          `${session.title}: ${reason}`,
+        );
+        titles.push(session.title ?? id);
+      }
+      this.writeMeta("basic-design", data);
+      return titles;
+    });
+  }
   assertBasicResumable(state: State, session: BasicDesignSession): void {
     const tasks = state.tasks.filter((task) => task.runId === session.runId);
     ensure(
@@ -1663,11 +1820,6 @@ export class StudioStore {
     const data = this.basicDesignState();
     if (command === "import_original_cards") {
       this.importOriginalCards(data, p);
-      this.writeMeta("basic-design", data);
-      return;
-    }
-    if (command === "approve_basic_design_card") {
-      this.releaseBasicCard(state, data, p);
       this.writeMeta("basic-design", data);
       return;
     }
@@ -2634,7 +2786,7 @@ export class StudioStore {
     state: State,
     data: BasicDesignState,
     payload: Record<string, unknown>,
-  ): void {
+  ): BasicDesignSession {
     const order = approveDesignCard(data, payload, this.iso());
     if (order.set.originalImport) {
       const repository = this.bundle.repository;
@@ -2683,6 +2835,7 @@ export class StudioStore {
       null,
       `${order.title}: Fassung und Hinweis gemeinsam freigegeben (${order.approval!.decisionHash}).${order.approval!.note ? ` Hinweis: ${order.approval!.note}` : ""}${queued ? " Ausarbeitung eingereiht." : " Ausarbeitung gestartet."}`,
     );
+    return order;
   }
   finishBasicDesign(
     state: State,
@@ -2946,10 +3099,14 @@ export class StudioStore {
               : {}),
             artifact: structuredClone(artifact),
             ...(skeletonRevision ? { skeletonRevision } : {}),
-            workspace: path.join(
-              this.production.workspaceRoot,
-              `studio-production-${session.id}`,
-            ),
+            ...(this.production.sharedWorkspace
+              ? { workspace: this.bundle.repository, sharedWorkspace: true }
+              : {
+                  workspace: path.join(
+                    this.production.workspaceRoot,
+                    `studio-production-${session.id}`,
+                  ),
+                }),
             dataDirectory: this.dataDirectory,
             jobDirectory: path.join(this.dataDirectory, "jobs", session.id),
             sourceRepository: this.bundle.repository,
@@ -2985,6 +3142,8 @@ export class StudioStore {
         });
         if (productionEvidence?.faces)
           session.production.faces = productionEvidence.faces;
+        if (session.production.sharedWorkspace)
+          this.writeMeta("shared-production-owner", null);
       }
       if (binding.kind === "specialist") {
         ensure(
@@ -3191,9 +3350,11 @@ export class StudioStore {
           session.status === "awaiting_approval"
             ? "Konkreter Basisentwurf liegt zur menschlichen Freigabe vor. Ausarbeitung bleibt gesperrt."
             : session.status === "implemented"
-              ? session.production?.personalImage
-                ? "Regelumsetzung einschließlich KI geprüft und lokal integriert; Originalbild in der persönlichen Collection hinterlegt. Karte ist regulär im Kartenpool registriert."
-                : "Regelumsetzung geprüft und lokal integriert; Illustration und vollständige DE/EN-Kartenbilder vorhanden. Karte ist regulär im Kartenpool registriert."
+              ? session.production?.sharedWorkspace
+                ? "Karte im gemeinsamen Arbeitsstand fertig. Übernahme nach main erfolgt auf ausdrücklichen Auftrag."
+                : session.production?.personalImage
+                  ? "Regelumsetzung einschließlich KI geprüft und lokal integriert; Originalbild in der persönlichen Collection hinterlegt. Karte ist regulär im Kartenpool registriert."
+                  : "Regelumsetzung geprüft und lokal integriert; Illustration und vollständige DE/EN-Kartenbilder vorhanden. Karte ist regulär im Kartenpool registriert."
               : "Ausarbeitung und beauftragte Fachberichte liegen vor.";
         run.reason = session.reason;
         this.event("basic_design.checkpoint", null, session.reason);
@@ -7382,8 +7543,8 @@ export class StudioStore {
         controlHash: basicDesignControlHash(session),
       })),
       basicDesignNeedsReconciliation: basicData.cards === undefined,
-      basicDesignHistory: basicData.sessions.filter((session) =>
-        ["superseded", "elaborated", "implemented"].includes(session.status),
+      sharedProductionOwnerTaskId: this.readMeta<string>(
+        "shared-production-owner",
       ),
       setProject: this.projectSnapshot(),
       usageCoverage: this.usageCoverage(
@@ -7537,6 +7698,10 @@ export class StudioStore {
     return input as unknown as Limits;
   }
   command(input: Command): number {
+    return this.commandResult(input).revision;
+  }
+
+  commandResult(input: Command): CommandResult {
     ensure(
       input && typeof input === "object",
       "INVALID_COMMAND",
@@ -7556,8 +7721,12 @@ export class StudioStore {
         "Befehlskennung mit anderem Inhalt wiederverwendet.",
         409,
       );
-      return previous.revision;
+      return { revision: previous.revision, replayed: true };
     }
+    let cardApproval: CommandResult["cardApproval"];
+    const recordCommand = this.db.prepare(
+      "INSERT INTO commands(id,signature,revision) VALUES(?,?,?)",
+    );
     this.transaction((state) => {
       const p = input.payload;
       ensure(
@@ -7566,6 +7735,46 @@ export class StudioStore {
         "Befehlsdaten fehlen.",
       );
       let boundControl = false;
+      if (
+        input.command === "start_basic_design" &&
+        p.versionHash !== undefined
+      ) {
+        const selection = p.selection as
+          | { kind?: unknown; targetIds?: unknown }
+          | undefined;
+        ensure(
+          p.newSet === undefined &&
+            typeof p.setId === "string" &&
+            selection?.kind === "cards" &&
+            Array.isArray(selection.targetIds) &&
+            selection.targetIds.length === 1 &&
+            typeof selection.targetIds[0] === "string",
+          "BASIC_DESIGN_SCOPE_MISMATCH",
+          "Ein Änderungswunsch zur Kartenfassung benötigt genau eine Karte im gewählten Set.",
+          422,
+        );
+        const [targetId] = selection.targetIds;
+        const data = this.basicDesignState();
+        const card = designCards(data).find(
+          (entry) => entry.setId === p.setId && entry.targetId === targetId,
+        );
+        ensure(
+          typeof p.versionHash === "string" &&
+            card?.current?.hash === p.versionHash &&
+            card.status === "awaiting_approval" &&
+            !card.approval &&
+            data.sessions.some(
+              (order) =>
+                order.id === card.currentOrderId &&
+                order.status === "awaiting_approval",
+            ),
+          "BASIC_DESIGN_STALE_REVISION",
+          "Die Kartenfassung hat sich geändert oder steht nicht mehr zur Freigabe. Bitte den aktuellen Entwurf prüfen.",
+          409,
+        );
+        textValue(p.directives, "Änderungswunsch", 12000);
+        boundControl = true;
+      }
       if (
         ["start", "pause", "cancel", "select_basic_design"].includes(
           input.command,
@@ -7607,6 +7816,32 @@ export class StudioStore {
         "Der Studiostand hat sich geändert. Bitte aktualisieren und den Befehl erneut prüfen.",
         409,
       );
+      if (input.command === "approve_basic_design_card") {
+        const data = this.basicDesignState();
+        const order = this.releaseBasicCard(state, data, p);
+        this.writeMeta("basic-design", data);
+        const card = designCards(data).find(
+          (entry) => entry.currentOrderId === order.id,
+        );
+        ensure(
+          card?.approval,
+          "APPROVAL_PROJECTION_MISSING",
+          "Die freigegebene Karte fehlt im Arbeitsstand.",
+          500,
+        );
+        const orders = data.sessions
+          .filter(
+            (entry) =>
+              entry.id === order.id || entry.id === order.sourceOrderId,
+          )
+          .map((entry) => ({
+            ...entry,
+            controlHash: basicDesignControlHash(entry),
+          }));
+        cardApproval = { card, orders };
+        recordCommand.run(key, signature, state.revision + 1);
+        return;
+      }
       const workflow = this.workflow();
       const basic = this.basicDesignForRun(state.run?.id);
       const basicOwnsRun = Boolean(basic && basic.runId === state.run?.id);
@@ -7662,7 +7897,6 @@ export class StudioStore {
           "complete_basic_design_details",
           "revise_basic_design_card_text",
           "approve_basic_design",
-          "approve_basic_design_card",
         ].includes(input.command) ||
         ((basicOwnsRun || targetBasic) &&
           ["start", "pause", "cancel"].includes(input.command))
@@ -8205,11 +8439,12 @@ export class StudioStore {
           );
         } else throw new StudioError("UNKNOWN_COMMAND", "Unbekannter Befehl.");
       }
-      this.db
-        .prepare("INSERT INTO commands(id,signature,revision) VALUES(?,?,?)")
-        .run(key, signature, state.revision + 1);
+      recordCommand.run(key, signature, state.revision + 1);
     });
-    return this.executionState().revision;
+    return {
+      revision: this.executionState().revision,
+      ...(cardApproval ? { cardApproval } : {}),
+    };
   }
   findTask(state: State, id: unknown): Task {
     const task = state.tasks.find(
@@ -8684,6 +8919,17 @@ export class StudioStore {
     const basic = this.basicDesignForRun(run.id);
     const basicRun = basic?.runId === run.id;
     if (basicRun && basic.returnToBasic) return null;
+    const sharedOwner = this.readMeta<string>("shared-production-owner");
+    if (
+      basicRun &&
+      basic.status === "producing" &&
+      basic.production?.sharedWorkspace &&
+      sharedOwner &&
+      !state.tasks.some(
+        (task) => task.runId === run.id && task.id === sharedOwner,
+      )
+    )
+      return null;
     const requiresSetReview =
       !basicRun && (!workflow || workflow.runId !== run.id);
     const tasks = state.tasks.filter(
@@ -9012,6 +9258,20 @@ export class StudioStore {
       this.event("task.stale", task.id, task.error.message);
       return null;
     }
+    if (
+      task.basicDesign?.kind === "production" &&
+      this.production?.sharedWorkspace
+    ) {
+      ensure(
+        basic?.production?.sharedWorkspace &&
+          basic.production.workspace === this.bundle.repository,
+        "PRODUCTION_WORKTREE_REBIND_REQUIRED",
+        "Dieser Auftrag benötigt die Bindung an den gemeinsamen Produktionsworktree.",
+        409,
+      );
+      if (sharedOwner && sharedOwner !== task.id) return null;
+      this.writeMeta("shared-production-owner", task.id);
+    }
     const returnedPlan = this.returnedPlanSource(state, task);
     task.attempt++;
     // No historical attempt exists for a preserved queued first assignment.
@@ -9248,7 +9508,8 @@ export class StudioStore {
       }
       const integration =
         task.basicDesign.kind === "production" &&
-        task.basicDesign.productionStage === "implementation"
+        task.basicDesign.productionStage === "implementation" &&
+        !basic.production!.sharedWorkspace
           ? sourceIntegrationContext(basic.production!)
           : undefined;
       input.basicDesign = {

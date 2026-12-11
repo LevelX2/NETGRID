@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Virenpipeline",
         rulesText:
-          "Nach jedem erfolgreichen Run auf Archive, HQ oder R&D: Lege dort einen Socket-Counter ab.\n\nJe ein Socket-Counter aus Archive, HQ und R&D: Die Korp erhält einen Pipe-Counter. Für jeden Pipe-Counter setzt sie zu Beginn jedes ihrer Züge eine Aktion aus.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+          "Nach jedem erfolgreichen Run auf HQ, F&E oder das Archiv: Lege dort 1 Socket-Counter ab.\n\nJe 1 Socket-Counter aus HQ, F&E und dem Archiv: Die Korp erhält 1 Pipe-Counter. Zu Beginn jedes Korp-Zugs setzt sie je Pipe-Counter 1 Aktion aus.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("convert_socket_set_to_pipe_counter"),

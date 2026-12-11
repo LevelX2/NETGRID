@@ -1,8 +1,12 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { runnerVoluntarySelfTrashLifecycleProfile } from "../../runtime/runner-canonical-card-facts";
-import { corpDefinitionHasTraceSource } from "../../runtime/corp-canonical-card-facts";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import {
+  resourceLifecycleTraceSources,
+  type ResourceLifecycleTraceSources,
+} from "./resource-lifecycle-trace-facts";
 import type {
   RunnerResourceLifecycleSignal,
   ResourceLifecycleFundingSearch,
@@ -13,39 +17,48 @@ export function runnerResourceLifecycleSignals(
   candidates: readonly ActionSemanticCandidate[],
   findFundingRoute: ResourceLifecycleFundingSearch,
 ): RunnerResourceLifecycleSignal[] {
+  if (input.side !== "runner") return [];
+  const actionsById = new Map(input.legalActions.map((a) => [a.actionId, a]));
+  const sourcesById = new Map(
+    (input.playerView.own.rig ?? []).map((c) => [c.instanceId, c]),
+  );
+  const profiles = new Map<
+    number,
+    ReturnType<typeof runnerVoluntarySelfTrashLifecycleProfile>
+  >();
+  let traceSources: ResourceLifecycleTraceSources | undefined;
   const leavePlayPaymentActions = candidates.filter((candidate) =>
-    runnerCandidateIsLeavePlayPaymentLifecycleAction(input, candidate),
+    runnerCandidateIsLeavePlayPaymentLifecycleAction(
+      input,
+      candidate,
+      actionsById,
+    ),
   );
   const voluntarySelfTrashSignals = candidates.flatMap((candidate) => {
     const sourceCardInstanceId = candidate.sourceCardInstanceId;
     const definitionId = candidate.sourceDefinitionId;
-    const action = input.legalActions.find(
-      (entry) => entry.actionId === candidate.actionId,
-    );
-    const profile = runnerVoluntarySelfTrashLifecycleProfile(definitionId);
-    const visibleSource = sourceCardInstanceId
-      ? (input.playerView.own.rig ?? []).find(
-          (card) => card.instanceId === sourceCardInstanceId,
-        )
-      : undefined;
-    const visibleTraceSources = input.playerView.servers.flatMap((server) =>
-      [...server.ice, ...(server.id === "archives" ? [] : server.root)].filter(
-        (card) =>
-          card.known === true &&
-          card.rezzed === true &&
-          corpDefinitionHasTraceSource(card.definitionId),
-      ),
-    );
     if (
+      candidate.sourceKind !== "card" ||
+      candidate.actorSide !== "runner" ||
       !sourceCardInstanceId ||
-      !definitionId ||
-      !profile ||
-      !visibleSource ||
+      definitionId === undefined
+    )
+      return [];
+    if (!profiles.has(definitionId))
+      profiles.set(
+        definitionId,
+        runnerVoluntarySelfTrashLifecycleProfile(definitionId),
+      );
+    const profile = profiles.get(definitionId);
+    if (!profile) return [];
+    const action = actionsById.get(candidate.actionId);
+    const visibleSource = sourcesById.get(sourceCardInstanceId);
+    if (
+      !visibleSource?.known ||
       visibleSource.definitionId !== definitionId ||
-      action?.side !== "runner" ||
+      !actionMatchesCurrentDecision(input, action) ||
       action.type !== "activated_card_ability" ||
       action.source !== sourceCardInstanceId ||
-      action.expiresAtStateVersion !== input.playerView.stateVersion ||
       action.payload?.cardId !== sourceCardInstanceId ||
       action.payload?.cardImplementationCapabilityBindingKind !==
         "card_spec_capability_key" ||
@@ -57,27 +70,36 @@ export function runnerResourceLifecycleSignals(
     ) {
       return [];
     }
-    const visibleTraceHazard =
-      profile.exposesRunnerToAutomaticTraceSuccess &&
-      visibleTraceSources.length > 0;
-    // This is a low-priority removal of a known installed liability, not a
-    // claim that a future run or trace outcome is guaranteed. Preserve a run
-    // click and one payout's cash after the exact leave-play loss. Other ready
-    // plans retain their higher priorities.
-    const followRunAvailable = input.legalActions.some(
-      (entry) =>
-        entry.side === "runner" &&
-        entry.type === "start_run" &&
-        entry.expiresAtStateVersion === input.playerView.stateVersion &&
-        input.playerView.own.clicks >=
-          profile.actionCost +
-            entry.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) &&
-        input.playerView.own.credits >=
-          profile.leavePlayCreditLoss +
-            profile.turnStartCreditGain +
-            entry.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
-    );
-    const removeLiability = visibleTraceHazard && followRunAvailable;
+    const sources = profile.exposesRunnerToAutomaticTraceSuccess
+      ? (traceSources ??= resourceLifecycleTraceSources(input))
+      : { runSourceIds: [], corpTurnSourceIds: [] };
+    const visibleTraceSources = [
+      ...sources.runSourceIds,
+      ...sources.corpTurnSourceIds,
+    ];
+    const visibleTraceHazard = visibleTraceSources.length > 0;
+    // Run-bound risks still need a remaining run. A public Corp-main
+    // capability can act next turn independently of any Runner run.
+    const followRunAvailable =
+      sources.runSourceIds.length > 0 &&
+      input.legalActions.some(
+        (entry) =>
+          actionMatchesCurrentDecision(input, entry) &&
+          entry.type === "start_run" &&
+          input.playerView.own.clicks >=
+            profile.actionCost +
+              entry.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) &&
+          input.playerView.own.credits >=
+            profile.leavePlayCreditLoss +
+              profile.turnStartCreditGain +
+              entry.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      );
+    const corpTurnRiskRemovable =
+      sources.corpTurnSourceIds.length > 0 &&
+      input.playerView.own.clicks >= profile.actionCost &&
+      input.playerView.own.credits >=
+        profile.leavePlayCreditLoss + profile.turnStartCreditGain;
+    const removeLiability = followRunAvailable || corpTurnRiskRemovable;
     const evidenceCode = !visibleTraceHazard
       ? "runner_resource_self_trash_deferred_without_visible_hazard"
       : removeLiability
@@ -101,8 +123,7 @@ export function runnerResourceLifecycleSignals(
           `runner_resource_leave_play_credit_loss:${profile.leavePlayCreditLoss}`,
           `runner_resource_self_trash_action_cost:${profile.actionCost}`,
           ...visibleTraceSources.map(
-            (source) =>
-              `runner_resource_visible_trace_source:${source.instanceId}`,
+            (source) => `runner_resource_visible_trace_source:${source}`,
           ),
         ],
       },
@@ -133,6 +154,7 @@ export function runnerResourceLifecycleSignals(
         input,
         sourceCardInstanceId,
         actions,
+        actionsById,
       );
       const leavePlayEconomicallyProductive =
         quote !== undefined && visibleRemainingRunnerTurnCeiling > quote.amount;
@@ -240,6 +262,7 @@ export function runnerResourceLifecycleSignals(
 function runnerCandidateIsLeavePlayPaymentLifecycleAction(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
+  actionsById: ReadonlyMap<string, LegalAction>,
 ): boolean {
   if (
     candidate.semanticActionType !== "turn_flow.end_turn" ||
@@ -249,13 +272,10 @@ function runnerCandidateIsLeavePlayPaymentLifecycleAction(
   ) {
     return false;
   }
-  const action = input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
+  const action = actionsById.get(candidate.actionId);
   return (
-    action?.side === "runner" &&
+    actionMatchesCurrentDecision(input, action) &&
     action.type === "end_turn" &&
-    action.expiresAtStateVersion === input.playerView.stateVersion &&
     action.source === candidate.sourceCardInstanceId &&
     action.payload?.cardId === candidate.sourceCardInstanceId &&
     action.payload?.cardImplementationLifecycleAction === "end_of_runner_turn"
@@ -266,11 +286,10 @@ function runnerLifecycleLeavePlayPaymentQuote(
   input: AiDecisionInput,
   sourceCardInstanceId: string,
   candidates: readonly ActionSemanticCandidate[],
+  actionsById: ReadonlyMap<string, LegalAction>,
 ): { amount: number; status: "payable" | "unpayable" } | undefined {
   const quotes = candidates.map((candidate) => {
-    const action = input.legalActions.find(
-      (entry) => entry.actionId === candidate.actionId,
-    );
+    const action = actionsById.get(candidate.actionId);
     const amount =
       action?.payload?.cardImplementationLifecycleLeavePlayPaymentAmount;
     const status =

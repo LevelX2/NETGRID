@@ -14,7 +14,7 @@ export const cardSpec = {
     localizations: {
       de: {
         title: "Feindliche Übernahme",
-        rulesText: "Wenn du Feindliche Übernahme wertest, erhalte 5 Credits.",
+        rulesText: "Wenn du diese Agenda wertest, erhalte 5 Credits.",
       },
     },
   },

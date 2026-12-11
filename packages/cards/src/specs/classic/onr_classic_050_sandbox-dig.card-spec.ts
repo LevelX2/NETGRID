@@ -22,11 +22,11 @@ export const cardSpec = {
       de: {
         title: "Sandbox-Schürfung",
         rulesText:
-          "[3], [T]: Sieh dir die obersten drei Karten von R&D an.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[3], [T]: Sieh dir die obersten drei Karten von F&E an.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trash_source_look_at_rd_top_three"),
-            actionLabel: "Oberste drei R&D-Karten ansehen",
+            actionLabel: "Oberste drei F&E-Karten ansehen",
           },
         ],
       },

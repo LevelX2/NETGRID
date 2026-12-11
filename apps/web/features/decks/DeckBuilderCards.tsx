@@ -3,7 +3,7 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import { Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 import { DeckCardThumb } from "./DeckCardThumb";
@@ -49,7 +49,8 @@ export function DeckTableLibraryCard({
 }) {
   const { title } = useCardDisplayText(card.catalogCardId, card.title, "");
   const classification = useTranslations("Cards.classification");
-  const typeLine = formatCardTypeLine(card, classification);
+  const locale = useLocale();
+  const typeLine = formatCardTypeLine(card, classification, locale);
   return (
     <DeckCardTooltipTrigger
       card={card}
@@ -123,7 +124,8 @@ export function DeckLibraryCard({
   );
   const metrics = cardMetricLine(detail);
   const classification = useTranslations("Cards.classification");
-  const typeLine = formatCardTypeLine(card, classification);
+  const locale = useLocale();
+  const typeLine = formatCardTypeLine(card, classification, locale);
   return (
     <DeckCardTooltipTrigger
       card={card}
@@ -207,7 +209,8 @@ export function DeckBuilderPreview({
   );
   const metrics = cardMetricLine(detail);
   const classification = useTranslations("Cards.classification");
-  const typeLine = formatCardTypeLine(card, classification);
+  const locale = useLocale();
+  const typeLine = formatCardTypeLine(card, classification, locale);
   return (
     <section className="deckBuilderPreview" aria-label={t("preview")}>
       <DeckCardThumb
@@ -285,7 +288,10 @@ export function DeckListCard({
   );
   const metrics = cardMetricLine(detail);
   const classification = useTranslations("Cards.classification");
-  const typeLine = card ? formatCardTypeLine(card, classification) : null;
+  const locale = useLocale();
+  const typeLine = card
+    ? formatCardTypeLine(card, classification, locale)
+    : null;
   return (
     <DeckCardTooltipTrigger
       card={card}

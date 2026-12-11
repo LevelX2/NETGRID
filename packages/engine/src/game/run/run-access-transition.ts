@@ -812,7 +812,7 @@ export function startCorpShuffleRunnerGripAfterSuccessfulRunChoice(
     source: `classic.indiscriminate_response_team:${sourceCardId}:${run.runId}:${host.state.stateVersion + 1}`,
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: definition.id,
-    prompt: `${definition.title}: Runner-Grip mischen?`,
+    prompt: `${definition.title}: Runner-Hand mischen?`,
     presentationKey: "shuffle_grip",
     kind: "select_option",
     options: [
@@ -824,7 +824,7 @@ export function startCorpShuffleRunnerGripAfterSuccessfulRunChoice(
       },
       {
         id: "shuffle_grip",
-        label: "Runner-Grip mischen und nachziehen lassen",
+        label: "Runner-Hand mischen und nachziehen lassen",
         publicLabel: `${definition.title} wird genutzt`,
         value: "shuffle_grip",
       },

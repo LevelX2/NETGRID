@@ -118,7 +118,7 @@ it.each(
             translate,
           ).map((i) => i.title),
         ].join(" ");
-        expect(title).toContain("Patience");
+        expect(title).toContain(locale === "de" ? "Geduld" : "Patience");
         if (kind === "break") {
           expect(title).toContain(presentations[442]!.title);
           expect(title).toContain("1");
@@ -140,7 +140,7 @@ it.each(
               />
             </IntlProvider>,
           );
-          expect(html).toContain("Patience");
+          expect(html).toContain(locale === "de" ? "Geduld" : "Patience");
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined|missing/,
           );
@@ -169,7 +169,7 @@ it.each(
       for (const action of actions) {
         expect(action.costs[0]?.credits).toBe(price);
         const label = boardCardActionLabel(view, action, presentations, locale);
-        expect(label).not.toContain("Patience");
+        expect(label).not.toContain(locale === "de" ? "Geduld" : "Patience");
         if (action.type === "break_subroutine") {
           expect(label).toContain(presentations[442]!.title);
           expect(label).toMatch(/(?:HQ|QG) ICE 1/);

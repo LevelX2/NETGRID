@@ -199,12 +199,12 @@ export function resolveEncounterPrintedNonTraceEffect(
   const source = sourceMetadata(run, definition, subroutine);
 
   if (subroutine.type === "corp_gain_credit") {
-    credits(host.state, "corp", subroutine.amount ?? 1, {
-      kind: "subroutine",
-      sourceDefinitionId: definition.id,
-      ...(source.sourceCardId ? { sourceCardId: source.sourceCardId } : {}),
-      reason: "corp_gain_credit_subroutine",
-    });
+    gainCorpCreditsForPrintedSubroutine(
+      host.state,
+      subroutine.amount ?? 1,
+      definition.id,
+      source.sourceCardId,
+    );
     return { handled: true, ...source, stateChanged: true };
   }
   if (subroutine.type === "runner_lose_credits") {
@@ -390,6 +390,20 @@ export function resolveEncounterPrintedNonTraceEffect(
     });
 
   return { handled: false };
+}
+
+export function gainCorpCreditsForPrintedSubroutine(
+  state: GameState,
+  amount: number,
+  sourceDefinitionId: number,
+  sourceCardId: CardInstanceId | undefined,
+): void {
+  credits(state, "corp", amount, {
+    kind: "subroutine",
+    sourceDefinitionId,
+    ...(sourceCardId ? { sourceCardId } : {}),
+    reason: "corp_gain_credit_subroutine",
+  });
 }
 
 function resolveClassicDeflectorSubroutine(

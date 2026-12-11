@@ -136,6 +136,7 @@ export {
   matchCardPoolDisplayName,
 } from "./match-card-pool";
 export * from "./card-sets";
+export * from "./maintenance-window-german-terms";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";
@@ -6509,7 +6510,19 @@ export type RunnerInstalledAgendaScoreQuote = {
   winningSources: CardInstanceId[];
 };
 
+/** Actor-private native completion facts for a prepared hardware target. */
+export type RunnerDelayedInstallHardwareQuote = {
+  stateVersion: number;
+  actionId: string;
+  sourceCardInstanceId: CardInstanceId;
+  targetCardInstanceId: CardInstanceId;
+  optionId?: string;
+  outcome: "complete" | "boundary";
+  memoryLimitAfter?: number;
+};
+
 export type AiDecisionInput = {
+  runnerDelayedInstallHardwareQuotes?: RunnerDelayedInstallHardwareQuote[];
   /** Actor-private, current Engine funding facts; never future action authority. */
   corpRestrictedCreditRouteQuotes?: CorpRestrictedCreditRouteQuote[];
   runnerInstalledAgendaScoreQuotes?: RunnerInstalledAgendaScoreQuote[];

@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Konzernbonus",
         rulesText:
-          "Wenn du Konzernbonus wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges.",
+          "Wenn du diese Agenda wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

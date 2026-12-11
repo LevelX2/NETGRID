@@ -1558,8 +1558,12 @@ die eigenständigen Score- und gebundenen Vorbereitungsrouten bleiben separat
 bewertet.
 
 Das Scoring-Remote-Projekt prüft Doctrine und Eröffnungsgrenze vor der
-Schutzbewertung. Nach der Zielbindung wird die Remote-Reife für dieses
-Fort berechnet. Sie verwendet den Engine-zertifizierten geordneten
+Schutzbewertung. Bestehende Bindungen haben Vorrang. Bei freier
+Wahl vergleicht der Plan die aktuell legalen Forts nach bekanntem,
+finanziertem Schutz, anschließend nach belegtem Ausbau und dessen
+Finanzierungslücke. Die ICE-Anzahl entscheidet erst bei Gleichstand.
+Ein Schutzbedarf muss zu Projekt, Fort und aktueller StateVersion passen.
+Die Bewertung verwendet den Engine-zertifizierten geordneten
 Runpfad mit dem veröffentlichten Trace-Profil und trennt aktuell
 finanzierbare von nur gestagten Rez-Teilmengen. Allgemeine,
 Breaker-, Stealth-, Hosted- und weitere eingeschränkte Runner-Credits bleiben
@@ -3355,6 +3359,21 @@ ergänzt die Kapazitätsquote des nächsten Zuges den aktuellen,
 aktionsgebundenen Schutzbedarf des Score-Projekts. Der Defense-Plan
 prüft die zugehörige Installationsroute und ihre Rez-Reserve.
 
+Ein vollständig finanzierter erster Schutz kann im Eröffnungsfenster vor
+gewöhnlicher Zentralverteidigung liegen. Die aktuelle ICE-Route muss den
+Zugriff im sichtbaren Modell sperren, die Rez- und Wertungsreserve erhalten
+und noch die Agenda-Installation im laufenden Zug sowie die vollständige
+Entwicklung bis zum nächsten Zug zulassen. Akute oder terminale
+Zentralgefahr behält ihre eigene Priorität.
+
+Bei konkurrierenden Installationen desselben ICE mit dem letzten Klick
+vergleicht der Defense-Owner eine bezahlbare erste HQ-Sperre mit dem
+gebundenen Schutz einer nicht terminalen Remote-Agenda. Er berücksichtigt
+die HQ-Stichprobe nach Entnahme des ICE und schützt HQ bei höherem
+erwartetem Agendaverlust unter Mehrfachzugriff. Die Stichprobenprognose
+verwendet auch sichtbare aktive Laufquellen auf dem Runner-Brett. Der
+bereits laufende Zugriff behält seine gebundene Engine-Zugriffstiefe.
+
 Das residuale Corp-Deckinventar folgt dem sichtbaren Kartenbesitzer, nicht
 dem Controller einer Zone: Runner-eigene Bonuspunktkarten im Runner-Scorebereich
 werden nicht vom Corp-Snapshot abgezogen. Corp-eigene Karten im öffentlichen
@@ -4878,6 +4897,11 @@ keinen Asset-Root vorbereiten, dessen Slot bereits für die Agenda-Installation
 reserviert ist. Andere Remotes, kompatible Upgrades und aktuell quotierte
 Punish-Konversionen bleiben davon unberührt. Die Sperre entsteht im
 Punish-Signal-Owner; die Action-Disposition nennt den Reservierungskonflikt.
+Installation und Rez für Punish benötigen eine eigenständige kanonische
+Fähigkeit der installierten Quelle, etwa Tagdruck bei Ziehen oder Zugbeginn,
+tagabhängigen Schaden oder gebundene Trace-Unterstützung. Eine Tag- oder
+Schadensrolle aus einer Zugriffsreaktion allein liefert diese Vorbereitung
+nicht. Reine Zugriffsfallen bleiben bis zu ihrem Zugriffspfad beim Ambush-Owner.
 
 Der Normalzustand dieser Kampagne ist ein lauerndes `watch_window`.
 Ein einzelner fehlender Tag- oder Schadensbaustein darf im selben Root als
@@ -5295,6 +5319,17 @@ Ein belegter bezahlbarer Zugriff bietet einen Köder. Ein sichtbarer Stop
 oder eine unbekannte Zugriffsfolge rangiert unter einem offenen neuen
 Remote. Der native Test installiert TRAP! außerhalb des reservierten
 beziehungsweise aktuell nicht erreichbaren Forts.
+
+Für eine Installation wegen ihres Zugriffseffekts enthält der
+Finanzierungsbedarf die gebundenen Installationskosten, einen gegebenenfalls
+nötigen Rez und die kanonische Zugriffszahlung. Der Rez-Preis stammt aus der
+auf dem Installationsangebot gebundenen Engine-Quote für das projizierte Fort.
+Verdeckte Varianten ohne Rez haben keinen Rez-Preis. Wenn die Route Credits
+verbraucht, bleiben die gebundenen Score-Reserven verfügbar. Solange Mittel
+fehlen, kann der Ambush-Parent über Economy finanzieren, aber weder Root noch
+Setup-Step materialisieren die Installation. Nach Finanzierung wird aus dem
+aktuellen Angebot neu gebunden. Ein Köder mit konkret gebundener Folgeagenda
+hat einen eigenen Setup-Vertrag.
 
 Jede ausführbare Ambush-Instanz bindet die konkrete sichtbare
 Karteninstanz und die aktuellen `actionIds`. Owner und Materializer prüfen

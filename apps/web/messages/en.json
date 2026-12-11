@@ -124,8 +124,8 @@
       "language": "Language of cards",
       "preferredSource": "Preferred image source",
       "preferNetgrid": "Prefer NETGRID card images",
-      "preferPersonal": "Prefer personal imports",
-      "sourceHelp": "If no matching image is available, the other source is used. The selected language takes priority.",
+      "preferPersonal": "Prefer originals and personal imports",
+      "sourceHelp": "Card language takes priority. In English, this option displays imported originals when available.",
       "showSetBadges": "Show set badges"
     },
     "chronicle": {
@@ -172,6 +172,12 @@
       "autoDiscard": "Auto discard",
       "stickyTopbar": "Pin header",
       "cyberspaceBackground": "Cyberspace background",
+      "handPlacement": {
+        "title": "Hand cards",
+        "board": "On the board",
+        "desktop": "At the bottom of the window",
+        "help": "In large windows, your hand stays visible as you scroll. In smaller windows, it appears on the board."
+      },
       "floatingActions": "Floating action window",
       "aiDebug": "Show AI decision window",
       "aiDetails": "Show AI detail information",
@@ -1400,6 +1406,24 @@
       "unavailable": "The payment sources are currently unavailable.",
       "confirm": "Confirm payment"
     },
+    "traceContext": {
+      "title": "Trace information",
+      "printedBase": "Printed base strength: {amount}",
+      "limit": "Trace bid limit: {amount}",
+      "bonus": "Additional strength bonus: {amount}",
+      "corpStrength": "Corp strength: {amount}",
+      "runnerLink": "Runner link: {amount}",
+      "profile": {
+        "modern_open": "Modern · open",
+        "classic_blind": "Classic · hidden bids",
+        "classic_blind_corp_ties": "Classic · Corp wins ties"
+      },
+      "help": {
+        "modern_open": "The Corp’s bid adds to base strength. The Corp bids openly first; the Runner responds. Ties protect the Runner.",
+        "classic_blind": "Both bids remain hidden until revealed. Trace N is the bid limit. Ties protect the Runner.",
+        "classic_blind_corp_ties": "Both bids remain hidden until revealed. Trace N is the bid limit. The Corp wins ties."
+      }
+    },
     "tracePayment": {
       "bid": "Trace bid: {amount}",
       "available": "up to {amount}",
@@ -2316,6 +2340,8 @@
       "hidden": "Hidden"
     },
     "server": {
+      "rd": "R&D",
+      "runnerDiscard": "Heap",
       "unknown": "a server",
       "archives": "Archives",
       "newRemote": "a new remote",
@@ -2454,6 +2480,7 @@
       "numberedSubroutineBroken": "{subject}: broke subroutine {number} on {ice}.",
       "numberedSubroutineBrokenWithBreaker": "{subject}: broke subroutine {number} on {ice} with {breaker}.",
       "breakerPayment": "Paid {amount, plural, one {# credit} other {# credits}}: {sources}.",
+      "breakerPaymentPoolOnly": "Paid {amount, plural, one {# credit} other {# credits}}.",
       "breakerPaymentFree": "Free of charge.",
       "breakerPaymentSource": "{amount} from {source}",
       "breakerPaymentHidden": "{amount} from facedown sources",
@@ -2874,6 +2901,9 @@
       "rezSubtypeChosen": "{subject}: set {source} to {subtype}.",
       "rezSubtypeRezzed": "{subject}: rezzed {source} and set it to {subtype}.",
       "subtype_wall": "Wall",
+      "maintenance_subtype_wall": "Wall",
+      "maintenance_subtype_sentry": "Sentry",
+      "maintenance_subtype_code_gate": "Code Gate",
       "subtype_sentry": "Sentry",
       "aujourdhui": "{subject}: took {count} {count, select, 1 {program} other {programs}} from the top 5 stack cards into hand with Aujourd'Oui: {cards}.",
       "stackShuffled": "The stack was shuffled afterward.",

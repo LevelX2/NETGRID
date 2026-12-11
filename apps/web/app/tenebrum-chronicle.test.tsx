@@ -92,7 +92,7 @@ it.each(
             String(kind === "pay" ? Math.min(capacity, 2) : capacity),
           );
           if (kind === "pay") {
-            expect(html).toContain("Patience");
+            expect(html).toContain(locale === "de" ? "Geduld" : "Patience");
             expect(event.publicPayload.resolvedEffects).toEqual(
               expect.arrayContaining([
                 expect.objectContaining({
@@ -127,7 +127,7 @@ it.each(
       expect(action.costs[0]?.credits).toBe(2);
       const label = boardCardActionLabel(view, action, presentations, locale);
       expect(label).toContain(presentations[449]!.title);
-      expect(label).not.toContain("Patience");
+      expect(label).not.toContain(locale === "de" ? "Geduld" : "Patience");
     }
   },
 );

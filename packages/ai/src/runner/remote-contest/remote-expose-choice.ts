@@ -16,6 +16,14 @@ export function selectedRunnerRemoteExposeChoiceOptionIds(
   >["options"],
   portfolio = residentPlanPortfolioSnapshot(input),
 ): string[] | undefined {
+  if (
+    portfolio?.instances.some(
+      (i) =>
+        i.instanceId === portfolio.executorInstanceId &&
+        i.moduleId === "runner.expose_information",
+    )
+  )
+    return undefined;
   const prefix = "p3_36.expose_installed_card:";
   if (!choice.source.startsWith(prefix)) return undefined;
   const source = choice.source.slice(prefix.length).split(":");

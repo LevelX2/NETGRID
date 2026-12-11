@@ -1,3 +1,4 @@
+import type { CorpFundedRemoteAccessRiskNeed } from "../../runtime/corp-funded-score-protection";
 import type {
   RemoteDoctrineProfile,
   RemoteProtectionTarget,
@@ -38,7 +39,10 @@ export type ScoreConsumer = Readonly<{
   projectId: string;
   serverId?: string;
   agendaInstanceId?: string;
-  protectionNeed?: unknown;
+  protectionNeed?: Pick<
+    CorpFundedRemoteAccessRiskNeed,
+    "needId" | "parentProjectId" | "targetServerId" | "observedAtStateVersion"
+  >;
   fundingGap?: number;
   fundingMilestone?: Readonly<{ targetCredits?: number }>;
   feasible?: boolean;

@@ -138,6 +138,6 @@ Die regulär entdeckten Szenarien heißen `looking-glass.test.ts`,
 `looking-glass.native.test.ts` und `looking-glass-chronicle.test.tsx`.
 Sie prüfen native Anwendung und Replay, die bezahlte Fortsetzung ergänzt
 `runner-breaker-action-execution.test.ts`. Die gemischte Zahlung verwendet
-den vorhandenen Nicht-Noisy-Stealth-Owner mit Cloak. TENEBRUM™ Runabout ist
-in diesem Quellstand noch nicht regulär registriert; seine spätere Kartenproduktion
-muss den eigenen runbegrenzten Lade-/Rückgabepfad zusätzlich kombinieren.
+den vorhandenen Nicht-Noisy-Stealth-Owner mit Cloak. Für TENEBRUM™ Runabout
+sichern `tenebrum-runabout.test.ts`, `tenebrum-runabout.native.test.ts` und
+`tenebrum-chronicle.test.tsx` den eigenen runbegrenzten Lade- und Rückgabepfad.

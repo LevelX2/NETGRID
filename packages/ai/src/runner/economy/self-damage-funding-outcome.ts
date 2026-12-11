@@ -43,20 +43,18 @@ export function selfDamageFundingCandidate(
   const fact = selfDamageFundingOutcome(action, selected),
     p = candidate.economyProjection;
   if (
-    fact &&
-    (fact.sourceStateVersion !== input.playerView.stateVersion ||
-      !input.playerView.own.gripOrHq.some(
-        (c) =>
-          c.instanceId === fact.sourceCardInstanceId &&
-          c.definitionId === fact.sourceDefinitionId,
-      ))
+    fact.sourceStateVersion !== input.playerView.stateVersion ||
+    !input.playerView.own.gripOrHq.some(
+      (c) =>
+        c.instanceId === fact.sourceCardInstanceId &&
+        c.definitionId === fact.sourceDefinitionId,
+    )
   )
     throw engineQuoteContractFailure(
       action,
       "Bind self-damage funding to the current source in Grip.",
     );
-  if (!fact || !p || fact.outcome.creditsAfter <= input.playerView.own.credits)
-    return;
+  if (!p || fact.outcome.creditsAfter <= input.playerView.own.credits) return;
   return {
     ...candidate,
     selfDamageFundingOutcome: fact,

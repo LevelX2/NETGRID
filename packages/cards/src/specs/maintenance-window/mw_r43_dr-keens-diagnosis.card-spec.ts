@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Dr. Keens Diagnose",
         rulesText:
-          "Solange du ICE mit mindestens 1 Verschleißmarker begegnest, erhalten deine aktiven installierten Icebreaker +2 Stärke.",
+          "Solange du ICE mit mindestens 1 Verschleißmarker begegnest, erhalten deine aktiven installierten ICE-Brecher +2 Stärke.",
         flavorText: "Keen brauchte keinen Plan der Anlage. Die Risse reichten.",
       },
     },

@@ -6,17 +6,17 @@
     "artworkManifest": "8e1573cce238fa5906fb20d45df49bf007309ed7cfb866b10ccff6979b2987ab",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "07221977602a4d2a83d067b7a087b13eeda1c1e235f3fa9760f848f40a4851d6",
-    "frames": "58d6a2ee49facec129c07933383e74d714bddad5d9f0c3aa313b6479ce5da39e"
+    "frames": "2f827e499d0a3d47e2b64b74526dfd3a906bcde00c90b8b2aaf02bc015586ac8"
   },
   "cards": [
     {
       "cardId": 1102,
       "printingId": "repeat_intrusion_patterns_rip-c002",
-      "printedSpecSHA256": "8cd9af59e3e5ae5a6d61dcf136050ff7a2aa4069ad4b1a8cbcde5baa0b3b0b62",
+      "printedSpecSHA256": "2e14e5178bb6f57aaa30ec61e3fe2b81de2202c2ccb96dd8349d8486c5053566",
       "title": { "de": "Beneficial Merger", "en": "Beneficial Merger" },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-de-918204a9dc71ac2d.webp",
-        "sha256": "918204a9dc71ac2d8f989a031a5ce5f025da4aa9d3c611a44fa79fe023b0531f"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-de-ba8af538ba6e9031.webp",
+        "sha256": "ba8af538ba6e9031a09bf38bc5cb4c1ae1fb44fa193d643bc6aa33bc60ab188f"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-en-cce190531fa41b7a.webp",
@@ -26,11 +26,11 @@
     {
       "cardId": 1108,
       "printingId": "repeat_intrusion_patterns_rip-c008",
-      "printedSpecSHA256": "2283bd275e441670fd1183efa79883a1bd8b8c777769031fd6215dd14fb442b2",
+      "printedSpecSHA256": "378f85485dd3a23bbdd010798cf8f288c5d9a0b35cd0b2071bbb2f89a0c06569",
       "title": { "de": "Research Technology", "en": "Research Technology" },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-de-dc0bd4ee9829f219.webp",
-        "sha256": "dc0bd4ee9829f219f7195eea4aaeebb14b4c3eb2922bf970b47e56189f859fe3"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-de-9ad3a702824c658f.webp",
+        "sha256": "9ad3a702824c658f37778a74b4e1e66ee5af465d62768d40b6d691886a4f411f"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-en-34ab65f4f98a9acd.webp",
@@ -71,12 +71,12 @@
       "printedSpecSHA256": "8c4384b8f69649df3e4fb4c2eb5be946189eb66cd652582c00ee60a94c290e81",
       "title": { "de": "Padlock", "en": "Padlock" },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-4e5fc9f3b9a6d291.webp",
-        "sha256": "4e5fc9f3b9a6d291ceadb1d60cfa424c34511b605c0d1900c55c2d2b81bb8123"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-bbb798009bfcf358.webp",
+        "sha256": "bbb798009bfcf358fb0622fbb61f304712f8333a2ea34a40bd351356840839bd"
       },
       "en": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-55adf017a0a7734a.webp",
-        "sha256": "55adf017a0a7734af87833ef0315669d63ac20a9a5eedac714547038507479e2"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-7785b39cf52dce4a.webp",
+        "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f"
       }
     },
     {
