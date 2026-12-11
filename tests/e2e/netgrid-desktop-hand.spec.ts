@@ -80,6 +80,13 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
       const panel = page.locator(".desktopHandPanel");
       await expect(panel.getByTestId("known-card")).toHaveCount(inlineCount);
       await expect(panel.getByTestId("hidden-card")).toHaveCount(0);
+      await expect(panel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      const handCount = panel.locator(".desktopHandCount");
+      await expect(handCount).toHaveText(`${inlineCount} von 5 Karten`);
+      const hand = (await panel.boundingBox())!;
+      const count = (await handCount.boundingBox())!;
+      expect(count.x + count.width / 2).toBeCloseTo(hand.x + hand.width / 2, 0);
+      expect(count.y + count.height).toBeCloseTo(hand.y + hand.height - 4, 0);
       const fan = panel.locator(".desktopHandFanCard");
       await expect(fan).toHaveCount(inlineCount);
       await expect(fan.first()).toHaveCSS("--desktop-hand-angle", "-6deg");
