@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "dd9d7aa98ca63cdfc3c3f238d865bf3869a5c1e01ba4a95f105e2c8af1c075e9",
+  "frameSHA256": "bf441b2b82eb0d90968301148a5cd3d0421b3b7eab2fc74ebe6284064302d096",
   "cards": [
     {
       "cardId": 622,
@@ -2030,6 +2030,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r60-en-ea52afb07fbfa3cb.webp",
         "sha256": "ea52afb07fbfa3cb5b97a3ee9c82f1255d5c7fb1ea1d578a5449429eb4db6570"
+      }
+    },
+    {
+      "cardId": 1223,
+      "printingId": "maintenance_window_mw-c60",
+      "title": {
+        "de": "Stichprobe",
+        "en": "Spot Check"
+      },
+      "artifactHash": "7781d13e97fe4938188c01872404eccd436c891b57e4cdef266741ed2629ce04",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c60-de-d450c2fecd6ce5f6.webp",
+        "sha256": "d450c2fecd6ce5f6fb0491eaa51bbdb77f0179db0015c680c868cfc248f58b6e"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c60-en-272ced09dadb479b.webp",
+        "sha256": "272ced09dadb479be6a7036b111ccd3878454a0e675b01f3c7093368ff0289cc"
       }
     }
   ]

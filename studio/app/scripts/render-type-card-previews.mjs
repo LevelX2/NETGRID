@@ -164,6 +164,7 @@ const subtypeLabels = {
   code_gate: "Code Gate",
   sentry: "Sentry",
   wall: "Wall",
+  random: { de: "Zufall", en: "Random" },
   ap: "AP",
   killer: "Killer",
   bloodhound: "Bloodhound",
