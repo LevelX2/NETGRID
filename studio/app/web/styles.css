@@ -182,6 +182,27 @@
   .basic-value-notes li + li {
     margin-top: 8px;
   }
+  .basic-production-card {
+    display: grid;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .basic-production-card > .basic-sketch {
+    border: 0;
+  }
+  .basic-production-controls {
+    display: grid;
+    gap: 8px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+  .basic-production-controls .button {
+    justify-self: start;
+    white-space: normal;
+  }
   .basic-card-release {
     display: grid;
     gap: 12px;

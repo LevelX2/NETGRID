@@ -113,7 +113,7 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
       acceptableActions: [{ actionId: "rs.hq" }],
       planExecution: {
         acceptablePlanKinds: ["runner.pressure_central"],
-        acceptableCapabilities: ["pressure_hq_access"],
+        acceptableCapabilities: ["pressure_hq_information"],
         requiredAssessmentEvidence: ["target:hq"],
       },
     };
