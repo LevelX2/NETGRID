@@ -6755,6 +6755,14 @@ Speicherverdrängung, den bekannten Engine-gequoteten ICE-Pfad und den
 Run-Klick. Unbekannter Schutz, bedingte Pfade und fehlende Quotes bleiben
 ausdrücklich unbekannt; sie erhalten keinen sicheren Rettungsclaim.
 
+Die Kombinationensuche prüft pro Ziel höchstens 64 Konfigurationen in
+aufsteigender Reihenfolge ihrer Abschlusskosten. Sie endet am ersten
+finanzierten Zugriffsnachweis; ein globales Kostenminimum wird nicht behauptet.
+Ein ausgeschöpftes Suchbudget bleibt explizit `unknown`. Die bloße Zahl
+vorbereiteter Karten sperrt die Suche nicht mehr. Ein Cache innerhalb
+desselben Entscheidungsframes teilt identische Pfadquoten zwischen Quellen
+und Zielen; er lebt nicht über diesen Frame hinaus.
+
 Eine engere Entwicklungsalternative braucht keinen sicheren Zugriffsclaim:
 Hat Coverage eine aktuelle P4-Handinstallation zugelassen, darf Shell den
 letzten Counter eines eigenen sichtbaren definitiongleichen Programms
@@ -6783,7 +6791,11 @@ Quelle, das vorbereitete Programm-/Hardwareziel und die Phase
 `prepare`, `progress` oder `hold`. Discovery hält diese Identität resident;
 Assessment und Materialisierung verlangen die aktuelle passende Route.
 Fortschritt darf kein wertvolleres Rig opfern; eine nicht gebundene Karte
-wird nicht als Ersatz installiert.
+wird nicht als Ersatz installiert. Die aktuelle Installation reserviert nur
+ihren eigenen Speicher. Weitere vorbereitete Programme verbrauchen MU erst
+in der tatsächlich gewählten Folge. Eindeutige Breakerfunktionen bleiben
+auch im gemeinsamen Verlustvergleich geschützt. Das Assessment führt den
+Pipeline-Nutzen einmal; der Schritt fügt denselben Wert nicht erneut hinzu.
 
 Die vertikale Implementierung liegt in `runner/shell-traders/`, mit
 [`createRunnerShellTradersPipelineModule`](../../../packages/ai/src/runner/shell-traders/shell-traders-plan-module.ts)
@@ -6805,6 +6817,32 @@ vorbereitete Zielinstanz, Choice, Action und StateVersion bleiben exakt
 gebunden. Der Payload-Resolver führt ausschließlich diese residente Auswahl
 aus; fehlende Quotes oder Bindungen scheitern sichtbar. Eine notwendige
 anschließende MU-Auswahl verbleibt bei der bestehenden Programmersatzlogik.
+
+Die kostenlose Zugbeginnwahl besitzt die Phase `resolve_start_turn` desselben
+Pipeline-Owners. Sie verwendet denselben Rig-Verlustvergleich wie bezahlter
+Fortschritt. Gemeinsame allgemeine Rollen wie `program` ersetzen keinen
+Nachweis gleicher Breakerabdeckung. Der Plan bindet Quelle, Zielinstanz,
+Action, Choice, Options-ID und StateVersion vor der Payload-Auflösung.
+
+Vorbereitete Karten erhalten ihre aktuelle Verwendungsbewertung vom
+gemeinsamen Kartenbedarfs-Owner der Handentwicklung. Eine Karte in der
+Vorbereitungszone braucht dafür keinen erfundenen Handeintrag.
+
+Bei einem finalen Hardware-Counter quotiert die Engine die bezahlte
+beziehungsweise kostenlose Installation über den nativen Transition- und
+Checkpoint-Pfad auf einer Kopie. Die Runner-private Quote führt die exakte
+Action-/Optionsbindung und die danach bekannte Speicherkapazität. An neuer
+Information oder einer weiteren Choice endet der Nachweis. Ein konkretes
+Defizit vorbereiteter Programme kann so den bezahlten Speicherabschluss
+begründen. Ohne solches Defizit entsteht kein MU-Zusatznutzen. Die Quote
+gehört nur zum KI-Input. PlayerViews und öffentliche Ereignisse erhalten sie
+nicht.
+
+Die MU-Ausführung der verzögerten Installation verwendet dieselben effektiven
+Instanz-MU wie die gewöhnliche Installation. Als Programme installierte
+Agenden wie Theorembeweis behalten ihren tatsächlichen Speicherbedarf auch
+bei Zulassung, Opferwahl und Freigabe. Die nativen Regressionen prüfen den
+kompletten Abschluss und deterministisches Replay.
 
 ## 14. `runner.score_installed_agenda` und `runner.secure_terminal_win`
 

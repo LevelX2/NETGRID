@@ -3284,6 +3284,7 @@ function prepareRunnerDomain(
         coverageGaps,
         handDevelopment,
         strategicIntent,
+        deckCapabilities,
       });
       const resourceLifecycle = runnerResourceLifecycleSignals(
         input,
@@ -4400,6 +4401,9 @@ function resolveEngineWindow(
   if (
     context.input.playerView.pendingChoice?.source.startsWith(
       "runner.delayed_install_destination:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "runner_start.delayed_install:",
     )
   ) {
     return undefined;
