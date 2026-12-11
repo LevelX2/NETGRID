@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "One Hand Clapping",
         rulesText:
-          "2 Credits: Breche 1 ICE-Subroutine.\nLege bei der Installation 3 Credits aus der Bank auf One Hand Clapping.\nVerwende diese Credits nur, um für die Benutzung von One Hand Clapping zu bezahlen. Ersetze so ausgegebene Credits zu Beginn deines nächsten Zuges aus der Bank.\nBezahle für die Benutzung von One Hand Clapping ausschließlich mit Credits aus Stealth-Quellen.",
+          "2 Credits: Breche 1 ICE-Subroutine.\nBei der Installation: Lege 3 Credits aus der Bank darauf. Nutze sie nur für dieses Programm. Fülle verbrauchte Credits daraus zu Beginn deines nächsten Zuges aus der Bank nach.\nZahle nur aus Quellen mit Tarnung.",
       },
     },
   },

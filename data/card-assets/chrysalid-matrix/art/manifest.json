@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "netgrid-chrysalid-artwork-v1",
+  "setId": "chrysalid-matrix",
+  "setRevision": 10,
+  "generatedWith": "OpenAI ImageGen",
+  "publishedPrintings": [
+    "chrysalid_matrix_cm-c021",
+    "chrysalid_matrix_cm-c025",
+    "chrysalid_matrix_cm-c026",
+    "chrysalid_matrix_cm-c027",
+    "chrysalid_matrix_cm-c029",
+    "chrysalid_matrix_cm-r004",
+    "chrysalid_matrix_cm-r008",
+    "chrysalid_matrix_cm-r009"
+  ],
+  "assets": [
+    {
+      "id": "cm-c021",
+      "cardId": "card:cm-c021",
+      "artifactRevisionId": "2d117016-7501-4637-b4e3-d62345f26adb",
+      "artifactHash": "bdc37c9262cc787f44169d2eb966db286bfa010a232103582fa3a4b391984c79",
+      "printingId": "chrysalid_matrix_cm-c021",
+      "title": {
+        "de": "Chinese Finger Puzzle",
+        "en": "Chinese Finger Puzzle"
+      },
+      "file": "chrysalid_matrix_cm-c021.png",
+      "sha256": "df767cc96b11489ead9d7309bd6683e6fa5a358bfa9881b2bbf782e70d52a36d",
+      "width": 1024,
+      "height": 1536,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Vertical 2:3 or narrower art for a tall code-gate panel. A bright brass-and-magenta woven finger-trap tube climbs diagonally from the lower left into the middle, cinching around one cyan data filament woven through its open end. Keep the whole silhouette inside the central 65% width. Deep purple technical shaft, a few offset circuit traces; the top quarter is continued shaft structure behind the trap."
+    },
+    {
+      "id": "cm-c025",
+      "cardId": "card:cm-c025",
+      "artifactRevisionId": "1a6ae518-f9ce-4560-bc05-9e7430883548",
+      "artifactHash": "a2bcba2ea2128e5d06cd993a8a7572f66c7d548b3d946b773c2e63ab8bcb6b75",
+      "printingId": "chrysalid_matrix_cm-c025",
+      "title": {
+        "de": "Acid Wall",
+        "en": "Acid Wall"
+      },
+      "file": "chrysalid_matrix_cm-c025.png",
+      "sha256": "98e39b02ab3b84336fc1bc2aad01140ce1ef797efdb7e49d0c048107d6cf71e4",
+      "width": 1024,
+      "height": 1536,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Vertical 2:3 or narrower art for a wall panel. A massive industrial firewall of stacked graphite plates fills the middle and lower area. A single vivid yellow-green corrosive drip cuts a serrated glowing seam across the wall, with a turquoise edge light and dark cobalt negative space. Center the recognizable breach in the narrow central part. Plated wall recedes naturally into the upper quarter."
+    },
+    {
+      "id": "cm-c026",
+      "cardId": "card:cm-c026",
+      "artifactRevisionId": "ae2f1421-8d1c-4c22-b814-58d7be8a67b3",
+      "artifactHash": "5ea7ddd1383a578a0a4f2d677312d627939b21a229935c5ae62117e5175b6978",
+      "printingId": "chrysalid_matrix_cm-c026",
+      "title": {
+        "de": "Juniper Samurai",
+        "en": "Juniper Samurai"
+      },
+      "file": "chrysalid_matrix_cm-c026.png",
+      "sha256": "719c469fe44bc7c940cb984ae127b854b4fdc26fa9b3084a3833b487c545415e",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 for a sentry. A single tall masked virtual samurai guard, standing still low in the scene, with broad teal lacquer shoulders and a sharp juniper-green angular bough on the helmet. At its feet two spare geometrical echo forms signal that it measures a runner’s load. Restrained bright vermilion and indigo, asymmetrical silhouette, spare curved watch-platform lines behind, atmosphere continues above the head. No fighting."
+    },
+    {
+      "id": "cm-c027",
+      "cardId": "card:cm-c027",
+      "artifactRevisionId": "c59ad6ee-1d3c-4bf3-962c-1e9dcd5355b5",
+      "artifactHash": "e89b54e2804b27fabf943dc9aeb063872bdd155dd813083df2104b6396fbb8d1",
+      "printingId": "chrysalid_matrix_cm-c027",
+      "title": {
+        "de": "Little Blinking Light",
+        "en": "Little Blinking Light"
+      },
+      "file": "chrysalid_matrix_cm-c027.png",
+      "sha256": "8610fcb2b778c9704a7f6dd7604e1ebeae88182d14caa45be7ff61988ce01096",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 for a sentry. A tiny but bold single blinking red beacon set into the massive face of a shadowed graphite service panel, seen at a low angle. A strong triangular red spill and one concentric cyan diagnostic ripple make the thumb-sized signal the unmistakable subject in miniature. Upper part shows the service-panel seam naturally receding, simple sparse lines, lower main light."
+    },
+    {
+      "id": "cm-c029",
+      "cardId": "card:cm-c029",
+      "artifactRevisionId": "6fe4c3cf-5360-4c05-8230-a84d8f687116",
+      "artifactHash": "cc3d206c073c223ea2994aaebb113a35be05f8b136fb1a39783ddd40608114b5",
+      "printingId": "chrysalid_matrix_cm-c029",
+      "title": {
+        "de": "Leech",
+        "en": "Leech"
+      },
+      "file": "chrysalid_matrix_cm-c029.png",
+      "sha256": "707f899c7e485329284739395839ae39c21f2f3c8eb7df933d116b8895b83b68",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 sentry artwork. A curled teal-black mechanical parasite, visibly a composed machine with a ring of blunt suction pads, grips a bright fiber-optic cable at the lower center and diverts an amber stream into two small amber chambers. Abstract dark violet service tunnel, strong silhouette, contrasting pink conduit and mint rim light, top is uninterrupted tunnel wall. Clean industrial surrealism without gore."
+    },
+    {
+      "id": "cm-r004",
+      "cardId": "card:cm-r004",
+      "artifactRevisionId": "3cf9ffda-db44-4bc8-9ee6-61b7ada1502d",
+      "artifactHash": "78615144ad2aab83922dae19b1feda85b0de3d512ae00a6e61c7e60a5dee1551",
+      "printingId": "chrysalid_matrix_cm-r004",
+      "title": {
+        "de": "Patience",
+        "en": "Patience"
+      },
+      "file": "chrysalid_matrix_cm-r004.png",
+      "sha256": "9c88eecf4ac43c7c2136d67147e6e9db9121ea43cdd450ffcc95a6aa93e6cb49",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. A long-legged stealth relay like a quiet mechanical heron waits motionless above one thin luminous conduit at lower center. Its dark ceramic shell stores a single warm amber pinprick, visible against electric teal and deep aubergine; long still shadows. Roof trusses and sparse scan lines continue into the upper quarter. Emphasize the patient stillness and elegant silhouette."
+    },
+    {
+      "id": "cm-r007",
+      "cardId": "card:cm-r007",
+      "artifactRevisionId": "ce5a16b0-e552-4aed-b03c-385a898455ca",
+      "artifactHash": "eb8bbf3cddc5d1cec5029ae970f4da5e467153c240e494bff8cc7d9faad43989",
+      "printingId": "chrysalid_matrix_cm-r007",
+      "title": {
+        "de": "Snowball in Beta",
+        "en": "Snowball in Beta"
+      },
+      "file": "chrysalid_matrix_cm-r007.png",
+      "sha256": "63bc21f46572c38ab35d570ae396f348abef8c8730ad10f47c7510dbb2c7d6b8",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. Centered low, a luminous faceted white-cyan core rolls along a violet data lane, accumulating bright cobalt and peach polygon fragments as it passes. A simple trail marks earlier small states in perspective. Dark ultramarine ground, broad color planes, a few lane marks, natural continuation to the top edge; do not make a literal winter landscape."
+    },
+    {
+      "id": "cm-r008",
+      "cardId": "card:cm-r008",
+      "artifactRevisionId": "362b87d8-f785-4730-86cf-1ec52c098e64",
+      "artifactHash": "f69a402ec1137cddf642da9fb9817ac36bd9371454de2810a698159087838cf2",
+      "printingId": "chrysalid_matrix_cm-r008",
+      "title": {
+        "de": "Looking Glass",
+        "en": "Looking Glass"
+      },
+      "file": "chrysalid_matrix_cm-r008.png",
+      "sha256": "752924e05efe8a1e2315af85c98a7f770479c34c87dfc31a312ea492191f5ac7",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. One large tilted oval optical mirror low in the center locks two identical stepped neon waveforms into perfect correspondence, one real on a cable and one reflected in the glass. Bright hot pink and icy mint, matte black frame, shadowy lab wall with sparse registration lines behind, readable strong ring silhouette."
+    },
+    {
+      "id": "cm-r009",
+      "cardId": "card:cm-r009",
+      "artifactRevisionId": "21f353b6-3a3d-45eb-82ba-2f506c95ee26",
+      "artifactHash": "1f0f52760c2f3e43290ceac918513fe45f1b64df7521cb84f4ec71856846cbf9",
+      "printingId": "chrysalid_matrix_cm-r009",
+      "title": {
+        "de": "One Hand Clapping",
+        "en": "One Hand Clapping"
+      },
+      "file": "chrysalid_matrix_cm-r009.png",
+      "sha256": "4b1433afce3f8a8a3faed88b428ed995bf37520397952d2613073781c59d378b",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. One distinctive articulated cobalt cyber-hand rises palm-forward at the lower center, fingers forming a quiet percussion gesture that sends a single gold semicircular signal rippling across black air. The hand is the solitary protagonist. Cool teal background, vermilion glove seams, spare technological setting that continues upward."
+    },
+    {
+      "id": "cm-r016",
+      "cardId": "card:cm-r016",
+      "artifactRevisionId": "2192db3e-9528-48ca-92e0-72f60b39ee1c",
+      "artifactHash": "66daff84b52f5cd38a2697665029ad9cd0dc27eced34623fcf3441be6809453e",
+      "printingId": "chrysalid_matrix_cm-r016",
+      "title": {
+        "de": "TENEBRUM™ Runabout",
+        "en": "TENEBRUM™ Runabout"
+      },
+      "file": "chrysalid_matrix_cm-r016.png",
+      "sha256": "abc9b669237822b27898405c216de2fb84880d22ec4fabba640f3acae45c6284",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner hardware artwork. An unmistakable compact portable cyberdeck with one carry handle, a sloping graphite shell, three brass-edge keys and a small recessed teal screen, three-quarter angle on a dim transit workbench in the lower middle. Soft magenta rim, warm amber battery slot, smoky plum background, tool shadow and wall details continue to top. Make the gadget portable and immediately recognizable."
+    }
+  ]
+}

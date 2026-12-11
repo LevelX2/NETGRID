@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you rez this ice, put 2 Puzzle counters on it.\nEach Puzzle counter gives −1 strength to the ice or icebreaker it is on.\nIf the Runner successfully passes this ice, remove 1 Puzzle counter from it. Then put 1 Puzzle counter on an icebreaker used during this encounter, if any, unless the Runner forgoes their next action or pays 3 credits.\nIf this ice has no Puzzle counters, trash it. This trashing cannot be prevented.\n-> End the run.",
+      "On each rez, put 2 Puzzle counters here.\nEach Puzzle counter gives its host −1 strength.\nOn a successful pass, remove 1 Puzzle counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Puzzle counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
       de: {
         title: "Chinese Finger Puzzle",
         rulesText:
-          "Lege bei jedem Rez dieses ICE 2 Puzzle-Marker darauf.\nJeder Puzzle-Marker gibt dem ICE oder Icebreaker, auf dem er liegt, −1 Stärke.\nPassiert der Runner dieses ICE erfolgreich, entferne 1 Puzzle-Marker davon. Lege danach 1 Puzzle-Marker auf einen in dieser Begegnung verwendeten Icebreaker, falls vorhanden, sofern der Runner nicht auf seine nächste Aktion verzichtet oder 3 Credits zahlt.\nHat dieses ICE keine Puzzle-Marker, trashe es. Dieses Trashen kann nicht verhindert werden.\n-> Beende den Run.",
+          "Bei jedem Rez: 2 Puzzle-Marker darauf.\nJe Puzzle-Marker: −1 Stärke für den Träger.\nBei erfolgreichem Passieren: Entferne hier 1 Puzzle-Marker. Lege 1 auf einen dabei benutzten Icebreaker, falls vorhanden, außer der Runner zahlt 3 Credits oder lässt seine nächste Aktion aus.\nOhne Puzzle-Marker: Trashe dieses ICE (unverhinderbar).\n→ Beende den Run.",
       },
     },
   },
