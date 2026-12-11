@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "ICE-Transmutation",
         rulesText:
-          "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
+          "Wenn du diese Agenda wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
       },
     },
   },
