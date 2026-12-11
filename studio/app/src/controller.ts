@@ -361,9 +361,7 @@ export class StudioController {
     if (this.timer) clearInterval(this.timer);
     for (const abort of this.active.values())
       abort.abort(
-        new Error(
-          "Controller wird beendet; Auftrag bleibt sichtbar unvollständig.",
-        ),
+        new StudioError("CONTROLLER_STOPPING", "Controller wird beendet."),
       );
     const deadline = Date.now() + 10000;
     while (this.active.size && Date.now() < deadline)

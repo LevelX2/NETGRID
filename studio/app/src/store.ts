@@ -411,8 +411,7 @@ export class StudioStore {
           task.status = "stale";
           task.error = {
             code: "CONTROLLER_INTERRUPTED",
-            message:
-              "Controller unterbrochen. Ergebnis nicht bestätigt; explizite Wiederholung erforderlich.",
+            message: "Controller unterbrochen. Ergebnis wurde nicht bestätigt.",
           };
           task.attemptToken = null;
           task.leaseUntil = null;
@@ -424,8 +423,12 @@ export class StudioStore {
               message:
                 "Unterbrochene technische Korrektur: gebuchte Turns bleiben erhalten; Verbrauch des folgenden Turns ist nicht vollständig belegt.",
             };
-            this.recordFailedOutcome(task);
           }
+          if (
+            task.basicDesign?.kind === "production" ||
+            (task.submissionRejections ?? 0) > 0
+          )
+            this.recordFailedOutcome(task);
         }
       state.cards = bundle.cards.map((card) => {
         const previousCard = state.cards.find((c) => c.id === card.id);
@@ -488,22 +491,37 @@ export class StudioStore {
           state.run.status = "paused";
         this.saveWorkflow(projectWorkflow);
       }
-      if (state.run?.status === "running") {
-        state.run.status = "paused";
-        state.run.reason =
-          "Nach Unterbrechung pausiert; gespeicherten Stand prüfen und fortsetzen.";
-      }
       const basicData = this.basicDesignState();
       for (const basicSession of basicData.sessions.filter((session) =>
         ["designing", "elaborating", "producing"].includes(session.status),
       )) {
         const run = this.executionRun(state, basicSession.runId);
+        if (
+          basicSession.status === "producing" &&
+          run.status === "running" &&
+          this.recoverProduction(state, basicData, basicSession)
+        )
+          continue;
         run.status = "paused";
+        const wasProducing = basicSession.status === "producing";
         basicSession.status = "paused";
-        basicSession.reason =
-          "Controller neu geladen; Basisdesign ausdrücklich fortsetzen. Bisherige Entwürfe und Freigaben bleiben gebunden.";
+        basicSession.reason = wasProducing
+          ? "Produktionsbindung hat sich geändert. Auftrag prüfen und ausdrücklich fortsetzen."
+          : "Controller neu geladen; Basisdesign ausdrücklich fortsetzen. Bisherige Entwürfe und Freigaben bleiben gebunden.";
+        run.reason = basicSession.reason;
         if (basicData.cards) syncDesignCardStatus(basicData, basicSession);
         this.writeMeta("basic-design", basicData);
+      }
+      if (
+        state.run?.status === "running" &&
+        !basicData.sessions.some(
+          (session) =>
+            session.runId === state.run?.id && session.status === "producing",
+        )
+      ) {
+        state.run.status = "paused";
+        state.run.reason =
+          "Nach Unterbrechung pausiert; gespeicherten Stand prüfen und fortsetzen.";
       }
       if (
         state.run?.status === "review_ready" &&
@@ -1376,6 +1394,56 @@ export class StudioStore {
       null,
       `${session.title}: automatische Produktion der gebundenen Kartenrevision ${production.artifact.hash} gestartet.`,
     );
+  }
+  private recoverProduction(
+    state: State,
+    data: BasicDesignState,
+    session: BasicDesignSession,
+  ): boolean {
+    const pending = state.tasks.filter(
+      (task) => task.runId === session.runId && task.status !== "accepted",
+    );
+    const interrupted = pending.filter(
+      (task) =>
+        (task.status === "stale" &&
+          task.error?.code === "CONTROLLER_INTERRUPTED") ||
+        (task.status === "failed" &&
+          task.error?.code === "CONTROLLER_STOPPING"),
+    );
+    if (
+      pending.some(
+        (task) => task.status === "failed" && !interrupted.includes(task),
+      )
+    ) {
+      this.advanceBasicSession(state, data, session);
+      return true;
+    }
+    if (
+      session.production?.sourceRepository !== this.bundle.repository ||
+      pending.some(
+        (task) =>
+          task.basicDesign?.kind !== "production" ||
+          (task.status !== "queued" && !interrupted.includes(task)) ||
+          task.sourceRevision !== state.sourceRevision ||
+          !this.loadedRoleIsCurrent(task) ||
+          task.inputCardHash !== (this.taskCard(state, task)?.hash ?? null),
+      )
+    )
+      return false;
+    for (const task of interrupted) {
+      task.status = "queued";
+      task.error = null;
+      task.updatedAt = this.iso();
+      // A one-attempt directive from the interrupted claim stays in its input.
+      delete task.leadRetry;
+      this.event(
+        "task.production_resumed",
+        task.id,
+        "Unterbrochene Kartenproduktion für den nächsten Versuch eingereiht.",
+        task.cardId,
+      );
+    }
+    return true;
   }
   assertBasicResumable(state: State, session: BasicDesignSession): void {
     const tasks = state.tasks.filter((task) => task.runId === session.runId);
