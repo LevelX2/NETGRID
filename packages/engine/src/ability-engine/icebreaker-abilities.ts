@@ -66,8 +66,8 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
   }[];
   onSuccessfulBreakEffects?: readonly {
     kind: "mark_run_end_source_counter_award";
-    counterType: "power";
-    amount: 1;
+    counterType: "power" | "bit";
+    amount: number;
   }[];
   runEndHostedCreditsPerSuccessfulBreak?: number;
   breakAllMatchingSubroutines?: boolean;
@@ -375,13 +375,9 @@ function abilityForImplementation(
       (effect) => effect.kind === "mark_run_end_source_counter_award",
     )
       ? {
-          onSuccessfulBreakEffects: [
-            {
-              kind: "mark_run_end_source_counter_award" as const,
-              counterType: "power" as const,
-              amount: 1 as const,
-            },
-          ],
+          onSuccessfulBreakEffects: ability.onSuccessfulBreak.filter(
+            (effect) => effect.kind === "mark_run_end_source_counter_award",
+          ),
         }
       : {}),
     ...(deferredCredits.length
