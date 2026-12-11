@@ -172,6 +172,12 @@
       "autoDiscard": "Auto-Abwerfen",
       "stickyTopbar": "Kopfzeile fixieren",
       "cyberspaceBackground": "Cyberspace-Hintergrund",
+      "handPlacement": {
+        "title": "Handkarten",
+        "board": "Im Spielfeld",
+        "desktop": "Am unteren Fensterrand",
+        "help": "In großen Fenstern bleibt deine Hand beim Scrollen sichtbar. In kleineren Fenstern erscheint sie im Spielfeld."
+      },
       "floatingActions": "Aktionsfenster schwebend",
       "aiDebug": "KI-Entscheidungsfenster anzeigen",
       "aiDetails": "KI-Detailinformationen anzeigen",

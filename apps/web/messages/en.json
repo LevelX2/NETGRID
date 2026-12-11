@@ -172,6 +172,12 @@
       "autoDiscard": "Auto discard",
       "stickyTopbar": "Pin header",
       "cyberspaceBackground": "Cyberspace background",
+      "handPlacement": {
+        "title": "Hand cards",
+        "board": "On the board",
+        "desktop": "At the bottom of the window",
+        "help": "In large windows, your hand stays visible as you scroll. In smaller windows, it appears on the board."
+      },
       "floatingActions": "Floating action window",
       "aiDebug": "Show AI decision window",
       "aiDetails": "Show AI detail information",

@@ -50,6 +50,7 @@ import {
   type CueAutoDismissMs,
   type CueDisplayMode,
   type ResourceStripMode,
+  type HandPlacement,
 } from "./settings-model";
 import { useAiDetailInformationSetting } from "./ai-detail-information-setting";
 
@@ -65,6 +66,7 @@ export function OptionsPanel({
   cyberspaceBackgroundEnabled,
   resourceStripMode,
   actionPanelMode,
+  handPlacement,
   aiDecisionDebugOverlayEnabled,
   exposedCardHighlightEnabled,
   playableHandHighlightEnabled,
@@ -102,6 +104,7 @@ export function OptionsPanel({
   onCyberspaceBackgroundEnabled,
   onResourceStripMode,
   onActionPanelMode,
+  onHandPlacement,
   onAiDecisionDebugOverlayEnabled,
   onExposedCardHighlightEnabled,
   onPlayableHandHighlightEnabled,
@@ -139,6 +142,7 @@ export function OptionsPanel({
   cyberspaceBackgroundEnabled: boolean;
   resourceStripMode: ResourceStripMode;
   actionPanelMode: ActionPanelMode;
+  handPlacement: HandPlacement;
   aiDecisionDebugOverlayEnabled: boolean;
   exposedCardHighlightEnabled: boolean;
   playableHandHighlightEnabled: boolean;
@@ -176,6 +180,7 @@ export function OptionsPanel({
   onCyberspaceBackgroundEnabled(value: boolean): void;
   onResourceStripMode(value: ResourceStripMode): void;
   onActionPanelMode(value: ActionPanelMode): void;
+  onHandPlacement(value: HandPlacement): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
   onPlayableHandHighlightEnabled(value: boolean): void;
@@ -285,6 +290,7 @@ export function OptionsPanel({
               cyberspaceBackgroundEnabled={cyberspaceBackgroundEnabled}
               resourceStripMode={resourceStripMode}
               actionPanelMode={actionPanelMode}
+              handPlacement={handPlacement}
               aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
               exposedCardHighlightEnabled={exposedCardHighlightEnabled}
               playableHandHighlightEnabled={playableHandHighlightEnabled}
@@ -295,6 +301,7 @@ export function OptionsPanel({
               onCyberspaceBackgroundEnabled={onCyberspaceBackgroundEnabled}
               onResourceStripMode={onResourceStripMode}
               onActionPanelMode={onActionPanelMode}
+              onHandPlacement={onHandPlacement}
               onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
               onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
               onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
@@ -368,6 +375,7 @@ export function OptionsPanel({
               cyberspaceBackgroundEnabled={cyberspaceBackgroundEnabled}
               resourceStripMode={resourceStripMode}
               actionPanelMode={actionPanelMode}
+              handPlacement={handPlacement}
               aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
               exposedCardHighlightEnabled={exposedCardHighlightEnabled}
               playableHandHighlightEnabled={playableHandHighlightEnabled}
@@ -378,6 +386,7 @@ export function OptionsPanel({
               onCyberspaceBackgroundEnabled={onCyberspaceBackgroundEnabled}
               onResourceStripMode={onResourceStripMode}
               onActionPanelMode={onActionPanelMode}
+              onHandPlacement={onHandPlacement}
               onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
               onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
               onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
@@ -1044,6 +1053,7 @@ function GameplaySettings({
   cyberspaceBackgroundEnabled,
   resourceStripMode,
   actionPanelMode,
+  handPlacement,
   aiDecisionDebugOverlayEnabled,
   exposedCardHighlightEnabled,
   playableHandHighlightEnabled,
@@ -1054,6 +1064,7 @@ function GameplaySettings({
   onCyberspaceBackgroundEnabled,
   onResourceStripMode,
   onActionPanelMode,
+  onHandPlacement,
   onAiDecisionDebugOverlayEnabled,
   onExposedCardHighlightEnabled,
   onPlayableHandHighlightEnabled,
@@ -1066,6 +1077,7 @@ function GameplaySettings({
   cyberspaceBackgroundEnabled: boolean;
   resourceStripMode: ResourceStripMode;
   actionPanelMode: ActionPanelMode;
+  handPlacement: HandPlacement;
   aiDecisionDebugOverlayEnabled: boolean;
   exposedCardHighlightEnabled: boolean;
   playableHandHighlightEnabled: boolean;
@@ -1076,6 +1088,7 @@ function GameplaySettings({
   onCyberspaceBackgroundEnabled(value: boolean): void;
   onResourceStripMode(value: ResourceStripMode): void;
   onActionPanelMode(value: ActionPanelMode): void;
+  onHandPlacement(value: HandPlacement): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
   onPlayableHandHighlightEnabled(value: boolean): void;
@@ -1294,6 +1307,32 @@ function GameplaySettings({
               </button>
             ))}
           </div>
+        </div>
+      ) : null}
+      {section === "display" ? (
+        <div className="handPlacementSettings">
+          <span className="settingsTitle">{t("handPlacement.title")}</span>
+          <div
+            className="segmented"
+            role="group"
+            aria-label={t("handPlacement.title")}
+            aria-describedby="hand-placement-help"
+          >
+            {(["board", "desktop"] as const).map((placement) => (
+              <button
+                key={placement}
+                className={handPlacement === placement ? "active" : ""}
+                aria-pressed={handPlacement === placement}
+                onClick={() => onHandPlacement(placement)}
+                type="button"
+              >
+                {t(`handPlacement.${placement}`)}
+              </button>
+            ))}
+          </div>
+          <p className="settingsHelp" id="hand-placement-help">
+            {t("handPlacement.help")}
+          </p>
         </div>
       ) : null}
       {section === "display" ? (
