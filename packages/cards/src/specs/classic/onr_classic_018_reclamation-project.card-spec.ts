@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Rückgewinnungsprojekt",
         rulesText:
-          "Durchsuche die Archive nach beliebig vielen ICE-Karten. Zeige diese Karten dem Runner und nimm sie ins HQ.\n\nDas Ausspielen einer Doppeloperation kostet in diesem Zug zwei aufeinanderfolgende Aktionen statt einer.",
+          "Durchsuche das Archiv nach beliebig vielen ICE-Karten. Zeige diese Karten dem Runner und nimm sie ins HQ.\n\nDas Ausspielen einer Doppeloperation kostet in diesem Zug zwei aufeinanderfolgende Aktionen statt einer.",
       },
     },
   },

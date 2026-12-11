@@ -136,6 +136,13 @@ nicht stillschweigend zum Vertrag erklären.
   Aktionsindizes, `stateVersion`, Endstände und `StateHash` gehören nur in
   Tests, deren ausdrücklicher Gegenstand Replay-, Zustands- oder
   Determinismusidentität ist.
+- Karten, Zonen, aktuelle Kosten, Auslösebedingungen und tatsächliche Folgen
+  bilden den Ursachenvertrag. Generierte Plan-/Step-/Action-IDs werden aus
+  den aktuellen Angeboten aufgelöst und als Bindungsbeziehung geprüft;
+  ihre gespeicherte Schreibweise ist kein fachlicher Sollwert. Unabhängige
+  Konkurrenzentscheidungen werden getrennt von einer kontrollierten nativen
+  Fortsetzung geprüft. Ein finanzierter Pfad beweist noch keinen sinnvollen
+  Zugriff; Schutz und Informationszweck behalten ihre eigene Zulassung.
 - Decision-Checkpoints dürfen eine exakte Aktion verlangen, wenn diese Aktion
   fachlich zwingend ist. Delegiert ein Root-Plan einen zulässigen
   Finanzierung-, Schutz- oder Choice-Schritt, prüft der Test zusätzlich die

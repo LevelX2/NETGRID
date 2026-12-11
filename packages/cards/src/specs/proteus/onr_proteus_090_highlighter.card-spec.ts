@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Textmarker",
         rulesText:
-          "Nach jedem erfolgreichen Run auf R&D erhält die Korp einen Highlighter-Counter. Für jeden Highlighter-Counter nach dem ersten darfst du bei jedem Zugriff auf R&D auf eine zusätzliche Karte zugreifen.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+          "Nach jedem erfolgreichen Run auf F&E erhält die Korp einen Highlighter-Counter. Für jeden Highlighter-Counter nach dem ersten darfst du bei jedem Zugriff auf F&E auf eine zusätzliche Karte zugreifen.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
       },
     },
   },

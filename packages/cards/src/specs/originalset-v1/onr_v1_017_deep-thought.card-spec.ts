@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Tiefgedanke",
         rulesText:
-          "Nach jedem erfolgreichen Run auf R&D erhält die Korp einen Thought-Counter. Ab drei Thought-Countern darfst du zu Beginn jedes deiner Züge die oberste Karte von R&D ansehen.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+          "Nach jedem erfolgreichen Run auf F&E erhält die Korp einen Thought-Counter. Ab drei Thought-Countern darfst du zu Beginn jedes deiner Züge die oberste Karte von F&E ansehen.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
       },
     },
   },

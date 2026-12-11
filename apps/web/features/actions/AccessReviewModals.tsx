@@ -27,7 +27,9 @@ import {
 import {
   choiceOptionPresentationLabel,
   interactionAmbienceClassName,
+  localizedServerDisplayLabel,
 } from "../../app/action-board-ui";
+import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
 import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
@@ -195,6 +197,11 @@ export function AccessRevealModal({
         { source: sourceTitle! },
       )
     : reveal.revealedCardStatus;
+  const rdRevealLabel = locale === "de" ? "F&E aufgedeckt" : "R&D Reveal";
+  const serverLabel = localizedServerDisplayLabel(
+    reveal.accessProgress ? reveal.serverLabel : reveal.serverTitleLabel,
+    normalizeActionPresentationLocale(locale),
+  );
   const title = isGypsyReveal
     ? sourceTitle
     : isArchivesReveal
@@ -204,9 +211,7 @@ export function AccessRevealModal({
         : isSecurityPurgeReveal
           ? sourceTitle
           : t("accessTo", {
-              server: reveal.accessProgress
-                ? reveal.serverLabel
-                : reveal.serverTitleLabel,
+              server: serverLabel,
             });
   const progress = reveal.accessProgress;
   const progressGroup =
@@ -214,13 +219,13 @@ export function AccessRevealModal({
       ? "installed_upgrades"
       : progress?.serverCardOrigin;
   const eyebrow = isGypsyReveal
-    ? "R&D Reveal"
+    ? rdRevealLabel
     : isArchivesReveal
       ? t("archives")
       : isHqAgendaReveal
         ? "HQ Reveal"
         : isSecurityPurgeReveal
-          ? "R&D Reveal"
+          ? rdRevealLabel
           : progress && progressGroup
             ? t(`progress.current.${progressGroup}`, {
                 current:

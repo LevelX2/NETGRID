@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "HQ-Maulwurf",
         rulesText:
-          "[4], [T]: Greife auf zwei zusätzliche HQ-Karten zu. Nur beim Zugriff auf HQ nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[4], [T]: Greife auf zwei zusätzliche HQ-Karten zu. Nur beim Zugriff auf HQ nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("hq_access_start_add_two_accesses"),

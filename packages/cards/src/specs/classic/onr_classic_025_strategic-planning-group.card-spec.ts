@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Strategieplanungsgruppe",
         rulesText:
-          "Immer wenn du eine oder mehrere Karten ziehst, ziehe eine zusätzliche Karte. Lege dann eine der gezogenen Karten unter R&D.\n\n(Es darf nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.)",
+          "Immer wenn du eine oder mehrere Karten ziehst, ziehe eine zusätzliche Karte. Lege dann eine der gezogenen Karten unter F&E.\n\n(Es darf nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.)",
       },
     },
   },

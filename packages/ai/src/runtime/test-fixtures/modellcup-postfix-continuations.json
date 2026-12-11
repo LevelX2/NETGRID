@@ -134,7 +134,6 @@
       }
     },
     "prefixActions": 29,
-    "prefixHash": "fnv1a:5e7d9397",
     "sourceCommit": "d3afa86acd0f6bccad7652c6766fd32e7f9fcdd5",
     "proofSha256": "fb1eeb24c85878d5f0f7c78acdd20b54e9650dc09d40fa712c26e73a90a51a5d"
   },
@@ -281,7 +280,6 @@
       }
     },
     "prefixActions": 129,
-    "prefixHash": "fnv1a:238ad568",
     "sourceCommit": "d3afa86acd0f6bccad7652c6766fd32e7f9fcdd5",
     "proofSha256": "f38abce7a8d715cd558935fe2f0548feb2e84669bfc72cd59516dba56e0b22f7"
   }

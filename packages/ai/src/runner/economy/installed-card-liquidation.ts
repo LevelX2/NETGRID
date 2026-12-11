@@ -1,3 +1,4 @@
+import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import type { AiDeckStrategyProfile } from "../../deck-doctrine-strategy";
@@ -39,16 +40,7 @@ export function runnerInstalledCardLiquidationChoiceSignal(
           card.definitionId > 0,
       )
     : undefined;
-  const action = input.legalActions.find(
-    (legalAction) =>
-      legalAction.side === "runner" &&
-      legalAction.type === "resolve_choice" &&
-      legalAction.source === "game_rule" &&
-      legalAction.timingPoint === input.playerView.timingPoint &&
-      legalAction.expiresAtStateVersion === input.playerView.stateVersion &&
-      legalAction.choiceRequirements?.length === 1 &&
-      legalAction.choiceRequirements[0]?.choiceId === choice.choiceId,
-  );
+  const action = exactCurrentChoiceAction(input, choice);
   const candidate = action
     ? candidates.find(
         (entry) =>
@@ -56,16 +48,6 @@ export function runnerInstalledCardLiquidationChoiceSignal(
           entry.semanticActionType === "choice.resolve",
       )
     : undefined;
-  const requirement = action?.choiceRequirements?.[0];
-  const choiceOptionIds = choice.options.map((option) => option.id);
-  const exactActionBinding =
-    requirement !== undefined &&
-    requirement.minSelections === 1 &&
-    requirement.maxSelections === 1 &&
-    requirement.optionIds.length === choiceOptionIds.length &&
-    choiceOptionIds.every((optionId) =>
-      requirement.optionIds.includes(optionId),
-    );
   const eligibleCards = rig.filter(
     (card) => card.instanceId !== sourceResourceInstanceId,
   );
@@ -90,7 +72,6 @@ export function runnerInstalledCardLiquidationChoiceSignal(
     sourceStateVersion !== input.playerView.stateVersion ||
     !action ||
     !candidate ||
-    !exactActionBinding ||
     !exactOptionMatrix ||
     eligibleCards.length === 0
   ) {

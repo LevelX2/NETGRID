@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Abgekartetes Spiel!",
         rulesText:
-          "Wenn der Runner auf Setup! zugreift, verursacht Setup! 2 Netzwerkschaden, auch wenn Setup! nicht installiert ist. Ignoriere diesen Effekt, falls der Runner aus den Archiven darauf zugreift. Falls auf Setup! aus R&D zugegriffen wird, muss der Runner dir Setup! zeigen.",
+          "Wenn der Runner auf Setup! zugreift, verursacht Setup! 2 Netzwerkschaden, auch wenn Setup! nicht installiert ist. Ignoriere diesen Effekt, falls der Runner aus dem Archiv darauf zugreift. Falls auf Setup! aus F&E zugegriffen wird, muss der Runner dir Setup! zeigen.",
       },
     },
   },

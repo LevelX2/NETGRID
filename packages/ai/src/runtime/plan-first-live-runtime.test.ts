@@ -1,3 +1,11 @@
+import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
+import { applyAction, getLegalActions } from "@netgrid/engine";
+import {
+  lookingGlassSetup,
+  encounterIce,
+  lookingGlassRunnerDeck,
+} from "../../../engine/src/test-fixtures/looking-glass-fixture";
+import { buildAiDecisionInput } from "./ai-decision-input";
 import { fixedSourceRezBranchFixture } from "../test-fixtures/fixed-source-rez-branch.test-support";
 import {
   createTurnPlanCommitment,
@@ -6910,7 +6918,7 @@ describe("authoritative plan-first live runtime", () => {
       },
     ],
   ] as const)(
-    "routes a sole voluntary %s action through the Run/Access plan",
+    "routes a voluntary %s action through the Run/Access plan with its current Engine facts",
     (_label, actionType, actionId, options) => {
       resetResidentPlanPortfolioMemory();
       const action = legalAction(
@@ -6921,12 +6929,48 @@ describe("authoritative plan-first live runtime", () => {
         { credits: 0, clicks: 0 },
         options,
       );
-      const input = aiInput("runner", [action]);
-      if (
-        actionType === "jack_out" ||
-        actionType === "pump_breaker" ||
-        actionType === "break_subroutine"
-      ) {
+      let input = aiInput("runner", [action]);
+      let expectedActionId: string = actionId;
+      if (actionType === "pump_breaker" || actionType === "break_subroutine") {
+        const native = lookingGlassSetup(3, false);
+        native.state.runner.credits = 0;
+        let state = encounterIce(native.state, "hq", 449);
+        if (actionType === "break_subroutine") {
+          const pump = getLegalActions(state, "runner").find(
+            (a) =>
+              a.type === "pump_breaker" &&
+              a.source === native.glass &&
+              Number(a.payload?.pumpStrengthAmount) < 0,
+          )!;
+          const applied = applyAction(state, {
+            matchId: state.matchId,
+            side: "runner",
+            actionId: pump.actionId,
+            clientKnownStateVersion: state.stateVersion,
+          });
+          expect(applied.ok).toBe(true);
+          if (!applied.ok) throw new Error(applied.error.code);
+          state = applied.state;
+        }
+        input = buildAiDecisionInput(state, "runner", {
+          difficulty: "hard",
+          ownDeckSnapshot: {
+            deckSnapshotId: lookingGlassRunnerDeck.id,
+            side: "runner",
+            cards: lookingGlassRunnerDeck.cards.map((c) => ({
+              cardId: c.id,
+              quantity: c.quantity,
+            })),
+          },
+        });
+        expectedActionId = input.legalActions.find(
+          (a) =>
+            a.type === actionType &&
+            a.source === native.glass &&
+            (actionType !== "pump_breaker" ||
+              Number(a.payload?.pumpStrengthAmount) < 0),
+        )!.actionId;
+      } else if (actionType === "jack_out") {
         input.playerView.timingPoint =
           actionType === "jack_out"
             ? "run.jack_out_window"
@@ -6947,8 +6991,23 @@ describe("authoritative plan-first live runtime", () => {
         semanticRuntimeChoices: legacyChoices,
       }).chooseSemanticRuntimeAction(input, {});
 
+      const selected = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      expect(selected.type).toBe(actionType);
+      expect(decision.actionId).toBe(expectedActionId);
+      if (actionType === "pump_breaker") {
+        const breaker = input.playerView.own.rig!.find(
+          (c) => c.instanceId === selected.source,
+        )!;
+        const required =
+          input.playerView.run!.encounteredIce!.effectiveRunQuote!
+            .effectiveStrength;
+        expect(Number(selected.payload?.pumpStrengthAmount)).toBe(
+          required - breaker.strength!,
+        );
+      }
       expect(decision).toMatchObject({
-        actionId,
         reasonCode: "plan_first.runner.convert_run_window",
         fallbackUsed: false,
       });
@@ -8158,119 +8217,132 @@ describe("authoritative plan-first live runtime", () => {
     });
   });
 
-  it("does not delegate Broker cashout to a development target without an exact materializable route", () => {
-    resetResidentPlanPortfolioMemory();
-    const cash = legalAction(
-      "broker-cash",
-      "runner",
-      "activated_card_ability",
-      "Take hosted credits",
-      { credits: 0, clicks: 1 },
-      {
-        source: "broker-card",
-        payload: {
-          cardId: "broker-card",
-          sourceDefinitionId: 366,
-          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityKey: "withdraw_credits",
-          cardImplementationAbilityId: 441,
-          cardImplementationTakesHostedCredits: true,
-          hostedCreditTakeAmount: 3,
-          hostedCreditTakeMode: "all",
-          gainCreditsAmount: 3,
+  it.each([2, 4])(
+    "keeps independent mature-bank funding separate from missing development delegation at cost %s",
+    (cost) => {
+      resetResidentPlanPortfolioMemory();
+      const cash = legalAction(
+        "broker-cash",
+        "runner",
+        "activated_card_ability",
+        "Take hosted credits",
+        { credits: 0, clicks: 1 },
+        {
+          source: "broker-card",
+          payload: {
+            cardId: "broker-card",
+            sourceDefinitionId: 366,
+            cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+            cardImplementationAbilityKey: "withdraw_credits",
+            cardImplementationAbilityId: 441,
+            cardImplementationTakesHostedCredits: true,
+            hostedCreditTakeAmount: 3,
+            hostedCreditTakeMode: "all",
+            gainCreditsAmount: 3,
+          },
         },
-      },
-    );
-    const endTurn = legalAction(
-      "end-turn",
-      "runner",
-      "end_turn",
-      "End turn",
-      { credits: 0 },
-      { source: "game_rule" },
-    );
-    const credit = legalAction(
-      "credit",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
-    const input = aiInput("runner", [cash, credit, endTurn]);
-    input.playerView.own.credits = 0;
-    input.playerView.own.clicks = 3;
-    input.playerView.opponent.deckCount = 10;
-    input.playerView.own.gripOrHq = [
-      visibleCard("social-engineering", "runner", "event", {
-        definitionId: 323,
-        title: "Social Engineering",
-      }),
-      visibleCard("buffer-1", "runner", "event"),
-      visibleCard("buffer-2", "runner", "event"),
-      visibleCard("buffer-3", "runner", "event"),
-      visibleCard("buffer-4", "runner", "event"),
-    ];
-    input.playerView.own.rig = [
-      visibleCard("broker-card", "runner", "resource", {
-        definitionId: 366,
-        title: "Broker",
-      }),
-    ];
-
-    const decision = liveContext({
-      deckCapabilitiesForInput: () => ({
-        runner: {
-          searchAccess: { tools: [] },
-          economyBankTools: [
-            {
-              cardId: 366,
-              title: "Broker",
-              ownerSide: "runner",
-              status: "installed",
-              currentBankAmount: 3,
-              estimatedPayout: 3,
-              buildActionLegal: false,
-              cashOutActionLegal: true,
-              buildActionIds: [],
-              cashOutActionIds: [cash.actionId],
-              confidence: "high",
-              evidence: ["test_broker_installed"],
-            },
-          ],
-        },
-      }),
-      evaluateRunnerHandDevelopment: () => [
-        handEvaluation({
-          cardInstanceId: "social-engineering",
+      );
+      const endTurn = legalAction(
+        "end-turn",
+        "runner",
+        "end_turn",
+        "End turn",
+        { credits: 0 },
+        { source: "game_rule" },
+      );
+      const credit = legalAction(
+        "credit",
+        "runner",
+        "gain_credit",
+        "Gain 1 Credit",
+        { credits: 0, clicks: 1 },
+      );
+      const input = aiInput("runner", [cash, credit, endTurn]);
+      input.playerView.own.credits = 0;
+      input.playerView.own.clicks = 3;
+      input.playerView.opponent.deckCount = 10;
+      input.playerView.own.gripOrHq = [
+        visibleCard("social-engineering", "runner", "event", {
           definitionId: 323,
-          legalActionId: "play-social-engineering",
-          priority: 800,
-          deferReason: "missing_credits",
-          availability: "missing_credits",
-          missingCredits: 2,
-          installCost: 2,
-          currentNeed: "useful_now",
-          developmentRole: "run_event",
-          strategicFit: "strong",
+          title: "Social Engineering",
         }),
-      ],
-      buildRunnerEconomyPosture: () => ({
-        minimumCreditFloor: 0,
-        desiredCreditReserve: 0,
-        fundingNeed: false,
-        evidence: [],
-      }),
-    }).chooseSemanticRuntimeAction(input, {});
+        visibleCard("buffer-1", "runner", "event"),
+        visibleCard("buffer-2", "runner", "event"),
+        visibleCard("buffer-3", "runner", "event"),
+        visibleCard("buffer-4", "runner", "event"),
+      ];
+      input.playerView.own.rig = [
+        visibleCard("broker-card", "runner", "resource", {
+          definitionId: 366,
+          title: "Broker",
+        }),
+      ];
 
-    expect(decision).toMatchObject({
-      actionId: credit.actionId,
-      reasonCode: "plan_first.runner.economy",
-      fallbackUsed: false,
-    });
-    expect(JSON.stringify(decision.decisionDebug)).toContain(
-      "runner_credit_bank_cashout_delegation_missing_exact_route:social-engineering",
-    );
-  });
+      const decision = liveContext({
+        deckCapabilitiesForInput: () => ({
+          runner: {
+            searchAccess: { tools: [] },
+            economyBankTools: [
+              {
+                cardId: 366,
+                title: "Broker",
+                ownerSide: "runner",
+                status: "installed",
+                currentBankAmount: 3,
+                estimatedPayout: 3,
+                buildActionLegal: false,
+                cashOutActionLegal: true,
+                buildActionIds: [],
+                cashOutActionIds: [cash.actionId],
+                confidence: "high",
+                evidence: ["test_broker_installed"],
+              },
+            ],
+          },
+        }),
+        evaluateRunnerHandDevelopment: () => [
+          handEvaluation({
+            cardInstanceId: "social-engineering",
+            definitionId: 323,
+            legalActionId: "play-social-engineering",
+            priority: 800,
+            deferReason: "missing_credits",
+            availability: "missing_credits",
+            missingCredits: cost,
+            installCost: cost,
+            currentNeed: "useful_now",
+            developmentRole: "run_event",
+            strategicFit: "strong",
+          }),
+        ],
+        buildRunnerEconomyPosture: () => ({
+          minimumCreditFloor: 0,
+          desiredCreditReserve: 0,
+          fundingNeed: false,
+          evidence: [],
+        }),
+      }).chooseSemanticRuntimeAction(input, {});
+
+      // A mature three-credit bank can replace two Basic Credits without
+      // inventing a delegated install route. Four missing credits remain unfunded.
+      expect(decision).toMatchObject({
+        actionId: cost === 2 ? cash.actionId : credit.actionId,
+        reasonCode:
+          cost === 2
+            ? "plan_first.runner.credit_bank"
+            : "plan_first.runner.economy",
+        fallbackUsed: false,
+      });
+      expect(
+        decision.decisionDebug?.planFirstDecision?.priority
+          ?.delegatedFromPlanInstanceId,
+      ).toBeUndefined();
+      if (cost === 2)
+        expect(decision.evidence).toContain(
+          "plan_assessment_evidence:runner_credit_bank_cashout_for_mature_development_funding",
+        );
+    },
+  );
 
   it("uses a mature Broker cashout as click-efficient liquidity", () => {
     resetResidentPlanPortfolioMemory();
@@ -14087,9 +14159,7 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_step_capability:install_score_agenda",
-      ]),
+      expect.arrayContaining(["plan_step_capability:install_score_agenda"]),
     );
   });
 
@@ -21236,7 +21306,7 @@ describe("authoritative plan-first live runtime", () => {
     });
   });
 
-  it("funds the known path before taking central last-chance pressure against a terminal remote", () => {
+  it("takes the currently reachable central last chance while the remote still has unknown ICE", () => {
     resetResidentPlanPortfolioMemory();
     const runRd = legalAction(
       "run-rd-terminal-funding-alternative",
@@ -21340,25 +21410,28 @@ describe("authoritative plan-first live runtime", () => {
     }).chooseSemanticRuntimeAction(input, {});
 
     expect(decision).toMatchObject({
-      actionId: credit.actionId,
-      reasonCode: "plan_first.runner.economy",
+      actionId: runRd.actionId,
+      reasonCode: "plan_first.runner.pressure_central",
       fallbackUsed: false,
-      decisionDebug: {
-        planKind: "runner.economy",
-        planFirstDecision: {
-          rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          leafExecutorInstanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
-          selectedStep: {
-            stepId: expect.stringContaining(":fund:run-support:remote:r1"),
-          },
-        },
-        evidence: expect.arrayContaining([
-          expect.stringContaining(
-            "runner_run_support_fund_concrete_gap:r1:concrete_funding_gap_admitted",
-          ),
-        ]),
-      },
     });
+    const { plan } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      executor: "runner.pressure_central",
+      target: { kind: "server", id: "rd" },
+    });
+    expect(plan.priority?.effectiveClass).toBe("P2");
+    expect(plan.assessmentEvidenceCodes).toContain(
+      "runner_terminal_remote_unreachable_central_last_chance:rd",
+    );
+    expect(remoteTarget.routeQuote.unknownIceCount).toBeGreaterThan(0);
+    expect(remoteTarget.routeQuote.fundingGap).toBeGreaterThan(0);
+    // One extra credit cannot prove access through the still unknown ICE.
+    expect(
+      plan.turnPlanning!.heads.some(
+        (h) =>
+          h.moduleId === "runner.economy" && h.actionId === credit.actionId,
+      ),
+    ).toBe(true);
   });
 
   it("uses existing central pressure for a last-chance access when the terminal remote is unreachable", () => {

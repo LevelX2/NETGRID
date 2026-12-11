@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Generalschlüssel",
         rulesText:
-          "2 Credits: Brich eine oder mehrere Code-Gate-Subroutinen desselben ICE.\n\n3 Credits: +3 Stärke für die aktuelle Begegnung.",
+          "2 Credits: Brich eine oder mehrere Code-Tor-Subroutinen desselben ICE.\n\n3 Credits: +3 Stärke für die aktuelle Begegnung.",
         flavorText: "Der Schlüsselbund war leer. Er hatte alles dabei.",
       },
     },

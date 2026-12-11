@@ -163,16 +163,15 @@ it.each([
   { credits: 10, defense: "decline", cost: 1 },
   { credits: 10, defense: "use", cost: 4 },
 ])(
-  "executes HQ at $credits credits with defense=$defense and fresh native payment",
+  "continues controlled HQ at $credits credits with defense=$defense and fresh native payment",
   ({ credits, defense, cost }) => {
     let state = fixture(credits);
-    const first = decide(state);
-    expect(first.action).toMatchObject({
-      type: "start_run",
-      payload: { serverId: "hq" },
-    });
-    expect(first.plan.selectedPlan!.moduleId).toBe("runner.pressure_central");
-    state = execute(state, first.action);
+    const start = getLegalActions(state, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    )!;
+    // This regression isolates the native encounter/payment branches. Unknown
+    // HQ admission competes with hand development in a separate planning test.
+    state = execute(state, start);
     // The actual human match declined this optional boost. The other branch
     // proves that the following Runner head consumes a fresh encounter quote.
     expect(state.pendingChoice?.source).toBe(

@@ -102,6 +102,12 @@ function render(
             />
           ) : (
             <LegalActionsPanel
+              cardPreview={{
+                cardDetailsById: {},
+                cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+                displayMode: "placeholder",
+                onFocusCard: () => {},
+              }}
               view={view}
               {...split}
               selectedContext={{

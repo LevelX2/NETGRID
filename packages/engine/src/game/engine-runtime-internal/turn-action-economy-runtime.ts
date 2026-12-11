@@ -582,7 +582,7 @@ export function resolveForcedActionNotPossible(
     (!grant.targetCardInstanceId ||
       !state.runner.grip.includes(grant.targetCardInstanceId))
   )
-    throw new Error("Die erzwungene Zielkarte liegt nicht mehr in der Grip.");
+    throw new Error("Die erzwungene Zielkarte liegt nicht mehr auf der Hand.");
   grant.remaining = 0;
   compactActionEconomy(state);
   legalAction.payload = {

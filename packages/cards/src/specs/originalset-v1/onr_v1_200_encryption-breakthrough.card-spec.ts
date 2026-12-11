@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Verschlüsselungsdurchbruch",
         rulesText:
-          "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
+          "Alle Code Gates haben +1 Stärke.\n\nWenn du diese Agenda wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
       },
     },
   },

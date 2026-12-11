@@ -21,12 +21,12 @@ export const cardSpec = {
               "abilities_activated_corp_main_install_corp_root_from_faceup_archives",
             ),
             actionLabel:
-              "Offene Node oder offenes Upgrade aus Archives installieren",
+              "Offenen Datenknoten oder offenes Upgrade aus dem Archiv installieren",
           },
         ],
         title: "Aus den Resten",
         rulesText:
-          "Wenn du diese Agenda wertest, lege 3 Wiederaufbaumarker darauf.\n\nEine Aktion, entferne 1 Wiederaufbaumarker: Installiere eine offene Node oder ein offenes Upgrade aus deinen Archives.",
+          "Wenn du diese Agenda wertest, lege 3 Wiederaufbaumarker darauf.\n\nEine Aktion, entferne 1 Wiederaufbaumarker: Installiere einen offenen Datenknoten oder ein offenes Upgrade aus deinem Archiv.",
       },
     },
     capabilityText: [

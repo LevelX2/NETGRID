@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Flechtwerk",
         rulesText:
-          "1 Credit: Brich eine Code-Gate-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
+          "1 Credit: Brich eine Code-Tor-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
         flavorText: "Kein Knoten ist so fest, wie er aussieht.",
       },
     },

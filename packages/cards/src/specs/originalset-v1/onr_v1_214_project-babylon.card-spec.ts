@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Projekt Babylon",
         rulesText:
-          "Wenn du Projekt Babylon wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt.",
+          "Wenn du diese Agenda wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt.",
       },
     },
   },

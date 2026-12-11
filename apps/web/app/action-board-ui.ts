@@ -13,6 +13,7 @@ import {
   readInstalledBreakerCounterSource,
   isCardDefinitionId,
   isRemoteServerId,
+  maintenanceWindowGermanCardTerms,
   type CardDefinitionId,
   type MatchEventId,
   type PublicGameEvent,
@@ -29,6 +30,7 @@ import type {
 import { actionHasAbility } from "./action-payload";
 import {
   publicCardTitle,
+  publicCardPresentation,
   requirePublicCardTitle,
   type PublicCardPresentationsById,
 } from "./public-card-presentation";
@@ -65,11 +67,11 @@ export type ActionContext = {
 export type InactiveCardZone = "heap" | "archives";
 
 export function inactiveCardZoneBadgeLabel(zone: InactiveCardZone): string {
-  return zone === "heap" ? "Heap" : "Archiv";
+  return zone === "heap" ? "Ablage" : "Archiv";
 }
 
 export function inactiveCardZoneAriaSuffix(zone: InactiveCardZone): string {
-  return zone === "heap" ? ", im Heap abgelegt" : ", im Archiv abgelegt";
+  return zone === "heap" ? ", in der Ablage abgelegt" : ", im Archiv abgelegt";
 }
 
 export function inactiveCardZoneClassName(zone: InactiveCardZone): string {
@@ -854,8 +856,8 @@ export function counterDisplayTooltipText(
         : `Cockroach: Ab 2 Cockroach-Countern werden HQ-Discards zufällig. Diese Cockroach-Counter zählen als Virus-Counter, weil Cockroach ein Programm-Virus ist, und werden durch Virus-Purge entfernt.`;
     case "cascade":
       return amount >= 2
-        ? `Cascade: Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus R&D ins Archiv zu legen. Aktuell sind das ${Math.floor(amount / 2)} ${Math.floor(amount / 2) === 1 ? "Karte" : "Karten"}. ${PURGEABLE_RUNNER_VIRUS_HELP}`
-        : `Cascade: Ab 2 Cascade-Countern muss die Korp zu Beginn ihres Zugs 1 offene Karte aus R&D ins Archiv legen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+        ? `Cascade: Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus F&E ins Archiv zu legen. Aktuell sind das ${Math.floor(amount / 2)} ${Math.floor(amount / 2) === 1 ? "Karte" : "Karten"}. ${PURGEABLE_RUNNER_VIRUS_HELP}`
+        : `Cascade: Ab 2 Cascade-Countern muss die Korp zu Beginn ihres Zugs 1 offene Karte aus F&E ins Archiv legen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "doom":
       return `Armageddon: Bei jeder Korp-Installation wird pro Doom-Counter ein Würfel geworfen. Jede 6 trasht die installierte Karte und entfernt 1 Doom-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "crumble":
@@ -864,13 +866,13 @@ export function counterDisplayTooltipText(
         : `Crumble: Ab 2 Crumble-Countern darf der Runner Karten beim HQ-Zugriff kostenlos trashen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "garbage":
       return amount >= 2
-        ? `Garbage In: ${countLabel} erlauben dem Runner, Karten beim R&D-Zugriff kostenlos zu trashen, auch wenn sie normalerweise nicht trashbar sind. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`
-        : `Garbage In: Ab 2 Garbage-Countern darf der Runner Karten beim R&D-Zugriff kostenlos trashen. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+        ? `Garbage In: ${countLabel} erlauben dem Runner, Karten beim F&E-Zugriff kostenlos zu trashen, auch wenn sie normalerweise nicht trashbar sind. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`
+        : `Garbage In: Ab 2 Garbage-Countern darf der Runner Karten beim F&E-Zugriff kostenlos trashen. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "highlighter": {
       const bonus = Math.max(0, amount - 1);
       return bonus > 0
-        ? `Highlighter: ${countLabel} geben dem Runner ${bonus} zusätzliche ${bonus === 1 ? "R&D-Karte" : "R&D-Karten"} beim Zugriff auf R&D. ${PURGEABLE_RUNNER_VIRUS_HELP}`
-        : `Highlighter: Jeder Highlighter-Counter nach dem ersten gibt dem Runner 1 zusätzlichen R&D-Zugriff. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+        ? `Highlighter: ${countLabel} geben dem Runner ${bonus} zusätzliche ${bonus === 1 ? "F&E-Karte" : "F&E-Karten"} beim Zugriff auf F&E. ${PURGEABLE_RUNNER_VIRUS_HELP}`
+        : `Highlighter: Jeder Highlighter-Counter nach dem ersten gibt dem Runner 1 zusätzlichen F&E-Zugriff. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     }
     case "scaldan":
       return `Scaldan: Zu Beginn jedes Korp-Zugs wird pro Scaldan-Counter gewürfelt. Bei 5 oder 6 erhält die Korp 1 Bad Publicity. Bei 7 Bad Publicity verliert die Korp. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
@@ -883,11 +885,11 @@ export function counterDisplayTooltipText(
     case "vienna":
       return `Vienna 22: ${countLabel} geben dem Runner ${amount} zusätzliche ${amount === 1 ? "HQ-Karte" : "HQ-Karten"} beim Zugriff auf HQ. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "socket_archives":
-      return `Viral Pipeline: Socket-Counter auf Archives. Sobald je 1 Socket auf Archives, HQ und R&D liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+      return `Viral Pipeline: Socket-Counter auf dem Archiv. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "socket_hq":
-      return `Viral Pipeline: Socket-Counter auf HQ. Sobald je 1 Socket auf Archives, HQ und R&D liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+      return `Viral Pipeline: Socket-Counter auf HQ. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "socket_rd":
-      return `Viral Pipeline: Socket-Counter auf R&D. Sobald je 1 Socket auf Archives, HQ und R&D liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+      return `Viral Pipeline: Socket-Counter auf F&E. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "pipe":
       return `Viral Pipeline: Zu Beginn jedes Korp-Zugs muss die Korp pro Pipe-Counter 1 Aktion aussetzen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "spy":
@@ -1204,7 +1206,7 @@ function serverCounterChipLabel(
     return "Socket";
   }
   return counterDisplayShortLabel(display.label)
-    .replace(/\s+(Archives|HQ|R&D)$/u, "")
+    .replace(/\s+(Archiv(?:es?)?|HQ|R&D|F&E)$/u, "")
     .trim();
 }
 
@@ -2768,9 +2770,9 @@ function installedCardAbilityContextLabel(action: LegalAction): string | null {
           : stripActionSourcePrefix(action.label);
       }
       case "reveal_rd_top":
-        return "R&D-Spitze revealn";
+        return "Oberste F&E-Karte aufdecken";
       case "rescheduler_hq_shuffle_draw":
-        return "HQ in R&D mischen und ziehen";
+        return "HQ in F&E mischen und ziehen";
       case "meat_damage_1":
         return "1 Meat Damage";
       case "spinn_load_pool": {
@@ -2887,8 +2889,8 @@ function resourceAbilityContextLabel(
         cardPresentationsById,
       );
       return targetTitle
-        ? `${targetTitle} aus dem Heap auf die Hand nehmen`
-        : "Oberste Heap-Karte auf die Hand nehmen";
+        ? `${targetTitle} aus der Ablage auf die Hand nehmen`
+        : "Oberste Karte aus der Ablage auf die Hand nehmen";
     }
     default:
       return null;
@@ -3532,12 +3534,16 @@ export function serverBoardRows<T extends { id: string }>(
 }
 
 export function normalizeVisibleTerms(value: string): string {
-  return value
+  const cardPrefix =
+    /^(?!(?:R&D|Archives?):)[^:\n]+: /u.exec(value)?.[0] ?? "";
+  const zoneLabel = value
+    .slice(cardPrefix.length)
+    .replace(/\bR&D\b/g, "F&E")
+    .replace(/\bArchives?\b/g, "Archiv");
+  return (cardPrefix + zoneLabel)
     .replace(/\bKarte accessen\b/gi, "Zugriff auf Karte")
     .replace(/\bWeiter accessen\b/gi, "Weiter zugreifen")
     .replace(/\bAccess abschließen\b/g, "Zugriff abschließen")
-    .replace(/\bR&D\b/g, "R&D")
-    .replace(/\bArchives\b/g, "Archive")
     .replace(/\bApproach\b/g, "Annäherung")
     .replace(/\bEncounter\b/g, "Begegnung")
     .replace(/\bBreach\b/g, "Zugriffsphase")
@@ -3546,9 +3552,9 @@ export function normalizeVisibleTerms(value: string): string {
 
 export function serverDisplayLabel(serverIdOrLabel: string): string {
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  if (serverIdOrLabel === "rd" || serverIdOrLabel === "R&D") return "R&D";
-  if (serverIdOrLabel === "archives" || serverIdOrLabel === "Archives")
-    return "Archive";
+  if (/^(rd|r&d|f&e)$/i.test(serverIdOrLabel)) return actionPresentationText("de", "serverRd");
+  if (/^archiv(?:es?)?$/i.test(serverIdOrLabel))
+    return actionPresentationText("de", "serverArchives");
   if (serverIdOrLabel === "new_remote") return "neuem Remote";
   const remote = /^r(\d+)$/.exec(serverIdOrLabel);
   if (remote?.[1]) return `Remote ${remote[1]}`;
@@ -3561,9 +3567,12 @@ export function localizedServerDisplayLabel(
 ): string {
   if (locale === "de") return serverDisplayLabel(serverIdOrLabel);
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  if (serverIdOrLabel === "rd" || serverIdOrLabel === "R&D") return "R&D";
-  if (serverIdOrLabel === "archives" || serverIdOrLabel === "Archives")
-    return actionPresentationText(locale, "serverArchives");
+  const central = /^(rd|r&d|f&e|archiv(?:es?)?)(-root)?$/i.exec(serverIdOrLabel);
+  if (central) {
+    const key = /^archiv/i.test(central[1]!) ? "serverArchives" : "serverRd";
+    const label = actionPresentationText(locale, key);
+    return central[2] ? `${label}-Root` : label;
+  }
   if (serverIdOrLabel === "new_remote")
     return actionPresentationText(locale, "serverNewRemote");
   const remote = /^r(\d+)$/.exec(serverIdOrLabel);
@@ -3603,7 +3612,7 @@ export function accessRevealStatusLabel(
   viewerSide: Side,
   serverLabel: string,
 ): string {
-  const fromArchives = serverDisplayLabel(serverLabel) === "Archive";
+  const fromArchives = serverDisplayLabel(serverLabel) === "Archiv";
   const withServer = (status: string) =>
     `${accessServerStatusPrefix(serverLabel)}: ${status}`;
   if (actorSide !== viewerSide)
@@ -3631,8 +3640,8 @@ export function accessRevealStatusLabel(
       "Der Zugriff auf diese Karte ist abgeschlossen. Du kannst direkt zur nächsten Karte weitergehen.",
     );
   if (actions.length === 0) {
-    if (serverDisplayLabel(serverLabel) === "R&D")
-      return withServer("Angezeigte Karte aus Research and Development.");
+    if (serverDisplayLabel(serverLabel) === "F&E")
+      return withServer("Angezeigte Karte aus F&E.");
     return withServer("Angezeigte Karte. Du kannst das Fenster schließen.");
   }
   if (card.type === "asset" || card.type === "upgrade")
@@ -3650,7 +3659,7 @@ export function accessRevealStatusLabel(
 
 function accessServerStatusPrefix(serverLabel: string): string {
   const label = serverDisplayLabel(serverLabel);
-  return `${label === "Archive" ? "Archiv" : label}-Zugriff`;
+  return `${label}-Zugriff`;
 }
 
 function accessFreeTrashSourceLabel(actions: LegalAction[]): string | null {
@@ -4430,7 +4439,7 @@ export function breachHighlighterAccessHint(view: PlayerView): string | null {
     current,
     breach.completed ? current : breach.currentIndex + breach.remainingCount,
   );
-  return `Zusätzlicher R&D-Zugriff ${current} von ${knownTotal}: Die Korp hat ${highlighterCounters} Highlighter-Counter.`;
+  return `Zusätzlicher F&E-Zugriff ${current} von ${knownTotal}: Die Korp hat ${highlighterCounters} Highlighter-Counter.`;
 }
 
 function corpHighlighterCounterAmount(view: PlayerView): number {
@@ -5593,6 +5602,20 @@ export function choiceOptionPresentationLabel(
         : label;
     }
     case "generic_select_option":
+      if (
+        normalizedLocale === "de" &&
+        choice.source === "corp.rez_ice_subtype" &&
+        publicCardPresentation(
+          choice.sourceCardDefinitionId,
+          cardPresentationsById,
+        )?.setId === "maintenance-window"
+      ) {
+        const label =
+          typeof option.value === "string" &&
+          maintenanceWindowGermanCardTerms.subtype[option.value];
+        if (!label) throw Error("choice_rez_subtype_presentation_missing");
+        return label;
+      }
       if (
         option.card?.known &&
         option.value === option.card.instanceId &&

@@ -1,3 +1,7 @@
+import { runnerPreparedCardNeed } from "../hand-development/hand-development-evaluation";
+import type { DeckCapabilityProfile } from "../../deck-capabilities";
+import { matchingBreakerRoleNeedles } from "../../runtime/breaker-role-match";
+import { rolesMatch } from "../../role-match";
 import { cardDefinitionIdValue } from "../../card-definition-id-input";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
@@ -15,8 +19,12 @@ import {
 import type { RunnerHandDevelopmentEvaluation } from "../hand-development/runner-hand-development-types";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
 import { shellTradersTargetValue } from "./shell-traders-action";
-import { assessShellTradersAccess } from "./shell-traders-access";
-import { runnerInstalledProgramTrashLoss } from "../../runtime/runner-installed-program";
+import { createShellTradersAccessAssessor } from "./shell-traders-access";
+import { shellPreparedMemoryBenefit } from "./shell-traders-hardware";
+import {
+  runnerInstalledProgramTrashLoss,
+  isRunnerInstalledProgramCard,
+} from "../../runtime/runner-installed-program";
 
 import { shellCoverageSubstitution } from "./shell-traders-coverage-substitution";
 
@@ -28,6 +36,7 @@ export type BuildRunnerShellTradersPipelineSignalsInput = Readonly<{
   coverageGaps: readonly RunnerCoverageGapSignal[];
   handDevelopment: readonly RunnerHandDevelopmentEvaluation[];
   strategicIntent?: RunnerStrategicIntentProfile;
+  deckCapabilities?: DeckCapabilityProfile;
 }>;
 
 export function buildRunnerShellTradersPipelineSignals({
@@ -36,6 +45,7 @@ export function buildRunnerShellTradersPipelineSignals({
   coverageGaps,
   handDevelopment,
   strategicIntent,
+  deckCapabilities,
 }: BuildRunnerShellTradersPipelineSignalsInput): RunnerShellTradersPipelineSignal[] {
   if (input.side !== "runner") return [];
   const installedSources = new Set(
@@ -48,10 +58,12 @@ export function buildRunnerShellTradersPipelineSignals({
   );
   if (installedSources.size === 0) return [];
 
+  const byAction = new Map(
+    input.legalActions.map((action) => [action.actionId, action]),
+  );
+  const assessAccess = createShellTradersAccessAssessor(input);
   const signals = candidates.flatMap((candidate) => {
-    const action = input.legalActions.find(
-      (legalAction) => legalAction.actionId === candidate.actionId,
-    );
+    const action = byAction.get(candidate.actionId);
     const ability = action ? delayedInstallAbilityForAction(action) : undefined;
     if (
       !actionMatchesCurrentDecision(input, action) ||
@@ -102,11 +114,14 @@ export function buildRunnerShellTradersPipelineSignals({
           provider.cardId === targetDefinitionId &&
           provider.capabilities.includes("runner.coverage.breaker"),
       ) === true;
-    const development = handDevelopment.find(
-      (evaluation) =>
-        evaluation.cardInstanceId === targetCardInstanceId &&
-        evaluation.definitionId === targetDefinitionId,
-    );
+    const development =
+      ability === "set_aside_from_grip"
+        ? handDevelopment.find(
+            (evaluation) =>
+              evaluation.cardInstanceId === targetCardInstanceId &&
+              evaluation.definitionId === targetDefinitionId,
+          )
+        : undefined;
     const shellCountersBefore =
       ability === "set_aside_from_grip"
         ? (nonNegativeInteger(action.payload?.shellCounterAmount) ??
@@ -132,18 +147,18 @@ export function buildRunnerShellTradersPipelineSignals({
         card.instanceId !== targetCardInstanceId &&
         visibleShellCounters(card) > 0,
     );
-    const reservedPreparedProgramMemory = otherPreparedCards
-      .filter((card) => card.type === "program")
-      .reduce((sum, card) => sum + visibleMemoryCost(card), 0);
-    const freeMemory = Math.max(
-      0,
-      rawFreeMemory - reservedPreparedProgramMemory,
-    );
-    const targetValue = Math.max(
-      shellTradersTargetValue([...roles], shellCountersBefore),
-      development?.priority ?? 0,
-      development?.persistentInstallEvaluation?.marginalUtilityScore ?? 0,
-    );
+    const freeMemory = rawFreeMemory;
+    const memoryBenefit =
+      ability === "remove_shell_counter"
+        ? shellPreparedMemoryBenefit(input, targetCard, action.actionId)
+        : 0;
+    const targetValue =
+      memoryBenefit * 300 +
+      Math.max(
+        shellTradersTargetValue([...roles], shellCountersBefore),
+        development?.priority ?? 0,
+        development?.persistentInstallEvaluation?.marginalUtilityScore ?? 0,
+      );
     const replacementAssessment = assessShellTradersRigReplacement({
       input,
       targetCard,
@@ -160,8 +175,7 @@ export function buildRunnerShellTradersPipelineSignals({
       requiresMainPhaseAccess &&
       ability === "remove_shell_counter" &&
       coverageBinding?.targetServerId
-        ? assessShellTradersAccess(
-            input,
+        ? assessAccess(
             action.source,
             targetCardInstanceId,
             coverageBinding.targetServerId,
@@ -180,12 +194,30 @@ export function buildRunnerShellTradersPipelineSignals({
       );
     const zeroCounterPreparation =
       ability === "set_aside_from_grip" && shellCountersBefore === 0;
+    const preparedNeed =
+      ability === "remove_shell_counter"
+        ? runnerPreparedCardNeed(
+            {
+              input,
+              actionCandidates: candidates,
+              ...(strategicIntent ? { strategicIntent } : {}),
+              ...(deckCapabilities ? { deckCapabilities } : {}),
+            },
+            targetCard,
+          )
+        : undefined;
+    const currentNeed =
+      preparedNeed?.developmentRole === "memory_support"
+        ? memoryBenefit > 0
+          ? "useful_now"
+          : "none"
+        : preparedNeed?.currentNeed;
     const paidAccelerationWithoutCurrentUse =
       ability === "remove_shell_counter" &&
       actionCreditCost(action) > 0 &&
       coverageBinding === undefined &&
-      development?.currentNeed !== "acute" &&
-      development?.currentNeed !== "useful_now";
+      currentNeed !== "acute" &&
+      currentNeed !== "useful_now";
     const noCurrentTargetNeed =
       ability === "set_aside_from_grip" &&
       development?.developmentRole === "memory_support" &&
@@ -290,7 +322,7 @@ export function buildRunnerShellTradersPipelineSignals({
       `runner_shell_traders_target_definition:${targetDefinitionId}`,
       `runner_shell_traders_counters:${shellCountersBefore}->${shellCountersAfterAction}`,
       `runner_shell_traders_memory:${targetMemoryCost}:${freeMemory}`,
-      `runner_shell_traders_reserved_prepared_memory:${reservedPreparedProgramMemory}`,
+      `runner_shell_traders_memory_benefit:${memoryBenefit}`,
       `runner_shell_traders_replacement:${replacementAssessment.status}`,
       `runner_shell_traders_target_roles:${roles.join(",") || "none"}`,
       ...(coverageBinding
@@ -365,6 +397,9 @@ export function buildRunnerShellTradersPipelineSignals({
 }
 
 type ShellTradersReplacementInput = Readonly<{
+  rolesForDefinitionId?: (
+    definitionId: number | undefined,
+  ) => readonly string[];
   input: AiDecisionInput;
   targetCard: VisibleCard;
   targetRoles: readonly string[];
@@ -388,6 +423,7 @@ export function assessShellTradersRigReplacement({
   freeMemory,
   coverageGaps,
   coverageBinding,
+  rolesForDefinitionId = rolesForDeckDoctrineCard,
 }: ShellTradersReplacementInput): RunnerShellTradersPipelineSignal["replacementAssessment"] {
   const requiredMemory = Math.max(0, targetMemoryCost - freeMemory);
   if (targetCard.type !== "program" || requiredMemory === 0) {
@@ -403,7 +439,7 @@ export function assessShellTradersRigReplacement({
     .filter(
       (card) =>
         card.known &&
-        card.type === "program" &&
+        isRunnerInstalledProgramCard(card) &&
         card.instanceId !== targetCard.instanceId,
     )
     .map((card) => {
@@ -412,13 +448,25 @@ export function assessShellTradersRigReplacement({
         card,
         visibleMemoryCost,
       );
+      const lostIds = new Set(loss.cards.map((c) => c.instanceId));
+      const survivingRoles = [
+        targetRoles,
+        ...(input.playerView.own.rig ?? [])
+          .filter((c) => !lostIds.has(c.instanceId))
+          .map((c) => rolesForDefinitionId(c.definitionId)),
+      ].flat();
       const values = loss.cards.map((lost) => {
-        const roles = rolesForDeckDoctrineCard(lost.definitionId);
-        const protectsOtherGap = coverageGaps.some(
-          (gap) =>
-            gap.gapId !== coverageBinding?.gapId &&
-            rolesCoverGap(roles, gap.requiredRole),
+        const roles = rolesForDefinitionId(lost.definitionId);
+        const losesUniqueBreaker = matchingBreakerRoleNeedles(roles).some(
+          (role) => !rolesMatch(survivingRoles, [role]),
         );
+        const protectsOtherGap =
+          losesUniqueBreaker ||
+          coverageGaps.some(
+            (gap) =>
+              gap.gapId !== coverageBinding?.gapId &&
+              rolesCoverGap(roles, gap.requiredRole),
+          );
         const overlapsTarget = targetRoles.some((role) => roles.includes(role));
         const sameDefinition =
           lost.definitionId !== undefined &&
@@ -648,7 +696,8 @@ function uniqueSignals(
       !current ||
       priorityRank(signal.priorityClass) <
         priorityRank(current.priorityClass) ||
-      (signal.priorityClass === current.priorityClass && signal.value > current.value)
+      (signal.priorityClass === current.priorityClass &&
+        signal.value > current.value)
     ) {
       byId.set(signal.pipelineId, signal);
     }

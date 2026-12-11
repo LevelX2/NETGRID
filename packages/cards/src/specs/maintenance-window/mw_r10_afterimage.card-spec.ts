@@ -24,12 +24,12 @@ export const cardSpec = {
         capabilityText: [
           {
             capabilityKey: capabilityKey("recover_faceup_heap_program"),
-            actionLabel: "Offenes Programm aus dem Heap zurückholen",
+            actionLabel: "Offenes Programm aus der Ablage zurückholen",
           },
         ],
         title: "Nachbild",
         rulesText:
-          "Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deinem Heap auf die Hand.",
+          "Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deiner Ablage auf die Hand.",
         flavorText: "Ein letzter Rest blieb im Glas, als das Licht schon aus war.",
       },
     },

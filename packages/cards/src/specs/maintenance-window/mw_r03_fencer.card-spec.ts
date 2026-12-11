@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Fechter",
         rulesText:
-          "2 Credits: Brich eine Sentry-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
+          "2 Credits: Brich eine Wächter-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
         flavorText: "Eine höfliche Verbeugung. Dann war die Linie frei.",
       },
     },

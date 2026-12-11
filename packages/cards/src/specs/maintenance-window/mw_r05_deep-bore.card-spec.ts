@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Tiefenbohrer",
         rulesText:
-          "Während einer Begegnung mit einem Wall-ICE hat Tiefenbohrer +1 Stärke für jedes andere ICE, das auf demselben Datenfort außerhalb des angetroffenen ICE installiert ist.\n\n1 Credit: Brich eine Wall-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
+          "Während einer Begegnung mit einem Mauer-ICE hat Tiefenbohrer +1 Stärke für jedes andere ICE, das auf demselben Datenfort außerhalb des angetroffenen ICE installiert ist.\n\n1 Credit: Brich eine Mauer-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
       },
     },
   },

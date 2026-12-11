@@ -687,6 +687,10 @@ Karteneffekte, die mit einem Spieleintrag zusammengefasst werden, stehen mit
 ihrem tatsächlichen Ergebnis im Titel und bleiben damit auch im einfachen
 Chronikmodus sichtbar. Unterstützende Informationen (etwa Zahlungsquellen,
 MU danach oder Listen aufgedeckter Karten) stehen in der Beschreibung.
+Beim Brechen von Subroutinen nennt eine reine Zahlung aus dem normalen
+Creditpool nur den bezahlten Betrag. Besondere oder gemischte Zahlungsquellen
+behalten ihre Aufschlüsselung. Der vollständige öffentliche Zahlungsbeleg und seine
+Summenprüfung bleiben dabei unverändert maßgeblich.
 Bei Priority Wreck beschreibt der Spieleintrag den Runstart einmal. Der
 darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.
@@ -910,3 +914,16 @@ Ereignisse behalten ihre Einträge. `through-the-sparks-chronicle.test.ts`
 prüft Durch die Funken mit HQ/R&D, tatsächlichem Netzwerkschaden und Flatline
 sowie in DE/EN/FR aus beiden Sichten und im einfachen und vollständigen
 Chronikmodus. Replay und StateHash bleiben geprüft.
+
+## Trace-Kontext im Auswahlfenster
+
+Die seitensichere Choice-Projektion bindet Trace-Gebote und die nachfolgende
+Korp-Zahlungsaufteilung über die aktuelle Trace-ID an deren Karteninstanz und
+Definition. Dadurch nutzen auch diese Entscheidungen den gemeinsamen
+Kartenlink samt Tooltip. Widersprüchliche Quellenbindungen scheitern sichtbar.
+Die UI verwendet die sichtbaren Trace-Fakten für Grundstärke beziehungsweise
+Gebotslimit, Modell und bereits bekannte Stärken. Die Hidden-Bid-Projektion
+bleibt maßgeblich; der Runner erhält vor dem Reveal keine Korp-Gebotshöhe.
+Native Gegenproben in `choice-view.test.ts` und `decision-source.test.tsx`
+prüfen alle drei Profile und beide Bieterseiten; die Firefox-Prüfung prüft
+zusätzlich das Drei-Spalten-Raster und die unveränderten Optionsbindungen.

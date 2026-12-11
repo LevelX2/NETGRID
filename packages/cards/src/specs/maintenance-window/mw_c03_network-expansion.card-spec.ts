@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "An allen Fronten",
         rulesText:
-          "Wenn du An allen Fronten wertest, darfst du bis zu 2 ICE aus HQ installieren, höchstens eines auf jedem Datenfort. Bezahle die normalen Installationskosten.",
+          "Wenn du diese Agenda wertest, darfst du bis zu 2 ICE aus HQ installieren, höchstens eines auf jedem Datenfort. Bezahle die normalen Installationskosten.",
         flavorText: "Zwei Baustellen. Derselbe Regen. Kein Aufschub.",
       },
     },

@@ -236,6 +236,13 @@ keine Grunddesign-Perspektiven oder Zusammenführung. Das
 [Importformat](../runbooks/set-design-studio.md#originalkarten-mit-vorhandenem-kartenbild)
 führt das Runbook.
 
+Am Karteneintrag startet **Grunddesign überarbeiten** eine neue Runde für
+genau diese Karte und speichert den Änderungswunsch als Direktive.
+`start_basic_design` mit `versionHash` bindet die Auswahl an genau ein Ziel
+in einem bestehenden Set und die aktuelle, noch nicht freigegebene Fassung.
+Die neue Fassung benötigt ihre eigene Freigabe. Originalimporte folgen ihrer
+gebundenen Originalfassung.
+
 Am Karteneintrag gibt **Zur Umsetzung freigeben** genau die aktuelle Fassung
 dieser Karte frei. Das optionale kurze Hinweisfeld (höchstens 500 Zeichen)
 gehört verbindlich zur Entscheidung, etwa „Rezkosten 3 statt 2“. Die Skizze
@@ -579,8 +586,14 @@ Kartenliste und keine Native-/Peerarchive. Definition, Slot, aktuelle Quellbytes
 und gedruckte DE/EN-Felder werden getrennt von Prüfungen und gespielten Partien
 angezeigt. Vorhandene externe Nachweise behalten ihre eigene Fassung und
 Quellenbindung; Codepräsenz erzeugt weder Testzahlen noch neue Spielbelege.
-Der bestehende Live-Refresh liest diese Quelle jedes Mal neu, auch bei gleicher
-Set- und Datenbankrevision. „Oberfläche neu laden“ lädt zusätzlich die UI neu.
+Die Kartenressourcen lesen diese Quelle im Hintergrund nach der Übernahme
+eines Arbeitsstands. Ein manueller Reload liest die UI und ihre Quellen neu,
+auch bei gleicher Set- und Datenbankrevision.
+
+Die produktiven Kartenstufen schreiben direkt im gemeinsamen Studio-Worktree.
+Ein Auftrag hält den Schreibplatz bis zum geprüften Stufenabschluss. Der
+Controller speichert das Ergebnis auf dem Arbeitsbranch. Die Übernahme nach
+`main` erfordert einen ausdrücklichen Nutzerauftrag.
 
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
 setzt der Scheduler zuvor aktive Kartenproduktionen mit unveränderter
