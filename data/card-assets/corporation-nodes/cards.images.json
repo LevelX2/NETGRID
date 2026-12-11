@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "35299e20958b8121223a07adfa3a24d8899a0abc61ea7860294ae0cac89ced77",
   "cards": [
     {
@@ -1402,8 +1402,8 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "348",
       "title": { "en": "Virus Test Site", "de": "Virustestgelände" },
-      "printedSpecSHA256": "0ae9b3977e0a92df7392058f355ffa5c53c3db547f6d4af774492420a83f8cc7",
-      "rulesTextSHA256": "2a1c5aef195f43dd263a6d6fb868080202663c80026d97bc982d5c06cbbd3775",
+      "printedSpecSHA256": "565a17dab2572b2bf49be62435925c6e2a59a28a59c17b610c29029b2c8c27c5",
+      "rulesTextSHA256": "12fc00a583ff0d447393a29a3dc57040c2882127be4db2054ad8c5f50b94b72a",
       "subtypes": ["ambush"],
       "frame": { "id": "maintenance-window-node-v1" },
       "unique": false,
@@ -1415,18 +1415,18 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_348_virus-test-site.webp",
-        "sha256": "da83d60ccc765564323be071afced122ef3d82c0ca9972c3bc080ea367eb64c1"
+        "sha256": "b36df727e07e2b65b977e5b540660c7294bac7b3720501f47c8fe57deb77adb1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-83f79eaaca8d7498.webp",
-        "sha256": "83f79eaaca8d74983c85d07b2a6413ac346e7d873d845a9f753d07cf83242f21",
+        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-f0c9a8c527cfe7f0.webp",
+        "sha256": "f0c9a8c527cfe7f0dc983dd57510323435926311b5f2379d3b0cf7970a9ecb2d",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 974.2799999999996,
+          "bottom": 924.0399999999998,
           "limit": 977,
-          "lineCount": 9
+          "lineCount": 6
         }
       }
     },
