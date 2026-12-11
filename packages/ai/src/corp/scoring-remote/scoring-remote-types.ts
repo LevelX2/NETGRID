@@ -1,10 +1,10 @@
+import type { CorpFundedRemoteAccessRiskNeed } from "../../runtime/corp-funded-score-protection";
 import type {
   RemoteDoctrineProfile,
   RemoteProtectionTarget,
   RemotePurpose,
 } from "../../remote-doctrine-profile";
 import type { CorpRemoteMaturityAssessment } from "../../runtime/corp-remote-maturity-assessment";
-import type { CorpFundedRemoteAccessRiskNeed } from "../../runtime/corp-funded-score-protection";
 export const STRATEGIC_SCORE_REMOTE_PROJECT_ID =
   "strategic-score-remote" as const;
 
@@ -77,6 +77,7 @@ export type CorpRemoteProjectSignal = Readonly<{
     actionsUsed: number;
     open: boolean;
   }>;
+  feasible: boolean;
   value: number;
   evidenceCode: string;
 }>;

@@ -1,4 +1,7 @@
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  parseCanonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import { corpResidentScoreProjectIdentities } from "./corp-score-defense-continuity";
 import { corpScoreProjectId } from "./score-project-signals";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -22,23 +25,26 @@ export function isPaidLocalAdvancementChoice(input: AiDecisionInput): boolean {
   const c = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !c?.source.startsWith("p3_34.distribute_advancement:") ||
+    c?.continuation?.family !== "corp_advancement_counter" ||
+    c.continuation.mode !== "place" ||
+    c.continuation.sourceCapabilityId === undefined ||
     c.sourceCardDefinitionId === undefined
   )
     return false;
+  const binding = parseCanonicalCapabilityId(c.continuation.sourceCapabilityId);
+  if (binding.cardDefinitionId !== c.sourceCardDefinitionId)
+    throw Error("corp_paid_advancement_source_capability_mismatch");
+  const ability = planningCardByDefinitionId(
+    c.sourceCardDefinitionId,
+  )?.engine.abilities?.find((a) => a.capabilityKey === binding.capabilityKey);
   return (
-    planningCardByDefinitionId(
-      c.sourceCardDefinitionId,
-    )?.engine.abilities?.some(
-      (a) =>
-        a.kind === "activated" &&
-        a.costs.some((cost) => cost.kind === "trash_installed_card") &&
-        a.effects.some(
-          (effect) =>
-            effect.kind === "distribute_advancement_counters" &&
-            effect.distribution === "single_target",
-        ),
-    ) === true
+    ability?.kind === "activated" &&
+    ability.costs.some((cost) => cost.kind === "trash_installed_card") &&
+    ability.effects.some(
+      (effect) =>
+        effect.kind === "distribute_advancement_counters" &&
+        effect.distribution === "single_target",
+    )
   );
 }
 

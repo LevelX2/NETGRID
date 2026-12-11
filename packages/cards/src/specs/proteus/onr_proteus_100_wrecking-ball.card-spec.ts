@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Abrissbirne",
         rulesText:
-          "[0]: Breche eine Wall-Subroutine.\n\n[2]: +1 Stärke.\n\nFür jede mit Abrissbirne gebrochene Wall-Subroutine verlierst du [1] von einer Stealth-Karte.",
+          "[0]: Breche eine Wall-Subroutine.\n\n[2]: +1 Stärke.\n\nFür jede mit Abrissbirne gebrochene Wall-Subroutine verlierst du [1] von einer Karte mit Tarnung.",
       },
     },
   },

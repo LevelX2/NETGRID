@@ -2,6 +2,7 @@ import { sanitizeConditionalIcebreakerStrengthQuote } from "./conditional-icebre
 import {
   isCardDefinitionId,
   type VisibleEffectiveIceRunQuote,
+  type VisibleCard,
   type VisibleEffectiveSubroutine,
   type VisibleConditionalEncounterEffect,
   type TraceSuccessEffect,
@@ -22,6 +23,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   random_damage: true,
   initiate_trace: true,
   end_the_run_and_trash_source_at_end_of_turn: true,
+  add_icebreaker_strength_penalty: true,
   trash_installed_program: true,
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,
@@ -99,13 +101,67 @@ const TRACE_COUNTER_TYPES = {
   term: true,
   drip: true,
   strain: true,
+  puzzle: true,
+  acid: true,
+  leech: true,
   rebuild: true,
 } satisfies Record<CounterType, true>;
+
+export function sanitizeVisibleIceRunQuoteUnavailable(
+  card: Pick<
+    VisibleCard,
+    | "instanceId"
+    | "definitionId"
+    | "known"
+    | "type"
+    | "rezzed"
+    | "effectiveRunQuote"
+    | "effectiveRunQuoteUnavailable"
+  >,
+): VisibleCard["effectiveRunQuoteUnavailable"] {
+  const q = card.effectiveRunQuoteUnavailable;
+  if (q === undefined) return undefined;
+  if (
+    !card.known ||
+    card.type !== "ice" ||
+    card.rezzed !== true ||
+    card.effectiveRunQuote ||
+    q.status !== "unknown" ||
+    (q.reason !== "installed_card_visibility_unproven" &&
+      q.reason !== "encounter_position_or_rez_unproven") ||
+    !isNonNegativeSafeInteger(q.stateVersion) ||
+    q.iceInstanceId !== card.instanceId ||
+    !isCardDefinitionId(q.iceDefinitionId) ||
+    q.iceDefinitionId !== card.definitionId
+  )
+    throw Error("unavailable_ice_run_quote_binding_invalid");
+  return {
+    status: q.status,
+    reason: q.reason,
+    stateVersion: q.stateVersion,
+    iceInstanceId: q.iceInstanceId,
+    iceDefinitionId: q.iceDefinitionId,
+  };
+}
 
 export function sanitizeVisibleEffectiveIceRunQuote(
   value: unknown,
 ): VisibleEffectiveIceRunQuote | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
+  const installedCardEncounter = value.installedCardEncounter;
+  if (
+    installedCardEncounter !== undefined &&
+    (!isPlainObjectRecord(installedCardEncounter) ||
+      (installedCardEncounter.assumption !== "current_encounter" &&
+        installedCardEncounter.assumption !==
+          "same_installed_cards_at_entry") ||
+      !isNonNegativeSafeInteger(installedCardEncounter.stateVersion) ||
+      installedCardEncounter.sourceCardInstanceId !== value.iceInstanceId ||
+      installedCardEncounter.sourceDefinitionId !== value.iceDefinitionId ||
+      !isNonNegativeSafeInteger(installedCardEncounter.installedCount) ||
+      !isNonNegativeSafeInteger(installedCardEncounter.value))
+  )
+    throw Error("installed_card_encounter_quote_binding_invalid");
   const conditionalStrength =
     value.conditionalIcebreakerStrength === undefined
       ? undefined
@@ -170,6 +226,22 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   return {
     iceInstanceId: value.iceInstanceId,
     iceDefinitionId: value.iceDefinitionId,
+    ...(installedCardEncounter !== undefined
+      ? {
+          installedCardEncounter: {
+            assumption: installedCardEncounter.assumption as
+              | "current_encounter"
+              | "same_installed_cards_at_entry",
+            stateVersion: installedCardEncounter.stateVersion as number,
+            sourceCardInstanceId: value.iceInstanceId,
+            sourceDefinitionId: value.iceDefinitionId,
+            installedCount: installedCardEncounter.installedCount as number,
+            value: installedCardEncounter.value as number,
+          } satisfies NonNullable<
+            VisibleEffectiveIceRunQuote["installedCardEncounter"]
+          >,
+        }
+      : {}),
     ...(conditionalStrength
       ? { conditionalIcebreakerStrength: conditionalStrength }
       : {}),

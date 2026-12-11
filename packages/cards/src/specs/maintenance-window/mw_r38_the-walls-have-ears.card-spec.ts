@@ -23,7 +23,7 @@ export const cardSpec = {
       de: {
         title: "Die Wände haben Ohren",
         rulesText:
-          "Nach einem erfolgreichen Run auf Archives, vor dem ersten Zugriff, darfst du auf sämtliche Zugriffe dieses Runs verzichten. Sieh dir stattdessen privat alle aktuellen Karten in HQ an.",
+          "Nach einem erfolgreichen Run auf das Archiv, vor dem ersten Zugriff, darfst du auf sämtliche Zugriffe dieses Runs verzichten. Sieh dir stattdessen privat alle aktuellen Karten in HQ an.",
         flavorText: "Die Zentrale sprach weiter.",
         capabilityText: [
           {

@@ -22,11 +22,14 @@ function pumpAction(pumpStrengthAmount?: number): LegalAction {
 }
 
 describe("encounter action binding", () => {
-  it("uses the exact pump strength projected by the Engine LegalAction", () => {
-    expect(pumpStrengthAmountForAction(pumpAction(5))).toBe(5);
-  });
+  it.each([5, 1, -1, -5])(
+    "uses the exact signed strength adjustment quoted by the Engine (%s)",
+    (amount) => {
+      expect(pumpStrengthAmountForAction(pumpAction(amount))).toBe(amount);
+    },
+  );
 
-  it.each([undefined, 0, -1, 0.5, Number.NaN, Infinity])(
+  it.each([undefined, 0, 0.5, Number.NaN, Infinity])(
     "rejects a missing or invalid Engine pump amount (%s)",
     (amount) => {
       expect(pumpStrengthAmountForAction(pumpAction(amount))).toBeUndefined();

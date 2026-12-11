@@ -1315,7 +1315,10 @@ describe("PlayerView projection", () => {
       const iceId = `authoritative-quote-${definition.id}` as CardInstanceId;
       state.cardInstances[iceId] = {
         ...sourceInstance,
+        instanceId: iceId,
         definitionId: definition.id,
+        owner: "corp",
+        controller: "corp",
         zone: { side: "corp", zone: "serverIce", serverId: "rd" },
         faceup: true,
         rezzed: true,
@@ -1466,7 +1469,7 @@ describe("PlayerView projection", () => {
       {
         kind: "temporary_return_to_grip",
         label: "Sneak Preview",
-        detail: "Am Runner-Zugende zurück in den Grip, falls noch installiert",
+        detail: "Am Runner-Zugende zurück auf die Hand, falls noch installiert",
       },
     ]);
     expect(corpProgram).not.toHaveProperty("lifecycleMarkers");

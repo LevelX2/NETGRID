@@ -33,6 +33,7 @@ export type PublicCardView = {
   cardType: CardType;
   faction: string;
   subtypes: readonly string[];
+  unique?: true;
   numeric: CardMechanicalSpec["characteristics"]["numeric"];
   playCost: CardMechanicalSpec["characteristics"]["playCost"];
   strength: CardMechanicalSpec["characteristics"]["strength"];
@@ -135,6 +136,7 @@ export function projectPublicCard(
     cardType: spec.identity.cardType,
     faction: characteristics.faction,
     subtypes: [...characteristics.subtypes],
+    ...(spec.engine.unique ? { unique: true as const } : {}),
     numeric: { ...characteristics.numeric },
     playCost: cloneJson(characteristics.playCost),
     strength: cloneJson(characteristics.strength),

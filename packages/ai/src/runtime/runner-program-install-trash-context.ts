@@ -3,6 +3,7 @@ import type {
   LegalAction,
   VisibleCard,
 } from "@netgrid/shared";
+import { visibleOwnCardByInstanceId } from "./runner-action-source-facts";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { getStructuredBreakerProfileForCard } from "../breaker-ontology-consumer";
 import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
@@ -183,13 +184,28 @@ export function createRunnerProgramInstallTrashContext(
     )
       ? (sourceParts[2] ?? "")
       : (engineMemoryContinuation?.targetCardId ?? sourceParts[1] ?? "");
-    const source = choice.source.startsWith("v1912.delayed_install_memory:")
-      ? input.playerView.specialZones?.setAside.find(
-          (card) => card.instanceId === sourceCardId,
-        )
-      : input.playerView.own.gripOrHq.find(
-          (card) => card.instanceId === sourceCardId,
-        );
+    const source =
+      choice.source.startsWith("v1912.delayed_install_memory:") ||
+      (choice.continuation?.family === "runner_program_trash_before_install" &&
+        choice.continuation.programReserve !== undefined)
+        ? input.playerView.specialZones?.setAside.find(
+            (card) => card.instanceId === sourceCardId,
+          )
+        : input.playerView.own.gripOrHq.find(
+            (card) => card.instanceId === sourceCardId,
+          );
+    if (
+      choice.continuation?.family === "runner_program_trash_before_install" &&
+      choice.continuation.programReserve
+    ) {
+      const reserve = choice.continuation.programReserve;
+      if (
+        !source?.programReserve ||
+        source.programReserve.sourceCardId !== reserve.sourceCardId ||
+        source.programReserve.preparedTurnSerial !== reserve.preparedTurnSerial
+      )
+        throw Error("program_reserve_memory_target_binding_invalid");
+    }
     const accessMemoryMatch =
       engineMemoryContinuation?.kind === "access"
         ? /^access\.agenda_install_as_runner_program:([^:]+):([0-9]+)$/.exec(
@@ -233,9 +249,7 @@ export function createRunnerProgramInstallTrashContext(
         ? action.payload.cardId
         : undefined;
     const source = sourceCardInstanceId
-      ? input.playerView.own.gripOrHq.find(
-          (card) => card.instanceId === sourceCardInstanceId,
-        )
+      ? visibleOwnCardByInstanceId(input, sourceCardInstanceId)
       : undefined;
     return runnerProgramInstallTrashAssessmentFromCards(input, source);
   }

@@ -134,8 +134,8 @@ export function publicMatchConclusion(
     },
     corp_deck_empty: {
       kind: "corp_deck_empty",
-      label: "Sieg, weil die Korp nicht mehr aus R&D ziehen konnte",
-      compactLabel: "R&D leer",
+      label: "Sieg, weil die Korp nicht mehr aus F&E ziehen konnte",
+      compactLabel: "F&E leer",
     },
     bad_publicity_7: {
       kind: "bad_publicity_7",

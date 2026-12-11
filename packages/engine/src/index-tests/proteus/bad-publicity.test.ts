@@ -530,7 +530,10 @@ describe("Proteus Phase 2d Installed-Connection Bad Publicity Cost", () => {
   const hiddenPayloadMarkers =
     /"cardInstances"|"privatePayload"|"grip"|"stack"|"hq"|"rd"/;
 
-  function poisonedWaterSupplyGame(seed: string): GameState {
+  function poisonedWaterSupplyGame(
+    seed: string,
+    extraResources: readonly number[] = [],
+  ): GameState {
     return toRunnerTurn(
       createGameAfterSetup({
         seed,
@@ -542,6 +545,7 @@ describe("Proteus Phase 2d Installed-Connection Bad Publicity Cost", () => {
             { id: CONNECTION_A, quantity: 1 },
             { id: CONNECTION_B, quantity: 1 },
             { id: CONNECTION_C, quantity: 1 },
+            ...extraResources.map((id) => ({ id, quantity: 1 })),
             ...ONR_V1_1_2K_RUNNER_DECK.cards,
           ],
         },
@@ -616,6 +620,46 @@ describe("Proteus Phase 2d Installed-Connection Bad Publicity Cost", () => {
           sourceDefinition(state, action) === POISONED_WATER_SUPPLY,
       ),
     ).toBe(false);
+  });
+
+  it("offers the three new Wartungsfenster connections as actual trash targets", () => {
+    const connections = [717, 647, 677];
+    let state = poisonedWaterSupplyGame(
+      "wartungsfenster-connections",
+      connections,
+    );
+    const prep = moveRunnerCardToGrip(state, POISONED_WATER_SUPPLY);
+    state.runner.credits = 10;
+    state.runner.clicks = 4;
+    const installed: CardInstanceId[] = [];
+    for (const definitionId of connections) {
+      const cardId = moveRunnerCardToGrip(state, definitionId);
+      state = apply(
+        state,
+        "runner",
+        (action) =>
+          action.type === "install_card" && action.payload?.cardId === cardId,
+      );
+      installed.push(cardId);
+    }
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "play_event" && action.payload?.cardId === prep,
+    );
+    expect(state.pendingChoice?.options.map((option) => option.value)).toEqual(
+      expect.arrayContaining(installed),
+    );
+    const selected = installed.slice(0, 2);
+    state = applyChoices(
+      state,
+      "runner",
+      selectedOptionIdsForCards(state, selected),
+    );
+    expect(state.runner.heap).toEqual(expect.arrayContaining(selected));
+    expect(state.runner.heap).not.toContain(installed[2]);
+    expect(state.corp.badPublicity).toBe(1);
   });
 
   it("trashes exactly two installed connections before generic Bad Publicity", () => {
@@ -820,8 +864,7 @@ describe("Proteus Bad-Publicity-7+ engine harness", () => {
       state,
       "runner",
       (action) =>
-        action.type === "play_event" &&
-        sourceDefinition(state, action) === 166,
+        action.type === "play_event" && sourceDefinition(state, action) === 166,
     );
     return { initial, state, event: state.eventLog.at(-1) };
   }

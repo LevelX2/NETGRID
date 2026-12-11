@@ -85,6 +85,10 @@ import {
   isConcealedRunnerResource,
 } from "../view/card-view";
 import { publicServerLabel } from "../view/server-view";
+import {
+  isVirusPurgePreservationSource,
+  virusPurgePreservationCapacity,
+} from "../counters/virus-purge-preservation";
 import type {
   AutomaticEffectCollector,
   RuntimeDeps,
@@ -849,11 +853,8 @@ export function createStateRuntimeResolvers(
     state: GameState,
   ): CardInstanceId[] {
     return state.runner.rig.resources
-      .filter(
-        (cardId) =>
-          deps.hiddenReplacementLongtailForDefinition(
-            definitionFor(state, cardId),
-          )?.kind === "purge_replacement_with_runner_virus_counter_cleanup",
+      .filter((cardId) =>
+        isVirusPurgePreservationSource(definitionFor(state, cardId).id),
       )
       .sort();
   }
@@ -935,7 +936,10 @@ export function createStateRuntimeResolvers(
       throw new Error(
         "Keine installierte Virus-Purge-Erhaltungsquelle gefunden.",
       );
-    const maxPreserveCounters = Math.min(sourceIds.length * 2, targets.length);
+    const maxPreserveCounters = Math.min(
+      virusPurgePreservationCapacity(sourceIds.length),
+      targets.length,
+    );
     state.pendingChoice = {
       choiceId: `runner_virus_purge_replacement_${state.stateVersion + 1}`,
       virusPurgePreservation: {
@@ -1024,7 +1028,7 @@ export function createStateRuntimeResolvers(
   function restorePurgePreservedVirusCounters(
     state: GameState,
     selectedOptionIds: string[],
-    maxPreserveCounters = 2,
+    maxPreserveCounters: number,
   ): { preserved: number; preservedCardDefinitionIds: CardDefinitionId[] } {
     const selectedTargets = selectedOptionIds
       .map(parseVirusCounterPurgePreserveOption)
@@ -1168,7 +1172,9 @@ export function createStateRuntimeResolvers(
     const legalOptionIds = new Set(choice.options.map((option) => option.id));
     if (selected.some((optionId) => !legalOptionIds.has(optionId)))
       throw new Error("Die Virus-Counter-Erhaltungsauswahl ist nicht legal.");
-    const maxPreserveCounters = sourceCardIds.length * 2;
+    const maxPreserveCounters = virusPurgePreservationCapacity(
+      sourceCardIds.length,
+    );
     const result = restorePurgePreservedVirusCounters(
       state,
       selected,
@@ -1435,15 +1441,23 @@ export function createStateRuntimeResolvers(
       const definition = definitionFor(state, cardId);
       const restrictedSource =
         restrictedHostedCreditSourceForDefinition(definition);
+      if (restrictedSource?.refresh?.timing === "run_start") continue;
       if (restrictedSource?.refresh) {
         if (
           restrictedSource.counterType !== "bit" ||
           restrictedSource.refresh.timing !== "start_of_runner_turn" ||
-          restrictedSource.refresh.mode !== "refill_to_capacity_if_used"
+          !["refill_to_capacity_if_used", "replace_spent_credits"].includes(
+            restrictedSource.refresh.mode,
+          )
         )
           throw new Error("Restricted hosted credit source is invalid.");
-        const capacity = Math.max(0, Math.floor(restrictedSource.capacity));
         const previous = cardCounter(state, cardId, "bit");
+        const instance = state.cardInstances[cardId]!;
+        const capacity =
+          restrictedSource.refresh.mode === "replace_spent_credits"
+            ? previous + (instance.hostedCreditsSpentSinceRefresh ?? 0)
+            : Math.max(0, Math.floor(restrictedSource.capacity));
+        delete instance.hostedCreditsSpentSinceRefresh;
         if (previous < capacity) {
           setCardCounter(state, cardId, "bit", capacity);
           effects?.push(
@@ -1506,7 +1520,6 @@ export function createStateRuntimeResolvers(
     virusCounterPurgePreserveTargets,
     startVirusCounterPurgePreserveChoice,
     parseVirusCounterPurgePreserveOption,
-    restorePurgePreservedVirusCounters,
     resolveVirusCounterPurgePreserveChoice,
     availableRunnerProgramInstallCredits,
     runnerCanPayInstallCost,

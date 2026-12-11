@@ -1,3 +1,5 @@
+import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
+import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 import { CLASSIC_FORMAT_PROFILES } from "@netgrid/decks";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { createDeckSnapshot, type DeckFormatProfile } from "@netgrid/decks";
@@ -26,6 +28,104 @@ afterEach(() => {
 });
 
 describe("AI deck readiness stages", () => {
+  it("starts an extension-only match and invitation and rejects Original Set cards", async () => {
+    const profile = CLASSIC_FORMAT_PROFILES.find(
+      (p) => p.profileId === "unlimited",
+    )!;
+    const normal = resolveDeckSetup();
+    const make = (side: "runner" | "corp") => {
+      const template =
+        side === "runner" ? normal.runnerSnapshot : normal.corpSnapshot;
+      const pool = Object.values(cardsById).filter(
+        (card) => card.setId === "maintenance-window" && card.side === side,
+      );
+      const support = pool.find(
+        (card) => card.type === (side === "runner" ? "resource" : "operation"),
+      )!;
+      const agenda = pool.find(
+        (card) => card.type === "agenda" && card.numeric.agendaPoints === 2,
+      );
+      const cards =
+        side === "runner"
+          ? [{ cardId: support.catalogCardId, quantity: 45 }]
+          : [
+              { cardId: agenda!.catalogCardId, quantity: 9 },
+              { cardId: support.catalogCardId, quantity: 36 },
+            ];
+      const snapshot = createDeckSnapshot(
+        {
+          ...template,
+          deckId: `extension-only-${side}`,
+          createdAt: "",
+          updatedAt: "",
+          formatProfileId: "unlimited",
+          cards,
+        },
+        { cardsById, profile, matchCardPool: "maintenance-window" },
+      );
+      expect(snapshot.validation.ok).toBe(true);
+      return snapshot;
+    };
+    const runnerDeckSnapshot = make("runner");
+    const corpDeckSnapshot = make("corp");
+    const input = { runnerDeckSnapshot, corpDeckSnapshot };
+    const pair = resolveParticipantDeckPair(input, {
+      cardPool: "maintenance-window",
+      rulesFormatId: "unlimited",
+    });
+    const state = createGameAfterSetup({
+      seed: "extension-only",
+      runnerDeck: pair.runnerDeck,
+      corpDeck: pair.corpDeck,
+    });
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    for (const snapshot of [pair.runnerSnapshot, pair.corpSnapshot]) {
+      expect(
+        snapshot.cards.every(
+          (entry) => cardsById[entry.cardId]?.setId === "maintenance-window",
+        ),
+      ).toBe(true);
+    }
+    expect(() =>
+      resolveParticipantDeckPair(
+        { ...input, runnerDeckSnapshot: normal.runnerSnapshot },
+        { cardPool: "maintenance-window" },
+      ),
+    ).toThrow("deck_snapshot_card_pool_mismatch");
+    expect(() =>
+      resolveParticipantDeckPair(input, { cardPool: "originalset" }),
+    ).toThrow("deck_snapshot_card_pool_mismatch");
+    const mixed = createDeckSnapshot(
+      {
+        ...runnerDeckSnapshot,
+        deckId: "outside-pool",
+        createdAt: "",
+        updatedAt: "",
+        cards: [
+          ...runnerDeckSnapshot.cards,
+          { ...normal.runnerSnapshot.cards[0]!, quantity: 1 },
+        ],
+      },
+      { cardsById, profile, matchCardPool: "maintenance-window" },
+    );
+    expect(mixed.validation.ok).toBe(false);
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      tokenSalt: "extension-only",
+    });
+    const created = await service.createMatch({
+      hostSide: "runner",
+      mode: "human_vs_human",
+      seed: "extension-only",
+      settings: { cardPool: "maintenance-window", rulesFormatId: "unlimited" },
+      participantADecks: input,
+    });
+    const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
+    expect(await service.getJoinInfo(created.matchId, token)).toMatchObject({
+      cardPool: "maintenance-window",
+      status: "pending",
+    });
+  });
+
   it("starts a normal Maintenance Window deck only in a pool containing its set", () => {
     const { runnerSnapshot, corpSnapshot } = resolveDeckSetup();
     const profile = (

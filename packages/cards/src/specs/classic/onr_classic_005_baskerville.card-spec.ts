@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Baskerville",
         rulesText:
-          "*Verursache 2 Netzwerkschaden.\n*Trace 5 – Bei Erfolg erhält der Runner einen Baskerville-Counter. Jeder Counter verursacht zu Beginn jedes Runs 2 Netzwerkschaden. Für eine Aktion und [3] darf er einen Baskerville-Counter entfernen.\n*Beende den Run.\n\nDie Rezkosten von Baskerville sinken um [5], wenn der Runner in diesem Run einen Noisy-Icebreaker genutzt hat.",
+          "*Verursache 2 Netzwerkschaden.\n*Trace 5 – Bei Erfolg erhält der Runner einen Baskerville-Counter. Jeder Counter verursacht zu Beginn jedes Runs 2 Netzwerkschaden. Für eine Aktion und [3] darf er einen Baskerville-Counter entfernen.\n*Beende den Run.\n\nDie Rezkosten von Baskerville sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",
       },
     },
   },

@@ -34,7 +34,7 @@ export function scoredAgendaEffectLineForScoreArea(
       return {
         key: "effect-ai-cfo",
         value: "Aktion",
-        label: "HQ/Archiv in R&D mischen, 5 ziehen",
+        label: "HQ/Archiv in F&E mischen, 5 ziehen",
         tone: "action",
       };
     case 413:

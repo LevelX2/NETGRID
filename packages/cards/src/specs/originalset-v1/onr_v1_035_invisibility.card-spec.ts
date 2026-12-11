@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Unsichtbarkeit",
         rulesText:
-          "Lege beim Installieren [1] aus der Bank auf Unsichtbarkeit. Nutze ihn nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges auf.",
+          "Lege beim Installieren [1] aus der Bank auf Unsichtbarkeit. Nutze ihn nur für Icebreaker während Runs, außer für auffällige Icebreaker. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges auf.",
       },
     },
   },

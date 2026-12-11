@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Hinterausgang",
         rulesText:
-          "Überlastung: Nach Runerfolg auf diesem Fort, vor dem ersten Zugriff, 1 Credit: Nimm 1 eigene Agenda oder Node aus seinem Inneren nach HQ.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "Überlastung: Nach Runerfolg auf diesem Fort, vor dem ersten Zugriff, 1 Credit: Nimm 1 eigene Agenda oder 1 eigenen Datenknoten aus seinem Inneren nach HQ.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },
@@ -34,7 +34,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["access_control"],
       numeric: {
         installCost: null,
         memoryCost: null,

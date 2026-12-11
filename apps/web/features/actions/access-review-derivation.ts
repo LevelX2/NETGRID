@@ -288,7 +288,7 @@ export function archivesRevealFromLatestEvent(
       ? visibleCardFromCatalogDetail(detail)
       : visibleCardFromPublicEvent(event, definitionId, title);
   });
-  const serverLabel = "Archive";
+  const serverLabel = "Archiv";
   return {
     eventId: event.eventId,
     kind: "archives_reveal",
@@ -403,9 +403,9 @@ export function securityPurgeRevealFromLatestEvent(
     kind: "security_purge_reveal",
     actorSide,
     viewerSide,
-    serverLabel: "R&D",
-    serverTitleLabel: accessServerTitleLabel("R&D"),
-    serverLocationPhrase: accessServerLocationPhrase("R&D"),
+    serverLabel: "F&E",
+    serverTitleLabel: accessServerTitleLabel("F&E"),
+    serverLocationPhrase: accessServerLocationPhrase("F&E"),
     description: {
       kind: "rd_cards",
       source: eventWindowSourceCard(event, detailsById),
@@ -479,9 +479,9 @@ export function gypsyScheduleAnalyzerRevealFromPendingChoice(
     kind: "gypsy_rd_reveal",
     actorSide: "runner",
     viewerSide,
-    serverLabel: "R&D",
-    serverTitleLabel: accessServerTitleLabel("R&D"),
-    serverLocationPhrase: accessServerLocationPhrase("R&D"),
+    serverLabel: "F&E",
+    serverTitleLabel: accessServerTitleLabel("F&E"),
+    serverLocationPhrase: accessServerLocationPhrase("F&E"),
     description: {
       kind: "gypsy_rd",
       source: eventWindowSourceCard(sourceEvent, detailsById),
@@ -496,7 +496,7 @@ export function gypsyScheduleAnalyzerRevealFromPendingChoice(
       agendaRevealed,
       revealNextAvailable,
     ),
-    revealedCardStatus: "Aus R&D aufgedeckt",
+    revealedCardStatus: "Aus F&E aufgedeckt",
   };
 }
 
@@ -796,7 +796,7 @@ function accessHighlighterStatus(
       Math.max(1, baseAccessCount - progress.installedUpgradesTotal)
   )
     return null;
-  return `Zusätzlicher R&D-Zugriff ${progress.serverCardsAccessed} von ${progress.serverCardsTotal}: Die Korp hat ${highlighterCounterCount} Highlighter-Counter.`;
+  return `Zusätzlicher F&E-Zugriff ${progress.serverCardsAccessed} von ${progress.serverCardsTotal}: Die Korp hat ${highlighterCounterCount} Highlighter-Counter.`;
 }
 
 function accessHasMoreCandidates(
@@ -828,13 +828,13 @@ function accessSourceLabel(
     return cardType === "upgrade"
       ? "Installiertes HQ-Upgrade"
       : "Installierte Karte im HQ-Root";
-  if (serverLabel === "R&D" && accessOrigin === "central_root")
+  if (serverLabel === "F&E" && accessOrigin === "central_root")
     return cardType === "upgrade"
-      ? "Installiertes R&D-Upgrade"
-      : "Installierte Karte im R&D-Root";
+      ? "Installiertes F&E-Upgrade"
+      : "Installierte Karte im F&E-Root";
   if (accessOrigin === "remote_root")
     return `Installierte Karte in ${serverLabel}`;
-  if (accessOrigin === "rd") return "Oberste R&D-Karte";
+  if (accessOrigin === "rd") return "Oberste F&E-Karte";
   if (accessOrigin === "archives") return "Archivkarte";
   return `Karte aus ${serverLabel}`;
 }
@@ -877,7 +877,7 @@ function isArchivesBreachRevealEvent(event: PublicGameEvent): boolean {
       "",
   );
   return (
-    serverLabel === "Archive" &&
+    serverLabel === "Archiv" &&
     Boolean(payloadPositiveInteger(payload, "archivesRevealCount"))
   );
 }
@@ -978,14 +978,14 @@ function gypsyScheduleAnalyzerRevealStatus(
   revealNextAvailable: boolean,
 ): string {
   if (revealNextAvailable) {
-    if (revealedCount === 0) return "Bereit: Decke die erste R&D-Karte auf.";
-    return `${revealedCount} ${revealedCount === 1 ? "Karte ist" : "Karten sind"} aufgedeckt. Decke die nächste R&D-Karte auf.`;
+    if (revealedCount === 0) return "Bereit: Decke die erste F&E-Karte auf.";
+    return `${revealedCount} ${revealedCount === 1 ? "Karte ist" : "Karten sind"} aufgedeckt. Decke die nächste F&E-Karte auf.`;
   }
   if (agendaRevealed)
-    return "Agenda gefunden. Bestätige, um die Agenda nach HQ zu legen und die übrigen Karten in R&D zu mischen.";
+    return "Agenda gefunden. Bestätige, um die Agenda nach HQ zu legen und die übrigen Karten in F&E zu mischen.";
   if (revealedCount > 0)
-    return "Keine Agenda in R&D gefunden. Bestätige, um die aufgedeckten Karten in R&D zu mischen.";
-  return "R&D ist leer. Bestätige, um den Effekt abzuschließen.";
+    return "Keine Agenda in F&E gefunden. Bestätige, um die aufgedeckten Karten in F&E zu mischen.";
+  return "F&E ist leer. Bestätige, um den Effekt abzuschließen.";
 }
 
 function accessActorSubject(side: Side): string {
@@ -998,8 +998,8 @@ function accessServerTitleLabel(
 ): string {
   if (accessOrigin === "central_root") return `${serverLabel}-Root`;
   if (accessOrigin === "hq") return "HQ";
-  if (accessOrigin === "rd") return "R&D";
-  if (accessOrigin === "archives") return "Archive";
+  if (accessOrigin === "rd") return "F&E";
+  if (accessOrigin === "archives") return "Archiv";
   if (serverLabel === "HQ") return "Hauptquartier (HQ)";
   return serverLabel;
 }
@@ -1010,10 +1010,10 @@ function accessServerLocationPhrase(
 ): string {
   if (accessOrigin === "central_root") return `im ${serverLabel}-Root`;
   if (accessOrigin === "hq") return "in HQ";
-  if (accessOrigin === "rd") return "in R&D";
+  if (accessOrigin === "rd") return "in F&E";
   if (accessOrigin === "archives") return "im Archiv";
   if (serverLabel === "HQ") return "im Hauptquartier (HQ)";
-  if (serverLabel === "Archive") return "im Archiv";
+  if (serverLabel === "Archiv") return "im Archiv";
   if (/^Remote \d+$/.test(serverLabel)) return `in ${serverLabel}`;
   return `in ${serverLabel}`;
 }

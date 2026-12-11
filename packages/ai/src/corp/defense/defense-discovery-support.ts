@@ -34,6 +34,7 @@ import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez
 import { corpInstalledIceHasFreeFullBreak } from "./corp-free-full-break";
 import { corpCandidateProjectsCardDraw } from "../../runtime/corp-draw-action-facts";
 import { corpAgendaSafekeepingCreditReserve } from "./agenda-safekeeping-reserve";
+import { isTemporaryHqIceEncounterSource } from "./temporary-ice-choice";
 
 /** Draw intent belongs to Defense; a purge with incidental draw stays with Virus. */
 export function corpDefenseCandidateProjectsCardDraw(
@@ -75,7 +76,8 @@ export function corpResidentDelayedSuccessDefenseSignals(
 ): CorpDefenseSignal[] {
   return input.playerView.servers.flatMap((server) =>
     server.root.flatMap((card) =>
-      card.known && card.rezzed === true && card.definitionId === 570
+      card.known && card.rezzed === true &&
+      isTemporaryHqIceEncounterSource(card.definitionId)
         ? [
             {
               kind: "generic" as const,
@@ -126,7 +128,6 @@ export function corpLayeredIceStagingParent(
       (project) =>
         project.serverId === serverId &&
         project.purpose === "scoring_remote" &&
-        project.cadence.open &&
         project.need?.capability === "improve_remote_protection_path",
     )
     .sort((left, right) =>

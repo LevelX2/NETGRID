@@ -1,5 +1,5 @@
 import { type CardDefinitionId } from "@netgrid/shared";
-import type { DeckPublicMetadata, Side } from "@netgrid/shared";
+import type { Side } from "@netgrid/shared";
 
 type CatalogCardSummary = {
   side: Side;
@@ -28,7 +28,7 @@ function deckBuilderCardGroup(card: CatalogCardSummary | null): string {
   }
   if (card.type === "ice") return "ICE";
   if (card.type === "agenda") return "Agenda";
-  if (card.type === "asset") return "Asset";
+  if (card.type === "asset") return "Node";
   if (card.type === "upgrade") return "Upgrade";
   if (card.type === "operation") return "Operation";
   return card.type || "Karte";
@@ -662,7 +662,7 @@ function deckTableBuildCostGroupName(
 function deckTableTypeGroupOrder(side: Side, label: string): number {
   const labels =
     side === "corp"
-      ? ["ICE", "Agenda", "Asset", "Operation", "Upgrade"]
+      ? ["ICE", "Agenda", "Node", "Operation", "Upgrade"]
       : ["Prep", "Hardware", "Ressource", "Programm", "Icebrecher"];
   const index = labels.indexOf(label);
   return index >= 0 ? index : labels.length;
@@ -787,23 +787,5 @@ export function distributeDeckTableByInstallCost(
         entries: reorderDeckTableEntries(entries),
       };
     }),
-  };
-}
-
-export function deckMetadataFromEditable(
-  deck: EditableDeck | null,
-): DeckPublicMetadata | undefined {
-  if (!deck) return undefined;
-  return {
-    side: deck.side,
-    identityCardId: deck.identityCardId,
-    deckName: deck.name,
-    cardPoolSnapshotId: deck.cardPoolSnapshotId,
-    ...(deck.cardPoolVersion ? { cardPoolVersion: deck.cardPoolVersion } : {}),
-    formatProfileId: deck.formatProfileId,
-    ...(deck.formatProfileVersion
-      ? { formatProfileVersion: deck.formatProfileVersion }
-      : {}),
-    deckHash: "wird beim Start geprüft",
   };
 }

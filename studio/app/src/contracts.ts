@@ -240,7 +240,7 @@ export type Snapshot = {
   basicDesignCards: BasicDesignCard[];
   basicDesignOrders: BasicDesignSessionView[];
   basicDesignNeedsReconciliation: boolean;
-  basicDesignHistory: BasicDesignSession[];
+  sharedProductionOwnerTaskId: string | null;
   setProject: SetProjectSnapshot | null;
   usageCoverage: UsageCoverage;
   previousRuns: Run[];
@@ -278,17 +278,29 @@ export type UsageCoverage = {
   unmeasuredAttempts: number;
   partialAttempts: number;
 };
+export type CardApprovalUpdate = {
+  card: BasicDesignCard;
+  orders: BasicDesignSessionView[];
+};
+
+export type CommandResult = {
+  revision: number;
+  cardApproval?: CardApprovalUpdate;
+  replayed?: true;
+};
+
 /** All writes use POST /api/commands, JSON, same-origin and a server-issued CSRF token.
  * GET /api/state -> Snapshot; GET /api/session -> {csrfToken}; GET /api/events -> SSE 'change'.
  * GET /api/card-implementations -> current normal registrations from sourceRepository,
  * with printed-draft comparison but no test/game claims; refreshed independently of DB revision.
- * A command returns {ok:true, revision:number}; failures {error:{code,message}} and 4xx/5xx.
+ * A command returns {ok:true, ...CommandResult}; failures {error:{code,message}} and 4xx/5xx.
  */
 export type Command = {
   idempotencyKey: string;
   expectedRevision: number;
   command:
     | "start_basic_design"
+    | "import_original_cards"
     | "reconcile_basic_design"
     | "select_basic_design"
     | "add_basic_design_cards"

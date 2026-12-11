@@ -3,7 +3,7 @@ import type { LegalAction } from "@netgrid/shared";
 import {
   semanticRuntimeCorpBoardTriage,
   semanticRuntimeCorpBoardTriageActionComponent,
-} from "../semantic-runtime-corp-board-triage";
+} from "../semantic-runtime-corp-board-triage-model.test-support";
 import {
   agendaCard,
   centralServer,

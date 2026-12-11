@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Bel-Digmo-Antikörper",
         rulesText:
-          "Mische Bel-Digmo Antibody beim Rezzen in R&D. Greift der Runner aus R&D auf Bel-Digmo Antibody zu, verursache 1 Netzwerkschaden; der Runner muss dir die Karte zeigen.",
+          "Mische Bel-Digmo Antibody beim Rezzen in F&E. Greift der Runner aus F&E auf Bel-Digmo Antibody zu, verursache 1 Netzwerkschaden; der Runner muss dir die Karte zeigen.",
       },
     },
   },

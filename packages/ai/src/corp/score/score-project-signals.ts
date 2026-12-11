@@ -22,6 +22,7 @@ import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   corpSameTurnScoreConversionPaths,
+  type CorpScoreConversionPath,
   type CorpScoreConversionStep,
 } from "../../plans/tactical-plan-corp-score-conversion";
 import {
@@ -36,6 +37,7 @@ import {
   corpMatureRemoteAffordableDefenseLayerCertification,
   corpRemoteHasBoundedStagedIce,
 } from "../defense/corp-defense-layer-certification";
+import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 import { type CorpFundedRemoteAccessRiskNeed } from "../../runtime/corp-funded-score-protection";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import {
@@ -919,6 +921,20 @@ export function scoreProjectForCandidate(
     ) {
       return [];
     }
+    if (
+      candidate.semanticActionType === "score.advance_card" &&
+      input.legalActions.some((action) =>
+        action.type === "score_agenda" &&
+        action.side === "corp" &&
+        action.expiresAtStateVersion === input.playerView.stateVersion &&
+        action.source === target &&
+        action.payload?.cardId === target,
+      )
+    ) {
+      // Readiness alone gives an extra counter no scoring purpose. A real
+      // overadvance payoff can still enter through its quoted conversion.
+      return [];
+    }
     const serverId = serverForInstalledCard(input, target);
     const projectId = corpScoreProjectId(
       target,
@@ -1258,36 +1274,10 @@ export function corpAgendaInstallHasCertifiedNearTermScoreHorizon(
   const action = input.legalActions.find(
     (legalAction) => legalAction.actionId === candidate.actionId,
   );
-  const payload = action?.payload;
-  const requirement =
-    payload?.agendaInstallScoreHorizonQuoteAdvancementRequirement;
-  const maximumCurrentTurnAdvances =
-    payload?.agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances;
-  const remainingAdvancesAfterCurrentTurn =
-    payload?.agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn;
-  const nextCorpTurnGuaranteedFlexibleClicks =
-    payload?.agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks;
   return (
-    action?.side === "corp" &&
-    action.type === "install_card" &&
-    action.payload?.placement === "root" &&
-    action.expiresAtStateVersion === input.playerView.stateVersion &&
-    payload?.agendaInstallScoreHorizonQuoteSchemaVersion ===
-      CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION &&
-    payload.agendaInstallScoreHorizonQuoteComplete === true &&
-    payload.agendaInstallScoreHorizonQuoteCardId ===
-      candidate.sourceCardInstanceId &&
-    payload.agendaInstallScoreHorizonQuoteTargetServerId === serverId &&
-    payload.agendaInstallScoreHorizonQuoteExpiresAtStateVersion ===
-      input.playerView.stateVersion &&
-    isFiniteNonNegativeInteger(requirement) &&
-    isFiniteNonNegativeInteger(maximumCurrentTurnAdvances) &&
-    maximumCurrentTurnAdvances <= requirement &&
-    isFiniteNonNegativeInteger(remainingAdvancesAfterCurrentTurn) &&
-    remainingAdvancesAfterCurrentTurn ===
-      requirement - maximumCurrentTurnAdvances &&
-    isFiniteNonNegativeInteger(nextCorpTurnGuaranteedFlexibleClicks) &&
-    remainingAdvancesAfterCurrentTurn <= nextCorpTurnGuaranteedFlexibleClicks
+    action?.source === candidate.sourceCardInstanceId &&
+    action.payload?.serverId === serverId &&
+    readCorpAgendaInstallScoreHorizon(input, action) !== undefined
   );
 }
 
@@ -1408,17 +1398,54 @@ function corpAgendaInstallScoreHorizonShortfall(
   return Math.max(0, remaining - nextClicks);
 }
 
-export function sameTurnScoreConversionProjectsForCandidate(
+export function sameTurnScoreConversionProjects(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  directScoreProjects: readonly CorpScoreProjectSignal[],
+  residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
+  residentProjectIdentities?: ReadonlyMap<string, string>,
+): CorpScoreProjectSignal[] {
+  const pathsByActionId = new Map<string, CorpScoreConversionPath[]>();
+  const pathsBySource = new Map<string, CorpScoreConversionPath[]>();
+  for (const path of corpSameTurnScoreConversionPaths(input, candidates)) {
+    const step = path.steps[0];
+    if (!step) continue;
+    const index = step.actionId === undefined ? pathsBySource : pathsByActionId;
+    const key =
+      step.actionId ??
+      (step.kind === "basic_advance" ? step.targetCardId : step.sourceCardId);
+    if (key === undefined) continue;
+    const paths = index.get(key);
+    if (paths) paths.push(path);
+    else index.set(key, [path]);
+  }
+  return candidates.flatMap((candidate) =>
+    scoreConversionProjectsForCandidate(
+      input,
+      candidate,
+      directScoreProjects,
+      [
+        ...(pathsByActionId.get(candidate.actionId) ?? []),
+        ...(candidate.sourceCardInstanceId
+          ? pathsBySource.get(candidate.sourceCardInstanceId) ?? []
+          : []),
+      ],
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
+    ),
+  );
+}
+
+function scoreConversionProjectsForCandidate(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   directScoreProjects: readonly CorpScoreProjectSignal[],
-  fundingCandidates: readonly ActionSemanticCandidate[],
+  paths: readonly CorpScoreConversionPath[],
+  residentScoreDefenseBinding: CorpResidentScoreDefenseBinding | undefined,
+  residentProjectIdentities: ReadonlyMap<string, string> | undefined,
 ): CorpScoreProjectSignal[] {
   const matchingProjects: CorpScoreProjectSignal[] = [];
-  for (const path of corpSameTurnScoreConversionPaths(
-    input,
-    fundingCandidates,
-  )) {
+  for (const path of paths) {
     const step = path.steps[0];
     if (!step || !candidateMatchesScoreConversionStep(input, candidate, step))
       continue;
@@ -1467,7 +1494,12 @@ export function sameTurnScoreConversionProjectsForCandidate(
       ),
     });
     matchingProjects.push({
-      projectId: `agenda:${path.agendaCardId}:${path.targetServerId}`,
+      projectId: corpScoreProjectId(
+        path.agendaCardId,
+        path.targetServerId,
+        residentScoreDefenseBinding,
+        residentProjectIdentities,
+      ),
       agendaDefinitionId: agendaDefinition.id,
       agendaPoints: path.agendaPoints,
       agendaInstanceId: path.agendaCardId,
@@ -1885,155 +1917,6 @@ export function corpScoreProjectId(
   );
   if (residentIdentity !== undefined) return residentIdentity;
   return `agenda:${agendaInstanceOrDefinitionId}:${serverId ?? "unbound"}`;
-}
-
-function sameScoreProjectMergeFacts(
-  left: CorpScoreProjectSignal,
-  right: CorpScoreProjectSignal,
-): boolean {
-  const facts = (project: CorpScoreProjectSignal) => [
-    project.agendaDefinitionId,
-    project.agendaInstanceId,
-    project.agendaPoints,
-    project.serverId,
-    project.routeAssessment,
-    project.sameTurnConversionProof,
-    project.sameTurnConversionResourceCost,
-    project.sameTurnConversionGeneratedActionCost,
-    project.sameTurnConversionCreditHorizon,
-    project.terminalScore,
-    project.preventsTerminalSteal,
-    project.deadlinePressure,
-    project.fundingGap,
-    project.sameTurnFundingActionIds,
-    project.conversion,
-    project.advancementCounterChoiceBinding,
-    project.recoveryChoiceBinding,
-    project.continuationReserve,
-    project.protectionNeed?.needId,
-    project.protectionNeed?.observedAtStateVersion,
-    project.protectionNeed?.objective,
-    project.protectionNeed?.scoreReserve,
-    project.protectionNeed?.baseline.knowledge,
-    project.protectionNeed?.agendaInstallProtection,
-    project.agendaWindowComparison,
-    project.protectionNeed?.baseline.knowledge === "unknown"
-      ? project.protectionNeed.baseline.unknownReason
-      : undefined,
-    project.scoreHorizonCertification,
-    project.uncertainty,
-    project.fundingMilestone,
-    project.openingRush?.status,
-    project.openingRush?.status === "qualified"
-      ? project.openingRush.quote
-      : project.openingRush?.reason,
-    project.setupNeed,
-    project.counterBank,
-    project.counterBankReplacement,
-    project.lastDrawScoreSurvival,
-  ];
-  return JSON.stringify(facts(left)) === JSON.stringify(facts(right));
-}
-
-export function uniqueScoreProjects(
-  values: readonly CorpScoreProjectSignal[],
-): CorpScoreProjectSignal[] {
-  const phaseRank: Record<CorpScoreProjectSignal["phase"], number> = {
-    select_agenda: -1,
-    unlock_remote_creation: 0,
-    recover_score_support: 1,
-    install_counter_bank: 1,
-    advance_counter_bank: 2,
-    install_agenda_from_counter_bank: 3,
-    rez_counter_bank_for_handoff: 4,
-    rez_counter_bank_for_liquidation: 4,
-    liquidate_counter_bank: 5,
-    install_agenda: 1,
-    hold_safekept_agenda: 1,
-    advance_agenda: 2,
-    convert_agenda: 3,
-    score_agenda: 4,
-  };
-  const byProject = new Map<string, CorpScoreProjectSignal>();
-  for (const value of values) {
-    const previous = byProject.get(value.projectId);
-    if (previous) {
-      const valueWinsNow =
-        value.feasible && value.sameTurnCloseout && value.terminalScore;
-      const previousWinsNow =
-        previous.feasible &&
-        previous.sameTurnCloseout &&
-        previous.terminalScore;
-      // A completed base score must not erase the same parent's funded,
-      // Engine-quoted winning sequence before phase reconciliation.
-      if (
-        valueWinsNow &&
-        !previousWinsNow &&
-        value.sameTurnConversionProof === "engine_quoted_path"
-      ) {
-        byProject.set(value.projectId, value);
-        continue;
-      }
-      if (
-        previousWinsNow &&
-        !valueWinsNow &&
-        previous.sameTurnConversionProof === "engine_quoted_path"
-      )
-        continue;
-    }
-    if (!previous || phaseRank[value.phase] > phaseRank[previous.phase]) {
-      byProject.set(value.projectId, value);
-      continue;
-    }
-    if (phaseRank[value.phase] < phaseRank[previous.phase]) continue;
-    if (value.sameTurnCloseout && !previous.sameTurnCloseout) {
-      byProject.set(value.projectId, value);
-      continue;
-    }
-    if (previous.sameTurnCloseout && !value.sameTurnCloseout) continue;
-    if (value.feasible && !previous.feasible) {
-      byProject.set(value.projectId, value);
-      continue;
-    }
-    if (previous.feasible && !value.feasible) continue;
-    const valueHasExactSameTurnConversionProof =
-      value.sameTurnCloseout &&
-      value.sameTurnConversionProof === "engine_quoted_path";
-    const previousHasExactSameTurnConversionProof =
-      previous.sameTurnCloseout &&
-      previous.sameTurnConversionProof === "engine_quoted_path";
-    if (
-      valueHasExactSameTurnConversionProof !==
-      previousHasExactSameTurnConversionProof
-    ) {
-      if (valueHasExactSameTurnConversionProof) {
-        byProject.set(value.projectId, value);
-      }
-      continue;
-    }
-    if (
-      value.sameTurnCloseout === previous.sameTurnCloseout &&
-      value.feasible === previous.feasible &&
-      sameScoreProjectMergeFacts(value, previous)
-    ) {
-      byProject.set(value.projectId, {
-        ...previous,
-        actionIds: [
-          ...new Set([
-            ...(previous.actionIds ?? []),
-            ...(value.actionIds ?? []),
-          ]),
-        ],
-        routeSemanticActionTypes: [
-          ...new Set([
-            ...(previous.routeSemanticActionTypes ?? []),
-            ...(value.routeSemanticActionTypes ?? []),
-          ]),
-        ],
-      });
-    }
-  }
-  return [...byProject.values()];
 }
 
 function corpDeferredLastClickScoreProject(

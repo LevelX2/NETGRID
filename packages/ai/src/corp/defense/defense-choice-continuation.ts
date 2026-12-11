@@ -1,5 +1,13 @@
-import { isRunId } from "@netgrid/shared";
-import { type CorpDefenseSignal } from "../../plans/corp-defense-contracts";
+import {
+  CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  isRunId,
+  readCorpSuccessfulRunInterventionSource,
+} from "@netgrid/shared";
+import {
+  CORP_DEFENSE_PORTFOLIO,
+  CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
+} from "../../plans/compact-plan-identity";
+import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   type EngineWindowResolution,
@@ -20,7 +28,9 @@ export function resolvePlanBoundCorpDelayedSuccessChoice(
   const choice = context.input.playerView.pendingChoice;
   if (
     context.input.side !== "corp" ||
-    !choice?.source.startsWith("p3_54.delayed_success:")
+    !choice ||
+    readCorpSuccessfulRunInterventionSource(choice.source)?.kind !==
+      CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND
   ) {
     return undefined;
   }
@@ -34,10 +44,9 @@ export function resolvePlanBoundCorpDelayedSuccessChoice(
   const { sourceCard, serverId, options = [] } = binding ?? {};
   const executor = previous?.instances.find(
     (instance) =>
-      instance.moduleId === "corp.defend_servers" &&
+      instance.moduleId === CORP_DEFENSE_PORTFOLIO.moduleId &&
       instance.side === "corp" &&
-      instance.instanceId ===
-        "penw02zfrkklof54c2nuye5att",
+      instance.instanceId === CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
   );
   const moduleState = executor?.moduleState as
     | {
@@ -242,7 +251,7 @@ export function resolvePlanBoundCorpDelayedSuccessChoice(
       ),
       owner: "continuation",
       ...(executor ? { planInstanceId: executor.instanceId } : {}),
-      removalCondition: `Failed=${delayedSuccessFailedChecks || "unknown"}. Require the current Dr. Dreff choice, rezzed source on the bound successful-run server, Defense plan origin and exact effect facts for all offered options.`,
+      removalCondition: `Failed=${delayedSuccessFailedChecks || "unknown"}. Require the current temporary HQ-ICE choice, rezzed source on the bound successful-run server, Defense plan origin and exact effect facts for all offered options.`,
     });
   }
   moduleState.delayedSuccessChoiceBinding = {

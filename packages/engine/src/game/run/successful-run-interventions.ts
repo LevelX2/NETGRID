@@ -1,3 +1,4 @@
+import { readCorpSuccessfulRunInterventionSource } from "@netgrid/shared";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -672,15 +673,10 @@ export function resolveSuccessfulRunInterventionChoice(
       legalAction,
       playerAction,
     );
-  if (!choice || !choice.source.startsWith("p3_54.delayed_success"))
+  const binding = choice && readCorpSuccessfulRunInterventionSource(choice.source);
+  if (!binding)
     throw new Error("Es ist keine Delayed-Success-Choice offen.");
-  const [, sourceCardId = "", kind = "", serverId = ""] =
-    choice.source.split(":");
-  if (
-    kind !== "temporary_hq_ice_encounter_after_successful_run" &&
-    kind !== "install_hq_ice_innermost_after_successful_run"
-  )
-    throw new Error("Die Delayed-Success-Choice ist ungueltig.");
+  const { sourceCardInstanceId: sourceCardId, kind, serverId } = binding;
   const run = mustRun(host);
   if (
     !sourceCardId ||

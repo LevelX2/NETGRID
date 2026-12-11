@@ -3,6 +3,7 @@ import {
   currentPaidAccessEffect,
 } from "./access-target-expiry";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import { currentCorpAccessDamagePaymentQuote } from "../../actions/corp-access-damage-payment-facts";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
@@ -52,6 +53,18 @@ export function selectedCorpAccessPaymentOptionsFromAmbushPlan(
     choice.sourceCardDefinitionId !== moduleState.signal.sourceDefinitionId ||
     choice.sourceCardInstanceId !== moduleState.signal.sourceInstanceId ||
     !currentPaidAccessEffect(choice, binding.creditCost) ||
+    (action.corpAccessDamagePaymentQuote !== undefined &&
+      !binding.damageQuote) ||
+    (binding.damageQuote !== undefined &&
+      JSON.stringify(binding.damageQuote) !==
+        JSON.stringify(
+          currentCorpAccessDamagePaymentQuote(
+            input,
+            action,
+            choice,
+            binding.creditCost,
+          ),
+        )) ||
     (binding.targetExpiry !== undefined &&
       (binding.noOpCertified ||
         binding.selectedOptionIds[0] !== "decline" ||

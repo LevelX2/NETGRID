@@ -390,43 +390,64 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
   });
 
-  it("does not re-admit R&D Protocol after its private look already knows the exact requested depth", () => {
+  it.each([
+    { definitions: [588, 596, 594, 606, 589], payoff: "known_low_value" },
+    { definitions: [588], payoff: "access_bonus" },
+  ])("prices R&D-Protocol Files by confirmed depth despite a root trash ($payoff)", ({ definitions, payoff }) => {
     const protocolRun = activatedPrivateLookRun("protocol-repeated-rd");
+    const privateLook: PublicGameEvent = {
+      eventId: 9,
+      type: "resolve_choice",
+      stateVersionBefore: 7,
+      stateVersionAfter: 8,
+      stateHashAfter: "hash-protocol-private-look",
+      visibilityClass: "hidden_info_barrier",
+      publicPayload: {
+        actor: "runner",
+        actionType: "resolve_choice",
+        hiddenZoneAction: "p3_33_private_look",
+        privateLookZone: "rd",
+        privateLookCount: definitions.length,
+        knownRndTopDefinitionId: definitions[0],
+        knownRndDefinitionIds: definitions,
+      },
+    };
+    const rootTrash: PublicGameEvent = {
+      eventId: 10,
+      type: "trash_accessed_card",
+      stateVersionBefore: 8,
+      stateVersionAfter: 9,
+      stateHashAfter: "hash-rd-root-trash",
+      visibilityClass: "hidden_info_barrier",
+      publicPayload: {
+        actor: "runner",
+        actionType: "trash_accessed_card",
+        serverId: "rd",
+        installPlacement: "root",
+        accessedCardPositionKey: "root:0",
+        cardDefinitionId: 606,
+      },
+    };
     const input = aiInput({
       credits: 6,
+      stateVersion: 9,
       servers: [server("rd")],
-      legalActions: [protocolRun],
-      eventTail: [
-        {
-          eventId: 9,
-          type: "resolve_choice",
-          stateVersionBefore: 7,
-          stateVersionAfter: 8,
-          stateHashAfter: "hash-protocol-private-look",
-          visibilityClass: "hidden_info_barrier",
-          publicPayload: {
-            actor: "runner",
-            actionType: "resolve_choice",
-            hiddenZoneAction: "p3_33_private_look",
-            privateLookZone: "rd",
-            privateLookCount: 5,
-            knownRndTopDefinitionId: 588,
-            knownRndDefinitionIds: [588],
-          },
+      legalActions: [{ ...protocolRun, expiresAtStateVersion: 10 }],
+    });
+
+    for (const events of [[privateLook], [privateLook, rootTrash]]) {
+      const [evaluation] = evaluateRunnerRunTargets({
+        input: {
+          ...input,
+          eventTail: events,
+          playerView: { ...input.playerView, publicEvents: events },
         },
-      ],
-    });
-
-    const [evaluation] = evaluateRunnerRunTargets({ input });
-
-    expect(evaluation).toMatchObject({
-      accessPayoff: "known_low_value",
-      knownAccessState: "known_no_current_payoff",
-      recommendation: "do_not_run_now",
-    });
-    expect(evaluation?.evidence).toContain(
-      "central_access_replacement_redundant:true",
-    );
+      });
+      expect(evaluation?.accessPayoff).toBe(payoff);
+      expect(evaluation?.evidence).toContain(
+        `central_access_replacement_known_sequence_count:${definitions.length}`,
+      );
+    }
   });
 
   it("quotes a run that bypasses the outermost ICE without pricing that ICE", () => {

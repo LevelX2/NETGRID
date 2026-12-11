@@ -227,6 +227,22 @@ Die Ergänzung erteilt keine Freigabe zur Ausarbeitung oder Produktion.
 Eine Freigabe bindet ausschließlich die aktuelle Bearbeitungsmenge und deren
 angezeigten Hash. Alte Hashes oder frühere größere Auswahlen werden abgewiesen.
 
+**Originalkarten übernehmen** legt mit `import_original_cards` direkt
+Originalfassungen zur Freigabe vor. Der Controller bindet die geprüften
+Dateihashes, Druckkennung, Transkription, Werte und Rarität an die
+Kartenfassung und beauftragt erst nach menschlicher Freigabe Ausarbeitung,
+Regel-/Namensprüfung, native Umsetzung und persönlichen Bildimport. Es gibt
+keine Grunddesign-Perspektiven oder Zusammenführung. Das
+[Importformat](../runbooks/set-design-studio.md#originalkarten-mit-vorhandenem-kartenbild)
+führt das Runbook.
+
+Am Karteneintrag startet **Grunddesign überarbeiten** eine neue Runde für
+genau diese Karte und speichert den Änderungswunsch als Direktive.
+`start_basic_design` mit `versionHash` bindet die Auswahl an genau ein Ziel
+in einem bestehenden Set und die aktuelle, noch nicht freigegebene Fassung.
+Die neue Fassung benötigt ihre eigene Freigabe. Originalimporte folgen ihrer
+gebundenen Originalfassung.
+
 Am Karteneintrag gibt **Zur Umsetzung freigeben** genau die aktuelle Fassung
 dieser Karte frei. Das optionale kurze Hinweisfeld (höchstens 500 Zeichen)
 gehört verbindlich zur Entscheidung, etwa „Rezkosten 3 statt 2“. Die Skizze
@@ -268,6 +284,24 @@ Arbeitswerte stehen tabellarisch; längere Erläuterungen sind abgesetzt.
 Sobald eine ausgearbeitete Fassung vorliegt, zeigt die Karte deren exakte
 Zahlen einschließlich des genehmigten Hinweises.
 
+### Subtypwahl im Grunddesign
+
+Die drei Entwurfsperspektiven und die Zusammenführung prüfen die Typzeile
+anhand der [Setdesign-Defaults](knowledge/set-design-defaults.md#kartensubtypen).
+Bei jeder Agenda muss der Grundentwurf die technischen Subtyp-IDs, die
+motivische Begründung und die konkreten Wechselwirkungen nennen. Eine bewusst
+leere Liste ist mit Begründung zulässig. Der Vergleich betrachtet insbesondere
+Entwicklungsrabatte, Wertung im selben Zug und Runner-Folgen. Neue
+Upgrade-Entwürfe prüfen insbesondere Leittechnik und Zugriffsschutz anhand
+von Funktion und Timing. Eine fachlich relevante Subtypentscheidung wird
+auch bei Upgrades und den weiteren Kartentypen erfasst.
+
+Die Kartenansicht zeigt die Entscheidung vor der menschlichen Freigabe.
+Die Ausarbeitung übernimmt die freigegebene Liste in den sprachneutralen
+Kartenheader und die Begründung in die Designnotizen. Ausdrücklich genehmigte
+Korrekturen im Freigabehinweis haben Vorrang. Das Fachreview prüft die
+mechanischen Folgen anhand der gebundenen Karten und Regeln.
+
 ## Ausarbeitung nach Freigabe
 
 Erst nach dieser Freigabe beginnt die Ausarbeitung mit präzisen Regeltexten,
@@ -289,10 +323,14 @@ Der ausdrücklich gebundene Produktionspfad erhält nach Kartenfreigabe eigene
 Projektwerkzeuge für Dateien, Befehle und Bildsichtung sowie das native
 Bildwerkzeug. Er arbeitet im eigenen Checkout; der Controller führt die
 angegebenen fokussierten Tests aus, prüft die exakte CardSpec-/Revisionsbindung
-und integriert den Code lokal. Vorhandene passende Bilder werden übernommen;
-neue eigene Illustrationen werden tatsächlich erzeugt. Der vorhandene Renderer
-setzt beide Sprachen, prüft PNGs, vollständigen Text und Mindestschrift und
-veröffentlicht die Bilder im normalen Kartenbestand. Laufende Spielserver und
+und integriert den Code lokal. Vorhandene passende Bilder werden übernommen.
+Für neu erzeugte und überarbeitete Illustrationen bindet der Bildauftrag
+die [klassische Netrunner-Bildsprache](knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner)
+aus den gemeinsamen Quellen an den Art Brief und an jeden Bildprompt.
+Bildfenster und Freiraum für Titel und Kosten folgen dem konkreten Typrahmen.
+Der Renderer setzt beide Sprachen, prüft PNGs, vollständigen Text und
+Mindestschrift und veröffentlicht die Bilder im normalen Kartenbestand.
+Laufende Spielserver und
 Spielstände werden dabei nicht verändert; neuer Regelcode wird beim normalen
 Anwendungsstart geladen. Echte Partien benötigen weiterhin einen eigenen
 ausführenden Auftrag. Ein Rollenprofil allein belegt keine Ausführung.
@@ -548,12 +586,23 @@ Kartenliste und keine Native-/Peerarchive. Definition, Slot, aktuelle Quellbytes
 und gedruckte DE/EN-Felder werden getrennt von Prüfungen und gespielten Partien
 angezeigt. Vorhandene externe Nachweise behalten ihre eigene Fassung und
 Quellenbindung; Codepräsenz erzeugt weder Testzahlen noch neue Spielbelege.
-Der bestehende Live-Refresh liest diese Quelle jedes Mal neu, auch bei gleicher
-Set- und Datenbankrevision. „Oberfläche neu laden“ lädt zusätzlich die UI neu.
+Die Kartenressourcen lesen diese Quelle im Hintergrund nach der Übernahme
+eines Arbeitsstands. Ein manueller Reload liest die UI und ihre Quellen neu,
+auch bei gleicher Set- und Datenbankrevision.
+
+Die produktiven Kartenstufen schreiben direkt im gemeinsamen Studio-Worktree.
+Ein Auftrag hält den Schreibplatz bis zum geprüften Stufenabschluss. Der
+Controller speichert das Ergebnis auf dem Arbeitsbranch. Die Übernahme nach
+`main` erfordert einen ausdrücklichen Nutzerauftrag.
 
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
-bleibt das Projekt pausiert, bis die Studioleitung es ausdrücklich
-fortsetzt. Fachliche Quellenänderungen werden getrennt von reinen
+setzt der Scheduler zuvor aktive Kartenproduktionen mit unveränderter
+Quell-, Runtime- und Rollenbindung automatisch fort. Ein unterbrochener
+Versuch bleibt nachvollziehbar und die Stufe erhält einen neuen Claim.
+Angenommene Produktionsstufen bleiben erhalten. Technische Fehler und
+Quellenkonflikte erfordern eine gezielte Klärung. Der Setauftrag, das
+Grunddesign und die Ausarbeitung benötigen eine ausdrückliche Fortsetzung.
+Fachliche Quellenänderungen werden getrennt von reinen
 Werkzeugänderungen gebunden. Übernommene Karten werden bei einem
 Verbrauchsanzeigen-Fix nicht gelöscht; veränderte Fachregeln verlangen neue
 passende Nachweise. Im aktuellen Setauftrag ist keine gesonderte Token-

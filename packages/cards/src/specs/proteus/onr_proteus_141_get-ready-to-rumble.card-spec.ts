@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Auf zum Schlagabtausch",
         rulesText:
-          "[T]: Die Korp wirft zufällig zwei Karten aus HQ ab. Nur wenn die Korp erfolgreich Fleischschaden verursacht.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[T]: Die Korp wirft zufällig zwei Karten aus HQ ab. Nur wenn die Korp erfolgreich Fleischschaden verursacht.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },
     },
   },

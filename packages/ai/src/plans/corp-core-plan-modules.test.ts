@@ -6640,6 +6640,7 @@ function remoteProjectSignal(): CorpCorePlanDomain["remoteProjects"][number] {
       actionsUsed: 0,
       open: true,
     },
+    feasible: true,
     value: 20,
     evidenceCode: "remote_protection_below_target:r1",
   };

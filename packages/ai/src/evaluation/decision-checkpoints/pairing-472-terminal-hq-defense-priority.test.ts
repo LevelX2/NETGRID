@@ -10,6 +10,7 @@ import {
 import { restoreStrategicIntentMemorySnapshot } from "../../strategic-intent-memory";
 import { applyAction } from "@netgrid/engine";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { allocateCorpCentralDefenseFromAiFacts } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { addCorpActionDebt } from "../../../../engine/src/game/turn/turn-basic-execution";
 
@@ -78,7 +79,7 @@ describe("pairing 472: exact terminal central-defense ownership", () => {
     expectTerminalHqClosure(captured.input);
   });
 
-  it("preserves the HQ priority after the actual forgo and defensive draw sequence", () => {
+  it("revalidates HQ priority after a legal draw changes the central exposure", () => {
     const first = checkpoint(108);
     const position = corpVisibleBoardCompanion(first.input, {
       missingVisibility: "standard_installation",
@@ -103,20 +104,22 @@ describe("pairing 472: exact terminal central-defense ownership", () => {
     });
     if (!applied.ok) throw Error(applied.error.message);
     const drawInput = buildAiDecisionInput(applied.state, "corp", { ownDeckSnapshot: first.input.ownDeckSnapshot! });
-    const draw = chooseAiAction(drawInput, {
+    expect(allocateCorpCentralDefenseFromAiFacts({ input: drawInput })).toMatchObject({
+      status: "known",
+      selectedServerId: "rd",
+    });
+    const beforeDraw = chooseAiAction(drawInput, {
       persistTacticalPlanMemory: false,
     });
-    expect(draw).toMatchObject({
-      actionId: "c8",
-      fallbackUsed: false,
-      timeoutUsed: false,
-    });
-    expect(draw.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
+    expect(beforeDraw).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const draw = drawInput.legalActions.find(
+      (action) => action.type === "draw_card" && action.source === "basic_action",
     );
+    expect(draw).toBeDefined();
+    expect(beforeDraw.actionId).not.toBe(draw!.actionId);
 
     const drawn = applyAction(applied.state, {
-      matchId: applied.state.matchId, side: "corp", actionId: draw.actionId!,
+      matchId: applied.state.matchId, side: "corp", actionId: draw!.actionId,
       clientKnownStateVersion: applied.state.stateVersion,
     });
     if (!drawn.ok) throw Error(drawn.error.message);

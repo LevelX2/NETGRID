@@ -10,19 +10,22 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import {
+  corpSharedVirusPoolAfterLocalPurge,
   corpVirusLocations,
   purgeCorpVirusLocation,
   type CorpVirusLocation,
 } from "../counters/virus-location-purge";
 import { startCorpDrawThenBottomHq } from "../hidden-zone/corp-hand-archive";
 import {
+  bindCorpOperationDrawZoneTransition,
   corpZoneTransitionProjectionPayload,
-  quoteCorpOperationDrawZoneTransition,
 } from "../hidden-zone/corp-zone-transition-projection";
+import { corpDrawCounts } from "../hidden-zone/corp-draw-counts";
+import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { virusCounterDrawsForCorpPool } from "../turn/corp-mandatory-virus-draw-count";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { drawCorpCards } from "../state/draw-random";
-import { definitionFor, mustServer } from "../state/card-server-lookup";
-import { cloneGameStateForAction } from "../apply-action-state";
+import { definitionFor } from "../state/card-server-lookup";
 type OperationActionBuilder = (
   state: GameState,
   side: "corp",
@@ -49,14 +52,11 @@ function locationPayload(
     ...(target.kind === "server" ? { targetServerId: target.serverId } : {}),
   };
 }
-function locationLabel(state: GameState, target: CorpVirusLocation): string {
+function locationLabel(target: CorpVirusLocation): string {
   if (target.kind === "corp") return "der Korp";
-  if (target.kind === "server") return mustServer(state, target.serverId).label;
-  const server = state.corp.servers.find((s) => s.ice.includes(target.cardId));
-  if (!server) throw Error("corp_virus_location_target_unavailable");
-  return `${server.label}, ICE-Position ${server.ice.indexOf(target.cardId) + 1}`;
+  if (target.kind === "server") return target.label;
+  return `${target.label}, ICE-Position ${target.iceIndex + 1}`;
 }
-
 function validateCounts(utility: Utility) {
   if (
     ![utility.purgeDrawCount, utility.drawCount].every(
@@ -73,15 +73,12 @@ function locationPresentation(
   if (!target || target.kind === "corp") return {};
   if (target.kind === "server")
     return { virusHandPresentationTargetServerId: target.serverId };
-  const server = state.corp.servers.find((s) => s.ice.includes(target.cardId));
-  if (!server) throw Error("corp_virus_location_target_unavailable");
   const definition = definitionFor(state, target.cardId);
   return {
-    virusHandPresentationTargetServerId: server.id,
+    virusHandPresentationTargetServerId: target.serverId,
     virusHandPresentationTargetCardDefinitionId: definition.id,
     virusHandPresentationTargetCardTitle: definition.title,
-    virusHandPresentationTargetIcePosition:
-      server.ice.indexOf(target.cardId) + 1,
+    virusHandPresentationTargetIcePosition: target.iceIndex + 1,
   };
 }
 
@@ -97,6 +94,27 @@ export function corpVirusHandOperationActions(
     .corpUtility;
   if (capability?.kind !== utility.kind)
     throw Error("corp_virus_hand_capability_missing");
+  const mandatory = corpMandatoryBaseDrawQuote(state);
+  const drawThenBottomCounts = corpDrawCounts(
+    state,
+    utility.drawCount,
+    mandatory,
+  );
+  const locationPurgeCounts = corpDrawCounts(
+    state,
+    utility.purgeDrawCount,
+    mandatory,
+  );
+  const corpPurgeMandatory = corpMandatoryBaseDrawQuote(
+    state,
+    virusCounterDrawsForCorpPool(corpSharedVirusPoolAfterLocalPurge(state)),
+  );
+  const corpPurgeCounts = corpDrawCounts(
+    state,
+    utility.purgeDrawCount,
+    corpPurgeMandatory,
+  );
+
   const variants = [
     {
       mode: "draw_bottom",
@@ -105,7 +123,7 @@ export function corpVirusHandOperationActions(
     },
     ...corpVirusLocations(state).map((target) => ({
       mode: "purge_location",
-      label: `Virusmarker auf ${locationLabel(state, target)} entfernen`,
+      label: `Virusmarker auf ${locationLabel(target)} entfernen`,
       target,
     })),
   ];
@@ -140,25 +158,27 @@ export function corpVirusHandOperationActions(
         capability.capabilityKey,
       ),
     };
-    const stateBeforeDraw = target ? cloneGameStateForAction(state) : state;
-    // Use the mutation owner on an isolated predecessor; never predict the
-    // subsequently drawn identities or mutate the live action's event payload.
-    if (target)
-      purgeCorpVirusLocation(stateBeforeDraw, structuredClone(action), target);
+    // A location purge leaves R&D, scored agendas and draw replacement sources
+    // intact. Only the Corp-wide pool changes the following mandatory demand.
+    const drawCounts = !target
+      ? drawThenBottomCounts
+      : target.kind === "corp"
+        ? corpPurgeCounts
+        : locationPurgeCounts;
     action.payload = {
       ...action.payload,
       ...corpZoneTransitionProjectionPayload(
-        quoteCorpOperationDrawZoneTransition(
+        bindCorpOperationDrawZoneTransition({
           state,
           action,
-          sourceId,
-          definition.id,
-          target ? utility.purgeDrawCount : utility.drawCount,
-          target
+          sourceCardInstanceId: sourceId,
+          sourceDefinitionId: definition.id,
+          kind: target
             ? "purge_location_then_draw"
             : "draw_then_bottom_one_hq_into_rd",
-          stateBeforeDraw,
-        ),
+          rdCountBeforeDraw: state.corp.rd.length,
+          drawCounts,
+        }),
       ),
     };
     return action;

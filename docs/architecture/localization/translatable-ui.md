@@ -77,8 +77,9 @@ und benötigt keine verdeckten Kartentitel.
 - Der ursprüngliche Prozess gab `de` und `en` frei; die anschließende
   Französisch-Erweiterung ergänzt `fr` nach demselben Vertrag.
 - Oberflächen-, Karten- und Tooltip-Sprache sind unabhängig einstellbar.
-- Technische Eigennamen wie Runner, Corp/Korp, ICE, HQ, R&D und Archives werden
-  über ein zentrales Glossar je Locale konsistent ausgegeben.
+- Kartentypen, Rollen und Zonen folgen dem zentralen Glossar je Sprache.
+  Auf Deutsch heißen die Ablagestapel Ablage und Archiv, der Korp-Nachziehstapel F&E.
+  Die Runner-Zone heißt Hand, bei ausdrücklich genannter Spielerseite Runner-Hand.
 
 ### Karten- und Tooltip-Sprache
 
@@ -141,6 +142,13 @@ Decks speichern Karten ausschließlich über sprachunabhängige `cardId`-Werte
 und Mengen; die Identität liegt als `identityCardId` vor. Die Sprache wird erst
 bei der Darstellung aufgelöst. Ein Sprachwechsel schreibt keine Titel oder
 Regeltexte in Deckdaten und verändert keine Aktionen oder Choice-IDs.
+
+Typfilter im Katalog und Deckeditor sowie die Typzeilen in Katalogliste,
+Kartendetail und Deckeditor folgen der Oberflächensprache. Die gemeinsame
+Klassifikation zeigt den Kartentyp `asset` als Node, übersetzt die
+Untertypen und lässt den wiederholten Untertyp `node` bei Nodes weg.
+Einzigartigkeit wird als öffentlicher Kartenfakt aus dem CardSpec geliefert
+und in der Typzeile einmal ausgewiesen.
 
 Die Suche berücksichtigt übersetzte Titel und Regeltexte zusätzlich zu den
 englischen Kartendaten. Der Katalogindex enthält die öffentlichen

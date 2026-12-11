@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Notfallvollmacht",
         rulesText:
-          "Solange diese Agenda im Punktebereich der Korp liegt, verursache 2 Netzschaden am Runner, nachdem er in einem Zug erstmals mindestens 1 Tag erhalten hat.",
+          "Solange diese Agenda im Punktebereich der Korp liegt, verursache 2 Netzwerkschaden am Runner, nachdem er in einem Zug erstmals mindestens 1 Tag erhalten hat.",
       },
     },
   },
@@ -38,7 +38,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["black_ops"],
       numeric: {
         installCost: null,
         memoryCost: null,

@@ -116,6 +116,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(traceSourceName);
         if (kind === "paid") {
           expect(item.title).toContain("+3");
+          if (locale === "de") expect(item.title).toContain("Aufspürversuch");
           expect(item.title).toContain("2 → 5");
           expect(item.title).toMatch(
             /keine aktiven Fähigkeiten|no active abilities|plus de capacités actives/,

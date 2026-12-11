@@ -4,6 +4,7 @@ import {
 } from "../../run-analysis/visible-run-credit-budget";
 
 import { currentRunnerBreakAbility } from "../../actions/runner-break-action-facts";
+import type { CompleteEncounterPayment } from "./run-window-encounter-payment";
 import { completeEncounterBreakerPayment } from "./run-window-encounter-payment";
 import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import {
@@ -40,6 +41,7 @@ import {
 } from "../../run-analysis/visible-subroutine-semantics";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 
 /** Quote the access-only payment before testing the bound continuation reserve.
  * Safety mitigation and mixed-effect encounters keep their existing owners.
@@ -47,7 +49,7 @@ import { currentRunPathContext } from "../../run-analysis/current-run-path-conte
 export function pureEndRunEncounterPayment(
   input: AiDecisionInput,
   action: LegalAction,
-) {
+): CompleteEncounterPayment | undefined {
   if (
     input.playerView.run?.phase !== "encounter_ice" ||
     (action.type !== "pump_breaker" &&
@@ -435,23 +437,28 @@ export function pureEndRunEncounterEconomics(
   input: AiDecisionInput,
   payment: NonNullable<ReturnType<typeof pureEndRunEncounterPayment>>,
 ) {
-  const remainingIce = currentRunRemainingIce(input);
+  const continuationInput = payment.continuationInput ?? input;
+  const remainingIce = currentRunRemainingIce(continuationInput);
   if (
-    !currentRunRemainderSupportsExactEtrPricing(input) ||
+    !currentRunRemainderSupportsExactEtrPricing(continuationInput) ||
     (payment.budget.paymentSupportCreditsGained ?? 0) > 0
   )
     return undefined;
-  const server = input.playerView.servers.find(
-    (entry) => entry.id === input.playerView.run?.attackedServerId,
+  const server = continuationInput.playerView.servers.find(
+    (entry) => entry.id === continuationInput.playerView.run?.attackedServerId,
   );
   if (!server) return undefined;
-  const path = assessKnownRezzedIcePath(
+  const { limiting: path } = assessRunnerVisibleEncounterResponses(
     remainingIce,
-    payment.rig,
-    payment.budget,
-    server.root,
-    input.playerView.opponent.credits,
-    currentRunPathContext(input),
+    (ice) =>
+      assessKnownRezzedIcePath(
+        ice,
+        payment.rig,
+        payment.budget,
+        server.root,
+        continuationInput.playerView.opponent.credits,
+        currentRunPathContext(continuationInput),
+      ),
   );
   if (
     path.blocked ||
@@ -473,6 +480,7 @@ export function pureEndRunEncounterEconomics(
     [
       ...payment.runEndTrashSourceIds,
       ...(path.runEndTrashSourceIds ?? []),
+      ...(payment.immediateConsumedSourceIds ?? []),
     ].filter((id) => !alreadyBound.has(id)),
   );
   const newRunEndTrashSourceCount = newRunEndTrashSources.size;

@@ -1,3 +1,4 @@
+import type { ScoreDevelopmentProjection } from "../corp/score/score-development-projection";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import {
@@ -35,6 +36,7 @@ export type TurnRemainderSearchBudget = {
 };
 
 export type TurnRemainderSearchOffer = {
+  endsGame?: true;
   head: TurnPlanningHeadCandidate;
   candidate: ActionSemanticCandidate;
   rootPreferenceRank?: number;
@@ -49,6 +51,7 @@ export type TurnRemainderSearchOffer = {
   continuationScope?: "portfolio" | "same_root";
   boundaryAfter?: BoundaryActionAssessment;
   currentStepProjection?: BoundCurrentStepProjection;
+  scoreDevelopment?: ScoreDevelopmentProjection;
   /** Validated payment/protection liquidity reserve after this action, allowing funding progress. */
   creditObligationAfterAction?: number;
 };
@@ -72,12 +75,14 @@ export type TurnRemainderSearchLine = {
   moduleCandidatePreferenceRank?: number;
   steps: TurnRemainderSearchStep[];
   projectedFrame: ProjectedDecisionFrame;
+  scoreDevelopment?: ScoreDevelopmentProjection;
   evaluationValues: Record<string, number>;
   priorityCoverage: PriorityCoverage;
   valueClaims: CampaignValueClaim[];
   scalarValue: number;
   upperBoundValue: number;
   stopReason:
+    | "game_over"
     | "depth_limit"
     | "turn_capacity_exhausted"
     | "observation_boundary"
@@ -271,7 +276,11 @@ export function searchDeterministicRemainderTurnPlans(params: {
         ];
         if (!prefix || prefixIndex >= maximumPrefixStates) continue;
         anyPrefixAtIndex = true;
-        if (prefix.line.stopReason === "observation_boundary") continue;
+        if (
+          prefix.line.stopReason === "observation_boundary" ||
+          prefix.line.stopReason === "game_over"
+        )
+          continue;
         const partitionFloor = baselineByPartition.get(partition.partitionKey);
         const followupOffers = [...validOffers].sort((left, right) => {
           const leftBound = dependencySatisfiedByPrefix(prefix, left);
@@ -463,8 +472,9 @@ function applyOffer(params: {
     return { ok: false, reasonCode: "dependency_unsatisfied" };
   }
   const currentStepProjection = params.offer.currentStepProjection;
+  const score = params.offer.scoreDevelopment;
   if (
-    (currentStepProjection && params.prefix) ||
+    ((currentStepProjection || score) && params.prefix) ||
     !candidateCostsAreExact(candidate, currentStepProjection !== undefined)
   ) {
     return { ok: false, reasonCode: "candidate_cost_not_exact" };
@@ -532,16 +542,33 @@ function applyOffer(params: {
     consumedHandCardId !== undefined &&
     frame.ownHand.knownInstanceIds.includes(consumedHandCardId) &&
     (handInstall !== undefined || candidateConsumesSourceCard(candidate));
-  const offeredBoundary = currentStepProjection
-    ? assessTurnObservationBoundary({
-        boundaryKind: currentStepProjection.boundaryKind,
-        remainingActionCapacity: frame.actionCapacityLedger.unrestricted,
-        residualTurnValueBasis: "remaining_capacity",
-        immediateOutcomeCodes: ["current_step_payment_bound"],
-      })
-    : params.offer.boundaryAfter;
+  const development = score && scoreDevelopmentDelta(frame, score);
+  if (score && !development)
+    return { ok: false, reasonCode: "candidate_binding_mismatch" };
+  const offeredBoundary =
+    development?.boundary ??
+    (currentStepProjection
+      ? assessTurnObservationBoundary({
+          boundaryKind: currentStepProjection.boundaryKind,
+          remainingActionCapacity: frame.actionCapacityLedger.unrestricted,
+          residualTurnValueBasis: "remaining_capacity",
+          immediateOutcomeCodes:
+            currentStepProjection.immediateOutcomeCodes ?? [
+              "current_step_payment_bound",
+            ],
+        })
+      : params.offer.boundaryAfter);
   const boundary = offeredBoundary
-    ? boundaryAtProjectedCapacity(offeredBoundary, frame, capacity)
+    ? boundaryAtProjectedCapacity(
+        offeredBoundary,
+        frame,
+        development
+          ? {
+              ...capacity,
+              unrestrictedDelta: development.actionCapacityDelta.minimum,
+            }
+          : capacity,
+      )
     : undefined;
   const delta: TurnProjectionDelta = {
     schemaVersion: "turn-projection-delta-v1",
@@ -594,12 +621,20 @@ function applyOffer(params: {
       {
         planInstanceId: params.offer.head.rootPlanInstanceId,
         phase: params.offer.head.moduleId,
-        milestone: params.offer.head.nextMilestoneId,
+        milestone:
+          score?.outcome.kind === "scored"
+            ? "agenda_scored"
+            : score && score.after.advancement > score.before.advancement
+              ? "agenda_advanced"
+              : score
+                ? "agenda_installed"
+                : params.offer.head.nextMilestoneId,
         viability: "projected",
       },
     ],
-    ...(boundary ? { boundary } : {}),
     uncertainty: [],
+    ...development,
+    ...(boundary ? { boundary } : {}),
   };
   const projectedFrame = applyCertifiedTurnProjectionDelta(frame, delta);
   const steps: TurnRemainderSearchStep[] = [
@@ -622,7 +657,9 @@ function applyOffer(params: {
   );
   const scalarValue = scalarEvaluation(evaluationValues, params.registry);
   const upperBoundValue =
-    steps.length >= params.maximumDepth || boundary !== undefined
+    params.offer.endsGame ||
+    steps.length >= params.maximumDepth ||
+    boundary !== undefined
       ? scalarValue
       : scalarValue + Math.max(0, params.remainingUpperBoundValue);
   const lineId = turnPlanningFingerprint("turn-remainder-line", {
@@ -631,8 +668,9 @@ function applyOffer(params: {
     projectedFrameKey: projectedFrame.projectedFrameKey,
     coverage: mergedCoverage,
   });
-  const stopReason =
-    boundary !== undefined
+  const stopReason = params.offer.endsGame
+    ? ("game_over" as const)
+    : boundary !== undefined
       ? ("observation_boundary" as const)
       : steps.length >= params.maximumDepth
         ? ("depth_limit" as const)
@@ -661,6 +699,7 @@ function applyOffer(params: {
       0,
     steps,
     projectedFrame,
+    ...(score ? { scoreDevelopment: score } : {}),
     evaluationValues,
     priorityCoverage: mergedCoverage,
     valueClaims: mergedClaims,
@@ -731,6 +770,85 @@ export function candidatePreservesMandatoryCreditObligation(
       exactCreditDelta(candidate, currentStepProjection, corpCreditGainDebt) >=
       Math.min(currentCredits, requiredCredits)
   );
+}
+
+/** Apply one certified prefix as a frame delta. Its suffix has no bindings
+ * in this action set; the next real state must supply those actions. */
+function scoreDevelopmentDelta(
+  frame: ProjectedDecisionFrame,
+  quote: ScoreDevelopmentProjection,
+) {
+  const { before, after, agendaCardId, serverId, serverRemains, outcome } =
+    quote;
+  const { unrestricted, restrictedTokens } = frame.actionCapacityLedger;
+  const installed = frame.ownKnownBoard.find(
+    (entry) => entry.instanceId === agendaCardId,
+  );
+  const fromHand = frame.ownHand.knownInstanceIds.includes(agendaCardId);
+  const rootZone = "server:" + serverId + ":root";
+  if (
+    unrestricted.minimum !== before.clicks ||
+    unrestricted.maximum !== before.clicks ||
+    restrictedTokens.length > 0 ||
+    frame.ownCredits.minimum !== before.credits ||
+    frame.ownCredits.maximum !== before.credits ||
+    frame.ownAgendaPoints.minimum !== before.agendaPoints ||
+    frame.ownAgendaPoints.maximum !== before.agendaPoints ||
+    (fromHand
+      ? before.advancement !== 0
+      : installed?.zoneId !== rootZone ||
+        installed.advancement !== before.advancement)
+  )
+    return undefined;
+  const scored = outcome.kind === "scored";
+  const fromZoneId = fromHand ? "own_hand" : rootZone;
+  const toZoneId = scored ? "own_scored" : rootZone;
+  const boundary = assessTurnObservationBoundary({
+    boundaryKind:
+      outcome.kind === "conditional_next_corp_turn"
+        ? "opponent_response_window"
+        : "engine_continuation",
+    remainingActionCapacity: exactRange(after.clicks),
+    residualTurnValueBasis: "remaining_capacity",
+    immediateOutcomeCodes: [
+      scored
+        ? "score_agenda_projected_scored"
+        : "score_agenda_projected_development",
+    ],
+    assumptionIds:
+      outcome.kind === "conditional_next_corp_turn"
+        ? [
+            "agenda_stays_installed",
+            "score_resources_and_difficulty_revalidated",
+            "mandatory_draw_revalidated",
+          ]
+        : [],
+    uncertainty:
+      outcome.kind === "revalidate"
+        ? [{ code: "score_development_" + outcome.reason }]
+        : [],
+  });
+  return {
+    certification: "engine_quote" as const,
+    actionCapacityDelta: exactRange(after.clicks - before.clicks),
+    creditDelta: exactRange(after.credits - before.credits),
+    agendaPointDelta: exactRange(after.agendaPoints - before.agendaPoints),
+    handCountDelta: exactRange(fromHand ? -1 : 0),
+    knownZoneMoves:
+      fromZoneId === toZoneId
+        ? []
+        : [{ instanceId: agendaCardId, fromZoneId, toZoneId }],
+    boardUpdates: [
+      {
+        instanceId: agendaCardId,
+        zoneId: toZoneId,
+        ...(scored ? {} : { serverId }),
+        advancementDelta: after.advancement - before.advancement,
+      },
+    ],
+    ...(!serverRemains ? { removedServerIds: [serverId] } : {}),
+    boundary,
+  };
 }
 
 function boundaryAtProjectedCapacity(

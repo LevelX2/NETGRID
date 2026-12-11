@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { format } from "prettier";
+import germanMessages from "../apps/web/messages/de.json" with { type: "json" };
 import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
 import { getPublicCardView } from "../packages/cards/src/server/index.ts";
 import {
@@ -55,7 +56,15 @@ const frameSHA256 = hash(
     ),
   ),
 );
-const rendererSHA256 = hash(await readFile(fileURLToPath(import.meta.url)));
+const germanSubtypeLabels = {
+  stealth: germanMessages.Cards.classification.subtype.stealth,
+};
+const rendererSHA256 = hash(
+  Buffer.concat([
+    await readFile(fileURLToPath(import.meta.url)),
+    Buffer.from(JSON.stringify(germanSubtypeLabels)),
+  ]),
+);
 const measureOnly = process.argv.includes("--measure-only");
 const checkOnly = process.argv.includes("--check");
 const cardOption = process.argv.indexOf("--card");
@@ -102,7 +111,7 @@ for (const source of catalog) {
       vehicle: locale === "de" ? "Fahrzeug" : "Vehicle",
       chip: "Chip",
       cybernetics: locale === "de" ? "Cybernetik" : "Cybernetics",
-      stealth: "Stealth",
+      stealth: locale === "de" ? germanSubtypeLabels.stealth : "Stealth",
       base_link: locale === "de" ? "Basis-Link" : "Base Link",
       random: locale === "de" ? "Zufall" : "Random",
     };

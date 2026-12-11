@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Rushhour",
         rulesText:
-          "Führe einen Run auf R&D durch. Greife bei Erfolg auf 3 zusätzliche Karten zu. Während dieses Runs darfst du keine lauten Icebreaker verwenden.",
+          "Führe einen Run auf F&E durch. Greife bei Erfolg auf 3 zusätzliche Karten zu. Während dieses Runs darfst du keine auffälligen Icebreaker verwenden.",
       },
     },
   },

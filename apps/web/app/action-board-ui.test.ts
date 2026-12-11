@@ -420,7 +420,7 @@ describe("localized action presentation", () => {
           : locale === "en"
             ? "Create new remote"
             : "Créer un serveur distant";
-      const archives = locale === "de" ? "Archive" : "Archives";
+      const archives = locale === "de" ? "Archiv" : "Archives";
       for (const [type, title] of [
         ["ice", "Wall of Static"],
         ["agenda", "Project Zurich"],
@@ -431,7 +431,7 @@ describe("localized action presentation", () => {
           type === "ice" || type === "upgrade"
             ? [
                 ["hq", "HQ"],
-                ["rd", "R&D"],
+                ["rd", locale === "de" ? "F&E" : "R&D"],
                 ["archives", archives],
                 ["r3", remote],
                 ["new_remote", newRemote],
@@ -1150,7 +1150,7 @@ describe("localized action presentation", () => {
       "de",
       "2-fache Summe ihrer Agendapunkte",
       "zeige sie dem Runner",
-      "in R&D gemischt",
+      "in F&E gemischt",
     ],
     [
       "en",
@@ -1251,7 +1251,9 @@ describe("localized action presentation", () => {
         choicePromptPresentationLabel(choice, locale, {
           388: {
             title: "The Shell Traders",
-            localizations: { de: { title: "Die Muschelhändler", rulesText: "" } },
+            localizations: {
+              de: { title: "Die Muschelhändler", rulesText: "" },
+            },
           },
         }),
       ).toContain(locale === "de" ? "Die Muschelhändler" : "The Shell Traders");
@@ -1493,7 +1495,7 @@ describe("V1.0.5 action board UI helpers", () => {
         }),
       ),
     ).toHaveLength(1);
-    expect(actionButtonLabel(actions[1]!)).toBe("Run auf R&D");
+    expect(actionButtonLabel(actions[1]!)).toBe("Run auf F&E");
   });
 
   it("keeps payment-support abilities and bound continuations directly visible in the main panel", () => {
@@ -1843,9 +1845,9 @@ describe("V1.0.5 action board UI helpers", () => {
   );
 
   it("labels inactive heap and archive cards distinctly from installed card state", () => {
-    expect(inactiveCardZoneBadgeLabel("heap")).toBe("Heap");
+    expect(inactiveCardZoneBadgeLabel("heap")).toBe("Ablage");
     expect(inactiveCardZoneBadgeLabel("archives")).toBe("Archiv");
-    expect(inactiveCardZoneAriaSuffix("heap")).toBe(", im Heap abgelegt");
+    expect(inactiveCardZoneAriaSuffix("heap")).toBe(", in der Ablage abgelegt");
     expect(inactiveCardZoneAriaSuffix("archives")).toBe(", im Archiv abgelegt");
     expect(inactiveCardZoneClassName("heap")).toBe("inactiveZoneHeap");
     expect(inactiveCardZoneClassName("archives")).toBe("inactiveZoneArchives");
@@ -2178,8 +2180,8 @@ describe("V1.0.5 action board UI helpers", () => {
         ),
       ),
     ).toBe("Weiterlaufen: zu ICE 3");
-    expect(serverDisplayLabel("rd")).toBe("R&D");
-    expect(serverDisplayLabel("archives")).toBe("Archive");
+    expect(serverDisplayLabel("rd")).toBe("F&E");
+    expect(serverDisplayLabel("archives")).toBe("Archiv");
     expect(serverDisplayLabel("r2")).toBe("Remote 2");
     expect(serverDisplayLabel("Remote 3")).toBe("Remote 3");
     expect(
@@ -2990,7 +2992,7 @@ describe("V1.0.5 action board UI helpers", () => {
     });
 
     expect(breachHighlighterAccessHint(secondAccess)).toBe(
-      "Zusätzlicher R&D-Zugriff 2 von 3: Die Korp hat 3 Highlighter-Counter.",
+      "Zusätzlicher F&E-Zugriff 2 von 3: Die Korp hat 3 Highlighter-Counter.",
     );
   });
 
@@ -3446,7 +3448,7 @@ describe("V1.0.5 action board UI helpers", () => {
       choiceId: "v1922_runner_grip_trash_1",
       side: "runner",
       source: "v1922.runner_grip_trash_gain_credits:organ_donor:1",
-      prompt: "Grip-Karten trashen",
+      prompt: "Handkarten trashen",
       kind: "select_cards",
       options: [
         { id: "card_a", label: "Karte A", value: "a" },
@@ -3740,12 +3742,12 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(cardChoiceUsesOrderedSelection(newBloodChoice)).toBe(true);
     expect(cardChoiceUsesReadableCards(newBloodChoice)).toBe(false);
     expect(newBloodReorderTargetLabel(newBloodChoice, 0)).toBe("HQ ICE 1");
-    expect(newBloodReorderTargetLabel(newBloodChoice, 1)).toBe("R&D ICE 1");
+    expect(newBloodReorderTargetLabel(newBloodChoice, 1)).toBe("F&E ICE 1");
     expect(newBloodReorderTargetLabel(newBloodChoice, 2)).toBe(
       "Remote 1 ICE 1",
     );
     expect(newBloodReorderTargetSequenceHint(newBloodChoice)).toBe(
-      "Wähle die ICE in Zielslot-Reihenfolge: HQ ICE 1 -> R&D ICE 1 -> Remote 1 ICE 1.",
+      "Wähle die ICE in Zielslot-Reihenfolge: HQ ICE 1 -> F&E ICE 1 -> Remote 1 ICE 1.",
     );
   });
 
@@ -3832,7 +3834,7 @@ describe("V1.0.5 action board UI helpers", () => {
       choiceId: "grip_choice",
       source: "v1922.runner_grip_trash_gain_credits:organ_donor:1",
       options: [
-        { id: "card_hand", label: "Grip-Karte", value: "runner_hand_1" },
+        { id: "card_hand", label: "Handkarte", value: "runner_hand_1" },
       ],
     };
     const stackChoice: NonNullable<PlayerView["pendingChoice"]> = {
@@ -3962,7 +3964,7 @@ describe("V1.0.5 action board UI helpers", () => {
         ...runnerRigChoice,
         choiceId: "pile_driver_stealth_loss",
         source: "runner.noisy_breaker_stealth_loss:pile_driver:1",
-        prompt: "Wähle 3 Credits von Stealth-Karten.",
+        prompt: "Wähle 3 Credits von Karten mit Tarnung.",
         options: [
           {
             id: "stealth_runner_program_1",
@@ -4638,7 +4640,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         usageHint: "status_marker",
       }),
     ).toBe(
-      "Highlighter: 3 Highlighter geben dem Runner 2 zusätzliche R&D-Karten beim Zugriff auf R&D. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
+      "Highlighter: 3 Highlighter geben dem Runner 2 zusätzliche F&E-Karten beim Zugriff auf F&E. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
     );
     expect(
       counterDisplayTooltipText({
@@ -4651,7 +4653,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         usageHint: "status_marker",
       }),
     ).toBe(
-      "Cascade: Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus R&D ins Archiv zu legen. Aktuell sind das 1 Karte. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
+      "Cascade: Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus F&E ins Archiv zu legen. Aktuell sind das 1 Karte. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
     );
     expect(
       counterDisplayTooltipText({
@@ -4708,7 +4710,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         usageHint: "status_marker",
       }),
     ).toBe(
-      "Pattel Antibody: Jeder Pattel-Counter auf einem Icebreaker reduziert dessen Stärke um 1.",
+      "Jeder Marker senkt die Stärke dieses Icebreakers um 1. Er ist kein Virusmarker und bleibt erhalten, bis der Icebreaker das Spiel verlässt.",
     );
     expect(
       counterDisplayTooltipText({
@@ -4856,11 +4858,11 @@ describe("V1.0.6 resource and card-display helpers", () => {
       },
       {
         key: statuses[3]!.id,
-        label: "Stealth-Bits gesperrt",
+        label: "Credits aus Quellen mit Tarnung gesperrt",
         ariaLabel:
-          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Stealth-Bits als Zahlungsquelle verwenden.",
+          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
         tooltip:
-          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Stealth-Bits als Zahlungsquelle verwenden.",
+          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
         tone: "payment_restriction",
       },
       {
@@ -5066,7 +5068,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         label: "Highlighter",
         ariaLabel: "2 Highlighter-Counter",
         tooltip:
-          "Highlighter: 2 Highlighter geben dem Runner 1 zusätzliche R&D-Karte beim Zugriff auf R&D. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
+          "Highlighter: 2 Highlighter geben dem Runner 1 zusätzliche F&E-Karte beim Zugriff auf F&E. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
       },
       {
         key: "runner_virus_corp_tax",
@@ -5090,7 +5092,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
   it.each([
     [
       "de",
-      "Ab 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von R&D ansehen.",
+      "Ab 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von F&E ansehen.",
       "Mit „Virus-Counter purgen“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
     ],
     [
@@ -5184,7 +5186,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         label: "Socket",
         ariaLabel: "1 Socket-Counter R&D",
         tooltip:
-          "Viral Pipeline: Socket-Counter auf R&D. Sobald je 1 Socket auf Archives, HQ und R&D liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
+          "Viral Pipeline: Socket-Counter auf F&E. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
       },
       {
         key: "pox",
@@ -5299,7 +5301,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           { cardId: "card_1", serverId: "rd" },
         ),
       ),
-    ).toBe("Run auf R&D");
+    ).toBe("Run auf F&E");
     expect(
       contextualCardActionLabel(
         legalAction(
@@ -5310,7 +5312,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           { cardId: "card_1", serverId: "archives" },
         ),
       ),
-    ).toBe("Run auf Archive");
+    ).toBe("Run auf Archiv");
     expect(
       contextualCardActionLabel(
         legalAction("runner", "play_event", "card_1", "All-Nighter auf HQ", {
@@ -5374,7 +5376,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           { cardId: "agenda_1", selectedServerId: "rd" },
         ),
       ),
-    ).toBe("Scoren: R&D wählen");
+    ).toBe("Scoren: F&E wählen");
     expect(
       contextualCardActionLabel(
         legalAction(
@@ -5409,7 +5411,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
     );
 
     expect(actionButtonLabel(wilsonRun)).toBe(
-      "Wilson, Weeflerunner Apprentice: Run auf R&D",
+      "Wilson, Weeflerunner Apprentice: Run auf F&E",
     );
     expect(
       actionMatchesContext(wilsonRun, {
@@ -5418,7 +5420,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         label: "Wilson, Weeflerunner Apprentice",
       }),
     ).toBe(true);
-    expect(contextualCardActionLabel(wilsonRun)).toBe("Run auf R&D");
+    expect(contextualCardActionLabel(wilsonRun)).toBe("Run auf F&E");
   });
 
   it("drops generic card-name prefixes from card-context action labels", () => {
@@ -5465,7 +5467,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           { cardId: "ice_1", serverId: "rd", placement: "ice" },
         ),
       ),
-    ).toBe("Vor R&D");
+    ).toBe("Vor F&E");
     expect(
       contextualCardActionLabel(
         legalAction(
@@ -5476,7 +5478,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           { cardId: "ice_1", serverId: "archives", placement: "ice" },
         ),
       ),
-    ).toBe("Vor Archive");
+    ).toBe("Vor Archiv");
     expect(
       contextualCardActionLabel(
         legalAction(
@@ -5536,7 +5538,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           { cardId: "upgrade_1", serverId: "rd", placement: "root" },
         ),
       ),
-    ).toBe("In R&D");
+    ).toBe("In F&E");
     expect(
       contextualCardActionLabel(
         legalAction(
@@ -5615,7 +5617,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           { cardId: "restrictive_1", selectedServerId: "rd" },
         ),
       ),
-    ).toBe("Auf R&D ausrichten");
+    ).toBe("Auf F&E ausrichten");
     expect(
       contextualCardActionLabel(
         legalAction(
@@ -6108,7 +6110,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       "runner",
       "trigger_ability",
       "junkyard_1",
-      "Junkyard BBS: oberste Heap-Karte in die Grip nehmen",
+      "Junkyard BBS: oberste Karte der Ablage auf die Hand nehmen",
       {
         cardId: "junkyard_1",
         resourceAbility: "junkyard_bbs_return_top_heap",
@@ -6131,10 +6133,10 @@ describe("V1.0.6 resource and card-display helpers", () => {
       }),
     ).toBe(true);
     expect(actionButtonLabel(takeTopHeap)).toBe(
-      "Simple Fracter aus dem Heap auf die Hand nehmen",
+      "Simple Fracter aus der Ablage auf die Hand nehmen",
     );
     expect(contextualCardActionLabel(takeTopHeap)).toBe(
-      "Simple Fracter aus dem Heap auf die Hand nehmen",
+      "Simple Fracter aus der Ablage auf die Hand nehmen",
     );
   });
 
@@ -6370,7 +6372,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           kind: "temporary_return_to_grip" as const,
           label: "Sneak Preview",
           detail:
-            "Am Runner-Zugende zurück in den Grip, falls noch installiert",
+            "Am Runner-Zugende zurück auf die Hand, falls noch installiert",
         },
       ],
     };
@@ -6440,7 +6442,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       "Simple Decoder +1 Stärke",
     ]);
     expect(runWindowActionInstanceDetail(running, temporaryBreak)).toBe(
-      "Rent-I-Con #2: Diese Aktion verwendet genau diese installierte Karte. Sneak Preview: Am Runner-Zugende zurück in den Grip, falls noch installiert.",
+      "Rent-I-Con #2: Diese Aktion verwendet genau diese installierte Karte. Sneak Preview: Am Runner-Zugende zurück auf die Hand, falls noch installiert.",
     );
     expect(runWindowActionInstanceDetail(running, singlePump)).toBeNull();
   });
@@ -7020,7 +7022,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       { kind: "credit", amount: 4, label: "4 Credits" },
     ]);
     expect(runWindowActionButtonLabel(running, firstMole)).toBe(
-      "R&D Mole: zwei zusätzliche R&D-Karten accessen",
+      "R&D Mole: zwei zusätzliche F&E-Karten accessen",
     );
   });
 
@@ -7224,7 +7226,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
 
     expect(
       accessRevealStatusLabel(accessedAsset, [], "runner", "runner", "R&D"),
-    ).toBe("R&D-Zugriff: Angezeigte Karte aus Research and Development.");
+    ).toBe("F&E-Zugriff: Angezeigte Karte aus F&E.");
   });
 
   it("explains Proteus free access trash for normally untrashable cards", () => {
@@ -7259,7 +7261,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         "R&D",
       ),
     ).toBe(
-      "R&D-Zugriff: Garbage In: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trashkosten hat.",
+      "F&E-Zugriff: Garbage In: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trashkosten hat.",
     );
   });
 

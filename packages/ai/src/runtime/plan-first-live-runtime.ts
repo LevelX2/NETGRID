@@ -1,3 +1,4 @@
+import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
 import { resolveRunnerFundingDamageChoice } from "../runner/economy/self-damage-funding-continuation";
 import { currentRunnerTagReduction } from "../actions/tag-effect-semantics";
 import { isRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -723,7 +724,7 @@ export function choosePlanFirstLiveAction(
       ) ??
       resolvePlanBoundRunnerVacuumLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpDelayedSuccessChoice(schedulerContext, previous) ??
-      resolveEngineWindow(schedulerContext)
+      resolveEngineWindow(schedulerContext, previous)
     );
   };
   const boundEngineWindow = resolveCurrentEngineWindow(windowContext);
@@ -2294,9 +2295,7 @@ export function runnerActionDispositions(
       ...signal.actionIds,
       ...(signal.rejectedActionIds ?? []),
     ]),
-    ...(domain.installedAgendaScores ?? []).flatMap(
-      (signal) => signal.actionIds,
-    ),
+    ...(domain.installedAgendaScores ?? []).map((signal) => signal.actionId),
     ...(domain.terminalWins ?? []).flatMap((signal) => signal.actionIds ?? []),
     ...coverageRejectedActionIds,
     ...unboundOneShotSearchActionIds,
@@ -2656,9 +2655,7 @@ export function runnerActionDispositions(
     ...(domain.installedCardLiquidationChoices ?? []).map(
       (signal) => signal.actionId,
     ),
-    ...(domain.installedAgendaScores ?? []).flatMap(
-      (signal) => signal.actionIds,
-    ),
+    ...(domain.installedAgendaScores ?? []).map((signal) => signal.actionId),
     ...(domain.terminalWins ?? []).flatMap((signal) => signal.actionIds ?? []),
     ...(domain.resourceLifecycle ?? []).flatMap((signal) => signal.actionIds),
     ...(domain.shellTradersPipelines ?? []).flatMap(
@@ -3132,6 +3129,7 @@ function prepareRunnerDomain(
                 evaluation.knownAccessState !== "known_no_current_payoff" &&
                 !(
                   evaluation.targetServerId === "archives" &&
+                  evaluation.hqInspection === undefined &&
                   archivesIsKnownWithoutAgenda(input)
                 ) &&
                 (evaluation.recommendation === "run_now" ||
@@ -3287,6 +3285,7 @@ function prepareRunnerDomain(
         coverageGaps,
         handDevelopment,
         strategicIntent,
+        deckCapabilities,
       });
       const resourceLifecycle = runnerResourceLifecycleSignals(
         input,
@@ -3905,6 +3904,7 @@ function buildCorpDomain(
     recentlyCompromisedRemoteIds,
     residentScoreDefenseBinding,
     residentScoreAgendaInstanceId,
+    residentProjectIdentities,
   } = discoverCorpDirectScoreProjects({
     input,
     candidates,
@@ -3948,6 +3948,7 @@ function buildCorpDomain(
     recentlyCompromisedRemoteIds,
     residentScoreDefenseBinding,
     residentScoreAgendaInstanceId,
+    residentProjectIdentities,
     centralDefenseAllocation,
     previous,
   });
@@ -4208,8 +4209,18 @@ function recentServerAccessCount(
 
 function resolveEngineWindow(
   context: PlanSchedulerContext,
+  previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
+  if (
+    isRunnerInstalledExposureChoice(context.input) &&
+    previous?.instances.some(
+      (instance) =>
+        instance.instanceId === previous.executorInstanceId &&
+        instance.moduleId === "runner.expose_information",
+    )
+  )
+    return undefined;
   if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
     return undefined;
   if (isPaidLocalAdvancementChoice(context.input)) return undefined;
@@ -4358,6 +4369,9 @@ function resolveEngineWindow(
       "card_implementation.trash_installed_program:",
     ) ||
     context.input.playerView.pendingChoice?.source.startsWith(
+      "subroutine.installed_breaker_strength_counter:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
       "trace_success.hardware_wrecker:",
     ) ||
     context.input.playerView.pendingChoice?.source ===
@@ -4378,6 +4392,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "card_effect.optional_trace" ||
     context.input.playerView.pendingChoice?.source ===
+      "corp.start_turn_tag_roll" ||
+    context.input.playerView.pendingChoice?.source ===
       "damage.first_suffered_draw" ||
     context.input.playerView.pendingChoice?.source ===
       "runner.draw_then_optional_grip_install" ||
@@ -4396,6 +4412,9 @@ function resolveEngineWindow(
   if (
     context.input.playerView.pendingChoice?.source.startsWith(
       "runner.delayed_install_destination:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "runner_start.delayed_install:",
     )
   ) {
     return undefined;

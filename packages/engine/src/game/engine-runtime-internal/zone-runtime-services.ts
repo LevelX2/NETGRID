@@ -9,6 +9,7 @@ import {
 import { quoteCorpIceInstallCost } from "../payment";
 import { assertCorpIceInstallAllowed } from "../install/corp-ice-install-restrictions";
 import { mustServer } from "../state/card-server-lookup";
+import { fortVirusCounterEffectCount } from "../../mechanics/fort-virus-counter-effects";
 
 export function createZoneRuntimeServices(): import("./zone-runtime-port").ZoneRuntimePort {
   function corpIceInstallBaseCost(server: CorpServer): number {
@@ -37,7 +38,7 @@ export function createZoneRuntimeServices(): import("./zone-runtime-port").ZoneR
     state: GameState,
     serverId: Exclude<ServerId, "new_remote">,
   ): number {
-    return Math.floor(poxCountersForServer(state, serverId) / 2);
+    return fortVirusCounterEffectCount(poxCountersForServer(state, serverId));
   }
 
   function corpIceInstallAdditionalCost(

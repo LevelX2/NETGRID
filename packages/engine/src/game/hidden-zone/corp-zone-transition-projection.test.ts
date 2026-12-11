@@ -21,12 +21,17 @@ describe("Corp composite zone transition projection", () => {
         setupMode: "completed",
       });
       state.corp.rd = ids("rd", 10);
-      const action = legalAction(state.stateVersion, state.timingPoint);
+      const source = state.corp.hq[0]!;
+      const action: LegalAction = {
+        ...legalAction(state.stateVersion, state.timingPoint),
+        type: "play_operation",
+        source,
+      };
       const quote = quoteCorpOperationDrawZoneTransition(
         state,
         action,
-        action.source,
-        628,
+        source,
+        state.cardInstances[source]!.definitionId,
         amount,
         "draw_cards",
         state,
@@ -35,6 +40,7 @@ describe("Corp composite zone transition projection", () => {
         complete: true,
         kind: "draw_cards",
         grossDrawCount: amount,
+        sourceHqConsumptionCount: 1,
         postDrawDispositionCount: 0,
         netHqDelta: amount - 1,
         netRdConsumption: amount,

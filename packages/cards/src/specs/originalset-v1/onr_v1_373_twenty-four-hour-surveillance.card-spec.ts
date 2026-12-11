@@ -18,7 +18,7 @@ export const cardSpec = {
       de: {
         title: "24-Stunden-Überwachung",
         rulesText:
-          "Während Runs auf dieses Datenfort darf der Runner keine Credits aus Stealth-Quellen verwenden.",
+          "Während Runs auf dieses Datenfort darf der Runner keine Credits aus Quellen mit Tarnung verwenden.",
       },
     },
   },

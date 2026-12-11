@@ -1,6 +1,7 @@
 import type { AiDecisionInput, AiTurnPlanningDebug } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { CorpTurnPlannerShadowResult } from "./corp-turn-planner-shadow";
 import type { RunnerTurnPlannerShadowResult } from "./runner-turn-planner-shadow";
 import type { PlanConditionRef, PlanModuleId } from "./plan-kernel-types";
@@ -8,6 +9,7 @@ import { PlanResolutionFailure } from "./plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "./resident-plan-portfolio";
 import {
   advanceTurnPlanCommitment,
+  certifyCurrentTurnCompletion,
   createTurnPlanCommitment,
   executionExpectationFromLegalAction,
   rematerializeCommittedTurnStep,
@@ -116,12 +118,16 @@ export function resolvePreparedTurnPlannerCutover(
         result.debug.evidenceCodes.push(
           "turn_commitment_revalidated_before_full_search",
         );
-        return result;
+        return requireCorpCompletionCertificate(context, result, turnKey);
       }
     }
   }
-  return resolveSearchedTurnPlannerCutover(
-    { ...context, planner: params.prepared.finish() },
+  return requireCorpCompletionCertificate(
+    context,
+    resolveSearchedTurnPlannerCutover(
+      { ...context, planner: params.prepared.finish() },
+      turnKey,
+    ),
     turnKey,
   );
 }
@@ -130,7 +136,69 @@ export function resolveTurnPlannerCutover(
   params: TurnPlannerCutoverContext & { planner: TurnPlannerShadowResult },
 ): TurnPlannerCutoverResult {
   requireCutoverCoverage(params);
-  return resolveSearchedTurnPlannerCutover(params, currentTurnKey(params.input));
+  const turnKey = currentTurnKey(params.input);
+  return requireCorpCompletionCertificate(
+    params,
+    resolveSearchedTurnPlannerCutover(params, turnKey),
+    turnKey,
+  );
+}
+
+function requireCorpCompletionCertificate(
+  params: TurnPlannerCutoverContext,
+  result: TurnPlannerCutoverResult,
+  turnKey: string,
+): TurnPlannerCutoverResult {
+  if (result.head.moduleId !== "corp.complete_turn") return result;
+  const { playerView, legalActions } = params.input;
+  const endTurnId = result.head.currentBinding.actionId;
+  const endTurn = legalActions.find((action) => action.actionId === endTurnId);
+  const remainingCoverage = result.planner.coverage.actions.filter(
+    (entry) => entry.actionId !== endTurnId,
+  );
+  const unresolvedDispositionActionIds = remainingCoverage
+    .filter((entry) => entry.classification !== "explicitly_nonproductive")
+    .map((entry) => entry.actionId);
+  const certificate = certifyCurrentTurnCompletion({
+    input: params.input,
+    rulesContext: params.rulesContext,
+    turnKey,
+    stateIdentity: params.stateIdentity,
+    endTurnHead: result.head,
+    priorityCoverage: result.commitment.priorityCoverage,
+    mandatoryEngineWindowComplete:
+      playerView.activeSide === "corp" &&
+      playerView.timingPoint === "corp_action.main" &&
+      !playerView.pendingChoice &&
+      !playerView.run &&
+      endTurn !== undefined &&
+      actionMatchesCurrentDecision(params.input, endTurn),
+    cleanupAndDispositionComplete: unresolvedDispositionActionIds.length === 0,
+    unresolvedDispositionActionIds,
+    openMandatoryCommitmentIds: params.portfolio.instances.flatMap(
+      (instance) =>
+        instance.commitmentId &&
+        instance.viability === "ready" &&
+        instance.instanceId !== result.selectedPlanInstanceId
+          ? [instance.commitmentId]
+          : [],
+    ),
+    remainingRestrictedActionIds: legalActions
+      .filter(
+        (action) =>
+          action.payload?.actionCapacityExpiresAt === "side_turn_end" &&
+          action.payload?.actionCapacityRestriction !== undefined &&
+          action.payload.actionCapacityRestriction !== "unrestricted",
+      )
+      .map((action) => action.actionId),
+  });
+  result.debug.evidenceCodes.push(
+    `corp_turn_completion_certificate:${certificate.certificateId}`,
+    ...(endTurn?.corpTurnCompletionQuote
+      ? [`corp_turn_completion:${endTurn.corpTurnCompletionQuote.transition}`]
+      : []),
+  );
+  return result;
 }
 
 function resolveSearchedTurnPlannerCutover(
@@ -1024,6 +1092,13 @@ function cutoverDebug(
 ): AiTurnPlanningDebug {
   const phase = commitment.phases[commitment.cursor.phaseIndex]!;
   const node = phase.nodes[commitment.cursor.nodeIndex]!;
+  const scoreDevelopment = source.selectedLine.scoreDevelopment;
+  const boundScoreDevelopment =
+    commitment.sourcePlanId === source.selectedLine.lineId &&
+    scoreDevelopment?.actionId === head.currentBinding.actionId &&
+    scoreDevelopment.stateVersion === head.currentBinding.stateVersion
+      ? scoreDevelopment
+      : undefined;
   const selectedBoundary =
     source.shadowComparison?.shadowActionId === head.currentBinding.actionId
       ? source.boundary
@@ -1037,11 +1112,16 @@ function cutoverDebug(
     selectedLine: {
       lineId: commitment.sourcePlanId,
       stopReason:
-        commitment.status === "awaiting_observation"
+        commitment.status === "awaiting_observation" ||
+        commitment.phases.at(-1)?.transition.kind === "observation_boundary"
           ? "observation_boundary"
           : "bounded_search_horizon",
-      projectedFrameKey:
-        commitment.lastValidatedStateIdentity.sideSafePlanningFingerprint,
+      projectedFrameKey: boundScoreDevelopment
+        ? source.selectedLine.projectedFrameKey
+        : commitment.lastValidatedStateIdentity.sideSafePlanningFingerprint,
+      ...(boundScoreDevelopment
+        ? { scoreDevelopment: boundScoreDevelopment }
+        : {}),
       cursor: structuredClone(commitment.cursor),
       phases: commitment.phases.map((entry) => ({
         phaseId: entry.phaseId,

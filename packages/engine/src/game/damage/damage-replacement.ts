@@ -472,7 +472,7 @@ export function resolveIdentityDonorReplacement(
     !state.runner.grip.includes(cardId) ||
     !isIdentityDonorReplacementCandidate(state, candidate)
   )
-    throw new Error("Identity Donor ist nicht in der Grip verfuegbar.");
+    throw new Error("Identity Donor ist nicht auf der Hand verfügbar.");
   if (
     event.eventType !== "damage" ||
     event.affectedSide !== "runner" ||
@@ -542,11 +542,11 @@ export function resolveGripFlatlineTagReplacement(
   const cardId = candidate.sourceRef.instanceId;
   if (!cardId || !state.runner.grip.includes(cardId))
     throw new Error(
-      "Die Flatline-Replacement-Quelle ist nicht in der Grip verfuegbar.",
+      "Die Flatline-Replacement-Quelle ist nicht auf der Hand verfügbar.",
     );
   if (!source.resolution.trashSource)
     throw new Error(
-      "Die Grip-Flatline-Replacement-Aufloesung muss die Quelle trashen.",
+      "Die Flatline-Reaktion aus der Hand muss ihre Quelle trashen.",
     );
   windowConsumeReplacementCandidate(state, candidate.candidateId);
   const originalAmount = numberPayload(event, "amount");

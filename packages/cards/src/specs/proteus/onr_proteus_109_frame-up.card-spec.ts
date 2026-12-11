@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Untergeschoben",
         rulesText:
-          "Nur nach erfolgreichen Runs auf HQ und R&D in diesem Zug. Gib der Korp 1 Schlechte Publicity; 1 weitere, falls du dabei Black-Ops-Karten gestohlen oder getrasht hast.\n\n(Ab 7 Schlechter Publicity verliert die Korp, auch bei gleichzeitigem Erfüllen anderer Siegbedingungen.)",
+          "Nur nach erfolgreichen Runs auf HQ und F&E in diesem Zug. Gib der Korp 1 Schlechte Publicity; 1 weitere, falls du dabei Black-Ops-Karten gestohlen oder getrasht hast.\n\n(Ab 7 Schlechter Publicity verliert die Korp, auch bei gleichzeitigem Erfüllen anderer Siegbedingungen.)",
       },
     },
   },

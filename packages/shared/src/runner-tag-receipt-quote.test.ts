@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { runnerTagReceiptRigBinding } from "./runner-tag-receipt-quote";
-import type { CounterDisplay } from "./index";
+import type { CounterDisplay, CounterCreditPool } from "./index";
 
 it("binds mechanical counters independently of labels and DTO property order", () => {
   const first: CounterDisplay = {
@@ -42,6 +42,64 @@ it("keeps source identity, shutdown and tap changes in the binding", () => {
       original,
     );
 });
+it("invalidates rig quotes when a conditional run pool changes while the current counter stays empty", () => {
+  const pool: CounterCreditPool = {
+    kind: "restricted_credit",
+    capacity: 1,
+    expires: "run_end",
+    refresh: { timing: "run_start", behavior: "reset_to_capacity" },
+    runStartQuote: {
+      sourceCardInstanceId: "deck",
+      sourceDefinitionId: 1053,
+      stateVersion: 8,
+      assumption: "next_run_starts_with_source_active",
+      amount: 1,
+    },
+  };
+  const bind = (creditPool: CounterCreditPool) =>
+    runnerTagReceiptRigBinding([
+      {
+        instanceId: "deck",
+        definitionId: 1053,
+        counterDisplays: [
+          {
+            id: "reserve",
+            amount: 0,
+            displayKind: "restricted_pool",
+            label: "",
+            ariaLabel: "",
+            creditPool,
+          },
+        ],
+      },
+    ]);
+  const original = bind(pool);
+  const withoutExpiry = { ...pool };
+  delete withoutExpiry.expires;
+  expect(bind(withoutExpiry)).not.toBe(original);
+  for (const change of [
+    { amount: 2 },
+    { stateVersion: 9 },
+    { sourceCardInstanceId: "other" },
+    { sourceDefinitionId: 52 },
+  ])
+    expect(
+      bind({ ...pool, runStartQuote: { ...pool.runStartQuote!, ...change } }),
+    ).not.toBe(original);
+  expect(
+    bind({
+      ...pool,
+      runStartQuote: {
+        amount: 1,
+        assumption: "next_run_starts_with_source_active",
+        stateVersion: 8,
+        sourceDefinitionId: 1053,
+        sourceCardInstanceId: "deck",
+      },
+    }),
+  ).toBe(original);
+});
+
 it("binds a displayed pool mechanically after positive DTO reconstruction", () => {
   const card = { instanceId: "rig-source", definitionId: 273 };
   const pool: NonNullable<CounterDisplay["creditPool"]> = {

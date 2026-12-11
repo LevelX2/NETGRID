@@ -14,9 +14,9 @@ export const cardSpec = {
       "Whenever you access cards from R&D, access an additional card from R&D.",
     localizations: {
       de: {
-        title: "R&D-Schnittstelle",
+        title: "F&E-Schnittstelle",
         rulesText:
-          "Immer wenn du auf Karten in R&D zugreifst, greife auf eine zusätzliche Karte in R&D zu.",
+          "Immer wenn du auf Karten in F&E zugreifst, greife auf eine zusätzliche Karte in F&E zu.",
       },
     },
   },

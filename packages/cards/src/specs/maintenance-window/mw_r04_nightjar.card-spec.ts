@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Nachtschwalbe",
         rulesText:
-          "2 Credits: Brich eine Sentry-Subroutine.\n\n1 Credit: +1 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Brich eine Sentry-Subroutine ohne Stärkevergleich.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "2 Credits: Brich eine Wächter-Subroutine.\n\n1 Credit: +1 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Brich eine Wächter-Subroutine ohne Stärkevergleich.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Söldner-Subauftrag",
         rulesText:
-          "[4], [T]: Trashe kostenlos eine oder mehrere Karten, auf die du gerade zugreifst, auch normalerweise untrashbare.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[4], [T]: Trashe kostenlos eine oder mehrere Karten, auf die du gerade zugreifst, auch normalerweise untrashbare.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },
     },
   },

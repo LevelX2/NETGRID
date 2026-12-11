@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Aster B-3",
         rulesText:
-          "Du hast +1 MU.\n\nWenn du Aster B-3 installierst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits während Runs zum Bezahlen der Fähigkeiten deiner Icebreaker verwenden.",
+          "Du hast +1 MU.\n\nWenn du Aster B-3 installierst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits während Runs zum Bezahlen der Fähigkeiten deiner ICE-Brecher verwenden.",
       },
     },
   },

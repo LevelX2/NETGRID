@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "ed58c2848730ac38571c678a3366b0836fa1acfe2b1f7d9a04830d0463070322",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
   "cards": [
     {
@@ -855,7 +855,7 @@
         "en": "Twenty-Four-Hour Surveillance",
         "de": "24-Stunden-Überwachung"
       },
-      "printedSpecSHA256": "c6aad828558f91e9fc401f181af578d8aae2aff8b511ec62b4c6b40e76818c5c",
+      "printedSpecSHA256": "31ec59ea014b18077e8ac61b1ce707ec50290eaa399897953b8fc50209ea5d1a",
       "rulesTextSHA256": "9f745e01607fabc0636cfe39c7a7ef206d3be498574cd26f03bb9f3839cd7f9e",
       "subtypes": [],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -868,7 +868,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_373_twenty-four-hour-surveillance.webp",
-        "sha256": "7b7a3483a048e78ff928c95481cbc5e140003d3dc498d7706a838d0cfae335df"
+        "sha256": "4d6ed6481f7a80fe2673ef792eb2895ec1466535d7931e274f262bfb96f7440a"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-en-9921670f7c6cd9aa.webp",
@@ -1028,7 +1028,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P064",
       "title": { "en": "Marcel DeSoleil", "de": "Marcel DeSoleil" },
-      "printedSpecSHA256": "19ca10f0650601df95af76a7550283522880a9f2ddc3a01925280180f0528365",
+      "printedSpecSHA256": "0b4152a7302e1a64ad233c0c88ab6389f1c42cedb50eb0859f15227c54f2cc0f",
       "rulesTextSHA256": "61190641a82b00a3f9537648061f825d8bc748ec824982dc921a35418c6d55c5",
       "subtypes": ["sysop"],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -1041,7 +1041,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_064_marcel-desoleil.webp",
-        "sha256": "a3543c5dc6ec519b296c7e083402595a3316dcf3e09c057a7e553b0d2457e403"
+        "sha256": "e71507263f30faf19a2008b5f98035a3438fa958131b5aef78cd12e6b859deea"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-en-101c3c683310227c.webp",
@@ -1300,7 +1300,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P073",
       "title": { "en": "Simon Francisco", "de": "Simon Francisco" },
-      "printedSpecSHA256": "6fd2c36c78728f5d2f2c48333b33d8c0559f6826b610c23bc0b571096b0805ce",
+      "printedSpecSHA256": "68ba2b2a968dd7db49aaa9315a812f26659cb86f38c869b5240a242da4204d35",
       "rulesTextSHA256": "ae215c8363eab974a6568e9fdec86525c067d771f8e1286f64a6312b3d4e3c4b",
       "subtypes": ["sysop"],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -1313,7 +1313,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_073_simon-francisco.webp",
-        "sha256": "e4bca1c6578bba239bb8937f6538708bb5223db8a8e75e83175ac6146b7e4a9e"
+        "sha256": "c46ae0782fd7db7970bb7ad86b08df68229ed1161ae2f2b62162203fd3d2fe51"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-en-9db7c741d5028039.webp",
@@ -1368,7 +1368,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C020",
       "title": { "en": "London City Grid", "de": "Stadtnetz London" },
-      "printedSpecSHA256": "10e6e932ce66e85f211351d7e46170d9d06711aefc467476b92482dd05b395c2",
+      "printedSpecSHA256": "bfc61e9b41da64056790b87da5a6973ae1026b4afdb3e7a73c8e8c02cc871f73",
       "rulesTextSHA256": "7a3e20a2b07d5e4b832e3c8ab822b60f2e95a7d4790f416ae703dd3d4a0be502",
       "subtypes": ["region"],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -1381,7 +1381,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_020_london-city-grid.webp",
-        "sha256": "9d11b04a1b82a5b323811e7da827368e7eaa60db78b031d0bf16fd3b529ef4f1"
+        "sha256": "73f12502b077b06e0036ab28eb10f94b81777d012689233917c56f87af8ba213"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-396d300ea45607c2.webp",

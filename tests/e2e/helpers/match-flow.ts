@@ -124,11 +124,13 @@ async function createHumanVsHumanLobbyWithOptions(
   await page.getByLabel("Deine Startseite").selectOption(options.side);
   await page.getByLabel("Countdown").selectOption("3");
   await page.getByLabel("Seed").fill(seed);
-  const name = page.getByLabel("Name");
-  if (/^Teilnehmer [AB]$/.test((await name.inputValue()).trim())) {
-    await name.fill(
-      options.side === "corp" ? "Host Corp V107" : "Host Runner V107",
-    );
+  if (!(await hasAccountSession(page))) {
+    const name = page.getByLabel("Name");
+    if (/^Teilnehmer [AB]$/.test((await name.inputValue()).trim())) {
+      await name.fill(
+        options.side === "corp" ? "Host Corp V107" : "Host Runner V107",
+      );
+    }
   }
   await page.getByTestId("create-match").click();
   await expect(page.getByTestId("start-lobby")).toBeVisible({
@@ -154,10 +156,10 @@ export async function joinHumanVsHumanLobby(
   await installE2eMatchStartSettings(page);
   await page.goto(joinUrl);
   await expect(page.getByTestId("setup-screen")).toBeVisible();
-  const name = page.getByLabel("Name");
   if (await hasAccountSession(page)) {
-    await expect(name).not.toBeEditable();
+    await expect(page.getByTestId("match-start-account-name")).toBeVisible();
   } else {
+    const name = page.getByLabel("Name");
     await expect(name).toBeEditable();
     if (/^Teilnehmer [AB]$/.test((await name.inputValue()).trim())) {
       await name.fill("Joiner V107");

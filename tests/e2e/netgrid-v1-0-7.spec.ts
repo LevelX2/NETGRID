@@ -50,10 +50,20 @@ if (!fixedCorpDeckName) throw new Error("Missing fixed Corp browser test deck");
 
 test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   test("Startseite und Deckeditor laden nur ihre Katalogdaten", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("netgrid.ai-detail-information.enabled", "true");
+    });
+    let profileRequests = 0;
+    await page.route("**/api/decks/strategy-profile", (route) => {
+      profileRequests++;
+      return route.fulfill({
+        json: { status: "unavailable", reason: "Diagnose-Testantwort" },
+      });
+    });
     const requests: string[] = [];
     page.on("request", (request) => {
-      const { pathname } = new URL(request.url());
-      if (pathname.startsWith("/api/cards/catalog")) requests.push(pathname);
+      const { pathname, search } = new URL(request.url());
+      if (pathname.startsWith("/api/cards/catalog")) requests.push(pathname + search);
     });
     const presentation = page.waitForResponse(
       (response) =>
@@ -65,7 +75,13 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(page.getByTestId("setup-screen")).toBeVisible();
     expect(requests).toEqual(["/api/cards/catalog/presentation"]);
 
+    const deckCatalog = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/cards/catalog/decks" &&
+        response.ok(),
+    );
     await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
+    await deckCatalog;
     await page
       .getByRole("button", { name: "Neues Runner-Deck", exact: true })
       .click();
@@ -86,7 +102,13 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
 
     await page.getByRole("button", { name: "Katalog", exact: true }).click();
     await expect(page.locator(".catalogItem").first()).toBeVisible();
-    expect(requests).toContain("/api/cards/catalog");
+    expect(requests).toContain("/api/cards/catalog/presentation?view=browse");
+    expect(profileRequests).toBe(0);
+
+    await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
+    await page.getByRole("button", { name: "KI-Deckprofil ausklappen" }).click();
+    await expect(page.getByTestId("deck-strategy-profile")).toContainText("Diagnose-Testantwort");
+    expect(profileRequests).toBe(1);
   });
 
   test("Katalog verwirft eine durch eine neue Suche überholte Anfrage", async ({ page }) => {
@@ -95,7 +117,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     let releaseOlderRequest!: () => void;
     const olderRequestHeld = new Promise<void>((resolve) => { releaseOlderRequest = resolve; });
     const isOlderSearch = (url: URL) =>
-      url.pathname === "/api/cards/catalog" && url.searchParams.get("q") === "Afreet";
+      url.pathname === "/api/cards/catalog/presentation" && url.searchParams.get("view") === "browse" && url.searchParams.get("q") === "Afreet";
     await page.route(isOlderSearch, async (route) => {
       signalOlderRequest();
       await olderRequestHeld;

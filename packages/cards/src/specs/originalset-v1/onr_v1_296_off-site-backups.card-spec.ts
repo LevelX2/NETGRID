@@ -14,7 +14,7 @@ export const cardSpec = {
     localizations: {
       de: {
         title: "Externe Sicherungen",
-        rulesText: "Nimm eine beliebige Karte aus den Archiven ins HQ.",
+        rulesText: "Nimm eine beliebige Karte aus dem Archiv ins HQ.",
       },
     },
   },

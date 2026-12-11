@@ -31,6 +31,8 @@ export type PlanStepCapability = {
 };
 
 export type PlanRouteStep = {
+  /** The current action itself has a certified game-ending outcome. */
+  endsGame?: true;
   stepId: string;
   capability: PlanStepCapability;
   target?: PlanTargetRef;

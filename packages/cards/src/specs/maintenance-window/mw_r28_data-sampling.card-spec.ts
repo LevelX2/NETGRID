@@ -22,12 +22,12 @@ export const cardSpec = {
       de: {
         title: "Nur noch eine Datei",
         rulesText:
-          "Wähle HQ oder R&D und führe einen Run auf diesen Datenfort durch. Wenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 1 zusätzliche dort gespeicherte Karte zu.",
+          "Wähle HQ oder F&E und führe einen Run auf diesen Datenfort durch. Wenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 1 zusätzliche dort gespeicherte Karte zu.",
         flavorText: "Der Ordner trug ihren Namen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("central_run_with_one_extra_access"),
-            actionLabel: "Run auf HQ oder R&D mit einem Zusatzzugriff",
+            actionLabel: "Run auf HQ oder F&E mit einem Zusatzzugriff",
           },
         ],
       },

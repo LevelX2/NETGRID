@@ -6,6 +6,7 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
+  replayEvents,
 } from "@netgrid/engine";
 import type { GameState, Side } from "@netgrid/shared";
 import catalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
@@ -16,6 +17,9 @@ import { corpBluffDefenseNeed } from "../corp/defense/corp-bluff-defense";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { corpRdRecyclingSignals } from "../corp/ambush/corp-access-zone-preparation";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
+import { buildCorpAmbushPlanSignals } from "../corp/ambush/corp-ambush-plan-signals";
+import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
 
 const BEL = 112;
 const DOG = 79;
@@ -315,6 +319,106 @@ it("prefers an available taxing remote over naked placement and preserves Score'
   ).toBe("new_remote");
 });
 
+it.each(["reserved", "stopped"] as const)(
+  "installs a native access trap outside a %s remote",
+  (condition) => {
+    const trapDefinition = 557;
+    const wallDefinition = 449;
+    const deck = {
+      ...decks.corp!,
+      cards: [
+        ...decks.corp!.cards,
+        { id: trapDefinition, quantity: 1 },
+        { id: wallDefinition, quantity: 1 },
+      ],
+    };
+    let state = createGameAfterSetup({
+      seed: `ordinary-ambush-${condition}`,
+      corpDeck: deck,
+      runnerDeck: decks.runner!,
+    });
+    state = act(
+      state,
+      "corp",
+      getLegalActions(state, "corp").find(
+        (offer) => offer.type === "mandatory_draw",
+      )!.actionId,
+    );
+    const board = RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withCorpCardInHq(trapDefinition)
+      .withCorpCredits(12)
+      .withRunnerCredits(0)
+      .withCorpIceOnServer("r2", DOG);
+    if (condition === "stopped")
+      board.withRezzedCorpIceOnServer("r1", wallDefinition);
+    else board.withCorpIceOnServer("r1", wallDefinition);
+    const decisionInput = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: deck.id,
+        side: "corp",
+        cards: deck.cards.map((card) => ({
+          cardId: card.id,
+          quantity: card.quantity,
+        })),
+      },
+    });
+    const intent = decisionInput.ownCorpStrategicIntent!;
+    decisionInput.ownCorpStrategicIntent = {
+      ...intent,
+      punishPlan: ["corp.ambush_bluff"],
+      rejectedIntents: [],
+      confidence: "high",
+    };
+    const trap = decisionInput.playerView.own.gripOrHq.find(
+      (card) => card.definitionId === trapDefinition,
+    )!;
+    const offers = decisionInput.legalActions.filter(
+      (offer) =>
+        offer.type === "install_card" && offer.source === trap.instanceId,
+    );
+    expect(offers.map((offer) => offer.payload?.serverId)).toEqual(
+      expect.arrayContaining(["r1", "r2", "new_remote"]),
+    );
+    const candidates = buildActionSemanticCandidates({
+      legalActions: decisionInput.legalActions,
+      observerSide: "corp",
+      stateVersion: state.stateVersion,
+      visibleSourceDefinitionsByInstanceId:
+        visibleSourceDefinitionsByInstanceId(decisionInput.playerView),
+      cardSemanticProfilesByDefinitionId:
+        buildActionCardSemanticProfilesByDefinitionId(),
+    });
+    const signal = buildCorpAmbushPlanSignals({
+      input: decisionInput,
+      candidates,
+      previous: undefined,
+      reservedScoreServerIds: new Set(condition === "reserved" ? ["r1"] : []),
+    }).find((candidate) => candidate.sourceInstanceId === trap.instanceId)!;
+    expect(signal.serverId).toBe("r2");
+    const install = offers.find(
+      (offer) => offer.actionId === signal.installRoute?.actionId,
+    )!;
+    expect(install?.payload?.serverId).toBe("r2");
+
+    if (condition === "stopped") {
+      const decision = chooseCorpAction(decisionInput);
+      expect(decision.actionId).toBe(install.actionId);
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("corp.ambush_and_bluff");
+    }
+    const after = act(state, "corp", install.actionId);
+    expect(
+      after.corp.servers.find((server) => server.id === "r2")?.root,
+    ).toContain(trap.instanceId);
+    const replay = replayEvents(state, after.eventLog.slice(state.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(after));
+  },
+);
+
 it("installs the empty-R&D rescue before score funding, then recycles after the last click", () => {
   let state = fixture();
   RealEngineFixtureBuilder.forState(state)
@@ -369,4 +473,236 @@ it("installs the empty-R&D rescue before score funding, then recycles after the 
   state = act(state, "corp", "ce");
   expect(state.corp.hq).toContain(sourceId);
   expect(state.winner).toBeNull();
+});
+
+const TRAP = 557;
+const EXPERIMENTAL_AI = 535;
+const SEALED_SHIPMENT = 723;
+const CITY_SURVEILLANCE = 525;
+
+function accessTrapPosition(definitionId: number, credits: number, clicks = 1) {
+  const deck = {
+    ...decks.corp!,
+    cards: [...decks.corp!.cards, { id: definitionId, quantity: 1 }],
+  };
+  let state = createGameAfterSetup({
+    seed: ["access-trap", definitionId, credits, clicks].join("-"),
+    corpDeck: deck,
+    runnerDeck: decks.runner!,
+  });
+  const mandatory = getLegalActions(state, "corp").find(
+    (action) => action.type === "mandatory_draw",
+  )!;
+  state = act(state, "corp", mandatory.actionId);
+  RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(definitionId)
+    .withCorpCredits(credits)
+    .withRunnerGripSize(3);
+  if (definitionId === EXPERIMENTAL_AI)
+    RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(151);
+  state.corp.clicks = clicks;
+  const sourceId = state.corp.hq[0]!;
+  const decisionInput = (current: GameState) => {
+    const input = buildAiDecisionInput(current, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: deck.id,
+        side: "corp",
+        cards: deck.cards.map(({ id, quantity }) => ({ cardId: id, quantity })),
+      },
+    });
+    input.ownCorpStrategicIntent = {
+      ...input.ownCorpStrategicIntent!,
+      punishPlan: ["corp.ambush_bluff"],
+      rejectedIntents: [],
+      confidence: "high",
+    };
+    return input;
+  };
+  return { state, sourceId, decisionInput };
+}
+
+it.each([
+  { definitionId: TRAP, credits: 0, rezCredits: 0 },
+  { definitionId: EXPERIMENTAL_AI, credits: 1, rezCredits: 2 },
+])(
+  "keeps $definitionId in HQ when the last click cannot fund access",
+  ({ definitionId, credits, rezCredits }) => {
+    const { state, sourceId, decisionInput } = accessTrapPosition(
+      definitionId,
+      credits,
+    );
+    const input = decisionInput(state);
+    const install = input.legalActions.find(
+      (action) => action.type === "install_card" && action.source === sourceId,
+    )!;
+    expect(install.payload).toMatchObject({
+      postInstallRezQuoteComplete: true,
+      postInstallRezQuoteCardId: sourceId,
+      postInstallRezQuoteTargetServerId: "new_remote",
+      postInstallRezQuoteExpiresAtStateVersion: state.stateVersion,
+      postInstallRezQuoteFinalCredits: rezCredits,
+      postInstallRezQuoteMandatoryAgendaPointCost: 0,
+    });
+    const decision = chooseCorpAction(input);
+    const selected = input.legalActions.find(
+      (action) => action.actionId === decision.actionId,
+    )!;
+    expect(selected.type).not.toBe("install_card");
+    expect(decision.fallbackUsed).toBe(false);
+    expect(act(state, "corp", selected.actionId).corp.hq).toContain(sourceId);
+  },
+);
+
+it("funds access before the paid trap can take the last click", () => {
+  const { state, sourceId, decisionInput } = accessTrapPosition(TRAP, 3, 2);
+  RealEngineFixtureBuilder.forState(state)
+    .withRezzedCorpIceOnServer("hq", DOG)
+    .withRezzedCorpIceOnServer("rd", 70);
+  const input = decisionInput(state);
+  const decision = chooseCorpAction(input);
+  const funding = input.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  )!;
+  expect(funding.type).toBe("gain_credit");
+  const funded = act(state, "corp", funding.actionId);
+  expect(funded.corp.credits).toBe(4);
+  expect(funded.corp.clicks).toBe(1);
+
+  const next = decisionInput(funded);
+  const setup = chooseCorpAction(next);
+  const install = next.legalActions.find(
+    (action) => action.actionId === setup.actionId,
+  )!;
+  expect(install).toMatchObject({ type: "install_card", source: sourceId });
+  expect(setup.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "corp.ambush_and_bluff",
+  );
+});
+
+it.each([
+  { definitionId: TRAP, credits: 9, payment: 4, tags: 1, needsRez: true },
+  {
+    definitionId: SEALED_SHIPMENT,
+    credits: 2,
+    payment: 2,
+    tags: 0,
+    needsRez: false,
+  },
+])(
+  "delays reveal and pays the native access effect of $definitionId",
+  ({ definitionId, credits, payment, tags, needsRez }) => {
+    const {
+      state: initial,
+      sourceId,
+      decisionInput,
+    } = accessTrapPosition(definitionId, credits);
+    const initialInput = decisionInput(initial);
+    const installDecision = needsRez
+      ? chooseCorpAction(initialInput)
+      : undefined;
+    const install = initialInput.legalActions.find((action) =>
+      installDecision
+        ? action.actionId === installDecision.actionId
+        : action.type === "install_card" && action.source === sourceId,
+    )!;
+    expect(install).toMatchObject({ type: "install_card", source: sourceId });
+    let state = act(initial, "corp", install.actionId);
+    const remote = state.corp.servers.find((entry) =>
+      entry.root.includes(sourceId),
+    )!;
+
+    const endInput = decisionInput(state);
+    expect(
+      endInput.legalActions.some(
+        (action) => action.type === "rez_card" && action.source === sourceId,
+      ),
+    ).toBe(true);
+    const end = chooseCorpAction(endInput);
+    expect(
+      endInput.legalActions.find((action) => action.actionId === end.actionId)
+        ?.type,
+    ).toBe("end_turn");
+    state = act(state, "corp", end.actionId!);
+    expect(state.cardInstances[sourceId]?.rezzed).toBe(false);
+    expect(
+      getPlayerView(state, "runner").servers.find(
+        (entry) => entry.id === remote.id,
+      )?.root[0]?.known,
+    ).toBe(false);
+
+    const run = getLegalActions(state, "runner").find(
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === remote.id,
+    )!;
+    state = act(state, "runner", run.actionId);
+    const rezzedSources: (string | undefined)[] = [];
+    for (let step = 0; step < 8 && !state.pendingChoice; step++) {
+      if (state.activeSide === "corp") {
+        const current = decisionInput(state);
+        const choice = chooseCorpAction(current);
+        const action = current.legalActions.find(
+          (offer) => offer.actionId === choice.actionId,
+        )!;
+        if (action.type === "rez_card") {
+          rezzedSources.push(action.source);
+          expect(state.timingPoint).toBe("run.movement_rez_window");
+          expect(
+            choice.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+          ).toBe("corp.ambush_and_bluff");
+        } else {
+          expect(action.type).toBe("decline_rez");
+        }
+        state = act(state, "corp", action.actionId, choice.selectedChoices);
+      } else {
+        const action = getLegalActions(state, "runner").find(
+          (offer) =>
+            offer.type === "continue_run" || offer.type === "access_card",
+        )!;
+        state = act(state, "runner", action.actionId);
+      }
+    }
+    expect(rezzedSources).toEqual(needsRez ? [sourceId] : []);
+    expect(state.pendingChoice?.sourceCardInstanceId).toBe(sourceId);
+    const pay = chooseCorpAction(decisionInput(state));
+    expect(pay.selectedChoices?.selectedOptionIds).toEqual(["pay"]);
+    expect(pay.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+      "corp.ambush_and_bluff",
+    );
+    state = act(state, "corp", pay.actionId!, pay.selectedChoices);
+    expect(state.corp.credits).toBe(credits - payment);
+    expect(state.runner.tags).toBe(tags);
+    expect(state.runner.grip).toHaveLength(0);
+
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
+  },
+);
+
+it("still rezzes persistent draw-to-tag pressure in the Corp main window", () => {
+  const { state, sourceId, decisionInput } = accessTrapPosition(
+    CITY_SURVEILLANCE,
+    9,
+  );
+  const install = getLegalActions(state, "corp").find(
+    (action) => action.type === "install_card" && action.source === sourceId,
+  )!;
+  const installed = act(state, "corp", install.actionId);
+  const input = decisionInput(installed);
+  const decision = chooseCorpAction(input);
+  const rez = input.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  )!;
+  expect(rez).toMatchObject({ type: "rez_card", source: sourceId });
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("corp.punish_campaign");
+  expect(
+    act(installed, "corp", rez.actionId).cardInstances[sourceId]?.rezzed,
+  ).toBe(true);
 });

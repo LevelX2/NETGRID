@@ -10,8 +10,10 @@ import {
 } from "../lib/presented-player-view";
 import type { AccessPresentationId } from "./access-reveal-ui";
 import {
+  readInstalledBreakerCounterSource,
   isCardDefinitionId,
   isRemoteServerId,
+  maintenanceWindowGermanCardTerms,
   type CardDefinitionId,
   type MatchEventId,
   type PublicGameEvent,
@@ -28,6 +30,7 @@ import type {
 import { actionHasAbility } from "./action-payload";
 import {
   publicCardTitle,
+  publicCardPresentation,
   requirePublicCardTitle,
   type PublicCardPresentationsById,
 } from "./public-card-presentation";
@@ -64,11 +67,11 @@ export type ActionContext = {
 export type InactiveCardZone = "heap" | "archives";
 
 export function inactiveCardZoneBadgeLabel(zone: InactiveCardZone): string {
-  return zone === "heap" ? "Heap" : "Archiv";
+  return zone === "heap" ? "Ablage" : "Archiv";
 }
 
 export function inactiveCardZoneAriaSuffix(zone: InactiveCardZone): string {
-  return zone === "heap" ? ", im Heap abgelegt" : ", im Archiv abgelegt";
+  return zone === "heap" ? ", in der Ablage abgelegt" : ", im Archiv abgelegt";
 }
 
 export function inactiveCardZoneClassName(zone: InactiveCardZone): string {
@@ -761,17 +764,39 @@ export function counterDisplayBadgeView(
     display.creditPool.uses[0] === "normal_maintenance";
   const label = maintenancePool
     ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
-    : display.label;
+    : display.counterType === "breaker_strength_penalty"
+      ? actionPresentationText(locale, "counterStrengthPenalty")
+      : display.label;
   return {
     amount,
     label: `${amount} ${label}`,
-    ariaLabel: maintenancePool ? `${amount} ${label}` : display.ariaLabel,
+    ariaLabel:
+      maintenancePool || display.counterType === "breaker_strength_penalty"
+        ? `${amount} ${label}`
+        : display.ariaLabel,
     shortLabel: `${amount} ${counterDisplayShortLabel(label)}`,
     testId,
     tooltip: counterDisplayTooltipText(display, locale),
   };
 }
 
+function strengthCounterName(
+  counter: unknown,
+  locale: AppLocale | string,
+  amount: number,
+) {
+  const keys = {
+    puzzle: ["strengthCounterPuzzleOne", "strengthCounterPuzzle"],
+    acid: ["strengthCounterAcidOne", "strengthCounterAcid"],
+    leech: ["strengthCounterLeechOne", "strengthCounterLeech"],
+  } as const;
+  if (typeof counter !== "string" || !(counter in keys))
+    throw Error("strength_counter_type_invalid");
+  return actionPresentationText(
+    locale,
+    keys[counter as keyof typeof keys][amount === 1 ? 0 : 1],
+  );
+}
 export function counterDisplayTooltipText(
   display: NonNullable<VisibleCard["counterDisplays"]>[number],
   locale: AppLocale | string = "de",
@@ -804,8 +829,15 @@ export function counterDisplayTooltipText(
   }
   if (display.counterType === "remap")
     return actionPresentationText(locale, "tooltipRemap", { amount });
+  if (["puzzle", "acid", "leech"].includes(display.counterType ?? ""))
+    return actionPresentationText(locale, "tooltipStrengthCounter", {
+      amount,
+      counter: strengthCounterName(display.counterType, locale, amount),
+    });
   if (display.counterType === "strain")
     return actionPresentationText(locale, "tooltipIceStrain", { amount });
+  if (display.counterType === "breaker_strength_penalty")
+    return actionPresentationText(locale, "tooltipStrengthPenalty", { amount });
   if (display.id === "pattel")
     return actionPresentationText(locale, "tooltipPattel");
   if (display.counterType === "thought")
@@ -824,8 +856,8 @@ export function counterDisplayTooltipText(
         : `Cockroach: Ab 2 Cockroach-Countern werden HQ-Discards zufällig. Diese Cockroach-Counter zählen als Virus-Counter, weil Cockroach ein Programm-Virus ist, und werden durch Virus-Purge entfernt.`;
     case "cascade":
       return amount >= 2
-        ? `Cascade: Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus R&D ins Archiv zu legen. Aktuell sind das ${Math.floor(amount / 2)} ${Math.floor(amount / 2) === 1 ? "Karte" : "Karten"}. ${PURGEABLE_RUNNER_VIRUS_HELP}`
-        : `Cascade: Ab 2 Cascade-Countern muss die Korp zu Beginn ihres Zugs 1 offene Karte aus R&D ins Archiv legen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+        ? `Cascade: Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus F&E ins Archiv zu legen. Aktuell sind das ${Math.floor(amount / 2)} ${Math.floor(amount / 2) === 1 ? "Karte" : "Karten"}. ${PURGEABLE_RUNNER_VIRUS_HELP}`
+        : `Cascade: Ab 2 Cascade-Countern muss die Korp zu Beginn ihres Zugs 1 offene Karte aus F&E ins Archiv legen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "doom":
       return `Armageddon: Bei jeder Korp-Installation wird pro Doom-Counter ein Würfel geworfen. Jede 6 trasht die installierte Karte und entfernt 1 Doom-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "crumble":
@@ -834,13 +866,13 @@ export function counterDisplayTooltipText(
         : `Crumble: Ab 2 Crumble-Countern darf der Runner Karten beim HQ-Zugriff kostenlos trashen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "garbage":
       return amount >= 2
-        ? `Garbage In: ${countLabel} erlauben dem Runner, Karten beim R&D-Zugriff kostenlos zu trashen, auch wenn sie normalerweise nicht trashbar sind. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`
-        : `Garbage In: Ab 2 Garbage-Countern darf der Runner Karten beim R&D-Zugriff kostenlos trashen. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+        ? `Garbage In: ${countLabel} erlauben dem Runner, Karten beim F&E-Zugriff kostenlos zu trashen, auch wenn sie normalerweise nicht trashbar sind. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`
+        : `Garbage In: Ab 2 Garbage-Countern darf der Runner Karten beim F&E-Zugriff kostenlos trashen. Wenn das genutzt wird, verliert die Korp 2 Garbage-Counter. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "highlighter": {
       const bonus = Math.max(0, amount - 1);
       return bonus > 0
-        ? `Highlighter: ${countLabel} geben dem Runner ${bonus} zusätzliche ${bonus === 1 ? "R&D-Karte" : "R&D-Karten"} beim Zugriff auf R&D. ${PURGEABLE_RUNNER_VIRUS_HELP}`
-        : `Highlighter: Jeder Highlighter-Counter nach dem ersten gibt dem Runner 1 zusätzlichen R&D-Zugriff. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+        ? `Highlighter: ${countLabel} geben dem Runner ${bonus} zusätzliche ${bonus === 1 ? "F&E-Karte" : "F&E-Karten"} beim Zugriff auf F&E. ${PURGEABLE_RUNNER_VIRUS_HELP}`
+        : `Highlighter: Jeder Highlighter-Counter nach dem ersten gibt dem Runner 1 zusätzlichen F&E-Zugriff. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     }
     case "scaldan":
       return `Scaldan: Zu Beginn jedes Korp-Zugs wird pro Scaldan-Counter gewürfelt. Bei 5 oder 6 erhält die Korp 1 Bad Publicity. Bei 7 Bad Publicity verliert die Korp. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
@@ -853,11 +885,11 @@ export function counterDisplayTooltipText(
     case "vienna":
       return `Vienna 22: ${countLabel} geben dem Runner ${amount} zusätzliche ${amount === 1 ? "HQ-Karte" : "HQ-Karten"} beim Zugriff auf HQ. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "socket_archives":
-      return `Viral Pipeline: Socket-Counter auf Archives. Sobald je 1 Socket auf Archives, HQ und R&D liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+      return `Viral Pipeline: Socket-Counter auf dem Archiv. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "socket_hq":
-      return `Viral Pipeline: Socket-Counter auf HQ. Sobald je 1 Socket auf Archives, HQ und R&D liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+      return `Viral Pipeline: Socket-Counter auf HQ. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "socket_rd":
-      return `Viral Pipeline: Socket-Counter auf R&D. Sobald je 1 Socket auf Archives, HQ und R&D liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
+      return `Viral Pipeline: Socket-Counter auf F&E. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "pipe":
       return `Viral Pipeline: Zu Beginn jedes Korp-Zugs muss die Korp pro Pipe-Counter 1 Aktion aussetzen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "spy":
@@ -866,8 +898,6 @@ export function counterDisplayTooltipText(
       return `Data Raven: Zu Beginn jedes Runner-Zugs erhält der Runner pro Data-Raven-Counter 1 Tag. Der Runner kann 1 Aktion nehmen und 1 Credit zahlen, um 1 Data-Raven-Counter zu entfernen.`;
     case "link_reduction_counter":
       return `Doppelganger Antibody: Zu Beginn jedes Runner-Zugs verliert der Runner pro Doppelganger-Counter 1 Credit. Der Runner kann 1 Aktion nehmen und 4 Credits zahlen, um 1 Doppelganger-Counter zu entfernen.`;
-    case "breaker_strength_penalty":
-      return `Pattel Antibody: Jeder Pattel-Counter auf einem Icebreaker reduziert dessen Stärke um 1.`;
     case "mark":
       if (display.id === "corporate_retreat_active")
         return "Corporate Retreat: Die Agenda-Fähigkeit ist noch aktiv. Die Korp kann für 1 Aktion 2 Credits nehmen. Sobald die Korp eine Karte installiert oder rezzt, erlischt die Fähigkeit und der Marker verschwindet.";
@@ -1176,7 +1206,7 @@ function serverCounterChipLabel(
     return "Socket";
   }
   return counterDisplayShortLabel(display.label)
-    .replace(/\s+(Archives|HQ|R&D)$/u, "")
+    .replace(/\s+(Archiv(?:es?)?|HQ|R&D|F&E)$/u, "")
     .trim();
 }
 
@@ -1660,6 +1690,32 @@ function postPassActionButtonLabel(
 ): string | null {
   const payload = action.payload;
   if (action.type !== "continue_run" || !payload) return null;
+  if (payload.strengthCounterTransfer === true) {
+    const target = localizedActionDefinitionTitle(
+      payload.targetDefinitionId,
+      cardPresentationsById,
+    );
+    if (!target) throw Error("strength_counter_transfer_label_target_missing");
+    const keys = {
+      target: "actionStrengthCounterTarget",
+      accept: "actionStrengthCounterAccept",
+      pay: "actionStrengthCounterPay",
+      forgo: "actionStrengthCounterForgo",
+    } as const;
+    const decision = payload.decision;
+    if (typeof decision !== "string" || !(decision in keys))
+      throw Error("strength_counter_transfer_label_decision_invalid");
+    return actionPresentationText(locale, keys[decision as keyof typeof keys], {
+      target,
+      amount: postPassActionAmount(payload.strengthCounterAmount),
+      price: postPassActionAmount(payload.paymentAmount),
+      counter: strengthCounterName(
+        payload.strengthCounterType,
+        locale,
+        postPassActionAmount(payload.strengthCounterAmount),
+      ),
+    });
+  }
   const returnsIce =
     payload.corpPostPassIceAbility === "return_passed_ice_to_hq";
   const paysPassTax =
@@ -1893,7 +1949,7 @@ function localizedActionButtonLabel(
       return named("actionTrashCard", "actionTrash");
     case "pump_breaker":
       return actionPresentationText(locale, "actionStrengthIncrease", {
-        amount: pumpBreakerStrengthAmount(action),
+        amount: signedPumpStrengthAmount(action),
       });
     case "break_subroutine": {
       const indexes = selectedSubroutineIndexes(action);
@@ -2109,7 +2165,7 @@ function installedIcebreakerActionLabel(
   const label =
     action.type === "pump_breaker"
       ? actionPresentationText(locale, "actionStrengthIncrease", {
-          amount: pumpBreakerStrengthAmount(action),
+          amount: signedPumpStrengthAmount(action),
         })
       : indexes.length === 1
         ? actionPresentationText(locale, "actionBreakSubroutine", {
@@ -2123,7 +2179,9 @@ function installedIcebreakerActionLabel(
   );
   const prefix = overload
     ? actionPresentationText(locale, "actionEnterMaintenance") + ": "
-    : "";
+    : action.costs.some((cost) => cost.trashInstalledCardId === action.source)
+      ? actionPresentationText(locale, "actionTrashSource") + ": "
+      : "";
   return `${prefix}${label} (${target})`;
 }
 
@@ -2541,6 +2599,15 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.strengthCounterTransfer === true) {
+    const label = postPassActionButtonLabel(
+      action,
+      cardPresentationsById,
+      locale,
+    );
+    if (!label) throw Error("strength_counter_transfer_context_label_missing");
+    return label;
+  }
   const mode = cardActionModePresentation(
     action,
     cardPresentationsById,
@@ -2703,9 +2770,9 @@ function installedCardAbilityContextLabel(action: LegalAction): string | null {
           : stripActionSourcePrefix(action.label);
       }
       case "reveal_rd_top":
-        return "R&D-Spitze revealn";
+        return "Oberste F&E-Karte aufdecken";
       case "rescheduler_hq_shuffle_draw":
-        return "HQ in R&D mischen und ziehen";
+        return "HQ in F&E mischen und ziehen";
       case "meat_damage_1":
         return "1 Meat Damage";
       case "spinn_load_pool": {
@@ -2822,8 +2889,8 @@ function resourceAbilityContextLabel(
         cardPresentationsById,
       );
       return targetTitle
-        ? `${targetTitle} aus dem Heap auf die Hand nehmen`
-        : "Oberste Heap-Karte auf die Hand nehmen";
+        ? `${targetTitle} aus der Ablage auf die Hand nehmen`
+        : "Oberste Karte aus der Ablage auf die Hand nehmen";
     }
     default:
       return null;
@@ -2865,14 +2932,18 @@ function shellTradersTargetTitle(
   return null;
 }
 
+function signedPumpStrengthAmount(action: LegalAction): string {
+  const amount = pumpBreakerStrengthAmount(action);
+  return `${amount >= 0 ? "+" : "−"}${Math.abs(amount)}`;
+}
+
 function pumpBreakerActionLabel(action: LegalAction): string {
-  const strengthAmount = pumpBreakerStrengthAmount(action);
   const breakerName =
     breakerNameFromActionLabel(action.label, "pumpen") ??
     breakerNameFromActionLabel(action.label, "stärke \\+\\d+");
   return breakerName
-    ? `Stärke +${strengthAmount} (${normalizeVisibleTerms(breakerName)})`
-    : `Stärke +${strengthAmount}`;
+    ? `Stärke ${signedPumpStrengthAmount(action)} (${normalizeVisibleTerms(breakerName)})`
+    : `Stärke ${signedPumpStrengthAmount(action)}`;
 }
 
 function pumpBreakerStrengthAmount(action: LegalAction): number {
@@ -2880,7 +2951,7 @@ function pumpBreakerStrengthAmount(action: LegalAction): number {
     action.payload?.pumpStrengthAmount,
     action.payload?.pumpAmount,
   ]) {
-    if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
+    if (typeof value === "number" && Number.isInteger(value) && value !== 0) {
       return value;
     }
   }
@@ -3463,12 +3534,16 @@ export function serverBoardRows<T extends { id: string }>(
 }
 
 export function normalizeVisibleTerms(value: string): string {
-  return value
+  const cardPrefix =
+    /^(?!(?:R&D|Archives?):)[^:\n]+: /u.exec(value)?.[0] ?? "";
+  const zoneLabel = value
+    .slice(cardPrefix.length)
+    .replace(/\bR&D\b/g, "F&E")
+    .replace(/\bArchives?\b/g, "Archiv");
+  return (cardPrefix + zoneLabel)
     .replace(/\bKarte accessen\b/gi, "Zugriff auf Karte")
     .replace(/\bWeiter accessen\b/gi, "Weiter zugreifen")
     .replace(/\bAccess abschließen\b/g, "Zugriff abschließen")
-    .replace(/\bR&D\b/g, "R&D")
-    .replace(/\bArchives\b/g, "Archive")
     .replace(/\bApproach\b/g, "Annäherung")
     .replace(/\bEncounter\b/g, "Begegnung")
     .replace(/\bBreach\b/g, "Zugriffsphase")
@@ -3477,9 +3552,9 @@ export function normalizeVisibleTerms(value: string): string {
 
 export function serverDisplayLabel(serverIdOrLabel: string): string {
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  if (serverIdOrLabel === "rd" || serverIdOrLabel === "R&D") return "R&D";
-  if (serverIdOrLabel === "archives" || serverIdOrLabel === "Archives")
-    return "Archive";
+  if (/^(rd|r&d|f&e)$/i.test(serverIdOrLabel)) return actionPresentationText("de", "serverRd");
+  if (/^archiv(?:es?)?$/i.test(serverIdOrLabel))
+    return actionPresentationText("de", "serverArchives");
   if (serverIdOrLabel === "new_remote") return "neuem Remote";
   const remote = /^r(\d+)$/.exec(serverIdOrLabel);
   if (remote?.[1]) return `Remote ${remote[1]}`;
@@ -3492,9 +3567,12 @@ export function localizedServerDisplayLabel(
 ): string {
   if (locale === "de") return serverDisplayLabel(serverIdOrLabel);
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  if (serverIdOrLabel === "rd" || serverIdOrLabel === "R&D") return "R&D";
-  if (serverIdOrLabel === "archives" || serverIdOrLabel === "Archives")
-    return actionPresentationText(locale, "serverArchives");
+  const central = /^(rd|r&d|f&e|archiv(?:es?)?)(-root)?$/i.exec(serverIdOrLabel);
+  if (central) {
+    const key = /^archiv/i.test(central[1]!) ? "serverArchives" : "serverRd";
+    const label = actionPresentationText(locale, key);
+    return central[2] ? `${label}-Root` : label;
+  }
   if (serverIdOrLabel === "new_remote")
     return actionPresentationText(locale, "serverNewRemote");
   const remote = /^r(\d+)$/.exec(serverIdOrLabel);
@@ -3534,7 +3612,7 @@ export function accessRevealStatusLabel(
   viewerSide: Side,
   serverLabel: string,
 ): string {
-  const fromArchives = serverDisplayLabel(serverLabel) === "Archive";
+  const fromArchives = serverDisplayLabel(serverLabel) === "Archiv";
   const withServer = (status: string) =>
     `${accessServerStatusPrefix(serverLabel)}: ${status}`;
   if (actorSide !== viewerSide)
@@ -3562,8 +3640,8 @@ export function accessRevealStatusLabel(
       "Der Zugriff auf diese Karte ist abgeschlossen. Du kannst direkt zur nächsten Karte weitergehen.",
     );
   if (actions.length === 0) {
-    if (serverDisplayLabel(serverLabel) === "R&D")
-      return withServer("Angezeigte Karte aus Research and Development.");
+    if (serverDisplayLabel(serverLabel) === "F&E")
+      return withServer("Angezeigte Karte aus F&E.");
     return withServer("Angezeigte Karte. Du kannst das Fenster schließen.");
   }
   if (card.type === "asset" || card.type === "upgrade")
@@ -3581,7 +3659,7 @@ export function accessRevealStatusLabel(
 
 function accessServerStatusPrefix(serverLabel: string): string {
   const label = serverDisplayLabel(serverLabel);
-  return `${label === "Archive" ? "Archiv" : label}-Zugriff`;
+  return `${label}-Zugriff`;
 }
 
 function accessFreeTrashSourceLabel(actions: LegalAction[]): string | null {
@@ -4361,7 +4439,7 @@ export function breachHighlighterAccessHint(view: PlayerView): string | null {
     current,
     breach.completed ? current : breach.currentIndex + breach.remainingCount,
   );
-  return `Zusätzlicher R&D-Zugriff ${current} von ${knownTotal}: Die Korp hat ${highlighterCounters} Highlighter-Counter.`;
+  return `Zusätzlicher F&E-Zugriff ${current} von ${knownTotal}: Die Korp hat ${highlighterCounters} Highlighter-Counter.`;
 }
 
 function corpHighlighterCounterAmount(view: PlayerView): number {
@@ -5525,6 +5603,20 @@ export function choiceOptionPresentationLabel(
     }
     case "generic_select_option":
       if (
+        normalizedLocale === "de" &&
+        choice.source === "corp.rez_ice_subtype" &&
+        publicCardPresentation(
+          choice.sourceCardDefinitionId,
+          cardPresentationsById,
+        )?.setId === "maintenance-window"
+      ) {
+        const label =
+          typeof option.value === "string" &&
+          maintenanceWindowGermanCardTerms.subtype[option.value];
+        if (!label) throw Error("choice_rez_subtype_presentation_missing");
+        return label;
+      }
+      if (
         option.card?.known &&
         option.value === option.card.instanceId &&
         cardTitle
@@ -5604,6 +5696,13 @@ export function choiceOptionPresentationLabel(
         });
       return `[missing choice option: corp_archives_root_rez/${option.id}]`;
     }
+    case "program_reserve":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("program_reserve_choice_title_missing");
+      return actionPresentationText(locale, "choicePrepareProgramReserve", {
+        card: cardTitle,
+      });
     case "successful_run_tags_for_credits": {
       if (optionPresentation(option) === "decline")
         return actionPresentationText(locale, "choicePass");
@@ -6711,6 +6810,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "program_reserve":
+      return actionPresentationText(locale, "choicePromptProgramReserve");
     case "successful_run_tags_for_credits":
       return actionPresentationText(locale, "choicePromptTagsForCredits");
     case "successful_run_credit_replacement":
@@ -6838,6 +6939,16 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptScoredAgendaHqShuffleCredits",
         { rate: presentation.creditPerAgendaPoint },
+      );
+    }
+    case "installed_breaker_strength_counter": {
+      const context = readInstalledBreakerCounterSource(choice.source);
+      if (!context)
+        throw Error("installed_breaker_counter_presentation_binding_missing");
+      return actionPresentationText(
+        locale,
+        "choicePromptInstalledBreakerCounter",
+        { amount: context.amount },
       );
     }
     case "trash_installed_program":

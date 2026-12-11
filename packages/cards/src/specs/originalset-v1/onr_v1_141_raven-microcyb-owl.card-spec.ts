@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Raven Microcyb „Eule“",
         rulesText:
-          "+1 MU.\n\nLege beim Installieren [3] aus der Bank auf Raven Microcyb „Eule“. Nutze sie nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+          "+1 MU.\n\nLege beim Installieren [3] aus der Bank auf Raven Microcyb „Eule“. Nutze sie nur für Icebreaker während Runs, außer für auffällige Icebreaker. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
       },
     },
   },

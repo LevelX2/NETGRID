@@ -88,6 +88,16 @@ export function maintenanceEntryFacts(
     )
   )
     return unavailable("unsupported_breaker_effect");
+  if (
+    rig.some((card) =>
+      card.counterDisplays?.some(
+        (d) =>
+          d.creditPool?.requireSelfBreakerForIcebreakerUse ||
+          d.creditPool?.refresh?.timing === "run_start",
+      ),
+    )
+  )
+    return unavailable("unsupported_entry_mechanics");
   const rigBasis = maintenanceEntryRigBasis(rig);
   if (
     rigBasis.some(
@@ -97,6 +107,7 @@ export function maintenanceEntryFacts(
         c.pools.some(
           (p) =>
             p.requiresHostedBreaker ||
+            p.requiresSelf ||
             p.uses.length !== 1 ||
             !["restricted_credit", "recurring_credit"].includes(p.kind),
         ),
@@ -214,6 +225,8 @@ export function maintenanceEntryFacts(
         runner.definitionId!,
       );
       if (!runnerImpl?.icebreakerAbilities?.length) continue;
+      if (runnerImpl.icebreakerCreditSourceRestriction)
+        return unavailable("unsupported_breaker_effect");
       if (!integer(runner.strength))
         return unavailable("unsupported_breaker_effect");
       const q = visibleBreakerEncounterQuote({

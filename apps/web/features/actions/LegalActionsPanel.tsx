@@ -73,7 +73,11 @@ import {
   iceCounterRepairMenuActions,
 } from "./ice-counter-repair-selection";
 
+import { TraceChoiceContext, traceForChoice } from "./TraceChoiceContext";
+import { ChoiceSourceCard, type ChoiceCardPreview } from "./ChoiceSourceCard";
+
 export function LegalActionsPanel({
+  cardPreview,
   view,
   primaryActions,
   contextualActions,
@@ -99,6 +103,7 @@ export function LegalActionsPanel({
   connection,
   onClearContext,
 }: {
+  cardPreview: ChoiceCardPreview;
   view: PlayerView;
   primaryActions: LegalAction[];
   contextualActions: LegalAction[];
@@ -319,6 +324,7 @@ export function LegalActionsPanel({
         />
       );
     }
+    const trace = traceForChoice(view);
     const sourceTitle = publicCardTitle(
       genericChoice.sourceCardDefinitionId,
       cardPresentationsById,
@@ -327,7 +333,7 @@ export function LegalActionsPanel({
       throw Error("choice_source_card_presentation_missing");
     return (
       <section
-        className={`section setupPanel ${genericChoiceAmbienceClass} ${highlighted ? "cueHighlight" : ""}`}
+        className={`section setupPanel genericChoicePanel ${genericChoiceAmbienceClass} ${highlighted ? "cueHighlight" : ""}`}
         data-testid="generic-choice-panel"
       >
         {genericChoiceAmbience === "trace" ? (
@@ -344,13 +350,16 @@ export function LegalActionsPanel({
           <Check size={16} />
           {t("sideDecision", { side: t(`side.${genericChoice.side}`) })}
         </h2>
-        {sourceTitle ? (
-          <p className="cardChoiceSource" data-testid="choice-source-card">
-            <span>{cardChoiceT("sourceLabel")}</span>
-            <strong>{sourceTitle}</strong>
-          </p>
+        {sourceTitle && genericChoice.sourceCardDefinitionId !== undefined ? (
+          <ChoiceSourceCard
+            key={genericChoice.choiceId}
+            definitionId={genericChoice.sourceCardDefinitionId}
+            title={sourceTitle}
+            preview={cardPreview}
+          />
         ) : null}
-        <p className="meta">
+        {trace ? <TraceChoiceContext trace={trace} /> : null}
+        <p className="meta genericChoicePrompt">
           {choicePromptPresentationLabel(
             genericChoice,
             locale,
@@ -390,7 +399,7 @@ export function LegalActionsPanel({
           />
         ) : (
           <div
-            className={`actions setupActions${genericChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
+            className={`actions setupActions${genericChoice.kind === "bid_amount" ? " numericChoiceGrid" : ""}${genericChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
           >
             {genericChoice.options.map((option) => {
               const mode = printedSubroutineModeOptionPresentation(

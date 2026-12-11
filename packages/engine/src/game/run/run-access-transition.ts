@@ -1,3 +1,4 @@
+import { openProgramReserve } from "./open-program-reserve";
 import {
   captureSuccessfulRunTagCredits,
   openSuccessfulRunTagCredits,
@@ -5,7 +6,12 @@ import {
 import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 import { creditGainPublicPayload } from "../economy/credit-gain";
 import type { RandomPurpose } from "@netgrid/shared";
-import { parseRunIdToken, type RunId } from "@netgrid/shared";
+import {
+  corpSuccessfulRunInterventionSource,
+  parseRunIdToken,
+  type CorpSuccessfulRunInterventionKind,
+  type RunId,
+} from "@netgrid/shared";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -49,9 +55,7 @@ const GYPSY_RD_REVEAL_CHOICE_SOURCE = "successful_run.gypsy_rd_reveal";
 const GYPSY_RD_REVEAL_NEXT_OPTION_ID = "reveal_next";
 const GYPSY_RD_REVEAL_FINISH_OPTION_ID = "finish";
 
-export type SuccessfulRunInterventionKind =
-  | "temporary_hq_ice_encounter_after_successful_run"
-  | "install_hq_ice_innermost_after_successful_run";
+export type SuccessfulRunInterventionKind = CorpSuccessfulRunInterventionKind;
 
 export type RunAccessTransitionHost = {
   state: GameState;
@@ -234,6 +238,12 @@ export function enterAccessFromSuccessfulRun(
     }
   }
   if (openSuccessfulRunTagToll(host.state))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  if (openProgramReserve(host.state, legalAction))
     return {
       handled: true,
       stateChanged: true,
@@ -701,7 +711,12 @@ export function startSuccessfulRunInterventionChoice(
   host.state.pendingChoice = {
     choiceId: `p3_54_delayed_success_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `p3_54.delayed_success:${sourceCardId}:${kind}:${server.id}:${host.state.stateVersion + 1}`,
+    source: corpSuccessfulRunInterventionSource({
+      sourceCardInstanceId: sourceCardId,
+      kind,
+      serverId: server.id,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: definition.id,
     prompt: `${definition.title}: ICE aus HQ einsetzen?`,
@@ -727,6 +742,7 @@ export function startSuccessfulRunInterventionChoice(
                 host.state,
                 cardId,
                 host.cards.definitionFor(cardId),
+                sourceCardId,
               )
             : {}),
         },
@@ -796,7 +812,7 @@ export function startCorpShuffleRunnerGripAfterSuccessfulRunChoice(
     source: `classic.indiscriminate_response_team:${sourceCardId}:${run.runId}:${host.state.stateVersion + 1}`,
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: definition.id,
-    prompt: `${definition.title}: Runner-Grip mischen?`,
+    prompt: `${definition.title}: Runner-Hand mischen?`,
     presentationKey: "shuffle_grip",
     kind: "select_option",
     options: [
@@ -808,7 +824,7 @@ export function startCorpShuffleRunnerGripAfterSuccessfulRunChoice(
       },
       {
         id: "shuffle_grip",
-        label: "Runner-Grip mischen und nachziehen lassen",
+        label: "Runner-Hand mischen und nachziehen lassen",
         publicLabel: `${definition.title} wird genutzt`,
         value: "shuffle_grip",
       },

@@ -1,6 +1,7 @@
 import { corpStartCreditProfile } from "@netgrid/cards/planning";
 import {
   canonicalCapabilityId,
+  assertStrengthCounterTransferRule,
   isCorpVirusRezCostRule,
 } from "@netgrid/cards/planning";
 import { cardSupportAiSupportedData as aiSupportScenarioData } from "@netgrid/runtime-data/card-support";
@@ -57,6 +58,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "hostedProgramModifiers",
   "iceEncounter",
   "icebreakerAbilities",
+  "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
   "icebreakerSubtypeChange",
   "installCapabilities",
@@ -83,6 +85,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramReserve",
   "runnerProgramSwap",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
@@ -236,7 +239,40 @@ export function deriveCardSpecAiHint(
     closedMechanicalHint.roles,
   );
   const evidence = deriveAiSupportEvidence(entry);
+  const transfers = (entry.planning.engine.fortRunWindows ?? []).filter(
+    (w) => w.kind === "transfer_strength_counter_after_pass",
+  );
+  if (transfers.length > 1)
+    throw Error("strength_counter_transfer_hint_ambiguous");
+  const transfer = transfers[0];
+  if (transfer) assertStrengthCounterTransferRule(transfer);
+  const reserve = entry.planning.engine.runnerProgramReserve;
   const hint = {
+    ...(reserve
+      ? {
+          programReserve: {
+            capabilityKey: reserve.capabilityKey,
+            server: reserve.server,
+            installDiscount: reserve.installDiscount,
+            installActions: reserve.installActions,
+            wait: reserve.wait,
+          },
+        }
+      : {}),
+    ...(transfer
+      ? {
+          strengthCounterTransfer: {
+            capabilityKey: transfer.capabilityKey,
+            counterType: transfer.counterType,
+            removeAmount: transfer.removeAmount,
+            transferAmount: transfer.transferAmount,
+            amountPerCounter: transfer.counterEffect.amountPerCounter,
+            alternativeCredits: transfer.alternatives.credits,
+            forgoNextAction: transfer.alternatives.forgoNextAction,
+            onEmpty: transfer.onEmpty,
+          },
+        }
+      : {}),
     cardId: entry.facts.id,
     side: entry.facts.side,
     cardType: entry.facts.type,
@@ -4311,6 +4347,17 @@ function deriveClosedMechanicalHintOverlay(
     );
   }
 
+  if (engine.runnerProgramReserve) {
+    overlay.effects.push({
+      kind: "card_recovery",
+      scope: "heap",
+      timing: "after_successful_run",
+      target: "open_program_reserve",
+      amount: 1,
+      resource: "cards",
+    });
+    overlay.functionSignals.push("setup.recovery");
+  }
   const targetedEffect =
     engine.runnerProgramSwap ?? engine.runnerEventTargetedEffect;
   if (
@@ -4946,6 +4993,7 @@ function usesClosedExtendedMechanicalProfile(
     engine.runnerCounterEffects !== undefined ||
     engine.runnerEventLongtail !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
+    engine.runnerProgramReserve !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -4975,6 +5023,7 @@ function usesClosedExtendedMechanicalProfile(
         "trace",
         "next_encounter_unless_fully_break_damage",
         "prohibit_break_next_ice",
+        "add_icebreaker_strength_penalty",
         "trash_program",
         "deflect_run",
         "end_the_run_and_trash_source_at_end_of_turn",
@@ -5162,6 +5211,8 @@ function deriveExtendedRequiredMechanics(
     if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
       for (const token of ["end_the_run", "delayed_turn_end_trash"])
         mechanics.add(token);
+    if (subroutine.kind === "add_icebreaker_strength_penalty")
+      mechanics.add("installed_icebreaker_strength_counter");
     if (subroutine.kind === "trash_program")
       mechanics.add("trash_installed_program");
     if (subroutine.kind === "prohibit_break_next_ice")
@@ -5543,6 +5594,7 @@ function usesExtendedMechanicalSemantics(
     engine.runnerCounterEffects !== undefined ||
     engine.runnerEventLongtail !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
+    engine.runnerProgramReserve !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -5575,6 +5627,7 @@ function usesExtendedMechanicalSemantics(
         "random_damage",
         "trace",
         "prohibit_break_next_ice",
+        "add_icebreaker_strength_penalty",
         "trash_program",
         "deflect_run",
         "end_the_run_and_trash_source_at_end_of_turn",
@@ -5687,6 +5740,11 @@ function deriveRoles(
     ? withoutUnique
     : engine;
   const cardType = entry.facts.type;
+  if (
+    engine.iceEncounter?.kind ===
+    "installed_card_count_strength_and_subroutines"
+  )
+    for (const role of ["ice", "etr_ice", "taxing_ice"]) roles.add(role);
   // Activated run tools retain the same declared central payoffs as events.
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects) {
@@ -7863,6 +7921,7 @@ function hasClosedTargetPreferenceOwner(
     engine.icebreakerSubtypeChange !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
+    engine.runnerProgramReserve !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.hostedProgramCapacity !== undefined ||
     engine.restrictedHostedCreditSource !== undefined ||
@@ -8678,6 +8737,14 @@ function deriveClosedExtendedTargetProfile(
       kind: "use_target",
       timing: "during_ice_encounter",
       targetType: "icebreaker",
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    };
+  if (engine.runnerProgramReserve !== undefined)
+    return {
+      ...planningFields,
+      kind: "use_target",
+      timing: "after_successful_run",
+      targetType: "program",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
   if (engine.runnerProgramSwap !== undefined)
@@ -9826,6 +9893,17 @@ function deriveClosedExtendedHintEffects(
     }
   }
 
+  if (
+    engine.iceEncounter?.kind ===
+    "installed_card_count_strength_and_subroutines"
+  )
+    effects.push({
+      kind: "etr",
+      scope: "run_path",
+      timing: "encounter_resolution",
+      target: "corp_ice.end_run",
+      amountKind: "dynamic",
+    });
   for (const subroutine of engine.printedSubroutines ?? []) {
     const isRelativeDynamicDamage =
       subroutine.kind === "damage" &&
@@ -9954,6 +10032,19 @@ function deriveClosedExtendedHintEffects(
         target: "corp_ice.jack_out_lock",
         finite: true,
       });
+    if (subroutine.kind === "add_icebreaker_strength_penalty") {
+      if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+        throw Error("card_spec_invalid_icebreaker_strength_penalty_amount");
+      effects.push({
+        kind: "persistent_counter_effect",
+        scope: "installed_program",
+        timing: "encounter",
+        resource: "strength",
+        target: "corp_ice.icebreaker_strength_penalty",
+        amount: subroutine.amount,
+        finite: true,
+      });
+    }
     if (subroutine.kind === "trash_program")
       effects.push({
         kind: "program_trash",
@@ -10749,7 +10840,10 @@ function appendClosedHardwareEffects(
           source.refresh || source.availability === "runner_installed"
             ? "runner"
             : "corp",
-        timing: "persistent",
+        timing:
+          source.refresh?.timing === "run_start"
+            ? "start_of_run"
+            : "persistent",
         resource: "credits",
         target: restrictedHostedCreditTarget(use),
         ...(source.refresh ? { amount: source.capacity } : { finite: true }),
@@ -11166,6 +11260,8 @@ function derivedFunctionSignals(
       signals.add("corp_ice.jack_out_lock");
       signals.add("run.lock");
     }
+    if (subroutine.kind === "add_icebreaker_strength_penalty")
+      signals.add("corp_ice.icebreaker_strength_penalty");
     if (subroutine.kind === "trash_program")
       signals.add("corp_ice.program_trash");
     if (subroutine.kind === "deflect_run") signals.add("run.corp_redirect");

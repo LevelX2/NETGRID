@@ -7,12 +7,20 @@ import type { ActionSemanticCandidate } from "../action-semantic-candidate-types
 import type { CorpFundedRemoteAccessRiskNeed } from "./corp-funded-score-protection";
 import type { CorpCentralDefenseAllocation } from "../corp/defense/corp-central-defense-allocation";
 import { compareExactProbabilities } from "./corp-score-protection-assessment";
-import {
-  CORP_OPENING_LAST_TURN_SERIAL,
-  isCorpOpeningTurnSerial,
-} from "./corp-opening-turn";
 
 export const CORP_OPENING_RUSH_SCHEMA_VERSION = "corp-opening-rush-v1";
+export const CORP_OPENING_LAST_TURN_SERIAL = 4;
+
+export function isCorpOpeningTurnSerial(
+  turnSerial: number | undefined,
+): turnSerial is number {
+  return (
+    Number.isSafeInteger(turnSerial) &&
+    turnSerial !== undefined &&
+    turnSerial >= 0 &&
+    turnSerial <= CORP_OPENING_LAST_TURN_SERIAL
+  );
+}
 
 export type CorpOpeningRushQuote = Readonly<{
   schemaVersion: typeof CORP_OPENING_RUSH_SCHEMA_VERSION;

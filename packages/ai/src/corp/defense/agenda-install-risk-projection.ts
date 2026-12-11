@@ -5,10 +5,12 @@ import {
   type LegalAction,
   type PlayerView,
 } from "@netgrid/shared";
+import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   assessBestFundedCorpScoreProtection,
+  reserveOneAdvanceCreditNextCorpTurn,
   type CorpFundedRemoteAccessRiskNeed,
   type CorpScoreReserve,
 } from "../../runtime/corp-funded-score-protection";
@@ -17,7 +19,27 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
 import { corpRunnerWindowProjectionIsBound } from "./corp-action-risk-projection";
 
+import { decisionDerivedValue } from "../../decision-derived-cache";
+
+const installRiskProjectionKey = Symbol("corp-agenda-install-risk-projections");
+
 export function readCorpAgendaInstallRiskProjection(
+  input: AiDecisionInput,
+  action: LegalAction,
+): CorpAgendaInstallRiskProjection {
+  const projections = decisionDerivedValue(
+    input,
+    installRiskProjectionKey,
+    () => new WeakMap<LegalAction, CorpAgendaInstallRiskProjection>(),
+  );
+  const cached = projections.get(action);
+  if (cached) return cached;
+  const projection = parseCorpAgendaInstallRiskProjection(input, action);
+  projections.set(action, projection);
+  return projection;
+}
+
+function parseCorpAgendaInstallRiskProjection(
   input: AiDecisionInput,
   action: LegalAction,
 ): CorpAgendaInstallRiskProjection {
@@ -123,6 +145,7 @@ export function assessCorpAgendaInstallProtection(
     numerator: number;
     denominator: number;
   },
+  allowNextTurnFunding = false,
 ): NonNullable<CorpFundedRemoteAccessRiskNeed["agendaInstallProtection"]> {
   const projection = readCorpAgendaInstallRiskProjection(input, action);
   const binding = {
@@ -204,16 +227,64 @@ export function assessCorpAgendaInstallProtection(
         action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
     ),
   };
-  return {
-    ...binding,
-    assessment: assessCorpAgendaProtectionWindow(
+  const assess = (timedReserve: CorpScoreReserve) =>
+    assessCorpAgendaProtectionWindow(
       input,
       view,
       projection.projectedServerId,
-      reserve,
+      timedReserve,
       maximumRunnerAccessSuccessProbability,
       projection.projectedView.own.clicks,
-    ),
+    );
+  const current = assess(reserve);
+  if (
+    !allowNextTurnFunding ||
+    current.knowledge !== "known" ||
+    current.minimumAdditionalCreditsToSatisfy !== 1 ||
+    remainingAdvances < 1 ||
+    (view.own.corpCreditGainDebt ?? 0) > 0 ||
+    projection.projectedView.own.corpEndTurnCreditObligation ||
+    (projection.projectedView.own.installRezOnlyCredits ?? 0) > 0
+  )
+    return { ...binding, assessment: current };
+
+  const horizon = readCorpAgendaInstallScoreHorizon(input, action);
+  if (
+    !horizon ||
+    horizon.advancementRequirement !== agenda.advancementRequirement ||
+    horizon.nextCorpTurnFlexibleClicks !==
+      view.own.corpFutureFlexibleClicks?.[0]
+  )
+    return { ...binding, assessment: current };
+  // Reserve any pre-run advance in full. At least one advance and the credit
+  // action must fit after the Runner's turn.
+  const advancesBeforeRun = Math.max(
+    0,
+    remainingAdvances + 1 - horizon.nextCorpTurnFlexibleClicks,
+  );
+  if (
+    advancesBeforeRun > 1 ||
+    advancesBeforeRun >= remainingAdvances ||
+    advancesBeforeRun > horizon.maximumCurrentTurnAdvances ||
+    advancesBeforeRun > projection.projectedView.own.clicks
+  )
+    return { ...binding, assessment: current };
+
+  const timed = assess(
+    reserveOneAdvanceCreditNextCorpTurn(reserve, agenda.instanceId),
+  );
+  return {
+    ...binding,
+    assessment:
+      timed.knowledge === "known" &&
+      timed.fundedProtection &&
+      timed.agendaPointsAfterDefense + agenda.agendaPoints! >=
+        input.playerView.agendaPointsToWin
+        ? {
+            ...timed,
+            evidence: [...timed.evidence, "one_basic_credit_in_next_corp_turn"],
+          }
+        : current,
   };
 }
 

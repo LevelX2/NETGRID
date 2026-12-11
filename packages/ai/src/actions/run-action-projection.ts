@@ -22,6 +22,12 @@ import type {
 const AI_HINTS_BY_CARD = createAiHintsByCard();
 
 /** Whether this exact projected route still performs ordinary card access. */
+export function runnerHqBasicAccessCoversHand(view: AiDecisionInput["playerView"]): boolean {
+  const count = view.opponent.handCount;
+  return Number.isSafeInteger(count) && count >= 0 &&
+    count <= 1 + (view.own.runnerHqAccessBonus ?? 0);
+}
+
 export function runnerRunProjectionPreservesNormalAccess(
   input: AiDecisionInput,
   projection: RunActionProjection,

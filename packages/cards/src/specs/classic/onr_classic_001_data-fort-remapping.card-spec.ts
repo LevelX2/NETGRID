@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Datenfort-Neukartierung",
         rulesText:
-          "Lege beim Werten einen Neukartierungsmarker auf Datenfort-Neukartierung.\n\nNeukartierungsmarker: Beende einen Run.",
+          "Wenn du diese Agenda wertest, lege einen Neukartierungsmarker darauf.\n\nNeukartierungsmarker: Beende einen Run.",
 
         capabilityText: [
           {

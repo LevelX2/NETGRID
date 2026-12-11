@@ -141,6 +141,8 @@ export type CardMechanicalDefinition = {
   selfRezWindows?: readonly CardSelfRezWindowImplementation[];
   iceEncounter?: CardIceEncounterImplementation;
   icebreakerAbilities?: readonly CardIcebreakerAbilityImplementation[];
+  /** Applies to the complete price of every use, including pump and break taxes. */
+  icebreakerCreditSourceRestriction?: "stealth";
   hostedProgramCapacity?: HostedProgramCapacityImplementation;
   hostedProgramModifiers?: readonly HostedProgramModifierImplementation[];
   modifiers?: readonly CardModifierImplementation[];
@@ -184,6 +186,19 @@ export type CardMechanicalDefinition = {
     target: "installed_runner_icebreaker";
     amount: number;
     duration: "current_run";
+    visibility: "public";
+  };
+  /** Open, inactive, source-bound reserve; normal program installation after a turn boundary. */
+  runnerProgramReserve?: {
+    trigger: "successful_run";
+    server: "archives" | "hq" | "rd";
+    fromZone: "heap";
+    target: "program";
+    capacity: 1;
+    wait: "before_current_turn";
+    installDiscount: number;
+    installActions: 1;
+    onSourceLeave: "return_to_heap";
     visibility: "public";
   };
   runnerProgramSwap?: {
@@ -321,6 +336,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerCounterEffects"
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
+  | "runnerProgramReserve"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -374,10 +390,12 @@ type CanonicalMechanicalFamilies = Omit<
     | "installAdditionalCosts"
     | "installTargetBinding"
     | "rezTargetBinding"
+    | "icebreakerCreditSourceRestriction"
     | "icebreakerEncounterStrengthBonus"
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"
     | "runnerEventTargetedEffect"
+    | "runnerProgramReserve"
     | "runnerProgramSwap"
     | "damagePreventionSources"
     | "flatlineReplacementSources"

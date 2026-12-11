@@ -63,7 +63,7 @@ export type CorpRemoteMaturityAssessment =
       fundedTargetReached: boolean;
       stagedTargetReached: boolean;
       selectedFundedRezIceIds: readonly string[];
-      minimumSatisfyingStagedIceIds: readonly string[];
+      minimumSatisfyingStagedIceIds?: readonly string[];
       minimumRezFundingGap?: number;
       rezSearchIncomplete?: true;
     }>;
@@ -322,7 +322,7 @@ export function assessCorpRemoteMaturityFromVisibleServer(
       }
       const projected = ice.map((card) => {
         const quote = byId.get(card.instanceId);
-        return quote?.iceDefinitionId === card.definitionId && quote
+        return quote && quote.iceDefinitionId === card.definitionId
           ? { ...card, rezzed: true, effectiveRunQuote: quote }
           : card;
       });
@@ -372,18 +372,17 @@ export function assessCorpRemoteMaturityFromVisibleServer(
     fundedTargetReached: funded.reachesTarget,
     stagedTargetReached: staged.reachesTarget,
     selectedFundedRezIceIds: funded.ids,
-    minimumSatisfyingStagedIceIds: minimumSatisfying?.ids ?? [],
-    ...(rezSearchIncomplete && !currentMeetsTarget
+    ...(rezSearchIncomplete
       ? { rezSearchIncomplete: true }
-      : {}),
-    ...(minimumSatisfying && (!rezSearchIncomplete || funded.reachesTarget)
-      ? {
-          minimumRezFundingGap: Math.max(
-            0,
-            minimumSatisfying.cost - params.availableCorpRezCredits,
-          ),
-        }
-      : {}),
+      : { minimumSatisfyingStagedIceIds: minimumSatisfying?.ids ?? [] }),
+    ...(funded.reachesTarget
+      ? { minimumRezFundingGap: 0 }
+      : minimumSatisfying && !rezSearchIncomplete
+        ? {
+            minimumRezFundingGap:
+              minimumSatisfying.cost - params.availableCorpRezCredits,
+          }
+        : {}),
   };
 }
 

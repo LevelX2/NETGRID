@@ -5,8 +5,8 @@ import {
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
-import type { CorpBoardTriageDependencies } from "./semantic-runtime-corp-board-triage";
-import type { CorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window";
+import type { CorpBoardTriageDependencies } from "./semantic-runtime-corp-board-triage-model.test-support";
+import type { CorpScoringWindowAssessment } from "./semantic-runtime-corp-scoring-window-model.test-support";
 
 export function corpInput(overrides: {
   legalActions: LegalAction[];

@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  normalCardImageImplementations,
   normalCardImplementations,
   registeredSetPrintings,
 } from "../src/normal-card-implementations.ts";
@@ -101,6 +102,30 @@ test("Originalimport und Studio-Karte teilen ein registriertes Zusatzset ohne fr
   assert.deepEqual(
     normalCardImplementations(f.repository, [f.revision]).records,
     [],
+  );
+  const illustration = {
+    ...f.revision,
+    source: "card-spec" as const,
+    artifactId: "card:cm-c023",
+    printingId: "chrysalid_matrix_cm-c023",
+  };
+  const imageBindings = normalCardImageImplementations(
+    f.repository,
+    [f.revision, illustration],
+    "chrysalid-matrix",
+  );
+  assert.deepEqual(
+    imageBindings.map(({ source, cardDefinitionId }) => [source, cardDefinitionId]),
+    [["studio", 1015], ["card-spec", 1023]],
+  );
+  assert.equal(imageBindings[1]?.specSHA256, createHash("sha256").update(original).digest("hex"));
+  assert.throws(
+    () => normalCardImageImplementations(
+      f.repository,
+      [{ ...illustration, printingId: imageBindings[0]!.printingId }],
+      "chrysalid-matrix",
+    ),
+    /Fehlende CardSpec-Bildbindung für card:cm-c023/,
   );
 });
 

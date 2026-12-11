@@ -1,3 +1,7 @@
+import {
+  programReserveReady,
+  programReserveInstallPayload,
+} from "../install/program-reserve-state";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import type {
   CardDefinition,
@@ -57,6 +61,7 @@ export function buildRunnerGripProgramInstallActions(
   id: CardInstanceId,
   options: {
     spendAction: boolean;
+    from?: "grip" | "program_reserve";
     availableProgramCredits?: number;
     availableCostPenaltyCredits?: number;
   },
@@ -67,9 +72,11 @@ export function buildRunnerGripProgramInstallActions(
     !instance ||
     instance.owner !== "runner" ||
     instance.controller !== "runner" ||
-    instance.zone.side !== "runner" ||
-    instance.zone.zone !== "grip" ||
-    !state.runner.grip.includes(id)
+    (options.from === "program_reserve"
+      ? !options.spendAction || !programReserveReady(state, id)
+      : instance.zone.side !== "runner" ||
+        instance.zone.zone !== "grip" ||
+        !state.runner.grip.includes(id))
   )
     return [];
   const definitionFor = host.cards.definitionFor;
@@ -117,6 +124,11 @@ export function buildRunnerGripProgramInstallActions(
     installAction: LegalAction,
     targetDefinition: CardDefinition,
   ) => {
+    if (options.from === "program_reserve")
+      installAction.payload = {
+        ...installAction.payload,
+        ...programReserveInstallPayload(state, id),
+      };
     const selectedIce = installAction.payload?.selectedCardId;
     if (typeof selectedIce === "string") {
       const fort = state.corp.servers.find((s) => s.ice.includes(selectedIce));

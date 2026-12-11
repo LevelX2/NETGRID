@@ -13,6 +13,7 @@ function render(
   locale: "de" | "en" | "fr",
   variant: "direct" | "compact",
   extra = false,
+  selection?: Record<string, boolean>,
 ) {
   return renderToStaticMarkup(
     createElement(IntlProvider, {
@@ -20,7 +21,7 @@ function render(
       messages: messages[locale],
       children: createElement(CardSetPicker, {
         variant,
-        selection: {
+        selection: selection ?? {
           "originalset-v1": true,
           classic: false,
           proteus: true,
@@ -87,16 +88,31 @@ describe("shared set selection", () => {
   });
 
   it.each(["de", "en", "fr"] as const)(
-    "uses a collapsed, accessible list and the same checked base control in %s",
+    "keeps the base optional in a collapsed, accessible list in %s",
     (locale) => {
       const markup = render(locale, "compact");
       expect(markup).toMatch(/<details class="cardSetPickerDisclosure">/);
       expect(markup).toContain("<summary>");
       expect(markup).toMatch(
-        /<input(?=[^>]*data-testid="sets-originalset-v1")(?=[^>]*disabled="")(?=[^>]*checked="")(?=[^>]*aria-describedby)/,
+        /<input(?=[^>]*data-testid="sets-originalset-v1")(?=[^>]*checked="")(?![^>]*disabled)/,
       );
       expect(markup).toContain('class="cardSetOptionCheck"');
       expect(markup).toContain('class="cardSetPickerHelp"');
+    },
+  );
+  it.each(["originalset-v1", "proteus"])(
+    "keeps only the final selected set %s checked",
+    (id) => {
+      const markup = render("de", "compact", false, { [id]: true });
+      expect(markup).toMatch(
+        new RegExp(
+          `<input(?=[^>]*data-testid="sets-${id}")(?=[^>]*disabled="")(?=[^>]*checked="")(?=[^>]*aria-describedby)`,
+        ),
+      );
+      if (id !== "originalset-v1")
+        expect(markup).toMatch(
+          /<input(?=[^>]*data-testid="sets-originalset-v1")(?![^>]*checked)(?![^>]*disabled)/,
+        );
     },
   );
 });

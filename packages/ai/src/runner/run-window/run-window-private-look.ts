@@ -2,7 +2,7 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { RunnerRunWindowActionAssessment } from "../../plans/runner-tactical-plan-contracts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import { archivesIsKnownWithoutAgenda } from "../../runtime/visible-server-agenda-facts";
+import { runnerArchivesHqInspection } from "../../run-analysis/runner-archives-hq-inspection";
 
 /** The existing run owner compares a whole-breach information replacement
  * with the current access route, using only visible information. */
@@ -47,16 +47,9 @@ export function runnerPrivateLookReplacementAssessment(
 ): RunnerRunWindowActionAssessment | undefined {
   const action = runnerPrivateLookReplacement(input, candidate);
   if (!action) return undefined;
-  // A free look is useful when Archives have no known agenda and no installed
-  // root target. Unknown discarded cards retain their ordinary access route.
-  const archives = input.playerView.servers.find((s) => s.id === "archives");
-  const noRootTarget =
-    archives?.root.length === input.playerView.opponent.discardCount;
   const preferInformation =
-    input.playerView.opponent.handCount > 0 &&
+    runnerArchivesHqInspection(input) !== undefined &&
     input.playerView.run?.attackedServerId === "archives" &&
-    archivesIsKnownWithoutAgenda(input) &&
-    noRootTarget &&
     action.costs.every((c) => (c.credits ?? 0) === 0 && (c.clicks ?? 0) === 0);
   return {
     admissible: preferInformation,

@@ -135,6 +135,7 @@ export type PendingChoiceResolutionHost = {
   };
   access: {
     resolveSuccessfulRunTagCredits?: ResolveChoice;
+    resolveProgramReserve?: ResolveChoice;
     resumeAccessEffectAfterDamagePrevention: ResumeChoice;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;

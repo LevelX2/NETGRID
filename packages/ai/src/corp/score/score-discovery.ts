@@ -1,7 +1,9 @@
+import { uniqueScoreProjects } from "./score-project-reduction";
 import {
   corpScoreProjectHasCurrentProtectionRequote,
   corpScoreProtectionIsSatisfied,
 } from "./score-protection-needs";
+import { corpScoringProtectionAssessment } from "../defense/agenda-install-risk-projection";
 import { corpLessExposedEmergencyAgendaDominates } from "./score-flood-exposure";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { withCorpTerminalAgendaDefense } from "./score-terminal-defense";
@@ -50,9 +52,8 @@ import {
   corpAgendaRecyclesHqAgendasIntoRd,
   corpPreferredDeckoutAgendaRecycleRouteAvailable,
   corpRemoteCreationUnlockScoreProjects,
-  sameTurnScoreConversionProjectsForCandidate,
+  sameTurnScoreConversionProjects,
   scoreProjectForCandidate,
-  uniqueScoreProjects,
 } from "./score-project-signals";
 export function discoverCorpDirectScoreProjects({
   input,
@@ -74,6 +75,7 @@ export function discoverCorpDirectScoreProjects({
     typeof corpResidentScoreDefenseBinding
   >;
   residentScoreAgendaInstanceId: string | undefined;
+  residentProjectIdentities: ReadonlyMap<string, string>;
 } {
   const residentScoreDefenseBinding = corpResidentScoreDefenseBinding(
     previous,
@@ -138,6 +140,7 @@ export function discoverCorpDirectScoreProjects({
     recentlyCompromisedRemoteIds,
     residentScoreDefenseBinding,
     residentScoreAgendaInstanceId,
+    residentProjectIdentities,
   };
 }
 
@@ -150,6 +153,7 @@ export function reconcileCorpScoreProjects({
   recentlyCompromisedRemoteIds,
   residentScoreDefenseBinding,
   residentScoreAgendaInstanceId,
+  residentProjectIdentities,
   centralDefenseAllocation,
   previous,
 }: {
@@ -163,6 +167,7 @@ export function reconcileCorpScoreProjects({
     typeof corpResidentScoreDefenseBinding
   >;
   residentScoreAgendaInstanceId: string | undefined;
+  residentProjectIdentities: ReadonlyMap<string, string>;
   centralDefenseAllocation: CorpCentralDefenseAllocation;
   previous: ResidentPlanPortfolio | undefined;
 }): {
@@ -220,13 +225,12 @@ export function reconcileCorpScoreProjects({
     ...counterBankScoreProjects,
     ...remoteCreationUnlockScoreProjects,
     ...nextTurnScoreContinuationProjects,
-    ...candidates.flatMap((candidate) =>
-      sameTurnScoreConversionProjectsForCandidate(
-        input,
-        candidate,
-        directScoreProjects,
-        candidates,
-      ),
+    ...sameTurnScoreConversionProjects(
+      input,
+      candidates,
+      directScoreProjects,
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
     ),
   ];
   const assetPreservation = corpAssetPreservingSameTurnScoreRoutes(
@@ -491,7 +495,9 @@ export function reconcileCorpScoreProjects({
                   (candidate) => candidate.actionId === project.actionIds![0],
                 )
               : undefined;
-          const protection = project.protectionNeed?.baseline;
+          const protection = corpScoringProtectionAssessment(
+            project.protectionNeed,
+          );
           return (
             project.feasible &&
             project.phase === "install_agenda" &&

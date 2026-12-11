@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   semanticRuntimeCorpBoardTriage,
   semanticRuntimeCorpBoardTriageActionComponent,
-} from "../semantic-runtime-corp-board-triage";
+} from "../semantic-runtime-corp-board-triage-model.test-support";
 import {
   agendaCard,
   assetCard,

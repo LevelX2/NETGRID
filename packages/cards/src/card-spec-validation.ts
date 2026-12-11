@@ -96,6 +96,7 @@ const ENGINE_KEY_LIST = [
   "hostedProgramModifiers",
   "iceEncounter",
   "icebreakerAbilities",
+  "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
   "icebreakerSubtypeChange",
   "installAdditionalCosts",
@@ -119,6 +120,7 @@ const ENGINE_KEY_LIST = [
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramReserve",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -243,6 +245,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramReserve",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -392,6 +395,42 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.runnerProgramReserve !== undefined) {
+    const path = "$cardSpec.engine.runnerProgramReserve";
+    const reserve = closedObject(
+      engine.runnerProgramReserve,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "trigger",
+        "server",
+        "fromZone",
+        "target",
+        "capacity",
+        "wait",
+        "installDiscount",
+        "installActions",
+        "onSourceLeave",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      reserve.trigger !== "successful_run" ||
+      !["archives", "hq", "rd"].includes(String(reserve.server)) ||
+      reserve.fromZone !== "heap" ||
+      reserve.target !== "program" ||
+      reserve.capacity !== 1 ||
+      reserve.wait !== "before_current_turn" ||
+      reserve.installActions !== 1 ||
+      reserve.onSourceLeave !== "return_to_heap" ||
+      reserve.visibility !== "public" ||
+      !Number.isSafeInteger(reserve.installDiscount) ||
+      Number(reserve.installDiscount) < 0
+    )
+      invalid(path, "invalid open program reserve");
+  }
   if (engine.accessHooks !== undefined) {
     denseArray(engine.accessHooks, "$cardSpec.engine.accessHooks").forEach(
       (value, index) => {
@@ -684,6 +723,52 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
         invalid(path, "requires credit and source maintenance costs");
     }
+  const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
+  if (encounter?.kind === "installed_card_count_strength_and_subroutines") {
+    const path = "$cardSpec.engine.iceEncounter";
+    closedObject(
+      encounter,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "kind",
+        "cardTypes",
+        "divisor",
+        "rounding",
+        "subroutine",
+        "visibility",
+      ]),
+      path,
+    );
+    closedObject(
+      encounter.subroutine,
+      new Set(["kind", "visibility"]),
+      `${path}.subroutine`,
+    );
+    if (
+      identity.cardType !== "ice" ||
+      identity.side !== "corp" ||
+      encounter.visibility !== "public" ||
+      encounter.rounding !== "down" ||
+      !Number.isSafeInteger(encounter.divisor) ||
+      Number(encounter.divisor) <= 0 ||
+      !Array.isArray(encounter.cardTypes) ||
+      !encounter.cardTypes.length ||
+      new Set(encounter.cardTypes).size !== encounter.cardTypes.length ||
+      encounter.cardTypes.some(
+        (type: unknown) => type !== "program" && type !== "hardware",
+      ) ||
+      (encounter.subroutine as Record<string, unknown> | undefined)?.kind !==
+        "end_the_run" ||
+      (encounter.subroutine as Record<string, unknown> | undefined)
+        ?.visibility !== "public"
+    )
+      invalid(
+        path,
+        "requires a positive divisor, distinct installed card types and a public run-end subroutine",
+      );
+  }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
@@ -928,6 +1013,47 @@ export function assertCardSpecContract(spec: CardSpec): void {
       }
     }
   }
+  if (
+    engine.icebreakerCreditSourceRestriction !== undefined &&
+    engine.icebreakerCreditSourceRestriction !== "stealth"
+  )
+    invalid(
+      "$cardSpec.engine.icebreakerCreditSourceRestriction",
+      "requires the declared stealth payment restriction",
+    );
+  for (const ability of (engine.icebreakerAbilities ?? []) as Array<
+    Record<string, unknown>
+  >) {
+    if (ability.additionalCost !== undefined) {
+      const cost = closedObject(
+        ability.additionalCost,
+        new Set(["kind", "amount"]),
+        "$cardSpec.engine.icebreakerAbilities.additionalCost",
+      );
+      if (
+        ability.kind !== "break_subroutine" ||
+        !["enter_maintenance", "trash_source"].includes(String(cost.kind)) ||
+        cost.amount !== 1
+      )
+        invalid(
+          "$cardSpec.engine.icebreakerAbilities.additionalCost",
+          "requires one declared source cost on a break ability",
+        );
+    }
+    for (const effect of (ability.onSuccessfulBreak ?? []) as Array<
+      Record<string, unknown>
+    >) {
+      if (
+        effect.kind === "add_source_credits_at_run_end" &&
+        (!Number.isSafeInteger(effect.amount) || Number(effect.amount) <= 0)
+      )
+        invalid(
+          "$cardSpec.engine.icebreakerAbilities.onSuccessfulBreak",
+          "requires a positive exact run-end credit amount",
+        );
+    }
+  }
+  assertRunEndCounterAwards(engine);
   if (engine.icebreakerEncounterStrengthBonus !== undefined) {
     const bonus = closedObject(
       engine.icebreakerEncounterStrengthBonus,
@@ -2754,6 +2880,48 @@ function assertResolvedStrength(value: unknown, path: string): void {
   optionalNonNegativeNumber(record.dieSides, `${path}.dieSides`);
   if (typeof record.dieSides !== "number" || record.dieSides < 2)
     invalid(`${path}.dieSides`, "must be an integer of at least 2");
+}
+
+function assertRunEndCounterAwards(engine: Record<string, unknown>): void {
+  const source = engine.restrictedHostedCreditSource as
+    | Record<string, unknown>
+    | undefined;
+  if (
+    source?.requireSelfBreakerForIcebreakerUse !== undefined &&
+    source.requireSelfBreakerForIcebreakerUse !== true
+  )
+    invalid(
+      "$cardSpec.engine.restrictedHostedCreditSource.requireSelfBreakerForIcebreakerUse",
+      "requires true when present",
+    );
+  let profile: string | undefined;
+  for (const ability of (engine.icebreakerAbilities ?? []) as Array<
+    Record<string, unknown>
+  >) {
+    for (const effect of (ability.onSuccessfulBreak ?? []) as Array<
+      Record<string, unknown>
+    >) {
+      if (effect.kind !== "mark_run_end_source_counter_award") continue;
+      const path = "$cardSpec.engine.icebreakerAbilities.onSuccessfulBreak";
+      closedObject(effect, new Set(["kind", "counterType", "amount"]), path);
+      if (
+        !["power", "bit"].includes(String(effect.counterType)) ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0
+      )
+        invalid(
+          path,
+          "requires a positive exact power or credit counter award",
+        );
+      const next = JSON.stringify([effect.counterType, effect.amount]);
+      if (profile !== undefined && profile !== next)
+        invalid(
+          path,
+          "all source run-end awards must share one counter type and amount",
+        );
+      profile = next;
+    }
+  }
 }
 
 function invalid(path: string, message: string): never {

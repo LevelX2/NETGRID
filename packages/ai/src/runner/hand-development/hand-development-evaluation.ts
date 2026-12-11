@@ -70,6 +70,7 @@ import { applyMaintenanceFundingEvaluations } from "./maintenance-funding-develo
 import { applyInstallDiscountEvaluations } from "./install-discount-development";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
+import { cheaperIncomeRepairInsteadOfReplacement } from "./repairable-income-replacement";
 
 export {
   RUNNER_HAND_DEVELOPMENT_EVALUATION_SCHEMA_VERSION,
@@ -228,13 +229,37 @@ export function prepareRunnerHandCards(
   };
 }
 
+/** Current purpose of a visible prepared card, without a fabricated hand or install action. */
+export function runnerPreparedCardNeed(
+  params: EvaluateRunnerHandDevelopmentParams,
+  card: VisibleCard,
+) {
+  const context = buildCardContext(params, card);
+  const developmentRole = roleForCard(context, params);
+  return {
+    developmentRole,
+    currentNeed: currentNeedForCard(params, context, developmentRole),
+  };
+}
+
 export function evaluateRunnerHandDevelopment(
   params: EvaluateRunnerHandDevelopmentParams,
   handCards?: ReturnType<typeof prepareRunnerHandCards>,
 ): RunnerHandDevelopmentEvaluation[] {
   if (params.input.side !== "runner") return [];
   const cardFacts = handCards ?? prepareRunnerHandCards(params);
-  const evaluations = params.input.playerView.own.gripOrHq
+  const evaluations = [
+    ...params.input.playerView.own.gripOrHq,
+    ...(params.input.playerView.specialZones?.setAside ?? []).filter(
+      (c) =>
+        c.controller === "runner" &&
+        c.programReserve &&
+        params.input.legalActions.some(
+          (a) =>
+            a.type === "install_card" && a.payload?.cardId === c.instanceId,
+        ),
+    ),
+  ]
     .filter((card) => card.known !== false)
     .map((card): RunnerHandDevelopmentEvaluation => {
       const { context, investment } = cardFacts(card);
@@ -996,6 +1021,14 @@ function roleForCard(
   if (runnerEffectsHaveOnlySearchOutput(context.signals.structuredEffects))
     return "draw_or_search_engine";
   if (runnerEffectsProvideBreakerCredits(context.signals.structuredEffects)) {
+    // Restricted funding is an independent function, not a reason to hide an
+    // acute MU requirement from the existing rig owner.
+    const memoryNeed = currentNeedForCard(params, context, "memory_support");
+    if (
+      looksLikeMemorySupport(context.card, text) &&
+      (memoryNeed === "acute" || memoryNeed === "useful_now")
+    )
+      return "memory_support";
     return "economy_engine";
   }
   if (looksLikeMemorySupport(context.card, text)) {
@@ -1559,16 +1592,23 @@ function evaluateRunnerPersistentInstall(
     currentNeed,
     breakerVariant,
   });
-  const duplicateRole = duplicateRoleForPersistentInstall({
-    params,
-    profile,
-    installedProfiles,
-    capabilityDelta,
-    installedSameDefinitionCount,
-    installedSameFunctionalGroupCount,
-    currentNeed,
-    breakerVariant,
-  });
+  const cheaperRepair = cheaperIncomeRepairInsteadOfReplacement(
+    params.input,
+    context.card,
+    action,
+  );
+  const duplicateRole = cheaperRepair
+    ? "redundant_duplicate"
+    : duplicateRoleForPersistentInstall({
+        params,
+        profile,
+        installedProfiles,
+        capabilityDelta,
+        installedSameDefinitionCount,
+        installedSameFunctionalGroupCount,
+        currentNeed,
+        breakerVariant,
+      });
   const installCost = Math.max(
     0,
     context.installOrPlayCost ?? actionCreditCost(action) ?? 0,
@@ -1579,7 +1619,12 @@ function evaluateRunnerPersistentInstall(
   const creditsAfterInstall = params.input.playerView.own.credits - installCost;
   const handAfterInstall = Math.max(
     0,
-    params.input.playerView.own.gripOrHq.length - 1,
+    params.input.playerView.own.gripOrHq.length -
+      Number(
+        params.input.playerView.own.gripOrHq.some(
+          (c) => c.instanceId === context.card.instanceId,
+        ),
+      ),
   );
   const handCapacityMaySpendReserve = proactiveHandCapacitySetupMaySpendReserve(
     {
@@ -1719,7 +1764,9 @@ function evaluateRunnerPersistentInstall(
     displacementPenalty,
     rigDemandFitScore,
     boundRigDemandIds: rigDemandBinding?.boundDemandIds ?? [],
-    finalInstallFit,
+    finalInstallFit: cheaperRepair
+      ? Math.min(-900, finalInstallFit)
+      : finalInstallFit,
     evidence: persistentInstallEvidence({
       profile,
       engineAssessment,
@@ -1753,6 +1800,11 @@ function evaluateRunnerPersistentInstall(
       installedSameRandomBreakProfileCount,
       breakerVariantEvidence: breakerVariant.evidence,
     }).concat(
+      cheaperRepair
+        ? [
+            `runner_unique_income_repair_dominates_replacement:${cheaperRepair.actionId}`,
+          ]
+        : [],
       acuteDamagePreventionReserveSpend
         ? ["persistent_install_acute_damage_prevention_reserve_spend"]
         : [],

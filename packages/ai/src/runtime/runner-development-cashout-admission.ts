@@ -222,12 +222,13 @@ export function assessRunnerDevelopmentCashOutAdmission(params: {
   };
 }
 
-function runnerDevelopmentCashOutTargetIsPlanEligible(
+export function runnerDevelopmentCashOutTargetIsPlanEligible(
   evaluation: RunnerHandDevelopmentEvaluation,
+  minimumPriority = 500,
 ): boolean {
   if (
     !Number.isFinite(evaluation.priority) ||
-    evaluation.priority < 500 ||
+    evaluation.priority < minimumPriority ||
     evaluation.strategicFit === "blocked" ||
     evaluation.currentNeed === "none" ||
     evaluation.currentNeed === "later" ||

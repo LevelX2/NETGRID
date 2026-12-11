@@ -18,10 +18,10 @@ export type CardDetailTranslate = (
 export function cardDetailLines(
   card: VisibleCard,
   translate?: CardDetailTranslate,
-): string[] {
-  const typeLine = [card.type, card.subtypes?.join(" / ")]
+  typeLine = [card.type, card.subtypes?.join(" / ")]
     .filter(Boolean)
-    .join(" · ");
+    .join(" · "),
+): string[] {
   const setLine =
     "setDetailLabel" in card && typeof card.setDetailLabel === "string"
       ? card.setDetailLabel
