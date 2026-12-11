@@ -1,5 +1,6 @@
 import type { LegalAction } from "@netgrid/shared";
-import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import { runnerInformationProbeKnownPathIsAdmitted } from "../../plans/runner-run-purpose";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -51,7 +52,7 @@ it("separates the original D375 discarded damage evidence from current active th
   });
 });
 
-it("removes the false active-damage barrier through the existing central plan and legal route", () => {
+it("removes the false active-damage barrier while preserving the independent paid-probe limit", () => {
   const input = nativeInput(),
     before = JSON.stringify(input.playerView);
   const decision = chooseAiAction(input),
@@ -59,13 +60,28 @@ it("removes the false active-damage barrier through the existing central plan an
   const action = input.legalActions.find(
     (a: LegalAction) => a.actionId === decision.actionId,
   )!;
-  expect(action.type).toBe("start_run");
-  expect(["hq", "rd"]).toContain(action.payload?.serverId);
-  expectCurrentPlanBinding(input, decision, {
-    root: "runner.pressure_central",
-    executor: "runner.pressure_central",
-    target: { kind: "server", id: action.payload!.serverId as string },
-  });
+  expect(action).toBeDefined();
+  expect(decision.fallbackUsed).toBe(false);
+  const hq = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.targetServerId === "hq",
+  )!;
+  expect(hq.pathPassability).toBe("reachable");
+  expect(hq.pathCost).toBeGreaterThan(1);
+  expect(runnerInformationProbeKnownPathIsAdmitted(hq)).toBe(false);
+  const central = plan.portfolio.filter(
+    (p) => p.moduleId === "runner.pressure_central",
+  );
+  for (const p of central)
+    expect(
+      p.evidenceCodes.some((code) =>
+        code.startsWith(
+          "runner_confirmed_damage_central_pressure_requires_hand_buffer:",
+        ),
+      ),
+    ).toBe(false);
+  expect(central.find((p) => p.target?.id === "hq")?.evidenceCodes).toContain(
+    "runner_central_information_probe_known_path_not_admitted:hq",
+  );
   expect(decision.timeoutUsed).not.toBe(true);
   const rd = plan.portfolio.find(
     (p) =>
@@ -79,12 +95,12 @@ it("removes the false active-damage barrier through the existing central plan an
   expect(input.legalActions).toContainEqual(
     expect.objectContaining({
       actionId: decision.actionId,
-      expiresAtStateVersion: 374,
+      expiresAtStateVersion: input.playerView.stateVersion,
     }),
   );
   expect(plan.route).toMatchObject({
     actionId: decision.actionId,
-    stateVersion: 374,
+    stateVersion: input.playerView.stateVersion,
   });
   expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
   expect(JSON.stringify(input.playerView)).toBe(before);

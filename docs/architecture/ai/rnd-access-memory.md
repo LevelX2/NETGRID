@@ -119,7 +119,9 @@ dieser Sequenz mit der tatsächlich einsehbaren Tiefe. Ein kürzerer
 bestätigender Blick erhält den bereits bekannten Rest. Ein Trash im
 installierten R&D-Root lässt den Deckblick unverändert. Strukturierte
 Deckänderungen ohne gebundene neue Reihenfolge verwerfen die bekannte
-Sequenz im gemeinsamen Gedächtnis.
+Sequenz im gemeinsamen Gedächtnis. Die Gegenproben in
+`runner-run-target-evaluation.test.ts` vergleichen die Bewertung vor und
+nach einem Root-Trash bei vollständig und teilweise bekannter Tiefe.
 
 ## Automatische Fehlerbehandlung und Sicherheitsblocker
 
