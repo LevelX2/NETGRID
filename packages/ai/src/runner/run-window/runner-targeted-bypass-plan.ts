@@ -65,7 +65,11 @@ export function runnerGenericDevelopmentMayOwnAction(
     !runnerActionRequiresTargetedBypassPlan(candidate) &&
     !runnerActionRequiresTargetedIceTrashPlan(candidate) &&
     !runnerCandidateStartsRun(candidate) &&
-    candidate.tagEffectProfile?.acuteTagRemoval !== true
+    candidate.tagEffectProfile?.acuteTagRemoval !== true &&
+    !(
+      candidate.actionType === "play_event" &&
+      candidate.costProfile.additionalCosts.includes("trashInstalledCardId")
+    )
   );
 }
 

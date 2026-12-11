@@ -20,6 +20,7 @@ import type {
   CorpIceInstallChoiceQuote,
 } from "@netgrid/shared";
 import { sanitizeCorpRezStateCostQuote } from "./actions/corp-rez-state-cost-facts";
+import { validateRunnerInstalledCardCostQuote } from "./actions/runner-installed-card-cost-quote";
 import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
@@ -543,6 +544,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "scoreConversionAdvancementAmount",
   "advancementCounterEligibleTargetIds",
   "sacrificeCardId",
+  "onPlayTrashCardId",
   "scoreConversionAdvancementMode",
   "scoreConversionAdvancementMaximum",
   "scoreConversionSourceMode",
@@ -5103,6 +5105,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
   );
+  const installedCardCost = validateRunnerInstalledCardCostQuote(action);
   const drawTax = validateRunnerDrawTaxQuote(action);
   const postPassDerez = validatePostPassDerezQuote(action);
   const preEncounterInstall = validatePreEncounterInstallQuote(action);
@@ -5373,6 +5376,23 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(installDiscount ? { runnerInstallDiscountQuote: installDiscount } : {}),
     ...(programSearchPreparation
       ? { runnerProgramSearchPreparationQuote: programSearchPreparation }
+      : {}),
+    ...(installedCardCost
+      ? {
+          runnerInstalledCardCostQuote: installedCardCost.complete
+            ? {
+                ...installedCardCost,
+                before: sanitizeRunnerRunContinuationBoard(
+                  installedCardCost.before,
+                  installedCardCost.stateVersion,
+                ),
+                after: sanitizeRunnerRunContinuationBoard(
+                  installedCardCost.after,
+                  installedCardCost.stateVersion,
+                ),
+              }
+            : installedCardCost,
+        }
       : {}),
     ...(drawTax ? { runnerDrawTaxQuote: drawTax } : {}),
     ...(handRepairQuote

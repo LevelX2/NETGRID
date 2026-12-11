@@ -187,6 +187,11 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+[Installierte Hardware als zusätzliche Spielkosten](card-rules/installed-hardware-play-cost.md)
+bindet dieselben Kostenparameter über Angebot, Zahlung, Fortsetzung und
+Ganzbrett-Quote. Der dortige Prüfvertrag benennt die gemeinsamen Owner
+und unabhängigen Parameterkombinationen.
+
 Bedingte Erträge behalten ihren strukturierten Auslöser bis in Rollenbildung,
 funktionale Überlappung und abschließenden Installationsfit. Vor einer Ausgabe
 muss der zuständige Plan einen aktuellen oder begrenzt vorbereiteten,

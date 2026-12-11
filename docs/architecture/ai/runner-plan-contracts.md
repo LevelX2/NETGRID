@@ -3652,6 +3652,17 @@ die genaue Option; der Choice-Resolver bewertet keine Karte neu. Die Quote
 ist eine aktuelle marginale Kapazitätsbewertung, keine Zusage gegen spätere
 gegnerische Eingriffe oder über einen ganzen alternativen Spielausgang.
 
+[Hardware als zusätzliche Spielkosten](../card-rules/installed-hardware-play-cost.md)
+nutzt denselben Economy-Nachweis für vorgebundene Eventvarianten.
+`installed-card-cost-assessment.ts` lässt zusätzlich erschöpfte, endliche,
+nur bei Installation geladene Vorräte zu, sofern keine weitere Funktion
+verloren geht. Die Restkapazität stammt aus dem vollständig bezahlten
+Engine-Übergang; alle übrigen Rig- und Fortfakten werden mitgeprüft.
+Kostenprofil, Funding und Zugprojektion behalten den Hardwarepreis.
+Andere Pläne dürfen die bestätigte Wirkung nutzen, ohne das Opfer selbst
+neu zu bewerten. Der native Nachweis umfasst einen tatsächlichen Plankopf,
+Verzicht bei nützlicher Hardware und die normale Speicherbereinigungschoice.
+
 **Klasse:** je Instanz `bounded_sequence`, `recurring_cycle` oder
 `development_project`
 **Rolle:** Support, Vordergrund oder Background

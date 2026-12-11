@@ -3895,6 +3895,7 @@ export type LegalAction = EncounterActionTargets & {
   corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
+  runnerInstalledCardCostQuote?: import("./runner-installed-card-cost-quote").RunnerInstalledCardCostQuote;
   normalAdvanceOutcomes?: Array<{
     sourceDefinitionId: CardDefinitionId;
     status: "paid" | "declined";

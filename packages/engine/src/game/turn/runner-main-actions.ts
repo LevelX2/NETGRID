@@ -1,3 +1,4 @@
+import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
 import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";
 import { isGrantedGripInstall } from "../install/runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
@@ -1325,7 +1326,7 @@ export function buildRunnerMainActions(
     actions,
   );
   if (!bodyweightExtraRunPending && !optionalBonusRunPending)
-    return filteredActions;
+    return bindOnPlayInstalledCardCostOffers(state, filteredActions);
 
   if (optionalBonusRunPending) {
     const immediateRunActions = filteredActions.filter(

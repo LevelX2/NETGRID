@@ -1,3 +1,4 @@
+import { validateRunnerInstalledCardCostQuote } from "./runner-installed-card-cost-quote";
 import { validateRunnerRunActionQuote } from "./runner-run-action-quote";
 import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { exactCostDimension } from "../runtime/action-cost";
@@ -142,7 +143,8 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     additionalCosts: [
       ...additionalCostFields(action, grossCreditCost),
       ...maintenanceCostFields(action),
-      ...(corpInstalledCardCostQuote(action) ||
+      ...(validateRunnerInstalledCardCostQuote(action) ||
+      corpInstalledCardCostQuote(action) ||
       (action.type === "break_subroutine" && runActionQuote)
         ? ["trashInstalledCardId"]
         : []),

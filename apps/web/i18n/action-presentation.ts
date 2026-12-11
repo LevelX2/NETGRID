@@ -105,6 +105,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionRezAsSubtype: "Rez as {subtypes}",
   actionTrash: "Trash",
   actionThisCard: "this card",
+  actionPlayWithInstalledTrash: "Play: trash {target} (hardware {position})",
   actionTrashForAdvancement:
     "Trash {target}: place {amount} advancement counters",
   actionSteal: "Steal",
@@ -713,6 +714,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRezAsSubtype: "Als {subtypes} rezzen",
   actionTrash: "Trashen",
   actionThisCard: "diese Karte",
+  actionPlayWithInstalledTrash:
+    "Spielen: {target} trashen (Hardware {position})",
   actionTrashForAdvancement:
     "{target} trashen: {amount} Entwicklungsmarker legen",
   actionSteal: "Stehlen",
@@ -1327,6 +1330,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionRezAsSubtype: "Activer en tant que {subtypes}",
   actionTrash: "Effacer",
   actionThisCard: "cette carte",
+  actionPlayWithInstalledTrash:
+    "Jouer : effacer {target} (matériel {position})",
   actionTrashForAdvancement:
     "Effacer {target} : placer {amount} pions avancement",
   actionSteal: "Voler",

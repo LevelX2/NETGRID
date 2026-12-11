@@ -189,6 +189,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
           _runnerProgramSearchPreparationQuote,
         corpActivatedDrawQuote: _corpActivatedDrawQuote,
         runnerDrawTaxQuote: _runnerDrawTaxQuote,
+        runnerInstalledCardCostQuote: _runnerInstalledCardCostQuote,
         runnerMaintenanceHandRepairQuote: _runnerMaintenanceHandRepairQuote,
         runnerPostPassDerezQuote: _runnerPostPassDerezQuote,
         runnerPreEncounterInstallQuote: _runnerPreEncounterInstallQuote,

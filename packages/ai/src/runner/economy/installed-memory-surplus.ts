@@ -1,5 +1,10 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInput, CardDefinitionId, VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  CardDefinitionId,
+  VisibleCard,
+  RunnerRunContinuationBoard,
+} from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 
 export type InstalledMemorySurplusQuote = Readonly<{
@@ -9,10 +14,33 @@ export type InstalledMemorySurplusQuote = Readonly<{
   wholeOwnDeckProgramMemory: number;
 }>;
 
+/** A finite installation-only pool cannot replenish after it is emptied.
+ * Other hooks, passive functions and counters retain their own value. */
+export function depletedFiniteCreditHardware(card: VisibleCard): boolean {
+  const engine =
+    card.definitionId && planningCardByDefinitionId(card.definitionId)?.engine;
+  return Boolean(
+    engine &&
+    card.type === "hardware" &&
+    engine.restrictedHostedCreditSource?.availability === "runner_installed" &&
+    engine.restrictedHostedCreditSource.onEmpty === "retain" &&
+    !engine.restrictedHostedCreditSource.refresh &&
+    Object.values(card.counters ?? {}).every((n) => n === 0) &&
+    Object.keys(engine.lifecycle ?? {}).every((k) => k === "on_install") &&
+    engine.lifecycle?.on_install?.every(
+      (e) => e.kind === "add_hosted_credits",
+    ) &&
+    !engine.characteristics.recurringCredits &&
+    !engine.characteristics.maxHandSizeBonus &&
+    !engine.characteristics.baseLink,
+  );
+}
+
 /** A marginal capacity value, not an assertion that hardware has no function. */
 export function installedMemorySurplusQuote(
   input: AiDecisionInput,
   card: VisibleCard,
+  after?: RunnerRunContinuationBoard,
 ): InstalledMemorySurplusQuote | undefined {
   const deck = (input as AiDecisionInputWithDeckCapabilities).ownDeckSnapshot;
   const own = input.playerView.own;
@@ -31,8 +59,9 @@ export function installedMemorySurplusQuote(
     card.controller !== "runner" ||
     !Number.isSafeInteger(own.memoryLimit) ||
     !Number.isSafeInteger(own.memoryUsed) ||
-    !Number.isSafeInteger(card.memoryLimitBonus) ||
-    card.memoryLimitBonus! <= 0 ||
+    (!after &&
+      (!Number.isSafeInteger(card.memoryLimitBonus) ||
+        card.memoryLimitBonus! <= 0)) ||
     Object.values(card.counters ?? {}).some((count) => count !== 0) ||
     (card.lifecycleMarkers?.length ?? 0) !== 0 ||
     rig.some((entry) => entry.hostedOn === card.instanceId)
@@ -47,20 +76,34 @@ export function installedMemorySurplusQuote(
   if (
     !engine ||
     Object.keys(engine).some(
-      (key) => !["schemaVersion", "characteristics", "modifiers"].includes(key),
+      (key) =>
+        ![
+          "schemaVersion",
+          "characteristics",
+          "modifiers",
+          ...(after && depletedFiniteCreditHardware(card)
+            ? ["lifecycle", "restrictedHostedCreditSource"]
+            : []),
+        ].includes(key),
     ) ||
-    engine.modifiers?.length !== 1 ||
-    modifier?.kind !== "memory_units" ||
-    modifier.operation !== "increase" ||
-    modifier.amount !== card.memoryLimitBonus ||
-    modifier.activeWhile !== "installed" ||
-    modifier.sourceZone !== "runner_installed" ||
-    modifier.side !== "runner" ||
-    modifier.visibility !== "public"
+    !(
+      (engine.modifiers?.length === 1 &&
+        modifier?.kind === "memory_units" &&
+        modifier.operation === "increase" &&
+        modifier.amount === card.memoryLimitBonus &&
+        modifier.activeWhile === "installed" &&
+        modifier.sourceZone === "runner_installed" &&
+        modifier.side === "runner" &&
+        modifier.visibility === "public") ||
+      (after && depletedFiniteCreditHardware(card) && !engine.modifiers?.length)
+    )
   )
     return undefined;
 
-  const programs = new Map<CardDefinitionId, { quantity: number; memory: number }>();
+  const programs = new Map<
+    CardDefinitionId,
+    { quantity: number; memory: number }
+  >();
   const seen = new Set<CardDefinitionId>();
   let wholeOwnDeckProgramMemory = 0;
   for (const entry of deck.cards) {
@@ -75,8 +118,7 @@ export function installedMemorySurplusQuote(
       return undefined;
     seen.add(entry.cardId);
     if (definition.cardType !== "program") continue;
-    const memory =
-      definition.engine.characteristics.numeric.memoryCost;
+    const memory = definition.engine.characteristics.numeric.memoryCost;
     if (!Number.isSafeInteger(memory) || memory! < 0) return undefined;
     programs.set(entry.cardId, { quantity: entry.quantity, memory: memory! });
     wholeOwnDeckProgramMemory += entry.quantity * memory!;
@@ -104,7 +146,9 @@ export function installedMemorySurplusQuote(
     if (count > bound.quantity) return undefined;
     installedCounts.set(program.definitionId, count);
   }
-  const memoryLimitAfterRemoval = own.memoryLimit! - card.memoryLimitBonus!;
+  const memoryLimitAfterRemoval = after
+    ? after.own.memoryLimit!
+    : own.memoryLimit! - card.memoryLimitBonus!;
   if (
     own.memoryUsed! < 0 ||
     own.memoryUsed! > wholeOwnDeckProgramMemory ||
