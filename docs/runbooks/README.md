@@ -10,3 +10,23 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [Windows-Releaseoutput erzeugen und prüfen](windows-release-output.md)
 - [Windows-Updates](windows-updates.md)
 - [Windows-Diagnosepakete](windows-diagnostics.md)
+
+## Laufzeit der KI-Entscheidungscheckpoints
+
+Im Projektstamm `corepack pnpm exec tsx scripts/benchmark-ai-checkpoints.mts`
+ausführen. Drei feste Szenarien laufen nacheinander im selben Node-Prozess.
+Je Szenario folgen auf einen Aufwärmlauf fünf Messungen. Bei einer verletzten
+Erwartung oder abweichenden SHA-256-Werten des vollständigen JSON-Ergebnisses
+innerhalb eines Szenarios endet der Lauf mit Fehler.
+
+Die Millisekunden umfassen den gesamten Aufruf von `runAiDecisionCheckpoint`
+einschließlich Validierung, zweimaligem Eingabeaufbau, Wiederherstellung,
+KI-Entscheidung, Engine-Ausführung und Erwartungsprüfung. Einlesen, JSON-Parsing
+der Datei und Hashbildung liegen außerhalb des Zeitfensters.
+`processPeakRssKiB` ist der Spitzenwert des residenten Speichers des gesamten
+Prozesses einschließlich Start und Aufwärmen. Einzelne Entscheidungen und
+Spielerwartezeiten lassen sich daraus nicht ableiten.
+
+Median und Spannweite auf demselben Rechner unter vergleichbarer Last prüfen.
+Vor einem Vergleich Node-Version, Arbeitsstand (`dirty`), Eingabe- und
+Ergebnishashes abgleichen. Abweichende Ergebnisse zuerst fachlich klären.
