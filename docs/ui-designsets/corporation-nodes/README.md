@@ -61,7 +61,7 @@ node --import tsx --test scripts/lib/corporation-node-card-renderer.test.mjs scr
 corepack pnpm --filter @netgrid/web exec vitest run app/corporation-node-card-images.test.tsx
 ```
 
-Die Prüfungen verbinden tatsächliche PNG-Dateien, API-Auflösung, beide
+Die Prüfungen verbinden tatsächliche WebP-Dateien, API-Auflösung, beide
 Kartensprachen, vollständigen Satz und gerenderte Deck-/Spielansichten.
 Native Installationen bleiben anonym; Sirens sofortiger öffentlicher Rez
 ist sichtbar. Native Rezzes und Replay sowie die gerenderte Chronik werden

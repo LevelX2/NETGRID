@@ -1402,8 +1402,8 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "348",
       "title": { "en": "Virus Test Site", "de": "Virustestgelände" },
-      "printedSpecSHA256": "e35697b6145c03ead0a0b3ddb67e99c2d051d877d6bb99d330b16435b2ba81fe",
-      "rulesTextSHA256": "2a1c5aef195f43dd263a6d6fb868080202663c80026d97bc982d5c06cbbd3775",
+      "printedSpecSHA256": "238816fff9bffe83110a9361123fe1d074d5bff82a45f8e3191a1d059a84d0ff",
+      "rulesTextSHA256": "12fc00a583ff0d447393a29a3dc57040c2882127be4db2054ad8c5f50b94b72a",
       "subtypes": ["ambush"],
       "frame": { "id": "maintenance-window-node-v1" },
       "unique": false,
@@ -1415,18 +1415,18 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_348_virus-test-site.webp",
-        "sha256": "948b5c305b866cde16b48fb3553fffd6ed9416bba5236fdf47a9fcd9008045e6"
+        "sha256": "ba5d8411690b7d81cf10a93d98137c2315be5f21fdcd34bca0f65ca0a927baa2"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-83f79eaaca8d7498.webp",
-        "sha256": "83f79eaaca8d74983c85d07b2a6413ac346e7d873d845a9f753d07cf83242f21",
+        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-f0c9a8c527cfe7f0.webp",
+        "sha256": "f0c9a8c527cfe7f0dc983dd57510323435926311b5f2379d3b0cf7970a9ecb2d",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 974.2799999999996,
+          "bottom": 924.0399999999998,
           "limit": 977,
-          "lineCount": 9
+          "lineCount": 6
         }
       }
     },
