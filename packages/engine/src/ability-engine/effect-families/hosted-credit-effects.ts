@@ -1,4 +1,5 @@
 import type { CardEffectFamilyInput } from "./family-runtime";
+import { selectedHostedCreditAmount } from "@netgrid/cards/engine";
 import { executeHostedCreditAddition } from "../hosted-credit-addition";
 
 export function executeHostedCreditEffect(
@@ -30,9 +31,13 @@ export function executeHostedCreditEffect(
           "take_hosted_credits effect recipient must be controller.",
         );
       const mode = effect.mode ?? "up_to_amount_if_available";
-      if (mode !== "up_to_amount_if_available" && mode !== "all")
+      if (
+        mode !== "up_to_amount_if_available" &&
+        mode !== "all" &&
+        mode !== "chosen_up_to_amount"
+      )
         throw new Error(
-          "take_hosted_credits effect mode must be up_to_amount_if_available or all.",
+          "take_hosted_credits effect mode must be up_to_amount_if_available, chosen_up_to_amount or all.",
         );
       if (mode === "up_to_amount_if_available") {
         if (effect.amount === undefined)
@@ -50,7 +55,15 @@ export function executeHostedCreditEffect(
       const takeResult = context.takeHostedCredits(
         context.sourceCardId,
         side,
-        mode === "all" ? "all" : effect.amount!,
+        mode === "all"
+          ? "all"
+          : mode === "chosen_up_to_amount"
+            ? selectedHostedCreditAmount(
+                effect,
+                state.cardInstances[context.sourceCardId]?.counters?.bit ?? 0,
+                context.selectedHostedCreditAmount,
+              )
+            : effect.amount!,
       );
       runtime.mergePublicPayload(publicPayload, takeResult.publicPayload);
       resolvedEffects.push({

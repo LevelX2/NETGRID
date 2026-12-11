@@ -2,7 +2,7 @@ import { selfDamageFundingCandidate } from "./self-damage-funding-outcome";
 import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
 import { runnerHeapIncomePreparationMatchesCandidate } from "../../run-analysis/runner-heap-income-preparation";
 import {
-  RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE,
+  runnerNeutralFundingNeedValue,
   validRunnerFundingNeedContract,
 } from "../../plans/runner-funding-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -167,9 +167,9 @@ export function createRunnerEconomyModule(): PlanModule {
         instance,
         need.priorityClass,
         routeExists,
-        need.kind === "develop_liquidity"
-          ? RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE
-          : (parentMaterialValue ?? need.gap * 10),
+        need.kind === "parent_plan_support"
+          ? (parentMaterialValue ?? need.gap * 10)
+          : runnerNeutralFundingNeedValue(need),
         portfolio.executorInstanceId,
       );
       if (!parentIsResidentAndMaterial && need.kind === "parent_plan_support") {

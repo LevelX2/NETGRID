@@ -490,6 +490,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationTakesHostedCredits",
   "hostedCreditTakeAmount",
   "hostedCreditTakeMode",
+  "cardImplementationHostedCreditCashOutMaxUses",
   "cardImplementationScoresSourceAsAgenda",
   "cardImplementationPrimitiveKind",
   "cardImplementationEffectKind",

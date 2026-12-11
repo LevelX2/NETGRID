@@ -4,7 +4,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { PlanInstance } from "../../plans/plan-kernel-types";
 import {
-  RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE,
+  runnerNeutralFundingNeedValue,
   validRunnerFundingNeedContract,
   type RunnerFundingNeedSignal,
 } from "../../plans/runner-funding-contracts";
@@ -65,15 +65,37 @@ export function finiteBankTurnLiquiditySupport(params: {
   )
     return undefined;
   const need = params.needs.find(
-    (n): n is Extract<RunnerFundingNeedSignal, { kind: "develop_liquidity" }> =>
-      n.kind === "develop_liquidity" &&
+    (n): n is NonNullable<RunnerCreditBankSignal["liquidityFunding"]>["need"] =>
+      (n.kind === "develop_liquidity" || n.kind === "portfolio_reserve") &&
       validRunnerFundingNeedContract(n, input.playerView.stateVersion) &&
       n.currentCreditsAtRevalidation === input.playerView.own.credits,
   );
   if (!need) return undefined;
-  const ordinary = candidates.filter((c) =>
-    need.actionIds.includes(c.actionId),
-  );
+  const ordinaryIds =
+    need.kind === "develop_liquidity"
+      ? need.actionIds
+      : need.routeAssessment.firstStepActionId
+        ? [need.routeAssessment.firstStepActionId]
+        : [];
+  const ordinary = candidates.filter((c) => ordinaryIds.includes(c.actionId));
+  if (
+    need.kind === "portfolio_reserve" &&
+    (ordinaryIds.length !== 1 ||
+      ordinary.length !== 1 ||
+      ordinary.some(
+        (c) =>
+          c.costProfile.clickCost !== 1 ||
+          c.costProfile.creditCost !== 0 ||
+          c.costProfile.additionalCosts.length !== 0 ||
+          c.economyProjection?.kind !== "immediate_liquid" ||
+          c.economyProjection.creditRestriction !== "general" ||
+          c.economyProjection.reliability !== "guaranteed" ||
+          c.economyProjection.cardsConsumed !== 0 ||
+          c.economyProjection.cardsDrawn !== 0 ||
+          c.economyProjection.netHandDelta !== 0,
+      ))
+  )
+    return undefined;
   // The parent admits only certified immediate income. Missing projection is
   // not a zero-yield alternative and must never make a bank look stronger.
   const ordinaryGains = ordinary
@@ -83,7 +105,7 @@ export function finiteBankTurnLiquiditySupport(params: {
         typeof gain === "number" && Number.isFinite(gain),
     );
   if (
-    ordinary.length !== need.actionIds.length ||
+    ordinary.length !== ordinaryIds.length ||
     ordinaryGains.length !== ordinary.length
   )
     throw new PlanResolutionFailure("missing_plan_module_coverage", {
@@ -127,7 +149,10 @@ export function finiteBankTurnLiquiditySupport(params: {
     ? {
         actionId: payout.actionId,
         funding: {
-          parentPlanInstanceId: planInstanceIdForProposal({ moduleId: "runner.economy", dedupeKey: need.needId }),
+          parentPlanInstanceId: planInstanceIdForProposal({
+            moduleId: "runner.economy",
+            dedupeKey: need.needId,
+          }),
           needId: need.needId,
           stateVersion: input.playerView.stateVersion,
           need,
@@ -150,17 +175,39 @@ export function runnerCreditBankLiquidityParentValue(
     parent.blockers.length > 0 ||
     funding.stateVersion !== stateVersion ||
     state.kind !== "economy" ||
-    state.need.kind !== "develop_liquidity" ||
+    state.need.kind !== funding.need.kind ||
     !validRunnerFundingNeedContract(state.need, stateVersion) ||
     !validRunnerFundingNeedContract(funding.need, stateVersion) ||
     state.need.needId !== funding.needId ||
     state.need.gap !== funding.need.gap ||
-    state.need.actionIds.length !== funding.need.actionIds.length ||
-    !state.need.actionIds.every((id) => funding.need.actionIds.includes(id)) ||
+    !sameNeutralFundingRoute(state.need, funding.need) ||
     state.need.targetCredits !== funding.need.targetCredits ||
     state.need.currentCreditsAtRevalidation !==
       funding.need.currentCreditsAtRevalidation
   )
     return undefined;
-  return RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE;
+  return runnerNeutralFundingNeedValue(funding.need);
+}
+
+function sameNeutralFundingRoute(
+  current: RunnerFundingNeedSignal,
+  bound: NonNullable<RunnerCreditBankSignal["liquidityFunding"]>["need"],
+): boolean {
+  if (
+    current.kind === "develop_liquidity" &&
+    bound.kind === "develop_liquidity"
+  )
+    return (
+      current.actionIds.length === bound.actionIds.length &&
+      current.actionIds.every((id) => bound.actionIds.includes(id))
+    );
+  return (
+    current.kind === "portfolio_reserve" &&
+    bound.kind === "portfolio_reserve" &&
+    current.routeAssessment.routeId === bound.routeAssessment.routeId &&
+    current.routeAssessment.firstStepActionId ===
+      bound.routeAssessment.firstStepActionId &&
+    current.routeActionIds.length === bound.routeActionIds.length &&
+    current.routeActionIds.every((id) => bound.routeActionIds.includes(id))
+  );
 }

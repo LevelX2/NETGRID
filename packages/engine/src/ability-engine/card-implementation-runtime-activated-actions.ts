@@ -1,5 +1,9 @@
 import { bindActivatedDrawQuote } from "./activated-draw-quote";
 import {
+  selectedHostedCreditEffect,
+  selectedHostedCreditMaximum,
+} from "@netgrid/cards/engine";
+import {
   advancementSourceContext,
   quoteAdvancementDistribution,
 } from "../mechanics/advancement-distribution";
@@ -545,6 +549,33 @@ export function pushActivatedCardImplementationActionsForTiming(
       ) === 0
     )
       continue;
+    const selectedTake = selectedHostedCreditEffect(ability);
+    if (selectedTake) {
+      const available = deps.cardCounter(state, sourceCardId, "bit");
+      const maximum = selectedHostedCreditMaximum(selectedTake, available);
+      const { cardImplementationHostedCreditCashOutMaxUses: _uses, ...base } =
+        activatedAbilityPayload(sourceCardId, ability, binding, state);
+      for (let amount = 0; amount <= maximum; amount++) {
+        actions.push(
+          createBoundAction(
+            `${definition.title}: Take ${amount} hosted credits`,
+            {
+              ...base,
+              gainCreditsAmount: amount,
+              hostedCreditTakeAmount: amount,
+              ...(amount > 0
+                ? {
+                    cardImplementationHostedCreditCashOutMaxUses: ability.limit
+                      ? 1
+                      : Math.floor(available / amount),
+                  }
+                : {}),
+            },
+          ),
+        );
+      }
+      continue;
+    }
     const transferEffect = transferHostedCreditsEffect(ability);
     if (transferEffect) {
       const maximum = transferHostedCreditsMaximum(

@@ -1,4 +1,8 @@
 import {
+  selectedHostedCreditEffect,
+  selectedHostedCreditAmount,
+} from "@netgrid/cards/engine";
+import {
   advancementSourceContext,
   quoteAdvancementDistribution,
 } from "../mechanics/advancement-distribution";
@@ -184,6 +188,20 @@ export function validateActivatedCardImplementationAbility(
     throw new Error(
       "Die zusätzliche Timing-Bedingung der Kartenfähigkeit ist nicht erfüllt.",
     );
+  const selectedTake = selectedHostedCreditEffect(ability);
+  if (selectedTake) {
+    const amount = selectedHostedCreditAmount(
+      selectedTake,
+      deps.cardCounter(state, cardId, "bit"),
+      legalAction.payload?.hostedCreditTakeAmount,
+    );
+    if (
+      legalAction.payload?.hostedCreditTakeAmount !== amount ||
+      legalAction.payload?.gainCreditsAmount !== amount ||
+      legalAction.payload?.hostedCreditTakeMode !== selectedTake.mode
+    )
+      throw Error("selected_hosted_credit_action_binding_invalid");
+  }
   const transferEffect = transferHostedCreditsEffect(ability);
   if (transferEffect) {
     const amount = Number(legalAction.payload?.xValue);

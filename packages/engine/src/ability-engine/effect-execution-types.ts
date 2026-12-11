@@ -33,6 +33,8 @@ export type CardEffectExecutionContext = {
   /** Complete counter-removal selection, validated before the single payment. */
   iceCounterRemovalTargets?: CardInstanceId[];
   xValue?: number;
+  /** Bound payout quantity; independent of variable payment costs. */
+  selectedHostedCreditAmount?: number;
   targetRezCost?: number;
   controller: Side;
   installCorpRootFromFaceupArchives?: () => CardEffectHiddenInfoResult;

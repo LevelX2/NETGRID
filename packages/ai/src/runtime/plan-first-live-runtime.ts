@@ -3314,7 +3314,10 @@ function prepareRunnerDomain(
         {
           hasExactRunUrgency: (target) =>
             runnerRunHasExactUrgency(input, target),
-          turnLiquidityFundingNeeds,
+          turnLiquidityFundingNeeds: [
+            ...portfolioReserveFundingNeeds,
+            ...turnLiquidityFundingNeeds,
+          ],
           requiredPostRunReserve: (target) =>
             runnerRunRequiredPostRunReserve(input, candidates, economy, target),
           terminalVisibleHazardFundingGap: (target) =>

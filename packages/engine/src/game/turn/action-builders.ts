@@ -283,6 +283,8 @@ export function makeActionId(
   if (payload?.iceInstallTotalCost !== undefined)
     parts.push(String(payload.iceInstallTotalCost));
   if (payload?.xValue !== undefined) parts.push(String(payload.xValue));
+  if (payload?.hostedCreditTakeMode === "chosen_up_to_amount")
+    parts.push(`take${payload.hostedCreditTakeAmount}`);
   if (payload?.iceInstallReductionSourceDefinitionIds)
     parts.push(String(payload.iceInstallReductionSourceDefinitionIds));
   if (payload?.accessTrashTotalCost !== undefined)

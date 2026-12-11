@@ -892,7 +892,7 @@ export type TakeHostedCreditsEffectImplementation = {
   source: "source";
   recipient: "controller";
   amount?: number;
-  mode?: "up_to_amount_if_available" | "all";
+  mode?: "up_to_amount_if_available" | "all" | "chosen_up_to_amount";
   visibility: EventVisibilityClass;
 };
 

@@ -497,6 +497,18 @@ export function localizedCardCapabilityActionLabel(
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&
+    action.payload?.hostedCreditTakeMode === "chosen_up_to_amount"
+  ) {
+    const count = action.payload.hostedCreditTakeAmount;
+    if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)
+      throw Error("card_action_invalid_selected_hosted_credit_amount");
+    return actionPresentationText(locale, "actionTakeCredits", {
+      count,
+      credits: actionPresentationNoun(locale, "credit", count),
+    });
+  }
+  if (
+    action.type === "activated_card_ability" &&
     capabilityId === BBS_PAYOUT_CAPABILITY_ID
   ) {
     const count = action.payload?.hostedCreditTakeAmount;
