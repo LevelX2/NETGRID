@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Icebreaker-Stärkevergleich und eigene Stealth-Vorräte](icebreaker-strength-payment.md):
+  exakter Vergleich, signierte Anpassungen und Ersatz tatsächlich bezahlter Credits.
+
 - [Permanente −1-Stärkemarker auf Icebreakern](icebreaker-strength-counters.md):
   gezielte Subroutinen, gebundene Korp-Auswahl und bestehender Counter-Lebenszyklus.
 

@@ -22,16 +22,13 @@ import {
   type RunnerCoverageGapSignal,
 } from "../../plans/runner-coverage-contracts";
 import { visibleCardCoversRequiredCoverage } from "./runner-search-coverage-need";
-import {
-  assessKnownRezzedIcePath,
-  runnerKnownPathAssessmentIsCostNoAccess,
-} from "../../visible-run-analysis";
+import { runnerKnownPathAssessmentIsCostNoAccess } from "../../visible-run-analysis";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import {
   mergedPublicHistory,
   serverIdFromEvent,
 } from "../../public-event-history";
-import { visibleIcePathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
+import { assessVisibleRunnerServerPath } from "../../run-analysis/visible-run-server-path";
 import {
   runnerVisibleBreakerUpgradeInstallRoute,
   runnerVisibleBreakerUpgradeMemoryBlockedInstallRoute,
@@ -147,14 +144,9 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
     evaluation.pathCost,
     input.playerView.own.credits,
   );
-  const currentPath = assessKnownRezzedIcePath(
-    server.ice,
-    input.playerView.own.rig ?? [],
-    comparisonBudget,
-    server.root,
-    input.playerView.opponent.credits,
-    visibleIcePathTraceContext(input),
-  );
+  const currentPath = assessVisibleRunnerServerPath(input, server, {
+    liquidCredits: comparisonBudget,
+  });
   const currentOperatingCost = currentPath.visibleBreakCost;
   if (
     currentOperatingCost === undefined ||
@@ -253,14 +245,10 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
         card,
       ]);
       if (projection.status === "unknown") return [];
-      const path = assessKnownRezzedIcePath(
-        projection.input.playerView.servers.find((s) => s.id === server.id)!
-          .ice,
-        projection.input.playerView.own.rig!,
-        comparisonBudget,
-        server.root,
-        input.playerView.opponent.credits,
-        visibleIcePathTraceContext(input),
+      const path = assessVisibleRunnerServerPath(
+        projection.input,
+        projection.input.playerView.servers.find((s) => s.id === server.id)!,
+        { liquidCredits: comparisonBudget },
       );
       const breakCost = path.visibleBreakCost;
       if (
@@ -513,14 +501,10 @@ export function runnerCostEffectiveDeckCoverageAlternative(
         projectedBreaker,
       ]);
       if (projection.status === "unknown") return [];
-      const path = assessKnownRezzedIcePath(
-        projection.input.playerView.servers.find((s) => s.id === server.id)!
-          .ice,
-        projection.input.playerView.own.rig!,
-        comparisonBudget,
-        server.root,
-        input.playerView.opponent.credits,
-        visibleIcePathTraceContext(input),
+      const path = assessVisibleRunnerServerPath(
+        projection.input,
+        projection.input.playerView.servers.find((s) => s.id === server.id)!,
+        { liquidCredits: comparisonBudget },
       );
       const breakCost = path.visibleBreakCost;
       const eligible =
@@ -632,14 +616,10 @@ export function runnerCoverageInstallActionValues(
     if (projection.status === "unknown") continue;
     values[candidate.actionId] = Math.max(
       ...eligibleServers.map((server) => {
-        const path = assessKnownRezzedIcePath(
-          projection.input.playerView.servers.find((s) => s.id === server.id)!
-            .ice,
-          projection.input.playerView.own.rig!,
-          input.playerView.own.credits - cost,
-          server.root,
-          input.playerView.opponent.credits,
-          visibleIcePathTraceContext(input),
+        const path = assessVisibleRunnerServerPath(
+          projection.input,
+          projection.input.playerView.servers.find((s) => s.id === server.id)!,
+          { liquidCredits: input.playerView.own.credits - cost },
         );
         if (path.canReachAccess) {
           return 300 - cost - (path.visibleBreakCost ?? 0);
