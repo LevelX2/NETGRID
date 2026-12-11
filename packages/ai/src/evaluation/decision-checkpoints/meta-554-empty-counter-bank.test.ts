@@ -1,11 +1,9 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { scoreProjectForCandidate } from "../../corp/score/score-project-signals";
-import { scoreRouteExposure } from "../../corp/score/score-route-risk";
-import { recentlyCompromisedCorpRemoteIds } from "../../plans/corp-opponent-campaign-continuity";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { corpScorelineFeasibilityForDecisionInput } from "../../runtime/corp-scoreline-feasibility";
@@ -18,29 +16,37 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 function fixture(game: number, decision: number) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-554-r1-g" +
-          game +
-          "-d" +
-          decision +
-          "-empty-counter-bank.json",
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-554-r1-g" +
+        game +
+        "-d" +
+        decision +
+        "-empty-counter-bank.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
-  expect(Object.keys(cp.validation)).toHaveLength(9);
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-  return cp;
 }
-function project(cp: ReturnType<typeof fixture>, serverId = "r1") {
+function protectedBank(input: AiDecisionInputWithDeckCapabilities) {
+  const forts = input.playerView.servers.filter(
+    (s) =>
+      s.ice.length > 0 &&
+      s.root.some(
+        (c) => c.counterBankPreparationQuote?.advancementCounters === 0,
+      ),
+  );
+  expect(forts).toHaveLength(1);
+  return forts[0]!;
+}
+function project(cp: ReturnType<typeof fixture>, serverId: string) {
   const input = cp.input;
+  const zurichCopies = input.playerView.own.gripOrHq
+    .filter((c) => c.definitionId === 66)
+    .map((c) => c.instanceId);
+  expect(zurichCopies.length).toBeGreaterThan(0);
   const candidate = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: input.side,
@@ -52,7 +58,8 @@ function project(cp: ReturnType<typeof fixture>, serverId = "r1") {
       buildActionCardSemanticProfilesByDefinitionId(),
   }).find(
     (c) =>
-      c.sourceCardInstanceId === "cet" &&
+      c.sourceCardInstanceId !== undefined &&
+      zurichCopies.includes(c.sourceCardInstanceId) &&
       c.actionType === "install_card" &&
       input.legalActions.find((a) => a.actionId === c.actionId)?.payload
         ?.serverId === serverId,
@@ -102,11 +109,10 @@ it.each([
   [15, 180],
 ])("admits the native empty counter-bank fort at G%i D%i", (game, decision) => {
   const cp = fixture(game, decision);
-  const bank = cp.input.playerView.servers
-    .find((s) => s.id === "r1")!
-    .root.find((c) => c.type === "asset")!;
+  const server = protectedBank(cp.input);
+  const bank = server.root.find((c) => c.type === "asset")!;
   expect(bank.counterBankPreparationQuote?.advancementCounters).toBe(0);
-  const fort = project(cp);
+  const fort = project(cp, server.id);
   expect(fort.routeAssessment).toBe("corp_forced_agenda_discard_score_attempt");
   expect(fort.feasible).toBe(true);
   expect(fort.protectionNeed?.observedAtStateVersion).toBe(
@@ -115,13 +121,18 @@ it.each([
   restore(cp);
   const { action, plan } = decide(cp);
   expect(action.type).toBe("install_card");
-  expect(action.payload?.serverId).toBe("r1");
+  expect(action.payload?.serverId).toBe(server.id);
+  expect(
+    cp.input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)
+      ?.type,
+  ).toBe("agenda");
   expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
 });
 it.each(["positive", "stale", "missing", "ordinary_hand"])(
   "requires empty-bank evidence when no exact replacement defense exists: %s",
   (kind) => {
     const cp = fixture(10, 301);
+    const serverId = protectedBank(cp.input).id;
     cp.input = corpVisibleBoardCompanion(cp.input, {
       missingVisibility: "standard_installation",
       modify: (state) => {
@@ -138,7 +149,7 @@ it.each(["positive", "stale", "missing", "ordinary_hand"])(
         }
       },
     }).input;
-    const bank = cp.input.playerView.servers.find((s) => s.id === "r1")!
+    const bank = cp.input.playerView.servers.find((s) => s.id === serverId)!
       .root[0]!;
     if (kind === "positive") {
       bank.advancementCounters = 1;
@@ -148,9 +159,10 @@ it.each(["positive", "stale", "missing", "ordinary_hand"])(
       bank.counterBankPreparationQuote!.expiresAtStateVersion--;
     if (kind === "missing") delete bank.counterBankPreparationQuote;
     if (kind === "ordinary_hand") cp.input.playerView.own.gripOrHq.pop();
-    expect(project(cp).routeAssessment).not.toBe(
+    const fort = project(cp, serverId);
+    expect(fort.routeAssessment).not.toBe(
       "corp_forced_agenda_discard_score_attempt",
     );
-    expect(project(cp).feasible).toBe(false);
+    expect(fort.feasible).toBe(false);
   },
 );
