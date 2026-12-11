@@ -209,6 +209,8 @@ export function makeActionId(
     parts.push("bonus_run", String(payload.bonusRunSource));
   if (payload?.selectedServerId) parts.push(String(payload.selectedServerId));
   if (payload?.targetServerId) parts.push(String(payload.targetServerId));
+  if (payload?.onPlayTrashCardId)
+    parts.push("trash_cost", String(payload.onPlayTrashCardId));
   if (payload?.selectedCardId) parts.push(String(payload.selectedCardId));
   if (payload?.selectedSubtype) parts.push(String(payload.selectedSubtype));
   if (payload?.cardId) parts.push(String(payload.cardId));

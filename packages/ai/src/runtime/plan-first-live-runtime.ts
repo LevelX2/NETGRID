@@ -1,3 +1,4 @@
+import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { resolveRunnerFundingDamageChoice } from "../runner/economy/self-damage-funding-continuation";
 import { currentRunnerTagReduction } from "../actions/tag-effect-semantics";
@@ -1701,6 +1702,14 @@ export function runnerActionDispositions(
       )
     )
       continue;
+    const installedCostExclusion = runnerInstalledCardCostExclusion(
+      input,
+      candidate,
+    );
+    if (installedCostExclusion) {
+      add(candidate.actionId, "runner.economy", installedCostExclusion);
+      continue;
+    }
     const strategicExchangeExclusion = runnerStrategicExchangeHardExclusion(
       input,
       candidate,

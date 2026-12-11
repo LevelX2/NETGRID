@@ -1,3 +1,4 @@
+import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { selfDamageFundingCandidates } from "../runner/economy/self-damage-funding-outcome";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { RunnerRunTargetEvaluation } from "../runner-run-target-evaluation";
@@ -250,7 +251,9 @@ function runnerExactFundingRouteCandidates(
   evidence: string[];
 } {
   const materializable = candidates.filter(
-    runnerFundingRouteCandidateIsMaterializable,
+    (candidate) =>
+      runnerFundingRouteCandidateIsMaterializable(candidate) &&
+      !runnerInstalledCardCostExclusion(input, candidate),
   );
   const ordinary = materializable.filter(
     (candidate) => !runnerStrategicExchangeRequiresBoundParent(candidate),

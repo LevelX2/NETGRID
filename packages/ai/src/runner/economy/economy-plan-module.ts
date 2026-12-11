@@ -1,3 +1,7 @@
+import {
+  runnerInstalledCardLiquidationCandidate,
+  runnerInstalledCardCostExclusion,
+} from "./installed-card-cost-assessment";
 import { selfDamageFundingCandidate } from "./self-damage-funding-outcome";
 import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
 import { runnerHeapIncomePreparationMatchesCandidate } from "../../run-analysis/runner-heap-income-preparation";
@@ -389,12 +393,17 @@ function economyCandidates(
         ? fundingOutcome
         : undefined,
     );
-    if (!candidate) return [];
+    if (
+      !candidate ||
+      runnerInstalledCardCostExclusion(context.input, candidate)
+    )
+      return [];
     const currentCredits = context.input.playerView.own.credits;
     let netLiquidCreditGain: number;
     if (
       need.kind === "develop_liquidity" &&
-      runnerTurnLiquidityCandidateIsMaterializable(candidate)
+      (runnerTurnLiquidityCandidateIsMaterializable(candidate) ||
+        runnerInstalledCardLiquidationCandidate(context.input, candidate))
     ) {
       netLiquidCreditGain = candidate.economyProjection!.netLiquidCreditGain!;
     } else if (need.kind === "develop_liquidity") {

@@ -1,3 +1,4 @@
+import { installedCardPlayCostLabel } from "./installed-card-play-cost-presentation";
 import {
   normalAdvanceActionPresentation,
   normalAdvancePresentationActions,
@@ -2244,6 +2245,13 @@ export function boardCardActionLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const playCost = installedCardPlayCostLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (playCost) return capabilityActionRunTargetLabel(action, playCost, locale);
   const sacrifice = installedCardSacrificeActionLabel(
     view,
     action,
@@ -4612,6 +4620,13 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const playCost = installedCardPlayCostLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (playCost) return capabilityActionRunTargetLabel(action, playCost, locale);
   const preEncounterInstall = preEncounterProgramInstallLabel(
     view,
     action,

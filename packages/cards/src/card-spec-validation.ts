@@ -963,6 +963,35 @@ export function assertCardSpecContract(spec: CardSpec): void {
       engine.flatlineReplacementSources,
       "$cardSpec.engine.flatlineReplacementSources",
     );
+  for (const [index, raw] of (
+    (engine.abilities ?? []) as Array<Record<string, unknown>>
+  ).entries()) {
+    const costs = raw.costs as Record<string, unknown> | undefined;
+    if (
+      !costs ||
+      typeof costs !== "object" ||
+      costs.additionalInstalledCardTrash === undefined
+    )
+      continue;
+    const path = `$cardSpec.engine.abilities[${index}].costs.additionalInstalledCardTrash`;
+    const cost = closedObject(
+      costs.additionalInstalledCardTrash,
+      new Set(["cardType", "amount"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "event" ||
+      raw.kind !== "on_play" ||
+      costs.kind !== "printed" ||
+      cost.cardType !== "hardware" ||
+      cost.amount !== 1
+    )
+      invalid(
+        path,
+        "requires one installed hardware as an additional Runner event play cost",
+      );
+  }
   assertDynamicDamageSubroutineBinding(engine);
   assertActivatedAbilityTimingExtensions(engine.abilities);
   for (const ability of (engine.abilities ??

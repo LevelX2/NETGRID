@@ -2154,6 +2154,23 @@ function appendGenericAbilityCosts(
   entry: PlanningEntry,
   ability: PlanningAbility,
 ): void {
+  if (
+    ability.kind === "on_play" &&
+    ability.costs !== "printed" &&
+    ability.costs.additionalInstalledCardTrash
+  ) {
+    const cost = ability.costs.additionalInstalledCardTrash;
+    overlay.effects.push({
+      kind: "hardware_trash",
+      scope: "hardware",
+      timing: "action",
+      resource: "cards",
+      target: "installed_card_trash_cost",
+      amount: cost.amount,
+      finite: true,
+    });
+    overlay.functionSignals.push("risk.trash_own_installed_cards");
+  }
   if (Array.isArray(ability.costs))
     for (const cost of ability.costs) {
       if (cost.kind !== "corp_random_discard_hq") continue;
@@ -5143,6 +5160,12 @@ function deriveExtendedRequiredMechanics(
   for (const ability of engine.abilities ?? []) {
     if (ability.kind === "activated") mechanics.add("activated_ability");
     if (
+      ability.kind === "on_play" &&
+      ability.costs !== "printed" &&
+      ability.costs.additionalInstalledCardTrash
+    )
+      mechanics.add("trash_installed_card_cost");
+    if (
       Array.isArray(ability.costs) &&
       ability.costs.some((cost) => cost.kind === "action" && cost.amount > 1)
     )
@@ -6707,6 +6730,12 @@ function deriveClosedExtendedRiskTags(
 
   for (const ability of engine.abilities ?? []) {
     if (additionalClickAmount(ability.costs) === 1) risks.add("double_action");
+    if (
+      ability.kind === "on_play" &&
+      ability.costs !== "printed" &&
+      ability.costs.additionalInstalledCardTrash
+    )
+      risks.add("board_or_hand_sacrifice");
     for (const cost of Array.isArray(ability.costs) ? ability.costs : []) {
       if (cost.kind === "credit") risks.add("credit_cost");
       if (cost.kind === "tap_source" || cost.kind === "trash_source")
