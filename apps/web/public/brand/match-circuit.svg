@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 88" fill="none">
+  <defs>
+    <linearGradient id="wire"><stop stop-color="#1ba9bd" stop-opacity="0"/><stop offset="1" stop-color="#0eacac" stop-opacity=".5"/></linearGradient>
+  </defs>
+  <g stroke="url(#wire)" stroke-width="1.5">
+    <path d="M0 26h162l20 20h82l14-14h68l18 18h96M52 34h106l20 20h96l14-14h38l18 18h116"/>
+    <path d="M120 18h150l9 9h70l18 18h93M96 68h194l16-16h22l14 14h118M180 12h100l9 9h64l18 18h89"/>
+    <path d="M330 14h48l12 12h70M220 76h92l8-8h14l10 10h116"/>
+  </g>
+  <g stroke="#19989f" stroke-opacity=".6" stroke-width="2">
+    <circle cx="264" cy="46" r="3"/><circle cx="290" cy="68" r="3"/><circle cx="346" cy="32" r="3"/><circle cx="378" cy="14" r="3"/>
+  </g>
+</svg>
