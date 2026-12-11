@@ -619,6 +619,19 @@ DE/EN/FR unabhängig von der Kartensprache. Die Firefox-Prüfung
 nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
 zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
 
+Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
+in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
+Beschriftung und mindestens 40 Pixel hohen Tasten bedienbar. Es entstehen
+keine eigenen Zahlenbereiche oder Ersatzoptionen in der UI.
+
+Ein gebundener Trace zeigt zusätzlich sein Regelprofil und die
+Gleichstandsregel. Modern zeigt die gedruckte Grundstärke, Classic das aktuelle
+Trace-Gebotslimit; zusätzliche Stärkeboni stehen getrennt daneben. Bereits
+sichtbare Korp-Stärke und Runner-Link werden nur aus der aktuellen
+`PlayerView.trace` übernommen. Verdeckte Gebote werden nicht ergänzt oder
+aus Credits abgeleitet. Quelle und Modell stammen vom aktuellen Trace, nie
+von lokalen Startpräferenzen oder einer Suche in der Chronik.
+
 Auswahlaufforderungen und Antwortoptionen verwenden die Oberflächensprache
 für den Dialogtext. Eingesetzte Kartennamen folgen der Kartensprache.
 Feste Dialogtexte folgen dem Produktglossar. Bekannte Kartenziele in einfachen Entscheidungen
