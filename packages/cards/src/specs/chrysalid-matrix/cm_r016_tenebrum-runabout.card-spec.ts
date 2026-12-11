@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "TENEBRUM™ Runabout",
         rulesText:
-          "+1 MU.\nZu Beginn jedes Runs: Lege 1 Credit aus der Bank auf diese Karte. Du darfst diesen Credit nur während dieses Runs für die Nutzung nicht verrauschender Icebreaker ausgeben.\nAm Ende jedes Runs: Gib den ungenutzten Credit an die Bank zurück.",
+          "+1 MU.\nZu Beginn jedes Runs: Lege 1 Credit aus der Bank darauf. Nutze ihn in diesem Run nur für die Benutzung unauffälliger Icebreaker.\nAm Runende: Gib den ungenutzten Credit an die Bank zurück.",
       },
     },
   },
