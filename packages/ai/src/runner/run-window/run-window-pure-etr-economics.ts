@@ -4,6 +4,7 @@ import {
 } from "../../run-analysis/visible-run-credit-budget";
 
 import { currentRunnerBreakAbility } from "../../actions/runner-break-action-facts";
+import type { CompleteEncounterPayment } from "./run-window-encounter-payment";
 import { completeEncounterBreakerPayment } from "./run-window-encounter-payment";
 import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import {
@@ -48,7 +49,7 @@ import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner
 export function pureEndRunEncounterPayment(
   input: AiDecisionInput,
   action: LegalAction,
-) {
+): CompleteEncounterPayment | undefined {
   if (
     input.playerView.run?.phase !== "encounter_ice" ||
     (action.type !== "pump_breaker" &&
@@ -436,14 +437,15 @@ export function pureEndRunEncounterEconomics(
   input: AiDecisionInput,
   payment: NonNullable<ReturnType<typeof pureEndRunEncounterPayment>>,
 ) {
-  const remainingIce = currentRunRemainingIce(input);
+  const continuationInput = payment.continuationInput ?? input;
+  const remainingIce = currentRunRemainingIce(continuationInput);
   if (
-    !currentRunRemainderSupportsExactEtrPricing(input) ||
+    !currentRunRemainderSupportsExactEtrPricing(continuationInput) ||
     (payment.budget.paymentSupportCreditsGained ?? 0) > 0
   )
     return undefined;
-  const server = input.playerView.servers.find(
-    (entry) => entry.id === input.playerView.run?.attackedServerId,
+  const server = continuationInput.playerView.servers.find(
+    (entry) => entry.id === continuationInput.playerView.run?.attackedServerId,
   );
   if (!server) return undefined;
   const { limiting: path } = assessRunnerVisibleEncounterResponses(
@@ -454,8 +456,8 @@ export function pureEndRunEncounterEconomics(
         payment.rig,
         payment.budget,
         server.root,
-        input.playerView.opponent.credits,
-        currentRunPathContext(input),
+        continuationInput.playerView.opponent.credits,
+        currentRunPathContext(continuationInput),
       ),
   );
   if (
@@ -478,6 +480,7 @@ export function pureEndRunEncounterEconomics(
     [
       ...payment.runEndTrashSourceIds,
       ...(path.runEndTrashSourceIds ?? []),
+      ...(payment.immediateConsumedSourceIds ?? []),
     ].filter((id) => !alreadyBound.has(id)),
   );
   const newRunEndTrashSourceCount = newRunEndTrashSources.size;

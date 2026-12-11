@@ -1,3 +1,4 @@
+import { runnerProgramReserveSelection } from "./run-window-program-reserve";
 import { boundOwner } from "./run-window-choice-origin";
 import { boundRunnerRdReorderChoice } from "./run-window-rd-reorder-choice";
 import { runnerTagCreditSelection } from "./run-window-tag-credits";
@@ -23,6 +24,8 @@ import {
 import { runnerPrefersSuccessfulRunCredits } from "../../run-analysis/successful-run-credit-payoff";
 
 function family(choice: PendingChoice | undefined) {
+  if (choice?.source === "successful_run.program_reserve")
+    return "program_reserve" as const;
   if (choice?.source === "successful_run.tag_toll") return "tag_toll" as const;
   if (choice?.source === "successful_run.tags_for_credits")
     return "tag_credit" as const;
@@ -170,7 +173,9 @@ export function bindRunnerOptionalRunChoice(
   )
     throw Error("runner_optional_run_choice_binding_missing");
   let selectedOptionIds: string[];
-  if (family(choice) === "tag_toll") {
+  if (family(choice) === "program_reserve") {
+    selectedOptionIds = runnerProgramReserveSelection(input, action);
+  } else if (family(choice) === "tag_toll") {
     selectedOptionIds = successfulRunTagTollSelection(input, action);
   } else if (family(choice) === "tag_credit") {
     selectedOptionIds = runnerTagCreditSelection(input, action);

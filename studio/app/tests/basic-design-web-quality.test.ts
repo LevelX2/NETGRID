@@ -371,6 +371,7 @@ test(
     await page.locator("#new-basic-design-button").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByLabel("Umfang")).toHaveValue("new");
+    await expect(dialog.getByLabel("Karten nach Namen filtern")).toBeHidden();
     await dialog
       .getByLabel("Setname", { exact: true })
       .fill("Wartungswerkstatt");
@@ -535,7 +536,30 @@ test(
       sketches.first().locator(":scope > .basic-proposed-rules .basic-effect"),
     ).toHaveText("Erhalte 2 Credits.");
     await page.locator("#new-basic-design-button").click();
+    await dialog.getByLabel("Umfang").selectOption("cards");
+    const cardSearch = dialog.getByLabel("Karten nach Namen filtern");
+    const choices = dialog.locator(".basic-selection-row");
+    await expect(choices).toHaveCount(5);
+    await cardSearch.fill("  WeRKSTATT  ");
+    await expect(choices).toHaveCount(1);
+    await expect(choices.first()).toContainText("Werkstatt-Upgrade");
+    await choices.first().getByRole("checkbox").check();
+    await cardSearch.fill("Name ohne Treffer");
+    await expect(choices).toHaveCount(0);
+    await expect(dialog.getByText("Keine passenden Karten.")).toBeVisible();
+    await expect(dialog).toContainText("1 Karte ausgewählt.");
+    await expect(dialog).toContainText(
+      "Durch den Filter ausgeblendet: 1 Karte.",
+    );
+    await cardSearch.press("Enter");
+    await expect(dialog).toBeVisible();
+    await cardSearch.clear();
+    await expect(choices).toHaveCount(5);
+    await expect(
+      choices.filter({ hasText: "Werkstatt-Upgrade" }).getByRole("checkbox"),
+    ).toBeChecked();
     await dialog.getByLabel("Umfang").selectOption("type");
+    await expect(cardSearch).toBeHidden();
     await dialog
       .getByLabel("Kartentyp", { exact: true })
       .selectOption("upgrade");

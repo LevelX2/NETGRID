@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:a8b84d27b94b54b3"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:9c6c8fd072c4b32c"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -57,7 +57,7 @@
     717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731,
     732, 733, 734, 1015, 1016, 1017, 1018, 1021, 1023, 1025, 1026, 1027, 1029,
     1041, 1044, 1045, 1046, 1053, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
-    1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219
+    1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219, 1220, 1221
   ],
   "cards": [
     {
@@ -60838,6 +60838,103 @@
           "source_text_disable",
           "subtype_icebreaker"
         ]
+      }
+    },
+    {
+      "cardId": 1220,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:cd1e5256ce257a1a",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:15c669d1f64985b5",
+      "hint": {
+        "cardId": 1220,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["icebreaker", "program", "universal_breaker"],
+        "planRoles": ["build_rig", "safe_probe_run", "break_ice"],
+        "valueHints": {},
+        "breakerProfile": {
+          "coverage": ["universal"],
+          "breakCost": 2,
+          "baseStrength": 0,
+          "maxSubroutinesPerBreak": 1
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" }
+        ],
+        "functionSignals": [
+          "breaker.configurable_coverage",
+          "breaker.universal"
+        ],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 1, "memory": 1 },
+        "riskTags": ["encounter"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "break_any_subroutine",
+          "install_program",
+          "pump_icebreaker_strength",
+          "subtype_icebreaker"
+        ]
+      }
+    },
+    {
+      "cardId": 1221,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:bee543f11490b105",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
+      "hint": {
+        "programReserve": {
+          "capabilityKey": "successful_run_program_reserve",
+          "server": "archives",
+          "installDiscount": 2,
+          "installActions": 1,
+          "wait": "before_current_turn"
+        },
+        "cardId": 1221,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["build_rig"],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "card_recovery",
+            "scope": "heap",
+            "timing": "after_successful_run",
+            "target": "open_program_reserve",
+            "amount": 1,
+            "resource": "cards"
+          }
+        ],
+        "functionSignals": ["setup.recovery"],
+        "actionTacticSignals": [
+          "effect:card_recovery",
+          "effect_scope:heap",
+          "effect_timing:after_successful_run"
+        ],
+        "costProfile": { "clicks": 1, "credits": 2, "memory": 1 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["install_program"]
       }
     }
   ]

@@ -17,7 +17,7 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **720 Karten** und **1441 WebP-Vollkarten**.
+Der aktuelle Bestand umfasst **722 Karten** und **1445 WebP-Vollkarten**.
 `assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379

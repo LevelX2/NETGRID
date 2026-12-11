@@ -7456,6 +7456,8 @@ export default function Page() {
                           ) : null}
                         </PlayerPanel>
                         <SpecialZonesStrip
+                          onAction={submitAction}
+                          actionDisabled={actionInputDisabled}
                           view={activeView}
                           cardDetailsById={catalogDetailsById}
                           displayMode={cardDisplayMode}

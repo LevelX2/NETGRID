@@ -102,6 +102,16 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
     if (family !== "node") throw new Error("Direction-Finding Hub requires the Node frame.");
     result.rules.fontFamily = '"Arial Narrow",Arial,sans-serif';
   }
+  // Recovery Thread retains its complete approved text and standard windows.
+  if (cardDefinitionId === 1221) {
+    if (family !== "program") throw new Error("Recovery Thread requires the Program frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Rule tokens render at 92% of nominal size; retain at least 28px.
+      min: 30.5,
+    });
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");

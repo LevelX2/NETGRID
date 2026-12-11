@@ -5,6 +5,7 @@ import {
 
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
+import { completeEncounterBreakerPayment } from "../runner/run-window/run-window-encounter-payment";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -297,6 +298,54 @@ export function createRunnerAccessPathContext(
         evidence: ["break_preserves_immediate_safety:true"],
       };
 
+    if (action.costs.some((cost) => cost.trashInstalledCardId !== undefined)) {
+      const payment = completeEncounterBreakerPayment(input, action);
+      const after = payment?.continuationInput;
+      if (!payment || !after)
+        return {
+          canPreserveAccessPath: false,
+          evidence: ["break_current_source_state_fact_unavailable"],
+        };
+      const nextServer = after.playerView.servers.find(
+        (s) => s.id === server.id,
+      );
+      if (!nextServer)
+        return {
+          canPreserveAccessPath: false,
+          evidence: ["break_current_source_server_fact_unavailable"],
+        };
+      const path = dependencies.assessKnownRezzedIcePath(
+        currentRunRemainingIce(after),
+        payment.rig,
+        payment.budget,
+        nextServer.root,
+        after.playerView.opponent.credits,
+        currentRunPathContext(after),
+      );
+      if (!path.canReachAccess)
+        return {
+          canPreserveAccessPath: false,
+          evidence: [dependencies.knownIcePathReason(path, server.id)],
+        };
+      const remotePayoff = encounterRemotePayoffAfterBreakAssessment(
+        after,
+        nextServer,
+        targetSubroutines,
+        runnerGeneralCreditsAfterCompletedPath(path.creditBudgetAfterPath),
+        0,
+      );
+      return {
+        canPreserveAccessPath: !remotePayoff.blocksBreak,
+        evidence: [
+          "break_after_native_source_costs",
+          ...remotePayoff.evidence,
+          dependencies.knownIcePathReason(path, server.id),
+        ],
+        ...(remotePayoff.constraint
+          ? { constraint: remotePayoff.constraint }
+          : {}),
+      };
+    }
     const breakPayment = runnerEncounterPaymentForAction(input, action);
     const maintenance = currentMaintenanceBreakFacts(input, action);
     if (
@@ -532,6 +581,11 @@ export function createRunnerAccessPathContext(
           if (
             candidate.type !== "break_subroutine" ||
             candidate.choiceRequirements?.length ||
+            // A current source-removal quote does not certify a later payment
+            // after this search has already changed costs or subroutines.
+            candidate.costs.some(
+              (cost) => cost.trashInstalledCardId !== undefined,
+            ) ||
             state.consumedSourceIds.has(candidate.source)
           )
             continue;

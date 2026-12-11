@@ -1,3 +1,4 @@
+import { runnerProgramReserveProfile } from "./runner-canonical-hint-semantics";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { ORIGINALSET_V1_CARD_IDS } from "@netgrid/catalog";
 import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
@@ -32,6 +33,37 @@ function syntheticHint(
   } as never);
 }
 
+it("carries independent reserve trigger and discount through the shared semantic profile", () => {
+  for (const server of ["hq", "rd", "archives"] as const)
+    for (const installDiscount of [0, 2, 5]) {
+      const hint = syntheticHint(
+        {
+          runnerProgramReserve: {
+            capabilityKey: "successful_run_program_reserve",
+            addressability: ["plan", "action", "choice", "quote", "debug"],
+            trigger: "successful_run",
+            server,
+            fromZone: "heap",
+            target: "program",
+            capacity: 1,
+            wait: "before_current_turn",
+            installDiscount,
+            installActions: 1,
+            onSourceLeave: "return_to_heap",
+            visibility: "public",
+          },
+        },
+        { type: "program" },
+      );
+      expect(runnerProgramReserveProfile(hint)).toEqual({
+        capabilityKey: "successful_run_program_reserve",
+        server,
+        installDiscount,
+        installActions: 1,
+        wait: "before_current_turn",
+      });
+    }
+});
 function actualHint(cardId: CardDefinitionId) {
   const entry = listPlanningCardsWithFacts().find(
     (candidate) => candidate.facts.id === cardId,

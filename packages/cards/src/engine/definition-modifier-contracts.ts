@@ -316,7 +316,9 @@ type CardIcebreakerBreakMultiplicity = {
   count?: number;
   breakTarget?: "all_matching_subroutines" | "one_or_more_matching_subroutines";
   /** Paid once before resolving the complete bound group. */
-  additionalCost?: MaintenanceEntryCostDefinition;
+  additionalCost?:
+    | MaintenanceEntryCostDefinition
+    | { kind: "trash_source"; amount: 1 };
 };
 
 export type CardIcebreakerAbilityImplementation =

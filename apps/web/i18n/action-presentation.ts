@@ -122,6 +122,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionReturnFromSetAside: "Return set-aside card",
   actionChangeControl: "Change card control",
   actionEnterMaintenance: "Overload",
+  actionTrashSource: "Trash this card",
   actionOverloadCard: "Overload: {card}",
   actionMaintainCard: "Maintenance: {card}",
   actionDeclineMaintenance: "Continue without overload",
@@ -361,6 +362,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  choicePrepareProgramReserve: "Set {card} aside as a spare part",
+  choicePromptProgramReserve:
+    "Prepare a program from your heap for installation on a later turn?",
   choiceDrawAmount: "Draw {amount} {cards}",
   choicePromptDrawAmount: "How many cards do you want to draw?",
   choiceReplaceRootPosition: " (replace root card {position})",
@@ -727,6 +731,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionReturnFromSetAside: "Beiseitegelegte Karte zurückholen",
   actionChangeControl: "Kartenkontrolle wechseln",
   actionEnterMaintenance: "Überlasten",
+  actionTrashSource: "Diese Karte trashen",
   actionOverloadCard: "Überlasten: {card}",
   actionMaintainCard: "Wartung: {card}",
   actionDeclineMaintenance: "Ohne Überlastung fortsetzen",
@@ -971,6 +976,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceDrawAmount: "{amount} {cards} ziehen",
+  choicePrepareProgramReserve: "{card} als Ersatzteil bereitstellen",
+  choicePromptProgramReserve:
+    "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
   choicePromptDrawAmount: "Wie viele Karten möchtest du ziehen?",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
   choicePromptCorpArchivesRootRez:
@@ -1338,6 +1346,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionReturnFromSetAside: "Récupérer la carte mise de côté",
   actionChangeControl: "Changer le contrôle de la carte",
   actionEnterMaintenance: "Surcharger",
+  actionTrashSource: "Effacer cette carte",
   actionOverloadCard: "Surcharger : {card}",
   actionMaintainCard: "Maintenance : {card}",
   actionDeclineMaintenance: "Continuer sans surcharge",
@@ -1583,6 +1592,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceDrawAmount: "Piocher {amount} {cards}",
+  choicePrepareProgramReserve: "Mettre {card} de côté comme pièce de rechange",
+  choicePromptProgramReserve:
+    "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",
   choicePromptDrawAmount: "Combien de cartes voulez-vous piocher ?",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
   choicePromptCorpArchivesRootRez:

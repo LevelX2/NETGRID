@@ -3,7 +3,8 @@ import { Layers3 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Side, VisibleCard } from "@netgrid/shared";
-import type { PlayerView } from "../../lib/presented-player-view";
+import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
+import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 
 import { CardView } from "../cards/CardView";
@@ -38,14 +39,30 @@ export function SpecialZonesStrip({
   displayMode,
   compact = false,
   onFocus,
+  onAction,
+  actionDisabled = false,
 }: {
   view: PlayerView;
   cardDetailsById: Record<string, SpecialZoneCatalogDetail>;
   displayMode: CardDisplayMode;
   compact?: boolean;
+  onAction?(action: LegalAction): void;
+  actionDisabled?: boolean;
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
 }) {
   const t = useTranslations("Board.specialZones");
+  const actionLabelForAction = useBoardCardActionLabel(view);
+  const actionsFor = (card: VisibleCard) =>
+    view.legalActions.filter(
+      (action) =>
+        card.controller === view.side && action.source === card.instanceId,
+    );
+  const actionProps = {
+    actionsFor,
+    actionLabelForAction,
+    actionDisabled: actionDisabled || !onAction,
+    ...(onAction ? { onAction } : {}),
+  };
   const { specialZonePercent } = useCardScaleSettings();
   const zones = view.specialZones;
   if (!zones || (zones.setAsideCount === 0 && zones.removedFromGameCount === 0))
@@ -85,6 +102,7 @@ export function SpecialZonesStrip({
                 cardDetailsById={cardDetailsById}
                 displayMode={displayMode}
                 scalePercent={specialZonePercent}
+                {...actionProps}
                 {...(onFocus ? { onFocus } : {})}
               />
             ) : (
@@ -97,8 +115,8 @@ export function SpecialZonesStrip({
                       card={displayCard}
                       compact
                       displayMode={displayMode}
-                      actions={[]}
-                      actionDisabled
+                      {...actionProps}
+                      actions={actionsFor(card)}
                       {...(onFocus ? { onFocus } : {})}
                     />
                   );
@@ -118,11 +136,19 @@ function SpecialZoneOverlapRow({
   displayMode,
   scalePercent,
   onFocus,
+  actionsFor,
+  actionLabelForAction,
+  actionDisabled,
+  onAction,
 }: {
   cards: VisibleCard[];
   cardDetailsById: Record<string, SpecialZoneCatalogDetail>;
   displayMode: CardDisplayMode;
   scalePercent: number;
+  actionsFor(card: VisibleCard): LegalAction[];
+  actionLabelForAction(action: LegalAction): string;
+  actionDisabled: boolean;
+  onAction?(action: LegalAction): void;
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
@@ -179,8 +205,10 @@ function SpecialZoneOverlapRow({
             card={displayCard}
             compact
             displayMode={displayMode}
-            actions={[]}
-            actionDisabled
+            actions={actionsFor(card)}
+            actionLabelForAction={actionLabelForAction}
+            actionDisabled={actionDisabled}
+            {...(onAction ? { onAction } : {})}
             {...(onFocus ? { onFocus } : {})}
           />
         );

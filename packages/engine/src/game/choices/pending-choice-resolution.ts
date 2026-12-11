@@ -210,6 +210,12 @@ function resolvePendingChoiceDomain(
     host.run.resolveSuccessfulRunTagToll(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "successful_run.program_reserve") {
+    if (!host.access.resolveProgramReserve)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.access.resolveProgramReserve(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "successful_run.tags_for_credits") {
     if (!host.access.resolveSuccessfulRunTagCredits)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

@@ -2519,6 +2519,11 @@
       }
     },
     "details": {
+      "programReserve_opened": "{source} : préparer un programme de la pile de défausse comme pièce de rechange ?",
+      "programReserve_prepared": "{source} : {target} est mis de côté face visible comme pièce de rechange ; installation à partir d’un prochain tour.",
+      "programReserve_declined": "{source} : aucune pièce de rechange préparée.",
+      "programReserve_installed": "{source} : pièce de rechange {target} installée pour {credits} crédits.",
+      "programReserve_returned": "{source} a quitté le jeu ; la pièce de rechange {target} retourne dans la pile de défausse.",
       "rezWithAgendaPointCost": "{subject} : {source} activée en dépensant {points} {points, plural, one {point} other {points}} de projet.",
       "ongoingPaymentObligations": "Obligations de paiement actives : {count}.",
       "postPassDerezMaintained": "{subject} : {target} dérézzé avec {source} pour {amount} crédits. La source est inactive jusqu’à sa réparation ; le run continue.",

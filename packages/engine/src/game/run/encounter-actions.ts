@@ -21,7 +21,10 @@ import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-stre
 import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import { encounterWasFullyBrokenByRunner } from "./encounter-resolution";
-import { canPayMaintenanceEntryCost } from "../../mechanics/maintenance-state";
+import {
+  breakerSourceCosts,
+  canPayBreakerSourceCost,
+} from "./breaker-source-cost";
 import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
@@ -295,8 +298,7 @@ export function buildRunnerEncounterActions(
       )
         return false;
       if (
-        ability.additionalCost?.kind === "enter_maintenance" &&
-        !canPayMaintenanceEntryCost(host.state, breakerId)
+        !canPayBreakerSourceCost(host.state, breakerId, ability.additionalCost)
       )
         return false;
       const cost = host.costs.breakSubroutineCostBreakdown(
@@ -368,13 +370,11 @@ export function buildRunnerEncounterActions(
             actions.push(
               host.actions.buildLegalAction(
                 "break_subroutine",
-                `${breaker.title}: ${subroutineLabel}${breakAbility.additionalCost ? " (Wartung)" : ""}`,
+                `${breaker.title}: ${subroutineLabel}${breakAbility.additionalCost?.kind === "enter_maintenance" ? " (Wartung)" : breakAbility.additionalCost?.kind === "trash_source" ? " (Selbsttrash)" : ""}`,
                 breakerId,
                 [
                   { credits: singleBreakCost.totalCost },
-                  ...(breakAbility.additionalCost
-                    ? [{ maintenanceSourceCardId: breakerId }]
-                    : []),
+                  ...breakerSourceCosts(breakAbility.additionalCost, breakerId),
                 ],
                 {
                   breakerId,
@@ -781,9 +781,7 @@ function multiBreakSubroutineActions(
         breakerId,
         [
           { credits: breakCost.totalCost },
-          ...(breakAbility.additionalCost
-            ? [{ maintenanceSourceCardId: breakerId }]
-            : []),
+          ...breakerSourceCosts(breakAbility.additionalCost, breakerId),
         ],
         {
           breakerId,
@@ -858,9 +856,7 @@ function multiBreakSubroutineActions(
             breakerId,
             [
               { credits: breakCost.totalCost },
-              ...(breakAbility.additionalCost
-                ? [{ maintenanceSourceCardId: breakerId }]
-                : []),
+              ...breakerSourceCosts(breakAbility.additionalCost, breakerId),
             ],
             {
               breakerId,

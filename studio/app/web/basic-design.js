@@ -280,7 +280,22 @@ window.NetgridBasicDesign = {
       );
       const newBrief = textarea("", "basic-design-new-brief");
       const seeds = textarea("", "basic-design-new-seeds");
+      const search = input(
+        "search",
+        "Name oder Teil des Namens",
+        "",
+        "basic-design-card-search",
+      );
       const selectionList = el("div", "basic-selection-list");
+      const noMatches = el("p", "task-subtitle");
+      noMatches.setAttribute("role", "status");
+      const cardPicker = el(
+        "div",
+        "form-stack",
+        field("Karten nach Namen filtern", search),
+        selectionList,
+        noMatches,
+      );
       const count = el("p", "task-subtitle");
       let boxes = [];
       function updateCount() {
@@ -301,17 +316,41 @@ window.NetgridBasicDesign = {
             : "Bitte Kartenanzahl und Seitenaufteilung passend festlegen.";
           return;
         }
+        const selectedCards =
+          mode.value === "cards" ? boxes.filter((box) => box.node.checked) : [];
         const selected =
           mode.value === "cards"
-            ? boxes.filter((x) => x.node.checked).length
+            ? selectedCards.length
             : mode.value === "type"
               ? targetsFor(setControl.value).filter(
                   (x) => x.cardType === type.value,
                 ).length
               : targetsFor(setControl.value).length;
+        const hiddenSelected = selectedCards.filter(
+          (box) => !selectionList.contains(box.view),
+        ).length;
         count.textContent =
           cardCount(selected) +
-          " ausgewählt. Die Auswahl bleibt für diese Designrunde fest.";
+          " ausgewählt. Die Auswahl bleibt für diese Designrunde fest." +
+          (hiddenSelected
+            ? " Durch den Filter ausgeblendet: " +
+              cardCount(hiddenSelected) +
+              "."
+            : "");
+      }
+      function filterCards() {
+        const query = search.value.trim().toLocaleLowerCase("de");
+        const matches = boxes.filter((box) =>
+          box.target.title.toLocaleLowerCase("de").includes(query),
+        );
+        selectionList.replaceChildren(...matches.map((box) => box.view));
+        selectionList.scrollTop = 0;
+        selectionList.hidden = matches.length === 0;
+        noMatches.hidden = matches.length > 0;
+        noMatches.textContent = query
+          ? "Keine passenden Karten."
+          : "Dieses Set enthält keine auswählbaren Karten.";
+        updateCount();
       }
       function fillCards() {
         boxes = targetsFor(setControl.value).map((target) => {
@@ -338,8 +377,7 @@ window.NetgridBasicDesign = {
             ),
           };
         });
-        selectionList.replaceChildren(...boxes.map((box) => box.view));
-        updateCount();
+        filterCards();
       }
       const setField = field("Set", setControl);
       const typeField = field("Kartentyp", type);
@@ -372,7 +410,7 @@ window.NetgridBasicDesign = {
         const isAddition = mode.value === "additions";
         const isCustom = isAddition && sideAllocation.value === "custom";
         setField.hidden = isNew;
-        selectionList.hidden = mode.value !== "cards";
+        cardPicker.hidden = mode.value !== "cards";
         typeField.hidden = mode.value !== "type";
         count.hidden = isNew;
         titleField.hidden = !isNew;
@@ -395,6 +433,10 @@ window.NetgridBasicDesign = {
       }
       mode.addEventListener("change", updateMode);
       setControl.addEventListener("change", fillCards);
+      search.addEventListener("input", filterCards);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") event.preventDefault();
+      });
       type.addEventListener("change", updateCount);
       sideAllocation.addEventListener("change", updateMode);
       for (const control of [additionCount, runnerCount, corpCount])
@@ -409,8 +451,8 @@ window.NetgridBasicDesign = {
           "form-stack",
           field("Umfang", mode),
           setField,
+          cardPicker,
           typeField,
-          selectionList,
           additionCountField,
           sideAllocationField,
           customCounts,
