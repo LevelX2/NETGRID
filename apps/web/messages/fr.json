@@ -172,6 +172,12 @@
       "autoDiscard": "Rejet automatique",
       "stickyTopbar": "En-tête de broche",
       "cyberspaceBackground": "Contexte du cyberespace",
+      "handPlacement": {
+        "title": "Cartes en main",
+        "board": "Sur le plateau",
+        "desktop": "En bas de la fenêtre",
+        "help": "Dans une grande fenêtre, votre main reste visible pendant le défilement. Dans une fenêtre plus petite, elle apparaît sur le plateau."
+      },
       "floatingActions": "Fenêtre d'action flottante",
       "aiDebug": "Afficher la fenêtre de décision de l'IA",
       "aiDetails": "Afficher les informations détaillées de l’IA",
