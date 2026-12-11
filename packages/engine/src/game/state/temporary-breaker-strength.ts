@@ -36,8 +36,14 @@ export function clearDepartedBreakerStrength(
   }
   const run = state.run;
   if (!run) return;
-  if (run.breakerState)
+  if (run.breakerState) {
     delete run.breakerState.strengthModifiersByBreakerInstanceId[cardId];
+    delete run.breakerState.brokenSubroutineCountByBreakerInstanceId[cardId];
+  }
+  if (run.runEndCounterAwardBreakerIds)
+    run.runEndCounterAwardBreakerIds = run.runEndCounterAwardBreakerIds.filter(
+      (id) => id !== cardId,
+    );
   if (run.remainderStrengthBonusByBreaker)
     delete run.remainderStrengthBonusByBreaker[cardId];
   if (run.runStartRandomStrengthByBreaker)
