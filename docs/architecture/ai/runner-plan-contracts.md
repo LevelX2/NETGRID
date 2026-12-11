@@ -5845,6 +5845,18 @@ ist der Einstieg in `runner/expose-information/`. Der Owner bündelt:
 - `expose-installed-card-choice.ts`: die vorhandene Positions-/Historienbewertung
   und die Auswahl angebotener Optionswerte beim Aufdecken installierter Karten.
 
+Die Positionshistorie der Zielauswahl ist derzeit unabhängig von
+`BeliefState.knownPositionMemory`. Wird eine aufgedeckte Agenda gewertet und
+rückt ein verdecktes Upgrade auf ihren Platz, kann die Zielauswahl das Upgrade
+weiterhin als aufgedeckt behandeln. Eine zusätzliche Installation kann
+umgekehrt eine weiterhin bekannte Karte erneut als Aufdeckziel anbieten.
+Die Engine rekonstruiert für den `PlayerView` ebenfalls, welche installierten
+Karten nach einer Aufdeckung oder einem Zugriff weiterhin bekannt sind.
+Der aktuelle `PlayerView` und das gemeinsame Positionsgedächtnis sollen bei
+einer Vereinheitlichung die Aufdeckziele anhand derselben Beobachtungen
+bestimmen wie die Bewertung von Remote-Zugriffen. Die Erinnerung an eine
+bereits gewählte Aufdeckaktion bleibt beim Planportfolio.
+
 Der Owner erhält side-sicheren Input, aktuelle Kandidaten und das vorherige
 Planportfolio. Er benötigt keinen injizierten Runtime-Dienst. Run-Root,
 Parent, Executor, Quelle, ICE und StateVersion werden wie bisher exakt
