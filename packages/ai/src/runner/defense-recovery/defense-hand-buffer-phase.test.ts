@@ -85,14 +85,29 @@ describe("Defense hand-buffer phase ownership", () => {
   it("revalidates the reaction-reserve need when materializing its route", () => {
     const f = fixture(0);
     f.defense.handBufferActionIds = [];
+    const credit = legalAction("r7", "runner", "gain_credit", "Gain a credit", {
+      credits: 0,
+      clicks: 1,
+    });
+    f.input.legalActions.push(credit);
+    f.candidates.push(
+      ...buildActionSemanticCandidates({
+        legalActions: [credit],
+        observerSide: "runner",
+        stateVersion: 1,
+      }),
+    );
     f.defense.reactionReserveNeed = {
       needId: "runner-defense-reaction-reserve",
       parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
       targetCredits: 8,
       currentCreditsAtRevalidation: 6,
       gap: 2,
-      actionIds: [f.draw.actionId],
-      revalidation: { stateVersion: f.input.playerView.stateVersion, status: "defense_parent_open" },
+      actionIds: [credit.actionId],
+      revalidation: {
+        stateVersion: f.input.playerView.stateVersion,
+        status: "defense_parent_open",
+      },
       evidenceCode: "test_reserve",
     };
     const module = createRunnerDefenseModule();
@@ -104,10 +119,17 @@ describe("Defense hand-buffer phase ownership", () => {
     };
     const proposal = module.discover(context)[0]!;
     expect(proposal.phase).toBe("build_reaction_reserve");
-    const instance = { ...proposal, instanceId: "defense-current-phase" } as never;
-    expect(module.materialize(instance, {} as never, context).candidates).toHaveLength(1);
+    const instance = {
+      ...proposal,
+      instanceId: "defense-current-phase",
+    } as never;
+    expect(
+      module.materialize(instance, {} as never, context).candidates,
+    ).toHaveLength(1);
     f.input.playerView.stateVersion += 1;
-    expect(module.materialize(instance, {} as never, context).candidates).toEqual([]);
+    expect(
+      module.materialize(instance, {} as never, context).candidates,
+    ).toEqual([]);
   });
   it.each(["trace_tag_counter", "baskerville", "cerberus", "mastiff", "doppelganger"])(
     "defers the legal %s removal only while its survival buffer is current",

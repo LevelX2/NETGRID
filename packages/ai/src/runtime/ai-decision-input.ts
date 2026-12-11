@@ -9,6 +9,7 @@ import {
   quoteCorpTurnCompletion,
   quoteRunnerAccessAgendaImpact,
   quoteRunnerInstalledAgendaScores,
+  quoteRunnerDelayedInstallHardware,
   quoteRunnerTraceExit,
   withEngineFactFrame,
   withEngineFactFrameForState,
@@ -240,6 +241,10 @@ function buildAiDecisionInputInFrame(
     eventTail:
       options?.eventTail ?? aiDecisionEventTail(playerView.publicEvents),
     legalActions,
+    runnerDelayedInstallHardwareQuotes: quoteRunnerDelayedInstallHardware(
+      state,
+      playerView,
+    ),
     runnerInstalledAgendaScoreQuotes: quoteRunnerInstalledAgendaScores(
       state,
       playerView,

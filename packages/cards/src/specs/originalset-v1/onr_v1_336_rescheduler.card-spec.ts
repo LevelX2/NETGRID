@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Terminplaner",
         rulesText:
-          "A: Merke dir die Anzahl der in HQ gelagerten Karten. Mische diese Karten in R&D und ziehe anschließend ebenso viele Karten.",
+          "A: Merke dir die Anzahl der in HQ gelagerten Karten. Mische diese Karten in F&E und ziehe anschließend ebenso viele Karten.",
       },
     },
   },

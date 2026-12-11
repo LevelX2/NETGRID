@@ -3355,6 +3355,21 @@ ergänzt die Kapazitätsquote des nächsten Zuges den aktuellen,
 aktionsgebundenen Schutzbedarf des Score-Projekts. Der Defense-Plan
 prüft die zugehörige Installationsroute und ihre Rez-Reserve.
 
+Ein vollständig finanzierter erster Schutz kann im Eröffnungsfenster vor
+gewöhnlicher Zentralverteidigung liegen. Die aktuelle ICE-Route muss den
+Zugriff im sichtbaren Modell sperren, die Rez- und Wertungsreserve erhalten
+und noch die Agenda-Installation im laufenden Zug sowie die vollständige
+Entwicklung bis zum nächsten Zug zulassen. Akute oder terminale
+Zentralgefahr behält ihre eigene Priorität.
+
+Bei konkurrierenden Installationen desselben ICE mit dem letzten Klick
+vergleicht der Defense-Owner eine bezahlbare erste HQ-Sperre mit dem
+gebundenen Schutz einer nicht terminalen Remote-Agenda. Er berücksichtigt
+die HQ-Stichprobe nach Entnahme des ICE und schützt HQ bei höherem
+erwartetem Agendaverlust unter Mehrfachzugriff. Die Stichprobenprognose
+verwendet auch sichtbare aktive Laufquellen auf dem Runner-Brett. Der
+bereits laufende Zugriff behält seine gebundene Engine-Zugriffstiefe.
+
 Das residuale Corp-Deckinventar folgt dem sichtbaren Kartenbesitzer, nicht
 dem Controller einer Zone: Runner-eigene Bonuspunktkarten im Runner-Scorebereich
 werden nicht vom Corp-Snapshot abgezogen. Corp-eigene Karten im öffentlichen

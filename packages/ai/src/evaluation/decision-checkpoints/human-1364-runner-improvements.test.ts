@@ -176,6 +176,7 @@ it.each([
 it("keeps genuinely current-turn prefilled bank windows distinct from delayed manual and automatic banks", () => {
   const projection = (definitionId: number, currentActions: number) =>
     runnerCreditBankProspectivePlan({
+      installation: { kind: "specification" },
       sourceDefinitionId: definitionId,
       sourceCardInstanceId: `bank-${definitionId}`,
       currentCredits: 10,

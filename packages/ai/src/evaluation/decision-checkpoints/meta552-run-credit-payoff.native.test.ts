@@ -1,3 +1,4 @@
+import type { ShellTradersPipelineState } from "../../runner/shell-traders/shell-traders-types";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { createHash } from "node:crypto";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
@@ -164,37 +165,36 @@ describe("current-rule companions for captured run-credit differential payoff", 
         const selected = f.input.legalActions.find(
           (a) => a.actionId === d.actionId,
         )!;
-        expect(selected.type).toBe("activated_card_ability");
+        expect(selected.type).toBe("trigger_ability");
         expect(selected.expiresAtStateVersion).toBe(
           f.input.playerView.stateVersion,
         );
         expect(
           f.input.playerView.own.rig!.some(
-            (c) => c.instanceId === selected.source && c.definitionId === 366,
+            (c) => c.instanceId === selected.source && c.definitionId === 388,
           ),
         ).toBe(true);
-        expect(selected.payload).toMatchObject({
-          cardImplementationAddsHostedCredits: true,
-          hostedCreditAddAmount: 3,
+        const { root, plan } = expectCurrentPlanBinding(f.input, d, {
+          root: "runner.shell_traders_pipeline",
+          executor: "runner.shell_traders_pipeline",
         });
-        expect(
-          candidates(f.input).find((c) => c.actionId === d.actionId)
-            ?.sourceDefinitionId,
-        ).toBe(366);
-        expectCurrentPlanBinding(f.input, d, {
-          root: "runner.credit_bank",
-          executor: "runner.credit_bank",
-        });
-        expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
-          "runner.credit_bank",
+        expect(plan.assessmentEvidenceCodes).toContain(
+          "runner_shell_traders_phase:progress",
         );
-        expect(d.decisionDebug?.actionAlternatives).toContainEqual(
-          expect.objectContaining({
-            actionId: f.observedActionId,
-            whyNot: expect.arrayContaining([
-              "runner_central_information_waits_for_scoring_remote_reserve:hq",
-            ]),
-          }),
+        const signal = (root.moduleState as ShellTradersPipelineState).signal;
+        expect(signal.sourceCardInstanceId).toBe(selected.source);
+        expect(signal.actionIds).toContain(selected.actionId);
+        expect(signal.shellCountersAfterAction).toBe(
+          signal.shellCountersBefore - 1,
+        );
+        expect(d.actionId).not.toBe(event.actionId);
+        const hq = plan.portfolio.find(
+          (p) =>
+            p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
+        )!;
+        expect(hq.viability).toBe("blocked");
+        expect(hq.evidenceCodes).toContain(
+          "runner_central_information_probe_known_path_not_admitted:hq",
         );
       }
       expect(d.decisionDebug?.planFirstDecision?.route?.actionId).toBe(

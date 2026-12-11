@@ -1,39 +1,36 @@
 # CODEX_STATUS
 
-Stand: 2026-12-09
+Stand: 2026-12-11
 
-## KI-Testbestand: Ursachen behoben und fachlich geprüft
+## KI-Testbestand: Runner-Nachbefunde behoben
 
-Alle 170 ursprünglichen Fehlfälle in 87 Testdateien sind analysiert und ihre
-fachlichen Nachfolger geprüft. Die gemeinsamen Produktivkorrekturen betreffen
-materialabhängige Economy-Erträge, partielle Schadensprävention, bedingte
-innere Verteidigung, die Zulassung und Finanzierung von Suchvorbereitung,
-aktuelle Installationspreise, Quellenverbrauch bei fester Break-Zahlung,
-konfigurierbare physische Breakerkopien und die echte Ownerkette bezahlter
-Fortsetzungen. Bestehende Fachowner und gemeinsame Engine-Fakten tragen diese
-Funktionen. Die führenden Verträge stehen in der
-[KI-Architektur](../architecture/ai/README.md), den
-[Runner-Planverträgen](../architecture/ai/runner-plan-contracts.md), den
-[Corp-Planverträgen](../architecture/ai/corp-plan-contracts.md) und der
-[Hint-Architektur](../architecture/ai/hint-architecture.md).
+Die 42 gemeldeten Fehlfälle in 27 Testdateien sind ursachenbezogen behandelt.
+Zwei Produktivkorrekturen tragen die gemeinsamen Fehlerpfade: Eine reine
+Installationsrabattquelle erhält durch einen beschreibenden Subtypmarker
+keinen unabhängigen Economy-Zweck. Ein angebotener einfacher ETR-Break wird
+vor verbleibendem allgemeinem Kreditverlust bezahlt; dieser Verlust ist auf
+die danach vorhandenen Credits begrenzt. Native Gegenproben sichern
+Ausführung, Kosten, Wirkung und Replay.
 
-Die übrigen Anpassungen aktualisieren veraltete native Kosten-/Zonenquotes,
-Testaufbauten und zu enge Erwartungen. Regressionen prüfen tatsächliche
-Karten, Zonen, Forts, Ressourcen, Kosten und Folgen. Generierte Kennungen
-werden als aktuelle Bindungsbeziehung geprüft; eingefrorene Hashes oder
-Plannerreihenfolgen ersetzen keine fachliche Assertion. Dies führt der
-[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
+Die weiteren Anpassungen ersetzen veraltete Erwartungen und unvollständige
+Fixtures durch aktuelle Karten-, Zonen-, Kosten-, Schutz- und Bindungsfakten.
+Generierte Plan-, Step- und Action-IDs werden aus den aktuellen Angeboten
+aufgelöst. Historische Sollhashes ohne aktuellen Vertragszweck sind aus den
+betroffenen Fixtures entfernt; die nativen Aufbauten und Aktionsfolgen bleiben
+inhaltlich erhalten, und Replay wird gegen den tatsächlichen Endzustand geprüft.
+Führend sind die [Runner-Planverträge](../architecture/ai/runner-plan-contracts.md)
+und der [Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
 
-Die kombinierte Fassung besteht den vollständigen Drei-Shard-Lauf mit
-**11.632 Tests in 1.356 Dateien**, ohne Fehler oder übersprungene Tests.
-Engine- und KI-Typecheck sowie Struktur-, Erreichbarkeits- und Paketgrenzen
-sind ebenfalls geprüft. Die native Corp-Ressourcenprojektion führt denselben
-zweckgebundenen Kreditanteil in beiden berechtigten Sichten; Mehrfach-Expose
-teilt seine Positionsbindung auch mit dem Zugriffstrigger. Run-Umleitungen
-lesen Zugriffswerte über den vorhandenen gemeinsamen Owner-Adapter.
-Die lokalen Prüfbelege liegen unter
-`docs/Berichte/2026-12-08-KI-Testfehler-170/`. Die bestehenden 120
-Turnierresultate bleiben erhalten; es entstehen keine neuen Turnierpartien.
+Der vollständige Drei-Shard-Lauf erfasste **11.858 Tests in 1.390 Dateien**.
+Sechs zusätzliche Funding-Erwartungen und eine neue Nullcredit-Gegenprobe waren
+in diesem Lauf noch rot. Die Funding-Vergleiche isolieren nun dasselbe Runziel,
+behalten konkurrierende Bank-, Darlehens- und Basiscredit-Routen und filtern
+Quellen anhand aktueller Karten- und Fähigkeitsfakten. Der Nullcredit-Fall prüft
+das Engine-Zwangsfenster, der bezahlbare Break den Run-Window-Owner.
+Die **623 Tests in 31 betroffenen Dateien** sind einschließlich des gezielten
+Nachlaufs erfolgreich geprüft. KI-Typecheck, Struktur-, Erreichbarkeits-,
+Paketgrenzen- und generischer Karten-ID-Guard sind ebenfalls geprüft.
+Es entstehen keine neuen Turnierpartien oder Turnierwertungen.
 
 ## Modellcup: geprüfte Kartenbehandlung und Kontrollen
 
@@ -137,7 +134,9 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **116 reguläre Karten**. Die sechzehn
+Wartungsfenster umfasst jetzt **118 reguläre Karten**. Blindstecker / Dummy Plug
+(MW-R58) und Rückholfaden / Recovery Thread (MW-R59) sind einschließlich
+Engine, KI, DE-/EN-/FR-Chronik und DE-/EN-Vollkarten integriert. Die sechzehn
 Ergänzungen MW-C52 bis MW-C59 und MW-R50 bis MW-R57 sind mit nativer Engine,
 KI-Anbindung, lokalisierter Chronik, eigenen Illustrationen und vollständigen
 DE-/EN-Kartenbildern umgesetzt. Alle sechzehn Produktionen sind im Studio
@@ -147,7 +146,7 @@ Die ausgewählten 20 Umbenennungen sind in DE/EN umgesetzt; Flechtwerk / Lattice
 behält seinen Namen. 45 Karten erhalten zusätzliche eigene DE-/EN-Stimmungstexte
 bei unveränderter Regelschrift und unveränderten Regelzeilen; zusammen mit den
 sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der aktuelle Bildsatz
-umfasst 232 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
+umfasst 236 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
 führt die bevorzugte Mischung und die Herleitung weiterer Namen aus Funktion
 und Spielwelt.
@@ -1076,17 +1075,14 @@ Führend ist
 ## Designstudio
 
 Studioquellen, installierter Server und dauerhafte Daten sind unter
-`studio/` im primären NETGRID-Verzeichnis gebündelt: `app/`,
-`runtime/active/`, `data/`, `logs/` und `cache/`. Produktionsarbeitskopien
-liegen getrennt im normalen NETGRID-Worktreeverzeichnis; ihre Auftragsdaten
-bleiben unter `studio/data/jobs/` erhalten. Der normale Starter verwendet die
-installierte Programmfassung, Entwicklungsstarts eine eigene Datenablage
-und einen eigenen Port. Kartenläufe können an einen gemeinsamen Set-Worktree
-gebunden bleiben; die spätere Integration nach `main` ist ein eigener Schritt.
+`studio/` im primären NETGRID-Verzeichnis gebündelt. Die Kartenproduktion
+arbeitet direkt im gemeinsamen Worktree `studio-production`.
+Der Controller speichert geprüfte Stufen auf dessen Branch. Die Übernahme
+nach `main` beginnt auf ausdrücklichen Auftrag.
 
 Das lokale Studio ordnet Grunddesign, Umsetzung und Kartenpool nach Set.
-Unabhängige Kartenaufträge teilen drei Worker; Freigaben bleiben im
-Grunddesign und entfernen die übergebene Karte aus dieser Ansicht.
+Grunddesign und Fachprüfungen können parallel laufen. Die Kartenproduktion
+verwendet einen gemeinsamen Schreibplatz.
 Der Kartenpool umfasst registrierte Karten aller gespeicherten Studio-Sets,
 auch wenn bereits ein neuer Setauftrag ausgewählt ist. Aktive Umsetzungen
 sind direkt an der Karte markiert. Bedienung und Betriebsdiagnose führen
@@ -1100,7 +1096,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   nach dem letzten ICE des Quellforts erlaubt ist. Die Ausführung weist das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
-- Die Sonderprüfung zur Engine-/KI-Generik umfasst jetzt alle Karten
+- Die Sonderprüfung zur Engine-/KI-Generik erfasste am 08.12.2026 alle Karten
   622, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636,
   637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650,
   651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664,
@@ -1110,7 +1106,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720,
   721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734,
   1216, 1217, 1218, 1219
-  des Sets: **116 von 116 registrierten Karten**, keine ungeprüften Karten.
+  des damaligen Stands: **116 von 116 registrierten Karten**.
   Am 08.12.2026 wurden auf Main-Eingangsstand `4836d6862` die letzten sechs
   IDs 626, 631, 643, 645, 730 und 732 geprüft. Es gab keine weitere Ziehung.
   Die freigegebenen Korrekturen bis `33ea8e572`, einschließlich der vorherigen

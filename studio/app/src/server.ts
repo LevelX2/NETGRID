@@ -49,7 +49,7 @@ export function createStudioServer(
   const sessions = new Map<string, string>();
   const clients = new Set<ServerResponse>();
   let lastRevision = -1;
-  const changed = () => {
+  const changed = (confirmedRevision?: number) => {
     if (controller.store.closed) return;
     if (controller.fatal) {
       const error = {
@@ -60,7 +60,8 @@ export function createStudioServer(
         client.write(`event: change\ndata: ${JSON.stringify({ error })}\n\n`);
       return;
     }
-    const revision = controller.store.executionState().revision;
+    const revision =
+      confirmedRevision ?? controller.store.executionState().revision;
     if (revision === lastRevision) return;
     lastRevision = revision;
     for (const client of clients)
@@ -199,7 +200,7 @@ export function createStudioServer(
             200,
             externalCardEvidence(
               evidenceFile,
-              controller.store.snapshot().sourceRepository,
+              controller.store.bundle.repository,
               (id) => controller.store.projects.getArtifactRevision(id),
             ),
           );
@@ -215,12 +216,11 @@ export function createStudioServer(
             "Normale Karten werden ausschließlich aus dem Projektquellstand gelesen.",
             400,
           );
-          const snapshot = controller.store.snapshot();
           json(
             response,
             200,
             studioCardPool(
-              snapshot.sourceRepository,
+              controller.store.bundle.repository,
               controller.store.projects.catalog(),
             ),
           );
@@ -412,11 +412,16 @@ export function createStudioServer(
             "Controller ist gestört; Diagnose prüfen und kontrolliert neu starten.",
             503,
           );
-          const revision = controller.store.command(
-            (await body(request)) as Command,
-          );
-          changed();
-          json(response, 200, { ok: true, revision });
+          const input = (await body(request)) as Command;
+          const { replayed, ...result } = controller.store.commandResult(input);
+          json(response, 200, {
+            ok: true,
+            ...result,
+            ...(input.command === "approve_basic_design_card" && replayed
+              ? { replayed }
+              : {}),
+          });
+          if (!replayed) changed(result.revision);
           return;
         }
         throw new StudioError(

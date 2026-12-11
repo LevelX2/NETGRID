@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-resources",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
+  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
   "rendererSHA256": "7a5709d261a015342536e7ae6ee753a384527ad9925cebafc58892a52d39dc8b",
   "cards": [
     {
@@ -685,7 +685,7 @@
       "printingId": "onr_v1_165_junkyard-bbs",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "165",
-      "printedSpecSHA256": "44dd76b872fb8ce991f50dffa85d8b75af1f77b649f5e45eee526e22a68e0651",
+      "printedSpecSHA256": "12e5aaf8dea466787b9ffb4437effd497b6f39165038c16700c068470c785862",
       "title": { "de": "Schrottplatz-BBS", "en": "Junkyard BBS" },
       "subtypes": ["bbs"],
       "unique": false,
@@ -695,8 +695,8 @@
         "sha256": "ff780a9df7517e460f34a7144bef8754005cccd65a7c13d84bb3ee106e4f2d81"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-de-224ca677f87738d1.webp",
-        "sha256": "224ca677f87738d1f1da11ae866f0e9a9ba36371fd7cdb715c0a9ba7795ae87e",
+        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-de-f9c9d89434d37ad3.webp",
+        "sha256": "f9c9d89434d37ad37cfb4497163234407cf7b1aed337bed9477a2e3482e9d3a9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1396,7 +1396,7 @@
       "printingId": "onr_v1_183_technician-lover",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "183",
-      "printedSpecSHA256": "1b89f679d6abc4ded98a45d76684b3df3c19584ee8633d68b26c2ddf2e06564d",
+      "printedSpecSHA256": "cc6ed4bb6d77d073858a54d6f1fd6339f0870fdec4218443e375596962069d4d",
       "title": { "de": "Technikerliebschaft", "en": "Technician Lover" },
       "subtypes": [],
       "unique": false,
@@ -1406,8 +1406,8 @@
         "sha256": "328cc488debb5668f178a82d48ab313f94782dc3d0b2fa45d89ba315c7ed6d96"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_183_technician-lover-de-410e71fe78547390.webp",
-        "sha256": "410e71fe78547390143573e0bf118091ecf249818022993cb2e4d2fc54434994",
+        "file": "generated-runner-resources/onr_v1_183_technician-lover-de-b3fffa78cf7aeae3.webp",
+        "sha256": "b3fffa78cf7aeae37100a59ecb3bf54365e3ec36a0bb33176b58eb7e8473e698",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1594,7 +1594,7 @@
       "printingId": "onr_proteus_128_airport-locker",
       "sourceSetId": "proteus",
       "collectorNumber": "P128",
-      "printedSpecSHA256": "764e6d409a5e07f29d1cc8cfdc4eedb7b6621e536acf6913889e1ffb8f86b315",
+      "printedSpecSHA256": "84306cabd5fb3c1fa860db9d2cd1eb650a103c4ee7abd15a01feeedd1bcb6b79",
       "title": { "de": "Flughafenschließfach", "en": "Airport Locker" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -1604,8 +1604,8 @@
         "sha256": "15539d1f2dd7d90b9a61e169b6d338b4b703201276da4ae2f1100d2a8c6c12f3"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_128_airport-locker-de-d8d5fe6761700639.webp",
-        "sha256": "d8d5fe6761700639190fa8715fbccf40884ccb896f2b5128405cdcd1d5fa82f7",
+        "file": "generated-runner-resources/onr_proteus_128_airport-locker-de-01631e748d3eb75b.webp",
+        "sha256": "01631e748d3eb75b18aa8a29843e3ea91d1d94a62cf9f3a109743eb7187ed9ee",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1633,7 +1633,7 @@
       "printingId": "onr_proteus_129_back-door-to-netwatch",
       "sourceSetId": "proteus",
       "collectorNumber": "P129",
-      "printedSpecSHA256": "634639d1e76a431c7fde0ed246bbdc052b84e96e14a87e7d01ed17d61cdd6105",
+      "printedSpecSHA256": "9a44fc58eeb8fe63c86715765b0416e6aa145f6e171a757751cb7a1447b303f5",
       "title": { "de": "Hintertür zu Netwatch", "en": "Back Door to Netwatch" },
       "subtypes": ["bad_publicity", "hidden"],
       "unique": false,
@@ -1643,8 +1643,8 @@
         "sha256": "98e526181f798eece851889d83384ff42ea2c66f78e7f41a3e08aecfb60fb854"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-de-1562f86a3b9b594d.webp",
-        "sha256": "1562f86a3b9b594d3587e01cbb97b758c3db464dec62212a095f21c3fab1a494",
+        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-de-862d13e4140e1a55.webp",
+        "sha256": "862d13e4140e1a5564cf7388ef9917bf1004582a6fb667ea2e035472fabb4142",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1714,7 +1714,7 @@
       "printingId": "onr_proteus_131_bargain-with-viacox",
       "sourceSetId": "proteus",
       "collectorNumber": "P131",
-      "printedSpecSHA256": "d716fa3980a6e645e942aa97ec35039fb1d804bd7c6934c7f7400137179184cb",
+      "printedSpecSHA256": "3a9331589278321a8f7a187af43c24e9b07da8914c9947ea929126fd5d425d2f",
       "title": { "de": "Pakt mit Viacox", "en": "Bargain with Viacox" },
       "subtypes": ["random"],
       "unique": false,
@@ -1724,8 +1724,8 @@
         "sha256": "36168199098fb400fac2d43367846513e04dd6f476cafe53190414472d9bd039"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-de-6a9d591ffda51d17.webp",
-        "sha256": "6a9d591ffda51d17f810d1edf92e16d8ebbca0debaaac3a10e0cf0100edcca49",
+        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-de-43a8e0eb69c1a190.webp",
+        "sha256": "43a8e0eb69c1a190a7d7ecacc5d968c4242d3450a4789c45f89500d48082d527",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1753,7 +1753,7 @@
       "printingId": "onr_proteus_132_bolt-hole",
       "sourceSetId": "proteus",
       "collectorNumber": "P132",
-      "printedSpecSHA256": "5af715f347d3d122fec82611dda074cef0145b299261f98a1859a32f665df285",
+      "printedSpecSHA256": "eb6af206c045035c78ef3622e44c0ad9f13e1e5ea5d226ff2765ad6122c98d86",
       "title": { "de": "Unterschlupf", "en": "Bolt-Hole" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -1763,8 +1763,8 @@
         "sha256": "035712c545cfe24504e784755bc17b6ebf6222d00bc2878c75147b8176f5168b"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-de-5f8fde0bc5a11a19.webp",
-        "sha256": "5f8fde0bc5a11a19625b57f7ea84f70133ba94a1307053849137135a89951ff6",
+        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-de-bd8dc4db34282b91.webp",
+        "sha256": "bd8dc4db34282b91fa1e47fd0af7d2987ff943d82fcb9f729e81cca2e47084dd",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1792,7 +1792,7 @@
       "printingId": "onr_proteus_133_chiba-bank-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P133",
-      "printedSpecSHA256": "f8cde3248bfa9cc4513d0148cf9da3d8b261792b31c883d3280a35885fd0b603",
+      "printedSpecSHA256": "b8a856621f3eaedf36d6d113f63617199e13cad16d335f225511300b557bd589",
       "title": { "de": "Chiba-Bankkonto", "en": "Chiba Bank Account" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -1802,8 +1802,8 @@
         "sha256": "6ac1a8c9baeb2e960df6f16a48393ff9f4c16da500d5fd26d4cf388d7344454a"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-de-45009249a0e92589.webp",
-        "sha256": "45009249a0e925896ed83d93cdc4426acc9617eb1b8090cf85a7e3254277dafa",
+        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-de-5972ed76b499186c.webp",
+        "sha256": "5972ed76b499186c62df59cdf431e3dc8f9a0dd9b5b1b988549819602f1577ce",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1831,7 +1831,7 @@
       "printingId": "onr_proteus_136_credit-subversion",
       "sourceSetId": "proteus",
       "collectorNumber": "P136",
-      "printedSpecSHA256": "ce0f41ac2a9f225907d01da66833a3ab7bf4056d7466e4810aa423cc9a3aa203",
+      "printedSpecSHA256": "05f072d358823c897c37bde440fe631a1939a5bee97448cdcd5d76615e569422",
       "title": { "de": "Credit-Unterwanderung", "en": "Credit Subversion" },
       "subtypes": ["hidden", "sabotage"],
       "unique": false,
@@ -1841,8 +1841,8 @@
         "sha256": "05b48731922c2c6230c15a672d51673674c73220525500638aca64942772ae11"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-de-5cc47b38c918d8ae.webp",
-        "sha256": "5cc47b38c918d8aeff600ef96cf5913b647865c6e3ad57123d6e126c3ea90919",
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-de-e17f0e7a602fc283.webp",
+        "sha256": "e17f0e7a602fc2838003fd60f7fd264737f188e5c0c2bbc9082c099660d90aa9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 52.5,
@@ -1870,7 +1870,7 @@
       "printingId": "onr_proteus_137_death-from-above",
       "sourceSetId": "proteus",
       "collectorNumber": "P137",
-      "printedSpecSHA256": "2f4574401d7635b6940547d1a08bd9d1fad65c0b8e9e8bb093670c0b31930f1e",
+      "printedSpecSHA256": "b4fbe95672d618252d071f897d756ff8cd4961b93cfe34233643c834cd6792f8",
       "title": { "de": "Tod von oben", "en": "Death from Above" },
       "subtypes": ["hidden", "sabotage"],
       "unique": false,
@@ -1880,8 +1880,8 @@
         "sha256": "6048c9536e1f29fe0ddbb9bda0ba2546ea5d327abc5579626d6774dcbd5d804d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_137_death-from-above-de-03c060fdd838a6b4.webp",
-        "sha256": "03c060fdd838a6b44a4987ef6557886e8790d8e0471463a774e2fa5aa3b12c79",
+        "file": "generated-runner-resources/onr_proteus_137_death-from-above-de-28716ebe7ba05de0.webp",
+        "sha256": "28716ebe7ba05de068ad4b19a74ed5dd10155c70e133987cc5eb3f61b4f629b8",
         "layout": {
           "ruleFont": 34.5,
           "titleFont": 57,
@@ -1909,7 +1909,7 @@
       "printingId": "onr_proteus_140_expendable-family-member",
       "sourceSetId": "proteus",
       "collectorNumber": "P140",
-      "printedSpecSHA256": "d1c7665b9e9399116f5cc2bb44e041e697591e8631a7a8de3cf58ee9dc46d3af",
+      "printedSpecSHA256": "064a6d34a2d865428817b3742f388a759f63fea4314bfe660855e054ad8ae8b4",
       "title": {
         "de": "Entbehrlicher Verwandter",
         "en": "Expendable Family Member"
@@ -1922,8 +1922,8 @@
         "sha256": "5ed11583d5e3b80036eade1e70edb12f6b499ff2c1123933bbdace345801fa19"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-de-71348a5cea78fe4f.webp",
-        "sha256": "71348a5cea78fe4fd25ddbb12f06777295a8da869752755d99e5f7b740f6ead6",
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-de-8a995d821c905951.webp",
+        "sha256": "8a995d821c905951eca73b7dbddfd6c4dc6c744ab534d4940fd97e92e1c776ba",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48.5,
@@ -1951,7 +1951,7 @@
       "printingId": "onr_proteus_141_get-ready-to-rumble",
       "sourceSetId": "proteus",
       "collectorNumber": "P141",
-      "printedSpecSHA256": "10203f6397b7901efa4003498db2c336f74a3cf261065c966ae3fa0223197d6f",
+      "printedSpecSHA256": "715d7b18cb63e487680471ce1f8700db76879fe70237343e226a30396fb313ba",
       "title": { "de": "Auf zum Schlagabtausch", "en": "Get Ready to Rumble" },
       "subtypes": ["connection", "hidden"],
       "unique": false,
@@ -1961,8 +1961,8 @@
         "sha256": "fb02c10dcd2521db2a6835dd6d671dbba8890617813412b7c746fe6d4de91040"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-de-5657b2f75324dd4d.webp",
-        "sha256": "5657b2f75324dd4d4a15947b98ec6f1603955648cb234ddba09231214c7b236c",
+        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-de-7b42b58592de59d2.webp",
+        "sha256": "7b42b58592de59d25c54d8af11366823764fdd8726e73aa171612b572d55b273",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -1990,7 +1990,7 @@
       "printingId": "onr_proteus_142_hq-mole",
       "sourceSetId": "proteus",
       "collectorNumber": "P142",
-      "printedSpecSHA256": "ebbadf04336af6f399ef4c53da1e2c9feed33d44be78d1722a1ef4a23b03eb1c",
+      "printedSpecSHA256": "2f40723516370ab2667a486ce9f25849aaa23fb8980e0cf7eeb1570a225cac9a",
       "title": { "de": "HQ-Maulwurf", "en": "HQ Mole" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -2000,8 +2000,8 @@
         "sha256": "61fecfa606bc1dfec95708212c15009ea312dd7896995c93c965e09522098d6e"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_142_hq-mole-de-2cba7670e07ae7a0.webp",
-        "sha256": "2cba7670e07ae7a0ec9057306a159f09c3a0c0d7b4bbba2fed17eb8a69cf8ca1",
+        "file": "generated-runner-resources/onr_proteus_142_hq-mole-de-9db7c5ab80b5761b.webp",
+        "sha256": "9db7c5ab80b5761b631ee249ca41ea9683a51bb1205b744775324c1f144a8ff2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2029,7 +2029,7 @@
       "printingId": "onr_proteus_143_liberated-savings-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P143",
-      "printedSpecSHA256": "35d49d0f1ab6927ce024c3c69dfeb52ecff980c65f247b2f55dbf2b261ebd682",
+      "printedSpecSHA256": "56b8e5aeb0f0994b538e62caf639390178919bbdfad90016e9dbb82928638112",
       "title": {
         "de": "Befreites Sparkonto",
         "en": "Liberated Savings Account"
@@ -2042,8 +2042,8 @@
         "sha256": "19077f1e11cb75384f6cbc47ab830e0acd8488213bb614158d473b8bb13261eb"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-de-0cb1ce2a29e870ff.webp",
-        "sha256": "0cb1ce2a29e870ff03b9587cb4204797ee15c2e3814cca69f08ee1825a3a3d4a",
+        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-de-37e3633b36c23bb6.webp",
+        "sha256": "37e3633b36c23bb6bb637582aedbeb2473d863476b770ce1327f305c7050fa9d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2071,7 +2071,7 @@
       "printingId": "onr_proteus_145_mercenary-subcontract",
       "sourceSetId": "proteus",
       "collectorNumber": "P145",
-      "printedSpecSHA256": "4732e093f67fd1e094f84c438755b573630cca93f5f2a87393ddbdddb645f852",
+      "printedSpecSHA256": "637c31089d8c4c78552b2820dcd98eee1f3aa7d384e30b0a4c77b32a9928b487",
       "title": { "de": "Söldner-Subauftrag", "en": "Mercenary Subcontract" },
       "subtypes": ["hidden", "sabotage"],
       "unique": false,
@@ -2081,8 +2081,8 @@
         "sha256": "5c51c225ef02760f2b896174b1b881791db918bdb7acf1c5af4a018d620245fc"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-de-069fddbf33e60ed4.webp",
-        "sha256": "069fddbf33e60ed45a7a7311735a719e0582bd9c5a0858d29cd5ed313aea276b",
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-de-bb3cbfa407bbabd8.webp",
+        "sha256": "bb3cbfa407bbabd82475b464e60adc80bcf5702cfa7e626acdedbfb7f0f6be24",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2149,8 +2149,8 @@
       "printingId": "onr_proteus_147_r-and-d-mole",
       "sourceSetId": "proteus",
       "collectorNumber": "P147",
-      "printedSpecSHA256": "8613690e25270465b24babf1e8115fb39b2dc6a560cea282f4adfa06a2e3f6f4",
-      "title": { "de": "R&D-Maulwurf", "en": "R&D Mole" },
+      "printedSpecSHA256": "aa0fb4a79bb9423a66ade4223282394b390194ec0ab79cb068f35ce8040ef01b",
+      "title": { "de": "F&E-Maulwurf", "en": "R&D Mole" },
       "subtypes": ["hidden"],
       "unique": false,
       "header": { "installCost": 0 },
@@ -2159,8 +2159,8 @@
         "sha256": "3f76b73c0cfe6a4ec72669ea685a86f81f44a2bd28ecc668ae0ae83a98b3a208"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-de-b4c8313926e69919.webp",
-        "sha256": "b4c8313926e699196d4d9e42383002f4a3c92c6d702a113b219e8fcf39cd1ac9",
+        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-de-7bc91ea7f72dd4cd.webp",
+        "sha256": "7bc91ea7f72dd4cd2a45d8b421705db3afdcd542b8ede748c742fc78da276b63",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2227,7 +2227,7 @@
       "printingId": "onr_proteus_149_simulacrum",
       "sourceSetId": "proteus",
       "collectorNumber": "P149",
-      "printedSpecSHA256": "ad5b28ea2bd9fb451b60f1a4cb390195ebd28b85573f342601b91ec01ae26e8a",
+      "printedSpecSHA256": "23118b076372831f59eb38493850ae7fd9ddab6125dd2a95965d143b8398c53d",
       "title": { "de": "Simulakrum", "en": "Simulacrum" },
       "subtypes": ["connection", "hidden"],
       "unique": false,
@@ -2237,8 +2237,8 @@
         "sha256": "8bbd4258bc622d67fffca150c72ecd517068511f710132f7aa45c57649963e46"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_149_simulacrum-de-4e62350d7920853c.webp",
-        "sha256": "4e62350d7920853cb1b1e05355bc67097b166447572896813fb173e2ec034d9c",
+        "file": "generated-runner-resources/onr_proteus_149_simulacrum-de-2f84e73efeff3d2d.webp",
+        "sha256": "2f84e73efeff3d2d3e82140fdafbe316313df1ca9b68b723d2b50b143c5c0e8d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2305,7 +2305,7 @@
       "printingId": "onr_proteus_152_swiss-bank-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P152",
-      "printedSpecSHA256": "d658e6459eac8b8dd30d7a84fd80de89c2f6615889ca423beb2b221c054e282b",
+      "printedSpecSHA256": "7568b19a8f3420f1e11886d397b981039cc89b346c9d82dcb126f259a496356a",
       "title": { "de": "Schweizer Bankkonto", "en": "Swiss Bank Account" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -2315,8 +2315,8 @@
         "sha256": "929acc7122ab35307d24da8300915faebeef54fdc1d4556ac6ba54e4b30541b6"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-de-09c9511e3489ab39.webp",
-        "sha256": "09c9511e3489ab39161314c572bf38c8aafafbceb16467ff2a42620bcd2ce348",
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-de-89d9b700abd99ac3.webp",
+        "sha256": "89d9b700abd99ac3bfed2e68f437f797a53968a867c73df6c731fab962563deb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2344,7 +2344,7 @@
       "printingId": "onr_proteus_153_time-to-collect",
       "sourceSetId": "proteus",
       "collectorNumber": "P153",
-      "printedSpecSHA256": "da77c162606f84501a28dfd0fe34713e0373ab25a4f68cf69725fdd88063f2df",
+      "printedSpecSHA256": "a142b81e2d87832382c2f01c5859eb20a0064f017fc97014eb796b74a21c7a73",
       "title": { "de": "Zeit zum Kassieren", "en": "Time to Collect" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -2354,8 +2354,8 @@
         "sha256": "224764b4c1f5c65836c167cd268e8bd688e999d2e61f8536ba451414ff16753d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-de-eee8a2f7d49e2a01.webp",
-        "sha256": "eee8a2f7d49e2a01b137fae8254363880c085046be2b61b0030d524c6dfa211d",
+        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-de-6a7e2a9ca7832559.webp",
+        "sha256": "6a7e2a9ca78325598bb8e6441d830337ab8e0fb1b6740bda2116b78badffa05b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2383,7 +2383,7 @@
       "printingId": "onr_proteus_154_wired-switchboard",
       "sourceSetId": "proteus",
       "collectorNumber": "P154",
-      "printedSpecSHA256": "01c9e071ee078f11e97c086bcaf2e0a5b9ca8674b54dd6cf51ead3a52dd22488",
+      "printedSpecSHA256": "6306eebefa9d18e9fad42f4510f1989db809955c8e807c83e13a46582aac39d0",
       "title": { "de": "Verkabelte Vermittlung", "en": "Wired Switchboard" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -2393,8 +2393,8 @@
         "sha256": "c5fa0d08453122099f2d8674379d6bb95f6b9bebd2ce77036ef98bdea80c1a4c"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-de-701565354f29028e.webp",
-        "sha256": "701565354f29028eecf67487bb5f9a1e23597d26de210c2bd59b3399bdf8e634",
+        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-de-91cd5fca8fb1869f.webp",
+        "sha256": "91cd5fca8fb1869f9bba23408ff039c47e022b70dc5bd15422bf6b12ed176838",
         "layout": {
           "ruleFont": 36,
           "titleFont": 53.5,
@@ -2500,7 +2500,7 @@
       "printingId": "onr_classic_046_executive-file-clerk",
       "sourceSetId": "classic",
       "collectorNumber": "C046",
-      "printedSpecSHA256": "065e3984a8f52b1c8474f4fef247728f8cd5e4195cd406095678a62ec1c842e8",
+      "printedSpecSHA256": "1502a08d36fd1f89609b0b70283d19570300e264e9735fd2cc66c61de5849596",
       "title": { "de": "Chefarchivar", "en": "Executive File Clerk" },
       "subtypes": ["connection", "hidden"],
       "unique": false,
@@ -2510,8 +2510,8 @@
         "sha256": "cbc826a1791f9350a5310429ea30fdb56e80d32bed6e5474351dcc14ca6f4dbe"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-de-3ee827d04e666bd1.webp",
-        "sha256": "3ee827d04e666bd1f320a263f1d3a5376019acc59b3ccd61799140f4ecad3485",
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-de-6cd66a1177cc07e5.webp",
+        "sha256": "6cd66a1177cc07e5c20df7709dfbec53ce806a6ec051f2bf18af1b91f46bc083",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2539,7 +2539,7 @@
       "printingId": "onr_classic_050_sandbox-dig",
       "sourceSetId": "classic",
       "collectorNumber": "C050",
-      "printedSpecSHA256": "279d96614acd941792bb07994c1fe297bb3a86fea9aa54a3751da3f8d74b3fba",
+      "printedSpecSHA256": "b106c5be00bf1bf72d6936e58fe45b75573d32f82b19489146f31ec2acbf1f7f",
       "title": { "de": "Sandbox-Schürfung", "en": "Sandbox Dig" },
       "subtypes": ["hidden"],
       "unique": false,
@@ -2549,8 +2549,8 @@
         "sha256": "1249dff14be87ba133afc9af68be21cdf1ae5efdb436cf262897af3a1dbe8cc0"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-de-0393477f28c471df.webp",
-        "sha256": "0393477f28c471df27917bcfda4d1dc9059cbae40dbfeba35100a1647cc000a1",
+        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-de-2b097dc8d5a7a61d.webp",
+        "sha256": "2b097dc8d5a7a61d61349a1fe1051fea3374871d1a3b5edd570f01d88fbcabc8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

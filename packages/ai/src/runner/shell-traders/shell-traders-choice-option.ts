@@ -1,10 +1,8 @@
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 
-import {
-  rolesHaveBreakerRole,
-  rolesHaveUnmatchedBreakerRole,
-} from "../../runtime/breaker-role-match";
-import { rolesMatch } from "../../role-match";
+import { rolesHaveUnmatchedBreakerRole } from "../../runtime/breaker-role-match";
+import { assessShellTradersRigReplacement } from "./shell-traders-plan-signals";
+import { shellPreparedMemoryBenefit } from "./shell-traders-hardware";
 import { shellTradersTargetValue } from "./shell-traders-action";
 
 type PendingChoice = NonNullable<
@@ -65,26 +63,32 @@ function shellTradersStartTurnOptionScore(
   const memoryCost = Math.max(0, target?.memoryCost ?? 0);
   const requiresReplacement =
     completesNow && target?.type === "program" && memoryCost > freeMemory;
-  const hasSameRoleReplacement = rig.some((installed) => {
-    const installedCardRoles = context.rolesForCardId(installed.definitionId);
-    return (
-      installed.type === "program" &&
-      installedCardRoles.some((role) => rolesMatch(roles, [role]))
-    );
-  });
-  const onlyUniqueBreakerSacrifices =
-    requiresReplacement &&
-    rig
-      .filter((card) => card.type === "program" && (card.memoryCost ?? 0) > 0)
-      .every((card) =>
-        installedProgramHasUniqueBreakerRole(card, rig, context.rolesForCardId),
-      );
+  const replacement =
+    target && completesNow
+      ? assessShellTradersRigReplacement({
+          input: context.input,
+          targetCard: target,
+          targetRoles: roles,
+          targetValue: shellTradersTargetValue([...roles], remainingCounters),
+          targetMemoryCost: memoryCost,
+          freeMemory,
+          coverageGaps: [],
+          coverageBinding: undefined,
+          rolesForDefinitionId: context.rolesForCardId,
+        })
+      : undefined;
+  const harmful =
+    replacement?.status === "harmful" || replacement?.status === "unknown";
+  const memoryBenefit =
+    target && completesNow
+      ? shellPreparedMemoryBenefit(context.input, target, undefined, option.id)
+      : 0;
   return (
     shellTradersTargetValue([...roles], remainingCounters) +
     (rolesHaveUnmatchedBreakerRole(roles, installedRoles) ? 240 : 0) +
     (completesNow && !requiresReplacement ? 80 : 0) +
-    (requiresReplacement && hasSameRoleReplacement ? 30 : 0) -
-    (requiresReplacement && onlyUniqueBreakerSacrifices ? 420 : 0) -
+    memoryBenefit * 300 -
+    (harmful ? 600 : 0) -
     Math.min(60, Math.max(0, remainingCounters - 1) * 10)
   );
 }
@@ -103,21 +107,6 @@ function shellTradersChoiceTarget(
   return input.playerView.specialZones?.setAside.find(
     (card) => card.instanceId === instanceId,
   );
-}
-
-function installedProgramHasUniqueBreakerRole(
-  card: VisibleCard,
-  rig: readonly VisibleCard[],
-  rolesForCardId: (definitionId: number | undefined) => readonly string[],
-): boolean {
-  const roles = rolesForCardId(card.definitionId);
-  if (!rolesHaveBreakerRole(roles)) return false;
-  return rig
-    .filter((candidate) => candidate.instanceId !== card.instanceId)
-    .every((candidate) => {
-      const candidateRoles = rolesForCardId(candidate.definitionId);
-      return !roles.some((role) => rolesMatch(candidateRoles, [role]));
-    });
 }
 
 function delayedInstallRemainingCounters(

@@ -53,6 +53,11 @@ import {
   serverTargetIdForChoiceOption,
   splitRunWindowActionsByServer,
 } from "../../app/action-board-ui";
+import {
+  renderRuleTextSegments,
+  rulesTextLines,
+  SubroutineIcon,
+} from "../cards/CardTextRendering";
 import { enrichVisibleCard } from "../cards/card-view-model";
 import { useCardTooltipSettings } from "../cards/card-display-settings";
 import {
@@ -574,7 +579,33 @@ export function RunTimelineOverlay({
               <div className="encounterFocusBody">
                 <strong>{runFocusIceText.title}</strong>
                 {runFocusIceText.rulesText ? (
-                  <p>{runFocusIceText.rulesText}</p>
+                  <div className="encounterFocusRules">
+                    {rulesTextLines(runFocusIceText.rulesText).map(
+                      (line, index) => {
+                        const subroutine = line.startsWith("[Subroutine]");
+                        return (
+                          <p
+                            key={index}
+                            className={
+                              subroutine ? "subroutineLine" : undefined
+                            }
+                          >
+                            {subroutine ? <SubroutineIcon /> : null}
+                            <span>
+                              {renderRuleTextSegments(
+                                subroutine
+                                  ? line
+                                      .slice("[Subroutine]".length)
+                                      .trimStart()
+                                  : line,
+                                `run-focus-rule-${index}`,
+                              )}
+                            </span>
+                          </p>
+                        );
+                      },
+                    )}
+                  </div>
                 ) : null}
               </div>
             ) : (

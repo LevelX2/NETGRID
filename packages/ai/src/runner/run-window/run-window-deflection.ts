@@ -42,6 +42,7 @@ function encounterOutcome(params: {
   corpCredits: number;
   paymentCost: number;
   redirected: boolean;
+  currentEncounter?: true;
 }) {
   const { input, server, ice, rig, budget } = params;
   const oldRun = input.playerView.run!;
@@ -59,7 +60,9 @@ function encounterOutcome(params: {
       ...input.playerView,
       opponent: { ...input.playerView.opponent, credits: params.corpCredits },
       own: { ...input.playerView.own, rig },
-      run: { ...run, attackedServerId: server.id, position, phase: "movement" },
+      run: params.currentEncounter
+        ? oldRun
+        : { ...run, attackedServerId: server.id, position, phase: "movement" },
     },
   };
   const path = assessKnownRezzedIcePath(
@@ -70,7 +73,9 @@ function encounterOutcome(params: {
     params.corpCredits,
     {
       ...currentRunPathContext(framed),
-      visibleCorpCredits: params.corpCredits,
+      visibleCorpCredits:
+        params.corpCredits -
+        (input.playerView.opponent.installRezOnlyCredits ?? 0),
       visibleRemoteServerCount: input.playerView.servers.filter(({ id }) =>
         isRemoteServerId(id),
       ).length,
@@ -209,16 +214,27 @@ function currentDeflection(input: AiDecisionInput) {
           runnerEncounterCreditBudgetForInput(targetInput),
         ),
         corpCredits: board.corpCredits,
-        paymentCost: 0,
+        paymentCost: creditsLostBeforeDeflection(input),
         redirected: destination.id !== server.id,
       }),
     };
   });
+  const decline =
+    quote.costCredits > 0
+      ? quoteDeclinedDeflection(input, continuation, server, remainingIce)
+      : undefined;
   const allow = worstRunnerRedirectOutcome([
     ...outcomes.map(({ consequence }) => consequence),
-    ...(quote.costCredits > 0 ? [preserve()] : []),
+    ...(decline ? [decline] : []),
   ])!;
-  return { continuation, preserve, allow, outcomes, cost: quote.costCredits };
+  return {
+    continuation,
+    preserve,
+    allow,
+    decline,
+    outcomes,
+    cost: quote.costCredits,
+  };
 }
 
 export function compareCurrentEncounterDeflection(
@@ -256,6 +272,11 @@ export function compareCurrentEncounterDeflection(
       evidence: [
         `runner_encounter_deflection_cost:${quote.cost}`,
         `runner_encounter_deflection_worst_value:${quote.allow.value}`,
+        ...(quote.decline
+          ? [
+              `runner_encounter_deflection_decline:${quote.decline.reachability}:${quote.decline.value}`,
+            ]
+          : []),
         ...quote.outcomes.map(
           ({ serverId, consequence }) =>
             `runner_encounter_deflection_destination:${serverId}:${consequence.reachability}:damage=${consequence.damage}:program_loss=${consequence.programLossRisk}:lethal=${consequence.lethal}`,
@@ -266,5 +287,67 @@ export function compareCurrentEncounterDeflection(
         ),
       ],
     };
+  });
+}
+
+function creditsLostBeforeDeflection(input: AiDecisionInput): number {
+  const credits = input.playerView.own.credits;
+  return (
+    credits -
+    (input.playerView.run?.classicDeflectionQuote?.prefix?.runnerCredits ??
+      credits)
+  );
+}
+
+function quoteDeclinedDeflection(
+  input: AiDecisionInput,
+  continuation: LegalAction,
+  server: Server,
+  remainingIce: readonly VisibleCard[],
+) {
+  const run = input.playerView.run!;
+  const quote = run.classicDeflectionQuote!;
+  const source = run.encounteredIce!;
+  const sourceQuote = source.effectiveRunQuote!;
+  const remaining =
+    continuation.encounterRemainingSubroutineIds ??
+    continuation.encounterSubroutineIds!;
+  const tailIds = remaining.slice(remaining.indexOf(quote.subroutineId) + 1);
+  const tail = sourceQuote.subroutines.filter(({ id }) => tailIds.includes(id));
+  const corpCredits =
+    quote.prefix?.corpCredits ?? input.playerView.opponent.credits;
+  const afterPrefix: AiDecisionInput = {
+    ...input,
+    playerView: {
+      ...input.playerView,
+      opponent: { ...input.playerView.opponent, credits: corpCredits },
+      own: {
+        ...input.playerView.own,
+        credits: quote.prefix?.runnerCredits ?? input.playerView.own.credits,
+      },
+    },
+  };
+  return encounterOutcome({
+    input: afterPrefix,
+    server,
+    ice: tail.length
+      ? [
+          ...remainingIce,
+          {
+            ...source,
+            effectiveRunQuote: { ...sourceQuote, subroutines: tail },
+          },
+        ]
+      : remainingIce,
+    rig: tail.length
+      ? (input.playerView.own.rig ?? [])
+      : runnerRigAfterEncounter(input.playerView.own.rig ?? []),
+    budget: runnerRunPathCreditBudgetAfterEncounter(
+      runnerEncounterCreditBudgetForInput(afterPrefix),
+    ),
+    corpCredits,
+    paymentCost: creditsLostBeforeDeflection(input),
+    redirected: false,
+    ...(tail.length ? { currentEncounter: true as const } : {}),
   });
 }

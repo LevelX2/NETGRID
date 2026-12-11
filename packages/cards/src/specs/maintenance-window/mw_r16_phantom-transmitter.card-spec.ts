@@ -18,11 +18,11 @@ export const cardSpec = {
         capabilityText: [
           {
             capabilityKey: capabilityKey("trace_start_final_failure"),
-            actionLabel: "Trace endgültig erfolglos beenden",
+            actionLabel: "Aufspürversuch endgültig erfolglos beenden",
           },
         ],
         rulesText:
-          "Bei Tracebeginn in deinem Run, vor Zahlungen, darfst du Phantomsender als Kosten trashen: Beende den Trace endgültig erfolglos.\n\nAuch bei aktivem Crash Space erlaubt; übergeht dessen automatischen Erfolg und zusätzlichen Tag. Keine Erfolgsfolgen dieses Traces.",
+          "Zu Beginn eines Aufspürversuchs während deines Runs, vor den Zahlungen, darfst du Phantomsender als Kosten trashen: Beende den Aufspürversuch endgültig erfolglos.\n\nAuch bei aktivem Crash Space erlaubt; übergeht dessen automatischen Erfolg und zusätzlichen Tag. Keine Erfolgsfolgen dieses Aufspürversuchs.",
       },
     },
     capabilityText: [

@@ -1,0 +1,256 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { expect, test, type Page } from "@playwright/test";
+
+import {
+  createHumanVsHumanLobby,
+  joinHumanVsHumanLobby,
+  readyAndWaitForActive,
+} from "./helpers/match-flow";
+
+const desktop = { width: 1440, height: 800 };
+
+async function openHandOptions(page: Page) {
+  await page.getByRole("button", { name: "Optionen öffnen" }).click();
+  await page.getByRole("tab", { name: "Darstellung" }).click();
+  return page.getByRole("group", { name: "Handkarten", exact: true });
+}
+
+async function returnToGame(page: Page) {
+  await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
+}
+
+async function expectBoardClearsHand(page: Page) {
+  const panel = page.locator(".desktopHandPanel");
+  const board = page.getByTestId("active-board");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const initial = await panel.boundingBox();
+  expect(initial).not.toBeNull();
+  expect(initial!.y + initial!.height).toBeCloseTo(
+    page.viewportSize()!.height,
+    0,
+  );
+
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect.poll(() => panel.boundingBox()).toEqual(initial);
+  await expect
+    .poll(async () => {
+      const bottom = await board.boundingBox();
+      return bottom ? initial!.y - (bottom.y + bottom.height) : -1;
+    })
+    .toBeGreaterThan(0);
+}
+
+test("Corp and Runner can pin their own hand and scroll every board card clear", async ({
+  browser,
+  page: corp,
+}) => {
+  const runnerContext = await browser.newContext({ viewport: desktop });
+  try {
+    const runner = await runnerContext.newPage();
+    await corp.setViewportSize(desktop);
+    const joinUrl = await createHumanVsHumanLobby(corp, "desktop-hand", "corp");
+    await joinHumanVsHumanLobby(runner, joinUrl);
+    await readyAndWaitForActive(corp, runner);
+
+    const corpHq = corp
+      .getByTestId("server")
+      .and(corp.locator('[data-server-id="hq"]'));
+    const corpInlineHand = corpHq.locator(".corpHqHandPanel");
+    const runnerInlineHand = runner.locator(".runnerGripZone");
+    for (const [page, inlineHand] of [
+      [corp, corpInlineHand],
+      [runner, runnerInlineHand],
+    ] as const) {
+      const inlineCount = await inlineHand.getByTestId("known-card").count();
+      expect(inlineCount).toBeGreaterThan(0);
+      const options = await openHandOptions(page);
+      await expect(
+        options.getByRole("button", { name: "Im Spielfeld" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await options
+        .getByRole("button", { name: "Am unteren Fensterrand" })
+        .click();
+      await returnToGame(page);
+      await expect(inlineHand).toHaveCount(0);
+      const panel = page.locator(".desktopHandPanel");
+      await expect(panel.getByTestId("known-card")).toHaveCount(inlineCount);
+      await expect(panel.getByTestId("hidden-card")).toHaveCount(0);
+      await expect(panel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      const handCount = panel.locator(".desktopHandCount");
+      await expect(handCount).toHaveText(`${inlineCount} von 5 Karten`);
+      const hand = (await panel.boundingBox())!;
+      const count = (await handCount.boundingBox())!;
+      expect(count.x + count.width / 2).toBeCloseTo(hand.x + hand.width / 2, 0);
+      expect(count.y + count.height).toBeCloseTo(hand.y + hand.height - 4, 0);
+      const fan = panel.locator(".desktopHandFanCard");
+      await expect(fan).toHaveCount(inlineCount);
+      await expect(fan.first()).toHaveCSS("--desktop-hand-angle", "-6deg");
+      await expect(fan.last()).toHaveCSS("--desktop-hand-angle", "6deg");
+      await expectBoardClearsHand(page);
+    }
+
+    await expect(corpHq.locator(".rootLane")).toBeVisible();
+    await expect(corpHq.locator(".iceLane")).toBeVisible();
+    await expect(runner.locator(".corpOpponentHqHandPanel")).toBeVisible();
+
+    const corpHand = corp.locator(".desktopHandPanel");
+    const marker = corpHand.getByTestId("card-action-marker").first();
+    await marker.click();
+    const menu = corp.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveClass(/\babove\b/);
+    await expect
+      .poll(async () => {
+        const trigger = (await marker.boundingBox())!;
+        const popup = (await menu.boundingBox())!;
+        return {
+          gap: Math.round(trigger.y - (popup.y + popup.height)),
+          centerOffset: Math.round(
+            Math.abs(trigger.x + trigger.width / 2 - popup.x - popup.width / 2),
+          ),
+        };
+      })
+      .toEqual({ gap: 4, centerOffset: 0 });
+    await corp.keyboard.press("Escape");
+
+    const runnerHand = runner.locator(".desktopHandPanel");
+    const initialHeight = (await runnerHand.boundingBox())!.height;
+    await openHandOptions(runner);
+    await runner.getByRole("slider", { name: "Handkarten" }).fill("170");
+    await returnToGame(runner);
+    await expect
+      .poll(async () => (await runnerHand.boundingBox())?.height ?? 0)
+      .toBeGreaterThan(initialHeight);
+    await expectBoardClearsHand(runner);
+    await runner.setViewportSize({ width: 1440, height: 640 });
+    await expectBoardClearsHand(runner);
+
+    for (const viewport of [
+      { width: 900, height: 800 },
+      { width: 1440, height: 600 },
+      desktop,
+    ]) {
+      await runner.setViewportSize(viewport);
+      if (viewport === desktop) await expect(runnerHand).toBeVisible();
+      else await expect(runnerInlineHand).toBeVisible();
+    }
+    await runner.reload();
+    await expect(runnerHand).toBeVisible();
+    const options = await openHandOptions(runner);
+    await options.getByRole("button", { name: "Im Spielfeld" }).click();
+    await returnToGame(runner);
+    await expect(runnerHand).toHaveCount(0);
+    await expect(runnerInlineHand).toBeVisible();
+  } finally {
+    await runnerContext.close();
+  }
+});
+
+test("every card and shortcut remains reachable in a densely overlapped hand", async ({
+  page,
+}) => {
+  const count = 36;
+  const webDirectory = new URL("../../apps/web/", import.meta.url);
+  const stylesheetUrl = new URL("app/globals.css", webDirectory);
+  const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
+    /@import "([^"]+)";/g,
+    (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
+  );
+  const bundle = await build({
+    stdin: {
+      resolveDir: fileURLToPath(webDirectory),
+      loader: "tsx",
+      contents: `
+        import {createRoot} from "react-dom/client";
+        import {useState} from "react";
+        import {IntlProvider} from "use-intl/react";
+        import messages from "./messages/de.json";
+        import {DesktopHand, DesktopHandFan} from "./features/game-board/DesktopHand";
+
+        function Fixture() {
+          const [selected, setSelected] = useState("");
+          const [count, setCount] = useState(${count});
+          return <IntlProvider locale="de" messages={messages} timeZone="UTC">
+            <main className="main">
+              <div data-testid="active-board" style={{gridColumn: "1 / -1", height: 1100}}>
+                <button onClick={() => setCount(5)}>Hand verkleinern</button>
+                <output data-testid="fan-selection">{selected}</output>
+              </div>
+              <DesktopHand side="runner" count={count} limit={5} highlighted={false}>
+                <DesktopHandFan style={{"--cards-min-width": "184px"}}>
+                  {Array.from({ length: count }, (_, index) =>
+                    <div className="cardSlot" key={index}>
+                      <button className="card textCard" onClick={() => setSelected("card " + index)}>Card {index}</button>
+                      <button className="cardActionMarker" aria-label={"Action " + index} onClick={() => setSelected("action " + index)} />
+                    </div>
+                  )}
+                </DesktopHandFan>
+              </DesktopHand>
+            </main>
+          </IntlProvider>;
+        }
+        createRoot(document.getElementById("root")).render(<Fixture />);
+      `,
+    },
+    bundle: true,
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  await page.setViewportSize(desktop);
+  await page.setContent('<div id="root"></div>');
+  await page.addStyleTag({ content: stylesheet });
+  await page.addScriptTag({ content: bundle.outputFiles[0]!.text });
+
+  const fan = page.locator(".desktopHandFanCard");
+  await expect(fan).toHaveCount(count);
+  const first = await fan.first().boundingBox();
+  const middle = await fan.nth(count / 2).boundingBox();
+  expect(middle!.y).toBeLessThan(first!.y);
+
+  const scrollport = page.locator(".desktopHandCards");
+  const withinViewport = () =>
+    scrollport.evaluate(
+      (element) => element.scrollWidth === element.clientWidth,
+    );
+  await expect.poll(withinViewport).toBe(false);
+  await expectBoardClearsHand(page);
+
+  const selected = page.getByTestId("fan-selection");
+  for (let index = 0; index < count; index++) {
+    const marker = page.getByRole("button", {
+      name: `Action ${index}`,
+      exact: true,
+    });
+    expect(
+      await marker.evaluate((element) => {
+        const button = element as HTMLButtonElement;
+        return button.offsetTop + button.offsetHeight;
+      }),
+    ).toBeLessThan(0);
+    await marker.click({ timeout: 2_000 });
+    await expect(selected).toHaveText(`action ${index}`);
+    const face = page.getByRole("button", {
+      name: `Card ${index}`,
+      exact: true,
+    });
+    await face.click({ position: { x: 18, y: 120 }, timeout: 2_000 });
+    await expect(selected).toHaveText(`card ${index}`);
+  }
+  expect(
+    await scrollport.evaluate((element) => element.scrollLeft),
+  ).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Hand verkleinern" }).click();
+  await expect(fan).toHaveCount(5);
+  await expect.poll(withinViewport).toBe(true);
+  await expectBoardClearsHand(page);
+});

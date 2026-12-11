@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Konzernrochade",
         rulesText:
-          "Ziehe fünf Karten und mische dann eine Karte aus dem HQ in R&D.\n\nDas Ausspielen einer Doppeloperation kostet in diesem Zug zwei aufeinanderfolgende Aktionen statt einer.",
+          "Ziehe fünf Karten und mische dann eine Karte aus dem HQ in F&E.\n\nDas Ausspielen einer Doppeloperation kostet in diesem Zug zwei aufeinanderfolgende Aktionen statt einer.",
       },
     },
   },

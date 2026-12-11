@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "4f0a68a9e8c4fd205518b0ef99c30add118d746ded365f12653bd13b0a74734a",
   "cards": [
     {
@@ -18,7 +18,7 @@
         "en": "AI Chief Financial Officer",
         "de": "KI-Finanzvorstand"
       },
-      "printedSpecSHA256": "4017682a78129e85c0ad1d7918fa3aa1e950bb26b70e90d086c3ee5652419410",
+      "printedSpecSHA256": "e8fa3f183ffd85a1f31912b906deb23ab73f7062a528b0ae03f56d3907d12de6",
       "rulesTextSHA256": "21f29c1dfde22cc72b668c6f94d22ad9375662388c3a247400b11fa0e8c50d29",
       "subtypes": ["asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -30,7 +30,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_188_ai-chief-financial-officer.webp",
-        "sha256": "0d8c65481ffc0fabbeb3b5be64d9668c54870b1a5c947c348066cf01eb0e4f83"
+        "sha256": "f2351aaddc69ab443d356dd182ff6e2ebd646c79610b3b00a0c1bb970f53a93f"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_188_ai-chief-financial-officer-en-b50e049b32e947e3.webp",
@@ -156,7 +156,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "192",
       "title": { "en": "Corporate Boon", "de": "Konzernbonus" },
-      "printedSpecSHA256": "19bf23e26d53d214dd8d67275a9e18ae28292d4009ff403d46cb540a5cb606a3",
+      "printedSpecSHA256": "8c203cf1e1aab7d14da212ca9ec53919a85a4157ec4d7307775603e962935346",
       "rulesTextSHA256": "02d2b6a45bef11162b3be4e99d0d68e23eccd233264f6cc731fe75b4c976a71b",
       "subtypes": ["asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -168,7 +168,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_192_corporate-boon.webp",
-        "sha256": "84814a9447d1572a969e8cd87953b9f43b921279cf3564a2f722c952e78bc8dc"
+        "sha256": "5dbffa06d68c1058b16e1ef60efbe3bd624116e82de68269361f153df225e3d3"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_192_corporate-boon-en-76973287f65698bc.webp",
@@ -189,7 +189,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "193",
       "title": { "en": "Corporate Coup", "de": "Konzernputsch" },
-      "printedSpecSHA256": "1e41815a1bf523e01c4749883b5a4259505ed93e70ba2b9302f99960e43d05b7",
+      "printedSpecSHA256": "0ab3350bfb3232437e8852fc01968b96aec9ff98c170003b558df872bea40cb5",
       "rulesTextSHA256": "5dad3c00f47299b9a621652cfd1a90f36f2bba15e2f9a0f254622bb989334685",
       "subtypes": ["black-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -201,7 +201,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_193_corporate-coup.webp",
-        "sha256": "2f16133da7ca3a8ba119632e2a678cb2361999bc017382739c9f876962bed925"
+        "sha256": "d3aea65061db46695468c09dd63f55d1c74c80a0ee6270e1e9f5f0b457db5793"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_193_corporate-coup-en-3d061f7e6bd5ab72.webp",
@@ -222,7 +222,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "194",
       "title": { "en": "Corporate Downsizing", "de": "Personalabbau" },
-      "printedSpecSHA256": "4fd8b90f24ac61b06cc5685c806426cc0a2878a8df889e3165446626e5c73477",
+      "printedSpecSHA256": "d8b8cf56270b2f8fb4fb03e19cec14deef4b29861240c3a834604efc6066ab5b",
       "rulesTextSHA256": "d2d5192e3a880276c1431783a0a2c6a8ccaec30dd7a527f4114322e1453ca8f4",
       "subtypes": ["gray-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -234,7 +234,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_194_corporate-downsizing.webp",
-        "sha256": "9e076cca8080922cce0eb266421189d31a0682176278f50fd13f3ef3ea300a6b"
+        "sha256": "4c366f9c0192690f29504960e5f82f8ac974e6f16665b819b7ca5a73d5e74b68"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_194_corporate-downsizing-en-957fa17033beeaa6.webp",
@@ -288,7 +288,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "196",
       "title": { "en": "Corporate War", "de": "Konzernkrieg" },
-      "printedSpecSHA256": "b47eff5163e49eac57b6a82fa5ae57f547408fc0b2b46458f2c671fe95177d56",
+      "printedSpecSHA256": "ee8fdb9c6f03179d0a039fb4855d6e14e0097d26324dafc5b623d54653e5162e",
       "rulesTextSHA256": "41868cef4758d405133b8b0d85d790041b9003de61b8f25056ea2e51724575cb",
       "subtypes": ["black-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -300,7 +300,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_196_corporate-war.webp",
-        "sha256": "272e52c8f428eead2d2a79236c8fb8f985a4f40c2ff186db15d7796869414ab0"
+        "sha256": "ec65114611ba8ab78d5f0d869dc3021d33d34153ec9b77e325c39765004e944f"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_196_corporate-war-en-b1d00e9294a757bd.webp",
@@ -324,7 +324,7 @@
         "en": "Data Fort Reclamation",
         "de": "Datenfort-Rückgewinnung"
       },
-      "printedSpecSHA256": "d0a554e023c1ad9e16e70ae7386bac713b99719802e82681e6974d4f5394d5d3",
+      "printedSpecSHA256": "14926731bbfd34497c243493c1446003844de58ca902be167b8950005d9f4f9a",
       "rulesTextSHA256": "a95f2bc17a47e7be5ab749491db0b7c1b44ac05e5824aac3f7c5d1f67146bc9f",
       "subtypes": ["gray-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -336,7 +336,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_197_data-fort-reclamation.webp",
-        "sha256": "83efd29ba3a7e2c72d4e7e28746c770fb0c48bd14daff7dd4c9749eb3dc2c4e1"
+        "sha256": "126ed1129bd81fa2d7a9d8f4f2e49a2feafb4874bdeebe663ea1a9f88f083458"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_197_data-fort-reclamation-en-f5d6703437fd3a7f.webp",
@@ -360,7 +360,7 @@
         "en": "Detroit Police Contract",
         "de": "Polizeivertrag Detroit"
       },
-      "printedSpecSHA256": "749e2263ba382ea041fe8a79c958e46feb1c396528a87667d16597799a14e41d",
+      "printedSpecSHA256": "21b1619f18ae69f5172eae246c2c8c3b8869e7816d0d1ab19208f3f755a1629c",
       "rulesTextSHA256": "0d79de439c588eea168e760febac7f741a2b9ec74ab22933c5389b1f2a113e87",
       "subtypes": ["black-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -372,7 +372,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_198_detroit-police-contract.webp",
-        "sha256": "feeeb2bcba02f79abc578d853685c6105f51affbbc42cda3f495ef28c0419873"
+        "sha256": "2089df294dea7a2c86bd808b68f81a979cdb19631a1746351baf3607489dfd63"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_198_detroit-police-contract-en-7508027c6959c907.webp",
@@ -432,7 +432,7 @@
         "en": "Encryption Breakthrough",
         "de": "Verschlüsselungsdurchbruch"
       },
-      "printedSpecSHA256": "a3ed2027a913764dc4dae3cfe48539681d158f02cc07d5f8354cdd8db6df94a6",
+      "printedSpecSHA256": "ebaacb7559d7bce1d853081f535638507a6879bdfb9c26c4ea360251f83d3b57",
       "rulesTextSHA256": "ca68a2524bc1b378f5857d0192e7ac7a02c6841c1c5c0757a0ff82ab6cca9c62",
       "subtypes": ["research"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -444,7 +444,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_200_encryption-breakthrough.webp",
-        "sha256": "917f11aa7105ea68cae896e176427e47b81ef8d2095a6a3eee244727b098a3ae"
+        "sha256": "514867ed9a0b3f7713417641688327c435b0c2631b18a30bc7bbffd425dbcc0c"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-en-e20a844f1a814c6a.webp",
@@ -537,7 +537,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "203",
       "title": { "en": "Hostile Takeover", "de": "Feindliche Übernahme" },
-      "printedSpecSHA256": "2c340cbaafa277f4a659f72276daf2de6878275f9f4949b51322cfaf4285eca9",
+      "printedSpecSHA256": "a19759e642070134131c309881135221890b45e7c4a60d3ddf564e0e4f115a92",
       "rulesTextSHA256": "88d0a5b6131b31bc9ab281ddd6e9ff896bbb603681d987f0607f1f95fb164948",
       "subtypes": ["gray-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -549,7 +549,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_203_hostile-takeover.webp",
-        "sha256": "eacd4954df8ac9d439b00d9d55e7e8e5bf8cbc6d5167d4711233a589f2ad3845"
+        "sha256": "38b4ba31943975dfa8147073ae4d319edab32636dba92ddbace2e13362c02466"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_203_hostile-takeover-en-d02bcb9f4384f354.webp",
@@ -570,7 +570,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "204",
       "title": { "en": "Ice Transmutation", "de": "ICE-Transmutation" },
-      "printedSpecSHA256": "8eefed803ce42d4c141134fdafaacc56bb3c73c891e30f3ae8db0786f30cbdce",
+      "printedSpecSHA256": "32e6ec7062c43e7c6db1df8e0bb279246e94c973f8d7dcba37a13d3427d4ff23",
       "rulesTextSHA256": "2475fbdf1cbe4f29409cb9fee205eccb44f72e7015092d43db512f45d67d63cc",
       "subtypes": ["research"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -582,7 +582,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_204_ice-transmutation.webp",
-        "sha256": "3054d0fc4c2926ad8a668d534eeacc1d0bb2ee8afe55e46d81812835fe9269e5"
+        "sha256": "82c9154a3d9cea404f5d4d57e790f79e4b0b31912a9765ed3acb6e94a1065966"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_204_ice-transmutation-en-61a03cc8155e5cc1.webp",
@@ -843,7 +843,7 @@
         "en": "Priority Requisition",
         "de": "Priorisierte Anforderung"
       },
-      "printedSpecSHA256": "8693d0e2efb24864f33f8406b2f15516d5b01ba7f0435c07430becec388649c7",
+      "printedSpecSHA256": "1727ca8d8e903935b7954585405219d1d8a7585ff78807ca3f0fa7a22ec39512",
       "rulesTextSHA256": "ab5ae75fe41cc414247675f832c57bb5e8770279bf363d67f6edc4486f854980",
       "subtypes": ["gray-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -855,7 +855,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_212_priority-requisition.webp",
-        "sha256": "6ce78684c601b8ec3f6ca43aa4028af46f0dfda38a118d0b4044b90085b8a1a0"
+        "sha256": "b7bf0b1d867876c9e58a2446a77609b2253223f24304eba0c587b218298dea4c"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_212_priority-requisition-en-25c1d3084f899aeb.webp",
@@ -912,7 +912,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "214",
       "title": { "en": "Project Babylon", "de": "Projekt Babylon" },
-      "printedSpecSHA256": "cedc29d242cfbe103125ea78429a5aceb30b258ebe5b642d52be3feac7071620",
+      "printedSpecSHA256": "6c73764d785e72d66cce1046464f80f0cec6e7101bb1b25477bfa37dd87999b0",
       "rulesTextSHA256": "38ec4d222a5d6d7a7e0aa376a5975a13b169fa5048a045d6000ebb0523c836a0",
       "subtypes": ["black-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -924,7 +924,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_214_project-babylon.webp",
-        "sha256": "7921da2166ae950a172084f8d5fbc3a10762a5571925f35ece7bda76994e6b2e"
+        "sha256": "43b41ab922f3d0f52625120b53255501669f96e25bcf4a3f6f47b1df70a60e30"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_214_project-babylon-en-396ad06e74910123.webp",
@@ -981,7 +981,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "216",
       "title": { "en": "Security Purge", "de": "Sicherheitssäuberung" },
-      "printedSpecSHA256": "2145b8a0005f8ee6a1aa5b634a325726d0262c1e137f8e1dae5d84760386c636",
+      "printedSpecSHA256": "3423448cc30958252f7f7a2f3c721d19baed33853ecc5bee55ab39c84112d2e1",
       "rulesTextSHA256": "207ed1e608e9607d46e2bec8833677a252ec8b24de07d5ba2edfb5e9e93b4b56",
       "subtypes": ["gray-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -993,7 +993,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_216_security-purge.webp",
-        "sha256": "c9f2980d1a142e43260bee9c0ac22adc085c687cfd9298c5d823d4b31f599e45"
+        "sha256": "cf85f05d96a5fa7302d4ebf0394e78da5afe5e653c1fce954959d8b6fabeb646"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_216_security-purge-en-c05bac6127c8a954.webp",
@@ -1083,7 +1083,7 @@
         "en": "Superior Net Barriers",
         "de": "Überlegene Netzbarrieren"
       },
-      "printedSpecSHA256": "5adc6fa02b1bfbdcc76d9e930becf08cff9e3742c97db1bfc855046de9fb2820",
+      "printedSpecSHA256": "08dbdfd126972e8bd40a7876aaec09b71ffbc123e9a6aae13ab7e1255ffc193c",
       "rulesTextSHA256": "5ec8d7a885481c1a4d0159cc7a4eab419274f329bf84fe72ab4a9a476fb0421f",
       "subtypes": ["research"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1095,7 +1095,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_219_superior-net-barriers.webp",
-        "sha256": "7b9ad95389bbefa17e9dc458c21acdc362edb0c0d7870606a91db0961f65c4f2"
+        "sha256": "8117fcb3f5b8613cb1277a118db458a75b2bf6b71bfad7397a0ffb1c4982506b"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_219_superior-net-barriers-en-74ca3802e225f9f5.webp",
@@ -1248,7 +1248,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P004",
       "title": { "en": "Fetal AI", "de": "Embryonale KI" },
-      "printedSpecSHA256": "c23561384e43e5a28d7a63a75680755ad44e15035845f2805e9f9da0a42ec01a",
+      "printedSpecSHA256": "ad335f4996018d0644089399be1acb787dc0e36cc26d82229bfaea831a7b7dc1",
       "rulesTextSHA256": "1213ffd0d595c647b4e495e4f5ba3014b43076146dc9bdbcae3d283fb1b9f4c9",
       "subtypes": ["ai", "ambush", "asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1260,7 +1260,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_004_fetal-ai.webp",
-        "sha256": "4c913201d03b62dbebf382312931a94327e50538ac3ced40d79423b9cbed29dc"
+        "sha256": "fbef80e5597315f5e0c02154ce5481ed2b19e94c4a3d58223afc82211aad877c"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-c3d962e001951f17.webp",
@@ -1281,7 +1281,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P005",
       "title": { "en": "Marked Accounts", "de": "Markierte Konten" },
-      "printedSpecSHA256": "c423706a6ca2b7f074c3d67083a634b3611e289ed8789ec9e55cf447584167ad",
+      "printedSpecSHA256": "839eda2e6e3331afe054076f89813ca7de25606e1b9b87244e2992e01db9c53c",
       "rulesTextSHA256": "5a1a6ffca7a7b4b8ed787fb103e6ec9025a5ee987b4b7700c7aff701bf30c88d",
       "subtypes": ["ambush", "gray_ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1293,7 +1293,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_005_marked-accounts.webp",
-        "sha256": "22f06814ae33d4d946a49d73e1d8ea3a4d85f73a3db064104b105027980eba2d"
+        "sha256": "07ec8da3b80d8824b0ad956d7db744a2b419930f3c2373a42aa5fda821761ab4"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-en-0ed1a53129052a92.webp",
@@ -1350,7 +1350,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P007",
       "title": { "en": "Project Venice", "de": "Projekt Venedig" },
-      "printedSpecSHA256": "2060eca0126c6b6abb0b256382737ffe4132a555daaf55a4858f009ab2da8321",
+      "printedSpecSHA256": "e21e6230c6d16d46dd777a37012cf0c984f47037fcdb9cac1514afb4e41ed7f4",
       "rulesTextSHA256": "e4ba1710302b4f095d282b6a9d252bbd52b10e28bf1f910c722c706728ca76fb",
       "subtypes": ["asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1362,7 +1362,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_007_project-venice.webp",
-        "sha256": "b7ace6a7081d56955bea5d72b2a5ab9361a0a7a1909d5c66bd20d2cbdc39a3ff"
+        "sha256": "8503edd5c288819d9686b5aa2daebe2e60030a9f39478aa07e5a5e7868a44329"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_007_project-venice-en-37fc4a49a6968de6.webp",
@@ -1383,7 +1383,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P008",
       "title": { "en": "Project Zurich", "de": "Projekt Zürich" },
-      "printedSpecSHA256": "727f3032a912652f8e3cadb4c629a3e655b134ed0bc459023d6483257bcd7dd7",
+      "printedSpecSHA256": "2750c6ecead046736d43a32b90154e31b3672adedda13c4650b22aa55972ebda",
       "rulesTextSHA256": "3e24ee428fc5603cfc4b691a2cf2519dbcf6812eadf43da419e6cc7b82366e8b",
       "subtypes": ["asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1395,7 +1395,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_008_project-zurich.webp",
-        "sha256": "1811ba53e4243d4c69692ddf7a922585cfb7e77eec52dd2594976fc79544862b"
+        "sha256": "0e67cdfeebcbd2e832d324e11c78d378eed2da7df3ca4ef2ed5ae60992f0c733"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_008_project-zurich-en-d05194a591031694.webp",
@@ -1416,7 +1416,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P009",
       "title": { "en": "Viral Breeding Ground", "de": "Virus-Brutstätte" },
-      "printedSpecSHA256": "a5bf3e44c1274362b7e48d0049d4209f9ed5680bb06e2499559cf1002cd89122",
+      "printedSpecSHA256": "8aaab78b71a035a7eb7205717a66c66f9c2fd2f30b79a0f06b6ba1cab86a1a7e",
       "rulesTextSHA256": "50c56c256cefb6b075ec209c71e19560ba82a4916215777f3f5b5278992640cd",
       "subtypes": ["ambush", "research", "virus"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1428,7 +1428,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_009_viral-breeding-ground.webp",
-        "sha256": "729e14b457c8960a3f3f472ec8cc4dfe1da0dace0f5a4dcea570759df8cb9053"
+        "sha256": "f5e579347ea2854347ba9cac9ae09fa2debb889aa47c327f645d4fd0c2d341b9"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-en-5e30a2374b4b078f.webp",
@@ -1449,7 +1449,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P010",
       "title": { "en": "World Domination", "de": "Weltherrschaft" },
-      "printedSpecSHA256": "33c5a923b31adf6e36f0136b5d02f4f13050edbcfaab499abe7625079883ca59",
+      "printedSpecSHA256": "496126edbaf5bbd97f7af44b2283c76d7faec2a95e4572c9aade959c194161e7",
       "rulesTextSHA256": "5c1c9b6501e27c3fcf658c68109fdd79f0e621bbed384c7660cd6c7ce5f0b866",
       "subtypes": ["black_ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1461,7 +1461,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_010_world-domination.webp",
-        "sha256": "da7beb0b11fb0d1670fb8011045b1e38718450b59b60dc61a2d7ef6b3dfde8a3"
+        "sha256": "b6aa3c250d41e3aaf6e9d3668de8036d4b92fc8236da86f56fc571d955bdf3f1"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_010_world-domination-en-fc8d9b4e6a67666b.webp",
@@ -1482,7 +1482,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C001",
       "title": { "en": "Data Fort Remapping", "de": "Datenfort-Neukartierung" },
-      "printedSpecSHA256": "651089560ae81a7abf9b57d4122641761383f9df6c9c5cb5a084620bec37dbc2",
+      "printedSpecSHA256": "f984620f818806acffe148245f8b84f538a4d7620ff8a650e34e7207c4eb8e7c",
       "rulesTextSHA256": "e15348b58e42a0b747bef857a0947cb8124e1a87a337672ab974fb20c0d73da2",
       "subtypes": ["gray_ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1494,7 +1494,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_001_data-fort-remapping.webp",
-        "sha256": "9b18ef4d1da4959c646d1741b987bf9617eeb0e65bbe98952d91296540e506c5"
+        "sha256": "e1fd400abfbbab5c7ca0961fd11450225157a5e351854b1c1c7f57d95de1c9e4"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-2578c4edb99a5834.webp",
@@ -1515,7 +1515,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C002",
       "title": { "en": "Superserum", "de": "Superserum" },
-      "printedSpecSHA256": "8904891c5213922c65681be68a9a2080e00675babc93a73d077b10fe86c69667",
+      "printedSpecSHA256": "fbc9ac41205736d87f7d68b5f235f0813a2eb5d6b97afd51649b0f158e493b15",
       "rulesTextSHA256": "48d35bf1de68337566a9c53b444ad73dbfdc94a0f1a7393078ba26a293e373c3",
       "subtypes": ["research"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1527,7 +1527,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_002_superserum.webp",
-        "sha256": "6d67e2c6c75dfbcc5456e967469e074a095c911e26d5237b9b13cc554da75c1b"
+        "sha256": "1ddc82f899836cb2cbe407381508c4ac79157545b1e7d2a58c6ca88e106d4d38"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_classic_002_superserum-en-c9122f74cc6fdea5.webp",

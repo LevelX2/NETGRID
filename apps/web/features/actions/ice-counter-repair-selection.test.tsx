@@ -122,6 +122,12 @@ function render(
 function panel(view: PlayerView, source: string, onAction = vi.fn()) {
   return (
     <LegalActionsPanel
+      cardPreview={{
+        cardDetailsById: {},
+        cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+        displayMode: "placeholder",
+        onFocusCard: () => {},
+      }}
       view={view}
       primaryActions={[]}
       contextualActions={view.legalActions.filter(

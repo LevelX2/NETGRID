@@ -229,6 +229,19 @@ export function prepareRunnerHandCards(
   };
 }
 
+/** Current purpose of a visible prepared card, without a fabricated hand or install action. */
+export function runnerPreparedCardNeed(
+  params: EvaluateRunnerHandDevelopmentParams,
+  card: VisibleCard,
+) {
+  const context = buildCardContext(params, card);
+  const developmentRole = roleForCard(context, params);
+  return {
+    developmentRole,
+    currentNeed: currentNeedForCard(params, context, developmentRole),
+  };
+}
+
 export function evaluateRunnerHandDevelopment(
   params: EvaluateRunnerHandDevelopmentParams,
   handCards?: ReturnType<typeof prepareRunnerHandCards>,

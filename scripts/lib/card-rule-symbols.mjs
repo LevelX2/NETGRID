@@ -155,7 +155,7 @@ function selfTrashCosts(text, cardTitle, cardType) {
 /** Nonbreaking groups preserve punctuation; type emphasis may select named types. */
 export function ruleTextGroups(
   text,
-  { cardTitle, cardType, cardTypeReferences = false } = {},
+  { cardTitle, cardType, cardTypeReferences = false, germanMaintenanceWindowTerms = false } = {},
 ) {
   const groups = [];
   let spaced = true;
@@ -289,9 +289,11 @@ export function ruleTextGroups(
         ),
       ]
     : [];
+  const germanTerms = /\b(?:ICE-Brecher(?:n|s)?|Mauern?|Code-Tor(?:e|en|s)?|Wächter(?:n|s)?|Datenknoten(?:s)?|Vorbereitung(?:en)?)\b|\bAufspüren(?=\s+(?:\d|X\b))/giu;
   const emphasisMatches = [
     ...text.matchAll(mechanicCounters),
     ...text.matchAll(emphasis),
+    ...(germanMaintenanceWindowTerms ? text.matchAll(germanTerms) : []),
     ...referencedTypes,
   ]
     .map((match) => ({ index: match.index, raw: match[0], bold: true }))

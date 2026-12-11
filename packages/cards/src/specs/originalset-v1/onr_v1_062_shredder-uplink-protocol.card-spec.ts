@@ -24,13 +24,13 @@ export const cardSpec = {
       de: {
         title: "Schredder-Uplink",
         rulesText:
-          "A: Führe einen Run auf Archive durch. Ist er erfolgreich, greife nicht auf Karten in Archive zu; behandle ihn stattdessen als erfolgreichen Run auf HQ.",
+          "A: Führe einen Run auf das Archiv durch. Ist er erfolgreich, greife nicht auf Karten im Archiv zu; behandle ihn stattdessen als erfolgreichen Run auf HQ.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_make_run",
             ),
-            actionLabel: "Run auf Archive",
+            actionLabel: "Run auf das Archiv",
           },
         ],
       },

@@ -94,6 +94,30 @@ it.each([
   },
 );
 
+it("shows the German Wartungsfenster type names in the list and details", () => {
+  const markup = renderCatalog(
+    {
+      ...card,
+      catalogCardId: 674,
+      title: "Aktentresor",
+      side: "corp",
+      type: "asset",
+      subtypes: ["node", "ambush"],
+      setId: "maintenance-window",
+      setName: "Wartungsfenster",
+      collectorNumber: "MW-C23",
+    },
+    "de",
+    "de",
+    "Aktentresor",
+  );
+
+  expect(markup).toContain("<span>Korp · Datenknoten – Hinterhalt</span>");
+  expect(markup).toContain(
+    '<p class="meta">Korp · Datenknoten – Hinterhalt · Wartungsfenster #MW-C23</p>',
+  );
+});
+
 it("starts the selected card image with priority before the detail arrives", () => {
   const markup = renderCatalog(
     {

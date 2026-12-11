@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Bibliotheksrecherche",
         rulesText:
-          "Führe einen Run auf R&D oder HQ durch. Greife bei Erfolg auf 2 zusätzliche Karten zu, falls du keine auffälligen Icebreaker verwendet hast und kein Trace-Versuch stattfand.",
+          "Führe einen Run auf F&E oder HQ durch. Greife bei Erfolg auf 2 zusätzliche Karten zu, falls du keine auffälligen Icebreaker verwendet hast und kein Trace-Versuch stattfand.",
       },
     },
   },

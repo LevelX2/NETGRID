@@ -1,0 +1,311 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { expect, test, type Page } from "@playwright/test";
+import de from "../../apps/web/messages/de.json" with { type: "json" };
+
+const stylesheetUrl = new URL(
+  "../../apps/web/app/globals.css",
+  import.meta.url,
+);
+const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
+  /@import "([^"]+)";/g,
+  (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
+);
+// The native fixture uses the same tsx JSON loader as the engine's own tools.
+const { card, presentations, view, traces, traceCard } = JSON.parse(
+  execFileSync(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      "--input-type=module",
+      "-e",
+      `
+  import { createRuntimeCardsById } from "./packages/catalog/src/index.ts";
+  import { listPublicCardViews } from "./packages/cards/src/server/index.ts";
+  import { getPlayerView, buildMatchPlayerOffer } from "./packages/engine/src/index.ts";
+  import { fixture } from "./tests/maintenance-window/sheet-pile/fixture.ts";
+  import { manhuntTraceChoice, chooseTraceAmount } from "./tests/fixtures/trace-choice.ts";
+  const profiles = ["modern_open", "classic_blind", "classic_blind_corp_ties"];
+  const traces = profiles.map(profile => {
+    const state = manhuntTraceChoice(profile);
+    return { profile, corp: buildMatchPlayerOffer(getPlayerView(state, "corp")), runner: buildMatchPlayerOffer(getPlayerView(chooseTraceAmount(state, 2), "runner")) };
+  });
+  process.stdout.write(JSON.stringify({ card: createRuntimeCardsById()[703],
+    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 703].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
+    view: buildMatchPlayerOffer(getPlayerView(fixture().state, "corp")), traces,
+    traceCard: createRuntimeCardsById()[108] }));
+`,
+    ],
+    {
+      cwd: fileURLToPath(new URL("../../", import.meta.url)),
+      encoding: "utf8",
+      windowsHide: true,
+    },
+  ),
+);
+const client = build({
+  absWorkingDir: fileURLToPath(new URL("../../", import.meta.url)),
+  stdin: {
+    loader: "tsx",
+    resolveDir: fileURLToPath(new URL("../../apps/web/", import.meta.url)),
+    contents: `
+    import { createRoot } from "react-dom/client";
+    import { IntlProvider } from "use-intl/react";
+    import { LegalActionsPanel } from "./features/actions/LegalActionsPanel";
+    import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
+    import { CardImagePreferenceContext, CardTooltipSettingsContext } from "./features/cards/card-display-settings";
+    const d = globalThis.decisionFixture;
+    const noop = () => {};
+    createRoot(document.getElementById("root")).render(
+      <IntlProvider locale="de" messages={d.messages} timeZone="Europe/Berlin">
+        <CatalogCardPresentationsProvider value={d.presentations}>
+          <CardImagePreferenceContext.Provider value={{ cardImageSourcePreference: "netgrid", cardLanguage: "de", showSetBadges: true }}>
+            <CardTooltipSettingsContext.Provider value={{ mode: d.mode, language: "en", hoverOpenDelayMs: 300 }}>
+              <LegalActionsPanel view={d.view} primaryActions={d.view.legalActions} contextualActions={[]}
+                selectedContext={null} hasHiddenContextActions={false} actionCapacities={{ corp: 3, runner: 4 }}
+                priorityWindowHoldEnabled={false} disabled={false} selectedDiscardOptionIds={[]} selectedFieldCardChoiceOptionIds={[]}
+                cardPreview={{ cardDetailsById: d.ready ? { [d.card.catalogCardId]: d.card } : {}, displayMode: "placeholder",
+                  cardDetailRequests: { failedDetailIds: new Set(d.failed ? [703] : []), requestCardDetail: id => { document.body.dataset.requestedCard = String(id); } },
+                  onFocusCard: card => { document.body.dataset.focusedCard = String(card.definitionId); } }}
+                onAction={noop} onChoiceOption={(action, choiceId, optionId) => { document.body.dataset.choiceSubmitted = "true"; document.body.dataset.submittedOption = String(optionId); }} onChoiceOptions={noop}
+                onDiscardChoiceToggle={noop} onFieldCardChoiceClear={noop} onPriorityWindowHoldEnabled={noop}
+                enrichCard={card => card} connection="online" onClearContext={noop}
+              />
+            </CardTooltipSettingsContext.Provider>
+          </CardImagePreferenceContext.Provider>
+        </CatalogCardPresentationsProvider>
+      </IntlProvider>
+    );
+  `,
+  },
+  outdir: "tmp/decision-source-browser",
+  bundle: true,
+  write: false,
+  format: "iife",
+  platform: "browser",
+  jsx: "automatic",
+  define: { "process.env.NODE_ENV": '"production"' },
+});
+
+async function showChoice(
+  page: Page,
+  mode: string,
+  ready = true,
+  failed = false,
+  traceFixture?: { view: unknown; card: unknown },
+) {
+  await page.route("**/api/card-images/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="140"><rect width="100" height="140" fill="#224466"/></svg>',
+    }),
+  );
+  // Render the actual panel and shared tooltip with a side-safe native engine offer.
+  await page.setContent(
+    '<base href="http://netgrid.test"><main id="root" style="width:calc(100% - 32px);max-width:380px;margin:16px auto"></main>',
+  );
+  await page.addStyleTag({ content: stylesheet });
+  const data = {
+    view,
+    card,
+    presentations,
+    messages: de,
+    mode,
+    ready,
+    failed,
+    ...traceFixture,
+  };
+  const artifacts = (await client).outputFiles;
+  const script = artifacts.find((file) => file.path.endsWith(".js"))!;
+  const css = artifacts.find((file) => file.path.endsWith(".css"))!;
+  await page.addStyleTag({ content: css.text });
+  await page.addScriptTag({
+    content:
+      `globalThis.decisionFixture = ${JSON.stringify(data)};` + script.text,
+  });
+  await expect(page.getByTestId("generic-choice-panel")).toBeVisible();
+}
+
+for (const [mode, width] of [
+  ["image", 375],
+  ["enhanced", 375],
+  ["simple", 320],
+] as const) {
+  test(`Spundwand-Entscheidung: Abstand, ${mode}-Tooltip und Kartenlink bei ${width}px`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 800 });
+    await showChoice(page, mode);
+    const source = page.getByTestId("choice-source-card");
+    const link = source.getByRole("button", { name: "Spundwand", exact: true });
+    const prompt = page.locator(".genericChoicePrompt");
+    await expect(source).not.toContainText("Ausgelöst durch");
+    await expect(prompt).toContainText("+4 Stärke");
+    const spacing = await page.evaluate(() => {
+      const source = document
+        .querySelector('[data-testid="choice-source-card"]')!
+        .getBoundingClientRect();
+      const prompt = document
+        .querySelector(".genericChoicePrompt")!
+        .getBoundingClientRect();
+      const answer = document
+        .querySelector('[data-testid="generic-choice-button"]')!
+        .getBoundingClientRect();
+      return {
+        above: prompt.top - source.bottom,
+        below: answer.top - prompt.bottom,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    expect(spacing.above).toBeGreaterThanOrEqual(12);
+    expect(spacing.below).toBeGreaterThanOrEqual(12);
+    expect(spacing.overflow).toBe(false);
+    await expect(page.getByTestId("generic-choice-button")).toHaveCount(2);
+    if (mode === "simple")
+      await page.screenshot({
+        path: testInfo.outputPath("decision-source-layout.png"),
+      });
+    await link.hover();
+    const tooltip = page.getByRole("tooltip");
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveClass(new RegExp(`mode-${mode}`));
+    if (mode === "image")
+      await expect(tooltip.locator("img")).toHaveAttribute(
+        "src",
+        /703.*variant=preview/,
+      );
+    else {
+      await expect(tooltip).toContainText("Sheet Pile");
+      await expect(tooltip).toContainText("strength");
+    }
+    await page.mouse.move(0, 0);
+    await expect(tooltip).toHaveCount(0);
+    await page.keyboard.press("Tab");
+    await link.focus();
+    await expect(tooltip).toBeVisible();
+    await link.click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-focused-card",
+      "703",
+    );
+    await expect(page.locator("body")).not.toHaveAttribute(
+      "data-choice-submitted",
+    );
+  });
+}
+
+for (const failed of [false, true]) {
+  test(`Der Quelllink zeigt ${failed ? "fehlgeschlagene" : "laufende"} Kartendetails ausdrücklich`, async ({
+    page,
+  }) => {
+    await showChoice(page, "enhanced", false, failed);
+    const link = page.getByRole("button", { name: "Spundwand", exact: true });
+    await link.hover();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-requested-card",
+      "703",
+    );
+    await expect(page.getByRole(failed ? "alert" : "status")).toHaveText(
+      failed
+        ? de.Chronicle.entry.detailsLoadFailed
+        : de.Chronicle.entry.detailsLoading,
+    );
+    await link.click();
+    await expect(page.locator("body")).not.toHaveAttribute(
+      "data-choice-submitted",
+    );
+  });
+}
+
+for (const profile of [
+  "modern_open",
+  "classic_blind",
+  "classic_blind_corp_ties",
+] as const) {
+  test(`Menschenjagd: Quelle, Trace 6, Modell und drei Zahlen pro Zeile für ${profile}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    const fixture = traces.find(
+      (trace: { profile: string }) => trace.profile === profile,
+    )!;
+    await showChoice(page, "simple", true, false, {
+      view: fixture.corp,
+      card: traceCard,
+    });
+    const source = page.getByRole("button", {
+      name: "Menschenjagd",
+      exact: true,
+    });
+    await expect(source).toBeVisible();
+    const context = page.getByTestId("trace-choice-context");
+    await expect(context).toContainText(
+      de.Actions.traceContext.profile[profile],
+    );
+    await expect(context).toContainText(
+      profile === "modern_open" ? "Grundstärke: 6" : "Gebotslimit: 6",
+    );
+    await expect(context).toContainText(de.Actions.traceContext.help[profile]);
+    const buttons = page.getByTestId("generic-choice-button");
+    await expect(buttons).toHaveCount(profile === "modern_open" ? 18 : 7);
+    const rects = await buttons.evaluateAll((elements) =>
+      elements.map((element) => {
+        const r = element.getBoundingClientRect();
+        return { x: r.x, y: r.y, h: r.height, w: r.width };
+      }),
+    );
+    expect(rects[0]!.y).toBe(rects[1]!.y);
+    expect(rects[1]!.y).toBe(rects[2]!.y);
+    expect(rects[3]!.y).toBeGreaterThan(rects[2]!.y);
+    expect(rects.every((r) => r.h >= 40)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    if (profile === "modern_open")
+      await page.screenshot({
+        path: testInfo.outputPath("manhunt-trace-context.png"),
+      });
+    await source.hover();
+    await expect(page.getByRole("tooltip")).toContainText("Manhunt");
+    await page.mouse.move(0, 0);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await buttons.first().click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-submitted-option",
+      String(fixture.corp.pendingChoice.options[0].id),
+    );
+    await buttons.last().click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-submitted-option",
+      String(fixture.corp.pendingChoice.options.at(-1).id),
+    );
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-choice-submitted",
+      "true",
+    );
+  });
+
+  test(`Runner-Trace zeigt im Modell ${profile} nur sichtbare Gebotsinformationen`, async ({
+    page,
+  }) => {
+    const fixture = traces.find(
+      (trace: { profile: string }) => trace.profile === profile,
+    )!;
+    await showChoice(page, "simple", true, false, {
+      view: fixture.runner,
+      card: traceCard,
+    });
+    await expect(
+      page.getByRole("button", { name: "Menschenjagd", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByTestId("trace-corp-strength")).toHaveCount(
+      profile === "modern_open" ? 1 : 0,
+    );
+  });
+}

@@ -1030,7 +1030,11 @@ function formatSemanticChronicleEvent(
       explicitTitle +=
         " " +
         translate(
-          paid === 0 ? "event.breakerPaymentFree" : "event.breakerPayment",
+          paid === 0
+            ? "event.breakerPaymentFree"
+            : numberValue(payload.breakerPoolCreditsPaid) === paid
+              ? "event.breakerPaymentPoolOnly"
+              : "event.breakerPayment",
           {
             amount: paid,
             sources: sources.join(", "),
@@ -1522,7 +1526,7 @@ export function formatChronicleEvent(
         visibility = "public";
         title = phrase(
           subject,
-          `mit ${source} eine zusätzliche Karte gezogen und eine der ${drawnSelectionText} unter R&D gelegt`,
+          `mit ${source} eine zusätzliche Karte gezogen und eine der ${drawnSelectionText} unter F&E gelegt`,
         );
         cardDefinitionId = cardDefinitionId ?? sourceDefinitionId;
         cardTitle = source;
@@ -1532,7 +1536,7 @@ export function formatChronicleEvent(
           `+${additionalDrawCount} durch ${source}`,
           `${drawnCount} gezogen`,
           `${netDrawCount} nach HQ`,
-          "1 unter R&D",
+          "1 unter F&E",
         );
         break;
       }
@@ -1758,7 +1762,7 @@ export function formatChronicleEvent(
         );
         chips.push(
           "Discard",
-          stringValue(payload.discardZone) === "archives" ? "Archive" : "Heap",
+          stringValue(payload.discardZone) === "archives" ? "Archiv" : "Ablage",
         );
         break;
       }
@@ -2710,13 +2714,13 @@ export function formatChronicleEvent(
         break;
       }
       if (hiddenZoneAction === "search_stack") {
-        const destinationLabel = searchDestinationLabel(searchDestination);
+        const installsProgram = searchDestination === "install_program";
+        const destinationLabel = installsProgram ? "das Rig" : "Hand";
+        const destinationPhrase = installsProgram ? "ins Rig" : "auf die Hand";
         const installFailed =
-          searchDestination === "install_program" &&
-          payload.installSucceeded === false;
+          installsProgram && payload.installSucceeded === false;
         const installPendingMemoryTrash =
-          searchDestination === "install_program" &&
-          payload.installPendingMemoryTrash === true;
+          installsProgram && payload.installPendingMemoryTrash === true;
         const temporaryInstall = payload.temporaryInstall === true;
         category = searchReveal === "public" ? "card" : "hidden";
         importance = "important";
@@ -2735,11 +2739,11 @@ export function formatChronicleEvent(
                   )
                 : phrase(
                     subject,
-                    `${cardTitle ?? "ein Programm"} aus dem Stack vorgezeigt und ${searchDestination === "install_program" ? `im Rig installiert${temporaryInstall ? "; Rückkehr am Zugende" : ""}` : `in ${destinationLabel} genommen`}`,
+                    `${cardTitle ?? "ein Programm"} aus dem Stack vorgezeigt und ${installsProgram ? `im Rig installiert${temporaryInstall ? "; Rückkehr am Zugende" : ""}` : `${destinationPhrase} genommen`}`,
                   )
             : phrase(
                 subject,
-                `${cardCountText(numberValue(payload.selectedCount) ?? 1)} verdeckt aus dem Stack in ${destinationLabel} genommen`,
+                `${cardCountText(numberValue(payload.selectedCount) ?? 1)} verdeckt aus dem Stack ${destinationPhrase} genommen`,
               );
         chips.push(
           "Stack",
@@ -2780,13 +2784,13 @@ export function formatChronicleEvent(
           ? phrase(
               subject,
               searchesHeap
-                ? `${searchSource ? `${searchSource} genutzt und ` : ""}${revealedTitle ?? "eine Karte"} aus dem Heap in den Grip genommen`
+                ? `${searchSource ? `${searchSource} genutzt und ` : ""}${revealedTitle ?? "eine Karte"} aus der Ablage auf die Hand genommen`
                 : `${searchSource ? `${searchSource} genutzt, ` : ""}${revealedTitle ?? "eine Karte"} aus dem Stack vorgezeigt und auf die Hand genommen`,
             )
           : phrase(
               subject,
               searchesHeap
-                ? `${cardCountText(numberValue(payload.selectedCount) ?? 1)} aus dem Heap in den Grip genommen`
+                ? `${cardCountText(numberValue(payload.selectedCount) ?? 1)} aus der Ablage auf die Hand genommen`
                 : `${cardCountText(numberValue(payload.selectedCount) ?? 1)} verdeckt aus dem Stack auf die Hand genommen`,
             );
         if (searchesHeap && revealedDefinitionId)
@@ -2798,9 +2802,9 @@ export function formatChronicleEvent(
         }
         chips.push(
           ...(searchSource ? [searchSource] : []),
-          searchesHeap ? "Heap" : "Stack",
+          searchesHeap ? "Ablage" : "Stack",
           ...(searchesHeap
-            ? ["Grip", ...(revealedTitle ? [revealedTitle] : [])]
+            ? ["Hand", ...(revealedTitle ? [revealedTitle] : [])]
             : [
                 isPublicReveal ? "Vorgezeigt" : "Verdeckt",
                 "Hand",
@@ -2834,7 +2838,7 @@ export function formatChronicleEvent(
           selectedCount > 0
             ? phrase(
                 subject,
-                `${source} genutzt, ${revealedTitles.length > 0 ? revealedTitles.join(", ") : cardCountText(selectedCount)} vorgezeigt, in den Grip genommen${shuffleSuffix}`,
+                `${source} genutzt, ${revealedTitles.length > 0 ? revealedTitles.join(", ") : cardCountText(selectedCount)} vorgezeigt, auf die Hand genommen${shuffleSuffix}`,
               )
             : phrase(
                 subject,
@@ -2844,7 +2848,7 @@ export function formatChronicleEvent(
           source,
           "Top 5",
           selectedCount === 1 ? "1 Programm" : `${selectedCount} Programme`,
-          ...(selectedCount > 0 ? ["Vorgezeigt", "Grip"] : ["Keine Auswahl"]),
+          ...(selectedCount > 0 ? ["Vorgezeigt", "Hand"] : ["Keine Auswahl"]),
           ...(payload.shuffled === true ? ["Shuffle"] : []),
         );
         break;
@@ -3051,7 +3055,7 @@ export function formatChronicleEvent(
           payload.installPendingMemoryTrash === true;
         const sourceLabel =
           stringValue(payload.searchSource) === "runner_heap"
-            ? "Heap"
+            ? "Ablage"
             : "Stack";
         category = "card";
         importance = "important";
@@ -3075,7 +3079,7 @@ export function formatChronicleEvent(
       if (hiddenZoneAction === "sneak_preview_choose_source") {
         const sourceLabel =
           stringValue(payload.searchSource) === "runner_heap"
-            ? "Heap"
+            ? "Ablage"
             : "Stack";
         category = "hidden";
         visibility = "redacted";
@@ -3151,11 +3155,11 @@ export function formatChronicleEvent(
           shownCount > 0
             ? phrase(
                 subject,
-                `${agendaRevealCountText(shownCount)} aus HQ mit ${source} vorgezeigt, ${cardCountText(shuffledIntoRndCount)} in R&D gemischt und ${creditText(gainedCredits)} erhalten`,
+                `${agendaRevealCountText(shownCount)} aus HQ mit ${source} vorgezeigt, ${cardCountText(shuffledIntoRndCount)} in F&E gemischt und ${creditText(gainedCredits)} erhalten`,
               )
             : phrase(
                 subject,
-                `mit ${source} keine Agenda aus HQ vorgezeigt, keine Karte in R&D gemischt und ${creditText(gainedCredits)} erhalten`,
+                `mit ${source} keine Agenda aus HQ vorgezeigt, keine Karte in F&E gemischt und ${creditText(gainedCredits)} erhalten`,
               );
         description = [
           revealedTitles.length > 0
@@ -3171,7 +3175,7 @@ export function formatChronicleEvent(
           `${shownCount} ${shownCount === 1 ? "Agenda" : "Agenden"}`,
           agendaPointsText,
           `+${gainedCredits} ${creditLabel(gainedCredits)}`,
-          `${shuffledIntoRndCount} nach R&D`,
+          `${shuffledIntoRndCount} nach F&E`,
         );
         break;
       }
@@ -3302,14 +3306,14 @@ export function formatChronicleEvent(
         title = phrase(
           subject,
           movedCount > 0
-            ? `mit ${source} eine verdeckte HQ-Karte in R&D gemischt`
+            ? `mit ${source} eine verdeckte HQ-Karte in F&E gemischt`
             : `${source} ohne verschobene HQ-Karte abgeschlossen`,
         );
         description =
           "Die Identität der gewählten HQ-Karte bleibt für den Runner verborgen.";
         cardDefinitionId = cardDefinitionId ?? sourceDefinitionId;
         cardTitle = source;
-        chips.push(source, "HQ → R&D", "Verdeckt");
+        chips.push(source, "HQ → F&E", "Verdeckt");
         break;
       }
       if (
@@ -3331,8 +3335,8 @@ export function formatChronicleEvent(
         title = phrase(
           subject,
           revealCount > 0
-            ? `mit ${source} ${revealCount === 1 ? "ein ICE" : `${revealCount} ICE`} aus Archives gezeigt und nach HQ genommen`
-            : `mit ${source} kein ICE aus Archives gewählt`,
+            ? `mit ${source} ${revealCount === 1 ? "ein ICE" : `${revealCount} ICE`} aus Archiv gezeigt und nach HQ genommen`
+            : `mit ${source} kein ICE aus Archiv gewählt`,
         );
         description =
           revealedTitles.length > 0
@@ -3344,7 +3348,7 @@ export function formatChronicleEvent(
           source,
           revealCount > 0 ? `${revealCount} Reveal` : "Keine Auswahl",
           ...revealedTitles,
-          "Archives → HQ",
+          "Archiv → HQ",
         );
         break;
       }
@@ -3460,11 +3464,11 @@ export function formatChronicleEvent(
         visibility = "public";
         title = phrase(
           subject,
-          `${source} genutzt: ${openArchivesCardCountText(movedCount)} oben auf R&D gelegt`,
+          `${source} genutzt: ${openArchivesCardCountText(movedCount)} oben auf F&E gelegt`,
         );
-        description = `${openArchivesCardCountText(shuffledCount)} wurden vorher gemischt; es gab keinen normalen Archives-Zugriff.`;
+        description = `${openArchivesCardCountText(shuffledCount)} wurden vorher gemischt; es gab keinen normalen Archiv-Zugriff.`;
         cardDefinitionId = cardDefinitionId ?? sourceDefinitionId;
-        chips.push(source, "Archives", "R&D", `${movedCount} bewegt`);
+        chips.push(source, "Archiv", "F&E", `${movedCount} bewegt`);
         break;
       }
       if (hiddenZoneAction === "p3_33_private_look") {
@@ -3508,11 +3512,11 @@ export function formatChronicleEvent(
         title = returnedTitle
           ? phrase(
               subject,
-              `${source} genutzt und ${returnedTitle} aus dem Heap in den Grip genommen`,
+              `${source} genutzt und ${returnedTitle} aus der Ablage auf die Hand genommen`,
             )
           : phrase(
               subject,
-              `${source} genutzt und ${cardCountText(returnedCount)} aus dem Heap in den Grip genommen`,
+              `${source} genutzt und ${cardCountText(returnedCount)} aus der Ablage auf die Hand genommen`,
             );
         if (returnedDefinitionId) cardDefinitionId = returnedDefinitionId;
         if (returnedTitle) cardTitle = returnedTitle;
@@ -3520,8 +3524,8 @@ export function formatChronicleEvent(
         cardDetailLines = [];
         chips.push(
           source,
-          "Heap",
-          "Grip",
+          "Ablage",
+          "Hand",
           ...(returnedTitle ? [returnedTitle] : [`${returnedCount} bewegt`]),
         );
         break;
@@ -4064,12 +4068,12 @@ export function formatChronicleEvent(
           subject,
           `${cardTitle ?? "Do the 'Drine"} gespielt: ${damageAmount} Core Damage gewählt und ${creditText(gainedCredits)} erhalten`,
         );
-        description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} aus der Grip in den Heap bewegt; der Damage konnte nicht verhindert werden${maxHandSizeAfter !== undefined ? `; Handlimit danach: ${maxHandSizeAfter}` : ""}`;
+        description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} von der Hand in die Ablage bewegt; der Damage konnte nicht verhindert werden${maxHandSizeAfter !== undefined ? `; Handlimit danach: ${maxHandSizeAfter}` : ""}`;
         chips.push(
           "Event",
           `${damageAmount} Core Damage`,
           `+${gainedCredits} ${creditLabel(gainedCredits)}`,
-          `${cardsTrashed} Heap`,
+          `${cardsTrashed} Ablage`,
           "Unverhinderbar",
         );
         break;
@@ -4234,11 +4238,11 @@ export function formatChronicleEvent(
           cardTitle = source;
           title = phrase(
             subject,
-            `${source} gerezzt und durch seine Fähigkeit in R&D gemischt`,
+            `${source} gerezzt und durch seine Fähigkeit in F&E gemischt`,
           );
           description =
             "Die Karte verlässt dadurch den angegriffenen Server; die Runfortsetzung wird anschließend regelkonform bestimmt.";
-          chips.push("Rez", source, "R&D", "Gemischt");
+          chips.push("Rez", source, "F&E", "Gemischt");
           break;
         }
         const rezEffect = mergedCardResolverEffect ?? effect;
@@ -4805,11 +4809,11 @@ export function formatChronicleEvent(
         visibility = "public";
         title = phrase(
           subject,
-          `${source} abgeschlossen: ${openArchivesCardCountText(movedCount)} oben auf R&D gelegt`,
+          `${source} abgeschlossen: ${openArchivesCardCountText(movedCount)} oben auf F&E gelegt`,
         );
-        description = `${openArchivesCardCountText(shuffledCount)} wurden vorher gemischt; es gab keinen normalen Archives-Zugriff.`;
+        description = `${openArchivesCardCountText(shuffledCount)} wurden vorher gemischt; es gab keinen normalen Archiv-Zugriff.`;
         cardDefinitionId = cardDefinitionId ?? sourceDefinitionId;
-        chips.push(source, "Archives", "R&D", `${movedCount} bewegt`);
+        chips.push(source, "Archiv", "F&E", `${movedCount} bewegt`);
         break;
       }
       if (abilityId === "rio_de_janeiro_passed_ice") {
@@ -5075,7 +5079,7 @@ export function formatChronicleEvent(
           cardDefinitionId = cardDefinitionId ?? sourceDefinitionId;
         } else {
           description = highlighterAccess
-            ? `Das ist Zugriff ${highlighterAccess.accessNumber} von ${highlighterAccess.totalAccesses}; Highlighter erlaubt diesen zusätzlichen R&D-Zugriff.`
+            ? `Das ist Zugriff ${highlighterAccess.accessNumber} von ${highlighterAccess.totalAccesses}; Highlighter erlaubt diesen zusätzlichen F&E-Zugriff.`
             : undefined;
         }
         chips.push(
@@ -5437,13 +5441,13 @@ export function formatChronicleEvent(
           `${cardTitle ?? "Startup Immolator"} erschöpft, das passierte ICE getrasht und ${creditText(rezCostPaid)} bezahlt`,
         );
         description =
-          "Quelle und Ziel sind öffentlich: Startup Immolator wurde erschöpft; das Ziel-ICE wurde in die Archive bewegt.";
+          "Quelle und Ziel sind öffentlich: Startup Immolator wurde erschöpft; das Ziel-ICE wurde ins Archiv bewegt.";
         cardDefinitionId =
           sourceDefinitionId ?? cardDefinitionId ?? targetDefinitionId;
         chips.push(
           "Startup Immolator",
           "ICE getrasht",
-          "Archive",
+          "Archiv",
           `${rezCostPaid} ${creditLabel(rezCostPaid)}`,
         );
         break;
@@ -7743,7 +7747,7 @@ function formatChronicleEffect(
         }
         if (effect.counterType === "cascade") {
           const serverText = server ? ` auf ${server}` : "";
-          description = `Nach einem erfolgreichen Run${serverText} hat die Korp ${added} ${counterText} erhalten. Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus R&D ins Archiv zu legen.`;
+          description = `Nach einem erfolgreichen Run${serverText} hat die Korp ${added} ${counterText} erhalten. Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus F&E ins Archiv zu legen.`;
         }
         chips.push(
           source,
@@ -7921,12 +7925,12 @@ function formatChronicleEffect(
         const cardsTrashed = numberValue(effect.cardsTrashed) ?? 0;
         title = phrase(subject, `${amount} ${damageType}${through} erlitten`);
         if (cardsTrashed > 0)
-          description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} dadurch in den Heap bewegt.`;
+          description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} dadurch in die Ablage bewegt.`;
         chips.push(
           "Schaden",
           damageType,
           ...(sourceTitle ? [sourceTitle] : []),
-          ...(cardsTrashed > 0 ? [`${cardsTrashed} Heap`] : []),
+          ...(cardsTrashed > 0 ? [`${cardsTrashed} Ablage`] : []),
           ...(effect.reason === "access_effect" ? ["Access-Effekt"] : []),
         );
       }
@@ -8062,7 +8066,7 @@ function formatChronicleEffect(
           (subroutineType === "random_damage" && randomDamageApplied)) &&
         cardsTrashed > 0
       )
-        description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} in den Heap bewegt.`;
+        description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} in die Ablage bewegt.`;
       if (
         subroutineType === "do_damage" &&
         preventionSummary &&
@@ -8070,7 +8074,7 @@ function formatChronicleEffect(
       )
         description = `Kein ${damageLabel} bleibt übrig.`;
       if (trashedProgramTitle)
-        description = `${trashedProgramTitle} wurde in den Heap bewegt.`;
+        description = `${trashedProgramTitle} wurde in die Ablage bewegt.`;
       if (subroutineType === "set_runner_run_lock_actions")
         description =
           runLockActions === 1
@@ -8096,7 +8100,7 @@ function formatChronicleEffect(
                     preventionSummary.sourceTitle,
                   ]
                 : [`${amount} ${damageLabel}`]),
-              ...(cardsTrashed > 0 ? [`${cardsTrashed} Heap`] : []),
+              ...(cardsTrashed > 0 ? [`${cardsTrashed} Ablage`] : []),
             ]
           : []),
         ...(trashedProgramTitle
@@ -8207,9 +8211,9 @@ function resolvedSubroutineOutcomeText(
     case "secret_spend_compare_end_run_unless_corp_spent_at_least_runner":
       return "startet das geheime Gebot von Korp und Runner; gibt die Korp weniger aus, endet der Run";
     case "reveal_corp_rd_top":
-      return "deckt die oberste Karte von R&D auf";
+      return "deckt die oberste Karte von F&E auf";
     case "reorder_corp_rd_top2":
-      return "lässt die Korp die obersten zwei Karten von R&D neu anordnen";
+      return "lässt die Korp die obersten zwei Karten von F&E neu anordnen";
     case "rewind_run_to_rezzed_ice_by_die": {
       const dieRoll = numberValue(effect.dieRoll);
       const rewindApplied = payload.rezzedIceRewindApplied === true;
@@ -8254,7 +8258,7 @@ function accessEffectDamageChronicleItem(
     ...(cardsTrashed > 0
       ? {
           description: ensurePeriod(
-            `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} dadurch in den Heap bewegt`,
+            `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} dadurch in die Ablage bewegt`,
           ),
         }
       : {}),
@@ -8263,7 +8267,7 @@ function accessEffectDamageChronicleItem(
       "Access-Effekt",
       source,
       damageType,
-      ...(cardsTrashed > 0 ? [`${cardsTrashed} Heap`] : []),
+      ...(cardsTrashed > 0 ? [`${cardsTrashed} Ablage`] : []),
     ]),
     ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
     cardTitle: source,
@@ -8553,7 +8557,7 @@ function redactedChronicleEffectItem(
     actor === "corp"
       ? "ins Archiv"
       : actor === "runner"
-        ? "in den Heap"
+        ? "in die Ablage"
         : "abgelegt";
   let category: ChronicleCategory = "hidden";
   let importance: ChronicleImportance = "normal";
@@ -9111,7 +9115,7 @@ function securityPurgeChronicleSummary(
         .join(". "),
       chips: [
         "Security Purge",
-        revealedCount > 0 ? `Top ${revealedCount}` : "R&D Reveal",
+        revealedCount > 0 ? `Top ${revealedCount}` : "F&E Reveal",
         "Kein ICE",
         `${trashedCount} Trash`,
       ],
@@ -9144,7 +9148,7 @@ function securityPurgeChronicleSummary(
         .join(". "),
       chips: [
         "Security Purge",
-        revealedCount > 0 ? `Top ${revealedCount}` : "R&D Reveal",
+        revealedCount > 0 ? `Top ${revealedCount}` : "F&E Reveal",
         `${installedIceCount} ICE`,
         ...installedServerLabels,
         `${trashedCount} Trash`,
@@ -9175,7 +9179,7 @@ function securityPurgeChronicleSummary(
   }
   if (runnerReviewOpened) {
     return {
-      title: `${agendaTitle} gescored und ${revealedCount} R&D-Karten aufgedeckt`,
+      title: `${agendaTitle} gescored und ${revealedCount} F&E-Karten aufgedeckt`,
       description: [
         revealedDescription,
         "Der Runner sieht die Karten an; erst nach seiner Bestätigung wird der Effekt fortgesetzt",
@@ -9184,7 +9188,7 @@ function securityPurgeChronicleSummary(
         .join(". "),
       chips: [
         "Score",
-        "R&D Reveal",
+        "F&E Reveal",
         revealedCount > 0 ? `Top ${revealedCount}` : "",
         "Runner-Anzeige offen",
       ],
@@ -9196,7 +9200,7 @@ function securityPurgeChronicleSummary(
         ? `ICE zur Installation: ${joinChronicleParts(revealedIceTitles)}`
         : `${revealedIceCount} ICE gefunden`;
     return {
-      title: `${agendaTitle} gescored und ${revealedCount} R&D-Karten aufgedeckt`,
+      title: `${agendaTitle} gescored und ${revealedCount} F&E-Karten aufgedeckt`,
       description: [
         revealedDescription,
         `${iceText}; die Korp wählt Zielserver`,
@@ -9206,7 +9210,7 @@ function securityPurgeChronicleSummary(
         .join(". "),
       chips: [
         "Score",
-        "R&D Reveal",
+        "F&E Reveal",
         revealedCount > 0 ? `Top ${revealedCount}` : "",
         `${revealedIceCount} ICE`,
         `${pendingTrashCount} Trash offen`,
@@ -9214,7 +9218,7 @@ function securityPurgeChronicleSummary(
     };
   }
   return {
-    title: `${agendaTitle} gescored und ${revealedCount} R&D-Karten aufgedeckt`,
+    title: `${agendaTitle} gescored und ${revealedCount} F&E-Karten aufgedeckt`,
     description: [
       revealedDescription,
       installedIceCount > 0
@@ -9225,7 +9229,7 @@ function securityPurgeChronicleSummary(
       .join(". "),
     chips: [
       "Score",
-      "R&D Reveal",
+      "F&E Reveal",
       revealedCount > 0 ? `Top ${revealedCount}` : "",
       `${installedIceCount || revealedIceCount} ICE`,
       `${trashedCount} Trash`,
@@ -9582,8 +9586,8 @@ function privateLookActionText(payload: Record<string, unknown>): string {
   const count = numberValue(payload.privateLookCount) ?? 1;
   if (zone === "rd")
     return count === 1
-      ? "die oberste R&D-Karte angesehen"
-      : `die obersten ${count} R&D-Karten angesehen`;
+      ? "die oberste F&E-Karte angesehen"
+      : `die obersten ${count} F&E-Karten angesehen`;
   if (zone === "hq")
     return count === 1
       ? "eine HQ-Karte angesehen"
@@ -9595,7 +9599,7 @@ function privateLookChips(payload: Record<string, unknown>): string[] {
   const zone = stringValue(payload.privateLookZone);
   const count = numberValue(payload.privateLookCount) ?? 1;
   const zoneChip =
-    zone === "rd" ? "R&D" : zone === "hq" ? "HQ" : "Private Look";
+    zone === "rd" ? "F&E" : zone === "hq" ? "HQ" : "Private Look";
   return [zoneChip, `${count} angesehen`];
 }
 
@@ -9687,8 +9691,8 @@ function subroutineDamagePreventionSummary(
 
 function openArchivesCardCountText(amount: number): string {
   return amount === 1
-    ? "eine offene Archives-Karte"
-    : `${amount} offene Archives-Karten`;
+    ? "eine offene Archivkarte"
+    : `${amount} offene Archivkarten`;
 }
 
 function damageTypeLabel(damageType: string | undefined): string {
@@ -9811,10 +9815,10 @@ function gypsyScheduleAnalyzerChronicleSummary(
   const hiddenZoneAction = stringValue(payload.hiddenZoneAction);
   if (hiddenZoneAction === "gypsy_schedule_analyzer_reveal_choice_opened") {
     return {
-      title: `${sourceTitle}: R&D-Reveal bereit`,
+      title: `${sourceTitle}: F&E-Reveal bereit`,
       description:
-        "Der erfolgreiche Run ersetzt den normalen Zugriff. Der Runner deckt R&D jetzt Karte für Karte auf.",
-      chips: [sourceTitle, "R&D Reveal", "Bereit"],
+        "Der erfolgreiche Run ersetzt den normalen Zugriff. Der Runner deckt F&E jetzt Karte für Karte auf.",
+      chips: [sourceTitle, "F&E Reveal", "Bereit"],
       cardDefinitionId: sourceDefinitionId,
       sourceTitle,
     };
@@ -9827,16 +9831,16 @@ function gypsyScheduleAnalyzerChronicleSummary(
       cardDefinitionIdsFromCsv(stringValue(payload.revealedAgendaDefinitionIds))
         .length > 0;
     return {
-      title: `${sourceTitle}: ${latestTitle} aus R&D aufgedeckt`,
+      title: `${sourceTitle}: ${latestTitle} aus F&E aufgedeckt`,
       description: agendaRevealed
         ? `Aufgedeckt: ${revealedTitles.join(", ")}. Eine Agenda wurde gefunden; nach Bestätigung wird sie in HQ gespeichert.`
         : revealedCount > 0
           ? `Aufgedeckt: ${revealedTitles.join(", ")}. Noch keine Agenda gefunden.`
-          : "R&D war leer.",
+          : "F&E war leer.",
       chips: [
         sourceTitle,
-        "R&D Reveal",
-        revealedCount > 0 ? `Karte ${revealedCount}` : "R&D leer",
+        "F&E Reveal",
+        revealedCount > 0 ? `Karte ${revealedCount}` : "F&E leer",
         agendaRevealed ? "Agenda gefunden" : "Weiter",
       ],
       cardDefinitionId: sourceDefinitionId,
@@ -9861,21 +9865,21 @@ function gypsyScheduleAnalyzerChronicleSummary(
     revealedTitles.length > 0
       ? `Aufgedeckt: ${revealedTitles.join(", ")}.`
       : revealedCount > 0
-        ? `${cardCountText(revealedCount)} aus R&D wurden aufgedeckt.`
-        : "R&D war leer.";
+        ? `${cardCountText(revealedCount)} aus F&E wurden aufgedeckt.`
+        : "F&E war leer.";
   const shuffleDescription = agendaStored
-    ? `${shuffledIntoRdCount} Nicht-Agenda-${shuffledIntoRdCount === 1 ? "Karte wurde" : "Karten wurden"} in R&D gemischt; es gab keinen normalen Zugriff.`
-    : `${shuffledIntoRdCount} aufgedeckte ${shuffledIntoRdCount === 1 ? "Karte wurde" : "Karten wurden"} in R&D gemischt; es gab keinen normalen Zugriff.`;
+    ? `${shuffledIntoRdCount} Nicht-Agenda-${shuffledIntoRdCount === 1 ? "Karte wurde" : "Karten wurden"} in F&E gemischt; es gab keinen normalen Zugriff.`
+    : `${shuffledIntoRdCount} aufgedeckte ${shuffledIntoRdCount === 1 ? "Karte wurde" : "Karten wurden"} in F&E gemischt; es gab keinen normalen Zugriff.`;
 
   return {
     title: agendaStored
       ? `${sourceTitle} abgeschlossen: ${storedAgendaTitle ?? "eine Agenda"} gefunden und in HQ gespeichert`
-      : `${sourceTitle} abgeschlossen: keine Agenda in R&D gefunden`,
+      : `${sourceTitle} abgeschlossen: keine Agenda in F&E gefunden`,
     description: `${revealDescription} ${shuffleDescription}`,
     chips: [
       sourceTitle,
-      "R&D Reveal",
-      revealedCount > 0 ? `Top ${revealedCount}` : "R&D leer",
+      "F&E Reveal",
+      revealedCount > 0 ? `Top ${revealedCount}` : "F&E leer",
       agendaStored ? "Agenda nach HQ" : "Keine Agenda",
       `${shuffledIntoRdCount} gemischt`,
     ],
@@ -9907,12 +9911,6 @@ function publicRevealTitlesFromPayload(
     .split(separator)
     .map((title) => title.trim())
     .filter(Boolean);
-}
-
-function searchDestinationLabel(destination: string | undefined): string {
-  if (destination === "install_program") return "das Rig";
-  if (destination === "grip") return "den Grip";
-  return "die Hand";
 }
 
 function installLocation(
@@ -9975,8 +9973,8 @@ function advanceTitlePart(
 function displayServerLabel(label: string | undefined): string | undefined {
   if (!label) return undefined;
   if (label === "hq" || label === "HQ") return "HQ";
-  if (label === "rd" || label === "R&D") return "R&D";
-  if (label === "archives" || label === "Archives") return "Archive";
+  if (/^(rd|r&d|f&e)$/i.test(label)) return "F&E";
+  if (/^archiv(?:es?)?$/i.test(label)) return "Archiv";
   if (label === "new_remote") return "neuem Remote";
   if (isRemoteServerId(label)) return `Remote ${label.slice(1)}`;
   return label;
@@ -10049,9 +10047,9 @@ function accessServerLocationSuffix(
   if (!serverLabel) return "";
   if (accessOrigin === "central_root") return ` im ${serverLabel}-Root`;
   if (accessOrigin === "hq") return " in HQ";
-  if (accessOrigin === "rd") return " in R&D";
+  if (accessOrigin === "rd") return " in F&E";
   if (accessOrigin === "archives") return " im Archiv";
-  if (serverLabel === "Archive") return " im Archiv";
+  if (serverLabel === "Archiv") return " im Archiv";
   return ` in ${serverLabel}`;
 }
 
@@ -10062,9 +10060,9 @@ function accessServerSourceSuffix(
   if (!serverLabel) return "";
   if (accessOrigin === "central_root") return ` aus dem ${serverLabel}-Root`;
   if (accessOrigin === "hq") return " aus HQ";
-  if (accessOrigin === "rd") return " aus R&D";
+  if (accessOrigin === "rd") return " aus F&E";
   if (accessOrigin === "archives") return " aus dem Archiv";
-  if (serverLabel === "Archive") return " aus dem Archiv";
+  if (serverLabel === "Archiv") return " aus dem Archiv";
   return ` aus ${serverLabel}`;
 }
 
@@ -10077,7 +10075,7 @@ function accessChronicleLocationLabel(
 }
 
 function accessServerStatusLabel(serverLabel: string): string {
-  return `${serverLabel === "Archive" ? "Archiv" : serverLabel}-Zugriff`;
+  return `${serverLabel}-Zugriff`;
 }
 
 function runTargetFromLabel(label: string | undefined): string {

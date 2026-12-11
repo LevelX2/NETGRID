@@ -24,7 +24,7 @@ Kartenlegalität.
 ### Bevorzugte Bildquelle
 
 Die lokale Anzeigeeinstellung `cardImageSourcePreference` verwendet `netgrid`
-(Standard) oder `personal`. Sie wird unabhängig von Oberflächen-, Karten- und
+(NETGRID-Kartenbilder, Standard) oder `personal` (Originale und eigene Importe). Sie wird unabhängig von Oberflächen-, Karten- und
 Tooltip-Sprache im vorhandenen Browserwert
 `netgrid.cardImageSkinSettings.v1` gespeichert und auch für Replays geladen.
 Spielfeld, Katalog, Deckbau, Chronik und Bildtooltips verwenden dieselbe

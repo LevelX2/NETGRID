@@ -33,7 +33,7 @@ import {
   X,
 } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 import type {
   CSSProperties,
   DragEvent as ReactDragEvent,
@@ -261,6 +261,7 @@ export function DeckEditorPanel({
 }) {
   const t = useTranslations("Decks.editor");
   const classification = useTranslations("Cards.classification");
+  const locale = useLocale();
   const tableT = useTranslations("Decks.table");
   const catalogT = useTranslations("Catalog");
   const displayText = useCardDisplayTextResolver();
@@ -478,7 +479,7 @@ export function DeckEditorPanel({
   const deckBuilderCardGroup = useCallback(
     (card: CatalogDeckCard | null) =>
       card
-        ? formatCardTypeLine(card, classification)
+        ? formatCardTypeLine(card, classification, locale)
         : classification("unknown"),
     [classification],
   );
@@ -2095,7 +2096,10 @@ export function DeckEditorPanel({
                         }
                       : {})}
                   />
-                  <DeckStrategyProfilePanel deck={selectedDeck} cardCount={totalCards} />
+                  <DeckStrategyProfilePanel
+                    deck={selectedDeck}
+                    cardCount={totalCards}
+                  />
                   {deckEditorMode === "table" && tableLayout ? (
                     <DeckTableBoard
                       copyFillTarget={copyFillTarget}

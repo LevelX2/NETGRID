@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Tod von oben",
         rulesText:
-          "[T]: Unmittelbar nach einem erfolgreichen Run auf ein Neben-Datenfort, vor dem Zugriff: Trashe kostenlos alle Karten in dessen Root, auch normalerweise untrashbare.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[T]: Unmittelbar nach einem erfolgreichen Run auf ein Neben-Datenfort, vor dem Zugriff: Trashe kostenlos alle Karten in dessen Root, auch normalerweise untrashbare.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },
     },
   },

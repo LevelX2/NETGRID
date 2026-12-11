@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Stimmgabel",
         rulesText:
-          "1 Credit: Breche bei ausreichender Stärke 1 oder 2 Subroutinen des Code-Gates, dem du begegnest.\n2 Credits: +1 Stärke für diese Begegnung.",
+          "1 Credit: Breche bei ausreichender Stärke 1 oder 2 Subroutinen des Code-Tors, dem du begegnest.\n2 Credits: +1 Stärke für diese Begegnung.",
         flavorText: "Ein Ton. Zwei Schlösser hörten zu.",
       },
     },

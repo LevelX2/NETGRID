@@ -33,6 +33,7 @@ import {
 import {
   type PublicCardPresentationsById,
   publicCardTitle,
+  publicCardPresentation,
 } from "./public-card-presentation";
 import type {
   ChronicleContext,
@@ -947,11 +948,25 @@ export function chronicleEventDetail(
     const openedSource = name(openedId);
     if (b("rezSubtypeChoiceOpened") === true && (!openedId || !openedSource))
       throw new Error("chronicle_rez_subtype_choice_binding_missing");
+    const choiceSubtype = (
+      id: CardDefinitionId | undefined,
+      subtype: string,
+    ) => {
+      const setId = publicCardPresentation(
+        id,
+        context.cardPresentationsById,
+      )?.setId;
+      return detail(
+        setId === "maintenance-window"
+          ? `maintenance_subtype_${subtype}`
+          : `subtype_${subtype}`,
+      );
+    };
     const choiceValues = {
       source: openedSource!,
-      wall: detail("subtype_wall"),
-      sentry: detail("subtype_sentry"),
-      codeGate: detail("subtype_code_gate"),
+      wall: choiceSubtype(openedId, "wall"),
+      sentry: choiceSubtype(openedId, "sentry"),
+      codeGate: choiceSubtype(openedId, "code_gate"),
     };
     const opened = openedSource
       ? detail("rezSubtypeChoiceOpened", { subject, ...choiceValues })
@@ -967,7 +982,7 @@ export function chronicleEventDetail(
         !["wall", "sentry", "code_gate"].includes(subtype)
       )
         throw new Error("chronicle_rez_subtype_result_binding_missing");
-      const label = detail(`subtype_${subtype}`);
+      const label = choiceSubtype(selectedId, subtype);
       return {
         ...say(
           action === "rez_card" ? "rezSubtypeRezzed" : "rezSubtypeChosen",
@@ -2502,7 +2517,7 @@ export function chronicleEventDetail(
     });
   if (hidden === "sneak_preview_choose_source")
     return say("sneakSource", {
-      zone: s("searchSource") === "runner_heap" ? "Heap" : "Stack",
+      zone: s("searchSource") === "runner_heap" ? t("server.runnerDiscard") : "Stack",
     });
   if (hidden === "v1911_short_circuit_search")
     return say(
@@ -3140,7 +3155,7 @@ export function chronicleEventDetail(
       action === "resolve_choice" || count === 0
         ? "privateLookReplacementCompleted"
         : "privateLookReplacement",
-      { count, zone: zone === "hq" ? "HQ" : "R&D" },
+      { count, zone: zone === "hq" ? "HQ" : t("server.rd") },
       undefined,
       "run",
     );
@@ -3150,7 +3165,7 @@ export function chronicleEventDetail(
       count: known(n("privateLookCount")),
       zone:
         s("privateLookZone") === "rd"
-          ? "R&D"
+          ? t("server.rd")
           : s("privateLookZone") === "hq"
             ? "HQ"
             : detail("privateZone"),

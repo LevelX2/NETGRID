@@ -100,6 +100,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(cards[1219]!.title);
           expect(item.title).toContain(cards[461]!.title);
           expect(html).toContain("+4");
+          if (locale === "de") expect(item.title).toContain("Aufspürversuch");
           expect(html).toMatch(/überlastet|overloaded|surcharge/);
         }
         if (kind === "start")
@@ -157,6 +158,12 @@ it.each(["de", "en", "fr"] as const)(
               }}
             >
               <LegalActionsPanel
+                cardPreview={{
+                  cardDetailsById: {},
+                  cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+                  displayMode: "placeholder",
+                  onFocusCard: () => {},
+                }}
                 view={view}
                 primaryActions={view.legalActions}
                 contextualActions={[]}

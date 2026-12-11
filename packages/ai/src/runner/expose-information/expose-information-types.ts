@@ -17,7 +17,15 @@ export type RunnerExposeInformationSignal = {
     | "install_information_tool"
     | "activate_information_tool"
     | "repair_information_tool"
-    | "defer_known_information";
+    | "defer_known_information"
+    | "resolve_information_choice";
+  choiceBinding?: {
+    actionId: string;
+    choiceId: string;
+    choiceSource: string;
+    stateVersion: number;
+    selectedOptionIds: string[];
+  };
   selectedActionId: string;
   actionIds?: string[];
   rejectedActionIds: string[];
