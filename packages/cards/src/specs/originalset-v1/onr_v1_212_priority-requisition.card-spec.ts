@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Priorisierte Anforderung",
         rulesText:
-          "Wenn du Priorisierte Anforderung wertest, darfst du ein ICE kostenlos rezzen.",
+          "Wenn du diese Agenda wertest, darfst du ein ICE kostenlos rezzen.",
       },
     },
   },
