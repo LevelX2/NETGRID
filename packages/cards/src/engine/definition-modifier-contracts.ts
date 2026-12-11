@@ -430,6 +430,17 @@ export type RestrictedHostedCreditSourceImplementation = {
       onEmpty?: never;
     }
   | {
+      /** A fresh, source-bound reserve for each run, never an installation refill. */
+      capacity: number;
+      refresh: {
+        timing: "run_start";
+        mode: "reset_to_capacity";
+      };
+      expires: "run_end";
+      availability?: never;
+      onEmpty?: never;
+    }
+  | {
       /** Finite public credits; loading remains with the normal lifecycle. */
       availability: "corp_scored" | "corp_rezzed_root";
       onEmpty: "retain" | "trash_source";

@@ -2522,6 +2522,8 @@
       "cardTrashedAtTurnEnd": "{card} was trashed at the end of the turn.",
       "trashAtTurnEndChip": "Trash at turn end",
       "shellCountersRemoved": "{source}: removed {amount, plural, one {# shell counter} other {# shell counters}} from {card}.",
+      "runReserveReturned": "{source}: returned {amount, plural, one {# unspent credit} other {# unspent credits}} to the bank at run end.",
+      "breakerReserveSpent": "{source}: paid {amount, plural, one {# credit} other {# credits}} for {card}; {remaining} remaining on the source.",
       "shellCountersRemaining": "{amount, plural, one {# shell counter} other {# shell counters}} remaining",
       "numberedSubroutineChip": "Subroutine {number}",
       "subroutineChip": "Subroutine",

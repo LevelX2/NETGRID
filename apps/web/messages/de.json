@@ -2522,6 +2522,8 @@
       "cardTrashedAtTurnEnd": "{card} wurde am Ende des Zuges getrasht.",
       "trashAtTurnEndChip": "Trashen am Zugende",
       "shellCountersRemoved": "{source}: {amount, plural, one {# Shell-Counter} other {# Shell-Counter}} von {card} entfernt.",
+      "runReserveReturned": "{source}: {amount, plural, one {# ungenutzten Credit} other {# ungenutzte Credits}} am Runende an die Bank zurückgegeben.",
+      "breakerReserveSpent": "{source}: {amount, plural, one {# Credit} other {# Credits}} für {card} bezahlt; {remaining} auf der Quelle übrig.",
       "shellCountersRemaining": "Noch {amount, plural, one {# Shell-Counter} other {# Shell-Counter}}",
       "numberedSubroutineChip": "Subroutine {number}",
       "subroutineChip": "Subroutine",

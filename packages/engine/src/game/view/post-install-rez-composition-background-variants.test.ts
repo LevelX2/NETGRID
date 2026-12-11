@@ -204,11 +204,17 @@ describe("joint rez proof for the actual EFA215 background variants", () => {
                 : modifier,
             ),
           };
-        if (id === 247 && value.restrictedHostedCreditSource?.refresh)
+        if (
+          id === 247 &&
+          value.restrictedHostedCreditSource?.refresh?.timing ===
+            "start_of_runner_turn"
+        )
           return {
             ...value,
             restrictedHostedCreditSource: {
-              ...value.restrictedHostedCreditSource!,
+              counterType: value.restrictedHostedCreditSource.counterType,
+              usableFor: value.restrictedHostedCreditSource.usableFor,
+              capacity: value.restrictedHostedCreditSource.capacity!,
               refresh: {
                 ...value.restrictedHostedCreditSource!.refresh,
                 foreignRezDependency: true,
