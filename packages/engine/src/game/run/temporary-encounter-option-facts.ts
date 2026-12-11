@@ -12,7 +12,7 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { visibleOwnCard } from "../view/card-view";
 import { visibleEffectiveEncounteredIceRunQuote } from "../view/visible-run-quote";
-import { visibleRunnerBreakExchangeFacts } from "../view/visible-rez-resource-exchange-quote";
+import { visibleRunnerBreakExchangeFacts } from "../view/visible-runner-break-exchange";
 import { visibleRunnerMaximumTraceStrength } from "../view/visible-trace-ice-rez-quote";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import {

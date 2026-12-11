@@ -82,6 +82,16 @@ Source-Rez-Branch: vollständige Installations-/Rez-Kosten, native
 Counter-Lifecycle-Wirkung und neu abgeleitete Werte aller ICE.
 Eine lokale Stärkeberechnung ersetzt keinen Nachweis der übrigen Empfänger.
 
+Die direkte Rez-Brechkostenquote verwendet für Quellen mit Rez-Effekten
+dieselbe zugelassene Lifecycle-Projektion. Markerladen läuft in Ausführung
+und Projektion über `addSourceCountersForEffect`; reine Markerzugabe
+behauptet keinen Creditgewinn. Der gemeinsame Leser
+`visible-runner-break-exchange.ts` erhält signierte Stärken und wird auch
+von Begegnungsschutz, temporären Begegnungen, Reparatur und Trace-Quotes
+verwendet. Unabhängige Aufrufparameter für Untertypen und Subroutinenzahl
+bleiben bei Rez-Effekten erhalten. Nicht projizierbare Wirkungen bleiben
+ausdrücklich unbekannt.
+
 ## Verbindlicher Prüfplan
 
 - Native Wirkung und Replay: echte/erneute Rezzes, signierte Stärke,
@@ -97,6 +107,9 @@ Eine lokale Stärkeberechnung ersetzt keinen Nachweis der übrigen Empfänger.
   ursprüngliche Action-/Quellen-/Zielbindung und anschließende echte Zahlung.
 - Vorbereitung: native Installation und Rez durch `chooseAiAction`,
   ganze Source-Rez-Branches einschließlich relativer Empfänger.
+  Direkte Rez-Brechkosten gegen den tatsächlichen ersten und erneuten Rez
+  prüfen, einschließlich negativer Stärke und unabhängiger Untertypen-/
+  Subroutinenparameter.
 - Fachbewertung: native Korpzielwahl; Annahme trotz ausreichender Bankmittel
   und Zahlung aus auslaufenden Runmitteln; jeweils erfolgreiche Anwendung.
 - Präsentation: echte öffentliche Ereignisse und nummerierte Angebote
@@ -109,4 +122,7 @@ den Engine-Mechaniktests `chinese-finger-puzzle.test.ts` und
 `visible-post-install-source-rez-branches.test.ts`,
 `installed-ice-counter-semantics.test.ts`,
 dem KI-Test `chinese-finger-puzzle.native.test.ts` und dem Webtest
-`chinese-finger-puzzle-chronicle.test.ts`.
+`chinese-finger-puzzle-chronicle.test.ts`. Die gemeinsame Fixture führt
+Chinese Finger Puzzle und Acid Wall als Parameterfälle; Engine-, KI- und
+Chroniktests wenden dieselben Nachweise auf beide Karten mit ihrem jeweils
+passenden Breaker an. Es gibt keinen zweiten Acid-spezifischen Resolver.

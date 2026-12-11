@@ -7,7 +7,7 @@ import type {
 import { projectInstalledCorpIceRezCost } from "../payment";
 import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
-import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
+import { visibleCurrentIceBreakExchange } from "./visible-runner-break-exchange";
 import { visibleRunnerMaximumPreRevealTraceStrength } from "./visible-runner-trace-support-quote";
 import {
   traceComparisonIsSuccessful,

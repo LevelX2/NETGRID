@@ -1,5 +1,5 @@
 import { createTranslator } from "use-intl/core";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as transferRules from "../../../packages/engine/src/ability-engine/strength-transfer-rule";
 afterEach(() => vi.restoreAllMocks());
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -10,8 +10,9 @@ import {
   applyMatchActionOffer,
 } from "@netgrid/engine";
 import {
-  fixture,
-  passed,
+  fixture as sourceFixture,
+  passed as passSource,
+  strengthCounterCards,
   target,
   response,
 } from "../../../tests/chrysalid-matrix/chinese-finger-puzzle/fixture";
@@ -31,111 +32,140 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 const messages = { de, en, fr };
-it.each(
-  (["de", "en", "fr"] as const).flatMap((locale) =>
-    [0, 3, 5].map((price) => ({ locale, price, amount: price === 5 ? 2 : 1 })),
-  ),
-)(
-  "presents native choices, numbered offers and actual outcomes in $locale at price $price from both sides",
-  ({ locale, price, amount }) => {
-    const original = transferRules.strengthTransferRule,
-      rule = original(1021)!;
-    vi.spyOn(transferRules, "strengthTransferRule").mockImplementation((id) =>
-      id === 1021
-        ? {
-            ...rule,
-            transferAmount: amount,
-            alternatives: { ...rule.alternatives, credits: price },
-          }
-        : original(id),
-    );
-    const translate = createTranslator({
-      locale,
-      messages: messages[locale],
-      namespace: "Chronicle",
-      onError: (e) => {
-        throw e;
-      },
-    }) as unknown as ChronicleTranslate;
-    const titles = Object.fromEntries(
-      listPublicCardViews().map((c) => [
-        c.cardDefinitionId,
-        { title: c.localizations?.[locale]?.title ?? c.title },
-      ]),
-    );
-    const context = { translate, cardPresentationsById: titles };
-    const f = fixture();
-    f.state.cardInstances[f.ice]!.counters = { puzzle: 1 };
-    const opened = passed(f.state),
-      chosen = target(opened),
-      view = getPlayerView(chosen, "runner");
-    const numbered = buildMatchPlayerOffer(view);
-    expect(numbered.legalActions).toHaveLength(3);
-    expect(JSON.stringify(numbered)).not.toContain("runnerRunActionQuote");
-    const labels = view.legalActions.map((a) =>
-      actionButtonLabel(a, titles, locale),
-    );
-    expect(new Set(labels).size).toBe(3);
-    for (const a of view.legalActions) {
-      expect(runWindowActionButtonLabel(view, a, titles, locale)).toBe(
-        actionButtonLabel(a, titles, locale),
-      );
-      expect(boardCardActionLabel(view, a, titles, locale)).toBe(
-        actionButtonLabel(a, titles, locale),
-      );
-      if (a.payload?.decision === "pay")
-        expect(actionButtonLabel(a, titles, locale)).toContain(String(price));
-      if (a.payload?.decision === "accept")
-        expect(actionButtonLabel(a, titles, locale)).toContain(String(amount));
-      expect(actionButtonLabel(a, titles, locale)).toContain(
-        titles[228]!.title,
-      );
-    }
-    const pay = numbered.legalActions.find(
-      (a) => a.payload?.decision === "pay",
-    )!;
-    const paid = applyMatchActionOffer(chosen, {
-      matchId: chosen.matchId,
-      side: "runner",
-      actionId: pay.actionId,
-      clientKnownMatchVersion: 1,
-      clientKnownStateVersion: chosen.stateVersion,
-      idempotencyKey: "puzzle-payment",
-    });
-    expect(paid.ok).toBe(true);
-    for (const decision of ["accept", "pay", "forgo"]) {
-      const done = response(chosen, decision);
-      for (const viewer of ["corp", "runner"] as const) {
-        for (const state of [opened, chosen, done]) {
-          const event = toPublicEventForSide(state.eventLog.at(-1)!, viewer);
-          expect(shouldSuppressChronicleEventItem(event)).toBe(false);
-          const item = formatChronicleEvent(event, viewer, context);
-          expect(item.title).toContain(titles[1021]!.title);
-          expect(item.title).not.toMatch(
-            /Aktion ausgeführt|Auswahl aufgelöst|details\./,
-          );
-          if (state !== opened)
-            expect(item.title).toContain(titles[228]!.title);
-          if (state === done && decision === "pay")
-            expect(item.title).toContain(String(price));
-          if (state === done && decision === "accept")
-            expect(item.title).toContain(String(amount));
-        }
-        const rez = f.state.eventLog.find((e) => e.type === "rez_ice")!;
-        const effects = formatChronicleEffectItems(
-          toPublicEventForSide(rez, viewer),
-          viewer,
-          titles,
-          translate,
+describe.each(strengthCounterCards)(
+  "$title",
+  ({ definitionId, counterType, counterLabel, breakerId }) => {
+    const fixture = () => sourceFixture([breakerId, 266], definitionId);
+    const passed = (state: Parameters<typeof passSource>[0]) =>
+      passSource(state, breakerId);
+    it.each(
+      (["de", "en", "fr"] as const).flatMap((locale) =>
+        [0, 3, 5].map((price) => ({
+          locale,
+          price,
+          amount: price === 5 ? 2 : 1,
+        })),
+      ),
+    )(
+      "presents native choices, numbered offers and actual outcomes in $locale at price $price from both sides",
+      ({ locale, price, amount }) => {
+        const original = transferRules.strengthTransferRule,
+          rule = original(definitionId)!;
+        vi.spyOn(transferRules, "strengthTransferRule").mockImplementation(
+          (id) =>
+            id === definitionId
+              ? {
+                  ...rule,
+                  transferAmount: amount,
+                  alternatives: { ...rule.alternatives, credits: price },
+                }
+              : original(id),
         );
-        expect(effects.map((i) => i.title).join(" ")).toContain("Puzzle");
-      }
-      if (decision === "accept") {
-        const display = getPlayerView(done, "runner")
-          .own.rig!.find((c) => c.definitionId === 228)!
-          .counterDisplays!.find((c) => c.counterType === "puzzle")!;
-        expect(counterDisplayTooltipText(display, locale)).toContain("Puzzle");
-      }
-    }
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError: (e) => {
+            throw e;
+          },
+        }) as unknown as ChronicleTranslate;
+        const titles = Object.fromEntries(
+          listPublicCardViews().map((c) => [
+            c.cardDefinitionId,
+            { title: c.localizations?.[locale]?.title ?? c.title },
+          ]),
+        );
+        const context = { translate, cardPresentationsById: titles };
+        const f = fixture();
+        f.state.cardInstances[f.ice]!.counters = { [counterType]: 1 };
+        const opened = passed(f.state),
+          chosen = target(opened),
+          view = getPlayerView(chosen, "runner");
+        const numbered = buildMatchPlayerOffer(view);
+        expect(numbered.legalActions).toHaveLength(3);
+        expect(JSON.stringify(numbered)).not.toContain("runnerRunActionQuote");
+        const labels = view.legalActions.map((a) =>
+          actionButtonLabel(a, titles, locale),
+        );
+        expect(new Set(labels).size).toBe(3);
+        for (const a of view.legalActions) {
+          expect(runWindowActionButtonLabel(view, a, titles, locale)).toBe(
+            actionButtonLabel(a, titles, locale),
+          );
+          expect(boardCardActionLabel(view, a, titles, locale)).toBe(
+            actionButtonLabel(a, titles, locale),
+          );
+          if (a.payload?.decision === "pay")
+            expect(actionButtonLabel(a, titles, locale)).toContain(
+              String(price),
+            );
+          if (a.payload?.decision === "accept")
+            expect(actionButtonLabel(a, titles, locale)).toContain(
+              String(amount),
+            );
+          expect(actionButtonLabel(a, titles, locale)).toContain(
+            titles[breakerId]!.title,
+          );
+        }
+        const pay = numbered.legalActions.find(
+          (a) => a.payload?.decision === "pay",
+        )!;
+        const paid = applyMatchActionOffer(chosen, {
+          matchId: chosen.matchId,
+          side: "runner",
+          actionId: pay.actionId,
+          clientKnownMatchVersion: 1,
+          clientKnownStateVersion: chosen.stateVersion,
+          idempotencyKey: "puzzle-payment",
+        });
+        expect(paid.ok).toBe(true);
+        for (const decision of ["accept", "pay", "forgo"]) {
+          const done = response(chosen, decision);
+          for (const viewer of ["corp", "runner"] as const) {
+            for (const state of [opened, chosen, done]) {
+              const event = toPublicEventForSide(
+                state.eventLog.at(-1)!,
+                viewer,
+              );
+              expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+              const item = formatChronicleEvent(event, viewer, context);
+              expect(item.title).toContain(titles[definitionId]!.title);
+              expect(item.title).not.toMatch(
+                /Aktion ausgeführt|Auswahl aufgelöst|details\./,
+              );
+              if (state === opened)
+                expect(item.title).toContain(
+                  translate("details.strengthTransferSelfTrash", {
+                    source: titles[definitionId]!.title,
+                  }),
+                );
+              else expect(item.title).toContain(titles[breakerId]!.title);
+              if (state === done && decision === "pay")
+                expect(item.title).toContain(String(price));
+              if (state === done && decision === "accept")
+                expect(item.title).toContain(String(amount));
+            }
+            const rez = f.state.eventLog.find((e) => e.type === "rez_ice")!;
+            const effects = formatChronicleEffectItems(
+              toPublicEventForSide(rez, viewer),
+              viewer,
+              titles,
+              translate,
+            );
+            expect(effects.map((i) => i.title).join(" ")).toContain(
+              counterLabel,
+            );
+          }
+          if (decision === "accept") {
+            const display = getPlayerView(done, "runner")
+              .own.rig!.find((c) => c.definitionId === breakerId)!
+              .counterDisplays!.find((c) => c.counterType === counterType)!;
+            expect(counterDisplayTooltipText(display, locale)).toContain(
+              counterLabel,
+            );
+          }
+        }
+      },
+    );
   },
 );
