@@ -1389,11 +1389,6 @@ select {
   }
 }
 
-.advancedMatchGrid {
-  padding: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .sideSelectionField {
   --side-selection-accent: var(--runner);
 }
@@ -1471,11 +1466,6 @@ select {
   overflow-wrap: anywhere;
 }
 
-.matchStartTraceToggle {
-  justify-self: start;
-  max-width: 100%;
-}
-
 .aiDeckReadiness {
   display: grid;
   gap: 2px;
@@ -1500,7 +1490,7 @@ select {
   padding: 0;
 }
 
-.advancedMatchOptions summary {
+.advancedMatchOptions > summary {
   min-height: 40px;
   display: flex;
   align-items: center;
@@ -1514,8 +1504,7 @@ select {
   padding-bottom: 12px;
 }
 
-.advancedMatchOptions[open] summary {
-  margin-bottom: 12px;
+.advancedMatchOptions[open] > summary {
   border-bottom: 1px solid var(--line);
 }
 
@@ -18671,8 +18660,7 @@ select,
   }
 
   .matchStartSection,
-  .matchStartDecks > .deckSlotSelect,
-  .advancedMatchGrid {
+  .matchStartDecks > .deckSlotSelect {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -18740,10 +18728,6 @@ select,
     max-width: 112px;
   }
 
-  .entryTabs {
-    grid-template-columns: 1fr;
-  }
-
   .setup.v07Entry > *,
   .entryContent,
   .accountPanel,
@@ -18788,7 +18772,6 @@ select,
     background: none;
   }
 
-  .setup.v07Entry .entryTabs,
   .setup.v07Entry .setupPanel,
   .setup.v07Entry .resumeSessionPanel,
   .setup.v07Entry .catalogPanel,
