@@ -114,6 +114,13 @@ Die öffentliche `RndTopFreshnessMemory` bleibt der Consumer-Vertrag. Der
 laufende Access-Batch ist ausschließlich ein deterministischer lokaler
 Rekonstruktionszustand während der Auswertung des side-sicheren Eventpräfixes.
 
+Die Startbewertung für R&D-Protocol Files vergleicht die bestätigte Länge
+dieser Sequenz mit der tatsächlich einsehbaren Tiefe. Ein kürzerer
+bestätigender Blick erhält den bereits bekannten Rest. Ein Trash im
+installierten R&D-Root lässt den Deckblick unverändert. Strukturierte
+Deckänderungen ohne gebundene neue Reihenfolge verwerfen die bekannte
+Sequenz im gemeinsamen Gedächtnis.
+
 ## Automatische Fehlerbehandlung und Sicherheitsblocker
 
 - Fehlt einer R&D-Access-Beobachtung die Kartendefinition, wird der davon
