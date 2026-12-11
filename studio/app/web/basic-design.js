@@ -532,6 +532,37 @@ window.NetgridBasicDesign = {
         true,
       );
     }
+    function openCardIteration(record) {
+      const current = record.current;
+      const directives = textarea("", "basic-design-card-revision-directives");
+      directives.maxLength = 12000;
+      formDialog(
+        "Grunddesign überarbeiten",
+        `„${current.sketch.workingTitle}“ · Fassung ${current.number}. Nur diese Karte erhält eine neue Designrunde.`,
+        field("Was soll sich ändern?", directives),
+        "Neue Designrunde starten",
+        async () => {
+          const feedback = directives.value.trim();
+          if (!feedback)
+            throw new Error(
+              "Bitte beschreibe, was sich am Entwurf ändern soll.",
+            );
+          await command("start_basic_design", {
+            setId: record.setId,
+            selection: { kind: "cards", targetIds: [record.targetId] },
+            versionHash: current.hash,
+            directives: feedback,
+          });
+          notice(
+            `Für „${current.sketch.workingTitle}“ ist eine neue Designrunde beauftragt.`,
+            {
+              toast: true,
+              durationMs: 3000,
+            },
+          );
+        },
+      );
+    }
     function openIteration(session) {
       const directives = textarea("", "basic-design-revision-directives");
       formDialog(
@@ -1253,7 +1284,7 @@ window.NetgridBasicDesign = {
               : field(
                   "Kurzer Hinweis zur Umsetzung (optional)",
                   note,
-                  "Gilt verbindlich für diese Karte. Größere Änderungen besprechen wir im Chat.",
+                  "Gilt verbindlich bei der Freigabe. Für einen neuen Entwurf wähle „Grunddesign überarbeiten“.",
                 ),
             approvalErrors.has(errorKey)
               ? Object.assign(
@@ -1265,7 +1296,19 @@ window.NetgridBasicDesign = {
                   { role: "alert" },
                 )
               : null,
-            approve,
+            el(
+              "div",
+              "button-row",
+              approve,
+              currentOrder.set.originalImport
+                ? null
+                : button(
+                    "Grunddesign überarbeiten",
+                    () => openCardIteration(record),
+                    "button button-subtle",
+                    !canWrite() || pendingApprovals.has(key),
+                  ),
+            ),
             el(
               "p",
               "task-subtitle",
