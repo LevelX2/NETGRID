@@ -136,6 +136,7 @@ export {
   matchCardPoolDisplayName,
 } from "./match-card-pool";
 export * from "./card-sets";
+export * from "./maintenance-window-german-terms";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";
@@ -430,6 +431,9 @@ export type CounterType =
   | "kludge"
   | "term"
   | "strain"
+  | "puzzle"
+  | "acid"
+  | "leech"
   | "drip";
 
 /** Card-instance counter identities that the printed Virus purge removes. */
@@ -715,6 +719,7 @@ export type ResolvedGameEffectKind =
   | "purge_counters"
   | "counter_change"
   | "icebreaker_strength_change"
+  | "lose_actions"
   | "gain_actions"
   | "add_tags"
   | "remove_tags"
@@ -2257,6 +2262,8 @@ export type RunState = {
     | { kind: "server"; serverId: Exclude<ServerId, "new_remote"> };
   approachedIceId?: CardInstanceId;
   encounteredIceId?: CardInstanceId;
+  /** Paid/actually used abilities, including pumps and unsuccessful random breaks. */
+  usedIcebreakerIdsThisEncounter?: CardInstanceId[];
   /** Active printed beginning triggers, closed by the first pass/Runner action. */
   encounterStartSources?: Array<{
     sourceCardInstanceId: CardInstanceId;
@@ -3100,6 +3107,17 @@ export type RunnerDelayedEffectInstance = {
 };
 
 export type GameState = {
+  /** Captured pass effect: source departure never cancels its pending result. */
+  strengthCounterTransfer?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    sourcePosition: number;
+    usedBreakerIds: CardInstanceId[];
+    targetId?: CardInstanceId;
+    returnActiveSide: Side;
+  };
   rulesFormatId: import("./rules-format").RulesFormatId;
   rulesFormatRevision: string;
   uniqueCleanup?: {
@@ -3649,6 +3667,13 @@ export type GameState = {
     bonusRunPending?: boolean;
     forgoNextActionPending?: boolean;
     forgoNextActionsPending?: number;
+    /** Public causes retained until the deferred action debt is actually consumed. */
+    futureActionDebtSources?: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      precedingActions: number;
+    }>;
     runLockActionsPending?: number;
     runnerRunLockCreditCost?: number;
     valuPakProgramInstallActionsRemaining?: number;
@@ -4612,14 +4637,26 @@ export type CounterCreditPoolKind =
   | "restricted_credit"
   | "recurring_credit";
 
-export type CounterCreditRefreshTiming = "start_of_runner_turn";
+export type CounterCreditRefreshTiming = "start_of_runner_turn" | "run_start";
 
 export type CounterCreditRefreshBehavior =
   | "refill_to_capacity_if_used"
-  | "replace_spent_credits";
+  | "replace_spent_credits"
+  | "reset_to_capacity";
+
+export type RunStartCreditPoolQuote = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  stateVersion: number;
+  assumption: "next_run_starts_with_source_active";
+  amount: number;
+};
 
 export type CounterCreditPool = {
   kind: CounterCreditPoolKind;
+  expires?: "run_end";
+  /** Conditional Engine result, published only outside a running run. */
+  runStartQuote?: RunStartCreditPoolQuote;
   /** The owner has withheld this source from current and future payment budgets. */
   reserved?: true;
   capacity?: number;

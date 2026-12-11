@@ -1,3 +1,4 @@
+import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import {
   advancementPlacementDetails,
   isAdvancementPlacementEffect,
@@ -31,6 +32,7 @@ import {
 import {
   type PublicCardPresentationsById,
   publicCardTitle,
+  publicCardPresentation,
 } from "./public-card-presentation";
 import type {
   ChronicleContext,
@@ -49,6 +51,8 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const strengthTransfer = strengthCounterTransferDetail(event, context);
+  if (strengthTransfer) return strengthTransfer;
   const accessTrash = accessInstalledTrashDetail(event, context, server);
   if (accessTrash) return accessTrash;
   if (p.hostedCreditWithdrawal) {
@@ -941,11 +945,25 @@ export function chronicleEventDetail(
     const openedSource = name(openedId);
     if (b("rezSubtypeChoiceOpened") === true && (!openedId || !openedSource))
       throw new Error("chronicle_rez_subtype_choice_binding_missing");
+    const choiceSubtype = (
+      id: CardDefinitionId | undefined,
+      subtype: string,
+    ) => {
+      const setId = publicCardPresentation(
+        id,
+        context.cardPresentationsById,
+      )?.setId;
+      return detail(
+        setId === "maintenance-window"
+          ? `maintenance_subtype_${subtype}`
+          : `subtype_${subtype}`,
+      );
+    };
     const choiceValues = {
       source: openedSource!,
-      wall: detail("subtype_wall"),
-      sentry: detail("subtype_sentry"),
-      codeGate: detail("subtype_code_gate"),
+      wall: choiceSubtype(openedId, "wall"),
+      sentry: choiceSubtype(openedId, "sentry"),
+      codeGate: choiceSubtype(openedId, "code_gate"),
     };
     const opened = openedSource
       ? detail("rezSubtypeChoiceOpened", { subject, ...choiceValues })
@@ -961,7 +979,7 @@ export function chronicleEventDetail(
         !["wall", "sentry", "code_gate"].includes(subtype)
       )
         throw new Error("chronicle_rez_subtype_result_binding_missing");
-      const label = detail(`subtype_${subtype}`);
+      const label = choiceSubtype(selectedId, subtype);
       return {
         ...say(
           action === "rez_card" ? "rezSubtypeRezzed" : "rezSubtypeChosen",
@@ -4245,6 +4263,7 @@ export function chronicleEffectDetail(
       importance: p.gameLost === true ? "critical" : "important",
     };
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
+  if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
   if (effect.kind === "bad_publicity")
     return say("badPublicityGained", {}, "danger");
   if (
@@ -4257,6 +4276,36 @@ export function chronicleEffectDetail(
     if (added === undefined || total === undefined)
       throw Error("chronicle_recurring_credit_result_missing");
     return say("hostedRefilled", { amount: added, total }, "economy");
+  }
+  if (
+    effect.kind === "counter_change" &&
+    (effect.counterType === "bit" ||
+      effect.counterType === "recurring_credit") &&
+    (effect.reason === "run_end" || effect.reason === "icebreaker_payment")
+  ) {
+    const removed = n("removedCounterAmount");
+    const remaining = n("remainingCounters");
+    const target =
+      publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");
+    if (
+      removed === undefined ||
+      removed <= 0 ||
+      remaining === undefined ||
+      (effect.reason === "icebreaker_payment" && !target)
+    )
+      throw new Error("chronicle_restricted_credit_result_incomplete");
+    return {
+      title:
+        effect.reason === "run_end"
+          ? t("effect.runReserveReturned", { source, amount: removed })
+          : t("effect.breakerReserveSpent", {
+              source,
+              card: target!,
+              amount: removed,
+              remaining,
+            }),
+      category: "economy",
+    };
   }
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
     if (effect.counterMutation)
@@ -4444,6 +4493,9 @@ export function chronicleEffectDetail(
 
 const COUNTER_TYPES = new Set([
   "strength_penalty",
+  "puzzle",
+  "acid",
+  "leech",
   "strain",
   "data_raven",
   "doppelganger",

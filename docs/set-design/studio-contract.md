@@ -582,6 +582,11 @@ Quellenbindung; Codepräsenz erzeugt weder Testzahlen noch neue Spielbelege.
 Der bestehende Live-Refresh liest diese Quelle jedes Mal neu, auch bei gleicher
 Set- und Datenbankrevision. „Oberfläche neu laden“ lädt zusätzlich die UI neu.
 
+Die produktiven Kartenstufen schreiben direkt im gemeinsamen Studio-Worktree.
+Ein Auftrag hält den Schreibplatz bis zum geprüften Stufenabschluss. Der
+Controller speichert das Ergebnis auf dem Arbeitsbranch. Die Übernahme nach
+`main` erfordert einen ausdrücklichen Nutzerauftrag.
+
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
 setzt der Scheduler zuvor aktive Kartenproduktionen mit unveränderter
 Quell-, Runtime- und Rollenbindung automatisch fort. Ein unterbrochener

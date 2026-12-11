@@ -625,7 +625,10 @@ export type ReturnSourceToGripIfPaidEffectImplementation = {
 
 export type AddCountersToSourceEffectImplementation = {
   kind: "add_counters_to_source";
-  counterType: Extract<CounterType, "ablative" | "trauma" | "boon">;
+  counterType: Extract<
+    CounterType,
+    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+  >;
   amount: number;
   visibility: Extract<EventVisibilityClass, "public">;
 };

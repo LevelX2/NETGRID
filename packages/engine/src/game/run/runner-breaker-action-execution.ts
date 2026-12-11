@@ -509,7 +509,12 @@ function recordBreakerSpecialEffects(
         host.tracking.recordBartmossEncounterUsage(breakerId);
         break;
       case "strength_bonus_per_successful_break_this_run":
-        host.tracking.recordSnowballBreakUsage(breakerId);
+        for (
+          let index = 0;
+          index < (legalAction.subroutineIndexes?.length ?? 1);
+          index++
+        )
+          host.tracking.recordSnowballBreakUsage(breakerId);
         break;
       case "once_per_run_break_tag_and_all_stealth_loss":
         host.fort.applyOncePerRunBreakTagAndAllStealthLoss?.(
@@ -532,6 +537,11 @@ function recordFortBoundBreakerUse(
   ability: RuntimeIcebreakerAbility | undefined,
   successfulBreak: boolean,
 ): void {
+  const run = host.state.run;
+  if (run?.phase === "encounter_ice" && run.encounteredIceId)
+    run.usedIcebreakerIdsThisEncounter = [
+      ...new Set([...(run.usedIcebreakerIdsThisEncounter ?? []), breakerId]),
+    ].sort();
   const resetsOnFortChange = ability?.onUseEffects?.some(
     (effect) => effect.kind === "reset_source_counter_on_fort_change",
   );

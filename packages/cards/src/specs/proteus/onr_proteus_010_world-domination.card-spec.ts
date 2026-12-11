@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Weltherrschaft",
         rulesText:
-          "Wenn du Weltherrschaft wertest, erhältst du 4 zusätzliche Agendapunkte.",
+          "Wenn du diese Agenda wertest, erhältst du 4 zusätzliche Agendapunkte.",
       },
     },
   },

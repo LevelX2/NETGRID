@@ -90,7 +90,9 @@ it.each(
             translate,
           ).map((i) => i.title),
         ].join(" ");
-        expect(title).toContain("One Hand Clapping");
+        expect(title).toContain(
+          locale === "de" ? "Das Klatschen einer Hand" : "One Hand Clapping",
+        );
         if (amount > 0) expect(title).toContain(String(amount));
         else
           expect(title).toContain(
@@ -115,7 +117,9 @@ it.each(
               />
             </IntlProvider>,
           );
-          expect(html).toContain("One Hand Clapping");
+          expect(html).toContain(
+            locale === "de" ? "Das Klatschen einer Hand" : "One Hand Clapping",
+          );
           if (amount > 0) expect(html).toContain(String(amount));
           else
             expect(html).toContain(
@@ -145,7 +149,9 @@ it.each(
       expect(action.payload?.breakerCreditsPaid).toBeUndefined();
       expect(action.costs[0]?.credits).toBe(price);
       const label = boardCardActionLabel(view, action, presentations, locale);
-      expect(label).not.toContain("One Hand Clapping");
+      expect(label).not.toContain(
+        locale === "de" ? "Das Klatschen einer Hand" : "One Hand Clapping",
+      );
       expect(label).toContain(presentations[449]!.title);
       expect(label).toMatch(/(?:HQ|QG) ICE 1/);
     }
@@ -210,11 +216,20 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html).toContain("One Hand Clapping");
+        expect(html).toContain(
+          locale === "de" ? "Das Klatschen einer Hand" : "One Hand Clapping",
+        );
         expect(html).toContain(presentations[223]!.title);
         expect(html).toContain(presentations[442]!.title);
         expect(html).toMatch(/2.*(?:Credits|credits|crédits)/);
-        expect(html).toMatch(/1.*One Hand Clapping/);
+        expect(html).toMatch(
+          new RegExp(
+            "1.*" +
+              (locale === "de"
+                ? "Das Klatschen einer Hand"
+                : "One Hand Clapping"),
+          ),
+        );
         expect(html).toMatch(new RegExp("1.*" + presentations[223]!.title));
       }
     }

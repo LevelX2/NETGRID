@@ -16,7 +16,7 @@ import { cloneGameStateForAction } from "../apply-action-state";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
-import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
+import { visibleCurrentIceBreakExchange } from "./visible-runner-break-exchange";
 
 const closed = (v: object, keys: readonly string[]) =>
   Object.keys(v).every((k) => keys.includes(k));

@@ -99,6 +99,27 @@ export function executeCardImplementationLifecycleEffects(
           sourceDefinitionId: definition.id,
           amount,
         }),
+      damageRunner: (damageType, amount) => {
+        if (!legalAction) throw new Error("lifecycle_damage_action_missing");
+        return deps.damageRunner(
+          state,
+          legalAction,
+          definition.id,
+          damageType,
+          amount,
+          deps.mustInstance(state.cardInstances, cardId).controller,
+        );
+      },
+      unpreventableDamageRunner: (damageType, amount) => {
+        if (!legalAction) throw new Error("lifecycle_damage_action_missing");
+        return deps.unpreventableDamageRunner(
+          state,
+          legalAction,
+          definition.id,
+          damageType,
+          amount,
+        );
+      },
       addHostedCredits: (sourceCardId, amount) =>
         deps.addHostedCredits(state, sourceCardId, amount),
       addCountersToSource: (sourceCardId, counterType, amount) =>

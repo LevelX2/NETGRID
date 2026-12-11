@@ -33,11 +33,26 @@ export function runnerTagReceiptRigBinding(
                   reserved: d.creditPool.reserved === true,
                   capacity: d.creditPool.capacity,
                   uses: d.creditPool.uses?.slice().sort(),
-                  ...(d.creditPool.requireSelfBreakerForIcebreakerUse
-                    ? { requireSelfBreakerForIcebreakerUse: true }
+                  ...(d.creditPool.expires
+                    ? { expires: d.creditPool.expires }
+                    : {}),
+                  ...(d.creditPool.runStartQuote
+                    ? {
+                        runStartQuote: {
+                          sourceCardInstanceId:
+                            d.creditPool.runStartQuote.sourceCardInstanceId,
+                          sourceDefinitionId:
+                            d.creditPool.runStartQuote.sourceDefinitionId,
+                          stateVersion: d.creditPool.runStartQuote.stateVersion,
+                          assumption: d.creditPool.runStartQuote.assumption,
+                          amount: d.creditPool.runStartQuote.amount,
+                        },
+                      }
                     : {}),
                   requireHostedBreakerForIcebreakerUse:
                     d.creditPool.requireHostedBreakerForIcebreakerUse === true,
+                  requireSelfBreakerForIcebreakerUse:
+                    d.creditPool.requireSelfBreakerForIcebreakerUse === true,
                   refresh: d.creditPool.refresh
                     ? {
                         timing: d.creditPool.refresh.timing,

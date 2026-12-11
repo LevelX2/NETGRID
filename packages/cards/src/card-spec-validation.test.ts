@@ -19,6 +19,7 @@ import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_
 import { cardSpec as installedCountSpec } from "./specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec";
 import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_incident-log.card-spec";
 import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patience.card-spec";
+import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -51,6 +52,39 @@ describe("CardSpec validation", () => {
     const spec = JSON.parse(JSON.stringify(patienceSpec));
     spec.engine.icebreakerCreditSourceRestriction = "ordinary";
     expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+  });
+
+  it("validates independent run-end counter type and amount before registry publication", () => {
+    for (const counterType of ["power", "bit"]) {
+      for (const amount of [1, 3]) {
+        const spec = JSON.parse(JSON.stringify(runAwardSpec));
+        Object.assign(spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0], {
+          counterType,
+          amount,
+        });
+        expect(() => validateUntyped(spec)).not.toThrow();
+      }
+    }
+    for (const amount of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const spec = JSON.parse(JSON.stringify(runAwardSpec));
+      spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0].amount = amount;
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+    for (const change of ["conflict", "counter", "restriction", "binding"]) {
+      const spec = JSON.parse(JSON.stringify(runAwardSpec));
+      const effect = spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0];
+      if (change === "conflict")
+        spec.engine.icebreakerAbilities[0].onSuccessfulBreak.push({
+          ...effect,
+          amount: 2,
+        });
+      if (change === "counter") effect.counterType = "virus";
+      if (change === "restriction")
+        spec.engine.icebreakerCreditSourceRestriction = "any";
+      if (change === "binding")
+        spec.engine.restrictedHostedCreditSource.requireSelfBreakerForIcebreakerUse = false;
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
   });
 
   it("accepts independent installed-card count parameters and rejects ambiguous encounter profiles", () => {

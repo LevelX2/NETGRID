@@ -460,6 +460,11 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "fortRunWindowAbility",
   "decision",
   "paymentAmount",
+  "strengthCounterTransfer",
+  "strengthCounterType",
+  "strengthCounterAmount",
+  "strengthCounterStrengthBefore",
+  "strengthCounterStrengthAfter",
   "gainCredits",
   "cardImplementationEconomyKind",
   "cardImplementationAmountPerAdvancementCounter",
@@ -1085,6 +1090,27 @@ function sanitizePlayerView(
   startReactionQuote?: VisibleTraceStartReactionQuote,
   startBoostQuote?: import("@netgrid/shared").VisibleTraceState["startBoostQuote"],
 ): PlayerView {
+  for (const card of [...(view.own.rig ?? []), ...(view.opponent.rig ?? [])]) {
+    for (const display of card.counterDisplays ?? []) {
+      const pool = display.creditPool;
+      const quote = pool?.runStartQuote;
+      if (!quote) continue;
+      if (
+        view.run ||
+        !card.known ||
+        card.maintenance ||
+        pool.reserved ||
+        quote.stateVersion !== view.stateVersion ||
+        quote.sourceCardInstanceId !== card.instanceId ||
+        quote.sourceDefinitionId !== card.definitionId ||
+        pool.refresh?.timing !== "run_start" ||
+        pool.refresh.behavior !== "reset_to_capacity" ||
+        pool.expires !== "run_end" ||
+        quote.amount !== pool.capacity
+      )
+        throw new Error("runner_run_start_credit_quote_binding_invalid");
+    }
+  }
   const traceExitBidQuote = sanitizeRunnerTraceExitQuote(view);
   const traceWithoutBoost = view.trace
     ? (({ startBoostQuote: _boost, runnerExitBidQuote: _exit, ...trace }) =>
@@ -3252,11 +3278,43 @@ function sanitizeCounterDisplay(display: CounterDisplay): CounterDisplay {
   };
 }
 
+function sanitizeRunStartCreditPoolQuote(
+  quote: NonNullable<
+    NonNullable<CounterDisplay["creditPool"]>["runStartQuote"]
+  >,
+): typeof quote {
+  if (
+    !isNonEmptyString(quote.sourceCardInstanceId) ||
+    !isCardDefinitionId(quote.sourceDefinitionId) ||
+    !isNonNegativeSafeInteger(quote.stateVersion) ||
+    !isNonNegativeSafeInteger(quote.amount) ||
+    quote.assumption !== "next_run_starts_with_source_active"
+  )
+    throw new Error("runner_run_start_credit_quote_invalid");
+  return {
+    sourceCardInstanceId: quote.sourceCardInstanceId,
+    sourceDefinitionId: quote.sourceDefinitionId,
+    stateVersion: quote.stateVersion,
+    assumption: quote.assumption,
+    amount: quote.amount,
+  };
+}
+
 function sanitizeCounterCreditPool(
   creditPool: NonNullable<CounterDisplay["creditPool"]>,
 ): NonNullable<CounterDisplay["creditPool"]> {
   return {
     kind: creditPool.kind,
+    ...(creditPool.expires === "run_end"
+      ? { expires: "run_end" as const }
+      : {}),
+    ...(creditPool.runStartQuote !== undefined
+      ? {
+          runStartQuote: sanitizeRunStartCreditPoolQuote(
+            creditPool.runStartQuote,
+          ),
+        }
+      : {}),
     ...(creditPool.reserved ? { reserved: true as const } : {}),
     ...(creditPool.capacity !== undefined
       ? { capacity: creditPool.capacity }

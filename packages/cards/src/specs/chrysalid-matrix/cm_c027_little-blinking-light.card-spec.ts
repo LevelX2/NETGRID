@@ -14,7 +14,7 @@ export const cardSpec = {
       "→ Put 1 −1 strength counter on an installed icebreaker.\n→ End the run.",
     localizations: {
       de: {
-        title: "Little Blinking Light",
+        title: "Kleines Blinklicht",
         rulesText:
           "→ Lege 1 −1-Stärkemarker auf einen installierten Icebreaker.\n→ Beende den Run.",
       },

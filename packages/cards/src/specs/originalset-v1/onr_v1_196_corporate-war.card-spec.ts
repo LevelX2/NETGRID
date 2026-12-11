@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Konzernkrieg",
         rulesText:
-          "Wenn du Konzernkrieg wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat.",
+          "Wenn du diese Agenda wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat.",
       },
     },
   },

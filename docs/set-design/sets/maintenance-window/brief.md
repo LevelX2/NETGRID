@@ -257,7 +257,9 @@ Spielwelt; ihre Formen ergänzen sich im gesamten Set. Gute bestehende
 Metaphern wie Flechtwerk bleiben erhalten. Die aktuellen CardSpecs führen
 die ausgewählten DE-/EN-Titel.
 
-Die deutsche und englische Fassung drücken dieselbe Regel aus, einschließlich
+Die [deutsche Begriffswahl für Wartungsfenster](../../../architecture/card-rules/card-rule-translation-glossary.md#deutsche-begriffswahl-für-wartungsfenster)
+gilt für die Regeltexte, Typzeilen und Kataloganzeige. Die deutsche und
+englische Fassung drücken dieselbe Regel aus, einschließlich
 Zahlen, Kosten, Timing, Zielen und Grenzen. Eine fehlende Fassung bleibt
 sichtbar offen. Die spätere Spielanzeige soll der gewählten Oberflächensprache
 folgen. Die Übersetzung alter Sets gehört nicht zu diesem Auftrag.

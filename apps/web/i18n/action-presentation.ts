@@ -39,6 +39,18 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPostPassReturnIceGain: "{card}: return to HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card}: pay {count} {credits}",
   actionPostPassPayTax: "Pay fort-pass costs ({count} {credits})",
+  strengthCounterPuzzleOne: "Puzzle counter",
+  strengthCounterAcidOne: "Acid counter",
+  strengthCounterLeechOne: "Leech counter",
+  strengthCounterPuzzle: "Puzzle counters",
+  strengthCounterAcid: "Acid counters",
+  strengthCounterLeech: "Leech counters",
+  actionStrengthCounterTarget: "Choose {target} for {amount} {counter}",
+  actionStrengthCounterAccept: "Put {amount} {counter} on {target}",
+  actionStrengthCounterPay: "Pay {price} credits to protect {target}",
+  actionStrengthCounterForgo: "Forgo the next action to protect {target}",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Persistent strength counters on this ice or icebreaker.",
   actionPostPassEndRun: "End the run",
   actionPostPassPreventStrength:
     "{card}: prevent +{amount} strength bonus ({count} {credits})",
@@ -626,6 +638,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: nach HQ zurücknehmen (+{count} {credits})",
   actionPostPassPayCredits: "{card}: {count} {credits} zahlen",
   actionPostPassPayTax: "Fort-Pass-Kosten zahlen ({count} {credits})",
+  strengthCounterPuzzleOne: "Rätselmarker",
+  strengthCounterAcidOne: "Säuremarker",
+  strengthCounterLeechOne: "Egelmarker",
+  strengthCounterPuzzle: "Rätselmarker",
+  strengthCounterAcid: "Säuremarker",
+  strengthCounterLeech: "Egelmarker",
+  actionStrengthCounterTarget: "{target} für {amount} {counter} wählen",
+  actionStrengthCounterAccept: "{amount} {counter} auf {target} legen",
+  actionStrengthCounterPay: "{price} Credits zahlen, um {target} zu schützen",
+  actionStrengthCounterForgo:
+    "Auf die nächste Aktion verzichten, um {target} zu schützen",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Dauerhafte Stärkemarker auf diesem ICE oder Icebreaker.",
   actionPostPassEndRun: "Run beenden",
   actionPostPassPreventStrength:
     "{card}: Stärke-Bonus +{amount} verhindern ({count} {credits})",
@@ -1219,6 +1244,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassReturnIceGain: "{card} : reprendre en HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card} : payer {count} {credits}",
   actionPostPassPayTax: "Payer les frais de passage ({count} {credits})",
+  strengthCounterPuzzleOne: "marqueur Puzzle",
+  strengthCounterAcidOne: "marqueur Acid",
+  strengthCounterLeechOne: "marqueur Leech",
+  strengthCounterPuzzle: "marqueurs Puzzle",
+  strengthCounterAcid: "marqueurs Acid",
+  strengthCounterLeech: "marqueurs Leech",
+  actionStrengthCounterTarget: "Choisir {target} pour {amount} {counter}",
+  actionStrengthCounterAccept: "Placer {amount} {counter} sur {target}",
+  actionStrengthCounterPay: "Payer {price} crédits pour protéger {target}",
+  actionStrengthCounterForgo:
+    "Renoncer à la prochaine action pour protéger {target}",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Marqueurs de force persistants sur cette glace ou ce brise-glace.",
   actionPostPassEndRun: "Terminer le piratage",
   actionPostPassPreventStrength:
     "{card} : empêcher le bonus de force +{amount} ({count} {credits})",

@@ -7023,6 +7023,8 @@ export function shouldSuppressChronicleEventItem(
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.strengthCounterTransferStage !== undefined ||
+    payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||
     payload.corpRdReorderDrawResolved === true ||
     payload.corpRdReorderDrawPending === true ||
@@ -7830,6 +7832,11 @@ function formatChronicleEffect(
       );
       break;
     }
+    case "lose_actions":
+      category = "turn";
+      title = `${sourceTitle}: ${sideLabel(actor)} verliert ${amount} Aktion${amount === 1 ? "" : "en"}`;
+      chips.push(`-${amount} Aktion${amount === 1 ? "" : "en"}`);
+      break;
     case "gain_actions":
       category = "turn";
       {

@@ -999,6 +999,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
         );
     }
   }
+  assertRunEndCounterAwards(engine);
   if (engine.icebreakerEncounterStrengthBonus !== undefined) {
     const bonus = closedObject(
       engine.icebreakerEncounterStrengthBonus,
@@ -2825,6 +2826,48 @@ function assertResolvedStrength(value: unknown, path: string): void {
   optionalNonNegativeNumber(record.dieSides, `${path}.dieSides`);
   if (typeof record.dieSides !== "number" || record.dieSides < 2)
     invalid(`${path}.dieSides`, "must be an integer of at least 2");
+}
+
+function assertRunEndCounterAwards(engine: Record<string, unknown>): void {
+  const source = engine.restrictedHostedCreditSource as
+    | Record<string, unknown>
+    | undefined;
+  if (
+    source?.requireSelfBreakerForIcebreakerUse !== undefined &&
+    source.requireSelfBreakerForIcebreakerUse !== true
+  )
+    invalid(
+      "$cardSpec.engine.restrictedHostedCreditSource.requireSelfBreakerForIcebreakerUse",
+      "requires true when present",
+    );
+  let profile: string | undefined;
+  for (const ability of (engine.icebreakerAbilities ?? []) as Array<
+    Record<string, unknown>
+  >) {
+    for (const effect of (ability.onSuccessfulBreak ?? []) as Array<
+      Record<string, unknown>
+    >) {
+      if (effect.kind !== "mark_run_end_source_counter_award") continue;
+      const path = "$cardSpec.engine.icebreakerAbilities.onSuccessfulBreak";
+      closedObject(effect, new Set(["kind", "counterType", "amount"]), path);
+      if (
+        !["power", "bit"].includes(String(effect.counterType)) ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0
+      )
+        invalid(
+          path,
+          "requires a positive exact power or credit counter award",
+        );
+      const next = JSON.stringify([effect.counterType, effect.amount]);
+      if (profile !== undefined && profile !== next)
+        invalid(
+          path,
+          "all source run-end awards must share one counter type and amount",
+        );
+      profile = next;
+    }
+  }
 }
 
 function invalid(path: string, message: string): never {

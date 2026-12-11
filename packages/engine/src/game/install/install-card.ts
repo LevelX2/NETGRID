@@ -92,7 +92,10 @@ export type InstallCardHost = {
   };
   zones: {
     removeFromAllZones: (cardId: CardInstanceId) => void;
-    trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
+    trashRunnerInstalledCardToHeap: (
+      cardId: CardInstanceId,
+      legalAction?: LegalAction,
+    ) => void;
     trashCorpInstalledCardToArchives: (
       cardId: CardInstanceId,
       legalAction?: LegalAction,
@@ -475,7 +478,7 @@ function installRunnerHardware(
       )
         continue;
       trashedDeckDefinitionIds.push(host.cards.definitionFor(oldDeckId).id);
-      host.zones.trashRunnerInstalledCardToHeap(oldDeckId);
+      host.zones.trashRunnerInstalledCardToHeap(oldDeckId, legalAction);
     }
   }
   state.runner.rig.hardware.push(cardId);

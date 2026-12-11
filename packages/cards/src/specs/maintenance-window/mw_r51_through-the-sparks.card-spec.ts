@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Durch die Funken",
         rulesText:
-          "Als zusätzliche Spielkosten erleide 1 unverhinderbaren Netzschaden.\nWähle HQ oder F&E und starte einen Run auf dieses Datenfort.\nWenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
+          "Als zusätzliche Spielkosten erleide 1 unverhinderbaren Netzwerkschaden.\nWähle HQ oder F&E und starte einen Run auf dieses Datenfort.\nWenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
       },
     },
   },

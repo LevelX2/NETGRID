@@ -2,6 +2,7 @@
 export { default as localizedDeCardSkinData } from "../../../data/card-assets/localized/de/cards.de.json";
 import maintenanceWindowCardImageData from "../../../data/card-assets/maintenance-window/cards.images.json";
 import repeatIntrusionPatternsCardImageData from "../../../data/card-assets/repeat-intrusion-patterns/cards.images.json";
+import chrysalidMatrixCardImageData from "../../../data/card-assets/chrysalid-matrix/cards.images.json";
 import runnerPrepCardImageData from "../../../data/card-assets/runner-preps/cards.images.json";
 import runnerProgramCardImageData from "../../../data/card-assets/runner-programs/cards.images.json";
 import runnerHardwareCardImageData from "../../../data/card-assets/runner-hardware/cards.images.json";
@@ -15,6 +16,7 @@ import corporationOperationCardImageData from "../../../data/card-assets/corpora
 export {
   maintenanceWindowCardImageData,
   repeatIntrusionPatternsCardImageData,
+  chrysalidMatrixCardImageData,
   runnerPrepCardImageData,
   runnerProgramCardImageData,
   runnerHardwareCardImageData,
@@ -34,6 +36,10 @@ export const fullCardImageCollections = [
   {
     assetDirectory: "generated-repeat-intrusion-patterns",
     data: repeatIntrusionPatternsCardImageData,
+  },
+  {
+    assetDirectory: "generated-chrysalid-matrix",
+    data: chrysalidMatrixCardImageData,
   },
   {
     assetDirectory: "generated-runner-preps",
