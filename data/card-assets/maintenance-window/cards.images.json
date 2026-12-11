@@ -2014,6 +2014,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r59-en-0ff9464cd51d5f1b.webp",
         "sha256": "0ff9464cd51d5f1b3f1ad36a2afd74ebc5739920cec5b03fc9cc19e53dcb3b03"
       }
+    },
+    {
+      "cardId": 1222,
+      "printingId": "maintenance_window_mw-r60",
+      "title": {
+        "de": "Belegschaftskasse",
+        "en": "Workers' Fund"
+      },
+      "artifactHash": "6f2c6c233dfe77e46fe63b33cbdd12d265d9af097898872e9657fa67da68e57b",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r60-de-bdff50981fdb8c26.webp",
+        "sha256": "bdff50981fdb8c26890817dca8b5ae9fad0a515db5a1f4d49983a872259aa481"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r60-en-ea52afb07fbfa3cb.webp",
+        "sha256": "ea52afb07fbfa3cb5b97a3ee9c82f1255d5c7fb1ea1d578a5449429eb4db6570"
+      }
     }
   ]
 }

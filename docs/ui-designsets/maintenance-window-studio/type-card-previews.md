@@ -2069,3 +2069,62 @@ Beide Illustrationsmanifeste einschließlich ihrer `brief`-Felder,
 Illustration und Prompt bleiben unverändert. Der dortige Hinweis auf
 die ausstehende Layoutprüfung beschreibt den Stand bei Illustrationserstellung;
 die abgeschlossene Abnahme steht hier.
+
+## Belegschaftskasse / Workers' Fund (1222, MW-R60): Layoutprüfung vom 11.12.2026
+
+Beide vollständigen normalen DE-/EN-Kartenbilder sind mit dem exakt gebundenen
+Produktionsbefehl und dem gemeinsamen Ressourcenrahmen erzeugt und jeweils
+mit `netgrid_production.view_image` betrachtet. PNGs und Ausgabemanifest liegen
+unter `data/local/set-design-studio/produced-faces/a5eca303-00c0-4449-9b7b-04fba6a7744f/`.
+Beide Dateien messen 756 × 1056 Pixel und binden die Kartenrevision
+`6f2c6c233dfe77e46fe63b33cbdd12d265d9af097898872e9657fa67da68e57b`
+sowie den CardSpec-Quellenhash
+`73d6fbdf4fce42a9987bb4ba353b1894ddd1ccb7ad5f11ef0e13d8cf900d87b4`.
+
+Vollständige Titel, Installation 1, Ressource / Resource ohne Untertypen,
+Vorrat von 9 Credits aus der Bank bei Installation, Auszahlung von bis zu
+3 Credits für 1 Aktion in den eigenen Creditvorrat und verpflichtender
+Selbsttrash bei leerer Karte sind lesbar und unbeschnitten. Die schwarzen
+Credit-Münzen enthalten 9 beziehungsweise 3; das Aktionssymbol steht vor
+dem Doppelpunkt. Beide lokalisierten Setfußzeilen nennen MW-R60.
+Der vollständige Satz stimmt in beiden Sprachen mit der freigegebenen
+Kartenfassung und der aktuellen CardSpec überein.
+
+Das Standardbildfenster bleibt bei 676 × 528 Pixeln, das Regelfeld bei
+x=72, y=694, Breite 606 und Untergrenze y=977. Beide Fassungen verwenden
+Titel mit 57 Pixeln, Typzeilen mit 33 Pixeln und nominal 36 Pixel Regelschrift.
+Die kleinsten Satz-Tokens messen 33,12 Pixel, oberhalb der Mindestschrift
+von 28 Pixeln. Je sechs Regelzeilen enden gemessen bei y=924,04.
+Die größte Zeilenbreite beträgt 593,67 Pixel auf Deutsch und 605,36 Pixel
+auf Englisch; beide passen in die feste Breite. Helle Schrift und dunkle
+Textfläche bieten klaren Kontrast. Eine kartenspezifische Vorlagenänderung
+oder Textkürzung ist nicht erforderlich.
+
+Der mittige Standardzuschnitt erhält die volle Höhe und rund 72,06 Prozent
+der Breite der Illustration von 1672 × 941 Pixeln vor der Titelüberdeckung.
+Offene rote Kasse mit Deckel und Restvorrat, Auszahlungshand und offener
+Stoffbeutel bleiben gemeinsam sichtbar. Werkstattarchitektur setzt sich
+hinter der Titelzone fort. Beschnitten werden seitliche Umgebungsränder;
+der generische Manifestwert `landscape_window_near_full_frame` beschreibt
+keinen nahezu vollständigen Breitenerhalt. Die numerischen Zuschnittwerte
+und die Sichtprüfung führen den Befund.
+
+Der bereits bei den Runnerrahmen dokumentierte gemeinsame Kopfkostenbefund
+gilt auch hier: Das bestehende Ressourcenfeld zeigt die helle Ziffer über
+INSTALL ohne Credit-Münze, während die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme nennt. Die Karte verwendet
+die gebundene gemeinsame Vorlage; ihre Creditbeträge im Regeltext erfüllen
+die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satz,
+Mindestschrift, horizontale und vertikale Satzgrenzen sowie Karten-,
+CardSpec- und Illustrationsbindungen sind zusätzlich programmatisch geprüft.
+PNG-SHA-256:
+
+- DE: `e8063b163fb95518033abf1e522389fade2d824787891fa05af8fe7461da933c`
+- EN: `95c03a2366c9b3b9d9563a5abf6910668af51629e80fd729109b02763610c459`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Die abschließende Zuschnitt- und
+Layoutprüfung wird ausschließlich hier dokumentiert.
