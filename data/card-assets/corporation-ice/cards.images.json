@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
+  "frameSHA256": "0ce305604f1b2f3f2e0e3e48b9be5b92ddab39b58992c782d2a0c2a1373c3422",
   "rendererSHA256": "e4d4a1e82ce4726544f97bfa9224089de0148c85501123e7e6cfdc4156b95918",
   "cards": [
     {
@@ -402,11 +402,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_232_crystal-wall.webp",
-        "sha256": "5112a1a82b654e879a6f458f82d008b75643a5595ab5581f09a66d4e1881cb2d"
+        "sha256": "f7fae8620db5b541affbadbf7e3f867139e02dc92ed4e561854988f0857b853e"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_232_crystal-wall-en-60b5e42d4190de38.webp",
-        "sha256": "60b5e42d4190de38541f0f704eda4a2c132f3bcac8ec7256ec43715af20eb594",
+        "file": "generated-corporation-ice/onr_v1_232_crystal-wall-en-cd8e9d25763e913c.webp",
+        "sha256": "cd8e9d25763e913c845a0ae226045fa2a58cba3fd16eb09dac2d367ae1171b01",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -572,11 +572,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_237_data-wall.webp",
-        "sha256": "262434efb36c3e425f6d732e00be58219357911109b99091ede4e11a25645118"
+        "sha256": "8c0f855c308a2a66bf4c0c17b16d1a36d1d9cff876d6f9a52856aa2c675d4a72"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_237_data-wall-en-1b46090424399a40.webp",
-        "sha256": "1b46090424399a408a0dddfd695647adcc3cdad8f579d340dc4b111c9b9c5e9f",
+        "file": "generated-corporation-ice/onr_v1_237_data-wall-en-faf5c220f44bbc6c.webp",
+        "sha256": "faf5c220f44bbc6cc67f2fc3781de6db830629cf30af093d65594f9fd6128049",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -606,11 +606,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_238_data-wall-2-0.webp",
-        "sha256": "7f0abc16f012927044384e65e2def5ed43bf6fe0c5aab694b9d19e63fc34291a"
+        "sha256": "c6c40a9a1a07f77e59a3b5ee5a6a15b99ef57e37960ad2e0dbf9387362cc2d7c"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_238_data-wall-2-0-en-313c6ca6c590ed03.webp",
-        "sha256": "313c6ca6c590ed03a92cfea5f3832bf44afb48a690bf91f1b9cb82eb6474bc24",
+        "file": "generated-corporation-ice/onr_v1_238_data-wall-2-0-en-732a0fed5b7f15ed.webp",
+        "sha256": "732a0fed5b7f15edbde25ae52fc2f4da67044a833c80e67b44ecc8a4162ec7cc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -844,11 +844,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_245_fire-wall.webp",
-        "sha256": "863ecf629834e68211ddc55d1ccadc9554288d4612d82d4e63ec9d1c2ffebf61"
+        "sha256": "d2b3366b75e67408790ba079e5d768323ce9cb7ccb11c4946166aa650e6512c7"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_245_fire-wall-en-6427f6ec80972b74.webp",
-        "sha256": "6427f6ec80972b74270eeaf165fccf5033084bd180288c7910dc7c481be79273",
+        "file": "generated-corporation-ice/onr_v1_245_fire-wall-en-c013eabc054a3a68.webp",
+        "sha256": "c013eabc054a3a6893b68fee892c5c68ead272265d1228afa95c5a3ea329a310",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1116,11 +1116,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_253_laser-wire.webp",
-        "sha256": "cb101e888548748a78bf8af7e089f155c952544caf560e6cdb7be4f35f8a7c4d"
+        "sha256": "17c4f6daeee75e5b33cab44d233a4cbe07a38a52279cd7d344afba342f1ee30e"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_253_laser-wire-en-69cffa5c176e24b3.webp",
-        "sha256": "69cffa5c176e24b3e84b66b9f6cdb8e094dd97a0d657215f3e4b264e290a3596",
+        "file": "generated-corporation-ice/onr_v1_253_laser-wire-en-c67401298b001142.webp",
+        "sha256": "c67401298b001142b38b5a66a1e9957a00a043d59aa747e1fb18dd6b3420f5e6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1425,11 +1425,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_262_razor-wire.webp",
-        "sha256": "1fc21a5a82cf26aecb19d1669be9f7037664b4e0ef8fddca2722456ead2019bf"
+        "sha256": "09ac03a1c53dcc79fc3339958d0eb7ef1f0c9968a92997a5dd53b2c977996abc"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_262_razor-wire-en-25f560cba34f4fce.webp",
-        "sha256": "25f560cba34f4fcea448a3e8efb246456d0aae2164a6c5fec0cdc6f8a2ea9a16",
+        "file": "generated-corporation-ice/onr_v1_262_razor-wire-en-f5909e20db8e8d58.webp",
+        "sha256": "f5909e20db8e8d58109c53d3a2f172991f54175d5d193df9d3902d793438d276",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1459,11 +1459,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_263_reinforced-wall.webp",
-        "sha256": "3f9f95024af1f96d6e1ee16a1bf9fed717a92ce31b762d68cf1435862b96ac35"
+        "sha256": "e04283150436dd0ce4df74b29116589a8203652767889b6da65201102da483fe"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_263_reinforced-wall-en-715d9992c95e9e4c.webp",
-        "sha256": "715d9992c95e9e4cf4e26dcca23597a1457a61b8c766e41a775a8f636e993cb6",
+        "file": "generated-corporation-ice/onr_v1_263_reinforced-wall-en-d0c6d609dd15c52d.webp",
+        "sha256": "d0c6d609dd15c52d90781c5563cb332482cbdacf38b1ee0e22cf9c784d0d3231",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1527,11 +1527,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_265_rock-is-strong.webp",
-        "sha256": "37d2530d30e9fefd8f0133f29c3aa77e4da02ee56b98a810c5f0127c67847ce3"
+        "sha256": "3f0a371cb4b281af136e148ad80a8943919e7531dc2964201c76b7258c046694"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_265_rock-is-strong-en-ddc3a558c17f8080.webp",
-        "sha256": "ddc3a558c17f808053df7828f893506cab4f1ae400323aa83061a887ae4e9110",
+        "file": "generated-corporation-ice/onr_v1_265_rock-is-strong-en-eed866d1f6a517f2.webp",
+        "sha256": "eed866d1f6a517f2a3d6c2750bfe5bdf972adb2a717014cd965512b40493f40f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1663,11 +1663,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_269_shotgun-wire.webp",
-        "sha256": "ccca6b1fc72ea32483206817a7d77bfd1be910071153f40a28e72969991ac38c"
+        "sha256": "2307ed5ec11c10c91abd18a861155f5bba73b678cb2ce58514da1f1b4411d94e"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_269_shotgun-wire-en-2e4a1340491af574.webp",
-        "sha256": "2e4a1340491af574c2b7361dc718b256355969293c13188eb69ed230fba4402d",
+        "file": "generated-corporation-ice/onr_v1_269_shotgun-wire-en-d204fd1ef29d7ce6.webp",
+        "sha256": "d204fd1ef29d7ce64813b3197aa0ee4580eba200120159a92300c3e4ed87dfac",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1969,11 +1969,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_278_wall-of-ice.webp",
-        "sha256": "ed776004dee2ed11f450065e709a50cdd0088f779bf63c73f2958134588f2333"
+        "sha256": "e9d18e323496ee65fa2aff810c514fd61a197b561e7a1fba1af4a977086b401a"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_278_wall-of-ice-en-894de09dd0fb5944.webp",
-        "sha256": "894de09dd0fb594489fb7c8a43d6a9d41a510da6c210a58c74d60e62a2e400dd",
+        "file": "generated-corporation-ice/onr_v1_278_wall-of-ice-en-96db7947616acb56.webp",
+        "sha256": "96db7947616acb56cc035848d845464800a202bd557a4969cbf574c33c482c7b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2003,11 +2003,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_279_wall-of-static.webp",
-        "sha256": "3756f6fa22c30c4114fec6c98a0237a8c17b5bcadb05b80b6bed8c33ce1fbbb2"
+        "sha256": "e63d96e572e3f1a33c1627d11c24e8958d67d2718324dd2567e57a5ed7a4feee"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_279_wall-of-static-en-dd283775932c9630.webp",
-        "sha256": "dd283775932c96301c52c3140bb5391c75e56c5ecd6590982fdd853a502306cc",
+        "file": "generated-corporation-ice/onr_v1_279_wall-of-static-en-5a26f307a9a9156e.webp",
+        "sha256": "5a26f307a9a9156eb6fde3abc8fc3b66470b0f6b9c00d851366787564144e2e3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2139,11 +2139,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_013_caryatid.webp",
-        "sha256": "e1ddb26c3218a1764d646a33602c496088c4cd9b08ae6ba413e6ecac6ebb96b5"
+        "sha256": "2ce420e37cbd8e65b3713a3d51ad011e27fd346a4fcd969a73707a47d83372a3"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_013_caryatid-en-b07312cb09bdf7fb.webp",
-        "sha256": "b07312cb09bdf7fba9331724a87db6b9112d3621f2e6fa156675ea32dd3b4c0f",
+        "file": "generated-corporation-ice/onr_proteus_013_caryatid-en-42ff7134393a6f59.webp",
+        "sha256": "42ff7134393a6f59eaeb635cf9d96a0f58ec6845ffe36a9e24ae61526da17378",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2309,11 +2309,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_018_datacomb.webp",
-        "sha256": "72a74acf2e37b2f33dbb587f32280757d3ab28a0b9476d3391c8cf5dfbccd897"
+        "sha256": "bc9f34c39bf5845b40d36e9b0c2d5e599f6f7f274576fe2ef22368b45129e784"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_018_datacomb-en-e2223e61b6110521.webp",
-        "sha256": "e2223e61b6110521f1c23d2768d2f87fa7e774d337227801887d057a7c974b9d",
+        "file": "generated-corporation-ice/onr_proteus_018_datacomb-en-8d33f1c7c9093400.webp",
+        "sha256": "8d33f1c7c9093400c36d52e65ca9cdb136bed9bf4ccd1bf792a4661493ff295c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2483,11 +2483,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_023_galatea.webp",
-        "sha256": "967c355f0a0f02d8f16418c4fa914d920b4ebb398a791892e544205ba7988ad6"
+        "sha256": "7610b83efc24955c0a3a6090510760909ba8a7db5eb58cc5f7cb4009404f141f"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_023_galatea-en-4da695a0ed1d8b27.webp",
-        "sha256": "4da695a0ed1d8b27dab739ca4f155224dccd47239b86ae8fd889fecd1c8e0812",
+        "file": "generated-corporation-ice/onr_proteus_023_galatea-en-8aa8e41392c8bc0e.webp",
+        "sha256": "8aa8e41392c8bc0eb8c62def7442593f259894eae8e37751b124b0a1ac255d6e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2623,11 +2623,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_027_iceberg.webp",
-        "sha256": "bf2457e66f937fa6ce5eb88a92d19a7ff456983d04a6c63240a23847af5a9604"
+        "sha256": "33aa85114bb8b36b9bbe732c7bb6604e64fde09b88709b1407c8e745ec236422"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_027_iceberg-en-0fbad684614bb2b8.webp",
-        "sha256": "0fbad684614bb2b871feca762c87e8850e9706e9c50cd303ec9081dd8fb2f856",
+        "file": "generated-corporation-ice/onr_proteus_027_iceberg-en-24796f5e0ba3a9c3.webp",
+        "sha256": "24796f5e0ba3a9c39d0a425f595d20fce3aab8eede70adee5c40b2a01ab13ead",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2830,11 +2830,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_033_mobile-barricade.webp",
-        "sha256": "1419d3166159404c0be6df4fddcc195aa68278cbe3ecd38eb3de0e2058ea17c7"
+        "sha256": "e87411149e0e5b96fd04f183684ac201afd3ed86eef0e5becc46bd680511a29d"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-en-a4dd235761ae7e05.webp",
-        "sha256": "a4dd235761ae7e05795242cd09f1352fc44ac864bc9532ee558b7a3bd6a200c1",
+        "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-en-381b0fb83b5f38e0.webp",
+        "sha256": "381b0fb83b5f38e0a3c702060057b16cd0d572fb5fe5e9f2692a0e327eefb115",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -2932,11 +2932,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_036_sandstorm.webp",
-        "sha256": "83a93bafabf92f9053b16d390291134ecb974123e0b979d3c5414fd2ae434905"
+        "sha256": "29cfc9e51256a811c3fd224fbf28d3d79c4789ac818ec22fea27ae6aa2552c8f"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_036_sandstorm-en-75db1d180e4814c1.webp",
-        "sha256": "75db1d180e4814c160ccbdd6cd3f639bb626e0ffe84ead67adb7672c69dafa70",
+        "file": "generated-corporation-ice/onr_proteus_036_sandstorm-en-eb3a86957221d024.webp",
+        "sha256": "eb3a86957221d024344788f8cc4e2f59cd6d5c59f994dc140fb32254743f2e26",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2966,11 +2966,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_037_scaffolding.webp",
-        "sha256": "768bd9ba28db9212e392c4778df399f7adfdeaf7efd979a1fc9941e7dff1f28f"
+        "sha256": "76fc30d35a68c371c21978d49264ecd43d6d64f3bcbd6f09354b9bccf3abeb62"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-en-398f45026b4bc6cc.webp",
-        "sha256": "398f45026b4bc6cc0f33c0af01675f299e977175587ddda21886874cc4d3aebd",
+        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-en-554db8a45166034e.webp",
+        "sha256": "554db8a45166034edaaf6ae564b7a15d3935a75fe9308756d3d8db1c9975f516",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3000,11 +3000,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_038_snowbank.webp",
-        "sha256": "d12978b1a7f90172c9203f97755498bfcbe8a18738675f73b262c5d177aafdca"
+        "sha256": "ce1b2288367c4b0c6bacb7df1405060e6c29034ff44aeb4e6621c17db6f0ceba"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_038_snowbank-en-118194ce3293405d.webp",
-        "sha256": "118194ce3293405d90b56843ff86db556355ff82b6ae9729823af1cbd2261904",
+        "file": "generated-corporation-ice/onr_proteus_038_snowbank-en-648d14273fdaa9cb.webp",
+        "sha256": "648d14273fdaa9cba19d27615e4b0cd5f9ba6e0a608b375aaaa7fc912c51ebfc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3102,11 +3102,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_041_toughoniumtm-wall.webp",
-        "sha256": "ad8a54964317a42b0a443fef57c5422ab5b07dc09747a64340b2f55809b9d8ea"
+        "sha256": "f17e31bf6170d4754ec9a672281021e69043b617de68963dbd3d0c4747d7f841"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-en-c392bc513b148cdc.webp",
-        "sha256": "c392bc513b148cdc5103b096bfd5b961b1a499cda2cf75adf1ff6eb3602e58cc",
+        "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-en-be4c3bb73860b735.webp",
+        "sha256": "be4c3bb73860b7354333c63b680e1a34091d30f0db0c1b87308d6881742a95c6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3204,11 +3204,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_044_walking-wall.webp",
-        "sha256": "9ed2e5ff22d823ea2d7686afc2b5827d2837d0924b8706aab4cd9cf3a099caa3"
+        "sha256": "1fd1a276b1a849fff3409a7b5bc7a931cf5a17e7a7aca78157f396c174b772d3"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_044_walking-wall-en-71223c80d5929646.webp",
-        "sha256": "71223c80d592964675962a7f5fbdbce1d3c9628e74ab67ee55342d972644504a",
+        "file": "generated-corporation-ice/onr_proteus_044_walking-wall-en-c853142341f5af58.webp",
+        "sha256": "c853142341f5af583bb50859b24c580961e743ed71ce5353083b4efa2142b1b4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3479,11 +3479,11 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_011_glacier.webp",
-        "sha256": "32daa9fea7990eee005d4c156e9a4612a8e91f1ea82c913131618bee6615b9e4"
+        "sha256": "5cc2de6ba9a74385d3c922ce6031efb090f3bd8ef929e0c282866203d336f9c0"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_011_glacier-en-e82c6cd8a4162454.webp",
-        "sha256": "e82c6cd8a416245494e38200da8e1d79e638527d840e6500a262622fa90bcf8b",
+        "file": "generated-corporation-ice/onr_classic_011_glacier-en-e6fa9471ac68c10a.webp",
+        "sha256": "e6fa9471ac68c10ab2d56d01bb7ab40e8e733bc2132d81fbf88c8aa797de37fd",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
