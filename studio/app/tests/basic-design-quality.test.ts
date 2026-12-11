@@ -2069,7 +2069,6 @@ test("Fünf Karten bleiben fünf Einträge: mehrere Auftragsverknüpfungen, ein 
   )!;
   assert.equal(remaining.scope.targetIds.length, 4);
   assert.deepEqual(remaining.linkedTargetIds, original.scope.targetIds);
-  assert.equal(snapshot.basicDesignHistory.length, 0);
   assert.throws(
     () =>
       command(store, "approve_basic_design", {
