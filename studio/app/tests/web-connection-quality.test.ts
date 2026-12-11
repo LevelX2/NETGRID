@@ -670,7 +670,10 @@ test(
       "open",
     );
     await f.page.locator("#overview-work-details > summary").click();
-    state.revision += 100;
+    state.revision = f.command("comment", {
+      cardId: null,
+      text: "Neuer Arbeitsstand bei geöffnetem Übersichtsbereich.",
+    });
     f.notify();
     await expect(f.page.locator("#snapshot-meta")).toContainText(
       "Revision " + new Intl.NumberFormat("de-DE").format(state.revision),
