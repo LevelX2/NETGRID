@@ -211,6 +211,13 @@ export function visibleRunnerRunPathCreditBudgetForRig(
     for (const display of card.counterDisplays ?? []) {
       const use = runPathCreditPoolUse(display.creditPool?.uses ?? []);
       if (!use) continue;
+      const quote = display.creditPool?.runStartQuote;
+      if (
+        quote &&
+        (quote.sourceCardInstanceId !== card.instanceId ||
+          quote.sourceDefinitionId !== card.definitionId)
+      )
+        throw new Error("runner_run_start_credit_quote_source_mismatch");
       const amount = visibleRunCreditPoolAmount(
         display,
         options.creditPoolHorizon,
@@ -237,12 +244,16 @@ export function visibleRunnerRunPathCreditBudgetForRig(
           boundBreakers ||
           creditUses.length !== 1 ||
           creditUses[0] !== "using_icebreaker_during_run_non_noisy" ||
+          pool.expires === "run_end" ||
           !pool.refresh
         )
           budget.stealthCreditSourceConstraints[card.instanceId] = {
             ...(boundBreakers ? { breakerInstanceIds: boundBreakers } : {}),
             uses: creditUses,
             renewable: Boolean(pool.refresh),
+            ...(pool.expires === "run_end"
+              ? { expiresAtRunEnd: true as const }
+              : {}),
           };
         budget.stealthCreditsBySourceId[card.instanceId] =
           (budget.stealthCreditsBySourceId[card.instanceId] ?? 0) + amount;
@@ -281,6 +292,23 @@ function visibleRunCreditPoolAmount(
 ): number {
   const pool = display.creditPool;
   if (pool?.reserved) return 0;
+  // This conditional result is emitted by the Engine only outside a run.
+  // Active-run views carry actual counters, including an exhausted zero.
+  if (pool?.runStartQuote) {
+    const quote = pool.runStartQuote;
+    if (
+      pool.expires !== "run_end" ||
+      pool.refresh?.timing !== "run_start" ||
+      pool.refresh.behavior !== "reset_to_capacity" ||
+      quote.assumption !== "next_run_starts_with_source_active" ||
+      !Number.isSafeInteger(quote.amount) ||
+      quote.amount < 0
+    )
+      throw new Error("runner_run_start_credit_quote_invalid");
+    return quote.amount;
+  }
+  if (pool?.refresh?.timing === "run_start")
+    return normalizeCreditAmount(display.amount);
   if (horizon !== "next_runner_turn" || !pool?.refresh)
     return normalizeCreditAmount(display.amount);
   if (pool.refresh.behavior === "replace_spent_credits") {

@@ -50,9 +50,18 @@ export function eligibleStealthPaymentSources(
     })
     .sort(
       (a, b) =>
+        Number(
+          Boolean(budget.stealthCreditSourceConstraints?.[b]?.expiresAtRunEnd),
+        ) -
+          Number(
+            Boolean(
+              budget.stealthCreditSourceConstraints?.[a]?.expiresAtRunEnd,
+            ),
+          ) ||
         Number(budget.stealthCreditSourceConstraints?.[b]?.renewable ?? true) -
           Number(
             budget.stealthCreditSourceConstraints?.[a]?.renewable ?? true,
-          ) || (a < b ? -1 : a > b ? 1 : 0),
+          ) ||
+        (a < b ? -1 : a > b ? 1 : 0),
     );
 }

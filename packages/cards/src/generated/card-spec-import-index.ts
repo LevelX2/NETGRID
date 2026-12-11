@@ -747,22 +747,23 @@ import { cardSpec as cardSpec742 } from "../specs/chrysalid-matrix/cm_r004_patie
 import { cardSpec as cardSpec743 } from "../specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
 import { cardSpec as cardSpec744 } from "../specs/chrysalid-matrix/cm_r008_looking-glass.card-spec";
 import { cardSpec as cardSpec745 } from "../specs/chrysalid-matrix/cm_r009_one-hand-clapping.card-spec";
-import { cardSpec as cardSpec746 } from "../specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec";
-import { cardSpec as cardSpec747 } from "../specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec";
-import { cardSpec as cardSpec748 } from "../specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec";
-import { cardSpec as cardSpec749 } from "../specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec";
-import { cardSpec as cardSpec750 } from "../specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec";
-import { cardSpec as cardSpec751 } from "../specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec";
-import { cardSpec as cardSpec752 } from "../specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec";
-import { cardSpec as cardSpec753 } from "../specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec";
-import { cardSpec as cardSpec754 } from "../specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec";
-import { cardSpec as cardSpec755 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
-import { cardSpec as cardSpec756 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
-import { cardSpec as cardSpec757 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
-import { cardSpec as cardSpec758 } from "../specs/maintenance-window/mw_r55_return-channel.card-spec";
-import { cardSpec as cardSpec759 } from "../specs/maintenance-window/mw_r56_one-step-ahead.card-spec";
-import { cardSpec as cardSpec760 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
-import { cardSpec as cardSpec761 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
+import { cardSpec as cardSpec746 } from "../specs/chrysalid-matrix/cm_r016_tenebrum-runabout.card-spec";
+import { cardSpec as cardSpec747 } from "../specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec";
+import { cardSpec as cardSpec748 } from "../specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec";
+import { cardSpec as cardSpec749 } from "../specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec";
+import { cardSpec as cardSpec750 } from "../specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec";
+import { cardSpec as cardSpec751 } from "../specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec";
+import { cardSpec as cardSpec752 } from "../specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec";
+import { cardSpec as cardSpec753 } from "../specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec";
+import { cardSpec as cardSpec754 } from "../specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec";
+import { cardSpec as cardSpec755 } from "../specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec";
+import { cardSpec as cardSpec756 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
+import { cardSpec as cardSpec757 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
+import { cardSpec as cardSpec758 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
+import { cardSpec as cardSpec759 } from "../specs/maintenance-window/mw_r55_return-channel.card-spec";
+import { cardSpec as cardSpec760 } from "../specs/maintenance-window/mw_r56_one-step-ahead.card-spec";
+import { cardSpec as cardSpec761 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec762 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1535,6 +1536,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec759,
   cardSpec760,
   cardSpec761,
+  cardSpec762,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5257,6 +5259,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1046,
     sourcePath:
       "packages/cards/src/specs/chrysalid-matrix/cm_r009_one-hand-clapping.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1053,
+    sourcePath:
+      "packages/cards/src/specs/chrysalid-matrix/cm_r016_tenebrum-runabout.card-spec.ts",
   },
   {
     cardDefinitionId: 1102,
