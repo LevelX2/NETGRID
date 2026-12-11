@@ -30,7 +30,7 @@ import {
 } from "../src/basic-design.ts";
 import type { SetArtifactContent } from "../src/set-project.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
-import { validateResult } from "../src/validation.ts";
+import { StudioError, validateResult } from "../src/validation.ts";
 import {
   loadCardReferences,
   selectCardReferences,
@@ -763,6 +763,7 @@ function verifyProductionResumeAfterRuntimeChange(
     store.advanceProject();
     const code = claim(store);
     interrupted.push({ orderId: order.id, code, approval: order.approval });
+    command(store, "pause", { sessionId: order.id });
     store.close();
     store = f.open();
     assert.equal(
@@ -1532,7 +1533,113 @@ for (const paused of [false, true])
     );
   });
 
-test("Controllerneustart pausiert den tatsächlich aktiven Kartenauftrag auch bei ausgewähltem anderem Grunddesign", (t) => {
+for (const interruption of [
+  "process_exit",
+  "controller_stop",
+  "explicit_pause",
+  "rebase_conflict",
+  "changed_runtime",
+] as const) {
+  test(`Neustart freigegebener Kartenproduktion: ${interruption}`, (t) => {
+    const { store, open } = fixture(t, false, true);
+    const project = existingProject(store, 2, 2);
+    command(store, "start_basic_design", {
+      setId: project.projectId,
+      selection: { kind: "all" },
+    });
+    drain(store);
+    const sibling = store.snapshot().basicDesignCards[1]!;
+    const order = approveCard(store, 0);
+    for (let count = 0; count < 5; count++) finish(store, claim(store));
+    store.advanceProject();
+    const code = claim(store);
+    finish(store, code);
+    const illustration = claim(store);
+    assert.equal(
+      illustration.task.basicDesign?.productionStage,
+      "illustration",
+    );
+    const sdkSession = randomUUID();
+    store.updateWorker(
+      illustration.task.id,
+      illustration.task.attemptToken!,
+      "session",
+      sdkSession,
+    );
+    if (interruption === "explicit_pause")
+      command(store, "pause", { sessionId: order.id });
+    if (
+      interruption === "controller_stop" ||
+      interruption === "rebase_conflict"
+    )
+      store.fail(
+        illustration.task.id,
+        illustration.task.attemptToken!,
+        new StudioError(
+          interruption === "controller_stop"
+            ? "CONTROLLER_STOPPING"
+            : "PRODUCTION_REBASE_CONFLICT",
+          "Konkrete Abbruchursache",
+        ),
+      );
+    command(store, "select_basic_design", {
+      sessionId: sibling.currentOrderId,
+    });
+    store.close();
+
+    const reopened = open(
+      interruption === "changed_runtime" ? "changed-runtime" : undefined,
+    );
+    assert.equal(reopened.basicDesign()?.id, sibling.currentOrderId);
+    reopened.advanceProject();
+    const detail = reopened.runDetail(order.runId);
+    assert.equal(
+      detail.tasks.find((task) => task.id === code.task.id)?.status,
+      "accepted",
+    );
+    const first = detail.tasks.find(
+      (task) => task.id === illustration.task.id,
+    )!;
+    if (
+      interruption === "explicit_pause" ||
+      interruption === "changed_runtime"
+    ) {
+      assert.equal(detail.run.status, "paused");
+      assert.equal(first.status, "stale");
+      assert.equal(reopened.claim({}), null);
+    } else if (interruption === "rebase_conflict") {
+      assert.equal(detail.run.status, "attention");
+      assert.equal(first.error?.code, "PRODUCTION_REBASE_CONFLICT");
+      assert.equal(reopened.claim({}), null);
+    } else {
+      assert.equal(detail.run.status, "running");
+      assert.equal(first.status, "queued");
+      const resumed = claim(reopened);
+      assert.equal(resumed.task.id, illustration.task.id);
+      assert.equal(resumed.task.attempt, 2);
+      assert.equal(resumed.task.sessionId, sdkSession);
+      assert.notEqual(
+        resumed.task.attemptToken,
+        illustration.task.attemptToken,
+      );
+      assert.equal(
+        resumed.input.basicDesign?.production?.artifact.hash,
+        illustration.input.basicDesign?.production?.artifact.hash,
+      );
+      const oldOutcome = reopened.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+        .get(resumed.task.id);
+      assert.equal(
+        JSON.parse(oldOutcome!.value as string).sessionId,
+        sdkSession,
+      );
+      finish(reopened, resumed);
+      assert.equal(claim(reopened).task.basicDesign?.productionStage, "layout");
+    }
+  });
+}
+
+test("Controllerneustart pausiert die aktive Ausarbeitung auch bei ausgewähltem anderem Grunddesign", (t) => {
   const { store, open } = fixture(t);
   newSet(store);
   drain(store);

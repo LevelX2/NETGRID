@@ -583,8 +583,13 @@ Der bestehende Live-Refresh liest diese Quelle jedes Mal neu, auch bei gleicher
 Set- und Datenbankrevision. „Oberfläche neu laden“ lädt zusätzlich die UI neu.
 
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
-bleibt das Projekt pausiert, bis die Studioleitung es ausdrücklich
-fortsetzt. Fachliche Quellenänderungen werden getrennt von reinen
+setzt der Scheduler zuvor aktive Kartenproduktionen mit unveränderter
+Quell-, Runtime- und Rollenbindung automatisch fort. Ein unterbrochener
+Versuch bleibt nachvollziehbar und die Stufe erhält einen neuen Claim.
+Angenommene Produktionsstufen bleiben erhalten. Technische Fehler und
+Quellenkonflikte erfordern eine gezielte Klärung. Der Setauftrag, das
+Grunddesign und die Ausarbeitung benötigen eine ausdrückliche Fortsetzung.
+Fachliche Quellenänderungen werden getrennt von reinen
 Werkzeugänderungen gebunden. Übernommene Karten werden bei einem
 Verbrauchsanzeigen-Fix nicht gelöscht; veränderte Fachregeln verlangen neue
 passende Nachweise. Im aktuellen Setauftrag ist keine gesonderte Token-

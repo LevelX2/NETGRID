@@ -584,8 +584,13 @@ für ihre tatsächlich gebundene Mechanikfassung.
 
 **Setauftrag pausieren** stoppt neue Vergaben. **Setauftrag stoppen** beendet
 eigene aktive Arbeit und bewahrt übernommene Entwürfe. Nach einem
-Controllerneustart bleibt der Auftrag pausiert. Technische Fehler und
-Quellenkonflikte behalten konkrete Diagnosen. Für die beauftragte Arbeit
+Controllerneustart läuft eine zuvor aktive Kartenproduktion bei unveränderter
+Bindung automatisch weiter. Eine unterbrochene Stufe erhält einen neuen Versuch
+mit ihrer gespeicherten SDK-Sitzung, sofern bereits eine gebunden war.
+Bestätigte Stufen bleiben erhalten. Ausdrücklich pausierte oder abgebrochene
+Aufträge sowie Grunddesign und Ausarbeitung benötigen weiterhin eine bewusste
+Fortsetzung. Technische Fehler und Quellenkonflikte behalten konkrete Diagnosen.
+Für die beauftragte Arbeit
 sind keine gesonderten Token- oder Tageskontingente gesetzt; die technische
 Einzelantwortgrenze bleibt davon unabhängig.
 
