@@ -113,6 +113,24 @@
       }
     },
     {
+      "cardId": 1044,
+      "printingId": "chrysalid_matrix_cm-r007",
+      "title": {
+        "de": "Snowball in Beta",
+        "en": "Snowball in Beta"
+      },
+      "artifactHash": "eb8bbf3cddc5d1cec5029ae970f4da5e467153c240e494bff8cc7d9faad43989",
+      "printedSpecSHA256": "8e56f1ec2a9b0195ce3d1b09a3b9941a2cf8cac99ffce1930540229f4309918f",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-18506c064e064795.webp",
+        "sha256": "18506c064e0647954410a362c2df43e8f61bdb9abb46e4301019626545e471b6"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-ffd49336a86881c2.webp",
+        "sha256": "ffd49336a86881c243414d5a87789363e9f1e255249620107671375d63facd09"
+      }
+    },
+    {
       "cardId": 1045,
       "printingId": "chrysalid_matrix_cm-r008",
       "title": {
@@ -146,6 +164,24 @@
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-de-dcd65a671319b7a8.webp",
         "sha256": "dcd65a671319b7a8dd60bc8462c18fb952371153b299d2a488b605b3e1259751"
+      }
+    },
+    {
+      "cardId": 1053,
+      "printingId": "chrysalid_matrix_cm-r016",
+      "title": {
+        "de": "TENEBRUM™ Runabout",
+        "en": "TENEBRUM™ Runabout"
+      },
+      "artifactHash": "66daff84b52f5cd38a2697665029ad9cd0dc27eced34623fcf3441be6809453e",
+      "printedSpecSHA256": "5424cc6ab3e75868f9b0f7e0c4b6155509ad44493215e1d0ebad81353707a46f",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-en-a1ce3341f553f43c.webp",
+        "sha256": "a1ce3341f553f43c3ed1c37a018e0ae79be7b8a05092f8cca67da7ab35345ffb"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-de-7e258dc0ccf5993c.webp",
+        "sha256": "7e258dc0ccf5993ca207b183744b08874a696455c05c3efbf8af3be4dc690a68"
       }
     }
   ]
