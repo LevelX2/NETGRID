@@ -4,6 +4,11 @@
   "setRevision": 10,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
+    "chrysalid_matrix_cm-c015",
+    "chrysalid_matrix_cm-c016",
+    "chrysalid_matrix_cm-c017",
+    "chrysalid_matrix_cm-c018",
+    "chrysalid_matrix_cm-c023",
     "chrysalid_matrix_cm-c021",
     "chrysalid_matrix_cm-c025",
     "chrysalid_matrix_cm-c026",
@@ -16,6 +21,81 @@
     "chrysalid_matrix_cm-r016"
   ],
   "assets": [
+    {
+      "id": "cm-c015",
+      "cardId": "card:cm-c015",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c015",
+      "title": {
+        "de": "Mother Hen",
+        "en": "Mother Hen"
+      },
+      "file": "chrysalid_matrix_cm-c015.png",
+      "sha256": "0e44467e54b26bc9e6219aeeb7730a9d0f797994703dd6231608c58a54c6d96d",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Wide landscape roughly 16:9. In a violet corporate datavault a copper-orange mechanical brooding hen spreads two folded metal wings around a tightly grouped nest of luminous blue-green memory capsules. A single blade of harsh white inspection light intersects the outside of its protective wing and breaks into white sparks without reaching the capsules. Three-quarter low view, chunky bronze plates and one red optical dot, tenderness rendered as defensive machinery. The top quarter shows dark warehouse girders. Both wing silhouette and data nest should read at thumbnail scale."
+    },
+    {
+      "id": "cm-c016",
+      "cardId": "card:cm-c016",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c016",
+      "title": {
+        "de": "lady@butterfield.bm",
+        "en": "lady@butterfield.bm"
+      },
+      "file": "chrysalid_matrix_cm-c016.png",
+      "sha256": "741e7a3296679eb1f8499398b526b28d504d615d609609a6bfdd4c6eeacff651",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Wide landscape roughly 16:9. An enigmatic female systems operator with an original angular silhouette, heavy dark bob and opaque periwinkle visor, seated in three-quarter view over a buttery amber pool of light. Her single visible gloved hand turns an oversized switch on a cast-metal remittance terminal, diverting glowing lozenge-shaped credit tokens into one transparent physical bank of cells. Confident, quiet concentration. Deep aubergine and plum room, blue violet rim light on cheek and sleeve; one warm terminal pool. Keep face, hand and visible token stream near the center with overhead room atmosphere above. Retro equipment with no screen text."
+    },
+    {
+      "id": "cm-c017",
+      "cardId": "card:cm-c017",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c017",
+      "title": {
+        "de": "Remote Retinal Scan",
+        "en": "Remote Retinal Scan"
+      },
+      "file": "chrysalid_matrix_cm-c017.png",
+      "sha256": "018d6564d423bed6462587744cfa2325aecd7e54aa25b3fec6a8ebae1aefdeed",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Wide landscape roughly 16:9. An extreme close-up of a single human eye seen in profile inside a cold graphite biometric tunnel, intersected by a thin magenta scanner beam reflected off a compact iris-shaped camera lens on the opposite side. Behind them two deep architectural passageways are interrupted by solid cyan security shutters, visualizing the lockout after discovery. Strong almond-shaped eye and circular lens silhouette, graphic ultramarine and hot pink, deliberately sparse composition and painterly grain. Keep eye and lens central, top quarter an unbroken dark architectural recess. Tense and uncanny, no injury."
+    },
+    {
+      "id": "cm-c018",
+      "cardId": "card:cm-c018",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c018",
+      "title": {
+        "de": "Berlin City Grid",
+        "en": "Berlin City Grid"
+      },
+      "file": "chrysalid_matrix_cm-c018.png",
+      "sha256": "5441d8c8a98fd320d672cbc42ccb218716f2897ea0ee42f354e63e7f15399d60",
+      "width": 1672,
+      "height": 940,
+      "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Wide landscape roughly 16:9. A near-future Berlin at blue hour from a low aerial perspective, recognizably framed by a distant slender Fernsehturm silhouette, the Spree curving between angular city blocks, and one monumental under-construction high-tech tower above the embankment. The tower is fed by one clear glowing vermilion street-grid circuit diverted from a dark local relay structure, with a bright amber vertical spine in the tower as newly powered floors rise. Industrial urban texture, dark indigo blocks, peach horizon and vivid red connections, coherent urban geography, readable as a graphic poster at card scale. Clean sky in the upper quarter, buildings and circuit tightly grouped in the central lower field."
+    },
+    {
+      "id": "cm-c023",
+      "cardId": "card:cm-c023",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c023",
+      "title": {
+        "de": "Accounting Firewall",
+        "en": "Accounting Firewall"
+      },
+      "file": "chrysalid_matrix_cm-c023.png",
+      "sha256": "a64b8d55cfbc91a4305e5da6e1235fdbabdcba6175408d27c046bad749fc6d98",
+      "width": 1024,
+      "height": 1536,
+      "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Vertical portrait roughly 2:3 for a narrow wall art window. A colossal corporate accounting firewall appears as a tall armored book spine or industrial double-entry ledger made of stacked graphite and green enamel plates, barring a dark network corridor. Two separate brass credit ingots emerge from paired mechanical payout slots, a clear luminous mint trail to each. Repeat the two openings as bold graphic elements in the lower middle; keep both within the central 45 percent of image width so a narrow crop retains them. Dark petrol steel, verdigris, burnt gold, two sharp pale yellow highlights. Top quarter is the structure continuing upward into smoky darkness; sparse background. Make the twin payments and black wall silhouette unmistakable in miniature."
+    },
     {
       "id": "cm-c021",
       "cardId": "card:cm-c021",

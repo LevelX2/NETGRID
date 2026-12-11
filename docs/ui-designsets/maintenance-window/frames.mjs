@@ -92,6 +92,15 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
   // Normal cards retain their type's standard picture and text windows.
   // Longer rules need editing in the canonical CardSpec, never a larger box.
   const result = geometry(family, iceKind);
+  // The Sysop's four clauses use the compact rule type, in the standard window.
+  if (cardDefinitionId === 1016) {
+    if (family !== "upgrade") throw new Error("lady@butterfield.bm requires the Upgrade frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      min: 30.5,
+    });
+  }
   // Prototype Works retains its complete approved text and standard windows.
   if (cardDefinitionId === 721) {
     if (family !== "node") throw new Error("Prototype Works requires the Node frame.");

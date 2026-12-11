@@ -10,7 +10,7 @@ import {
   ruleTextGroups,
 } from "../../../scripts/lib/card-rule-symbols.mjs";
 import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
-import { normalCardImplementations } from "../src/normal-card-implementations.ts";
+import { normalCardImageImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 import {
   readAuthoringCatalog,
@@ -127,10 +127,11 @@ if (!revisions?.length)
   );
 const printedSources = normalCardImages
   ? new Map(
-      normalCardImplementations(snapshot.sourceRepository, revisions, {
-        kind: "set",
+      normalCardImageImplementations(
+        snapshot.sourceRepository,
+        revisions,
         setId,
-      }).records.map((record) => [record.cardId, record]),
+      ).map((record) => [record.cardId, record]),
     )
   : null;
 const familyFor = (card) =>
@@ -191,6 +192,7 @@ const subtypeLabels = {
   sabotage: "Sabotage",
   transactions: { de: "Transaktionen", en: "Transactions" },
   ambush: { de: "Hinterhalt", en: "Ambush" },
+  sysop: "Sysop",
   region: "Region",
   virus: "Virus",
   code_gate: "Code Gate",
@@ -229,7 +231,7 @@ for (const revision of revisions) {
   let printedCollectorNumber = null;
   let consoleKind;
   if (normalCardImages) {
-    if (!registration?.matchesStudioReference)
+    if (!registration || (registration.source === "studio" && !registration.matchesStudioReference))
       throw Error(
         `Missing registered printed card binding: ${revision.artifactId}`,
       );
@@ -338,6 +340,7 @@ for (const revision of revisions) {
       ...(normalCardImages
         ? {
             printedSpecSHA256: registration.specSHA256,
+            printingId: registration.printingId,
             footer: `${setTitles[locale]} / ${printedCollectorNumber}`,
           }
         : setId === "chrysalid-matrix"
@@ -422,19 +425,21 @@ try {
 
   const records = [];
   for (const card of cards) {
+    const revision = revisions.find((item) => item.artifactId === card.cardId);
     const candidates = originals.assets.filter(
       (asset) =>
         asset.cardId === card.cardId &&
-        asset.title.de ===
-          revisions.find((r) => r.artifactId === card.cardId).content.texts.de
-            .title &&
-        asset.title.en ===
-          revisions.find((r) => r.artifactId === card.cardId).content.texts.en
-            .title,
+        asset.title.de === revision.content.texts.de.title &&
+        asset.title.en === revision.content.texts.en.title,
     );
-    const original =
-      candidates.find((asset) => asset.artifactHash === card.artifactHash) ??
-      candidates.at(-1);
+    const original = revision.source === "card-spec"
+      ? candidates.find((asset) =>
+          asset.source === "card-spec" &&
+          asset.printingId === card.printingId &&
+          asset.sha256 === card.artifactHash
+        )
+      : candidates.find((asset) => asset.artifactHash === card.artifactHash) ??
+        candidates.at(-1);
     if (!original)
       throw Error(`No explicitly card-bound own illustration: ${card.cardId}`);
     const variant =

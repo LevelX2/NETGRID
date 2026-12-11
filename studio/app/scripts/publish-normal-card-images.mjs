@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
-import { normalCardImplementations } from "../src/normal-card-implementations.ts";
+import { normalCardImageImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 
 // Run with `node --import tsx`: publishing reads the target repository's normal
@@ -71,11 +71,11 @@ if (
 )
   throw Error("Render normal card faces before publishing them.");
 const selectedCardId = option("--card-id", null);
-const registrations = normalCardImplementations(
+const registrations = normalCardImageImplementations(
   repository,
   snapshot.setProject.artifacts,
-  { kind: "set", setId },
-).records.filter(
+  setId,
+).filter(
   (record) => selectedCardId === null || record.cardId === selectedCardId,
 );
 if (!registrations.length)
@@ -87,7 +87,7 @@ const catalog = createRuntimeCardsById();
 const cards = [],
   images = [];
 for (const registration of registrations) {
-  if (!registration.matchesStudioReference)
+  if (registration.source === "studio" && !registration.matchesStudioReference)
     throw Error(
       `Printed normal card lacks its studio origin binding: ${registration.cardId}`,
     );
@@ -107,7 +107,7 @@ for (const registration of registrations) {
   const catalogCard = catalog[registration.cardDefinitionId];
   const printingId =
     catalogCard?.setId === setId ? catalogCard.printingId : undefined;
-  if (!printingId || !/^[a-z0-9_-]+$/.test(printingId))
+  if (printingId !== registration.printingId || !/^[a-z0-9_-]+$/.test(printingId))
     throw Error(`Invalid normal printing identity: ${registration.cardId}`);
   const card = {
     cardId: registration.cardDefinitionId,
@@ -117,7 +117,9 @@ for (const registration of registrations) {
       en: printed.texts.en.title,
       ...(printed.texts.fr ? { fr: printed.texts.fr.title } : {}),
     },
-    artifactHash: registration.artifactHash,
+    ...(registration.source === "card-spec"
+      ? { artworkSHA256: registration.artifactHash }
+      : { artifactHash: registration.artifactHash }),
     ...(setId === "chrysalid-matrix"
       ? { printedSpecSHA256: registration.specSHA256 }
       : {}),
@@ -131,7 +133,9 @@ for (const registration of registrations) {
       !record ||
       record.artifactHash !== registration.artifactHash ||
       record.artifactRevisionId !== registration.artifactRevisionId ||
-      record.printedSpecSHA256 !== registration.specSHA256
+      record.printedSpecSHA256 !== registration.specSHA256 ||
+      (registration.source === "card-spec" &&
+        record.artwork?.sha256 !== registration.artifactHash)
     )
       throw Error(
         `Current ${locale} printed CardSpec face missing: ${registration.cardId}`,

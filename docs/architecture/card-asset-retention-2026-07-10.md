@@ -17,7 +17,7 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **722 Karten** und **1445 WebP-Vollkarten**.
+Der aktuelle Bestand umfasst **727 Karten** und **1455 WebP-Vollkarten**.
 `assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
@@ -159,10 +159,12 @@ werden nicht als eigene Illustrationen übernommen.
 
 ## Chrysalid Matrix
 
-Die zehn zuletzt im Studio bearbeiteten Karten verwenden eigene Illustrationen
+Alle 15 übernommenen Karten verwenden eigene Illustrationen
 für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
-enthält den genauen Erzeugungsprompt, die Bildprüfsumme, die Printing-ID und
-die Studio-Fassung jeder Karte.
+enthält den genauen Erzeugungsprompt, die Bildprüfsumme und die Printing-ID.
+Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die fünf nachträglich
+illustrierten Originalimporte sind direkt an ihre registrierte Printing-ID
+und aktuelle CardSpec gebunden.
 
 `corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
 englische Vollkarte der im Manifest zur Veröffentlichung geführten Drucke.
@@ -170,7 +172,7 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
-Alle zehn enthalten deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Alle 15 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
 Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
 „Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
 TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
