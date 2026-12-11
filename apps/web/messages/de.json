@@ -1406,6 +1406,24 @@
       "unavailable": "Die Zahlungsquellen sind gerade nicht verfügbar.",
       "confirm": "Zahlung bestätigen"
     },
+    "traceContext": {
+      "title": "Trace-Informationen",
+      "printedBase": "Gedruckte Grundstärke: {amount}",
+      "limit": "Trace-Gebotslimit: {amount}",
+      "bonus": "Zusätzlicher Stärkebonus: {amount}",
+      "corpStrength": "Korp-Stärke: {amount}",
+      "runnerLink": "Runner-Link: {amount}",
+      "profile": {
+        "modern_open": "Modern · offen",
+        "classic_blind": "Classic · verdeckt",
+        "classic_blind_corp_ties": "Classic · Gleichstand für Korp"
+      },
+      "help": {
+        "modern_open": "Das Korp-Gebot erhöht die Grundstärke. Die Korp bietet offen zuerst; der Runner reagiert. Gleichstand schützt den Runner.",
+        "classic_blind": "Beide Gebote bleiben bis zur Aufdeckung verdeckt. Trace N ist das Gebotslimit. Gleichstand schützt den Runner.",
+        "classic_blind_corp_ties": "Beide Gebote bleiben bis zur Aufdeckung verdeckt. Trace N ist das Gebotslimit. Bei Gleichstand gewinnt die Korp."
+      }
+    },
     "tracePayment": {
       "bid": "Trace-Gebot: {amount}",
       "available": "bis zu {amount}",
