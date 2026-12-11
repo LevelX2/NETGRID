@@ -27,7 +27,10 @@ async function expectBoardClearsHand(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
   const initial = await panel.boundingBox();
   expect(initial).not.toBeNull();
-  expect(initial!.y + initial!.height).toBeCloseTo(desktop.height, 0);
+  expect(initial!.y + initial!.height).toBeCloseTo(
+    page.viewportSize()!.height,
+    0,
+  );
 
   await page.evaluate(() =>
     window.scrollTo(0, document.documentElement.scrollHeight),
@@ -91,7 +94,21 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     const corpHand = corp.locator(".desktopHandPanel");
     const marker = corpHand.getByTestId("card-action-marker").first();
     await marker.click();
-    await expect(corp.getByRole("menu")).toBeVisible();
+    const menu = corp.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveClass(/\babove\b/);
+    await expect
+      .poll(async () => {
+        const trigger = (await marker.boundingBox())!;
+        const popup = (await menu.boundingBox())!;
+        return {
+          gap: Math.round(trigger.y - (popup.y + popup.height)),
+          centerOffset: Math.round(
+            Math.abs(trigger.x + trigger.width / 2 - popup.x - popup.width / 2),
+          ),
+        };
+      })
+      .toEqual({ gap: 4, centerOffset: 0 });
     await corp.keyboard.press("Escape");
 
     const runnerHand = runner.locator(".desktopHandPanel");
@@ -102,6 +119,8 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     await expect
       .poll(async () => (await runnerHand.boundingBox())?.height ?? 0)
       .toBeGreaterThan(initialHeight);
+    await expectBoardClearsHand(runner);
+    await runner.setViewportSize({ width: 1440, height: 640 });
     await expectBoardClearsHand(runner);
 
     for (const viewport of [
@@ -200,9 +219,17 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
 
   const selected = page.getByTestId("fan-selection");
   for (let index = 0; index < count; index++) {
-    await page
-      .getByRole("button", { name: `Action ${index}`, exact: true })
-      .click({ timeout: 2_000 });
+    const marker = page.getByRole("button", {
+      name: `Action ${index}`,
+      exact: true,
+    });
+    expect(
+      await marker.evaluate((element) => {
+        const button = element as HTMLButtonElement;
+        return button.offsetTop + button.offsetHeight;
+      }),
+    ).toBeLessThan(0);
+    await marker.click({ timeout: 2_000 });
     await expect(selected).toHaveText(`action ${index}`);
     const face = page.getByRole("button", {
       name: `Card ${index}`,
