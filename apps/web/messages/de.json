@@ -2480,6 +2480,7 @@
       "numberedSubroutineBroken": "{subject}: Subroutine {number} von {ice} gebrochen.",
       "numberedSubroutineBrokenWithBreaker": "{subject}: Subroutine {number} von {ice} mit {breaker} gebrochen.",
       "breakerPayment": "{amount, plural, one {# Credit} other {# Credits}} bezahlt: {sources}.",
+      "breakerPaymentPoolOnly": "{amount, plural, one {# Credit} other {# Credits}} bezahlt.",
       "breakerPaymentFree": "Kostenfrei.",
       "breakerPaymentSource": "{amount} von {source}",
       "breakerPaymentHidden": "{amount} von verdeckten Quellen",

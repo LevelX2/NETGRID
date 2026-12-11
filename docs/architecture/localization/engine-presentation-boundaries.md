@@ -687,6 +687,10 @@ Karteneffekte, die mit einem Spieleintrag zusammengefasst werden, stehen mit
 ihrem tatsächlichen Ergebnis im Titel und bleiben damit auch im einfachen
 Chronikmodus sichtbar. Unterstützende Informationen (etwa Zahlungsquellen,
 MU danach oder Listen aufgedeckter Karten) stehen in der Beschreibung.
+Beim Brechen von Subroutinen nennt eine reine Zahlung aus dem normalen
+Creditpool nur den bezahlten Betrag. Besondere oder gemischte Zahlungsquellen
+behalten ihre Aufschlüsselung. Der vollständige öffentliche Zahlungsbeleg und seine
+Summenprüfung bleiben dabei unverändert maßgeblich.
 Bei Priority Wreck beschreibt der Spieleintrag den Runstart einmal. Der
 darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.
