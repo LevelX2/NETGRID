@@ -1885,6 +1885,7 @@
       "join": "Rejoindre",
       "reconnect": "Reconnecter",
       "resume": "CV",
+      "retryPreferences": "Réessayer",
       "preferencesLoading": "Chargement des préférences du compte…",
       "deckLabel": {
         "aiARunner": "IA A · Runner",
