@@ -37,6 +37,9 @@ Aktuelle gemeinsame Mechaniken:
 - [Permanente −1-Stärkemarker auf Icebreakern](icebreaker-strength-counters.md):
   gezielte Subroutinen, gebundene Korp-Auswahl und bestehender Counter-Lebenszyklus.
 
+- [Übertragene Stärkemarker](strength-transfer-counters.md): getrennte Puzzle-, Acid- und Leech-Marker,
+  tatsächliche Breaker-Nutzung, Runner-Alternativen und unverhinderbarer Selbsttrash.
+
 - [Kartenreserven und erzwungener Creditverlust](hosted-credit-reserves.md):
   poolabhängige Bankaufladung, begrenzte Startzugentnahme und ursachengebundener Verlustausgleich.
 - [Exklusive Operationseffekte beim Ausspielen](../engine/ability-contract-structure.md#exklusive-operationseffekte-beim-ausspielen):

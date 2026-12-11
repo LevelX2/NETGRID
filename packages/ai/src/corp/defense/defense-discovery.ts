@@ -1,3 +1,4 @@
+import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpScoreHasCurrentContestedInstallAdmission } from "../score/score-agenda-window-comparison";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
@@ -236,6 +237,8 @@ export function buildCorpDefenseNeeds({
           centralDefenseAllocation,
         );
         if (encounterStrength) return [encounterStrength];
+        const transfer = corpStrengthCounterTransferSignal(input, candidate);
+        if (transfer) return [transfer];
         const postPassIceLifecycle = corpPostPassIceLifecycleDefenseSignal(
           input,
           candidate,

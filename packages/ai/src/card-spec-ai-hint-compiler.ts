@@ -1,6 +1,7 @@
 import { corpStartCreditProfile } from "@netgrid/cards/planning";
 import {
   canonicalCapabilityId,
+  assertStrengthCounterTransferRule,
   isCorpVirusRezCostRule,
 } from "@netgrid/cards/planning";
 import { cardSupportAiSupportedData as aiSupportScenarioData } from "@netgrid/runtime-data/card-support";
@@ -237,7 +238,28 @@ export function deriveCardSpecAiHint(
     closedMechanicalHint.roles,
   );
   const evidence = deriveAiSupportEvidence(entry);
+  const transfers = (entry.planning.engine.fortRunWindows ?? []).filter(
+    (w) => w.kind === "transfer_strength_counter_after_pass",
+  );
+  if (transfers.length > 1)
+    throw Error("strength_counter_transfer_hint_ambiguous");
+  const transfer = transfers[0];
+  if (transfer) assertStrengthCounterTransferRule(transfer);
   const hint = {
+    ...(transfer
+      ? {
+          strengthCounterTransfer: {
+            capabilityKey: transfer.capabilityKey,
+            counterType: transfer.counterType,
+            removeAmount: transfer.removeAmount,
+            transferAmount: transfer.transferAmount,
+            amountPerCounter: transfer.counterEffect.amountPerCounter,
+            alternativeCredits: transfer.alternatives.credits,
+            forgoNextAction: transfer.alternatives.forgoNextAction,
+            onEmpty: transfer.onEmpty,
+          },
+        }
+      : {}),
     cardId: entry.facts.id,
     side: entry.facts.side,
     cardType: entry.facts.type,

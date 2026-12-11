@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:319a3469254c4165"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:dfac6765995bb2d1"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -55,9 +55,9 @@
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
     717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731,
-    732, 733, 734, 1015, 1016, 1017, 1018, 1023, 1026, 1027, 1041, 1045, 1046,
-    1102, 1108, 1119, 1126, 1133, 1139, 1153, 1164, 1182, 1183, 1188, 1215,
-    1216, 1217, 1218, 1219
+    732, 733, 734, 1015, 1016, 1017, 1018, 1021, 1023, 1026, 1027, 1041, 1045,
+    1046, 1102, 1108, 1119, 1126, 1133, 1139, 1153, 1164, 1182, 1183, 1188,
+    1215, 1216, 1217, 1218, 1219
   ],
   "cards": [
     {
@@ -58803,6 +58803,71 @@
           "rez_card",
           "trash_installed_card",
           "trash_on_access"
+        ]
+      }
+    },
+    {
+      "cardId": 1021,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:103a7961e8bb6525",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "strengthCounterTransfer": {
+          "capabilityKey": "pass_strength_counter_transfer",
+          "counterType": "puzzle",
+          "removeAmount": 1,
+          "transferAmount": 1,
+          "amountPerCounter": -1,
+          "alternativeCredits": 3,
+          "forgoNextAction": true,
+          "onEmpty": "trash_unpreventably"
+        },
+        "cardId": 1021,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["ice", "etr_ice", "code_gate_ice"],
+        "planRoles": [],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter_resolution",
+            "target": "corp_ice.end_run"
+          }
+        ],
+        "functionSignals": ["corp_ice.end_run", "ice.etr"],
+        "tacticSignals": ["corp_ice.end_run"],
+        "actionTacticSignals": [
+          "effect:etr",
+          "effect_scope:run_path",
+          "effect_timing:encounter_resolution"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" }
+        ],
+        "costProfile": { "credits": 5 },
+        "riskTags": ["hidden_ice"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "add_counters_to_source",
+          "encounter_ice",
+          "end_the_run",
+          "fortRunWindows",
+          "ice_and_icebreaker_strength",
+          "install_ice",
+          "lifecycle",
+          "rez_ice",
+          "subtype_code_gate",
+          "transfer_strength_counter_after_pass"
         ]
       }
     },

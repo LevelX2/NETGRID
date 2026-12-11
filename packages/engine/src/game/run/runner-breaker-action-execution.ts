@@ -532,6 +532,11 @@ function recordFortBoundBreakerUse(
   ability: RuntimeIcebreakerAbility | undefined,
   successfulBreak: boolean,
 ): void {
+  const run = host.state.run;
+  if (run?.phase === "encounter_ice" && run.encounteredIceId)
+    run.usedIcebreakerIdsThisEncounter = [
+      ...new Set([...(run.usedIcebreakerIdsThisEncounter ?? []), breakerId]),
+    ].sort();
   const resetsOnFortChange = ability?.onUseEffects?.some(
     (effect) => effect.kind === "reset_source_counter_on_fort_change",
   );

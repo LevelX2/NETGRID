@@ -1001,6 +1001,16 @@ function specialCounterDisplays(
       counterType: "pattel",
       usageHint: "status_marker",
     }),
+    ...(["puzzle", "acid", "leech"] as const).flatMap((counterType) =>
+      singleCounterDisplay(counters[counterType], {
+        id: counterType,
+        displayKind: "generic_counter",
+        label: `${counterType[0]!.toUpperCase()}${counterType.slice(1)}-Marker`,
+        ariaLabelName: `${counterType[0]!.toUpperCase()}${counterType.slice(1)}-Marker`,
+        counterType,
+        usageHint: "status_marker",
+      }),
+    ),
     ...singleCounterDisplay(counters.strain, {
       id: "strain",
       displayKind: "generic_counter",

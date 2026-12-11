@@ -7023,6 +7023,8 @@ export function shouldSuppressChronicleEventItem(
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.strengthCounterTransferStage !== undefined ||
+    payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||
     payload.corpRdReorderDrawResolved === true ||
     payload.corpRdReorderDrawPending === true ||
