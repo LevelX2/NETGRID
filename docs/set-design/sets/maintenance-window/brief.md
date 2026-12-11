@@ -262,12 +262,13 @@ Zahlen, Kosten, Timing, Zielen und Grenzen. Eine fehlende Fassung bleibt
 sichtbar offen. Die spätere Spielanzeige soll der gewählten Oberflächensprache
 folgen. Die Übersetzung alter Sets gehört nicht zu diesem Auftrag.
 
-Die bestehende Bildstudie verbindet gemalten Cyberpunk, Konzern-Noir,
-industrielle Technik und surreale Netzmetaphern. Ein gemeinsamer Art Brief
-soll diese Richtung konsistent fortführen. Nicht jede Illustration muss
-Wartungswerkzeug oder denselben Bildgegenstand zeigen. Kartenrahmen,
-Lesbarkeit und eine verwandte Darstellungsweise schaffen zusätzlich Zusammenhang.
-Dies ist eine Gestaltungsrichtung, keine zusätzliche Freigabe neuer Bilder.
+Die Motive der bestehenden Bildstudie verbinden Konzern-Noir, industrielle
+Technik und surreale Netzmetaphern. Neue und überarbeitete Illustrationen
+setzen diese Motive in der gemeinsamen
+[klassischen Netrunner-Bildsprache](../../knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner)
+um. Der Art Brief setzt für jede Karte einen eigenen Schwerpunkt und nutzt
+die Gestaltungsmerkmale des Sets, wenn sie zum Kartenthema passen.
+Gemeinsame Typrahmen und gut lesbare Hauptmotive verbinden die Bilder.
 
 Der Nutzerauftrag vom 02.12.2026 ergänzt die Bildrichtung: Die bisher mehrfach
 ähnlich gezeigte kurzhaarige Frau in violetter Arbeitskleidung wird nicht als

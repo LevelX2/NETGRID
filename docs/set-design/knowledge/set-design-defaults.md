@@ -290,6 +290,33 @@ nicht, wenn Gesicht und Gesamterscheinung erneut dieselbe Figur nahelegen.
 Jeder Prompt mit Personenmotiven plant unterscheidbare Figuren ein; der
 Galerievergleich prüft auch Gesichtsform, Frisur, Alter und Haltung.
 
+### Bildsprache des klassischen Netrunner
+
+Für neue und überarbeitete Illustrationen ist die Bildsprache von
+Netrunner Limited und Proteus (1996) der Ausgangspunkt. Das gilt für
+Kartenaufträge im Chat und für die Bilderstellung im NETGRID-Designstudio.
+Der Setbrief führt die Motive des Sets und begründet abweichende
+Stilentscheidungen ausdrücklich.
+
+- Setze eine Figur, einen Gegenstand oder eine Handlung als klar lesbares
+  Vordergrundmotiv. Prägnante Silhouetten und wenige charakteristische
+  Details tragen die Wiedererkennbarkeit in kleiner Kartengröße.
+- Arbeite mit kräftigen, auch grellen Farbakzenten, deutlichen Hell-Dunkel-
+  Kontrasten und gut unterscheidbaren Farbflächen. Eine gemalte, vereinfachte
+  Darstellung gehört zum Stil.
+- Halte den Hintergrund sparsam. Farbfelder, Raster, einzelne Fluchtlinien
+  oder wenige Umgebungselemente genügen, wenn sie das Motiv tragen. Führe
+  diese Umgebung bis zum oberen Bildrand fort und plane die Titelzone nach
+  der folgenden Regel.
+- Gestalte Motive, Figuren und Kompositionen eigenständig. Die alten Drucke
+  dienen als Stilreferenz. Im fertigen Bildsatz kommen NETGRID-Rahmen,
+  Symbole und Beschriftung aus den gemeinsamen Renderquellen hinzu.
+
+Der Art Brief und jeder zugehörige Erzeugungsprompt binden diese Merkmale
+an den konkreten Kartentyp und Bildausschnitt. Die
+[Illustrationen von Repeat Intrusion Patterns](../../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
+zeigen die Umsetzung für verschiedene Kartentypen.
+
 ### Titelzone und Motivlesbarkeit
 
 Normale Rohillustrationen werden im Querformat 16:9 erzeugt. Walls und
