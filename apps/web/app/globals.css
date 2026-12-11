@@ -11029,6 +11029,34 @@ section[data-testid="legal-actions"].cueHighlight {
   gap: 5px;
 }
 
+.cardActionRunHeader {
+  display: grid;
+  gap: 5px;
+}
+
+.cardActionRunEffect {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--section-bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cardActionButton.cardActionMenuBranch {
+  padding-left: 10px;
+}
+
+.cardActionButton.cardActionMenuBranch > svg {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  transform: none;
+}
+
 .cardActionsPopover .cardActionButton[data-tooltip]::before,
 .cardActionsPopover .cardActionButton[data-tooltip]::after {
   display: none;
