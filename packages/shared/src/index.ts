@@ -938,6 +938,13 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       targetDefinitionId?: CardDefinitionId;
     };
   };
+  /** Public reserve lifecycle: only the selected, openly prepared card is named. */
+  programReserveChanges?: Array<{
+    status: "opened" | "prepared" | "declined" | "installed" | "returned";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    credits?: number;
+  }>;
   hostedCreditWithdrawal?: {
     opened?: {
       sourceDefinitionId: CardDefinitionId;
@@ -1245,6 +1252,7 @@ export type ChoicePresentationKey =
   | "successful_run_credit_replacement"
   | "successful_run_tag_toll"
   | "successful_run_tags_for_credits"
+  | "program_reserve"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
@@ -1434,6 +1442,9 @@ export type ChoiceOption = {
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
     tagAvoidanceDrawAmount?: number;
+    /** Exact public reserve offer: current successful server and later install discount. */
+    successfulRunServerId?: Exclude<ServerId, "new_remote">;
+    installDiscount?: number;
     /** Optional successful-run exchange, both independently Engine-bound. */
     tagAmount?: number;
     creditAmount?: number;
@@ -1746,6 +1757,12 @@ export type ChoiceContinuation =
       family: "runner_program_trash_before_install";
       preEncounterInstallOriginActionId?: string;
       programSwapOriginActionId?: string;
+      programReserve?: {
+        sourceCardId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        preparedTurnSerial: number;
+        installDiscount: number;
+      };
       originActionId: string;
       sourceCardInstanceId: CardInstanceId;
       sourceCardDefinitionId: CardDefinitionId;
@@ -2009,6 +2026,11 @@ export type CardInstance = {
   maintenance?: true;
   tapped?: boolean;
   hostedOn?: CardInstanceId;
+  /** Open inactive reserve. This binding ends on installation or source departure. */
+  programReserve?: {
+    sourceCardId: CardInstanceId;
+    preparedTurnSerial: number;
+  };
   /** Bottom-to-top order for cards placed faceup on Microtech Backup Drive. */
   microtechBackupOrder?: number;
   selectedServerId?: Exclude<ServerId, "new_remote">;
@@ -2551,6 +2573,8 @@ export type RunState = {
   };
   breach?: BreachState;
   successfulRunAbilityUsedSourceIds?: CardInstanceId[];
+  /** Captured open-reserve reactions; each copy resolves at most once per success. */
+  programReservePendingSourceIds?: CardInstanceId[];
   fortPassWindowPassedKeys?: string[];
   rootRezWindowPendingPassKeys?: string[];
   rootRezWindowPassedKeys?: string[];
@@ -5967,6 +5991,7 @@ export type VisibleCard = {
   hiddenRunnerResource?: boolean;
   hostedOn?: CardInstanceId;
   hostedOnLabel?: string;
+  programReserve?: CardInstance["programReserve"];
   selectedServerId?: Exclude<ServerId, "new_remote">;
   selectedServerLabel?: string;
   selectedSubtype?: string;
@@ -6356,6 +6381,8 @@ export type PlayerView = {
     /** Runner-private Engine fact for the active fort's mandatory spend-to-deny replacement. */
     successfulRunSpendCreditsToDeny?: true;
     attackedServerId: Exclude<ServerId, "new_remote">;
+    /** Engine-resolved success destination, independent of the access destination. */
+    successfulServerId?: Exclude<ServerId, "new_remote">;
     /** Public resolved access destination; absent means the attacked server. */
     accessServerOverride?: Exclude<ServerId, "new_remote">;
     /** Public sources already bound to run-end trash by actual break use. */

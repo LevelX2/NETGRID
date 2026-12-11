@@ -2,7 +2,7 @@ import type { LegalAction, PlayerView, VisibleCard } from "@netgrid/shared";
 import { assessVisibleRunnerServerPath } from "../run-analysis/visible-run-server-path";
 import { cardProvidesBreakerCoverage } from "./tactical-plan-breaker-cards";
 import { coverageKindForAssessment } from "./tactical-plan-coverage-kinds";
-import type { RequiredCapabilityKind } from "./tactical-plan-types";
+import type { RequiredCapabilityKind } from "./tactical-plan-contract-types";
 import { visibleCardByInstanceId } from "./tactical-plan-visible-cards";
 
 export function missingBreakerCoverageKind(

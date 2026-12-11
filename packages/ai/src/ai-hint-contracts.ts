@@ -16,6 +16,13 @@ export type {
 } from "./action-plan-owner-contracts";
 
 export type AiCardHint = AiHintOntologyExtension & {
+  programReserve?: {
+    capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
+    server: "archives" | "hq" | "rd";
+    installDiscount: number;
+    installActions: 1;
+    wait: "before_current_turn";
+  };
   strengthCounterTransfer?: {
     capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
     counterType: "puzzle" | "acid" | "leech";

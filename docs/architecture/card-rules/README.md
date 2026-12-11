@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Offene Programmreserven](open-program-reserves.md): erfolgreiche zentrale Runs,
+  konkrete Heap-Programme, getrennte Quellen und rabattierte spätere Installation.
+
 - [Icebreaker-Stärkevergleich und eigene Stealth-Vorräte](icebreaker-strength-payment.md):
   exakter Vergleich, signierte Anpassungen und Ersatz tatsächlich bezahlter Credits.
 

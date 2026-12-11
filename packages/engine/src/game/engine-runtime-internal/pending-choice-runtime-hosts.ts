@@ -1,5 +1,6 @@
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
 import { completeCorpDrawPublicResult } from "../hidden-zone/corp-draw-public-result";
+import { resolveProgramReserve } from "../run/open-program-reserve";
 import {
   resolveSuccessfulRunTagCredits,
   resumeSuccessfulRunTagCredits,
@@ -1248,6 +1249,13 @@ export function createPendingChoiceRuntimeHosts(
             playerAction,
           );
         },
+        resolveProgramReserve: (state, legalAction, playerAction) =>
+          resolveProgramReserve(state, legalAction, playerAction, () => {
+            enterAccessFromSuccessfulRun(
+              deps.runAccessTransitionHost(state),
+              legalAction,
+            );
+          }),
         resolveSuccessfulRunTagCredits: (state, legalAction, playerAction) =>
           resolveSuccessfulRunTagCredits(
             state,

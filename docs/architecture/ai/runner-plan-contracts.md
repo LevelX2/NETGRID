@@ -2425,6 +2425,14 @@ liegt. Er darf dafür jedoch keinen lediglich allgemein legalen Draw anhand des
 semantischen Typs übernehmen; die konkrete `actionId` muss vom Coverage-Support
 gebunden sein.
 
+[Offene Programmreserven](../card-rules/open-program-reserves.md) trennen
+bedingte Quellvorbereitung, erfolgreichen Bergungsrun und spätere Installation.
+Der bestehende Entwicklungsowner bindet den Installationskopf; Zentral-/Runowner
+konsumieren den konkreten Bergungsnutzen des Rig-Owners auch bei leerem Archives.
+Ein Ersatzteil ist bis zum aktuellen Engine-Installationsangebot keine nutzbare
+Coverage und keine Handkarte. Der bestehende MU-Choiceowner liest seine konkrete
+Reservebindung und bewertet die üblichen Speicheropfer.
+
 Eine exakt gebundene Antwort im eigenen sichtbaren Heap bleibt unabhängig
 von verbleibenden Stack-Antworten eine Recovery-Route. Eine Suchaktion darf
 nicht zugleich als passende Heap-Rückholung und als Suche ohne Deckantwort

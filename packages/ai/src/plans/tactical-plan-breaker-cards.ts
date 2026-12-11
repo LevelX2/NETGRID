@@ -1,6 +1,6 @@
 import type { VisibleCard } from "@netgrid/shared";
 import { getStructuredBreakerProfileForCard } from "../breaker-ontology-consumer";
-import type { RequiredCapabilityKind } from "./tactical-plan-types";
+import type { RequiredCapabilityKind } from "./tactical-plan-contract-types";
 
 const BREAKER_SUBTYPE_TOKENS = new Set([
   "breaker",

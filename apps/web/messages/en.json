@@ -2572,6 +2572,11 @@
       }
     },
     "details": {
+      "programReserve_opened": "{source}: Prepare a program from the heap as a spare part?",
+      "programReserve_prepared": "{source}: {target} is set aside face up as a spare part; installation must wait until a later turn.",
+      "programReserve_declined": "{source}: No spare part prepared.",
+      "programReserve_installed": "{source}: Spare part {target} installed for {credits} credits.",
+      "programReserve_returned": "{source} left play; spare part {target} returns to the heap.",
       "rezWithAgendaPointCost": "{subject}: rezzed {source}, spending {points} agenda {points, plural, one {point} other {points}}.",
       "ongoingPaymentObligations": "Ongoing payment obligations: {count}.",
       "postPassDerezMaintained": "{subject}: derezzed {target} with {source} for {amount} credits. The source is inactive until repaired; the run continues.",

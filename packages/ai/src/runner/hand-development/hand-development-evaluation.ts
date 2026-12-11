@@ -235,7 +235,18 @@ export function evaluateRunnerHandDevelopment(
 ): RunnerHandDevelopmentEvaluation[] {
   if (params.input.side !== "runner") return [];
   const cardFacts = handCards ?? prepareRunnerHandCards(params);
-  const evaluations = params.input.playerView.own.gripOrHq
+  const evaluations = [
+    ...params.input.playerView.own.gripOrHq,
+    ...(params.input.playerView.specialZones?.setAside ?? []).filter(
+      (c) =>
+        c.controller === "runner" &&
+        c.programReserve &&
+        params.input.legalActions.some(
+          (a) =>
+            a.type === "install_card" && a.payload?.cardId === c.instanceId,
+        ),
+    ),
+  ]
     .filter((card) => card.known !== false)
     .map((card): RunnerHandDevelopmentEvaluation => {
       const { context, investment } = cardFacts(card);
@@ -1595,7 +1606,12 @@ function evaluateRunnerPersistentInstall(
   const creditsAfterInstall = params.input.playerView.own.credits - installCost;
   const handAfterInstall = Math.max(
     0,
-    params.input.playerView.own.gripOrHq.length - 1,
+    params.input.playerView.own.gripOrHq.length -
+      Number(
+        params.input.playerView.own.gripOrHq.some(
+          (c) => c.instanceId === context.card.instanceId,
+        ),
+      ),
   );
   const handCapacityMaySpendReserve = proactiveHandCapacitySetupMaySpendReserve(
     {
