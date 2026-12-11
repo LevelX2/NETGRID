@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "chrysalid-matrix",
   "imageFormat": "full_card",
-  "frameSHA256": "fbaba52c6e5c049117d366f8262ba8d54eb53d45e4f9d05126f7b1f45da4bc45",
+  "frameSHA256": "80c6ac7bceacbcf4710f16f95a1176eca3f4390db060181aaff0ccb54dac8f07",
   "cards": [
     {
       "cardId": 1015,
@@ -104,12 +104,12 @@
       "artworkSHA256": "a64b8d55cfbc91a4305e5da6e1235fdbabdcba6175408d27c046bad749fc6d98",
       "printedSpecSHA256": "09ee6d48fc67562a125f8f5b6a80052b42976e551f91810dfce30619e6b7271c",
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-en-59eb74103f9c983a.webp",
-        "sha256": "59eb74103f9c983a5ce642fab2cf83d7f7982082ddc51334bb887a04fb90f0c0"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-en-b10f4b62c7be9cb6.webp",
+        "sha256": "b10f4b62c7be9cb6fca8ed3b5d2e47f95b761bed017ee85036b54b5d24b29286"
       },
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-de-dd61ec9adfa496dc.webp",
-        "sha256": "dd61ec9adfa496dcfd3a68eb735217c7187dd6f2051f8183d8cbb15031f1cb20"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-de-54cd8f7b93fe5f26.webp",
+        "sha256": "54cd8f7b93fe5f262438ac73d5f2f627758dd4bd501b3b3124bb6725e2efc6f0"
       }
     },
     {
@@ -122,12 +122,12 @@
       "artifactHash": "a2bcba2ea2128e5d06cd993a8a7572f66c7d548b3d946b773c2e63ab8bcb6b75",
       "printedSpecSHA256": "6ccfb7dcb0622cc6f184b08116a5b516ecd6cd7380a4905620893ecbca403b57",
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-en-f93b43915b072481.webp",
-        "sha256": "f93b43915b072481b02f8fac8459c954ba52bbc95737261b114cc8b498a015a7"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-en-3e700cbf75b8aa89.webp",
+        "sha256": "3e700cbf75b8aa890953369b98a6e92fc6935312b8441cc40ca84b8937dfbf70"
       },
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-de-3a69abd0e6e62af2.webp",
-        "sha256": "3a69abd0e6e62af2ddbb89c5ffbd34384bf66bf51f3a8f6f48d98936a9135c3a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-de-26f12510c1dcc51b.webp",
+        "sha256": "26f12510c1dcc51b6b6a9a2aea88b96c3cfe8d6e417eba4232734138cdd86417"
       }
     },
     {
