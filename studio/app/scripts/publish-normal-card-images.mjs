@@ -16,6 +16,9 @@ const option = (name, value) => {
   return index < 0 ? value : process.argv[index + 1];
 };
 const repository = path.resolve(option("--repository", root));
+const setId = option("--set-id", "maintenance-window");
+if (!["maintenance-window", "chrysalid-matrix"].includes(setId))
+  throw Error(`Unsupported image set: ${setId}`);
 const { encodeFullCardImage } = await import(
   pathToFileURL(
     path.join(repository, "packages/card-images/src/full-card-encoding.ts"),
@@ -36,10 +39,7 @@ const assetRoot = path.resolve(
 const output = path.resolve(
   option(
     "--output-manifest",
-    path.join(
-      repository,
-      "data/card-assets/maintenance-window/cards.images.json",
-    ),
+    path.join(repository, `data/card-assets/${setId}/cards.images.json`),
   ),
 );
 const origin = option("--studio-url", "http://127.0.0.1:4891");
@@ -64,12 +64,17 @@ const snapshot = await readSnapshot();
 const faces = JSON.parse(
   await fs.readFile(path.join(input, "manifest.json"), "utf8"),
 );
-if (faces.purpose !== "normal-card-images" || !Array.isArray(faces.records))
+if (
+  faces.purpose !== "normal-card-images" ||
+  faces.setId !== setId ||
+  !Array.isArray(faces.records)
+)
   throw Error("Render normal card faces before publishing them.");
 const selectedCardId = option("--card-id", null);
 const registrations = normalCardImplementations(
   repository,
   snapshot.setProject.artifacts,
+  { kind: "set", setId },
 ).records.filter(
   (record) => selectedCardId === null || record.cardId === selectedCardId,
 );
@@ -97,13 +102,11 @@ for (const registration of registrations) {
   const printed = readPrintedCardSpecBinding(
     spec,
     registration.specPath,
-    "maintenance-window",
+    setId,
   );
   const catalogCard = catalog[registration.cardDefinitionId];
   const printingId =
-    catalogCard?.setId === "maintenance-window"
-      ? catalogCard.printingId
-      : undefined;
+    catalogCard?.setId === setId ? catalogCard.printingId : undefined;
   if (!printingId || !/^[a-z0-9_-]+$/.test(printingId))
     throw Error(`Invalid normal printing identity: ${registration.cardId}`);
   const card = {
@@ -115,6 +118,9 @@ for (const registration of registrations) {
       ...(printed.texts.fr ? { fr: printed.texts.fr.title } : {}),
     },
     artifactHash: registration.artifactHash,
+    ...(setId === "chrysalid-matrix"
+      ? { printedSpecSHA256: registration.specSHA256 }
+      : {}),
   };
   for (const locale of ["en", "de", ...(printed.texts.fr ? ["fr"] : [])]) {
     const record = faces.records.find(
@@ -141,7 +147,7 @@ for (const registration of registrations) {
       throw Error(`Rendered card image changed: ${record.id}`);
     const encoded = await encodeFullCardImage(bytes);
     const sha256 = sha(encoded);
-    const file = `generated-maintenance-window/${printingId}-${locale}-${sha256.slice(0, 16)}.webp`;
+    const file = `generated-${setId}/${printingId}-${locale}-${sha256.slice(0, 16)}.webp`;
     card[locale] = { file, sha256 };
     images.push({ file, bytes: encoded, sha256 });
   }
@@ -155,7 +161,7 @@ if (selectedCardId !== null) {
   const previous = JSON.parse(previousManifestBytes);
   if (
     previous.schemaVersion !== "generated-set-card-images-v1" ||
-    previous.setId !== "maintenance-window" ||
+    previous.setId !== setId ||
     previous.imageFormat !== "full_card" ||
     !Array.isArray(previous.cards)
   )
@@ -201,7 +207,7 @@ await fs.writeFile(
   JSON.stringify(
     {
       schemaVersion: "generated-set-card-images-v1",
-      setId: "maintenance-window",
+      setId,
       imageFormat: "full_card",
       frameSHA256: faces.frames.sha256,
       cards: publishedCards,
