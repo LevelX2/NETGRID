@@ -1670,6 +1670,14 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Coverage-Finanzierung verlangt denselben garantierten, sofortigen und
+allgemein verwendbaren Nettoertrag wie die gemeinsame Funding-Zulassung.
+Bedingte Erträge, Bankentnahmen und zweckgebundene Vorräte erzeugen keinen
+gewöhnlichen Funding-Kopf. Nach bereits gebundener Vorbereitung, Installation
+oder Finanzierung werden keine unbenötigten Acquisition-Fakten quotiert.
+`coverage-audit.native.test.ts` prüft beide Grenzen und die native Installation.
+
+
 Coverage vergleicht ein künftiges Rig mit neu abgeleiteten bedingten
 Engine-Stärkefakten. Der öffentliche marginale Producer
 `projectVisibleConditionalStrengthForRig` verwendet dieselbe kanonische
