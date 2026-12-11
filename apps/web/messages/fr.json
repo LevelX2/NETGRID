@@ -124,8 +124,8 @@
       "language": "Langue des cartes",
       "preferredSource": "Source d’images préférée",
       "preferNetgrid": "Préférer les images NETGRID",
-      "preferPersonal": "Préférer les imports personnels",
-      "sourceHelp": "Si aucune image correspondante n’est disponible, l’autre source est utilisée. La langue choisie est prioritaire.",
+      "preferPersonal": "Préférer les originaux et les imports personnels",
+      "sourceHelp": "La langue des cartes est prioritaire. En anglais, cette option affiche les originaux importés lorsqu’ils sont disponibles.",
       "showSetBadges": "Afficher les badges définis"
     },
     "chronicle": {

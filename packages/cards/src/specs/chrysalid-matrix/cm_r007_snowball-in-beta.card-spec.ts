@@ -14,7 +14,7 @@ export const cardSpec = {
       "+1 strength until the run ends per subroutine this program broke during that run.\n1 credit: Break 1 ice subroutine.\n1 credit: +1 strength.\nAt the end of the run, put 1 credit from the bank here if this program broke at least 1 subroutine.\nSpend credits on this card only on this program. Pay for it only with stealth credits.",
     localizations: {
       de: {
-        title: "Snowball in Beta",
+        title: "Snowball (Beta)",
         rulesText:
           "Für jede von ihm im laufenden Run gebrochene Subroutine: +1 Stärke bis zum Runende.\n1 Credit: Breche 1 ICE-Subroutine.\n1 Credit: +1 Stärke.\nHat es in diesem Run eine Subroutine gebrochen, lege am Runende 1 Credit aus der Bank darauf.\nCredits darauf sind nur hierfür. Zahle nur aus Quellen mit Tarnung.",
       },

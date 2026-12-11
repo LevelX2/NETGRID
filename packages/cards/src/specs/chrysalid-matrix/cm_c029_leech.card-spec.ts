@@ -14,9 +14,9 @@ export const cardSpec = {
       "On each rez, put 2 Leech counters here.\nEach Leech counter gives its host −1 strength.\nOn a successful pass, remove 1 Leech counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Leech counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
       de: {
-        title: "Leech",
+        title: "Blutegel",
         rulesText:
-          "Bei jedem Rez: 2 Leech-Marker darauf.\nJe Leech-Marker: −1 Stärke für den Träger.\nBei erfolgreichem Passieren: Entferne hier 1 Leech-Marker. Lege 1 auf einen dabei benutzten Icebreaker, falls vorhanden, außer der Runner zahlt 3 Credits oder lässt seine nächste Aktion aus.\nOhne Leech-Marker: Trashe dieses ICE (unverhinderbar).\n→ Beende den Run.",
+          "Bei jedem Rez: 2 Egelmarker darauf.\nJe Egelmarker: −1 Stärke für den Träger.\nBei erfolgreichem Passieren: Entferne hier 1 Egelmarker. Lege 1 auf einen dabei benutzten Icebreaker, falls vorhanden, außer der Runner zahlt 3 Credits oder lässt seine nächste Aktion aus.\nOhne Egelmarker: Trashe dieses ICE (unverhinderbar).\n→ Beende den Run.",
       },
     },
   },

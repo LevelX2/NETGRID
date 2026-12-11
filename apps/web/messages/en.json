@@ -124,8 +124,8 @@
       "language": "Language of cards",
       "preferredSource": "Preferred image source",
       "preferNetgrid": "Prefer NETGRID card images",
-      "preferPersonal": "Prefer personal imports",
-      "sourceHelp": "If no matching image is available, the other source is used. The selected language takes priority.",
+      "preferPersonal": "Prefer originals and personal imports",
+      "sourceHelp": "Card language takes priority. In English, this option displays imported originals when available.",
       "showSetBadges": "Show set badges"
     },
     "chronicle": {

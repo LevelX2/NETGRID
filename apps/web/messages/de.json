@@ -124,8 +124,8 @@
       "language": "Sprache der Karten",
       "preferredSource": "Bevorzugte Bildquelle",
       "preferNetgrid": "NETGRID-Kartenbilder bevorzugen",
-      "preferPersonal": "Eigene Importe bevorzugen",
-      "sourceHelp": "Fehlt ein passendes Bild, wird die andere Quelle verwendet. Die gewählte Sprache hat Vorrang.",
+      "preferPersonal": "Originale und eigene Importe bevorzugen",
+      "sourceHelp": "Die Kartensprache hat Vorrang. Bei Englisch zeigt diese Option importierte Originale, sofern vorhanden.",
       "showSetBadges": "Set-Badges anzeigen"
     },
     "chronicle": {
@@ -3024,9 +3024,9 @@
       "strengthTransferPaid": "{source}: Der Runner zahlt {price} Credits; keine {counter} auf {target}.",
       "strengthTransferForgone": "{source}: Der Runner verzichtet auf seine nächste Aktion; keine {counter} auf {target}.",
       "strengthTransferSelfTrash": "{source} hat keine Marker mehr und wird getrasht. Dieses Trashen kann nicht verhindert werden.",
-      "counter_puzzle": "{amount, select, 1 {Puzzle-Marker} other {Puzzle-Marker}}",
-      "counter_acid": "{amount, select, 1 {Acid-Marker} other {Acid-Marker}}",
-      "counter_leech": "{amount, select, 1 {Leech-Marker} other {Leech-Marker}}",
+      "counter_puzzle": "{amount, select, 1 {Rätselmarker} other {Rätselmarker}}",
+      "counter_acid": "{amount, select, 1 {Säuremarker} other {Säuremarker}}",
+      "counter_leech": "{amount, select, 1 {Egelmarker} other {Egelmarker}}",
       "counter_strain": "{amount, select, 1 {Verschleißmarker} other {Verschleißmarker}}",
       "counterTargetIce": "{server}, ICE {position}",
       "counterTargetRoot": "{server}, Root {position}",

@@ -14,7 +14,7 @@ export const cardSpec = {
       "1 credit: Break 1 subroutine on ice with this program’s strength.\n2 credits: +1 strength until the run ends.\n1 credit: −1 strength until the run ends.\nOn install, put 2 credits from the bank here. Spend them only on this program. Refill spent credits from the bank at the start of your next turn.\nPay for this program only with stealth credits.",
     localizations: {
       de: {
-        title: "Looking Glass",
+        title: "Spiegel",
         rulesText:
           "1 Credit: Breche 1 Subroutine eines gleich starken ICE.\n2 Credits: +1 Stärke bis zum Runende.\n1 Credit: −1 Stärke bis zum Runende.\nBei der Installation: Lege 2 Credits aus der Bank darauf. Nutze sie nur hierfür. Ersetze so verbrauchte Credits zu Beginn deines nächsten Zuges aus der Bank.\nZahle nur aus Quellen mit Tarnung.",
       },
