@@ -131,8 +131,8 @@ prüft das gerenderte Menü, die Liste, exakte native und nummerierte Ausführun
 sowie die Chronik in DE/EN/FR aus beiden Sichten. Den Regelablauf führt
 [Entwicklungsmarker platzieren](../card-rules/advancement-counter-placement.md#erster-grundaktionsschritt-im-fort).
 
-`features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt
-als flache Liste und sendet beim Anklicken dieselbe `LegalAction`. Kurze
+`features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen und
+sendet beim Ausführen dieselbe `LegalAction`. Kurze
 Beschriftungen nennen die Aktion und wiederholen den Namen der Karte, auf
 der das Menü geöffnet wurde, nicht. Diese Regel gilt zentral für alle Sets
 und auch für neue Karten. Modus, Menge, fremde Ziele und Kostenvarianten
@@ -141,6 +141,22 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 „Bereinigen: Korp“, einen Fortnamen oder Fort und ICE-Position. Die
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
+
+Überlastungsfähigkeiten mit Creditgewinn und anschließendem Run, etwa
+Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
+erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag
+„Run starten“. Erst die Zielstufe zeigt Wirkung, Aktions- und Überlastungskosten
+sowie Fortsymbole; die deutschen Zielzeilen nennen HQ, F&E, Archiv oder die
+nummerierten Remotes. Die Bündelung liest strukturierte Aktionsdaten und
+kanonische Fähigkeitsbindungen, keine Kartennamen oder Autorenlabels.
+Jede Zielzeile behält ihre konkrete LegalAction. Öffnen und Zurücknavigieren
+zahlen nichts und erzeugen keine Engine-Choice. Enter/Klick und Pfeil rechts
+öffnen die Zielstufe; Zurück, Escape und Pfeil links kehren mit Fokus zum
+Navigationseintrag zurück. Ein neues Angebot mit anderer StateVersion verwirft
+die alte Zielstufe. `features/cards/card-action-run-menu.test.tsx` und
+`tests/e2e/prepaid-run-menu.spec.ts` prüfen native und nummerierte Angebote,
+DE/EN/FR, unveränderte Ausführung, Replay, beide Chroniksichten, Tastatur,
+gesperrte Ziele und schmale Bildschirme.
 
 Run-Preps mit vorgebundenem Fort zeigen im Kartenmenü das konkrete Ziel,
 etwa „Run auf HQ“ oder „Run auf R&D“. Die vollständige Wirkung bleibt im
@@ -619,6 +635,19 @@ DE/EN/FR unabhängig von der Kartensprache. Die Firefox-Prüfung
 `tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
 nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
 zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
+
+Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
+in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
+Beschriftung und mindestens 40 Pixel hohen Tasten bedienbar. Es entstehen
+keine eigenen Zahlenbereiche oder Ersatzoptionen in der UI.
+
+Ein gebundener Trace zeigt zusätzlich sein Regelprofil und die
+Gleichstandsregel. Modern zeigt die gedruckte Grundstärke, Classic das aktuelle
+Trace-Gebotslimit; zusätzliche Stärkeboni stehen getrennt daneben. Bereits
+sichtbare Korp-Stärke und Runner-Link werden nur aus der aktuellen
+`PlayerView.trace` übernommen. Verdeckte Gebote werden nicht ergänzt oder
+aus Credits abgeleitet. Quelle und Modell stammen vom aktuellen Trace, nie
+von lokalen Startpräferenzen oder einer Suche in der Chronik.
 
 Auswahlaufforderungen und Antwortoptionen verwenden die Oberflächensprache
 für den Dialogtext. Eingesetzte Kartennamen folgen der Kartensprache.

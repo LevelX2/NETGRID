@@ -910,3 +910,16 @@ Ereignisse behalten ihre Einträge. `through-the-sparks-chronicle.test.ts`
 prüft Durch die Funken mit HQ/R&D, tatsächlichem Netzwerkschaden und Flatline
 sowie in DE/EN/FR aus beiden Sichten und im einfachen und vollständigen
 Chronikmodus. Replay und StateHash bleiben geprüft.
+
+## Trace-Kontext im Auswahlfenster
+
+Die seitensichere Choice-Projektion bindet Trace-Gebote und die nachfolgende
+Korp-Zahlungsaufteilung über die aktuelle Trace-ID an deren Karteninstanz und
+Definition. Dadurch nutzen auch diese Entscheidungen den gemeinsamen
+Kartenlink samt Tooltip. Widersprüchliche Quellenbindungen scheitern sichtbar.
+Die UI verwendet die sichtbaren Trace-Fakten für Grundstärke beziehungsweise
+Gebotslimit, Modell und bereits bekannte Stärken. Die Hidden-Bid-Projektion
+bleibt maßgeblich; der Runner erhält vor dem Reveal keine Korp-Gebotshöhe.
+Native Gegenproben in `choice-view.test.ts` und `decision-source.test.tsx`
+prüfen alle drei Profile und beide Bieterseiten; die Firefox-Prüfung prüft
+zusätzlich das Drei-Spalten-Raster und die unveränderten Optionsbindungen.

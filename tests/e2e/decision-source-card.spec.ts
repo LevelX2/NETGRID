@@ -14,7 +14,7 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
   (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
 );
 // The native fixture uses the same tsx JSON loader as the engine's own tools.
-const { card, presentations, view } = JSON.parse(
+const { card, presentations, view, traces, traceCard } = JSON.parse(
   execFileSync(
     process.execPath,
     [
@@ -27,9 +27,16 @@ const { card, presentations, view } = JSON.parse(
   import { listPublicCardViews } from "./packages/cards/src/server/index.ts";
   import { getPlayerView, buildMatchPlayerOffer } from "./packages/engine/src/index.ts";
   import { fixture } from "./tests/maintenance-window/sheet-pile/fixture.ts";
+  import { manhuntTraceChoice, chooseTraceAmount } from "./tests/fixtures/trace-choice.ts";
+  const profiles = ["modern_open", "classic_blind", "classic_blind_corp_ties"];
+  const traces = profiles.map(profile => {
+    const state = manhuntTraceChoice(profile);
+    return { profile, corp: buildMatchPlayerOffer(getPlayerView(state, "corp")), runner: buildMatchPlayerOffer(getPlayerView(chooseTraceAmount(state, 2), "runner")) };
+  });
   process.stdout.write(JSON.stringify({ card: createRuntimeCardsById()[703],
-    presentations: Object.fromEntries(listPublicCardViews().filter(card => card.cardDefinitionId === 703).map(card => [card.cardDefinitionId, card])),
-    view: buildMatchPlayerOffer(getPlayerView(fixture().state, "corp")) }));
+    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 703].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
+    view: buildMatchPlayerOffer(getPlayerView(fixture().state, "corp")), traces,
+    traceCard: createRuntimeCardsById()[108] }));
 `,
     ],
     {
@@ -60,10 +67,10 @@ const client = build({
               <LegalActionsPanel view={d.view} primaryActions={d.view.legalActions} contextualActions={[]}
                 selectedContext={null} hasHiddenContextActions={false} actionCapacities={{ corp: 3, runner: 4 }}
                 priorityWindowHoldEnabled={false} disabled={false} selectedDiscardOptionIds={[]} selectedFieldCardChoiceOptionIds={[]}
-                cardPreview={{ cardDetailsById: d.ready ? { 703: d.card } : {}, displayMode: "placeholder",
+                cardPreview={{ cardDetailsById: d.ready ? { [d.card.catalogCardId]: d.card } : {}, displayMode: "placeholder",
                   cardDetailRequests: { failedDetailIds: new Set(d.failed ? [703] : []), requestCardDetail: id => { document.body.dataset.requestedCard = String(id); } },
                   onFocusCard: card => { document.body.dataset.focusedCard = String(card.definitionId); } }}
-                onAction={noop} onChoiceOption={() => { document.body.dataset.choiceSubmitted = "true"; }} onChoiceOptions={noop}
+                onAction={noop} onChoiceOption={(action, choiceId, optionId) => { document.body.dataset.choiceSubmitted = "true"; document.body.dataset.submittedOption = String(optionId); }} onChoiceOptions={noop}
                 onDiscardChoiceToggle={noop} onFieldCardChoiceClear={noop} onPriorityWindowHoldEnabled={noop}
                 enrichCard={card => card} connection="online" onClearContext={noop}
               />
@@ -88,6 +95,7 @@ async function showChoice(
   mode: string,
   ready = true,
   failed = false,
+  traceFixture?: { view: unknown; card: unknown },
 ) {
   await page.route("**/api/card-images/**", (route) =>
     route.fulfill({
@@ -100,7 +108,16 @@ async function showChoice(
     '<base href="http://netgrid.test"><main id="root" style="width:calc(100% - 32px);max-width:380px;margin:16px auto"></main>',
   );
   await page.addStyleTag({ content: stylesheet });
-  const data = { view, card, presentations, messages: de, mode, ready, failed };
+  const data = {
+    view,
+    card,
+    presentations,
+    messages: de,
+    mode,
+    ready,
+    failed,
+    ...traceFixture,
+  };
   const artifacts = (await client).outputFiles;
   const script = artifacts.find((file) => file.path.endsWith(".js"))!;
   const css = artifacts.find((file) => file.path.endsWith(".css"))!;
@@ -200,6 +217,95 @@ for (const failed of [false, true]) {
     await link.click();
     await expect(page.locator("body")).not.toHaveAttribute(
       "data-choice-submitted",
+    );
+  });
+}
+
+for (const profile of [
+  "modern_open",
+  "classic_blind",
+  "classic_blind_corp_ties",
+] as const) {
+  test(`Menschenjagd: Quelle, Trace 6, Modell und drei Zahlen pro Zeile für ${profile}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    const fixture = traces.find(
+      (trace: { profile: string }) => trace.profile === profile,
+    )!;
+    await showChoice(page, "simple", true, false, {
+      view: fixture.corp,
+      card: traceCard,
+    });
+    const source = page.getByRole("button", {
+      name: "Menschenjagd",
+      exact: true,
+    });
+    await expect(source).toBeVisible();
+    const context = page.getByTestId("trace-choice-context");
+    await expect(context).toContainText(
+      de.Actions.traceContext.profile[profile],
+    );
+    await expect(context).toContainText(
+      profile === "modern_open" ? "Grundstärke: 6" : "Gebotslimit: 6",
+    );
+    await expect(context).toContainText(de.Actions.traceContext.help[profile]);
+    const buttons = page.getByTestId("generic-choice-button");
+    await expect(buttons).toHaveCount(profile === "modern_open" ? 18 : 7);
+    const rects = await buttons.evaluateAll((elements) =>
+      elements.map((element) => {
+        const r = element.getBoundingClientRect();
+        return { x: r.x, y: r.y, h: r.height, w: r.width };
+      }),
+    );
+    expect(rects[0]!.y).toBe(rects[1]!.y);
+    expect(rects[1]!.y).toBe(rects[2]!.y);
+    expect(rects[3]!.y).toBeGreaterThan(rects[2]!.y);
+    expect(rects.every((r) => r.h >= 40)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    if (profile === "modern_open")
+      await page.screenshot({
+        path: testInfo.outputPath("manhunt-trace-context.png"),
+      });
+    await source.hover();
+    await expect(page.getByRole("tooltip")).toContainText("Manhunt");
+    await page.mouse.move(0, 0);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await buttons.first().click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-submitted-option",
+      String(fixture.corp.pendingChoice.options[0].id),
+    );
+    await buttons.last().click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-submitted-option",
+      String(fixture.corp.pendingChoice.options.at(-1).id),
+    );
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-choice-submitted",
+      "true",
+    );
+  });
+
+  test(`Runner-Trace zeigt im Modell ${profile} nur sichtbare Gebotsinformationen`, async ({
+    page,
+  }) => {
+    const fixture = traces.find(
+      (trace: { profile: string }) => trace.profile === profile,
+    )!;
+    await showChoice(page, "simple", true, false, {
+      view: fixture.runner,
+      card: traceCard,
+    });
+    await expect(
+      page.getByRole("button", { name: "Menschenjagd", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByTestId("trace-corp-strength")).toHaveCount(
+      profile === "modern_open" ? 1 : 0,
     );
   });
 }
