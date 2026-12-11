@@ -1,4 +1,3 @@
-import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -80,11 +79,16 @@ it("prices the self-tagged paid HQ route below the currently funded basic access
   expect(paid.runActionPayoff.riskPenalty).toBe(25);
   expect(paid.score).toBeGreaterThan(0);
   expect(paid.score).toBeLessThan(basic.score);
-  expect(decision.actionId).toBe(basic.actionId);
-  expectCurrentPlanBinding(input, decision, {
-    root: "runner.pressure_central",
-    target: { kind: "server", id: "hq" },
-  });
+  // Both paid information paths exceed the current probe budget. A funded
+  // path is not by itself a productive access contract.
+  const central = decision.decisionDebug!.planFirstDecision!.portfolio.find(
+    (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
+  )!;
+  expect(central.viability).toBe("blocked");
+  expect(central.evidenceCodes).toContain(
+    "runner_central_information_probe_known_path_not_admitted:hq",
+  );
+  expect(decision.actionId).not.toBe(basic.actionId);
   expect(decision.actionId).not.toBe(event.actionId);
   const target = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === event.actionId,

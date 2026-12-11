@@ -1,3 +1,5 @@
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -150,11 +152,28 @@ describe("match 41df Corp scoring", () => {
     expect(applied.state.corp.clicks).toBe(state.corp.clicks - 1);
   });
 
-  it.each([false, true])(
-    "continues the installed agenda at D91 with live commitment = %s",
-    (live) => {
+  it.each([
+    { live: false, covered: true },
+    { live: true, covered: true },
+    { live: false, covered: false },
+    { live: true, covered: false },
+  ])(
+    "revalidates D91 score protection with live=$live and Runner coverage=$covered",
+    ({ live, covered }) => {
       const replay = capture(91);
-      const input = currentOperationCompanion(replay.input);
+      const { input, state } = corpVisibleBoardCompanion(replay.input, {
+        missingVisibility: "standard_installation",
+        omitOpaqueRunnerInstallations: true,
+        modify: (state) => {
+          if (covered) return;
+          for (const id of [...state.runner.rig.programs]) {
+            removeFromAllZones(state, id);
+            state.runner.heap.push(id);
+            state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+          }
+          state.runner.memoryUsed = 0;
+        },
+      });
       restoreAiRuntimeCheckpoint(
         input,
         input.ownDeckSnapshot!.deckSnapshotId,
@@ -173,8 +192,36 @@ describe("match 41df Corp scoring", () => {
       const selected = input.legalActions.find(
         (action) => action.actionId === decision.actionId,
       )!;
-      expect(selected.type).toBe("advance_card");
-      expect(decision.reasonCode).toBe("plan_first.corp.score_agenda");
+      const project = residentPlanPortfolioSnapshot(input)!
+        .instances.filter((p) => p.moduleId === "corp.score_agenda")
+        .map(
+          (p) => (p.moduleState as { signal: CorpScoreProjectSignal }).signal,
+        )
+        .find(
+          (p) => p.phase === "advance_agenda" && p.agendaDefinitionId === 409,
+        )!;
+      expect(project.feasible).toBe(!covered);
+      expect(project.routeAssessment).toBe(
+        covered
+          ? "corp_score_protection_required"
+          : "corp_funded_protected_score_advance",
+      );
+      if (covered) expect(selected.type).not.toBe("advance_card");
+      else {
+        expect(selected.type).toBe("advance_card");
+        expect(selected.source).toBe(project.agendaInstanceId);
+        const applied = applyAction(state, {
+          matchId: state.matchId,
+          side: "corp",
+          actionId: selected.actionId,
+          clientKnownStateVersion: state.stateVersion,
+        });
+        expect(applied.ok).toBe(true);
+        if (!applied.ok) throw Error(applied.error.message);
+        expect(
+          applied.state.cardInstances[selected.source]!.advancementCounters,
+        ).toBe(state.cardInstances[selected.source]!.advancementCounters + 1);
+      }
     },
   );
 

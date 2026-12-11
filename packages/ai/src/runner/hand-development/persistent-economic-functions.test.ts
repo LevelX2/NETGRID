@@ -1,6 +1,9 @@
 import { expect, it } from "vitest";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
-import { persistentEconomicFunctions } from "./persistent-economic-functions";
+import {
+  onlyInstallDiscountFunction,
+  persistentEconomicFunctions,
+} from "./persistent-economic-functions";
 
 it.each([714, 686, 662])(
   "does not turn a non-economic effect's credit price into income (%i)",
@@ -53,4 +56,28 @@ it("keeps a pure install discount as conditional coverage, not general income", 
   expect(result.coverage).toEqual([
     "install_discount:program.install_from_grip_discount",
   ]);
+});
+
+it("does not give a subtype-only Connection marker an independent economic purpose", () => {
+  const discount = AI_HINTS_BY_CARD.get(647)!;
+  expect(discount.effects).toContainEqual(
+    expect.objectContaining({
+      kind: "global_modifier",
+      target: "resource.connection",
+    }),
+  );
+  expect(onlyInstallDiscountFunction(discount)).toBe(true);
+  expect(persistentEconomicFunctions(discount).permitsGeneralEconomy).toBe(
+    false,
+  );
+});
+it("retains an independent credit output beside a Connection's install discount", () => {
+  const discount = AI_HINTS_BY_CARD.get(647)!;
+  const income = AI_HINTS_BY_CARD.get(651)!;
+  const mixed = {
+    ...discount,
+    effects: [...discount.effects!, ...income.effects!],
+  };
+  expect(onlyInstallDiscountFunction(mixed)).toBe(false);
+  expect(persistentEconomicFunctions(mixed).permitsGeneralEconomy).toBe(true);
 });
