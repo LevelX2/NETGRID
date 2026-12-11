@@ -95,6 +95,61 @@ export function corpPublicFixedOffServerRunProfiles(
   return result;
 }
 
+/** Visible installed abilities that can start a normal central breach with a
+ * deeper base access. Commitments and encounter modifiers belong elsewhere. */
+export function corpPublicDirectCentralMultiaccess(
+  definitionId: number | undefined,
+  serverId: "hq" | "rd",
+  availableClicks: number,
+): number {
+  const card = planningCard(definitionId);
+  let maximum = 1;
+  if (card?.side !== "runner") return maximum;
+  for (const ability of card.engine.abilities ?? []) {
+    if (
+      ability.kind !== "activated" ||
+      ability.timing !== "runner_main" ||
+      ability.condition !== undefined ||
+      ability.limit !== undefined ||
+      !ability.addressability?.includes("action") ||
+      ability.effects.length !== 1 ||
+      !ability.costs?.length ||
+      !ability.costs.every(
+        (cost) =>
+          (cost.kind === "action" && positiveSafeInteger(cost.amount)) ||
+          (cost.kind === "enter_maintenance" && cost.amount === 1),
+      )
+    )
+      continue;
+    const clicks = ability.costs.reduce(
+      (sum, cost) => sum + (cost.kind === "action" ? cost.amount : 0),
+      0,
+    );
+    if (clicks > availableClicks) continue;
+    const effect = ability.effects[0];
+    if (
+      effect?.kind !== "make_run" ||
+      effect.visibility !== "public" ||
+      !positiveSafeInteger(effect.accessCount) ||
+      Object.keys(effect).some(
+        (key) =>
+          ![
+            "kind",
+            "target",
+            "accessCount",
+            "successfulRunMustMatchChosenTarget",
+            "visibility",
+          ].includes(key),
+      ) ||
+      (effect.target.kind === "central_server"
+        ? effect.target.server !== serverId
+        : !effect.target.allowedServers?.includes(serverId))
+    )
+      continue;
+    maximum = Math.max(maximum, effect.accessCount);
+  }
+  return maximum;
+}
 export type CorpTaggedDamagePayoffProfile = Readonly<{
   requiredRunnerTags: number;
   agendaPointCost: number;
