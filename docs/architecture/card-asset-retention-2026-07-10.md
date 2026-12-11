@@ -17,8 +17,8 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **718 Karten** und **1437 WebP-Vollkarten**
-mit insgesamt **752364270 Byte**. `assets:activate` prüft die Bildmanifeste.
+Der aktuelle Bestand umfasst **720 Karten** und **1441 WebP-Vollkarten**.
+`assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
@@ -170,6 +170,13 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
+Alle zehn enthalten deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
+„Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
+TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
+Die englischen Originale sind lokal über die
+[persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
+verfügbar.
 
 ## Repeat Intrusion Patterns
 
