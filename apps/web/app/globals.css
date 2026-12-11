@@ -5801,15 +5801,6 @@ select {
   box-shadow: 0 18px 44px rgb(0 0 0 / 0.38);
 }
 
-.opponentCueOverlay.floatingCue {
-  width: min(680px, calc(100vw - 24px));
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  pointer-events: none;
-}
-
 .floatingCue[class*="ambience-"]::before {
   display: none;
 }
@@ -5818,14 +5809,19 @@ select {
   display: grid;
   justify-items: start;
   gap: 5px;
+  width: fit-content;
   max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--opponent-cue-side);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--panel-shadow);
   color: var(--text);
   font-size: clamp(21px, 3.2vw, 34px);
   line-height: 1.12;
   overflow-wrap: anywhere;
-  text-shadow:
-    0 2px 3px rgb(0 0 0 / 0.95),
-    0 0 16px color-mix(in srgb, var(--opponent-cue-side), transparent 20%);
+  text-shadow: none;
   transform-origin: left center;
   animation: floating-cue-lifecycle var(--cue-duration, 2500ms) ease-out both;
 }
@@ -5882,10 +5878,6 @@ select {
 }
 
 .floatingCueActor {
-  padding: 3px 8px;
-  border-left: 3px solid var(--opponent-cue-side);
-  color: color-mix(in srgb, var(--opponent-cue-side), var(--text) 20%);
-  background: rgb(5 9 13 / 0.62);
   font-size: 11px;
   font-weight: 800;
   line-height: 1.2;
@@ -5980,6 +5972,15 @@ select {
   box-shadow:
     0 18px 44px rgb(0 0 0 / 0.38),
     0 0 0 1px color-mix(in srgb, var(--danger), transparent 45%);
+}
+
+.opponentCueOverlay.floatingCue {
+  width: min(680px, calc(100vw - 24px));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
 }
 
 .opponentCueHeader,
