@@ -11,6 +11,10 @@ import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
 import { basicDesignCapacity } from "./basic-design-capacity.ts";
 import { stagesForProduction } from "./production-contract.ts";
+import {
+  commitSharedStage,
+  readSharedStageOutput,
+} from "./shared-production.ts";
 import { WorkerDeadline } from "./worker-deadline.ts";
 import type { ProductionSourceWait } from "./production-code-rebase.ts";
 import {
@@ -202,6 +206,13 @@ export class StudioController {
       this.store.assertProductionCurrent(task.id, token);
       await prepareProduction(input, abort.signal, sourceWait);
       this.store.assertProductionCurrent(task.id, token);
+      if (input.basicDesign?.production?.sharedWorkspace) {
+        const saved = readSharedStageOutput(input.basicDesign.production);
+        if (saved) {
+          this.store.finish(task.id, token, saved);
+          return;
+        }
+      }
       this.store.updateWorker(
         task.id,
         token,
@@ -258,9 +269,14 @@ export class StudioController {
               },
               sourceWait,
             );
+          if (input.basicDesign?.production?.sharedWorkspace) {
+            this.store.assertProductionCurrent(task.id, token);
+            commitSharedStage(input.basicDesign.production, output);
+          }
           this.store.finish(task.id, token, output);
           if (
             production &&
+            !input.basicDesign!.production!.sharedWorkspace &&
             stagesForProduction(input.basicDesign!.production!).at(-1) ===
               input.basicDesign!.production!.stage
           ) {

@@ -38,6 +38,7 @@ describe("card text lines", () => {
         formatCardTypeLine(
           { type: "asset", subtypes: ["node"], unique: false },
           t,
+          locale,
         ),
       ).toBe("Node");
       expect(
@@ -48,13 +49,14 @@ describe("card text lines", () => {
             unique: true,
           },
           t,
+          locale,
         ),
       ).toBe(transactions);
       expect(
-        formatCardTypeLine({ type: "asset", subtypes: ["ambush"] }, t),
+        formatCardTypeLine({ type: "asset", subtypes: ["ambush"] }, t, locale),
       ).toBe(ambush);
       expect(
-        formatCardTypeLine({ type: "asset", subtypes: ["asset"] }, t),
+        formatCardTypeLine({ type: "asset", subtypes: ["asset"] }, t, locale),
       ).toBe(facility);
     },
   );
@@ -79,11 +81,40 @@ describe("card text lines", () => {
           formatCardTypeLine(
             { type: card.cardType, subtypes: card.subtypes },
             t,
+            locale,
           ),
         ).not.toBe("");
       }
     },
   );
+
+  it("sets the German Wartungsfenster classifications without changing other sets", () => {
+    const t = createTranslator({
+      locale: "de",
+      messages: de,
+      namespace: "Cards.classification",
+    });
+    const setId = "maintenance-window";
+    for (const [type, subtypes, expected] of [
+      ["asset", ["node"], "Datenknoten"],
+      ["event", [], "Vorbereitung"],
+      ["program", ["icebreaker"], "Programm – ICE-Brecher"],
+      ["ice", ["sentry"], "ICE – Wächter"],
+      ["ice", ["code_gate"], "ICE – Code-Tor"],
+      ["ice", ["wall"], "ICE – Mauer"],
+    ] as const) {
+      expect(formatCardTypeLine({ setId, type, subtypes }, t, "de")).toBe(
+        expected,
+      );
+    }
+    expect(
+      formatCardTypeLine(
+        { setId: "proteus", type: "ice", subtypes: ["sentry"] },
+        t,
+        "de",
+      ),
+    ).toBe("ICE – Sentry");
+  });
 
   it("keeps the relevant numeric card values in one compact line", () => {
     expect(

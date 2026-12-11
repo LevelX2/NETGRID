@@ -6,11 +6,25 @@ import {
   assessCorpRemoteMaturity,
   assessCorpRemoteMaturityFromVisibleServer,
   quoteCorpRemotePath,
+  remoteProtectionPathImproves,
   remotePathMeetsProtectionTarget,
   requiredGeneralCreditTax,
 } from "./corp-remote-maturity-assessment";
 
 describe("Corp remote maturity policy", () => {
+  it("rejects opening access even when the new path increases tax", () => {
+    const reachable = quoteCorpRemotePath({
+      assessment: path({}),
+      expectedKnownIceCount: 2,
+      runnerCreditBudgetBefore: { credits: 10 },
+    });
+    const taxed = { ...reachable, generalCreditTax: 3 };
+    const blocked = { ...reachable, accessStatus: "blocked" as const };
+    expect(remoteProtectionPathImproves(blocked, taxed)).toBe(false);
+    expect(remoteProtectionPathImproves(reachable, taxed)).toBe(true);
+    expect(remoteProtectionPathImproves(taxed, blocked)).toBe(true);
+  });
+
   it("uses the versioned relative tax bands with their absolute floors", () => {
     expect(requiredGeneralCreditTax("score_window", 20)).toBe(7);
     expect(requiredGeneralCreditTax("taxing", 20)).toBe(10);
@@ -144,7 +158,7 @@ describe("Corp remote maturity policy", () => {
     expect(maturity.stagedTargetReached).toBe(true);
   });
 
-  it("keeps independently known rez subsets when one candidate quote is unknown", () => {
+  it("keeps the known current path when many rez options remain unproven", () => {
     const knownIce: VisibleCard = {
       instanceId: "known-ice",
       definitionId: syntheticCardDefinitionId("known-ice-definition"),
@@ -197,7 +211,13 @@ describe("Corp remote maturity policy", () => {
       observedAtStateVersion: 19,
       targetServerId: "r1",
       targetBand: "score_window",
-      serverIce: [knownIce, unknownIce],
+      serverIce: [
+        knownIce,
+        ...Array.from({ length: 13 }, (_, index) => ({
+          ...unknownIce,
+          instanceId: `unknown-${index}`,
+        })),
+      ],
       runnerRig: [],
       runnerCreditBudget: { credits: 10 },
       availableCorpRezCredits: 1,
@@ -207,6 +227,7 @@ describe("Corp remote maturity policy", () => {
     if (maturity.knowledge !== "known") return;
     expect(maturity.selectedFundedRezIceIds).toEqual([]);
     expect(maturity.stagedTargetReached).toBe(false);
+    expect(maturity.rezSearchIncomplete).toBe(true);
   });
 });
 

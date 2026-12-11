@@ -1,6 +1,6 @@
 # Deutsche ICE-Karten
 
-Stand: 03.12.2026
+Stand: 12.12.2026
 
 Der Bestand enthält alle 106 Korp-ICE in Katalogreihenfolge: 60 aus dem
 Originalset (221–280), 35 aus Proteus (P011–P045) und 11 aus Classic
@@ -23,6 +23,14 @@ Glossar; die Lokalisierung erweitert keine Engine-Fähigkeiten.
 Die eigenen Illustrationen zeigen erkennbare, scharf gezeichnete Figuren und
 Gegenstände in einer industriellen Cyberpunkwelt. Sentrys verwenden das breite
 Bildfenster, Walls und Code Gates den jeweiligen geteilten Hochkantaufbau.
+Bei Mauern und Code Gates folgt der Bildausschnitt den drei abgerundeten Einbuchtungen
+der Textfläche. Dieselbe Kontur führt den schmalen Rand und den weichen
+Schatten. Der Renderer erweitert den Bildbeschnitt beidseitig um 16 Pixel,
+damit das Motiv zentriert bleibt und jede Einbuchtung ausfüllt. Das gilt
+für die deutschen und englischen Karten aller Sets. Bei Code Gates führen
+Leiterbahnen vom Stärkefeld zu einem sechseckigen Schloss mit Kontaktring.
+Die Binärspalten bleiben dahinter sichtbar. Das gemeinsame Stärkefeld
+liegt vor den Leiterbahnen und behält seine Größe und Position.
 Alle Illustrationen wurden mit dem eingebauten Imagegen-Werkzeug erzeugt.
 Die vollständigen Prompts, Herkunftsangaben und SHA-256-Werte stehen je Karte
 im [Bildmanifest](../../../data/card-assets/localized/de/cards.de.json).

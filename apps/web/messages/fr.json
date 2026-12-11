@@ -124,8 +124,8 @@
       "language": "Langue des cartes",
       "preferredSource": "Source d’images préférée",
       "preferNetgrid": "Préférer les images NETGRID",
-      "preferPersonal": "Préférer les imports personnels",
-      "sourceHelp": "Si aucune image correspondante n’est disponible, l’autre source est utilisée. La langue choisie est prioritaire.",
+      "preferPersonal": "Préférer les originaux et les imports personnels",
+      "sourceHelp": "La langue des cartes est prioritaire. En anglais, cette option affiche les originaux importés lorsqu’ils sont disponibles.",
       "showSetBadges": "Afficher les badges définis"
     },
     "chronicle": {
@@ -172,6 +172,12 @@
       "autoDiscard": "Rejet automatique",
       "stickyTopbar": "En-tête de broche",
       "cyberspaceBackground": "Contexte du cyberespace",
+      "handPlacement": {
+        "title": "Cartes en main",
+        "board": "Sur le plateau",
+        "desktop": "En bas de la fenêtre",
+        "help": "Dans une grande fenêtre, votre main reste visible pendant le défilement. Dans une fenêtre plus petite, elle apparaît sur le plateau."
+      },
       "floatingActions": "Fenêtre d'action flottante",
       "aiDebug": "Afficher la fenêtre de décision de l'IA",
       "aiDetails": "Afficher les informations détaillées de l’IA",
@@ -1358,6 +1364,24 @@
       "unavailable": "Les sources de paiement sont actuellement indisponibles.",
       "confirm": "Confirmer le paiement"
     },
+    "traceContext": {
+      "title": "Informations sur le traçage",
+      "printedBase": "Force de base imprimée : {amount}",
+      "limit": "Limite de mise du traçage : {amount}",
+      "bonus": "Bonus de force supplémentaire : {amount}",
+      "corpStrength": "Force de la Corpo : {amount}",
+      "runnerLink": "Liaison du Runner : {amount}",
+      "profile": {
+        "modern_open": "Moderne · ouvert",
+        "classic_blind": "Classique · mises secrètes",
+        "classic_blind_corp_ties": "Classique · égalité pour la Corpo"
+      },
+      "help": {
+        "modern_open": "La mise de la Corpo s’ajoute à la force de base. La Corpo mise d’abord ouvertement ; le Runner répond. Une égalité protège le Runner.",
+        "classic_blind": "Les deux mises restent secrètes jusqu’à leur révélation. Traçage N est la limite de mise. Une égalité protège le Runner.",
+        "classic_blind_corp_ties": "Les deux mises restent secrètes jusqu’à leur révélation. Traçage N est la limite de mise. La Corpo gagne en cas d’égalité."
+      }
+    },
     "tracePayment": {
       "bid": "Mise de traque : {amount}",
       "available": "jusqu’à {amount}",
@@ -2238,6 +2262,8 @@
       "hidden": "Caché"
     },
     "server": {
+      "rd": "R&D",
+      "runnerDiscard": "Tas",
       "unknown": "un serveur",
       "archives": "Archives",
       "newRemote": "une nouvelle télécommande",
@@ -2374,6 +2400,7 @@
       "numberedSubroutineBroken": "{subject} : a brisé le sous-programme {number} de {ice}.",
       "numberedSubroutineBrokenWithBreaker": "{subject} : a brisé le sous-programme {number} de {ice} avec {breaker}.",
       "breakerPayment": "{amount, plural, one {# crédit payé} other {# crédits payés}} : {sources}.",
+      "breakerPaymentPoolOnly": "{amount, plural, one {# crédit payé} other {# crédits payés}}.",
       "breakerPaymentFree": "Sans frais.",
       "breakerPaymentSource": "{amount} de {source}",
       "breakerPaymentHidden": "{amount} de sources face cachée",
@@ -2794,6 +2821,9 @@
       "rezSubtypeChosen": "{subject} : {source} réglée sur {subtype}.",
       "rezSubtypeRezzed": "{subject} : {source} activée et réglée sur {subtype}.",
       "subtype_wall": "mur",
+      "maintenance_subtype_wall": "mur",
+      "maintenance_subtype_sentry": "sentinelle",
+      "maintenance_subtype_code_gate": "verrou",
       "subtype_sentry": "sentinelle",
       "aujourdhui": "{subject} : {count} {count, select, 1 {programme} other {programmes}} parmi les 5 cartes du dessus de la pile ajoutés à la main avec Aujourd'Oui : {cards}.",
       "stackShuffled": "La pile a ensuite été mélangée.",

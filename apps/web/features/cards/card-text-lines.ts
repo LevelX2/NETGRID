@@ -1,3 +1,4 @@
+import { maintenanceWindowGermanCardTerms } from "@netgrid/shared";
 import type { useTranslations } from "use-intl/react";
 
 import { neededDevelopmentLabel } from "./card-detail-lines";
@@ -6,6 +7,7 @@ export type CardTextLineCard = {
   type: string;
   subtypes: readonly string[];
   unique?: boolean;
+  setId?: string;
 };
 
 export type CardTextLineDetail = {
@@ -52,8 +54,14 @@ type CardSubtypeLabel = Extract<
 export function formatCardTypeLine(
   card: CardTextLineCard,
   translate: CardClassificationTranslate,
+  locale: string,
 ): string {
-  const type = translate(`type.${card.type}` as CardTypeLabel);
+  const terms =
+    locale === "de" && card.setId === "maintenance-window"
+      ? maintenanceWindowGermanCardTerms
+      : undefined;
+  const type =
+    terms?.type[card.type] ?? translate(`type.${card.type}` as CardTypeLabel);
   const subtypes = new Set(
     card.subtypes.map((subtype) =>
       subtype.toLowerCase().replace(/[-_ ]+/g, "_"),
@@ -61,8 +69,11 @@ export function formatCardTypeLine(
   );
   const hasUniqueSubtype = subtypes.delete("unique");
   if (card.type === "asset") subtypes.delete("node");
-  const subtypeLine = Array.from(subtypes, (subtype) =>
-    translate(`subtype.${subtype}` as CardSubtypeLabel),
+  const subtypeLine = Array.from(
+    subtypes,
+    (subtype) =>
+      terms?.subtype[subtype] ??
+      translate(`subtype.${subtype}` as CardSubtypeLabel),
   ).join(" / ");
   const unique =
     card.unique || hasUniqueSubtype ? translate("subtype.unique") : "";

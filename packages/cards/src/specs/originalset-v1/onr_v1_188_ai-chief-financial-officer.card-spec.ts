@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "KI-Finanzvorstand",
         rulesText:
-          "1 Aktion: Mische alle Karten aus HQ und den Archiven in R&D. Ziehe dann 5 Karten.",
+          "1 Aktion: Mische alle Karten aus HQ und dem Archiv in F&E. Ziehe dann 5 Karten.",
       },
     },
   },

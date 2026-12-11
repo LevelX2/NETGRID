@@ -2,6 +2,7 @@ import { createRuntimeCardsById } from "@netgrid/catalog";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 
+import { localizedServerDisplayLabel } from "../app/action-board-ui";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -31,9 +32,35 @@ function rules(id: number, locale: "de" | "en" | "fr"): string {
   });
 }
 
+describe("Runner hand terminology", () => {
+  it.each([
+    ["de", "Hand"],
+    ["en", "Grip"],
+    ["fr", "Prise en main"],
+  ] as const)("names the Runner hand zone in %s", (locale, term) => {
+    const translate = createTranslator({ locale, messages: messages[locale] });
+    expect(translate("Board.runnerZones.grip")).toBe(term);
+  });
+
+  it("uses Runner-Hand when explicitly identifying the side in German", () => {
+    const translate = createTranslator({ locale: "de", messages: de });
+    expect(translate("Board.runnerZones.runnerGripAria", { count: 2 })).toBe(
+      "Runner-Hand 2",
+    );
+  });
+
+  it("uses Hand in the German card catalog", () => {
+    for (const card of Object.values(catalog)) {
+      expect(rules(card.catalogCardId, "de"), card.title).not.toMatch(
+        /\bgrip\b/iu,
+      );
+    }
+  });
+});
+
 describe("trash actions and discard-pile terminology", () => {
   it.each([
-    ["de", "Heap", "Trashen", "Trashkosten", "Karte aus dem Spiel entfernen"],
+    ["de", "Ablage", "Trashen", "Trashkosten", "Karte aus dem Spiel entfernen"],
     ["en", "Heap", "Trash", "Trash cost", "Remove card from the game"],
     ["fr", "Tas", "Effacer", "Coût d’effacement", "Retirer une carte de la partie"],
   ] as const)(
@@ -42,6 +69,13 @@ describe("trash actions and discard-pile terminology", () => {
       const translate = createTranslator({ locale, messages: messages[locale] });
       expect(translate("Board.runnerZones.heap")).toBe(zone);
       expect(translate("Cards.heap")).toBe(zone);
+      const rd = locale === "de" ? "F&E" : "R&D";
+      const archives = locale === "de" ? "Archiv" : "Archives";
+      expect(actionPresentationText(locale, "serverRd")).toBe(rd);
+      expect(actionPresentationText(locale, "serverArchives")).toBe(archives);
+      expect(localizedServerDisplayLabel("F&E-Root", locale)).toBe(`${rd}-Root`);
+      expect(translate("Chronicle.server.rd")).toBe(rd);
+      expect(translate("Chronicle.server.archives")).toBe(archives);
       expect(actionPresentationText(locale, "actionTrash")).toBe(action);
       expect(
         actionPresentationText(locale, "actionTakeCardFromHeap", {
@@ -87,26 +121,26 @@ describe("trash actions and discard-pile terminology", () => {
 
   it("preserves discarding from HQ and the separate Runner heap", () => {
     expect(rules(199, "en")).toContain("discards two cards at random from HQ");
-    expect(rules(199, "de")).toContain("wirft zufällig zwei Karten von HQ ab");
-    expect(rules(199, "de")).toContain("in den Heap");
+    expect(rules(199, "de")).toContain("wirft zufällig zwei Karten aus HQ ab");
+    expect(rules(199, "de")).toContain("in die Ablage");
     expect(rules(199, "fr")).toContain("défausse deux cartes au hasard de HQ");
     expect(rules(199, "fr")).toContain("dans le tas");
   });
 
   it("distinguishes trashing a hand from discarding it or removing it from the game", () => {
-    expect(rules(38, "de")).toContain("Trashe alle Karten auf deiner Hand");
+    expect(rules(38, "de")).toContain("Trashe deine Hand.");
     expect(rules(38, "fr")).toContain("Effacez toutes les cartes de votre main");
-    expect(rules(313, "de")).toContain("deinen Heap");
+    expect(rules(313, "de")).toContain("deine Ablage");
     expect(rules(313, "de")).toContain("entferne es aus dem Spiel");
     expect(rules(313, "fr")).toContain("votre tas");
     expect(rules(313, "fr")).toContain("retirez-le de la partie au lieu de l’effacer");
     expect(rules(662, "de")).toContain("entferne Nachbild aus dem Spiel");
-    expect(rules(662, "de")).toContain("aus deinem Heap");
+    expect(rules(662, "de")).toContain("aus deiner Ablage");
     expect(rules(662, "en")).toContain("from your heap");
   });
 
   it("keeps breaking subroutines distinct from trashing a card", () => {
-    expect(rules(37, "de")).toContain("Subroutinen dieses ICE gebrochen");
+    expect(rules(37, "de")).toContain("Subroutinen du gerade gebrochen hast");
     expect(rules(37, "de")).not.toMatch(/getrasht|zerstört/iu);
     expect(rules(37, "de")).toContain("[T]");
   });

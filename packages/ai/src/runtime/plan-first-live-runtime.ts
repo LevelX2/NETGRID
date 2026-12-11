@@ -1,5 +1,6 @@
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
+import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
 import { resolveRunnerFundingDamageChoice } from "../runner/economy/self-damage-funding-continuation";
 import { currentRunnerTagReduction } from "../actions/tag-effect-semantics";
 import { isRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -725,7 +726,7 @@ export function choosePlanFirstLiveAction(
       ) ??
       resolvePlanBoundRunnerVacuumLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpDelayedSuccessChoice(schedulerContext, previous) ??
-      resolveEngineWindow(schedulerContext)
+      resolveEngineWindow(schedulerContext, previous)
     );
   };
   const boundEngineWindow = resolveCurrentEngineWindow(windowContext);
@@ -3294,6 +3295,7 @@ function prepareRunnerDomain(
         coverageGaps,
         handDevelopment,
         strategicIntent,
+        deckCapabilities,
       });
       const resourceLifecycle = runnerResourceLifecycleSignals(
         input,
@@ -4221,8 +4223,18 @@ function recentServerAccessCount(
 
 function resolveEngineWindow(
   context: PlanSchedulerContext,
+  previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
+  if (
+    isRunnerInstalledExposureChoice(context.input) &&
+    previous?.instances.some(
+      (instance) =>
+        instance.instanceId === previous.executorInstanceId &&
+        instance.moduleId === "runner.expose_information",
+    )
+  )
+    return undefined;
   if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
     return undefined;
   if (isPaidLocalAdvancementChoice(context.input)) return undefined;
@@ -4419,6 +4431,9 @@ function resolveEngineWindow(
   if (
     context.input.playerView.pendingChoice?.source.startsWith(
       "runner.delayed_install_destination:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "runner_start.delayed_install:",
     )
   ) {
     return undefined;

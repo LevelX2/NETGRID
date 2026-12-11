@@ -2,8 +2,8 @@
 
 Stand: 05.12.2026
 
-Die vom Nutzer gewählte Gestaltung unterscheidet Programme, Icebreaker,
-Hardware, Ressourcen und Preps durch Material, Kontur und Applikationen.
+Die vom Nutzer gewählte Gestaltung unterscheidet Programme, ICE-Brecher,
+Hardware, Ressourcen und Vorbereitungen durch Material, Kontur und Applikationen.
 Die dunklen Leseflächen und typgebundenen Materialien unterscheiden die Runner-Seite.
 Die eigenen Vektoren aus
 [`scripts/lib/runner-card-frame.mjs`](../../../scripts/lib/runner-card-frame.mjs)
@@ -14,21 +14,21 @@ separaten Proben- oder Nachbearbeitungspfad für veröffentlichte Runnerrahmen.
 | Typ | Material und Erkennungsmerkmale |
 | --- | --- |
 | Programm | Gebürstete Metallkonsole, grüner Bildtrenner und eingelassenes Technikfenster ohne Stärkewert |
-| Icebreaker | Dieselbe Metallkonsole; Code Gate mit cyanfarbener Matrix, Wall mit Messingsegmenten, Sentry mit korallfarbenem Radar; jeweils eigener Bildtrenner |
+| ICE-Brecher | Dieselbe Metallkonsole mit eigenem Bildtrenner je Profil. Code-Tore verwenden eine cyanfarbene Matrix, Mauern Messingsegmente und Wächter ein korallfarbenes Radar. |
 | Hardware | Dunkler gebürsteter Stahl, Messingquerträger, große Schrauben und kräftige gelb-schwarze Warnleiste rechts |
 | Ressource | Olivgrüne Fassung, gerundetes Textfenster, Kabel und runde Spangen an Bildtrenner und Seiten |
-| Prep | Aubergine, sichtbarer Kupfersteg mit Kontaktmodul, Kabel links und Kontaktkassette unten rechts |
+| Vorbereitung | Aubergine, sichtbarer Kupfersteg mit Kontaktmodul, Kabel links und Kontaktkassette unten rechts |
 
 Die privaten Originalbilder von Afreet, Codecracker, Arasaka Portable Prototype,
 Access to Kiribati und All-Nighter dienten als Formreferenz. Es werden keine
 Originalbilder oder Rahmenbestandteile daraus übernommen. Programme und
-Icebreaker bleiben eine gemeinsame Familie. Die gleich großen runden Anzeigen
+ICE-Brecher bleiben eine gemeinsame Familie. Die gleich großen runden Anzeigen
 sind bei beiden aus der durchgehenden unteren und rechten Metallecke geformt.
 Muster und Kabel liegen in den
 Rahmenzonen; die Leseflächen bleiben ruhig.
 
 Die am 05.12.2026 gewählte Ressourcenfassung verwendet die runden Spangen;
-Grün bleibt der Ressourcenfamilie vorbehalten, Preps bleiben Aubergine.
+Grün bleibt der Ressourcenfamilie vorbehalten, Vorbereitungen bleiben auberginefarben.
 Die Hardware-Warnleiste ist 26 statt zuvor 21 Pixel breit und verwendet
 kräftiges Gelb mit dunklen Zwischenräumen.
 
@@ -53,9 +53,8 @@ bei beiden Familien die Ecke aus; Bildfenster und übrige Textbox bleiben gleich
 
 ## Vorhandener Kartenbestand
 
-Die 49 eigenen Runnerkarten aus Wartungsfenster verwenden die Rahmen in
-beiden vorhandenen Sprachfassungen: 98 vollständige deutsche und englische
-Kartenbilder. Illustrationen, gedruckte Werte und Kartentexte stammen aus dem
+Die 57 eigenen Runnerkarten aus Wartungsfenster verwenden die Rahmen in
+beiden Sprachfassungen und ergeben 114 deutsche und englische Vollkarten. Illustrationen, gedruckte Werte und Kartentexte stammen aus dem
 vorhandenen Bestand beziehungsweise den aktuellen regulären CardSpecs.
 
 - [Kartenübersicht mit Sprach- und Typauswahl](gallery.html)

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Schleiereule",
         rulesText:
-          "→ Trace 4: Bei Erfolg erhält der Runner 1 Tag.\n→ Beende den Run.",
+          "→ Aufspüren 4: Bei Erfolg erhält der Runner 1 Tag.\n→ Beende den Run.",
       },
     },
   },

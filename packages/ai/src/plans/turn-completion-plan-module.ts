@@ -1,3 +1,4 @@
+import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { Side } from "@netgrid/shared";
 import type { PlanAssessment, PriorityClaim } from "./plan-assessment";
 import type { PlanInstance, PlanProposal } from "./plan-kernel-types";
@@ -15,6 +16,9 @@ type CompletionOffer = {
   actionCandidates: PlanSchedulerContext["actionCandidates"];
   actionDispositions: PlanSchedulerContext["actionDispositions"];
   stateVersion: number;
+  legalActions: PlanSchedulerContext["input"]["legalActions"];
+  timingPoint: string;
+  side: Side;
   candidates: PlanSchedulerContext["actionCandidates"];
 };
 
@@ -31,7 +35,7 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
     moduleId,
     side,
     discover: (context) => {
-      const candidates = admissibleCompletionCandidates(context);
+      const candidates = admissibleCompletionCandidates(context, side);
       if (candidates.length === 0) {
         return [];
       }
@@ -71,24 +75,40 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
   };
 }
 
-function admissibleCompletionCandidates(context: PlanSchedulerContext) {
-  if (context.input.playerView.own.clicks !== 0) return [];
+function admissibleCompletionCandidates(
+  context: PlanSchedulerContext,
+  side: Side,
+) {
+  if (context.input.side !== side || context.input.playerView.own.clicks !== 0)
+    return [];
   const { actionCandidates, actionDispositions } = context;
   const { stateVersion } = context.input.playerView;
   const cached = completionOffers.get(context);
   if (
     cached?.stateVersion === stateVersion &&
+    cached.legalActions === context.input.legalActions &&
+    cached.timingPoint === context.input.playerView.timingPoint &&
+    cached.side === context.input.side &&
     cached.actionCandidates === actionCandidates &&
     cached.actionDispositions === actionDispositions
   ) {
     return cached.candidates;
   }
 
+  const actionsById = new Map(
+    context.input.legalActions.map((action) => [action.actionId, action]),
+  );
   const standardOffers = actionCandidates.filter(
     (candidate) =>
       isStandardEndTurnCandidate(candidate) &&
       candidate.actorSide === context.input.side &&
-      candidate.stateVersion === stateVersion,
+      candidate.stateVersion === stateVersion &&
+      actionMatchesCurrentDecision(
+        context.input,
+        actionsById.get(candidate.actionId),
+      ) &&
+      actionsById.get(candidate.actionId)?.type === "end_turn" &&
+      actionsById.get(candidate.actionId)?.source === "game_rule",
   );
   const candidates =
     standardOffers.length > 0 &&
@@ -99,6 +119,9 @@ function admissibleCompletionCandidates(context: PlanSchedulerContext) {
     actionCandidates,
     actionDispositions,
     stateVersion,
+    legalActions: context.input.legalActions,
+    timingPoint: context.input.playerView.timingPoint,
+    side: context.input.side,
     candidates,
   });
   return candidates;
@@ -108,7 +131,7 @@ function completionCandidates(
   instance: PlanInstance,
   context: PlanSchedulerContext,
 ) {
-  const candidates = admissibleCompletionCandidates(context);
+  const candidates = admissibleCompletionCandidates(context, instance.side);
   if (candidates.length === 0) return candidates;
   const current = completionState(instance);
   return candidates.filter((candidate) =>

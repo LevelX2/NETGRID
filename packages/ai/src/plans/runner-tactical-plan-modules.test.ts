@@ -68,22 +68,36 @@ describe("Runner tactical plan modules", () => {
   });
 
   it("owns early EndTurn only through a rules-proven terminal-win plan", () => {
-    const endTurn = candidate(
-      "r9",
-      "end_turn",
-      "turn_flow.end_turn",
-    );
+    const endTurn = candidate("r9", "end_turn", "turn_flow.end_turn");
     endTurn.sourceKind = "game_rule";
     const module = tacticalModule("runner.secure_terminal_win");
     const runnerContext = context([endTurn], {
       terminalWins: [
         {
           terminalId: "corp-deckout",
+          actionIds: ["r9"],
+          terminalCondition: "corp_empty_rd_mandatory_draw",
           semanticActionTypes: ["turn_flow.end_turn"],
           evidenceCode: "corp_visible_empty_rd_forced_mandatory_draw",
         },
       ],
     });
+    runnerContext.input.playerView.opponent = { deckCount: 0 } as never;
+    runnerContext.input.legalActions = [
+      {
+        actionId: "r9",
+        type: "end_turn",
+        side: "runner",
+        label: "Zug beenden",
+        visibility: "private_to_actor",
+        source: "game_rule",
+        timingPoint: "runner_action.main",
+        expiresAtStateVersion: 10,
+        costs: [],
+        targetRequirements: [],
+        choiceRequirements: [],
+      },
+    ];
     const instance = instantiatePlanProposal(
       module.discover(runnerContext)[0]!,
       10,

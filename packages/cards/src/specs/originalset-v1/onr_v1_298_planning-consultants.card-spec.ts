@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Planungsberater",
         rulesText:
-          "Sieh dir die obersten fünf Karten von R&D an und ordne sie in beliebiger Reihenfolge.",
+          "Sieh dir die obersten fünf Karten von F&E an und ordne sie in beliebiger Reihenfolge.",
       },
     },
   },

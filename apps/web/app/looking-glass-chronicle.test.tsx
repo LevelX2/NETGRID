@@ -82,7 +82,9 @@ it.each(
         expect(label).toContain(
           `${Number(action.payload?.pumpStrengthAmount) < 0 ? "−" : "+"}${Math.abs(delta)}`,
         );
-        expect(label).not.toContain("Looking Glass");
+        expect(label).not.toContain(
+          locale === "de" ? "Spiegel" : "Looking Glass",
+        );
         expect(label).not.toContain("+-");
         expect(action.costs[0]?.credits).toBe(price);
       }
@@ -129,7 +131,7 @@ it.each(
         const title = items.map((i) => i.title).join(" ");
         // A zero-price pump and an external-only break need not produce a replacement receipt.
         if (kind === "refresh" && price === 0) continue;
-        expect(title).toContain("Looking Glass");
+        expect(title).toContain(locale === "de" ? "Spiegel" : "Looking Glass");
         if (kind === "pump") {
           expect(title).toContain(String(Math.abs(delta)));
           const german = formatChronicleEvent(event, side, {
@@ -157,7 +159,7 @@ it.each(
               />
             </IntlProvider>,
           );
-          expect(html).toContain("Looking Glass");
+          expect(html).toContain(locale === "de" ? "Spiegel" : "Looking Glass");
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined|missing|\+−|\+-/,
           );

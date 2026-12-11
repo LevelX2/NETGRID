@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you rez this ice, put 2 Leech counters on it.\nEach Leech counter gives −1 strength to the ice or icebreaker it is on.\nIf the Runner successfully passes this ice, remove 1 Leech counter from it. Then put 1 Leech counter on an icebreaker used during this encounter, if any, unless the Runner forgoes their next action or pays 3 credits.\nIf this ice has no Leech counters, trash it. This trashing cannot be prevented.\n-> End the run.",
+      "On each rez, put 2 Leech counters here.\nEach Leech counter gives its host −1 strength.\nOn a successful pass, remove 1 Leech counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Leech counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
       de: {
-        title: "Leech",
+        title: "Blutegel",
         rulesText:
-          "Lege bei jedem Rez dieses ICE 2 Leech-Marker darauf.\nJeder Leech-Marker gibt dem ICE oder Icebreaker, auf dem er liegt, −1 Stärke.\nPassiert der Runner dieses ICE erfolgreich, entferne 1 Leech-Marker davon. Lege danach 1 Leech-Marker auf einen in dieser Begegnung verwendeten Icebreaker, falls vorhanden, sofern der Runner nicht auf seine nächste Aktion verzichtet oder 3 Credits zahlt.\nHat dieses ICE keine Leech-Marker, trashe es. Dieses Trashen kann nicht verhindert werden.\n-> Beende den Run.",
+          "Bei jedem Rez: 2 Egelmarker darauf.\nJe Egelmarker: −1 Stärke für den Träger.\nBei erfolgreichem Passieren: Entferne hier 1 Egelmarker. Lege 1 auf einen dabei benutzten Icebreaker, falls vorhanden, außer der Runner zahlt 3 Credits oder lässt seine nächste Aktion aus.\nOhne Egelmarker: Trashe dieses ICE (unverhinderbar).\n→ Beende den Run.",
       },
     },
   },

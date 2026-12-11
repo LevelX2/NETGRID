@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Privater LDL-Zugang",
         rulesText:
-          "Führe einen Run auf HQ durch.\nGreife bei einem erfolgreichen Run nicht auf Karten von HQ zu; behandle den Run stattdessen als erfolgreichen Run auf R&D.",
+          "Führe einen Run auf HQ durch.\nGreife bei einem erfolgreichen Run nicht auf Karten von HQ zu; behandle den Run stattdessen als erfolgreichen Run auf F&E.",
       },
     },
   },

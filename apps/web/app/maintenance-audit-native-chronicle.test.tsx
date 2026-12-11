@@ -73,7 +73,10 @@ it.each(["de", "en", "fr"] as const)(
         state: cancelled,
         source: 644,
         target: 461,
-        result: /erfolglos|unsuccessful|sans succès/i,
+        result:
+          locale === "de"
+            ? /Aufspürversuch.*erfolglos/i
+            : /unsuccessful|sans succès/i,
       },
       { state: running, source: 701, result: /Überlast|overload|surcharg/i },
     ];

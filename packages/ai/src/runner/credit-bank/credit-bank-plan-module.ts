@@ -92,7 +92,7 @@ export function createRunnerCreditBankModule(): PlanModule {
         portfolio.executorInstanceId,
       );
     },
-    materialize: (instance, currentAssessment, context) => {
+    materialize: (instance, _currentAssessment, context) => {
       const signal = (instance.moduleState as CreditBankState).signal;
       const candidates = bankCandidates(context, signal).map((entry) =>
         signal.liquidityFunding
@@ -109,8 +109,7 @@ export function createRunnerCreditBankModule(): PlanModule {
           : signal.defenseFunding || signal.runFunding || signal.coverageFunding
             ? {
                 ...entry,
-                stepValue:
-                  currentAssessment.withinClassValue + signal.estimatedPayout,
+                stepValue: signal.estimatedPayout,
               }
             : entry,
       );
@@ -211,16 +210,6 @@ function bankCandidates(
     })
     .map((candidate) => ({
       candidate,
-      stepValue:
-        signal.value +
-        (signal.phase === "cash_out"
-          ? signal.estimatedPayout
-          : signal.phase === "build"
-            ? Math.max(
-                0,
-                signal.investment?.incrementalCreditsOverAlternative ??
-                  12 - signal.currentStoredCredits,
-              )
-            : 1),
+      stepValue: 0, // Assessment owns the full standalone bank value.
     }));
 }

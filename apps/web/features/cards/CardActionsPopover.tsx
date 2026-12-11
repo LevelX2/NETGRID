@@ -24,6 +24,12 @@ import {
   useCardTurnStartOrderSettings,
 } from "../actions/TurnStartOrderPreferences";
 import { useLocale } from "use-intl/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CreditText } from "../credits/CreditAmount";
+import {
+  cardActionMenuEntries,
+  cardRunTargetLabel,
+} from "./card-action-run-menu";
 import { localizedCardCapabilityActionHelp } from "../../i18n/card-capability-action-translations";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { useCardDisplayPresentations } from "./card-display-settings";
@@ -39,6 +45,7 @@ export function CardActionsPopover({
   card,
   actions,
   anchorRef,
+  preferAbove = false,
   disabled,
   actionLabelForAction,
   onAction,
@@ -46,6 +53,7 @@ export function CardActionsPopover({
   card?: VisibleCard;
   actions: LegalAction[];
   anchorRef: RefObject<HTMLButtonElement | null>;
+  preferAbove?: boolean;
   disabled: boolean;
   actionLabelForAction(action: LegalAction): string;
   onAction(action: LegalAction): void;
@@ -54,6 +62,9 @@ export function CardActionsPopover({
   const listRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const tooltipId = useId();
+  const listId = useId();
+  const [activeRunMenuKey, setActiveRunMenuKey] = useState<string | null>(null);
+  const navigationFocus = useRef<string | null>(null);
   const [tooltip, setTooltip] = useState<{
     actionId: LegalAction["actionId"];
     anchor: HTMLButtonElement;
@@ -66,7 +77,36 @@ export function CardActionsPopover({
   const menuActions = iceRepairSelection
     ? iceCounterRepairMenuActions(availableActions)
     : availableActions;
+  const entries = cardActionMenuEntries(menuActions);
+  const activeRunMenu = entries.find(
+    (entry) => entry.kind === "run" && entry.key === activeRunMenuKey,
+  );
+  const runMenu = activeRunMenu?.kind === "run" ? activeRunMenu : undefined;
+  const displayedEntries = runMenu
+    ? runMenu.actions.map((action) => ({ kind: "action" as const, action }))
+    : entries;
   const presentations = useCardDisplayPresentations();
+  const navigate = (key: string | null) => {
+    setTooltip(null);
+    navigationFocus.current = key ?? runMenu!.key;
+    setActiveRunMenuKey(key);
+  };
+  useLayoutEffect(() => {
+    const key = navigationFocus.current;
+    if (!key) return;
+    navigationFocus.current = null;
+    menuRef.current!.scrollTop = 0;
+    const button = runMenu
+      ? listRef.current?.querySelector<HTMLButtonElement>(
+          '[data-testid="card-action-button"]',
+        )
+      : [
+          ...(listRef.current?.querySelectorAll<HTMLButtonElement>(
+            "[data-run-menu-key]",
+          ) ?? []),
+        ].find((button) => button.dataset.runMenuKey === key);
+    button?.focus();
+  }, [runMenu?.key]);
   const showTooltip = (action: LegalAction, anchor: HTMLButtonElement) => {
     const text = anchor.dataset.tooltip;
     if (text) setTooltip({ actionId: action.actionId, anchor, text });
@@ -96,21 +136,21 @@ export function CardActionsPopover({
   useLayoutEffect(() => {
     const menu = menuRef.current;
     const list = listRef.current;
-    const card = anchorRef.current;
-    if (!menu || !list || !card) return;
+    const anchor = anchorRef.current;
+    if (!menu || !list || !anchor) return;
     menu.showPopover();
     const viewport = window.visualViewport;
-    let rect = card.getBoundingClientRect();
+    let rect = anchor.getBoundingClientRect();
     const update = () => {
       setTooltip(null);
-      positionCardActionMenu(rect, menu, list, viewport);
+      positionCardActionMenu(rect, menu, list, viewport, preferAbove);
     };
     update();
 
     // Board reflow and card transforms can move the anchor without resizing it.
     let frame: number;
-    const followCard = () => {
-      const next = card.getBoundingClientRect();
+    const followAnchor = () => {
+      const next = anchor.getBoundingClientRect();
       if (
         next.left !== rect.left ||
         next.top !== rect.top ||
@@ -120,15 +160,15 @@ export function CardActionsPopover({
         rect = next;
         update();
       }
-      frame = requestAnimationFrame(followCard);
+      frame = requestAnimationFrame(followAnchor);
     };
-    frame = requestAnimationFrame(followCard);
+    frame = requestAnimationFrame(followAnchor);
     const observer = new ResizeObserver(update);
     observer.observe(list);
     const visibility = new IntersectionObserver(([entry]) => {
       menu.style.visibility = entry?.isIntersecting ? "visible" : "hidden";
     });
-    visibility.observe(card);
+    visibility.observe(anchor);
     window.addEventListener("resize", update);
     viewport?.addEventListener("scroll", update);
     viewport?.addEventListener("resize", update);
@@ -141,7 +181,7 @@ export function CardActionsPopover({
       viewport?.removeEventListener("resize", update);
       menu.hidePopover();
     };
-  }, [anchorRef]);
+  }, [anchorRef, preferAbove]);
 
   return (
     <div
@@ -149,12 +189,72 @@ export function CardActionsPopover({
       popover="manual"
       className="cardActionsPopover"
       role="menu"
-      aria-label="Kartenaktionen"
+      aria-label={actionPresentationText(
+        locale,
+        runMenu ? "cardRunTargets" : "cardActionsMenu",
+      )}
       data-card-action-surface="true"
       onScroll={() => setTooltip(null)}
+      onKeyDown={(event) => {
+        if (runMenu && (event.key === "Escape" || event.key === "ArrowLeft")) {
+          event.preventDefault();
+          event.stopPropagation();
+          navigate(null);
+        }
+      }}
     >
-      <div className="cardActionList" ref={listRef}>
-        {menuActions.map((action, index) => {
+      <div className="cardActionList" ref={listRef} id={listId}>
+        {runMenu ? (
+          <div className="cardActionRunHeader">
+            <button
+              type="button"
+              role="menuitem"
+              className="button actionButton cardActionButton"
+              onClick={() => navigate(null)}
+              data-testid="card-action-menu-back"
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+              <span className="actionButtonLabel">
+                {actionPresentationText(locale, "cardActionMenuBack")}
+              </span>
+            </button>
+            <p
+              className="cardActionRunEffect"
+              data-testid="card-action-run-effect"
+            >
+              <CreditText text={actionLabelForAction(runMenu.actions[0]!)} />
+            </p>
+          </div>
+        ) : null}
+        {displayedEntries.map((entry, index) => {
+          if (entry.kind === "run")
+            return (
+              <button
+                type="button"
+                role="menuitem"
+                className="button actionButton cardActionButton cardActionMenuBranch"
+                key={entry.key}
+                disabled={disabled}
+                aria-haspopup="menu"
+                aria-expanded={false}
+                aria-controls={listId}
+                data-testid="card-action-run-menu"
+                data-run-menu-key={entry.key}
+                onClick={() => navigate(entry.key)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    navigate(entry.key);
+                  }
+                }}
+              >
+                <span className="actionButtonLabel">
+                  {actionPresentationText(locale, "cardRunMenu")}
+                </span>
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            );
+          const { action } = entry;
           const repair =
             iceRepairSelection && iceCounterRepairGroupKey(action) !== null;
           const reservation = action.type === "set_hosted_credit_reservation";
@@ -166,24 +266,27 @@ export function CardActionsPopover({
             presentations,
             locale,
           );
-          const actionLabel = repair
-            ? actionPresentationText(locale, "actionRepairIce")
-            : reservation
-              ? actionPresentationText(locale, "actionReserveHostedCredits")
-              : (mode?.label ?? actionLabelForAction(action));
+          const actionLabel = runMenu
+            ? cardRunTargetLabel(action, locale)
+            : repair
+              ? actionPresentationText(locale, "actionRepairIce")
+              : reservation
+                ? actionPresentationText(locale, "actionReserveHostedCredits")
+                : (mode?.label ?? actionLabelForAction(action));
           const help = reservation
             ? actionPresentationText(
                 locale,
                 "actionHostedCreditsReservationHelp",
               )
             : localizedCardCapabilityActionHelp(action, locale);
-          const fullLabel =
-            mode?.tooltip ??
-            (runEvent
-              ? actionButtonLabel(action, presentations, locale)
-              : help
-                ? `${actionLabel}. ${help}`
-                : actionLabel);
+          const fullLabel = runMenu
+            ? `${actionLabelForAction(action)} · ${actionLabel}`
+            : (mode?.tooltip ??
+              (runEvent
+                ? actionButtonLabel(action, presentations, locale)
+                : help
+                  ? `${actionLabel}. ${help}`
+                  : actionLabel));
           return (
             <OverflowAwareActionButton
               action={action}
@@ -196,7 +299,9 @@ export function CardActionsPopover({
               type="button"
               label={fullLabel}
               displayLabel={actionLabel}
-              {...(mode || help || runEvent ? { tooltipLabel: fullLabel } : {})}
+              {...(mode || help || runEvent || runMenu
+                ? { tooltipLabel: fullLabel }
+                : {})}
               aria-describedby={
                 tooltip?.actionId === action.actionId ? tooltipId : undefined
               }
@@ -219,7 +324,7 @@ export function CardActionsPopover({
             />
           );
         })}
-        {card && turnStartSettings ? (
+        {!runMenu && card && turnStartSettings ? (
           <TurnStartOrderPreferenceControls sourceId={card.instanceId} menu />
         ) : null}
       </div>
@@ -244,6 +349,7 @@ function positionCardActionMenu(
   menu: HTMLElement,
   list: HTMLElement,
   viewport: VisualViewport | null,
+  preferAbove: boolean,
 ): void {
   const viewportWidth = viewport?.width ?? document.documentElement.clientWidth;
   const leftEdge = (viewport?.offsetLeft ?? 0) + CARD_ACTION_MENU_MARGIN;
@@ -271,6 +377,7 @@ function positionCardActionMenu(
     list.scrollHeight,
     firstAction.offsetHeight,
     visibleHeight,
+    preferAbove,
   );
   menu.style.maxHeight = `${maxHeight}px`;
   menu.style.top = `${top}px`;

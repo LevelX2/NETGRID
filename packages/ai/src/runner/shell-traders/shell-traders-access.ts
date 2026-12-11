@@ -18,6 +18,27 @@ export type ShellTradersAccessAssessment = {
   requiredClicks?: number;
 };
 
+type PathCache = Map<string, ReturnType<typeof assessKnownRezzedIcePath>>;
+
+/** One decision frame owns this cache. Shared sources/targets reuse exact rig/path quotes. */
+export function createShellTradersAccessAssessor(input: AiDecisionInput) {
+  const cache: PathCache = new Map();
+  return (
+    source: string,
+    target: string,
+    server: string,
+    replacements: readonly string[] = [],
+  ) =>
+    assessShellTradersAccess(
+      input,
+      source,
+      target,
+      server,
+      replacements,
+      cache,
+    );
+}
+
 /** A current-use witness for paid acceleration, never a future action queue. */
 export function assessShellTradersAccess(
   input: AiDecisionInput,
@@ -25,6 +46,7 @@ export function assessShellTradersAccess(
   targetCardInstanceId: string,
   targetServerId: string,
   allowedReplacementIds: readonly string[] = [],
+  pathCache: PathCache = new Map(),
 ): ShellTradersAccessAssessment {
   const base = { stateVersion: input.playerView.stateVersion, targetServerId };
   const server = input.playerView.servers.find(
@@ -106,16 +128,39 @@ export function assessShellTradersAccess(
       reason: "prepared_target_quote_missing",
     };
   const optional = prepared.filter((entry) => entry !== target);
-  if (optional.length > 8)
-    return { ...base, status: "unknown", reason: "prepared_combination_limit" };
-
-  let best: ShellTradersAccessAssessment | undefined;
-  for (let mask = 0; mask < 2 ** optional.length; mask += 1) {
-    const entries = [
-      target,
-      ...optional.filter((_, index) => (mask & (1 << index)) !== 0),
-    ];
-    const cards: VisibleCard[] = entries.map((entry) => entry.card);
+  optional.sort(
+    (a, b) =>
+      a.credits - b.credits ||
+      a.card.instanceId.localeCompare(b.card.instanceId),
+  );
+  const frontier: { indices: number[]; credits: number }[] = [
+    { indices: [], credits: target.credits },
+  ];
+  let explored = 0;
+  // Bound work, not the number of visible cards. The head and inexpensive
+  // completions remain eligible even in large pipelines.
+  while (frontier.length && explored < 64) {
+    const next = frontier.shift()!;
+    explored++;
+    const entries = [target, ...next.indices.map((index) => optional[index]!)];
+    for (
+      let index = (next.indices.at(-1) ?? -1) + 1;
+      index < optional.length;
+      index++
+    ) {
+      const credits = next.credits + optional[index]!.credits;
+      if (
+        credits <=
+        input.playerView.own.credits - nonNegativeActionCreditCost(run)
+      )
+        frontier.push({ indices: [...next.indices, index], credits });
+    }
+    frontier.sort(
+      (a, b) => a.credits - b.credits || a.indices.length - b.indices.length,
+    );
+    const cards: VisibleCard[] = entries
+      .map((entry) => entry.card)
+      .sort((a, b) => a.instanceId.localeCompare(b.instanceId));
     const neededMemory =
       memoryUsed +
       cards.reduce((sum, card) => sum + card.memoryCost!, 0) -
@@ -153,18 +198,28 @@ export function assessShellTradersAccess(
       completionCredits -
       nonNegativeActionCreditCost(run);
     if (available < 0) continue;
-    const path = assessKnownRezzedIcePath(
-      server.ice,
-      [...projectedRig, ...cards],
+    const key = JSON.stringify([
+      targetServerId,
+      projectedRig.map((c) => c.instanceId),
+      cards.map((c) => c.instanceId).sort(),
       available,
-      server.root,
-      input.playerView.opponent.credits,
-      {
-        targetServerId,
-        availableRunnerClicks: input.playerView.own.clicks,
-        ...visibleRunnerPathTraceContext(input),
-      },
-    );
+    ]);
+    let path = pathCache.get(key);
+    if (!path) {
+      path = assessKnownRezzedIcePath(
+        server.ice,
+        [...projectedRig, ...cards],
+        available,
+        server.root,
+        input.playerView.opponent.credits,
+        {
+          targetServerId,
+          availableRunnerClicks: input.playerView.own.clicks,
+          ...visibleRunnerPathTraceContext(input),
+        },
+      );
+      pathCache.set(key, path);
+    }
     if (
       !path.canReachAccess ||
       path.blocked ||
@@ -180,20 +235,23 @@ export function assessShellTradersAccess(
       nonNegativeActionCreditCost(run) +
       path.visibleBreakCost;
     if (requiredCredits > input.playerView.own.credits) continue;
-    if (!best || requiredCredits < best.requiredCredits!)
-      best = {
-        ...base,
-        status: "funded",
-        reason: "prepared_completion_and_known_access_funded",
-        targetRunActionId: run.actionId,
-        completionCardIds: cards.map((card) => card.instanceId),
-        completionCredits,
-        knownPathCost: path.visibleBreakCost,
-        requiredCredits,
-        requiredClicks: runClicks,
-      };
+    return {
+      ...base,
+      status: "funded",
+      reason: "prepared_completion_and_known_access_funded",
+      targetRunActionId: run.actionId,
+      completionCardIds: cards.map((card) => card.instanceId),
+      completionCredits,
+      knownPathCost: path.visibleBreakCost,
+      requiredCredits,
+      requiredClicks: runClicks,
+    };
   }
-  return (
-    best ?? { ...base, status: "blocked", reason: "complete_access_not_funded" }
-  );
+  return frontier.length
+    ? {
+        ...base,
+        status: "unknown",
+        reason: "prepared_combination_budget_exhausted",
+      }
+    : { ...base, status: "blocked", reason: "complete_access_not_funded" };
 }

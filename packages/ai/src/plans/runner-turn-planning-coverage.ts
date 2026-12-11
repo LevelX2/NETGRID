@@ -187,6 +187,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
         "card_ability.*",
         "install.card",
         "play.runner_event",
+        "choice.resolve",
       ],
     },
     {

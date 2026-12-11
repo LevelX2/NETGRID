@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Snowball in Beta has +1 strength for each subroutine it has broken during a run, until the end of that run.\n1 credit: Break 1 ice subroutine.\n1 credit: +1 strength.\nAt the end of each run during which Snowball in Beta broke at least 1 subroutine, put 1 credit from the bank on it.\nUse credits on Snowball in Beta only to pay for using this program. You may spend only credits from stealth sources to pay for using it.",
+      "+1 strength until the run ends per subroutine this program broke during that run.\n1 credit: Break 1 ice subroutine.\n1 credit: +1 strength.\nAt the end of the run, put 1 credit from the bank here if this program broke at least 1 subroutine.\nSpend credits on this card only on this program. Pay for it only with stealth credits.",
     localizations: {
       de: {
-        title: "Snowball in Beta",
+        title: "Snowball (Beta)",
         rulesText:
-          "Snowball in Beta hat bis zum Ende jedes Runs +1 Stärke für jede Subroutine, die es während dieses Runs gebrochen hat.\n1 Credit: Breche 1 ICE-Subroutine.\n1 Credit: +1 Stärke.\nAm Ende jedes Runs, in dem Snowball in Beta mindestens 1 Subroutine gebrochen hat, lege 1 Credit aus der Bank darauf.\nVerwende Credits auf Snowball in Beta nur, um dieses Programm zu benutzen. Für seine Benutzung darfst du nur Credits aus Stealth-Quellen ausgeben.",
+          "Für jede von ihm im laufenden Run gebrochene Subroutine: +1 Stärke bis zum Runende.\n1 Credit: Breche 1 ICE-Subroutine.\n1 Credit: +1 Stärke.\nHat es in diesem Run eine Subroutine gebrochen, lege am Runende 1 Credit aus der Bank darauf.\nCredits darauf sind nur hierfür. Zahle nur aus Quellen mit Tarnung.",
       },
     },
   },

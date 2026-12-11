@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Markierte Konten",
         rulesText:
-          "Greift der Runner auf Markierte Konten zu, gib ihm einen Tag, auch wenn die Karte nicht installiert ist. Bei Zugriff aus R&D muss der Runner sie dir zeigen.",
+          "Greift der Runner auf Markierte Konten zu, gib ihm einen Tag, auch wenn die Karte nicht installiert ist. Bei Zugriff aus F&E muss der Runner sie dir zeigen.",
       },
     },
   },

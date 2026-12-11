@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Brechstange",
         rulesText:
-          "1 Credit: Breche 1 Wall-Subroutine.\n\n2 Credits: +3 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Breche alle übrigen Wall-Subroutinen.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "1 Credit: Breche 1 Mauer-Subroutine.\n\n2 Credits: +3 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Breche alle übrigen Mauer-Subroutinen.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

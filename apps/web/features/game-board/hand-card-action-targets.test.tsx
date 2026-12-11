@@ -47,6 +47,7 @@ import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
 
 const messages = { de, en, fr };
 const rezVerbs = { de: "Rezzen", en: "Rez", fr: "Activer" };
+const rdNames = { de: "F&E", en: "R&D", fr: "R&D" };
 const targetNames = { de: "Bekannte Mauer", en: "Known Wall", fr: "Mur connu" };
 const presentations: PublicCardPresentationsById = {
   [definitionId("Wall of Static")]: {
@@ -196,7 +197,7 @@ describe("installed hardware play costs in hand-card menus", () => {
         );
         expect(new Set(runLabels).size).toBe(4);
         runActions.forEach((action, index) => {
-          const expected = `${labels[Math.floor(index / 2)]} (${index % 2 ? "R&D" : "HQ"})`;
+          const expected = `${labels[Math.floor(index / 2)]} (${index % 2 ? rdNames[locale] : "HQ"})`;
           expect(runLabels[index]).toBe(expected);
           expect(
             runAwareActionButtonLabel(runView, action, presentations, locale),
@@ -248,7 +249,7 @@ describe("compact run targets in hand-card menus", () => {
           "rd",
         ]);
         const prefix = { de: "Run auf", en: "Run on", fr: "Pirater" }[locale];
-        const expected = [`${prefix} HQ`, `${prefix} R&D`];
+        const expected = [`${prefix} HQ`, `${prefix} ${rdNames[locale]}`];
         const html = renderHand(view, locale, source);
         const buttons = [
           ...html.matchAll(
@@ -384,7 +385,9 @@ describe("shared installed ICE targets in hand-card menus", () => {
       expect(actions.length).toBeGreaterThan(1);
       const labels = menuLabels(renderHand(view, locale, source));
       expect(new Set(labels).size).toBe(actions.length);
-      expect(labels.every((label) => label.includes("R&D ICE 1"))).toBe(true);
+      expect(
+        labels.every((label) => label.includes(`${rdNames[locale]} ICE 1`)),
+      ).toBe(true);
       expect(labels.some((label) => label.includes("X=0"))).toBe(true);
     },
   );
@@ -425,7 +428,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
         legalActions: [action],
       };
       expect(menuLabels(renderHand(view, locale, action.source))[0]).toContain(
-        `R&D ICE 1 · ${targetNames.en}`,
+        `${rdNames[locale]} ICE 1 · ${targetNames.en}`,
       );
       const target = view.servers
         .flatMap((server) => server.ice)
@@ -433,7 +436,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
       target.known = false;
       target.title = "Hidden sentinel";
       const hidden = menuLabels(renderHand(view, locale, action.source))[0]!;
-      expect(hidden).toContain("R&D ICE 1");
+      expect(hidden).toContain(`${rdNames[locale]} ICE 1`);
       expect(hidden).not.toContain(targetNames.en);
       expect(hidden).not.toContain("Hidden sentinel");
     },
@@ -480,9 +483,11 @@ describe("shared installed ICE targets in hand-card menus", () => {
           ),
         );
         expect(new Set(labels).size).toBe(variants.length);
-        expect(labels.every((label) => label.includes(`: R&D ICE 1 · `))).toBe(
-          true,
-        );
+        expect(
+          labels.every((label) =>
+            label.includes(`: ${rdNames[locale]} ICE 1 · `),
+          ),
+        ).toBe(true);
         expect(
           labels.every((label) => label.includes(targetNames[locale])),
         ).toBe(true);

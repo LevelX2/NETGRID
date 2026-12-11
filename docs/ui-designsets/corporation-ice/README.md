@@ -1,11 +1,10 @@
 # Englische ICE der drei alten Sets
 
-Stand: 05.12.2026
+Stand: 12.12.2026
 
 Alle 106 ICE besitzen vollständige englische Kartenbilder: 60 Originalset,
-35 Proteus und 11 Classic. Die vorhandenen Illustrationen und gemeinsamen
-Sentry-, Wall- und Code-Gate-Rahmen werden unverändert übernommen. Die
-deutschen Vollkarten bleiben als eigene Sprachfassung erhalten.
+35 Proteus und 11 Classic. Alle 22 Mauern und 24 Code Gates dieser Sets
+verwenden in beiden Sprachen die [schattierte Bildkante](../originalset-ice/README.md#motive-und-gemeinsamer-satz).
 
 - [Vergleichsgalerie mit Sprachwahl, Set- und Typfilter sowie Namenssuche](gallery.html)
 - Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
@@ -59,7 +58,7 @@ node --import tsx --test scripts/lib/corporation-ice-card-renderer.test.mjs scri
 corepack pnpm --filter @netgrid/web exec vitest run app/corporation-ice-card-images.test.tsx
 ```
 
-Die fokussierten Prüfungen verbinden tatsächliche PNG-Dateien, API-Auflösung,
+Die fokussierten Prüfungen verbinden tatsächliche WebP-Dateien, API-Auflösung,
 beide Kartensprachen und gerenderte Deck-/Spielansichten. Native
 Installationen bleiben in öffentlichen Ereignissen anonym. Alle nativen
 Rez-Varianten werden einschließlich Replay und tatsächlich gerenderter

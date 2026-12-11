@@ -2,6 +2,7 @@ import {
   runnerInstalledCardLiquidationCandidate,
   runnerInstalledCardCostExclusion,
 } from "./installed-card-cost-assessment";
+import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { selfDamageFundingCandidate } from "./self-damage-funding-outcome";
 import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
 import { runnerHeapIncomePreparationMatchesCandidate } from "../../run-analysis/runner-heap-income-preparation";
@@ -197,7 +198,7 @@ export function createRunnerEconomyModule(): PlanModule {
       }
       return result;
     },
-    materialize: (instance, currentAssessment, context) => {
+    materialize: (instance, _currentAssessment, context) => {
       const economyState = instance.moduleState as EconomyState;
       if (economyState.kind === "restore_income") {
         return {
@@ -233,17 +234,7 @@ export function createRunnerEconomyModule(): PlanModule {
         };
       }
       const need = economyState.need;
-      const candidates = economyCandidates(context, need).map((entry) =>
-        need.kind === "parent_plan_support"
-          ? {
-              ...entry,
-              stepValue: Math.max(
-                entry.stepValue,
-                currentAssessment.withinClassValue,
-              ),
-            }
-          : entry,
-      );
+      const candidates = economyCandidates(context, need);
       return {
         step: {
           stepId: `${instance.instanceId}:fund:${need.needId}`,
@@ -291,31 +282,74 @@ function incomeRepairCandidates(
         c.sourceCardInstanceId === current.sourceCardInstanceId &&
         c.costProfile.costKnownStatus === "known",
     )
-    .map((candidate) => ({ candidate, stepValue: current.value }));
+    .map((candidate) => ({ candidate, stepValue: 0 }));
 }
 
 function installedCardLiquidationChoiceCandidates(
   context: PlanSchedulerContext,
   signal: RunnerInstalledCardLiquidationChoiceSignal,
 ): PlanMaterialization["candidates"] {
+  const input = context.input;
+  const choice = input.playerView.pendingChoice;
+  const action = exactCurrentChoiceAction(input, choice);
+  const option = choice?.options.find((o) => o.id === signal.selectedOptionId);
+  const source = input.playerView.own.rig?.find(
+    (c) => c.instanceId === signal.sourceResourceInstanceId,
+  );
+  const selectsCard = signal.selectedCardInstanceId !== undefined;
+  if (
+    input.side !== "runner" ||
+    choice?.kind !== "select_option" ||
+    choice.visibility !== "public" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    choice.choiceId !== signal.choiceId ||
+    signal.sourceStateVersion !== input.playerView.stateVersion ||
+    choice.source !==
+      [
+        "runner.installed_resource_trash_for_credits",
+        signal.sourceResourceInstanceId,
+        signal.quote.gainCredits,
+        signal.sourceStateVersion,
+      ].join(":") ||
+    !Number.isSafeInteger(signal.quote.gainCredits) ||
+    signal.quote.gainCredits <= 0 ||
+    !Number.isFinite(signal.quote.retainedCardValue) ||
+    signal.quote.retainedCardValue < 0 ||
+    signal.quote.netLiquidationValue !==
+      signal.quote.gainCredits - signal.quote.retainedCardValue ||
+    !source?.known ||
+    source.type !== "resource" ||
+    source.definitionId !== signal.sourceResourceDefinitionId ||
+    action?.actionId !== signal.actionId ||
+    !option ||
+    option.selectable === false ||
+    (selectsCard
+      ? option.value !== signal.selectedCardInstanceId ||
+        !input.playerView.own.rig?.some(
+          (c) => c.instanceId === signal.selectedCardInstanceId,
+        ) ||
+        signal.selectedCardInstanceId === signal.sourceResourceInstanceId ||
+        signal.disposition !== "liquidate_proven_expendable" ||
+        signal.quote.expendability !== "proven_redundant" ||
+        signal.quote.netLiquidationValue <= 0
+      : option.id !== "pass" ||
+        option.value !== undefined ||
+        !(
+          (signal.disposition === "decline_nonpositive_conversion" &&
+            signal.quote.netLiquidationValue <= 0) ||
+          (signal.disposition === "decline_unproven_expendability" &&
+            signal.quote.expendability === "unproven")
+        ))
+  )
+    return [];
   return context.actionCandidates
     .filter(
       (candidate) =>
         candidate.actionId === signal.actionId &&
-        candidate.semanticActionType === "choice.resolve" &&
-        context.input.legalActions.some(
-          (action) =>
-            action.actionId === candidate.actionId &&
-            action.side === "runner" &&
-            action.type === "resolve_choice" &&
-            action.timingPoint === context.input.playerView.timingPoint &&
-            action.expiresAtStateVersion ===
-              context.input.playerView.stateVersion &&
-            action.choiceRequirements?.length === 1 &&
-            action.choiceRequirements[0]?.choiceId === signal.choiceId,
-        ),
+        candidate.semanticActionType === "choice.resolve",
     )
-    .map((candidate) => ({ candidate, stepValue: signal.value }));
+    .map((candidate) => ({ candidate, stepValue: 0 }));
 }
 
 function economyCandidates(

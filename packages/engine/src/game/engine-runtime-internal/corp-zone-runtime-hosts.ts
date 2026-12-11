@@ -472,7 +472,7 @@ export function createCorpZoneRuntimeHosts(
     );
     const sourceCardId = String(legalAction.payload?.cardId ?? "");
     if (!state.runner.grip.includes(sourceCardId))
-      throw new Error("Die Militech-Quelle ist nicht mehr im Grip.");
+      throw new Error("Die Militech-Quelle ist nicht mehr auf der Hand.");
     const sourceDefinitionId = deps.definitionFor(state, sourceCardId).id;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

@@ -1,5 +1,6 @@
 import type { ArtifactRevision } from "./set-project.ts";
 import type { PersonalSourceImage } from "./source-set-production.ts";
+import type { SavedProductionWork } from "./shared-production.ts";
 import type {
   SourceIntegrationContext,
   SourceIntegrationProof,
@@ -37,6 +38,8 @@ export type CardProduction = {
     reviewTaskId: string;
   }[];
   workspace: string;
+  sharedWorkspace?: true;
+  savedWork?: SavedProductionWork;
   /** Durable metadata and evidence, independent of the temporary worktree. */
   jobDirectory: string;
   dataDirectory: string;
@@ -67,7 +70,7 @@ export type ProductionEvidence = {
 
 export function productionProtocol(stage: ProductionStage): string {
   const common =
-    "Du führst die ausdrücklich menschlich freigegebene Karte tatsächlich aus. basicDesign.production bindet Originalrevision, Ziel-Checkout und Quellrepository. basicDesign.approval.note ist verbindlich. Lies die gebundene vollständige Karte, Freigabe und Fachberichte; ihre Mechanik nicht neu gestalten. Arbeite ausschließlich im zugewiesenen Checkout, nicht im Quellrepository. Keine anderen Agenten oder Chats starten. Keine Server starten/stoppen, keine globalen Einstellungen, keinen Git-Commit/Merge/Push und keine Datenbanken ändern. Der Controller integriert die überprüften Dateien. Lies AGENTS.md und die für geänderte Pakete geltenden Regeln, einschließlich packages/ai/AGENTS.md vor jedem KI-Verhaltenspatch. Das hier ist der ausführende Produktionspfad; ältere Hinweise auf ausschließlich theoretische SDK-Worker gelten für diesen konkreten Auftrag nicht. Vollständige Quellen stehen weiter im netgrid_bound_input-Leser. Nutze ausschließlich die bereitgestellten netgrid_production-Werkzeuge für Projektdateien und Befehle: read_file (zeilenweise), write_file, edit_file (eindeutiger Originaltext), run_command {program: git|node|pnpm,args:[wörtliche Argumente ohne Shellquotierung]}, view_image und copy_image. Es gibt keinen direkten Shellauftrag. run_command läuft fest im zugewiesenen Checkout; Node und pnpm sind bereits eingerichtet. Für Dateiänderungen vorzugsweise write_file/edit_file verwenden. Lies nur die fachlich nötigen Quellen, nicht pauschal ganze Handbücher. Ein bereits vorhandener gleichwertiger generischer Karteneffekt benötigt keine Neuimplementierung; eine reine Quellenbindung verlangt keine zusätzlichen Tests, sofern vorhandene aussagekräftige Szenarien unverändert passen. ";
+    "Du führst die ausdrücklich menschlich freigegebene Karte tatsächlich aus. basicDesign.production bindet Originalrevision, Ziel-Checkout und Quellrepository. basicDesign.approval.note ist verbindlich. Lies die gebundene vollständige Karte, Freigabe und Fachberichte; ihre Mechanik nicht neu gestalten. Arbeite ausschließlich im zugewiesenen Checkout. Keine anderen Agenten oder Chats starten. Keine Server starten/stoppen, keine globalen Einstellungen, keinen Git-Commit/Merge/Push und keine Datenbanken ändern. Der Controller speichert die überprüften Dateien. Erhalte vorhandene Kartenänderungen. Wenn savedWork eine unterbrochene Vorarbeit bindet, prüfe zuerst git status und git diff --check. Löse übernommene Git-Konfliktmarker fachlich unter Erhalt beider Änderungsabsichten und vorhandener Karten. Erzeuge betroffene Register neu und prüfe den gemeinsamen Stand. Lies AGENTS.md und die für geänderte Pakete geltenden Regeln, einschließlich packages/ai/AGENTS.md vor jedem KI-Verhaltenspatch. Das hier ist der ausführende Produktionspfad; ältere Hinweise auf ausschließlich theoretische SDK-Worker gelten für diesen konkreten Auftrag nicht. Vollständige Quellen stehen weiter im netgrid_bound_input-Leser. Nutze ausschließlich die bereitgestellten netgrid_production-Werkzeuge für Projektdateien und Befehle: read_file (zeilenweise), write_file, edit_file (eindeutiger Originaltext), run_command {program: git|node|pnpm,args:[wörtliche Argumente ohne Shellquotierung]}, view_image und copy_image. Es gibt keinen direkten Shellauftrag. run_command läuft fest im zugewiesenen Checkout; Node und pnpm sind bereits eingerichtet. Für Dateiänderungen vorzugsweise write_file/edit_file verwenden. Lies nur die fachlich nötigen Quellen, nicht pauschal ganze Handbücher. Ein bereits vorhandener gleichwertiger generischer Karteneffekt benötigt keine Neuimplementierung; eine reine Quellenbindung verlangt keine zusätzlichen Tests, sofern vorhandene aussagekräftige Szenarien unverändert passen. ";
   const sharedSources =
     " Die gemeinsamen Regeln, Bild- und Rahmenfestlegungen stehen in sourceContexts aus dem gebundenen Quellrepository. Der Katalog docs/architecture/card-rules/card-authoring-sources.json ist auch der Einstieg für normale Kartenaufträge. Lies die für diese Stufe passenden Quellen: Regeln bei Implementierung, Setmotiv und Bildvorgaben bei Illustration, Rahmen-/Satzvertrag bei Layout. Abweichungen ausdrücklich benennen; veraltete Pilotbeschreibungen ersetzen keine aktuelle CardSpec oder Rahmenquelle. ";
   const work = {

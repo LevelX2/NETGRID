@@ -1,3 +1,5 @@
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
 import type {
   PlanModule,
   PlanMaterialization,
@@ -48,7 +50,6 @@ export function createRunnerTerminalWinModule(): PlanModule {
     materialize: (instance, _assessment, context) => {
       const current = instance.moduleState as TerminalWinState;
       const forcesCorpMandatoryDraw =
-        current.signal.terminalCondition === undefined ||
         current.signal.terminalCondition === "corp_empty_rd_mandatory_draw";
       return {
         step: {
@@ -81,16 +82,39 @@ function terminalWinCandidates(
   context: PlanSchedulerContext,
   signal: RunnerTerminalWinSignal,
 ): PlanMaterialization["candidates"] {
-  const exactActionIds = new Set(signal.actionIds ?? []);
+  const exactActionIds = new Set(signal.actionIds);
+  if (context.input.side !== "runner" || exactActionIds.size === 0) return [];
+  const actionsById = new Map(
+    context.input.legalActions.map((action) => [action.actionId, action]),
+  );
   return context.actionCandidates
-    .filter(
-      (candidate) =>
-        signal.semanticActionTypes.includes(candidate.semanticActionType) &&
-        (exactActionIds.size > 0
-          ? exactActionIds.has(candidate.actionId)
-          : candidate.actionType === "end_turn" &&
-            candidate.sourceKind === "game_rule"),
-    )
+    .filter((candidate) => {
+      if (
+        !signal.semanticActionTypes.includes(candidate.semanticActionType) ||
+        !exactActionIds.has(candidate.actionId) ||
+        !actionMatchesCurrentDecision(
+          context.input,
+          actionsById.get(candidate.actionId),
+        )
+      )
+        return false;
+      if (signal.terminalCondition === "corp_empty_rd_mandatory_draw") {
+        return (
+          context.input.playerView.opponent.deckCount === 0 &&
+          candidate.actionType === "end_turn" &&
+          candidate.sourceKind === "game_rule"
+        );
+      }
+      if (signal.terminalCondition !== "runner_immediate_agenda_point")
+        return false;
+      const gain = runnerImmediateAgendaPointGain(candidate, context.input);
+      return (
+        gain !== undefined &&
+        gain > 0 &&
+        context.input.playerView.own.agendaPoints + gain >=
+          context.input.playerView.agendaPointsToWin
+      );
+    })
     .map((candidate) => ({
       candidate,
       stepValue:
