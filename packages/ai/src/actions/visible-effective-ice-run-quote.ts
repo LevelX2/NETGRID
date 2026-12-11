@@ -12,6 +12,7 @@ import {
 
 // One shared read-only fact contract for current and hypothetical visible ICE.
 const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
+  roll_die_credit_or_optional_draw: true,
   choose_mode: true,
   end_the_run: true,
   end_the_run_unless_runner_pays: true,
@@ -301,7 +302,11 @@ export function sanitizeVisibleEffectiveSubroutine(
       : sanitizeVisibleUnbrokenRunEffect(value.unbrokenRunEffect);
   const modes =
     value.modes === undefined ? undefined : sanitizeModes(value.modes, depth);
+  const dieReward = sanitizePrintedDieReward(value.dieReward);
   if (
+    (value.type === "roll_die_credit_or_optional_draw"
+      ? !dieReward
+      : value.dieReward !== undefined) ||
     !isNonEmptyString(value.id) ||
     (value.programTarget !== undefined &&
       (value.programTarget !== "faceup_runner_controlled_programs" ||
@@ -387,6 +392,33 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(unbrokenRunEffect !== undefined ? { unbrokenRunEffect } : {}),
     ...(modes !== undefined ? { modes } : {}),
+    ...(dieReward ? { dieReward } : {}),
+  };
+}
+
+function sanitizePrintedDieReward(
+  value: unknown,
+): VisibleEffectiveSubroutine["dieReward"] {
+  if (
+    !isPlainObjectRecord(value) ||
+    value.dieFaces !== 6 ||
+    !Array.isArray(value.creditOnResults) ||
+    value.creditOnResults.length === 0 ||
+    value.creditOnResults.length >= 6 ||
+    new Set(value.creditOnResults).size !== value.creditOnResults.length ||
+    value.creditOnResults.some(
+      (n) => !Number.isSafeInteger(n) || n < 1 || n > 6,
+    ) ||
+    !isNonNegativeSafeInteger(value.creditAmount) ||
+    !isNonNegativeSafeInteger(value.drawAmount) ||
+    value.drawAmount === 0
+  )
+    return;
+  return {
+    dieFaces: 6,
+    creditOnResults: [...value.creditOnResults],
+    creditAmount: value.creditAmount,
+    drawAmount: value.drawAmount,
   };
 }
 

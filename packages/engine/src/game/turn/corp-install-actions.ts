@@ -87,6 +87,7 @@ export function buildCorpServerIceInstallAction(
   cardId: CardInstanceId,
   server: CorpInstallServerRef,
   cost: CorpIceInstallCostDetails,
+  iceInstallIndex?: number,
 ): LegalAction {
   const rezProjection = projectCorpIceRezCostAfterInstall(
     state,
@@ -99,6 +100,7 @@ export function buildCorpServerIceInstallAction(
         cardId,
         server.id,
         rezProjection.projectedServerId,
+        iceInstallIndex,
       )
     : undefined;
   const action = buildLegalAction(
@@ -112,6 +114,7 @@ export function buildCorpServerIceInstallAction(
       cardId,
       serverId: server.id,
       placement: "ice",
+      ...(iceInstallIndex !== undefined ? { iceInstallIndex } : {}),
       iceInstallBaseCost: cost.baseCost,
       iceInstallAdditionalCost: cost.additionalCost,
       iceInstallReduction: cost.reduction,

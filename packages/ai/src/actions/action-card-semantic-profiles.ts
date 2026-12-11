@@ -61,6 +61,14 @@ function actionCardSemanticProfileFromHint(
   ]);
   return {
     cardId,
+    ...(hint.printedDieRewards
+      ? {
+          printedDieRewards: hint.printedDieRewards.map((p) => ({
+            ...p,
+            creditOnResults: [...p.creditOnResults],
+          })),
+        }
+      : {}),
     functionalEffects: (hint.effects ?? []).map((effect) => ({ ...effect })),
     ...(hint.strategicExchangeKinds?.length
       ? { strategicExchangeKinds: [...hint.strategicExchangeKinds] }

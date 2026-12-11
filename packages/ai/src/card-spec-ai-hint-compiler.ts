@@ -247,7 +247,21 @@ export function deriveCardSpecAiHint(
   const transfer = transfers[0];
   if (transfer) assertStrengthCounterTransferRule(transfer);
   const reserve = entry.planning.engine.runnerProgramReserve;
+  const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
+    (routine, index) =>
+      routine.kind === "roll_die_credit_or_optional_draw"
+        ? [
+            {
+              subroutineId: index.toString(36),
+              creditOnResults: [...routine.creditOnResults],
+              creditAmount: routine.creditAmount,
+              drawAmount: routine.drawAmount,
+            },
+          ]
+        : [],
+  );
   const hint = {
+    ...(dieRewards.length ? { printedDieRewards: dieRewards } : {}),
     ...(reserve
       ? {
           programReserve: {
