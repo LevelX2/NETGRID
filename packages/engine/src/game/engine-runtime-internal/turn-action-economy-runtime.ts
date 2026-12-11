@@ -48,7 +48,10 @@ export function addRunnerFutureActionDebt(
     Math.max(0, Math.floor(flags.forgoNextActionsPending ?? 0)) + amount;
 }
 
-export function consumeRunnerFutureActionDebt(state: GameState): number {
+export function consumeRunnerFutureActionDebt(
+  state: GameState,
+  effects?: AutomaticEffectCollector,
+): number {
   const flags = ensureRunnerTurnFlags(state);
   let pending = runnerActionDebtPending(state);
   flags.forgoNextActionPending = false;
@@ -81,6 +84,36 @@ export function consumeRunnerFutureActionDebt(state: GameState): number {
   consumed += clicksConsumed;
   flags.forgoNextActionsPending = pending;
   recordRunnerActionCapacityConsumed(state, consumed);
+  if (flags.futureActionDebtSources) {
+    for (const source of flags.futureActionDebtSources) {
+      const paid = Math.min(
+        source.amount,
+        Math.max(0, consumed - source.precedingActions),
+      );
+      if (paid > 0) {
+        if (!effects)
+          throw Error("FUTURE_ACTION_DEBT_EFFECT_COLLECTOR_MISSING");
+        effects.push({
+          effectId: `future-action-debt:${state.stateVersion}:${source.sourceCardInstanceId}:${effects.length}`,
+          kind: "lose_actions",
+          visibility: "public",
+          side: "runner",
+          amount: paid,
+          sourceDefinitionId: source.sourceDefinitionId,
+          sourceCardInstanceId: source.sourceCardInstanceId,
+          sourceTitle: CARD_DEFINITIONS_BY_ID[source.sourceDefinitionId]!.title,
+          reason: "deferred_action_debt",
+        });
+      }
+      source.amount -= paid;
+      source.precedingActions = Math.max(0, source.precedingActions - consumed);
+    }
+    flags.futureActionDebtSources = flags.futureActionDebtSources.filter(
+      (s) => s.amount > 0,
+    );
+    if (!flags.futureActionDebtSources.length)
+      delete flags.futureActionDebtSources;
+  }
   return consumed;
 }
 

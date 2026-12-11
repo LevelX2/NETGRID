@@ -107,8 +107,10 @@ Numerische Anweisungen verwenden „Aufspüren 3“. Wenn der Regeltext einen
 laufenden Versuch meint, verwendet er „Aufspürversuch“. Der Plural von
 ICE-Brecher lautet „ICE-Brecher“, der Dativ Plural „ICE-Brechern“.
 
-Bezieht sich der Wertungsauslöser auf die Karte selbst, lautet der deutsche
-Satzanfang „Wenn du diese Agenda wertest, …“.
+## Wertungsauslöser
+
+Bezieht sich der Wertungsauslöser auf die Agenda selbst, lautet der deutsche
+Satzanfang in allen Sets „Wenn du diese Agenda wertest, …“.
 
 ## Bedeutungsgrenzen
 

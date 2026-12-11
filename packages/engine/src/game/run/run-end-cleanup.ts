@@ -200,6 +200,7 @@ export function handleRunEndCleanup(
     finalizeRunEndCleanup(
       host,
       sequenceRun.deferActionDebtConsumption === true,
+      legalAction,
     );
   return {
     handled: true,
@@ -374,7 +375,7 @@ function continueRunEndTrashUsedBreakers(
   };
   const deferred = continuation.deferActionDebtConsumption;
   delete host.state.pendingRunEndTrashContinuation;
-  finalizeRunEndCleanup(host, deferred);
+  finalizeRunEndCleanup(host, deferred, legalAction);
   return { handled: true };
 }
 
@@ -395,13 +396,15 @@ function recordCompletedRunEndTrashEffect(
 function finalizeRunEndCleanup(
   host: RunEndCleanupHost,
   deferActionDebtConsumption: boolean,
+  legalAction?: LegalAction,
 ): void {
   resetBreakerStrength(host.state);
   delete host.state.run;
   host.state.phase = "runner_action_phase";
   host.state.timingPoint = "runner_action.main";
   host.state.activeSide = "runner";
-  if (!deferActionDebtConsumption) host.runner.consumeFutureActionDebt();
+  if (!deferActionDebtConsumption)
+    host.runner.consumeFutureActionDebt(legalAction);
   host.cleanup.cleanupEmptyRemotes();
 }
 

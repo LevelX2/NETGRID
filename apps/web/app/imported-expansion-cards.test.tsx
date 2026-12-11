@@ -244,9 +244,18 @@ describe("imported expansion presentation", () => {
       }
   });
 
-  it("keeps all imported cards outside the NETGRID full-face registrations", () => {
-    for (const id of ALL_IDS)
-      for (const locale of ["de", "en", "fr"] as const)
-        expect(fullCardImageAsset(id, locale)).toBeUndefined();
+  it("registers German and English full faces for Repeat Intrusion Patterns", () => {
+    for (const id of ALL_IDS) {
+      const card = catalog[id]!;
+      for (const locale of ["de", "en"] as const) {
+        const asset = fullCardImageAsset(id, locale);
+        if (card.setId === "repeat-intrusion-patterns") {
+          expect(asset).toMatchObject({ printingId: card.printingId });
+        } else {
+          expect(asset).toBeUndefined();
+        }
+      }
+      expect(fullCardImageAsset(id, "fr")).toBeUndefined();
+    }
   });
 });

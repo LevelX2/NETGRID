@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Beneficial Merger",
         rulesText:
-          "Wenn du Beneficial Merger wertest, erhältst du 1 zusätzlichen Agendapunkt.",
+          "Wenn du diese Agenda wertest, erhältst du 1 zusätzlichen Agendapunkt.",
       },
     },
   },

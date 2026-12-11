@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Projekt Venedig",
         rulesText:
-          "Für je drei Entwicklungsmarker, die beim Werten von Projekt Venedig über seiner Entwicklungsanforderung liegen, erhältst du in jedem deiner Züge eine Aktion.",
+          "Wenn du diese Agenda wertest, ermittle, wie viele Entwicklungsmarker auf ihr über der Entwicklungsanforderung liegen. Für je drei davon erhältst du in jedem deiner Züge eine Aktion.",
 
         markCounterDisplay: {
           id: "project_venice_actions_per_turn",

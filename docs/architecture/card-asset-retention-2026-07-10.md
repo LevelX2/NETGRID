@@ -12,9 +12,10 @@ StateHash, KI oder Decklegalität.
 
 ## Bildquellen, Komprimierung und Aufräumen
 
-Die regulären Vollkarten haben **756 × 1056 px**. Der aktuelle Umfang ergibt
-sich aus den bei `assets:activate` geprüften Bildfamilien. Dazu gehört auch
-die französische Argus-Fassung.
+Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
+**710 Karten** mit deutscher und englischer Vollkarte sowie einer französischen
+Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
+belegen **744051398 Byte**. Den aktuellen Umfang prüft `assets:activate`.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
