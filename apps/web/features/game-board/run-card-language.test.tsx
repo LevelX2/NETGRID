@@ -1,4 +1,10 @@
-import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
+import {
+  createGameAfterSetup,
+  getPlayerView,
+  buildMatchPlayerOffer,
+} from "@netgrid/engine";
+import { fixture as crowbarEncounter } from "../../../../tests/maintenance-window/crowbar/fixture";
+import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,7 +26,11 @@ vi.mock("react-dom", async (importOriginal) => ({
 }));
 
 const messages = { de, en, fr };
+const laserWire = listPublicCardViews().find(
+  (card) => card.cardDefinitionId === 465,
+)!;
 const presentations = {
+  465: { ...laserWire, type: "ice" },
   473: {
     title: "Quandary",
     type: "ice",
@@ -142,6 +152,66 @@ describe("card language in the run dialog", () => {
       },
     );
   }
+
+  it.each(["de", "en", "fr"] as const)(
+    "renders Laser Wire routines on separate symbol rows with %s cards",
+    (cardLanguage) => {
+      const { state } = crowbarEncounter("Laser Wire");
+      const native = getPlayerView(state, "runner");
+      expect(native.run!.encounteredIce!.definitionId).toBe(465);
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const before = structuredClone(view);
+        const markup = renderRun(view, "de", cardLanguage);
+        const rules = markup.match(
+          /<div class="encounterFocusRules">(.*?)<\/div>/s,
+        )?.[1];
+        expect(rules).toBeDefined();
+        expect(rules!.match(/<p class="subroutineLine">/g)).toHaveLength(2);
+        expect(rules!.match(/class="subroutineIcon"/g)).toHaveLength(2);
+        expect(rules).not.toContain("[Subroutine]");
+        const expected = {
+          de: ["Verursache 1 Netzwerkschaden.", "Beende den Run."],
+          en: ["Do 1 net damage.", "End the run."],
+          fr: ["Faites 1 dégâts réseau.", "Terminer l'piratage."],
+        }[cardLanguage];
+        for (const text of expected)
+          expect(rules).toContain(renderToStaticMarkup(<span>{text}</span>));
+        expect(view).toEqual(before);
+      }
+    },
+  );
+
+  it("keeps passive ICE text as a paragraph without a subroutine symbol", () => {
+    const { view } = fixture();
+    view.run!.approachedIce = {
+      ...view.run!.approachedIce!,
+      definitionId: undefined,
+      rulesText: "Passive ICE ability.\n[Subroutine] End the run.",
+    };
+    view.servers[0]!.ice = [view.run!.approachedIce];
+    view.legalActions = [];
+    const markup = renderRun(view, "en", "en");
+    expect(markup).toContain("<p><span>Passive ICE ability.</span></p>");
+    expect(markup.match(/class="subroutineIcon"/g)).toHaveLength(1);
+  });
+
+  it("does not render a concealed ICE's rules or symbols", () => {
+    const { view } = fixture();
+    view.side = "runner";
+    view.legalActions = [];
+    view.run!.approachedIce = {
+      ...view.run!.approachedIce!,
+      known: false,
+      rulesText: laserWire.rulesText,
+      title: laserWire.title,
+      definitionId: 465,
+    };
+    view.servers[0]!.ice = [view.run!.approachedIce];
+    const markup = renderRun(view, "de", "de");
+    expect(markup).not.toContain("encounterFocusRules");
+    expect(markup).not.toContain("Laserdraht");
+    expect(markup).not.toContain("subroutineIcon");
+  });
 
   it.each(["movement", "encounter_ice"] as const)(
     "also localizes the ICE header during %s",

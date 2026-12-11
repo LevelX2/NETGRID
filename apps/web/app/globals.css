@@ -7294,6 +7294,55 @@ select {
   border-radius: 6px;
 }
 
+.traceChoiceContext {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--corp);
+  border-radius: 6px;
+  background: var(--section-bg);
+}
+
+.traceChoiceHeadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.traceChoiceHeadline span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.traceChoiceContext p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.actions.numericChoiceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.actions.numericChoiceGrid > .actionButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.numericChoiceGrid > .actionButton > svg:first-child {
+  display: none;
+}
+
 .genericChoicePanel {
   display: grid;
   gap: 12px;
@@ -10978,6 +11027,34 @@ section[data-testid="legal-actions"].cueHighlight {
 .cardActionList {
   display: grid;
   gap: 5px;
+}
+
+.cardActionRunHeader {
+  display: grid;
+  gap: 5px;
+}
+
+.cardActionRunEffect {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--section-bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cardActionButton.cardActionMenuBranch {
+  padding-left: 10px;
+}
+
+.cardActionButton.cardActionMenuBranch > svg {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  transform: none;
 }
 
 .cardActionsPopover .cardActionButton[data-tooltip]::before,
@@ -16393,7 +16470,8 @@ select,
 .encounterFocusBody {
   display: grid;
   gap: 4px;
-  justify-items: center;
+  min-width: 0;
+  width: 100%;
 }
 
 .encounterFocusBody p {
@@ -16401,6 +16479,25 @@ select,
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
+}
+
+.encounterFocusRules {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.encounterFocusRules .subroutineLine {
+  display: grid;
+  grid-template-columns: 1.15em minmax(0, 1fr);
+  column-gap: 0.35em;
+  align-items: start;
+}
+
+.encounterFocusRules .subroutineIcon {
+  margin: 0.1em 0 0;
 }
 
 .runHint {

@@ -52,7 +52,7 @@ describe("cardChoiceOrderBadge", () => {
 
     expect(cardChoiceOrderBadge(choice, 0, orderT)).toEqual({
       label: "1",
-      ariaLabel: "Auswahlposition 1: in den Grip nehmen",
+      ariaLabel: "Auswahlposition 1: auf die Hand nehmen",
     });
     expect(cardChoiceOrderBadge(choice, 1, orderT)).toEqual({
       label: "2",
@@ -116,22 +116,22 @@ describe("read-only R&D position labels", () => {
 
   it("marks the R&D top, intermediate positions, and the bottom of the viewed cards", () => {
     expect(cardChoiceReadonlyPositionBadge(choice, "card_a")).toEqual({
-      label: "1 · R&D-Spitze",
-      ariaLabel: "Position 1: oberste Karte von R&D",
+      label: "1 · F&E-Spitze",
+      ariaLabel: "Position 1: oberste Karte von F&E",
     });
     expect(cardChoiceReadonlyPositionBadge(choice, "card_c")).toEqual({
       label: "3",
-      ariaLabel: "Position 3 von 5 in R&D",
+      ariaLabel: "Position 3 von 5 in F&E",
     });
     expect(cardChoiceReadonlyPositionBadge(choice, "card_e")).toEqual({
       label: "5 · Unterste",
-      ariaLabel: "Position 5: unterste der 5 angesehenen R&D-Karten",
+      ariaLabel: "Position 5: unterste der 5 angesehenen F&E-Karten",
     });
   });
 
   it("explains the same order and leaves single-card looks unmarked", () => {
     expect(cardChoiceReadonlyPositionHint(choice)).toBe(
-      "Die Nummerierung folgt der R&D-Reihenfolge: 1 ist die R&D-Spitze; 5 ist die unterste der 5 angesehenen Karten.",
+      "Die Nummerierung folgt der F&E-Reihenfolge: 1 ist die F&E-Spitze; 5 ist die unterste der 5 angesehenen Karten.",
     );
     const singleCardChoice: VisibleChoice = {
       ...choice,
@@ -159,29 +159,29 @@ describe("Heap positions", () => {
 
   it("marks the source-order bottom and the Junkyard BBS-relevant top", () => {
     expect(cardChoiceHeapPositionBadge(choice, "card_a")).toEqual({
-      label: "1 · Heap-Boden",
-      ariaLabel: "Position 1: unterste Karte des Heaps",
+      label: "1 · Ablageboden",
+      ariaLabel: "Position 1: unterste Karte der Ablage",
     });
     expect(cardChoiceHeapPositionBadge(choice, "card_b")).toEqual({
       label: "2",
-      ariaLabel: "Position 2 von 3 im Heap",
+      ariaLabel: "Position 2 von 3 in der Ablage",
     });
     expect(cardChoiceHeapPositionBadge(choice, "card_c")).toEqual({
-      label: "3 · Heap-Spitze",
-      ariaLabel: "Position 3: oberste Karte des Heaps",
+      label: "3 · Ablagespitze",
+      ariaLabel: "Position 3: oberste Karte der Ablage",
     });
   });
 
   it("explains the source order and keeps single-card searches explicit", () => {
     expect(cardChoiceHeapPositionHint(choice)).toBe(
-      "Die Reihenfolge folgt dem Heap: 1 ist der Heap-Boden; 3 ist die Heap-Spitze und kann mit Junkyard BBS in den Grip genommen werden.",
+      "Die Reihenfolge folgt der Ablage: 1 ist der Ablageboden; 3 ist die Ablagespitze und kann mit Junkyard BBS auf die Hand genommen werden.",
     );
     const singleCardChoice: VisibleChoice = {
       ...choice,
       options: [choice.options[0]!],
     };
     expect(cardChoiceHeapPositionHint(singleCardChoice)).toBe(
-      "Die markierte Karte ist die Heap-Spitze und kann mit Junkyard BBS in den Grip genommen werden.",
+      "Die markierte Karte ist die Ablagespitze und kann mit Junkyard BBS auf die Hand genommen werden.",
     );
   });
 });
@@ -215,7 +215,7 @@ describe("cardChoiceCounterLabel", () => {
 
 describe("draw replacement confirmation", () => {
   it.each([
-    ["de", de, "Keeper unter R&D legen", "Unter R&D legen"],
+    ["de", de, "Keeper unter F&E legen", "Unter F&E legen"],
     ["en", en, "Put Keeper on the bottom of R&D", "Put on the bottom of R&D"],
     ["fr", fr, "Placer Keeper sous R&D", "Placer sous R&D"],
   ] as const)(
@@ -239,7 +239,9 @@ describe("draw replacement confirmation", () => {
         cardChoiceQuestion(choice, [choice.options[0]!], translate),
       ).toContain(question);
       expect(cardChoiceQuestion(choice, [], translate)).not.toContain("Keeper");
-      expect(cardChoiceQuestion(choice, [], translate)).toContain("R&D");
+      expect(cardChoiceQuestion(choice, [], translate)).toContain(
+        locale === "de" ? "F&E" : "R&D",
+      );
       expect(cardChoiceSubmitLabel(choice, 1, translate)).toBe(submit);
     },
   );

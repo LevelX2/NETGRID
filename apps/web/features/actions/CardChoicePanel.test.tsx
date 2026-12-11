@@ -128,7 +128,7 @@ describe("card choice context above the cards", () => {
       ...choice,
       source:
         "card_implementation.agenda_purge_runner_review:agenda:revealed:6",
-      prompt: "Aufgedeckte R&D-Karten ansehen.",
+      prompt: "Aufgedeckte F&E-Karten ansehen.",
       options: [
         {
           id: "agenda_purge_revealed_card",
@@ -143,7 +143,7 @@ describe("card choice context above the cards", () => {
     delete review.presentationKey;
     delete review.sourceCardDefinitionId;
     const germanUi = renderChoice(review, "de", de, "en");
-    expect(germanUi).toContain("Security Purge: oberste R&amp;D-Karte");
+    expect(germanUi).toContain("Security Purge: oberste F&amp;E-Karte");
     expect(germanUi).toContain("durch Security Purge gezeigt");
     expect(germanUi).not.toContain("Sicherheitssäuberung");
     const englishUi = renderChoice(review, "en", en, "de");
@@ -235,7 +235,7 @@ describe("card choice context above the cards", () => {
     [
       "de",
       de,
-      "Die gewählte Karte wird unter R&amp;D",
+      "Die gewählte Karte wird unter F&amp;E",
       "alle übrigen gezeigten Karten kommen in HQ",
     ],
     [
@@ -291,7 +291,7 @@ describe("card choice context above the cards", () => {
     );
     const footer = markup.slice(markup.indexOf("<footer"));
     expect(header).toContain(
-      "Die gewählte Karte wird vorgezeigt und in den Grip genommen",
+      "Die gewählte Karte wird vorgezeigt und auf die Hand genommen",
     );
     expect(header).toContain("danach wird der Stack gemischt");
     expect(footer).not.toContain("danach wird der Stack gemischt");
