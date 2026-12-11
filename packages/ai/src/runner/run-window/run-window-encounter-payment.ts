@@ -412,26 +412,32 @@ export function completeEncounterBreakerPayment(
   const maintenanceCost = action.costs.some(
     (cost) => cost.maintenanceSourceCardId !== undefined,
   );
-  if (maintenanceCost) {
-    const maintenance = currentMaintenanceBreakFacts(input, action);
-    if (!maintenance) return;
+  if (action.type === "break_subroutine") {
+    const maintenance = maintenanceCost
+      ? currentMaintenanceBreakFacts(input, action)
+      : undefined;
+    if (maintenanceCost && !maintenance) return;
     const targets = breakSubroutineIndexesForAction(action);
     const quote = currentEncounteredIceCard(input)!.effectiveRunQuote!;
     const remaining = quote.subroutines.filter(
       (_, i) => unbroken.has(i) && !targets.has(i),
     );
-    if (remaining.some(isVisibleRunnerCreditLossSubroutine)) {
-      // The selected finite break is paid before any remaining subroutine
-      // fires. A harmless, clamped cash loss need not be broken as well.
+    const singleHardStop =
+      targets.size === 1 &&
+      isVisibleHardEndRunSubroutine(quote.subroutines[[...targets][0]!]!);
+    if (
+      remaining.some(isVisibleRunnerCreditLossSubroutine) &&
+      (maintenance ||
+        (singleHardStop &&
+          remaining.every(isVisibleRunnerCreditLossSubroutine)))
+    ) {
+      // Every currently offered break is paid before subroutines resolve.
+      // A clamped cash loss is not a payment and need not be broken as well.
       if (
         currentEncounterRequiresFullBreak(input) ||
         quote.conditionalEncounterEffects?.length ||
-        targets.size !== 1 ||
-        maintenance.subroutineIndexes.length !== 1 ||
-        !targets.has(maintenance.subroutineIndexes[0]!) ||
-        !isVisibleHardEndRunSubroutine(
-          quote.subroutines[maintenance.subroutineIndexes[0]!]!,
-        ) ||
+        !singleHardStop ||
+        action.choiceRequirements?.length ||
         remaining.some(
           (s) =>
             !isVisibleRunnerCreditLossSubroutine(s) ||
@@ -439,6 +445,32 @@ export function completeEncounterBreakerPayment(
         )
       )
         return undefined;
+      if (!maintenance) {
+        if (!breaker) return undefined;
+        const selectedBreak = creditsToBreakVisibleSubroutinesWithBreaker(
+          breaker,
+          {
+            ...currentEncounteredIceCard(input)!,
+            strength: quote.effectiveStrength,
+          },
+          [...targets].map((index) => quote.subroutines[index]!),
+          breaker.strength,
+          quote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+        );
+        if (
+          !selectedBreak ||
+          selectedBreak.cost !== nonNegativeActionCreditCost(action) ||
+          selectedBreak.sourceEntersMaintenance ||
+          selectedBreak.runEndTrashSourceIfUsed ||
+          selectedBreak.carriesStrengthAcrossIce ||
+          selectedBreak.stateChangesAfterUse?.length ||
+          selectedBreak.postBreakStealthLosses?.length ||
+          selectedBreak.futureClicksLost ||
+          selectedBreak.conditionalAccessReason ||
+          selectedBreak.conditionalRiskReason
+        )
+          return undefined;
+      }
       const payment = runnerEncounterPaymentForAction(input, action);
       if (!payment.affordable) return undefined;
       let budget = payment.budget;
@@ -449,7 +481,7 @@ export function completeEncounterBreakerPayment(
         );
       const loss = payment.budget.credits - budget.credits;
       const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? [], {}, [
-        maintenance.sourceCardInstanceId,
+        ...(maintenance ? [maintenance.sourceCardInstanceId] : []),
       ]);
       const pathBudget = runnerRunPathCreditBudgetAfterEncounter(budget);
       const future = currentRunRemainingIce(input);
@@ -668,17 +700,19 @@ export function encounterPaymentLosesUnknownIceCoverage(
   if (!currentRunRemainingIce(input).some((ice) => !ice.known || !ice.rezzed))
     return false;
   const coverage = (rig: readonly VisibleCard[]) =>
-    new Set(rig.flatMap((card) => {
-      if (!card.known || card.maintenance === true) return [];
-      const kinds =
-        getStructuredBreakerProfileForCard(card.definitionId)?.coverage ?? [];
-      return kinds.includes("universal")
-        ? ["wall", "code_gate", "sentry", "ap", "trace"]
-        : kinds;
-    }));
+    new Set(
+      rig.flatMap((card) => {
+        if (!card.known || card.maintenance === true) return [];
+        const kinds =
+          getStructuredBreakerProfileForCard(card.definitionId)?.coverage ?? [];
+        return kinds.includes("universal")
+          ? ["wall", "code_gate", "sentry", "ap", "trace"]
+          : kinds;
+      }),
+    );
   const before = coverage(input.playerView.own.rig ?? []);
   const after = coverage(payment.rig);
-  return [...before].some(kind => !after.has(kind));
+  return [...before].some((kind) => !after.has(kind));
 }
 
 /** Equivalent complete encounters are compared after admission and preservation
