@@ -23,11 +23,14 @@ Glossar; die Lokalisierung erweitert keine Engine-Fähigkeiten.
 Die eigenen Illustrationen zeigen erkennbare, scharf gezeichnete Figuren und
 Gegenstände in einer industriellen Cyberpunkwelt. Sentrys verwenden das breite
 Bildfenster, Walls und Code Gates den jeweiligen geteilten Hochkantaufbau.
-Bei Mauern folgt der Bildausschnitt den drei abgerundeten Einbuchtungen
+Bei Mauern und Code Gates folgt der Bildausschnitt den drei abgerundeten Einbuchtungen
 der Textfläche. Dieselbe Kontur führt den schmalen Rand und den weichen
 Schatten. Der Renderer erweitert den Bildbeschnitt beidseitig um 16 Pixel,
 damit das Motiv zentriert bleibt und jede Einbuchtung ausfüllt. Das gilt
-für die deutschen und englischen Mauerrahmen aller Sets.
+für die deutschen und englischen Karten aller Sets. Bei Code Gates führen
+Leiterbahnen vom Stärkefeld zu einem sechseckigen Schloss mit Kontaktring.
+Die Binärspalten bleiben dahinter sichtbar. Das gemeinsame Stärkefeld
+liegt vor den Leiterbahnen und behält seine Größe und Position.
 Alle Illustrationen wurden mit dem eingebauten Imagegen-Werkzeug erzeugt.
 Die vollständigen Prompts, Herkunftsangaben und SHA-256-Werte stehen je Karte
 im [Bildmanifest](../../../data/card-assets/localized/de/cards.de.json).

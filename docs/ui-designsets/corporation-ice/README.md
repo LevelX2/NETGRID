@@ -3,8 +3,8 @@
 Stand: 12.12.2026
 
 Alle 106 ICE besitzen vollständige englische Kartenbilder: 60 Originalset,
-35 Proteus und 11 Classic. Alle 22 Mauern dieser Sets verwenden in beiden
-Sprachen die [schattierte Bildkante](../originalset-ice/README.md#motive-und-gemeinsamer-satz).
+35 Proteus und 11 Classic. Alle 22 Mauern und 24 Code Gates dieser Sets
+verwenden in beiden Sprachen die [schattierte Bildkante](../originalset-ice/README.md#motive-und-gemeinsamer-satz).
 
 - [Vergleichsgalerie mit Sprachwahl, Set- und Typfilter sowie Namenssuche](gallery.html)
 - Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
