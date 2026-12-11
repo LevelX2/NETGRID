@@ -986,6 +986,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
   for (const ability of (engine.icebreakerAbilities ?? []) as Array<
     Record<string, unknown>
   >) {
+    if (ability.additionalCost !== undefined) {
+      const cost = closedObject(
+        ability.additionalCost,
+        new Set(["kind", "amount"]),
+        "$cardSpec.engine.icebreakerAbilities.additionalCost",
+      );
+      if (
+        ability.kind !== "break_subroutine" ||
+        !["enter_maintenance", "trash_source"].includes(String(cost.kind)) ||
+        cost.amount !== 1
+      )
+        invalid(
+          "$cardSpec.engine.icebreakerAbilities.additionalCost",
+          "requires one declared source cost on a break ability",
+        );
+    }
     for (const effect of (ability.onSuccessfulBreak ?? []) as Array<
       Record<string, unknown>
     >) {

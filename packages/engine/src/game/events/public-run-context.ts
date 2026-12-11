@@ -235,6 +235,15 @@ export function applyPublicSubroutineBreakContext(
         throw new Error("public_breaker_maintenance_binding_invalid");
       context.breakerEnteredMaintenance = true;
     }
+    if (legalAction.payload?.breakerTrashedAsCost === true) {
+      if (
+        !legalAction.costs.some(
+          (cost) => cost.trashInstalledCardId === legalAction.source,
+        )
+      )
+        throw Error("public_breaker_trash_cost_binding_invalid");
+      context.breakerTrashedAsCost = true;
+    }
     if (legalAction.subroutineIndexes)
       context.subroutineIndexes = legalAction.subroutineIndexes;
     for (const key of [

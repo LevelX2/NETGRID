@@ -1,5 +1,13 @@
-import { type CardInstanceId, type GameState, type LegalAction } from "@netgrid/shared";
-import { definitionFor, mustInstance, mustRun } from "../state/card-server-lookup";
+import {
+  type CardInstanceId,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
+import {
+  definitionFor,
+  mustInstance,
+  mustRun,
+} from "../state/card-server-lookup";
 import { rollDeterministicDie } from "../state/draw-random";
 import { spendClick } from "../state/economy-mutation";
 import { ensureRunnerTurnFlags } from "../state/turn-flags-counters";
@@ -24,7 +32,10 @@ import { type EncounterPrintedEffectHost } from "../run/encounter-printed-effect
 import { type EncounterPrintedNonTraceHost } from "../run/encounter-printed-nontrace-effects";
 import { type RunnerEncounterActionHost } from "../run/encounter-actions";
 import { type EncounterEntryHost } from "../run/encounter-entry";
-import { passCorpRunRootRezWindow, type RunRezWindowHost } from "../run/run-rez-window";
+import {
+  passCorpRunRootRezWindow,
+  type RunRezWindowHost,
+} from "../run/run-rez-window";
 import { type FortPassWindowHost } from "../run/fort-pass-window";
 import {
   applyOncePerRunBreakTagAndAllStealthLoss,
@@ -85,10 +96,14 @@ export function createEncounterMovementRuntimeHosts(
     blinkUsageByBreaker[breakerId] = usedIndexes;
 
     const sourceDefinitionId = definitionFor(state, breakerId).id;
-    const die = rollDeterministicDie(
-      state,
-      [20, sourceDefinitionId, run.runId, encounteredIceId, breakerId, subroutineIndex],
-    );
+    const die = rollDeterministicDie(state, [
+      20,
+      sourceDefinitionId,
+      run.runId,
+      encounteredIceId,
+      breakerId,
+      subroutineIndex,
+    ]);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       randomBreakOutcomeKind: "random_break_or_damage",
@@ -366,6 +381,8 @@ export function createEncounterMovementRuntimeHosts(
           ),
       },
       effects: {
+        trashRunnerInstalledCardToHeap: (source, action) =>
+          deps.trashRunnerInstalledCardToHeap(state, source, action),
         executeEffectCommands: (commands) =>
           deps.executeEffectCommands(state, commands),
         addRunnerFutureActionDebt: (amount) =>

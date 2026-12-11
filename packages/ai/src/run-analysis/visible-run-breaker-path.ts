@@ -717,6 +717,12 @@ export function structuredBreakerAssessment(params: {
     const option = quote.breakOptions
       .filter(
         (candidate) =>
+          // Source removal requires a native after-board, supplied by the
+          // current consuming-action quote. This structural quote cannot
+          // certify a repeatable or invariant hypothetical continuation.
+          !candidate.consequences.some(
+            (effect) => effect.kind === "trash_source",
+          ) &&
           (candidate.strengthRequirement === "ignore" ||
             payments.get(candidate)!.payable) &&
           (params.sourceStateCost !== "enter_maintenance" ||

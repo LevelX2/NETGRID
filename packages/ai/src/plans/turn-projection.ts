@@ -2,6 +2,7 @@ import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
+import { inputAfterRunnerRunAction } from "../actions/runner-run-action-quote";
 import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
@@ -345,6 +346,23 @@ export function boundCurrentStepProjection(
         activatedDraw.handLimitAfterCosts - activatedDraw.handLimitBefore,
     };
 
+  const sourceBreak =
+    action.type === "break_subroutine"
+      ? inputAfterRunnerRunAction(input, action)
+      : undefined;
+  if (
+    sourceBreak?.quote.complete &&
+    extras.length === 1 &&
+    extras[0] === "trashInstalledCardId"
+  ) {
+    return {
+      liquidCreditCost: sourceBreak.quote.payment.normalCreditsSpent,
+      boundaryKind: "engine_continuation",
+      handCapacityDelta:
+        sourceBreak.quote.after.own.maxHandSize -
+        input.playerView.own.maxHandSize,
+    };
+  }
   const installedCardCost = corpInstalledCardCostQuote(action);
   if (
     installedCardCost &&

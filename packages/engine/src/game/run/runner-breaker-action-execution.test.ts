@@ -190,6 +190,12 @@ function hostFor(
       applyOncePerRunBreakTagAndAllStealthLoss: () => calls.push("msTodon"),
     },
     effects: {
+      trashRunnerInstalledCardToHeap: (id) => {
+        targetState.runner.rig.programs =
+          targetState.runner.rig.programs.filter((c) => c !== id);
+        targetState.runner.heap.push(id);
+        calls.push("trash:" + id);
+      },
       executeEffectCommands: (commands) =>
         calls.push(
           ...commands.map((command) =>
@@ -234,6 +240,38 @@ function hostFor(
 }
 
 describe("runner-breaker-action-execution", () => {
+  it("resumes a source-consuming break after interception without paying, trashing or quoting the departed source twice", () => {
+    const s = state(),
+      calls: string[] = [];
+    const action = legalAction(
+      "break_subroutine",
+      { breakerId: BREAKER_ID, iceId: ICE_ID, subroutineIndex: 0 },
+      2,
+    );
+    action.source = BREAKER_ID;
+    action.costs.push({ trashInstalledCardId: BREAKER_ID });
+    const host = hostFor(s, calls, {
+      breaker: {
+        breakAbilityForLegalAction: () =>
+          ({
+            type: "break_subroutine",
+            additionalCost: { kind: "trash_source", amount: 1 },
+          }) as RuntimeIcebreakerAbility,
+      },
+      fort: { shouldOpenAardvarkInterception: () => true },
+    });
+    handleRunnerBreakerActionExecution(host, action);
+    expect(s.runner.heap).toContain(BREAKER_ID);
+    expect(calls).toContain("aardvark:break_subroutine");
+    expect(calls).not.toContain("effect:break_subroutine:0");
+    const count = calls.length;
+    resumePaidRunnerBreakerAction(host, action);
+    expect(calls.slice(count)).toContain("effect:break_subroutine:0");
+    expect(calls.slice(count)).not.toContain("assertCost");
+    expect(calls.filter((c) => c.startsWith("spend:"))).toHaveLength(1);
+    expect(calls.filter((c) => c.startsWith("trash:"))).toHaveLength(1);
+  });
+
   it("does not import from index or contain public event wiring", () => {
     const source = readFileSync(
       new URL("./runner-breaker-action-execution.ts", import.meta.url),
