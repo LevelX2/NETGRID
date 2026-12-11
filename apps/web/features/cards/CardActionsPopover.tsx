@@ -39,6 +39,7 @@ export function CardActionsPopover({
   card,
   actions,
   anchorRef,
+  preferAbove = false,
   disabled,
   actionLabelForAction,
   onAction,
@@ -46,6 +47,7 @@ export function CardActionsPopover({
   card?: VisibleCard;
   actions: LegalAction[];
   anchorRef: RefObject<HTMLButtonElement | null>;
+  preferAbove?: boolean;
   disabled: boolean;
   actionLabelForAction(action: LegalAction): string;
   onAction(action: LegalAction): void;
@@ -96,21 +98,21 @@ export function CardActionsPopover({
   useLayoutEffect(() => {
     const menu = menuRef.current;
     const list = listRef.current;
-    const card = anchorRef.current;
-    if (!menu || !list || !card) return;
+    const anchor = anchorRef.current;
+    if (!menu || !list || !anchor) return;
     menu.showPopover();
     const viewport = window.visualViewport;
-    let rect = card.getBoundingClientRect();
+    let rect = anchor.getBoundingClientRect();
     const update = () => {
       setTooltip(null);
-      positionCardActionMenu(rect, menu, list, viewport);
+      positionCardActionMenu(rect, menu, list, viewport, preferAbove);
     };
     update();
 
     // Board reflow and card transforms can move the anchor without resizing it.
     let frame: number;
-    const followCard = () => {
-      const next = card.getBoundingClientRect();
+    const followAnchor = () => {
+      const next = anchor.getBoundingClientRect();
       if (
         next.left !== rect.left ||
         next.top !== rect.top ||
@@ -120,15 +122,15 @@ export function CardActionsPopover({
         rect = next;
         update();
       }
-      frame = requestAnimationFrame(followCard);
+      frame = requestAnimationFrame(followAnchor);
     };
-    frame = requestAnimationFrame(followCard);
+    frame = requestAnimationFrame(followAnchor);
     const observer = new ResizeObserver(update);
     observer.observe(list);
     const visibility = new IntersectionObserver(([entry]) => {
       menu.style.visibility = entry?.isIntersecting ? "visible" : "hidden";
     });
-    visibility.observe(card);
+    visibility.observe(anchor);
     window.addEventListener("resize", update);
     viewport?.addEventListener("scroll", update);
     viewport?.addEventListener("resize", update);
@@ -141,7 +143,7 @@ export function CardActionsPopover({
       viewport?.removeEventListener("resize", update);
       menu.hidePopover();
     };
-  }, [anchorRef]);
+  }, [anchorRef, preferAbove]);
 
   return (
     <div
@@ -244,6 +246,7 @@ function positionCardActionMenu(
   menu: HTMLElement,
   list: HTMLElement,
   viewport: VisualViewport | null,
+  preferAbove: boolean,
 ): void {
   const viewportWidth = viewport?.width ?? document.documentElement.clientWidth;
   const leftEdge = (viewport?.offsetLeft ?? 0) + CARD_ACTION_MENU_MARGIN;
@@ -271,6 +274,7 @@ function positionCardActionMenu(
     list.scrollHeight,
     firstAction.offsetHeight,
     visibleHeight,
+    preferAbove,
   );
   menu.style.maxHeight = `${maxHeight}px`;
   menu.style.top = `${top}px`;

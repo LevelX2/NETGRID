@@ -45,6 +45,19 @@ describe("card action menu UI helpers", () => {
     expect(position.top + 74).toBe(566);
   });
 
+  it("places a desktop hand menu above its trigger even when it fits below", () => {
+    const position = cardActionMenuVerticalPosition(
+      { top: 560, bottom: 578 },
+      0,
+      800,
+      38,
+      38,
+      38,
+      true,
+    );
+    expect(position).toEqual({ above: true, top: 518, maxHeight: 38 });
+  });
+
   it("uses room below a card in a zoomed, offset visual viewport", () => {
     const position = cardActionMenuVerticalPosition(
       { top: 580, bottom: 710 },
