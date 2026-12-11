@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Simulakrum",
         rulesText:
-          "[T]: Passiere ein AP-ICE. Auch während einer ICE-Begegnung nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[T]: Passiere ein AP-ICE. Auch während einer ICE-Begegnung nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("during_run_trash_source_pass_ap_ice"),

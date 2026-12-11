@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Falltür",
         rulesText:
-          "Installiere Trapdoor nur an R&D oder HQ.\n\n*Statt Trapdoor zu passieren, begegnet der Runner dem äußersten gerezzten ICE eines Neben-Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert. Ohne Neben-Datenforts bricht der Runner diese Subroutine automatisch.",
+          "Installiere Trapdoor nur an F&E oder HQ.\n\n*Statt Trapdoor zu passieren, begegnet der Runner dem äußersten gerezzten ICE eines Neben-Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert. Ohne Neben-Datenforts bricht der Runner diese Subroutine automatisch.",
       },
     },
   },

@@ -15,12 +15,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance Virus Test Site before and after you rez it.\nWhen Runner accesses Test Site, it does 2 Net damage per advancement counter on it, or 1 Net damage if it has no counters, even if it is not installed or rezzed. Ignore this effect if Runner accesses it from the Archives. If Test Site is accessed from R&D, Runner must show it to you.",
+      "Advanceable before and after rez.\nOn access outside Archives: 1 Net damage. If rezzed: 2 per advancement counter (minimum 1). On R&D access, Runner shows you this card.",
     localizations: {
       de: {
         title: "Virustestgelände",
         rulesText:
-          "Du darfst Virus Test Site vor und nach dem Rezzen entwickeln. Wenn der Runner auf Test Site zugreift, verursacht Test Site für jeden Entwicklungsmarker darauf 2 Netzwerkschaden oder 1 Netzwerkschaden, falls keine Counter darauf liegen, auch wenn Test Site nicht installiert oder gerezzt ist. Ignoriere diesen Effekt, falls der Runner aus den Archiven darauf zugreift. Falls auf Test Site aus R&D zugegriffen wird, muss der Runner dir Test Site zeigen.",
+          "Vor und nach dem Rezzen entwickelbar.\nBei Zugriff außerhalb des Archivs: 1 Netzwerkschaden. Gerezzt: 2 je Entwicklungsmarker (mind. 1). Bei Zugriff aus F&E zeigt der Runner dir die Karte.",
       },
     },
   },

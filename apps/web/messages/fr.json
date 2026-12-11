@@ -2262,6 +2262,8 @@
       "hidden": "Caché"
     },
     "server": {
+      "rd": "R&D",
+      "runnerDiscard": "Tas",
       "unknown": "un serveur",
       "archives": "Archives",
       "newRemote": "une nouvelle télécommande",

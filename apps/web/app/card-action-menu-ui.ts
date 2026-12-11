@@ -9,6 +9,7 @@ export function cardActionMenuVerticalPosition(
   contentHeight: number,
   firstActionHeight: number,
   contentHeightLimit = Number.POSITIVE_INFINITY,
+  preferAbove = false,
 ) {
   const gap = 4;
   const topEdge = viewportTop + CARD_ACTION_MENU_MARGIN;
@@ -18,7 +19,9 @@ export function cardActionMenuVerticalPosition(
   const spaceBelow = bottomEdge - belowTop;
   const spaceAbove = aboveBottom - topEdge;
   const desiredHeight = Math.min(contentHeight, contentHeightLimit);
-  const above = desiredHeight > spaceBelow && spaceAbove > spaceBelow;
+  const above =
+    (preferAbove && spaceAbove >= firstActionHeight) ||
+    (desiredHeight > spaceBelow && spaceAbove > spaceBelow);
   const space = above ? spaceAbove : spaceBelow;
   const maxHeight = Math.min(
     Math.max(0, bottomEdge - topEdge),

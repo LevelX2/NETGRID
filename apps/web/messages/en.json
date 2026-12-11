@@ -2340,6 +2340,8 @@
       "hidden": "Hidden"
     },
     "server": {
+      "rd": "R&D",
+      "runnerDiscard": "Heap",
       "unknown": "a server",
       "archives": "Archives",
       "newRemote": "a new remote",

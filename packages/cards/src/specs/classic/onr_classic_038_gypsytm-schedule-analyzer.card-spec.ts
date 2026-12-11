@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Gypsy-Zeitplananalyse",
         rulesText:
-          "Führe einen Run auf R&D durch. Decke bei Erfolg statt der Zugriffe Karten von R&D auf, bis eine Agenda erscheint oder R&D leer ist. Lege die Agenda, falls vorhanden, in HQ. Mische die übrigen aufgedeckten Karten in R&D.",
+          "Führe einen Run auf F&E durch. Decke bei Erfolg statt der Zugriffe Karten von F&E auf, bis eine Agenda erscheint oder F&E leer ist. Lege die Agenda, falls vorhanden, in HQ. Mische die übrigen aufgedeckten Karten in F&E.",
       },
     },
   },

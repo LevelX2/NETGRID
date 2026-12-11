@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "FALLE!",
         rulesText:
-          "Falls du [4] zahlst, wenn der Runner auf TRAP! zugreift, verursacht TRAP! 3 Netzwerkschaden und gibt dem Runner einen Tag, auch wenn TRAP! nicht installiert ist. Ignoriere diesen Effekt, falls der Runner aus den Archiven darauf zugreift. Falls auf TRAP! aus R&D zugegriffen wird, muss der Runner dir TRAP! zeigen.",
+          "Falls du [4] zahlst, wenn der Runner auf TRAP! zugreift, verursacht TRAP! 3 Netzwerkschaden und gibt dem Runner einen Tag, auch wenn TRAP! nicht installiert ist. Ignoriere diesen Effekt, falls der Runner aus dem Archiv darauf zugreift. Falls auf TRAP! aus F&E zugegriffen wird, muss der Runner dir TRAP! zeigen.",
       },
     },
   },

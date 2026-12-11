@@ -232,8 +232,8 @@ function aiDecisionDebugHqCandidateCategoryLabel(value: string): string {
 
 function aiDecisionDebugServerLabel(value: string): string {
   if (value === "hq") return "HQ";
-  if (value === "rd") return "R&D";
-  if (value === "archives") return "Archive";
+  if (value === "rd") return "F&E";
+  if (value === "archives") return "Archiv";
   if (isRemoteServerId(value))
     return `Remote ${value.slice(1)}`;
   return value;
@@ -286,7 +286,7 @@ function aiDecisionDebugStrategyLabel(value: string): string {
     "runner.rig_first": "Rig aufbauen",
     "runner.economy_first": "Wirtschaft stabilisieren",
     "runner.search.breaker": "Breaker suchen",
-    "runner.rnd_pressure": "R&D-Druck",
+    "runner.rnd_pressure": "F&E-Druck",
     "runner.hq_pressure": "HQ-Druck",
     "runner.interface_closeout": "Interface-Abschluss",
     "runner.remote_contest": "Remote contesten",

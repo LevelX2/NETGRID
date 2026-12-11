@@ -2514,7 +2514,7 @@ export function chronicleEventDetail(
     });
   if (hidden === "sneak_preview_choose_source")
     return say("sneakSource", {
-      zone: s("searchSource") === "runner_heap" ? "Heap" : "Stack",
+      zone: s("searchSource") === "runner_heap" ? t("server.runnerDiscard") : "Stack",
     });
   if (hidden === "v1911_short_circuit_search")
     return say(
@@ -3152,7 +3152,7 @@ export function chronicleEventDetail(
       action === "resolve_choice" || count === 0
         ? "privateLookReplacementCompleted"
         : "privateLookReplacement",
-      { count, zone: zone === "hq" ? "HQ" : "R&D" },
+      { count, zone: zone === "hq" ? "HQ" : t("server.rd") },
       undefined,
       "run",
     );
@@ -3162,7 +3162,7 @@ export function chronicleEventDetail(
       count: known(n("privateLookCount")),
       zone:
         s("privateLookZone") === "rd"
-          ? "R&D"
+          ? t("server.rd")
           : s("privateLookZone") === "hq"
             ? "HQ"
             : detail("privateZone"),

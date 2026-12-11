@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "668682e68406331696bd357097c6e586f0d38e1a123c624daf29469e02db334c",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "e4d4a1e82ce4726544f97bfa9224089de0148c85501123e7e6cfdc4156b95918",
   "cards": [
     {
@@ -3398,7 +3398,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C009",
       "title": { "en": "Dumpster", "de": "Müllcontainer" },
-      "printedSpecSHA256": "0a55cdac2b8d5662ee541f827f2d11819177026e5bd0e339c5559b316f5ab857",
+      "printedSpecSHA256": "5a8b0da858dac6498a90e40ef5d5bdeee84f2de10cfb34ffcaa7e601aecd2b11",
       "rulesTextSHA256": "0fe49033f2084678694042243c9207f2f9b2faf73084df5d1adbac5c05236db8",
       "subtypes": ["code_gate", "deflector"],
       "frame": { "id": "maintenance-window-ice-v1", "subtype": "code_gate" },
@@ -3411,7 +3411,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_009_dumpster.webp",
-        "sha256": "b40bbd6ffbe68882d65473e10db3fe8b3197e943f6c9ffe3ad3b299fc7172238"
+        "sha256": "6f9559da2ca979b81e88d838744f4b26c096fdb9a00bcc80d8e5cdc154b90751"
       },
       "en": {
         "file": "generated-corporation-ice/onr_classic_009_dumpster-en-f06f593422a363f2.webp",
@@ -3568,7 +3568,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C014",
       "title": { "en": "Trapdoor", "de": "Falltür" },
-      "printedSpecSHA256": "50885bddc27ba4753d6ff3c22dc11be55ccec9b0923cb828b08a34e9639998b8",
+      "printedSpecSHA256": "0cfe0b105e84dc1e97b5bfc3fd735d27b398980ba005379c235eda457ad3e779",
       "rulesTextSHA256": "018925906c753199983833d87cca3067f52aeb4a8c922a476480e457054a2cf0",
       "subtypes": ["code_gate", "deflector"],
       "frame": { "id": "maintenance-window-ice-v1", "subtype": "code_gate" },
@@ -3581,7 +3581,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_014_trapdoor.webp",
-        "sha256": "fd67789a7a866e6ac2e1c5e8efa5fbed05dce49be763a2f51bf978fbaf79450a"
+        "sha256": "27537e06ffdc0c4b3ea409e9cec2d5b2dc09571901a47ec235a9b5f9d9f61ae5"
       },
       "en": {
         "file": "generated-corporation-ice/onr_classic_014_trapdoor-en-fa91bb644c3b832d.webp",

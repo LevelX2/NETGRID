@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Skivviss",
         rulesText:
-          "Nach jedem erfolgreichen Run auf R&D erhält die Korp einen Skivviss-Counter. Für jeden Skivviss-Counter zieht sie zu Beginn jedes ihrer Züge eine zusätzliche Karte.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+          "Nach jedem erfolgreichen Run auf F&E erhält die Korp einen Skivviss-Counter. Für jeden Skivviss-Counter zieht sie zu Beginn jedes ihrer Züge eine zusätzliche Karte.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
       },
     },
   },

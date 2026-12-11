@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Stereogramm-Antikörper",
         rulesText:
-          "Greift der Runner aus den Archiven auf Stereogram Antibody zu, verursache 1 Netzwerkschaden und mische Stereogram Antibody in R&D.",
+          "Greift der Runner aus dem Archiv auf Stereogram Antibody zu, verursache 1 Netzwerkschaden und mische Stereogram Antibody in F&E.",
       },
     },
   },
