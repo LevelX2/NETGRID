@@ -114,6 +114,16 @@ Die öffentliche `RndTopFreshnessMemory` bleibt der Consumer-Vertrag. Der
 laufende Access-Batch ist ausschließlich ein deterministischer lokaler
 Rekonstruktionszustand während der Auswertung des side-sicheren Eventpräfixes.
 
+Die Startbewertung der privaten R&D-Einsicht prüft derzeit zusätzlich anhand
+ihrer eigenen Ereignisauswertung, ob ein früherer Blick noch gilt. Diese
+Prüfung kann bei einem Trash im installierten R&D-Root den Deckblick als
+überholt behandeln. Die zentrale Sequenz bleibt bei einem solchen Trash
+bekannt. Eine Gegenprobe mit einem Ereignis, das bei gemeldeter Blicktiefe fünf
+nur die oberste Definition liefert, wertet einen erneuten Blick allein wegen
+des Root-Trashs von bereits bekannt zu zusätzlichem Informationsgewinn auf.
+Bei einer Vereinheitlichung muss die Startbewertung sowohl die Gültigkeit als
+auch die bekannte Tiefe aus `RndTopFreshnessMemory` beziehen.
+
 ## Automatische Fehlerbehandlung und Sicherheitsblocker
 
 - Fehlt einer R&D-Access-Beobachtung die Kartendefinition, wird der davon

@@ -355,6 +355,15 @@ test(
       if (!(await control.evaluate("(node) => node.open")))
         await control.locator(":scope > summary").click();
     }
+    await page.addInitScript(`
+      const NativeEventSource = window.EventSource;
+      window.EventSource = class extends NativeEventSource {
+        constructor(...args) {
+          super(...args);
+          window.studioStream = this;
+        }
+      };
+    `);
     await page.goto(`http://127.0.0.1:${port}/#design`);
     await expect(page.locator("#connection-status")).toHaveText(
       "Live verbunden",
@@ -411,7 +420,7 @@ test(
     ).toBeVisible();
     assert.equal(store.basicDesign()!.approval, null);
     const sketches = page.locator(
-      "#main > .stack > .basic-set-group > .basic-sketch-grid > details",
+      "#main > .stack > .basic-set-group :is(.basic-sketch-grid, .basic-production-card) > details.basic-sketch",
     );
     await expect(sketches).toHaveCount(5);
     await expect(sketches.nth(2).locator(":scope > summary")).toContainText(
@@ -597,7 +606,7 @@ test(
         (card) => card.targetId === current.scope.targetIds[0],
       )!;
     const cardEntry = page.locator(
-      `.basic-sketch-grid > [data-target-id="${target.targetId}"]`,
+      `:is(.basic-sketch-grid, .basic-production-card) > [data-target-id="${target.targetId}"]`,
     );
     await cardEntry.locator(":scope > summary").click();
     const note = cardEntry.getByLabel(
@@ -786,11 +795,16 @@ test(
     const activeRunId = store.snapshot().run!.id;
     controller.onChange();
     await page.goto(`http://127.0.0.1:${port}/#production`);
-    const olderCard = page.locator(
-      `.basic-sketch-grid > [data-target-id="${retryCards[0]!.targetId}"]`,
-    );
+    const olderCard = page.locator(".basic-production-card").filter({
+      has: page.locator(`[data-target-id="${retryCards[0]!.targetId}"]`),
+    });
     await expect(olderCard).toHaveCount(1);
-    await olderCard.locator(":scope > summary").click();
+    await expect(olderCard.locator("details.basic-sketch")).not.toHaveAttribute(
+      "open",
+    );
+    await expect(olderCard.locator(".basic-production-controls")).toContainText(
+      "Unterbrochen · Ausarbeitung",
+    );
     const resume = olderCard.getByRole("button", {
       name: "Umsetzung fortsetzen",
       exact: true,
@@ -934,6 +948,29 @@ test(
       1,
       "Weitere Freigaben bleiben während einer offenen Antwort vorgemerkt.",
     );
+    let releaseState!: () => void;
+    const stateGate = new Promise<void>((resolve) => {
+      releaseState = resolve;
+    });
+    let releaseEvidence!: () => void;
+    const evidenceGate = new Promise<void>((resolve) => {
+      releaseEvidence = resolve;
+    });
+    let stateReads = 0;
+    let evidenceReads = 0;
+    const stateRoute = "**/api/state";
+    const evidenceRoute = "**/api/card-evidence";
+    await page.route(stateRoute, async (route) => {
+      stateReads++;
+      await stateGate;
+      await route.continue();
+    });
+    await page.route(evidenceRoute, async (route) => {
+      evidenceReads++;
+      await evidenceGate;
+      await route.continue();
+    });
+
     releaseFirstPost();
     await expect(sketches).toHaveCount(1);
     await expect(designCounter).toHaveText(
@@ -953,6 +990,33 @@ test(
             `„${card.current!.sketch.workingTitle}“ wurde in die Umsetzung übergeben.`,
         ),
     );
+    await expect.poll(() => stateReads).toBe(1);
+    assert.equal(evidenceReads, 0);
+    const approvedRevision = store.executionState().revision;
+    const notifySameRevision = () =>
+      page.evaluate(`window.studioStream.dispatchEvent(new MessageEvent("change", {
+        data: JSON.stringify({ revision: ${approvedRevision} }),
+      }))`);
+    await notifySameRevision();
+    await notifySameRevision();
+    await page.locator('#navigation a[data-view="production"]').click();
+    for (const card of rapidCards.slice(0, 3))
+      await expect(
+        page.locator(`#main [data-target-id="${card.targetId}"]`).first(),
+      ).toBeVisible();
+    await page.locator('#navigation a[data-view="design"]').click();
+    releaseState();
+    await expect.poll(() => evidenceReads).toBe(1);
+    await notifySameRevision();
+    await expect(sketches).toHaveCount(1);
+    assert.equal(
+      stateReads,
+      1,
+      "Freigabeantwort und Live-Signale teilen sich den Abruf.",
+    );
+    releaseEvidence();
+    await page.unroute(stateRoute);
+    await page.unroute(evidenceRoute);
     await expect(page.locator("#notice")).toBeVisible();
     assert.equal(
       await page.evaluate(

@@ -70,12 +70,12 @@ it("rejects the native mature certificate which misses the one-credit start refi
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   });
-  const c = candidates.find((c) =>
-    c.sourceDefinitionId === 432 && input.legalActions.some(
-      (a) =>
-        a.actionId === c.actionId &&
-        a.payload?.serverId === "r1",
-    ),
+  const c = candidates.find(
+    (c) =>
+      c.sourceDefinitionId === 432 &&
+      input.legalActions.some(
+        (a) => a.actionId === c.actionId && a.payload?.serverId === "r1",
+      ),
   )!;
   expect(c).toBeDefined();
   const before = JSON.stringify([input.playerView, input.legalActions]);
@@ -202,6 +202,8 @@ it("keeps future hosted credits attached to their published breaker host", () =>
     ...pool(0),
     instanceId: "hosted-breaker",
     hostedOn: host.instanceId,
+    type: "program" as const,
+    subtypes: ["icebreaker"],
     counterDisplays: [],
   };
   const budget = runnerRunPathCreditBudgetWithVisiblePools(
@@ -209,10 +211,26 @@ it("keeps future hosted credits attached to their published breaker host", () =>
     [host, breaker],
     future,
   );
-  expect(budget.icebreakerCredits ?? 0).toBe(0);
-  expect(budget.hostedIcebreakerCreditsByBreakerInstanceId).toEqual({
-    "hosted-breaker": 1,
-  });
+  const payment = normalizeRunnerRunPathCreditBudget(budget);
+  const assessment: BreakAssessment = {
+    cost: 1,
+    breakerInstanceId: breaker.instanceId,
+    breakerDefinitionId: breaker.definitionId!,
+    breakerSubtypes: breaker.subtypes,
+    endingStrength: 2,
+    carriesStrengthAcrossIce: false,
+    strengthGainAfterEncounter: 0,
+  };
+  expect(projectBreakerCreditPayment(payment, assessment).affordable).toBe(
+    true,
+  );
+  expect(
+    projectBreakerCreditPayment(payment, {
+      ...assessment,
+      breakerInstanceId: "unhosted-breaker",
+    }).affordable,
+  ).toBe(false);
+  expect(projectGeneralCreditPayment(payment, 1).affordable).toBe(false);
 });
 it.each([undefined, -1, 1.5, Number.NaN])(
   "fails closed for an invalid future capacity: %s",
@@ -229,8 +247,8 @@ it.each([undefined, -1, 1.5, Number.NaN])(
 
 it("does not buy a public delayed breaker with restricted run credits", () => {
   const input = fixture(276).input;
-  const rent = input.playerView.opponent.rig!.find((c) =>
-    c.definitionId === 35,
+  const rent = input.playerView.opponent.rig!.find(
+    (c) => c.definitionId === 35,
   )!;
   // Purpose-isolation counterfactual: six published restricted credits, no cash.
   const restricted = pool(6);

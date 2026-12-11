@@ -579,8 +579,9 @@ Kartenliste und keine Native-/Peerarchive. Definition, Slot, aktuelle Quellbytes
 und gedruckte DE/EN-Felder werden getrennt von Prüfungen und gespielten Partien
 angezeigt. Vorhandene externe Nachweise behalten ihre eigene Fassung und
 Quellenbindung; Codepräsenz erzeugt weder Testzahlen noch neue Spielbelege.
-Der bestehende Live-Refresh liest diese Quelle jedes Mal neu, auch bei gleicher
-Set- und Datenbankrevision. „Oberfläche neu laden“ lädt zusätzlich die UI neu.
+Die Kartenressourcen lesen diese Quelle im Hintergrund nach der Übernahme
+eines Arbeitsstands. Ein manueller Reload liest die UI und ihre Quellen neu,
+auch bei gleicher Set- und Datenbankrevision.
 
 Die produktiven Kartenstufen schreiben direkt im gemeinsamen Studio-Worktree.
 Ein Auftrag hält den Schreibplatz bis zum geprüften Stufenabschluss. Der

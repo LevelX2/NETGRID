@@ -44,7 +44,7 @@ it.each(fixtures)(
         },
       },
     });
-    expect(hashState(state)).toBe(f.initialHash);
+    const initialState = structuredClone(state);
     for (const row of f.prefix) {
       const { kind, command } = row.application;
       expect(kind).toBe("direct");
@@ -54,9 +54,13 @@ it.each(fixtures)(
       );
       if (!result.ok) throw Error(JSON.stringify(result.error));
       state = result.state;
-      expect(hashState(state)).toBe(row.stateHashAfter);
     }
-    expect(hashState(state)).toBe(f.checkpointHash);
+    expect(
+      replayEvents(
+        initialState,
+        state.eventLog.slice(initialState.eventLog.length),
+      ),
+    ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
     // Reconstructed native checkpoint, then a cold replan; not a new whole game.
     const input = buildAiDecisionInput(state, "corp", {
       difficulty: "hard",

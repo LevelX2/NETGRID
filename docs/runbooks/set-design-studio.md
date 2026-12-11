@@ -249,9 +249,11 @@ die Chatleitung setzt sie über die gebundenen Studio-Kommandos um. Die Ansicht
 Auftragsverknüpfungen und eingeklapptem Verlauf früherer Fassungen.
 Nach einer Freigabe bleibt die Ansicht geöffnet und entfernt die Karte
 unmittelbar aus der Grunddesignliste. Sie ist anschließend unter **Umsetzung**
-erreichbar. Eine kurze Bestätigung erscheint ohne Ansichtswechsel und
-verschwindet nach drei Sekunden. Weitere Karten können direkt nacheinander
-freigegeben werden. Unter
+erreichbar. Die gespeicherte Karte und ihre Aufträge kommen mit der
+Befehlsbestätigung. Bilder, Nachweise, Vorschläge, Kartenpool und Kartenproben
+laden im Hintergrund. Eine kurze Bestätigung erscheint ohne Ansichtswechsel
+und verschwindet nach drei Sekunden. Weitere Karten können direkt
+nacheinander freigegeben werden. Unter
 **Aufträge und Vorgaben** stehen Arbeitsanlässe und ihre aktuell bearbeitete
 Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 übernimmt ihre aktuelle Bearbeitung; die anderen Verknüpfungen bleiben bestehen.
@@ -1348,7 +1350,10 @@ behauptet ausgeführte Partien oder eine belegte Balance.
 
 ### Diagnose angehaltener Kartenproduktionen
 
-Die offene Umsetzungsliste umfasst auch Karten mit `attention`. Den aktuellen
+Die offene Umsetzungsliste zeigt den aktuellen Schritt, den Wartegrund und
+**Umsetzung fortsetzen** bei angehaltenen oder unterbrochenen Aufträgen direkt
+an der eingeklappten Karte. Bei einem belegten Produktionsplatz erscheint
+die Karte, die ihn hält. Den aktuellen
 Kartenstatus, den zugehörigen Auftrag und seine fehlgeschlagene Aufgabe
 gemeinsam in `/api/state` prüfen. Ein aktiver Controller bestätigt keine
 Fortsetzung angehaltener Aufträge. Nach dem Ursachenfix folgt die gezielte
@@ -1508,6 +1513,15 @@ JavaScript und CSS erneut. Die automatische Aktualisierung der Arbeitsdaten
 ist davon getrennt. Ein bereits geöffnetes Dokument benötigt nach einer
 neuen UI-Veröffentlichung einmal einen vollständigen Reload, bevor dessen
 neuer Buttonhandler verfügbar ist.
+
+Befehlsbestätigung und Ereignisstream melden die jeweilige Studiorevision.
+Die Oberfläche bündelt beide Signale in einem laufenden Abruf von
+`/api/state` und liest erneut, wenn danach noch eine neuere Revision fehlt.
+Der Arbeitsstand führt abgeschlossene Aufträge in `basicDesignOrders`.
+Bei einer langsamen Freigabe zwischen Befehlsbestätigung und Anzeige
+unterscheiden. Lange synchrone Worker-Übernahmen (`StudioStore.claim`)
+können gleichzeitig eintreffende HTTP-Anfragen verzögern. Dauer und Phasen
+stehen als `STUDIO_SYNC_TRANSACTION_SLOW` im Controller-Fehlerlog.
 
 Nach einer unterbrochenen Live-Verbindung stellt der Client Sitzung und
 CSRF-Kennung erneut über den bestehenden Sitzungsendpunkt her und öffnet

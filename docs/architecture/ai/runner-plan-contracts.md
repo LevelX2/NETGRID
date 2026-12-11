@@ -3593,6 +3593,12 @@ verschiedene Breakerkategorien übernehmen. Der aktuelle Kopf bleibt die
 Installationsaction der Quelle; spätere Programminstallationen werden erst
 in ihren wirklichen Engine-Frames gebunden.
 
+Ein reiner Installationsrabatt erhält keinen unabhängigen Economy-Zweck durch
+den beschreibenden `resource.connection`-Subtypmarker der Hint-Projektion.
+Eine zusätzliche mechanische Einkommens- oder Ressourcenwirkung bleibt dagegen
+ein eigenständiger Funktionsfakt. Native Rabattgegenfälle und gemischte
+Funktionsprofile sichern diese Trennung.
+
 Die regulär entdeckten nativen Regressionen
 `hand-development/maintenance-funding-preparation.native.test.ts` und
 `hand-development/install-discount-preparation.native.test.ts` beginnen vor
@@ -5741,6 +5747,16 @@ Konkurrenten. Replay und StateHash sichern die ausgeführten Fortsetzungen.
 Die zuständige Corp-Punishstrecke steht im
 [Corp-Vertrag](corp-plan-contracts.md#schaden-beim-ersten-tatsächlichen-tag-erhalt).
 
+Ein angebotener einfacher Break einer harten End-the-Run-Subroutine wird vor
+verbleibendem reinen allgemeinem Kreditverlust bezahlt. Der Verlust ist auf
+die danach vorhandenen allgemeinen Credits begrenzt; er ist keine weitere
+Zahlungspflicht und verbraucht keine Run- oder Breakerpools. Das gilt auch für
+wiederverwendbare Breaker. Wartung, weitere Break-Effekte, unbekannte Folge-ICE
+und echte Vollbreakpflichten benötigen weiterhin ihre eigenen vollständigen
+Nachweise. `maintenance-window-tollkeeper.native.test.ts` prüft den letzten
+Credit, die finanzierte Alternative, den aktuellen Plan und die echte
+Engine-Auflösung einschließlich Replay.
+
 ## 9. `runner.expose_information`
 
 Informationsereignisse werden anhand der Mechanik ihrer genau gebundenen
@@ -5842,6 +5858,18 @@ ist der Einstieg in `runner/expose-information/`. Der Owner bündelt:
 - `expose-information-types.ts`: Signale, Planstatus und Erinnerungsdatensatz.
 - `expose-installed-card-choice.ts`: die vorhandene Positions-/Historienbewertung
   und die Auswahl angebotener Optionswerte beim Aufdecken installierter Karten.
+
+Die Positionshistorie der Zielauswahl ist derzeit unabhängig von
+`BeliefState.knownPositionMemory`. Wird eine aufgedeckte Agenda gewertet und
+rückt ein verdecktes Upgrade auf ihren Platz, kann die Zielauswahl das Upgrade
+weiterhin als aufgedeckt behandeln. Eine zusätzliche Installation kann
+umgekehrt eine weiterhin bekannte Karte erneut als Aufdeckziel anbieten.
+Die Engine rekonstruiert für den `PlayerView` ebenfalls, welche installierten
+Karten nach einer Aufdeckung oder einem Zugriff weiterhin bekannt sind.
+Der aktuelle `PlayerView` und das gemeinsame Positionsgedächtnis sollen bei
+einer Vereinheitlichung die Aufdeckziele anhand derselben Beobachtungen
+bestimmen wie die Bewertung von Remote-Zugriffen. Die Erinnerung an eine
+bereits gewählte Aufdeckaktion bleibt beim Planportfolio.
 
 Der Owner erhält side-sicheren Input, aktuelle Kandidaten und das vorherige
 Planportfolio. Er benötigt keinen injizierten Runtime-Dienst. Run-Root,

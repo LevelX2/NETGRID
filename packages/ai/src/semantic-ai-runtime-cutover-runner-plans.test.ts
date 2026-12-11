@@ -313,7 +313,7 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
     expectPlanDecision(decision, {
       actionId: "run-hq",
       planKind: "runner.pressure_central",
-      capability: "pressure_hq_access",
+      capability: "pressure_hq_information",
       priorityClass: "P4",
       assessmentEvidence: "target:hq",
     });
@@ -2705,7 +2705,7 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
     expectPlanDecision(followupDecision, {
       actionId: "run-hq",
       planKind: "runner.pressure_central",
-      capability: "pressure_hq_access",
+      capability: "pressure_hq_information",
       priorityClass: "P4",
       assessmentEvidence: "target:hq",
     });
