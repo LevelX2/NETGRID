@@ -1,3 +1,4 @@
+import { selectedCorpPrintedDrawChoice } from "../corp/hand-management/printed-draw-choice";
 import { selectedRunnerFundingDamageResponse } from "../runner/economy/self-damage-funding-continuation";
 import { selectedRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
 import { selectedRunnerRunStartExposure } from "../runner/run-window/run-window-start-exposure";
@@ -638,6 +639,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedHqUpgradeChoice(input, action, currentPortfolio),
       "bound_corp_hq_upgrade",
+    );
+  if (choice.source.startsWith("printed_subroutine.optional_draw:"))
+    return resolved(
+      selectedCorpPrintedDrawChoice(input, action, currentPortfolio),
+      "bound_corp_subroutine_draw",
     );
   if (choice.source.startsWith(scoreBuildPrefix))
     return resolved(

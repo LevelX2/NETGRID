@@ -31,6 +31,10 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [W6-Erträge und freie ICE-Installationspositionen](printed-die-rewards-and-ice-placement.md):
+  unabhängige Positionszulassung, zufälliger Credit- oder optionaler Ziehertrag,
+  vollständige Fortprojektion und gebundene Hand-Entscheidung.
+
 - [Offene Programmreserven](open-program-reserves.md): erfolgreiche zentrale Runs,
   konkrete Heap-Programme, getrennte Quellen und rabattierte spätere Installation.
 

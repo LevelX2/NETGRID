@@ -1,10 +1,62 @@
-import type { ChoiceOption, VisibleChoiceRequest } from "@netgrid/shared";
+import type {
+  ChoiceOption,
+  VisibleChoiceRequest,
+  PlayerView,
+} from "@netgrid/shared";
+import { sanitizeVisibleEffectiveSubroutine } from "./visible-effective-ice-run-quote";
+import { buildActionCardSemanticProfilesByDefinitionId } from "./action-card-semantic-profiles";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   validCorpDrawCountFacts,
   copyCorpDrawCountFacts,
 } from "./corp-installed-draw-quote";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+
+/** Current effective facts also cover repeated/copied subroutines, whose
+ * encounter id is not their original printed position. No valuation here. */
+export function currentPrintedDrawBinding(
+  choice: VisibleChoiceRequest,
+  servers: ReadonlyArray<PlayerView["servers"][number]>,
+) {
+  const prefix = "printed_subroutine.optional_draw:";
+  if (!choice.source.startsWith(prefix)) return;
+  const source = servers
+    .flatMap((s) => s.ice)
+    .find((c) => c.instanceId === choice.sourceCardInstanceId);
+  const subroutineId = choice.source.slice(prefix.length);
+  const routine = sanitizeVisibleEffectiveSubroutine(
+    source?.effectiveRunQuote?.subroutines.find((s) => s.id === subroutineId),
+  );
+  if (
+    !source?.known ||
+    !source.rezzed ||
+    source.definitionId !== choice.sourceCardDefinitionId ||
+    routine?.type !== "roll_die_credit_or_optional_draw" ||
+    !routine.dieReward ||
+    !routine.sourceDefinitionId
+  )
+    throw Error("printed_draw_current_subroutine_unbound");
+  if (
+    !routine.dynamicSourceKind &&
+    !buildActionCardSemanticProfilesByDefinitionId()[
+      source.definitionId!
+    ]?.printedDieRewards?.some(
+      (p) =>
+        p.drawAmount === routine.dieReward!.drawAmount &&
+        p.creditAmount === routine.dieReward!.creditAmount &&
+        JSON.stringify(p.creditOnResults) ===
+          JSON.stringify(routine.dieReward!.creditOnResults),
+    )
+  )
+    throw Error("printed_draw_semantic_profile_unbound");
+  // Dynamic copied routines are current Engine facts, not printed capabilities of
+  // the recipient or copier. Their exact values remain bound to this live id.
+  return {
+    subroutineId,
+    sourceDefinitionId: routine.sourceDefinitionId,
+    ...routine.dieReward,
+  };
+}
 
 export function validateCorpDrawChoiceQuote(
   choice: Pick<
@@ -17,23 +69,33 @@ export function validateCorpDrawChoiceQuote(
     | "source"
   >,
   option: Pick<ChoiceOption, "id" | "corpDrawChoiceQuote">,
+  currentPrintedDraw?: ReturnType<typeof currentPrintedDrawBinding>,
 ) {
   const q = option.corpDrawChoiceQuote;
   if (q === undefined) return;
   const profile =
     q && planningCardByDefinitionId(q.sourceDefinitionId)?.engine.scoredAgenda;
+  const die =
+    currentPrintedDraw &&
+    choice.source ===
+      `printed_subroutine.optional_draw:${currentPrintedDraw.subroutineId}`
+      ? currentPrintedDraw
+      : undefined;
   const bound =
     q &&
-    (profile?.kind === "score_draw_or_install_hq_non_agenda"
-      ? choice.source ===
-          `scored_agenda.draw_or_install:${q.sourceCardInstanceId}` &&
-        option.id === "draw" &&
-        q.baseDrawCount === profile.drawCount
-      : profile?.kind === "optional_draw_on_score" &&
-        choice.source ===
-          `scored_agenda.score_draw:${q.sourceCardInstanceId}:${choice.stateVersion}` &&
-        option.id === `draw_${q.baseDrawCount}` &&
-        q.baseDrawCount <= profile.maximum);
+    (die
+      ? (q.baseDrawCount === 0 || q.baseDrawCount === die.drawAmount) &&
+        option.id === `draw_${q.baseDrawCount}`
+      : profile?.kind === "score_draw_or_install_hq_non_agenda"
+        ? choice.source ===
+            `scored_agenda.draw_or_install:${q.sourceCardInstanceId}` &&
+          option.id === "draw" &&
+          q.baseDrawCount === profile.drawCount
+        : profile?.kind === "optional_draw_on_score" &&
+          choice.source ===
+            `scored_agenda.score_draw:${q.sourceCardInstanceId}:${choice.stateVersion}` &&
+          option.id === `draw_${q.baseDrawCount}` &&
+          q.baseDrawCount <= profile.maximum);
   if (
     !q ||
     choice.side !== "corp" ||
@@ -59,7 +121,7 @@ export function validateCorpDrawChoiceQuote(
       legalActionTypes: ["resolve_choice"],
       owner: "rules_contract",
       removalCondition:
-        "Supply the exact current score-draw option, source, replacement counts and complete following mandatory horizon.",
+        "Supply the exact current optional-draw option, source, effective subroutine where applicable, replacement counts and complete following mandatory horizon.",
     });
   return {
     schemaVersion: 1 as const,

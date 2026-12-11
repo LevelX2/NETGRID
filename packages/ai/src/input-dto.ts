@@ -64,7 +64,10 @@ import type { VisibleTraceStartReactionQuote } from "@netgrid/shared";
 import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
 import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
 import { currentCorpDrawHorizonQuote } from "./actions/corp-draw-horizon-facts";
-import { validateCorpDrawChoiceQuote } from "./actions/corp-draw-choice-quote";
+import {
+  validateCorpDrawChoiceQuote,
+  currentPrintedDrawBinding,
+} from "./actions/corp-draw-choice-quote";
 import { validateCorpScoreDrawQuote } from "./actions/corp-score-draw-quote";
 import { currentCorpTraceStartBoostQuote } from "./actions/corp-trace-start-boost-quote";
 import {
@@ -3724,7 +3727,11 @@ function sanitizeVisibleChoiceRequest(
     options: choice.options.map((option) => {
       const drawChoiceQuote =
         playerViewSide === "corp" && choice.side === "corp"
-          ? validateCorpDrawChoiceQuote(choice, option)
+          ? validateCorpDrawChoiceQuote(
+              choice,
+              option,
+              currentPrintedDrawBinding(choice, servers),
+            )
           : undefined;
       const value = sanitizePrimitive(option.value);
       let metadata = sanitizeChoiceOptionMetadata(

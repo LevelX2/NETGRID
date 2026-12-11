@@ -1,3 +1,4 @@
+export { printedDieRewardParameters } from "./printed-die-reward";
 export { assertStrengthCounterTransferRule } from "./strength-counter-transfer";
 export { corpStartCreditProfile } from "./corp-start-credit-profile";
 export {

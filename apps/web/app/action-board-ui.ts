@@ -1574,6 +1574,15 @@ export function actionButtonLabel(
 ): string {
   if (isCorpEncounterPassAction(action))
     return actionPresentationText(locale, "actionCorpEncounterPass");
+  if (
+    action.type === "install_card" &&
+    action.payload?.placement === "ice" &&
+    typeof action.payload.iceInstallIndex === "number"
+  ) {
+    const label = serverInstallActionLabel(action, locale);
+    if (!label) throw Error("ice_install_position_target_missing");
+    return label;
+  }
   const mode = cardActionModePresentation(
     action,
     cardPresentationsById,
@@ -3095,6 +3104,18 @@ function serverInstallActionLabel(
   if (isNewRemoteInstallAction(action))
     return actionPresentationText(locale, "actionCreateRemote");
   const server = localizedServerDisplayLabel(serverId, locale);
+  if (
+    action.payload?.placement === "ice" &&
+    typeof action.payload.iceInstallIndex === "number"
+  )
+    return actionPresentationText(
+      locale,
+      "actionInstallProtectServerPosition",
+      {
+        server,
+        position: action.payload.iceInstallIndex + 1,
+      },
+    );
   const replacement = action.payload?.rootReplacement;
   const card = action.payload?.replacedRootCardTitle;
   const position = action.payload?.replacedRootCardPosition;
@@ -5804,6 +5825,10 @@ export function choiceOptionPresentationLabel(
               : "choiceUseAbility",
         );
       break;
+    case "printed_subroutine_draw":
+      if (option.value === 0 && metadata?.amount === 0)
+        return actionPresentationText(locale, "choiceDeclineDraw");
+    // Both choice kinds use the Engine-bound exact draw amount.
     case "extra_draw":
       if (
         typeof option.value === "number" &&
@@ -7046,6 +7071,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptExposeFort");
     case "expose_prevention":
       return actionPresentationText(locale, "choicePromptExposePrevention");
+    case "printed_subroutine_draw":
+      return actionPresentationText(locale, "choicePromptPrintedDraw");
     case "extra_draw":
       if (choice.options.every((o) => typeof o.value === "number"))
         return actionPresentationText(locale, "choicePromptDrawAmount");

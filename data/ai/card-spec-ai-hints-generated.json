@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:651a090bbe7af217"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:8320f2b7da93d483"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -57,7 +57,7 @@
     717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731,
     732, 733, 734, 1015, 1016, 1017, 1018, 1021, 1023, 1025, 1026, 1027, 1029,
     1041, 1044, 1045, 1046, 1053, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
-    1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222
+    1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1223
   ],
   "cards": [
     {
@@ -61039,6 +61039,68 @@
           "hosted_counters",
           "install_resource",
           "restricted_credit_pool"
+        ]
+      }
+    },
+    {
+      "cardId": 1223,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:17d01f435c831e57",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "printedDieRewards": [
+          {
+            "subroutineId": "0",
+            "creditOnResults": [1, 2, 3],
+            "creditAmount": 2,
+            "drawAmount": 1
+          }
+        ],
+        "cardId": 1223,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["ice", "etr_ice"],
+        "planRoles": [],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter_resolution",
+            "target": "corp_ice.end_run"
+          }
+        ],
+        "functionSignals": ["corp_ice.end_run", "ice.etr"],
+        "tacticSignals": ["corp_ice.end_run"],
+        "actionTacticSignals": [
+          "effect:etr",
+          "effect_scope:run_path",
+          "effect_timing:encounter_resolution"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" }
+        ],
+        "costProfile": { "credits": 3 },
+        "riskTags": ["hidden_ice"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "choose_position_on_normal_hq_install",
+          "encounter_ice",
+          "end_the_run",
+          "installCapabilities",
+          "install_ice",
+          "rez_ice",
+          "roll_die_credit_or_optional_draw",
+          "subtype_random",
+          "subtype_wall"
         ]
       }
     }

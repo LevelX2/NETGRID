@@ -27,6 +27,10 @@ import { addSourceCountersForEffect } from "../../ability-engine/card-implementa
 import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
 import { projectInstalledCorpIceRezCost } from "../payment";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
+import {
+  insertCorpIceAtPosition,
+  normalHqIceInstallIndex,
+} from "../install/corp-ice-placement";
 import { certifyPostInstallRezComposition } from "./post-install-rez-composition";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
@@ -670,6 +674,7 @@ export function visibleCorpIcePostInstallRunQuote(
   iceId: CardInstanceId,
   targetServerId: ServerId,
   projectedServerId: Exclude<ServerId, "new_remote">,
+  iceInstallIndex?: number,
 ): VisibleCorpIcePostRezRunQuote | undefined {
   if (hasUnprovenInstalledRunnerVisibility(state)) return undefined;
   const projected = projectCorpIcePostInstallState(
@@ -677,6 +682,7 @@ export function visibleCorpIcePostInstallRunQuote(
     iceId,
     targetServerId,
     projectedServerId,
+    iceInstallIndex,
   );
   if (!projected) return undefined;
   return projectCorpIcePostRezRunQuote(
@@ -976,6 +982,14 @@ function postInstallFortProjectionContext(
     iceId,
     targetServerId as ServerId,
     projectedServerId,
+    choicePlacement
+      ? undefined
+      : normalHqIceInstallIndex(
+          state,
+          action,
+          state.corp.servers.find((s) => s.id === targetServerId)?.ice.length ??
+            0,
+        ),
   );
   if (!projected) return undefined;
   const source = projected.cardInstances[iceId]!;
@@ -1140,6 +1154,7 @@ function projectCorpIcePostInstallState(
   iceId: CardInstanceId,
   targetServerId: ServerId,
   projectedServerId: Exclude<ServerId, "new_remote">,
+  iceInstallIndex?: number,
 ): GameState | undefined {
   const source = state.cardInstances[iceId];
   if (
@@ -1175,10 +1190,14 @@ function projectCorpIcePostInstallState(
   } else {
     if (!existingServer || targetServerId !== projectedServerId)
       return undefined;
+    const placed = { ...existingServer, ice: [...existingServer.ice] };
+    insertCorpIceAtPosition(
+      placed,
+      iceId,
+      iceInstallIndex ?? placed.ice.length,
+    );
     servers = state.corp.servers.map((server) =>
-      server === existingServer
-        ? { ...server, ice: [...server.ice, iceId] }
-        : server,
+      server === existingServer ? placed : server,
     );
   }
   return {

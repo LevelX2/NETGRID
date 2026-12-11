@@ -51,6 +51,42 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  if (p.printedSubroutineDrawChoiceOpened === true) {
+    const source = publicCardTitle(
+      firstDefinitionId(p, ["sourceDefinitionId"]),
+      context.cardPresentationsById,
+    );
+    const amount = firstNumber(p, ["printedSubroutineDrawAmount"]);
+    if (!source || amount === undefined)
+      throw Error("chronicle_printed_draw_binding_missing");
+    return {
+      title: t("details.subroutineDrawChoiceOpened", { source, amount }),
+      category: "run",
+      visibility: "public",
+    };
+  }
+  if (event.type === "install_card" && typeof p.iceInstallIndex === "number")
+    return {
+      title: t("details.corpIcePositionInstalled", {
+        subject,
+        server,
+        position: p.iceInstallIndex + 1,
+      }),
+      category: "card",
+      visibility: "public",
+    };
+  if (p.printedSubroutineDrawDeclined === true) {
+    const source = publicCardTitle(
+      firstDefinitionId(p, ["sourceDefinitionId"]),
+      context.cardPresentationsById,
+    );
+    if (!source) throw Error("chronicle_printed_draw_decline_binding_missing");
+    return {
+      title: t("details.subroutineDrawDeclined", { source }),
+      category: "run",
+      visibility: "public",
+    };
+  }
   const reserve = programReserveDetail(event, context);
   if (reserve) return reserve;
   const strengthTransfer = strengthCounterTransferDetail(event, context);
@@ -3503,6 +3539,12 @@ export function chronicleEventSupplement(
     );
   }
   for (const effect of mergedEffects) {
+    if (
+      p.printedSubroutineDrawDeclined === true &&
+      effect.kind === "draw_cards" &&
+      effect.amount === 0
+    )
+      continue;
     if (effect.visibility !== "public") continue;
     if (effect.kind === "counter_change" && effect.counterMutation) {
       outcomes.push(
@@ -4081,6 +4123,8 @@ export function chronicleEffectDetail(
     );
   }
   const ep = event.publicPayload;
+  if (effect.kind === "draw_cards" && ep.printedSubroutineDrawDeclined === true)
+    return say("subroutineDrawDeclined", {}, "run");
   const en = (...keys: string[]) => firstNumber(ep, keys);
   if (
     publicAccess &&
@@ -4428,6 +4472,26 @@ export function chronicleEffectDetail(
         },
         "danger",
       );
+    if (subtype === "roll_die_credit_or_optional_draw") {
+      const rolled = say(
+        n("amount") === undefined
+          ? "subroutineDieRoll"
+          : "subroutineDieCredits",
+        { number, roll: known(dieRoll) },
+        "run",
+      );
+      if (
+        ep.printedSubroutineDrawChoiceOpened === true &&
+        ep.printedSubroutineDrawSubroutineIndex === effect.subroutineIndex
+      ) {
+        const amount = en("printedSubroutineDrawAmount");
+        if (amount === undefined)
+          throw Error("chronicle_printed_draw_amount_missing");
+        rolled.title +=
+          " " + t("details.subroutineDrawChoiceOpened", { source, amount });
+      }
+      return rolled;
+    }
     if (subtype === "random_damage")
       return say(
         p.randomDamageApplied === true

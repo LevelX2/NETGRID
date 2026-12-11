@@ -1,3 +1,4 @@
+import { normalHqIceInstallIndexes } from "../install/corp-ice-placement";
 import { basicAdvanceQuote } from "../../mechanics/corp-development";
 import { normalAdvanceMenuActions } from "./normal-advance-menu-actions";
 import type {
@@ -735,20 +736,28 @@ export function buildCorpMainActions(
           totalCost,
         } = corpIceInstallTotalCost(state, id, server);
         if (state.corp.credits < totalCost) continue;
-        actions.push(
-          buildCorpServerIceInstallAction(state, id, server, {
-            baseCost,
-            additionalCost,
-            reduction,
-            ...(reductionSourceDefinitionIds
-              ? { reductionSourceDefinitionIds }
-              : {}),
-            ...(increaseSourceDefinitionIds
-              ? { increaseSourceDefinitionIds }
-              : {}),
-            totalCost,
-          }),
-        );
+        const indexes = normalHqIceInstallIndexes(state, id, server.ice.length);
+        for (const index of indexes)
+          actions.push(
+            buildCorpServerIceInstallAction(
+              state,
+              id,
+              server,
+              {
+                baseCost,
+                additionalCost,
+                reduction,
+                ...(reductionSourceDefinitionIds
+                  ? { reductionSourceDefinitionIds }
+                  : {}),
+                ...(increaseSourceDefinitionIds
+                  ? { increaseSourceDefinitionIds }
+                  : {}),
+                totalCost,
+              },
+              indexes.length > 1 ? index : undefined,
+            ),
+          );
       }
     }
     if (

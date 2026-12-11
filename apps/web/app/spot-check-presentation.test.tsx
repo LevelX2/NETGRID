@@ -1,0 +1,319 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import {
+  encounter,
+  withRewardParameters,
+  rewardFixture,
+  roll,
+  choose,
+  finishRun,
+  installFixture,
+  apply,
+  offer,
+} from "../../../tests/maintenance-window/spot-check/fixture";
+import { createRef } from "react";
+import { CardActionsPopover } from "../features/cards/CardActionsPopover";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { actionPresentationText } from "../i18n/action-presentation";
+import {
+  actionButtonLabel,
+  contextualCardActionLabel,
+  boardCardActionLabel,
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "./action-board-ui";
+import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+const messages = { de, en, fr };
+it.each(["de", "en", "fr"] as const)(
+  "shows native and numbered positions, rewards and the actual chronicle in %s",
+  (locale) => {
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const source = presentations[1223]!.title;
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (e) => {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    const f = installFixture(),
+      native = getPlayerView(f.state, "corp");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const actions = view.legalActions.filter(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === f.source &&
+          a.payload?.serverId === "hq",
+      );
+      expect(actions).toHaveLength(3);
+      const menu = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <CardActionsPopover
+            actions={actions}
+            anchorRef={createRef<HTMLButtonElement>()}
+            disabled={false}
+            actionLabelForAction={(a) =>
+              boardCardActionLabel(view, a, presentations, locale)
+            }
+            onAction={() => {}}
+          />
+        </IntlProvider>,
+      );
+      for (const [index, action] of actions.entries()) {
+        const expected = actionPresentationText(
+          locale,
+          "actionInstallProtectServerPosition",
+          { server: "HQ", position: index + 1 },
+        );
+        expect(menu).toContain(expected);
+        for (const label of [
+          actionButtonLabel(action, presentations, locale),
+          contextualCardActionLabel(action, presentations, locale),
+          boardCardActionLabel(view, action, presentations, locale),
+        ]) {
+          expect(label).toContain(expected);
+          expect(label).not.toContain(source);
+        }
+      }
+    }
+    const installed = apply(
+      f.state,
+      offer(
+        f.state,
+        "corp",
+        "install_card",
+        (a) =>
+          a.source === f.source &&
+          a.payload?.serverId === "hq" &&
+          a.payload?.iceInstallIndex === 1,
+      ),
+    );
+    for (const side of ["corp", "runner"] as const) {
+      const event = getPlayerView(installed, side).publicEvents.at(-1)!;
+      const label = formatChronicleEvent(event, side, {
+        translate,
+        cardPresentationsById: presentations,
+      }).title;
+      expect(label).toContain("2");
+      expect(label).toContain("HQ");
+      if (side === "runner") expect(label).not.toContain(source);
+    }
+    for (const creditAmount of [0, 5]) {
+      const seen = new Set<string>();
+      for (let n = 0; n < 40 && seen.size < 2; n++) {
+        const f = encounter(`spot-check-parameter-${n}`);
+        withRewardParameters(f.state, f.source, {
+          dieFaces: 6,
+          creditOnResults: [2, 4, 6],
+          creditAmount,
+          drawAmount: 2,
+        });
+        const opened = roll(f.state),
+          draws = !!opened.pendingChoice;
+        const kind = draws ? "draw" : "credit";
+        if (seen.has(kind)) continue;
+        seen.add(kind);
+        if (draws)
+          for (const shown of [
+            getPlayerView(opened, "corp"),
+            buildMatchPlayerOffer(getPlayerView(opened, "corp")),
+          ]) {
+            const choice = shown.pendingChoice!;
+            expect(
+              choiceOptionPresentationLabel(
+                choice,
+                choice.options[1]!,
+                locale,
+                presentations,
+              ),
+            ).toMatch(/2 (Karten|cards|cartes)/);
+          }
+        const ended = draws ? finishRun(choose(opened, "draw_2")) : opened;
+        for (const side of ["corp", "runner"] as const) {
+          const events = getPlayerView(ended, side).publicEvents.slice(
+            f.state.eventLog.length,
+          );
+          const effect = getPlayerView(opened, side)
+            .publicEvents.at(-1)!
+            .publicPayload.resolvedEffects!.find(
+              (e) => e.subroutineType === "roll_die_credit_or_optional_draw",
+            )!;
+          for (const detailMode of ["simple", "full"] as const) {
+            const html = renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+              >
+                <ChroniclePanel
+                  events={events}
+                  side={side}
+                  cardDetailsById={{}}
+                  cardPresentationsById={presentations}
+                  displayMode="text-card"
+                  detailMode={detailMode}
+                  cardLanguage="en"
+                  onFocusCard={() => {}}
+                />
+              </IntlProvider>,
+            );
+            const text = html.replace(/<[^>]*>/g, "");
+            if (draws) expect(text).toMatch(/2 (Karten|cards|cartes)/);
+            else
+              expect(text).toContain(
+                translate("details.subroutineDieCredits", {
+                  source,
+                  number: 2,
+                  roll: effect.dieRoll!,
+                  amount: creditAmount,
+                }).replace(/ (Credits|credits|crédits)/, ""),
+              );
+          }
+        }
+      }
+      expect(seen.size).toBe(2);
+    }
+    for (const kind of ["draw", "credit"] as const) {
+      const e = rewardFixture(kind),
+        opened = roll(e.state);
+      if (kind === "draw") {
+        const view = getPlayerView(opened, "corp");
+        for (const shown of [view, buildMatchPlayerOffer(view)]) {
+          const c = shown.pendingChoice!;
+          expect(choicePromptPresentationLabel(c, locale, presentations)).toBe(
+            actionPresentationText(locale, "choicePromptPrintedDraw"),
+          );
+          expect(
+            choiceOptionPresentationLabel(
+              c,
+              c.options[0]!,
+              locale,
+              presentations,
+            ),
+          ).toBe(actionPresentationText(locale, "choiceDeclineDraw"));
+          expect(
+            choiceOptionPresentationLabel(
+              c,
+              c.options[1]!,
+              locale,
+              presentations,
+            ),
+          ).toContain("1");
+        }
+      }
+      for (const amount of kind === "draw" ? [0, 1] : [0]) {
+        const after =
+          kind === "draw" ? choose(opened, `draw_${amount}`) : opened;
+        if (kind === "draw" && amount === 0) {
+          expect(
+            after.eventLog.at(-1)!.publicPayload.printedSubroutineDrawDeclined,
+          ).toBe(true);
+          expect(
+            getPlayerView(after, "runner").publicEvents.at(-1)!.publicPayload
+              .printedSubroutineDrawDeclined,
+          ).toBe(true);
+        }
+        const ended = finishRun(after);
+        for (const side of ["corp", "runner"] as const) {
+          const openEvent = getPlayerView(opened, side).publicEvents.at(-1)!;
+          if (kind === "draw") {
+            const openTitle = formatChronicleEvent(openEvent, side, {
+              translate,
+              cardPresentationsById: presentations,
+            }).title;
+            expect(openTitle).toContain(source);
+          }
+          const events = getPlayerView(ended, side).publicEvents.slice(
+            e.state.eventLog.length,
+          );
+          const dieEffect = (
+            openEvent.publicPayload.resolvedEffects as {
+              subroutineType?: string;
+              dieRoll?: number;
+            }[]
+          ).find(
+            (x) => x.subroutineType === "roll_die_credit_or_optional_draw",
+          )!;
+          const dieText = translate(
+            kind === "credit"
+              ? "details.subroutineDieCredits"
+              : "details.subroutineDieRoll",
+            {
+              source,
+              number: 1,
+              roll: dieEffect.dieRoll!,
+              amount: 2,
+            },
+          );
+          const declineText = translate("details.subroutineDrawDeclined", {
+            source,
+          });
+          for (const detailMode of ["simple", "full"] as const) {
+            const html = renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+              >
+                <ChroniclePanel
+                  events={events}
+                  side={side}
+                  cardDetailsById={{}}
+                  cardPresentationsById={presentations}
+                  displayMode="text-card"
+                  detailMode={detailMode}
+                  cardLanguage="en"
+                  onFocusCard={() => {}}
+                />
+              </IntlProvider>,
+            );
+            const text = html.replace(/<[^>]*>/g, "");
+            expect(text).toContain(source);
+            expect(text).toContain(
+              kind === "credit"
+                ? dieText.replace(/ (Credits|credits|crédits)/, "")
+                : dieText,
+            );
+            if (kind === "draw" && amount === 0)
+              expect(text).toContain(declineText);
+            if (kind === "draw" && amount === 1) expect(text).toMatch(/1/);
+            if (kind === "draw")
+              expect(text).toContain(
+                translate("details.subroutineDrawChoiceOpened", {
+                  source,
+                  amount: 1,
+                }),
+              );
+            expect(text).not.toMatch(
+              /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
+            );
+            expect(text).toMatch(
+              locale === "de"
+                ? /Run.*beendet|beendet.*Run/
+                : locale === "en"
+                  ? /run.*end|end.*run/i
+                  : /piratage|raid.*termin|termin.*raid/i,
+            );
+          }
+        }
+      }
+    }
+  },
+);

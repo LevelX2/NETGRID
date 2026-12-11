@@ -767,6 +767,7 @@ import { cardSpec as cardSpec762 } from "../specs/maintenance-window/mw_r57_vent
 import { cardSpec as cardSpec763 } from "../specs/maintenance-window/mw_r58_dummy-plug.card-spec";
 import { cardSpec as cardSpec764 } from "../specs/maintenance-window/mw_r59_recovery-thread.card-spec";
 import { cardSpec as cardSpec765 } from "../specs/maintenance-window/mw_r60_workers-fund.card-spec";
+import { cardSpec as cardSpec766 } from "../specs/maintenance-window/mw_c60_spot-check.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1543,6 +1544,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec763,
   cardSpec764,
   cardSpec765,
+  cardSpec766,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5365,6 +5367,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1222,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r60_workers-fund.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1223,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c60_spot-check.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

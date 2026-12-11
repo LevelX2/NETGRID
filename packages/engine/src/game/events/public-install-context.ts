@@ -88,6 +88,7 @@ export function applyPublicInstallContext(
       "deckUniqueReplacement",
       "forfeitedAgendaCardId",
       "spentAgendaCardId",
+      "iceInstallIndex",
       "iceInstallBaseCost",
       "iceInstallAdditionalCost",
       "iceInstallIncreaseSourceDefinitionIds",

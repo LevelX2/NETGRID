@@ -1,3 +1,4 @@
+import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { resolveRunnerFundingDamageChoice } from "../runner/economy/self-damage-funding-continuation";
 import { currentRunnerTagReduction } from "../actions/tag-effect-semantics";
 import { isRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -3750,6 +3751,7 @@ function corpContext(
       rawDomain.scoreProjects,
       rawDomain.centralDefenseAllocation,
     ) ??
+    corpPrintedDrawChoiceSignal(input, sourceBoundCandidates) ??
     corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,
@@ -4248,7 +4250,12 @@ function resolveEngineWindow(
     return undefined;
 
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
+    context.input.playerView.pendingChoice?.source.startsWith(
+      scoreBuildPrefix,
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "printed_subroutine.optional_draw:",
+    )
   )
     return undefined;
   if (
