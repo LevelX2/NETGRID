@@ -282,7 +282,11 @@ Fachprüfungen beauftragt. Eine nötige mechanische Neugestaltung geht zur erneu
 menschlichen Freigabe ins Grunddesign zurück.
 
 Direkt an jeder geöffneten Karte steht **Zur Umsetzung freigeben** mit einem
-optionalen kurzen Hinweisfeld. Damit wird nur diese Kartenfassung freigegeben.
+optionalen kurzen Hinweisfeld. Daneben öffnet **Grunddesign überarbeiten**
+die Frage **Was soll sich ändern?**. **Neue Designrunde starten** speichert
+die Antwort als Vorgabe für genau diese Karte. Die neue Fassung kommt wieder
+zur Freigabe vor. Originalfassungen verwenden den direkten Freigabeweg.
+**Zur Umsetzung freigeben** gibt die angezeigte Kartenfassung frei.
 Ein Hinweis wie „Rezkosten 3 statt 2“ ist verbindlich und löst keine neue
 Designrunde aus. Die Karte erhält einen verknüpften Umsetzungsauftrag;
 die übrigen Karten bleiben unberührt. Weitere Einzelfreigaben werden während
