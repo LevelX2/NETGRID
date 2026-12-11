@@ -23,8 +23,32 @@ import type {
   EconomyState,
 } from "../corp/economy/economy-types";
 
-function checkpoint() {
-  return JSON.parse(
+type StoredBankInput = Omit<
+  AiDecisionInputWithDeckCapabilities,
+  "legalActions"
+> & {
+  legalActions: unknown;
+};
+
+function restoreBankInput(
+  stored: StoredBankInput,
+): AiDecisionInputWithDeckCapabilities {
+  if (
+    stored.legalActions !== "copy:playerView.legalActions" ||
+    !Array.isArray(stored.playerView?.legalActions)
+  )
+    throw new Error(
+      "SP-456: invalid legalActions reference or missing playerView.legalActions",
+    );
+  // Each test may edit nested quotes without changing its view or the captured source.
+  return {
+    ...structuredClone(stored),
+    legalActions: structuredClone(stored.playerView.legalActions),
+  };
+}
+
+function readBankCycle() {
+  const file = JSON.parse(
     readFileSync(
       new URL(
         "../../../../data/scenarios/ai-decision-checkpoints/cp-meta-472-sp456-bank-cycle.json",
@@ -32,27 +56,68 @@ function checkpoint() {
       ),
       "utf8",
     ),
-  ) as {
-    beforeInput: AiDecisionInputWithDeckCapabilities;
+  );
+  if (
+    file.encoding !== "netgrid-bank-cycle-compact-v1" ||
+    file.checkpoint?.schemaVersion !==
+      "netgrid-bank-cycle-side-safe-regression-v1"
+  )
+    throw new Error("SP-456: invalid bank cycle fixture format");
+  return file.checkpoint as {
+    beforeInput: StoredBankInput;
     boundaries: Array<{
       name: string;
-      input: AiDecisionInputWithDeckCapabilities;
+      input: StoredBankInput;
       expectedAction: string;
     }>;
     scoreParentSignal: CorpEconomyParentFundingSignal;
     defenseParentSignal: CorpEconomyParentFundingSignal;
     steps: Array<{
-      input: AiDecisionInputWithDeckCapabilities;
-      expected: {
-        actionId: string;
-        root: string;
-        priority: string;
-        parent: string;
-        need: string;
-      };
+      input: StoredBankInput;
+      expected: { actionId: string };
     }>;
   };
 }
+
+const bankCycle = readBankCycle();
+function checkpoint() {
+  const {
+    beforeInput,
+    steps,
+    boundaries,
+    scoreParentSignal,
+    defenseParentSignal,
+  } = bankCycle;
+  return {
+    beforeInput,
+    steps,
+    boundaries,
+    scoreParentSignal: structuredClone(scoreParentSignal),
+    defenseParentSignal: structuredClone(defenseParentSignal),
+  };
+}
+
+describe("SP-456 compact bank cycle fixture", () => {
+  it("isolates nested action edits from the view and other reads", () => {
+    const stored = bankCycle.steps[0]!.input;
+    const input = restoreBankInput(stored);
+    const id = input.legalActions[0]!.actionId;
+    input.legalActions[0]!.actionId = "changed";
+    expect(input.playerView.legalActions[0]!.actionId).toBe(id);
+    input.playerView.legalActions[0]!.actionId = "changed";
+    expect(restoreBankInput(stored).legalActions[0]!.actionId).toBe(id);
+  });
+  it("rejects unknown references and missing action data", () => {
+    const stored = bankCycle.beforeInput;
+    expect(() =>
+      restoreBankInput({ ...stored, legalActions: undefined }),
+    ).toThrow("SP-456");
+    const broken = structuredClone(stored);
+    Reflect.deleteProperty(broken.playerView, "legalActions");
+    expect(() => restoreBankInput(broken)).toThrow("SP-456");
+  });
+});
+
 afterEach(resetResidentPlanPortfolioMemory);
 function currentCashoutCheckpoint() {
   return JSON.parse(
@@ -155,10 +220,11 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
     "allows the bound Score preparation with the central stop still funded at %s",
     (name) => {
       const cp = checkpoint();
-      const input =
+      const input = restoreBankInput(
         name === "before"
           ? cp.beforeInput
-          : cp.boundaries.find((boundary) => boundary.name === name)!.input;
+          : cp.boundaries.find((boundary) => boundary.name === name)!.input,
+      );
       const decision = chooseAiAction(input);
       const action = input.legalActions.find(
         (candidate) => candidate.actionId === decision.actionId,
@@ -174,13 +240,18 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
       });
       expect(input.playerView.own.credits - 1).toBeGreaterThanOrEqual(1);
       expect(decision.decisionDebug?.fallbackUsed).toBe(false);
-      expect(decision.decisionDebug?.planFirstDecision?.selectedStep?.needId)
-        .toMatch(/^score-protection:.*:r2$/);
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedStep?.needId,
+      ).toMatch(/^score-protection:.*:r2$/);
     },
   );
   it("revalidates the captured bank phases against their actual Score and Defense funding budgets", () => {
     const cp = checkpoint();
-    for (const [index, step] of cp.steps.entries()) {
+    for (const [index, stored] of cp.steps.entries()) {
+      const step = {
+        expected: stored.expected,
+        input: restoreBankInput(stored.input),
+      };
       const candidates = buildActionSemanticCandidates({
         legalActions: step.input.legalActions,
         observerSide: "corp",
@@ -216,7 +287,7 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
             short,
           ),
         ).toBeUndefined();
-         expect(decision.decisionDebug?.fallbackUsed).toBe(false);
+        expect(decision.decisionDebug?.fallbackUsed).toBe(false);
       }
       if (index < 3) {
         const quote = corpHostedBankCycleForParentFunding(
@@ -247,7 +318,7 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
     }
   });
   it("keeps the exact current root-rez quote across the side-safe DTO boundary", () => {
-    const input = checkpoint().steps[0]!.input;
+    const input = restoreBankInput(checkpoint().steps[0]!.input);
     const before = currentCorpHostedBankCycleQuotes(input);
     expect(before).toHaveLength(1);
     const dto = buildAiDecisionInputDto(input);
@@ -264,15 +335,15 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
   ])
     it("keeps the Engine-proved alternative at " + name, () => {
       const boundary = checkpoint().boundaries.find((b) => b.name === name)!;
-      const decision = chooseAiAction(boundary.input);
+      const decision = chooseAiAction(restoreBankInput(boundary.input));
       expect(decision.actionId).toBe(boundary.expectedAction);
       expect(decision.decisionDebug?.fallbackUsed).toBe(false);
     });
   it("does not reload a bank for a Score parent already funded by its current cashout", () => {
     const cp = checkpoint(),
-      input = cp.boundaries.find(
-        (b) => b.name === "loaded_bank_two_clicks",
-      )!.input;
+      input = restoreBankInput(
+        cp.boundaries.find((b) => b.name === "loaded_bank_two_clicks")!.input,
+      );
     const candidates = buildActionSemanticCandidates({
       legalActions: input.legalActions,
       observerSide: "corp",
@@ -291,7 +362,7 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
   });
   it("does not consume all remaining clicks for an uninstalled ICE reserve", () => {
     const cp = checkpoint(),
-      input = cp.steps[1]!.input;
+      input = restoreBankInput(cp.steps[1]!.input);
     const candidates = buildActionSemanticCandidates({
       legalActions: input.legalActions,
       observerSide: "corp",
@@ -322,7 +393,7 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
     "setupCreditCost",
   ] as const)
     it("fails closed on inconsistent " + field, () => {
-      const input = checkpoint().steps[0]!.input;
+      const input = restoreBankInput(checkpoint().steps[0]!.input);
       const action = input.legalActions.find(
         (a) => a.payload?.hostedCreditBankCycleQuoteJson,
       )!;
