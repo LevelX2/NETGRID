@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { isRemoteServerId } from "@netgrid/shared";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
@@ -15,28 +17,34 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-const recorded = JSON.parse(
-  readFileSync(
-    new URL(
-      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta553-terminal-score-objective.json",
-      import.meta.url,
-    ),
-    "utf8",
+const recorded = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta553-terminal-score-objective.json",
+    import.meta.url,
   ),
 ) as {
   stateVersion: number;
-  validation: Record<string, boolean>;
   input: AiDecisionInputWithDeckCapabilities;
   runtime: AiRuntimeCheckpointV1;
 };
-const genetics = "c2k6";
-const actionId = "cc." + genetics + ".r1." + genetics;
+const geneticsCopies = recorded.input.playerView.own.gripOrHq.filter(
+  (card) => card.definitionId === 414,
+);
+const protectedRemotes = recorded.input.playerView.servers.filter(
+  (server) => isRemoteServerId(server.id) && server.ice.length > 0,
+);
+function scoreTarget() {
+  expect(geneticsCopies).toHaveLength(1);
+  expect(protectedRemotes).toHaveLength(1);
+  return {
+    agenda: geneticsCopies[0]!.instanceId,
+    server: protectedRemotes[0]!.id,
+  };
+}
 beforeEach(resetResidentPlanPortfolioMemory);
 
 function native() {
-  const cp = structuredClone(recorded);
-  expect(Object.values(cp.validation).every((v) => v === true)).toBe(true);
-  return cp;
+  return structuredClone(recorded);
 }
 function value(instance: PlanInstance) {
   const cp = native();
@@ -69,6 +77,7 @@ function value(instance: PlanInstance) {
   ).withinClassValue;
 }
 function project() {
+  const { agenda: genetics } = scoreTarget();
   const instance = native().runtime.residentPlanPortfolio?.instances.find(
     (i) =>
       i.moduleId === "corp.score_agenda" &&
@@ -87,7 +96,17 @@ describe("pairing 553 terminal score objective", () => {
       clicks: 3,
       stackOrRdCount: 1,
     });
-    const action = cp.input.legalActions.find((a) => a.actionId === actionId);
+    const { agenda, server } = scoreTarget();
+    const offers = cp.input.legalActions.filter(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === agenda &&
+        a.payload?.placement === "root" &&
+        a.payload?.serverId === server,
+    );
+    expect(offers).toHaveLength(1);
+    const action = offers[0]!;
+    const actionId = action.actionId;
     expect(action?.payload).toMatchObject({
       agendaInstallScoreHorizonQuoteComplete: true,
       agendaInstallScoreHorizonQuoteAdvancementRequirement: 3,
@@ -103,17 +122,15 @@ describe("pairing 553 terminal score objective", () => {
     expect(JSON.stringify(cp.input)).toBe(before);
     expect(result.fallbackUsed).toBe(false);
     expect(result.actionId).toBe(actionId);
-    const pf = result.decisionDebug?.planFirstDecision;
-    expect(pf?.portfolio.find(
-      (instance) => instance.instanceId === pf.rootPlanInstanceId,
-    )).toMatchObject({
-      moduleId: "corp.score_agenda",
-      dedupeKey: `agenda:${genetics}:r1`,
+    const { root, executor } = expectCurrentPlanBinding(cp.input, result, {
+      root: "corp.score_agenda",
+      executor: "corp.score_agenda",
     });
-    expect(pf?.leafExecutorInstanceId).toBe(pf?.rootPlanInstanceId);
-    expect(pf?.route).toMatchObject({
-      actionId,
-      stateVersion: cp.stateVersion,
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect((root.moduleState as ScoreState).signal).toMatchObject({
+      agendaInstanceId: agenda,
+      serverId: server,
+      terminalScore: true,
     });
   });
   it("revalidates the persisted old selection without overriding its resident parent", () => {
@@ -123,8 +140,12 @@ describe("pairing 553 terminal score objective", () => {
     restoreAiRuntimeCheckpoint(cp.input, snapshotId, cp.runtime);
     const result = chooseAiAction(cp.input);
     expect(result.fallbackUsed).toBe(false);
-    const action = cp.input.legalActions.find((a) => a.actionId === result.actionId)!;
-    expect(visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source]).toBe(405);
+    const action = cp.input.legalActions.find(
+      (a) => a.actionId === result.actionId,
+    )!;
+    expect(
+      visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
+    ).toBe(405);
     expect(
       cp.input.legalActions.some((a) => a.actionId === result.actionId),
     ).toBe(true);

@@ -9,7 +9,7 @@ import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-bindi
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
-import d114CaptureJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-d602f9af7bf40b06-01-prebuild-remote-d114.json";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildRemoteDoctrineProfile } from "../../remote-doctrine-profile";
@@ -40,11 +40,17 @@ type ReconstructedDecisionCapture = {
   };
 };
 
+const loadCapture = () =>
+  readCompactReplay<ReconstructedDecisionCapture>(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-d602f9af7bf40b06-01-prebuild-remote-d114.json",
+      import.meta.url,
+    ),
+  );
+
 describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
   it("draws for missing HQ defense when no concrete installation remains", () => {
-    const capture = structuredClone(
-      d114CaptureJson,
-    ) as unknown as ReconstructedDecisionCapture;
+    const capture = loadCapture();
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     const ice = new Set(
@@ -72,7 +78,6 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
 
-    expect(decision.actionId).toBe("c8");
     expect(decision.decisionDebug?.planKind).toBe("corp.defend_servers");
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
@@ -80,7 +85,7 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
         "plan_assessment_evidence:corp_missing_concrete_defense_draw:hq",
       ]),
     );
-    const { root } = expectCurrentPlanBinding(capture.input, decision, {
+    const { root, action } = expectCurrentPlanBinding(capture.input, decision, {
       root: "corp.defend_servers",
       target: { kind: "capability", id: "allocate_server_defense" },
     });
@@ -93,17 +98,17 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
       rootModuleId: "corp.defend_servers",
       nodes: [{ semanticActionType: "draw.card" }],
     });
-    expect(
-      capture.input.legalActions.find((a) => a.actionId === decision.actionId),
-    ).not.toMatchObject({ type: "install_card", payload: { serverId: "r2" } });
+    expect(action).toMatchObject({
+      type: "draw_card",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+    });
   });
 
   it.each([7, 12])(
     "uses only actually funded central defense before extra remote staging: %i credits",
     (credits) => {
-      const capture = structuredClone(
-        d114CaptureJson,
-      ) as unknown as ReconstructedDecisionCapture;
+      const capture = loadCapture();
       capture.input.playerView.own.credits = credits;
       const model = corpVisibleBoardCompanion(capture.input, {
         missingVisibility: "standard_installation",

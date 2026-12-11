@@ -216,6 +216,18 @@ keine Anzeige- oder Sichtbarkeitsprüfung.
 
 Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
 
+- Kompakte Testaufnahmen verwenden den [gemeinsamen Leser](../../packages/ai/src/test-fixtures/compact-input.test-support.ts).
+  Nur wenn beide Aktionslisten einschließlich Reihenfolge und aller Varianten
+  identisch sind, darf `input.legalActions` auf `copy:playerView.legalActions`
+  verweisen. Einzelne gespeicherte Replays verwenden dazu die Hülle
+  `netgrid-compact-replay-v1`. Der Leser stellt vor der ersten Änderung
+  unabhängige Listen her. Fehlende Quellen und ungültige Verweise sind Fehler.
+  Bei einer Umstellung alle betroffenen Leser prüfen und die vollständige
+  Rekonstruktion mit dem Original vergleichen. Dieser Vergleich prüft das
+  Speicherformat. Die Entscheidungstests prüfen die aktuell angebotene Aktion,
+  ihre Quelle, ihr Ziel und die für den Fall maßgebliche Folge. Live-Exporte und
+  `ai-decision-checkpoint-v1` bleiben im ursprünglichen Format.
+
 - Ein gespeicherter positiver KI-Input benötigt dieselben verpflichtenden
   Engine-Projektionen wie ein aktueller Input. Fehlende geordnete Ressourcen-,
   Zieh- oder Runfolgen werden nicht durch nominale CardSpec-Werte ersetzt.

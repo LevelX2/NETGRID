@@ -1,3 +1,5 @@
+import { isRemoteServerId } from "@netgrid/shared";
+import { assertReplayFacts, restoreFixtureInput } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -13,8 +15,8 @@ import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts"
 import { corpVisibleBoardCompanion } from "../../evaluation/decision-checkpoints/corp-visible-board-companion.test-support";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
-function state(agendaPointsToWin = 7) {
-  const cp = JSON.parse(
+function readCapture() {
+  return JSON.parse(
     readFileSync(
       new URL(
         "../../runtime/test-fixtures/meta591-g40-d274-terminal-sibling.json",
@@ -23,7 +25,18 @@ function state(agendaPointsToWin = 7) {
       "utf8",
     ),
   );
-  const { input, state: position } = corpVisibleBoardCompanion(cp.input, {
+}
+
+const { input: storedInput, ...metadata } = readCapture();
+function only<T>(matches: T[]): T {
+  expect(matches).toHaveLength(1);
+  return matches[0]!;
+}
+
+function state(agendaPointsToWin = 7) {
+  const cp = structuredClone(metadata);
+  const restored = restoreFixtureInput(storedInput);
+  const { input, state: position } = corpVisibleBoardCompanion(restored, {
     missingVisibility: "standard_installation",
     modify: (position) => {
       position.agendaPointsToWin = agendaPointsToWin;
@@ -44,7 +57,21 @@ function state(agendaPointsToWin = 7) {
     },
   });
   input.planningStateIdentity = buildPlanningStateIdentity(input);
-  return { cp, input, position };
+  const { own, servers } = input.playerView;
+  const remotes = servers.filter((server) => isRemoteServerId(server.id));
+  const protectedRemote = only(remotes.filter((s) => s.ice.some((ice) => ice.rezzed)));
+  const alternative = only(remotes.filter((s) => s.id !== protectedRemote.id));
+  const agenda = (points: number) =>
+    only(own.gripOrHq.filter((c) => c.type === "agenda" && c.agendaPoints === points));
+  const larger = agenda(3);
+  const smaller = agenda(2);
+  expect(own.agendaPoints + larger.agendaPoints!).toBeGreaterThanOrEqual(agendaPointsToWin);
+  expect(own.agendaPoints + smaller.agendaPoints! >= agendaPointsToWin).toBe(agendaPointsToWin === 6);
+  return {
+    cp, input, position,
+    siblingId: larger.instanceId, preparedId: smaller.instanceId,
+    targetId: protectedRemote.id, otherId: alternative.id,
+  };
 }
 
 function scoreSignals(input: ReturnType<typeof state>["input"]) {
@@ -63,8 +90,8 @@ function candidates(input: ReturnType<typeof state>["input"]) {
 }
 afterEach(resetResidentPlanPortfolioMemory);
 it("admits a funded protected winning HQ agenda before preserving a nonwinning prepared sibling", () => {
-  const { cp, input, position } = state();
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  const { cp, input, position, siblingId, preparedId, targetId, otherId } = state();
+  assertReplayFacts(cp.validation);
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
@@ -75,8 +102,8 @@ it("admits a funded protected winning HQ agenda before preserving a nonwinning p
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(JSON.stringify(input)).toBe(before);
   const projects = scoreSignals(input);
-  const winning = projects.find(x => x.agendaInstanceId === "c1y" && x.serverId === "r1");
-  const prepared = projects.find(x => x.agendaInstanceId === "c1h" && x.serverId === "r1");
+  const winning = projects.find(x => x.agendaInstanceId === siblingId && x.serverId === targetId);
+  const prepared = projects.find(x => x.agendaInstanceId === preparedId && x.serverId === targetId);
   // Discovery has already disabled the dominated route. Test the dominance
   // predicate with its pre-admission viability, not the output it just pruned.
   expect(prepared.feasible).toBe(false);
@@ -86,24 +113,18 @@ it("admits a funded protected winning HQ agenda before preserving a nonwinning p
     clientKnownStateVersion: position.stateVersion,
   });
   if (!installed.ok) throw Error(installed.error.message);
-  expect(installed.state.corp.servers.find(s => s.id === "r1")!.root).toContain(winning.agendaInstanceId);
+  expect(installed.state.corp.servers.find(s => s.id === targetId)!.root).toContain(winning.agendaInstanceId);
+  expect(winning).toMatchObject({ terminalScore: true, feasible: true });
   expect(
     projects.find(
       (x) =>
-        x.agendaInstanceId === "c1y" &&
-        x.serverId === "r1",
-    ),
-  ).toMatchObject({ terminalScore: true, feasible: true });
-  expect(
-    projects.find(
-      (x) =>
-        x.agendaInstanceId === "c1y" &&
-        x.serverId === "r2",
+        x.agendaInstanceId === siblingId &&
+        x.serverId === otherId,
     )?.feasible,
   ).toBe(false);
 });
 it("does not displace a prepared agenda with winning-sibling dominance when both agendas win", () => {
-  const { cp, input } = state(6);
+  const { cp, input, siblingId, preparedId, targetId } = state(6);
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
@@ -111,8 +132,8 @@ it("does not displace a prepared agenda with winning-sibling dominance when both
   );
   const decision = chooseAiAction(input);
   const projects = scoreSignals(input);
-  const prepared = projects.find(x => x.agendaInstanceId === "c1h" && x.serverId === "r1");
-  const sibling = projects.find(x => x.agendaInstanceId === "c1y" && x.serverId === "r1");
+  const prepared = projects.find(x => x.agendaInstanceId === preparedId && x.serverId === targetId);
+  const sibling = projects.find(x => x.agendaInstanceId === siblingId && x.serverId === targetId);
   expect(prepared).toMatchObject({ terminalScore: true, feasible: true });
   expect(corpWinningScoreSiblingDominates(input, candidates(input), sibling, prepared)).toBe(false);
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
@@ -130,39 +151,32 @@ it.each([
   "empty_deck",
   "winning_preparation",
 ] as const)("keeps winning-sibling dominance fail-closed for %s", (kind) => {
-  const { cp, input } = state();
+  const { cp, input, siblingId, preparedId, targetId, otherId } = state();
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
   chooseAiAction(input);
-  const signals = residentPlanPortfolioSnapshot(input)!
-    .instances.filter((x) => x.moduleId === "corp.score_agenda")
-    .map((x) => (x.moduleState as any).signal);
+  const signals = scoreSignals(input);
   const winning = structuredClone(
     signals.find(
       (x) =>
-        x.agendaInstanceId === "c1y" &&
-        x.serverId === "r1",
+        x.agendaInstanceId === siblingId &&
+        x.serverId === targetId,
     ),
   );
   const previous = structuredClone(
     signals.find(
       (x) =>
-        x.agendaInstanceId === "c1h" &&
-        x.serverId === "r1",
+        x.agendaInstanceId === preparedId &&
+        x.serverId === targetId,
     ),
   );
   previous.feasible = true;
-  const candidates = buildActionSemanticCandidates({
-    legalActions: input.legalActions,
-    visibleSourceDefinitionsByInstanceId: Object.fromEntries(
-      input.playerView.own.gripOrHq.map((x) => [x.instanceId, x.definitionId!]),
-    ),
-  });
+  const available = candidates(input);
   expect(
-    corpWinningScoreSiblingDominates(input, candidates, winning, previous),
+    corpWinningScoreSiblingDominates(input, available, winning, previous),
   ).toBe(true);
   if (kind === "blocked_route") winning.feasible = false;
   if (kind === "stale_protection")
@@ -179,10 +193,10 @@ it.each([
     input.legalActions.find(
       (x) => x.actionId === winning.actionIds[0],
     )!.payload!.agendaInstallScoreHorizonQuoteExpiresAtStateVersion = 0;
-  if (kind === "different_target") previous.serverId = "r2";
+  if (kind === "different_target") previous.serverId = otherId;
   if (kind === "empty_deck") input.playerView.own.stackOrRdCount = 0;
   if (kind === "winning_preparation") previous.terminalScore = true;
   expect(
-    corpWinningScoreSiblingDominates(input, candidates, winning, previous),
+    corpWinningScoreSiblingDominates(input, available, winning, previous),
   ).toBe(false);
 });

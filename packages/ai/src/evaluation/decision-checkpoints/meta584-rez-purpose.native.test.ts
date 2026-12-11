@@ -1,3 +1,4 @@
+import { assertReplayFacts, restoreFixtureInput } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { isRemoteServerId } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
@@ -13,8 +14,8 @@ import { corpIceRezSupportOperationHasPositiveCurrentIncome } from "../../corp/d
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { applyAction } from "@netgrid/engine";
-function capture(key: string) {
-  const data = JSON.parse(
+function readCaptures() {
+  return JSON.parse(
     readFileSync(
       new URL("./fixtures/meta584-rez-purpose.json", import.meta.url),
       "utf8",
@@ -30,9 +31,15 @@ function capture(key: string) {
       }
     >;
   };
-  const cp = data.states[key]!;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
+}
+
+const captures = readCaptures().states;
+function capture(key: string) {
+  const { input: stored, ...metadata } = captures[key]!;
+  const cp = structuredClone(metadata);
+  const restored = restoreFixtureInput(stored);
+  assertReplayFacts(cp.validation);
+  const input = { ...restored, ...buildAiDecisionInputDto(restored) };
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
@@ -82,22 +89,19 @@ it.each(["g5d43", "g29d124"])(
   },
 );
 it.each(["g6d278", "g7d68", "g25d18"])(
-  "preserves the exact useful income or urgent Defense conversion: %s",
+  "preserves the exact positive income operation under hand management: %s",
   (key) => {
     const { input, observedActionId } = capture(key);
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe(observedActionId);
     expect(decision.fallbackUsed).toBe(false);
-    const expectedOwner = ["g3d82", "g13d54"].includes(key)
-      ? "corp.defend_servers"
-      : "corp.hand_and_agenda_management";
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).toBe(expectedOwner);
-    expect(
-      input.legalActions.find((a) => a.actionId === decision.actionId)
-        ?.expiresAtStateVersion,
-    ).toBe(input.playerView.stateVersion);
+    ).toBe("corp.hand_and_agenda_management");
+    const chosen = input.legalActions.find((a) => a.actionId === decision.actionId)!;
+    expect(chosen.type).toBe("play_operation");
+    expect(chosen.expiresAtStateVersion).toBe(input.playerView.stateVersion);
+    expect(corpIceRezSupportOperationHasPositiveCurrentIncome(input, chosen)).toBe(true);
   },
 );
 

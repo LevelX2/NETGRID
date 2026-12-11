@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect } from "vitest";
 import { applyAction, hashGameState, replayEvents } from "@netgrid/engine";
 import type { AiDecision, GameState } from "@netgrid/shared";
@@ -17,18 +17,15 @@ export function scoreCheckpoint(
   name: string,
   options?: Parameters<typeof corpVisibleBoardCompanion>[1],
 ) {
-  const saved = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/${name}.json`,
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  ) as {
+  const saved = readCompactReplay<{
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-  };
+  }>(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/${name}.json`,
+      import.meta.url,
+    ),
+  );
   const position = corpVisibleBoardCompanion(saved.input, options);
   restoreAiRuntimeCheckpoint(
     position.input,

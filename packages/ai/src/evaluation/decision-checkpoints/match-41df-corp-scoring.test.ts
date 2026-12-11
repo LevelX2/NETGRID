@@ -1,6 +1,7 @@
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -30,13 +31,10 @@ type Replay = {
 };
 
 function capture(index: number): Replay {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-41df-d${index}-score-replay.json`,
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay<Replay>(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/cp-41df-d${index}-score-replay.json`,
+      import.meta.url,
     ),
   );
 }
@@ -46,18 +44,14 @@ function decide(index: number) {
   // Current-rule companion: four standard Runner actions, with one reserved
   // for the run. This is an explicit scenario parameter, not a repair of the
   // original capture or a runtime default for missing Engine facts.
-  const input = currentOperationCompanion(replay.input);
+  const { input, state } = currentCorpBoardPosition(replay.input);
   input.playerView.runnerNextTurnCreditClicks = 3;
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
     replay.runtime,
   );
-  return { input, decision: chooseAiAction(input) };
-}
-
-function currentOperationCompanion(input: AiDecisionInputWithDeckCapabilities) {
-  return currentCorpBoardPosition(input).input;
+  return { input, state, decision: chooseAiAction(input) };
 }
 
 describe("match 41df Corp scoring", () => {
@@ -129,9 +123,17 @@ describe("match 41df Corp scoring", () => {
     const action = input.legalActions.find(
       (offer) => offer.actionId === decision.actionId,
     )!;
+    // Bind Emergency Rig to the only unrezzed Coyote on the current board.
+    const candidates = input.playerView.servers.flatMap((server) =>
+      server.ice.filter((ice) => !ice.rezzed && ice.definitionId === 74),
+    );
+    expect(candidates).toHaveLength(1);
+    const target = candidates[0]!.instanceId;
+    expect(state.cardInstances[action.source]!.definitionId).toBe(107);
     expect(action).toMatchObject({
       type: "play_operation",
-      payload: { targetCardId: "cgl", xValue: 1 },
+      costs: [{ clicks: 1, credits: 1 }],
+      payload: { targetCardId: target, xValue: 1 },
     });
     expect(typeof action.payload?.operationFreeRezRunQuoteJson).toBe("string");
     const applied = applyAction(state, {
@@ -145,7 +147,7 @@ describe("match 41df Corp scoring", () => {
     });
     expect(applied.ok).toBe(true);
     if (!applied.ok) throw new Error(applied.error.message);
-    expect(applied.state.cardInstances["cgl"]!.rezzed).toBe(true);
+    expect(applied.state.cardInstances[target]!.rezzed).toBe(true);
     // Coyote's real on-rez income makes this a net improvement over Basic
     // Credit while also activating the stop; the printed payment is not net.
     expect(applied.state.corp.credits).toBeGreaterThan(state.corp.credits + 1);
@@ -228,7 +230,7 @@ describe("match 41df Corp scoring", () => {
   it("rejects D89's exposed install when three basic credit actions precede the next run", () => {
     const replay = capture(89);
     // Explicit counterfactual with the new Engine horizon; stored capture stays unchanged.
-    const input = currentOperationCompanion(replay.input);
+    const { input } = currentCorpBoardPosition(replay.input);
     input.playerView.runnerNextTurnCreditClicks = 3;
     restoreAiRuntimeCheckpoint(
       input,
@@ -256,7 +258,7 @@ describe("match 41df Corp scoring", () => {
   ])(
     "compares unsafe emergency routes without inventing protection at D%i",
     (index, remaining) => {
-      const { input, decision } = decide(index!);
+      const { input, state, decision } = decide(index!);
       const selected = input.legalActions.find(
         (action) => action.actionId === decision.actionId,
       )!;
@@ -303,13 +305,67 @@ describe("match 41df Corp scoring", () => {
         expect(projects.every((project) => !project.feasible)).toBe(true);
         // A concrete installed central reserve now precedes unsafe emergency
         // installs. The route comparison remains independently observable.
-        expect(selected.actionId).toBe("cb");
-        expect(decision.evidence).toEqual(
-          expect.arrayContaining([
-            "plan_priority_delegated_from:penw02zfrkklof54c2nuye5att",
-            "plan_assessment_evidence:corp_terminal_central_rez_reserve_required:hq:cgd:gap_4",
-          ]),
+        const { root, executor } = expectCurrentPlanBinding(input, decision, {
+          root: "corp.defend_servers",
+          executor: "corp.economy",
+        });
+        const hq = input.playerView.servers.find(
+          (server) => server.id === "hq",
+        )!;
+        // Only the unrezzed Colonel Failure in HQ needs these four credits.
+        const reserves = hq.ice.filter(
+          (ice) => !ice.rezzed && ice.definitionId === 73,
         );
+        expect(reserves).toHaveLength(1);
+        const reserve = reserves[0]!;
+        expect(reserve.effectiveRezCostQuote).toMatchObject({
+          complete: true,
+          cardId: reserve.instanceId,
+          targetServerId: hq.id,
+          expiresAtStateVersion: state.stateVersion,
+          finalCredits: state.corp.credits + 4,
+        });
+        expect(root.moduleState).toMatchObject({
+          kind: "defense",
+          signals: expect.arrayContaining([
+            expect.objectContaining({
+              serverId: hq.id,
+              phase: "fund_rez_reserve",
+              targetIceInstanceId: reserve.instanceId,
+              centralPressure: "terminal",
+              rezReserveNeed: expect.objectContaining({
+                observedAtStateVersion: state.stateVersion,
+                currentCredits: state.corp.credits,
+                requiredCredits: state.corp.credits + 4,
+                fundingGap: 4,
+              }),
+            }),
+          ]),
+        });
+        expect(executor).toMatchObject({
+          parentInstanceId: root.instanceId,
+          target: {
+            kind: "capability",
+            id: `defense-reserve:${hq.id}:${reserve.instanceId}`,
+          },
+        });
+        expect(decision.evidence).toContain(
+          `plan_priority_delegated_from:${root.instanceId}`,
+        );
+        expect(selected).toMatchObject({
+          type: "gain_credit",
+          source: "basic_action",
+          costs: [{ clicks: 1 }],
+        });
+        const applied = applyAction(state, {
+          matchId: state.matchId,
+          side: "corp",
+          actionId: selected.actionId,
+          clientKnownStateVersion: state.stateVersion,
+        });
+        if (!applied.ok) throw Error(applied.error.message);
+        expect(applied.state.corp.credits).toBe(state.corp.credits + 1);
+        expect(applied.state.corp.clicks).toBe(state.corp.clicks - 1);
         const remote = projects.find((project) => project.serverId === "r2");
         expect(remote).toBeDefined();
         expect(
