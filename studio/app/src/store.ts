@@ -7543,6 +7543,9 @@ export class StudioStore {
         controlHash: basicDesignControlHash(session),
       })),
       basicDesignNeedsReconciliation: basicData.cards === undefined,
+      sharedProductionOwnerTaskId: this.readMeta<string>(
+        "shared-production-owner",
+      ),
       setProject: this.projectSnapshot(),
       usageCoverage: this.usageCoverage(
         state.tasks.filter((task) => task.runId === state.run?.id),

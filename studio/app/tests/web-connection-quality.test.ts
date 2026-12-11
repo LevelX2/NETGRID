@@ -797,8 +797,49 @@ test(
         .getAttribute("class"),
       "basic-produced-card",
     );
-    state.tasks[0]!.status = "accepted";
+    active.status = cards[4]!.status = "attention";
+    active.reason = "Die Illustration konnte nicht gestartet werden.";
+    cards[4]!.approval = {
+      versionHash: cards[4]!.current!.hash,
+      orderId: active.id,
+      approvedAt: now,
+    };
+    pending.status = cards[2]!.status = "producing";
+    pending.resumeRequested = false;
+    pending.production = {
+      sharedWorkspace: true,
+    } as NonNullable<typeof pending.production>;
+    const holder = state.tasks[0]!;
+    holder.status = "failed";
+    holder.basicDesign!.productionStage = "illustration";
+    state.sharedProductionOwnerTaskId = holder.id;
     await f.page.reload();
+    const waitingCard = f.page.locator(".basic-production-card").filter({
+      has: f.page.locator(`[data-target-id="${cards[2]!.targetId}"]`),
+    });
+    await expect(
+      waitingCard.getByText("Wartet auf den Produktionsplatz"),
+    ).toBeVisible();
+    await expect(
+      waitingCard.getByText(
+        "Laufende Kartenarbeit hält den Produktionsplatz und braucht eine Fortsetzung.",
+      ),
+    ).toBeVisible();
+    await expect(
+      waitingCard.getByRole("button", { name: "Umsetzung fortsetzen" }),
+    ).toHaveCount(0);
+    const blockedCard = f.page
+      .locator(".basic-production-card")
+      .filter({ has: activeCard });
+    await expect(
+      blockedCard.getByText("Unterbrochen · Illustration"),
+    ).toBeVisible();
+    await expect(
+      blockedCard.getByText("Die Illustration konnte nicht gestartet werden."),
+    ).toBeVisible();
+    await expect(
+      blockedCard.getByRole("button", { name: "Umsetzung fortsetzen" }),
+    ).toBeVisible();
     await expect(activeCard).not.toHaveClass(/is-active/);
     await expect(
       activeCard.getByText("Wird gerade bearbeitet", { exact: true }),

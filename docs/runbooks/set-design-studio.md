@@ -1350,7 +1350,10 @@ behauptet ausgeführte Partien oder eine belegte Balance.
 
 ### Diagnose angehaltener Kartenproduktionen
 
-Die offene Umsetzungsliste umfasst auch Karten mit `attention`. Den aktuellen
+Die offene Umsetzungsliste zeigt den aktuellen Schritt, den Wartegrund und
+**Umsetzung fortsetzen** bei angehaltenen oder unterbrochenen Aufträgen direkt
+an der eingeklappten Karte. Bei einem belegten Produktionsplatz erscheint
+die Karte, die ihn hält. Den aktuellen
 Kartenstatus, den zugehörigen Auftrag und seine fehlgeschlagene Aufgabe
 gemeinsam in `/api/state` prüfen. Ein aktiver Controller bestätigt keine
 Fortsetzung angehaltener Aufträge. Nach dem Ursachenfix folgt die gezielte
