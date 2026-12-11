@@ -105,6 +105,7 @@ export function maintenanceEntryFacts(
         c.pools.some(
           (p) =>
             p.requiresHostedBreaker ||
+            p.requiresSelf ||
             p.uses.length !== 1 ||
             !["restricted_credit", "recurring_credit"].includes(p.kind),
         ),

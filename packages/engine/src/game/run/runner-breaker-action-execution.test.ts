@@ -444,6 +444,50 @@ describe("runner-breaker-action-execution", () => {
     expect(calls).toEqual([]);
   });
 
+  it("resumes a paid grouped break with per-subroutine strength and one run-end award receipt", () => {
+    const calls: string[] = [];
+    const action = legalAction(
+      "break_subroutine",
+      { breakerId: BREAKER_ID },
+      2,
+      [0, 1],
+    );
+    resumePaidRunnerBreakerAction(
+      hostFor(state(), calls, {
+        breaker: {
+          breakAbilityForLegalAction: () =>
+            ({
+              type: "break_subroutine",
+              count: 2,
+              specialEffects: [
+                { kind: "strength_bonus_per_successful_break_this_run" },
+              ],
+              onSuccessfulBreakEffects: [
+                {
+                  kind: "mark_run_end_source_counter_award",
+                  counterType: "bit",
+                  amount: 2,
+                },
+              ],
+            }) as unknown as RuntimeIcebreakerAbility,
+          resolveMultiBreakSubroutinesAction: (_id, _action, options) => {
+            expect(options).toEqual({
+              costAlreadyPaid: true,
+              skipAardvarkInterception: true,
+            });
+            return { paid: true, resolved: true, suspended: false };
+          },
+        },
+        tracking: {
+          recordFortBoundBreakerUsage: (_id, award) =>
+            calls.push("award:" + award),
+        },
+      }),
+      action,
+    );
+    expect(calls).toEqual(["award:true", "snowball", "snowball"]);
+  });
+
   it("executes a basic break through validation, payment and effects", () => {
     const calls: string[] = [];
 
@@ -596,7 +640,8 @@ describe("runner-breaker-action-execution", () => {
       ),
     );
 
-    expect(multiCalls).toEqual(["multiBreak", "snowball"]);
+    // Each actually broken subroutine contributes, including a grouped activation.
+    expect(multiCalls).toEqual(["multiBreak", "snowball", "snowball"]);
 
     const blinkCalls: string[] = [];
     handleRunnerBreakerActionExecution(

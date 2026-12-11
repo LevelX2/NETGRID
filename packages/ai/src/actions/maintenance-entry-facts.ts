@@ -124,6 +124,7 @@ export function validMaintenanceEntryFacts(
           "kind",
           "capacity",
           "requiresHostedBreaker",
+          "requiresSelf",
           "uses",
           "refresh",
         ]) ||
@@ -132,6 +133,7 @@ export function validMaintenanceEntryFacts(
         !["restricted_credit", "recurring_credit"].includes(String(p.kind)) ||
         !(p.capacity === null || integer(p.capacity)) ||
         p.requiresHostedBreaker !== false ||
+        p.requiresSelf !== false ||
         !unique(p.uses, (u) =>
           [
             "using_icebreaker_during_run",

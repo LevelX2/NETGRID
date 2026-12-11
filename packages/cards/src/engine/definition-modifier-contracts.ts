@@ -379,8 +379,8 @@ export type CardIcebreakerBreakSideEffectImplementation =
     }
   | {
       kind: "mark_run_end_source_counter_award";
-      counterType: Extract<CounterType, "power">;
-      amount: 1;
+      counterType: Extract<CounterType, "power" | "bit">;
+      amount: number;
     };
 
 export type CardIcebreakerUseSideEffectImplementation =

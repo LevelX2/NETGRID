@@ -38,6 +38,8 @@ export function runnerTagReceiptRigBinding(
                     : {}),
                   requireHostedBreakerForIcebreakerUse:
                     d.creditPool.requireHostedBreakerForIcebreakerUse === true,
+                  requireSelfBreakerForIcebreakerUse:
+                    d.creditPool.requireSelfBreakerForIcebreakerUse === true,
                   refresh: d.creditPool.refresh
                     ? {
                         timing: d.creditPool.refresh.timing,
