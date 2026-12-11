@@ -879,18 +879,7 @@
         "fixed": "Feste Standard-Decks",
         "random": "Deterministisch zufällig"
       },
-      "readiness": {
-        "ready": "freigegeben",
-        "blocked": "gesperrt",
-        "defaultTitle": "Standardpool freigegeben",
-        "selectedTitle": "Auswahlmodus freigegeben",
-        "defaultDetail": "Nur für den gewählten Kartenpool qualifizierte KI-Decks",
-        "selectedDetail": "Das gewählte Deck muss KI-unterstützte Karten enthalten",
-        "proteusDefaultTitle": "Proteus-KI: Standardpool {status}",
-        "proteusSelectedTitle": "Proteus-KI: Selected/Pilot {status}",
-        "proteusDefaultDetail": "Vier qualifizierte Pilotdecks · Fixed und Seeded Random",
-        "proteusSelectedDetail": "Explizit gewählte KI-Decks · side-sicherer Playtest-Stand"
-      },
+      "aiDeckUnavailable": "Diese KI-Deckauswahl ist für den gewählten Kartenpool nicht verfügbar.",
       "aiBRunnerDeck": "KI B · Runner-Deck",
       "aiRunnerDeck": "KI · Runner-Deck",
       "participantBRunnerDeck": "Teilnehmer B · Runner-Deck",

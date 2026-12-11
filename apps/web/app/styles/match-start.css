@@ -314,6 +314,9 @@
 .advancedMatchGrid small {
   font-size: 12px;
 }
+.advancedMatchGrid .aiDeckUnavailable {
+  color: var(--danger);
+}
 .advancedMatchGrid :is(select, input) {
   min-height: 44px;
   width: 100%;

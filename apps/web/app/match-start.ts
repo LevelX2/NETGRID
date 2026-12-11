@@ -40,38 +40,19 @@ export type AiDeckPolicySelection =
   | "seeded_random"
   | "same_as_participant_a";
 
-export function aiDeckReadinessLabel(
+export function isAiDeckPolicyAvailable(
   policy: AiDeckPolicySelection,
   cardPool: MatchCardPoolSelection,
-): { title: string; detail: string; ready: boolean } {
-  const includesProteus = matchCardPoolIncludes(cardPool, "proteus");
-  const usesDefaultPool = policy === "fixed" || policy === "seeded_random";
-  if (!includesProteus) {
-    return {
-      title: usesDefaultPool
-        ? "Standardpool freigegeben"
-        : "Auswahlmodus freigegeben",
-      detail: usesDefaultPool
-        ? "Nur für den gewählten Kartenpool qualifizierte KI-Decks"
-        : "Das gewählte Deck muss KI-unterstützte Karten enthalten",
-      ready: true,
-    };
-  }
-  const stage = usesDefaultPool
-    ? "default_pool_ready"
-    : "selected_ai_playtest_ready";
-  const ready =
+): boolean {
+  if (!matchCardPoolIncludes(cardPool, "proteus")) return true;
+  const stage =
+    policy === "fixed" || policy === "seeded_random"
+      ? "default_pool_ready"
+      : "selected_ai_playtest_ready";
+  return (
     readinessData.sets.find((entry) => entry.setId === "proteus")?.stages[stage]
-      .ready === true;
-  return {
-    title: usesDefaultPool
-      ? `Proteus-KI: Standardpool ${ready ? "freigegeben" : "gesperrt"}`
-      : `Proteus-KI: Selected/Pilot ${ready ? "freigegeben" : "gesperrt"}`,
-    detail: usesDefaultPool
-      ? "Vier qualifizierte Pilotdecks · Fixed und Seeded Random"
-      : "Explizit gewählte KI-Decks · side-sicherer Playtest-Stand",
-    ready,
-  };
+      .ready === true
+  );
 }
 
 export type DerivedMatchStart = {
