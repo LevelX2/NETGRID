@@ -20,8 +20,8 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 describe.each(strengthCounterCards)(
   "$title",
-  ({ definitionId, counterType, breakerId, rezCost }) => {
-    const fixture = (programs: number[] = [breakerId, 266]) =>
+  ({ definitionId, counterType, breakerId, pumpBreakerId, rezCost }) => {
+    const fixture = (programs: number[] = [breakerId, pumpBreakerId]) =>
       sourceFixture(programs, definitionId);
     const passed = (state: Parameters<typeof passSource>[0]) =>
       passSource(state, breakerId);
@@ -116,7 +116,7 @@ describe.each(strengthCounterCards)(
         const f = fixture();
         const { corpDeck, runnerDeck } = f;
         const raptor = f.state.runner.rig.programs.find(
-          (id) => f.state.cardInstances[id]!.definitionId === 266,
+          (id) => f.state.cardInstances[id]!.definitionId === pumpBreakerId,
         )!;
         let s = apply(
           f.state,
@@ -150,6 +150,12 @@ describe.each(strengthCounterCards)(
             ),
             JSON.stringify(input.legalActions),
           ).toBe(true);
+          if (side === "runner") {
+            expect(
+              input.legalActions.some((a) => a.payload?.decision === "pay"),
+            ).toBe(true);
+            expect(s.runner.credits).toBeGreaterThanOrEqual(3);
+          }
           const original = structuredClone(input),
             d = chooseAiAction(input);
           expect(input).toEqual(original);
@@ -166,6 +172,10 @@ describe.each(strengthCounterCards)(
               : "runner.convert_run_window",
           );
           expect(debug.route?.actionId).toBe(d.actionId);
+          const creditsBefore = s.runner.credits;
+          const targetId = a.payload?.targetCardId as string;
+          const countersBefore =
+            s.cardInstances[targetId]!.counters?.[counterType] ?? 0;
           const r = applyAction(s, {
             matchId: s.matchId,
             side,
@@ -177,6 +187,13 @@ describe.each(strengthCounterCards)(
           });
           if (!r.ok) throw Error(JSON.stringify(r.error));
           s = r.state;
+          if (side === "runner") {
+            expect(s.runner.credits).toBe(creditsBefore);
+            expect(s.run!.badPublicityCredits).toBe(0);
+            expect(
+              s.cardInstances[targetId]!.counters?.[counterType] ?? 0,
+            ).toBe(countersBefore + (expiring ? 0 : 1));
+          }
         }
         expect(s.strengthCounterTransfer).toBeUndefined();
         assertReplay(before, s);
