@@ -92,10 +92,11 @@ Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
 Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
 werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
 sechs Grad Neigung. Die Karten behalten ihre Stapelreihenfolge, sodass jede
-sichtbare Kartenkante mit der Maus erreichbar bleibt. Die Aktions- und
-Auswahlknöpfe sitzen im sichtbaren Streifen. Bei vielen Karten bleibt der
-horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen sich
-horizontal scrollen.
+sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
+am oberen linken Rand knapp über der Karte. Das Menü öffnet direkt darüber.
+Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
+bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
+sich horizontal scrollen.
 
 ## Spielbare Handkarten
 
