@@ -109,7 +109,7 @@ import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-
 import { selectedDefenseTraceBoost } from "../corp/defense/trace-start-boost";
 import { selectedRunnerTraceStartFailureOptionId } from "../runner/run-window/run-window-trace-start-failure-binding";
 import type { RequiredCapabilityKind } from "../plans/tactical-plan-types";
-import { selectedRunnerExposeInstalledCardChoiceOptionIds } from "../runner/expose-information/expose-installed-card-choice";
+import { selectedBoundRunnerInstalledExposure } from "../runner/expose-information/expose-installed-choice-plan";
 import { selectedRunnerRemoteExposeChoiceOptionIds } from "../runner/remote-contest/remote-expose-choice";
 import { selectedRunnerRemoteBypassSearchOptionIds } from "../runner/remote-contest/remote-bypass-search";
 import type { RunnerDevelopmentSignal } from "../runner/hand-development/development-types";
@@ -542,6 +542,13 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  const exposeSelected = selectedBoundRunnerInstalledExposure(
+    input,
+    action,
+    currentPortfolio,
+  );
+  if (exposeSelected !== undefined)
+    return resolved(exposeSelected, "bound_runner_expose_installed_cards");
   const spendDeclaration = selectedRunnerRunSpendDeclaration(
     input,
     action,
@@ -1613,14 +1620,6 @@ export function selectedChoicesForDecision(
     );
     if (optionalRunChoice)
       return resolved(optionalRunChoice, "bound_runner_optional_run_choice");
-    const exposeSelected = selectedRunnerExposeInstalledCardChoiceOptionIds(
-      input,
-      choice,
-      selectableOptions,
-    );
-    if (exposeSelected) {
-      return resolved(exposeSelected, "runner_expose_installed_card");
-    }
     const remoteBypassSearch = selectedRunnerRemoteBypassSearchOptionIds(
       input,
       action,

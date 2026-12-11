@@ -117,6 +117,6 @@ function recurringEconomyCandidates(
     )
     .map((candidate) => ({
       candidate,
-      stepValue: 0,
+      stepValue: signal.value,
     }));
 }

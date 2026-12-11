@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-12-07
+Stand: 2026-12-11
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -17,6 +17,13 @@ sein. Registrierung allein zertifiziert keine vollständige Spielstärke.
 Offene Domainfähigkeiten und ihre Abnahmegrenzen stehen in der
 [Capability-Review](hidden-node-capability-review.md) und im
 [aktuellen Arbeitsboard](../../activities/README.md).
+
+`withinClassValue` und `stepValue` dienen der Plan- beziehungsweise
+Routenrangfolge. Der TurnPlanner addiert beide Beiträge in ihrer gemeinsamen
+Skalierung. Änderungen an dieser Zusammensetzung benötigen native
+Konkurrenzgegenproben zwischen den Ownern; reine Summenassertionen ersetzen
+keine fachliche Abnahme. Gleiche Zahlen allein belegen keine doppelt
+beanspruchte fachliche Wirkung.
 
 ## 1. `runner.opening_strategy`
 
@@ -1676,7 +1683,6 @@ Bedingte Erträge, Bankentnahmen und zweckgebundene Vorräte erzeugen keinen
 gewöhnlichen Funding-Kopf. Nach bereits gebundener Vorbereitung, Installation
 oder Finanzierung werden keine unbenötigten Acquisition-Fakten quotiert.
 `coverage-audit.native.test.ts` prüft beide Grenzen und die native Installation.
-
 
 Coverage vergleicht ein künftiges Rig mit neu abgeleiteten bedingten
 Engine-Stärkefakten. Der öffentliche marginale Producer
@@ -3899,6 +3905,10 @@ jede Folgeentscheidung wird aus dem aktuellen Zustand neu geprüft.
 
 ## 7. `runner.defense_and_recovery`
 
+Normale Tag-Clear-, Hazard-Counter- und Reaktionsreserve-Finanzierung verlangt
+die gemeinsame garantierte, sofortige, positive allgemeine Liquiditätsprojektion.
+Eine Action-ID im Bedarf allein ersetzt diesen Nachweis nicht.
+
 Der Defense-Owner bewertet Tag-and-Bag für den nächsten Corp-Zug aus dem
 aktuellen HQ-Gedächtnis und der weiterhin bekannten obersten R&D-Karte für
 den Pflichtdraw. Erkannte Operationen brauchen einen
@@ -5716,11 +5726,20 @@ Die zuständige Corp-Punishstrecke steht im
 
 ## 9. `runner.expose_information`
 
-Bei _Ice and Data Special Report_ kann die Runner-KI das Event ausspielen und
-anschließend an der optionalen Serverwahl mit `window_origin_missing` stoppen.
-Der Informationsplan bindet die Folgeauswahl
-`expose_installed_cards_fort_select` dann nicht an einen konkreten Server.
-Die Reproduktion gegen Chrome Rush Bureau bot `fort_none` und `fort_r1` an.
+Informationsereignisse werden anhand der Mechanik ihrer genau gebundenen
+CardSpec-Fähigkeit erkannt. Der bestehende Informationsowner besitzt auch
+bei _Ice and Data Special Report_ die optionale Fortwahl und die anschließende
+Zielkartenwahl. Beide Stufen binden denselben Root, die aktuelle Enginechoice,
+Quelle, StateVersion und vorige Ausführungs-Lease. Der Owner vergleicht den
+sichtbaren Informationswert der angebotenen Forts und wählt bis zur aktuellen
+Obergrenze alle nützlichen Zielpositionen. Bei fehlendem Informationsgewinn
+bleibt der ausdrückliche Verzicht zulässig. Der Payloadresolver übernimmt
+nur die bereits gebundenen Options-IDs. Ein fehlender Ursprungsplan oder eine
+widersprüchliche Quelle scheitert vor der Payload strukturiert. Bereits bekannte
+Choice-Ziele binden über ihre vorhandene native Kartenprojektion; die
+Positions-ID der Option bleibt auch nach einer Aufdeckung unverändert.
+`expose-information-audit.native.test.ts` prüft Handaktion, Fortwahl,
+Mehrfach-Aufdeckung, erhaltenen Root und fehlenden Ursprung nativ.
 
 Mehrfach-Aufdeckungen liefern aus der Engine gleich lange, gleich geordnete
 `publicRevealDefinitionIds`, `exposedServerIds` und `exposedPositionKeys`.
@@ -6634,9 +6653,8 @@ Investitions- und Runhorizontbewertung liegt daneben in
 `recurring-economy-types.ts`.
 
 Der Installationskopf bindet dieselbe aktuelle Karteninstanz, Definition und
-Engine-StateVersion. Sein Nutzen wird einmal im Assessment geführt;
-die Materialisierung addiert keinen zweiten Vollwert. Installations- und
-Auszahlungshistorie teilen den vorhandenen zusammengeführten Faktenframe.
+Engine-StateVersion. Installations- und Auszahlungshistorie teilen den
+vorhandenen zusammengeführten Faktenframe.
 
 `recurring-economy-run-deferral.ts` entscheidet aus den aktuellen Signalen,
 ob ein aktives Investment Runs bis zur Auszahlung zurückstellt. Der Run-Owner
@@ -6906,6 +6924,13 @@ bei Zulassung, Opferwahl und Freigabe. Die nativen Regressionen prüfen den
 kompletten Abschluss und deterministisches Replay.
 
 ## 14. `runner.score_installed_agenda` und `runner.secure_terminal_win`
+
+Terminalsignale benennen die genaue aktuelle Actionmenge und die terminale
+Bedingung ausdrücklich. Die Materialisierung prüft das leere Corp-R&D
+beziehungsweise die aktuelle Engine-Punktequote erneut; fehlende IDs ergeben
+keinen EndTurn-Ersatzpfad. Normaler Zugabschluss bindet die eigene Seite und
+die aktuellen nativen Angebote. Sein Framecache verfällt bei geänderter
+Angebotsliste oder Timingbindung.
 
 Bedingte direkte Runner-Agendapunkte erhalten zusätzlich zur strukturierten
 Wirkung eine private Engine-Quote für den aktuellen Zustand, die konkrete

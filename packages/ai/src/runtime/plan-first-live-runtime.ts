@@ -1,3 +1,4 @@
+import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
 import { resolveRunnerFundingDamageChoice } from "../runner/economy/self-damage-funding-continuation";
 import { currentRunnerTagReduction } from "../actions/tag-effect-semantics";
 import { isRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -723,7 +724,7 @@ export function choosePlanFirstLiveAction(
       ) ??
       resolvePlanBoundRunnerVacuumLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpDelayedSuccessChoice(schedulerContext, previous) ??
-      resolveEngineWindow(schedulerContext)
+      resolveEngineWindow(schedulerContext, previous)
     );
   };
   const boundEngineWindow = resolveCurrentEngineWindow(windowContext);
@@ -4208,8 +4209,18 @@ function recentServerAccessCount(
 
 function resolveEngineWindow(
   context: PlanSchedulerContext,
+  previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
+  if (
+    isRunnerInstalledExposureChoice(context.input) &&
+    previous?.instances.some(
+      (instance) =>
+        instance.instanceId === previous.executorInstanceId &&
+        instance.moduleId === "runner.expose_information",
+    )
+  )
+    return undefined;
   if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
     return undefined;
   if (isPaidLocalAdvancementChoice(context.input)) return undefined;

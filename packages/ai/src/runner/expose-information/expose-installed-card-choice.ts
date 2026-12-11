@@ -50,9 +50,15 @@ export function selectedRunnerExposeInstalledCardChoiceOptionIds(
     );
   const selectionCount = Math.min(
     choice.maxSelections,
-    Math.max(choice.minSelections, 1),
+    Math.max(
+      choice.minSelections,
+      ranked.filter((entry) => entry.score > 0).length,
+    ),
   );
-  if (ranked.length < selectionCount) {
+  if (
+    ranked.length !== selectableOptions.length ||
+    ranked.length < selectionCount
+  ) {
     throw new PlanResolutionFailure("step_target_mismatch", {
       side: input.side,
       stateVersion: input.playerView.stateVersion,
@@ -85,10 +91,16 @@ function optionPosition(
   option: ChoiceOption,
   history: ExposeHistory,
 ): RunnerExposeInstalledPosition | undefined {
-  const visibleIds = new Set([
-    option.id.startsWith("card_") ? option.id.slice("card_".length) : option.id,
-    ...(typeof option.value === "string" ? [option.value] : []),
-  ]);
+  const visibleIds = new Set(
+    option.card
+      ? [option.card.instanceId]
+      : [
+          option.id.startsWith("card_")
+            ? option.id.slice("card_".length)
+            : option.id,
+          ...(typeof option.value === "string" ? [option.value] : []),
+        ],
+  );
   for (const server of input.playerView.servers) {
     for (const area of ["ice", "root"] as const) {
       const index = server[area].findIndex((card) =>
@@ -132,6 +144,7 @@ function positionFor(
 }
 
 function exposePositionScore(position: RunnerExposeInstalledPosition): number {
+  if (!position.hidden || position.exactExposed) return -10_000;
   let score = 0;
   if (isRemoteServerId(position.serverId) && position.area === "root")
     score += 1_000;
@@ -283,4 +296,68 @@ function commaSeparatedValues(value: unknown): string[] {
         .map((entry) => entry.trim())
         .filter((entry) => entry.length > 0)
     : [];
+}
+
+/** Owner-side selection for the current Engine fort/card matrix. */
+export function planRunnerInstalledExposureChoice(
+  input: AiDecisionInput,
+  choice: PendingChoice,
+): string[] {
+  const fail = (): never => {
+    throw new PlanResolutionFailure("step_target_mismatch", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      owner: "continuation",
+      removalCondition:
+        "Expose the complete current optional fort/card matrix before the Information owner selects it.",
+    });
+  };
+  const selectable = choice.options.filter((o) => o.selectable !== false);
+  if (choice.kind === "select_cards") {
+    const selected = selectedRunnerExposeInstalledCardChoiceOptionIds(
+      input,
+      choice,
+      selectable,
+    );
+    if (selected !== undefined) return selected;
+  }
+  if (
+    choice.kind === "select_option" &&
+    choice.source.startsWith("p3_36.expose_installed_cards_fort_select:")
+  ) {
+    const tokens = choice.source.split(":");
+    const maximum = Number(tokens[4]);
+    if (!Number.isSafeInteger(maximum) || maximum < 0) return fail();
+    const positions = runnerExposeInstalledOpportunity(input).unseenPositions;
+    const quoted = selectable
+      .filter((o) => o.id !== "fort_none")
+      .map((option) => {
+        const serverId =
+          typeof option.value === "string" ? option.value : undefined;
+        if (
+          !serverId ||
+          option.id !== "fort_" + serverId ||
+          !input.playerView.servers.some((s) => s.id === serverId)
+        )
+          return fail();
+        const values = positions
+          .filter((p) => p.serverId === serverId)
+          .map(exposePositionScore)
+          .filter((v) => v > 0)
+          .sort((a, b) => b - a)
+          .slice(0, maximum);
+        return { option, value: values.reduce((a, b) => a + b, 0) };
+      })
+      .sort(
+        (a, b) => b.value - a.value || a.option.id.localeCompare(b.option.id),
+      );
+    if (quoted[0] && quoted[0].value > 0) return [quoted[0].option.id];
+    const decline = selectable.find(
+      (o) => o.id === "fort_none" && o.value === "none",
+    );
+    if (decline) return [decline.id];
+  }
+  return fail();
 }

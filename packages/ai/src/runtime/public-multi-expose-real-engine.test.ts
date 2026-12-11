@@ -260,11 +260,28 @@ it("keeps an exposed installed R&D card separate from the hidden deck top", () =
   ).toBe(false);
 });
 
-it("resolves the next real expose action toward an unseen target under the existing window owner", () => {
+it("resolves the next real expose action toward an unseen target under its selected Information owner", () => {
   const initial = fixture(GUIDE);
   RealEngineFixtureBuilder.forState(initial).withRunnerCardInGrip(HUNT);
   let state = playSource(initial, GUIDE);
-  state = playSource(state, HUNT);
+  const sourceInput = input(state);
+  const sourceDecision = chooseAiAction(sourceInput);
+  const sourceAction = sourceInput.legalActions.find(
+    (a) => a.actionId === sourceDecision.actionId,
+  )!;
+  expect(sourceAction.type).toBe("play_event");
+  expect(state.cardInstances[sourceAction.source]!.definitionId).toBe(HUNT);
+  expect(
+    sourceDecision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.expose_information");
+  const root =
+    sourceDecision.decisionDebug!.planFirstDecision!.rootPlanInstanceId;
+  expect(sourceDecision.selectedChoices).toBeUndefined();
+  state = apply(
+    state,
+    "runner",
+    (a) => a.actionId === sourceDecision.actionId,
+  );
   const expected = state.pendingChoice!.options.find(
     (option) =>
       typeof option.value === "string" &&
@@ -280,8 +297,8 @@ it("resolves the next real expose action toward an unseen target under the exist
     selectedOptionIds: [expected.id],
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "rules",
-    leafExecutorInstanceId: "rules.window_resolution",
+    rootPlanInstanceId: root,
+    leafExecutorInstanceId: root,
   });
   expect(hashState(state)).toBe(before);
 });

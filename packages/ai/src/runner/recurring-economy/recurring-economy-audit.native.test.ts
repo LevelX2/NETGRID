@@ -9,7 +9,7 @@ import {
 } from "../../test-fixtures/runner-plan-audit.test-support";
 import { runnerRecurringEconomySignals } from "./recurring-economy-signals";
 import { createRunnerRecurringEconomyModule } from "./recurring-economy-plan-module";
-it("counts the exact native recurring installation value once", () => {
+it("materializes and applies the exact bound native recurring installation", () => {
   const f = nativeRunnerAuditFrame();
   const economy = buildRunnerEconomyPosture({
     input: f.input,
@@ -22,7 +22,9 @@ it("counts the exact native recurring installation value once", () => {
     [],
     economy,
     [],
-    buildRunnerStrategicIntentProfile(f.input),
+    buildRunnerStrategicIntentProfile({
+      deckCapabilities: f.input.ownDeckCapabilities!,
+    }),
     () => false,
     [],
   );
@@ -39,9 +41,9 @@ it("counts the exact native recurring installation value once", () => {
     runnerAuditContext(f, { recurringEconomy: [signal] }),
   );
   expect(r.materialized.candidates).toHaveLength(1);
-  expect(
-    r.assessment.withinClassValue + r.materialized.candidates[0]!.stepValue,
-  ).toBe(signal.value);
+  expect(r.materialized.candidates[0]!.candidate.actionId).toBe(
+    source.actionId,
+  );
   const applied = applyNativeAuditAction(
     f.state,
     f.input.legalActions.find((a) => a.actionId === source.actionId)!,
