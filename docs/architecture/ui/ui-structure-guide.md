@@ -768,6 +768,14 @@ aus dem öffentlichen Kennzeichen `runnerEventRun: true` bei `play_event`.
 Kartenname, Regeltext und ein Serverziel allein bestimmen diese Zuordnung nicht.
 Der Karteneintrag fasst Ausspielen und gleichzeitigen Runstart zusammen. Der
 öffentliche `start_run`-Folgeeffekt zum selben Server erscheint darin einmal.
+Runstarts durch installierte Karten eröffnen ihre Gruppe anhand des tatsächlich
+öffentlichen `start_run`-Ergebnisses. Bereits im Haupttext beschriebene bezahlte
+Überlastungs-Runs zeigen diesen Folgeeffekt einmal; Quelle, Überlastung,
+Aktionsnummer und weitere Ergebnisse bleiben erhalten. Ein noch offenes
+Run-Zahlungsfenster gilt nicht als gestarteter Run. Die native Regression
+`features/chronicle/chronicle-card-run-start.test.tsx` prüft Panorama 2.0
+mit HQ/F&E, nachfolgenden Run-Schritten, beiden Sichten und DE/EN/FR in
+beiden Chronikmodi.
 Der Verzicht auf einen optionalen Bonus-Run bleibt als Entscheidung in der
 Gruppe des gerade abgeschlossenen Runs.
 

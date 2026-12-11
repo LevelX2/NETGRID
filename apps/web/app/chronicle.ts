@@ -1041,6 +1041,12 @@ function formatSemanticChronicleEvent(
           },
         );
     }
+    if (payload.breakerTrashedAsCost === true) {
+      if (!explicitTitle || !cardTitle)
+        throw new Error("chronicle_breaker_trash_result_missing");
+      explicitTitle +=
+        " " + translate("details.sourceTrashed", { source: cardTitle });
+    }
     if (payload.breakerEnteredMaintenance === true) {
       if (!explicitTitle)
         throw new Error("chronicle_breaker_maintenance_result_missing");
@@ -4493,6 +4499,13 @@ export function formatChronicleEvent(
           subject,
           `${cardTitle ? `mit ${cardTitle} ` : ""}${subroutineLabel}${targetIceSuffix} gebrochen${endsRunAfterBreak ? " und den Run beendet" : ""}`,
         );
+        if (payload.breakerTrashedAsCost === true) {
+          if (!cardTitle)
+            throw new Error("chronicle_breaker_trash_result_missing");
+          const consequence = `${cardTitle} wurde getrasht.`;
+          title += ` ${consequence}`;
+          description += ` ${consequence}`;
+        }
         if (payload.breakerEnteredMaintenance === true) {
           if (!cardTitle)
             throw new Error("chronicle_breaker_maintenance_result_missing");
@@ -6192,11 +6205,17 @@ export function formatChronicleEffectItems(
     chosenIcePosition !== undefined &&
     Number.isInteger(chosenIcePosition) &&
     chosenIcePosition >= 0;
+  const prepaidRunStartServer =
+    typeof payload.prepaidRunActivationPaid === "boolean" &&
+    payload.prepaidRunPaymentPending === false
+      ? resolvedRunStartServer(event)
+      : undefined;
   const shownRunStartServer =
-    (actionType === "play_event" && payload.runnerEventRun === true) ||
+    prepaidRunStartServer ??
+    ((actionType === "play_event" && payload.runnerEventRun === true) ||
     socialEngineeringStart
       ? stringValue(payload.serverId)
-      : undefined;
+      : undefined);
   const turnEndTrashItems = endTurnTrashChronicleItems(
     event,
     cardPresentationsById,
@@ -7027,6 +7046,7 @@ export function shouldSuppressChronicleEventItem(
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.programReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||
@@ -10307,6 +10327,19 @@ export function chronicleTurnGroupLabel(
     : `Zug - ${side === "corp" ? "Korp" : "Runner"}`;
 }
 
+/** Actual public run creation, including runs started by installed cards. */
+function resolvedRunStartServer(event: PublicGameEvent): string | undefined {
+  const effect = resolvedEffectsFromPayload(
+    event.publicPayload.resolvedEffects,
+  ).find(
+    (effect) => effect.kind === "start_run" && effect.visibility === "public",
+  );
+  if (!effect) return undefined;
+  const server = stringValue(effect.serverId);
+  if (!server) throw Error("chronicle_run_start_server_missing");
+  return server;
+}
+
 export function chronicleRunGroupLabelFromEvent(
   event: PublicGameEvent,
   translate?: ChronicleTranslate,
@@ -10315,7 +10348,9 @@ export function chronicleRunGroupLabelFromEvent(
   const redirectsRun =
     event.publicPayload.classicDeflector === true &&
     event.publicPayload.deflectedRun === true;
+  const resolvedServer = resolvedRunStartServer(event);
   const startsRun =
+    resolvedServer !== undefined ||
     actionType === "start_run" ||
     (actionType === "play_event" &&
       event.publicPayload.runnerEventRun === true) ||
@@ -10326,6 +10361,7 @@ export function chronicleRunGroupLabelFromEvent(
     redirectsRun;
   if (!startsRun) return null;
   const serverLabel =
+    resolvedServer ??
     stringValue(event.publicPayload.selectedServerLabel) ??
     stringValue(event.publicPayload.serverLabel);
   const label = stringValue(event.publicPayload.label);

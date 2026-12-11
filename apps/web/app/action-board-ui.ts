@@ -2179,7 +2179,9 @@ function installedIcebreakerActionLabel(
   );
   const prefix = overload
     ? actionPresentationText(locale, "actionEnterMaintenance") + ": "
-    : "";
+    : action.costs.some((cost) => cost.trashInstalledCardId === action.source)
+      ? actionPresentationText(locale, "actionTrashSource") + ": "
+      : "";
   return `${prefix}${label} (${target})`;
 }
 
@@ -5694,6 +5696,13 @@ export function choiceOptionPresentationLabel(
         });
       return `[missing choice option: corp_archives_root_rez/${option.id}]`;
     }
+    case "program_reserve":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("program_reserve_choice_title_missing");
+      return actionPresentationText(locale, "choicePrepareProgramReserve", {
+        card: cardTitle,
+      });
     case "successful_run_tags_for_credits": {
       if (optionPresentation(option) === "decline")
         return actionPresentationText(locale, "choicePass");
@@ -6801,6 +6810,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "program_reserve":
+      return actionPresentationText(locale, "choicePromptProgramReserve");
     case "successful_run_tags_for_credits":
       return actionPresentationText(locale, "choicePromptTagsForCredits");
     case "successful_run_credit_replacement":

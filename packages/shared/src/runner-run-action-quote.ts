@@ -21,7 +21,13 @@ export type RunnerRunActionQuote = {
   /** Transfer resolution precedes movement/access and any forced run-end cleanup. */
   continuation?: "movement" | "forced_jack_out" | "delayed_successful_run";
 } & (
-  | { complete: false; reason: "payment_support_choice" | "run_spend_limit" }
+  | {
+      complete: false;
+      reason:
+        | "payment_support_choice"
+        | "run_spend_limit"
+        | "unresolved_transition";
+    }
   | {
       complete: true;
       payment: {
@@ -31,6 +37,11 @@ export type RunnerRunActionQuote = {
         temporaryRunCreditsSpent: number;
       };
       after: RunnerRunContinuationBoard;
+      /** Exact remaining packet for an offered source-consuming break. */
+      encounterAfter?: {
+        iceInstanceId: string;
+        remainingSubroutineIds: string[];
+      };
       runAfter: {
         badPublicityCredits: number;
         runnerRunTemporaryCredits?: NonNullable<

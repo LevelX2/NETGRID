@@ -19,6 +19,8 @@ import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_
 import { cardSpec as installedCountSpec } from "./specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec";
 import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_incident-log.card-spec";
 import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patience.card-spec";
+import { cardSpec as dummyPlugSpec } from "./specs/maintenance-window/mw_r58_dummy-plug.card-spec";
+import { cardSpec as programReserveSpec } from "./specs/maintenance-window/mw_r59_recovery-thread.card-spec";
 import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
@@ -37,6 +39,59 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("validates independent reserve server/discount parameters and rejects unsupported rules", () => {
+    for (const server of ["hq", "rd", "archives"])
+      for (const installDiscount of [0, 2, 5]) {
+        const spec = JSON.parse(JSON.stringify(programReserveSpec));
+        Object.assign(spec.engine.runnerProgramReserve, {
+          server,
+          installDiscount,
+        });
+        expect(() => assertCardSpecContract(spec)).not.toThrow();
+      }
+    for (const patch of [
+      { server: "remote" },
+      { installDiscount: -1 },
+      { installDiscount: 0.5 },
+      { capacity: 2 },
+      { fromZone: "grip" },
+      { wait: "this_turn" },
+      { onSourceLeave: "trash" },
+      { visibility: "hidden" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(programReserveSpec));
+      Object.assign(spec.engine.runnerProgramReserve, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
+
+  it("validates the shared single source cost independently of break quantity, price and strength", () => {
+    for (const kind of ["trash_source", "enter_maintenance"])
+      for (const price of [0, 3])
+        for (const count of [1, 2]) {
+          const spec = JSON.parse(JSON.stringify(dummyPlugSpec));
+          Object.assign(spec.engine.icebreakerAbilities[0], {
+            count,
+            additionalCost: { kind, amount: 1 },
+            cost: { kind: "credit", amount: price },
+          });
+          expect(() => validateUntyped(spec)).not.toThrow();
+        }
+    for (const additionalCost of [
+      { kind: "trash_source", amount: 0 },
+      { kind: "trash_source", amount: 2 },
+      { kind: "trash_source", amount: 1, ignored: true },
+      { kind: "unknown", amount: 1 },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(dummyPlugSpec));
+      spec.engine.icebreakerAbilities[0].additionalCost = additionalCost;
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+  });
+
   it("keeps delayed breaker rewards independent of zero/non-default prices and validates the source restriction", () => {
     for (const price of [0, 3]) {
       const spec = JSON.parse(JSON.stringify(patienceSpec));

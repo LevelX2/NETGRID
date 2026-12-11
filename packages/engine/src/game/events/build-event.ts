@@ -1,3 +1,4 @@
+import { publicProgramReserveChanges } from "./public-program-reserve-context";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { pendingCorpDrawPublicResultContext } from "../hidden-zone/corp-draw-public-result";
 import {
@@ -144,6 +145,13 @@ export function buildEventWithHost(
             );
     }
   }
+  const reserveChanges = publicProgramReserveChanges(
+    previousState,
+    state,
+    legalAction,
+  );
+  if (reserveChanges.length)
+    actionContext.programReserveChanges = reserveChanges;
   Object.assign(actionContext, pendingCorpDrawPublicResultContext(state));
   let resolvedEffects: PublicResolvedGameEffect[] | undefined =
     legalAction.resolvedEffects?.map((effect, effectId) => ({

@@ -188,6 +188,19 @@ export type CardMechanicalDefinition = {
     duration: "current_run";
     visibility: "public";
   };
+  /** Open, inactive, source-bound reserve; normal program installation after a turn boundary. */
+  runnerProgramReserve?: {
+    trigger: "successful_run";
+    server: "archives" | "hq" | "rd";
+    fromZone: "heap";
+    target: "program";
+    capacity: 1;
+    wait: "before_current_turn";
+    installDiscount: number;
+    installActions: 1;
+    onSourceLeave: "return_to_heap";
+    visibility: "public";
+  };
   runnerProgramSwap?: {
     kind: "return_installed_program_then_install_grip_program";
     timing: "owner_main_outside_run";
@@ -323,6 +336,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerCounterEffects"
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
+  | "runnerProgramReserve"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -381,6 +395,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"
     | "runnerEventTargetedEffect"
+    | "runnerProgramReserve"
     | "runnerProgramSwap"
     | "damagePreventionSources"
     | "flatlineReplacementSources"

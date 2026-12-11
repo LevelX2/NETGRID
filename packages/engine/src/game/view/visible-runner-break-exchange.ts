@@ -337,6 +337,7 @@ function quoteBreakAbility(params: {
   } = params;
   const breakCount = ability.count;
   if (
+    ability.additionalCost?.kind === "trash_source" ||
     ability.onUseEndRun ||
     ability.specialEffects?.some(
       (effect) =>

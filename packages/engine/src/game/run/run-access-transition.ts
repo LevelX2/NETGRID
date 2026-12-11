@@ -1,3 +1,4 @@
+import { openProgramReserve } from "./open-program-reserve";
 import {
   captureSuccessfulRunTagCredits,
   openSuccessfulRunTagCredits,
@@ -237,6 +238,12 @@ export function enterAccessFromSuccessfulRun(
     }
   }
   if (openSuccessfulRunTagToll(host.state))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  if (openProgramReserve(host.state, legalAction))
     return {
       handled: true,
       stateChanged: true,
