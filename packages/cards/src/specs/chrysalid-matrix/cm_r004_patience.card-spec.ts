@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Patience",
         rulesText:
-          "Zu Beginn jedes deiner Züge lege 1 Credit aus der Bank auf Patience.\n2 Credits: Breche 1 ICE-Subroutine. Gelingt dies, lege am Ende dieses Runs 1 Credit aus der Bank auf Patience.\n2 Credits: +3 Stärke.\nVerwende Credits auf Patience nur, um Patience zu benutzen. Für die Benutzung von Patience darfst du nur Credits aus Quellen mit Tarnung ausgeben.",
+          "Zu Beginn deines Zuges: Lege 1 Credit aus der Bank darauf.\n2 Credits: Breche 1 ICE-Subroutine. Bei Erfolg: Lege am Ende des Runs 1 Credit aus der Bank darauf.\n2 Credits: +3 Stärke.\nCredits auf Patience sind nur für dieses Programm. Zahle nur aus Quellen mit Tarnung.",
       },
     },
   },

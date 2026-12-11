@@ -12,9 +12,9 @@ StateHash, KI oder Decklegalität.
 
 ## Bildquellen, Komprimierung und Aufräumen
 
-Der reguläre Bildbestand umfasst **710 Karten** mit je einer deutschen und
-englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1421
-WebP-Vollkarten** haben **756 × 1056 px** und belegen **744030074 Byte**.
+Die regulären Vollkarten haben **756 × 1056 px**. Der aktuelle Umfang ergibt
+sich aus den bei `assets:activate` geprüften Bildfamilien. Dazu gehört auch
+die französische Argus-Fassung.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
@@ -32,6 +32,7 @@ Die sprachunabhängigen Originalillustrationen bleiben getrennt vom Kartensatz:
 - Runner: `data/card-assets/runner-{preps,programs,hardware,resources}/art/`.
 - Wartungsfenster: `docs/ui-designsets/maintenance-window-studio/art/`
   einschließlich `type-variants/`.
+- Chrysalid Matrix: `data/card-assets/chrysalid-matrix/art/`.
 
 Bei der Umstellung enthielten diese zentralen Art-Verzeichnisse einschließlich
 Varianten **700 versionierte PNG-Dateien mit 1783,5 MiB**. Alle 700 Inhalte wurden bei der
@@ -151,6 +152,20 @@ Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
 pixelgleich mit diesen Importbildern. Sie dienen als Originalreferenz und
 werden nicht als eigene Illustrationen übernommen.
+
+## Chrysalid Matrix
+
+Die zehn zuletzt im Studio bearbeiteten Karten verwenden eigene Illustrationen
+für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
+enthält den genauen Erzeugungsprompt, die Bildprüfsumme, die Printing-ID und
+die Studio-Fassung jeder Karte.
+
+`corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
+englische Vollkarte der im Manifest zur Veröffentlichung geführten Drucke.
+Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
+registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
+Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
+Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
 
 ## Repeat Intrusion Patterns
 

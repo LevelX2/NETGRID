@@ -44,6 +44,20 @@ async function readSnapshot() {
   return state.json();
 }
 const snapshot = await readSnapshot();
+const setId = option("--set-id", "maintenance-window");
+const setTitles = {
+  "maintenance-window": {
+    de: "WARTUNGSFENSTER",
+    en: "MAINTENANCE WINDOW",
+    fr: "FENÊTRE DE MAINTENANCE",
+  },
+  "chrysalid-matrix": { de: "CHRYSALID MATRIX", en: "CHRYSALID MATRIX" },
+}[setId];
+if (!setTitles)
+  throw Error(`Unsupported set for the shared Studio renderer: ${setId}`);
+const selectedLocale = option("--locale", null);
+if (selectedLocale !== null && !["de", "en", "fr"].includes(selectedLocale))
+  throw Error(`Unsupported card language: ${selectedLocale}`);
 const { maintenanceWindowGermanCardTerms } = await tsImport(
   pathToFileURL(
     path.join(
@@ -90,12 +104,15 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const originals = JSON.parse(
   await readFile(path.join(artDirectory, "manifest.json"), "utf8"),
 );
-const variants = JSON.parse(
-  await readFile(
-    path.join(artDirectory, "type-variants/manifest.json"),
-    "utf8",
-  ),
-);
+const variants =
+  setId === "maintenance-window"
+    ? JSON.parse(
+        await readFile(
+          path.join(artDirectory, "type-variants/manifest.json"),
+          "utf8",
+        ),
+      )
+    : { assets: [] };
 const selectedCardId = option("--card-id", null);
 const revisions = snapshot.setProject?.artifacts.filter(
   (revision) =>
@@ -110,10 +127,10 @@ if (!revisions?.length)
   );
 const printedSources = normalCardImages
   ? new Map(
-      normalCardImplementations(
-        snapshot.sourceRepository,
-        revisions,
-      ).records.map((record) => [record.cardId, record]),
+      normalCardImplementations(snapshot.sourceRepository, revisions, {
+        kind: "set",
+        setId,
+      }).records.map((record) => [record.cardId, record]),
     )
   : null;
 const familyFor = (card) =>
@@ -187,6 +204,8 @@ const subtypeLabels = {
   decoder: "Decoder",
   detection: "Detection",
   connection: "Connection",
+  deck: "Deck",
+  stealth: { de: "Tarnung", en: "Stealth" },
 };
 const subtypeLabel = (value, locale) => {
   if (
@@ -225,7 +244,7 @@ for (const revision of revisions) {
     const printed = readPrintedCardSpecBinding(
       spec,
       registration.specPath,
-      "maintenance-window",
+      setId,
     );
     if (printed.cardType === "program") {
       const { cardSpec } = await tsImport(
@@ -273,7 +292,9 @@ for (const revision of revisions) {
   );
   if (family === "ice" && iceKinds.length !== 1)
     throw Error(`Missing or ambiguous ICE frame subtype: ${content.slotId}`);
-  for (const locale of ["de", "en", ...(content.texts.fr ? ["fr"] : [])]) {
+  for (const locale of selectedLocale === null
+    ? ["de", "en", ...(content.texts.fr ? ["fr"] : [])]
+    : [selectedLocale]) {
     const text = content.texts[locale];
     if (!text || text.subtitle !== null)
       throw Error(
@@ -317,9 +338,13 @@ for (const revision of revisions) {
       ...(normalCardImages
         ? {
             printedSpecSHA256: registration.specSHA256,
-            footer: `${{ de: "WARTUNGSFENSTER", en: "MAINTENANCE WINDOW", fr: "FENÊTRE DE MAINTENANCE" }[locale]} / ${printedCollectorNumber}`,
+            footer: `${setTitles[locale]} / ${printedCollectorNumber}`,
           }
-        : {}),
+        : setId === "chrysalid-matrix"
+          ? {
+              footer: `${setTitles[locale]} / ${content.slotId.toUpperCase()} / ${locale === "de" ? "STUDIOFASSUNG" : "STUDIO EDITION"}`,
+            }
+          : {}),
       title: text.title,
       subtitle: text.subtitle,
       family,
@@ -336,7 +361,9 @@ for (const revision of revisions) {
               ? locale === "de"
                 ? "KOSTEN"
                 : "COST"
-              : "INSTALL",
+              : setId === "chrysalid-matrix" && locale === "de"
+                ? "KOSTEN"
+                : "INSTALL",
       strength:
         header.strength?.kind === "fixed" ? header.strength.value : null,
       points: header.agendaPoints,
@@ -387,7 +414,7 @@ try {
   const layouts = await layoutCardFaces(page, cards);
   // Keep the approved frame. Text that does not fit needs editorial work.
   for (const card of cards) {
-    if (layouts[card.id].belowProfileMinimum)
+    if (!measureOnly && layouts[card.id].belowProfileMinimum)
       throw Error(
         `RULE_TEXT_EXCEEDS_FRAME: ${card.id}: ${layouts[card.id].ruleFont}px < ${card.geometry.rules.min}px. Shorten the canonical text; retain the standard illustration and text window.`,
       );
@@ -510,7 +537,7 @@ try {
   }
   const manifest = {
     schemaVersion: "netgrid.set-design-card-previews.v1",
-    setId: "maintenance-window",
+    setId,
     setRevision: snapshot.setProject.project.setRevision,
     purpose: normalCardImages ? "normal-card-images" : "studio-preview",
     frames: {
