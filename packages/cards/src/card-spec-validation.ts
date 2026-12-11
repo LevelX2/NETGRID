@@ -1,4 +1,6 @@
 import { isCorpVirusRezCostRule } from "./engine/virus-counter-rules";
+import { selectedHostedCreditEffect } from "./engine/hosted-credit-selection";
+import type { ActivatedCardAbilityImplementation } from "./engine/definition-ability-contracts";
 import {
   abilityKey,
   assertAbilityKeyAlias,
@@ -963,6 +965,25 @@ export function assertCardSpecContract(spec: CardSpec): void {
     );
   assertDynamicDamageSubroutineBinding(engine);
   assertActivatedAbilityTimingExtensions(engine.abilities);
+  for (const ability of (engine.abilities ??
+    []) as ActivatedCardAbilityImplementation[])
+    selectedHostedCreditEffect(ability);
+  const selectedEffectsIn = (value: unknown): boolean => {
+    if (!value || typeof value !== "object") return false;
+    const record = value as Record<string, unknown>;
+    return (
+      (record.kind === "take_hosted_credits" &&
+        record.mode === "chosen_up_to_amount") ||
+      Object.values(record).some(selectedEffectsIn)
+    );
+  };
+  for (const [key, value] of Object.entries(engine))
+    if (key !== "abilities" && selectedEffectsIn(value))
+      invalid(
+        `$cardSpec.engine.${key}`,
+        "selected hosted credits require an activated ability",
+      );
+
   assertActivatedMaintenanceCosts(engine);
   assertTraceSuccessCancelEffects(engine.abilities);
   assertTraceStartFailureEffects(engine.abilities);

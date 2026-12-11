@@ -24,6 +24,12 @@ describe("visible Runner exposure income", () => {
     },
   );
 
+  it("uses the selected maximum only within the visible finite reserve", () => {
+    expect(visibleRunnerExposureCreditValue(input([card(1222, 9)]), 3)).toBe(9);
+    expect(visibleRunnerExposureCreditValue(input([card(1222, 4)]), 3)).toBe(5);
+    expect(visibleRunnerExposureCreditValue(input([card(1222)]), 3)).toBe(3);
+  });
+
   it("shares the action budget between finite and repeatable income", () => {
     const rig = [card(shortTerm, 3), card(broker, 6), card(filter)];
     expect(visibleRunnerExposureCreditValue(input(rig), 3)).toBe(10);

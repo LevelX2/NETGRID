@@ -635,7 +635,7 @@ function formatSemanticChronicleEvent(
     actionType === "access_card" && payload.publicRevealKind === "reveal"
       ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
       : undefined;
-  const hostedCreditsTaken = positiveIntegerValue(payload.hostedCreditsTaken);
+  const hostedCreditsTaken = numberValue(payload.hostedCreditsTaken);
   const hostedCreditsAdded = positiveIntegerValue(payload.hostedCreditsAdded);
   const hostedCreditAbility =
     actionType === "trigger_ability" || actionType === "activated_card_ability";

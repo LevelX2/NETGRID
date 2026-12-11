@@ -58,7 +58,8 @@ export function visibleRunnerExposureCreditValue(
       if (effect.mode === "all") {
         maximumFinitePayout = Number.POSITIVE_INFINITY;
       } else if (
-        effect.mode === "up_to_amount_if_available" &&
+        (effect.mode === "up_to_amount_if_available" ||
+          effect.mode === "chosen_up_to_amount") &&
         effect.amount !== undefined &&
         Number.isSafeInteger(effect.amount) &&
         effect.amount > 0
