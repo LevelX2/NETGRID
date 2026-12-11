@@ -16469,7 +16469,8 @@ select,
 .encounterFocusBody {
   display: grid;
   gap: 4px;
-  justify-items: center;
+  min-width: 0;
+  width: 100%;
 }
 
 .encounterFocusBody p {
@@ -16477,6 +16478,25 @@ select,
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
+}
+
+.encounterFocusRules {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.encounterFocusRules .subroutineLine {
+  display: grid;
+  grid-template-columns: 1.15em minmax(0, 1fr);
+  column-gap: 0.35em;
+  align-items: start;
+}
+
+.encounterFocusRules .subroutineIcon {
+  margin: 0.1em 0 0;
 }
 
 .runHint {
