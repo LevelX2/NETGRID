@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "chrysalid-matrix",
   "imageFormat": "full_card",
-  "frameSHA256": "80c6ac7bceacbcf4710f16f95a1176eca3f4390db060181aaff0ccb54dac8f07",
+  "frameSHA256": "41755d3b74e74e3bbe0547db06e81f7de38838c68304fdbe22b9338b85923152",
   "cards": [
     {
       "cardId": 1015,
@@ -86,12 +86,12 @@
       "artifactHash": "bdc37c9262cc787f44169d2eb966db286bfa010a232103582fa3a4b391984c79",
       "printedSpecSHA256": "2f3dabd6013a9ecb86e6868add0f10cb8cd5d28ff90672392c46fa93b860cbdf",
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-en-62c38bdbdbb9c221.webp",
-        "sha256": "62c38bdbdbb9c2219def0af095e1008df37bd8abce64b4f1b3515fbee9525872"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-en-f54fbf3b23b50386.webp",
+        "sha256": "f54fbf3b23b503869b2dfe534ca954315079dbc3f861c585911575c46359f094"
       },
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-727db20c1dc77da0.webp",
-        "sha256": "727db20c1dc77da0e4636c9af1905e90527b4b4315e83720e8fe66e4272e71a0"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-babaa7e3292ac112.webp",
+        "sha256": "babaa7e3292ac1123fbdfab3c22b7088a7bba91b05ff2e8fe3a8cf64c0a0034c"
       }
     },
     {

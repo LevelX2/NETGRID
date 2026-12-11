@@ -148,12 +148,12 @@ export function templateCard(family) {
 }
 
 // One contour for the artwork and its contact shadow, including the recesses.
-const wallEdge = "M368 42" +
+const splitIceEdge = "M368 42" +
   "V246Q368 250 364 252L361 254Q357 256 357 260V328Q357 332 361 334L364 336Q368 338 368 342" +
   "V484Q368 489 364 491L360 493Q356 495 356 500V570Q356 575 360 577L364 579Q368 581 368 586" +
   "V716Q368 721 364 723L360 725Q356 727 356 732V810Q356 815 360 817L364 819Q368 821 368 826V1006";
 
-function definitions(id, p, g, wall) {
+function definitions(id, p, g, splitIce) {
   const darkRules = ["program", "icebreaker", "hardware", "resource", "prep"].includes(p.family);
   const operation = p.family === "operation";
   const agenda = p.family === "agenda";
@@ -186,8 +186,8 @@ function definitions(id, p, g, wall) {
     </pattern>` : ""}
     <filter id="${id}-grain"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="29"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".13"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
     <clipPath id="${id}-outer"><rect x="32" y="32" width="692" height="992" rx="10"/></clipPath>
-    ${wall ? `<clipPath id="${id}-artclip"><path d="${wallEdge}H708A8 8 0 0 0 716 998V50A8 8 0 0 0 708 42Z"/></clipPath>
-    <filter id="${id}-wall-shadow" filterUnits="userSpaceOnUse" x="316" y="42" width="92" height="964" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter>`
+    ${splitIce ? `<clipPath id="${id}-artclip"><path d="${splitIceEdge}H708A8 8 0 0 0 716 998V50A8 8 0 0 0 708 42Z"/></clipPath>
+    <filter id="${id}-ice-shadow" filterUnits="userSpaceOnUse" x="316" y="42" width="92" height="964" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter>`
       : `<clipPath id="${id}-artclip"><rect x="${g.art.x}" y="${g.art.y}" width="${g.art.w}" height="${g.art.h}" rx="8"/></clipPath>`}
   </defs>`;
 }
@@ -209,6 +209,50 @@ function bolts(seam) {
   ).join("");
 }
 
+function codeGateLock(id) {
+  // The trace fan follows the strength dial, leaving its face unobstructed.
+  const traces = [
+    "M54 891V871L74 851H137L162 876H204",
+    "M65 891V878L82 861H132L157 886H205",
+    "M83 896V877H128L151 900H202",
+    "M163 915H204M170 927H205M170 940H205",
+    "M165 971H188L211 948M150 992H190L216 966",
+    "M182 865V843L199 826H266L290 850H330",
+    "M313 879L336 856V831M314 893H335L350 878V844",
+    "M317 914H351M314 934H336L349 947V979",
+    "M307 951L333 977V993M285 974L305 994H316",
+  ];
+  const contacts = [[54,891],[65,891],[330,850],[336,831],[350,844],[351,914],
+    [349,979],[333,993],[316,994]];
+  return `<g data-code-gate-lock="">
+    <defs>
+      <linearGradient id="${id}-gate-steel" x2=".35" y2="1">
+        <stop stop-color="#d5edf0"/><stop offset=".27" stop-color="#538ba4"/>
+        <stop offset=".58" stop-color="#254863"/><stop offset=".82" stop-color="#82b5c8"/><stop offset="1" stop-color="#41667e"/>
+      </linearGradient>
+      <radialGradient id="${id}-gate-core" cx=".35" cy=".24" r=".75">
+        <stop stop-color="#2a627a"/><stop offset="1" stop-color="#071e30"/>
+      </radialGradient>
+    </defs>
+    ${path(traces.join(""), "#6da8bc", 2.5)}
+    ${contacts.map(([x,y]) => circle(x,y,4,"#0d2b40",'stroke="#a4d5dc" stroke-width="2"')).join("")}
+    <g transform="translate(257 917)">
+      <path d="M0 -79L67 -40V40L0 79L-67 40V-40Z" fill="#071c2b" stroke="#041928" stroke-width="6"/>
+      <path d="M0 -79L67 -40V40L0 79L-67 40V-40Z" fill="url(#${id}-gate-steel)" stroke="#aacfd9" stroke-width="2"/>
+      <path d="M0 -70L59 -35V35L0 70L-59 35V-35Z" fill="#103348" stroke="#123045" stroke-width="3"/>
+      ${Array.from({length:6}, (_,i) => `<g transform="rotate(${i*60})">
+        <path d="M-21 -54L0 -66L21 -54" stroke="#84bfd1" stroke-width="2" fill="none"/>
+        <circle cy="-61" r="3" fill="#092133" stroke="#ccdfde"/>
+      </g>`).join("")}
+      ${circle(0,0,53,"#071d30",'stroke="#467b94" stroke-width="2"')}
+      ${circle(0,0,47,"none",'stroke="#82c7d4" stroke-width="6" stroke-dasharray="3 5.2"')}
+      ${circle(0,0,39,"url(#"+id+"-gate-core)",'stroke="#658fa2" stroke-width="3"')}
+      ${circle(0,0,39,"none",'stroke="#c8f2ed" stroke-width="3" stroke-dasharray="47 75.52" transform="rotate(-73)"')}
+      <path d="M-6 2A13 13 0 1 1 6 2L11 23H-11Z" fill="#061522" stroke="#9cd8df" stroke-width="3"/>
+    </g>
+  </g>`;
+}
+
 function iceLowerPanel(card, id) {
   const blend = ["wall", "code_gate"].includes(card.iceKind);
   const background = blend
@@ -228,9 +272,7 @@ function iceLowerPanel(card, id) {
       const x = 58 + col * 45;
       out += `<text x="${x}" y="811" transform="rotate(90 ${x} 811)" fill="${col % 2 ? '#9bd8f1' : '#79accd'}" opacity=".64" font-family="Courier New,monospace" font-size="20" letter-spacing="3">${col % 2 ? '01011010' : '10100101'}</text>`;
     }
-    out += `<path d="M255 843l63 36v72l-63 36-63-36v-72Z" fill="#153d59" stroke="#aacfe0" stroke-width="3"/>`;
-    out += circle(255, 915, 38, "#08263d", 'stroke="#559cc5" stroke-width="3"');
-    out += path("M226 915h58M255 887v56M285 879h55v-43M285 951h55v43", "#9dd2e9", 3);
+    out += codeGateLock(id);
   } else if (card.iceKind === "sentry") {
     for (let i=0; i<10; i++) out += path(`M${56+i*26} 999V${816+(i%4)*21}h${32+(i%3)*23}v-18`, "#79abc7", 3, 'opacity=".7"');
   }
@@ -320,11 +362,9 @@ function frameOverlay(card, id, p) {
     content += upgradeSideAttachments(id, inset);
     content += `<path d="M632 921h76v85h-91v-70Z" fill="url(#${id}-silver-bevel)" stroke="#34434e" stroke-width="3"/>`;
     content += path("M634 925h69v76h-81v-63Z", "#f0f4f7", 1.5);
-  } else if (card.family === "ice" && card.iceKind === "wall") {
-    content += path(wallEdge, "#081f31", 14, `filter="url(#${id}-wall-shadow)" opacity=".70" transform="translate(-2 0)"`);
-    content += path(wallEdge, "#0b2936", 2.5, 'opacity=".85"');
   } else if (card.family === "ice") {
-    content += path("M368 117v137h-14v81h14v158h-18v85h18v147h-15v93h15v188", "#244e60", 7);
+    content += path(splitIceEdge, "#081f31", 14, `filter="url(#${id}-ice-shadow)" opacity=".70" transform="translate(-2 0)"`);
+    content += path(splitIceEdge, "#0b2936", 2.5, 'opacity=".85"');
   } else {
     const frameGeometry = card.geometry ?? geometry(card.family);
     const seam = frameGeometry.art.y + frameGeometry.art.h + 18;
@@ -509,9 +549,9 @@ export function cardSvg(card, layout, { mode = "filled", illustration = "schemat
   const id = `mw-${card.id.replace(/[^a-zA-Z0-9-]/g,'')}`;
   const p = {...PALETTES[card.family], family:card.family};
   const g = card.geometry ?? geometry(card.family);
-  const wall = card.family === "ice" && card.iceKind === "wall";
+  const splitIce = card.family === "ice";
   // Symmetric bleed keeps the image centred while filling the notches.
-  const box = wall ? { ...g.art, x: g.art.x - 16, w: g.art.w + 32 } : g.art;
+  const box = splitIce ? { ...g.art, x: g.art.x - 16, w: g.art.w + 32 } : g.art;
   let art;
   if(mode==='filled' && illustration==='generated') {
     if(typeof artDataUrl!=='string' || !/^data:image\/(?:jpeg|png);base64,[a-z0-9+/=]+$/i.test(artDataUrl)) throw new Error(`Missing or invalid illustration for ${card.id}`);
@@ -528,7 +568,7 @@ export function cardSvg(card, layout, { mode = "filled", illustration = "schemat
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="${id}-title ${id}-desc">
   <title id="${id}-title">${xml(card.title)}</title><desc id="${id}-desc">${xml(card.typeLabel)}. ${xml(card.paragraphs.join(' '))}</desc>
-  ${definitions(id,p,g,wall)}
+  ${definitions(id,p,g,splitIce)}
   ${frameBase(card,id,p)}
   <g id="${id}-artwork" clip-path="url(#${id}-artclip)">${art}</g>
   ${frameOverlay(card,id,p)}

@@ -6,7 +6,7 @@
     "artworkManifest": "8e1573cce238fa5906fb20d45df49bf007309ed7cfb866b10ccff6979b2987ab",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "07221977602a4d2a83d067b7a087b13eeda1c1e235f3fa9760f848f40a4851d6",
-    "frames": "b9f473a5fbab4c543d228e689659ffd06f54270485a4fd6b736b87c6d6c0ed14"
+    "frames": "2f827e499d0a3d47e2b64b74526dfd3a906bcde00c90b8b2aaf02bc015586ac8"
   },
   "cards": [
     {
@@ -71,12 +71,12 @@
       "printedSpecSHA256": "8c4384b8f69649df3e4fb4c2eb5be946189eb66cd652582c00ee60a94c290e81",
       "title": { "de": "Padlock", "en": "Padlock" },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-4e5fc9f3b9a6d291.webp",
-        "sha256": "4e5fc9f3b9a6d291ceadb1d60cfa424c34511b605c0d1900c55c2d2b81bb8123"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-bbb798009bfcf358.webp",
+        "sha256": "bbb798009bfcf358fb0622fbb61f304712f8333a2ea34a40bd351356840839bd"
       },
       "en": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-55adf017a0a7734a.webp",
-        "sha256": "55adf017a0a7734af87833ef0315669d63ac20a9a5eedac714547038507479e2"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-7785b39cf52dce4a.webp",
+        "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f"
       }
     },
     {
