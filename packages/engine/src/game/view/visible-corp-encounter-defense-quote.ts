@@ -8,7 +8,7 @@ import type {
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { activatedAbilityBindingForLegalAction } from "../../ability-engine/card-capability-binding";
-import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
+import { visibleCurrentIceBreakExchange } from "./visible-runner-break-exchange";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { validateEncounterIceStrengthAction } from "../../ability-engine/encounter-ice-strength";

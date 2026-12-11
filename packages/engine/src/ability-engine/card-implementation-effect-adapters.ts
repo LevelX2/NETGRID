@@ -50,6 +50,31 @@ export function addHostedCreditsForEffect(
   };
 }
 
+/** Shared source-counter mutation for native lifecycle and hypothetical rez. */
+export function addSourceCountersForEffect(
+  host: Pick<
+    CardImplementationEffectAdapterHost,
+    "addCardCounter" | "cardCounter"
+  >,
+  state: GameState,
+  sourceCardId: CardInstanceId,
+  counterType: CardEffectCounterResult["counterType"],
+  amount: number,
+): CardEffectCounterResult {
+  host.addCardCounter(state, sourceCardId, counterType, amount);
+  const countersAfter = host.cardCounter(state, sourceCardId, counterType);
+  return {
+    amount,
+    counterType,
+    countersAfter,
+    publicPayload: {
+      counterType,
+      addedCounterAmount: amount,
+      remainingCounters: countersAfter,
+    },
+  };
+}
+
 type RunnerDrawSummaryForCardImplementation = {
   drawnCount: number;
   drawTaxSourceCount: number;
@@ -185,18 +210,13 @@ export function createCardImplementationEffectAdapters(
     >,
     amount: number,
   ): CardEffectCounterResult {
-    host.addCardCounter(state, sourceCardId, counterType, amount);
-    const countersAfter = host.cardCounter(state, sourceCardId, counterType);
-    return {
-      amount,
+    return addSourceCountersForEffect(
+      host,
+      state,
+      sourceCardId,
       counterType,
-      countersAfter,
-      publicPayload: {
-        counterType,
-        addedCounterAmount: amount,
-        remainingCounters: countersAfter,
-      },
-    };
+      amount,
+    );
   }
 
   function takeHostedCreditsForCardImplementationEffect(

@@ -68,12 +68,59 @@ export function apply(s: GameState, a: LegalAction) {
   if (!v.ok) throw Error(JSON.stringify(v));
   return r.state;
 }
-export function fixture(programs: number[] = [228, 266]) {
-  let s = createGameAfterSetup({ seed: "puzzle-native", corpDeck, runnerDeck });
+export const strengthCounterCards = [
+  {
+    definitionId: 1021,
+    title: "Chinese Finger Puzzle",
+    counterType: "puzzle",
+    counterLabel: "Puzzle",
+    breakerId: 228,
+    breakerStrength: 5,
+    breakCreditCost: 2,
+    rezCost: 5,
+  },
+  {
+    definitionId: 1025,
+    title: "Acid Wall",
+    counterType: "acid",
+    counterLabel: "Acid",
+    breakerId: 286,
+    breakerStrength: 2,
+    breakCreditCost: 0,
+    rezCost: 6,
+  },
+] as const;
+
+export function fixture(programs: number[] = [228, 266], definitionId = 1021) {
+  const fixtureCorpDeck =
+    definitionId === 1021
+      ? corpDeck
+      : {
+          ...corpDeck,
+          id: `strength-counter-corp-${definitionId}`,
+          cards: [
+            ...DEMO_DECKS.demo_corp_001.cards,
+            { id: definitionId, quantity: 2 },
+          ],
+        };
+  const fixtureRunnerDeck = {
+    ...runnerDeck,
+    cards: [
+      ...runnerDeck.cards,
+      ...programs
+        .filter((id) => !runnerDeck.cards.some((c) => c.id === id))
+        .map((id) => ({ id, quantity: 1 })),
+    ],
+  };
+  let s = createGameAfterSetup({
+    seed: "puzzle-native",
+    corpDeck: fixtureCorpDeck,
+    runnerDeck: fixtureRunnerDeck,
+  });
   s = apply(s, offer(s, "corp", "mandatory_draw"));
   s.corp.credits = 40;
   s.runner.credits = 40;
-  const ice = moveCorpCardToHq(s, 1021);
+  const ice = moveCorpCardToHq(s, definitionId);
   const preparation = structuredClone(s);
   s = apply(
     s,
@@ -93,8 +140,15 @@ export function fixture(programs: number[] = [228, 266]) {
     );
   }
   const before = structuredClone(s);
-  s = encounterIce(s, "rd", 1021);
-  return { before, state: s, ice, preparation };
+  s = encounterIce(s, "rd", definitionId);
+  return {
+    before,
+    state: s,
+    ice,
+    preparation,
+    corpDeck: fixtureCorpDeck,
+    runnerDeck: fixtureRunnerDeck,
+  };
 }
 export function passed(s: GameState, breaker = 228) {
   s = breakCurrentSubroutine(s, breaker, 0);
@@ -112,10 +166,10 @@ export function target(s: GameState) {
     offer(s, "corp", "continue_run", (a) => a.payload?.decision === "target"),
   );
 }
-export function temporaryFixture() {
-  let s = fixture([]).before;
+export function temporaryFixture(definitionId = 1021) {
+  let s = fixture([], definitionId).before;
   addRezzedCorpRootForTest(s, 570, "r1", "dreff");
-  const ice = addCorpCardToHqForTest(s, 1021, "temporary-puzzle");
+  const ice = addCorpCardToHqForTest(s, definitionId, "temporary-puzzle");
   const before = structuredClone(s);
   s = apply(
     s,

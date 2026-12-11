@@ -18,11 +18,12 @@ import {
 } from "../../card-implementations/registry";
 import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
-import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
+import { visibleCurrentIceBreakExchange } from "./visible-runner-break-exchange";
 import { projectFixedCorpIcePostRezState } from "./fixed-ice-post-rez-state";
 import { executeCardImplementationEffects } from "../../ability-engine/effect-interpreter";
 import type { GainCreditsEffectImplementation } from "../../ability-engine/definition-types";
 import { applyCreditGain } from "../economy/credit-gain";
+import { addSourceCountersForEffect } from "../../ability-engine/card-implementation-effect-adapters";
 import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
 import { projectInstalledCorpIceRezCost } from "../payment";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
@@ -334,12 +335,13 @@ export function projectCorpIcePostRezRunState(
         addCountersToSource: (sourceCardId, counterType, amount) => {
           if (sourceCardId !== iceId)
             throw Error("post_rez_counter_source_mismatch");
-          addCardCounter(projectedState, iceId, counterType, amount);
-          return {
-            amount,
+          return addSourceCountersForEffect(
+            { addCardCounter, cardCounter },
+            projectedState,
+            sourceCardId,
             counterType,
-            countersAfter: cardCounter(projectedState, iceId, counterType),
-          };
+            amount,
+          );
         },
         gainCredits: (side, amount, gainOrdinal) =>
           applyCreditGain(projectedState, {
@@ -470,7 +472,7 @@ export function projectCorpIcePostRezRunState(
       effectiveRunQuote,
       ...(bypassContinuation ? { bypassContinuation } : {}),
       ...(unrezzedOuterContinuation ? { unrezzedOuterContinuation } : {}),
-      ...(projectedState && rezEffects.length > 0
+      ...(projectedState && rezEffects.some((e) => e.kind === "gain_credits")
         ? {
             creditGainOnRez: {
               creditsBefore: projectedStartingCredits,
