@@ -2128,3 +2128,63 @@ PNG-SHA-256:
 Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
 `brief`-Felder bleiben unverändert. Die abschließende Zuschnitt- und
 Layoutprüfung wird ausschließlich hier dokumentiert.
+
+## Stichprobe / Spot Check (1223, MW-C60): Layoutprüfung vom 11.12.2026
+
+Beide vollständigen normalen DE-/EN-Kartenbilder sind mit dem exakt gebundenen
+Produktionsbefehl erzeugt und jeweils mit `netgrid_production.view_image`
+betrachtet. PNGs und Ausgabemanifest liegen unter
+`data/local/set-design-studio/produced-faces/3b2c65f7-9082-4f89-a4db-4ef6a1130734/`.
+Beide Dateien messen 756 × 1056 Pixel und binden die Kartenrevision
+`7781d13e97fe4938188c01872404eccd436c891b57e4cdef266741ed2629ce04`
+sowie den CardSpec-Quellenhash
+`a621f108ef706850dc8a31f8942deb50a0571b7830d8eecf1278b90fb7872275`.
+
+Der erste gebundene Renderlauf scheiterte mit
+`Missing explicit subtype label: random`. Der gemeinsame Renderer führt
+diesen vorhandenen Untertyp jetzt ausdrücklich als „Zufall“ auf Deutsch und
+„Random“ auf Englisch, entsprechend dem Produktglossar. Die vollständigen
+Typzeilen „Ice-Wall / Zufall“ und „Ice-Wall / Random“ passen mit 34 Pixeln
+ins Standardfeld. Unbekannte Untertypen scheitern weiterhin sichtbar.
+Der unveränderte Produktionsbefehl erzeugt anschließend beide Sprachfassungen.
+
+Vollständige Titel, Rez 3, gedrehte Stärke 3, freie Positionswahl bei normaler
+HQ-Installation und beide getrennten Subroutinen sind lesbar und unbeschnitten.
+Der W6-Ausgang 1–3 gewährt 2 Credits; bei 4–6 darf die Korp 1 Karte ziehen.
+Das anschließende Run-Ende bleibt ein eigener Subroutinenblock. Die schwarze
+Credit-Münze enthält die weiße 2; beide Subroutinenmarker stehen auf derselben
+linken Achse, Folgezeilen unter ihrem Text. Die lokalisierten Setfußzeilen
+nennen MW-C60. Der vollständige DE-/EN-Satz stimmt mit der aktuellen CardSpec
+und der freigegebenen Wirkung überein.
+
+Das Standardbildfenster des Wall-Rahmens bleibt bei x=366, y=42 und
+350 × 964 Pixeln; das Regelfeld bei x=65, y=244, Breite 281 und Untergrenze
+y=746. Titel erreichen in beiden Sprachen 57 Pixel. Der vollständige
+deutsche Satz verwendet nominal 35 Pixel und 13 Zeilen bis y=734,4;
+der englische nominal 36 Pixel und 12 Zeilen bis y=708,04.
+Die kleinsten Satz-Tokens messen 32,2 beziehungsweise 33,12 Pixel und
+überschreiten die Mindestschrift von 28 Pixeln. Alle Zeilen passen auch
+horizontal in ihre feste Breite einschließlich des Subroutineneinzugs.
+Eine kartenspezifische Änderung der Rahmengeometrie oder des Regeltexts
+ist nicht erforderlich.
+
+Der mittige Standardzuschnitt erhält die volle Höhe und rund 99,89 Prozent
+der Breite der Illustration von 756 × 2080 Pixeln. Die Kontrollwand,
+der beleuchtete Würfel im Prüfmodul, Münz- und Dokumentenausgabe sowie
+der türkisfarbene Datenstrom bleiben gemeinsam erkennbar. Der Titel
+überdeckt obere Wandumgebung; Hauptmotiv und Ausgaben liegen darunter.
+Das schmale Hochformat passt zum Wall-Fenster. Der technische Manifestwert
+`needs_visual_review` ist die automatische Einstufung des Renderers;
+die abgeschlossene Sichtprüfung steht hier.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger kanonischer DE-/EN-Text,
+zwei getrennte Subroutinen, Mindestschrift, horizontale und vertikale
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen sind
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `fabd52329d9340241f3ddf0463559f1da258f475dfab4de7071da2ad7c7cf065`
+- EN: `c2d355aeeb024b3063bffc5bf97eb176cb3032fd82c8ea2ff4f5ba8cc4689077`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Ihre damalige Angabe der ausstehenden
+Layoutprüfung wird nicht redigiert.
