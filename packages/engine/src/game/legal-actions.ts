@@ -9,6 +9,7 @@ import { visibleCorpHandPreparationQuote } from "./view/corp-hand-preparation-qu
 import { visibleCorpScoreDrawQuote } from "./view/corp-score-draw-quote";
 import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discount-quote";
 import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
+import { visibleRunnerInitialPoolInstallQuote } from "./view/runner-initial-pool-install-quote";
 import { projectLegalActionForQuote } from "./action-quote-projection";
 import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
 import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
@@ -521,8 +522,12 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
-    const accessDamagePayment = visibleCorpAccessDamagePaymentQuote(host.state, action);
-    if (accessDamagePayment) action.corpAccessDamagePaymentQuote = accessDamagePayment;
+    const accessDamagePayment = visibleCorpAccessDamagePaymentQuote(
+      host.state,
+      action,
+    );
+    if (accessDamagePayment)
+      action.corpAccessDamagePaymentQuote = accessDamagePayment;
     const scoreDraw = visibleCorpScoreDrawQuote(host.state, action);
     if (scoreDraw) action.corpScoreDrawQuote = scoreDraw;
     const tagQuote = visibleRunnerTagActionQuote(
@@ -601,7 +606,9 @@ export function buildLegalActions(
           defaultHostFactory(state),
           "corp",
           sourceId,
-        ).find((offer) => offer.type === "rez_card" && offer.source === sourceId);
+        ).find(
+          (offer) => offer.type === "rez_card" && offer.source === sourceId,
+        );
       },
     );
     if (handPreparation) action.corpHandPreparationQuote = handPreparation;
@@ -697,6 +704,13 @@ export function buildLegalActions(
       },
     );
     if (rdOrder) action.runnerPrivateRdOrderQuote = rdOrder;
+    const initialPoolInstall = visibleRunnerInitialPoolInstallQuote(
+      host.state,
+      action,
+      () => projectLegalActionForQuote(host.state, action),
+    );
+    if (initialPoolInstall)
+      action.runnerInitialPoolInstallQuote = initialPoolInstall;
     const preEncounterInstall = visibleRunnerPreEncounterInstallQuote(
       host.state,
       action,

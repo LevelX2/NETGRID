@@ -1,3 +1,4 @@
+import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
@@ -74,31 +75,6 @@ export function createCardStrengthCostRuntimeServices(
       runEncounterBonus -
       pattelsReduction;
     return applyIceCounterStrengthMinimum(state, iceId, total);
-  }
-
-  function runRemainderStrengthBonusForBreaker(
-    run: GameState["run"],
-    breakerId: CardInstanceId,
-  ): number {
-    if (!run) return 0;
-    const genericBonus = (
-      (run.breakerState?.strengthModifiersByBreakerInstanceId ?? {})[
-        breakerId
-      ] ?? []
-    ).reduce(
-      (total, modifier) =>
-        modifier.duration === "current_run"
-          ? total + Math.max(0, Math.floor(modifier.amount))
-          : total,
-      0,
-    );
-    return (
-      genericBonus +
-      Math.max(
-        0,
-        Math.floor(run.remainderStrengthBonusByBreaker?.[breakerId] ?? 0),
-      )
-    );
   }
 
   function runBreakSubroutineAdditionalCost(run: GameState["run"]): number {

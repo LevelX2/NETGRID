@@ -283,6 +283,20 @@ function visibleRunCreditPoolAmount(
   if (pool?.reserved) return 0;
   if (horizon !== "next_runner_turn" || !pool?.refresh)
     return normalizeCreditAmount(display.amount);
+  if (pool.refresh.behavior === "replace_spent_credits") {
+    const pending = pool.refresh.pendingReplacement;
+    if (
+      pool.refresh.timing !== "start_of_runner_turn" ||
+      !Number.isSafeInteger(pending) ||
+      pending! < 0 ||
+      !Number.isSafeInteger(display.amount) ||
+      display.amount < 0
+    )
+      throw new Error(
+        "runner_future_run_credit_pool_invalid_replacement_receipt",
+      );
+    return display.amount + pending!;
+  }
   const capacity = pool.capacity;
   if (
     pool.refresh.timing !== "start_of_runner_turn" ||

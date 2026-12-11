@@ -12,6 +12,7 @@ export { settleCorpCreditGainDebt } from "./game/economy/credit-gain";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
 export { quoteRunnerTraceExit } from "./game/view/runner-trace-exit-quote";
 export { quoteRunnerAccessAgendaImpact } from "./game/view/runner-access-agenda-impact-quote";
+export { quoteRunnerInstalledAgendaScores } from "./game/view/runner-installed-agenda-score-quote";
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
 export {
@@ -28,6 +29,7 @@ export { quoteCorpRestrictedCreditRoute } from "./game/view/corp-restricted-cred
 export { basicTagActionCosts } from "./game/turn/basic-tag-action-costs";
 export { projectVisibleIceAfterPassiveRunnerInstall } from "./ability-engine/ice-strength-modifiers";
 export { projectVisibleConditionalStrengthForRig } from "./ability-engine/conditional-icebreaker-strength-projection";
+export { icebreakerStrengthMeetsRequirement } from "./ability-engine/icebreaker-strength-requirement";
 export { quoteAgendaDefinitionSelfStealCreditCost } from "./ability-engine/steal-cost-modifiers";
 export { quoteAgendaPurgeArchivesProtection } from "./game/corp/scored-agenda/agenda-purge-archives-protection-quote";
 export { toPublicEventForSide } from "./game/view/public-event-view";

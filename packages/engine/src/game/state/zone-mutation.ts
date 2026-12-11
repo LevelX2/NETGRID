@@ -59,7 +59,10 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       state.corpDevelopment.continuouslyInstalledCardIds.filter(
         (id) => id !== cardId,
       );
-    if (instanceBeforeMove) delete instanceBeforeMove.hostedCreditsReserved;
+    if (instanceBeforeMove) {
+      delete instanceBeforeMove.hostedCreditsReserved;
+      delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
+    }
     clearCardCounters(state, cardId);
     if (state.run?.pendingBreakerHostedCredits) {
       state.run.pendingBreakerHostedCredits =

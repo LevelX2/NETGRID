@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:15a88e0e2a70594a"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:319a3469254c4165"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -55,9 +55,9 @@
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
     717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731,
-    732, 733, 734, 1015, 1016, 1017, 1018, 1023, 1026, 1027, 1041, 1102, 1108,
-    1119, 1126, 1133, 1139, 1153, 1164, 1182, 1183, 1188, 1215, 1216, 1217,
-    1218, 1219
+    732, 733, 734, 1015, 1016, 1017, 1018, 1023, 1026, 1027, 1041, 1045, 1046,
+    1102, 1108, 1119, 1126, 1133, 1139, 1153, 1164, 1182, 1183, 1188, 1215,
+    1216, 1217, 1218, 1219
   ],
   "cards": [
     {
@@ -59039,6 +59039,184 @@
         ],
         "conditions": [{ "kind": "requires_start_of_turn" }],
         "costProfile": { "clicks": 1, "credits": 0, "memory": 2 },
+        "riskTags": ["encounter", "restricted_credits"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "break_any_subroutine",
+          "hosted_counters",
+          "install_program",
+          "pump_icebreaker_strength",
+          "restricted_credit_pool",
+          "subtype_icebreaker",
+          "subtype_stealth"
+        ]
+      }
+    },
+    {
+      "cardId": 1045,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:bea22d460cdafe5a",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:cb21363e94bf2a22",
+      "hint": {
+        "cardId": 1045,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [
+          "icebreaker",
+          "program",
+          "universal_breaker",
+          "run_support",
+          "recurring_credit"
+        ],
+        "planRoles": ["build_rig", "run_pressure", "break_ice"],
+        "valueHints": {},
+        "breakerProfile": {
+          "coverage": ["universal"],
+          "breakCost": 1,
+          "baseStrength": 4,
+          "maxSubroutinesPerBreak": 1,
+          "pumpCost": 2,
+          "pumpStrengthAmount": 1
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" },
+          {
+            "kind": "recurring_economy",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "credits",
+            "target": "icebreaker",
+            "amount": 2,
+            "economyMode": "restricted_credit",
+            "repeatable": true
+          },
+          {
+            "kind": "finite_economy_pool",
+            "scope": "runner",
+            "timing": "install",
+            "resource": "credits",
+            "target": "economy.hosted_credit_bank",
+            "amount": 2,
+            "amountKind": "fixed",
+            "economyMode": "restricted_credit",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "breaker.configurable_coverage",
+          "breaker.universal",
+          "economy.recurring",
+          "economy.recurring_breaker_credit",
+          "economy.finite_pool",
+          "economy.hosted_credit_bank",
+          "economy.temporary_resource_bank"
+        ],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect:finite_economy_pool",
+          "effect:recurring_economy",
+          "effect_scope:runner",
+          "effect_timing:install",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 8, "memory": 2 },
+        "riskTags": ["encounter", "restricted_credits"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "break_any_subroutine",
+          "hosted_counters",
+          "install_program",
+          "pump_icebreaker_strength",
+          "restricted_credit_pool",
+          "subtype_icebreaker",
+          "subtype_stealth"
+        ]
+      }
+    },
+    {
+      "cardId": 1046,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:106b9e98b0919234",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:cb21363e94bf2a22",
+      "hint": {
+        "cardId": 1046,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [
+          "icebreaker",
+          "program",
+          "universal_breaker",
+          "run_support",
+          "recurring_credit"
+        ],
+        "planRoles": ["build_rig", "run_pressure", "break_ice"],
+        "valueHints": {},
+        "breakerProfile": {
+          "coverage": ["universal"],
+          "breakCost": 2,
+          "baseStrength": 5,
+          "maxSubroutinesPerBreak": 1
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" },
+          {
+            "kind": "recurring_economy",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "credits",
+            "target": "icebreaker",
+            "amount": 3,
+            "economyMode": "restricted_credit",
+            "repeatable": true
+          },
+          {
+            "kind": "finite_economy_pool",
+            "scope": "runner",
+            "timing": "install",
+            "resource": "credits",
+            "target": "economy.hosted_credit_bank",
+            "amount": 3,
+            "amountKind": "fixed",
+            "economyMode": "restricted_credit",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "breaker.configurable_coverage",
+          "breaker.universal",
+          "economy.recurring",
+          "economy.recurring_breaker_credit",
+          "economy.finite_pool",
+          "economy.hosted_credit_bank",
+          "economy.temporary_resource_bank"
+        ],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect:finite_economy_pool",
+          "effect:recurring_economy",
+          "effect_scope:runner",
+          "effect_timing:install",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 9, "memory": 1 },
         "riskTags": ["encounter", "restricted_credits"],
         "quality": {
           "hintReviewed": true,

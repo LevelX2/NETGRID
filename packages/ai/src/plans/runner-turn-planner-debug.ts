@@ -133,9 +133,11 @@ export function debugForRunnerPlanner(params: {
               entryFrameKey: params.stateIdentity.sideSafePlanningFingerprint,
               completionCode: `runner_turn_line:${selectedLine.nextMilestoneId}`,
               transitionKind:
-                selectedLine.stopReason === "observation_boundary"
-                  ? "observation_boundary"
-                  : "projected_plan_discovery_required",
+                selectedLine.stopReason === "game_over"
+                  ? "projected_game_end"
+                  : selectedLine.stopReason === "observation_boundary"
+                    ? "observation_boundary"
+                    : "projected_plan_discovery_required",
               supportBindings: [],
               nodes: selectedLine.steps.map((step, index) => {
                 const boundaryAfter =
@@ -310,6 +312,7 @@ function debugStopReason(
   reason: TurnRemainderSearchLine["stopReason"] | undefined,
 ): AiTurnPlanningDebug["selectedLine"]["stopReason"] {
   if (reason === "turn_capacity_exhausted") return "projected_turn_end";
+  if (reason === "game_over") return "projected_game_end";
   if (reason === "observation_boundary") return "observation_boundary";
   if (reason === "search_complete") return "projected_plan_discovery_required";
   return "bounded_search_horizon";

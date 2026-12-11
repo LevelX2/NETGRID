@@ -853,9 +853,8 @@ export function createStateRuntimeResolvers(
     state: GameState,
   ): CardInstanceId[] {
     return state.runner.rig.resources
-      .filter(
-        (cardId) =>
-          isVirusPurgePreservationSource(definitionFor(state, cardId).id),
+      .filter((cardId) =>
+        isVirusPurgePreservationSource(definitionFor(state, cardId).id),
       )
       .sort();
   }
@@ -1446,11 +1445,18 @@ export function createStateRuntimeResolvers(
         if (
           restrictedSource.counterType !== "bit" ||
           restrictedSource.refresh.timing !== "start_of_runner_turn" ||
-          restrictedSource.refresh.mode !== "refill_to_capacity_if_used"
+          !["refill_to_capacity_if_used", "replace_spent_credits"].includes(
+            restrictedSource.refresh.mode,
+          )
         )
           throw new Error("Restricted hosted credit source is invalid.");
-        const capacity = Math.max(0, Math.floor(restrictedSource.capacity));
         const previous = cardCounter(state, cardId, "bit");
+        const instance = state.cardInstances[cardId]!;
+        const capacity =
+          restrictedSource.refresh.mode === "replace_spent_credits"
+            ? previous + (instance.hostedCreditsSpentSinceRefresh ?? 0)
+            : Math.max(0, Math.floor(restrictedSource.capacity));
+        delete instance.hostedCreditsSpentSinceRefresh;
         if (previous < capacity) {
           setCardCounter(state, cardId, "bit", capacity);
           effects?.push(

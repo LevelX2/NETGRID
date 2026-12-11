@@ -18,7 +18,10 @@ import { runnerSameTurnInstallProjection } from "./coverage-same-turn-install-pr
 import type { RunnerCostEffectiveCoverageRecovery } from "./coverage-recovery";
 import { runnerDamageThreatAssessment } from "../../runner-damage-threat-assessment";
 import { getStructuredBreakerProfileForCard } from "../../breaker-ontology-consumer";
-import { visibleRunnerRunPathCreditBudgetForRig } from "../../run-analysis/visible-run-credit-budget";
+import {
+  visibleRunnerRunPathCreditBudgetForRig,
+  runnerRunPathCreditBudgetWithVisiblePools,
+} from "../../run-analysis/visible-run-credit-budget";
 
 /** A concrete parent preparation, not a claim that unknown ICE is passable. */
 export function runnerSameTurnBreakerPreparation(
@@ -88,7 +91,9 @@ export function runnerSameTurnBreakerPreparation(
   const currentPath = assessKnownRezzedIcePath(
     server.ice,
     rig,
-    Number.MAX_SAFE_INTEGER,
+    runnerRunPathCreditBudgetWithVisiblePools(Number.MAX_SAFE_INTEGER, rig, {
+      excludeStealthCredits: serverBlocksStealthBitPayments(server),
+    }),
     server.root,
     input.playerView.opponent.credits,
     pathTraceContext,
@@ -144,10 +149,18 @@ export function runnerSameTurnBreakerPreparation(
         projectedFacts.input.playerView.servers.find((s) => s.id === server.id)!
           .ice,
         projectedFacts.input.playerView.own.rig!,
-        Number.MAX_SAFE_INTEGER,
-        server.root,
-        input.playerView.opponent.credits,
-        pathTraceContext,
+        runnerRunPathCreditBudgetWithVisiblePools(
+          Number.MAX_SAFE_INTEGER,
+          projectedFacts.input.playerView.own.rig!,
+          { excludeStealthCredits: serverBlocksStealthBitPayments(server) },
+        ),
+        projectedFacts.input.playerView.servers.find((s) => s.id === server.id)!
+          .root,
+        projectedFacts.input.playerView.opponent.credits,
+        {
+          ...pathTraceContext,
+          ...runnerCoverageTraceContext(projectedFacts.input, candidates),
+        },
       );
       const cost = path.visibleBreakCost;
       if (

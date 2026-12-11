@@ -24,6 +24,7 @@ import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
 import { validatePreEncounterInstallQuote } from "./actions/pre-encounter-install-quote";
+import { validateInitialPoolInstallQuote } from "./actions/initial-pool-install-quote";
 import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
@@ -139,8 +140,10 @@ import {
 } from "@netgrid/cards/planning";
 import { sanitizeCorpRestrictedCreditRouteQuotes } from "./runtime/corp-restricted-credit-quote-input";
 import { sanitizeCorpScoreRecoveryQuote } from "./runtime/corp-score-recovery-quote-input";
+import { sanitizeInstalledAgendaScoreQuotes } from "./runner/installed-agenda/installed-agenda-signals";
 
 export type BuildAiDecisionInputDtoParams = {
+  runnerInstalledAgendaScoreQuotes?: AiDecisionInput["runnerInstalledAgendaScoreQuotes"];
   corpRestrictedCreditRouteQuotes?: AiDecisionInput["corpRestrictedCreditRouteQuotes"];
   matchId?: string;
   side: Side;
@@ -157,6 +160,7 @@ export type BuildAiDecisionInputDtoParams = {
 export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "matchId",
   "corpRestrictedCreditRouteQuotes",
+  "runnerInstalledAgendaScoreQuotes",
   "side",
   "playerView",
   "eventTail",
@@ -992,6 +996,15 @@ export function buildAiDecisionInputDto(
     startBoostQuote,
   );
   return {
+    ...(params.runnerInstalledAgendaScoreQuotes?.length &&
+    params.side === "runner"
+      ? {
+          runnerInstalledAgendaScoreQuotes: sanitizeInstalledAgendaScoreQuotes(
+            params,
+            params.runnerInstalledAgendaScoreQuotes,
+          ),
+        }
+      : {}),
     ...(params.matchId !== undefined ? { matchId: params.matchId } : {}),
     ...(corpRestrictedCreditRouteQuotes
       ? { corpRestrictedCreditRouteQuotes }
@@ -3248,6 +3261,9 @@ function sanitizeCounterCreditPool(
           refresh: {
             timing: creditPool.refresh.timing,
             behavior: creditPool.refresh.behavior,
+            ...(creditPool.refresh.pendingReplacement !== undefined
+              ? { pendingReplacement: creditPool.refresh.pendingReplacement }
+              : {}),
           },
         }
       : {}),
@@ -4956,6 +4972,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const drawTax = validateRunnerDrawTaxQuote(action);
   const postPassDerez = validatePostPassDerezQuote(action);
   const preEncounterInstall = validatePreEncounterInstallQuote(action);
+  const initialPoolInstall = validateInitialPoolInstallQuote(action);
   const privateRdOrder = validatePrivateRdOrderQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
@@ -5098,6 +5115,19 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
         }
       : {}),
     ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
+    ...(initialPoolInstall
+      ? {
+          runnerInitialPoolInstallQuote: initialPoolInstall.complete
+            ? {
+                ...initialPoolInstall,
+                after: sanitizeRunnerRunContinuationBoard(
+                  initialPoolInstall.after,
+                  initialPoolInstall.stateVersion,
+                ),
+              }
+            : initialPoolInstall,
+        }
+      : {}),
     ...(preEncounterInstall
       ? {
           runnerPreEncounterInstallQuote: preEncounterInstall.complete
