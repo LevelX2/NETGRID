@@ -93,7 +93,7 @@ export type RunEndCleanupHost = {
   };
   runner: {
     ensureTurnFlags: () => RunnerTurnFlags;
-    consumeFutureActionDebt: () => void;
+    consumeFutureActionDebt: (legalAction?: LegalAction) => void;
     awardEventAgendaPoint?: (
       sourceCardId: CardInstanceId,
       sourceDefinitionId: CardDefinitionId,

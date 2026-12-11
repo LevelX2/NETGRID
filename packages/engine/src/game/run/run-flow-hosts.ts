@@ -996,8 +996,11 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       },
       runner: {
         ensureTurnFlags: () => host.turn.ensureRunnerTurnFlags(state),
-        consumeFutureActionDebt: () => {
-          host.turn.consumeRunnerFutureActionDebt(state);
+        consumeFutureActionDebt: (legalAction) => {
+          const effects = legalAction
+            ? (legalAction.resolvedEffects ??= [])
+            : undefined;
+          host.turn.consumeRunnerFutureActionDebt(state, effects);
         },
         awardEventAgendaPoint: (
           sourceCardId,
