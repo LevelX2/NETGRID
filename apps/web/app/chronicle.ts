@@ -1030,7 +1030,11 @@ function formatSemanticChronicleEvent(
       explicitTitle +=
         " " +
         translate(
-          paid === 0 ? "event.breakerPaymentFree" : "event.breakerPayment",
+          paid === 0
+            ? "event.breakerPaymentFree"
+            : numberValue(payload.breakerPoolCreditsPaid) === paid
+              ? "event.breakerPaymentPoolOnly"
+              : "event.breakerPayment",
           {
             amount: paid,
             sources: sources.join(", "),
