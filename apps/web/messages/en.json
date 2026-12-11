@@ -879,18 +879,7 @@
         "fixed": "Fixed standard decks",
         "random": "Deterministically random"
       },
-      "readiness": {
-        "ready": "available",
-        "blocked": "blocked",
-        "defaultTitle": "Standard pool available",
-        "selectedTitle": "Selection mode available",
-        "defaultDetail": "Only AI decks qualified for the selected card pool",
-        "selectedDetail": "The selected deck must contain AI-supported cards",
-        "proteusDefaultTitle": "Proteus AI: standard pool {status}",
-        "proteusSelectedTitle": "Proteus AI: selected/pilot {status}",
-        "proteusDefaultDetail": "Four qualified pilot decks · Fixed and Seeded Random",
-        "proteusSelectedDetail": "Explicitly selected AI decks · side-safe playtest state"
-      },
+      "aiDeckUnavailable": "This AI deck selection is unavailable for the selected card pool.",
       "aiBRunnerDeck": "AI B · Runner deck",
       "aiRunnerDeck": "AI · Runner deck",
       "participantBRunnerDeck": "Participant B · Runner deck",

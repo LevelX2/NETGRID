@@ -6,8 +6,7 @@ import type { TraceRulesProfile } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 
 import {
-  aiDeckReadinessLabel,
-  matchCardPoolIncludes,
+  isAiDeckPolicyAvailable,
   type HumanAiSideSelection,
   type MatchCardPoolSelection,
 } from "../../app/match-start";
@@ -143,13 +142,6 @@ export function MatchStartAdvancedOptions({
   onOpenLocalDeck(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.advanced");
-  const includesProteus = matchCardPoolIncludes(matchCardPool, "proteus");
-  const usesDefaultPool =
-    aiDeckPolicy === "fixed" || aiDeckPolicy === "seeded_random";
-  const aiReadinessReady = aiDeckReadinessLabel(
-    aiDeckPolicy,
-    matchCardPool,
-  ).ready;
   return (
     <details
       className="advancedMatchOptions"
@@ -345,40 +337,11 @@ export function MatchStartAdvancedOptions({
               <option value="fixed">{t("aiPolicy.fixed")}</option>
               <option value="seeded_random">{t("aiPolicy.random")}</option>
             </select>
-            <small
-              className={`aiDeckReadiness ${aiReadinessReady ? "ready" : "blocked"}`}
-              data-testid="ai-deck-readiness"
-            >
-              <strong>
-                {includesProteus
-                  ? t(
-                      usesDefaultPool
-                        ? "readiness.proteusDefaultTitle"
-                        : "readiness.proteusSelectedTitle",
-                      {
-                        status: aiReadinessReady
-                          ? t("readiness.ready")
-                          : t("readiness.blocked"),
-                      },
-                    )
-                  : t(
-                      usesDefaultPool
-                        ? "readiness.defaultTitle"
-                        : "readiness.selectedTitle",
-                    )}
-              </strong>
-              <span>
-                {t(
-                  usesDefaultPool
-                    ? includesProteus
-                      ? "readiness.proteusDefaultDetail"
-                      : "readiness.defaultDetail"
-                    : includesProteus
-                      ? "readiness.proteusSelectedDetail"
-                      : "readiness.selectedDetail",
-                )}
-              </span>
-            </small>
+            {!isAiDeckPolicyAvailable(aiDeckPolicy, matchCardPool) ? (
+              <small role="alert" className="aiDeckUnavailable">
+                {t("aiDeckUnavailable")}
+              </small>
+            ) : null}
           </label>
         </div>
       ) : null}

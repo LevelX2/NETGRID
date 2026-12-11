@@ -855,18 +855,7 @@
         "fixed": "Decks standards fixes",
         "random": "Aléatoire déterministe"
       },
-      "readiness": {
-        "ready": "disponible",
-        "blocked": "bloqué",
-        "defaultTitle": "Piscine standard disponible",
-        "selectedTitle": "Mode de sélection disponible",
-        "defaultDetail": "Seuls les decks IA qualifiés pour le pool de cartes sélectionné",
-        "selectedDetail": "Le deck sélectionné doit contenir des cartes prises en charge par l'IA",
-        "proteusDefaultTitle": "Proteus IA : piscine standard {status}",
-        "proteusSelectedTitle": "Proteus IA : sélectionné/pilote {status}",
-        "proteusDefaultDetail": "Quatre decks pilotes qualifiés · Aléatoire fixe et ensemencé",
-        "proteusSelectedDetail": "Decks IA explicitement sélectionnés · État de test de jeu sécurisé"
-      },
+      "aiDeckUnavailable": "Ce choix de decks IA est indisponible pour les cartes sélectionnées.",
       "aiBRunnerDeck": "IA B · Deck Runner",
       "aiRunnerDeck": "IA · Plate-forme Runner",
       "participantBRunnerDeck": "Participant B · Deck Runner",
