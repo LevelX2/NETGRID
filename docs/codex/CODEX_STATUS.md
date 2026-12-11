@@ -1,39 +1,36 @@
 # CODEX_STATUS
 
-Stand: 2026-12-09
+Stand: 2026-12-11
 
-## KI-Testbestand: Ursachen behoben und fachlich geprüft
+## KI-Testbestand: Runner-Nachbefunde behoben
 
-Alle 170 ursprünglichen Fehlfälle in 87 Testdateien sind analysiert und ihre
-fachlichen Nachfolger geprüft. Die gemeinsamen Produktivkorrekturen betreffen
-materialabhängige Economy-Erträge, partielle Schadensprävention, bedingte
-innere Verteidigung, die Zulassung und Finanzierung von Suchvorbereitung,
-aktuelle Installationspreise, Quellenverbrauch bei fester Break-Zahlung,
-konfigurierbare physische Breakerkopien und die echte Ownerkette bezahlter
-Fortsetzungen. Bestehende Fachowner und gemeinsame Engine-Fakten tragen diese
-Funktionen. Die führenden Verträge stehen in der
-[KI-Architektur](../architecture/ai/README.md), den
-[Runner-Planverträgen](../architecture/ai/runner-plan-contracts.md), den
-[Corp-Planverträgen](../architecture/ai/corp-plan-contracts.md) und der
-[Hint-Architektur](../architecture/ai/hint-architecture.md).
+Die 42 gemeldeten Fehlfälle in 27 Testdateien sind ursachenbezogen behandelt.
+Zwei Produktivkorrekturen tragen die gemeinsamen Fehlerpfade: Eine reine
+Installationsrabattquelle erhält durch einen beschreibenden Subtypmarker
+keinen unabhängigen Economy-Zweck. Ein angebotener einfacher ETR-Break wird
+vor verbleibendem allgemeinem Kreditverlust bezahlt; dieser Verlust ist auf
+die danach vorhandenen Credits begrenzt. Native Gegenproben sichern
+Ausführung, Kosten, Wirkung und Replay.
 
-Die übrigen Anpassungen aktualisieren veraltete native Kosten-/Zonenquotes,
-Testaufbauten und zu enge Erwartungen. Regressionen prüfen tatsächliche
-Karten, Zonen, Forts, Ressourcen, Kosten und Folgen. Generierte Kennungen
-werden als aktuelle Bindungsbeziehung geprüft; eingefrorene Hashes oder
-Plannerreihenfolgen ersetzen keine fachliche Assertion. Dies führt der
-[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
+Die weiteren Anpassungen ersetzen veraltete Erwartungen und unvollständige
+Fixtures durch aktuelle Karten-, Zonen-, Kosten-, Schutz- und Bindungsfakten.
+Generierte Plan-, Step- und Action-IDs werden aus den aktuellen Angeboten
+aufgelöst. Historische Sollhashes ohne aktuellen Vertragszweck sind aus den
+betroffenen Fixtures entfernt; die nativen Aufbauten und Aktionsfolgen bleiben
+inhaltlich erhalten, und Replay wird gegen den tatsächlichen Endzustand geprüft.
+Führend sind die [Runner-Planverträge](../architecture/ai/runner-plan-contracts.md)
+und der [Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md).
 
-Die kombinierte Fassung besteht den vollständigen Drei-Shard-Lauf mit
-**11.632 Tests in 1.356 Dateien**, ohne Fehler oder übersprungene Tests.
-Engine- und KI-Typecheck sowie Struktur-, Erreichbarkeits- und Paketgrenzen
-sind ebenfalls geprüft. Die native Corp-Ressourcenprojektion führt denselben
-zweckgebundenen Kreditanteil in beiden berechtigten Sichten; Mehrfach-Expose
-teilt seine Positionsbindung auch mit dem Zugriffstrigger. Run-Umleitungen
-lesen Zugriffswerte über den vorhandenen gemeinsamen Owner-Adapter.
-Die lokalen Prüfbelege liegen unter
-`docs/Berichte/2026-12-08-KI-Testfehler-170/`. Die bestehenden 120
-Turnierresultate bleiben erhalten; es entstehen keine neuen Turnierpartien.
+Der vollständige Drei-Shard-Lauf erfasste **11.858 Tests in 1.390 Dateien**.
+Sechs zusätzliche Funding-Erwartungen und eine neue Nullcredit-Gegenprobe waren
+in diesem Lauf noch rot. Die Funding-Vergleiche isolieren nun dasselbe Runziel,
+behalten konkurrierende Bank-, Darlehens- und Basiscredit-Routen und filtern
+Quellen anhand aktueller Karten- und Fähigkeitsfakten. Der Nullcredit-Fall prüft
+das Engine-Zwangsfenster, der bezahlbare Break den Run-Window-Owner.
+Die **623 Tests in 31 betroffenen Dateien** sind einschließlich des gezielten
+Nachlaufs erfolgreich geprüft. KI-Typecheck, Struktur-, Erreichbarkeits-,
+Paketgrenzen- und generischer Karten-ID-Guard sind ebenfalls geprüft.
+Es entstehen keine neuen Turnierpartien oder Turnierwertungen.
 
 ## Modellcup: geprüfte Kartenbehandlung und Kontrollen
 
@@ -116,7 +113,8 @@ der gemeinsamen Set-Auswahl registriert. 5 beziehungsweise 12 Karten sind
 nativ spielbar. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
 Creditreserve-, Zugriffssperr- und Regionsanschlüsse einschließlich ihrer
 KI-Fachowner. Alle fünf übernommenen Matrix-Karten besitzen persönliche englische
-Originalbilder; die zwölf RIP-Karten sind reine Regelkarten.
+Originalbilder. Alle zwölf RIP-Karten besitzen eigene Illustrationen und
+Vollkarten auf Deutsch und Englisch.
 Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt alle
 17 übernommenen und 211 noch offenen Karten.
 
@@ -1075,17 +1073,14 @@ Führend ist
 ## Designstudio
 
 Studioquellen, installierter Server und dauerhafte Daten sind unter
-`studio/` im primären NETGRID-Verzeichnis gebündelt: `app/`,
-`runtime/active/`, `data/`, `logs/` und `cache/`. Produktionsarbeitskopien
-liegen getrennt im normalen NETGRID-Worktreeverzeichnis; ihre Auftragsdaten
-bleiben unter `studio/data/jobs/` erhalten. Der normale Starter verwendet die
-installierte Programmfassung, Entwicklungsstarts eine eigene Datenablage
-und einen eigenen Port. Kartenläufe können an einen gemeinsamen Set-Worktree
-gebunden bleiben; die spätere Integration nach `main` ist ein eigener Schritt.
+`studio/` im primären NETGRID-Verzeichnis gebündelt. Die Kartenproduktion
+arbeitet direkt im gemeinsamen Worktree `studio-production`.
+Der Controller speichert geprüfte Stufen auf dessen Branch. Die Übernahme
+nach `main` beginnt auf ausdrücklichen Auftrag.
 
 Das lokale Studio ordnet Grunddesign, Umsetzung und Kartenpool nach Set.
-Unabhängige Kartenaufträge teilen drei Worker; Freigaben bleiben im
-Grunddesign und entfernen die übergebene Karte aus dieser Ansicht.
+Grunddesign und Fachprüfungen können parallel laufen. Die Kartenproduktion
+verwendet einen gemeinsamen Schreibplatz.
 Der Kartenpool umfasst registrierte Karten aller gespeicherten Studio-Sets,
 auch wenn bereits ein neuer Setauftrag ausgewählt ist. Aktive Umsetzungen
 sind direkt an der Karte markiert. Bedienung und Betriebsdiagnose führen

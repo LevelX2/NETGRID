@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Ganz, ganz leise",
         rulesText:
-          "Lege beim Installieren [2] aus der Bank auf Ganz, ganz leise. Nutze sie nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
+          "Lege beim Installieren [2] aus der Bank auf Ganz, ganz leise. Nutze sie nur für Icebreaker während Runs, außer für auffällige Icebreaker. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
       },
     },
   },

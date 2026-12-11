@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Stadtnetz London",
         rulesText:
-          "Für jede Subroutine eines lauten Icebreakers, die der Runner während eines Runs auf diesen Datenfort nutzt, muss er zusätzlich zu den normalen Kosten [1] zahlen.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
+          "Für jede Subroutine eines auffälligen Icebreakers, die der Runner während eines Runs auf diesen Datenfort nutzt, muss er zusätzlich zu den normalen Kosten [1] zahlen.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
       },
     },
   },

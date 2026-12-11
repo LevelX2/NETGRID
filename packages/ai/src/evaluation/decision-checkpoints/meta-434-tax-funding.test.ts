@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -39,94 +41,95 @@ it.each([8, 9, 10, 11])(
   },
 );
 
+function fundingScenario(bankAvailable = true, loanAvailable = true) {
+  const f = structuredClone(checkpoint);
+  const { input } = f;
+  bindPublicBoardStealQuoteCompanion(input);
+  const loans = new Set(
+    input.playerView.own.gripOrHq
+      .filter((c) => c.definitionId === 380)
+      .map((c) => c.instanceId),
+  );
+  const banks = new Set(
+    input.playerView.own
+      .rig!.filter((c) => c.definitionId === 366)
+      .map((c) => c.instanceId),
+  );
+  // Keep the taxed Remote and all competing sources of funding; another run
+  // would test strategic target selection instead of this funding contract.
+  input.legalActions = input.legalActions.filter(
+    (a) =>
+      !(a.type === "start_run" && a.payload?.serverId !== "r1") &&
+      !(
+        !bankAvailable &&
+        banks.has(a.source) &&
+        a.payload?.cardImplementationTakesHostedCredits === true
+      ) &&
+      !(!loanAvailable && loans.has(a.source)),
+  );
+  input.playerView.legalActions = input.legalActions;
+  return { ...f, loans, banks };
+}
+function decideFunding(f: ReturnType<typeof fundingScenario>) {
+  f.input.planningStateIdentity = buildPlanningStateIdentity(f.input);
+  restoreAiRuntimeCheckpoint(
+    f.input,
+    f.input.ownDeckSnapshot!.deckSnapshotId,
+    f.runtime,
+  );
+  return chooseAiAction(f.input);
+}
+
 it.each([
   { loanAvailable: true, bankAvailable: true },
   { loanAvailable: false, bankAvailable: true },
   { loanAvailable: true, bankAvailable: false },
   { loanAvailable: false, bankAvailable: false },
 ])(
-  "funds the exact taxed path with bank=$bankAvailable and safe loan=$loanAvailable",
+  "funds the same taxed run with bank=$bankAvailable and safe loan=$loanAvailable",
   ({ loanAvailable, bankAvailable }) => {
-    const { input, runtime } = structuredClone(checkpoint);
-    bindPublicBoardStealQuoteCompanion(input);
-    // Debt is warranted only when ordinary income cannot fund the same-turn
-    // route. With three clicks, two basic credits avoid the loan entirely.
-    if (loanAvailable && !bankAvailable) input.playerView.own.clicks = 2;
-    if (!bankAvailable)
-      input.legalActions = input.legalActions.filter(
-        (candidate) => candidate.payload?.cardImplementationAbilityId !== 441,
-      );
-    if (!loanAvailable)
-      input.legalActions = input.legalActions.filter(
-        (candidate) =>
-          !candidate.actionId.includes(
-            "install_card.runner_380",
-          ),
-      );
-    restoreAiRuntimeCheckpoint(
-      input,
-      input.ownDeckSnapshot!.deckSnapshotId,
-      runtime,
-    );
-    const action = input.legalActions.find((candidate) =>
+    const f = fundingScenario(bankAvailable, loanAvailable);
+    if (loanAvailable && !bankAvailable) f.input.playerView.own.clicks = 2;
+    const action = f.input.legalActions.find((a) =>
       bankAvailable
-        ? candidate.actionId ===
-          "r1.c29d.c29d.activated.441"
+        ? f.banks.has(a.source) &&
+          a.payload?.cardImplementationTakesHostedCredits === true
         : loanAvailable
-          ? candidate.actionId ===
-            "rc.c2ch.c2ch"
-          : candidate.actionId === "rb",
+          ? f.loans.has(a.source) && a.type === "install_card"
+          : a.type === "gain_credit",
     )!;
+    expect(action).toBeDefined();
     if (bankAvailable || loanAvailable) {
-      const target = evaluateRunnerRunTargets({ input }).find(
-        (candidate) => candidate.actionId === "rs.r1",
+      const target = evaluateRunnerRunTargets({ input: f.input }).find(
+        (t) => t.targetServerId === "r1",
       )!;
       expect(target.pathCost).toBe(10);
       expect(
         target.creditsAfterRun + Number(action.payload?.gainCreditsAmount),
       ).toBe(bankAvailable ? 1 : 10);
     }
-    expect(chooseAiAction(input)).toMatchObject({
-      actionId: action.actionId,
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          selectedStep: {
-            parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-            planInstanceId: bankAvailable
-              ? "pdeck54mcc1lshdzs9k74eyxih"
-              : "p8dvcw6jj6cbaz1qxlt9ksvoh5",
-            needId: "run-support:remote:r1",
-          },
-          route: {
-            actionId: action.actionId,
-            stateVersion: input.playerView.stateVersion,
-          },
-        },
-      },
+    const decision = decideFunding(f);
+    expect(decision.actionId).toBe(action.actionId);
+    const { root, plan } = expectCurrentPlanBinding(f.input, decision, {
+      root: "runner.contest_remote",
+      executor: bankAvailable ? "runner.credit_bank" : "runner.economy",
+      target: { kind: "server", id: "r1" },
     });
+    expect(root.openNeedIds).toContain(plan.selectedStep?.needId);
+    expect(plan.selectedStep?.parentInstanceId).toBe(root.instanceId);
   },
 );
 
 it("preserves the native debt-free two-credit route when three clicks remain", () => {
-  const { input, runtime } = structuredClone(checkpoint);
-  bindPublicBoardStealQuoteCompanion(input);
-  input.legalActions = input.legalActions.filter(
-    (candidate) => candidate.payload?.cardImplementationAbilityId !== 441,
-  );
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot!.deckSnapshotId,
-    runtime,
-  );
-  expect(input.playerView.own.clicks).toBe(3);
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: "rb",
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      },
-    },
+  const f = fundingScenario(false, true);
+  expect(f.input.playerView.own.clicks).toBe(3);
+  const decision = decideFunding(f);
+  expect(
+    f.input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+  ).toBe("gain_credit");
+  expectCurrentPlanBinding(f.input, decision, {
+    root: "runner.contest_remote",
+    executor: "runner.economy",
+    target: { kind: "server", id: "r1" },
   });
 });

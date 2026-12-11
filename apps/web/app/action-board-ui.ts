@@ -10,8 +10,10 @@ import {
 } from "../lib/presented-player-view";
 import type { AccessPresentationId } from "./access-reveal-ui";
 import {
+  readInstalledBreakerCounterSource,
   isCardDefinitionId,
   isRemoteServerId,
+  maintenanceWindowGermanCardTerms,
   type CardDefinitionId,
   type MatchEventId,
   type PublicGameEvent,
@@ -28,6 +30,7 @@ import type {
 import { actionHasAbility } from "./action-payload";
 import {
   publicCardTitle,
+  publicCardPresentation,
   requirePublicCardTitle,
   type PublicCardPresentationsById,
 } from "./public-card-presentation";
@@ -761,17 +764,39 @@ export function counterDisplayBadgeView(
     display.creditPool.uses[0] === "normal_maintenance";
   const label = maintenancePool
     ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
-    : display.label;
+    : display.counterType === "breaker_strength_penalty"
+      ? actionPresentationText(locale, "counterStrengthPenalty")
+      : display.label;
   return {
     amount,
     label: `${amount} ${label}`,
-    ariaLabel: maintenancePool ? `${amount} ${label}` : display.ariaLabel,
+    ariaLabel:
+      maintenancePool || display.counterType === "breaker_strength_penalty"
+        ? `${amount} ${label}`
+        : display.ariaLabel,
     shortLabel: `${amount} ${counterDisplayShortLabel(label)}`,
     testId,
     tooltip: counterDisplayTooltipText(display, locale),
   };
 }
 
+function strengthCounterName(
+  counter: unknown,
+  locale: AppLocale | string,
+  amount: number,
+) {
+  const keys = {
+    puzzle: ["strengthCounterPuzzleOne", "strengthCounterPuzzle"],
+    acid: ["strengthCounterAcidOne", "strengthCounterAcid"],
+    leech: ["strengthCounterLeechOne", "strengthCounterLeech"],
+  } as const;
+  if (typeof counter !== "string" || !(counter in keys))
+    throw Error("strength_counter_type_invalid");
+  return actionPresentationText(
+    locale,
+    keys[counter as keyof typeof keys][amount === 1 ? 0 : 1],
+  );
+}
 export function counterDisplayTooltipText(
   display: NonNullable<VisibleCard["counterDisplays"]>[number],
   locale: AppLocale | string = "de",
@@ -804,8 +829,15 @@ export function counterDisplayTooltipText(
   }
   if (display.counterType === "remap")
     return actionPresentationText(locale, "tooltipRemap", { amount });
+  if (["puzzle", "acid", "leech"].includes(display.counterType ?? ""))
+    return actionPresentationText(locale, "tooltipStrengthCounter", {
+      amount,
+      counter: strengthCounterName(display.counterType, locale, amount),
+    });
   if (display.counterType === "strain")
     return actionPresentationText(locale, "tooltipIceStrain", { amount });
+  if (display.counterType === "breaker_strength_penalty")
+    return actionPresentationText(locale, "tooltipStrengthPenalty", { amount });
   if (display.id === "pattel")
     return actionPresentationText(locale, "tooltipPattel");
   if (display.counterType === "thought")
@@ -866,8 +898,6 @@ export function counterDisplayTooltipText(
       return `Data Raven: Zu Beginn jedes Runner-Zugs erhält der Runner pro Data-Raven-Counter 1 Tag. Der Runner kann 1 Aktion nehmen und 1 Credit zahlen, um 1 Data-Raven-Counter zu entfernen.`;
     case "link_reduction_counter":
       return `Doppelganger Antibody: Zu Beginn jedes Runner-Zugs verliert der Runner pro Doppelganger-Counter 1 Credit. Der Runner kann 1 Aktion nehmen und 4 Credits zahlen, um 1 Doppelganger-Counter zu entfernen.`;
-    case "breaker_strength_penalty":
-      return `Pattel Antibody: Jeder Pattel-Counter auf einem Icebreaker reduziert dessen Stärke um 1.`;
     case "mark":
       if (display.id === "corporate_retreat_active")
         return "Corporate Retreat: Die Agenda-Fähigkeit ist noch aktiv. Die Korp kann für 1 Aktion 2 Credits nehmen. Sobald die Korp eine Karte installiert oder rezzt, erlischt die Fähigkeit und der Marker verschwindet.";
@@ -1660,6 +1690,32 @@ function postPassActionButtonLabel(
 ): string | null {
   const payload = action.payload;
   if (action.type !== "continue_run" || !payload) return null;
+  if (payload.strengthCounterTransfer === true) {
+    const target = localizedActionDefinitionTitle(
+      payload.targetDefinitionId,
+      cardPresentationsById,
+    );
+    if (!target) throw Error("strength_counter_transfer_label_target_missing");
+    const keys = {
+      target: "actionStrengthCounterTarget",
+      accept: "actionStrengthCounterAccept",
+      pay: "actionStrengthCounterPay",
+      forgo: "actionStrengthCounterForgo",
+    } as const;
+    const decision = payload.decision;
+    if (typeof decision !== "string" || !(decision in keys))
+      throw Error("strength_counter_transfer_label_decision_invalid");
+    return actionPresentationText(locale, keys[decision as keyof typeof keys], {
+      target,
+      amount: postPassActionAmount(payload.strengthCounterAmount),
+      price: postPassActionAmount(payload.paymentAmount),
+      counter: strengthCounterName(
+        payload.strengthCounterType,
+        locale,
+        postPassActionAmount(payload.strengthCounterAmount),
+      ),
+    });
+  }
   const returnsIce =
     payload.corpPostPassIceAbility === "return_passed_ice_to_hq";
   const paysPassTax =
@@ -1893,7 +1949,7 @@ function localizedActionButtonLabel(
       return named("actionTrashCard", "actionTrash");
     case "pump_breaker":
       return actionPresentationText(locale, "actionStrengthIncrease", {
-        amount: pumpBreakerStrengthAmount(action),
+        amount: signedPumpStrengthAmount(action),
       });
     case "break_subroutine": {
       const indexes = selectedSubroutineIndexes(action);
@@ -2109,7 +2165,7 @@ function installedIcebreakerActionLabel(
   const label =
     action.type === "pump_breaker"
       ? actionPresentationText(locale, "actionStrengthIncrease", {
-          amount: pumpBreakerStrengthAmount(action),
+          amount: signedPumpStrengthAmount(action),
         })
       : indexes.length === 1
         ? actionPresentationText(locale, "actionBreakSubroutine", {
@@ -2541,6 +2597,15 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.strengthCounterTransfer === true) {
+    const label = postPassActionButtonLabel(
+      action,
+      cardPresentationsById,
+      locale,
+    );
+    if (!label) throw Error("strength_counter_transfer_context_label_missing");
+    return label;
+  }
   const mode = cardActionModePresentation(
     action,
     cardPresentationsById,
@@ -2865,14 +2930,18 @@ function shellTradersTargetTitle(
   return null;
 }
 
+function signedPumpStrengthAmount(action: LegalAction): string {
+  const amount = pumpBreakerStrengthAmount(action);
+  return `${amount >= 0 ? "+" : "−"}${Math.abs(amount)}`;
+}
+
 function pumpBreakerActionLabel(action: LegalAction): string {
-  const strengthAmount = pumpBreakerStrengthAmount(action);
   const breakerName =
     breakerNameFromActionLabel(action.label, "pumpen") ??
     breakerNameFromActionLabel(action.label, "stärke \\+\\d+");
   return breakerName
-    ? `Stärke +${strengthAmount} (${normalizeVisibleTerms(breakerName)})`
-    : `Stärke +${strengthAmount}`;
+    ? `Stärke ${signedPumpStrengthAmount(action)} (${normalizeVisibleTerms(breakerName)})`
+    : `Stärke ${signedPumpStrengthAmount(action)}`;
 }
 
 function pumpBreakerStrengthAmount(action: LegalAction): number {
@@ -2880,7 +2949,7 @@ function pumpBreakerStrengthAmount(action: LegalAction): number {
     action.payload?.pumpStrengthAmount,
     action.payload?.pumpAmount,
   ]) {
-    if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
+    if (typeof value === "number" && Number.isInteger(value) && value !== 0) {
       return value;
     }
   }
@@ -5525,6 +5594,20 @@ export function choiceOptionPresentationLabel(
     }
     case "generic_select_option":
       if (
+        normalizedLocale === "de" &&
+        choice.source === "corp.rez_ice_subtype" &&
+        publicCardPresentation(
+          choice.sourceCardDefinitionId,
+          cardPresentationsById,
+        )?.setId === "maintenance-window"
+      ) {
+        const label =
+          typeof option.value === "string" &&
+          maintenanceWindowGermanCardTerms.subtype[option.value];
+        if (!label) throw Error("choice_rez_subtype_presentation_missing");
+        return label;
+      }
+      if (
         option.card?.known &&
         option.value === option.card.instanceId &&
         cardTitle
@@ -6838,6 +6921,16 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptScoredAgendaHqShuffleCredits",
         { rate: presentation.creditPerAgendaPoint },
+      );
+    }
+    case "installed_breaker_strength_counter": {
+      const context = readInstalledBreakerCounterSource(choice.source);
+      if (!context)
+        throw Error("installed_breaker_counter_presentation_binding_missing");
+      return actionPresentationText(
+        locale,
+        "choicePromptInstalledBreakerCounter",
+        { amount: context.amount },
       );
     }
     case "trash_installed_program":

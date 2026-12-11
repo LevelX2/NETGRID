@@ -61,13 +61,16 @@ export function quoteRunnerAccessAgendaImpact(
   )
     throw Error("runner_access_agenda_impact_view_binding_invalid");
   const server = state.corp.servers.find((s) => s.id === breach.serverId);
-  if (!server || view.own.credits !== state.runner.credits)
+  const visibleServer = view.servers.find(
+    (entry) => entry.id === breach.serverId,
+  );
+  if (!server || !visibleServer || view.own.credits !== state.runner.credits)
     throw Error("runner_access_agenda_impact_resources_invalid");
   if (!server.root.includes(sourceCardInstanceId)) return;
   const knownRoot = new Set(
-    server.root.filter(
-      (id) => visibleCorpCard(state, id, "runner", "root").known,
-    ),
+    visibleServer.root
+      .filter((card) => card.known)
+      .map((card) => card.instanceId),
   );
   const knownScoreSources = [...knownRoot].filter(
     (id) =>
@@ -153,12 +156,59 @@ export function quoteRunnerAccessAgendaImpact(
   };
 }
 
+/** Prices known scoring upgrades before a normal breach. This forecast uses
+ * no concealed Agenda identity and records a price even above current cash. */
+export function quoteRunnerScoringRemoteTrash(
+  state: GameState,
+  serverId: PlayerView["servers"][number]["id"],
+  includeRunnerRootObservations: boolean,
+): PlayerView["servers"][number]["runnerScoringRemoteTrashQuote"] {
+  if (
+    state.run ||
+    state.activeSide !== "runner" ||
+    state.timingPoint !== "runner_action.main" ||
+    !isRemoteServerId(serverId)
+  )
+    return undefined;
+  const server = state.corp.servers.find((s) => s.id === serverId);
+  const knownRoot =
+    server?.root.filter(
+      (id) =>
+        visibleCorpCard(
+          state,
+          id,
+          "runner",
+          "root",
+          includeRunnerRootObservations,
+        ).known,
+    ) ?? [];
+  const sources = knownRoot.filter(
+    (id) => normalRootAdvanceRewardForSource(state, id) !== undefined,
+  );
+  if (!sources.length) return undefined;
+  const score = scoreAlternatives(
+    state,
+    serverId,
+    sources,
+    sources,
+    undefined,
+    Infinity,
+  );
+  if (score.status !== "available") return undefined;
+  return {
+    stateVersion: state.stateVersion,
+    serverId,
+    alternatives: score.alternatives,
+  };
+}
+
 function scoreAlternatives(
   state: GameState,
   serverId: RunnerAccessAgendaImpactQuote["serverId"],
   sources: CardInstanceId[],
   removals: CardInstanceId[],
-  price: number,
+  price: number | undefined,
+  runnerCreditBudget = state.runner.credits,
 ): ScoreQuote {
   if (removals.length > 8 || sources.length > 12)
     return { status: "unavailable", reason: "search_bound" };
@@ -186,7 +236,7 @@ function scoreAlternatives(
     const definition = definitionFor(projected, id);
     if (definition.trashCost == null) return;
     const trashCost =
-      index === 0
+      index === 0 && price !== undefined
         ? price
         : quoteTrashCostWithResolvedContributions(
             projected,
@@ -195,7 +245,7 @@ function scoreAlternatives(
             definition.trashCost,
             [],
           ).totalCost;
-    if (cost + trashCost > state.runner.credits) return;
+    if (cost + trashCost > runnerCreditBudget) return;
     visit(
       index + 1,
       projectRemoval(projected, id, serverId),

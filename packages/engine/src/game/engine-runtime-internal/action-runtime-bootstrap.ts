@@ -1,3 +1,5 @@
+import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
+import { movePastCurrentIce } from "../run/run-movement";
 import { rezCard } from "../rez/rez-card";
 import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
 import { executeMaintenanceAction } from "../access/maintenance-access-protection";
@@ -488,6 +490,24 @@ export function configureActionRuntimeBootstrap({
             state,
             legalAction,
           );
+        trashEmptyStrengthCounterSources(
+          state,
+          legalAction,
+          (id) =>
+            runtimePorts.trashCorpInstalledCardToArchives(
+              state,
+              id,
+              legalAction,
+            ),
+          (id) => {
+            const movement = runtimePorts.runMovementHostForState(state);
+            movePastCurrentIce(movement, legalAction);
+            movement.access.finalizeDelayedSuccessfulRunAfterPassedIce(
+              id,
+              legalAction,
+            );
+          },
+        );
         startUniqueCheckpoint(state, legalAction);
         startRunnerMemoryCheckpointChoice({
           state,

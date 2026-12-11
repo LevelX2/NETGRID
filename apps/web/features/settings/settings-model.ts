@@ -22,6 +22,7 @@ export type CardDisplayMode = "placeholder" | "text-card" | "compact";
 export type ChronicleDetailMode = "simple" | "medium" | "full";
 export type ColorScheme = "black" | "white";
 export type ResourceStripMode = "auto" | "on" | "off";
+export type HandPlacement = "board" | "desktop";
 export type ActionPanelMode = "docked" | "floating";
 export type CueDisplayMode = "window" | "floating";
 export type CueAutoDismissMs = number;
@@ -111,6 +112,10 @@ export function normalizeAiPacingMode(value: unknown): AiPacingMode {
 
 export function normalizeResourceStripMode(value: unknown): ResourceStripMode {
   return value === "on" || value === "off" || value === "auto" ? value : "auto";
+}
+
+export function normalizeHandPlacement(value: unknown): HandPlacement {
+  return value === "desktop" ? "desktop" : "board";
 }
 
 export function normalizeActionPanelMode(value: unknown): ActionPanelMode {

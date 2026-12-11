@@ -62,6 +62,7 @@ export {
   buildAiDecisionInput,
   selectAiDecisionSideForState,
 } from "./runtime/ai-decision-input";
+export { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 export { withDecisionLocalCorpPunishRouteQuotes } from "./corp/punish/punish-route-quote-input";
 export {
   assessTraceBidCandidates,

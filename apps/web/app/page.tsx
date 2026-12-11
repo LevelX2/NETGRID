@@ -415,6 +415,7 @@ import {
   normalizeCueAutoDismissMs,
   normalizeCueDisplayMode,
   normalizeResourceStripMode,
+  normalizeHandPlacement,
   type ActionPanelMode,
   type AiPacingMode,
   type CardDisplayMode,
@@ -429,6 +430,7 @@ import {
   type CueAutoDismissMs,
   type CueDisplayMode,
   type ResourceStripMode,
+  type HandPlacement,
 } from "../features/settings/settings-model";
 import { MatchClockCluster } from "../features/game-board/MatchClockCluster";
 import {
@@ -436,6 +438,8 @@ import {
   RunnerRigStrip,
   type FieldChoiceCardProps,
 } from "../features/game-board/RunnerBoardStrips";
+import { ActiveHandCards } from "../features/game-board/ActiveHandCards";
+import { DesktopHand, useDesktopHandEnabled } from "../features/game-board/DesktopHand";
 import { ActiveServerGrid } from "../features/game-board/ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "../features/game-board/ActiveRunnerZoneBoard";
 import { ScoredAgendaActions } from "../features/game-board/ScoredAgendaActions";
@@ -975,6 +979,8 @@ export default function Page() {
     useState(true);
   const [resourceStripMode, setResourceStripMode] =
     useState<ResourceStripMode>("auto");
+  const [handPlacement, setHandPlacement] = useState<HandPlacement>("board");
+  const desktopHandEnabled = useDesktopHandEnabled(handPlacement === "desktop");
   const [actionPanelMode, setActionPanelMode] =
     useState<ActionPanelMode>("docked");
   const [aiDecisionDebugOverlayEnabled, setAiDecisionDebugOverlayEnabled] =
@@ -1826,6 +1832,7 @@ export default function Page() {
           cyberspaceBackgroundEnabled?: unknown;
           resourceStripMode?: unknown;
           actionPanelMode?: unknown;
+          handPlacement?: unknown;
           aiDecisionDebugOverlayEnabled?: unknown;
           exposedCardHighlightEnabled?: unknown;
           playableHandHighlightEnabled?: unknown;
@@ -1854,6 +1861,7 @@ export default function Page() {
           normalizeResourceStripMode(parsed.resourceStripMode),
         );
         setActionPanelMode(normalizeActionPanelMode(parsed.actionPanelMode));
+        setHandPlacement(normalizeHandPlacement(parsed.handPlacement));
       } catch {
         removeLocalStorageKey(GAMEPLAY_SETTINGS_STORAGE_KEY);
       }
@@ -1874,6 +1882,7 @@ export default function Page() {
         cyberspaceBackgroundEnabled,
         resourceStripMode,
         actionPanelMode,
+        handPlacement,
         aiDecisionDebugOverlayEnabled,
         exposedCardHighlightEnabled,
         playableHandHighlightEnabled,
@@ -1889,6 +1898,7 @@ export default function Page() {
     cyberspaceBackgroundEnabled,
     resourceStripMode,
     actionPanelMode,
+    handPlacement,
     aiDecisionDebugOverlayEnabled,
     exposedCardHighlightEnabled,
     playableHandHighlightEnabled,
@@ -2550,6 +2560,7 @@ export default function Page() {
   const isHumanVsHuman = playMode === "human_vs_human";
   const isHumanVsAi = playMode === "human_vs_ai";
   const isAiVsAiMatch = session?.mode === "ai_vs_ai";
+  const showDesktopHand = desktopHandEnabled && !isAiVsAiMatch;
   const humanOpponentIsAi = isHumanVsAiMatchMode(session?.mode);
   const effectiveStartMatchFormat = matchFormat;
   const aiTurnPresentation = effectiveAiTurnPresentation(payload);
@@ -6801,6 +6812,7 @@ export default function Page() {
                         }
                         resourceStripMode={resourceStripMode}
                         actionPanelMode={actionPanelMode}
+                        handPlacement={handPlacement}
                         aiDecisionDebugOverlayEnabled={
                           aiDecisionDebugOverlayEnabled
                         }
@@ -6849,6 +6861,7 @@ export default function Page() {
                         }
                         onResourceStripMode={setResourceStripMode}
                         onActionPanelMode={setActionPanelMode}
+                        onHandPlacement={setHandPlacement}
                         onAiDecisionDebugOverlayEnabled={
                           setAiDecisionDebugOverlayEnabled
                         }
@@ -7536,6 +7549,7 @@ export default function Page() {
                         ) : null}
                         <ActiveServerGrid
                           view={activeView}
+                          desktopHandEnabled={showDesktopHand}
                           actionDisabled={actionInputDisabled}
                           playableHandHighlightEnabled={
                             playableHandHighlightEnabled
@@ -7576,6 +7590,7 @@ export default function Page() {
                         <section className="section panel boardSection zoneBoardSection">
                           <ActiveRunnerZoneBoard
                             view={activeView}
+                            desktopHandEnabled={showDesktopHand}
                             actionDisabled={actionInputDisabled}
                             playableHandHighlightEnabled={
                               playableHandHighlightEnabled
@@ -7658,6 +7673,38 @@ export default function Page() {
                           </>
                         ) : null}
                       </aside>
+                      {showDesktopHand ? (
+                        <DesktopHand
+                          side={activeView.side}
+                          count={activeView.own.gripOrHq.length}
+                          limit={activeView.own.maxHandSize}
+                          highlighted={zoneHighlighted(
+                            activeCueHighlight,
+                            activeView.side,
+                            activeView.side === "corp" ? "hq" : "grip",
+                          )}
+                        >
+                          <ActiveHandCards
+                            desktop
+                            view={activeView}
+                            actionDisabled={actionInputDisabled}
+                            playableHandHighlightEnabled={playableHandHighlightEnabled}
+                            selectedActionContext={selectedActionContext}
+                            selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
+                            handCardsStyle={handCardsStyle}
+                            cardDisplayMode={cardDisplayMode}
+                            cardActionsFor={cardActionsFor}
+                            enrichCard={enrichCard}
+                            discardOptionForCard={discardOptionForCard}
+                            toggleDiscardOption={toggleDiscardOption}
+                            fieldChoiceCardProps={fieldChoiceCardProps}
+                            corpScoreAreaCards={scoreAreaCardsBySide("corp")}
+                            onAction={submitAction}
+                            onFocus={focusCard}
+                            onActionContextSelect={selectActionCard}
+                          />
+                        </DesktopHand>
+                      ) : null}
                     </div>
                   ) : (
                     <ActiveMatchWorkspaceArea
@@ -7744,6 +7791,7 @@ export default function Page() {
                         cyberspaceBackgroundEnabled,
                         resourceStripMode,
                         actionPanelMode,
+                        handPlacement,
                         aiDecisionDebugOverlayEnabled,
                         exposedCardHighlightEnabled,
                         playableHandHighlightEnabled,
@@ -7783,6 +7831,7 @@ export default function Page() {
                           setCyberspaceBackgroundEnabled,
                         onResourceStripMode: setResourceStripMode,
                         onActionPanelMode: setActionPanelMode,
+                        onHandPlacement: setHandPlacement,
                         onAiDecisionDebugOverlayEnabled:
                           setAiDecisionDebugOverlayEnabled,
                         onExposedCardHighlightEnabled:
@@ -7944,6 +7993,7 @@ export default function Page() {
                         }
                         resourceStripMode={resourceStripMode}
                         actionPanelMode={actionPanelMode}
+                        handPlacement={handPlacement}
                         aiDecisionDebugOverlayEnabled={
                           aiDecisionDebugOverlayEnabled
                         }
@@ -7995,6 +8045,7 @@ export default function Page() {
                         }
                         onResourceStripMode={setResourceStripMode}
                         onActionPanelMode={setActionPanelMode}
+                        onHandPlacement={setHandPlacement}
                         onAiDecisionDebugOverlayEnabled={
                           setAiDecisionDebugOverlayEnabled
                         }

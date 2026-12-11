@@ -23,6 +23,10 @@
     },
     { "group": "rules", "path": "docs/architecture/card-rules/ice-strain.md" },
     {
+      "group": "rules",
+      "path": "docs/architecture/card-rules/card-rule-translation-glossary.md"
+    },
+    {
       "group": "layout",
       "path": "docs/architecture/card-rules/card-rule-text-formatting-spec.md"
     },
@@ -40,6 +44,7 @@
     "renderer": "studio/app/scripts/render-type-card-previews.mjs",
     "dependencies": [
       "packages/card-images/src/full-card-encoding.ts",
+      "packages/shared/src/maintenance-window-german-terms.ts",
       "scripts/lib/card-rule-symbols.mjs",
       "scripts/lib/card-face-layout.mjs",
       "scripts/lib/card-frame-format.mjs",

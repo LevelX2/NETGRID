@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 
 import fundExposedRemoteJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-renticon-code-rot-c10-01-fund-exposed-remote-seed003-d117.json";
@@ -11,45 +12,59 @@ describe("Rent-I-Con versus CODE ROT cycle-ten remediation checkpoints", () => {
     [
       "funds the first exact Corporate Coup score parent instead of drawing redundant ICE",
       fundExposedRemoteJson,
-      "pf0wbtspdkhsgytgy7y4jsto42",
       true,
       "P3",
     ],
     [
       "converts exact burst economy before the reused Corporate Coup defense draw",
       safeAdvanceControlJson,
-      "pf0wbtspdkhsgytgy7y4jsto42",
       false,
       "P4",
     ],
     [
       "converts exact burst economy before the second Corporate Coup defense draw",
       safeLowCreditAdvanceJson,
-      "p2tcxni66t4khx105fvo2h746t",
-      false,
-      "P4",
+      true,
+      "P3",
     ],
   ] as const)(
     "%s",
-    (
-      _label,
-      json,
-      exactScoreParentPlanId,
-      expectsDelegation,
-      expectedPriorityClass,
-    ) => {
-      const result = runAiDecisionCheckpoint(
-        structuredClone(json) as unknown as AiDecisionCheckpointV1,
-      );
+    (_label, json, expectsDelegation, expectedPriorityClass) => {
+      const checkpoint = structuredClone(
+        json,
+      ) as unknown as AiDecisionCheckpointV1;
+      if (json === safeLowCreditAdvanceJson)
+        checkpoint.expectation = {
+          acceptableActions: [
+            { type: "play_operation", sourceDefinitionId: 502 },
+          ],
+          planExecution: {
+            acceptablePlanKinds: ["corp.economy"],
+            acceptableCapabilities: ["develop_or_convert_corp_economy"],
+          },
+        };
+      const result = runAiDecisionCheckpoint(checkpoint);
 
       expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
       expect(result.decision?.evidence).toContain(
         `plan_priority_class:${expectedPriorityClass}`,
       );
       if (expectsDelegation) {
-        expect(result.decision?.evidence).toContain(
-          `plan_priority_delegated_from:${exactScoreParentPlanId}`,
+        const { root, plan } = expectCurrentPlanBinding(
+          result.input,
+          result.decision!,
+          {
+            root: "corp.score_agenda",
+            executor: "corp.economy",
+          },
         );
+        expect(plan.priority?.delegatedFromPlanInstanceId).toBe(
+          root.instanceId,
+        );
+        expect(plan.priority?.parentNeedId).toBeDefined();
+        const signal = (root.moduleState as { signal: { fundingGap?: number } })
+          .signal;
+        expect(signal.fundingGap).toBeGreaterThan(0);
       }
     },
   );

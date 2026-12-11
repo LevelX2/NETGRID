@@ -1,3 +1,4 @@
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { getLegalActions, hashGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
@@ -55,7 +56,7 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       preserveAccountsThresholdJson,
     ],
     [
-      "continues the already started Zurich score line",
+      "does not extend the unprotected Zurich score line",
       continueZurichScoreJson,
     ],
     [
@@ -84,7 +85,34 @@ describe("e6aca Corp remediation decision checkpoints", () => {
         },
       };
     }
+    if (json === continueZurichScoreJson)
+      checkpoint.expectation = {
+        forbiddenActions: [{ type: "advance_card", sourceDefinitionId: 66 }],
+      };
     const result = runAiDecisionCheckpoint(checkpoint);
+    if (json === continueZurichScoreJson) {
+      const projects = residentPlanPortfolioSnapshot(result.input)!
+        .instances.filter((p) => p.moduleId === "corp.score_agenda")
+        .map(
+          (p) =>
+            (
+              p.moduleState as {
+                signal: {
+                  agendaDefinitionId?: number;
+                  feasible: boolean;
+                  routeAssessment?: string;
+                };
+              }
+            ).signal,
+        );
+      expect(projects).toContainEqual(
+        expect.objectContaining({
+          agendaDefinitionId: 66,
+          feasible: false,
+          routeAssessment: "corp_score_protection_required",
+        }),
+      );
+    }
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
     if (json === activateBbsEconomyJson) {

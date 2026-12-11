@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Einsatzprotokoll",
         rulesText:
-          "Erhalte 3 Credits.\nFalls der Runner in seinem letzten Zug mindestens 1 Run begonnen hat, darfst du anschließend Trace 3 durchführen. Falls dieser Trace erfolgreich ist, erhält der Runner 1 Tag.",
+          "Erhalte 3 Credits.\nFalls der Runner in seinem letzten Zug mindestens 1 Run begonnen hat, darfst du anschließend Aufspüren 3 durchführen. Bei Erfolg erhält der Runner 1 Tag.",
       },
     },
   },
@@ -34,7 +34,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["gray_ops"],
       numeric: {
         installCost: null,
         memoryCost: null,

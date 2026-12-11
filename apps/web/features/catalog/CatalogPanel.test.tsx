@@ -3,11 +3,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it, vi } from "vitest";
 
+import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { CatalogPanel } from "./CatalogPanel";
 import { CatalogCardPresentationsProvider } from "./catalog-card-presentations";
+import type { AppLocale } from "../../i18n/locale";
 import { allCatalogProductSets } from "./catalog-model";
+
+type PanelCard = NonNullable<ComponentProps<typeof CatalogPanel>["detail"]>;
 
 const card = {
   catalogCardId: 139,
@@ -23,7 +27,7 @@ const card = {
   numeric: { installCost: 6, memoryCost: 1, strength: 5 },
   engineCardId: 139,
   blockReasons: [],
-} satisfies NonNullable<ComponentProps<typeof CatalogPanel>["detail"]>;
+} satisfies PanelCard;
 
 describe("catalog detail heading", () => {
   it.each([
@@ -34,80 +38,190 @@ describe("catalog detail heading", () => {
   ] as const)(
     "shows the expected title in %s with display name %s",
     (cardLanguage, displayTitle, heading) => {
-      const markup = renderToStaticMarkup(
-        <IntlProvider locale="en" messages={en} timeZone="UTC">
-          <CardImagePreferenceContext.Provider
-            value={{
-              cardLanguage,
-              cardImageSourcePreference: "netgrid",
-              showSetBadges: true,
-            }}
-          >
-            <CatalogCardPresentationsProvider
-              value={{
-                [card.catalogCardId]: {
-                  title: card.title,
-                  localizations: {
-                    [cardLanguage]: {
-                      title: displayTitle,
-                      rulesText: card.text,
-                    },
-                  },
-                },
-              }}
-            >
-              <CatalogPanel
-                cards={[card]}
-                deckUsageDecks={[]}
-                deckUsageStatus="ready"
-                detail={card}
-                detailError={false}
-                filters={null}
-                resultStatus="ready"
-                search=""
-                side="all"
-                setAddons={allCatalogProductSets()}
-                setCounts={{}}
-                selectedId={card.catalogCardId}
-                filtersOpen={false}
-                rarityCounts={{
-                  all: 1,
-                  common: 0,
-                  uncommon: 0,
-                  rare: 0,
-                  vital: 0,
-                }}
-                rarityFilter="all"
-                typeCounts={{}}
-                typeFilters={{
-                  ice: true,
-                  agenda: true,
-                  icebreaker: true,
-                  asset: true,
-                  upgrade: true,
-                  operation: true,
-                  event: true,
-                  hardware: true,
-                  resource: true,
-                  program: true,
-                }}
-                onSearch={vi.fn()}
-                onSide={vi.fn()}
-                onSetSelectionChange={vi.fn()}
-                onSelect={vi.fn()}
-                onFiltersOpen={vi.fn()}
-                onRarity={vi.fn()}
-                onTypeFilter={vi.fn()}
-                onSelectAllTypes={vi.fn()}
-                onClearTypeFilters={vi.fn()}
-              />
-            </CatalogCardPresentationsProvider>
-          </CardImagePreferenceContext.Provider>
-        </IntlProvider>,
-      );
-
+      const markup = renderCatalog(card, "en", cardLanguage, displayTitle);
       expect(markup).toContain(`<h3>${heading}</h3>`);
       expect(markup).toContain(`<strong>${displayTitle}</strong>`);
     },
   );
 });
+
+it("renders German Node attributes in the filter, card list and detail heading", () => {
+  const markup = renderCatalog(
+    {
+      ...card,
+      side: "corp",
+      type: "asset",
+      subtypes: ["node", "ambush"],
+      unique: true,
+    },
+    "de",
+    "en",
+    "Boring Bit",
+  );
+
+  expect(markup).toContain("<span>Node</span>");
+  expect(markup).toContain(
+    "<span>Korp · Node – Hinterhalt – Einzigartig</span>",
+  );
+  expect(markup).toContain(
+    '<p class="meta">Korp · Node – Hinterhalt – Einzigartig · Proteus #P081</p>',
+  );
+});
+
+it.each([
+  ["de", "Tarnung", "Auffällig"],
+  ["en", "Stealth", "Noisy"],
+] as const)(
+  "shows %s subtype names in the catalog list and detail",
+  (locale, stealth, noisy) => {
+    for (const [subtype, label] of [
+      ["stealth", stealth],
+      ["noisy", noisy],
+    ] as const) {
+      const markup = renderCatalog(
+        { ...card, subtypes: ["icebreaker", subtype] },
+        locale,
+        locale,
+        card.title,
+      );
+      expect(markup).toContain(
+        `<span>Runner · ${locale === "de" ? "Programm" : "Program"} – Icebreaker / ${label}</span>`,
+      );
+      expect(markup).toMatch(
+        new RegExp(`<p class="meta">[^<]*${label} · Proteus #P081</p>`),
+      );
+    }
+  },
+);
+
+it("shows the German Wartungsfenster type names in the list and details", () => {
+  const markup = renderCatalog(
+    {
+      ...card,
+      catalogCardId: 674,
+      title: "Aktentresor",
+      side: "corp",
+      type: "asset",
+      subtypes: ["node", "ambush"],
+      setId: "maintenance-window",
+      setName: "Wartungsfenster",
+      collectorNumber: "MW-C23",
+    },
+    "de",
+    "de",
+    "Aktentresor",
+  );
+
+  expect(markup).toContain("<span>Korp · Datenknoten – Hinterhalt</span>");
+  expect(markup).toContain(
+    '<p class="meta">Korp · Datenknoten – Hinterhalt · Wartungsfenster #MW-C23</p>',
+  );
+});
+
+it("starts the selected card image with priority before the detail arrives", () => {
+  const markup = renderCatalog(
+    {
+      ...card,
+      catalogCardId: 674,
+      title: "Records Vault",
+      side: "corp",
+      type: "asset",
+      localizedTitles: { de: "Aktentresor" },
+    },
+    "de",
+    "de",
+    "Aktentresor",
+    null,
+  );
+  expect(markup).toContain("<strong>Aktentresor</strong>");
+  expect(markup).toContain("Kartendetails werden geladen");
+  const image = markup
+    .match(/<img[^>]+>/g)
+    ?.find((tag) => tag.includes("/api/card-images/674"));
+  expect(image).toContain("variant=preview");
+  expect(image).toContain('loading="eager"');
+});
+
+function renderCatalog(
+  card: PanelCard & { localizedTitles?: { de?: string } },
+  locale: "de" | "en",
+  cardLanguage: AppLocale,
+  displayTitle: string,
+  detail: PanelCard | null = card,
+) {
+  return renderToStaticMarkup(
+    <IntlProvider
+      locale={locale}
+      messages={locale === "de" ? de : en}
+      timeZone="UTC"
+    >
+      <CardImagePreferenceContext.Provider
+        value={{
+          cardLanguage,
+          cardImageSourcePreference: "netgrid",
+          showSetBadges: true,
+        }}
+      >
+        <CatalogCardPresentationsProvider
+          value={{
+            [card.catalogCardId]: {
+              title: card.title,
+              localizations: {
+                [cardLanguage]: {
+                  title: displayTitle,
+                  rulesText: card.text,
+                },
+              },
+            },
+          }}
+        >
+          <CatalogPanel
+            cards={[card]}
+            deckUsageDecks={[]}
+            deckUsageStatus="ready"
+            detail={detail}
+            detailError={false}
+            filters={null}
+            resultStatus="ready"
+            search=""
+            side="all"
+            setAddons={allCatalogProductSets()}
+            setCounts={{}}
+            selectedId={card.catalogCardId}
+            filtersOpen
+            rarityCounts={{
+              all: 1,
+              common: 0,
+              uncommon: 0,
+              rare: 0,
+              vital: 0,
+            }}
+            rarityFilter="all"
+            typeCounts={{}}
+            typeFilters={{
+              ice: true,
+              agenda: true,
+              icebreaker: true,
+              asset: true,
+              upgrade: true,
+              operation: true,
+              event: true,
+              hardware: true,
+              resource: true,
+              program: true,
+            }}
+            onSearch={vi.fn()}
+            onSide={vi.fn()}
+            onSetSelectionChange={vi.fn()}
+            onSelect={vi.fn()}
+            onFiltersOpen={vi.fn()}
+            onRarity={vi.fn()}
+            onTypeFilter={vi.fn()}
+            onSelectAllTypes={vi.fn()}
+            onClearTypeFilters={vi.fn()}
+          />
+        </CatalogCardPresentationsProvider>
+      </CardImagePreferenceContext.Provider>
+    </IntlProvider>,
+  );
+}

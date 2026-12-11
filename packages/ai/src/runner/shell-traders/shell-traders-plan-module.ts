@@ -1,3 +1,8 @@
+import {
+  shellTradersStartTurnBinding,
+  exactShellTradersStartTurnAction,
+  type ShellTradersStartTurnState,
+} from "./shell-traders-start-turn";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type {
@@ -25,7 +30,9 @@ export function createRunnerShellTradersPipelineModule(): PlanModule {
     moduleId: "runner.shell_traders_pipeline",
     side: "runner",
     discover: (context) => {
-      const binding = shellTradersDestinationBinding(context.input);
+      const binding =
+        shellTradersDestinationBinding(context.input) ??
+        shellTradersStartTurnBinding(context.input);
       if (binding)
         return [
           proposal({
@@ -71,8 +78,13 @@ export function createRunnerShellTradersPipelineModule(): PlanModule {
       );
     },
     assess: (instance, context, portfolio) => {
-      const destination = instance.moduleState as ShellTradersDestinationState;
-      if (destination.kind === "shell_traders_destination") {
+      const destination = instance.moduleState as
+        | ShellTradersDestinationState
+        | ShellTradersStartTurnState;
+      if (
+        destination.kind === "shell_traders_destination" ||
+        destination.kind === "shell_traders_start_turn"
+      ) {
         return assessment(
           instance,
           "P2",
@@ -92,21 +104,31 @@ export function createRunnerShellTradersPipelineModule(): PlanModule {
       );
     },
     materialize: (instance, _assessment, context) => {
-      const destination = instance.moduleState as ShellTradersDestinationState;
-      if (destination.kind === "shell_traders_destination") {
+      const destination = instance.moduleState as
+        | ShellTradersDestinationState
+        | ShellTradersStartTurnState;
+      if (
+        destination.kind === "shell_traders_destination" ||
+        destination.kind === "shell_traders_start_turn"
+      ) {
         const candidates = destinationCandidates(context, destination);
         return {
           step: {
-            stepId: `${instance.instanceId}:resolve_destination:${destination.targetCardInstanceId}`,
+            stepId: `${instance.instanceId}:${destination.phase}:${destination.targetCardInstanceId}`,
             capability: {
-              capabilityId: "shell_traders_destination",
+              capabilityId:
+                destination.kind === "shell_traders_start_turn"
+                  ? "shell_traders_start_turn"
+                  : "shell_traders_destination",
               semanticActionTypes: candidates.map(
                 (entry) => entry.candidate.semanticActionType,
               ),
               legalActionTypes: ["resolve_choice"],
             },
             purpose:
-              "Complete the committed delayed install at its exact Engine-quoted destination while avoiding program displacement.",
+              destination.kind === "shell_traders_start_turn"
+                ? "Advance the bound prepared target while preserving the useful rig."
+                : "Complete the committed delayed install at its exact Engine-quoted destination while avoiding program displacement.",
           },
           candidates,
         };
@@ -145,9 +167,12 @@ export function createRunnerShellTradersPipelineModule(): PlanModule {
 
 function destinationCandidates(
   context: PlanSchedulerContext,
-  binding: ShellTradersDestinationState,
+  binding: ShellTradersDestinationState | ShellTradersStartTurnState,
 ): PlanMaterialization["candidates"] {
-  const action = exactShellTradersDestinationAction(context.input, binding);
+  const action =
+    binding.kind === "shell_traders_start_turn"
+      ? exactShellTradersStartTurnAction(context.input, binding)
+      : exactShellTradersDestinationAction(context.input, binding);
   return context.actionCandidates
     .filter(
       (candidate) =>
@@ -177,7 +202,7 @@ function shellTradersPipelineCandidates(
     )
     .map((candidate) => ({
       candidate,
-      stepValue: signal.value,
+      stepValue: 0, // Assessment owns the full pipeline value.
     }));
 }
 

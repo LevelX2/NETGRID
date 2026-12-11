@@ -148,8 +148,8 @@ export function createCardLifecycleRuntimeHosts(
       },
       zones: {
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
-        trashRunnerInstalledCardToHeap: (cardId) =>
-          deps.trashRunnerInstalledCardToHeap(state, cardId),
+        trashRunnerInstalledCardToHeap: (cardId, legalAction) =>
+          deps.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
         trashCorpInstalledCardToArchives: (cardId, legalAction, visibility) =>
           deps.trashCorpInstalledCardToArchives(
             state,

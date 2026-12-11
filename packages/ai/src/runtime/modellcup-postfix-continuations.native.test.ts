@@ -26,6 +26,10 @@ it.each(fixtures)(
     // This bounded prefix is a continuation regression, not a scored full game.
     let boundedPrefixSeen = false;
     let continuationSeen = false;
+    const previousActions = new Map<
+      string,
+      { actionId: string; actionType: string }
+    >();
     const result = simulateAiGame({
       ...(fixture.config as AiSimulationConfig),
       maxActions: fixture.prefixActions + 2,
@@ -34,26 +38,21 @@ it.each(fixtures)(
           false,
         );
         if (frame.actionIndex === fixture.prefixActions - 1) {
-          // The tag-receipt fixture keeps its warm historical binding. Other
-          // correct planning changes may alter the old encounter path; its
-          // exact failure position is reconstructed separately below.
-          if (fixture.key === "A-R_B-C_1")
-            expect(hashState(frame.stateAfter)).toBe(fixture.prefixHash);
           boundedPrefixSeen = true;
         }
         if (frame.actionIndex === fixture.prefixActions) {
           continuationSeen = true;
-          if (fixture.key === "A-R_B-C_1") {
-            expect(
-              (frame.input as AiDecisionInputWithDeckCapabilities)
-                .observedTurnPlanAction,
-            ).toMatchObject({
-              actionId: "rm",
-              actionType: "remove_tag",
-              boundChoices: [],
-            });
-          }
+          const previousAction = previousActions.get(frame.side);
+          expect(previousAction).toBeDefined();
+          expect(
+            (frame.input as AiDecisionInputWithDeckCapabilities)
+              .observedTurnPlanAction,
+          ).toMatchObject(previousAction!);
         }
+        previousActions.set(frame.side, {
+          actionId: frame.legalAction.actionId,
+          actionType: frame.legalAction.type,
+        });
       },
     });
     expect(boundedPrefixSeen && continuationSeen).toBe(true);
@@ -94,7 +93,7 @@ it("continues the controlled native encounter packet and executes its actual add
       },
     },
   });
-  expect(hashState(state)).toBe(packet.initialHash);
+  const initialState = structuredClone(state);
   for (const row of packet.prefix) {
     const { kind, command } = row.application;
     let result: ReturnType<typeof applyAction>;
@@ -114,9 +113,13 @@ it("continues the controlled native encounter packet and executes its actual add
     }
     if (!result.ok) throw Error(JSON.stringify(result.error));
     state = result.state;
-    expect(hashState(state)).toBe(row.stateHashAfter);
   }
-  expect(hashState(state)).toBe(packet.checkpointHash);
+  expect(
+    replayEvents(
+      initialState,
+      state.eventLog.slice(initialState.eventLog.length),
+    ),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: {

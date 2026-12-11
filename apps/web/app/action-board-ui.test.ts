@@ -1251,7 +1251,9 @@ describe("localized action presentation", () => {
         choicePromptPresentationLabel(choice, locale, {
           388: {
             title: "The Shell Traders",
-            localizations: { de: { title: "Die Muschelhändler", rulesText: "" } },
+            localizations: {
+              de: { title: "Die Muschelhändler", rulesText: "" },
+            },
           },
         }),
       ).toContain(locale === "de" ? "Die Muschelhändler" : "The Shell Traders");
@@ -3962,7 +3964,7 @@ describe("V1.0.5 action board UI helpers", () => {
         ...runnerRigChoice,
         choiceId: "pile_driver_stealth_loss",
         source: "runner.noisy_breaker_stealth_loss:pile_driver:1",
-        prompt: "Wähle 3 Credits von Stealth-Karten.",
+        prompt: "Wähle 3 Credits von Karten mit Tarnung.",
         options: [
           {
             id: "stealth_runner_program_1",
@@ -4708,7 +4710,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         usageHint: "status_marker",
       }),
     ).toBe(
-      "Pattel Antibody: Jeder Pattel-Counter auf einem Icebreaker reduziert dessen Stärke um 1.",
+      "Jeder Marker senkt die Stärke dieses Icebreakers um 1. Er ist kein Virusmarker und bleibt erhalten, bis der Icebreaker das Spiel verlässt.",
     );
     expect(
       counterDisplayTooltipText({
@@ -4856,11 +4858,11 @@ describe("V1.0.6 resource and card-display helpers", () => {
       },
       {
         key: statuses[3]!.id,
-        label: "Stealth-Bits gesperrt",
+        label: "Credits aus Quellen mit Tarnung gesperrt",
         ariaLabel:
-          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Stealth-Bits als Zahlungsquelle verwenden.",
+          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
         tooltip:
-          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Stealth-Bits als Zahlungsquelle verwenden.",
+          "Öffentliche Zahlungsbeschränkung: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
         tone: "payment_restriction",
       },
       {

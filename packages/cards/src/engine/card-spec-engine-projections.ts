@@ -34,6 +34,7 @@ export type CardSpecCardImplementation = {
   | "hostedProgramModifiers"
   | "iceEncounter"
   | "icebreakerAbilities"
+  | "icebreakerCreditSourceRestriction"
   | "icebreakerEncounterStrengthBonus"
   | "icebreakerSubtypeChange"
   | "installAdditionalCosts"
@@ -204,6 +205,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "hostedProgramModifiers",
   "iceEncounter",
   "icebreakerAbilities",
+  "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
   "icebreakerSubtypeChange",
   "installAdditionalCosts",
@@ -343,6 +345,15 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: "end_the_run_and_trash_source_at_end_of_turn",
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "add_icebreaker_strength_penalty")
+        return {
+          id: subroutine.capabilityKey,
+          type: "add_icebreaker_strength_penalty",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "trash_program")
         return {

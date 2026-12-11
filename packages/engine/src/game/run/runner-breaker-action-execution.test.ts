@@ -394,20 +394,23 @@ describe("runner-breaker-action-execution", () => {
     expect(calls).toEqual([`spend:1:${BREAKER_ID}`, "aardvark:pump_breaker"]);
   });
 
-  it("resumes the exact paid pump without charging again", () => {
-    const calls: string[] = [];
-    const action = legalAction("pump_breaker", { breakerId: BREAKER_ID }, 1);
+  it.each([3, -2])(
+    "resumes the exact paid pump %s without charging again",
+    (amount) => {
+      const calls: string[] = [];
+      const action = legalAction("pump_breaker", { breakerId: BREAKER_ID }, 1);
 
-    resumePaidRunnerBreakerAction(
-      hostFor(state(), calls, {
-        breaker: { pumpAmountForLegalAction: () => 3 },
-        fort: { shouldOpenAardvarkInterception: () => true },
-      }),
-      action,
-    );
+      resumePaidRunnerBreakerAction(
+        hostFor(state(), calls, {
+          breaker: { pumpAmountForLegalAction: () => amount },
+          fort: { shouldOpenAardvarkInterception: () => true },
+        }),
+        action,
+      );
 
-    expect(calls).toEqual(["effect:change_breaker_strength:3"]);
-  });
+      expect(calls).toEqual([`effect:change_breaker_strength:${amount}`]);
+    },
+  );
 
   it("preserves a paid multi-break suspension", () => {
     const calls: string[] = [];
@@ -439,6 +442,50 @@ describe("runner-breaker-action-execution", () => {
     );
 
     expect(calls).toEqual([]);
+  });
+
+  it("resumes a paid grouped break with per-subroutine strength and one run-end award receipt", () => {
+    const calls: string[] = [];
+    const action = legalAction(
+      "break_subroutine",
+      { breakerId: BREAKER_ID },
+      2,
+      [0, 1],
+    );
+    resumePaidRunnerBreakerAction(
+      hostFor(state(), calls, {
+        breaker: {
+          breakAbilityForLegalAction: () =>
+            ({
+              type: "break_subroutine",
+              count: 2,
+              specialEffects: [
+                { kind: "strength_bonus_per_successful_break_this_run" },
+              ],
+              onSuccessfulBreakEffects: [
+                {
+                  kind: "mark_run_end_source_counter_award",
+                  counterType: "bit",
+                  amount: 2,
+                },
+              ],
+            }) as unknown as RuntimeIcebreakerAbility,
+          resolveMultiBreakSubroutinesAction: (_id, _action, options) => {
+            expect(options).toEqual({
+              costAlreadyPaid: true,
+              skipAardvarkInterception: true,
+            });
+            return { paid: true, resolved: true, suspended: false };
+          },
+        },
+        tracking: {
+          recordFortBoundBreakerUsage: (_id, award) =>
+            calls.push("award:" + award),
+        },
+      }),
+      action,
+    );
+    expect(calls).toEqual(["award:true", "snowball", "snowball"]);
   });
 
   it("executes a basic break through validation, payment and effects", () => {
@@ -593,7 +640,8 @@ describe("runner-breaker-action-execution", () => {
       ),
     );
 
-    expect(multiCalls).toEqual(["multiBreak", "snowball"]);
+    // Each actually broken subroutine contributes, including a grouped activation.
+    expect(multiCalls).toEqual(["multiBreak", "snowball", "snowball"]);
 
     const blinkCalls: string[] = [];
     handleRunnerBreakerActionExecution(
@@ -627,3 +675,37 @@ describe("runner-breaker-action-execution", () => {
     ]);
   });
 });
+
+it.each([1, 4])(
+  "records a delayed award of %s only after the paid break resumes",
+  (amount) => {
+    const s = state(),
+      calls: string[] = [];
+    const host = hostFor(s, calls, {
+      breaker: {
+        breakAbilityForLegalAction: () =>
+          ({
+            type: "break_subroutine",
+            runEndHostedCreditsPerSuccessfulBreak: amount,
+          }) as RuntimeIcebreakerAbility,
+      },
+      fort: { shouldOpenAardvarkInterception: () => true },
+    });
+    const action = legalAction("break_subroutine", {
+      breakerId: BREAKER_ID,
+      subroutineIndex: 0,
+    });
+    handleRunnerBreakerActionExecution(host, action);
+    expect(s.run?.pendingBreakerHostedCredits).toBeUndefined();
+    expect(calls.filter((c) => c.startsWith("spend:"))).toHaveLength(1);
+    resumePaidRunnerBreakerAction(host, action);
+    expect(calls.filter((c) => c.startsWith("spend:"))).toHaveLength(1);
+    expect(s.run?.pendingBreakerHostedCredits).toEqual([
+      {
+        sourceCardId: BREAKER_ID,
+        sourceDefinitionId: 1482612353,
+        amount,
+      },
+    ]);
+  },
+);

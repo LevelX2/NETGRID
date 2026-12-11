@@ -60,7 +60,7 @@ it("binds the approved 5/3 Rare agenda, exact printing and Studio source", () =>
     advancementRequirement: 5,
     agendaPoints: 3,
   });
-  expect(spec.engine.characteristics.subtypes).toEqual([]);
+  expect(spec.engine.characteristics.subtypes).toEqual(["research"]);
   expect(spec.engine.unique).toBeUndefined();
   expect(spec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-c41",

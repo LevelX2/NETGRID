@@ -1,5 +1,8 @@
 import { decisionEventHistory } from "../../decision-event-history";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
 import { validOptionalCardDefinitionIds } from "../../card-definition-id-input";
 import {
   type AiDecisionInput,
@@ -15,7 +18,10 @@ import {
   type CorpCentralDefenseServerId,
 } from "./corp-central-defense-allocation";
 import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
-import { corpPublicFixedOffServerRunProfiles } from "../../runtime/corp-canonical-card-facts";
+import {
+  corpPublicDirectCentralMultiaccess,
+  corpPublicFixedOffServerRunProfiles,
+} from "../../runtime/corp-canonical-card-facts";
 
 const FULL_ACCESS_PROBABILITY = { numerator: 1, denominator: 1 } as const;
 const IMPORTANT_TRASHABLE_MECHANICS = new Set([
@@ -48,7 +54,12 @@ export function readCorpCentralAgendaExposure(
 ): { expectedPoints: number; maximumPoints: number } | undefined {
   const quote = quotesForCurrentView(input)?.[serverId];
   return quote
-    ? centralAgendaExposure(input, serverId, quote.effectiveAccessCount, leavingHqCardId)
+    ? centralAgendaExposure(
+        input,
+        serverId,
+        planningAccessCount(input, serverId, quote.effectiveAccessCount),
+        leavingHqCardId,
+      )
     : undefined;
 }
 
@@ -103,7 +114,8 @@ function centralAgendaExposure(
   if (maximumPoints === undefined) return undefined;
   return {
     expectedPoints:
-      (Math.min(accessCount, cards.populationCardCount) * cards.agendaPointValue) /
+      (Math.min(accessCount, cards.populationCardCount) *
+        cards.agendaPointValue) /
       cards.populationCardCount,
     maximumPoints,
   };
@@ -174,9 +186,14 @@ export function readKnownCorpCentralAgendaThreat(params: {
   ) {
     return undefined;
   }
+  const accessCount = planningAccessCount(
+    input,
+    serverId,
+    quote.effectiveAccessCount,
+  );
   const maximumAccessibleAgendaPointValue = maximumAgendaPointValueForAccesses(
     cards,
-    quote.effectiveAccessCount,
+    accessCount,
   );
   if (maximumAccessibleAgendaPointValue === undefined) return undefined;
   return {
@@ -521,6 +538,34 @@ function inventoryForDefinitionCounts(
   };
 }
 
+/** The Engine quote is the ordinary breach. An active installed run source
+ * can start a different breach with a larger base, never change a live run. */
+function planningAccessCount(
+  input: AiDecisionInput,
+  serverId: CorpCentralDefenseServerId,
+  ordinaryAccessCount: number,
+): number {
+  const view = input.playerView;
+  const clicks = view.runnerNextTurnBasicClicks;
+  if (
+    view.activeSide !== "corp" ||
+    view.run ||
+    clicks === undefined ||
+    !Number.isSafeInteger(clicks) ||
+    clicks <= 0
+  )
+    return ordinaryAccessCount;
+
+  let maximumBase = 1;
+  for (const card of view.opponent.rig ?? []) {
+    if (!card.known || !card.rezzed || card.maintenance) continue;
+    maximumBase = Math.max(
+      maximumBase,
+      corpPublicDirectCentralMultiaccess(card.definitionId, serverId, clicks),
+    );
+  }
+  return ordinaryAccessCount + (maximumBase - 1);
+}
 function factsFor(
   input: AiDecisionInput,
   serverId: CorpCentralDefenseServerId,
@@ -546,19 +591,47 @@ function factsFor(
   const matchpoint =
     input.playerView.agendaPointsToWin - input.playerView.opponent.agendaPoints;
   if (!Number.isSafeInteger(matchpoint) || matchpoint < 1) return undefined;
+  const accessCount = planningAccessCount(
+    input,
+    serverId,
+    quote.effectiveAccessCount,
+  );
   const maximumAccessibleAgendaPointValue = maximumAgendaPointValueForAccesses(
     cards,
-    quote.effectiveAccessCount,
+    accessCount,
   );
   if (maximumAccessibleAgendaPointValue === undefined) return undefined;
   const { agendaPointCounts: _agendaPointCounts, ...publicCardFacts } = cards;
   void _agendaPointCounts;
-  const threat =
-    cards.populationCardCount === 0
-      ? "none"
-      : maximumAccessibleAgendaPointValue >= matchpoint
+  const accessHasMaterialValue =
+    serverId === "hq"
+      ? cards.agendaCardCount > 0 ||
+        cards.importantTrashableCardCount > 0 ||
+        server.root.length > 0 ||
+        runnerRig.some((card) => {
+          if (!card.known || !card.rezzed || card.definitionId === undefined)
+            return false;
+          const engine = planningCardByDefinitionId(card.definitionId)?.engine;
+          const counterGain = engine?.virusCounter?.addOnSuccessfulRun;
+          const hqCounterGain =
+            counterGain !== undefined &&
+            (counterGain.server === "hq" ||
+              counterGain.server === "central" ||
+              counterGain.server === "any") &&
+            (!counterGain.requiresPassedIce || server.ice.length > 0);
+          return (
+            hqCounterGain ||
+            engine?.uniqueDirectLongtail?.kind ===
+              "successful_run_end_credit_resource"
+          );
+        })
+      : cards.populationCardCount > 0;
+  // Record every access. Only pressure with a potential payoff creates HQ urgency.
+  const threat = !accessHasMaterialValue
+    ? "none"
+    : maximumAccessibleAgendaPointValue >= matchpoint
       ? "terminal"
-      : quote.isMultiaccess || pressure.successful > 0
+      : accessCount > 1 || pressure.successful > 0
         ? "acute"
         : cards.agendaCardCount > 0
           ? "material"
@@ -570,8 +643,8 @@ function factsFor(
     installedIceCount: server.ice.length,
     access: {
       successfulAccessProbability: assessment.runnerAccessSuccessProbability,
-      accessibleCardCount: quote.effectiveAccessCount,
-      isMultiaccess: quote.isMultiaccess,
+      accessibleCardCount: accessCount,
+      isMultiaccess: accessCount > 1,
       recentRunOrAccessEvents: pressure.events,
       recentSuccessfulAccessRunnerTurns: pressure.successful,
       serverBoundEffectIds: quote.serverBoundEffects.map((effect) => effect.id),

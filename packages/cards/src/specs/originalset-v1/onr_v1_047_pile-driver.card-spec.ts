@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Pfahlramme",
         rulesText:
-          "[3]: Breche bis zu vier Wall-Subroutinen eines ICE.\n\n[1]: +1 Stärke.\n\nBei jeder Verwendung der Brechfähigkeit von Pfahlramme verlierst du insgesamt [3] von Stealth-Karten.",
+          "[3]: Breche bis zu vier Wall-Subroutinen eines ICE.\n\n[1]: +1 Stärke.\n\nBei jeder Verwendung der Brechfähigkeit von Pfahlramme verlierst du insgesamt [3] von Karten mit Tarnung.",
       },
     },
   },

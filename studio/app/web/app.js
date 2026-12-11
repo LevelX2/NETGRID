@@ -97,7 +97,9 @@
   let proposalSnapshot = null;
   let proposalState = null;
   let cardResourcesPromise = null;
-  let cardResources = Object.fromEntries(
+  let cardResourcesQueued = false;
+  let cardResourcesLoaded = false;
+  const cardResources = Object.fromEntries(
     ["artworks", "evidence", "proposals", "implementations", "previews"].map(
       (key) => [
         key,
@@ -109,7 +111,8 @@
   let connected = false;
   let busy = false;
   let refreshPromise = null;
-  let refreshAgain = false;
+  let requestedRevision = -1;
+  const confirmedCardApprovals = new Map();
   let eventSource = null;
   let reconnectPromise = null;
   let reconnectTimer = null;
@@ -411,6 +414,7 @@
     $("#new-run-button").hidden =
       currentView === "design" || !!snapshot?.basicDesignOrders.length;
     $("#new-basic-design-button").disabled = !canWrite();
+    $("#import-original-cards-button").disabled = !canWrite();
     $("#new-run-button").title = projectOwnsWorkspace()
       ? "Der aktive Setauftrag plant seine Arbeitsrunden selbst."
       : "Neue begrenzte Arbeitsrunde anlegen";
@@ -527,24 +531,49 @@
     return value;
   }
 
-  async function refresh() {
-    if (refreshPromise) {
-      refreshAgain = true;
-      return refreshPromise;
+  function applyCardApproval(state, update) {
+    const { card, orders } = update;
+    const updatedOrders = new Map(
+      state.basicDesignOrders.map((order) => [order.id, order]),
+    );
+    for (const order of orders) updatedOrders.set(order.id, order);
+    state.basicDesignOrders = [...updatedOrders.values()];
+    state.basicDesignCards = state.basicDesignCards.map((current) =>
+      current.setId === card.setId && current.targetId === card.targetId
+        ? card
+        : current,
+    );
+  }
+
+  async function refresh(revision) {
+    if (Number.isInteger(revision)) {
+      if (connected && snapshot.revision >= revision) return;
+      requestedRevision = Math.max(requestedRevision, revision);
     }
+    if (refreshPromise) return refreshPromise;
     refreshPromise = (async () => {
       const epoch = connectionEpoch;
       try {
-        const [state] = await Promise.all([
-          request("/api/state"),
-          loadCardResources(true),
-        ]);
-        if (epoch !== connectionEpoch || pageSuspended) return;
-        const next = validateSnapshot(state);
-        snapshot = next;
-        connected = true;
-        $("#alert-banner").hidden = true;
-        render();
+        do {
+          const minimumRevision = requestedRevision;
+          const state = await request("/api/state");
+          if (epoch !== connectionEpoch || pageSuspended) return;
+          const next = validateSnapshot(state);
+          if (next.revision < minimumRevision)
+            throw new Error(
+              "Der geladene Arbeitsstand liegt hinter der bestätigten Studiorevision.",
+            );
+          for (const [confirmedRevision, update] of confirmedCardApprovals) {
+            if (confirmedRevision <= next.revision)
+              confirmedCardApprovals.delete(confirmedRevision);
+            else applyCardApproval(next, update);
+          }
+          snapshot = next;
+          connected = true;
+          $("#alert-banner").hidden = true;
+          render();
+        } while (requestedRevision > snapshot.revision);
+        void loadCardResources(true);
       } catch (error) {
         if (epoch !== connectionEpoch || pageSuspended) return;
         connected = false;
@@ -566,10 +595,6 @@
           );
       } finally {
         refreshPromise = null;
-        if (refreshAgain) {
-          refreshAgain = false;
-          void refresh();
-        }
       }
     })();
     return refreshPromise;
@@ -581,7 +606,10 @@
     connectionAbort = new AbortController();
     connected = false;
     csrfToken = null;
-    refreshAgain = false;
+    requestedRevision = -1;
+    confirmedCardApprovals.clear();
+    cardResourcesPromise = null;
+    cardResourcesQueued = false;
     if (eventSource) eventSource.close();
     eventSource = null;
   }
@@ -655,13 +683,10 @@
   function connectEvents() {
     const source = new EventSource("/api/events");
     eventSource = source;
-    source.addEventListener("change", () => {
+    source.addEventListener("change", (event) => {
       if (eventSource !== source) return;
-      void refresh();
-    });
-    source.addEventListener("open", () => {
-      if (eventSource !== source) return;
-      void refresh();
+      const change = JSON.parse(event.data);
+      void refresh(change.revision);
     });
     source.addEventListener("error", () => {
       if (eventSource !== source) return;
@@ -728,12 +753,31 @@
           payload,
         }),
       });
-      if (response.ok !== true)
+      if (response.ok !== true || !Number.isInteger(response.revision))
         throw new Error(
           "Der Controller hat die Befehlsannahme nicht bestätigt.",
         );
+      if (
+        name === "approve_basic_design_card" &&
+        !response.replayed &&
+        (response.cardApproval?.card?.setId !== payload.setId ||
+          response.cardApproval.card.targetId !== payload.targetId ||
+          response.cardApproval.card.approval?.versionHash !==
+            payload.versionHash ||
+          !Array.isArray(response.cardApproval.orders))
+      )
+        throw new Error(
+          "Die gespeicherte Freigabe ist nicht eindeutig an diese Kartenfassung gebunden.",
+        );
       ambiguousCommands.delete(identity);
-      await refresh();
+      if (epoch === connectionEpoch) {
+        if (response.cardApproval && snapshot.revision < response.revision) {
+          confirmedCardApprovals.set(response.revision, response.cardApproval);
+          applyCardApproval(snapshot, response.cardApproval);
+        }
+        const updated = refresh(response.revision);
+        if (name !== "approve_basic_design_card") await updated;
+      }
       return response;
     } catch (error) {
       if (error.status && error.status < 500)
@@ -2155,7 +2199,12 @@
   }
 
   function loadCardResources(force = false) {
-    if (cardResourcesPromise && !force) return cardResourcesPromise;
+    if (cardResourcesPromise) {
+      cardResourcesQueued ||= force;
+      return cardResourcesPromise;
+    }
+    if (cardResourcesLoaded && !force) return Promise.resolve(cardResources);
+    const epoch = connectionEpoch;
     cardResourcesPromise = Promise.allSettled([
       request("/api/artworks").then((value) => {
         if (
@@ -2325,23 +2374,35 @@
         }
         return value;
       }),
-    ]).then((results) => {
-      for (const [index, key] of [
-        "artworks",
-        "evidence",
-        "proposals",
-        "implementations",
-        "previews",
-      ].entries()) {
-        const result = results[index];
-        cardResources[key] =
-          result.status === "fulfilled"
-            ? { data: result.value, error: null }
-            : { data: null, error: result.reason.message };
-      }
-      proposalSnapshot = null;
-      return cardResources;
-    });
+    ])
+      .then((results) => {
+        if (epoch !== connectionEpoch || pageSuspended) return;
+        for (const [index, key] of [
+          "artworks",
+          "evidence",
+          "proposals",
+          "implementations",
+          "previews",
+        ].entries()) {
+          const result = results[index];
+          cardResources[key] =
+            result.status === "fulfilled"
+              ? { data: result.value, error: null }
+              : { data: null, error: result.reason.message };
+        }
+        proposalSnapshot = null;
+        cardResourcesLoaded = true;
+        render();
+        return cardResources;
+      })
+      .finally(() => {
+        if (epoch !== connectionEpoch) return;
+        cardResourcesPromise = null;
+        if (cardResourcesQueued) {
+          cardResourcesQueued = false;
+          void loadCardResources(true);
+        }
+      });
     return cardResourcesPromise;
   }
 
@@ -3903,9 +3964,11 @@
     const navigationDetails = $("#navigation-details");
     if (navigationDetails.querySelector('[aria-current="page"]'))
       navigationDetails.open = true;
-    $("#nav-card-count").textContent = cardResources.implementations.error
-      ? "Nicht verfügbar"
-      : `${num(cardResources.implementations.data.records.length)} im Pool`;
+    $("#nav-card-count").textContent = !cardResourcesLoaded
+      ? "Wird geladen …"
+      : cardResources.implementations.error
+        ? "Nicht verfügbar"
+        : `${num(cardResources.implementations.data.records.length)} im Pool`;
     const views = {
       overview,
       design: basicDesignUI.view,
@@ -4878,6 +4941,9 @@
   $("#new-run-button").addEventListener("click", showRunDialog);
   $("#new-basic-design-button").addEventListener("click", () =>
     basicDesignUI.openStart(),
+  );
+  $("#import-original-cards-button").addEventListener("click", () =>
+    basicDesignUI.openOriginalImport(),
   );
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", () => {

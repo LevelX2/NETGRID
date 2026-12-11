@@ -14,7 +14,7 @@ export const cardSpec = {
     localizations: {
       de: {
         title: "Bezahlter Stresstest",
-        rulesText: "Erleide 2 Netzschaden.\nErhalte 5 Credits.",
+        rulesText: "Erleide 2 Netzwerkschaden.\nErhalte 5 Credits.",
       },
     },
   },

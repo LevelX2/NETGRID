@@ -1,4 +1,4 @@
-import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
+import { assessVisibleRunnerServerPath } from "../../run-analysis/visible-run-server-path";
 import {
   runnerCandidateExecutesProgramSearch,
   runnerProgramSearchSourceCardInstanceId,
@@ -28,7 +28,6 @@ import {
   quoteRunnerBreakerUpgradeEconomics,
   type RunnerBreakerUpgradeEconomicQuote,
 } from "./runner-breaker-upgrade-economics";
-import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { coverageSupportActionIds } from "./coverage-support";
 import { runnerVisibleDeckBreaker } from "./coverage-card-facts";
 import type { RunnerCoverageServices } from "./coverage-services";
@@ -205,14 +204,15 @@ export function runnerBreakerCoverageUpgrade(
         projectedBreaker,
       ]);
       if (projection.status === "unknown") return [];
-      const path = assessKnownRezzedIcePath(
-        projection.input.playerView.servers.find((s) => s.id === server.id)!
-          .ice,
-        projection.input.playerView.own.rig!,
-        Math.max(evaluation.pathCost, input.playerView.own.credits),
-        server.root,
-        input.playerView.opponent.credits,
-        visibleRunnerPathTraceContext(input),
+      const path = assessVisibleRunnerServerPath(
+        projection.input,
+        projection.input.playerView.servers.find((s) => s.id === server.id)!,
+        {
+          liquidCredits: Math.max(
+            evaluation.pathCost,
+            input.playerView.own.credits,
+          ),
+        },
       );
       const projectedPathCost = path.visibleBreakCost;
       if (

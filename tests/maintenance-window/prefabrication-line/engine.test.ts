@@ -302,7 +302,7 @@ it("binds the exact approved text, values, printing and studio revision", () => 
     rezCost: 3,
     trashCost: 3,
   });
-  expect(cardSpec.engine.characteristics.subtypes).toEqual([]);
+  expect(cardSpec.engine.characteristics.subtypes).toEqual(["asset"]);
   expect(cardSpec.rules.references[0]!.reference).toBe(
     "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-8a9f1987-2461-4676-96f5-866afc8a27dd:0286b995442e4590b49e5323bf8bbde94c56a791b970b35681c792b848be0507",
   );

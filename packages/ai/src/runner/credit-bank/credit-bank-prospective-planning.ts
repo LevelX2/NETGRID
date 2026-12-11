@@ -1,3 +1,5 @@
+import type { LegalAction } from "@netgrid/shared";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -70,7 +72,7 @@ export type RunnerCreditBankProspectivePlan = {
 };
 
 /**
- * Compiles the visible, static portion of an in-hand credit-bank line. It does
+ * Compiles the bank capabilities in an explicit installation context. It does
  * not make a future action legal: the build step remains quote-bound until the
  * Engine rematerializes the exact current LegalAction after installation.
  */
@@ -80,6 +82,10 @@ export function runnerCreditBankProspectivePlan(params: {
   currentCredits: number;
   currentActions: number;
   stateIdentity: PlanningStateIdentity;
+  installation:
+    | { kind: "specification" }
+    | { kind: "installed" }
+    | { kind: "current"; action: LegalAction };
 }): RunnerCreditBankProspectivePlan | undefined {
   const card = planningCardByDefinitionId(params.sourceDefinitionId);
   if (card?.side !== "runner") return undefined;
@@ -124,25 +130,60 @@ export function runnerCreditBankProspectivePlan(params: {
       : undefined;
   if (!activatedBuild && !installLifecycleLoad) return undefined;
 
-  const installCost = card.engine.characteristics.numeric.installCost;
+  const printedInstallCost = card.engine.characteristics.numeric.installCost;
   if (
-    typeof installCost !== "number" ||
-    !Number.isSafeInteger(installCost) ||
-    installCost < 0 ||
+    typeof printedInstallCost !== "number" ||
+    !Number.isSafeInteger(printedInstallCost) ||
+    printedInstallCost < 0 ||
     !Number.isSafeInteger(params.currentActions) ||
     params.currentActions < 0 ||
     !Number.isSafeInteger(params.currentCredits) ||
     params.currentCredits < 0
   )
     return undefined;
-  const installActionCost = 1;
+  let installCost = printedInstallCost;
+  let installActionCost = 1;
+  if (params.installation.kind === "installed") {
+    installCost = 0;
+    installActionCost = 0;
+  } else if (params.installation.kind === "current") {
+    const action = params.installation.action;
+    installCost = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+    installActionCost = action.costs.reduce(
+      (sum, c) => sum + (c.clicks ?? 0),
+      0,
+    );
+    if (
+      !Number.isSafeInteger(installCost) ||
+      !Number.isSafeInteger(installActionCost) ||
+      action.side !== "runner" ||
+      action.type !== "install_card" ||
+      action.source !== params.sourceCardInstanceId ||
+      action.payload?.cardId !== params.sourceCardInstanceId ||
+      action.expiresAtStateVersion !== params.stateIdentity.stateVersion ||
+      action.timingPoint !== "runner_action.main" ||
+      action.costs.some((c) => (c.credits ?? 0) < 0 || (c.clicks ?? 0) < 0)
+    )
+      throw new PlanResolutionFailure("invalid_player_view_card_projection", {
+        side: "runner",
+        stateVersion: params.stateIdentity.stateVersion,
+        timingPoint: action.timingPoint,
+        legalActionTypes: [action.type],
+        owner: "rules_contract",
+        removalCondition:
+          "Bind the bank's initial installation to its exact current native source, costs and state version.",
+      });
+  }
   const remainingActions = Math.max(
     0,
     params.currentActions - installActionCost,
   );
+  // A current Engine offer already includes its native payment support.
+  // Hosted or response-window funding is not liquid cash in the AI view.
   const installProjection =
     params.currentActions >= installActionCost &&
-    params.currentCredits >= installCost
+    (params.installation.kind !== "specification" ||
+      params.currentCredits >= installCost)
       ? "feasible_in_projection"
       : "blocked";
   const buildProjection = activatedBuild
@@ -225,6 +266,12 @@ export function runnerCreditBankProspectivePlan(params: {
           },
     evidenceCodes: [
       "runner_credit_bank_prospective_card_spec",
+      ...(params.installation.kind === "current"
+        ? ["runner_credit_bank_current_install_quote"]
+        : []),
+      ...(params.installation.kind === "installed"
+        ? ["runner_credit_bank_already_installed"]
+        : []),
       ...(projectedBuild.kind === "activated"
         ? [
             `runner_credit_bank_prospective_build:${projectedBuild.capabilityKey}`,

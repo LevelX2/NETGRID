@@ -28,6 +28,7 @@ export function maintenancePrivateReplayProof(record: StoredMatch) {
     matchId: state.matchId,
     seed: state.seed,
     baseline: state.baseline,
+    rulesFormatId: state.rulesFormatId,
     agendaPointsToWin: state.agendaPointsToWin,
     traceRulesProfile: state.traceRulesProfile,
     setupMode: state.setup.status === "complete" ? "completed" : "explicit",

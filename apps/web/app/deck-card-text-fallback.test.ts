@@ -26,10 +26,12 @@ describe("deck card image fallback", () => {
       "utf8",
     );
 
-    expect(builderSource).toContain("typeLine={formatCardTypeLine(card)}");
+    expect(builderSource).toContain("typeLine={typeLine}");
     expect(builderSource).toContain("metricLine={cardMetricLine(detail)}");
     expect(builderSource).toContain('textDensity="table"');
-    expect(tableSource).toContain("typeLine={formatCardTypeLine(card)}");
+    expect(tableSource).toContain(
+      "typeLine={formatCardTypeLine(card, classification, locale)}",
+    );
     expect(tableSource).toContain("metricLine={cardMetricLine(detail)}");
   });
 

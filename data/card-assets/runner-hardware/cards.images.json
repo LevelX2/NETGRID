@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
-  "rendererSHA256": "c090744ace14c1f800d5b7c0be75364c88ecf62fe684b192ef32ac44caedb71d",
+  "frameSHA256": "6bb8c7af79a1a074342b45344e517c99da3206c602126d83070020b7ae2bdc84",
+  "rendererSHA256": "9a3760a12671d3ba7f24d0e2ff4f7e59e4441f24fd70376c048933ee3723ef30",
   "cards": [
     {
       "cardId": 331,
@@ -879,7 +879,7 @@
       "printingId": "onr_v1_141_raven-microcyb-owl",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "141",
-      "printedSpecSHA256": "f133f6a93ae379eab4fafd1d79c11ad4f7381a079773fb34539d018874ef6a8b",
+      "printedSpecSHA256": "b3ec412ba29ec91d96214f6cea908436088dc4bf60a199ed6e28f7de6b755589",
       "title": { "de": "Raven Microcyb „Eule“", "en": "Raven Microcyb Owl" },
       "subtypes": ["deck", "stealth"],
       "header": { "installCost": 11 },
@@ -888,13 +888,13 @@
         "sha256": "f25e9e29c1613d6d80ea669396105f24c1f3b8e5f086bde0ce41180114e1c590"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-f061d1b027de1134.webp",
-        "sha256": "f061d1b027de1134cd39f014d6fca805054962b887ca452160cfec158720f89b",
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-d0a64bf18ea1e622.webp",
+        "sha256": "d0a64bf18ea1e62272626822479122dbad4ae75e51e2dc60ee06883a7aaaf3a5",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 29,
           "titleFont": 56.5,
           "typeFont": 33,
-          "bottom": 882.2249999999998,
+          "bottom": 885.6499999999999,
           "limit": 977,
           "lineCount": 6
         }
@@ -1344,7 +1344,7 @@
       "printingId": "onr_proteus_151_sunburst-cranial-interface",
       "sourceSetId": "proteus",
       "collectorNumber": "P151",
-      "printedSpecSHA256": "475c363b4eaaf5f9b2d0ef05de077890da752732d51a9b1c612cc09bface2f94",
+      "printedSpecSHA256": "0ca5fb2ba3c4fec8e1b0fc586da1ab4c03234a8d75ef559fc36bd3999ecf8008",
       "title": {
         "de": "Sunburst-Schädelschnittstelle",
         "en": "Sunburst Cranial Interface"
@@ -1356,13 +1356,13 @@
         "sha256": "14cb4ba13ff3db3ccaf6bbaf27795bf32afcd81496291fc1ac833f25a5e9478d"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-e001b828c33d8f9c.webp",
-        "sha256": "e001b828c33d8f9c98f14e4899c7ef6284238a6d4fb6ec07ff513c5498629f38",
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-8249d838fd8f0fc6.webp",
+        "sha256": "8249d838fd8f0fc6ae6b4a8f55f280cd8c9e94566dbbb161df517a821c4e3b71",
         "layout": {
-          "ruleFont": 31,
+          "ruleFont": 29.5,
           "titleFont": 40.5,
-          "typeFont": 33,
-          "bottom": 901.35,
+          "typeFont": 32,
+          "bottom": 890.0749999999999,
           "limit": 977,
           "lineCount": 6
         }

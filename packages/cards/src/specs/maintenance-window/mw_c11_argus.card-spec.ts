@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Argus",
         rulesText:
-          "→ Korp wählt eins:\n• Der Runner verliert 1 Credit.\n• Überlastung: Trace 4. Bei Erfolg erhält der Runner 1 Tag und verliert 2 Credits.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf Argus; keine aktiven Subroutinen.)",
+          "→ Korp wählt eins:\n• Der Runner verliert 1 Credit.\n• Überlastung: Aufspüren 4. Bei Erfolg erhält der Runner 1 Tag und verliert 2 Credits.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf Argus; keine aktiven Subroutinen.)",
       },
       fr: {
         title: "Argus",

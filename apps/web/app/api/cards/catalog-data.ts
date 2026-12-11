@@ -2,6 +2,7 @@ import { isCardDefinitionId } from "@netgrid/shared";
 import { type CardDefinitionId } from "@netgrid/shared";
 import {
   CATALOG_STATUS_KEYS,
+  catalogCardIsUnique,
   searchCatalog,
   type CatalogCardType,
   type CatalogQuery,
@@ -72,6 +73,7 @@ export function catalogDetailResponse(cardId: unknown) {
     snapshotHash,
     card: {
       ...card,
+      unique: catalogCardIsUnique(card.catalogCardId),
       aiHints: aiHintReadModel?.hint ?? null,
       aiInspector: catalogAiInspectorForReadModel(aiHintReadModel),
     },
@@ -120,6 +122,7 @@ function catalogSummaryWithAiInspector<T extends { catalogCardId: CardDefinition
 ) {
   return {
     ...card,
+    unique: catalogCardIsUnique(card.catalogCardId),
     aiInspectorSummary: catalogAiInspectorSummaryForCard(card.catalogCardId),
   };
 }

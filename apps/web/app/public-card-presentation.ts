@@ -23,6 +23,7 @@ export function publicCardTitle(
   definitionId: CardDefinitionId | undefined,
   presentationsById?: PublicCardPresentationsById,
   language?: CardLanguage,
+  localizedTitle?: string,
 ): string | undefined {
   if (definitionId === undefined) return undefined;
   const presentation = presentationsById?.[definitionId];
@@ -30,6 +31,7 @@ export function publicCardTitle(
     presentation?.displayTitle ??
     (language
       ? (presentation?.localizations?.[language]?.title ??
+        localizedTitle ??
         localizedCardTitle(definitionId, language))
       : undefined) ??
     presentation?.title
