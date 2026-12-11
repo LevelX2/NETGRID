@@ -123,6 +123,17 @@ den Engine-Mechaniktests `chinese-finger-puzzle.test.ts` und
 `installed-ice-counter-semantics.test.ts`,
 dem KI-Test `chinese-finger-puzzle.native.test.ts` und dem Webtest
 `chinese-finger-puzzle-chronicle.test.ts`. Die gemeinsame Fixture führt
-Chinese Finger Puzzle und Acid Wall als Parameterfälle; Engine-, KI- und
-Chroniktests wenden dieselben Nachweise auf beide Karten mit ihrem jeweils
-passenden Breaker an. Es gibt keinen zweiten Acid-spezifischen Resolver.
+Chinese Finger Puzzle, Acid Wall und Leech als Parameterfälle; Engine-, KI- und
+Chroniktests wenden dieselben Nachweise auf alle drei Karten mit ihrem jeweils
+passenden Breaker, ihrer gedruckten Stärke und getrennten Markersorte an.
+Es gibt keinen zweiten kartenspezifischen Resolver.
+
+Die Vormerkung des Aktionsverzichts hält ihre öffentliche Quelle in
+`runnerTurnFlags.futureActionDebtSources` bis zur tatsächlichen Erfüllung.
+`consumeRunnerFutureActionDebt` ist weiterhin der einzige Verbrauchsowner;
+Runende und Runner-Zugbeginn reichen ihren normalen Effektcollector weiter.
+Erst der wirkliche Verbrauch veröffentlicht `lose_actions` mit Quelle und
+Menge, auch nach Quellenverlust. Frühere Aktionsschulden bleiben vorrangig;
+mehrere Vormerkungen derselben Quelle haben getrennte Ergebniskennungen.
+Der Prüfplan umfasst beide Erfüllungszeitpunkte nativ mit Replay und
+DE/EN/FR-Chronik aus beiden Sichten sowie verzögerte Mehrfachbelege am Owner.

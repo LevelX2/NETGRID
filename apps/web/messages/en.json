@@ -3014,6 +3014,7 @@
       "actionsGained": "{subject}: gained {amount} {amount, select, 1 {additional action} other {additional actions}} through {source}.",
       "badPublicityGained": "{subject}: gained {amount} bad publicity through {source}.",
       "counterUnknown": "counters of unknown type",
+      "actionsLost": "{subject}: lost {amount} {amount, select, 1 {action} other {actions}} through {source}.",
       "strengthTransferOpened": "{source}: removed {removed} {removedCounter}; the Corp chooses an icebreaker used during this encounter for {count} {counter}.",
       "strengthTransferNoTarget": "{source}: removed {removed} {removedCounter}; no used icebreaker is available as a target.",
       "strengthTransferTarget": "{source}: chose {target} for {count} {counter}; the Runner decides whether to pay or forgo an action.",

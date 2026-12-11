@@ -164,7 +164,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     ensureCorpTurnFlags(state).counterPreventionUsedSourceIdsThisTurn =
       clearAbilityUsageSourceIds();
     delete flags.incubatorPendingTransforms;
-    consumeRunnerFutureActionDebt(state);
+    consumeRunnerFutureActionDebt(state, effects);
     deps.refreshRecurringCredits(state, "runner", effects);
     untapRunnerCardsAtTurnStart(state);
     applyRunnerStartOfTurnEffects(state, effects, "begin", legalAction);
