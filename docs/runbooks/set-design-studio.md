@@ -33,69 +33,41 @@ fremden Prozesse. Aus dem primären NETGRID-Verzeichnis:
 ./scripts/deploy-set-design-studio.ps1
 ```
 
-Der Studio-Starter ist ein eigenständiger lokaler Werkzeugstart. Er startet
-weder den NETGRID-Spielserver noch den Webclient neu:
+Der Studio-Starter startet den separaten Controller. Einmalig vom primären
+Checkout einen gemeinsamen Worktree anlegen, dort Workspace-Abhängigkeiten
+installieren und gebundene private Bildquellen bei Bedarf lokal bereitstellen.
 
 ```powershell
-./scripts/start-set-design-studio.ps1 -SourceRepository C:/Projekte/NETGRID -Background -OpenBrowser
+git worktree add -b codex/studio-production C:/Projekte/NETGRID-worktrees/studio-production main
+./scripts/start-set-design-studio.ps1 -Background -OpenBrowser
 ```
 
-`SourceRepository` bezeichnet den Checkout mit den aktuellen Entwurfsquellen.
-Ohne Parameter führt der eigene Checkout. Kandidaten, CardSpecs, Setbrief, Studiovertrag, fachliches Rollenwissen und
-die gemeinsamen Regel-/Bild-/Rahmenquellen kommen aus diesem Quellcheckout.
-Ausführbare Skills, Rollenprofile, SDK und Controller kommen aus
-`studio/runtime/active/`. Das Bereitstellungsskript kopiert sie aus der
-ausgewählten Quellfassung und installiert die gebundenen npm-Abhängigkeiten.
-`studio-runtime.json` nennt Quellrevision und Dateihashes. Fehlende Quellen
-führen zu einer konkreten Diagnose.
+Der Starter verwendet diesen Worktree als `SourceRepository`. Ein expliziter
+anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
+`codex/`-Branch sein. Fachquellen, aktueller Kartenpool und Produktionsdateien
+kommen aus diesem Arbeitsstand. Die installierte Programmfassung unter
+`studio/runtime/active/` enthält Controller, SDK, Rollen und ausführbare Skills.
 
-Bei einem Kartenlauf mit gleichzeitiger Entwicklung auf `main` zeigt
-`SourceRepository` auf einen gemeinsamen, eigenen Set-Worktree mit Branch
-`codex/…`. Die einzelnen Karten-Checkouts werden ausschließlich gegen diesen
-Setstand geprüft und dorthin übernommen. Während des Laufs findet kein
-laufender Abgleich mit `main` statt. Der Gesamtstand wird nach Abschluss
-integriert; eine frühere Zwischenintegration benötigt einen ausdrücklichen
-Nutzerauftrag.
+Alle Karten schreiben direkt in diesen Worktree. Code, Illustration und Layout
+teilen einen Schreibplatz. Grunddesign und Fachprüfungen können parallel laufen.
+Der Controller speichert jede geprüfte Stufe lokal auf dem Produktionsbranch.
+Wenn eine Stufe mit ungespeicherten Änderungen scheitert, behält sie den
+Schreibplatz für ihre Korrektur. Auftrag, Freigabe und Nachweise bleiben an der
+Karte. Nach einem Neustart prüft der Controller die gespeicherte Stufenbindung.
 
-Nach vollständiger Umsetzung den Controller ohne aktive Aufgaben anhalten,
-die Studiodaten sichern und den Setstand mit dem aktuellen `main` prüfen und
-lokal integrieren. Anschließend die Studiofassung aus `main` bereitstellen
-und den Controller mit `-SourceRepository C:/Projekte/NETGRID` starten.
-Implementierungsanzeige und Kartenproben gegen diesen integrierten Stand
-prüfen, bevor der saubere, vollständig integrierte Set-Worktree entfernt wird.
-Die abgeschlossenen Aufträge behalten ihre ursprüngliche Repositorybindung
-als Nachweis; für sie wird kein `rebind_production_repository` ausgeführt.
-Aufträge, Freigaben, Produktionsdateien und Kartenproben liegen weiter im
-zentralen Studioverzeichnis.
+### Fertige Arbeiten nach main übernehmen
 
-Nach `git worktree remove` auch das physische Verzeichnis prüfen. Bei einer
-eigenen pnpm-Installation kann Git leere Paketverzeichnisse mit gebrochenen
-internen Junctions zurücklassen. Vor dem Entfernen dieser Links sämtliche
-Ziele auf den eigenen Worktree begrenzen und verbleibende echte Dateien
-prüfen; anschließend die leeren Verzeichnisse von innen nach außen entfernen.
+Die Übernahme beginnt auf ausdrücklichen Auftrag. Vorher den Arbeitsstand
+und die Studio-Aufträge prüfen, laufende Schreibarbeit auslaufen lassen und
+den Umfang der fertig geprüften Karten bestimmen. Dann den gemeinsamen Stand
+einmal mit dem aktuellen `main` abgleichen, Konflikte fachlich im Worktree
+lösen und die betroffenen Prüfungen für den zusammengeführten Stand ausführen.
+Die anschließende Übernahme in den primären Checkout erfolgt über Git. Das
+Studio hält seinen gemeinsamen Worktree für weitere Arbeit bereit.
 
-Für einen ausdrücklich beauftragten Zielwechsel laufender Karten zuerst die
-betroffenen Aufträge pausieren und aktive Arbeit auslaufen lassen. Frühere
-Integrationskopien erhalten, den neuen Set-Checkout samt Abhängigkeiten und
-lokalen Bildquellen vorbereiten und den Controller mit diesem Quellrepository
-starten. `rebind_production_repository` bindet eine Liste aus `sessionId`,
-`expectedOrderHash` und `expectedRepository` sowie `repository` und `reason`.
-Der Befehl akzeptiert ausschließlich pausierte Produktionen ohne bereits
-übernommene Stufe und ohne aktiven Versuch; das neue Ziel muss genau dem
-gestarteten Quellrepository entsprechen. Entwurf, menschliche Freigabe und
-bisherige Nachweise bleiben erhalten. Alte Aufgaben werden als veraltet
-markiert; die Umsetzung benötigt einen expliziten neuen Versuch mit aktueller
-Bindung und regulären Prüfungen im neuen Setstand.
-
-Der Aktivzähler des Studios zählt die vom Studio-Controller gestarteten
-Design-, Prüf- und Produktionsaufträge. Nach einer Kartenfreigabe startet das
-Studio die gebundene Code-, Bild- und Layoutproduktion selbst. Unabhängige
-Programmieragenten eines Codex-Chats gehören nicht zu diesem Zähler.
-Die Implementierungsanzeige liest ausschließlich das beim Start gewählte
-`SourceRepository`. Zeigt dieses auf den primären `main`-Checkout, werden dort
-erst integrierte Karten gezählt. Ein neuerer gemeinsamer Entwicklungsstand
-in einem anderen Worktree ist deshalb noch kein neuer Stand der laufenden
-Spielanwendung.
+Die Studio-Implementierungsanzeige zeigt den Arbeitsstand im Worktree.
+Im laufenden Spiel erscheinen die Karten nach der ausdrücklichen Übernahme
+und dem üblichen Aktualisieren der Spielanwendung.
 
 Der Leitstand ist standardmäßig unter `http://localhost:4891` ausschließlich
 lokal erreichbar. `-Port` erlaubt einen anderen nachweislich freien Port; 3100
@@ -104,14 +76,13 @@ Firefox ist der vorgesehene Browser. Der optionale Zugriff im privaten
 Heimnetz wird ausdrücklich über den Studio-Starter eingerichtet; er gehört
 zur privilegierten Studioverwaltung.
 
-Produktions-Worktrees liegen unter `C:/Projekte/NETGRID-worktrees/` mit Namen
-`studio-production-<Auftrags-ID>`. Die Auftragsdateien liegen davon getrennt
-unter `studio/data/jobs/<Auftrags-ID>/`. Abgeschlossene, integrierte Worktrees
-können entfernt werden, während Auftrag, Freigaben und Nachweise erhalten
-bleiben. Die Bereinigung eines Sets betrifft dessen Studio-Prozessdaten;
-integrierter Spielcode, gültige Regelquellen, Originalillustrationen und
-vollständige Spielkartenbilder bleiben Produktbestand. Eine solche
-Set-Bereinigungsfunktion ist noch nicht implementiert.
+Dauerhafte Produktionsdaten liegen unter `studio/data/jobs/<Auftrags-ID>/`.
+Frühere auftragsbezogene Worktrees bleiben bei der Umstellung bis zum Nachweis
+ihrer übernommenen Autorenstände erhalten. `adopt-production-worktree` führt
+die ausdrücklich angegebenen angehaltenen Aufträge im gemeinsamen Worktree
+fort. Der Befehl läuft bei gestopptem Controller und erhält die Freigabe sowie
+den gespeicherten Autorenbaum. Er spielt diesen einmalig je Karte ein und
+stellt fachliche Konflikte im gemeinsamen Worktree zur Auflösung bereit.
 
 Studioentwicklung erfolgt in einem eigenen Worktree. Dort die Abhängigkeiten
 mit `npm --prefix studio/app ci --ignore-scripts --workspaces=false`
@@ -137,14 +108,10 @@ Freigaben, Quellenrepository und abgeschlossene Ergebnisse bleiben gleich;
 offene Versuche benötigen nach dem Umzug einen ausdrücklichen neuen Start.
 Der HTTP-Start lehnt veraltete Speicherbindungen sichtbar ab.
 
-Das Anlegen eines Produktions-Worktrees und seine Git-Bindungsprüfung laufen
-asynchron, damit Controller-Heartbeat und HTTP während längerer Checkouts
-weiterlaufen. Nach der Vorbereitung wird die aktuelle Auftragsbindung erneut
-geprüft, bevor ein Worker startet. Ein synchroner Git-Checkout kann die
-15-Sekunden-Controller-Lease verlieren und die Instanz mit
-`CONTROLLER_UNHEALTHY / LOST_CONTROLLER_LEASE` stoppen. Der Regressionstest
-in `production-quality.test.ts` prüft laufende Heartbeats während einer echten
-Checkout-Anlage; die Lease wird dafür nicht verlängert.
+Der permanente Produktionsworktree entsteht einmal vor dem Studio-Start.
+Vor jedem Schreiben prüfen Controller und Scheduler die Auftragsbindung und
+den Git-Stand. Ein Neustart erhält die gespeicherte Vorarbeit und bereits
+geprüfte Stufen.
 
 SQLite kann eine fehlgeschlagene Transaktion selbst zurückrollen. Die
 Fehlerbehandlung prüft deshalb `isTransaction`, bevor sie einen Rollback
@@ -1357,8 +1324,8 @@ in der gebundenen Layoutdokumentation. Illustrationsmanifeste und deren
 `brief`-Felder beschreiben die Illustrationsstufe und bleiben beim Layout
 unverändert; ein dort früher vermerkter ausstehender Layoutschritt ist kein
 Auftrag, das Bildmanifest nachträglich zu redigieren.
-Nach erfolgreicher Übernahme wird die eigene Arbeitskopie entfernt. Ein
-konkreter Bereinigungsfehler bleibt an der Karte und im Ereignisprotokoll sichtbar.
+Der gemeinsame Produktionsworktree bleibt nach jeder geprüften Karte für die
+folgenden Karten erhalten.
 
 Ein isolierter Durchlauf hat den gesamten Pfad mit tatsächlichen SDK-Aufrufen,
 acht vom Controller ausgeführten Engine-/CardSpec-Tests, neuer Illustration,

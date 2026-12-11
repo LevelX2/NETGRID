@@ -18,6 +18,23 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (p?.strengthCounterTransferStage || p?.strengthCounterSelfTrashed) {
+    for (const key of [
+      "strengthCounterTransferStage",
+      "strengthCounterSourceDefinitionId",
+      "strengthCounterTargetDefinitionId",
+      "strengthCounterType",
+      "strengthCounterAmount",
+      "strengthCounterRemoved",
+      "strengthCounterSelfTrashed",
+      "strengthCounterTrashDefinitionId",
+      "paidCredits",
+      "futureActionDebtAdded",
+    ]) {
+      if (["number", "boolean", "string"].includes(typeof p[key]))
+        context[key] = p[key];
+    }
+  }
   if (
     p?.creditAccessReplacementChoiceOpened === true ||
     p?.creditAccessReplacementDeclined === true ||

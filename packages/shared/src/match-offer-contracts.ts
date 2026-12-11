@@ -161,6 +161,7 @@ export type OfferedLegalAction = Omit<
   | "corpIceRezReservePreparationQuote"
   | "runnerSelfDamageEconomyQuote"
   | "runnerProgramPreservationQuote"
+  | "runnerRunActionQuote"
   | "runnerTagCreditExchangeQuote"
   | "runnerTagCreditExchangeRunQuotes"
 > & {
@@ -177,7 +178,10 @@ export type OfferedPlayerView = Omit<
   | "servers"
   | "run"
 > & {
-  run?: Omit<NonNullable<PlayerView["run"]>, "corpKnownAgendaStealCreditCeiling">;
+  run?: Omit<
+    NonNullable<PlayerView["run"]>,
+    "corpKnownAgendaStealCreditCeiling"
+  >;
   servers: Omit<
     PlayerView["servers"][number],
     "corpAgendaRootPlacement" | "corpRemoteRezPlanning"
