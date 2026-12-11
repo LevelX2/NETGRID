@@ -10805,7 +10805,10 @@ function appendClosedHardwareEffects(
           source.refresh || source.availability === "runner_installed"
             ? "runner"
             : "corp",
-        timing: "persistent",
+        timing:
+          source.refresh?.timing === "run_start"
+            ? "start_of_run"
+            : "persistent",
         resource: "credits",
         target: restrictedHostedCreditTarget(use),
         ...(source.refresh ? { amount: source.capacity } : { finite: true }),

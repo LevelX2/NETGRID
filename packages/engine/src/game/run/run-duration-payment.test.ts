@@ -130,7 +130,20 @@ describe("run duration payment", () => {
         breakerCreditSourceDefinitionIds: amount === 6 && faceup ? "283" : "",
         breakerCreditSourceAmounts: amount === 6 && faceup ? "2" : "",
       });
-      if (!faceup) expect(JSON.stringify(action.payload)).not.toContain("283");
+      if (!faceup) {
+        expect(JSON.stringify(action.payload)).not.toContain("283");
+        expect(action.resolvedEffects ?? []).toEqual([]);
+      }
+      if (faceup && amount === 6)
+        expect(action.resolvedEffects).toEqual([
+          expect.objectContaining({
+            reason: "icebreaker_payment",
+            sourceDefinitionId: 283,
+            cardDefinitionId: state.cardInstances.breaker!.definitionId,
+            removedCounterAmount: 2,
+            remainingCounters: 0,
+          }),
+        ]);
       expect(JSON.stringify(action.payload)).not.toContain("vewy");
     },
   );
@@ -287,34 +300,37 @@ describe("run duration payment", () => {
     expect(runJackOutAdditionalCost(state.run!)).toBe(3);
   });
 
-  it("binds Sunburst bits to a concrete non-noisy icebreaker instead of generic run payments", () => {
-    const state = makeState();
-    state.runner.credits = 0;
-    state.run!.badPublicityCredits = 0;
-    state.run!.runnerRunTemporaryCredits!.remaining = 0;
-    state.cardInstances.vewy!.counters = {};
-    state.runner.rig.hardware.push("sunburst" as CardInstanceId);
-    state.cardInstances.sunburst = instance(
-      "sunburst",
-      209,
-      { side: "runner", zone: "rig" },
-      { counters: { bit: 1 } },
-    );
-    const host = runDurationPaymentHost(state);
+  it.each([209, 1053])(
+    "binds source %s to a concrete non-noisy icebreaker instead of generic run payments",
+    (definitionId) => {
+      const state = makeState();
+      state.runner.credits = 0;
+      state.run!.badPublicityCredits = 0;
+      state.run!.runnerRunTemporaryCredits!.remaining = 0;
+      state.cardInstances.vewy!.counters = {};
+      state.runner.rig.hardware.push("sunburst" as CardInstanceId);
+      state.cardInstances.sunburst = instance(
+        "sunburst",
+        definitionId,
+        { side: "runner", zone: "rig" },
+        { counters: { bit: 1 } },
+      );
+      const host = runDurationPaymentHost(state);
 
-    expect(availableRunnerRunStartCredits(host)).toBe(0);
-    expect(availableRunnerRunCredits(host)).toBe(0);
-    expect(availableRunnerRunCredits(host, "breaker")).toBe(1);
+      expect(availableRunnerRunStartCredits(host)).toBe(0);
+      expect(availableRunnerRunCredits(host)).toBe(0);
+      expect(availableRunnerRunCredits(host, "breaker")).toBe(1);
 
-    const payment = spendRunnerRunCredits(host, 1, "breaker");
-    expect(payment).toMatchObject({ paid: true, hostedCreditsSpent: 1 });
-    expect(state.cardInstances.sunburst?.counters?.bit).toBeUndefined();
+      const payment = spendRunnerRunCredits(host, 1, "breaker");
+      expect(payment).toMatchObject({ paid: true, hostedCreditsSpent: 1 });
+      expect(state.cardInstances.sunburst?.counters?.bit).toBeUndefined();
 
-    state.cardInstances.sunburst!.counters = { bit: 1 };
-    state.cardInstances.breaker!.definitionId = 248;
-    expect(availableRunnerRunCredits(host, "breaker")).toBe(0);
-    expect(state.cardInstances.sunburst?.counters?.bit).toBe(1);
-  });
+      state.cardInstances.sunburst!.counters = { bit: 1 };
+      state.cardInstances.breaker!.definitionId = 248;
+      expect(availableRunnerRunCredits(host, "breaker")).toBe(0);
+      expect(state.cardInstances.sunburst?.counters?.bit).toBe(1);
+    },
+  );
 });
 
 it("fully Stealth-funded payments exclude cash, bad publicity and temporary run credits and revalidate depletion", () => {
@@ -344,7 +360,7 @@ it("fully Stealth-funded payments exclude cash, bad publicity and temporary run 
   });
 });
 
-it.each(["retained", "recurring", "corp"] as const)(
+it.each(["retained", "recurring", "run", "corp"] as const)(
   "self binding is independent of reserve availability (%s)",
   (mode) => {
     const original = registry.cardImplementationForDefinitionId;
@@ -359,19 +375,28 @@ it.each(["retained", "recurring", "corp"] as const)(
                 counterType: "bit",
                 requireSelfBreakerForIcebreakerUse: true,
                 usableFor: ["using_icebreaker_during_run"],
-                ...(mode === "recurring"
+                ...(mode === "run"
                   ? ({
                       capacity: 3,
                       refresh: {
-                        timing: "start_of_runner_turn",
-                        mode: "refill_to_capacity_if_used",
+                        timing: "run_start",
+                        mode: "reset_to_capacity",
                       },
+                      expires: "run_end",
                     } as const)
-                  : ({
-                      availability:
-                        mode === "corp" ? "corp_scored" : "runner_installed",
-                      onEmpty: "retain",
-                    } as const)),
+                  : mode === "recurring"
+                    ? ({
+                        capacity: 3,
+                        refresh: {
+                          timing: "start_of_runner_turn",
+                          mode: "refill_to_capacity_if_used",
+                        },
+                      } as const)
+                    : ({
+                        availability:
+                          mode === "corp" ? "corp_scored" : "runner_installed",
+                        onEmpty: "retain",
+                      } as const)),
               },
             };
       },

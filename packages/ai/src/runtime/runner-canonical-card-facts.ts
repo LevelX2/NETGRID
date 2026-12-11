@@ -60,7 +60,7 @@ export type RunnerRestrictedRunCreditUse =
 export type RunnerRestrictedRunCreditProfile = Readonly<{
   capacity: number;
   uses: readonly RunnerRestrictedRunCreditUse[];
-  refreshTiming: "start_of_runner_turn";
+  refreshTiming: "start_of_runner_turn" | "run_start";
 }>;
 
 export type RunnerNoRunRecurringEconomyProfile = Readonly<{
@@ -165,7 +165,7 @@ export function runnerRestrictedRunCreditProfileFromPlanningCard(
   if (
     !source ||
     !positiveSafeInteger(source.capacity) ||
-    source.refresh?.timing !== "start_of_runner_turn" ||
+    !source.refresh ||
     source.requireHostedBreakerForIcebreakerUse === true ||
     source.requireSelfBreakerForIcebreakerUse === true
   ) {
@@ -181,7 +181,7 @@ export function runnerRestrictedRunCreditProfileFromPlanningCard(
     ? {
         capacity: source.capacity,
         uses: uses.sort(),
-        refreshTiming: "start_of_runner_turn",
+        refreshTiming: source.refresh.timing,
       }
     : undefined;
 }

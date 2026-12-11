@@ -259,6 +259,14 @@ export function runnerRecurringEconomySignals(
           evaluation.legalActionId === candidate.actionId,
       );
       if (!action || !handEvaluation) return [];
+      // A current memory requirement belongs to rig development; the
+      // independent recurring return must not replace that install route.
+      if (
+        handEvaluation.developmentRole === "memory_support" &&
+        (handEvaluation.currentNeed === "acute" ||
+          handEvaluation.currentNeed === "useful_now")
+      )
+        return [];
       const installedCompatibleBreakerCount =
         runnerInstalledCompatibleRestrictedCreditBreakerCount(
           input,

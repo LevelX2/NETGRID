@@ -262,16 +262,18 @@ export function runnerRunRecurringCreditSourceIds(
             ))),
     )
     .sort((left, right) => {
-      const renewable = (cardId: CardInstanceId) =>
-        hostedPaymentCounterTypeForSource(state, cardId) ===
-          "recurring_credit" ||
-        Boolean(
-          restrictedHostedCreditSourceForDefinition(
-            definitionFor(state, cardId),
-          )?.refresh,
+      const priority = (cardId: CardInstanceId) => {
+        const source = restrictedHostedCreditSourceForDefinition(
+          definitionFor(state, cardId),
         );
+        if (source?.refresh?.timing === "run_start") return 2;
+        return Number(
+          hostedPaymentCounterTypeForSource(state, cardId) ===
+            "recurring_credit" || Boolean(source?.refresh),
+        );
+      };
       return (
-        Number(renewable(right)) - Number(renewable(left)) ||
+        priority(right) - priority(left) ||
         (left < right ? -1 : left > right ? 1 : 0)
       );
     });
@@ -571,6 +573,29 @@ export function spendRunnerRunCredits(
       spendHostedPaymentCredits(host.state, cardId, spent);
       hostedCreditsSpent += spent;
       if (counterType === "recurring_credit") recurringCreditsSpent += spent;
+      if (legalAction && breakerId && source.faceup) {
+        const source = definitionFor(host.state, cardId);
+        const breaker = definitionFor(host.state, breakerId);
+        legalAction.resolvedEffects = [
+          ...(legalAction.resolvedEffects ?? []),
+          {
+            effectId: `${host.state.stateVersion}.${cardId}.icebreaker_payment`,
+            kind: "counter_change",
+            visibility: "public",
+            side: "runner",
+            counterType,
+            amount: spent,
+            removedCounterAmount: spent,
+            remainingCounters: hostedPaymentCredits(host.state, cardId),
+            reason: "icebreaker_payment",
+            sourceCardInstanceId: cardId,
+            sourceDefinitionId: source.id,
+            sourceTitle: source.title,
+            cardDefinitionId: breaker.id,
+            cardTitle: breaker.title,
+          },
+        ];
+      }
       remaining -= spent;
     }
   }

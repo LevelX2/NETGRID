@@ -997,6 +997,14 @@ function roleForCard(
   if (runnerEffectsHaveOnlySearchOutput(context.signals.structuredEffects))
     return "draw_or_search_engine";
   if (runnerEffectsProvideBreakerCredits(context.signals.structuredEffects)) {
+    // Restricted funding is an independent function, not a reason to hide an
+    // acute MU requirement from the existing rig owner.
+    const memoryNeed = currentNeedForCard(params, context, "memory_support");
+    if (
+      looksLikeMemorySupport(context.card, text) &&
+      (memoryNeed === "acute" || memoryNeed === "useful_now")
+    )
+      return "memory_support";
     return "economy_engine";
   }
   if (looksLikeMemorySupport(context.card, text)) {
@@ -1727,7 +1735,9 @@ function evaluateRunnerPersistentInstall(
     displacementPenalty,
     rigDemandFitScore,
     boundRigDemandIds: rigDemandBinding?.boundDemandIds ?? [],
-    finalInstallFit: cheaperRepair ? Math.min(-900, finalInstallFit) : finalInstallFit,
+    finalInstallFit: cheaperRepair
+      ? Math.min(-900, finalInstallFit)
+      : finalInstallFit,
     evidence: persistentInstallEvidence({
       profile,
       engineAssessment,
@@ -1762,7 +1772,9 @@ function evaluateRunnerPersistentInstall(
       breakerVariantEvidence: breakerVariant.evidence,
     }).concat(
       cheaperRepair
-        ? [`runner_unique_income_repair_dominates_replacement:${cheaperRepair.actionId}`]
+        ? [
+            `runner_unique_income_repair_dominates_replacement:${cheaperRepair.actionId}`,
+          ]
         : [],
       acuteDamagePreventionReserveSpend
         ? ["persistent_install_acute_damage_prevention_reserve_spend"]
