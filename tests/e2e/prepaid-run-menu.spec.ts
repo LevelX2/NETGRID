@@ -14,7 +14,7 @@ const labels = {
     back: "Zurück",
     gain: "Erhalte",
     overload: "Quelle überlasten",
-    servers: ["HQ", "R&D", "Archive", "Remote 1", "Remote 2"],
+    servers: ["HQ", "F&E", "Archiv", "Remote 1", "Remote 2"],
   },
   en: {
     run: "Start a run",
