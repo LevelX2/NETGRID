@@ -1899,7 +1899,7 @@ function localizedActionButtonLabel(
       return named("actionTrashCard", "actionTrash");
     case "pump_breaker":
       return actionPresentationText(locale, "actionStrengthIncrease", {
-        amount: pumpBreakerStrengthAmount(action),
+        amount: signedPumpStrengthAmount(action),
       });
     case "break_subroutine": {
       const indexes = selectedSubroutineIndexes(action);
@@ -2115,7 +2115,7 @@ function installedIcebreakerActionLabel(
   const label =
     action.type === "pump_breaker"
       ? actionPresentationText(locale, "actionStrengthIncrease", {
-          amount: pumpBreakerStrengthAmount(action),
+          amount: signedPumpStrengthAmount(action),
         })
       : indexes.length === 1
         ? actionPresentationText(locale, "actionBreakSubroutine", {
@@ -2871,14 +2871,18 @@ function shellTradersTargetTitle(
   return null;
 }
 
+function signedPumpStrengthAmount(action: LegalAction): string {
+  const amount = pumpBreakerStrengthAmount(action);
+  return `${amount >= 0 ? "+" : "−"}${Math.abs(amount)}`;
+}
+
 function pumpBreakerActionLabel(action: LegalAction): string {
-  const strengthAmount = pumpBreakerStrengthAmount(action);
   const breakerName =
     breakerNameFromActionLabel(action.label, "pumpen") ??
     breakerNameFromActionLabel(action.label, "stärke \\+\\d+");
   return breakerName
-    ? `Stärke +${strengthAmount} (${normalizeVisibleTerms(breakerName)})`
-    : `Stärke +${strengthAmount}`;
+    ? `Stärke ${signedPumpStrengthAmount(action)} (${normalizeVisibleTerms(breakerName)})`
+    : `Stärke ${signedPumpStrengthAmount(action)}`;
 }
 
 function pumpBreakerStrengthAmount(action: LegalAction): number {
@@ -2886,7 +2890,7 @@ function pumpBreakerStrengthAmount(action: LegalAction): number {
     action.payload?.pumpStrengthAmount,
     action.payload?.pumpAmount,
   ]) {
-    if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
+    if (typeof value === "number" && Number.isInteger(value) && value !== 0) {
       return value;
     }
   }

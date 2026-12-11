@@ -4420,7 +4420,6 @@ Informationsgrenze und erhöht die Ansage nicht um hypothetische Preise.
 Die Ausführung reicht die bewertete Option des Runplans weiter. Die Engine
 verrechnet ausgegebene und verfallene Credits und öffnet das folgende Fenster.
 
-
 Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
 Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
 Festzahlungsquote umfasst harte End-the-Run-Routinen und gequotete
@@ -7499,6 +7498,20 @@ den Finanzierungskopf frei: ohne Schutz, mit freiem Schutz und mit vorher
 bezahlbarer Prävention bis zum echten Agendasieg und identischem Replayhash.
 Ein tödlicher Gegenfall, verbrauchter Schutz, unabhängige Schadens-/Gewinnwerte,
 alle gegnerischen Programmziele und veränderte Bindungen sichern die Grenzen.
+
+### Exakter Stärkevergleich und signierte Anpassungen
+
+Der Run-Window-Owner erhält sämtliche Pump-Optionen und den Vergleich jeder
+Brechfähigkeit aus der Engine. Bei exakter Gleichheit kann eine Senkung nötig
+sein; höhere Stärke ist kein Ersatz. Er bewertet nur Anpassungen in Richtung
+des Zielwerts und den vollständig finanzierten anschließenden Bruch. Signierte
+Runbeiträge bleiben im Restpfad erhalten. Ein eigener Stealth-Vorrat ist
+exemplargebunden; normale Poolcredits füllen seine Lücke nicht. Der generische
+[Stärke-/Zahlungsvertrag](../card-rules/icebreaker-strength-payment.md)
+führt Owner und Nachweise. Native Senkung, Erhöhung mit gemischter Zahlung
+sowie ein trotz ausreichender Poolcredits unfundierter Gegenfall liegen in
+`runtime/looking-glass.native.test.ts`. Ein künftiger Ersatzbeleg wird nur im
+ausdrücklich nächsten Runnerzug verrechnet und übersteht die positive DTO-Projektion.
 
 ### Feste Begegnungszahlungen und Quellenverbrauch
 

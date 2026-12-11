@@ -14,6 +14,7 @@ import {
   mustServer,
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
+import { icebreakerStrengthMeetsRequirement } from "../../ability-engine/icebreaker-strength-requirement";
 import { spendCredits } from "../state/economy-mutation";
 import {
   canPayMaintenanceEntryCost,
@@ -301,8 +302,11 @@ export function createCardRuntimeDepsHosts(
       temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
       deps.runRemainderStrengthBonusForBreaker(run, breakerId);
     if (
-      ability.strengthRequirement !== "ignore" &&
-      breakerStrength < deps.iceStrengthFor(state, iceId)
+      !icebreakerStrengthMeetsRequirement(
+        breakerStrength,
+        deps.iceStrengthFor(state, iceId),
+        ability.strengthRequirement,
+      )
     )
       throw new Error("Der Icebreaker ist nicht stark genug fuer dieses ICE.");
     const subroutineIndexes = legalAction.subroutineIndexes;
@@ -525,8 +529,11 @@ export function createCardRuntimeDepsHosts(
       temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
       deps.runRemainderStrengthBonusForBreaker(run, breakerId);
     if (
-      ability.strengthRequirement !== "ignore" &&
-      breakerStrength < deps.iceStrengthFor(state, run.encounteredIceId)
+      !icebreakerStrengthMeetsRequirement(
+        breakerStrength,
+        deps.iceStrengthFor(state, run.encounteredIceId),
+        ability.strengthRequirement,
+      )
     )
       throw new Error("Der Icebreaker ist nicht stark genug fuer dieses ICE.");
     const expectedCost = deps.breakSubroutineCostBreakdown(

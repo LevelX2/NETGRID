@@ -124,6 +124,29 @@ export function spendHostedPaymentCredits(
     hostedPaymentCounterTypeForSource(state, cardId),
     amount,
   );
+  if (
+    restrictedHostedCreditSourceForDefinition(definitionFor(state, cardId))
+      ?.refresh?.mode === "replace_spent_credits" &&
+    amount > 0
+  ) {
+    const instance = state.cardInstances[cardId]!;
+    instance.hostedCreditsSpentSinceRefresh =
+      (instance.hostedCreditsSpentSinceRefresh ?? 0) + amount;
+  }
+}
+
+/** A loss removes credits without creating a payment-replacement receipt. */
+export function loseHostedPaymentCredits(
+  state: GameState,
+  cardId: CardInstanceId,
+  amount: number,
+): void {
+  spendCardCounter(
+    state,
+    cardId,
+    hostedPaymentCounterTypeForSource(state, cardId),
+    amount,
+  );
 }
 
 export function restrictedHostedCreditSourceIds(

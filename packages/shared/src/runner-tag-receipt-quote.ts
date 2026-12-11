@@ -42,6 +42,13 @@ export function runnerTagReceiptRigBinding(
                     ? {
                         timing: d.creditPool.refresh.timing,
                         behavior: d.creditPool.refresh.behavior,
+                        ...(d.creditPool.refresh.pendingReplacement !==
+                        undefined
+                          ? {
+                              pendingReplacement:
+                                d.creditPool.refresh.pendingReplacement,
+                            }
+                          : {}),
                       }
                     : undefined,
                 }
