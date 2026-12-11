@@ -1,7 +1,7 @@
 "use client";
 import type { RulesFormatId } from "@netgrid/shared";
 
-import { Bot, Building2, Dices, UserPlus, UserRound, Zap } from "lucide-react";
+import { Bot, Building2, Dices, Play, UserRound, Zap } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -85,7 +85,7 @@ export function MatchHostConsole({
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
-  playerClockDetailControlsDisabled,
+  preferencesLoading,
   seed,
   aiTraceStartMode,
   aiDeckPolicy,
@@ -168,7 +168,7 @@ export function MatchHostConsole({
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
-  playerClockDetailControlsDisabled: boolean;
+  preferencesLoading: boolean;
   seed: string;
   aiTraceStartMode: AiTraceStartMode;
   aiDeckPolicy: AiDeckPolicy;
@@ -230,7 +230,7 @@ export function MatchHostConsole({
         ? t(`summary.aiPolicy.${aiDeckPolicy}`)
         : t(`summary.simulationPolicy.${aiDeckPolicy}`);
   return (
-    <div className="matchStartConsole">
+    <div className="matchStartConsole" aria-busy={preferencesLoading}>
       {identityKind === "account" ? (
         <MatchStartAccountIdentity
           displayName={displayName}
@@ -388,7 +388,11 @@ export function MatchHostConsole({
         onClick={onCreateMatch}
         data-testid="create-match"
         {...FIREFOX_DISABLED_STATE_RESET_PROPS}
-        disabled={standardDeckCatalogBlocksStart || deckSelectionInvalid}
+        disabled={
+          preferencesLoading ||
+          standardDeckCatalogBlocksStart ||
+          deckSelectionInvalid
+        }
         title={
           standardDeckCatalogBlocksStart
             ? t("catalogBlocksStart")
@@ -397,7 +401,11 @@ export function MatchHostConsole({
               : undefined
         }
       >
-        {gameMode === "ai_vs_ai" ? <Bot size={16} /> : <UserPlus size={16} />}
+        {gameMode === "ai_vs_ai" ? (
+          <Bot size={16} />
+        ) : (
+          <Play size={17} fill="currentColor" aria-hidden="true" />
+        )}
         {gameMode === "ai_vs_ai"
           ? t("watchSimulation")
           : isHumanVsHuman
@@ -425,7 +433,6 @@ export function MatchHostConsole({
         playerClockMode={playerClockMode}
         playerClockMinutes={playerClockMinutes}
         playerClockGraceSeconds={playerClockGraceSeconds}
-        playerClockDetailControlsDisabled={playerClockDetailControlsDisabled}
         seed={seed}
         aiTraceStartMode={aiTraceStartMode}
         testSetupMode={testSetupMode}

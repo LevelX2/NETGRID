@@ -549,7 +549,6 @@ import {
 } from "../features/account/account-client";
 import {
   loadAccountMatchStartPreferences,
-  resetAccountMatchStartPreferences,
   saveAccountMatchStartPreferences,
   type AccountMatchStartDeckSelection,
   type AccountMatchStartPreferences,
@@ -719,10 +718,6 @@ export default function Page() {
     accountMatchStartPreferencesLoadedFor,
     setAccountMatchStartPreferencesLoadedFor,
   ] = useState<string | null>(null);
-  const [
-    accountMatchStartPreferencesResetting,
-    setAccountMatchStartPreferencesResetting,
-  ] = useState(false);
   const [matchStartSettingsLoaded, setMatchStartSettingsLoaded] =
     useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState<3 | 5 | 10>(3);
@@ -2466,21 +2461,6 @@ export default function Page() {
     currentAccountMatchStartPreferencesSignature,
   ]);
 
-  const resetSavedAccountMatchStartPreferences = async () => {
-    if (!accountSession.account) return;
-    setAccountMatchStartPreferencesResetting(true);
-    try {
-      await resetAccountMatchStartPreferences(accountSession.csrfToken);
-      resetAccountMatchStartPreferencesToDefaults();
-      accountMatchStartPreferencesBaselineRef.current = null;
-      setNotice(noticeT("preferencesReset"));
-    } catch {
-      setNotice(noticeT("preferencesResetFailed"));
-    } finally {
-      setAccountMatchStartPreferencesResetting(false);
-    }
-  };
-
   useEffect(() => {
     if (accountSession.status === "loading") return;
     const previous = previousAccountSessionStatusRef.current;
@@ -2608,9 +2588,10 @@ export default function Page() {
       (aiPacingFallbackDelay !== null &&
         (aiPacingFallbackDelay === 0 || aiPacingFallbackVisible))),
   );
-  const playerClockDetailControlsDisabled = matchStartSettingsLoaded
-    ? playerClockMode === "none"
-    : false;
+  const preferencesLoading = Boolean(
+    accountSession.account &&
+    accountMatchStartPreferencesLoadedFor !== accountSession.account.accountId,
+  );
   const aiSlotDisabled = hasAiOpponent && aiDeckPolicy !== "selected";
   const aiDeckPolicyUsesPrimaryDeckSlots =
     aiDeckPolicy === "selected" || aiDeckPolicy === "same_as_participant_a";
@@ -6491,6 +6472,7 @@ export default function Page() {
                         ) : activeStartTab === "host" ? (
                           <>
                             <MatchHostConsole
+                              preferencesLoading={preferencesLoading}
                               deckSelectionInvalid={deckSelectionInvalid}
                               rulesFormatId={rulesFormatId}
                               onRulesFormat={setRulesFormatId}
@@ -6539,9 +6521,6 @@ export default function Page() {
                               playerClockMode={playerClockMode}
                               playerClockMinutes={playerClockMinutes}
                               playerClockGraceSeconds={playerClockGraceSeconds}
-                              playerClockDetailControlsDisabled={
-                                playerClockDetailControlsDisabled
-                              }
                               seed={seed}
                               aiTraceStartMode={aiTraceStartMode}
                               aiDeckPolicy={aiDeckPolicy}
@@ -6624,29 +6603,10 @@ export default function Page() {
                                 setSelectedParticipantBCorpLocalDeckId
                               }
                             />
-                            {accountSession.account ? (
-                              <div className="accountMatchStartPreferences">
-                                <span>
-                                  {accountMatchStartPreferencesLoadedFor ===
-                                  accountSession.account.accountId
-                                    ? gameT("preferencesSaved")
-                                    : gameT("preferencesLoading")}
-                                </span>
-                                <button
-                                  className="button subtle"
-                                  type="button"
-                                  disabled={
-                                    accountMatchStartPreferencesResetting ||
-                                    accountMatchStartPreferencesLoadedFor !==
-                                      accountSession.account.accountId
-                                  }
-                                  onClick={() =>
-                                    void resetSavedAccountMatchStartPreferences()
-                                  }
-                                >
-                                  {gameT("resetPreferences")}
-                                </button>
-                              </div>
+                            {preferencesLoading ? (
+                              <p role="status" className="matchStartLoading">
+                                {gameT("preferencesLoading")}
+                              </p>
                             ) : null}
                           </>
                         ) : (

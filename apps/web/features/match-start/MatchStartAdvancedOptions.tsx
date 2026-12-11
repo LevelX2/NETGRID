@@ -1,7 +1,7 @@
 "use client";
 import type { RulesFormatId } from "@netgrid/shared";
 
-import { SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import type { TraceRulesProfile } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 
@@ -53,7 +53,6 @@ export function MatchStartAdvancedOptions({
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
-  playerClockDetailControlsDisabled,
   seed,
   aiTraceStartMode,
   testSetupMode,
@@ -106,7 +105,6 @@ export function MatchStartAdvancedOptions({
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
-  playerClockDetailControlsDisabled: boolean;
   seed: string;
   aiTraceStartMode: AiTraceStartMode;
   testSetupMode: boolean;
@@ -160,24 +158,10 @@ export function MatchStartAdvancedOptions({
       <summary>
         <SlidersHorizontal size={15} />
         {t("title")}
+        <ChevronDown aria-hidden="true" size={18} />
       </summary>
-      <div className="formGrid advancedMatchGrid">
-        {isHumanVsHuman ? (
-          <label>
-            Countdown
-            <select
-              value={countdownSeconds}
-              onChange={(event) =>
-                onCountdownSeconds(Number(event.target.value) as 3 | 5 | 10)
-              }
-            >
-              <option value={3}>{t("seconds", { count: 3 })}</option>
-              <option value={5}>{t("seconds", { count: 5 })}</option>
-              <option value={10}>{t("seconds", { count: 10 })}</option>
-            </select>
-          </label>
-        ) : null}
-        <label className={`deckBuilderToggle ${isPublic ? "checked" : ""}`}>
+      <div className="matchStartSwitches">
+        <label className="matchStartSwitch">
           <input
             checked={isPublic}
             onChange={(event) => onIsPublic(event.target.checked)}
@@ -185,6 +169,31 @@ export function MatchStartAdvancedOptions({
           />
           {t("publicGame")}
         </label>
+        {isHumanVsAi ? (
+          <label className="matchStartSwitch">
+            <input
+              data-testid="match-start-ai-trace-toggle"
+              checked={aiTraceStartMode !== "off"}
+              onChange={(event) =>
+                onAiTraceStartMode(event.target.checked ? "detailed" : "off")
+              }
+              type="checkbox"
+            />
+            {t("saveAiTrace")}
+          </label>
+        ) : null}
+        {isHumanVsHuman ? (
+          <label className="matchStartSwitch">
+            <input
+              checked={testSetupMode}
+              onChange={(event) => onTestSetupMode(event.target.checked)}
+              type="checkbox"
+            />
+            {t("testSetup")}
+          </label>
+        ) : null}
+      </div>
+      <div className="formGrid advancedMatchGrid">
         <label className="traceRulesProfileField">
           {t("traceRule")}
           <select
@@ -208,6 +217,31 @@ export function MatchStartAdvancedOptions({
                 : t("trace.classicCorpTiesHelp")}
           </small>
         </label>
+
+        <label>
+          Seed
+          <input
+            value={seed}
+            onChange={(event) => onSeed(event.target.value)}
+          />
+        </label>
+
+        {isHumanVsHuman ? (
+          <label>
+            Countdown
+            <select
+              value={countdownSeconds}
+              onChange={(event) =>
+                onCountdownSeconds(Number(event.target.value) as 3 | 5 | 10)
+              }
+            >
+              <option value={3}>{t("seconds", { count: 3 })}</option>
+              <option value={5}>{t("seconds", { count: 5 })}</option>
+              <option value={10}>{t("seconds", { count: 10 })}</option>
+            </select>
+          </label>
+        ) : null}
+
         <label>
           {t("playerTime")}
           <select
@@ -222,107 +256,80 @@ export function MatchStartAdvancedOptions({
           </select>
         </label>
         {isAiVsAi ? <p className="meta">{t("aiNoPlayerTime")}</p> : null}
-        <label>
-          {t("timePerSide")}
-          <select
-            value={playerClockMinutes}
-            onChange={(event) =>
-              onPlayerClockMinutes(
-                Number(event.target.value) as MatchStartPlayerClockMinutes,
-              )
-            }
-            disabled={playerClockDetailControlsDisabled}
-          >
-            {[5, 10, 15, 20, 30, 45].map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {t("minutes", { count: minutes })}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("gracePerDecision")}
-          <select
-            value={playerClockGraceSeconds}
-            onChange={(event) =>
-              onPlayerClockGraceSeconds(
-                Number(event.target.value) as MatchStartPlayerClockGraceSeconds,
-              )
-            }
-            disabled={playerClockDetailControlsDisabled}
-          >
-            {[0, 5, 10, 15, 30].map((seconds) => (
-              <option key={seconds} value={seconds}>
-                {t("seconds", { count: seconds })}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Seed
-          <input
-            value={seed}
-            onChange={(event) => onSeed(event.target.value)}
-          />
-        </label>
-        {isHumanVsAi ? (
-          <label
-            className={`deckBuilderToggle matchStartTraceToggle ${aiTraceStartMode !== "off" ? "checked" : ""}`}
-          >
-            <input
-              data-testid="match-start-ai-trace-toggle"
-              checked={aiTraceStartMode !== "off"}
-              onChange={(event) =>
-                onAiTraceStartMode(event.target.checked ? "detailed" : "off")
-              }
-              type="checkbox"
-            />
-            {t("saveAiTrace")}
-          </label>
+
+        {!isAiVsAi && playerClockMode === "player_clock" ? (
+          <>
+            <label>
+              {t("timePerSide")}
+              <select
+                value={playerClockMinutes}
+                onChange={(event) =>
+                  onPlayerClockMinutes(
+                    Number(event.target.value) as MatchStartPlayerClockMinutes,
+                  )
+                }
+              >
+                {[5, 10, 15, 20, 30, 45].map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {t("minutes", { count: minutes })}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("gracePerDecision")}
+              <select
+                value={playerClockGraceSeconds}
+                onChange={(event) =>
+                  onPlayerClockGraceSeconds(
+                    Number(
+                      event.target.value,
+                    ) as MatchStartPlayerClockGraceSeconds,
+                  )
+                }
+              >
+                {[0, 5, 10, 15, 30].map((seconds) => (
+                  <option key={seconds} value={seconds}>
+                    {t("seconds", { count: seconds })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
         ) : null}
-        {isHumanVsHuman ? (
-          <label
-            className={`deckBuilderToggle ${testSetupMode ? "checked" : ""}`}
-          >
-            <input
-              checked={testSetupMode}
-              onChange={(event) => onTestSetupMode(event.target.checked)}
-              type="checkbox"
-            />
-            {t("testSetup")}
-          </label>
-        ) : null}
-        {isHumanVsAi && humanAiSideSelection !== "runner" ? (
-          <label>
-            {t("runnerAi")}
-            <select
-              value={runnerDifficulty}
-              onChange={(event) =>
-                onRunnerDifficulty(event.target.value as AiDifficulty)
-              }
-            >
-              <option value="easy">Easy</option>
-              <option value="normal">Normal</option>
-              <option value="hard">Hard</option>
-            </select>
-          </label>
-        ) : null}
-        {isHumanVsAi && humanAiSideSelection !== "corp" ? (
-          <label>
-            {t("corpAi")}
-            <select
-              value={corpDifficulty}
-              onChange={(event) =>
-                onCorpDifficulty(event.target.value as AiDifficulty)
-              }
-            >
-              <option value="easy">Easy</option>
-              <option value="normal">Normal</option>
-              <option value="hard">Hard</option>
-            </select>
-          </label>
-        ) : null}
-        {hasAiOpponent ? (
+      </div>
+      {hasAiOpponent ? (
+        <div className="formGrid advancedMatchGrid">
+          {isHumanVsAi && humanAiSideSelection !== "runner" ? (
+            <label>
+              {t("runnerAi")}
+              <select
+                value={runnerDifficulty}
+                onChange={(event) =>
+                  onRunnerDifficulty(event.target.value as AiDifficulty)
+                }
+              >
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+          ) : null}
+          {isHumanVsAi && humanAiSideSelection !== "corp" ? (
+            <label>
+              {t("corpAi")}
+              <select
+                value={corpDifficulty}
+                onChange={(event) =>
+                  onCorpDifficulty(event.target.value as AiDifficulty)
+                }
+              >
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+          ) : null}
           <label>
             {t("aiDecks")}
             <select
@@ -373,8 +380,8 @@ export function MatchStartAdvancedOptions({
               </span>
             </small>
           </label>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       {useSecondaryDeckSlots ? (
         <div className="deckSlotGrid advancedDeckSlots">
           <>

@@ -831,12 +831,12 @@
       "publicGame": "Jeu public",
       "traceRule": "Règle de trace",
       "trace": {
-        "modern": "Moderne · force de base, ouvert, Runner gagne les égalités",
-        "classic": "Classic Aveugle · caché, Runner gagne les égalités",
-        "classicCorpTies": "Classic Aveugle · Corp gagne les égalités",
-        "modernHelp": "Trace N est la résistance de base. Corp paie ouvertement ; Runner répond.",
-        "classicHelp": "N est l'enchère normale maximale de Corp. Les deux offres restent cachées jusqu'à leur révélation.",
-        "classicCorpTiesHelp": "Comme Classic Blind, mais une égalité est une trace réussie."
+        "modern": "Moderne · ouvert",
+        "classic": "Classic Blind · égalité au Runner",
+        "classicCorpTies": "Classic Blind · égalité à la Corpo",
+        "modernHelp": "N est la force de base. La Corpo mise ouvertement. Le Runner répond et gagne en cas d’égalité.",
+        "classicHelp": "N limite la mise de la Corpo. Les deux mises sont secrètes. Le Runner gagne en cas d’égalité.",
+        "classicCorpTiesHelp": "N limite la mise de la Corpo. Les deux mises sont secrètes. La Corpo gagne en cas d’égalité."
       },
       "playerTime": "Temps du joueur",
       "noTimeLimit": "Aucune limite de temps",
@@ -1885,9 +1885,7 @@
       "join": "Rejoindre",
       "reconnect": "Reconnecter",
       "resume": "CV",
-      "preferencesSaved": "Vos préférences de début de match sont stockées en privé dans votre compte.",
       "preferencesLoading": "Chargement des préférences du compte…",
-      "resetPreferences": "Réinitialiser les préférences",
       "deckLabel": {
         "aiARunner": "IA A · Runner",
         "runnerAi": "Runner IA",
@@ -2073,8 +2071,6 @@
     "chronicleWidthLoadFailed": "La largeur enregistrée de l’aperçu de carte et de la chronique de partie n’a pas pu être chargée. Veuillez recharger la page.",
     "chronicleWidthSaveFailed": "La largeur de l’aperçu de carte et de la chronique de partie n’a pas pu être enregistrée. La dernière largeur confirmée est conservée. Veuillez réessayer.",
     "preferencesSaveFailed": "Les préréglages du compte n'ont pas pu être enregistrés.",
-    "preferencesReset": "Les préréglages de compte enregistrés ont été réinitialisés.",
-    "preferencesResetFailed": "Les préréglages du compte n'ont pas pu être réinitialisés.",
     "paymentUnmarked": "{ability} : réservation effacée.",
     "paymentMarked": "{ability} est réservé pour le prochain paiement éligible.",
     "standardDecksUnavailable": "Les decks standard n'ont pas pu être chargés. Choisissez deux decks personnels ou rechargez le catalogue de decks standard.",

@@ -855,12 +855,12 @@
       "publicGame": "Öffentliches Spiel",
       "traceRule": "Trace-Regel",
       "trace": {
-        "modern": "Modern · Basisstärke, offen, Runner gewinnt Gleichstand",
-        "classic": "Classic Blind · verdeckt, Runner gewinnt Gleichstand",
-        "classicCorpTies": "Classic Blind · Korp gewinnt Gleichstand",
-        "modernHelp": "Trace N ist Basisstärke. Die Korp zahlt offen; der Runner reagiert.",
-        "classicHelp": "N ist das maximale normale Korp-Gebot. Beide Gebote bleiben bis zum Reveal verdeckt.",
-        "classicCorpTiesHelp": "Wie Classic Blind, aber ein Gleichstand ist ein erfolgreicher Trace."
+        "modern": "Modern · offen",
+        "classic": "Classic Blind · Runner bei Gleichstand",
+        "classicCorpTies": "Classic Blind · Korp bei Gleichstand",
+        "modernHelp": "Trace N ist die Basisstärke. Die Korp zahlt offen, der Runner reagiert und gewinnt bei Gleichstand.",
+        "classicHelp": "N begrenzt das Gebot der Korp. Beide bieten verdeckt. Bei Gleichstand gewinnt der Runner.",
+        "classicCorpTiesHelp": "N begrenzt das Gebot der Korp. Beide bieten verdeckt. Bei Gleichstand gewinnt die Korp."
       },
       "playerTime": "Spielerzeit",
       "noTimeLimit": "Keine Zeitbegrenzung",
@@ -1953,9 +1953,7 @@
       "join": "Beitreten",
       "reconnect": "Wieder verbinden",
       "resume": "Fortsetzen",
-      "preferencesSaved": "Deine Matchstart-Vorbelegung wird privat im Account gespeichert.",
       "preferencesLoading": "Account-Vorbelegung wird geladen …",
-      "resetPreferences": "Vorbelegungen zurücksetzen",
       "deckLabel": {
         "aiARunner": "KI A · Runner",
         "runnerAi": "Runner-KI",
@@ -2141,8 +2139,6 @@
     "chronicleWidthLoadFailed": "Die gespeicherte Breite von Kartenvorschau und Spielchronik konnte nicht geladen werden. Bitte lade die Seite neu.",
     "chronicleWidthSaveFailed": "Die Breite von Kartenvorschau und Spielchronik konnte nicht gespeichert werden. Die zuletzt bestätigte Breite bleibt erhalten. Bitte versuche es erneut.",
     "preferencesSaveFailed": "Account-Vorbelegungen konnten nicht gespeichert werden.",
-    "preferencesReset": "Gespeicherte Account-Vorbelegungen wurden zurückgesetzt.",
-    "preferencesResetFailed": "Account-Vorbelegungen konnten nicht zurückgesetzt werden.",
     "paymentUnmarked": "{ability}: Vormerkung aufgehoben.",
     "paymentMarked": "{ability} ist für die nächste passende Zahlung vorgemerkt.",
     "standardDecksUnavailable": "Standarddecks konnten nicht geladen werden. Wähle zwei persönliche Decks oder lade den Standarddeck-Katalog erneut.",

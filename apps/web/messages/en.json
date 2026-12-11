@@ -855,12 +855,12 @@
       "publicGame": "Public game",
       "traceRule": "Trace rule",
       "trace": {
-        "modern": "Modern · base strength, open, Runner wins ties",
-        "classic": "Classic Blind · hidden, Runner wins ties",
+        "modern": "Modern · open",
+        "classic": "Classic Blind · Runner wins ties",
         "classicCorpTies": "Classic Blind · Corp wins ties",
-        "modernHelp": "Trace N is the base strength. Corp pays openly; Runner responds.",
-        "classicHelp": "N is Corp's maximum normal bid. Both bids remain hidden until reveal.",
-        "classicCorpTiesHelp": "Like Classic Blind, but a tie is a successful trace."
+        "modernHelp": "Trace N sets the base strength. Corp bids openly. Runner responds and wins ties.",
+        "classicHelp": "N caps Corp’s bid. Both sides bid secretly. Runner wins ties.",
+        "classicCorpTiesHelp": "N caps Corp’s bid. Both sides bid secretly. Corp wins ties."
       },
       "playerTime": "Player time",
       "noTimeLimit": "No time limit",
@@ -1953,9 +1953,7 @@
       "join": "Join",
       "reconnect": "Reconnect",
       "resume": "Resume",
-      "preferencesSaved": "Your match-start preferences are stored privately in your account.",
       "preferencesLoading": "Loading account preferences …",
-      "resetPreferences": "Reset preferences",
       "deckLabel": {
         "aiARunner": "AI A · Runner",
         "runnerAi": "Runner AI",
@@ -2141,8 +2139,6 @@
     "chronicleWidthLoadFailed": "The saved width of the card preview and game chronicle could not be loaded. Please reload the page.",
     "chronicleWidthSaveFailed": "The width of the card preview and game chronicle could not be saved. The last confirmed width is retained. Please try again.",
     "preferencesSaveFailed": "Account presets could not be saved.",
-    "preferencesReset": "Saved account presets were reset.",
-    "preferencesResetFailed": "Account presets could not be reset.",
     "paymentUnmarked": "{ability}: reservation cleared.",
     "paymentMarked": "{ability} is reserved for the next eligible payment.",
     "standardDecksUnavailable": "Standard decks could not be loaded. Choose two personal decks or reload the standard deck catalog.",
