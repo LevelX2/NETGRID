@@ -63,19 +63,19 @@ export function cardChoiceReadonlyPositionBadge(
   const position = optionIndex + 1;
   if (position === 1) {
     return {
-      label: "1 · R&D-Spitze",
-      ariaLabel: "Position 1: oberste Karte von R&D",
+      label: "1 · F&E-Spitze",
+      ariaLabel: "Position 1: oberste Karte von F&E",
     };
   }
   if (position === cardOptions.length) {
     return {
       label: `${position} · Unterste`,
-      ariaLabel: `Position ${position}: unterste der ${cardOptions.length} angesehenen R&D-Karten`,
+      ariaLabel: `Position ${position}: unterste der ${cardOptions.length} angesehenen F&E-Karten`,
     };
   }
   return {
     label: String(position),
-    ariaLabel: `Position ${position} von ${cardOptions.length} in R&D`,
+    ariaLabel: `Position ${position} von ${cardOptions.length} in F&E`,
   };
 }
 
@@ -84,7 +84,7 @@ export function cardChoiceReadonlyPositionHint(
 ): string | null {
   const cardOptions = readonlyRdCardOptions(choice);
   if (cardOptions.length <= 1) return null;
-  return `Die Nummerierung folgt der R&D-Reihenfolge: 1 ist die R&D-Spitze; ${cardOptions.length} ist die unterste der ${cardOptions.length} angesehenen Karten.`;
+  return `Die Nummerierung folgt der F&E-Reihenfolge: 1 ist die F&E-Spitze; ${cardOptions.length} ist die unterste der ${cardOptions.length} angesehenen Karten.`;
 }
 
 export function cardChoiceHeapPositionBadge(
@@ -97,19 +97,19 @@ export function cardChoiceHeapPositionBadge(
   const position = optionIndex + 1;
   if (position === cardOptions.length) {
     return {
-      label: `${position} · Heap-Spitze`,
-      ariaLabel: `Position ${position}: oberste Karte des Heaps`,
+      label: `${position} · Ablagespitze`,
+      ariaLabel: `Position ${position}: oberste Karte der Ablage`,
     };
   }
   if (position === 1) {
     return {
-      label: "1 · Heap-Boden",
-      ariaLabel: "Position 1: unterste Karte des Heaps",
+      label: "1 · Ablageboden",
+      ariaLabel: "Position 1: unterste Karte der Ablage",
     };
   }
   return {
     label: String(position),
-    ariaLabel: `Position ${position} von ${cardOptions.length} im Heap`,
+    ariaLabel: `Position ${position} von ${cardOptions.length} in der Ablage`,
   };
 }
 
@@ -119,8 +119,8 @@ export function cardChoiceHeapPositionHint(
   const cardOptions = heapCardOptions(choice);
   if (cardOptions.length === 0) return null;
   if (cardOptions.length === 1)
-    return "Die markierte Karte ist die Heap-Spitze und kann mit Junkyard BBS in den Grip genommen werden.";
-  return `Die Reihenfolge folgt dem Heap: 1 ist der Heap-Boden; ${cardOptions.length} ist die Heap-Spitze und kann mit Junkyard BBS in den Grip genommen werden.`;
+    return "Die markierte Karte ist die Ablagespitze und kann mit Junkyard BBS in den Grip genommen werden.";
+  return `Die Reihenfolge folgt der Ablage: 1 ist der Ablageboden; ${cardOptions.length} ist die Ablagespitze und kann mit Junkyard BBS in den Grip genommen werden.`;
 }
 
 export function isRunnerStackTopChooseOneArrangeRestChoice(

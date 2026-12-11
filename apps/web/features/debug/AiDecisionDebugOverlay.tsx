@@ -3269,8 +3269,8 @@ function aiDecisionDebugPlanServerTargetLabel(
   const [kind, id = plan.target] = plan.target.split(":");
   if (kind !== "server") return "";
   if (id === "hq") return "HQ";
-  if (id === "rd") return "R&D";
-  if (id === "archives") return "Archive";
+  if (id === "rd") return "F&E";
+  if (id === "archives") return "Archiv";
   if (isRemoteServerId(id)) return `Remote ${id.slice(1)}`;
   return id;
 }
@@ -3744,10 +3744,10 @@ function aiDecisionDebugMemoryRows(
           ? "bekannt"
           : "nicht bekannt";
     rows.push([
-      "R&D-Top-Wissen",
+      "F&E-Top-Wissen",
       `${knownTop ? `${knownTop} · ` : ""}${freshness} · ${known}`,
     ]);
-    if (sequence) rows.push(["R&D-Sequenz", sequence]);
+    if (sequence) rows.push(["F&E-Sequenz", sequence]);
   }
   const hq = aiDecisionDebugRecord(model.hqHandMemory);
   if (hq) {
@@ -3804,7 +3804,7 @@ function aiDecisionDebugMemoryRows(
   if (threat) {
     rows.push([
       "Runner-Druck",
-      `HQ ${aiDecisionDebugPercent(threat.hqPressure)} · R&D ${aiDecisionDebugPercent(threat.rndPressure)} · Remote ${aiDecisionDebugPercent(threat.remotePressure)}`,
+      `HQ ${aiDecisionDebugPercent(threat.hqPressure)} · F&E ${aiDecisionDebugPercent(threat.rndPressure)} · Remote ${aiDecisionDebugPercent(threat.remotePressure)}`,
     ]);
   }
   if (typeof model.hqAgendaDensityEstimate === "number")
@@ -3814,7 +3814,7 @@ function aiDecisionDebugMemoryRows(
     ]);
   if (typeof model.rndValueEstimate === "number")
     rows.push([
-      "R&D-Zugriffsheuristik",
+      "F&E-Zugriffsheuristik",
       `${aiDecisionDebugPercent(model.rndValueEstimate)} · grobe Schätzung`,
     ]);
   if (typeof model.corpCreditReserveInterpretation === "string")
@@ -3912,8 +3912,8 @@ function aiDecisionDebugRndFreshnessLabel(value: string): string {
 
 function aiDecisionDebugServerLabel(value: string): string {
   if (value === "hq") return "HQ";
-  if (value === "rd") return "R&D";
-  if (value === "archives") return "Archive";
+  if (value === "rd") return "F&E";
+  if (value === "archives") return "Archiv";
   if (isRemoteServerId(value))
     return `Remote ${value.slice(1)}`;
   return value;

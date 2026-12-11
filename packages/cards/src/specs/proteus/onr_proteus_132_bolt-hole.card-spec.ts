@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Unterschlupf",
         rulesText:
-          "[T]: Verhindere 2 Fleischschaden.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[T]: Verhindere 2 Fleischschaden.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },
     },
   },

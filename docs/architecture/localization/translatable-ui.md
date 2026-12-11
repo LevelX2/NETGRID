@@ -77,8 +77,8 @@ und benötigt keine verdeckten Kartentitel.
 - Der ursprüngliche Prozess gab `de` und `en` frei; die anschließende
   Französisch-Erweiterung ergänzt `fr` nach demselben Vertrag.
 - Oberflächen-, Karten- und Tooltip-Sprache sind unabhängig einstellbar.
-- Technische Eigennamen wie Runner, Corp/Korp, ICE, HQ, R&D und Archives werden
-  über ein zentrales Glossar je Locale konsistent ausgegeben.
+- Kartentypen, Rollen und Zonen folgen dem zentralen Glossar je Sprache.
+  Auf Deutsch heißen die Ablagestapel Ablage und Archiv, der Korp-Nachziehstapel F&E.
 
 ### Karten- und Tooltip-Sprache
 

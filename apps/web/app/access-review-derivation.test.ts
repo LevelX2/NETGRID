@@ -54,7 +54,7 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
       [589, true],
       [601, true],
     ]);
-    expect(review?.serverLabels).toEqual(["HQ", "R&D", "Remote 1"]);
+    expect(review?.serverLabels).toEqual(["HQ", "F&E", "Remote 1"]);
     expect(retainedExposeReviewEvent(events, exposure.eventId)).toBeNull();
   });
 
@@ -294,9 +294,9 @@ describe("Access outcome presentation", () => {
       hasMoreAccesses: false,
       description: "Du hast auf eine Karte in HQ zugegriffen.",
     });
-    expect(rdRoot?.serverTitleLabel).toBe("R&D-Root");
+    expect(rdRoot?.serverTitleLabel).toBe("F&E-Root");
     expect(archivesCard).toMatchObject({
-      serverTitleLabel: "Archive",
+      serverTitleLabel: "Archiv",
       description: "Du hast auf eine Karte im Archiv zugegriffen.",
     });
   });
@@ -435,7 +435,7 @@ describe("Access outcome presentation", () => {
       accessRevealFromLatestEvent(event(106, payload), {}, [], "runner")
         ?.followupStatus,
     ).toBe(
-      "Zusätzlicher R&D-Zugriff 3 von 3: Die Korp hat 3 Highlighter-Counter.",
+      "Zusätzlicher F&E-Zugriff 3 von 3: Die Korp hat 3 Highlighter-Counter.",
     );
     expect(
       accessRevealFromLatestEvent(
@@ -514,13 +514,13 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
     expect(review).toMatchObject({
       eventId: "gypsy-rd-reveal:7:gypsy_rd_reveal_run_1_7",
       kind: "gypsy_rd_reveal",
-      serverLabel: "R&D",
+      serverLabel: "F&E",
       description: {
         kind: "gypsy_rd",
         source: { definitionId: 42, title: "Gypsy™ Schedule Analyzer" },
         count: 0,
       },
-      trashStatus: "Bereit: Decke die erste R&D-Karte auf.",
+      trashStatus: "Bereit: Decke die erste F&E-Karte auf.",
       choiceAction: action,
     });
     expect(review?.choice?.options.map((option) => option.id)).toEqual([
@@ -573,7 +573,7 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
       eventId: 108,
       kind: "gypsy_rd_reveal",
       trashStatus:
-        "Agenda gefunden. Bestätige, um die Agenda nach HQ zu legen und die übrigen Karten in R&D zu mischen.",
+        "Agenda gefunden. Bestätige, um die Agenda nach HQ zu legen und die übrigen Karten in F&E zu mischen.",
       choiceAction: action,
     });
     expect(review?.revealedCards?.map((card) => card.title)).toEqual([
@@ -616,7 +616,7 @@ describe("Security Purge reveal review", () => {
     expect(review).toMatchObject({
       eventId: 109,
       kind: "security_purge_reveal",
-      serverLabel: "R&D",
+      serverLabel: "F&E",
       description: {
         kind: "rd_cards",
         source: { definitionId: 428, title: "Security Purge" },

@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Verkabelte Vermittlung",
         rulesText:
-          "[T]: +3 Link. Nur nachdem beide Seiten ihre Gebote für diesen Trace aufgedeckt haben.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[T]: +3 Link. Nur nachdem beide Seiten ihre Gebote für diesen Trace aufgedeckt haben.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

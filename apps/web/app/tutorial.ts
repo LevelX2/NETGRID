@@ -156,8 +156,9 @@ const TUTORIAL_GLOSSARY: TutorialGlossaryEntry[] = [
     definition: "Ressource zum Bezahlen von Aktionen, Rezzing und Fähigkeiten.",
   },
   { term: "HQ", definition: "Hand der Korp." },
-  { term: "R&D", definition: "Nachziehstapel der Korp." },
-  { term: "Archive", definition: "Ablagebereich der Korp." },
+  { term: "Ablage", definition: "Öffentlicher Ablagestapel des Runners." },
+  { term: "F&E", definition: "Nachziehstapel der Korp." },
+  { term: "Archiv", definition: "Ablagebereich der Korp." },
   {
     term: "Remote",
     definition:

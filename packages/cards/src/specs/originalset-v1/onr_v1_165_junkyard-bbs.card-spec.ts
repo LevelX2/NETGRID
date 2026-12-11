@@ -23,13 +23,13 @@ export const cardSpec = {
       de: {
         title: "Schrottplatz-BBS",
         rulesText:
-          "A, [1]: Nimm die oberste Karte aus deinem Heap auf die Hand.",
+          "A, [1]: Nimm die oberste Karte aus deiner Ablage auf die Hand.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_move_top_trash_to_grip",
             ),
-            actionLabel: "Oberste Heap-Karte auf die Hand nehmen",
+            actionLabel: "Oberste Karte der Ablage auf die Hand nehmen",
           },
         ],
       },

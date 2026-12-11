@@ -20,13 +20,13 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "R&D-Maulwurf",
+        title: "F&E-Maulwurf",
         rulesText:
-          "[4], [T]: Greife auf zwei zusätzliche R&D-Karten zu. Nur beim Zugriff auf R&D nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[4], [T]: Greife auf zwei zusätzliche F&E-Karten zu. Nur beim Zugriff auf F&E nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("rd_access_start_add_two_accesses"),
-            actionLabel: "Auf zwei weitere R&D-Karten zugreifen",
+            actionLabel: "Auf zwei weitere F&E-Karten zugreifen",
           },
         ],
       },

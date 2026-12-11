@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Marcel DeSoleil",
         rulesText:
-          "[2], trashe die obersten zwei Karten von R&D: Kopiere bis zum Ende des Runs eine Subroutine eines ICE an diesem Datenfort. Die Kopie steht direkt hinter dem Original. Nur während eines Runs.",
+          "[2], trashe die obersten zwei Karten von F&E: Kopiere bis zum Ende des Runs eine Subroutine eines ICE an diesem Datenfort. Die Kopie steht direkt hinter dem Original. Nur während eines Runs.",
 
         capabilityText: [
           {

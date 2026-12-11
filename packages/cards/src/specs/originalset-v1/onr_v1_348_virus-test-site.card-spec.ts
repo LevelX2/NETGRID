@@ -20,7 +20,7 @@ export const cardSpec = {
       de: {
         title: "Virustestgelände",
         rulesText:
-          "Du darfst Virus Test Site vor und nach dem Rezzen entwickeln. Wenn der Runner auf Test Site zugreift, verursacht Test Site für jeden Entwicklungsmarker darauf 2 Netzwerkschaden oder 1 Netzwerkschaden, falls keine Counter darauf liegen, auch wenn Test Site nicht installiert oder gerezzt ist. Ignoriere diesen Effekt, falls der Runner aus den Archiven darauf zugreift. Falls auf Test Site aus R&D zugegriffen wird, muss der Runner dir Test Site zeigen.",
+          "Du darfst Virus Test Site vor und nach dem Rezzen entwickeln. Wenn der Runner auf Test Site zugreift, verursacht Test Site für jeden Entwicklungsmarker darauf 2 Netzwerkschaden oder 1 Netzwerkschaden, falls keine Counter darauf liegen, auch wenn Test Site nicht installiert oder gerezzt ist. Ignoriere diesen Effekt, falls der Runner aus dem Archiv darauf zugreift. Falls auf Test Site aus F&E zugegriffen wird, muss der Runner dir Test Site zeigen.",
       },
     },
   },
