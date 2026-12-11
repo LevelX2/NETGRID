@@ -10,7 +10,7 @@ import {
   hashGameState,
   replayEvents,
 } from "@netgrid/engine";
-import { projectGlobalRootSupportRezAfterInstall } from "../../../../engine/src/game/payment/root-support-post-install-rez-quote";
+import { projectRootRezCostAfterInstall } from "../../../../engine/src/game/payment/root-support-post-install-rez-quote";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -206,13 +206,13 @@ it("does not suppress an admitted new remote when no existing empty fort has fun
 it("fails closed at the producer for existing central, missing and occupied asset slots", () => {
   const { state } = fixture();
   expect(
-    projectGlobalRootSupportRezAfterInstall(state, source, "hq"),
+    projectRootRezCostAfterInstall(state, source, "hq"),
   ).toMatchObject({ complete: false });
   expect(
-    projectGlobalRootSupportRezAfterInstall(state, source, "r999"),
+    projectRootRezCostAfterInstall(state, source, "r999"),
   ).toMatchObject({ complete: false });
   state.corp.servers.find((s) => s.id === "r1")!.root.push(source);
   expect(
-    projectGlobalRootSupportRezAfterInstall(state, source, "r1"),
+    projectRootRezCostAfterInstall(state, source, "r1"),
   ).toMatchObject({ complete: false });
 });

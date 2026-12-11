@@ -104,6 +104,11 @@ export type CorpAmbushSignal = {
     creditCost: number;
     fundingGap: number;
     costSource: "legal_action";
+    accessPreparation?: {
+      rezCredits: number;
+      paymentCredits: number;
+      reservedScoreCredits: number;
+    };
   };
 };
 

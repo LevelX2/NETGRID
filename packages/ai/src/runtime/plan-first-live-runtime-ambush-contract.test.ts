@@ -892,6 +892,18 @@ function installAmbush(
         cardId: card.instanceId,
         serverId,
         placement: "root",
+        ...((card.definitionId === 535 || card.definitionId === 557 || card.definitionId === 558)
+          ? {
+              postInstallRezQuoteCardId: card.instanceId,
+              postInstallRezQuoteTargetServerId: serverId,
+              postInstallRezQuoteProjectedServerId: serverId === "new_remote" ? "r2" : serverId,
+              postInstallRezQuoteExpiresAtStateVersion: 1,
+              postInstallRezQuoteComplete: true,
+              postInstallRezQuoteCostKind: "fixed",
+              postInstallRezQuoteFinalCredits: card.definitionId === 557 ? 0 : 2,
+              postInstallRezQuoteMandatoryAgendaPointCost: 0,
+            }
+          : {}),
       },
     },
   );

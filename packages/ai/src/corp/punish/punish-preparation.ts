@@ -1,3 +1,4 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -142,6 +143,62 @@ export function corpStrategicFundingPhaseBlocksPreparation(
     serverForInstalledCard(input, candidate.sourceCardInstanceId) !== undefined;
   if (exactFundedPunishEngineActivation) return false;
   return legalAction.costs.some((cost) => (cost.credits ?? 0) > 0);
+}
+
+export function corpInstalledPunishPreparationEffects(
+  definitionId: number | undefined,
+) {
+  const card = definitionId
+    ? planningCardByDefinitionId(definitionId)
+    : undefined;
+  if (card?.cardType !== "asset" && card?.cardType !== "upgrade")
+    return undefined;
+  const { engine } = card;
+  const activated =
+    engine.abilities?.filter((ability) => ability.kind === "activated") ?? [];
+  return {
+    tagSource:
+      engine.corpUtility?.kind ===
+        "corp_start_turn_tag_roll_per_runner_run_last_turn" ||
+      engine.corpUtility?.kind === "end_turn_tag_if_runner_received_tag" ||
+      engine.remainingReplacementLongtail?.kind === "runner_draw_tax_tag" ||
+      engine.successfulRunFollowups?.some(
+        (effect) => effect.kind === "runner_pay_or_take_tags",
+      ) === true ||
+      activated.some((ability) =>
+        ability.effects.some(
+          (effect) =>
+            (effect.kind === "trace" &&
+              [...effect.onSuccess, ...(effect.onFailure ?? [])].some(
+                (outcome) =>
+                  outcome.kind === "add_tags" ||
+                  outcome.kind ===
+                    "add_tags_by_trace_margin_over_runner_link" ||
+                  outcome.kind === "trash_runner_resource_and_add_tag",
+              )) ||
+            (effect.kind === "add_tags" && effect.recipient === "runner"),
+        ),
+      ),
+    taggedPayoff:
+      engine.corpUtility?.kind === "run_start_lose_runner_credits_per_tag" ||
+      engine.uniqueDirectLongtail?.kind === "tagged_meat_damage" ||
+      engine.uniqueDirectLongtail?.kind === "tag_threshold_meat_damage_asset" ||
+      activated.some(
+        (ability) =>
+          (ability.condition?.kind === "runner_is_tagged" ||
+            ability.condition?.kind === "runner_tags_at_least") &&
+          ability.effects.some(
+            (effect) =>
+              effect.kind === "damage" && effect.recipient === "runner",
+          ),
+      ),
+    traceSupport:
+      engine.remainingReplacementLongtail?.kind ===
+        "trace_bit_counter_pool_asset" ||
+      engine.fortRunWindows?.some(
+        (effect) => effect.kind === "corp_trace_bits_during_runs_on_this_fort",
+      ) === true,
+  };
 }
 
 export function corpDefinitionIsTraceSupport(

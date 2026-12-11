@@ -21,7 +21,7 @@ import { buildLegalAction } from "./action-builders";
 import { visibleCorpIcePostInstallRunQuote } from "../view/visible-post-rez-run-quote";
 import { withHostedCreditReservePreparation } from "../economy/hosted-credit-reserve-quote";
 import { corpIcePlacementRunProjectionPayload } from "../view/corp-ice-placement-run-projection";
-import { projectGlobalRootSupportRezAfterInstall } from "../payment/root-support-post-install-rez-quote";
+import { projectRootRezCostAfterInstall } from "../payment/root-support-post-install-rez-quote";
 
 export type CorpInstallServerRef = Pick<CorpServer, "id" | "label">;
 
@@ -162,11 +162,7 @@ export function buildCorpNewRemoteRootInstallAction(
   cardId: CardInstanceId,
   installCost: number,
 ): LegalAction {
-  const supportRez = projectGlobalRootSupportRezAfterInstall(
-    state,
-    cardId,
-    "new_remote",
-  );
+  const rootRez = projectRootRezCostAfterInstall(state, cardId, "new_remote");
   return buildLegalAction(
     state,
     "corp",
@@ -178,7 +174,7 @@ export function buildCorpNewRemoteRootInstallAction(
       cardId,
       serverId: "new_remote",
       placement: "root",
-      ...(supportRez ? corpIcePostInstallRezProjectionPayload(supportRez) : {}),
+      ...(rootRez ? corpIcePostInstallRezProjectionPayload(rootRez) : {}),
       ...corpAgendaInstallScoreHorizonPayload(state, cardId, "new_remote"),
     },
   );
@@ -191,11 +187,7 @@ export function buildCorpServerRootInstallAction(
   installCost: number,
   options: CorpRootInstallOptions = {},
 ): LegalAction {
-  const supportRez = projectGlobalRootSupportRezAfterInstall(
-    state,
-    cardId,
-    server.id,
-  );
+  const rootRez = projectRootRezCostAfterInstall(state, cardId, server.id);
   return withHostedCreditReservePreparation(
     state,
     buildLegalAction(
@@ -209,9 +201,7 @@ export function buildCorpServerRootInstallAction(
         cardId,
         serverId: server.id,
         placement: "root",
-        ...(supportRez
-          ? corpIcePostInstallRezProjectionPayload(supportRez)
-          : {}),
+        ...(rootRez ? corpIcePostInstallRezProjectionPayload(rootRez) : {}),
         ...(options.replacesRootAsset
           ? { rootReplacement: "asset_to_agenda" }
           : {}),

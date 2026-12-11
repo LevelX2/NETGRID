@@ -83,7 +83,7 @@ describe("red contract: persistent Corp Ambush root and exact support children",
         signal: {
           kind: "parent_funding",
           needId: AMBUSH_FUNDING_NEED_ID,
-          gap: 4,
+          gap: 6,
           actionIds: [credit.actionId],
           parentPlanInstanceId: AMBUSH_ROOT_ID,
           parentNeedId: AMBUSH_FUNDING_NEED_ID,
@@ -108,7 +108,7 @@ describe("red contract: persistent Corp Ambush root and exact support children",
       const trap = vacantSoulkiller();
       const install = installAmbush(trap, "new_remote", 4);
       const input = corpInput([install, gainCredit()], [trap]);
-      input.playerView.own.credits = 4;
+      input.playerView.own.credits = 6;
       input.playerView.own.agendaPoints = agendaPoints;
 
       const decision = liveContext().chooseSemanticRuntimeAction(input, {});
@@ -267,6 +267,14 @@ function installAmbush(
         cardId: card.instanceId,
         serverId,
         placement: "root",
+        postInstallRezQuoteCardId: card.instanceId,
+        postInstallRezQuoteTargetServerId: serverId,
+        postInstallRezQuoteProjectedServerId: "r1",
+        postInstallRezQuoteExpiresAtStateVersion: 1,
+        postInstallRezQuoteComplete: true,
+        postInstallRezQuoteCostKind: "fixed",
+        postInstallRezQuoteFinalCredits: 2,
+        postInstallRezQuoteMandatoryAgendaPointCost: 0,
       },
     },
   );
