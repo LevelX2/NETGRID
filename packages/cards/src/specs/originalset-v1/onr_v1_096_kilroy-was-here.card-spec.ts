@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Kilroy war hier",
         rulesText:
-          "Führe einen Run auf R&D durch. Du darfst kostenlos alle Karten trashen, auf die du zugreifst und die in R&D gelagert waren, selbst wenn diese Karten normalerweise nicht getrasht werden können.",
+          "Führe einen Run auf F&E durch. Du darfst kostenlos alle Karten trashen, auf die du zugreifst und die in F&E gelagert waren, selbst wenn diese Karten normalerweise nicht getrasht werden können.",
       },
     },
   },

@@ -73,6 +73,7 @@ export function ActiveHandCards({
           selectedActionContext.id === card.instanceId
         }
         actions={cardActionsFor(card)}
+        actionMenuAboveMarker={desktop}
         actionLabelForAction={cardActionLabel}
         actionDisabled={actionDisabled}
         {...(isCorp

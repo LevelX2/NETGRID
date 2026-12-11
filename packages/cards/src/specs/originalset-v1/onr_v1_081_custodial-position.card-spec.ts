@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Hausmeisterstelle",
         rulesText:
-          "Führe einen Run auf R&D durch.\nGreife bei Erfolg auf zwei zusätzliche Karten von R&D zu.",
+          "Führe einen Run auf F&E durch.\nGreife bei Erfolg auf zwei zusätzliche Karten von F&E zu.",
       },
     },
   },

@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Aktentresor",
         rulesText:
-          "1 Aktion: Ziehe 2, wirf dann 1 HQ-Karte ab.\n\nÜberlastung: HQ-Run erfolgreich, vor dem 1. Zugriff: Lege bis zu 2 HQ-Karten verdeckt unter R&D, Reihenfolge frei. Ziehe so viele.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Aktion: Ziehe 2, wirf dann 1 HQ-Karte ab.\n\nÜberlastung: HQ-Run erfolgreich, vor dem 1. Zugriff: Lege bis zu 2 HQ-Karten verdeckt unter F&E, Reihenfolge frei. Ziehe so viele.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

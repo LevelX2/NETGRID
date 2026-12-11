@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Chiba-Bankkonto",
         rulesText:
-          "[1], [T]: Erhalte [4]. Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[1], [T]: Erhalte [4]. Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

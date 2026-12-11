@@ -325,7 +325,7 @@ export function createCardRuntimeResolvers(
     );
     if (candidates.length === 0)
       throw new Error(
-        "Im Grip liegt keine legal installierbare Programm- oder Hardware-Karte.",
+        "Auf der Hand liegt keine legal installierbare Programm- oder Hardware-Karte.",
       );
     state.pendingChoice = {
       choiceId: `pro018_grip_install_temporary_credits_${state.stateVersion + 1}`,

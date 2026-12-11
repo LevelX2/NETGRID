@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "6bb8c7af79a1a074342b45344e517c99da3206c602126d83070020b7ae2bdc84",
+  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
   "rendererSHA256": "9a3760a12671d3ba7f24d0e2ff4f7e59e4441f24fd70376c048933ee3723ef30",
   "cards": [
     {
@@ -493,7 +493,7 @@
       "printingId": "onr_v1_131_microtech-backup-drive",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "131",
-      "printedSpecSHA256": "6fadca34024e5f4f8d5e8f94e9f0935b91859ce53fad67b4e1dac3c89b224474",
+      "printedSpecSHA256": "6d83384cdb174c0d4f82021faae0b24261ff724c79d76217a0101755ea2265ad",
       "title": {
         "de": "Microtech-Sicherungslaufwerk",
         "en": "Microtech Backup Drive"
@@ -505,13 +505,13 @@
         "sha256": "e8d168f5eafe5eec1063397f4bffdeb2482aab1ee7282b1fe540cc95b4732112"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-b29fc20f927e0881.webp",
-        "sha256": "b29fc20f927e08818629d2af27a88e1bd52817deaeda12fe6480fe4235a582c4",
+        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-6b2a89b17c0faaa2.webp",
+        "sha256": "6b2a89b17c0faaa287ac72f72705f0f401f5f0e26e8944b368da338e92b0937f",
         "layout": {
-          "ruleFont": 29,
+          "ruleFont": 28.5,
           "titleFont": 40,
           "typeFont": 33,
-          "bottom": 970.3299999999998,
+          "bottom": 965.4449999999997,
           "limit": 977,
           "lineCount": 8
         }
@@ -803,8 +803,8 @@
       "printingId": "onr_v1_139_r-and-d-interface",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "139",
-      "printedSpecSHA256": "2baa5bb3980a1f1ba516d17b5d52c91c22c8531fa6db56b322b920ee367080da",
-      "title": { "de": "R&D-Schnittstelle", "en": "R&D Interface" },
+      "printedSpecSHA256": "063544d6688ef9e19688bf6267b78f6ad7d4a8fe2316d331c6935e12b41817b3",
+      "title": { "de": "F&E-Schnittstelle", "en": "R&D Interface" },
       "subtypes": [],
       "header": { "installCost": 4 },
       "artwork": {
@@ -812,8 +812,8 @@
         "sha256": "639ce6d4259865a70504ed4551d19439b2d521433130bdf1cfdadd218cc294fb"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-de-ffbf5fb0890977e5.webp",
-        "sha256": "ffbf5fb0890977e5eda48c0517d02e77e213e71220ba0477335555612499b09c",
+        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-de-b1b0970151fc176e.webp",
+        "sha256": "b1b0970151fc176e2d41b8ab8b5e36f979ec2d95059b6869b8fe9dc774fb17d9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -917,7 +917,7 @@
       "printingId": "onr_v1_142_record-reconstructor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "142",
-      "printedSpecSHA256": "835bdff8426b38e6a67a9cbffc434fc10262a54eefb6ba2f9bb23154b9affbfc",
+      "printedSpecSHA256": "20994d2014e27c1f6f4fad01d05a56df92d3149fd2715f6bebc1b858683765a1",
       "title": { "de": "Datenrekonstruktor", "en": "Record Reconstructor" },
       "subtypes": [],
       "header": { "installCost": 0 },
@@ -926,8 +926,8 @@
         "sha256": "e974e5753d4d393ce57bea859dfcb5db9cc4f9272ba078377745b796d75a0819"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-de-01ce86ab0e02255a.webp",
-        "sha256": "01ce86ab0e02255a842c9d7be1e6815b74ad1e0d90ef3c2b59ae01c2668c1f01",
+        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-de-27c4d9fc7abee684.webp",
+        "sha256": "27c4d9fc7abee6840173865418528acf86b97beeb4c8f1378b2429cf85f15f2b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "17cb12a9bb949a7fcce1e39266995ca202cdd915b924629153cba39bb6cbbc4b",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "4f0a68a9e8c4fd205518b0ef99c30add118d746ded365f12653bd13b0a74734a",
   "cards": [
     {
@@ -18,7 +18,7 @@
         "en": "AI Chief Financial Officer",
         "de": "KI-Finanzvorstand"
       },
-      "printedSpecSHA256": "4017682a78129e85c0ad1d7918fa3aa1e950bb26b70e90d086c3ee5652419410",
+      "printedSpecSHA256": "e8fa3f183ffd85a1f31912b906deb23ab73f7062a528b0ae03f56d3907d12de6",
       "rulesTextSHA256": "21f29c1dfde22cc72b668c6f94d22ad9375662388c3a247400b11fa0e8c50d29",
       "subtypes": ["asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -30,7 +30,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_188_ai-chief-financial-officer.webp",
-        "sha256": "0d8c65481ffc0fabbeb3b5be64d9668c54870b1a5c947c348066cf01eb0e4f83"
+        "sha256": "f2351aaddc69ab443d356dd182ff6e2ebd646c79610b3b00a0c1bb970f53a93f"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_188_ai-chief-financial-officer-en-b50e049b32e947e3.webp",
@@ -222,7 +222,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "194",
       "title": { "en": "Corporate Downsizing", "de": "Personalabbau" },
-      "printedSpecSHA256": "a3899b00d79d0a95e2e29808e41110b40db0a8fb3e73db7c1b6686cabd24622c",
+      "printedSpecSHA256": "d8b8cf56270b2f8fb4fb03e19cec14deef4b29861240c3a834604efc6066ab5b",
       "rulesTextSHA256": "d2d5192e3a880276c1431783a0a2c6a8ccaec30dd7a527f4114322e1453ca8f4",
       "subtypes": ["gray-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -234,7 +234,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_194_corporate-downsizing.webp",
-        "sha256": "850cfc63e770915f387feed86ed6dcacfd0282502a28cb9f1f068f5af8088317"
+        "sha256": "4c366f9c0192690f29504960e5f82f8ac974e6f16665b819b7ca5a73d5e74b68"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_194_corporate-downsizing-en-957fa17033beeaa6.webp",
@@ -981,7 +981,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "216",
       "title": { "en": "Security Purge", "de": "Sicherheitssäuberung" },
-      "printedSpecSHA256": "dc405eea4e0ba9c4224f703f29d5253cd51e33a76129fe119d5247c860eeda10",
+      "printedSpecSHA256": "3423448cc30958252f7f7a2f3c721d19baed33853ecc5bee55ab39c84112d2e1",
       "rulesTextSHA256": "207ed1e608e9607d46e2bec8833677a252ec8b24de07d5ba2edfb5e9e93b4b56",
       "subtypes": ["gray-ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -993,7 +993,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_216_security-purge.webp",
-        "sha256": "d8acbaab5c09edfe1a4e3e46921a709e03c59143fe317ca525a531d922433283"
+        "sha256": "cf85f05d96a5fa7302d4ebf0394e78da5afe5e653c1fce954959d8b6fabeb646"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_v1_216_security-purge-en-c05bac6127c8a954.webp",
@@ -1248,7 +1248,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P004",
       "title": { "en": "Fetal AI", "de": "Embryonale KI" },
-      "printedSpecSHA256": "cb4a0069285003ce32ae276949f6f87976cdd158a45f3ca4eedef7f47d06cf7c",
+      "printedSpecSHA256": "ad335f4996018d0644089399be1acb787dc0e36cc26d82229bfaea831a7b7dc1",
       "rulesTextSHA256": "1213ffd0d595c647b4e495e4f5ba3014b43076146dc9bdbcae3d283fb1b9f4c9",
       "subtypes": ["ai", "ambush", "asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1260,7 +1260,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_004_fetal-ai.webp",
-        "sha256": "d364eb00dee19c573eede985b8c4e49bc752416554d1eb9a0cdc5a61bc4c6d2e"
+        "sha256": "fbef80e5597315f5e0c02154ce5481ed2b19e94c4a3d58223afc82211aad877c"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-c3d962e001951f17.webp",
@@ -1281,7 +1281,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P005",
       "title": { "en": "Marked Accounts", "de": "Markierte Konten" },
-      "printedSpecSHA256": "c423706a6ca2b7f074c3d67083a634b3611e289ed8789ec9e55cf447584167ad",
+      "printedSpecSHA256": "839eda2e6e3331afe054076f89813ca7de25606e1b9b87244e2992e01db9c53c",
       "rulesTextSHA256": "5a1a6ffca7a7b4b8ed787fb103e6ec9025a5ee987b4b7700c7aff701bf30c88d",
       "subtypes": ["ambush", "gray_ops"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1293,7 +1293,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_005_marked-accounts.webp",
-        "sha256": "22f06814ae33d4d946a49d73e1d8ea3a4d85f73a3db064104b105027980eba2d"
+        "sha256": "07ec8da3b80d8824b0ad956d7db744a2b419930f3c2373a42aa5fda821761ab4"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-en-0ed1a53129052a92.webp",

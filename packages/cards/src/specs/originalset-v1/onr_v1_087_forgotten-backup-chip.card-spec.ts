@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Vergessener Backup-Chip",
         rulesText:
-          "Durchsuche deinen Heap nach einem Programm und nimm es auf deine Hand.",
+          "Durchsuche deine Ablage nach einem Programm und nimm es auf deine Hand.",
       },
     },
   },

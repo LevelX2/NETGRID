@@ -22,15 +22,15 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "R&D-Protokolldateien",
+        title: "F&E-Protokolldateien",
         rulesText:
-          "A: Führe einen Run auf R&D durch, aber sieh dir statt auf Karten zuzugreifen die obersten fünf Karten von R&D an.",
+          "A: Führe einen Run auf F&E durch, aber sieh dir statt auf Karten zuzugreifen die obersten fünf Karten von F&E an.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_make_run",
             ),
-            actionLabel: "Run auf R&D",
+            actionLabel: "Run auf F&E",
           },
         ],
       },

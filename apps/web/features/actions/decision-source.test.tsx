@@ -1,3 +1,7 @@
+import {
+  manhuntTraceChoice,
+  chooseTraceAmount,
+} from "../../../../tests/fixtures/trace-choice";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { fixture as sheetPileFixture } from "../../../../tests/maintenance-window/sheet-pile/fixture";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -26,7 +30,7 @@ import { LegalActionsPanel } from "./LegalActionsPanel";
 const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
-    .filter((card) => [694, 703].includes(card.cardDefinitionId))
+    .filter((card) => [108, 694, 703].includes(card.cardDefinitionId))
     .map((card) => [card.cardDefinitionId, card]),
 );
 const noop = () => {};
@@ -155,6 +159,64 @@ describe("decision source card", () => {
       expect(hashState(state)).toBe(before);
     },
   );
+
+  it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
+    "shows the actual Manhunt source, profile and numeric options for %s",
+    (profile) => {
+      const state = manhuntTraceChoice(profile);
+      const before = hashState(state);
+      const native = getPlayerView(state, "corp");
+      expect(native.pendingChoice?.sourceCardDefinitionId).toBe(108);
+      expect(native.trace?.printedTrace).toBe(6);
+      expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+      for (const locale of ["de", "en", "fr"] as const)
+        for (const view of [native, buildMatchPlayerOffer(native)]) {
+          const html = renderPanel(view, locale, "de");
+          expect(html).toContain(">Menschenjagd</button>");
+          expect(html).toContain('data-testid="trace-choice-context"');
+          expect(html).toContain(
+            messages[locale].Actions.traceContext.profile[profile],
+          );
+          const summary = messages[locale].Actions.traceContext[
+            profile === "modern_open" ? "printedBase" : "limit"
+          ].replace("{amount}", "6");
+          expect(html).toContain(summary);
+          expect(html).toContain("numericChoiceGrid");
+          expect(
+            html.match(/data-testid="generic-choice-button"/g),
+          ).toHaveLength(profile === "modern_open" ? 18 : 7);
+        }
+      expect(hashState(state)).toBe(before);
+    },
+  );
+
+  it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
+    "keeps private Corp bids out of the Runner's trace context for %s",
+    (profile) => {
+      const state = chooseTraceAmount(manhuntTraceChoice(profile), 2);
+      const view = getPlayerView(state, "runner");
+      expect(view.pendingChoice?.side).toBe("runner");
+      expect(view.trace?.corpBid).toBe(
+        profile === "modern_open" ? 2 : undefined,
+      );
+      expect(view.trace?.corpStrength).toBe(
+        profile === "modern_open" ? 8 : undefined,
+      );
+      const html = renderPanel(buildMatchPlayerOffer(view), "de", "de");
+      expect(html).toContain(">Menschenjagd</button>");
+      if (profile === "modern_open")
+        expect(html).toContain('data-testid="trace-corp-strength"');
+      else expect(html).not.toContain('data-testid="trace-corp-strength"');
+    },
+  );
+
+  it("fails visibly if a trace choice loses its bound source", () => {
+    const view = getPlayerView(manhuntTraceChoice(), "corp");
+    delete view.pendingChoice!.sourceCardDefinitionId;
+    expect(() => renderPanel(view, "de")).toThrow(
+      "trace_choice_context_source_missing",
+    );
+  });
 
   it("does not infer an undisclosed source from cards or technical source strings", () => {
     const native = getPlayerView(maintenanceChoice(), "runner");

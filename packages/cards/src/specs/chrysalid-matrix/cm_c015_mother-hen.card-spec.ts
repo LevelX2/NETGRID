@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Mother Hen",
         rulesText:
-          "Installiere Mother Hen nur in R&D oder HQ.\nAlle in diesem Fort gespeicherten Nodes und Upgrades haben +2 Trashkosten, auch während des Runs, in dem Mother Hen getrasht wird.",
+          "Installiere Mother Hen nur in F&E oder HQ.\nAlle in diesem Fort gespeicherten Nodes und Upgrades haben +2 Trashkosten, auch während des Runs, in dem Mother Hen getrasht wird.",
       },
     },
   },

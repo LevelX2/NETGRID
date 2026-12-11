@@ -84,25 +84,28 @@ Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
 
 ## Eigene Hand am unteren Fensterrand
 
-Die optionale Desktop-Hand zeigt die eigenen HQ- beziehungsweise Grip-Karten
-im aktiven Spiel am unteren Fensterrand. Im Spielfeld bleiben die gegnerische
+Die optionale Desktop-Hand zeigt im aktiven Spiel die Karten aus HQ oder
+von der Runner-Hand am unteren Fensterrand. Im Spielfeld bleiben die gegnerische
 Handanzeige und das HQ mit Kartenzahl, Root und ICE an ihren gewohnten Stellen.
 Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
 Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
 Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
 werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
-sechs Grad Neigung. Die Karten behalten ihre Stapelreihenfolge, sodass jede
-sichtbare Kartenkante mit der Maus erreichbar bleibt. Die Aktions- und
-Auswahlknöpfe sitzen im sichtbaren Streifen. Bei vielen Karten bleibt der
-horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen sich
-horizontal scrollen.
+sechs Grad Neigung vor dem sichtbaren Spielfeld. Die Handkartenzahl steht
+mittig unter dem Bogen und übernimmt die Hervorhebung der Hand bei einem
+Spielhinweis. Die Karten behalten ihre Stapelreihenfolge, sodass jede
+sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
+am oberen linken Rand knapp über der Karte. Das Menü öffnet direkt darüber.
+Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
+bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
+sich horizontal scrollen.
 
 ## Spielbare Handkarten
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen
 kräftigen, 4 Pixel breiten grünen Rahmen ohne Transparenz an eigenen
-HQ-/Grip-Karten. Die Option ist zunächst aktiv und liegt mit den übrigen
-lokalen Anzeigeoptionen in
+Karten aus HQ oder von der Runner-Hand. Die Option ist zunächst aktiv und
+liegt mit den übrigen lokalen Anzeigeoptionen in
 `netgrid.gameplaySettings.v1`. Sie verändert keinen Match-State.
 
 Die Markierung verwendet dieselben angebotenen Kartenaktionen wie das
@@ -130,8 +133,8 @@ prüft das gerenderte Menü, die Liste, exakte native und nummerierte Ausführun
 sowie die Chronik in DE/EN/FR aus beiden Sichten. Den Regelablauf führt
 [Entwicklungsmarker platzieren](../card-rules/advancement-counter-placement.md#erster-grundaktionsschritt-im-fort).
 
-`features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt
-als flache Liste und sendet beim Anklicken dieselbe `LegalAction`. Kurze
+`features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen und
+sendet beim Ausführen dieselbe `LegalAction`. Kurze
 Beschriftungen nennen die Aktion und wiederholen den Namen der Karte, auf
 der das Menü geöffnet wurde, nicht. Diese Regel gilt zentral für alle Sets
 und auch für neue Karten. Modus, Menge, fremde Ziele und Kostenvarianten
@@ -140,6 +143,22 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 „Bereinigen: Korp“, einen Fortnamen oder Fort und ICE-Position. Die
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
+
+Überlastungsfähigkeiten mit Creditgewinn und anschließendem Run, etwa
+Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
+erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag
+„Run starten“. Erst die Zielstufe zeigt Wirkung, Aktions- und Überlastungskosten
+sowie Fortsymbole; die deutschen Zielzeilen nennen HQ, F&E, Archiv oder die
+nummerierten Remotes. Die Bündelung liest strukturierte Aktionsdaten und
+kanonische Fähigkeitsbindungen, keine Kartennamen oder Autorenlabels.
+Jede Zielzeile behält ihre konkrete LegalAction. Öffnen und Zurücknavigieren
+zahlen nichts und erzeugen keine Engine-Choice. Enter/Klick und Pfeil rechts
+öffnen die Zielstufe; Zurück, Escape und Pfeil links kehren mit Fokus zum
+Navigationseintrag zurück. Ein neues Angebot mit anderer StateVersion verwirft
+die alte Zielstufe. `features/cards/card-action-run-menu.test.tsx` und
+`tests/e2e/prepaid-run-menu.spec.ts` prüfen native und nummerierte Angebote,
+DE/EN/FR, unveränderte Ausführung, Replay, beide Chroniksichten, Tastatur,
+gesperrte Ziele und schmale Bildschirme.
 
 Run-Preps mit vorgebundenem Fort zeigen im Kartenmenü das konkrete Ziel,
 etwa „Run auf HQ“ oder „Run auf R&D“. Die vollständige Wirkung bleibt im
@@ -167,7 +186,7 @@ Die deutsche Capability-Zuordnung enthält alle veröffentlichten
 seinen deutschen CardSpec-Text; strukturierte Mengen und Ziele behalten
 ihre vorrangige gemeinsame Darstellung.
 
-Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
+Alle aktiven Zonen einschließlich HQ, Hand, Ablage und Archiv binden ihre
 Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
 ICE-Zielformatter. Er löst `payload.targetCardId` und beim Subroutinenbruch
@@ -390,6 +409,9 @@ unveränderte Kartennamen und gemeinsame Kostenknöpfe ab.
 [Subroutinen](../card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
 beginnen links mit einer eigenen Symbolspalte. Der Text ist linksbündig;
 umgebrochene Folgezeilen stehen unter dem Text der ersten Zeile.
+Die ICE-Infobox im Runfenster übernimmt die Zeilen der gewählten Kartensprache
+und setzt jeden führenden `[Subroutine]`-Marker als gemeinsames Subroutinensymbol.
+Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Symbol.
 
 ## Run-Stufen und Aktionssymbole
 
@@ -619,6 +641,19 @@ DE/EN/FR unabhängig von der Kartensprache. Die Firefox-Prüfung
 nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
 zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
 
+Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
+in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
+Beschriftung und mindestens 40 Pixel hohen Tasten bedienbar. Es entstehen
+keine eigenen Zahlenbereiche oder Ersatzoptionen in der UI.
+
+Ein gebundener Trace zeigt zusätzlich sein Regelprofil und die
+Gleichstandsregel. Modern zeigt die gedruckte Grundstärke, Classic das aktuelle
+Trace-Gebotslimit; zusätzliche Stärkeboni stehen getrennt daneben. Bereits
+sichtbare Korp-Stärke und Runner-Link werden nur aus der aktuellen
+`PlayerView.trace` übernommen. Verdeckte Gebote werden nicht ergänzt oder
+aus Credits abgeleitet. Quelle und Modell stammen vom aktuellen Trace, nie
+von lokalen Startpräferenzen oder einer Suche in der Chronik.
+
 Auswahlaufforderungen und Antwortoptionen verwenden die Oberflächensprache
 für den Dialogtext. Eingesetzte Kartennamen folgen der Kartensprache.
 Feste Dialogtexte folgen dem Produktglossar. Bekannte Kartenziele in einfachen Entscheidungen
@@ -660,14 +695,14 @@ Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 
 Eingeklappte Runner-Zonen sammeln sich vor den geöffneten Zonen und stehen
 bei ausreichender Breite zusammen in der ersten Zeile. Geöffnete Zonen behalten
-die feste Reihenfolge Grip → Stack → Rig → Heap; beim Aufklappen kehrt jede
+die feste Reihenfolge Hand → Stack → Rig → Ablage; beim Aufklappen kehrt jede
 Zone an ihre Position zurück. Das gilt für die eigene Runner-Seite und die
 Runner-Auslage aus Korp-Sicht, einschließlich Replay.
 
-Der eigene Runner-Grip verwendet seine kompakte Handbreite als Grundlage
-für den Flex-Umbruch mit Stack, Rig und Heap. Erst danach nimmt der geöffnete
-Grip mit mehreren Karten den freien Platz seiner Zeile auf.
-Die Grip-Breite ist auf vollständig sichtbare Karten samt normalen Abständen,
+Die eigene Hand verwendet ihre kompakte Handbreite als Grundlage für den
+Flex-Umbruch mit Stack, Rig und Ablage. Erst danach füllt die geöffnete Hand
+mit mehreren Karten den freien Platz ihrer Zeile.
+Die Handbreite ist auf vollständig sichtbare Karten samt normalen Abständen,
 Zonenbeschriftung und Rahmen begrenzt. `SideZoneFrame` misst dafür nur die
 Breite außerhalb seines Inhalts; der Kartenabstand selbst bleibt CSS-gesteuert.
 `HandCardsRow` reduziert dort die Überlagerung per CSS direkt aus der
@@ -799,9 +834,9 @@ Bestätigungspflichtige Stufen halten lokales KI-Pacing an. Bereits eintreffende
 Serverereignisse werden geordnet gepuffert; der Serverzustand bleibt autoritativ.
 
 Im eigenständigen Schadensfenster stehen Schadenshöhe und -art in der
-Überschrift, die Quelle darunter und das Motiv rechts im Kopfbereich. Der
-Grip-Wechsel steht als Text direkt über den Segmenten für verlorene und
-verbliebene Karten. Nur eine vom Ereignis bestätigte Flatline erhält eine
+Überschrift, die Quelle darunter und das Motiv rechts im Kopfbereich. Die
+Änderung der Handkartenzahl steht direkt über den verlorenen und verbliebenen
+Karten. Nur eine vom Ereignis bestätigte Flatline erhält eine
 Markierung in der Leiste und die Überschrift „Flatline“.
 
 Multiaccess verwendet Ereignisidentitäten im jeweiligen Matchkontext,
