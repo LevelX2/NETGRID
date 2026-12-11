@@ -1217,8 +1217,15 @@ function sanitizePlayerView(
       (action) =>
         action.actionId === classicDeflection.actionId &&
         action.type === "continue_run" &&
-        action.encounterSubroutineIds?.length === 1 &&
-        action.encounterSubroutineIds[0] === classicDeflection.subroutineId,
+        action.expiresAtStateVersion === view.stateVersion &&
+        action.payload?.encounterContinue === true &&
+        (action.encounterRemainingSubroutineIds === undefined ||
+          action.encounterRemainingSubroutineIds.includes(
+            classicDeflection.subroutineId,
+          )) &&
+        action.encounterSubroutineIds?.[
+          classicDeflection.prefix?.subroutineIds.length ?? 0
+        ] === classicDeflection.subroutineId,
     );
     if (
       view.side !== "runner" ||
@@ -1226,6 +1233,14 @@ function sanitizePlayerView(
       classicDeflection.sourceIceInstanceId !==
         view.run?.encounteredIce?.instanceId ||
       !continuation ||
+      (classicDeflection.prefix !== undefined &&
+        (classicDeflection.prefix.subroutineIds.length === 0 ||
+          classicDeflection.prefix.subroutineIds.some(
+            (id, index) => continuation.encounterSubroutineIds?.[index] !== id,
+          ) ||
+          !isNonNegativeSafeInteger(classicDeflection.prefix.runnerCredits) ||
+          classicDeflection.prefix.runnerCredits > view.own.credits ||
+          !isNonNegativeSafeInteger(classicDeflection.prefix.corpCredits))) ||
       !Number.isSafeInteger(classicDeflection.costCredits) ||
       classicDeflection.costCredits < 0 ||
       classicDeflection.destinations.length === 0 ||
@@ -1237,7 +1252,10 @@ function sanitizePlayerView(
           board.servers.length !== 1 ||
           board.servers[0]?.id !== serverId ||
           board.corpCredits !==
-            view.opponent.credits - classicDeflection.costCredits ||
+            (classicDeflection.prefix?.corpCredits ?? view.opponent.credits) -
+              classicDeflection.costCredits ||
+          board.own.credits !==
+            (classicDeflection.prefix?.runnerCredits ?? view.own.credits) ||
           (entryIndex !== undefined &&
             (!Number.isSafeInteger(entryIndex) ||
               entryIndex < 0 ||
@@ -1855,6 +1873,18 @@ function sanitizePlayerView(
                     actionId: classicDeflection.actionId,
                     sourceIceInstanceId: classicDeflection.sourceIceInstanceId,
                     subroutineId: classicDeflection.subroutineId,
+                    ...(classicDeflection.prefix
+                      ? {
+                          prefix: {
+                            subroutineIds: [
+                              ...classicDeflection.prefix.subroutineIds,
+                            ],
+                            runnerCredits:
+                              classicDeflection.prefix.runnerCredits,
+                            corpCredits: classicDeflection.prefix.corpCredits,
+                          },
+                        }
+                      : {}),
                     costCredits: classicDeflection.costCredits,
                     destinations: classicDeflection.destinations.map(
                       ({ serverId, entryIndex, board }) => ({
