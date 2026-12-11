@@ -33,6 +33,7 @@ import {
   corpDefinitionIsTraceSupport,
   corpFortTraceSupportPlacementIsPreferred,
   corpInstallTargetProfileHasPurpose,
+  corpInstalledPunishPreparationEffects,
   corpProtectedEmptyRemoteTagSourcePlacementIsPreferred,
   corpStrategicFundingPhaseBlocksPreparation,
   corpTraceSupportTargetHasVisibleTraceSource,
@@ -860,14 +861,23 @@ function preparationAndResourceTrashSignals(
     const profile = getStructuredTagPunishProfileForCard(
       candidate.sourceDefinitionId,
     );
+    const preparation = corpInstalledPunishPreparationEffects(
+      candidate.sourceDefinitionId,
+    );
+    if (!preparation) return [];
+    const preparesTagSource =
+      preparation.tagSource && profile?.tagSource === true;
     const tagPunishPayoff =
-      profile?.payoff === true && profile.requiresRunnerTagged;
+      preparation.taggedPayoff &&
+      profile?.payoff === true &&
+      profile.requiresRunnerTagged;
     const targetBoundTraceSupport =
+      preparation.traceSupport &&
       corpDefinitionIsTraceSupport(candidate.sourceDefinitionId) &&
       corpTraceSupportTargetHasVisibleTraceSource(input, candidate);
     if (
       !(
-        profile?.tagSource ||
+        preparesTagSource ||
         tagPunishPayoff ||
         (targetBoundTraceSupport && visibleTagSource)
       ) ||
@@ -907,7 +917,7 @@ function preparationAndResourceTrashSignals(
       return [];
     const stableSourceId =
       candidate.sourceCardInstanceId ?? candidate.sourceDefinitionId;
-    const stablePurpose = profile?.tagSource
+    const stablePurpose = preparesTagSource
       ? "tag-source"
       : tagPunishPayoff
         ? "tag-payoff"

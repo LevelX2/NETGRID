@@ -9,8 +9,8 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
 import { projectInstalledCorpSequenceRezPayment } from "./corp-rez-cost";
 
-/** Payment facts for passive global ICE support installed in an empty remote. */
-export function projectGlobalRootSupportRezAfterInstall(
+/** Conditional rez payment in the board after an ordinary root installation. */
+export function projectRootRezCostAfterInstall(
   state: GameState,
   cardId: CardInstanceId,
   targetServerId: ServerId,
@@ -21,8 +21,14 @@ export function projectGlobalRootSupportRezAfterInstall(
     card && cardImplementationForDefinitionId(card.definitionId);
   if (
     !card ||
-    definition?.type !== "asset" ||
-    !implementation?.modifiers?.some(
+    !implementation ||
+    (definition?.type !== "asset" && definition?.type !== "upgrade")
+  ) {
+    return undefined;
+  }
+  const globalIceSupport =
+    definition.type === "asset" &&
+    implementation.modifiers?.some(
       (modifier) =>
         modifier.activeWhile === "rezzed" &&
         modifier.sourceZone === "corp_root" &&
@@ -33,9 +39,15 @@ export function projectGlobalRootSupportRezAfterInstall(
           "sameServerAsSource" in modifier.appliesTo &&
           modifier.appliesTo.sameServerAsSource === true
         ),
-    )
-  )
-    return undefined;
+    );
+  const installedAccessRequiresRez = implementation.accessEffects?.some(
+    (effect) =>
+      effect.sourceZones.includes("installed") &&
+      !effect.ignoreIfAccessedFrom?.includes("installed") &&
+      (effect.installedSourceActivation ?? "requires_rezzed") ===
+        "requires_rezzed",
+  );
+  if (!globalIceSupport && !installedAccessRequiresRez) return undefined;
   const binding = {
     context: "post_install" as const,
     cardId,
@@ -53,16 +65,17 @@ export function projectGlobalRootSupportRezAfterInstall(
     !serverId ||
     (targetServerId !== "new_remote" &&
       (existing?.kind !== "remote" ||
-        existing.root.some((id) => {
-          const rootCard = state.cardInstances[id];
-          const rootDefinition =
-            rootCard && CARD_DEFINITIONS_BY_ID[rootCard.definitionId];
-          return (
-            !rootDefinition ||
-            rootDefinition.type === "asset" ||
-            rootDefinition.type === "agenda"
-          );
-        }))) ||
+        (definition.type === "asset" &&
+          existing.root.some((id) => {
+            const rootCard = state.cardInstances[id];
+            const rootDefinition =
+              rootCard && CARD_DEFINITIONS_BY_ID[rootCard.definitionId];
+            return (
+              !rootDefinition ||
+              rootDefinition.type === "asset" ||
+              rootDefinition.type === "agenda"
+            );
+          })))) ||
     card.owner !== "corp" ||
     card.controller !== "corp" ||
     card.zone.side !== "corp" ||

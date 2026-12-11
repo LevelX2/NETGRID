@@ -190,6 +190,14 @@ describe("Corp ambush plan signal duplicate scope", () => {
           cardId: handCopy.instanceId,
           serverId: "r1",
           placement: "root",
+          postInstallRezQuoteCardId: handCopy.instanceId,
+          postInstallRezQuoteTargetServerId: "r1",
+          postInstallRezQuoteProjectedServerId: "r1",
+          postInstallRezQuoteExpiresAtStateVersion: 1,
+          postInstallRezQuoteComplete: true,
+          postInstallRezQuoteCostKind: "fixed",
+          postInstallRezQuoteFinalCredits: 0,
+          postInstallRezQuoteMandatoryAgendaPointCost: 0,
         },
       },
     );
@@ -672,6 +680,21 @@ describe("Corp compromised Ambush disposition", () => {
       sourceDefinitionId: 560,
       phase: "trigger",
       actionIds: ["rez-prepared-trap"],
+    });
+  });
+
+  it("keeps a concealed ambush when rez would not improve the access effect", () => {
+    const fixture = installedTrapFixture({
+      exposed: false,
+      corpCredits: 9,
+      zeroCostAccessRez: true,
+      counters: 0,
+    });
+    const [signal] = buildCorpAmbushPlanSignals(fixture);
+    expect(signal).toMatchObject({
+      sourceDefinitionId: 560,
+      phase: "trigger",
+      actionIds: [],
     });
   });
 
