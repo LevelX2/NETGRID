@@ -15,15 +15,15 @@ setzt auch alle 33 deutschen Originalset-Agenden.
 Das gemeinsame Trashfeld verwendet ein gezeichnetes Abfalleimer-Symbol mit
 der Zahl im Behälter anstelle des früheren beschrifteten Rechtecks.
 
-Walls und Code Gates verwenden links einen mittelblauen, fein gerasterten Hintergrund. Die
+Mauern und Code-Tore verwenden links einen mittelblauen, fein gerasterten Hintergrund. Die
 Typzeile steht in Times New Roman, der Regeltext in Arial Narrow mit engerem
-Zeilen- und Absatzabstand. „Ice-Wall“ und „Ice-Code Gate“ verwenden einen
+Zeilen- und Absatzabstand. „Ice-Mauer“ und „Ice-Code-Tor“ verwenden einen
 einfachen Bindestrich ohne angrenzende Leerzeichen und leicht negative Laufweite.
-Der untere Bereich ist dunkelblau: Walls tragen übereinanderliegende
-Metallplatten, Code Gates senkrechte Binärspuren und einen geometrischen
+Der untere Bereich ist dunkelblau: Mauern tragen übereinanderliegende
+Metallplatten, Code-Tore senkrechte Binärspuren und einen geometrischen
 Netzport. Die Auswahl folgt dem strukturierten CardSpec-Untertyp, nicht dem
 übersetzten Text. Dunkler Grund und Technikmuster blenden sich weich in den
-blauen Hintergrund ein. Sentrys zeigen die breite eigene Illustration oben
+blauen Hintergrund ein. Wächter zeigen die breite eigene Illustration oben
 und den vollständigen Regeltext darunter.
 Subroutinenanfänge erhalten einen eigenen gebogenen
 Pfeil; aufeinanderfolgende Subroutinen stehen ohne zusätzliche Leerzeile.
@@ -32,11 +32,11 @@ Die zentrierte Stärkeziffer unten links ist um 90° im Uhrzeigersinn gedreht.
 
 Alle Kartentypen verwenden in beiden Sprachen durchgängig mattschwarze
 Credit-Münzen mit weißen, zentrierten Beträgen im Regeltext, einschließlich
-Programmen, Icebreakern, Zahlungen und Gewinnen. Die gemeinsame Symbolquelle
+Programmen, ICE-Brechern, Zahlungen und Gewinnen. Die gemeinsame Symbolquelle
 enthält keine goldene Credit-Variante.
-Alle 15 ICE-Karten werden in beiden Sprachen über diese normalen Typrahmen
+Alle 17 ICE-Karten werden in beiden Sprachen über diese normalen Typrahmen
 veröffentlicht. Oben rechts steht die helle Rezkostenzahl
-direkt im grünen Kostenfeld. Wall, Code Gate und Sentry teilen sich dieselbe
+direkt im grünen Kostenfeld. Mauer, Code-Tor und Wächter teilen sich dieselbe
 Stärkeanzeige: Mittelpunkt 116/946, Außenradius 64 und Zifferngröße 64 Pixel,
 um 90° gedreht. `scripts/lib/ice-strength-field.mjs` ist ihre gemeinsame Quelle.
 Der Sentry-Rahmen in `scripts/lib/sentry-card-renderer.mjs` wird regulär über
@@ -65,19 +65,17 @@ Bildfenster. `normalCardGeometry` führt diese Vorgabe unabhängig von den
 Studioentwürfen. Überlauf scheitert sichtbar; Schrift und Bildfenster werden
 bei dieser festen Vorgabe nicht automatisch verändert.
 
-Der normale Bestand umfasst 100 Karten mit 200 vollständigen deutschen und
-englischen Kartenbildern. Titel, Regeltext, Werte, Untertypen, MU und
-Einzigartigkeit kommen aus den aktuellen regulären CardSpecs. Die Satzmessung
-prüft beide Sprachfassungen vollständig einschließlich Fettdruck und Hinweisen.
+Der normale Bestand umfasst 116 Karten mit je einer deutschen und englischen
+Vollkarte sowie der französischen Argus-Fassung. Titel, Regeltext, Werte,
+Untertypen, MU und Einzigartigkeit kommen aus den aktuellen CardSpecs. Die
+Satzmessung prüft alle 233 Fassungen einschließlich Fettdruck und Hinweisen.
 
 Mit `--normal-card-images` erzeugt derselbe Renderer vollständige normale
 Kartenbilder ohne Entwurfsfußzeile. Der Publisher
 `studio/app/scripts/publish-normal-card-images.mjs` übernimmt
 diese Fassungen unter ihren normalen Printing-IDs. Die Oberfläche wählt die
-Bildsprache und skaliert nur das fertige PNG; Frame und Text werden nicht
-zur Laufzeit zusammengesetzt. Einzelne Satz- und Motiveinstellungen lassen
-sich vor erneutem Rendern korrigieren. Eine spätere französische Fassung
-nutzt denselben Weg mit eigenen übersetzten Texten.
+Bildsprache und skaliert die fertige WebP-Vollkarte. Einzelne Satz- und
+Motiveinstellungen lassen sich vor erneutem Rendern korrigieren.
 
 Normale Kartenbilder lesen Typ, gedruckte Werte und DE-/EN-Texte direkt aus
 den registrierten aktuellen CardSpecs. Ihre Fußzeile nennt den lokalisierten
@@ -115,13 +113,12 @@ Die Fettschreibung folgt den geprüften privaten Originalbildern von Data Wall
 Codecracker und Minotaur heben „code gate“ beziehungsweise „wall“ hervor,
 Jackhammer außerdem „stealth“; Hunter hebt „Trace“ vor seinem Tracewert hervor.
 Normale Effektsätze, Rollennamen, Zahlen und Kartenselbstnamen bleiben regulär.
-Analog werden die expliziten Untertypbegriffe in deutschen und englischen
-Regeltexten fett gesetzt: Code Gate, Wall, Sentry, Stealth, Noisy, Icebreaker,
-Virus, Killer, Worm, Fracter, Decoder, Detection und Connection sowie ihre
-unterstützten Pluralformen. „Trace“ erhält diese Hervorhebung vor einem
-numerischen Tracewert. Das ist reine Darstellung; Originalwortlaut und
-Mechanik bleiben erhalten. Die Satzmessung berücksichtigt die fette Schrift
-vor dem Umbruch, und der SVG-Satz verwendet dieselbe Gewichtung.
+Die Regeltexte heben benannte Untertypen und Kartentypen einschließlich ihrer
+unterstützten Beugungsformen hervor. Dazu zählen auf Deutsch ICE-Brecher,
+Mauer, Code-Tor, Wächter, Datenknoten und Vorbereitung sowie die vorhandenen
+gemeinsamen Begriffe. „Aufspüren“ und „Trace“ sind vor einem numerischen Wert
+fett. Die Satzmessung berücksichtigt die Hervorhebung vor dem Umbruch, und
+der SVG-Satz verwendet dieselbe Gewichtung.
 
 Die [gemeinsame Fettschriftregel](../../architecture/card-rules/card-rule-text-formatting-spec.md#keywords-und-typen)
 hebt außerdem vollständige definierte Markernamen bei jeder Nennung hervor:
@@ -641,7 +638,12 @@ node studio/app/scripts/render-type-card-previews.mjs
 Der Renderer liest ausschließlich die normale Studio-Sitzung und den aktuellen
 Setstand über `http://127.0.0.1:4891`. Er startet keine Agenten und verändert
 keine Studioartefakte. `--studio-url` ändert die Adresse; `--snapshot` liest
-stattdessen einen ausdrücklich gewählten JSON-Snapshot.
+stattdessen einen ausdrücklich gewählten JSON-Snapshot. Die Veröffentlichung
+regulärer Vollkarten über `publish-normal-card-images.mjs --snapshot <Datei>`
+verwendet denselben gebundenen Snapshot.
+
+Der deutsche Wartungsfenster-Satz folgt der
+[Begriffswahl des Sets](../../architecture/card-rules/card-rule-translation-glossary.md#deutsche-begriffswahl-für-wartungsfenster).
 
 Die Rahmenquelle wird standardmäßig aus `snapshot.sourceRepository` gelesen.
 `--frames-source` erlaubt denselben vorhandenen Rahmen aus einem anderen

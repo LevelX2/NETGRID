@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Glühdraht",
         rulesText:
-          "Zu Beginn jeder Begegnung mit diesem ICE darfst du ihm für diese Begegnung +3 Stärke geben. Wenn du das tust, lege am Ende dieser Begegnung 1 Verschleißmarker auf dieses ICE.\n\n→ Verursache 2 Netzschaden.\n→ Beende den Run.",
+          "Zu Beginn jeder Begegnung mit diesem ICE darfst du ihm für diese Begegnung +3 Stärke geben. Wenn du das tust, lege am Ende dieser Begegnung 1 Verschleißmarker auf dieses ICE.\n\n→ Verursache 2 Netzwerkschaden.\n→ Beende den Run.",
       },
     },
   },

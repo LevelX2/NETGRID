@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Leibwächter",
         rulesText:
-          "1 Credit: Breche 1 Sentry-Subroutine.\n2 Credits: +2 Stärke für diese Begegnung.\nÜberlastung: In deinem Run, 1 Credit: Verhindere, dass der aktuelle ICE-Effekt 1 anderes eigenes installiertes Programm trasht.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: Fähigkeiten inaktiv.)",
+          "1 Credit: Breche 1 Wächter-Subroutine.\n2 Credits: +2 Stärke für diese Begegnung.\nÜberlastung: In deinem Run, 1 Credit: Verhindere, dass der aktuelle ICE-Effekt 1 anderes eigenes installiertes Programm trasht.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: Fähigkeiten inaktiv.)",
       },
     },
   },

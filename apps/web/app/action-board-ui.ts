@@ -13,6 +13,7 @@ import {
   readInstalledBreakerCounterSource,
   isCardDefinitionId,
   isRemoteServerId,
+  maintenanceWindowGermanCardTerms,
   type CardDefinitionId,
   type MatchEventId,
   type PublicGameEvent,
@@ -29,6 +30,7 @@ import type {
 import { actionHasAbility } from "./action-payload";
 import {
   publicCardTitle,
+  publicCardPresentation,
   requirePublicCardTitle,
   type PublicCardPresentationsById,
 } from "./public-card-presentation";
@@ -5534,6 +5536,20 @@ export function choiceOptionPresentationLabel(
         : label;
     }
     case "generic_select_option":
+      if (
+        normalizedLocale === "de" &&
+        choice.source === "corp.rez_ice_subtype" &&
+        publicCardPresentation(
+          choice.sourceCardDefinitionId,
+          cardPresentationsById,
+        )?.setId === "maintenance-window"
+      ) {
+        const label =
+          typeof option.value === "string" &&
+          maintenanceWindowGermanCardTerms.subtype[option.value];
+        if (!label) throw Error("choice_rez_subtype_presentation_missing");
+        return label;
+      }
       if (
         option.card?.known &&
         option.value === option.card.instanceId &&

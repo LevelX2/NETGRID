@@ -31,6 +31,7 @@ import {
 import {
   type PublicCardPresentationsById,
   publicCardTitle,
+  publicCardPresentation,
 } from "./public-card-presentation";
 import type {
   ChronicleContext,
@@ -941,11 +942,25 @@ export function chronicleEventDetail(
     const openedSource = name(openedId);
     if (b("rezSubtypeChoiceOpened") === true && (!openedId || !openedSource))
       throw new Error("chronicle_rez_subtype_choice_binding_missing");
+    const choiceSubtype = (
+      id: CardDefinitionId | undefined,
+      subtype: string,
+    ) => {
+      const setId = publicCardPresentation(
+        id,
+        context.cardPresentationsById,
+      )?.setId;
+      return detail(
+        setId === "maintenance-window"
+          ? `maintenance_subtype_${subtype}`
+          : `subtype_${subtype}`,
+      );
+    };
     const choiceValues = {
       source: openedSource!,
-      wall: detail("subtype_wall"),
-      sentry: detail("subtype_sentry"),
-      codeGate: detail("subtype_code_gate"),
+      wall: choiceSubtype(openedId, "wall"),
+      sentry: choiceSubtype(openedId, "sentry"),
+      codeGate: choiceSubtype(openedId, "code_gate"),
     };
     const opened = openedSource
       ? detail("rezSubtypeChoiceOpened", { subject, ...choiceValues })
@@ -961,7 +976,7 @@ export function chronicleEventDetail(
         !["wall", "sentry", "code_gate"].includes(subtype)
       )
         throw new Error("chronicle_rez_subtype_result_binding_missing");
-      const label = detail(`subtype_${subtype}`);
+      const label = choiceSubtype(selectedId, subtype);
       return {
         ...say(
           action === "rez_card" ? "rezSubtypeRezzed" : "rezSubtypeChosen",

@@ -384,7 +384,7 @@ export function CatalogPanel({
               </strong>
               <span>
                 {t(`sideValue.${card.side}`)} ·{" "}
-                {formatCardTypeLine(card, classification)}
+                {formatCardTypeLine(card, classification, locale)}
               </span>
             </button>
           ))}
@@ -415,7 +415,7 @@ export function CatalogPanel({
                   </h3>
                   <p className="meta">
                     {t(`sideValue.${selectedCard.side}`)} ·{" "}
-                    {formatCardTypeLine(selectedCard, classification)}
+                    {formatCardTypeLine(selectedCard, classification, locale)}
                     {detail
                       ? ` · ${detail.setName} #${detail.collectorNumber}`
                       : null}

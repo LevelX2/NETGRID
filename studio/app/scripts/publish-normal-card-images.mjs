@@ -44,18 +44,23 @@ const output = path.resolve(
 );
 const origin = option("--studio-url", "http://127.0.0.1:4891");
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const session = await fetch(new URL("/api/session", origin));
-if (!session.ok) throw Error(`Studio session unavailable: ${session.status}`);
-const cookie = session.headers
-  .getSetCookie()
-  .map((value) => value.split(";")[0])
-  .join("; ");
-const response = await fetch(new URL("/api/state", origin), {
-  headers: { cookie },
-});
-if (!response.ok)
-  throw Error(`Current canonical cards unavailable: ${response.status}`);
-const snapshot = await response.json();
+async function readSnapshot() {
+  const file = option("--snapshot", null);
+  if (file) return JSON.parse(await fs.readFile(path.resolve(file), "utf8"));
+  const session = await fetch(new URL("/api/session", origin));
+  if (!session.ok) throw Error(`Studio session unavailable: ${session.status}`);
+  const cookie = session.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const response = await fetch(new URL("/api/state", origin), {
+    headers: { cookie },
+  });
+  if (!response.ok)
+    throw Error(`Current canonical cards unavailable: ${response.status}`);
+  return response.json();
+}
+const snapshot = await readSnapshot();
 const faces = JSON.parse(
   await fs.readFile(path.join(input, "manifest.json"), "utf8"),
 );
