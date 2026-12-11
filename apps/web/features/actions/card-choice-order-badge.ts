@@ -119,8 +119,8 @@ export function cardChoiceHeapPositionHint(
   const cardOptions = heapCardOptions(choice);
   if (cardOptions.length === 0) return null;
   if (cardOptions.length === 1)
-    return "Die markierte Karte ist die Ablagespitze und kann mit Junkyard BBS in den Grip genommen werden.";
-  return `Die Reihenfolge folgt der Ablage: 1 ist der Ablageboden; ${cardOptions.length} ist die Ablagespitze und kann mit Junkyard BBS in den Grip genommen werden.`;
+    return "Die markierte Karte ist die Ablagespitze und kann mit Junkyard BBS auf die Hand genommen werden.";
+  return `Die Reihenfolge folgt der Ablage: 1 ist der Ablageboden; ${cardOptions.length} ist die Ablagespitze und kann mit Junkyard BBS auf die Hand genommen werden.`;
 }
 
 export function isRunnerStackTopChooseOneArrangeRestChoice(

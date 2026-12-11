@@ -32,6 +32,32 @@ function rules(id: number, locale: "de" | "en" | "fr"): string {
   });
 }
 
+describe("Runner hand terminology", () => {
+  it.each([
+    ["de", "Hand"],
+    ["en", "Grip"],
+    ["fr", "Prise en main"],
+  ] as const)("names the Runner hand zone in %s", (locale, term) => {
+    const translate = createTranslator({ locale, messages: messages[locale] });
+    expect(translate("Board.runnerZones.grip")).toBe(term);
+  });
+
+  it("uses Runner-Hand when explicitly identifying the side in German", () => {
+    const translate = createTranslator({ locale: "de", messages: de });
+    expect(translate("Board.runnerZones.runnerGripAria", { count: 2 })).toBe(
+      "Runner-Hand 2",
+    );
+  });
+
+  it("uses Hand in the German card catalog", () => {
+    for (const card of Object.values(catalog)) {
+      expect(rules(card.catalogCardId, "de"), card.title).not.toMatch(
+        /\bgrip\b/iu,
+      );
+    }
+  });
+});
+
 describe("trash actions and discard-pile terminology", () => {
   it.each([
     ["de", "Ablage", "Trashen", "Trashkosten", "Karte aus dem Spiel entfernen"],

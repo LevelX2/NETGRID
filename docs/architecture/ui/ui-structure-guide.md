@@ -84,8 +84,8 @@ Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
 
 ## Eigene Hand am unteren Fensterrand
 
-Die optionale Desktop-Hand zeigt die eigenen HQ- beziehungsweise Grip-Karten
-im aktiven Spiel am unteren Fensterrand. Im Spielfeld bleiben die gegnerische
+Die optionale Desktop-Hand zeigt im aktiven Spiel die Karten aus HQ oder
+von der Runner-Hand am unteren Fensterrand. Im Spielfeld bleiben die gegnerische
 Handanzeige und das HQ mit Kartenzahl, Root und ICE an ihren gewohnten Stellen.
 Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
 Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
@@ -102,8 +102,8 @@ sich horizontal scrollen.
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen
 kräftigen, 4 Pixel breiten grünen Rahmen ohne Transparenz an eigenen
-HQ-/Grip-Karten. Die Option ist zunächst aktiv und liegt mit den übrigen
-lokalen Anzeigeoptionen in
+Karten aus HQ oder von der Runner-Hand. Die Option ist zunächst aktiv und
+liegt mit den übrigen lokalen Anzeigeoptionen in
 `netgrid.gameplaySettings.v1`. Sie verändert keinen Match-State.
 
 Die Markierung verwendet dieselben angebotenen Kartenaktionen wie das
@@ -168,7 +168,7 @@ Die deutsche Capability-Zuordnung enthält alle veröffentlichten
 seinen deutschen CardSpec-Text; strukturierte Mengen und Ziele behalten
 ihre vorrangige gemeinsame Darstellung.
 
-Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
+Alle aktiven Zonen einschließlich HQ, Hand, Ablage und Archiv binden ihre
 Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
 ICE-Zielformatter. Er löst `payload.targetCardId` und beim Subroutinenbruch
@@ -661,14 +661,14 @@ Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 
 Eingeklappte Runner-Zonen sammeln sich vor den geöffneten Zonen und stehen
 bei ausreichender Breite zusammen in der ersten Zeile. Geöffnete Zonen behalten
-die feste Reihenfolge Grip → Stack → Rig → Heap; beim Aufklappen kehrt jede
+die feste Reihenfolge Hand → Stack → Rig → Ablage; beim Aufklappen kehrt jede
 Zone an ihre Position zurück. Das gilt für die eigene Runner-Seite und die
 Runner-Auslage aus Korp-Sicht, einschließlich Replay.
 
-Der eigene Runner-Grip verwendet seine kompakte Handbreite als Grundlage
-für den Flex-Umbruch mit Stack, Rig und Heap. Erst danach nimmt der geöffnete
-Grip mit mehreren Karten den freien Platz seiner Zeile auf.
-Die Grip-Breite ist auf vollständig sichtbare Karten samt normalen Abständen,
+Die eigene Hand verwendet ihre kompakte Handbreite als Grundlage für den
+Flex-Umbruch mit Stack, Rig und Ablage. Erst danach füllt die geöffnete Hand
+mit mehreren Karten den freien Platz ihrer Zeile.
+Die Handbreite ist auf vollständig sichtbare Karten samt normalen Abständen,
 Zonenbeschriftung und Rahmen begrenzt. `SideZoneFrame` misst dafür nur die
 Breite außerhalb seines Inhalts; der Kartenabstand selbst bleibt CSS-gesteuert.
 `HandCardsRow` reduziert dort die Überlagerung per CSS direkt aus der
@@ -800,9 +800,9 @@ Bestätigungspflichtige Stufen halten lokales KI-Pacing an. Bereits eintreffende
 Serverereignisse werden geordnet gepuffert; der Serverzustand bleibt autoritativ.
 
 Im eigenständigen Schadensfenster stehen Schadenshöhe und -art in der
-Überschrift, die Quelle darunter und das Motiv rechts im Kopfbereich. Der
-Grip-Wechsel steht als Text direkt über den Segmenten für verlorene und
-verbliebene Karten. Nur eine vom Ereignis bestätigte Flatline erhält eine
+Überschrift, die Quelle darunter und das Motiv rechts im Kopfbereich. Die
+Änderung der Handkartenzahl steht direkt über den verlorenen und verbliebenen
+Karten. Nur eine vom Ereignis bestätigte Flatline erhält eine
 Markierung in der Leiste und die Überschrift „Flatline“.
 
 Multiaccess verwendet Ereignisidentitäten im jeweiligen Matchkontext,

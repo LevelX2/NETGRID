@@ -3448,7 +3448,7 @@ describe("V1.0.5 action board UI helpers", () => {
       choiceId: "v1922_runner_grip_trash_1",
       side: "runner",
       source: "v1922.runner_grip_trash_gain_credits:organ_donor:1",
-      prompt: "Grip-Karten trashen",
+      prompt: "Handkarten trashen",
       kind: "select_cards",
       options: [
         { id: "card_a", label: "Karte A", value: "a" },
@@ -3834,7 +3834,7 @@ describe("V1.0.5 action board UI helpers", () => {
       choiceId: "grip_choice",
       source: "v1922.runner_grip_trash_gain_credits:organ_donor:1",
       options: [
-        { id: "card_hand", label: "Grip-Karte", value: "runner_hand_1" },
+        { id: "card_hand", label: "Handkarte", value: "runner_hand_1" },
       ],
     };
     const stackChoice: NonNullable<PlayerView["pendingChoice"]> = {
@@ -6110,7 +6110,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       "runner",
       "trigger_ability",
       "junkyard_1",
-      "Junkyard BBS: oberste Heap-Karte in die Grip nehmen",
+      "Junkyard BBS: oberste Karte der Ablage auf die Hand nehmen",
       {
         cardId: "junkyard_1",
         resourceAbility: "junkyard_bbs_return_top_heap",
@@ -6372,7 +6372,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
           kind: "temporary_return_to_grip" as const,
           label: "Sneak Preview",
           detail:
-            "Am Runner-Zugende zurück in den Grip, falls noch installiert",
+            "Am Runner-Zugende zurück auf die Hand, falls noch installiert",
         },
       ],
     };
@@ -6442,7 +6442,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       "Simple Decoder +1 Stärke",
     ]);
     expect(runWindowActionInstanceDetail(running, temporaryBreak)).toBe(
-      "Rent-I-Con #2: Diese Aktion verwendet genau diese installierte Karte. Sneak Preview: Am Runner-Zugende zurück in den Grip, falls noch installiert.",
+      "Rent-I-Con #2: Diese Aktion verwendet genau diese installierte Karte. Sneak Preview: Am Runner-Zugende zurück auf die Hand, falls noch installiert.",
     );
     expect(runWindowActionInstanceDetail(running, singlePump)).toBeNull();
   });

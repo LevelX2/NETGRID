@@ -4857,8 +4857,8 @@ describe("formatChronicleEvent", () => {
         "Crystal Wall",
       ]),
     );
-    expect(JSON.stringify(item)).not.toContain("Grip");
-    expect(JSON.stringify(item)).not.toContain("Heap");
+    expect(JSON.stringify(item)).not.toContain("Hand");
+    expect(JSON.stringify(item)).not.toContain("Ablage");
   });
 
   it("describes Dropp errata break as all subroutines and run-ending", () => {
@@ -5066,7 +5066,7 @@ describe("formatChronicleEvent", () => {
       "Du hast Do the 'Drine gespielt: 4 Core Damage gewählt und 16 Credits erhalten.",
     );
     expect(item.description).toBe(
-      "4 Karten wurden aus der Grip in den Heap bewegt; der Damage konnte nicht verhindert werden; Handlimit danach: 1.",
+      "4 Karten wurden von der Hand in die Ablage bewegt; der Damage konnte nicht verhindert werden; Handlimit danach: 1.",
     );
     expect(item.category).toBe("danger");
     expect(item.importance).toBe("important");
@@ -5074,7 +5074,7 @@ describe("formatChronicleEvent", () => {
       expect.arrayContaining([
         "4 Core Damage",
         "+16 Credits",
-        "4 Heap",
+        "4 Ablage",
         "Unverhinderbar",
       ]),
     );
@@ -6723,7 +6723,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Jackhammer aus dem Stack vorgezeigt und in den Grip genommen.",
+      "Du hast Jackhammer aus dem Stack vorgezeigt und auf die Hand genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
@@ -6732,7 +6732,7 @@ describe("formatChronicleEvent", () => {
       "Runner",
       "Stack",
       "Vorgezeigt",
-      "den Grip",
+      "Hand",
       "Shuffle",
     ]);
   });
@@ -6826,7 +6826,7 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "corp");
 
     expect(item.title).toBe(
-      "Die Runner-KI hat Gideon’s Pawnshop genutzt und Simple Decoder aus dem Heap in den Grip genommen.",
+      "Die Runner-KI hat Gideon’s Pawnshop genutzt und Simple Decoder aus der Ablage auf die Hand genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.importance).toBe("important");
@@ -6837,8 +6837,8 @@ describe("formatChronicleEvent", () => {
       "Runner",
       "KI",
       "Gideon’s Pawnshop",
-      "Heap",
-      "Grip",
+      "Ablage",
+      "Hand",
       "Simple Decoder",
     ]);
     expect(item.title).not.toContain("Entscheidung beantwortet");
@@ -6863,7 +6863,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Junkyard BBS genutzt und Crash Everett, Inventive Fixer aus dem Heap in den Grip genommen.",
+      "Du hast Junkyard BBS genutzt und Crash Everett, Inventive Fixer aus der Ablage auf die Hand genommen.",
     );
     expect(item.category).toBe("card");
     expect(item.importance).toBe("important");
@@ -6875,8 +6875,8 @@ describe("formatChronicleEvent", () => {
     expect(item.chips).toEqual([
       "Runner",
       "Junkyard BBS",
-      "Heap",
-      "Grip",
+      "Ablage",
+      "Hand",
       "Crash Everett, Inventive Fixer",
     ]);
   });
@@ -6898,7 +6898,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Aujourd'Oui genutzt, Simple Decoder, Simple Fracter vorgezeigt, in den Grip genommen und danach den Stack gemischt.",
+      "Du hast Aujourd'Oui genutzt, Simple Decoder, Simple Fracter vorgezeigt, auf die Hand genommen und danach den Stack gemischt.",
     );
     expect(item.category).toBe("card");
     expect(item.visibility).toBe("public");
@@ -6909,7 +6909,7 @@ describe("formatChronicleEvent", () => {
       "Top 5",
       "2 Programme",
       "Vorgezeigt",
-      "Grip",
+      "Hand",
       "Shuffle",
     ]);
   });
@@ -6958,7 +6958,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Der Runner hat eine Karte verdeckt aus dem Stack in den Grip genommen.",
+      "Der Runner hat eine Karte verdeckt aus dem Stack auf die Hand genommen.",
     );
     expect(item.category).toBe("hidden");
     expect(item.visibility).toBe("redacted");
