@@ -23,6 +23,12 @@ export type RunnerClassicDeflectionQuote = {
   actionId: string;
   sourceIceInstanceId: string;
   subroutineId: string;
+  /** Post-prefix general pools for a Continue that resolves credits first. */
+  prefix?: {
+    subroutineIds: string[];
+    runnerCredits: number;
+    corpCredits: number;
+  };
   costCredits: number;
   destinations: Array<{
     serverId: PlayerView["servers"][number]["id"];

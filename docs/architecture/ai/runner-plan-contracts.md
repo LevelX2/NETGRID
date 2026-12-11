@@ -1611,16 +1611,30 @@ erreichbare Subroutinenpräfix. Ein sicherer, gleichwertiger Zugriff
 am Ausweichfort behält seinen Wert, während der Zugriff auf das ursprünglich
 gewählte Fort weiterhin bedingt ist.
 
+Schon bei der Wahl eines Runs vergleicht die Zielbewertung den Break mit den
+sichtbaren und finanzierten Zielen eines erreichbaren Deflectors. Ein bekannter
+äußerer ICE-Stopp darf vor dem Deflector liegen, wenn seine deterministische
+Passage aus allgemeinen Credits quotiert ist. Die Folge verwendet das
+tatsächliche Eintritts-ICE und die nach dem Präfix verbleibenden Credits.
+Unbekannte äußere ICE oder noch offene Zustandsänderungen begrenzen diese
+Vorabquote. Eine erzwungene einzelne Ausweichroute mit belegtem Zugriffsertrag
+kann einen Run tragen. Mehrere Corp-Wahlziele und der mögliche Zahlungsverzicht
+gehen in den Vergleich ein, ohne einen Zugriff auf ein bestimmtes Fort zu
+garantieren.
+
 Im laufenden Run vergleicht `runner.convert_run_window` diese Folgen mit dem
-vollständig quotierten Break. Die Engine erzeugt die Zielbretter nach
-Umlenkungszahlung und nativer Encounter-Aufräumung. Die Projektion endet vor
-den Eintrittseffekten des nächsten ICE. Sie bindet den aktuellen
-Continue-Kopf und die einzelne noch aufzulösende Deflector-Subroutine.
-Ungeklärte frühere Subroutinen erfordern ein neues Fenster. Die Bewertung
-beginnt mit dem aktuellen Guthaben, Rig und Handstand. Ein bezahlbarer
-Break wird bevorzugt, wenn er den besseren Pfad erhält. Der direkte Angriff
-auf eine sicher erreichbare Umlenkungsquelle behält den Trash-Ertrag für die
-entfallenden gegnerischen Optionen.
+vollständig quotierten Break. Die Engine bindet die erste tatsächlich
+auflösbare Deflector-Subroutine im angebotenen Continue. Deterministische
+Creditgewinne und -verluste davor werden über die nativen Mutationen
+einbezogen. Neue Choices und ungeklärte Wirkungen begrenzen die Projektion
+bis zum nächsten echten Fenster. Ein erfolgreicher Zielwechsel lässt die
+nachfolgenden Subroutinen des alten ICE zurück. Bei Verzicht auf eine
+bezahlte Umlenkung bleibt dieser Rest im Encounter und wird mit dem
+verbleibenden Guthaben neu bewertet. Die Engine erzeugt die Zielbretter nach
+Umlenkungszahlung und Encounter-Aufräumung vor den Eintrittseffekten des
+nächsten ICE. Ein bezahlbarer Break wird bevorzugt, wenn er den besseren
+Pfad erhält. Der direkte Angriff auf eine sicher erreichbare
+Umlenkungsquelle behält den Trash-Ertrag für die entfallenden Optionen.
 
 ### Vertikale Implementierung des Remote-Contests
 
