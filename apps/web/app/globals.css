@@ -13406,13 +13406,52 @@ section[data-testid="legal-actions"].cueHighlight {
 
 .desktopHandCards {
   min-width: 0;
-  max-height: min(42dvh, 360px);
-  padding: 3px 8px 8px;
+  max-height: min(50dvh, 360px);
   overflow: auto;
 }
 
-.desktopHandCards .handCardsRow {
-  box-sizing: border-box;
+.fixedZoneCards.desktopHandFan {
+  --desktop-hand-edge-padding: calc(12px + var(--cards-min-width, 108px) * 0.15);
+  width: calc(
+    var(--desktop-hand-preferred-run) + 2 * var(--desktop-hand-edge-padding)
+  );
+  min-width: calc(
+    var(--cards-min-width, 108px) + var(--desktop-hand-minimum-run) +
+      2 * var(--desktop-hand-edge-padding)
+  );
+  padding-inline: var(--desktop-hand-edge-padding);
+  padding-block: calc(8px + var(--cards-min-width, 108px) * 0.055);
+}
+
+.desktopHandFanCard {
+  flex: 0 0 var(--cards-min-width, 108px);
+  min-width: 0;
+  margin-block-start: var(--desktop-hand-drop);
+  transform: rotate(var(--desktop-hand-angle));
+  transform-origin: center bottom;
+}
+
+.desktopHandFanCard + .desktopHandFanCard {
+  margin-inline-start: var(
+    --cards-overlap-offset,
+    calc(var(--cards-min-width, 108px) * -0.42)
+  );
+}
+
+.desktopHandFanCard > .cardSlot > .card:focus-visible {
+  outline: 2px solid var(--runner);
+  outline-offset: -2px;
+}
+
+/* Keep shortcuts and card faces accessible in the exposed left strip. */
+.desktopHandFanCard .cardActionMarker,
+.desktopHandFanCard .cardDiscardShortcut,
+.desktopHandFanCard .cardChoiceShortcut {
+  left: 18px;
+}
+
+.desktopHandFanCard .cardActionMarker::before {
+  inset: -5px;
 }
 
 .runnerGripHeapLayout {

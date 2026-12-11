@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 import { expect, test, type Page } from "@playwright/test";
 
 import {
@@ -74,6 +77,10 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
       const panel = page.locator(".desktopHandPanel");
       await expect(panel.getByTestId("known-card")).toHaveCount(inlineCount);
       await expect(panel.getByTestId("hidden-card")).toHaveCount(0);
+      const fan = panel.locator(".desktopHandFanCard");
+      await expect(fan).toHaveCount(inlineCount);
+      await expect(fan.first()).toHaveCSS("--desktop-hand-angle", "-6deg");
+      await expect(fan.last()).toHaveCSS("--desktop-hand-angle", "6deg");
       await expectBoardClearsHand(page);
     }
 
@@ -82,7 +89,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     await expect(runner.locator(".corpOpponentHqHandPanel")).toBeVisible();
 
     const corpHand = corp.locator(".desktopHandPanel");
-    const marker = corpHand.getByTestId("card-action-marker").last();
+    const marker = corpHand.getByTestId("card-action-marker").first();
     await marker.click();
     await expect(corp.getByRole("menu")).toBeVisible();
     await corp.keyboard.press("Escape");
@@ -116,4 +123,100 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   } finally {
     await runnerContext.close();
   }
+});
+
+test("every card and shortcut remains reachable in a densely overlapped hand", async ({
+  page,
+}) => {
+  const count = 36;
+  const webDirectory = new URL("../../apps/web/", import.meta.url);
+  const stylesheetUrl = new URL("app/globals.css", webDirectory);
+  const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
+    /@import "([^"]+)";/g,
+    (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
+  );
+  const bundle = await build({
+    stdin: {
+      resolveDir: fileURLToPath(webDirectory),
+      loader: "tsx",
+      contents: `
+        import {createRoot} from "react-dom/client";
+        import {useState} from "react";
+        import {IntlProvider} from "use-intl/react";
+        import messages from "./messages/de.json";
+        import {DesktopHand, DesktopHandFan} from "./features/game-board/DesktopHand";
+
+        function Fixture() {
+          const [selected, setSelected] = useState("");
+          const [count, setCount] = useState(${count});
+          return <IntlProvider locale="de" messages={messages} timeZone="UTC">
+            <main className="main">
+              <div data-testid="active-board" style={{gridColumn: "1 / -1", height: 1100}}>
+                <button onClick={() => setCount(5)}>Hand verkleinern</button>
+                <output data-testid="fan-selection">{selected}</output>
+              </div>
+              <DesktopHand side="runner" count={count} limit={5} highlighted={false}>
+                <DesktopHandFan style={{"--cards-min-width": "184px"}}>
+                  {Array.from({ length: count }, (_, index) =>
+                    <div className="cardSlot" key={index}>
+                      <button className="card textCard" onClick={() => setSelected("card " + index)}>Card {index}</button>
+                      <button className="cardActionMarker" aria-label={"Action " + index} onClick={() => setSelected("action " + index)} />
+                    </div>
+                  )}
+                </DesktopHandFan>
+              </DesktopHand>
+            </main>
+          </IntlProvider>;
+        }
+        createRoot(document.getElementById("root")).render(<Fixture />);
+      `,
+    },
+    bundle: true,
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  await page.setViewportSize(desktop);
+  await page.setContent('<div id="root"></div>');
+  await page.addStyleTag({ content: stylesheet });
+  await page.addScriptTag({ content: bundle.outputFiles[0]!.text });
+
+  const fan = page.locator(".desktopHandFanCard");
+  await expect(fan).toHaveCount(count);
+  const first = await fan.first().boundingBox();
+  const middle = await fan.nth(count / 2).boundingBox();
+  expect(middle!.y).toBeLessThan(first!.y);
+
+  const scrollport = page.locator(".desktopHandCards");
+  const withinViewport = () =>
+    scrollport.evaluate(
+      (element) => element.scrollWidth === element.clientWidth,
+    );
+  await expect.poll(withinViewport).toBe(false);
+  await expectBoardClearsHand(page);
+
+  const selected = page.getByTestId("fan-selection");
+  for (let index = 0; index < count; index++) {
+    await page
+      .getByRole("button", { name: `Action ${index}`, exact: true })
+      .click({ timeout: 2_000 });
+    await expect(selected).toHaveText(`action ${index}`);
+    const face = page.getByRole("button", {
+      name: `Card ${index}`,
+      exact: true,
+    });
+    await face.click({ position: { x: 18, y: 120 }, timeout: 2_000 });
+    await expect(selected).toHaveText(`card ${index}`);
+  }
+  expect(
+    await scrollport.evaluate((element) => element.scrollLeft),
+  ).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Hand verkleinern" }).click();
+  await expect(fan).toHaveCount(5);
+  await expect.poll(withinViewport).toBe(true);
+  await expectBoardClearsHand(page);
 });
