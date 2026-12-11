@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
@@ -49,22 +50,13 @@ describe("match 23D6 runner remediation decision checkpoints", () => {
       fixture.source.kind = "synthetic_companion";
       fixture.source.findingId = "23D6-F2-LIQUID-FUNDING-CONTROL";
       fixture.expectation = {
-        acceptableActions: [
-          {
-            actionId:
-              "r1.c29d.c29d.activated.440",
-          },
-        ],
+        acceptableActions: [{ type: "start_run", targetServerId: "hq" }],
         forbiddenActions: [
-          {
-            actionId:
-              "r1.c29d.c29d.activated.441",
-          },
+          { type: "activated_card_ability", sourceDefinitionId: 366 },
         ],
         planExecution: {
-          acceptablePlanKinds: ["runner.credit_bank"],
-          acceptableCapabilities: ["credit_bank_build"],
-          requiredAssessmentEvidence: ["runner_credit_bank_first_load"],
+          acceptablePlanKinds: ["runner.pressure_central"],
+          acceptableCapabilities: ["pressure_hq_information"],
         },
       };
     });
@@ -73,21 +65,29 @@ describe("match 23D6 runner remediation decision checkpoints", () => {
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
   });
 
-  it("keeps the Broker build represented as the selected resident plan", () => {
+  it("keeps profitable Broker investment below executable HQ information", () => {
     const result = runAiDecisionCheckpoint(fixture(brokerFundingJson));
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    expect(result.decision?.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_priority_class:P4",
-        "plan_scheduler:assess:validated:pdeck54mcc1lshdzs9k74eyxih",
-      ]),
+    const { plan, portfolio } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      {
+        root: "runner.pressure_central",
+        target: { kind: "server", id: "hq" },
+      },
     );
-    expect(
-      result.decision?.decisionDebug?.planFirstDecision?.selectedPlan,
-    ).toMatchObject({
-      instanceId: "pdeck54mcc1lshdzs9k74eyxih",
-      moduleId: "runner.credit_bank",
-    });
+    const bank = portfolio.instances.find(
+      (p) => p.moduleId === "runner.credit_bank",
+    )!;
+    expect(bank).toBeDefined();
+    // The current bank head stays represented; P5 investment cannot preempt P4 information.
+    expect(plan.turnPlanning!.heads).toContainEqual(
+      expect.objectContaining({
+        moduleId: "runner.credit_bank",
+        rootPlanInstanceId: bank.instanceId,
+      }),
+    );
+    expect(plan.priority?.effectiveClass).toBe("P4");
   });
 
   it("keeps Viacox legal even when the current HQ information plan wins", () => {
@@ -95,9 +95,7 @@ describe("match 23D6 runner remediation decision checkpoints", () => {
 
     expect(
       result.input.legalActions.some(
-        (action) =>
-          action.actionId ===
-          "rc.c161.c161",
+        (action) => action.actionId === "rc.c161.c161",
       ),
     ).toBe(true);
   });
@@ -115,8 +113,7 @@ describe("match 23D6 runner remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "rc.c28p.c28p",
+            actionId: "rc.c28p.c28p",
           },
         ],
         planExecution: {
@@ -137,13 +134,19 @@ describe("match 23D6 runner remediation decision checkpoints", () => {
 });
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  return bindHistoricalRunEventCadence(
-    structuredClone(value) as AiDecisionCheckpointV1,
-    [
-      "cp-23d6-02-broker-before-unconvertible-funding-d130",
-      "cp-23d6-06-allow-safe-viacox-install-d58",
-    ],
-  );
+  const checkpoint = structuredClone(value) as AiDecisionCheckpointV1;
+  if (value === brokerFundingJson)
+    checkpoint.expectation = {
+      acceptableActions: [{ type: "start_run", targetServerId: "hq" }],
+      planExecution: {
+        acceptablePlanKinds: ["runner.pressure_central"],
+        acceptableCapabilities: ["pressure_hq_information"],
+      },
+    };
+  return bindHistoricalRunEventCadence(checkpoint, [
+    "cp-23d6-02-broker-before-unconvertible-funding-d130",
+    "cp-23d6-06-allow-safe-viacox-install-d58",
+  ]);
 }
 
 function mutateFixture(

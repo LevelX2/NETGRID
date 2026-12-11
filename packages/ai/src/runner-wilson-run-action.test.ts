@@ -10,6 +10,7 @@ import type {
   VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
 import { buildPlanningRulesContext, chooseRunnerAction } from "./index";
+import { evaluateRunnerRunTargets } from "./runner-run-target-evaluation";
 import { resetResidentPlanPortfolioMemory } from "./plans/resident-plan-portfolio-memory";
 
 const WILSON_DEFINITION_ID = 399;
@@ -218,17 +219,20 @@ describe("Runner Wilson run action utilization", () => {
     ).toBe(true);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planKind).toBe("runner.pressure_central");
-    expect(
-      decision.decisionDebug?.actionAlternatives?.find(
-        (alternative) => alternative.actionId === wilson.actionId,
-      )?.whyNot,
-    ).toEqual(
-      expect.arrayContaining([
-        "run_route_excluded:path:blocked_unpayable",
-        "run_action_spending_cap_risk_skip:visible_break_cost_gt_cap",
-        "run_action_spending_cap_visible_break_cost:5",
-        "run_action_spending_cap_limit:3",
-      ]),
+    const routes = evaluateRunnerRunTargets({ input });
+    const normalRoute = routes.find(
+      (route) => route.actionId === runRd.actionId,
+    )!;
+    const cappedRoute = routes.find(
+      (route) => route.actionId === wilson.actionId,
+    )!;
+    expect(normalRoute.routeQuote!.reachability).toBe("guaranteed_access");
+    expect(cappedRoute.pathCost).toBe(normalRoute.pathCost);
+    expect(normalRoute.pathCost).toBeGreaterThan(
+      Number(wilson.payload!.runSpendingCap),
+    );
+    expect(normalRoute.pathCost).toBeLessThanOrEqual(
+      input.playerView.own.credits,
     );
     expect(debugText).not.toMatch(
       /cardInstances|privatePayload|FullState|sessionToken|reconnectToken|joinToken|decklist|hidden-card/i,

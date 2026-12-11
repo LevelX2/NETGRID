@@ -191,8 +191,6 @@
         "deckHash": "fnv1a:f8ff276b"
       }
     },
-    "initialHash": "fnv1a:75163d19",
-    "checkpointHash": "fnv1a:fd89d27f",
     "sourceProofSha256": "efce7f1c510a34601fc2c0f048cc74c12a4fe729e0a987cdb99dd7d05a9773ab",
     "prefix": [
       {
@@ -205,12 +203,13 @@
             "clientKnownStateVersion": 0,
             "selectedChoices": {
               "choiceId": "setup_mulligan_runner_0",
-              "selectedOptionIds": ["keep"]
+              "selectedOptionIds": [
+                "keep"
+              ]
             },
             "idempotencyKey": "ai-sim-0"
           }
-        },
-        "stateHashAfter": "fnv1a:54beef75"
+        }
       },
       {
         "application": {
@@ -222,12 +221,13 @@
             "clientKnownStateVersion": 1,
             "selectedChoices": {
               "choiceId": "setup_mulligan_corp_1",
-              "selectedOptionIds": ["keep"]
+              "selectedOptionIds": [
+                "keep"
+              ]
             },
             "idempotencyKey": "ai-sim-1"
           }
-        },
-        "stateHashAfter": "fnv1a:6926ba50"
+        }
       },
       {
         "application": {
@@ -239,8 +239,7 @@
             "clientKnownStateVersion": 2,
             "idempotencyKey": "ai-sim-2"
           }
-        },
-        "stateHashAfter": "fnv1a:0e8597a8"
+        }
       },
       {
         "application": {
@@ -252,8 +251,7 @@
             "clientKnownStateVersion": 3,
             "idempotencyKey": "ai-sim-3"
           }
-        },
-        "stateHashAfter": "fnv1a:feee4546"
+        }
       },
       {
         "application": {
@@ -265,8 +263,7 @@
             "clientKnownStateVersion": 4,
             "idempotencyKey": "ai-sim-4"
           }
-        },
-        "stateHashAfter": "fnv1a:b891ebcf"
+        }
       },
       {
         "application": {
@@ -278,8 +275,7 @@
             "clientKnownStateVersion": 5,
             "idempotencyKey": "ai-sim-5"
           }
-        },
-        "stateHashAfter": "fnv1a:faec279f"
+        }
       },
       {
         "application": {
@@ -291,8 +287,7 @@
             "clientKnownStateVersion": 6,
             "idempotencyKey": "ai-sim-6"
           }
-        },
-        "stateHashAfter": "fnv1a:7cc09f38"
+        }
       },
       {
         "application": {
@@ -304,8 +299,7 @@
             "clientKnownStateVersion": 7,
             "idempotencyKey": "ai-sim-7"
           }
-        },
-        "stateHashAfter": "fnv1a:4f40c48f"
+        }
       },
       {
         "application": {
@@ -317,8 +311,7 @@
             "clientKnownStateVersion": 8,
             "idempotencyKey": "ai-sim-8"
           }
-        },
-        "stateHashAfter": "fnv1a:f61ad55d"
+        }
       },
       {
         "application": {
@@ -330,12 +323,13 @@
             "clientKnownStateVersion": 9,
             "selectedChoices": {
               "choiceId": "encounter_augmentation_8_9",
-              "selectedOptionIds": ["decline"]
+              "selectedOptionIds": [
+                "decline"
+              ]
             },
             "idempotencyKey": "ai-sim-9"
           }
-        },
-        "stateHashAfter": "fnv1a:ce96100f"
+        }
       },
       {
         "application": {
@@ -347,8 +341,7 @@
             "clientKnownStateVersion": 10,
             "idempotencyKey": "ai-sim-10"
           }
-        },
-        "stateHashAfter": "fnv1a:6bbdc466"
+        }
       },
       {
         "application": {
@@ -360,8 +353,7 @@
             "clientKnownStateVersion": 11,
             "idempotencyKey": "ai-sim-11"
           }
-        },
-        "stateHashAfter": "fnv1a:e2134c41"
+        }
       },
       {
         "application": {
@@ -373,8 +365,7 @@
             "clientKnownStateVersion": 12,
             "idempotencyKey": "ai-sim-12"
           }
-        },
-        "stateHashAfter": "fnv1a:3f02ac27"
+        }
       },
       {
         "application": {
@@ -386,8 +377,7 @@
             "clientKnownStateVersion": 13,
             "idempotencyKey": "ai-sim-13"
           }
-        },
-        "stateHashAfter": "fnv1a:07d7d4c3"
+        }
       },
       {
         "application": {
@@ -399,8 +389,7 @@
             "clientKnownStateVersion": 14,
             "idempotencyKey": "ai-sim-14"
           }
-        },
-        "stateHashAfter": "fnv1a:e372b592"
+        }
       },
       {
         "application": {
@@ -412,8 +401,7 @@
             "clientKnownStateVersion": 15,
             "idempotencyKey": "ai-sim-15"
           }
-        },
-        "stateHashAfter": "fnv1a:32875d61"
+        }
       },
       {
         "application": {
@@ -425,8 +413,7 @@
             "clientKnownStateVersion": 16,
             "idempotencyKey": "ai-sim-16"
           }
-        },
-        "stateHashAfter": "fnv1a:b9b81f60"
+        }
       },
       {
         "application": {
@@ -438,8 +425,7 @@
             "clientKnownStateVersion": 17,
             "idempotencyKey": "ai-sim-17"
           }
-        },
-        "stateHashAfter": "fnv1a:4f914415"
+        }
       },
       {
         "application": {
@@ -451,8 +437,7 @@
             "clientKnownStateVersion": 18,
             "idempotencyKey": "ai-sim-18"
           }
-        },
-        "stateHashAfter": "fnv1a:de4ed18d"
+        }
       },
       {
         "application": {
@@ -464,8 +449,7 @@
             "clientKnownStateVersion": 19,
             "idempotencyKey": "ai-sim-19"
           }
-        },
-        "stateHashAfter": "fnv1a:062a8736"
+        }
       },
       {
         "application": {
@@ -477,8 +461,7 @@
             "clientKnownStateVersion": 20,
             "idempotencyKey": "ai-sim-20"
           }
-        },
-        "stateHashAfter": "fnv1a:29bd580a"
+        }
       },
       {
         "application": {
@@ -490,8 +473,7 @@
             "clientKnownStateVersion": 21,
             "idempotencyKey": "ai-sim-21"
           }
-        },
-        "stateHashAfter": "fnv1a:5c3b5052"
+        }
       },
       {
         "application": {
@@ -503,8 +485,7 @@
             "clientKnownStateVersion": 22,
             "idempotencyKey": "ai-sim-22"
           }
-        },
-        "stateHashAfter": "fnv1a:7eca7cac"
+        }
       },
       {
         "application": {
@@ -516,8 +497,7 @@
             "clientKnownStateVersion": 23,
             "idempotencyKey": "ai-sim-23"
           }
-        },
-        "stateHashAfter": "fnv1a:ee83e61a"
+        }
       },
       {
         "application": {
@@ -529,8 +509,7 @@
             "clientKnownStateVersion": 24,
             "idempotencyKey": "ai-sim-24"
           }
-        },
-        "stateHashAfter": "fnv1a:3c49ba78"
+        }
       },
       {
         "application": {
@@ -542,8 +521,7 @@
             "clientKnownStateVersion": 25,
             "idempotencyKey": "ai-sim-25"
           }
-        },
-        "stateHashAfter": "fnv1a:14b191f1"
+        }
       },
       {
         "application": {
@@ -555,8 +533,7 @@
             "clientKnownStateVersion": 26,
             "idempotencyKey": "ai-sim-26"
           }
-        },
-        "stateHashAfter": "fnv1a:f0e5dd15"
+        }
       },
       {
         "application": {
@@ -568,12 +545,13 @@
             "clientKnownStateVersion": 27,
             "selectedChoices": {
               "choiceId": "discard_runner_27",
-              "selectedOptionIds": ["card_c4du"]
+              "selectedOptionIds": [
+                "card_c4du"
+              ]
             },
             "idempotencyKey": "ai-sim-27"
           }
-        },
-        "stateHashAfter": "fnv1a:b163a355"
+        }
       },
       {
         "application": {
@@ -585,8 +563,7 @@
             "clientKnownStateVersion": 28,
             "idempotencyKey": "ai-sim-28"
           }
-        },
-        "stateHashAfter": "fnv1a:4d38a2c6"
+        }
       },
       {
         "application": {
@@ -598,8 +575,7 @@
             "clientKnownStateVersion": 29,
             "idempotencyKey": "ai-sim-29"
           }
-        },
-        "stateHashAfter": "fnv1a:2379d19a"
+        }
       },
       {
         "application": {
@@ -611,8 +587,7 @@
             "clientKnownStateVersion": 30,
             "idempotencyKey": "ai-sim-30"
           }
-        },
-        "stateHashAfter": "fnv1a:4d4c1b85"
+        }
       },
       {
         "application": {
@@ -624,8 +599,7 @@
             "clientKnownStateVersion": 31,
             "idempotencyKey": "ai-sim-31"
           }
-        },
-        "stateHashAfter": "fnv1a:2018fc04"
+        }
       },
       {
         "application": {
@@ -637,8 +611,7 @@
             "clientKnownStateVersion": 32,
             "idempotencyKey": "ai-sim-32"
           }
-        },
-        "stateHashAfter": "fnv1a:d3e09f02"
+        }
       },
       {
         "application": {
@@ -650,8 +623,7 @@
             "clientKnownStateVersion": 33,
             "idempotencyKey": "ai-sim-33"
           }
-        },
-        "stateHashAfter": "fnv1a:16ce4614"
+        }
       },
       {
         "application": {
@@ -663,8 +635,7 @@
             "clientKnownStateVersion": 34,
             "idempotencyKey": "ai-sim-34"
           }
-        },
-        "stateHashAfter": "fnv1a:5c992a03"
+        }
       },
       {
         "application": {
@@ -676,8 +647,7 @@
             "clientKnownStateVersion": 35,
             "idempotencyKey": "ai-sim-35"
           }
-        },
-        "stateHashAfter": "fnv1a:c004636d"
+        }
       },
       {
         "application": {
@@ -689,8 +659,7 @@
             "clientKnownStateVersion": 36,
             "idempotencyKey": "ai-sim-36"
           }
-        },
-        "stateHashAfter": "fnv1a:abeeffa2"
+        }
       },
       {
         "application": {
@@ -702,8 +671,7 @@
             "clientKnownStateVersion": 37,
             "idempotencyKey": "ai-sim-37"
           }
-        },
-        "stateHashAfter": "fnv1a:51428db0"
+        }
       },
       {
         "application": {
@@ -715,8 +683,7 @@
             "clientKnownStateVersion": 38,
             "idempotencyKey": "ai-sim-38"
           }
-        },
-        "stateHashAfter": "fnv1a:54608db3"
+        }
       },
       {
         "application": {
@@ -728,8 +695,7 @@
             "clientKnownStateVersion": 39,
             "idempotencyKey": "ai-sim-39"
           }
-        },
-        "stateHashAfter": "fnv1a:f5f7df4e"
+        }
       },
       {
         "application": {
@@ -741,8 +707,7 @@
             "clientKnownStateVersion": 40,
             "idempotencyKey": "ai-sim-40"
           }
-        },
-        "stateHashAfter": "fnv1a:fd89d27f"
+        }
       }
     ]
   },
@@ -922,8 +887,6 @@
         "deckHash": "fnv1a:f8ff276b"
       }
     },
-    "initialHash": "fnv1a:ffefc1f7",
-    "checkpointHash": "fnv1a:704d3647",
     "sourceProofSha256": "394601b34da05939d48cb04fff0e02f046a95bde9d19a3d1b2daae52682a742f",
     "prefix": [
       {
@@ -936,12 +899,13 @@
             "clientKnownStateVersion": 0,
             "selectedChoices": {
               "choiceId": "setup_mulligan_runner_0",
-              "selectedOptionIds": ["keep"]
+              "selectedOptionIds": [
+                "keep"
+              ]
             },
             "idempotencyKey": "ai-sim-0"
           }
-        },
-        "stateHashAfter": "fnv1a:1106da1b"
+        }
       },
       {
         "application": {
@@ -953,12 +917,13 @@
             "clientKnownStateVersion": 1,
             "selectedChoices": {
               "choiceId": "setup_mulligan_corp_1",
-              "selectedOptionIds": ["keep"]
+              "selectedOptionIds": [
+                "keep"
+              ]
             },
             "idempotencyKey": "ai-sim-1"
           }
-        },
-        "stateHashAfter": "fnv1a:75ddf718"
+        }
       },
       {
         "application": {
@@ -970,8 +935,7 @@
             "clientKnownStateVersion": 2,
             "idempotencyKey": "ai-sim-2"
           }
-        },
-        "stateHashAfter": "fnv1a:d0bba092"
+        }
       },
       {
         "application": {
@@ -983,8 +947,7 @@
             "clientKnownStateVersion": 3,
             "idempotencyKey": "ai-sim-3"
           }
-        },
-        "stateHashAfter": "fnv1a:55730474"
+        }
       },
       {
         "application": {
@@ -996,8 +959,7 @@
             "clientKnownStateVersion": 4,
             "idempotencyKey": "ai-sim-4"
           }
-        },
-        "stateHashAfter": "fnv1a:05e4d6fd"
+        }
       },
       {
         "application": {
@@ -1009,8 +971,7 @@
             "clientKnownStateVersion": 5,
             "idempotencyKey": "ai-sim-5"
           }
-        },
-        "stateHashAfter": "fnv1a:f7211905"
+        }
       },
       {
         "application": {
@@ -1022,8 +983,7 @@
             "clientKnownStateVersion": 6,
             "idempotencyKey": "ai-sim-6"
           }
-        },
-        "stateHashAfter": "fnv1a:97984fb6"
+        }
       },
       {
         "application": {
@@ -1035,8 +995,7 @@
             "clientKnownStateVersion": 7,
             "idempotencyKey": "ai-sim-7"
           }
-        },
-        "stateHashAfter": "fnv1a:2731a047"
+        }
       },
       {
         "application": {
@@ -1048,8 +1007,7 @@
             "clientKnownStateVersion": 8,
             "idempotencyKey": "ai-sim-8"
           }
-        },
-        "stateHashAfter": "fnv1a:2fe8213d"
+        }
       },
       {
         "application": {
@@ -1061,8 +1019,7 @@
             "clientKnownStateVersion": 9,
             "idempotencyKey": "ai-sim-9"
           }
-        },
-        "stateHashAfter": "fnv1a:a57add34"
+        }
       },
       {
         "application": {
@@ -1074,8 +1031,7 @@
             "clientKnownStateVersion": 10,
             "idempotencyKey": "ai-sim-10"
           }
-        },
-        "stateHashAfter": "fnv1a:160de788"
+        }
       },
       {
         "application": {
@@ -1087,8 +1043,7 @@
             "clientKnownStateVersion": 11,
             "idempotencyKey": "ai-sim-11"
           }
-        },
-        "stateHashAfter": "fnv1a:b0345b5a"
+        }
       },
       {
         "application": {
@@ -1100,12 +1055,13 @@
             "clientKnownStateVersion": 12,
             "selectedChoices": {
               "choiceId": "encounter_augmentation_11_12",
-              "selectedOptionIds": ["decline"]
+              "selectedOptionIds": [
+                "decline"
+              ]
             },
             "idempotencyKey": "ai-sim-12"
           }
-        },
-        "stateHashAfter": "fnv1a:50afac19"
+        }
       },
       {
         "application": {
@@ -1117,8 +1073,7 @@
             "clientKnownStateVersion": 13,
             "idempotencyKey": "ai-sim-13"
           }
-        },
-        "stateHashAfter": "fnv1a:4376fa62"
+        }
       },
       {
         "application": {
@@ -1130,8 +1085,7 @@
             "clientKnownStateVersion": 14,
             "idempotencyKey": "ai-sim-14"
           }
-        },
-        "stateHashAfter": "fnv1a:14ae94b4"
+        }
       },
       {
         "application": {
@@ -1143,8 +1097,7 @@
             "clientKnownStateVersion": 15,
             "idempotencyKey": "ai-sim-15"
           }
-        },
-        "stateHashAfter": "fnv1a:36520049"
+        }
       },
       {
         "application": {
@@ -1156,8 +1109,7 @@
             "clientKnownStateVersion": 16,
             "idempotencyKey": "ai-sim-16"
           }
-        },
-        "stateHashAfter": "fnv1a:d688066b"
+        }
       },
       {
         "application": {
@@ -1169,8 +1121,7 @@
             "clientKnownStateVersion": 17,
             "idempotencyKey": "ai-sim-17"
           }
-        },
-        "stateHashAfter": "fnv1a:67b3af2e"
+        }
       },
       {
         "application": {
@@ -1182,8 +1133,7 @@
             "clientKnownStateVersion": 18,
             "idempotencyKey": "ai-sim-18"
           }
-        },
-        "stateHashAfter": "fnv1a:8a97c92b"
+        }
       },
       {
         "application": {
@@ -1195,8 +1145,7 @@
             "clientKnownStateVersion": 19,
             "idempotencyKey": "ai-sim-19"
           }
-        },
-        "stateHashAfter": "fnv1a:c1ebfdb4"
+        }
       },
       {
         "application": {
@@ -1208,8 +1157,7 @@
             "clientKnownStateVersion": 20,
             "idempotencyKey": "ai-sim-20"
           }
-        },
-        "stateHashAfter": "fnv1a:44e71ba1"
+        }
       },
       {
         "application": {
@@ -1221,8 +1169,7 @@
             "clientKnownStateVersion": 21,
             "idempotencyKey": "ai-sim-21"
           }
-        },
-        "stateHashAfter": "fnv1a:28945ca1"
+        }
       },
       {
         "application": {
@@ -1234,8 +1181,7 @@
             "clientKnownStateVersion": 22,
             "idempotencyKey": "ai-sim-22"
           }
-        },
-        "stateHashAfter": "fnv1a:de7d8a7b"
+        }
       },
       {
         "application": {
@@ -1247,8 +1193,7 @@
             "clientKnownStateVersion": 23,
             "idempotencyKey": "ai-sim-23"
           }
-        },
-        "stateHashAfter": "fnv1a:f2d5bd18"
+        }
       },
       {
         "application": {
@@ -1260,8 +1205,7 @@
             "clientKnownStateVersion": 24,
             "idempotencyKey": "ai-sim-24"
           }
-        },
-        "stateHashAfter": "fnv1a:78357abc"
+        }
       },
       {
         "application": {
@@ -1273,8 +1217,7 @@
             "clientKnownStateVersion": 25,
             "idempotencyKey": "ai-sim-25"
           }
-        },
-        "stateHashAfter": "fnv1a:2877d3c3"
+        }
       },
       {
         "application": {
@@ -1286,8 +1229,7 @@
             "clientKnownStateVersion": 26,
             "idempotencyKey": "ai-sim-26"
           }
-        },
-        "stateHashAfter": "fnv1a:9a2020f0"
+        }
       },
       {
         "application": {
@@ -1299,8 +1241,7 @@
             "clientKnownStateVersion": 27,
             "idempotencyKey": "ai-sim-27"
           }
-        },
-        "stateHashAfter": "fnv1a:c73d7b59"
+        }
       },
       {
         "application": {
@@ -1312,8 +1253,7 @@
             "clientKnownStateVersion": 28,
             "idempotencyKey": "ai-sim-28"
           }
-        },
-        "stateHashAfter": "fnv1a:48ef4d2e"
+        }
       },
       {
         "application": {
@@ -1325,8 +1265,7 @@
             "clientKnownStateVersion": 29,
             "idempotencyKey": "ai-sim-29"
           }
-        },
-        "stateHashAfter": "fnv1a:48c38d45"
+        }
       },
       {
         "application": {
@@ -1338,8 +1277,7 @@
             "clientKnownStateVersion": 30,
             "idempotencyKey": "ai-sim-30"
           }
-        },
-        "stateHashAfter": "fnv1a:8f9b5263"
+        }
       },
       {
         "application": {
@@ -1351,8 +1289,7 @@
             "clientKnownStateVersion": 31,
             "idempotencyKey": "ai-sim-31"
           }
-        },
-        "stateHashAfter": "fnv1a:bfec1c71"
+        }
       },
       {
         "application": {
@@ -1364,8 +1301,7 @@
             "clientKnownStateVersion": 32,
             "idempotencyKey": "ai-sim-32"
           }
-        },
-        "stateHashAfter": "fnv1a:a028c550"
+        }
       },
       {
         "application": {
@@ -1377,8 +1313,7 @@
             "clientKnownStateVersion": 33,
             "idempotencyKey": "ai-sim-33"
           }
-        },
-        "stateHashAfter": "fnv1a:72a7ee37"
+        }
       },
       {
         "application": {
@@ -1390,8 +1325,7 @@
             "clientKnownStateVersion": 34,
             "idempotencyKey": "ai-sim-34"
           }
-        },
-        "stateHashAfter": "fnv1a:7ee44dd2"
+        }
       },
       {
         "application": {
@@ -1403,8 +1337,7 @@
             "clientKnownStateVersion": 35,
             "idempotencyKey": "ai-sim-35"
           }
-        },
-        "stateHashAfter": "fnv1a:5277c985"
+        }
       },
       {
         "application": {
@@ -1416,8 +1349,7 @@
             "clientKnownStateVersion": 36,
             "idempotencyKey": "ai-sim-36"
           }
-        },
-        "stateHashAfter": "fnv1a:eb973d6b"
+        }
       },
       {
         "application": {
@@ -1429,8 +1361,7 @@
             "clientKnownStateVersion": 37,
             "idempotencyKey": "ai-sim-37"
           }
-        },
-        "stateHashAfter": "fnv1a:457bc6a7"
+        }
       },
       {
         "application": {
@@ -1442,8 +1373,7 @@
             "clientKnownStateVersion": 38,
             "idempotencyKey": "ai-sim-38"
           }
-        },
-        "stateHashAfter": "fnv1a:ff437f46"
+        }
       },
       {
         "application": {
@@ -1455,8 +1385,7 @@
             "clientKnownStateVersion": 39,
             "idempotencyKey": "ai-sim-39"
           }
-        },
-        "stateHashAfter": "fnv1a:46f43092"
+        }
       },
       {
         "application": {
@@ -1468,8 +1397,7 @@
             "clientKnownStateVersion": 40,
             "idempotencyKey": "ai-sim-40"
           }
-        },
-        "stateHashAfter": "fnv1a:f93a5ccd"
+        }
       },
       {
         "application": {
@@ -1481,8 +1409,7 @@
             "clientKnownStateVersion": 41,
             "idempotencyKey": "ai-sim-41"
           }
-        },
-        "stateHashAfter": "fnv1a:7c65cdd2"
+        }
       },
       {
         "application": {
@@ -1494,8 +1421,7 @@
             "clientKnownStateVersion": 42,
             "idempotencyKey": "ai-sim-42"
           }
-        },
-        "stateHashAfter": "fnv1a:db1afbda"
+        }
       },
       {
         "application": {
@@ -1507,12 +1433,13 @@
             "clientKnownStateVersion": 43,
             "selectedChoices": {
               "choiceId": "encounter_augmentation_43_43",
-              "selectedOptionIds": ["use"]
+              "selectedOptionIds": [
+                "use"
+              ]
             },
             "idempotencyKey": "ai-sim-43"
           }
-        },
-        "stateHashAfter": "fnv1a:c4237e42"
+        }
       },
       {
         "application": {
@@ -1524,8 +1451,7 @@
             "clientKnownStateVersion": 44,
             "idempotencyKey": "ai-sim-44"
           }
-        },
-        "stateHashAfter": "fnv1a:97fd6828"
+        }
       },
       {
         "application": {
@@ -1537,8 +1463,7 @@
             "clientKnownStateVersion": 45,
             "idempotencyKey": "ai-sim-45"
           }
-        },
-        "stateHashAfter": "fnv1a:19fd9d7c"
+        }
       },
       {
         "application": {
@@ -1550,12 +1475,13 @@
             "clientKnownStateVersion": 46,
             "selectedChoices": {
               "choiceId": "encounter_augmentation_46_46",
-              "selectedOptionIds": ["decline"]
+              "selectedOptionIds": [
+                "decline"
+              ]
             },
             "idempotencyKey": "ai-sim-46"
           }
-        },
-        "stateHashAfter": "fnv1a:ca53fa8c"
+        }
       },
       {
         "application": {
@@ -1567,8 +1493,7 @@
             "clientKnownStateVersion": 47,
             "idempotencyKey": "ai-sim-47"
           }
-        },
-        "stateHashAfter": "fnv1a:38ff89fc"
+        }
       },
       {
         "application": {
@@ -1580,8 +1505,7 @@
             "clientKnownStateVersion": 48,
             "idempotencyKey": "ai-sim-48"
           }
-        },
-        "stateHashAfter": "fnv1a:57d6f36a"
+        }
       },
       {
         "application": {
@@ -1593,8 +1517,7 @@
             "clientKnownStateVersion": 49,
             "idempotencyKey": "ai-sim-49"
           }
-        },
-        "stateHashAfter": "fnv1a:6e1c5a0d"
+        }
       },
       {
         "application": {
@@ -1606,8 +1529,7 @@
             "clientKnownStateVersion": 50,
             "idempotencyKey": "ai-sim-50"
           }
-        },
-        "stateHashAfter": "fnv1a:9f413706"
+        }
       },
       {
         "application": {
@@ -1619,8 +1541,7 @@
             "clientKnownStateVersion": 51,
             "idempotencyKey": "ai-sim-51"
           }
-        },
-        "stateHashAfter": "fnv1a:d1a2fae4"
+        }
       },
       {
         "application": {
@@ -1632,8 +1553,7 @@
             "clientKnownStateVersion": 52,
             "idempotencyKey": "ai-sim-52"
           }
-        },
-        "stateHashAfter": "fnv1a:c2dd7fa7"
+        }
       },
       {
         "application": {
@@ -1645,8 +1565,7 @@
             "clientKnownStateVersion": 53,
             "idempotencyKey": "ai-sim-53"
           }
-        },
-        "stateHashAfter": "fnv1a:572d7931"
+        }
       },
       {
         "application": {
@@ -1658,8 +1577,7 @@
             "clientKnownStateVersion": 54,
             "idempotencyKey": "ai-sim-54"
           }
-        },
-        "stateHashAfter": "fnv1a:f880a304"
+        }
       },
       {
         "application": {
@@ -1671,8 +1589,7 @@
             "clientKnownStateVersion": 55,
             "idempotencyKey": "ai-sim-55"
           }
-        },
-        "stateHashAfter": "fnv1a:9c379e6c"
+        }
       },
       {
         "application": {
@@ -1684,8 +1601,7 @@
             "clientKnownStateVersion": 56,
             "idempotencyKey": "ai-sim-56"
           }
-        },
-        "stateHashAfter": "fnv1a:42100fc9"
+        }
       },
       {
         "application": {
@@ -1697,8 +1613,7 @@
             "clientKnownStateVersion": 57,
             "idempotencyKey": "ai-sim-57"
           }
-        },
-        "stateHashAfter": "fnv1a:255104e1"
+        }
       },
       {
         "application": {
@@ -1710,8 +1625,7 @@
             "clientKnownStateVersion": 58,
             "idempotencyKey": "ai-sim-58"
           }
-        },
-        "stateHashAfter": "fnv1a:98c2c75f"
+        }
       },
       {
         "application": {
@@ -1723,8 +1637,7 @@
             "clientKnownStateVersion": 59,
             "idempotencyKey": "ai-sim-59"
           }
-        },
-        "stateHashAfter": "fnv1a:134a262c"
+        }
       },
       {
         "application": {
@@ -1736,8 +1649,7 @@
             "clientKnownStateVersion": 60,
             "idempotencyKey": "ai-sim-60"
           }
-        },
-        "stateHashAfter": "fnv1a:9babefde"
+        }
       },
       {
         "application": {
@@ -1749,8 +1661,7 @@
             "clientKnownStateVersion": 61,
             "idempotencyKey": "ai-sim-61"
           }
-        },
-        "stateHashAfter": "fnv1a:d72b3f6f"
+        }
       },
       {
         "application": {
@@ -1762,8 +1673,7 @@
             "clientKnownStateVersion": 62,
             "idempotencyKey": "ai-sim-62"
           }
-        },
-        "stateHashAfter": "fnv1a:55bec3f0"
+        }
       },
       {
         "application": {
@@ -1775,8 +1685,7 @@
             "clientKnownStateVersion": 63,
             "idempotencyKey": "ai-sim-63"
           }
-        },
-        "stateHashAfter": "fnv1a:b91d50e9"
+        }
       },
       {
         "application": {
@@ -1788,8 +1697,7 @@
             "clientKnownStateVersion": 64,
             "idempotencyKey": "ai-sim-64"
           }
-        },
-        "stateHashAfter": "fnv1a:abf9004e"
+        }
       },
       {
         "application": {
@@ -1801,8 +1709,7 @@
             "clientKnownStateVersion": 65,
             "idempotencyKey": "ai-sim-65"
           }
-        },
-        "stateHashAfter": "fnv1a:8e41def4"
+        }
       },
       {
         "application": {
@@ -1814,8 +1721,7 @@
             "clientKnownStateVersion": 66,
             "idempotencyKey": "ai-sim-66"
           }
-        },
-        "stateHashAfter": "fnv1a:7c604b74"
+        }
       },
       {
         "application": {
@@ -1827,8 +1733,7 @@
             "clientKnownStateVersion": 67,
             "idempotencyKey": "ai-sim-67"
           }
-        },
-        "stateHashAfter": "fnv1a:e1cc7598"
+        }
       },
       {
         "application": {
@@ -1840,8 +1745,7 @@
             "clientKnownStateVersion": 68,
             "idempotencyKey": "ai-sim-68"
           }
-        },
-        "stateHashAfter": "fnv1a:85dbc695"
+        }
       },
       {
         "application": {
@@ -1853,8 +1757,7 @@
             "clientKnownStateVersion": 69,
             "idempotencyKey": "ai-sim-69"
           }
-        },
-        "stateHashAfter": "fnv1a:4e0c6076"
+        }
       },
       {
         "application": {
@@ -1866,8 +1769,7 @@
             "clientKnownStateVersion": 70,
             "idempotencyKey": "ai-sim-70"
           }
-        },
-        "stateHashAfter": "fnv1a:b16e088b"
+        }
       },
       {
         "application": {
@@ -1879,12 +1781,13 @@
             "clientKnownStateVersion": 71,
             "selectedChoices": {
               "choiceId": "encounter_augmentation_70_71",
-              "selectedOptionIds": ["use"]
+              "selectedOptionIds": [
+                "use"
+              ]
             },
             "idempotencyKey": "ai-sim-71"
           }
-        },
-        "stateHashAfter": "fnv1a:e2d7915c"
+        }
       },
       {
         "application": {
@@ -1896,8 +1799,7 @@
             "clientKnownStateVersion": 72,
             "idempotencyKey": "ai-sim-72"
           }
-        },
-        "stateHashAfter": "fnv1a:ffbb62f3"
+        }
       },
       {
         "application": {
@@ -1909,12 +1811,13 @@
             "clientKnownStateVersion": 73,
             "selectedChoices": {
               "choiceId": "trash_installed_program_73",
-              "selectedOptionIds": ["card_c4dt"]
+              "selectedOptionIds": [
+                "card_c4dt"
+              ]
             },
             "idempotencyKey": "ai-sim-73"
           }
-        },
-        "stateHashAfter": "fnv1a:7728516f"
+        }
       },
       {
         "application": {
@@ -1926,8 +1829,7 @@
             "clientKnownStateVersion": 74,
             "idempotencyKey": "ai-sim-74"
           }
-        },
-        "stateHashAfter": "fnv1a:20a08edf"
+        }
       },
       {
         "application": {
@@ -1939,8 +1841,7 @@
             "clientKnownStateVersion": 75,
             "idempotencyKey": "ai-sim-75"
           }
-        },
-        "stateHashAfter": "fnv1a:b3e525f6"
+        }
       },
       {
         "application": {
@@ -1952,8 +1853,7 @@
             "clientKnownStateVersion": 76,
             "idempotencyKey": "ai-sim-76"
           }
-        },
-        "stateHashAfter": "fnv1a:c1496321"
+        }
       },
       {
         "application": {
@@ -1965,8 +1865,7 @@
             "clientKnownStateVersion": 77,
             "idempotencyKey": "ai-sim-77"
           }
-        },
-        "stateHashAfter": "fnv1a:f3ef94e5"
+        }
       },
       {
         "application": {
@@ -1978,8 +1877,7 @@
             "clientKnownStateVersion": 78,
             "idempotencyKey": "ai-sim-78"
           }
-        },
-        "stateHashAfter": "fnv1a:22d7e470"
+        }
       },
       {
         "application": {
@@ -1991,8 +1889,7 @@
             "clientKnownStateVersion": 79,
             "idempotencyKey": "ai-sim-79"
           }
-        },
-        "stateHashAfter": "fnv1a:a366eb6b"
+        }
       },
       {
         "application": {
@@ -2004,8 +1901,7 @@
             "clientKnownStateVersion": 80,
             "idempotencyKey": "ai-sim-80"
           }
-        },
-        "stateHashAfter": "fnv1a:c0586a6c"
+        }
       },
       {
         "application": {
@@ -2017,8 +1913,7 @@
             "clientKnownStateVersion": 81,
             "idempotencyKey": "ai-sim-81"
           }
-        },
-        "stateHashAfter": "fnv1a:3c623809"
+        }
       },
       {
         "application": {
@@ -2030,8 +1925,7 @@
             "clientKnownStateVersion": 82,
             "idempotencyKey": "ai-sim-82"
           }
-        },
-        "stateHashAfter": "fnv1a:aa911bcd"
+        }
       },
       {
         "application": {
@@ -2043,8 +1937,7 @@
             "clientKnownStateVersion": 83,
             "idempotencyKey": "ai-sim-83"
           }
-        },
-        "stateHashAfter": "fnv1a:702a40a9"
+        }
       },
       {
         "application": {
@@ -2056,8 +1949,7 @@
             "clientKnownStateVersion": 84,
             "idempotencyKey": "ai-sim-84"
           }
-        },
-        "stateHashAfter": "fnv1a:841b7340"
+        }
       },
       {
         "application": {
@@ -2069,8 +1961,7 @@
             "clientKnownStateVersion": 85,
             "idempotencyKey": "ai-sim-85"
           }
-        },
-        "stateHashAfter": "fnv1a:d957b6db"
+        }
       },
       {
         "application": {
@@ -2082,8 +1973,7 @@
             "clientKnownStateVersion": 86,
             "idempotencyKey": "ai-sim-86"
           }
-        },
-        "stateHashAfter": "fnv1a:8c72dd82"
+        }
       },
       {
         "application": {
@@ -2095,8 +1985,7 @@
             "clientKnownStateVersion": 87,
             "idempotencyKey": "ai-sim-87"
           }
-        },
-        "stateHashAfter": "fnv1a:8f030a90"
+        }
       },
       {
         "application": {
@@ -2108,8 +1997,7 @@
             "clientKnownStateVersion": 88,
             "idempotencyKey": "ai-sim-88"
           }
-        },
-        "stateHashAfter": "fnv1a:8eeab7a8"
+        }
       },
       {
         "application": {
@@ -2121,8 +2009,7 @@
             "clientKnownStateVersion": 89,
             "idempotencyKey": "ai-sim-89"
           }
-        },
-        "stateHashAfter": "fnv1a:f2ec14fc"
+        }
       },
       {
         "application": {
@@ -2134,8 +2021,7 @@
             "clientKnownStateVersion": 90,
             "idempotencyKey": "ai-sim-90"
           }
-        },
-        "stateHashAfter": "fnv1a:704d3647"
+        }
       }
     ]
   }

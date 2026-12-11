@@ -201,9 +201,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       first.runtime,
     );
     const preparation = chooseAiAction(first.input);
-    expect(preparation.actionId).toContain(
-      "rc.c1qa",
-    );
+    expect(preparation.actionId).toContain("rc.c1qa");
     for (const cp of checkpoints.slice(1)) {
       const decision = chooseAiAction(cp.input);
       const action = cp.input.legalActions.find(
@@ -241,62 +239,69 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       expect(decision.fallbackUsed).toBe(false);
     }
   });
-  it("prepares Startup in the persisted G4 D142 decision without raising the owner priority", () => {
-    const cp = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r6-sp350-g4-d142.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    );
-    const input = cp.input;
-    const run = input.legalActions.find(
-      (a: LegalAction) => a.actionId === "rs.hq",
-    );
-    // Exact new Engine addition checked independently against actual applyAction
-    // transitions above; the old checkpoint predates this quote projection.
-    run.payload.runnerPostBreakTrashQuoteJson = JSON.stringify({
-      schemaVersion: "runner-post-break-trash-quote-v1",
-      stateVersion: input.playerView.stateVersion,
-      actionId: run.actionId,
-      serverId: "hq",
-      sources: [
-        {
-          sourceCardInstanceId: "c1q9",
-          sourceDefinitionId: 280,
-          installed: false,
-        },
-      ],
-      targets: [
-        {
-          targetIceInstanceId: "c2s6",
-          targetDefinitionId: 450,
-          trashCredits: 2,
-        },
-      ],
-    });
-    input.playerView.legalActions = input.legalActions;
-    Object.assign(input, buildAiDecisionInputDto(input));
-    restoreAiRuntimeCheckpoint(
+  it("applies Startup preparation bound to current native source, target and installation cost", () => {
+    const { state, startup, ice } = fixture();
+    const input = inputFor(state);
+    input.legalActions.reverse();
+    const [prepared] = runnerPostBreakTrashPreparationSignals(
       input,
-      input.ownDeckSnapshot.deckSnapshotId,
-      cp.runtime,
+      buildActionSemanticCandidates(input),
+      [pressure],
     );
-    const decision = chooseAiAction(input);
-    expect(decision.actionId).toContain(
-      "rc.c1q9",
+    expect(prepared).toBeDefined();
+    expect(prepared!.priorityClass).toBe(pressure.priorityClass);
+    const install = input.legalActions.find((a) =>
+      prepared!.preparationActionIds!.includes(a.actionId),
+    )!;
+    expect(install.type).toBe("install_card");
+    expect(install.source).toBe(startup.instanceId);
+    expect(prepared!.postBreakTrashCommitment?.targetIceInstanceId).toBe(
+      ice.instanceId,
     );
-    expect(decision.reasonCode).toBe("plan_first.runner.pressure_central");
-    expect(decision.fallbackUsed).toBe(false);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: install.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.runner.credits).toBe(
+      state.runner.credits -
+        install.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+    );
+    const current = inputFor(applied.state);
+    expect(
+      current.playerView.own.rig!.some(
+        (c) => c.instanceId === startup.instanceId,
+      ),
+    ).toBe(true);
+    const run = current.legalActions.find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    )!;
+    const quote = JSON.parse(
+      String(run.payload?.runnerPostBreakTrashQuoteJson),
+    );
+    expect(quote.sources).toContainEqual(
+      expect.objectContaining({
+        sourceCardInstanceId: startup.instanceId,
+        installed: true,
+      }),
+    );
+    expect(quote.targets).toContainEqual(
+      expect.objectContaining({
+        targetIceInstanceId: ice.instanceId,
+        trashCredits: prepared!.postBreakTrashCommitment!.trashCredits,
+      }),
+    );
   });
+
   it("keeps controller-owned quotes through both DTO action lists and out of the Corp view", () => {
     const { state, startup, ice } = fixture();
     const input = inputFor(state);
     for (const actions of [input.legalActions, input.playerView.legalActions]) {
-      const raw = actions.find((a) => a.actionId === "rs.hq")
-        ?.payload?.runnerPostBreakTrashQuoteJson;
+      const raw = actions.find((a) => a.actionId === "rs.hq")?.payload
+        ?.runnerPostBreakTrashQuoteJson;
       expect(typeof raw).toBe("string");
       expect(JSON.parse(raw as string)).toMatchObject({
         stateVersion: state.stateVersion,
@@ -431,9 +436,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     (condition) => {
       const { state } = fixture();
       const input = inputFor(state);
-      const run = input.legalActions.find(
-        (a) => a.actionId === "rs.hq",
-      )!;
+      const run = input.legalActions.find((a) => a.actionId === "rs.hq")!;
       const quote = JSON.parse(
         run.payload!.runnerPostBreakTrashQuoteJson as string,
       );
