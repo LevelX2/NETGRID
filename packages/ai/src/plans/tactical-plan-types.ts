@@ -18,6 +18,8 @@ import type {
   PlanStepKind,
   PlanTarget,
   TacticalPlanType,
+  RequiredCapabilityKind,
+  PlanBlockerKind,
 } from "./tactical-plan-contract-types";
 import type {
   PlanActionContributionScore,
@@ -32,6 +34,8 @@ export type {
   PlanStepKind,
   PlanTarget,
   TacticalPlanType,
+  RequiredCapabilityKind,
+  PlanBlockerKind,
 } from "./tactical-plan-contract-types";
 
 export const TACTICAL_PLAN_SCHEMA_VERSION = "tactical-plan-v1" as const;
@@ -55,29 +59,6 @@ export type PlanMappingStatus =
   | "blocked_timing"
   | "defer_to_reactive_window";
 
-export type RequiredCapabilityKind =
-  | "breaker_coverage"
-  | "breaker_wall"
-  | "breaker_code_gate"
-  | "breaker_sentry"
-  | "breaker_ap"
-  | "breaker_trace"
-  | "breaker_universal"
-  | "mu"
-  | "credits"
-  | "card_draw"
-  | "tag_clear"
-  | "hand_buffer"
-  | "survival"
-  | "card_search"
-  | "server_access"
-  | "bank_capacity"
-  | "bank_payout"
-  | "remote_protection"
-  | "agenda_score_window"
-  | "rez_reserve"
-  | "rez_window";
-
 export type RequiredCapability = {
   capabilityId: string;
   kind: RequiredCapabilityKind;
@@ -86,33 +67,6 @@ export type RequiredCapability = {
   minimumCredits?: number;
   evidence: string[];
 };
-
-export type PlanBlockerKind =
-  | "missing_breaker_coverage"
-  | "missing_wall_coverage"
-  | "missing_code_gate_coverage"
-  | "missing_sentry_coverage"
-  | "missing_ap_coverage"
-  | "missing_trace_coverage"
-  | "coverage_not_in_deck"
-  | "search_target_not_available"
-  | "breaker_present_but_unaffordable"
-  | "breaker_present_but_mu_blocked"
-  | "missing_mu"
-  | "too_expensive"
-  | "target_unreachable"
-  | "bank_tool_not_installed"
-  | "bank_empty"
-  | "score_window_unprotected"
-  | "score_window_contestable"
-  | "active_scoreline_priority"
-  | "missing_rez_reserve"
-  | "missing_credits"
-  | "missing_legal_action"
-  | "missing_remote_protection"
-  | "central_protection_floor"
-  | "timing_window_unavailable"
-  | "reactive_window";
 
 export type PlanBlocker = {
   blockerId: string;

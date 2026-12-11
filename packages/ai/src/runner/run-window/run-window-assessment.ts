@@ -270,17 +270,18 @@ export function runnerRunRiskContractReassessment(
   afterEncounterPayment?: RunnerRunContinuationPayment,
   completePreEncounterPath?: KnownRezzedIcePathAssessment,
 ): RunnerRunRiskReassessmentSignal | undefined {
+  const continuationInput = afterEncounterPayment?.continuationInput ?? input;
   const run = input.playerView.run;
   const contract = runOrigin?.runRiskContract;
   if (!run || !contract || contract.serverId !== run.attackedServerId) {
     return undefined;
   }
-  const server = input.playerView.servers.find(
+  const server = continuationInput.playerView.servers.find(
     (entry) => entry.id === run.attackedServerId,
   );
   if (!server) return undefined;
   const currentRiskModel = reconstructBeliefState(
-    input,
+    continuationInput,
   ).runnerOpponentModel?.unrezzedIceRiskModel.find(
     (entry) => entry.serverId === run.attackedServerId,
   );
@@ -298,7 +299,7 @@ export function runnerRunRiskContractReassessment(
       failureCode: "current_server_risk_model_missing",
     };
   }
-  const remainingIce = currentRunRemainingIce(input);
+  const remainingIce = currentRunRemainingIce(continuationInput);
   const unknownIcePositions = remainingIce.flatMap((card, index) =>
     card.known === false && card.rezzed !== true ? [index] : [],
   );
@@ -314,14 +315,17 @@ export function runnerRunRiskContractReassessment(
         runnerRigAfterEncounter(input.playerView.own.rig ?? []),
       continuationBudget,
       server.root,
-      input.playerView.opponent.credits,
-      currentRunPathContext(input),
+      continuationInput.playerView.opponent.credits,
+      currentRunPathContext(continuationInput),
     );
   const { ordinary: ordinaryPath, limiting: knownPath } =
     completePreEncounterPath
       ? { ordinary: undefined, limiting: completePreEncounterPath }
       : assessRunnerVisibleEncounterResponses(remainingIce, assessPath);
-  const corpRezCredits = Math.max(0, input.playerView.opponent.credits);
+  const corpRezCredits = Math.max(
+    0,
+    continuationInput.playerView.opponent.credits,
+  );
   const visibleDuringRunRezSupport =
     server.statuses?.some(
       (status) => status.kind === "during_run_ice_rez_support",
@@ -371,7 +375,8 @@ export function runnerRunRiskContractReassessment(
         ),
     informationProbeAllowed:
       contract.reserveQuote.status === "information_probe_only",
-    runnerRig: input.playerView.own.rig,
+    runnerRig:
+      afterEncounterPayment?.rig ?? continuationInput.playerView.own.rig,
   });
   const paymentLosesKnownTerminalPath =
     afterEncounterPayment !== undefined &&

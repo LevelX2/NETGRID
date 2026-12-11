@@ -1866,6 +1866,9 @@ function sanitizePlayerView(
               ? { followupRunOpportunity: view.run.followupRunOpportunity }
               : {}),
             attackedServerId: view.run.attackedServerId,
+            ...(view.run.successfulServerId
+              ? { successfulServerId: view.run.successfulServerId }
+              : {}),
             ...(classicDeflection
               ? {
                   classicDeflectionQuote: {
@@ -2090,6 +2093,21 @@ export function sanitizeCorpPunishRouteQuoteSet(
   view: PlayerView,
 ): CorpPunishRouteQuoteSet | undefined {
   return sanitizeCurrentCorpPunishQuoteSet(view, sanitizeLegalAction);
+}
+
+function sanitizeProgramReserve(
+  value: NonNullable<VisibleCard["programReserve"]>,
+) {
+  if (
+    !isNonEmptyString(value.sourceCardId) ||
+    !Number.isSafeInteger(value.preparedTurnSerial) ||
+    value.preparedTurnSerial < 0
+  )
+    throw Error("invalid_program_reserve_view");
+  return {
+    sourceCardId: value.sourceCardId,
+    preparedTurnSerial: value.preparedTurnSerial,
+  };
 }
 
 function sanitizeVisibleCard(card: VisibleCard): VisibleCard {
@@ -2599,6 +2617,9 @@ function sanitizeVisibleCardWithOptions(
       ? { installCost: card.installCost }
       : {}),
     ...(card.memoryCost !== undefined ? { memoryCost: card.memoryCost } : {}),
+    ...(card.known && card.programReserve
+      ? { programReserve: sanitizeProgramReserve(card.programReserve) }
+      : {}),
     ...(installedProgram
       ? {
           installedAsRunnerProgram: {
@@ -3760,6 +3781,34 @@ function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
+        choice.source === "successful_run.program_reserve" &&
+        option.id !== "decline"
+      ) {
+        const discount = option.metadata?.installDiscount;
+        if (
+          typeof discount !== "number" ||
+          !Number.isSafeInteger(discount) ||
+          discount < 0 ||
+          !isNonEmptyString(option.metadata?.targetCardInstanceId) ||
+          !isCardDefinitionId(option.metadata?.targetDefinitionId) ||
+          !["hq", "rd", "archives"].includes(
+            option.metadata?.successfulRunServerId ?? "",
+          ) ||
+          value !== option.id ||
+          option.id !== option.metadata.targetCardInstanceId
+        )
+          throw Error("invalid_program_reserve_option");
+        metadata = {
+          ...metadata,
+          targetCardInstanceId: option.metadata.targetCardInstanceId,
+          targetDefinitionId: option.metadata.targetDefinitionId,
+          installDiscount: discount,
+          successfulRunServerId: option.metadata.successfulRunServerId!,
+        };
+      }
+      if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
         choice.source === "successful_run.tags_for_credits" &&
         option.id === "take_tags"
       ) {
@@ -4719,6 +4768,25 @@ function sanitizeChoiceContinuation(
     (value.selectedSubtype === undefined ||
       isNonEmptyString(value.selectedSubtype))
   ) {
+    if (value.programReserve) {
+      const reserve = value.programReserve;
+      if (
+        !isNonEmptyString(reserve.sourceCardId) ||
+        !isCardDefinitionId(reserve.sourceDefinitionId) ||
+        !isNonNegativeSafeInteger(reserve.preparedTurnSerial) ||
+        !isNonNegativeSafeInteger(reserve.installDiscount)
+      )
+        throw Error("invalid_program_reserve_install_continuation");
+      return {
+        ...value,
+        programReserve: {
+          sourceCardId: reserve.sourceCardId,
+          sourceDefinitionId: reserve.sourceDefinitionId,
+          preparedTurnSerial: reserve.preparedTurnSerial,
+          installDiscount: reserve.installDiscount,
+        },
+      };
+    }
     return { ...value };
   }
   return undefined;

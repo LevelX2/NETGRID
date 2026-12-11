@@ -1,3 +1,4 @@
+import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
 import { runnerHqAccessBonusForState } from "../access/breach-state";
@@ -475,6 +476,7 @@ export function buildPlayerViewProjection(
           ? { successfulRunFortIceTrashQuote }
           : {}),
         attackedServerId: state.run.attackedServerId,
+        successfulServerId: successfulRunServerId(state.run),
         ...(successfulRunSpendCreditsToDeny
           ? { successfulRunSpendCreditsToDeny: true as const }
           : {}),

@@ -46,6 +46,7 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
           "payment",
           "after",
           "runAfter",
+          "encounterAfter",
         ].includes(k),
     ) ||
     q.schemaVersion !== "runner-run-action-quote-v1" ||
@@ -59,19 +60,22 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
       : q.condition !== "after_current_action_costs_and_effects" ||
         q.continuation !== undefined) ||
     action.side !== "runner" ||
-    !["trigger_ability", "continue_run"].includes(q.actionType) ||
+    !["trigger_ability", "continue_run", "break_subroutine"].includes(
+      q.actionType,
+    ) ||
     q.actionType !== action.type ||
     q.actionId !== action.actionId ||
     q.stateVersion !== action.expiresAtStateVersion ||
     q.timingPoint !== action.timingPoint ||
     !isRunId(q.runId) ||
-    q.runId !== action.payload?.runId ||
+    (action.type !== "break_subroutine" && q.runId !== action.payload?.runId) ||
     q.sourceCardInstanceId !== action.source ||
     !count(q.sourceDefinitionId) ||
     q.sourceDefinitionId === 0 ||
     typeof q.capabilityKey !== "string" ||
     q.capabilityKey.length === 0 ||
-    q.sourceDefinitionId !== action.payload?.sourceDefinitionId ||
+    (action.type !== "break_subroutine" &&
+      q.sourceDefinitionId !== action.payload?.sourceDefinitionId) ||
     q.capabilityKey !== action.payload?.cardImplementationAbilityKey ||
     parseCanonicalCapabilityId(q.capabilityId).cardDefinitionId !==
       q.sourceDefinitionId ||
@@ -81,24 +85,51 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
     action.abilityRef?.sourceCardInstanceId !== q.sourceCardInstanceId ||
     action.abilityRef.sourceAbilityId !== q.capabilityId ||
     !count(q.price) ||
-    action.costs.some(
-      (c) => Object.keys(c).some((k) => k !== "credits") || !count(c.credits),
+    action.costs.some((c) =>
+      c.trashInstalledCardId !== undefined
+        ? action.type !== "break_subroutine" ||
+          Object.keys(c).length !== 1 ||
+          c.trashInstalledCardId !== action.source
+        : Object.keys(c).some((k) => k !== "credits") || !count(c.credits),
     ) ||
-    action.costs.reduce((sum, c) => sum + c.credits!, 0) !== q.price
+    (action.type === "break_subroutine" &&
+      action.costs.filter((c) => c.trashInstalledCardId === action.source)
+        .length !== 1) ||
+    action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !== q.price
   )
     return fail();
   if (!q.complete) {
     if (
       q.complete !== false ||
-      !["payment_support_choice", "run_spend_limit"].includes(q.reason) ||
+      ![
+        "payment_support_choice",
+        "run_spend_limit",
+        "unresolved_transition",
+      ].includes(q.reason) ||
       "payment" in q ||
       "after" in q ||
-      "runAfter" in q
+      "runAfter" in q ||
+      "encounterAfter" in q
     )
       return fail();
     return structuredClone(q);
   }
   if (
+    "reason" in q ||
+    (action.type === "break_subroutine"
+      ? !q.encounterAfter ||
+        Object.keys(q.encounterAfter).some(
+          (k) => !["iceInstanceId", "remainingSubroutineIds"].includes(k),
+        ) ||
+        q.encounterAfter.iceInstanceId !== action.payload?.iceId ||
+        !Array.isArray(q.encounterAfter.remainingSubroutineIds) ||
+        q.encounterAfter.remainingSubroutineIds.some(
+          (id) => typeof id !== "string" || !id,
+        ) ||
+        new Set(q.encounterAfter.remainingSubroutineIds).size !==
+          q.encounterAfter.remainingSubroutineIds.length ||
+        q.after?.own.rig?.some((c) => c.instanceId === q.sourceCardInstanceId)
+      : q.encounterAfter !== undefined) ||
     !q.payment ||
     Object.keys(q.payment).some(
       (k) =>
@@ -112,7 +143,7 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
     !Object.values(q.payment).every(count) ||
     Object.keys(q.payment).length !== 4 ||
     Object.values(q.payment).reduce((a, b) => a + b, 0) !== q.price ||
-    !validRunnerRunContinuationBoard(q.after) ||
+    !validRunnerRunContinuationBoard(q.after, q.stateVersion) ||
     !q.runAfter ||
     Object.keys(q.runAfter).some(
       (k) => !["badPublicityCredits", "runnerRunTemporaryCredits"].includes(k),
@@ -144,6 +175,13 @@ export function inputAfterRunnerRunAction(
   if (!q.complete) return { quote: q };
   const before = input.playerView.run;
   if (
+    action.type === "break_subroutine" &&
+    input.playerView.own.rig?.find(
+      (c) => c.instanceId === q.sourceCardInstanceId,
+    )?.definitionId !== q.sourceDefinitionId
+  )
+    throw Error("runner_breaker_source_quote_identity_invalid");
+  if (
     q.after.own.credits !==
       input.playerView.own.credits - q.payment.normalCreditsSpent ||
     q.runAfter.badPublicityCredits !==
@@ -157,5 +195,18 @@ export function inputAfterRunnerRunAction(
     throw new Error("runner_run_action_payment_state_mismatch");
   const after = inputWithRunContinuationBoard(input, q.after);
   after.playerView.run = { ...before, ...q.runAfter };
+  if (q.encounterAfter) {
+    const ice = q.after.servers
+      .flatMap((s) => s.ice)
+      .find((c) => c.instanceId === q.encounterAfter!.iceInstanceId);
+    if (
+      !ice?.effectiveRunQuote ||
+      q.encounterAfter.remainingSubroutineIds.some(
+        (id) => !ice.effectiveRunQuote!.subroutines.some((s) => s.id === id),
+      )
+    )
+      throw Error("runner_breaker_source_quote_packet_invalid");
+    after.playerView.run.encounteredIce = ice;
+  }
   return { quote: q, after };
 }

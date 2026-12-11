@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "907cfe505c155c8ee3b1bef55f0e66f123f61ef02f361fd8fe1a88cc2ac05c66",
+  "frameSHA256": "44073c665fdd3b83804fd2eb020597a145595a4bbadee4a237cc0a368f06f071",
   "cards": [
     {
       "cardId": 622,
@@ -1979,6 +1979,40 @@
       "de": {
         "file": "generated-maintenance-window/maintenance_window_mw-r57-de-40911a7dfb24a1d0.webp",
         "sha256": "40911a7dfb24a1d0ab0d73201c837d81a6ea9326f1bbb68ed5759c6e1f4b3028"
+      }
+    },
+    {
+      "cardId": 1220,
+      "printingId": "maintenance_window_mw-r58",
+      "title": {
+        "de": "Blindstecker",
+        "en": "Dummy Plug"
+      },
+      "artifactHash": "ad15a7ce2167843b79f3e3b3f1c129826577d46e384d4907ba688780b45503b8",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r58-de-6ce89e6df73129f9.webp",
+        "sha256": "6ce89e6df73129f9029b5bcb8e5cfd3956936a64076c4e8e41b9cc191ae745d6"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r58-en-2971f6791edf2a0c.webp",
+        "sha256": "2971f6791edf2a0c566f29ffe0ab27d70c5373b0039d3116008cf7100a6f08fe"
+      }
+    },
+    {
+      "cardId": 1221,
+      "printingId": "maintenance_window_mw-r59",
+      "title": {
+        "de": "Rückholfaden",
+        "en": "Recovery Thread"
+      },
+      "artifactHash": "084149d188803d390ce3602d2d9d216fb1514a8827fb68e1181b67dc01913455",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r59-de-ddf3c6c988aaeb3f.webp",
+        "sha256": "ddf3c6c988aaeb3f75562ec9c9c0d075a01fcdda7f900af0d54bd17983cd4b75"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r59-en-0ff9464cd51d5f1b.webp",
+        "sha256": "0ff9464cd51d5f1b3f1ad36a2afd74ebc5739920cec5b03fc9cc19e53dcb3b03"
       }
     }
   ]

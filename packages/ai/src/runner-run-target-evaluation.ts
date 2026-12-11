@@ -1,3 +1,4 @@
+import { programReserveRunPayoff } from "./runner/rig-coverage/program-reserve-run-payoff";
 import { runnerScoringRemoteTrashReserve } from "./access/runner-access-score-prevention";
 import { runnerCorpEncounterResponsePaths } from "./run-analysis/runner-corp-encounter-response";
 import { runnerArchivesHqInspection } from "./run-analysis/runner-archives-hq-inspection";
@@ -1538,15 +1539,46 @@ function evaluateRunnerRunPath(
     accessTargetKind,
     bypassedFirstIce,
   );
+  const reservePayoff = programReserveRunPayoff(
+    {
+      ...params.input,
+      playerView: {
+        ...params.input.playerView,
+        own: {
+          ...params.input.playerView.own,
+          rig: (params.input.playerView.own.rig ?? []).filter(
+            (c) =>
+              !path.maintenanceSourceIds?.includes(c.instanceId) &&
+              !path.runEndTrashSourceIds?.includes(c.instanceId) &&
+              !tolls.consumedSourceIds.includes(c.instanceId),
+          ),
+        },
+      },
+    },
+    params.input.playerView.run?.successfulServerId ??
+      (projection.sourceKind === "basic_action"
+        ? projection.targetServerId
+        : undefined),
+  );
+  installedRunPayoff.futureSetupValue += reservePayoff.value;
+  installedRunPayoff.scoreBonus = Math.min(
+    INSTALLED_RUN_PAYOFF_SCORE_CAP,
+    installedRunPayoff.scoreBonus + reservePayoff.value,
+  );
+  installedRunPayoff.evidence.push(...reservePayoff.evidence);
   const combinedRunPayoff = combineRunPayoffs(
     installedRunPayoff,
     runActionPayoff,
     runnerRunProjectionPreservesNormalAccess(params.input, projection),
   );
   if (
-    accessTargetKind === "hq" &&
-    payoff.knownAccessState === "known_no_current_payoff" &&
-    combinedRunPayoff.scoreBonus - combinedRunPayoff.immediateAccessValue > 0
+    (accessTargetKind === "hq" &&
+      payoff.knownAccessState === "known_no_current_payoff" &&
+      combinedRunPayoff.scoreBonus - combinedRunPayoff.immediateAccessValue >
+        0) ||
+    (reservePayoff.value > 0 &&
+      (payoff.knownAccessState === "unknown" ||
+        payoff.knownAccessState === "known_no_current_payoff"))
   ) {
     // Successful-run rewards that use neither the identity nor the novelty of
     // an accessed card continue to contribute their own value.
@@ -1555,7 +1587,12 @@ function evaluateRunnerRunPath(
       accessPayoff: "access_bonus",
       knownAccessState: "known_payoff",
       scoreAdjustment: -scoreForPayoff("access_bonus"),
-      evidence: [...payoff.evidence, "hq_run_independent_payoff"],
+      evidence: [
+        ...payoff.evidence,
+        reservePayoff.value > 0
+          ? "program_reserve_run_independent_payoff"
+          : "hq_run_independent_payoff",
+      ],
     };
   }
   const scoreThreat =
@@ -2072,6 +2109,15 @@ function evaluateRunnerRunPath(
     visibleTraceTagHazardUnavoidable,
     stealOrTrashAffordable,
     installedRunPayoff,
+    ...(reservePayoff.value > 0
+      ? {
+          programReserveRecovery: {
+            value: reservePayoff.value,
+            sourceCardInstanceIds: reservePayoff.sourceCardInstanceIds,
+            targetCardInstanceIds: reservePayoff.targetCardInstanceIds,
+          },
+        }
+      : {}),
     runActionPayoff,
     runActionProjection: publicProjection,
     ...(consumableRunOpportunityQuote ? { consumableRunOpportunityQuote } : {}),

@@ -142,7 +142,10 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     additionalCosts: [
       ...additionalCostFields(action, grossCreditCost),
       ...maintenanceCostFields(action),
-      ...(corpInstalledCardCostQuote(action) ? ["trashInstalledCardId"] : []),
+      ...(corpInstalledCardCostQuote(action) ||
+      (action.type === "break_subroutine" && runActionQuote)
+        ? ["trashInstalledCardId"]
+        : []),
       ...derezCostFields(action),
       ...programReturnCostFields(action),
     ],

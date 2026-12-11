@@ -134,7 +134,9 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **116 reguläre Karten**. Die sechzehn
+Wartungsfenster umfasst jetzt **118 reguläre Karten**. Blindstecker / Dummy Plug
+(MW-R58) und Rückholfaden / Recovery Thread (MW-R59) sind einschließlich
+Engine, KI, DE-/EN-/FR-Chronik und DE-/EN-Vollkarten integriert. Die sechzehn
 Ergänzungen MW-C52 bis MW-C59 und MW-R50 bis MW-R57 sind mit nativer Engine,
 KI-Anbindung, lokalisierter Chronik, eigenen Illustrationen und vollständigen
 DE-/EN-Kartenbildern umgesetzt. Alle sechzehn Produktionen sind im Studio
@@ -144,7 +146,7 @@ Die ausgewählten 20 Umbenennungen sind in DE/EN umgesetzt; Flechtwerk / Lattice
 behält seinen Namen. 45 Karten erhalten zusätzliche eigene DE-/EN-Stimmungstexte
 bei unveränderter Regelschrift und unveränderten Regelzeilen; zusammen mit den
 sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der aktuelle Bildsatz
-umfasst 232 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
+umfasst 236 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
 führt die bevorzugte Mischung und die Herleitung weiterer Namen aus Funktion
 und Spielwelt.
@@ -1094,7 +1096,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   nach dem letzten ICE des Quellforts erlaubt ist. Die Ausführung weist das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
-- Die Sonderprüfung zur Engine-/KI-Generik umfasst jetzt alle Karten
+- Die Sonderprüfung zur Engine-/KI-Generik erfasste am 08.12.2026 alle Karten
   622, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636,
   637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650,
   651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664,
@@ -1104,7 +1106,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720,
   721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734,
   1216, 1217, 1218, 1219
-  des Sets: **116 von 116 registrierten Karten**, keine ungeprüften Karten.
+  des damaligen Stands: **116 von 116 registrierten Karten**.
   Am 08.12.2026 wurden auf Main-Eingangsstand `4836d6862` die letzten sechs
   IDs 626, 631, 643, 645, 730 und 732 geprüft. Es gab keine weitere Ziehung.
   Die freigegebenen Korrekturen bis `33ea8e572`, einschließlich der vorherigen

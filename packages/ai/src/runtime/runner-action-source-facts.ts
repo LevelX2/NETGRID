@@ -36,6 +36,9 @@ export function visibleOwnCardByInstanceId(
   return [
     ...input.playerView.own.gripOrHq,
     ...input.playerView.own.scoreArea,
+    ...(input.playerView.specialZones?.setAside ?? []).filter(
+      (c) => c.controller === input.side,
+    ),
     ...(input.playerView.own.rig ?? []),
     ...input.playerView.servers.flatMap((server) =>
       [...server.root, ...server.ice].filter(

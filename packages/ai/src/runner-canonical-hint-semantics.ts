@@ -1,8 +1,25 @@
+import type { AiCardHint } from "./ai-hint-contracts";
 import type {
   AiHintEffectTargetProfile,
   AiHintStructuredEffect,
   AiHintTargetProfileV1,
 } from "./hint-ontology";
+
+/** One typed profile for preparation and the later successful-run response. */
+export function runnerProgramReserveProfile(hint: AiCardHint | undefined) {
+  const p = hint?.programReserve;
+  if (!p) return;
+  if (
+    !p.capabilityKey ||
+    !["hq", "rd", "archives"].includes(p.server) ||
+    !Number.isSafeInteger(p.installDiscount) ||
+    p.installDiscount < 0 ||
+    p.installActions !== 1 ||
+    p.wait !== "before_current_turn"
+  )
+    throw Error("program_reserve_hint_invalid");
+  return p;
+}
 
 type HintWithStructuredEffects = {
   readonly effects?: readonly AiHintStructuredEffect[];

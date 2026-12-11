@@ -183,12 +183,13 @@ describe("card language in the run dialog", () => {
 
   it("keeps passive ICE text as a paragraph without a subroutine symbol", () => {
     const { view } = fixture();
-    view.run!.approachedIce = {
+    const approachedIce = {
       ...view.run!.approachedIce!,
-      definitionId: undefined,
       rulesText: "Passive ICE ability.\n[Subroutine] End the run.",
     };
-    view.servers[0]!.ice = [view.run!.approachedIce];
+    delete approachedIce.definitionId;
+    view.run!.approachedIce = approachedIce;
+    view.servers[0]!.ice = [approachedIce];
     view.legalActions = [];
     const markup = renderRun(view, "en", "en");
     expect(markup).toContain("<p><span>Passive ICE ability.</span></p>");

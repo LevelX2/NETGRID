@@ -362,6 +362,12 @@ export type RunnerHqAccessAssessment = {
 };
 
 export type RunnerRunTargetEvaluation = {
+  /** Conditional recovery on success; neither installed coverage nor spendable credits. */
+  programReserveRecovery?: {
+    value: number;
+    sourceCardInstanceIds: string[];
+    targetCardInstanceIds: string[];
+  };
   schemaVersion: typeof RUNNER_RUN_TARGET_EVALUATION_SCHEMA_VERSION;
   targetServerId: string;
   targetKind: RunnerRunTargetKind;

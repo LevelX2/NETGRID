@@ -2599,6 +2599,11 @@
       }
     },
     "details": {
+      "programReserve_opened": "{source}: Ein Programm aus dem Heap als Ersatzteil bereitstellen?",
+      "programReserve_prepared": "{source}: {target} liegt offen als Ersatzteil bereit; Installation erst in einem späteren Zug.",
+      "programReserve_declined": "{source}: Kein Ersatzteil bereitgestellt.",
+      "programReserve_installed": "{source}: Ersatzteil {target} für {credits} Credits installiert.",
+      "programReserve_returned": "{source} hat die Installation verlassen; Ersatzteil {target} kehrt in den Heap zurück.",
       "rezWithAgendaPointCost": "{subject}: {source} für {points} {points, plural, one {Agendapunkt} other {Agendapunkte}} gerezzt.",
       "ongoingPaymentObligations": "Laufende Zahlungsverpflichtungen: {count}.",
       "postPassDerezMaintained": "{subject}: mit {source} {target} für {amount} Credits derezzt. Die Quelle ist bis zur Wartung abgeschaltet; der Run läuft weiter.",
