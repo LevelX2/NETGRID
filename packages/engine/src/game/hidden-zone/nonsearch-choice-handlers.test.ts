@@ -428,6 +428,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
     const host = makeHost({ runnerGrip: [grip], runnerHeap: [notGrip] });
 
     startRunnerGripTrashForCreditsChoice(host, sourceId);
+    expect(host.state.pendingChoice?.prompt).toBe("Handkarten trashen");
     host.playerAction = playerAction([`card_${grip}`]);
     const result = handleHiddenZoneNonSearchChoice(host);
 
@@ -451,7 +452,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
       playerAction: playerAction([`card_${notGrip}`]),
     });
     expect(() => handleHiddenZoneNonSearchChoice(invalid)).toThrow(
-      "Grip-Auswahl",
+      "Die Auswahl enthält ungültige Handkarten.",
     );
   });
 

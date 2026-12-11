@@ -79,6 +79,7 @@ und benötigt keine verdeckten Kartentitel.
 - Oberflächen-, Karten- und Tooltip-Sprache sind unabhängig einstellbar.
 - Kartentypen, Rollen und Zonen folgen dem zentralen Glossar je Sprache.
   Auf Deutsch heißen die Ablagestapel Ablage und Archiv, der Korp-Nachziehstapel F&E.
+  Die Runner-Zone heißt Hand, bei ausdrücklich genannter Spielerseite Runner-Hand.
 
 ### Karten- und Tooltip-Sprache
 

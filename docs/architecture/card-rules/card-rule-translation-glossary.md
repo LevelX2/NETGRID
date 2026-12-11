@@ -68,7 +68,7 @@ frei geratener Ersatzname bleibt ein Fehler.
 | avoid a tag/counter  | einen Tag/Counter vermeiden | éviter un tag/pion         |
 | action               | Aktion                      | action                     |
 | turn                 | Zug                         | tour                       |
-| hand                 | Hand                        | main                       |
+| hand / grip          | Hand                        | main                       |
 | stack                | Stack                       | pile                       |
 | heap                 | Ablage                        | tas                        |
 | Archives             | Archiv                      | Archives                   |
@@ -156,7 +156,9 @@ Die Oberflächenkataloge `apps/web/messages/{de,en,fr}.json`, die
 Aktionspräsentation, die englischen CardSpec-Texte und die bestätigten
 DE-/FR-Übersetzungen verwenden diese Belegung. Die deutsche Zonenbeschriftung
 lautet „Ablage“. Wenn der Text die Seite ausdrücklich nennen muss, steht
-„Runner-Ablage“. Die Korp-Zonen heißen „F&E“ und „Archiv“.
+„Runner-Ablage“. Für die Hand des Runners steht in der Oberfläche und im
+Kartentext „Hand“. Wo die Seite ausdrücklich genannt wird, steht „Runner-Hand“.
+Die Korp-Zonen heißen „F&E“ und „Archiv“.
 Französisch `effacer`, `tas` und `coût d’effacement` folgen den
 [französischen FFG-Spielunterlagen, FAQ 4.0](https://cdn.1j1ju.com/medias/79/2c/36-android-netrunner-faq.pdf).
 

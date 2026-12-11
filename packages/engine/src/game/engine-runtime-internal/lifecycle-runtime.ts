@@ -1136,7 +1136,7 @@ export function createLifecycleRuntime(
         "Die gewaehlte Karte wurde nicht in diesem Draw gezogen.",
       );
     if (!state.runner.grip.includes(cardId as CardInstanceId))
-      throw new Error("Die gewaehlte Karte ist nicht mehr im Grip.");
+      throw new Error("Die gewaehlte Karte ist nicht mehr auf der Hand.");
     deps.removeFromAllZones(state, cardId as CardInstanceId);
     if (disposition === "trash") {
       state.runner.heap.push(cardId as CardInstanceId);
