@@ -108,7 +108,10 @@ import {
   quoteRunnerRedirectOutcome,
   worstRunnerRedirectOutcome,
 } from "./run-analysis/runner-redirect-outcome";
-import { visibleRunStartRedirects } from "@netgrid/engine";
+import {
+  visibleClassicDeflectorOptions,
+  visibleRunStartRedirects,
+} from "@netgrid/engine";
 import { boundMakeRunEffect } from "./actions/bound-make-run-effect";
 import { quoteRunnerRunRoute } from "./run-analysis/runner-run-route-quote";
 import { compareRunnerCentralAccessRoutes } from "./run-analysis/runner-central-access-comparison";
@@ -573,7 +576,7 @@ function evaluateRunnerRunTarget(
         projection.targetServerId,
       )
     : [];
-  const direct = evaluateRunnerRunPath(
+  const direct = evaluateRunnerIceDeflectionPath(
     options.length ? { ...params, quoteRedirectOutcome: true } : params,
     projection,
     economy,
@@ -592,58 +595,13 @@ function evaluateRunnerRunTarget(
     RunnerRunTargetEvaluation | undefined
   >();
   const branches = options.map((option) => {
-    const fixedFort =
-      makeRun?.target.kind === "central_server" ||
-      makeRun?.successfulRunMustMatchChosenTarget === true ||
-      (makeRun?.successfulRunAllowedServers !== undefined &&
-        !makeRun.successfulRunAllowedServers.some(
-          (server) => server === option.targetServerId,
-        ));
     const key = `${option.targetServerId}:${option.costCredits}`;
     if (!byTargetAndCost.has(key)) {
-      const targetKind = targetKindForServerId(option.targetServerId);
-      if (targetKind === undefined)
-        throw new Error(
-          `Invalid Engine run redirect target: ${option.targetServerId}`,
-        );
-      const redirectedProjection: InternalRunActionProjection = {
-        ...projection,
-        targetServerId: option.targetServerId,
-        targetKind,
-      };
-      if (fixedFort || projection.accessServerId === projection.targetServerId)
-        redirectedProjection.accessServerId = option.targetServerId;
-      if (fixedFort) {
-        redirectedProjection.accessPayoffSignals = [];
-        delete redirectedProjection.accessReplacement;
-        delete redirectedProjection.accessReplacementCreditLoss;
-        delete redirectedProjection.accessReplacementRequiresCorpCredits;
-        delete redirectedProjection.accessReplacementLookCount;
-        delete redirectedProjection.conditionalAccessBonus;
-        delete redirectedProjection.successfulRunSelfTags;
-        delete redirectedProjection.successfulRunRunnerCreditGain;
-        delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
-      }
       byTargetAndCost.set(
         key,
-        evaluateRunnerRunPath(
-          {
-            ...params,
-            quoteRedirectOutcome: true,
-            input: {
-              ...params.input,
-              playerView: {
-                ...params.input.playerView,
-                opponent: {
-                  ...params.input.playerView.opponent,
-                  credits:
-                    params.input.playerView.opponent.credits -
-                    option.costCredits,
-                },
-              },
-            },
-          },
-          redirectedProjection,
+        evaluateRunnerIceDeflectionPath(
+          withCorpRedirectPayment(params, option.costCredits),
+          retargetRunProjection(projection, option.targetServerId, makeRun),
           economy,
           riskModel,
         ),
@@ -772,11 +730,309 @@ function evaluateRunnerRunTarget(
   };
 }
 
+function retargetRunProjection(
+  projection: InternalRunActionProjection,
+  destination: string,
+  makeRun: ReturnType<typeof boundMakeRunEffect>,
+): InternalRunActionProjection {
+  if (destination === projection.targetServerId) return projection;
+  const fixedFort =
+    makeRun?.target.kind === "central_server" ||
+    makeRun?.successfulRunMustMatchChosenTarget === true ||
+    (makeRun?.successfulRunAllowedServers !== undefined &&
+      !makeRun.successfulRunAllowedServers.some(
+        (server) => server === destination,
+      ));
+  const targetKind = targetKindForServerId(destination);
+  if (targetKind === undefined)
+    throw new Error(`Invalid Engine run redirect target: ${destination}`);
+  const redirectedProjection: InternalRunActionProjection = {
+    ...projection,
+    targetServerId: destination,
+    targetKind,
+  };
+  if (fixedFort || projection.accessServerId === projection.targetServerId)
+    redirectedProjection.accessServerId = destination;
+  if (fixedFort) {
+    redirectedProjection.accessPayoffSignals = [];
+    delete redirectedProjection.accessReplacement;
+    delete redirectedProjection.accessReplacementCreditLoss;
+    delete redirectedProjection.accessReplacementRequiresCorpCredits;
+    delete redirectedProjection.accessReplacementLookCount;
+    delete redirectedProjection.conditionalAccessBonus;
+    delete redirectedProjection.successfulRunSelfTags;
+    delete redirectedProjection.successfulRunRunnerCreditGain;
+    delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
+  }
+  return redirectedProjection;
+}
+
+type RunnerRunPathParams = Parameters<typeof evaluateRunnerRunPath>[0];
+
+function withCorpRedirectPayment(
+  params: RunnerRunPathParams,
+  costCredits: number,
+): RunnerRunPathParams {
+  return {
+    ...params,
+    quoteRedirectOutcome: true,
+    input: {
+      ...params.input,
+      playerView: {
+        ...params.input.playerView,
+        opponent: {
+          ...params.input.playerView.opponent,
+          credits: params.input.playerView.opponent.credits - costCredits,
+        },
+      },
+    },
+  };
+}
+
+function quoteReachableIceDeflection(
+  params: RunnerRunPathParams,
+  projection: InternalRunActionProjection,
+) {
+  const view = params.input.playerView;
+  const server = view.servers.find(
+    ({ id }) => id === projection.targetServerId,
+  );
+  if (!server || projection.encounterIceStrengthDelta !== undefined)
+    return undefined;
+  const ice = projection.bypassFirstIce ? server.ice.slice(0, -1) : server.ice;
+  for (let index = ice.length - 1; index >= 0; index--) {
+    const source = ice[index]!;
+    const quote = source.effectiveRunQuote;
+    if (
+      !source.known ||
+      !source.rezzed ||
+      !quote ||
+      quote.conditionalEncounterEffects?.length
+    )
+      return undefined;
+    const subroutine = quote.subroutines[0];
+    if (subroutine?.type === "deflect_run") {
+      const options = visibleClassicDeflectorOptions(view, subroutine);
+      if (!options) return undefined;
+      const outer = ice.slice(index + 1);
+      const bypassed = projection.bypassFirstIce && server.ice.length > 0;
+      if (!outer.length && !bypassed)
+        return { source, subroutine, options, prefixCost: 0 };
+      // Only a cash-funded deterministic prefix can be carried into this
+      // pre-run destination quote. Restricted pools and changed rig sources
+      // need the actual encounter board before they can be used again.
+      const cost = projection.action.costs.reduce(
+        (sum, entry) => sum + (entry.credits ?? 0),
+        0,
+      );
+      const credits = view.own.credits - cost;
+      if (
+        credits < 0 ||
+        currentRunnerPrepaidRunQuote(params.input, projection.action)
+      )
+        return undefined;
+      const rig = view.own.rig ?? [];
+      const prefix = assessKnownRezzedIcePath(
+        outer,
+        rig,
+        credits,
+        server.root,
+        view.opponent.credits,
+        {
+          ...visibleRunnerPathTraceContext(params.input),
+          targetServerId: server.id,
+          additionalPassedIceCount: bypassed ? 1 : 0,
+          prohibitNoisyIcebreakers: projection.noNoisyBreakers,
+        },
+      );
+      if (
+        !prefix.canReachAccess ||
+        prefix.conditionalAccessReasons?.length ||
+        prefix.conditionalRiskReasons?.length ||
+        prefix.runEndTrashSourceIds?.length ||
+        prefix.maintenanceSourceIds?.length ||
+        prefix.futureClicksLost ||
+        rig.some(
+          (card) =>
+            (prefix.carriedBreakerStrengthAfterPath?.[card.instanceId] ?? 0) >
+            (card.strength ?? 0),
+        )
+      )
+        return undefined;
+      return {
+        source,
+        subroutine,
+        options,
+        prefixCost: credits - prefix.creditsAfterPath,
+      };
+    }
+    // A plain hard stop is certified by its actual break cost. Other outer
+    // subroutines may change the board, Corp liquidity or the run's timing.
+    if (
+      quote.subroutines.some(
+        ({ type, unbrokenRunEffect }) =>
+          type !== "end_the_run" || unbrokenRunEffect !== undefined,
+      )
+    )
+      return undefined;
+  }
+  return undefined;
+}
+
+function evaluateRunnerIceDeflectionPath(
+  params: RunnerRunPathParams,
+  projection: InternalRunActionProjection,
+  economy: RunnerEconomyPosture,
+  riskModel: RunnerOpponentModel["unrezzedIceRiskModel"],
+): RunnerRunTargetEvaluation | undefined {
+  const sourceQuote = quoteReachableIceDeflection(params, projection);
+  if (!sourceQuote)
+    return evaluateRunnerRunPath(params, projection, economy, riskModel);
+  const { source, subroutine, options, prefixCost } = sourceQuote;
+
+  const direct = evaluateRunnerRunPath(
+    { ...params, quoteRedirectOutcome: true },
+    projection,
+    economy,
+    riskModel,
+  );
+  if (!direct?.routeQuote || !direct.redirectOutcome) return direct;
+
+  const makeRun = boundMakeRunEffect(
+    params.input,
+    projection.action,
+    projection.sourceCardId,
+  );
+  const results = options.destinations.map(({ serverId, entryIndex }) => ({
+    serverId,
+    evaluation: evaluateRunnerRunPath(
+      {
+        ...withCorpRedirectPayment(params, options.costCredits),
+        iceEntryIndex: entryIndex,
+        iceDeflectionPrefixCost: prefixCost,
+      },
+      {
+        ...retargetRunProjection(projection, serverId, makeRun),
+        bypassFirstIce: false,
+      },
+      economy,
+      riskModel,
+    ),
+  }));
+  const decline =
+    options.costCredits > 0
+      ? evaluateRunnerRunPath(
+          {
+            ...params,
+            quoteRedirectOutcome: true,
+            declinedIceDeflection: {
+              iceInstanceId: source.instanceId,
+              subroutineId: subroutine.id,
+            },
+          },
+          projection,
+          economy,
+          riskModel,
+        )
+      : undefined;
+  const destinations = results.flatMap(({ serverId, evaluation }) =>
+    evaluation?.redirectOutcome
+      ? [{ serverId, consequence: evaluation.redirectOutcome }]
+      : [],
+  );
+  if (
+    destinations.length !== options.destinations.length ||
+    (options.costCredits > 0 && !decline?.redirectOutcome)
+  )
+    throw new Error("Missing outcome for a visible ICE deflection branch.");
+
+  const worst = worstRunnerRedirectOutcome([
+    ...destinations.map(({ consequence }) => consequence),
+    ...(decline?.redirectOutcome ? [decline.redirectOutcome] : []),
+  ])!;
+  const hasSafeAccess =
+    !worst.lethal &&
+    worst.reachability !== "no_access" &&
+    worst.reachability !== "unknown" &&
+    worst.value > 0;
+  // A single, forced destination can carry its material payoff forward.
+  // Distinct Corp choices and paid decline are still evaluated for the risk
+  // comparison, but cannot certify access to one specific alternate root.
+  const alternative =
+    options.costCredits === 0 && results.length === 1
+      ? results[0]!.evaluation
+      : undefined;
+  const verifiedAlternatePayoff =
+    alternative?.knownAccessState === "known_payoff";
+  const allow =
+    alternative?.pathPassability === "reachable" &&
+    alternative.accessPayoffContestable !== false &&
+    verifiedAlternatePayoff &&
+    hasSafeAccess &&
+    (direct.pathPassability !== "reachable" ||
+      worst.value > direct.redirectOutcome.value);
+  const iceDeflection: NonNullable<RunnerRunTargetEvaluation["iceDeflection"]> =
+    {
+      sourceIceInstanceId: source.instanceId,
+      subroutineId: subroutine.id,
+      costCredits: options.costCredits,
+      prefer: allow
+        ? "allow"
+        : direct.pathPassability === "reachable"
+          ? "break"
+          : "avoid",
+      destinations,
+      ...(decline?.redirectOutcome
+        ? { corpDecline: decline.redirectOutcome }
+        : {}),
+    };
+  const evidence = destinations.map(
+    ({ serverId, consequence }) =>
+      `runner_ice_deflection:${source.instanceId}:${serverId}:cost=${options.costCredits}:access=${consequence.reachability}:damage=${consequence.damage}:program_loss=${consequence.programLossRisk}:lethal=${consequence.lethal}`,
+  );
+  if (!allow || !alternative?.routeQuote) {
+    return {
+      ...direct,
+      iceDeflection,
+      evidence: [...direct.evidence, ...evidence],
+    };
+  }
+  return {
+    ...alternative,
+    targetServerId: direct.targetServerId,
+    targetKind: direct.targetKind,
+    actionId: direct.actionId,
+    runActionProjection: direct.runActionProjection,
+    scoreThreat: false,
+    iceDeflection,
+    routeQuote: {
+      ...alternative.routeQuote,
+      reachability: "conditional_access",
+      knownCost: alternative.routeQuote.knownCost + prefixCost,
+      guaranteedKnownCost:
+        alternative.routeQuote.guaranteedKnownCost + prefixCost,
+      availableCredits: alternative.routeQuote.availableCredits + prefixCost,
+      conditionalReasons: [
+        ...alternative.routeQuote.conditionalReasons,
+        "corp_ice_deflection",
+      ],
+    },
+    evidence: [
+      ...alternative.evidence,
+      ...evidence,
+      "runner_ice_deflection_prefer_allow",
+    ],
+  };
+}
+
 function evaluateRunnerRunPath(
   params: EvaluateRunnerRunTargetsParams & {
     quotedRunnerGripCount?: number;
     centralPostRunReserve?: number;
     quoteRedirectOutcome?: true;
+    iceEntryIndex?: number;
+    iceDeflectionPrefixCost?: number;
+    declinedIceDeflection?: { iceInstanceId: string; subroutineId: string };
   },
   projection: InternalRunActionProjection,
   economyPosture: RunnerEconomyPosture,
@@ -808,9 +1064,11 @@ function evaluateRunnerRunPath(
     params.input,
     projection.action,
   );
+  const prefixCost = params.iceDeflectionPrefixCost ?? 0;
   const creditsAfterAction =
-    prepaidRun?.guaranteedNormalCreditsAfterStart ??
-    Math.max(0, params.input.playerView.own.credits - actionCreditCost);
+    (prepaidRun?.guaranteedNormalCreditsAfterStart ??
+      Math.max(0, params.input.playerView.own.credits - actionCreditCost)) -
+    prefixCost;
   const temporaryRunCredits = Math.max(0, projection.temporaryRunCredits ?? 0);
   const badPublicityRunCredits = Math.max(
     0,
@@ -819,9 +1077,29 @@ function evaluateRunnerRunPath(
   const runOnlyCredits = temporaryRunCredits + badPublicityRunCredits;
   const creditsAvailableDuringRun = creditsAfterAction + runOnlyCredits;
   const visibleServerIce = server?.ice ?? [];
-  const serverIceForVisibleRezProjection = projection.bypassFirstIce
-    ? visibleServerIce.slice(0, -1)
-    : visibleServerIce;
+  const enteredIce =
+    params.iceEntryIndex === undefined
+      ? visibleServerIce
+      : visibleServerIce.slice(0, params.iceEntryIndex + 1);
+  const routeIce = projection.bypassFirstIce
+    ? enteredIce.slice(0, -1)
+    : enteredIce;
+  const decline = params.declinedIceDeflection;
+  const serverIceForVisibleRezProjection = decline
+    ? routeIce.map((ice) => {
+        if (ice.instanceId !== decline.iceInstanceId || !ice.effectiveRunQuote)
+          return ice;
+        return {
+          ...ice,
+          effectiveRunQuote: {
+            ...ice.effectiveRunQuote,
+            subroutines: ice.effectiveRunQuote.subroutines.filter(
+              ({ id }) => id !== decline.subroutineId,
+            ),
+          },
+        };
+      })
+    : routeIce;
   const projectedServerIce =
     projection.encounterIceStrengthDelta === undefined
       ? serverIceForVisibleRezProjection
@@ -898,7 +1176,9 @@ function evaluateRunnerRunPath(
           ).length,
           additionalPassedIceCount: bypassedFirstIce ? 1 : 0,
           allowRandomBreakAttempts,
-          visibleCorpCredits: params.input.playerView.opponent.credits,
+          visibleCorpCredits:
+            params.input.playerView.opponent.credits -
+            (params.input.playerView.opponent.installRezOnlyCredits ?? 0),
           netOrCoreDamagePreventionRemaining: Math.max(
             0,
             params.input.playerView.own
@@ -1747,7 +2027,7 @@ function evaluateRunnerRunPath(
     ...(path.missingCoverage?.length
       ? { missingCoverage: path.missingCoverage }
       : {}),
-    pathCost: routeQuote.guaranteedKnownCost,
+    pathCost: routeQuote.guaranteedKnownCost + prefixCost,
     ...(futureClicksLost > 0 ? { futureClicksLost } : {}),
     routeQuote,
     ...(params.quoteRedirectOutcome
@@ -1765,6 +2045,7 @@ function evaluateRunnerRunPath(
                 (scoreThreat ? 180 : 0),
             ),
             entryCredits: creditsAvailableDuringRun,
+            paymentCost: prefixCost,
             handCount: projectedGripAfterRunAction,
             preventedDamagePool: projection.damagePreventionPool ?? 0,
             ...(payoff.knownAccessDamage

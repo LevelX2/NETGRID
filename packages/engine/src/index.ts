@@ -9,6 +9,7 @@ export {
   visibleRunStartRedirects,
   type VisibleRunStartRedirect,
 } from "./game/run/run-start-redirect-facts";
+export { visibleClassicDeflectorOptions } from "./game/run/classic-deflector-facts";
 export { settleCorpCreditGainDebt } from "./game/economy/credit-gain";
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
 export { quoteRunnerTraceExit } from "./game/view/runner-trace-exit-quote";

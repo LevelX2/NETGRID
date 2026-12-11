@@ -18,6 +18,7 @@ import {
   addRezzedCorpRootForTest,
 } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { evaluateRunnerRunTargets } from "../runner-run-target-evaluation";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -294,6 +295,106 @@ it("retains the program-loss consequence of a trace at the landing encounter", (
   );
 });
 
+describe("Runner planning for a visible ICE deflection", () => {
+  it("quotes the forced landing as a viable run even without a decoder", () => {
+    const state = runnerState("plan-trapdoor-landing", 0);
+    addRezzedCorpIceForTest(state, 18, "hq", "trapdoor");
+    addVisibleAgenda(state, "r1");
+    const skipped = addRezzedCorpIceForTest(state, 491, "r1", "outer-unrezzed");
+    state.cardInstances[skipped]!.rezzed = false;
+    state.cardInstances[skipped]!.faceup = false;
+
+    const route = hqRoute(state);
+    expect(route.iceDeflection).toMatchObject({
+      prefer: "allow",
+      destinations: [
+        {
+          serverId: "r1",
+          consequence: { reachability: "guaranteed_access", damage: 0 },
+        },
+      ],
+    });
+    expect(route.accessServerId).toBe("r1");
+    expect(route.targetServerId).toBe("hq");
+    expect(route.pathPassability).toBe("reachable");
+    expect(route.routeQuote?.reachability).toBe("conditional_access");
+    const decision = chooseAiAction(runnerInput(state));
+    expect(decision.actionId).toBe(route.actionId);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("runner.pressure_central");
+    const redirected = apply(
+      state,
+      "runner",
+      (action) => action.actionId === decision.actionId,
+    );
+    const landed = apply(
+      redirected,
+      "runner",
+      (action) => action.type === "continue_run",
+    );
+    expect(landed.run?.attackedServerId).toBe("r1");
+    expect(landed.run?.position?.kind).toBe("server");
+  });
+
+  it("carries a certified outer wall break into the inner deflection", () => {
+    const state = runnerState("plan-inner-deflector", 0);
+    state.runner.credits = 6;
+    addInstalledRunnerProgramForTest(state, 259, "fracter");
+    state.runner.memoryUsed = 1;
+    addRezzedCorpIceForTest(state, 18, "hq", "trapdoor");
+    addRezzedCorpIceForTest(state, 491, "hq", "outer-wall");
+    addVisibleAgenda(state, "r1");
+
+    const route = hqRoute(state);
+    expect(route.iceDeflection?.prefer).toBe("allow");
+    expect(route.accessServerId).toBe("r1");
+    expect(route.pathCost).toBe(3);
+    const encounter = startHq(state);
+    const broken = apply(
+      encounter,
+      "runner",
+      (action) => action.type === "break_subroutine",
+    );
+    expect(broken.runner.credits).toBe(state.runner.credits - route.pathCost);
+
+    const insufficient = structuredClone(state);
+    insufficient.runner.credits = 2;
+    expect(hqRoute(insufficient).iceDeflection).toBeUndefined();
+  });
+
+  it("keeps a funded break when a forceable landing destroys a program", () => {
+    const state = runnerState("plan-trapdoor-trap", 3);
+    state.runner.credits = 10;
+    addInstalledRunnerProgramForTest(state, 226, "decoder");
+    state.runner.memoryUsed = 1;
+    addRezzedCorpIceForTest(state, 18, "hq", "trapdoor");
+    addVisibleAgenda(state, "r1");
+    addRezzedCorpIceForTest(state, 435, "r1", "program-trash");
+
+    const route = hqRoute(state);
+    expect(route.iceDeflection).toMatchObject({
+      prefer: "break",
+      destinations: [
+        {
+          serverId: "r1",
+          consequence: { programLossRisk: 1 },
+        },
+      ],
+    });
+    expect(route.accessServerId).toBe("hq");
+    expect(route.pathCost).toBeGreaterThan(0);
+  });
+
+  it("leaves an unaffordable Deflector out of the run choice", () => {
+    const state = runnerState("plan-unfunded-entrapment", 1);
+    addRezzedCorpIceForTest(state, 14, "hq", "entrapment");
+    addVisibleAgenda(state, "r1");
+    expect(hqRoute(state).iceDeflection).toBeUndefined();
+    expect(hqRoute(state).routeQuote?.reachability).toBe("guaranteed_access");
+  });
+});
+
 describe("Runner encounter deflection", () => {
   function trapdoor(seed: string, programTrash: boolean) {
     const state = runnerState(seed, 5);
@@ -331,6 +432,163 @@ describe("Runner encounter deflection", () => {
     expect(replay.ok && replay.actualFinalStateHash).toBe(
       hashState(redirected),
     );
+  });
+
+  it("takes a free deflection before an open end-the-run subroutine", () => {
+    const { encounter } = trapdoor("deflector-before-end-run", false);
+    const ice = encounter.run!.encounteredIceId!;
+    encounter.run!.encounterAdditionalSubroutines = [
+      {
+        sourceCardInstanceId: ice,
+        sourceDefinitionId: 18,
+        sourceTitle: "Trapdoor",
+        subroutineKind: "end_the_run",
+      },
+    ];
+    const input = runnerInput(encounter);
+    const quote = compareCurrentEncounterDeflection(input, () => true);
+    expect(quote?.protectTarget).toBe(false);
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe(quote?.continueActionId);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("runner.convert_run_window");
+    const redirected = apply(
+      encounter,
+      "runner",
+      (action) => action.actionId === decision.actionId,
+    );
+    expect(redirected.run?.attackedServerId).toBe("r1");
+    expect(redirected.runner.credits).toBe(encounter.runner.credits);
+    const replay = replayEvents(
+      encounter,
+      redirected.eventLog.slice(encounter.eventLog.length),
+    );
+    expect(replay.ok && replay.actualFinalStateHash).toBe(
+      hashState(redirected),
+    );
+  });
+
+  it("quotes the Corp gain before a copied Deflector can spend it", () => {
+    const state = runnerState("deflector-funded-by-prefix", 0);
+    const accounting = addRezzedCorpIceForTest(state, 1023, "hq", "accounting");
+    const entrapment = addRezzedCorpIceForTest(state, 14, "r1", "entrapment");
+    const encounter = startHq(state);
+    encounter.run!.encounterAdditionalSubroutines = [
+      {
+        sourceCardInstanceId: entrapment,
+        sourceDefinitionId: 14,
+        sourceTitle: "Entrapment",
+        targetIceId: accounting,
+        originalSubroutineProvenance: ["p", 1023, 0],
+        subroutineKind: "deflect_run",
+        copiedSubroutine: {
+          id: "copied",
+          type: "deflect_run",
+          provenance: ["p", 14, 0],
+          deflectorTarget: "any_data_fort",
+          deflectorCost: 2,
+        },
+      },
+    ];
+    encounter.run!.encounterAdditionalSubroutines.push({
+      ...encounter.run!.encounterAdditionalSubroutines[0]!,
+      originalSubroutineProvenance: ["p", 1023, 1],
+    });
+    const input = runnerInput(encounter);
+    const quote = input.playerView.run?.classicDeflectionQuote;
+    expect(
+      buildAiDecisionInputDto(input).playerView.run?.classicDeflectionQuote
+        ?.prefix,
+    ).toEqual(quote?.prefix);
+    expect(quote?.prefix?.corpCredits).toBe(2);
+    expect(quote?.prefix?.subroutineIds).toHaveLength(1);
+    expect(
+      quote?.destinations.every(({ board }) => board.corpCredits === 0),
+    ).toBe(true);
+    expect(
+      compareCurrentEncounterDeflection(input, () => true)?.continueActionId,
+    ).toBe(quote?.actionId);
+    const pending = apply(
+      encounter,
+      "runner",
+      (action) => action.actionId === quote?.actionId,
+    );
+    expect(pending.corp.credits).toBe(2);
+    const redirected = applyChoice(pending, "corp", "server_rd");
+    expect(redirected.corp.credits).toBe(0);
+    expect(redirected.run?.attackedServerId).toBe("rd");
+
+    const declined = applyChoice(pending, "corp", "decline");
+    const nextQuote =
+      runnerInput(declined).playerView.run?.classicDeflectionQuote;
+    expect(nextQuote?.subroutineId).not.toBe(quote?.subroutineId);
+    expect(nextQuote?.prefix?.corpCredits).toBe(4);
+    expect(nextQuote?.stateVersion).toBe(declined.stateVersion);
+  });
+
+  it("does not quote a deflection behind an unresolved hard stop", () => {
+    const { encounter } = trapdoor("deflector-behind-end-run", false);
+    const ice = encounter.run!.encounteredIceId!;
+    encounter.run!.encounterAdditionalSubroutines = [
+      {
+        sourceCardInstanceId: ice,
+        sourceDefinitionId: 18,
+        sourceTitle: "Trapdoor",
+        subroutineKind: "end_the_run",
+        position: "before_existing",
+      },
+    ];
+    expect(
+      runnerInput(encounter).playerView.run?.classicDeflectionQuote,
+    ).toBeUndefined();
+    const ended = apply(
+      encounter,
+      "runner",
+      (action) => action.type === "continue_run",
+    );
+    expect(ended.run).toBeUndefined();
+  });
+
+  it("preserves the tail when the Corp can decline its paid deflection", () => {
+    const state = runnerState("deflector-decline-tail", 2);
+    state.runner.credits = 10;
+    addInstalledRunnerProgramForTest(state, 226, "decoder");
+    state.runner.memoryUsed = 1;
+    const ice = addRezzedCorpIceForTest(state, 14, "hq", "entrapment");
+    const encounter = startHq(state);
+    encounter.run!.encounterAdditionalSubroutines = [
+      {
+        sourceCardInstanceId: ice,
+        sourceDefinitionId: 14,
+        sourceTitle: "Entrapment",
+        subroutineKind: "end_the_run",
+      },
+    ];
+    const input = runnerInput(encounter);
+    const quote = compareCurrentEncounterDeflection(input, () => true);
+    expect(quote?.evidence).toContainEqual(
+      expect.stringContaining("runner_encounter_deflection_decline:"),
+    );
+    const pending = apply(
+      encounter,
+      "runner",
+      (action) => action.actionId === quote?.continueActionId,
+    );
+    const decline = applyChoice(pending, "corp", "decline");
+    expect(decline.run?.attackedServerId).toBe("hq");
+    const remaining = getLegalActions(decline, "runner").find(
+      (action) =>
+        action.type === "continue_run" &&
+        action.payload?.encounterContinue === true,
+    );
+    expect(remaining?.encounterRemainingSubroutineIds).toHaveLength(1);
+    const ended = apply(
+      decline,
+      "runner",
+      (action) => action.actionId === remaining?.actionId,
+    );
+    expect(ended.run).toBeUndefined();
   });
 
   it("pays to preserve the original target when the promised access would cost a program", () => {

@@ -1,5 +1,6 @@
 import {
   isRemoteServerId,
+  type PlayerView,
   type ServerId,
   type SubroutineDefinition,
 } from "@netgrid/shared";
@@ -29,4 +30,30 @@ export function classicDeflectorCreditCost(
   subroutine: Pick<SubroutineDefinition, "deflectorCost">,
 ): number {
   return Math.max(0, Math.floor(subroutine.deflectorCost ?? 0));
+}
+
+/** Conditional pre-run destinations from public information. Entry is at the
+ * outermost ICE already rezzed, so unrezzed outer cards are skipped. */
+export function visibleClassicDeflectorOptions(
+  view: PlayerView,
+  subroutine: Pick<
+    SubroutineDefinition,
+    "type" | "deflectorTarget" | "deflectorCost"
+  >,
+) {
+  const target = subroutine.deflectorTarget;
+  if (view.side !== "runner" || subroutine.type !== "deflect_run" || !target)
+    return undefined;
+  const costCredits = classicDeflectorCreditCost(subroutine);
+  const spendable =
+    view.opponent.credits - (view.opponent.installRezOnlyCredits ?? 0);
+  if (costCredits > spendable) return undefined;
+  const destinations = view.servers
+    .filter(({ id }) => classicDeflectorCanTarget(target, id))
+    .map(({ id, ice }) => ({
+      serverId: id,
+      entryIndex:
+        classicDeflectorEntryIndex(ice, (card) => card.rezzed === true) ?? -1,
+    }));
+  return destinations.length ? { costCredits, destinations } : undefined;
 }
