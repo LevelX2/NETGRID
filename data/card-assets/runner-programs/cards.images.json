@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-programs",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "6bb8c7af79a1a074342b45344e517c99da3206c602126d83070020b7ae2bdc84",
+  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
   "rendererSHA256": "b2d583b0c7d40481b1ea34d386bf606ce52c5e5260854646348b101127b8eb9f",
   "cards": [
     {
@@ -403,7 +403,7 @@
       "printingId": "onr_v1_010_cascade",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "010",
-      "printedSpecSHA256": "103c7da0952c788033729ec3364647ed59407a27f746b3a6e4e3cdf9424801bd",
+      "printedSpecSHA256": "3dcd6394c711ce4553d2dbf2a84cfbdf7d3df27edf36734c2a2b83bc604e55ff",
       "title": { "de": "Kaskade", "en": "Cascade" },
       "family": "program",
       "consoleKind": "program",
@@ -417,8 +417,8 @@
         "sha256": "44ee48b95417f9550881c1586a8e11b1006d098b9adbada3fee63d8b7c48845a"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_010_cascade-de-8cb309c3510fbcd7.webp",
-        "sha256": "8cb309c3510fbcd7f64c429695f44df391cc9a27dad9a987aad388960fca8d9f",
+        "file": "generated-runner-programs/onr_v1_010_cascade-de-34d274c6de3e59f3.webp",
+        "sha256": "34d274c6de3e59f38ec28ebf3fec5d3471650f55075adb7aa994e7b6cdbac618",
         "layout": {
           "ruleFont": 34,
           "titleFont": 57,
@@ -704,7 +704,7 @@
       "printingId": "onr_v1_017_deep-thought",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "017",
-      "printedSpecSHA256": "efd6b56209cb8233c3d835ed211798483099d614e053affea97c0e6b5a6bade8",
+      "printedSpecSHA256": "61fcfe1e366e06abc1b8418e522a53d8a0402af24b30e753066d738334e2dc15",
       "title": { "de": "Tiefgedanke", "en": "Deep Thought" },
       "family": "program",
       "consoleKind": "program",
@@ -718,8 +718,8 @@
         "sha256": "a52cb22f2f0075ebfa9308a25d15a4c618eb5b539747d9064f4eb5efb84d04c1"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_017_deep-thought-de-8dcf8531d63c0a5a.webp",
-        "sha256": "8dcf8531d63c0a5aa4a39d2c6045824235b1bbe8e14bb1aa8cfce6e68af201b1",
+        "file": "generated-runner-programs/onr_v1_017_deep-thought-de-9f0c586ed42e9c4b.webp",
+        "sha256": "9f0c586ed42e9c4bab4804a752a378e183d165a78663b7149e1744cc1dcc71e7",
         "layout": {
           "ruleFont": 34,
           "titleFont": 57,
@@ -1739,7 +1739,7 @@
       "printingId": "onr_v1_041_microtech-ai-interface",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "041",
-      "printedSpecSHA256": "58b93589fc8ad82c2c15756cee1f72461e0d28868d92318a9e61373e990b22fb",
+      "printedSpecSHA256": "5b380f9f4091a216f1e8bb9dbc30770f31745dd615ee70f8506c0810b005db39",
       "title": {
         "de": "Microtech-KI-Schnittstelle",
         "en": "Microtech AI Interface"
@@ -1756,8 +1756,8 @@
         "sha256": "8b1a01332851aadf0e6096cf98007bfe4ff76d1bf2fbf29065c4b4fab9f36c17"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-de-9e96799cfe2c0410.webp",
-        "sha256": "9e96799cfe2c0410495cbb789e2c1ab7f54f22fd3e03e035442c47d8c75ec218",
+        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-de-045c80cdcfe1cdd1.webp",
+        "sha256": "045c80cdcfe1cdd189f1120b14c04762b224c568d76c22cff3245c3ff56a4b56",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47,
@@ -2129,8 +2129,8 @@
       "printingId": "onr_v1_050_r-and-d-protocol-files",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "050",
-      "printedSpecSHA256": "12fd5b317f2725efce9be7b30b79a23cafa175cba5695fe0ed67ae019d86513d",
-      "title": { "de": "R&D-Protokolldateien", "en": "R&D-Protocol Files" },
+      "printedSpecSHA256": "c3aa6e6c2ba271afd0f354b500abe874a5304df5cf5fe0a441a91715f769d882",
+      "title": { "de": "F&E-Protokolldateien", "en": "R&D-Protocol Files" },
       "family": "program",
       "consoleKind": "program",
       "header": {
@@ -2143,8 +2143,8 @@
         "sha256": "6c04a8226365c524b298f8325a9a5c44ab540f1a96578adc79a046c8ee90c487"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_050_r-and-d-protocol-files-de-473964c35a3cb04b.webp",
-        "sha256": "473964c35a3cb04b1b98c84c6224d7cd4af6f4fdcc1d12be5ba7afaaa9435570",
+        "file": "generated-runner-programs/onr_v1_050_r-and-d-protocol-files-de-f4378f3fc7fefb2e.webp",
+        "sha256": "f4378f3fc7fefb2ebba389db6b2f7e0b2b0cd72ab4bd2f5bd931298b2ff87e49",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2645,7 +2645,7 @@
       "printingId": "onr_v1_062_shredder-uplink-protocol",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "062",
-      "printedSpecSHA256": "daf3900a9ed7fda977ab518e49ddf37968b27ac73956b3f6ab2bbb5c278eb966",
+      "printedSpecSHA256": "1b2a17a1a185a064cfb7af2cb79dea210e6482f975524ee240afc5f9ff3ae1e1",
       "title": { "de": "Schredder-Uplink", "en": "Shredder Uplink Protocol" },
       "family": "program",
       "consoleKind": "program",
@@ -2659,8 +2659,8 @@
         "sha256": "5936a2fad7119966e44f70cd8cb43b4fd76c0e3a23ac069c32b7c0764b8e3586"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_062_shredder-uplink-protocol-de-99c0480406131383.webp",
-        "sha256": "99c0480406131383b6cecf1f1ca5f45628a00680df3d5f4749f8aee85d28184f",
+        "file": "generated-runner-programs/onr_v1_062_shredder-uplink-protocol-de-4335d3272d712f88.webp",
+        "sha256": "4335d3272d712f88b742e589f4ba8c136ea2105bf9654c65d4c98c337cfee503",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2731,7 +2731,7 @@
       "printingId": "onr_v1_064_skivviss",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "064",
-      "printedSpecSHA256": "e6f746fcb95f92390fa0b426b152a1de28823ad8b94ed42201d6640977d15224",
+      "printedSpecSHA256": "f14f9a25877f830673844c3476c684c20705916b794a7477e171403b5101f918",
       "title": { "de": "Skivviss", "en": "Skivviss" },
       "family": "program",
       "consoleKind": "program",
@@ -2745,8 +2745,8 @@
         "sha256": "7321c8a7f1af0dac86b30f9985b90e84819935e0e25999bf65701cb6f09760a4"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_064_skivviss-de-0a142e732d049539.webp",
-        "sha256": "0a142e732d049539036209fd1b95a5188d9f8ff4aa608f3a28dd857ddb2dbe47",
+        "file": "generated-runner-programs/onr_v1_064_skivviss-de-ee81a58ab86793b0.webp",
+        "sha256": "ee81a58ab86793b0ca76019123b7cec565a074c2856c6813a240414b9942b690",
         "layout": {
           "ruleFont": 34,
           "titleFont": 57,
@@ -3250,7 +3250,7 @@
       "printingId": "onr_proteus_078_armageddon",
       "sourceSetId": "proteus",
       "collectorNumber": "P078",
-      "printedSpecSHA256": "870497ebdaee09ff78cbd817fdd52d7f3a6b7e1649dc4c7fab62e13c7110da76",
+      "printedSpecSHA256": "8dc6c2c2ee92e2b8aad7cfc480663e6cf47fadbc2160baf7351af529de0bdd1e",
       "title": { "de": "Armageddon", "en": "Armageddon" },
       "family": "program",
       "consoleKind": "program",
@@ -3264,8 +3264,8 @@
         "sha256": "822741254fb9bafe221da32af1085d7a61895ef807089d7b68530c0ff96fbbc9"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_078_armageddon-de-55eeb887d195a90f.webp",
-        "sha256": "55eeb887d195a90fa23c8ab3f9cb06d89cdd855aed3646cfd3b518db0c1ca499",
+        "file": "generated-runner-programs/onr_proteus_078_armageddon-de-42985baf6ecce38f.webp",
+        "sha256": "42985baf6ecce38fc28ecf84067481c1d44ea072b046cb587596f6fbc09f2d09",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -3726,7 +3726,7 @@
       "printingId": "onr_proteus_089_garbage-in",
       "sourceSetId": "proteus",
       "collectorNumber": "P089",
-      "printedSpecSHA256": "a45d25757fbf739165acaa9b19e066fdeeb6242a5cedd39cd4c585def0ccadd0",
+      "printedSpecSHA256": "7cd18a54cc867d70c158bc9dd012103fbad99a7da812dbbcee33c2759d9fb6d7",
       "title": { "de": "Müllschleuse", "en": "Garbage In" },
       "family": "program",
       "consoleKind": "program",
@@ -3740,8 +3740,8 @@
         "sha256": "af177ca6915b4ef05c3892efe609191b67eab1bf7c3563d48c8d2a22dbddd083"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_089_garbage-in-de-60991819a0c0b567.webp",
-        "sha256": "60991819a0c0b5676e4043364e2c541cadf86c78ca0a8b6ca157df98d7cb2fe3",
+        "file": "generated-runner-programs/onr_proteus_089_garbage-in-de-a53652132450df76.webp",
+        "sha256": "a53652132450df76f74cf074070394bd59fb542e86d4bf023cf1eba9f34bc93c",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -3769,7 +3769,7 @@
       "printingId": "onr_proteus_090_highlighter",
       "sourceSetId": "proteus",
       "collectorNumber": "P090",
-      "printedSpecSHA256": "b662bcbe0a225b417cf7258857aae11824250f15f6e69e0000049a3bdd25934d",
+      "printedSpecSHA256": "ab451a9571bcfd825373f207e02b7a73d68a5de113706e3e04e6d6ca1278c8a8",
       "title": { "de": "Textmarker", "en": "Highlighter" },
       "family": "program",
       "consoleKind": "program",
@@ -3783,8 +3783,8 @@
         "sha256": "dd526b18266803c97733d0186228fc7e14386967d29c4aee542c66cd2ded81ab"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_090_highlighter-de-c3c5a76038e079fd.webp",
-        "sha256": "c3c5a76038e079fdfea7bcdd01dbab9698bad0965061dbb56af6106c85240d24",
+        "file": "generated-runner-programs/onr_proteus_090_highlighter-de-aa29920ecf9128c4.webp",
+        "sha256": "aa29920ecf9128c4324dce1e67e5d93adfb770dcc683494c50208f835b7123e2",
         "layout": {
           "ruleFont": 32.5,
           "titleFont": 57,
@@ -4156,7 +4156,7 @@
       "printingId": "onr_proteus_099_viral-pipeline",
       "sourceSetId": "proteus",
       "collectorNumber": "P099",
-      "printedSpecSHA256": "83469be6a3d306b20090c268c6e36ee255016cc475cc5e72844cc259bd38ab9c",
+      "printedSpecSHA256": "86190947c66bf59f323a64256025825b6f6a2d2536c791427fba9ba186b80dd3",
       "title": { "de": "Virenpipeline", "en": "Viral Pipeline" },
       "family": "program",
       "consoleKind": "program",
@@ -4170,13 +4170,13 @@
         "sha256": "cf637a9b7de118341899df8a369ec705e7c6a17639ca5bd2b432cbe3cde26e97"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-de-75a18d463d9576be.webp",
-        "sha256": "75a18d463d9576bebd44067970407de9964ea7ab591719c849251c79dcb604a4",
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-de-c3c8f7ffdace5e73.webp",
+        "sha256": "c3c8f7ffdace5e735bbd4b3f157819edfae8cf7177dc39b15ce7f0c0287e8352",
         "layout": {
-          "ruleFont": 29,
+          "ruleFont": 28,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 885.6499999999999,
+          "bottom": 877.8000000000002,
           "limit": 977,
           "lineCount": 6
         }

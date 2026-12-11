@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Chefarchivar",
         rulesText:
-          "[2], [T]: Sieh dir alle Karten in HQ an.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[2], [T]: Sieh dir alle Karten in HQ an.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trash_source_look_at_hq"),

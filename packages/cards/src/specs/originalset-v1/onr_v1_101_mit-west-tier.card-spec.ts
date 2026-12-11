@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "MIT Westflügel",
         rulesText:
-          "Mische deine Hand, deinen Heap und deinen Stack zusammen und ziehe dann fünf Karten.\nWenn du MIT Westflügel spielst, entferne es aus dem Spiel, anstatt es zu trashen.",
+          "Mische deine Hand, deine Ablage und deinen Stack zusammen und ziehe dann fünf Karten.\nWenn du MIT Westflügel spielst, entferne es aus dem Spiel, anstatt es zu trashen.",
       },
     },
   },

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Credit-Unterwanderung",
         rulesText:
-          "[T]: Die Korp verliert [3]. Nur unmittelbar nach einem erfolgreichen Run auf HQ nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[T]: Die Korp verliert [3]. Nur unmittelbar nach einem erfolgreichen Run auf HQ nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },
     },
   },

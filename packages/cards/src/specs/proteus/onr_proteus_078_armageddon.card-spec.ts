@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Armageddon",
         rulesText:
-          "Nach erfolgreichem Run auf R&D darfst du der Korp statt des Zugriffs einen Doom-Counter geben.\n\nFür jeden Doom-Counter würfelt die Korp bei jeder Installation: Bei einer 6 trasht sie die neue Karte und entfernt einen Doom-Counter.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+          "Nach erfolgreichem Run auf F&E darfst du der Korp statt des Zugriffs einen Doom-Counter geben.\n\nFür jeden Doom-Counter würfelt die Korp bei jeder Installation: Bei einer 6 trasht sie die neue Karte und entfernt einen Doom-Counter.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
       },
     },
   },

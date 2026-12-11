@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "668682e68406331696bd357097c6e586f0d38e1a123c624daf29469e02db334c",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
   "cards": [
     {
@@ -1028,7 +1028,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P064",
       "title": { "en": "Marcel DeSoleil", "de": "Marcel DeSoleil" },
-      "printedSpecSHA256": "19ca10f0650601df95af76a7550283522880a9f2ddc3a01925280180f0528365",
+      "printedSpecSHA256": "0b4152a7302e1a64ad233c0c88ab6389f1c42cedb50eb0859f15227c54f2cc0f",
       "rulesTextSHA256": "61190641a82b00a3f9537648061f825d8bc748ec824982dc921a35418c6d55c5",
       "subtypes": ["sysop"],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -1041,7 +1041,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_064_marcel-desoleil.webp",
-        "sha256": "a3543c5dc6ec519b296c7e083402595a3316dcf3e09c057a7e553b0d2457e403"
+        "sha256": "e71507263f30faf19a2008b5f98035a3438fa958131b5aef78cd12e6b859deea"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-en-101c3c683310227c.webp",
@@ -1300,7 +1300,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P073",
       "title": { "en": "Simon Francisco", "de": "Simon Francisco" },
-      "printedSpecSHA256": "6fd2c36c78728f5d2f2c48333b33d8c0559f6826b610c23bc0b571096b0805ce",
+      "printedSpecSHA256": "68ba2b2a968dd7db49aaa9315a812f26659cb86f38c869b5240a242da4204d35",
       "rulesTextSHA256": "ae215c8363eab974a6568e9fdec86525c067d771f8e1286f64a6312b3d4e3c4b",
       "subtypes": ["sysop"],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -1313,7 +1313,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_073_simon-francisco.webp",
-        "sha256": "e4bca1c6578bba239bb8937f6538708bb5223db8a8e75e83175ac6146b7e4a9e"
+        "sha256": "c46ae0782fd7db7970bb7ad86b08df68229ed1161ae2f2b62162203fd3d2fe51"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-en-9db7c741d5028039.webp",

@@ -54,8 +54,9 @@ anders formulieren, aber keine abweichenden Bedingungen oder zusätzlichen
 Wirkungen enthalten.
 
 Regelbegriffe folgen dem [Produktglossar](../../architecture/card-rules/card-rule-translation-glossary.md).
-Der Runner-Ablagestapel heißt auf Deutsch `Heap`, auf Englisch `heap`;
-die Handlung heißt `trashen` beziehungsweise `trash`. Trashkosten, Abwerfen
+Der Runner-Ablagestapel heißt auf Deutsch „Ablage“, bei ausdrücklich genannter
+Spielerseite „Runner-Ablage“, und auf Englisch `heap`. Die deutschen Korp-Zonen
+heißen „Archiv“ und „F&E“. Die Handlung heißt `trashen` beziehungsweise `trash`. Trashkosten, Abwerfen
 und Entfernen aus dem Spiel behalten ihre eigenen Begriffe. Diese Wortwahl
 gilt auch für Fähigkeitslabels und den aus dem Regeltext gesetzten Bildsatz.
 

@@ -7736,6 +7736,46 @@ export class StudioStore {
       );
       let boundControl = false;
       if (
+        input.command === "start_basic_design" &&
+        p.versionHash !== undefined
+      ) {
+        const selection = p.selection as
+          | { kind?: unknown; targetIds?: unknown }
+          | undefined;
+        ensure(
+          p.newSet === undefined &&
+            typeof p.setId === "string" &&
+            selection?.kind === "cards" &&
+            Array.isArray(selection.targetIds) &&
+            selection.targetIds.length === 1 &&
+            typeof selection.targetIds[0] === "string",
+          "BASIC_DESIGN_SCOPE_MISMATCH",
+          "Ein Änderungswunsch zur Kartenfassung benötigt genau eine Karte im gewählten Set.",
+          422,
+        );
+        const [targetId] = selection.targetIds;
+        const data = this.basicDesignState();
+        const card = designCards(data).find(
+          (entry) => entry.setId === p.setId && entry.targetId === targetId,
+        );
+        ensure(
+          typeof p.versionHash === "string" &&
+            card?.current?.hash === p.versionHash &&
+            card.status === "awaiting_approval" &&
+            !card.approval &&
+            data.sessions.some(
+              (order) =>
+                order.id === card.currentOrderId &&
+                order.status === "awaiting_approval",
+            ),
+          "BASIC_DESIGN_STALE_REVISION",
+          "Die Kartenfassung hat sich geändert oder steht nicht mehr zur Freigabe. Bitte den aktuellen Entwurf prüfen.",
+          409,
+        );
+        textValue(p.directives, "Änderungswunsch", 12000);
+        boundControl = true;
+      }
+      if (
         ["start", "pause", "cancel", "select_basic_design"].includes(
           input.command,
         ) &&

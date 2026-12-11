@@ -26,7 +26,7 @@ export const cardSpec = {
       de: {
         title: "Schweizer Bankkonto",
         rulesText:
-          "Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar:\n\n[T]: Erhalte [2].\n\n[3], [T]: Erhalte [6].\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar:\n\n[T]: Erhalte [2].\n\n[3], [T]: Erhalte [6].\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trash_source_gain_two_credits"),
