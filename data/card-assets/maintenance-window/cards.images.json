@@ -1980,6 +1980,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r57-en-d45307656681a357.webp",
         "sha256": "d45307656681a35775b1ecb3e8e4fe8a82daa770d2cd6804387dff5b0229b2c3"
       }
+    },
+    {
+      "cardId": 1220,
+      "printingId": "maintenance_window_mw-r58",
+      "title": {
+        "de": "Blindstecker",
+        "en": "Dummy Plug"
+      },
+      "artifactHash": "ad15a7ce2167843b79f3e3b3f1c129826577d46e384d4907ba688780b45503b8",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r58-de-6ce89e6df73129f9.webp",
+        "sha256": "6ce89e6df73129f9029b5bcb8e5cfd3956936a64076c4e8e41b9cc191ae745d6"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r58-en-2971f6791edf2a0c.webp",
+        "sha256": "2971f6791edf2a0c566f29ffe0ab27d70c5373b0039d3116008cf7100a6f08fe"
+      }
     }
   ]
 }

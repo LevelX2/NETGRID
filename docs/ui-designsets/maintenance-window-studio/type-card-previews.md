@@ -1927,3 +1927,67 @@ Illustration und der Prompt bleiben bytegleich zum Eingang dieser
 Layoutstufe. Der dortige Hinweis auf eine ausstehende Layoutprüfung
 beschreibt den Stand bei Illustrationserstellung; die abgeschlossene
 Prüfung steht hier. Die abgenommene Implementierung bleibt erhalten.
+
+## Blindstecker / Dummy Plug (1220, MW-R58): Layoutprüfung vom 11.12.2026
+
+Der exakt gebundene Produktionsbefehl erzeugt beide vollständigen normalen
+Kartenbilder unter
+`data/local/set-design-studio/produced-faces/9e56a06a-f5be-44ab-a34c-639696910a58/`.
+Das Ausgabemanifest und beide PNG-Dateinamen binden die Kartenrevision
+`ad15a7ce2167843b79f3e3b3f1c129826577d46e384d4907ba688780b45503b8`;
+der CardSpec-Quellenhash lautet
+`cb342a9c436bee85d2266ce6c62b1a2731e402e28c702cbba63d809602e202d1`.
+Die zunächst fehlende deklarierte Studio-Abhängigkeit `ajv` wurde durch
+lokale Installation der unveränderten Studio-Paketdefinition wiederhergestellt.
+Danach besteht derselbe Renderbefehl ohne Quell- oder Vorlagenänderung.
+
+Beide fertigen PNGs wurden mit `netgrid_production.view_image` gesichtet.
+Das Außenformat beträgt jeweils 756 × 1056 Pixel. Der gemeinsame dunkle
+universelle Icebreaker-Rahmen behält sein Standardbildfenster 676 × 528 Pixel,
+die erste Regelgrundlinie y=694 und die Textuntergrenze y=977. Titel mit
+57 Pixeln, Typzeilen mit 33 Pixeln, Installation 1, 1 MU, feste Stärke 0
+und die lokalisierten Setfußzeilen mit MW-R58 sind vollständig und lesbar.
+Die einzelne Fähigkeit zeigt die schwarze 2-Credit-Münze und Selbsttrash
+vor dem Doppelpunkt. Genau 1 ungebrochene Subroutine des aktuellen ICE
+wird unabhängig von dessen Stärke gebrochen; beide Drucktexte entsprechen
+vollständig der freigegebenen DE-/EN-Fassung und der aktuellen CardSpec.
+
+Der Satz verwendet in beiden Sprachen 36 Pixel Regelschrift; die kleinsten
+Regeltext-Tokens messen 33,12 Pixel und liegen über der Mindestschrift von
+28 Pixeln. Deutsch umfasst vier, Englisch drei vollständige Regelzeilen.
+Die Textunterkanten liegen bei y=835,48 beziehungsweise y=791,20 und bleiben
+mit deutlichem Abstand vor dem Stärkefeld. Eine kartenspezifische Anpassung
+von Text, Vorlage oder Zuschnitt ist nicht erforderlich.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln wird mittig gefüllt.
+Dabei bleiben rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung erhalten. Vollständige Zugöse, Stecker, durchbrennende
+Opferbrücke, aktive Kontaktstelle und beide geschlossenen Sperrzungen sind
+in beiden fertigen Kartenbildern gemeinsam sichtbar. Die Hallenarchitektur
+setzt sich natürlich hinter der Titelzone fort. Der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt hier keinen nahezu vollständigen
+Breitenerhalt; maßgeblich sind die numerischen Werte und die Sichtprüfung.
+Die bereits dokumentierte Abweichung des Rohbildformats benötigt keine
+Layoutausnahme.
+
+Gemeinsamer Rahmenbefund: Der bestehende Icebreaker-Kopf zeigt die
+Installationskosten als helle 1 über INSTALL, ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Diese vorhandene
+Abweichung betrifft die gemeinsame Kopfkostenpräsentation; Blindstecker
+verwendet unverändert den gebundenen vorhandenen Icebreaker-Rahmen.
+Die 2-Credit-Münze im Regeltext erfüllt die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, tatsächliche Dateihashes, Karten- und
+Illustrationsbindung, CardSpec-Quellenhash, vollständiger DE-/EN-Satz sowie
+horizontale und vertikale Satzgrenzen sind zusätzlich programmatisch geprüft.
+PNG-SHA-256:
+
+- DE: `71b5fe700acb6a69e6fc47c7abef741cc516705830b3e6fdb88e1b19d9935c64`
+- EN: `2f1714c79b3f9dad0bb80029e6c484dc40452505f99f9a031c51e06fc034f78d`
+
+Beide Illustrationsmanifeste einschließlich ihrer `brief`-Felder, Illustration
+und Prompt bleiben unverändert. Der dortige Hinweis auf eine ausstehende
+Layoutprüfung beschreibt den Stand bei Illustrationserstellung; die
+abgeschlossene Prüfung steht hier. Vorhandene Karten und Implementierungen
+bleiben erhalten.
