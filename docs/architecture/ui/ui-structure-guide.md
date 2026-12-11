@@ -91,7 +91,9 @@ Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
 Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
 Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
 werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
-sechs Grad Neigung. Die Karten behalten ihre Stapelreihenfolge, sodass jede
+sechs Grad Neigung vor dem sichtbaren Spielfeld. Die Handkartenzahl steht
+mittig unter dem Bogen und übernimmt die Hervorhebung der Hand bei einem
+Spielhinweis. Die Karten behalten ihre Stapelreihenfolge, sodass jede
 sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
 am oberen linken Rand knapp über der Karte. Das Menü öffnet direkt darüber.
 Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
