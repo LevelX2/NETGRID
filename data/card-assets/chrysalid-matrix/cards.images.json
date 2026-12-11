@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "generated-set-card-images-v1",
+  "setId": "chrysalid-matrix",
+  "imageFormat": "full_card",
+  "frameSHA256": "907cfe505c155c8ee3b1bef55f0e66f123f61ef02f361fd8fe1a88cc2ac05c66",
+  "cards": [
+    {
+      "cardId": 1021,
+      "printingId": "chrysalid_matrix_cm-c021",
+      "title": {
+        "de": "Chinese Finger Puzzle",
+        "en": "Chinese Finger Puzzle"
+      },
+      "artifactHash": "bdc37c9262cc787f44169d2eb966db286bfa010a232103582fa3a4b391984c79",
+      "printedSpecSHA256": "bfa26f61af47fbe43d4c69e4544cd16e78b4d5c8c1bb96bf1f2d4b384ff154ef",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-en-62c38bdbdbb9c221.webp",
+        "sha256": "62c38bdbdbb9c2219def0af095e1008df37bd8abce64b4f1b3515fbee9525872"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-5e107a3ebde3eae4.webp",
+        "sha256": "5e107a3ebde3eae4615415647e6cf6c6d980831852f132f03f1486908fd257b1"
+      }
+    },
+    {
+      "cardId": 1025,
+      "printingId": "chrysalid_matrix_cm-c025",
+      "title": {
+        "de": "Acid Wall",
+        "en": "Acid Wall"
+      },
+      "artifactHash": "a2bcba2ea2128e5d06cd993a8a7572f66c7d548b3d946b773c2e63ab8bcb6b75",
+      "printedSpecSHA256": "0edf776823a8b5baf363ad734852fdc9e8de04dc680b0c3888540495915069ff",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-en-f93b43915b072481.webp",
+        "sha256": "f93b43915b072481b02f8fac8459c954ba52bbc95737261b114cc8b498a015a7"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-de-5dae2ac7270e7e33.webp",
+        "sha256": "5dae2ac7270e7e33d10ae6bd5baf8972ef6cb446849d56f5708b642a7bdcec8d"
+      }
+    },
+    {
+      "cardId": 1026,
+      "printingId": "chrysalid_matrix_cm-c026",
+      "title": {
+        "de": "Juniper Samurai",
+        "en": "Juniper Samurai"
+      },
+      "artifactHash": "5ea7ddd1383a578a0a4f2d677312d627939b21a229935c5ae62117e5175b6978",
+      "printedSpecSHA256": "d453e7c919d327168e271120d39ec864bd855ae92b914c91670274c79e36a838",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-en-10195805186e11a6.webp",
+        "sha256": "10195805186e11a601b444dfecce950d6698c6374831c12f786f632fea470189"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-de-9bfba667e0aef9b9.webp",
+        "sha256": "9bfba667e0aef9b9d3551fbb19dbb75006fff9d64ede7771a5846bfdcd5c7437"
+      }
+    },
+    {
+      "cardId": 1027,
+      "printingId": "chrysalid_matrix_cm-c027",
+      "title": {
+        "de": "Little Blinking Light",
+        "en": "Little Blinking Light"
+      },
+      "artifactHash": "e89b54e2804b27fabf943dc9aeb063872bdd155dd813083df2104b6396fbb8d1",
+      "printedSpecSHA256": "0539ab960d2429738d7e7da0f5c27778fff5fac91e189dedd4d61d069d2c54d0",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-dc15a4f4867f2d27.webp",
+        "sha256": "dc15a4f4867f2d27dbacc6eca25499c4f2dc9b98a5d963a81c758a1db310d7ab"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-9d7762991f1f090c.webp",
+        "sha256": "9d7762991f1f090c993386ed88e545d9b0dd71bd56b37193e110222008f35716"
+      }
+    },
+    {
+      "cardId": 1041,
+      "printingId": "chrysalid_matrix_cm-r004",
+      "title": {
+        "de": "Patience",
+        "en": "Patience"
+      },
+      "artifactHash": "78615144ad2aab83922dae19b1feda85b0de3d512ae00a6e61c7e60a5dee1551",
+      "printedSpecSHA256": "5c9f2a4132d3594cf3cd3443d347570525cbcfbf2fd60ff7b2a9eb1cb6581967",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-en-9fbd2922e59cd747.webp",
+        "sha256": "9fbd2922e59cd747f91bdda1e7c0599707fbbb0ec35ed282b03f9eae5d9035ab"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-de-f3051d439cbadc4b.webp",
+        "sha256": "f3051d439cbadc4b2819e14ad5d5a04458411c04f0c61b6edcbd95a911edfc62"
+      }
+    },
+    {
+      "cardId": 1045,
+      "printingId": "chrysalid_matrix_cm-r008",
+      "title": {
+        "de": "Looking Glass",
+        "en": "Looking Glass"
+      },
+      "artifactHash": "f69a402ec1137cddf642da9fb9817ac36bd9371454de2810a698159087838cf2",
+      "printedSpecSHA256": "21a6867b9d76cfa294725f6a6391eed754fd51cef04db684cbec4b4855cc57a9",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-en-09cf988523fba8c0.webp",
+        "sha256": "09cf988523fba8c0882611fb1401b1ffd0e0df75ea7a63ed43f6a55169f3fcef"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-de-ed12573f711e8be0.webp",
+        "sha256": "ed12573f711e8be0540b26be1906af0c25f13ccd2470b3588191f66cd2cf3dad"
+      }
+    },
+    {
+      "cardId": 1046,
+      "printingId": "chrysalid_matrix_cm-r009",
+      "title": {
+        "de": "One Hand Clapping",
+        "en": "One Hand Clapping"
+      },
+      "artifactHash": "1f0f52760c2f3e43290ceac918513fe45f1b64df7521cb84f4ec71856846cbf9",
+      "printedSpecSHA256": "02fb1152eba91671b080d349d0388f1333c79ab33038903536ad28fbb18ca8e8",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-en-c1d82887a5076e76.webp",
+        "sha256": "c1d82887a5076e76a1a993d55c620b109b557fd29238f2a6d46cc18fc2e8f303"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-de-dcd65a671319b7a8.webp",
+        "sha256": "dcd65a671319b7a8dd60bc8462c18fb952371153b299d2a488b605b3e1259751"
+      }
+    }
+  ]
+}
