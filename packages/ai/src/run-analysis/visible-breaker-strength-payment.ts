@@ -1,4 +1,7 @@
-import type { visibleBreakerEncounterQuote } from "@netgrid/engine";
+import {
+  icebreakerStrengthMeetsRequirement,
+  type visibleBreakerEncounterQuote,
+} from "@netgrid/engine";
 
 type Quote = NonNullable<ReturnType<typeof visibleBreakerEncounterQuote>>;
 
@@ -8,6 +11,7 @@ export function visibleBreakerStrengthPayment(
   quote: Quote,
   iceStrength: number,
   runStartStrength?: "minimum_roll",
+  requirement?: "ignore" | "equal",
 ) {
   const unresolvedStrength =
     quote.randomRunStrength?.status === "unresolved"
@@ -22,8 +26,17 @@ export function visibleBreakerStrengthPayment(
     unresolvedStrength && minimumRoll === 0
       ? Math.max(effectiveStrength, unresolvedStrength.expectedStrength)
       : effectiveStrength;
-  const strengthDeficit = Math.max(0, iceStrength - quotedStrength);
+  const difference = iceStrength - quotedStrength;
+  const strengthDeficit =
+    requirement === "equal" ? difference : Math.max(0, difference);
   const pumpOption = quote.pumpOptions
+    .filter(
+      (option) =>
+        strengthDeficit !== 0 &&
+        strengthDeficit * option.strengthGain > 0 &&
+        (requirement !== "equal" ||
+          Number.isInteger(strengthDeficit / option.strengthGain)),
+    )
     .map((option) => {
       const uses = Math.ceil(strengthDeficit / option.strengthGain);
       const futureClicksLost = option.consequences
@@ -53,7 +66,11 @@ export function visibleBreakerStrengthPayment(
     pumpOption,
     randomStrengthCanCover,
     payable:
-      effectiveStrength >= iceStrength ||
+      icebreakerStrengthMeetsRequirement(
+        effectiveStrength,
+        iceStrength,
+        requirement,
+      ) ||
       pumpOption !== undefined ||
       randomStrengthCanCover,
   };

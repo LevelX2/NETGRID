@@ -819,15 +819,14 @@ function pumpBreakSequenceForAction(params: {
   if (!breaker?.definitionId) return undefined;
   const pumpAmount = pumpStrengthAmountForAction(pumpAction);
   const pumpCost = actionCreditCost(pumpAction);
-  if (pumpAmount === undefined || pumpAmount <= 0 || pumpCost < 0)
+  if (pumpAmount === undefined || pumpAmount === 0 || pumpCost < 0)
     return undefined;
   const requiredStrength = effectiveIceStrength(ice) ?? 0;
   const currentStrength =
     breaker.strength ?? cardDefinitionStrength(breaker.definitionId);
-  const requiredPumps = Math.max(
-    1,
-    Math.ceil(Math.max(0, requiredStrength - currentStrength) / pumpAmount),
-  );
+  const difference = requiredStrength - currentStrength;
+  if (difference * pumpAmount <= 0) return undefined;
+  const requiredPumps = Math.ceil(difference / pumpAmount);
   const strengthAfterPumps = currentStrength + requiredPumps * pumpAmount;
   const postPumpBreakCost = creditsToBreakEndTheRunSubroutinesWithBreaker(
     breaker,

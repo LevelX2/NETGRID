@@ -394,20 +394,23 @@ describe("runner-breaker-action-execution", () => {
     expect(calls).toEqual([`spend:1:${BREAKER_ID}`, "aardvark:pump_breaker"]);
   });
 
-  it("resumes the exact paid pump without charging again", () => {
-    const calls: string[] = [];
-    const action = legalAction("pump_breaker", { breakerId: BREAKER_ID }, 1);
+  it.each([3, -2])(
+    "resumes the exact paid pump %s without charging again",
+    (amount) => {
+      const calls: string[] = [];
+      const action = legalAction("pump_breaker", { breakerId: BREAKER_ID }, 1);
 
-    resumePaidRunnerBreakerAction(
-      hostFor(state(), calls, {
-        breaker: { pumpAmountForLegalAction: () => 3 },
-        fort: { shouldOpenAardvarkInterception: () => true },
-      }),
-      action,
-    );
+      resumePaidRunnerBreakerAction(
+        hostFor(state(), calls, {
+          breaker: { pumpAmountForLegalAction: () => amount },
+          fort: { shouldOpenAardvarkInterception: () => true },
+        }),
+        action,
+      );
 
-    expect(calls).toEqual(["effect:change_breaker_strength:3"]);
-  });
+      expect(calls).toEqual([`effect:change_breaker_strength:${amount}`]);
+    },
+  );
 
   it("preserves a paid multi-break suspension", () => {
     const calls: string[] = [];

@@ -47,7 +47,7 @@ import {
   hostedPaymentCredits,
   runDurationPaymentHost,
   runJackOutAdditionalCost,
-  spendHostedPaymentCredits,
+  loseHostedPaymentCredits,
 } from "./run-duration-payment";
 import {
   encounterPrintedNonTraceHost,
@@ -517,7 +517,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       payment: {
         hostedPaymentCredits: (cardId) => hostedPaymentCredits(state, cardId),
         spendHostedPaymentCredits: (cardId, amount) =>
-          spendHostedPaymentCredits(state, cardId, amount),
+          loseHostedPaymentCredits(state, cardId, amount),
         rezCostForCard: (cardId) => host.payment.rezCostForCard(state, cardId),
       },
       breaker: {

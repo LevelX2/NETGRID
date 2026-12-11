@@ -104,6 +104,36 @@ function makeState(): GameState {
 }
 
 describe("run duration payment", () => {
+  it.each([
+    [0, true],
+    [3, true],
+    [6, true],
+    [6, false],
+  ] as const)(
+    "records actual payment shares at price %s with public source %s",
+    (amount, faceup) => {
+      const state = makeState();
+      state.cardInstances.vewy!.faceup = faceup;
+      const action = { type: "break_subroutine", payload: {} } as LegalAction;
+      spendRunnerRunCredits(
+        runDurationPaymentHost(state),
+        amount,
+        "breaker",
+        action,
+      );
+      expect(action.payload).toMatchObject({
+        breakerCreditsPaid: amount,
+        breakerBadPublicityCreditsPaid: Math.min(1, amount),
+        breakerTemporaryCreditsPaid: Math.min(2, Math.max(0, amount - 1)),
+        breakerHiddenHostedCreditsPaid: 0,
+        breakerPoolCreditsPaid: amount === 6 ? (faceup ? 1 : 3) : 0,
+        breakerCreditSourceDefinitionIds: amount === 6 && faceup ? "283" : "",
+        breakerCreditSourceAmounts: amount === 6 && faceup ? "2" : "",
+      });
+      if (!faceup) expect(JSON.stringify(action.payload)).not.toContain("283");
+      expect(JSON.stringify(action.payload)).not.toContain("vewy");
+    },
+  );
   it("spends run credits in the existing order: bad publicity, run-only, hosted, then pool", () => {
     const state = makeState();
     const host = runDurationPaymentHost(state);

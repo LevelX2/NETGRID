@@ -316,10 +316,14 @@ Der ausdrücklich gebundene Produktionspfad erhält nach Kartenfreigabe eigene
 Projektwerkzeuge für Dateien, Befehle und Bildsichtung sowie das native
 Bildwerkzeug. Er arbeitet im eigenen Checkout; der Controller führt die
 angegebenen fokussierten Tests aus, prüft die exakte CardSpec-/Revisionsbindung
-und integriert den Code lokal. Vorhandene passende Bilder werden übernommen;
-neue eigene Illustrationen werden tatsächlich erzeugt. Der vorhandene Renderer
-setzt beide Sprachen, prüft PNGs, vollständigen Text und Mindestschrift und
-veröffentlicht die Bilder im normalen Kartenbestand. Laufende Spielserver und
+und integriert den Code lokal. Vorhandene passende Bilder werden übernommen.
+Für neu erzeugte und überarbeitete Illustrationen bindet der Bildauftrag
+die [klassische Netrunner-Bildsprache](knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner)
+aus den gemeinsamen Quellen an den Art Brief und an jeden Bildprompt.
+Bildfenster und Freiraum für Titel und Kosten folgen dem konkreten Typrahmen.
+Der Renderer setzt beide Sprachen, prüft PNGs, vollständigen Text und
+Mindestschrift und veröffentlicht die Bilder im normalen Kartenbestand.
+Laufende Spielserver und
 Spielstände werden dabei nicht verändert; neuer Regelcode wird beim normalen
 Anwendungsstart geladen. Echte Partien benötigen weiterhin einen eigenen
 ausführenden Auftrag. Ein Rollenprofil allein belegt keine Ausführung.

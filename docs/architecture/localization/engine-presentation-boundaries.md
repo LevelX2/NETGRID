@@ -80,6 +80,16 @@ native sowie nummerierte Angebote. Gemeinsame Ziehersatzmeldungen nennen
 auch außerhalb einer Installations- oder Wartungsfortsetzung die tatsächliche
 Ablage beziehungsweise Rücklage anstelle einer allgemeinen Auswahlmeldung.
 
+Die normale Brechchronik veröffentlicht die tatsächliche Creditteilung
+aus dem gemeinsamen Zahlungsowner: je bekannte Kartenquelle den verbrauchten
+Betrag sowie Pool-, temporäre und Bad-Publicity-Anteile. Der öffentliche
+Ergebnisowner prüft die vollständige Summe; offene Finanzierungen erhalten
+keinen bezahlten Betrag. Verdeckte Quellidentitäten bleiben verborgen.
+Die Angabe ist in einfachem und vollständigem Modus sichtbar; Nullpreis
+heißt ausdrücklich kostenfrei. Die native Regression
+`apps/web/app/one-hand-clapping-chronicle.test.tsx` prüft DE/EN/FR, beide
+Sichten, unterschiedliche Preise und die tatsächliche Startzugauffüllung.
+
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
 Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die

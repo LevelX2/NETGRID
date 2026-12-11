@@ -2294,9 +2294,7 @@ export function runnerActionDispositions(
       ...signal.actionIds,
       ...(signal.rejectedActionIds ?? []),
     ]),
-    ...(domain.installedAgendaScores ?? []).flatMap(
-      (signal) => signal.actionIds,
-    ),
+    ...(domain.installedAgendaScores ?? []).map((signal) => signal.actionId),
     ...(domain.terminalWins ?? []).flatMap((signal) => signal.actionIds ?? []),
     ...coverageRejectedActionIds,
     ...unboundOneShotSearchActionIds,
@@ -2656,9 +2654,7 @@ export function runnerActionDispositions(
     ...(domain.installedCardLiquidationChoices ?? []).map(
       (signal) => signal.actionId,
     ),
-    ...(domain.installedAgendaScores ?? []).flatMap(
-      (signal) => signal.actionIds,
-    ),
+    ...(domain.installedAgendaScores ?? []).map((signal) => signal.actionId),
     ...(domain.terminalWins ?? []).flatMap((signal) => signal.actionIds ?? []),
     ...(domain.resourceLifecycle ?? []).flatMap((signal) => signal.actionIds),
     ...(domain.shellTradersPipelines ?? []).flatMap(

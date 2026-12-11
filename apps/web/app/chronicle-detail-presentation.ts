@@ -3663,7 +3663,11 @@ export function chronicleEventSupplement(
       });
     else
       add("pumpDetails", {
-        strength: known(n("pumpStrengthAmount")),
+        strength:
+          n("pumpStrengthAmount") === undefined
+            ? known(undefined)
+            : `${n("pumpStrengthAmount")! >= 0 ? "+" : "−"}${Math.abs(n("pumpStrengthAmount")!)}`,
+        duration: s("pumpStrengthDuration") ?? "current_encounter",
         after: known(n("breakerStrengthAfter")),
         cost: known(n("pumpBreakerCreditCost")),
       });

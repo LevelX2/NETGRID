@@ -933,7 +933,10 @@ function formatSemanticChronicleEvent(
     else if (stringValue(payload.serverLabel) || stringValue(payload.serverId))
       titleKey = "event.cardAdvancedAtServer";
   } else if (actionType === "pump_breaker") {
-    titleKey = "event.breakerPumpedByAmount";
+    titleKey =
+      (numberValue(payload.pumpStrengthAmount) ?? 0) < 0
+        ? "event.breakerStrengthReducedByAmount"
+        : "event.breakerPumpedByAmount";
   } else if (actionType === "break_subroutine") {
     const rawSubroutineIndex = numberValue(payload.subroutineIndex);
     const targetIceTitle =
@@ -977,6 +980,62 @@ function formatSemanticChronicleEvent(
       });
     } else if (targetIceTitle && rawSubroutineIndex !== undefined) {
       titleKey = "event.numberedSubroutineBroken";
+    }
+    if (explicitTitle && payload.breakerCreditsPaid !== undefined) {
+      const paid = numberValue(payload.breakerCreditsPaid);
+      const ids = stringValue(payload.breakerCreditSourceDefinitionIds);
+      const amounts = stringValue(payload.breakerCreditSourceAmounts);
+      if (
+        paid === undefined ||
+        !Number.isSafeInteger(paid) ||
+        paid < 0 ||
+        typeof payload.breakerCreditSourceDefinitionIds !== "string" ||
+        typeof payload.breakerCreditSourceAmounts !== "string"
+      )
+        throw new Error("chronicle_breaker_payment_missing");
+      const sourceIds = ids ? ids.split(",").map(Number) : [];
+      const sourceAmounts = amounts ? amounts.split(",").map(Number) : [];
+      if (
+        sourceIds.length !== sourceAmounts.length ||
+        !sourceAmounts.every((n) => Number.isSafeInteger(n) && n > 0)
+      )
+        throw new Error("chronicle_breaker_payment_sources_invalid");
+      let total = sourceAmounts.reduce((sum, n) => sum + n, 0);
+      const sources = sourceIds.map((id, index) => {
+        const source = publicCardTitle(
+          cardDefinitionIdValue(id),
+          context.cardPresentationsById,
+        );
+        if (!source)
+          throw new Error("chronicle_breaker_payment_source_missing");
+        return translate("event.breakerPaymentSource", {
+          amount: sourceAmounts[index]!,
+          source,
+        });
+      });
+      for (const [field, key] of [
+        ["breakerHiddenHostedCreditsPaid", "event.breakerPaymentHidden"],
+        ["breakerPoolCreditsPaid", "event.breakerPaymentPool"],
+        ["breakerTemporaryCreditsPaid", "event.breakerPaymentTemporary"],
+        ["breakerBadPublicityCreditsPaid", "event.breakerPaymentBadPublicity"],
+      ] as const) {
+        const amount = numberValue(payload[field]);
+        if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+          throw new Error("chronicle_breaker_payment_amount_missing");
+        total += amount;
+        if (amount > 0) sources.push(translate(key, { amount }));
+      }
+      if (total !== paid)
+        throw new Error("chronicle_breaker_payment_total_invalid");
+      explicitTitle +=
+        " " +
+        translate(
+          paid === 0 ? "event.breakerPaymentFree" : "event.breakerPayment",
+          {
+            amount: paid,
+            sources: sources.join(", "),
+          },
+        );
     }
     if (payload.breakerEnteredMaintenance === true) {
       if (!explicitTitle)
@@ -1121,8 +1180,9 @@ function formatSemanticChronicleEvent(
       count: titleCount,
       card: visibility === "redacted" ? translate("card.unknown") : cardTitle,
       server,
-      strength:
+      strength: Math.abs(
         presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,
+      ),
       ice:
         visibility === "redacted" ? translate("card.unknown") : targetIceTitle,
       number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1,
@@ -4283,6 +4343,12 @@ export function formatChronicleEvent(
     case "pump_breaker":
       category = "run";
       {
+        const pumpDuration =
+          payload.pumpStrengthDuration === "current_run"
+            ? "bis zum Ende des Runs"
+            : payload.pumpStrengthDuration === "current_turn"
+              ? "bis zum Ende des Zuges"
+              : "für diese Begegnung";
         const pumpCount = numberValue(payload.pumpCount);
         const pumpStrengthStart = numberValue(payload.pumpStrengthStart);
         const pumpStrengthTotal = numberValue(payload.pumpStrengthTotal);
@@ -4306,7 +4372,7 @@ export function formatChronicleEvent(
             subject,
             `${cardTitle ?? "einen Icebreaker"} von Stärke ${pumpStrengthStart} auf ${breakerStrengthAfter} gepumpt (${pumpCountLabel}, ${totalStrengthLabel}${totalCostLabel ? `, ${totalCostLabel}` : ""})`,
           );
-          description = `${pumpCountLabel}: ${totalStrengthLabel} für diese Begegnung${totalCostLabel ? `; ${totalCostLabel}` : ""}.`;
+          description = `${pumpCountLabel}: ${totalStrengthLabel} ${pumpDuration}${totalCostLabel ? `; ${totalCostLabel}` : ""}.`;
           chips.push(
             "Breaker",
             pumpCountLabel,
@@ -4317,12 +4383,13 @@ export function formatChronicleEvent(
           break;
         }
         const pumpStrengthAmount = numberValue(payload.pumpStrengthAmount) ?? 1;
+        const signedStrength = `${pumpStrengthAmount >= 0 ? "+" : "−"}${Math.abs(pumpStrengthAmount)}`;
         const pumpBreakerCreditCost = numberValue(
           payload.pumpBreakerCreditCost,
         );
-        description = `${pumpBreakerCreditCost !== undefined ? `${creditText(pumpBreakerCreditCost)}: ` : ""}+${pumpStrengthAmount} Stärke für diese Begegnung${breakerStrengthAfter !== undefined ? `; Stärke danach ${breakerStrengthAfter}` : ""}.`;
+        description = `${pumpBreakerCreditCost !== undefined ? `${creditText(pumpBreakerCreditCost)}: ` : ""}${signedStrength} Stärke ${pumpDuration}${breakerStrengthAfter !== undefined ? `; Stärke danach ${breakerStrengthAfter}` : ""}.`;
         const pumpSummary = [
-          `+${pumpStrengthAmount} Stärke`,
+          `${signedStrength} Stärke`,
           ...(breakerStrengthAfter !== undefined
             ? [`Stärke ${breakerStrengthAfter}`]
             : []),
@@ -4332,7 +4399,7 @@ export function formatChronicleEvent(
         ].join(", ");
         chips.push(
           "Breaker",
-          `+${pumpStrengthAmount} Stärke`,
+          `${signedStrength} Stärke`,
           ...(breakerStrengthAfter !== undefined
             ? [`Stärke ${breakerStrengthAfter}`]
             : []),

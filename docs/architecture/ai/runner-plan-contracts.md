@@ -4420,7 +4420,6 @@ Informationsgrenze und erhöht die Ansage nicht um hypothetische Preise.
 Die Ausführung reicht die bewertete Option des Runplans weiter. Die Engine
 verrechnet ausgegebene und verfallene Credits und öffnet das folgende Fenster.
 
-
 Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
 Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
 Festzahlungsquote umfasst harte End-the-Run-Routinen und gequotete
@@ -6830,17 +6829,20 @@ folgt ausschließlich dem [EndTurn-Vertrag](planning-architecture.md#17-endturn-
 ist der Einstieg im Verzeichnis `runner/installed-agenda/`. Die Signaldatei
 bindet die Engine-markierte Score-Konversion an Aktionsseite, Timing,
 StateVersion und dieselbe sichtbare, Runner-kontrollierte installierte Quelle.
-Der Plan erwartet eine positive ganzzahlige Punktzahl aus der Spielersicht,
-prüft damit die Siegschwelle und revalidiert die aktuelle Action vor der
-Materialisierung. Typen und Planstatus liegen daneben. Das Planmodul bindet Discovery, P3 beziehungsweise P1 bei
-terminaler Konversion, Assessment und Materialisierung an diese Action-IDs.
+Die Runner-private Engine-Quote bindet den effektiven Punktwert der Instanz
+und eine gegebenenfalls siegreiche Folge verschiedener sichtbarer Quellen an
+das aktuelle Angebot. Für die Folge bezahlt die Engine jede reine Klick-Wertung
+auf einer Kopie, prüft den Spielausgang und ermittelt die Folgeangebote frisch.
+Neue private Information, Zufall, eine offene Auswahl oder ein Seitenwechsel
+begrenzen die Projektion. Der Owner prüft die Quelle im eigenen Rig und bindet
+bei jeder echten Entscheidung nur die aktuelle Action-ID.
 
-Die Live-Runtime injiziert nur die vorhandene Suche nach der sichtbaren eigenen
-Karteninstanz. Fehlende Quelle, unbekannte Karte oder fehlende Punktangabe
-behalten ihre strukturierten Fehler. Die Core-Registry registriert die Factory;
-ein Rückimport vom Owner in Registry oder Live-Runtime ist nicht erforderlich.
-Damit kann eine Änderung an dieser Score-Konversion lokal verfolgt werden,
-ohne die Regeln für allgemeine Runner-Siege oder Run-Scoring zu übernehmen.
+Der erste Schritt einer belegten Siegfolge erhält P1, auch wenn erst eine
+weitere Wertung im selben Zug die Siegschwelle erreicht. Eine einzelne
+positive Wertung unter der Schwelle erhält P3 und zählt einmal als
+Agendafortschritt. Die Zugplanung führt die Wertung im aktuellen Zug.
+Beendet der aktuelle Schritt das Spiel, endet dort auch die Zuglinie und
+eine spätere Handbereinigung geht nicht in die Bewertung ein.
 
 ### Vertikale Implementierung der unmittelbaren Siegkonversion
 
@@ -7496,6 +7498,20 @@ den Finanzierungskopf frei: ohne Schutz, mit freiem Schutz und mit vorher
 bezahlbarer Prävention bis zum echten Agendasieg und identischem Replayhash.
 Ein tödlicher Gegenfall, verbrauchter Schutz, unabhängige Schadens-/Gewinnwerte,
 alle gegnerischen Programmziele und veränderte Bindungen sichern die Grenzen.
+
+### Exakter Stärkevergleich und signierte Anpassungen
+
+Der Run-Window-Owner erhält sämtliche Pump-Optionen und den Vergleich jeder
+Brechfähigkeit aus der Engine. Bei exakter Gleichheit kann eine Senkung nötig
+sein; höhere Stärke ist kein Ersatz. Er bewertet nur Anpassungen in Richtung
+des Zielwerts und den vollständig finanzierten anschließenden Bruch. Signierte
+Runbeiträge bleiben im Restpfad erhalten. Ein eigener Stealth-Vorrat ist
+exemplargebunden; normale Poolcredits füllen seine Lücke nicht. Der generische
+[Stärke-/Zahlungsvertrag](../card-rules/icebreaker-strength-payment.md)
+führt Owner und Nachweise. Native Senkung, Erhöhung mit gemischter Zahlung
+sowie ein trotz ausreichender Poolcredits unfundierter Gegenfall liegen in
+`runtime/looking-glass.native.test.ts`. Ein künftiger Ersatzbeleg wird nur im
+ausdrücklich nächsten Runnerzug verrechnet und übersteht die positive DTO-Projektion.
 
 ### Feste Begegnungszahlungen und Quellenverbrauch
 
