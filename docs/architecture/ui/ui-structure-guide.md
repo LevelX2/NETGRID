@@ -919,6 +919,10 @@ Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
 ## Spielstart
 
+Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarben des Spielbretts für Runner und Korp. Die Startnavigation bleibt auf kleinen Bildschirmen zweizeilig. Die Kontoauswahl lädt mit `aria-busy` am Formular. Gespeicherte Einstellungen werden weiterhin automatisch angewendet und aktualisiert. Am Spielstart entfällt die dauerhafte Speicher- und Rücksetzzeile.
+
+Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und Kulanz erscheinen bei aktiver Spielerzeit. Beim Ausschalten der Uhr bleiben die Werte erhalten. Die Trace-Auswahl zeigt den Modus, der Begleittext erläutert Gebote und Gleichstand.
+
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
 Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
 darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten

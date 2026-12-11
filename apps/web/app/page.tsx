@@ -549,7 +549,6 @@ import {
 } from "../features/account/account-client";
 import {
   loadAccountMatchStartPreferences,
-  resetAccountMatchStartPreferences,
   saveAccountMatchStartPreferences,
   type AccountMatchStartDeckSelection,
   type AccountMatchStartPreferences,
@@ -719,10 +718,9 @@ export default function Page() {
     accountMatchStartPreferencesLoadedFor,
     setAccountMatchStartPreferencesLoadedFor,
   ] = useState<string | null>(null);
-  const [
-    accountMatchStartPreferencesResetting,
-    setAccountMatchStartPreferencesResetting,
-  ] = useState(false);
+  const [preferencesFailedFor, setPreferencesFailedFor] = useState<
+    string | null
+  >(null);
   const [matchStartSettingsLoaded, setMatchStartSettingsLoaded] =
     useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState<3 | 5 | 10>(3);
@@ -2378,6 +2376,7 @@ export default function Page() {
     if (!accountId) {
       accountMatchStartPreferencesBaselineRef.current = null;
       setAccountMatchStartPreferencesLoadedFor(null);
+      setPreferencesFailedFor(null);
       return;
     }
     if (
@@ -2385,6 +2384,7 @@ export default function Page() {
       !localDecksLoaded ||
       !standardDecksLoaded ||
       presentationCards.length === 0 ||
+      preferencesFailedFor === accountId ||
       accountMatchStartPreferencesLoadedFor === accountId
     )
       return;
@@ -2408,13 +2408,14 @@ export default function Page() {
         setAccountMatchStartPreferencesLoadedFor(accountId);
       })
       .catch(() => {
-        if (!cancelled) setNotice(noticeT("preferencesLoadFailed"));
+        if (!cancelled) setPreferencesFailedFor(accountId);
       });
     return () => {
       cancelled = true;
     };
   }, [
     accountMatchStartPreferencesLoadedFor,
+    preferencesFailedFor,
     accountSession.account?.accountId,
     accountSession.status,
     presentationCards.length,
@@ -2465,21 +2466,6 @@ export default function Page() {
     accountSession.status,
     currentAccountMatchStartPreferencesSignature,
   ]);
-
-  const resetSavedAccountMatchStartPreferences = async () => {
-    if (!accountSession.account) return;
-    setAccountMatchStartPreferencesResetting(true);
-    try {
-      await resetAccountMatchStartPreferences(accountSession.csrfToken);
-      resetAccountMatchStartPreferencesToDefaults();
-      accountMatchStartPreferencesBaselineRef.current = null;
-      setNotice(noticeT("preferencesReset"));
-    } catch {
-      setNotice(noticeT("preferencesResetFailed"));
-    } finally {
-      setAccountMatchStartPreferencesResetting(false);
-    }
-  };
 
   useEffect(() => {
     if (accountSession.status === "loading") return;
@@ -2608,9 +2594,14 @@ export default function Page() {
       (aiPacingFallbackDelay !== null &&
         (aiPacingFallbackDelay === 0 || aiPacingFallbackVisible))),
   );
-  const playerClockDetailControlsDisabled = matchStartSettingsLoaded
-    ? playerClockMode === "none"
-    : false;
+  const preferencesLoadFailed =
+    preferencesFailedFor === accountSession.account?.accountId &&
+    preferencesFailedFor !== null;
+  const preferencesLoading = Boolean(
+    !preferencesLoadFailed &&
+    accountSession.account &&
+    accountMatchStartPreferencesLoadedFor !== accountSession.account.accountId,
+  );
   const aiSlotDisabled = hasAiOpponent && aiDeckPolicy !== "selected";
   const aiDeckPolicyUsesPrimaryDeckSlots =
     aiDeckPolicy === "selected" || aiDeckPolicy === "same_as_participant_a";
@@ -6491,6 +6482,8 @@ export default function Page() {
                         ) : activeStartTab === "host" ? (
                           <>
                             <MatchHostConsole
+                              preferencesLoading={preferencesLoading}
+                              preferencesLoadFailed={preferencesLoadFailed}
                               deckSelectionInvalid={deckSelectionInvalid}
                               rulesFormatId={rulesFormatId}
                               onRulesFormat={setRulesFormatId}
@@ -6539,9 +6532,6 @@ export default function Page() {
                               playerClockMode={playerClockMode}
                               playerClockMinutes={playerClockMinutes}
                               playerClockGraceSeconds={playerClockGraceSeconds}
-                              playerClockDetailControlsDisabled={
-                                playerClockDetailControlsDisabled
-                              }
                               seed={seed}
                               aiTraceStartMode={aiTraceStartMode}
                               aiDeckPolicy={aiDeckPolicy}
@@ -6624,29 +6614,21 @@ export default function Page() {
                                 setSelectedParticipantBCorpLocalDeckId
                               }
                             />
-                            {accountSession.account ? (
-                              <div className="accountMatchStartPreferences">
-                                <span>
-                                  {accountMatchStartPreferencesLoadedFor ===
-                                  accountSession.account.accountId
-                                    ? gameT("preferencesSaved")
-                                    : gameT("preferencesLoading")}
-                                </span>
+                            {preferencesLoadFailed ? (
+                              <div role="alert" className="matchStartLoading">
+                                {noticeT("preferencesLoadFailed")}{" "}
                                 <button
-                                  className="button subtle"
                                   type="button"
-                                  disabled={
-                                    accountMatchStartPreferencesResetting ||
-                                    accountMatchStartPreferencesLoadedFor !==
-                                      accountSession.account.accountId
-                                  }
-                                  onClick={() =>
-                                    void resetSavedAccountMatchStartPreferences()
-                                  }
+                                  className="button subtle"
+                                  onClick={() => setPreferencesFailedFor(null)}
                                 >
-                                  {gameT("resetPreferences")}
+                                  {gameT("retryPreferences")}
                                 </button>
                               </div>
+                            ) : preferencesLoading ? (
+                              <p role="status" className="matchStartLoading">
+                                {gameT("preferencesLoading")}
+                              </p>
                             ) : null}
                           </>
                         ) : (
