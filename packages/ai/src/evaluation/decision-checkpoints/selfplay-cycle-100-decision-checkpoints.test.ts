@@ -1,4 +1,4 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 
 import freeTraceIceRezJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-100-01-free-trace-ice-rez-d20.json";
@@ -33,35 +33,53 @@ describe("selfplay cycle 100 decision checkpoints", () => {
     ) as unknown as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
-    expect(
-      capture.input.playerView.servers
-        .find((server) => server.id === "rd")
-        ?.ice.find((ice) => ice.instanceId === "cg6")?.effectivePostRezRunQuote,
-    ).toMatchObject({
-      complete: false,
-      reason: "on_rez_lifecycle_projection_required",
+    const view = capture.input.playerView;
+    const run = view.run;
+    expect(run).toMatchObject({
+      attackedServerId: "rd",
+      phase: "approach_ice",
+    });
+    if (run?.position?.kind !== "ice") throw Error("Expected approach to ICE");
+    const { serverId, iceIndex } = run.position;
+    expect(serverId).toBe(run.attackedServerId);
+    const ice = view.servers.find((s) => s.id === serverId)!.ice[iceIndex]!;
+    expect(ice).toMatchObject({
+      rezzed: false,
+      effectiveRezCostQuote: {
+        cardId: ice.instanceId,
+        expiresAtStateVersion: view.stateVersion,
+        complete: true,
+        finalCredits: 0,
+      },
+      effectivePostRezRunQuote: {
+        cardId: ice.instanceId,
+        targetServerId: serverId,
+        expiresAtStateVersion: view.stateVersion,
+        complete: false,
+        reason: "on_rez_lifecycle_projection_required",
+      },
     });
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-    const selectedAction = capture.input.legalActions.find(
-      (action) => action.actionId === decision.actionId,
+    const decision = chooseAiAction(capture.input);
+    const { action, root, executor, plan } = expectCurrentPlanBinding(
+      capture.input,
+      decision,
+      {
+        root: "corp.defend_servers",
+        target: { kind: "capability", id: "allocate_server_defense" },
+      },
     );
-    expect(selectedAction).toMatchObject({
+    expect(action).toMatchObject({
       type: "rez_ice",
-      source: "cg6",
+      source: ice.instanceId,
+      timingPoint: "run.approach_ice",
       costs: [{ credits: 0 }],
     });
     expect(decision.decisionDebug?.planKind).toBe("corp.defend_servers");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-      leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
-      route: {
-        actionId: selectedAction?.actionId,
-        actionType: "rez_ice",
-      },
-    });
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(plan.route?.actionType).toBe(action.type);
   });
 
   it("runs visible agenda Archives instead of classifying the selected route as inactive", () => {
@@ -74,22 +92,27 @@ describe("selfplay cycle 100 decision checkpoints", () => {
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-    const selectedAction = capture.input.legalActions.find(
-      (action) => action.actionId === decision.actionId,
-    );
-    expect(selectedAction).toMatchObject({
-      type: "start_run",
-      payload: { serverId: "archives" },
-    });
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p22f66p721g9dgs7gsawwpf6hs",
-      leafExecutorInstanceId: "p22f66p721g9dgs7gsawwpf6hs",
-      route: {
-        actionId: selectedAction?.actionId,
-        actionType: "start_run",
+    const archives = capture.input.playerView.servers.find(
+      (server) => server.id === "archives",
+    )!;
+    expect(
+      archives.root.some((card) => card.known && card.type === "agenda"),
+    ).toBe(true);
+    const decision = chooseAiAction(capture.input);
+    const { action, root, executor, plan } = expectCurrentPlanBinding(
+      capture.input,
+      decision,
+      {
+        root: "runner.pressure_central",
+        target: { kind: "server", id: archives.id },
       },
+    );
+    expect(action).toMatchObject({
+      type: "start_run",
+      payload: { serverId: archives.id },
     });
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(plan.route?.actionType).toBe(action.type);
   });
 
   it("keeps score funding bound without selling the last defense layer", () => {

@@ -1,5 +1,9 @@
-import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import type { AiDecisionInput, PublicGameEvent } from "@netgrid/shared";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import {
+  isRemoteServerId,
+  type AiDecisionInput,
+  type PublicGameEvent,
+} from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
 import emptyGripRdJackOutJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-184-01-empty-grip-rd-jack-out-d43.json";
@@ -23,6 +27,69 @@ type ReconstructedDecisionCapture = {
   runtime: AiRuntimeCheckpointV1;
 };
 
+function expectHandBuffer(input: AiDecisionInputWithDeckCapabilities) {
+  const decision = chooseAiAction(input);
+  const { action, root, executor, plan } = expectCurrentPlanBinding(
+    input,
+    decision,
+    {
+      root: "runner.defense_and_recovery",
+      target: { kind: "player", id: "runner" },
+    },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(decision.reasonCode).toBe("plan_first.runner.defense_and_recovery");
+  expect(action).toMatchObject({
+    type: "draw_card",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { projectedNetHandDelta: 1 },
+  });
+  expect(plan.route).toMatchObject({
+    actionType: action.type,
+    capabilityId: "build_required_hand_buffer",
+  });
+  return plan;
+}
+
+function advancedRemote(input: AiDecisionInputWithDeckCapabilities) {
+  const targets = input.playerView.servers.filter(
+    (server) =>
+      isRemoteServerId(server.id) &&
+      server.root.some((card) => !card.known && card.advancementCounters === 1),
+  );
+  expect(targets).toHaveLength(1);
+  return targets[0]!;
+}
+
+function expectTerminalContest(
+  input: AiDecisionInputWithDeckCapabilities,
+  serverId: string,
+) {
+  const decision = chooseAiAction(input);
+  const { root, executor, plan, action } = expectCurrentPlanBinding(
+    input,
+    decision,
+    {
+      root: "runner.contest_remote",
+      target: { kind: "server", id: serverId },
+    },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(decision.reasonCode).toBe("plan_first.runner.contest_remote");
+  expect(action).toMatchObject({
+    type: "start_run",
+    source: "basic_action",
+    payload: { serverId },
+    costs: [{ clicks: 1 }],
+  });
+  expect(plan.route).toMatchObject({
+    actionType: action.type,
+    capabilityId: "contest_remote",
+  });
+  return { decision, root, action };
+}
+
 describe("selfplay cycle 184 decision checkpoints", () => {
   it("jacks out before unknown central access with an empty grip under critical damage pressure", () => {
     const capture = structuredClone<unknown>(
@@ -33,26 +100,39 @@ describe("selfplay cycle 184 decision checkpoints", () => {
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-
-    expect(decision).toMatchObject({
-      actionId: "rd",
-      reasonCode: "plan_first.runner.convert_run_window",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-          leafExecutorInstanceId: "p8l9o3a4wu64kq0q8ujn2ck7ze",
-          selectedStep: {
-            planInstanceId: "p8l9o3a4wu64kq0q8ujn2ck7ze",
-            parentInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-          },
-          route: {
-            actionType: "jack_out",
-            capabilityId: "convert_active_run_window",
-          },
-        },
+    const input = capture.input;
+    const run = input.playerView.run!;
+    expect(run).toMatchObject({
+      attackedServerId: "rd",
+      phase: "movement",
+      position: { kind: "server", serverId: "rd" },
+    });
+    expect(input.playerView.own.gripOrHq).toHaveLength(0);
+    expect(input.legalActions.some((a) => a.type === "continue_run")).toBe(
+      true,
+    );
+    const decision = chooseAiAction(input);
+    const { root, executor, action, plan } = expectCurrentPlanBinding(
+      input,
+      decision,
+      {
+        root: "runner.pressure_central",
+        executor: "runner.convert_run_window",
+        target: { kind: "server", id: run.attackedServerId },
       },
+    );
+    expect(action).toMatchObject({
+      type: "jack_out",
+      source: "game_rule",
+      timingPoint: "run.jack_out_window",
+    });
+    expect(executor.target).toEqual({ kind: "window", id: `run:${run.runId}` });
+    expect(executor.parentInstanceId).toBe(root.instanceId);
+    expect(plan.selectedStep?.parentInstanceId).toBe(root.instanceId);
+    expect(decision.reasonCode).toBe("plan_first.runner.convert_run_window");
+    expect(plan.route).toMatchObject({
+      actionType: action.type,
+      capabilityId: "convert_active_run_window",
     });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
@@ -72,30 +152,37 @@ describe("selfplay cycle 184 decision checkpoints", () => {
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-
-    expect(decision).toMatchObject({
-      actionId: "rb",
-      reasonCode: "plan_first.runner.economy",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "pc7ebuiw5dxhlbzbf1nhcs4p4z",
-          leafExecutorInstanceId:
-            "pc7ebuiw5dxhlbzbf1nhcs4p4z",
-          route: {
-            actionType: "gain_credit",
-            capabilityId: "gain_general_liquid_credits",
-          },
-        },
+    const input = capture.input;
+    expect(input.playerView.own.credits).toBe(0);
+    expect(
+      input.legalActions.find(
+        (a) => a.type === "draw_card" && a.source === "basic_action",
+      )?.payload,
+    ).toMatchObject({ visibleDrawTaxSourceCount: 1, projectedNetHandDelta: 1 });
+    const decision = chooseAiAction(input);
+    const { action, root, executor, plan } = expectCurrentPlanBinding(
+      input,
+      decision,
+      {
+        root: "runner.economy",
+        target: { kind: "capability", id: "runner-portfolio-credit-reserve" },
       },
+    );
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(decision.reasonCode).toBe("plan_first.runner.economy");
+    expect(action).toMatchObject({
+      type: "gain_credit",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { gainCreditsAmount: 1 },
+    });
+    expect(plan.route).toMatchObject({
+      actionType: action.type,
+      capabilityId: "gain_general_liquid_credits",
     });
     expect(
-      decision.decisionDebug?.planFirstDecision?.portfolio.find(
-        (plan) => plan.moduleId === "runner.defense_and_recovery",
-      ),
-    ).toBeUndefined();
+      plan.portfolio.some((p) => p.moduleId === "runner.defense_and_recovery"),
+    ).toBe(false);
   });
 
   it("builds hand buffer before a nonterminal risky remote contest under critical damage pressure", () => {
@@ -107,32 +194,18 @@ describe("selfplay cycle 184 decision checkpoints", () => {
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-
-    expect(decision).toMatchObject({
-      actionId: "r8",
-      reasonCode: "plan_first.runner.defense_and_recovery",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-          leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-          route: {
-            actionType: "draw_card",
-            capabilityId: "build_required_hand_buffer",
-          },
-          portfolio: expect.arrayContaining([
-            expect.objectContaining({
-              instanceId: "p1p4yckp6i4g3ary7tvf4z4aeg",
-              viability: "blocked",
-              evidenceCodes: expect.arrayContaining([
-                "runner_critical_damage_remote_contest_requires_hand_buffer:r4",
-              ]),
-            }),
-          ]),
-        },
-      },
-    });
+    const remote = advancedRemote(capture.input);
+    const plan = expectHandBuffer(capture.input);
+    expect(plan.portfolio).toContainEqual(
+      expect.objectContaining({
+        moduleId: "runner.contest_remote",
+        target: { kind: "server", id: remote.id },
+        viability: "blocked",
+        evidenceCodes: expect.arrayContaining([
+          `runner_critical_damage_remote_contest_requires_hand_buffer:${remote.id}`,
+        ]),
+      }),
+    );
   });
 
   it("builds hand buffer before a nonterminal risky central run with unrezzed ice under confirmed damage pressure", () => {
@@ -144,32 +217,19 @@ describe("selfplay cycle 184 decision checkpoints", () => {
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-
-    expect(decision).toMatchObject({
-      actionId: "r8",
-      reasonCode: "plan_first.runner.defense_and_recovery",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-          leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-          route: {
-            actionType: "draw_card",
-            capabilityId: "build_required_hand_buffer",
-          },
-          portfolio: expect.arrayContaining([
-            expect.objectContaining({
-              instanceId: "pa90fufw9vc5bkshp96ztlryxl",
-              viability: "blocked",
-              evidenceCodes: expect.arrayContaining([
-                "runner_confirmed_damage_central_pressure_requires_hand_buffer:rd",
-              ]),
-            }),
-          ]),
-        },
-      },
-    });
+    const rd = capture.input.playerView.servers.find((s) => s.id === "rd")!;
+    expect(rd.ice.some((ice) => ice.rezzed === false)).toBe(true);
+    const plan = expectHandBuffer(capture.input);
+    expect(plan.portfolio).toContainEqual(
+      expect.objectContaining({
+        moduleId: "runner.pressure_central",
+        target: { kind: "server", id: rd.id },
+        viability: "blocked",
+        evidenceCodes: expect.arrayContaining([
+          `runner_confirmed_damage_central_pressure_requires_hand_buffer:${rd.id}`,
+        ]),
+      }),
+    );
   });
 
   it("keeps the terminal contest owner for survivable known access damage below the normal hand floor", () => {
@@ -188,9 +248,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
     input.playerView.own.clicks = 1;
     input.playerView.own.agendaPoints = 0;
     input.playerView.opponent.agendaPoints = 6;
-    const remote = input.playerView.servers.find(
-      (server) => server.id === "r1",
-    )!;
+    const remote = advancedRemote(input);
     remote.ice = [];
     remote.root = [
       {
@@ -209,7 +267,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
       publicPayload: {
         actor: "runner",
         actionType: "access_card",
-        serverId: "r1",
+        serverId: remote.id,
         accessedCardPositionKey: "root:0",
         cardDefinitionId: 62,
         damageResolved: true,
@@ -243,33 +301,13 @@ describe("selfplay cycle 184 decision checkpoints", () => {
       capture.runtime,
     );
     const target = evaluateRunnerRunTargets({ input }).find(
-      (target) => target.targetServerId === "r1",
+      (target) => target.targetServerId === remote.id,
     );
     expect(target?.pathPassability, target?.evidence.join("\n")).toBe(
       "blocked_by_visible_damage_hand_buffer",
     );
-    const decision = chooseAiAction(input as AiDecisionInput);
-    expect(decision).toMatchObject({
-      actionId: "rs.r1",
-      reasonCode: "plan_first.runner.contest_remote",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          leafExecutorInstanceId:
-            "p1p4xezjcxov79rno40lq3f7rv",
-          selectedStep: {
-            planInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          },
-          route: { actionType: "start_run", capabilityId: "contest_remote" },
-        },
-      },
-    });
-    expect(
-      input.legalActions.some(
-        (action) => action.actionId === decision.actionId,
-      ),
-    ).toBe(true);
+    const { action } = expectTerminalContest(input, remote.id);
+    expect(action.actionId).toBe(target!.actionId);
   });
 
   it("contests a terminal remote when the visible damage only violates the normal hand floor", () => {
@@ -278,9 +316,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
     ) as ReconstructedDecisionCapture;
     // The historical Nerve Labyrinth also had an unbreakable ETR. Use a
     // canonical damage-only final ICE so this test isolates the floor waiver.
-    const server = capture.input.playerView.servers.find(
-      (s) => s.id === "r1",
-    )!;
+    const server = advancedRemote(capture.input);
     const ice = server.ice[0]!;
     server.ice = [
       {
@@ -320,34 +356,22 @@ describe("selfplay cycle 184 decision checkpoints", () => {
       },
     ];
     bindPublicBoardStealQuoteCompanion(capture.input);
-    expect(
-      evaluateRunnerRunTargets({ input: capture.input }).find(
-        (target) => target.actionId === "rs.r1",
-      )?.pathPassability,
-    ).toBe("blocked_by_visible_damage_hand_buffer");
+    const target = evaluateRunnerRunTargets({ input: capture.input }).find(
+      (target) => target.targetServerId === server.id,
+    );
+    expect(target?.pathPassability).toBe(
+      "blocked_by_visible_damage_hand_buffer",
+    );
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-
-    expect(decision).toMatchObject({
-      actionId: "rs.r1",
-      reasonCode: "plan_first.runner.contest_remote",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          leafExecutorInstanceId:
-            "p1p4xezjcxov79rno40lq3f7rv",
-          route: {
-            actionType: "start_run",
-            capabilityId: "contest_remote",
-          },
-        },
-      },
-    });
+    const { decision, root, action } = expectTerminalContest(
+      capture.input,
+      server.id,
+    );
+    expect(action.actionId).toBe(target!.actionId);
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         expect.stringContaining("runner_terminal_remote_contest_mandatory"),
@@ -360,9 +384,9 @@ describe("selfplay cycle 184 decision checkpoints", () => {
     continuation.playerView.own.clicks -= 1;
     continuation.playerView.run = {
       runId: continuation.playerView.stateVersion,
-      attackedServerId: "r1",
+      attackedServerId: server.id,
       phase: "movement",
-      position: { kind: "ice", serverId: "r1", iceIndex: 0 },
+      position: { kind: "ice", serverId: server.id, iceIndex: 0 },
       successful: false,
     };
     continuation.legalActions = [
@@ -377,7 +401,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
         targetRequirements: [],
         visibility: "private_to_actor",
         expiresAtStateVersion: continuation.playerView.stateVersion,
-        payload: { serverId: "r1" },
+        payload: { serverId: server.id },
       },
       {
         actionId: "rd",
@@ -393,29 +417,33 @@ describe("selfplay cycle 184 decision checkpoints", () => {
       },
     ];
 
-    const continuationDecision = chooseAiAction(
-      continuation as AiDecisionInput,
-    );
-
-    expect(continuationDecision).toMatchObject({
-      actionId: "r5",
-      reasonCode: "plan_first.runner.convert_run_window",
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          leafExecutorInstanceId:
-            planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${continuation.playerView.run.runId}` }),
-          selectedStep: {
-            parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          },
-          route: {
-            actionId: "r5",
-            actionType: "continue_run",
-          },
-        },
+    const continuationDecision = chooseAiAction(continuation);
+    const follow = expectCurrentPlanBinding(
+      continuation,
+      continuationDecision,
+      {
+        root: "runner.contest_remote",
+        executor: "runner.convert_run_window",
+        target: { kind: "server", id: server.id },
       },
+    );
+    expect(continuationDecision.reasonCode).toBe(
+      "plan_first.runner.convert_run_window",
+    );
+    expect(follow.root.instanceId).toBe(root.instanceId);
+    expect(follow.executor.target).toEqual({
+      kind: "window",
+      id: `run:${continuation.playerView.run.runId}`,
     });
+    expect(follow.executor.parentInstanceId).toBe(root.instanceId);
+    expect(follow.plan.selectedStep?.parentInstanceId).toBe(root.instanceId);
+    expect(follow.action).toMatchObject({
+      type: "continue_run",
+      source: "game_rule",
+      timingPoint: "run.jack_out_window",
+      payload: { serverId: server.id },
+    });
+    expect(follow.plan.route?.actionType).toBe(follow.action.type);
     expect(
       continuationDecision.decisionDebug?.planFirstDecision?.selectedPlan
         ?.evidenceCodes,
@@ -450,7 +478,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
         publicPayload: {
           actor: "runner",
           actionType: "start_run",
-          serverId: "r1",
+          serverId: server.id,
         },
       },
       {
@@ -482,17 +510,30 @@ describe("selfplay cycle 184 decision checkpoints", () => {
       repeatAfterFailedPath as AiDecisionInput,
     );
 
-    expect(repeatDecision.actionId).not.toBe("rs.r1");
+    const retry = repeatAfterFailedPath.legalActions.find(
+      (a) =>
+        a.type === "start_run" &&
+        a.payload?.serverId === server.id &&
+        a.source === "basic_action",
+    )!;
+    expect(retry.expiresAtStateVersion).toBe(
+      repeatAfterFailedPath.playerView.stateVersion,
+    );
+    expect(
+      repeatAfterFailedPath.legalActions.some(
+        (a) => a.actionId === repeatDecision.actionId,
+      ),
+    ).toBe(true);
+    expect(repeatDecision.actionId).not.toBe(retry.actionId);
     expect(
       repeatDecision.decisionDebug?.planFirstDecision?.dispositions,
     ).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          actionId: "rs.r1",
+          actionId: retry.actionId,
           disposition: "explicitly_nonproductive",
           ownerModuleId: "runner.contest_remote",
-          evidenceCode:
-            "runner_terminal_remote_contest_repeat_blocked_after_failed_path:r1",
+          evidenceCode: `runner_terminal_remote_contest_repeat_blocked_after_failed_path:${server.id}`,
         }),
       ]),
     );
