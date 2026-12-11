@@ -63,7 +63,10 @@ export type CardEffectExecutionContext = {
   ) => CardEffectHostedCreditsResult;
   addCountersToSource?: (
     sourceCardId: CardInstanceId,
-    counterType: Extract<CounterType, "ablative" | "trauma" | "boon">,
+    counterType: Extract<
+      CounterType,
+      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+    >,
     amount: number,
   ) => CardEffectCounterResult;
   addCorpPurgeableRunnerVirusCounter?: (
@@ -283,6 +286,9 @@ export type CardEffectCounterResult = {
     | "militech"
     | "pattel"
     | "breaker_strength_penalty"
+    | "puzzle"
+    | "acid"
+    | "leech"
     | "pipe"
   >;
   countersAfter: number;

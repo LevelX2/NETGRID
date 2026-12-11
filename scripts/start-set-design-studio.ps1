@@ -20,7 +20,12 @@ if ($Development -and $Port -eq 4891) { throw 'Studioentwicklung verwendet einen
 if (-not $Development -and -not (Test-Path -LiteralPath (Join-Path $studioRepository 'studio-runtime.json'))) { throw 'Geprüfte Studiofassung fehlt. Zuerst scripts/deploy-set-design-studio.ps1 ausführen.' }
 if ([string]::IsNullOrWhiteSpace($WorkspaceRoot)) { $WorkspaceRoot = if ($Development) { Join-Path $studioHome 'worktrees' } else { Join-Path (Split-Path $studioProject -Parent) 'NETGRID-worktrees' } }
 $studioWorkspaces = [IO.Path]::GetFullPath($WorkspaceRoot)
-if ([string]::IsNullOrWhiteSpace($SourceRepository)) { $SourceRepository = $studioProject }
+if ([string]::IsNullOrWhiteSpace($SourceRepository)) {
+  $SourceRepository = if ($Development) { $studioProject } else { Join-Path $studioWorkspaces 'studio-production' }
+}
+if (-not (Test-Path -LiteralPath $SourceRepository -PathType Container)) {
+  throw "Gemeinsamer Produktionsworktree fehlt: $SourceRepository"
+}
 $studioSource = (Resolve-Path -LiteralPath $SourceRepository).Path
 if ($Port -lt 1024 -or $Port -gt 65535 -or $Port -in @(3100,8787)) { throw 'Freier Studioport erforderlich; 3100 und 8787 bleiben NETGRID vorbehalten.' }
 $studioListener = Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue

@@ -220,6 +220,42 @@ Virusbereinigung entfernt ausschließlich als Virusmarker definierte Marker
 im angegebenen Zielbereich; eine gleiche Wirkung wie eine Stärkesenkung
 begründet keine gemeinsame Markersorte.
 
+## Kartensubtypen
+
+Prüfe bei jedem Grundentwurf, welche bestehenden Subtypen zur Funktion und
+zum Motiv passen. Eine Typzeile kann die Kartenwahl, Ziele, Kosten, das Timing
+oder die Interaktionen mit dem vorhandenen Pool ändern. Entscheidend sind die
+CardSpecs und die konkreten Regeln, die einen Subtyp abfragen. Ein neues
+Schlagwort braucht einen wiederkehrenden fachlichen Zweck. Begründe passende
+Mehrfachzuordnungen und bei Agenden die Entscheidung für eine leere Liste.
+
+| Kartentyp | Im Grundentwurf prüfen |
+| --- | --- |
+| Agenda | Graue Operation (`gray_ops`) für organisierte Konzernvorhaben, Schwarze Operation (`black_ops`) für verdeckte oder besonders rücksichtslose Maßnahmen, Forschung (`research`) für Entwicklung und Erprobung, Anlage (`asset`) für Einrichtungen und verfügbare Kapazität. Bei ausgewählten Karten kommen Zusätze wie Hinterhalt oder KI infrage. Entwicklungsrabatte, neue Wertungsfenster und Runner-Folgen bei Wertung oder Diebstahl konkret prüfen. |
+| ICE | Wall, Code Gate oder Sentry als spielbestimmende Grundklasse. Zusätze wie Killer, Bloodhound und AP mit den Subroutinen und den passenden Breaker-Zielen abgleichen. |
+| Programm | Icebreaker und tatsächliche Brechziele getrennt prüfen. Worm und Killer, gegebenenfalls Noisy oder Stealth, sowie eigenständige Familien wie Virus und Detection berücksichtigen. |
+| Node | Hinterhalt bei einer tatsächlichen Zugriffsfalle und mögliche Familien wie AI, Virus oder Transactions prüfen. `node` wiederholt in Teilen des Bestands den Kartentyp. |
+| Upgrade | Prüfe Leittechnik (`control_system`, Control System) für ICE-Steuerung und Zugriffsschutz (`access_control`, Access Control) für Maßnahmen unmittelbar vor oder beim Zugriff. Prüfe außerdem Anlage für feste Einrichtungen, Region mit Pflicht-Rez und lokaler Ersetzungsregel, Sysop für eine entsprechende Person und Hinterhalt für eine Zugriffsfalle. |
+| Operation | Graue oder Schwarze Operation und Transactions nach dem konkreten Konzernvorgang prüfen. Double hat Auswirkungen auf die Ausführung und braucht eine passende Regel. |
+| Hardware | Prüfen, ob ein eigenständiges Deck, ein Chip, Cybernetics, ein Vehicle oder Stealth-Hardware vorliegt. Deck- und Stealth-Wechselwirkungen am konkreten Produkt prüfen. |
+| Ressource | Connection, Hidden, BBS und weitere belegte Familien nach Rolle und Regel prüfen. Verdecktes Ausspielen und Einzigartigkeit in den zugehörigen Regelmerkmalen ausarbeiten. |
+| Prep | Unter anderem Sabotage, Bad Publicity, Double und Random prüfen, wo Motiv und Regel diese Einordnung tragen. |
+
+In Wartungsfenster stehen Lastregler, Kalibrierstation und Kreuzkupplung
+für Leittechnik. Sicherheitszone, Hinterausgang und Bitte ausweisen stehen
+für Zugriffsschutz. Die Funktion und das Timing der einzelnen Karte bestimmen
+ihren Einsatz. Region ist eine gesonderte Entscheidung mit Auswirkung auf
+Installation und Rez.
+
+Die ausgearbeitete `characteristics.subtypes`-Liste führt die technischen IDs.
+Die Typzeile verwendet die passenden deutschen und englischen Bezeichnungen.
+Neue technische IDs benötigen vor dem Kartensatz ihre expliziten Drucklabels
+im gemeinsamen Renderer.
+Regelrelevante Subtypen werden zusammen mit dem Effekt geprüft. Der Abschnitt
+[Agenda-Subtypen im Wartungsfenster](../../architecture/card-rules/maintenance-window-pilot-contract.md#agenda-subtypen)
+zeigt als Gegenfall einen bewusst ausgelassenen Subtyp mit konkreter Auswirkung
+auf die Wertung.
+
 ## Namen und Gestaltung
 
 Namen sollen verständlich, unterscheidbar und für Kartentyp und Motiv passend
@@ -253,6 +289,33 @@ nicht fortgeführt. Andere Kleidung oder eine andere Haarfarbe genügen
 nicht, wenn Gesicht und Gesamterscheinung erneut dieselbe Figur nahelegen.
 Jeder Prompt mit Personenmotiven plant unterscheidbare Figuren ein; der
 Galerievergleich prüft auch Gesichtsform, Frisur, Alter und Haltung.
+
+### Bildsprache des klassischen Netrunner
+
+Für neue und überarbeitete Illustrationen ist die Bildsprache von
+Netrunner Limited und Proteus (1996) der Ausgangspunkt. Das gilt für
+Kartenaufträge im Chat und für die Bilderstellung im NETGRID-Designstudio.
+Der Setbrief führt die Motive des Sets und begründet abweichende
+Stilentscheidungen ausdrücklich.
+
+- Setze eine Figur, einen Gegenstand oder eine Handlung als klar lesbares
+  Vordergrundmotiv. Prägnante Silhouetten und wenige charakteristische
+  Details tragen die Wiedererkennbarkeit in kleiner Kartengröße.
+- Arbeite mit kräftigen, auch grellen Farbakzenten, deutlichen Hell-Dunkel-
+  Kontrasten und gut unterscheidbaren Farbflächen. Eine gemalte, vereinfachte
+  Darstellung gehört zum Stil.
+- Halte den Hintergrund sparsam. Farbfelder, Raster, einzelne Fluchtlinien
+  oder wenige Umgebungselemente genügen, wenn sie das Motiv tragen. Führe
+  diese Umgebung bis zum oberen Bildrand fort und plane die Titelzone nach
+  der folgenden Regel.
+- Gestalte Motive, Figuren und Kompositionen eigenständig. Die alten Drucke
+  dienen als Stilreferenz. Im fertigen Bildsatz kommen NETGRID-Rahmen,
+  Symbole und Beschriftung aus den gemeinsamen Renderquellen hinzu.
+
+Der Art Brief und jeder zugehörige Erzeugungsprompt binden diese Merkmale
+an den konkreten Kartentyp und Bildausschnitt. Die
+[Illustrationen von Repeat Intrusion Patterns](../../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
+zeigen die Umsetzung für verschiedene Kartentypen.
 
 ### Titelzone und Motivlesbarkeit
 

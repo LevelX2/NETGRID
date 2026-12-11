@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Research Technology",
         rulesText:
-          "Wenn du Research Technology wertest, darfst du bis zu 5 Karten ziehen.",
+          "Wenn du diese Agenda wertest, darfst du bis zu 5 Karten ziehen.",
       },
     },
   },

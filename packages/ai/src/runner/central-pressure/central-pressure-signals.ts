@@ -575,6 +575,7 @@ export function runnerCentralPressureHasMaterialMarginalValue(
 ): boolean {
   if (evaluation.accessTargetKind === "archives") {
     return (
+      evaluation.hqInspection !== undefined ||
       archivesHasVisibleKnownAgenda(input) ||
       runnerArchivesHasQualifiedHiddenPayoff(input)
     );
@@ -1374,6 +1375,7 @@ export function buildRunnerCentralPressureSignals({
           const knownNoPayoff =
             evaluation.knownAccessState === "known_no_current_payoff" ||
             (evaluation.accessServerId === "archives" &&
+              evaluation.hqInspection === undefined &&
               archivesIsKnownWithoutAgenda(input));
           const lastClickFundedCentralAccess = lastClickRoutes.length > 0;
           const terminalRemoteUnreachableCentralLastChance =
@@ -1857,6 +1859,7 @@ export function buildRunnerCentralPressureSignals({
                 const candidateHasNoPayoff =
                   candidate.knownAccessState === "known_no_current_payoff" ||
                   (candidate.accessServerId === "archives" &&
+                    candidate.hqInspection === undefined &&
                     archivesIsKnownWithoutAgenda(input));
                 const candidateCreditFloorBlocked =
                   !opensConcreteSetupWindow &&

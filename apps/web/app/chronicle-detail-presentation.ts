@@ -1,3 +1,4 @@
+import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import {
   advancementPlacementDetails,
   isAdvancementPlacementEffect,
@@ -31,6 +32,7 @@ import {
 import {
   type PublicCardPresentationsById,
   publicCardTitle,
+  publicCardPresentation,
 } from "./public-card-presentation";
 import type {
   ChronicleContext,
@@ -49,6 +51,8 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const strengthTransfer = strengthCounterTransferDetail(event, context);
+  if (strengthTransfer) return strengthTransfer;
   const accessTrash = accessInstalledTrashDetail(event, context, server);
   if (accessTrash) return accessTrash;
   if (p.hostedCreditWithdrawal) {
@@ -941,11 +945,25 @@ export function chronicleEventDetail(
     const openedSource = name(openedId);
     if (b("rezSubtypeChoiceOpened") === true && (!openedId || !openedSource))
       throw new Error("chronicle_rez_subtype_choice_binding_missing");
+    const choiceSubtype = (
+      id: CardDefinitionId | undefined,
+      subtype: string,
+    ) => {
+      const setId = publicCardPresentation(
+        id,
+        context.cardPresentationsById,
+      )?.setId;
+      return detail(
+        setId === "maintenance-window"
+          ? `maintenance_subtype_${subtype}`
+          : `subtype_${subtype}`,
+      );
+    };
     const choiceValues = {
       source: openedSource!,
-      wall: detail("subtype_wall"),
-      sentry: detail("subtype_sentry"),
-      codeGate: detail("subtype_code_gate"),
+      wall: choiceSubtype(openedId, "wall"),
+      sentry: choiceSubtype(openedId, "sentry"),
+      codeGate: choiceSubtype(openedId, "code_gate"),
     };
     const opened = openedSource
       ? detail("rezSubtypeChoiceOpened", { subject, ...choiceValues })
@@ -961,7 +979,7 @@ export function chronicleEventDetail(
         !["wall", "sentry", "code_gate"].includes(subtype)
       )
         throw new Error("chronicle_rez_subtype_result_binding_missing");
-      const label = detail(`subtype_${subtype}`);
+      const label = choiceSubtype(selectedId, subtype);
       return {
         ...say(
           action === "rez_card" ? "rezSubtypeRezzed" : "rezSubtypeChosen",
@@ -1381,6 +1399,29 @@ export function chronicleEventDetail(
       amount: sources.length,
     });
   };
+  const encounterInstalledCardValue = n("encounterInstalledCardValue");
+  if (encounterInstalledCardValue !== undefined) {
+    const source = name(d("encounterInstalledCardSourceDefinitionId"));
+    const count = n("encounterInstalledCardCount");
+    if (!source || count === undefined)
+      throw Error("chronicle_encounter_installed_card_snapshot_missing");
+    return {
+      title:
+        t("details.encounterInstalledCardSnapshot", {
+          source,
+          count,
+          value: encounterInstalledCardValue,
+        }) +
+        (b("secretSpendGuessRunAutoPassedIce") === true
+          ? " " + t("details.encounterAutoPassed", { source })
+          : "") +
+        (encounterAgendaCount !== undefined
+          ? " " + encounterAgendaDetail()
+          : ""),
+      category: "run",
+      visibility: "public",
+    };
+  }
   if (
     encounterAgendaCount !== undefined &&
     b("encounterAugmentationAccepted") === undefined
@@ -2594,12 +2635,11 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
-  if (
-    b("temporaryEncounterTrashed") === true &&
-    b("successfulRunFinalizedAfterIntervention") === true
-  )
+  if (b("temporaryEncounterTrashed") === true)
     return say(
-      "temporaryEncounterFinished",
+      b("successfulRunFinalizedAfterIntervention") === true
+        ? "temporaryEncounterFinished"
+        : "temporaryEncounterRunEnded",
       { ice: name(d("temporaryIceDefinitionId")) ?? target },
       undefined,
       "run",
@@ -3641,7 +3681,11 @@ export function chronicleEventSupplement(
       });
     else
       add("pumpDetails", {
-        strength: known(n("pumpStrengthAmount")),
+        strength:
+          n("pumpStrengthAmount") === undefined
+            ? known(undefined)
+            : `${n("pumpStrengthAmount")! >= 0 ? "+" : "−"}${Math.abs(n("pumpStrengthAmount")!)}`,
+        duration: s("pumpStrengthDuration") ?? "current_encounter",
         after: known(n("breakerStrengthAfter")),
         cost: known(n("pumpBreakerCreditCost")),
       });
@@ -3987,6 +4031,42 @@ export function chronicleEffectDetail(
   });
   if (
     effect.kind === "counter_change" &&
+    effect.reason === "installed_breaker_counter_choice"
+  ) {
+    if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! <= 0)
+      throw Error("chronicle_breaker_counter_choice_binding_missing");
+    return say("breakerCounterChoice", {}, "run");
+  }
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "installed_breaker_counter_result"
+  ) {
+    const target = publicCardTitle(d("cardDefinitionId"), catalog);
+    const mutation = effect.counterMutation;
+    if (
+      !sourceId ||
+      !target ||
+      !mutation ||
+      mutation.counterType !== "breaker_strength_penalty" ||
+      mutation.operation !== "add"
+    )
+      throw Error("chronicle_breaker_counter_result_binding_missing");
+    return say(
+      "breakerCounterResult",
+      { target, amount: mutation.amount, total: mutation.after },
+      "run",
+    );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType === "add_icebreaker_strength_penalty"
+  ) {
+    if (!sourceId || n("amount") !== 0)
+      throw Error("chronicle_breaker_counter_empty_result_missing");
+    return say("breakerCounterNoTarget", {}, "run");
+  }
+  if (
+    effect.kind === "counter_change" &&
     effect.reason === "encounter_strength_expired"
   ) {
     const target = publicCardTitle(d("cardDefinitionId"), catalog);
@@ -4183,6 +4263,7 @@ export function chronicleEffectDetail(
       importance: p.gameLost === true ? "critical" : "important",
     };
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
+  if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
   if (effect.kind === "bad_publicity")
     return say("badPublicityGained", {}, "danger");
   if (
@@ -4195,6 +4276,36 @@ export function chronicleEffectDetail(
     if (added === undefined || total === undefined)
       throw Error("chronicle_recurring_credit_result_missing");
     return say("hostedRefilled", { amount: added, total }, "economy");
+  }
+  if (
+    effect.kind === "counter_change" &&
+    (effect.counterType === "bit" ||
+      effect.counterType === "recurring_credit") &&
+    (effect.reason === "run_end" || effect.reason === "icebreaker_payment")
+  ) {
+    const removed = n("removedCounterAmount");
+    const remaining = n("remainingCounters");
+    const target =
+      publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");
+    if (
+      removed === undefined ||
+      removed <= 0 ||
+      remaining === undefined ||
+      (effect.reason === "icebreaker_payment" && !target)
+    )
+      throw new Error("chronicle_restricted_credit_result_incomplete");
+    return {
+      title:
+        effect.reason === "run_end"
+          ? t("effect.runReserveReturned", { source, amount: removed })
+          : t("effect.breakerReserveSpent", {
+              source,
+              card: target!,
+              amount: removed,
+              remaining,
+            }),
+      category: "economy",
+    };
   }
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
     if (effect.counterMutation)
@@ -4381,6 +4492,10 @@ export function chronicleEffectDetail(
 }
 
 const COUNTER_TYPES = new Set([
+  "strength_penalty",
+  "puzzle",
+  "acid",
+  "leech",
   "strain",
   "data_raven",
   "doppelganger",
@@ -4446,7 +4561,7 @@ const COUNTER_ALIASES: Record<string, string> = {
   trace_tag_counter: "data_raven",
   link_reduction_counter: "doppelganger",
   doppelganger_antibody: "doppelganger",
-  breaker_strength_penalty: "pattel",
+  breaker_strength_penalty: "strength_penalty",
   pattel_antibody: "pattel",
   socket_archives: "socket",
   socket_hq: "socket",

@@ -40,6 +40,7 @@ import {
 } from "../../run-analysis/visible-subroutine-semantics";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 
 /** Quote the access-only payment before testing the bound continuation reserve.
  * Safety mitigation and mixed-effect encounters keep their existing owners.
@@ -445,13 +446,17 @@ export function pureEndRunEncounterEconomics(
     (entry) => entry.id === input.playerView.run?.attackedServerId,
   );
   if (!server) return undefined;
-  const path = assessKnownRezzedIcePath(
+  const { limiting: path } = assessRunnerVisibleEncounterResponses(
     remainingIce,
-    payment.rig,
-    payment.budget,
-    server.root,
-    input.playerView.opponent.credits,
-    currentRunPathContext(input),
+    (ice) =>
+      assessKnownRezzedIcePath(
+        ice,
+        payment.rig,
+        payment.budget,
+        server.root,
+        input.playerView.opponent.credits,
+        currentRunPathContext(input),
+      ),
   );
   if (
     path.blocked ||

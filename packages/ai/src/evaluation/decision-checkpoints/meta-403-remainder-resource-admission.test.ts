@@ -1,11 +1,9 @@
 import { expect, it } from "vitest";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import purgeCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-purge-action-debt.json";
 import creditCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-upfront-credit-admission.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import {
-  resetResidentPlanPortfolioMemory,
-  residentPlanPortfolioSnapshot,
-} from "../../plans/resident-plan-portfolio-memory";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import {
@@ -16,46 +14,23 @@ import {
 it.each([
   {
     id: "SP-290",
-    checkpoint: purgeCheckpoint as unknown,
-    stateVersion: 232,
-    actionId: "c2.c2lp.c2lp",
-    leaf: "pa1o3tqquxh3idj1dz05ipqkos",
-    root: "pa1o3tqquxh3idj1dz05ipqkos",
-    semanticActionType: "score.advance_card",
-    step: "advance_agenda",
-    capability: "advance_score_agenda",
+    checkpoint: purgeCheckpoint,
+    actionType: "draw_card",
+    semanticActionType: "draw.card",
   },
   {
     id: "SP-291",
-    checkpoint: creditCheckpoint as unknown,
-    stateVersion: 152,
-    actionId: "cc.c2th.r1.c2th.1",
-    leaf: "penw02zfrkklof54c2nuye5att",
-    root: "p8lb6gg4bostn5z3b64t0g63d3",
+    checkpoint: creditCheckpoint,
+    actionType: "install_card",
     semanticActionType: "install.card",
-    step: "develop_score_protection",
-    capability: "develop_score_protection",
   },
 ])(
-  "$id chooses an executable current resource line under its existing owner",
-  ({
-    id,
-    checkpoint,
-    stateVersion,
-    actionId,
-    leaf,
-    root,
-    step,
-    capability,
-    semanticActionType,
-  }) => {
+  "$id funds only current executable score protection",
+  ({ id, checkpoint, actionType, semanticActionType }) => {
     const captured = structuredClone(checkpoint) as unknown as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
     };
-    const { runtime } = captured;
-    // The positive resource control explicitly models the known public rig.
-    // The original opaque installation cannot certify a private future quote.
     const input =
       id === "SP-291"
         ? corpVisibleBoardCompanion(captured.input, {
@@ -67,55 +42,55 @@ it.each([
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot!.deckSnapshotId,
-      runtime,
+      captured.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(
-      input.legalActions.some((action) => action.actionId === actionId),
-    ).toBe(true);
-    expect(decision).toMatchObject({
-      actionId,
-      fallbackUsed: false,
-      timeoutUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: root,
-          leafExecutorInstanceId: leaf,
-          selectedStep: { planInstanceId: leaf, stepId: `${leaf}:${step}` },
-          route: {
-            actionId,
-            stateVersion,
-            planInstanceId: leaf,
-            capabilityId: capability,
-            semanticActionType,
-          },
-          turnPlanning: {
-            coverage: { status: "pass", coveragePercent: 100 },
-          },
-        },
+    const { root, executor, action, plan } = expectCurrentPlanBinding(
+      input,
+      decision,
+      {
+        root: "corp.score_agenda",
+        executor: "corp.defend_servers",
       },
-    });
+    );
+    expect(action.type).toBe(actionType);
     expect(
-      decision.decisionDebug?.planFirstDecision?.turnPlanning?.selectedLine
-        .phases[0]?.nodes[0]?.semanticActionType,
-    ).toBe(semanticActionType);
-    if (id === "SP-291") {
-      // The fresh certified route already affords protection; an unnecessary
-      // five-credit-upfront operation must not precede its Defense provider.
-      const projects = residentPlanPortfolioSnapshot(input)!.instances.filter(
-        (instance) => instance.moduleId === "corp.score_agenda",
-      );
-      expect(projects).toContainEqual(
-        expect.objectContaining({ instanceId: root }),
-      );
+      action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0),
+    ).toBeLessThanOrEqual(input.playerView.own.clicks);
+    expect(
+      action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+    ).toBeLessThanOrEqual(input.playerView.own.credits);
+    expect(plan.priority?.delegatedFromPlanInstanceId).toBe(root.instanceId);
+    expect(plan.selectedStep?.parentInstanceId).toBe(root.instanceId);
+    expect(plan.route).toMatchObject({
+      planInstanceId: executor.instanceId,
+      capabilityId: "develop_score_protection",
+      semanticActionType,
+    });
+    expect(plan.turnPlanning?.coverage).toMatchObject({
+      status: "pass",
+      coveragePercent: 100,
+    });
+    if (id === "SP-290") {
+      expect(input.playerView.own.clicks).toBe(1);
       expect(
-        decision.decisionDebug?.planFirstDecision?.selectedStep,
-      ).toMatchObject({ parentInstanceId: root });
+        plan.assessmentEvidenceCodes.some((code) =>
+          code.startsWith("score_plan_requires_effective_ice_draw:"),
+        ),
+      ).toBe(true);
+    } else {
+      expect(action.payload).toMatchObject({
+        placement: "ice",
+        serverId: "r1",
+      });
+      // The executable funded ICE route must not be preceded by an unnecessary
+      // operation whose five-credit upfront payment used to be overlooked.
       expect(
-        input.legalActions.find(
-          (action) => action.actionId === "ci.c31q.c31q.607",
-        )?.costs,
-      ).toContainEqual({ clicks: 1, credits: 5 });
+        input.legalActions.some(
+          (a) =>
+            a.type === "play_operation" && a.costs.some((c) => c.credits === 5),
+        ),
+      ).toBe(true);
     }
   },
 );

@@ -5,7 +5,7 @@ import type { CardImplementationDefinition } from "../card-implementations/types
 type CounterStrength = {
   counterType: CounterType;
   amountPerCounter: number;
-  minimumStrength: number;
+  minimumStrength?: number;
 };
 
 /** Registry declarations are fixed; live counter counts are deliberately absent. */
@@ -15,7 +15,7 @@ export function compileInstalledIceCounterSemantics(
   const byType = new Map<CounterType, CounterStrength>();
   const register = (
     counterType: CounterType,
-    effect: { amountPerCounter: number; minimumStrength: number },
+    effect: { amountPerCounter: number; minimumStrength?: number },
   ) => {
     const previous = byType.get(counterType);
     if (previous && previous.amountPerCounter !== effect.amountPerCounter)
@@ -23,12 +23,21 @@ export function compileInstalledIceCounterSemantics(
     byType.set(counterType, {
       counterType,
       amountPerCounter: effect.amountPerCounter,
-      minimumStrength: previous
-        ? Math.max(previous.minimumStrength, effect.minimumStrength)
-        : effect.minimumStrength,
+      ...(previous?.minimumStrength !== undefined ||
+      effect.minimumStrength !== undefined
+        ? {
+            minimumStrength: Math.max(
+              previous?.minimumStrength ?? -Infinity,
+              effect.minimumStrength ?? -Infinity,
+            ),
+          }
+        : {}),
     });
   };
   for (const implementation of implementations) {
+    for (const window of implementation.fortRunWindows ?? [])
+      if (window.kind === "transfer_strength_counter_after_pass")
+        register(window.counterType, window.counterEffect);
     const postPass = implementation.runnerUtilityLongtail;
     if (postPass?.kind === "add_counters_to_fully_broken_passed_ice")
       register(postPass.counterType, postPass.counterEffect);

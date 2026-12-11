@@ -8,6 +8,10 @@ import {
   type RunnerRunPathCreditBudget,
   visibleRunnerRunPathCreditBudgetForRig,
 } from "../visible-run-analysis";
+import {
+  eligibleStealthPaymentSources,
+  runnerBreakerRequiresStealthCredits,
+} from "../run-analysis/stealth-credit-payment";
 import { actionCreditCost } from "./action-cost";
 import { breakerIdForEncounterAction } from "./encounter-action";
 import { serverBlocksStealthBitPayments } from "./server-target";
@@ -28,12 +32,16 @@ type MutableEncounterCreditBudget = Omit<
   Required<RunnerRunPathCreditBudget>,
   | "hostedIcebreakerCreditsByBreakerInstanceId"
   | "stealthCreditsBySourceId"
+  | "stealthCreditSourceConstraints"
   | "paymentSupportSources"
   | "paymentSupportLiquidCredits"
   | "paymentSupportCreditsGained"
   | "traceEligibleCredits"
   | "runOnlyCredits"
 > & {
+  stealthCreditSourceConstraints?: NonNullable<
+    RunnerRunPathCreditBudget["stealthCreditSourceConstraints"]
+  >;
   paymentSupportSources?: NonNullable<
     RunnerRunPathCreditBudget["paymentSupportSources"]
   >;
@@ -83,6 +91,7 @@ export function runnerEncounterCreditBudgetForInput(
     stealthCreditsBySourceId: excludeStealthCredits
       ? {}
       : { ...visiblePools.stealthCreditsBySourceId },
+    stealthCreditSourceConstraints: visiblePools.stealthCreditSourceConstraints,
     hostedIcebreakerCreditsByBreakerInstanceId: {
       ...visiblePools.hostedIcebreakerCreditsByBreakerInstanceId,
     },
@@ -197,6 +206,38 @@ export function spendRunnerEncounterBreakerCost(params: {
 }): RunnerEncounterPaymentProjection {
   const budget = normalizeBudget(params.budget);
   const totalCost = normalizeCreditAmount(params.cost);
+  const payingBreaker = params.breakerId
+    ? encounterBreakerForId(params.input, params.breakerId)
+    : undefined;
+  if (
+    payingBreaker &&
+    runnerBreakerRequiresStealthCredits(payingBreaker.definitionId)
+  ) {
+    let remaining = totalCost;
+    for (const id of eligibleStealthPaymentSources(
+      budget,
+      payingBreaker.instanceId,
+      payingBreaker.subtypes ?? [],
+    )) {
+      const spent = Math.min(
+        budget.stealthCreditsBySourceId[id] ?? 0,
+        remaining,
+      );
+      budget.stealthCreditsBySourceId[id] =
+        (budget.stealthCreditsBySourceId[id] ?? 0) - spent;
+      budget.stealthNonNoisyIcebreakerCredits -= spent;
+      budget.nonNoisyIcebreakerCredits -= spent;
+      remaining -= spent;
+    }
+    return {
+      affordable: remaining === 0,
+      totalCost,
+      cashCost: 0,
+      restrictedSpent: totalCost - remaining,
+      creditsAfterPayment: budget.credits,
+      budget,
+    };
+  }
   fundRunnerRunPathPayment(budget, totalCost);
   let remaining = totalCost;
   let restrictedSpent = 0;
@@ -237,9 +278,10 @@ export function spendRunnerEncounterBreakerCost(params: {
       restrictedSpent += spent;
     };
     if (breakerHasSubtype(breaker, "killer")) spendRestricted("killerCredits");
-    if (!breakerHasSubtype(breaker, "noisy")) {
-      spendNonNoisyCredits(
+    {
+      spendStealthAndNonNoisyCredits(
         budget,
+        breaker,
         () => remaining,
         (spent) => {
           remaining -= spent;
@@ -276,6 +318,11 @@ function normalizeBudget(
 ): MutableEncounterCreditBudget {
   return {
     credits: normalizeCreditAmount(budget.credits),
+    ...(budget.stealthCreditSourceConstraints
+      ? {
+          stealthCreditSourceConstraints: budget.stealthCreditSourceConstraints,
+        }
+      : {}),
     ...(budget.paymentSupportSources
       ? {
           paymentSupportSources: budget.paymentSupportSources.map((source) => ({
@@ -326,20 +373,24 @@ function normalizeBudget(
   };
 }
 
-function spendNonNoisyCredits(
+function spendStealthAndNonNoisyCredits(
   budget: MutableEncounterCreditBudget,
+  breaker: VisibleCard,
   remaining: () => number,
   recordSpend: (spent: number) => void,
 ): void {
-  const ordinarySpent = Math.min(
-    budget.nonStealthNonNoisyIcebreakerCredits,
-    remaining(),
-  );
+  const ordinarySpent = breakerHasSubtype(breaker, "noisy")
+    ? 0
+    : Math.min(budget.nonStealthNonNoisyIcebreakerCredits, remaining());
   budget.nonStealthNonNoisyIcebreakerCredits -= ordinarySpent;
   budget.nonNoisyIcebreakerCredits -= ordinarySpent;
   recordSpend(ordinarySpent);
   let stillNeeded = remaining();
-  for (const sourceId of Object.keys(budget.stealthCreditsBySourceId).sort()) {
+  for (const sourceId of eligibleStealthPaymentSources(
+    budget,
+    breaker.instanceId,
+    breaker.subtypes ?? [],
+  )) {
     const spent = Math.min(
       budget.stealthCreditsBySourceId[sourceId] ?? 0,
       stillNeeded,

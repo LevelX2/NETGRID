@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -46,9 +47,7 @@ function facts(input: AiDecisionInputWithDeckCapabilities) {
       buildActionCardSemanticProfilesByDefinitionId(),
   });
   const targets = evaluateRunnerRunTargets({ input, deckCapabilities });
-  const target = targets.find(
-    (t) => t.actionId === "rs.r1",
-  )!;
+  const target = targets.find((t) => t.actionId === "rs.r1")!;
   const economy = buildRunnerEconomyPosture({ input, deckCapabilities });
   return {
     target,
@@ -135,7 +134,10 @@ it.each([
   }
   if (kind === "no_run_action_left") f.input.playerView.own.clicks = 1;
   if (kind === "nonterminal") f.input.playerView.opponent.agendaPoints = 0;
-  expect(choose(f).selected.source).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 380));
+  expect(choose(f).selected.source).not.toSatisfy(
+    (reference: string | undefined) =>
+      referencesDefaultDeckCard(reference, 380),
+  );
 });
 
 it("includes a basic credit after debt when only the complete route covers the known cost", () => {
@@ -159,16 +161,38 @@ it("uses the already funded run without taking a loan", () => {
   });
 });
 
-it("keeps an already sufficient Broker payout ahead of debt", () => {
+it("keeps an already sufficient Broker payout ahead of debt for the same run", () => {
   const f = fixture();
   f.input.playerView.own.credits = 20;
-  expect(choose(f).selected).toMatchObject({
+  // Isolate funding this Remote. The independent P2 Central last-chance run
+  // has its own strategic comparison; every funding alternative stays offered.
+  f.input.legalActions = f.input.legalActions.filter(
+    (a) => a.type !== "start_run" || a.payload?.serverId === "r1",
+  );
+  f.input.playerView.legalActions = f.input.legalActions;
+  const { selected, result } = choose(f);
+  expect(selected).toMatchObject({
     type: "activated_card_ability",
     payload: {
       cardImplementationAbilityKey: "withdraw_credits",
       gainCreditsAmount: 6,
     },
   });
+  const { root, plan } = expectCurrentPlanBinding(f.input, result, {
+    root: "runner.contest_remote",
+    executor: "runner.credit_bank",
+    target: { kind: "server", id: "r1" },
+  });
+  expect(root.openNeedIds).toContain(plan.selectedStep?.needId);
+  expect(facts(f.input).target.routeQuote?.fundingGap).toBe(
+    Number(selected.payload?.gainCreditsAmount),
+  );
+  const loans = new Set(
+    f.input.playerView.own.gripOrHq
+      .filter((c) => c.definitionId === 380)
+      .map((c) => c.instanceId),
+  );
+  expect(f.input.legalActions.some((a) => loans.has(a.source))).toBe(true);
 });
 
 it("requires the same current run binding before certifying any terminal funding", () => {

@@ -50,11 +50,11 @@ describe("card image lookup", () => {
   it.each(["netgrid", "personal"] as const)(
     "uses the other source only when the preferred %s face is absent",
     async (source) => {
-      const store = await personalFace("repeat_intrusion_patterns_rip-r006");
+      const store = await personalFace("chrysalid_matrix_cm-c023");
       await expect(
         lookupCardImage(
-          "1183",
-          `http://netgrid.local/api/card-images/1183?source=${source}`,
+          "1023",
+          `http://netgrid.local/api/card-images/1023?source=${source}`,
           { personalStore: store },
         ),
       ).resolves.toMatchObject({ kind: "personal" });
@@ -162,16 +162,21 @@ describe("card image lookup", () => {
     ).rejects.toBeInstanceOf(InvalidCardImageSourcePreferenceError);
   });
 
-  it.each(["en", "de"] as const)(
-    "finds normal complete %s set faces under IMAGE_DIR with exact hash versions",
-    async (language) => {
+  it.each([
+    [622, "en"],
+    [622, "de"],
+    [1183, "en"],
+    [1183, "de"],
+  ] as const)(
+    "finds complete set face %s (%s) under IMAGE_DIR with exact hash versions",
+    async (cardId, language) => {
       const personalStore = new CardImageStore({ root: await temporaryRoot() }),
-        asset = fullCardImageAsset(622, language)!;
-      const url = `http://netgrid.local/api/card-images/622?${language === "de" ? "skin=de&" : ""}v=${asset.sha256}`;
+        asset = fullCardImageAsset(cardId, language)!;
+      const url = `http://netgrid.local/api/card-images/${cardId}?${language === "de" ? "skin=de&" : ""}v=${asset.sha256}`;
       expect(
-        await lookupCardImage("622", url, { personalStore }),
+        await lookupCardImage(String(cardId), url, { personalStore }),
       ).toMatchObject({
-        cardId: 622,
+        cardId,
         printingId: asset.printingId,
         kind: "generated",
         relativePath: asset.file,
@@ -181,9 +186,13 @@ describe("card image lookup", () => {
         versioned: true,
       });
       expect(
-        await lookupCardImage("622", url.replace(asset.sha256, "stale"), {
-          personalStore,
-        }),
+        await lookupCardImage(
+          String(cardId),
+          url.replace(asset.sha256, "stale"),
+          {
+            personalStore,
+          },
+        ),
       ).toMatchObject({ contentHash: asset.sha256, versioned: false });
     },
   );
@@ -391,7 +400,7 @@ describe("card image lookup", () => {
       printingId: "onr_v1_281_accounts-receivable",
     });
     await expect(
-      lookupCardImage("1183", "http://netgrid.local/api/card-images/1183", {
+      lookupCardImage("1023", "http://netgrid.local/api/card-images/1023", {
         personalStore: new CardImageStore({ root }),
       }),
     ).resolves.toBeNull();

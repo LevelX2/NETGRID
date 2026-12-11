@@ -16,7 +16,10 @@ import { canonicalSerialize } from "./serializable";
 import { minimalCardSpec } from "./test-fixtures";
 import type { CardSpec } from "./contracts";
 import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec";
+import { cardSpec as installedCountSpec } from "./specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec";
 import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_incident-log.card-spec";
+import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patience.card-spec";
+import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -34,6 +37,85 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("keeps delayed breaker rewards independent of zero/non-default prices and validates the source restriction", () => {
+    for (const price of [0, 3]) {
+      const spec = JSON.parse(JSON.stringify(patienceSpec));
+      spec.engine.icebreakerAbilities[0].cost.amount = price;
+      spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0].amount = 4;
+      expect(() => validateUntyped(spec)).not.toThrow();
+    }
+    for (const amount of [0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const spec = JSON.parse(JSON.stringify(patienceSpec));
+      spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0].amount = amount;
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+    const spec = JSON.parse(JSON.stringify(patienceSpec));
+    spec.engine.icebreakerCreditSourceRestriction = "ordinary";
+    expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+  });
+
+  it("validates independent run-end counter type and amount before registry publication", () => {
+    for (const counterType of ["power", "bit"]) {
+      for (const amount of [1, 3]) {
+        const spec = JSON.parse(JSON.stringify(runAwardSpec));
+        Object.assign(spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0], {
+          counterType,
+          amount,
+        });
+        expect(() => validateUntyped(spec)).not.toThrow();
+      }
+    }
+    for (const amount of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const spec = JSON.parse(JSON.stringify(runAwardSpec));
+      spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0].amount = amount;
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+    for (const change of ["conflict", "counter", "restriction", "binding"]) {
+      const spec = JSON.parse(JSON.stringify(runAwardSpec));
+      const effect = spec.engine.icebreakerAbilities[0].onSuccessfulBreak[0];
+      if (change === "conflict")
+        spec.engine.icebreakerAbilities[0].onSuccessfulBreak.push({
+          ...effect,
+          amount: 2,
+        });
+      if (change === "counter") effect.counterType = "virus";
+      if (change === "restriction")
+        spec.engine.icebreakerCreditSourceRestriction = "any";
+      if (change === "binding")
+        spec.engine.restrictedHostedCreditSource.requireSelfBreakerForIcebreakerUse = false;
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+  });
+
+  it("accepts independent installed-card count parameters and rejects ambiguous encounter profiles", () => {
+    for (const cardTypes of [
+      ["program"],
+      ["hardware"],
+      ["hardware", "program"],
+    ]) {
+      const spec = JSON.parse(JSON.stringify(installedCountSpec));
+      Object.assign(spec.engine.iceEncounter, { cardTypes, divisor: 3 });
+      expect(() => assertCardSpecContract(spec)).not.toThrow();
+    }
+    for (const change of [
+      { divisor: 0 },
+      { divisor: -1 },
+      { divisor: 1.5 },
+      { cardTypes: [] },
+      { cardTypes: ["resource"] },
+      { cardTypes: ["program", "program"] },
+      { rounding: "up" },
+      { visibility: "owner" },
+      { subroutine: { kind: "end_the_run", visibility: "public", amount: 2 } },
+      { subroutine: { kind: "do_damage", visibility: "public" } },
+      { recalculateDuringEncounter: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(installedCountSpec));
+      Object.assign(spec.engine.iceEncounter, change);
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+  });
+
   it("limits conditional optional traces to resumable Corp effect boundaries", () => {
     expect(() => assertCardSpecContract(incidentLogSpec)).not.toThrow();
     for (const change of [

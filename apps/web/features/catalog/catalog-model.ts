@@ -18,6 +18,17 @@ export type CatalogTypeFilterKey =
   | "resource"
   | "program";
 
+export const CATALOG_TYPE_FILTER_GROUPS = [
+  {
+    side: "runner",
+    filters: ["event", "hardware", "resource", "program", "icebreaker"],
+  },
+  { side: "corp", filters: ["ice", "agenda", "asset", "upgrade", "operation"] },
+] as const satisfies readonly {
+  side: "corp" | "runner";
+  filters: readonly CatalogTypeFilterKey[];
+}[];
+
 export type CatalogTypeFilterState = Record<CatalogTypeFilterKey, boolean>;
 export type CatalogSetFilterKey = "all" | "original" | "test" | "other";
 export type CatalogProductSetKey = string;

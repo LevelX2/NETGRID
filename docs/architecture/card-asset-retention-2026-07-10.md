@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-07
+Stand: 2026-12-11
 
 ## Current-State-Vertrag
 
@@ -12,9 +12,13 @@ StateHash, KI oder Decklegalität.
 
 ## Bildquellen, Komprimierung und Aufräumen
 
-Der reguläre Bildbestand umfasst **698 Karten** mit je einer deutschen und
-englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1397
-WebP-Vollkarten** haben **756 × 1056 px** und belegen **731414706 Byte**.
+Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
+**710 Karten** mit deutscher und englischer Vollkarte sowie einer französischen
+Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
+belegen **744051398 Byte**.
+
+Der aktuelle Bestand umfasst **720 Karten** und **1441 WebP-Vollkarten**.
+`assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
@@ -32,6 +36,7 @@ Die sprachunabhängigen Originalillustrationen bleiben getrennt vom Kartensatz:
 - Runner: `data/card-assets/runner-{preps,programs,hardware,resources}/art/`.
 - Wartungsfenster: `docs/ui-designsets/maintenance-window-studio/art/`
   einschließlich `type-variants/`.
+- Chrysalid Matrix: `data/card-assets/chrysalid-matrix/art/`.
 
 Bei der Umstellung enthielten diese zentralen Art-Verzeichnisse einschließlich
 Varianten **700 versionierte PNG-Dateien mit 1783,5 MiB**. Alle 700 Inhalte wurden bei der
@@ -151,6 +156,50 @@ Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
 pixelgleich mit diesen Importbildern. Sie dienen als Originalreferenz und
 werden nicht als eigene Illustrationen übernommen.
+
+## Chrysalid Matrix
+
+Die zehn zuletzt im Studio bearbeiteten Karten verwenden eigene Illustrationen
+für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
+enthält den genauen Erzeugungsprompt, die Bildprüfsumme, die Printing-ID und
+die Studio-Fassung jeder Karte.
+
+`corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
+englische Vollkarte der im Manifest zur Veröffentlichung geführten Drucke.
+Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
+registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
+Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
+Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
+Alle zehn enthalten deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
+„Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
+TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
+Die englischen Originale sind lokal über die
+[persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
+verfügbar.
+
+## Repeat Intrusion Patterns
+
+Die zwölf spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
+Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
+von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
+eigenständig ausgearbeitet. Die ursprünglichen RIP-Regelkarten hatten
+Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expansion-sources.md#repeat-intrusion-patterns)
+führt die Originale.
+
+Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
+bindet die zwölf PNG-Quellen mit ihrem tatsächlichen ImageGen-Prompt und
+Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
+Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
+Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
+verwenden dieselbe Illustration und die gemeinsamen NETGRID-Typrahmen
+mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
+CardSpec-Regeln.
+
+`corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
+alle 24 verlustfreien WebP-Vollkarten und aktiviert ihr
+[Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
 ## Vollkarten und Renderprozess
 

@@ -5,7 +5,10 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { tsImport } from "tsx/esm/api";
-import { regionRuleNote, ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
+import {
+  regionRuleNote,
+  ruleTextGroups,
+} from "../../../scripts/lib/card-rule-symbols.mjs";
 import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
@@ -41,6 +44,29 @@ async function readSnapshot() {
   return state.json();
 }
 const snapshot = await readSnapshot();
+const setId = option("--set-id", "maintenance-window");
+const setTitles = {
+  "maintenance-window": {
+    de: "WARTUNGSFENSTER",
+    en: "MAINTENANCE WINDOW",
+    fr: "FENÊTRE DE MAINTENANCE",
+  },
+  "chrysalid-matrix": { de: "CHRYSALID MATRIX", en: "CHRYSALID MATRIX" },
+}[setId];
+if (!setTitles)
+  throw Error(`Unsupported set for the shared Studio renderer: ${setId}`);
+const selectedLocale = option("--locale", null);
+if (selectedLocale !== null && !["de", "en", "fr"].includes(selectedLocale))
+  throw Error(`Unsupported card language: ${selectedLocale}`);
+const { maintenanceWindowGermanCardTerms } = await tsImport(
+  pathToFileURL(
+    path.join(
+      snapshot.sourceRepository,
+      "packages/shared/src/maintenance-window-german-terms.ts",
+    ),
+  ).href,
+  import.meta.url,
+);
 const framesFile = path.resolve(
   option(
     "--frames-source",
@@ -78,27 +104,33 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const originals = JSON.parse(
   await readFile(path.join(artDirectory, "manifest.json"), "utf8"),
 );
-const variants = JSON.parse(
-  await readFile(
-    path.join(artDirectory, "type-variants/manifest.json"),
-    "utf8",
-  ),
-);
+const variants =
+  setId === "maintenance-window"
+    ? JSON.parse(
+        await readFile(
+          path.join(artDirectory, "type-variants/manifest.json"),
+          "utf8",
+        ),
+      )
+    : { assets: [] };
 const selectedCardId = option("--card-id", null);
 const revisions = snapshot.setProject?.artifacts.filter(
-  (revision) => revision.content.kind === "card" &&
+  (revision) =>
+    revision.content.kind === "card" &&
     (selectedCardId === null || revision.artifactId === selectedCardId),
 );
 if (!revisions?.length)
-  throw Error(selectedCardId === null
-    ? "The current canonical card draft is required."
-    : `Requested card is not registered: ${selectedCardId}`);
+  throw Error(
+    selectedCardId === null
+      ? "The current canonical card draft is required."
+      : `Requested card is not registered: ${selectedCardId}`,
+  );
 const printedSources = normalCardImages
   ? new Map(
-      normalCardImplementations(
-        snapshot.sourceRepository,
-        revisions,
-      ).records.map((record) => [record.cardId, record]),
+      normalCardImplementations(snapshot.sourceRepository, revisions, {
+        kind: "set",
+        setId,
+      }).records.map((record) => [record.cardId, record]),
     )
   : null;
 const familyFor = (card) =>
@@ -126,14 +158,14 @@ const labels = {
   de: {
     agenda: "Agenda",
     ice: "ICE",
-    node: "Node",
+    node: maintenanceWindowGermanCardTerms.type.asset,
     upgrade: "Upgrade",
     operation: "Operation",
     program: "Programm",
-    icebreaker: "Programm – Icebreaker",
+    icebreaker: `Programm – ${maintenanceWindowGermanCardTerms.subtype.icebreaker}`,
     hardware: "Hardware",
     resource: "Ressource",
-    prep: "Prep",
+    prep: maintenanceWindowGermanCardTerms.type.event,
   },
   en: {
     agenda: "Agenda",
@@ -149,6 +181,15 @@ const labels = {
   },
 };
 const subtypeLabels = {
+  access_control: { de: "Zugriffsschutz", en: "Access Control" },
+  control_system: { de: "Leittechnik", en: "Control System" },
+  asset: { de: "Anlage", en: "Asset" },
+  black_ops: { de: "Schwarze Operation", en: "Black Ops" },
+  gray_ops: { de: "Graue Operation", en: "Gray Ops" },
+  research: { de: "Forschung", en: "Research" },
+  chip: "Chip",
+  sabotage: "Sabotage",
+  transactions: { de: "Transaktionen", en: "Transactions" },
   ambush: { de: "Hinterhalt", en: "Ambush" },
   region: "Region",
   virus: "Virus",
@@ -163,8 +204,16 @@ const subtypeLabels = {
   decoder: "Decoder",
   detection: "Detection",
   connection: "Connection",
+  deck: "Deck",
+  stealth: { de: "Tarnung", en: "Stealth" },
 };
 const subtypeLabel = (value, locale) => {
+  if (
+    locale === "de" &&
+    Object.hasOwn(maintenanceWindowGermanCardTerms.subtype, value)
+  ) {
+    return maintenanceWindowGermanCardTerms.subtype[value];
+  }
   if (!Object.hasOwn(subtypeLabels, value))
     throw Error(`Missing explicit subtype label: ${value}`);
   const label = subtypeLabels[value];
@@ -195,15 +244,21 @@ for (const revision of revisions) {
     const printed = readPrintedCardSpecBinding(
       spec,
       registration.specPath,
-      "maintenance-window",
+      setId,
     );
     if (printed.cardType === "program") {
       const { cardSpec } = await tsImport(
-        pathToFileURL(path.join(snapshot.sourceRepository, registration.specPath)).href,
+        pathToFileURL(
+          path.join(snapshot.sourceRepository, registration.specPath),
+        ).href,
         import.meta.url,
       );
-      if (cardSpec?.identity?.cardDefinitionId !== registration.cardDefinitionId)
-        throw Error(`Native Runner profile CardSpec binding differs: ${revision.artifactId}`);
+      if (
+        cardSpec?.identity?.cardDefinitionId !== registration.cardDefinitionId
+      )
+        throw Error(
+          `Native Runner profile CardSpec binding differs: ${revision.artifactId}`,
+        );
       consoleKind = runnerConsoleKindForCardSpec(cardSpec);
     }
     const printings = printed.printings.filter(
@@ -237,7 +292,9 @@ for (const revision of revisions) {
   );
   if (family === "ice" && iceKinds.length !== 1)
     throw Error(`Missing or ambiguous ICE frame subtype: ${content.slotId}`);
-  for (const locale of ["de", "en", ...(content.texts.fr ? ["fr"] : [])]) {
+  for (const locale of selectedLocale === null
+    ? ["de", "en", ...(content.texts.fr ? ["fr"] : [])]
+    : [selectedLocale]) {
     const text = content.texts[locale];
     if (!text || text.subtitle !== null)
       throw Error(
@@ -281,9 +338,13 @@ for (const revision of revisions) {
       ...(normalCardImages
         ? {
             printedSpecSHA256: registration.specSHA256,
-            footer: `${{ de: "WARTUNGSFENSTER", en: "MAINTENANCE WINDOW", fr: "FENÊTRE DE MAINTENANCE" }[locale]} / ${printedCollectorNumber}`,
+            footer: `${setTitles[locale]} / ${printedCollectorNumber}`,
           }
-        : {}),
+        : setId === "chrysalid-matrix"
+          ? {
+              footer: `${setTitles[locale]} / ${content.slotId.toUpperCase()} / ${locale === "de" ? "STUDIOFASSUNG" : "STUDIO EDITION"}`,
+            }
+          : {}),
       title: text.title,
       subtitle: text.subtitle,
       family,
@@ -300,7 +361,9 @@ for (const revision of revisions) {
               ? locale === "de"
                 ? "KOSTEN"
                 : "COST"
-              : "INSTALL",
+              : setId === "chrysalid-matrix" && locale === "de"
+                ? "KOSTEN"
+                : "INSTALL",
       strength:
         header.strength?.kind === "fixed" ? header.strength.value : null,
       points: header.agendaPoints,
@@ -310,13 +373,23 @@ for (const revision of revisions) {
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.replace(/\n/g, " ")),
       rulesText: text.rulesText,
-      ...(family === "upgrade" ? { ruleNote: regionRuleNote(header.subtypes, text.rulesText, `${content.slotId}-${locale}`) } : {}),
+      ...(family === "upgrade"
+        ? {
+            ruleNote: regionRuleNote(
+              header.subtypes,
+              text.rulesText,
+              `${content.slotId}-${locale}`,
+            ),
+          }
+        : {}),
       ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
       ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
         ruleTextGroups(p, {
           cardTitle: text.title,
+          germanMaintenanceWindowTerms: locale === "de",
           cardType: content.cardType,
-          cardTypeReferences: family === "agenda" ? ["node", "upgrade"] : family === "upgrade",
+          cardTypeReferences:
+            family === "agenda" ? ["node", "upgrade"] : family === "upgrade",
         }),
       ),
       draft: `${snapshot.setProject.project.setRevision}`,
@@ -341,7 +414,7 @@ try {
   const layouts = await layoutCardFaces(page, cards);
   // Keep the approved frame. Text that does not fit needs editorial work.
   for (const card of cards) {
-    if (layouts[card.id].belowProfileMinimum)
+    if (!measureOnly && layouts[card.id].belowProfileMinimum)
       throw Error(
         `RULE_TEXT_EXCEEDS_FRAME: ${card.id}: ${layouts[card.id].ruleFont}px < ${card.geometry.rules.min}px. Shorten the canonical text; retain the standard illustration and text window.`,
       );
@@ -464,7 +537,7 @@ try {
   }
   const manifest = {
     schemaVersion: "netgrid.set-design-card-previews.v1",
-    setId: "maintenance-window",
+    setId,
     setRevision: snapshot.setProject.project.setRevision,
     purpose: normalCardImages ? "normal-card-images" : "studio-preview",
     frames: {

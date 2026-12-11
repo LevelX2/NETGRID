@@ -1,10 +1,9 @@
 export type RunnerInstalledAgendaScoreSignal = {
-  opportunityId: string;
   sourceCardInstanceId: string;
-  actionIds: string[];
+  actionId: string;
   observedAtStateVersion: number;
   agendaPoints: number;
-  terminal: boolean;
+  winningSources: string[];
   evidenceCode: string;
 };
 

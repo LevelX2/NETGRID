@@ -20,11 +20,15 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { CardView } from "./CardView";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
 
 const messages = { de, en, fr };
 const locales = ["de", "en", "fr"] as const;
 const modes = ["placeholder", "text-card", "compact"] as const;
 const sides = ["corp", "runner"] as const;
+const presentations = {
+  672: { title: "Calibration Station", setId: "maintenance-window" },
+};
 
 function visibleStation(state: GameState, source: string, side: Side) {
   const card = getPlayerView(state, side)
@@ -42,12 +46,14 @@ function renderCard(
 ) {
   return renderToStaticMarkup(
     <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
-      <CardView
-        card={card}
-        displayMode={displayMode}
-        installedCorpCard
-        {...options}
-      />
+      <CatalogCardPresentationsProvider value={presentations}>
+        <CardView
+          card={card}
+          displayMode={displayMode}
+          installedCorpCard
+          {...options}
+        />
+      </CatalogCardPresentationsProvider>
     </IntlProvider>,
   );
 }
@@ -60,27 +66,28 @@ function selectedBadge(markup: string) {
 
 describe("selected ICE subtype on the board card", () => {
   it.each([
-    ["wall", "Wall"],
-    ["sentry", "Sentry"],
-    ["code_gate", "Code Gate"],
+    ["wall", "Wall", "Mauer"],
+    ["sentry", "Sentry", "Wächter"],
+    ["code_gate", "Code Gate", "Code-Tor"],
   ])(
     "shows the native %s choice in every card mode, locale and player view",
-    (subtype, label) => {
+    (subtype, label, germanLabel) => {
       const installed = install(fixture().s);
       const after = select(rez(installed.s, installed.source), subtype);
       for (const locale of locales) {
+        const expected = locale === "de" ? germanLabel : label;
         for (const side of sides) {
           const card = visibleStation(after, installed.source, side);
           for (const mode of modes) {
             const markup = renderCard(card, locale, mode);
-            expect(selectedBadge(markup)).toBe(label);
+            expect(selectedBadge(markup)).toBe(expected);
             expect(
               markup.match(/data-testid="selected-subtype-badge"/gu),
             ).toHaveLength(1);
             expect(markup).toContain(
               messages[locale].Cards.detail.selectedSubtype.replace(
                 "{subtype}",
-                label,
+                expected,
               ),
             );
             expect(markup).toContain('data-testid="card-badge-layout"');
@@ -90,6 +97,19 @@ describe("selected ICE subtype on the board card", () => {
       }
     },
   );
+
+  it("shows Wartungsfenster classification in the German text face", () => {
+    const card = {
+      instanceId: "breaker",
+      known: true,
+      title: "Flechtwerk",
+      type: "program" as const,
+      subtypes: ["icebreaker"],
+      setId: "maintenance-window",
+    };
+    expect(renderCard(card, "de", "text-card")).toContain("ICE-Brecher");
+    expect(renderCard(card, "en", "text-card")).toContain("icebreaker");
+  });
 
   it("shows no setting before the choice or on a hidden face or preview", () => {
     const installed = install(fixture().s);
@@ -131,7 +151,7 @@ describe("selected ICE subtype on the board card", () => {
         ...visibleStation(state, installed.source, side),
         maintenance: true,
       });
-      expect(selectedBadge(markup)).toBe("Sentry");
+      expect(selectedBadge(markup)).toBe("Wächter");
       expect(markup).toContain('data-testid="card-maintenance-badge"');
     }
   });
@@ -158,10 +178,10 @@ describe("selected ICE subtype on the board card", () => {
     for (const side of sides) {
       expect(
         selectedBadge(renderCard(visibleStation(state, first.source, side))),
-      ).toBe("Wall");
+      ).toBe("Mauer");
       expect(
         selectedBadge(renderCard(visibleStation(state, second.source, side))),
-      ).toBe("Sentry");
+      ).toBe("Wächter");
     }
   });
 });

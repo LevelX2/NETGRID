@@ -88,10 +88,10 @@ export function currentEncounterMitigationForAction(
   let pumpCost = 0;
   if (action.type === "pump_breaker") {
     const gain = pumpStrengthAmountForAction(action);
-    if (!gain || gain <= 0) return undefined;
-    const pumps = Math.ceil(
-      Math.max(0, ice.effectiveRunQuote.effectiveStrength - strength) / gain,
-    );
+    if (!gain) return undefined;
+    const difference = ice.effectiveRunQuote.effectiveStrength - strength;
+    if (difference * gain <= 0) return undefined;
+    const pumps = Math.ceil(difference / gain);
     if (pumps === 0) return undefined;
     strength += pumps * gain;
     pumpCost = pumps * actionCreditCost(action);

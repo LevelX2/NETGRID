@@ -1,8 +1,18 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { basicCardTypes, type BasicTarget } from "./basic-design.ts";
+import {
+  basicCardTypes,
+  type BasicSketch,
+  type BasicTarget,
+} from "./basic-design.ts";
+import {
+  validateDesignCharacteristics,
+  type DesignCharacteristics,
+  type SetSlot,
+} from "./set-project.ts";
+import { hash } from "./sources.ts";
 import { ensure, textValue } from "./validation.ts";
 
 export type PersonalSourceImage = { sourcePath: string; sha256: string };
@@ -158,4 +168,124 @@ export function sourceSetProduction(
       422,
     );
   return { setId: data.setId, cards };
+}
+
+export type OriginalCardSource = {
+  sourcePath: string;
+  sha256: string;
+  location: string;
+  characteristics: DesignCharacteristics;
+  rarity: SetSlot["rarity"];
+  bindingHash: string;
+};
+
+export function verifyOriginalCardSource(
+  repository: string,
+  source: Pick<OriginalCardSource, "sourcePath" | "sha256">,
+): void {
+  const relative = path.relative(
+    repository,
+    path.resolve(repository, source.sourcePath),
+  );
+  ensure(
+    relative && !relative.startsWith("..") && !path.isAbsolute(relative),
+    "ORIGINAL_SOURCE_PATH_INVALID",
+    "Die Kartenquelle muss im gebundenen Quellcheckout liegen.",
+    422,
+  );
+  const file = path.join(repository, relative);
+  ensure(
+    statSync(file, { throwIfNoEntry: false })?.isFile(),
+    "ORIGINAL_SOURCE_MISSING",
+    `Gebundene Kartenquelle ${source.sourcePath} fehlt.`,
+    422,
+  );
+  ensure(
+    createHash("sha256").update(readFileSync(file)).digest("hex") ===
+      source.sha256,
+    "ORIGINAL_SOURCE_CHANGED",
+    `Die Kartenquelle ${source.sourcePath} stimmt nicht mit ihrem SHA-256 überein.`,
+    409,
+  );
+}
+
+/** Turn a verified source manifest into the exact content shown for approval. */
+export function originalCardImport(
+  payload: Record<string, unknown>,
+  repository: string,
+) {
+  const raw = payload.cards;
+  ensure(
+    Array.isArray(raw) && raw.length >= 1 && raw.length <= 80,
+    "ORIGINAL_IMPORT_CARD_COUNT",
+    "Die Importdatei benötigt 1 bis 80 Originalkarten.",
+    422,
+  );
+  const title = textValue(payload.title, "Auftragstitel", 160);
+  const brief = textValue(payload.brief, "Umsetzungsauftrag", 12000);
+  const production = sourceSetProduction(payload, repository, raw.length);
+  const targets: BasicTarget[] = [];
+  const sketches: BasicSketch[] = production.cards.map((card, index) => {
+    const entry = raw[index] as Record<string, unknown>;
+    const file = entry.source as Record<string, unknown> | undefined;
+    ensure(
+      file &&
+        typeof file.sha256 === "string" &&
+        /^[a-f0-9]{64}$/.test(file.sha256),
+      "ORIGINAL_SOURCE_INVALID",
+      `${card.title}: Kartenquelle mit Pfad, Fundstelle und SHA-256 angeben.`,
+      422,
+    );
+    const location = textValue(file.location, "Fundstelle im Original", 500);
+    const sourcePath = textValue(
+      file.sourcePath,
+      "Pfad der Kartenquelle",
+      1000,
+    );
+    verifyOriginalCardSource(repository, { sourcePath, sha256: file.sha256 });
+    const characteristics = validateDesignCharacteristics(
+      entry.characteristics,
+    );
+    const { rarity, rulesText } = entry;
+    ensure(
+      (rarity === "common" || rarity === "uncommon" || rarity === "rare") &&
+        typeof rulesText === "string" &&
+        rulesText.length <= 8000,
+      "ORIGINAL_CARD_TEXT_INVALID",
+      `${card.title}: Rarität und Originalregeltext (maximal 8000 Zeichen) angeben.`,
+      422,
+    );
+    const source: Omit<OriginalCardSource, "bindingHash"> = {
+      sourcePath,
+      sha256: file.sha256,
+      location,
+      characteristics,
+      rarity,
+    };
+    const bindingHash = hash(JSON.stringify({ card, source, rulesText }));
+    targets.push({
+      id: card.targetId,
+      title: card.title,
+      side: card.side,
+      cardType: card.cardType,
+      sourceHash: bindingHash,
+      seed: `${sourcePath}, ${location}. Originalregeltext:
+${rulesText}`,
+    });
+    return {
+      targetId: card.targetId,
+      side: card.side,
+      cardType: card.cardType,
+      workingTitle: card.title,
+      workingTitleEn: card.title,
+      proposedRulesText: rulesText,
+      effect: rulesText,
+      workingValues: "",
+      function: "",
+      strengths: "",
+      weaknesses: "",
+      originalSource: { ...source, bindingHash },
+    };
+  });
+  return { title, brief, production, targets, sketches };
 }

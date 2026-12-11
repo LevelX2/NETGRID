@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "MS-todon",
         rulesText:
-          "[1]: Breche eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nWenn du mit MS-todon erstmals in einem Run eine Sentry-Subroutine brichst, verliere nach Möglichkeit alle Credits auf Stealth-Karten und erhalte 1 Tag von der Korp.",
+          "[1]: Breche eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nWenn du mit MS-todon erstmals in einem Run eine Sentry-Subroutine brichst, verliere nach Möglichkeit alle Credits auf Karten mit Tarnung und erhalte 1 Tag von der Korp.",
       },
     },
   },

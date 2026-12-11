@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Presslufthammer",
         rulesText:
-          "[0]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Presslufthammer eine Wall-Subroutine brichst, verliere, falls möglich, 1 Credit von einer Stealth-Karte.",
+          "[0]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Presslufthammer eine Wall-Subroutine brichst, verliere, falls möglich, 1 Credit von einer Karte mit Tarnung.",
       },
     },
   },

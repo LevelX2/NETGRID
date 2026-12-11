@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Hammer",
         rulesText:
-          "[1]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Hammer eine Wall-Subroutine brichst, verliere insgesamt [2] von Stealth-Karten.",
+          "[1]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Hammer eine Wall-Subroutine brichst, verliere insgesamt [2] von Karten mit Tarnung.",
       },
     },
   },

@@ -13400,6 +13400,87 @@ section[data-testid="legal-actions"].cueHighlight {
   font-size: 10px;
 }
 
+.desktopHandSpace {
+  grid-column: 1 / -1;
+}
+
+.desktopHandPanel {
+  position: fixed;
+  inset-inline: 12px;
+  inset-block-end: 0;
+  z-index: 150;
+  display: grid;
+  width: max-content;
+  max-width: min(1120px, calc(100% - 24px));
+  min-width: 140px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-block-end: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--panel);
+  box-shadow: 0 -4px 20px rgb(0 0 0 / 0.3);
+}
+
+.desktopHandHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.desktopHandCards {
+  min-width: 0;
+  max-height: min(50dvh, 360px);
+  overflow: auto;
+}
+
+.fixedZoneCards.desktopHandFan {
+  --desktop-hand-edge-padding: calc(12px + var(--cards-min-width, 108px) * 0.15);
+  width: calc(
+    var(--desktop-hand-preferred-run) + 2 * var(--desktop-hand-edge-padding)
+  );
+  min-width: calc(
+    var(--cards-min-width, 108px) + var(--desktop-hand-minimum-run) +
+      2 * var(--desktop-hand-edge-padding)
+  );
+  padding-inline: var(--desktop-hand-edge-padding);
+  padding-block: calc(8px + var(--cards-min-width, 108px) * 0.055);
+}
+
+.desktopHandFanCard {
+  flex: 0 0 var(--cards-min-width, 108px);
+  min-width: 0;
+  margin-block-start: var(--desktop-hand-drop);
+  transform: rotate(var(--desktop-hand-angle));
+  transform-origin: center bottom;
+}
+
+.desktopHandFanCard + .desktopHandFanCard {
+  margin-inline-start: var(
+    --cards-overlap-offset,
+    calc(var(--cards-min-width, 108px) * -0.42)
+  );
+}
+
+.desktopHandFanCard > .cardSlot > .card:focus-visible {
+  outline: 2px solid var(--runner);
+  outline-offset: -2px;
+}
+
+/* Keep shortcuts and card faces accessible in the exposed left strip. */
+.desktopHandFanCard .cardActionMarker,
+.desktopHandFanCard .cardDiscardShortcut,
+.desktopHandFanCard .cardChoiceShortcut {
+  left: 18px;
+}
+
+.desktopHandFanCard .cardActionMarker::before {
+  inset: -5px;
+}
+
 .runnerGripHeapLayout {
   display: flex;
   flex-wrap: wrap;
@@ -14579,7 +14660,8 @@ select,
   accent-color: var(--runner);
 }
 
-.resourceStripSettings {
+.resourceStripSettings,
+.handPlacementSettings {
   display: grid;
   grid-template-columns: minmax(130px, 1fr) minmax(190px, auto);
   align-items: center;
@@ -14589,6 +14671,11 @@ select,
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--settings-bg);
+}
+
+.handPlacementSettings .settingsHelp {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .resourceStripModeSelector {
@@ -14888,7 +14975,8 @@ select,
 }
 
 @media (max-width: 520px) {
-  .resourceStripSettings {
+  .resourceStripSettings,
+  .handPlacementSettings {
     grid-template-columns: minmax(0, 1fr);
   }
 

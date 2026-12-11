@@ -1,7 +1,14 @@
-import { NextResponse } from "next/server";
-import { catalogPresentationResponse } from "../../catalog-runtime";
+import { catalogReadResponse } from "../../catalog-read-response";
+import {
+  catalogBrowseResponse,
+  catalogPresentationResponse,
+} from "../../catalog-runtime";
 
-export function GET() {
-  const response = catalogPresentationResponse();
-  return NextResponse.json(response.body, { status: response.status });
+export function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const response =
+    params.get("view") === "browse"
+      ? catalogBrowseResponse(params.get("q")?.trim() ?? "")
+      : catalogPresentationResponse();
+  return catalogReadResponse(request, response);
 }

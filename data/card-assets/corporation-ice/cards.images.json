@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
+  "frameSHA256": "668682e68406331696bd357097c6e586f0d38e1a123c624daf29469e02db334c",
   "rendererSHA256": "e4d4a1e82ce4726544f97bfa9224089de0148c85501123e7e6cfdc4156b95918",
   "cards": [
     {
@@ -3262,7 +3262,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C005",
       "title": { "en": "Baskerville", "de": "Baskerville" },
-      "printedSpecSHA256": "0cf7c10e7caa100d229f457d58a77b6614fc2fe2a478904fd44ebbcef2528b48",
+      "printedSpecSHA256": "8b0b1dc1bb913380582e73fb388af5252a71114121de293a5d97f5863e15b81a",
       "rulesTextSHA256": "85e6f127b4107e46914f98735f8f18506426be1ac8cc777341e595fbe1ab6401",
       "subtypes": ["sentry", "ap", "hellhound", "sleepy"],
       "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
@@ -3275,7 +3275,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_005_baskerville.webp",
-        "sha256": "26d45612368d68696ce3432af785e5e657356a84681cc77b977de5fba75542eb"
+        "sha256": "60a115e0eee08812b5a2e419756c6e44579fcb87a1b72cbb282e86c12f8f5117"
       },
       "en": {
         "file": "generated-corporation-ice/onr_classic_005_baskerville-en-0d40e525b1ad01de.webp",
@@ -3296,7 +3296,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C006",
       "title": { "en": "Bolter Swarm", "de": "Bolter-Schwarm" },
-      "printedSpecSHA256": "18930f2df94dd2a6afbc3bc11600871a3c494275d32f7c34305f2cc5930abfe2",
+      "printedSpecSHA256": "6545053de0f0f86f99fd2757e84c5f2a1b094d1fe691eecace06a356a95a478b",
       "rulesTextSHA256": "b30480a405e7fd39785ef4e1208b153b9bdb356f326414008472d7e97cad1209",
       "subtypes": ["sentry", "ap", "hellbolt", "sleepy"],
       "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
@@ -3309,7 +3309,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_006_bolter-swarm.webp",
-        "sha256": "e093bfd4d311d67d7fda97ab3cd770d0a61d079b9967d9c0b3f9205c32177245"
+        "sha256": "26737d27053f37c5d40af202de6717487cf0ba8eba29fdbbc186dbaae084df15"
       },
       "en": {
         "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-en-357e06d24b25ffd2.webp",
@@ -3364,7 +3364,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C008",
       "title": { "en": "Deadeye", "de": "Scharfschütze" },
-      "printedSpecSHA256": "a4cf76b6c154adb861a137dcc8cc3e495738760c26d101be358a6c85f4bc7509",
+      "printedSpecSHA256": "dfef295d111913f321c25f746c862c667dc6cf04810262d4f90d920985ce891c",
       "rulesTextSHA256": "edf33eb59cf9ccb55c148d499fab5f00e97d287a62cc7beee6d5a5bd560805c8",
       "subtypes": ["sentry", "killer", "sleepy"],
       "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
@@ -3377,7 +3377,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_008_deadeye.webp",
-        "sha256": "ae234c5b9af94a77700f21dfc653c51fbb8f8efa2d564a8ea81723c6ecf81fd3"
+        "sha256": "2c9a6c1e69d8e17d3ab91c21061ee46c6a7adeea62dbd6a90416a53d6f70524c"
       },
       "en": {
         "file": "generated-corporation-ice/onr_classic_008_deadeye-en-a2454728f0b2ef1d.webp",
@@ -3500,7 +3500,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C012",
       "title": { "en": "Imperial Guard", "de": "Imperiale Garde" },
-      "printedSpecSHA256": "8bbb12e1adceb2beb25fc477b0c22ae332ac4418abafa9d1a9a67c507add7111",
+      "printedSpecSHA256": "d42c2bca55b93d5909a5ca1467de7987363f3cb28bbfd3f84d98e0c8002804b4",
       "rulesTextSHA256": "2b174f1791246168036f8f7996df2b60923b2ba47ed590d8bccfb9f94d03f9dd",
       "subtypes": ["sentry", "killer", "sleepy"],
       "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
@@ -3513,7 +3513,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_012_imperial-guard.webp",
-        "sha256": "05c7c928f81a56cd793fb41f67a6204a5c78e494d23bce16c6bd4d65fb9177a3"
+        "sha256": "83ae6d0e921372a986db912354fe9fc82d71fcbf3ddc692e04af21266e7d947e"
       },
       "en": {
         "file": "generated-corporation-ice/onr_classic_012_imperial-guard-en-47f506e7cd9dbcdb.webp",

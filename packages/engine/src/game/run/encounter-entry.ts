@@ -1,3 +1,5 @@
+import { captureInstalledCardEncounterSnapshot } from "../../ability-engine/encounter-installed-card-snapshot";
+import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { openEncounterAugmentation } from "./encounter-augmentation";
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
 import { captureEncounterStartSources } from "../../mechanics/encounter-start-window";
@@ -149,6 +151,7 @@ export function beginEncounter(
   delete run.encounterTemporaryTraceCredits;
   delete run.encounterTemporaryIceStrengthModifiers;
   delete run.encounterAdditionalSubroutines;
+  run.usedIcebreakerIdsThisEncounter = [];
   run.bartmossUsedBreakerIdsThisEncounter = [];
   run.blinkUsedSubroutinesByBreakerThisEncounter = {};
   if (run.nextEncounterNoBreakSubroutines) {
@@ -201,6 +204,13 @@ export function beginEncounter(
     encounteredDefinition,
     legalAction,
   );
+  // Entry owns the new encounter phase. Keep the outer rez/pass action timing
+  // until its continuation has completed; only the shared Run is mutated here.
+  captureInstalledCardEncounterSnapshot(
+    { ...host.state, timingPoint: "run.encounter_ice" },
+    encounteredIceId,
+    legalAction,
+  );
   const roadblockResult = resolveRandomStrengthOrDerezAutoPassEncounter(
     host,
     run,
@@ -220,10 +230,10 @@ export function beginEncounter(
   }
   if (run.secretSpendGuessRunAutoPassIceId === encounteredIceId) {
     delete run.secretSpendGuessRunAutoPassIceId;
-    const subroutineCount = (
-      printedSubroutinesForCardImplementation(encounteredDefinition) ??
-      encounteredDefinition.subroutines ??
-      []
+    const subroutineCount = effectiveIceRunSubroutines(
+      host.state,
+      encounteredIceId,
+      encounteredDefinition,
     ).length;
     run.resolvedSubroutineIndexes = Array.from(
       { length: subroutineCount },

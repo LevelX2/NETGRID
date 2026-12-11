@@ -98,6 +98,11 @@ installierten Position. `game/view/installed-exposure-memory.ts` liest dafür
 ausschließlich öffentliche Beobachtungs- und Brettänderungsdaten. Ersetzen,
 Verschieben oder Umordnen hebt die betroffene Positionsbindung auf; eine
 verdeckte Ersatzkarte erbt keine Identität. Die Karte bleibt ungerezzet.
+Die Runner-KI kann eine beim Zugriff beobachtete Root-Karte weiter für ihre
+Planung verwenden, solange das Zugriffsereignis die aktuelle Instanz und
+Position bindet und ihre Installation fortbesteht. Die Engine verknüpft
+dafür öffentliche Fortereignisse mit der an den Runner gebundenen
+Zugriffsaktion aus dem Journal.
 Alle Mehrfach-Expose-Produzenten, einschließlich des Zugriffs-Triggers,
 verwenden `game/mechanics/installed-corp-exposure.ts` für dieselbe vollständige
 Instanz-/Fort-/Positionsbindung. Karten, Definitionen und Positionen stammen

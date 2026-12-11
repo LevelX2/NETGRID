@@ -289,6 +289,32 @@ Guthaben. Event und aktivierte Fähigkeit verwenden denselben Faktenproducer.
 an und setzt nach dessen Auflösung genau einmal mit den ursprünglichen
 Parametern und ohne erneute Kosten fort.
 
+Der Begegnungsvertrag `iceEncounter.installed_card_count_strength_and_subroutines`
+bindet eine nichtleere, eindeutige Auswahl aus `program` und `hardware`, einen
+positiven ganzzahligen `divisor`, Abrundung und einzelne öffentliche
+Runende-Subroutinen. `ability-engine/encounter-installed-card-snapshot.ts`
+zählt am tatsächlichen Eintritt die installierten Rollen im Rig einschließlich
+gehosteter und inaktiver Karten. Derselbe an Quelle, Run und Version gebundene
+Wert speist den bestehenden Begegnungsstärke-Owner und
+`encounter-additional-subroutines.ts`. Letzterer trägt auch bezahlte
+Subroutinenzugänge; deren Kosten und Auswahl bleiben beim bisherigen Aufrufer.
+Gedruckte Stärke, unabhängige Modifikatoren und fremde Zusatzsubroutinen bleiben
+eigenständige Beiträge. Rigänderungen ändern keinen laufenden Snapshot;
+Begegnungsende räumt ihn auf, Wiederbegegnung zählt neu. Der gemeinsame
+KI-Restpfadleser übernimmt `encounterStrength` und die tatsächlichen
+`subroutines` der Engine auch für Pump-/Bruchfortsetzungen; gedruckte
+Stärke und gedruckte Routinen ersetzen keine dynamischen Begegnungsfakten.
+
+Umsetzungs- und Prüfvertrag für diese generische Familie:
+
+| Pfad                                                                  | Owner und Nachweis                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Regulärer Eintritt, bezahlte Eintrittsfortsetzung und Wiederbegegnung | `game/run/encounter-entry.ts` erfasst nach Eintrittskosten genau einmal. Auto-Pass berücksichtigt die vollständige dynamische Liste und bewahrt das Timing der äußeren Aktion.                                                                                                                                                                                                                                                                                                      |
+| Temporäres HQ-ICE                                                     | Derselbe Eintrittsowner; `temporary-encounter-option-facts.ts` bindet bei der Vorschau die echte Interventionsquelle und nutzt denselben Mutationsowner. Das Ergebnis wird bei Passieren oder Runende aufgeräumt.                                                                                                                                                                                                                                                                   |
+| Installation, Rez und sichtbarer Runpfad                              | `installed-card-encounter-projection.ts` leitet den angenommenen Eintritt neu ab. Quotes unterscheiden `current_encounter` und `same_installed_cards_at_entry`, binden Quelle/Version und enthalten bei fehlender Sicht ausschließlich `unknown` mit Grund. Ein vollständiger Zahlenpfad ist dann nicht zertifiziert. Eine alte Quote beweist keine spätere Rigänderung.                                                                                                            |
+| KI                                                                    | Der Hintcompiler beschreibt dynamisches Runende ohne eigene Stärkeformel. DTOs erhalten die gebundenen Engine-Fakten; `corp.defend_servers` und `runner.convert_run_window` bewerten sie in ihren bisherigen Plan-/Choice-Pfaden.                                                                                                                                                                                                                                                   |
+| Regression                                                            | `encounter-installed-card-snapshot.test.ts` kreuzt beide Kartentypen sowie ihre Kombination mit zwei Divisoren und normalem/temporärem Eintritt; prüft Hosting, Inaktivität und Sichtgrenzen. `juniper-samurai.test.ts` prüft Null, Abrundung, Modifikatoren, Wiederbegegnung, Auto-Pass, Revalidierung und Replay. `juniper-samurai.native.test.ts` weist Installationskopf, bezahlten Rez, Runner-Brüche sowie bezahlte Interventionswahl und finanzierbaren Verzicht nativ nach. |
+
 Zielabhängige Begegnungsbeiträge werden über die gemeinsame Engine-Ableitung
 für jedes bekannte ICE quotiert. Die Begegnungsgrenze entfernt den alten
 Beitrag und Pumpwerte, behält unabhängige Host-, Counter-, Zug- und Runwerte

@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Keil",
         rulesText:
-          "1 Credit: Brich eine Wall-Subroutine.\n\n2 Credits: +2 Stärke für die aktuelle Begegnung.",
+          "1 Credit: Brich eine Mauer-Subroutine.\n\n2 Credits: +2 Stärke für die aktuelle Begegnung.",
         flavorText: "Der Spalt war kaum zu sehen. Das genügte.",
       },
     },

@@ -143,9 +143,12 @@ export function resolveCorpShuffleRunnerGripAfterSuccessfulRunChoice(
       hiddenZoneBarrier: true,
     };
   } else {
-    const shuffledCount = host.runnerCards.shuffleGripIntoStack(
-      [56, run.runId, sourceId, host.state.stateVersion],
-    );
+    const shuffledCount = host.runnerCards.shuffleGripIntoStack([
+      56,
+      run.runId,
+      sourceId,
+      host.state.stateVersion,
+    ]);
     const drawSummary = host.runnerCards.drawCards(shuffledCount);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -450,6 +453,7 @@ export function trashTemporaryEncounterIce(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       temporaryEncounterTrashed: true,
+      temporaryIceDefinitionId: instance.definitionId,
     };
   }
   return true;

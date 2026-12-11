@@ -85,6 +85,7 @@ const FAMILIES = {
   selfRezWindows: "local",
   iceEncounter: "local",
   icebreakerAbilities: "local",
+  icebreakerCreditSourceRestriction: "local",
   hostedProgramCapacity: "local",
   hostedProgramModifiers: "global",
   maintenance: "global",
@@ -354,6 +355,7 @@ const HOSTED_INSTALL_FIELDS = {
   refresh: true,
   allowUseWhileOverwritingSource: true,
   requireHostedBreakerForIcebreakerUse: true,
+  requireSelfBreakerForIcebreakerUse: true,
 } as const satisfies Record<
   keyof RestrictedHostedCreditSourceImplementation,
   true
@@ -533,7 +535,8 @@ function unchangedHostedCredits(
     source.refresh.mode === "refill_to_capacity_if_used" &&
     (source.allowUseWhileOverwritingSource === undefined ||
       source.allowUseWhileOverwritingSource === true) &&
-    source.requireHostedBreakerForIcebreakerUse === undefined
+    source.requireHostedBreakerForIcebreakerUse === undefined &&
+    source.requireSelfBreakerForIcebreakerUse === undefined
   );
 }
 

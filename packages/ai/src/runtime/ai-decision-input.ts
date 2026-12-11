@@ -8,6 +8,8 @@ import {
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
   quoteRunnerAccessAgendaImpact,
+  quoteRunnerInstalledAgendaScores,
+  quoteRunnerDelayedInstallHardware,
   quoteRunnerTraceExit,
   withEngineFactFrame,
   withEngineFactFrameForState,
@@ -171,7 +173,9 @@ function buildAiDecisionInputInFrame(
   );
   const playerView = getPlayerView(state, side, {
     ...(options.chronicle ? { publicEventLimit: 0 } : {}),
-    ...(side === "corp" ? { includeCorpRemotePlanning: true } : {}),
+    ...(side === "corp"
+      ? { includeCorpRemotePlanning: true }
+      : { includeRunnerRootObservations: true }),
   });
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
@@ -237,6 +241,14 @@ function buildAiDecisionInputInFrame(
     eventTail:
       options?.eventTail ?? aiDecisionEventTail(playerView.publicEvents),
     legalActions,
+    runnerDelayedInstallHardwareQuotes: quoteRunnerDelayedInstallHardware(
+      state,
+      playerView,
+    ),
+    runnerInstalledAgendaScoreQuotes: quoteRunnerInstalledAgendaScores(
+      state,
+      playerView,
+    ),
     corpRestrictedCreditRouteQuotes: collectCorpRestrictedCreditInstalledQuotes(
       { matchId: state.matchId, side, playerView, legalActions },
       (request) => quoteCorpRestrictedCreditRoute(state, request),

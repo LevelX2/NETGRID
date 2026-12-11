@@ -1,6 +1,9 @@
 import type { WorkerResult } from "./contracts.ts";
 import type { PrintedCardReference } from "./reference-cards.ts";
-import type { SourceSetProduction } from "./source-set-production.ts";
+import type {
+  OriginalCardSource,
+  SourceSetProduction,
+} from "./source-set-production.ts";
 import {
   productionProtocol,
   type CardProduction,
@@ -59,12 +62,50 @@ export type BasicSketch = {
   nameRationale?: string;
   comparisons?: BasicComparison[];
   proposedRulesText?: string;
+  originalSource?: OriginalCardSource;
+  subtypeDesign?: { ids: string[]; rationale: string; interactions: string };
   effect: string;
   workingValues: string;
   function: string;
   strengths: string;
   weaknesses: string;
 };
+function basicSubtypeDesign(
+  value: unknown,
+  cardType: SetDesignCardType,
+  targetId: string,
+): Pick<BasicSketch, "subtypeDesign"> {
+  if (value === undefined && cardType !== "agenda") return {};
+  ensure(
+    value && typeof value === "object" && !Array.isArray(value),
+    "BASIC_DESIGN_SUBTYPE_REQUIRED",
+    `${targetId}: Subtypwahl, Begründung und Wechselwirkungen angeben. Eine begründete leere Liste ist möglich.`,
+    422,
+  );
+  const { ids, rationale, interactions } = value as Record<string, unknown>;
+  ensure(
+    Array.isArray(ids) &&
+      ids.every(
+        (id) => typeof id === "string" && /^[a-z][a-z0-9_]*$/.test(id),
+      ) &&
+      new Set(ids).size === ids.length,
+    "BASIC_DESIGN_SUBTYPE_INVALID",
+    `${targetId}: eindeutige technische Subtyp-IDs angeben.`,
+    422,
+  );
+  return {
+    subtypeDesign: {
+      ids,
+      rationale: textValue(rationale, "Begründung der Subtypwahl", 1000),
+      interactions: textValue(
+        interactions,
+        "Wechselwirkungen der Subtypwahl",
+        1500,
+      ),
+    },
+  };
+}
+
 export type BasicComparison = Pick<
   PrintedCardReference,
   "refId" | "title" | "side" | "cardType" | "source"
@@ -206,6 +247,7 @@ export type BasicDesignSession = {
     title: string;
     brief: string;
     production?: SourceSetProduction;
+    originalImport?: { repository: string };
   };
   scope: {
     selector: BasicSelection;
@@ -367,7 +409,7 @@ export function basicProtocol(task: BasicTask): string {
   const approvalDirection =
     "Die menschliche Freigabe steht in basicDesign.approval. Ihr optionaler note ist eine verbindliche Korrektur des freigegebenen Entwurfs, etwa Rezkosten 3 statt 2; sie hat bei Widerspruch Vorrang vor den alten Arbeitswerten und älteren Direktiven. Solche ausdrücklich genehmigten Korrekturen direkt ausarbeiten und prüfen, nicht erneut zum Grunddesign schicken. Unklare oder darüber hinaus nötige mechanische Änderungen konkret benennen. Ist approval.decisionHash vorhanden, liefere zusätzlich approvalHash mit genau diesem Wert; er bindet Entwurf UND Hinweis. ";
   const sketches =
-    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,nameRationale,comparisons:[{refId,similarity,difference}],effect,proposedRulesText,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). effect erklärt den Grundeffekt in einfachem Deutsch: Was passiert und welche Entscheidung trifft die spielende Seite? proposedRulesText ist davon getrennt ein erster deutscher Kartentext, wie er auf der Karte stehen könnte. Schreibe vollständige, knappe Regeln mit Kosten, Auslösern, Zielen, Entscheidungen, Limits und Effektenden; Fähigkeiten und Subroutinen stehen in eigenen Zeilen. Eine Regel pro Satz. Allgemeine Grundregeln, Designbegründungen, verworfene Varianten, Implementierungs- und Evidenzhinweise gehören nicht in diesen Kartentext. Der Text ist vorläufig; er verlangt weder endgültige DE/EN-Fassungen noch eine zusätzliche Freigabe. effect und proposedRulesText beschreiben dieselbe Mechanik. workingValues nennt die vorhandenen Werte und die Rarität kompakt. function erklärt in ein oder zwei Sätzen den konkreten Einsatzgrund oder die wichtigste Spielentscheidung, ohne den Kartentext zu wiederholen. Ergänzende Grenzfälle und offene Fachfragen gehören in strengths oder weaknesses; sie dürfen notwendige Kartenwirkungen nicht ersetzen. Bei einer rein redaktionellen Überarbeitung bleiben Mechanik und Werte erhalten. Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion. nameRationale erklärt in zwei bis drei konkreten Sätzen, welchen Gegenstand, Vorgang oder Charakter die Karte zeigt, warum sie so heißt und wie daraus ihre tatsächliche Funktion entsteht. Ein bloßes Urteil wie der Name passt genügt nicht. Formelhafte Einleitungen wie Als Motividee weglassen; erfundene Figuren, Orte oder Modelle konkret als erfunden kennzeichnen. Den englischen Titel erläutern, wenn seine Wortwahl ein anderes Bild trägt. Keine historische Setgeschichte erfinden";
+    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,nameRationale,subtypeDesign:{ids:[Strings],rationale,interactions},comparisons:[{refId,similarity,difference}],effect,proposedRulesText,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). effect erklärt den Grundeffekt in einfachem Deutsch: Was passiert und welche Entscheidung trifft die spielende Seite? proposedRulesText ist davon getrennt ein erster deutscher Kartentext, wie er auf der Karte stehen könnte. Schreibe vollständige, knappe Regeln mit Kosten, Auslösern, Zielen, Entscheidungen, Limits und Effektenden; Fähigkeiten und Subroutinen stehen in eigenen Zeilen. Eine Regel pro Satz. Allgemeine Grundregeln, Designbegründungen, verworfene Varianten, Implementierungs- und Evidenzhinweise gehören nicht in diesen Kartentext. Der Text ist vorläufig; er verlangt weder endgültige DE/EN-Fassungen noch eine zusätzliche Freigabe. effect und proposedRulesText beschreiben dieselbe Mechanik. workingValues nennt die vorhandenen Werte und die Rarität kompakt. function erklärt in ein oder zwei Sätzen den konkreten Einsatzgrund oder die wichtigste Spielentscheidung, ohne den Kartentext zu wiederholen. Ergänzende Grenzfälle und offene Fachfragen gehören in strengths oder weaknesses; sie dürfen notwendige Kartenwirkungen nicht ersetzen. Bei einer rein redaktionellen Überarbeitung bleiben Mechanik und Werte erhalten. Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion. nameRationale erklärt in zwei bis drei konkreten Sätzen, welchen Gegenstand, Vorgang oder Charakter die Karte zeigt, warum sie so heißt und wie daraus ihre tatsächliche Funktion entsteht. Ein bloßes Urteil wie der Name passt genügt nicht. Formelhafte Einleitungen wie Als Motividee weglassen; erfundene Figuren, Orte oder Modelle konkret als erfunden kennzeichnen. Den englischen Titel erläutern, wenn seine Wortwahl ein anderes Bild trägt. Keine historische Setgeschichte erfinden. Prüfe für jeden Kartentyp passende Subtypen nach den Setdesign-Defaults. Für jede Agenda ist subtypeDesign Pflicht: Wähle aus den belegten Familien, insbesondere gray_ops, black_ops, research und asset, oder begründe ids:[] ausdrücklich. rationale verbindet die Wahl mit dem Projekt oder der Einrichtung in der Spielwelt. interactions nennt anhand des gebundenen Kartenpools die betroffenen Entwicklungsrabatte, Wertungsgrenzen und Runner-Folgen, gegebenenfalls auch die vermiedene Wechselwirkung. Beziehe bei fehlendem Beleg die konkrete offene Frage ein. Bei neuen Upgrades prüfe zusätzlich Leittechnik (control_system) für die Steuerung von ICE-Leistung, Rezzen oder Position und Zugriffsschutz (access_control) für Schutz unmittelbar vor oder beim Zugriff. Ordne nach der konkreten Wirkung und dem Zeitpunkt ein. Beide Subtypen bezeichnen die Funktion der Karte. Regeländerungen oder ein zusätzlicher Region-Subtyp brauchen eine eigene Begründung. Upgrades und weitere Kartentypen erhalten subtypeDesign bei einer fachlich relevanten Wahl. Nutze eindeutige technische IDs in Kleinschreibung mit Unterstrichen. Jede Zusammenführung entscheidet die Subtypen erneut sichtbar und begründet ihren Vorschlag";
   if (task.kind === "perspective")
     return `${BASIC_DESIGN_DIRECTION} Liefere proposal.body als JSON {kind:'basic_design_perspective',summary,${sketches}}. Genau die gebundenen Ziele; keine Aussagen der anderen aktuellen Perspektiven voraussetzen. reviewDecisions:[], localizations:null.`;
   if (task.kind === "integration")
@@ -376,11 +418,11 @@ export function basicProtocol(task: BasicTask): string {
     return (
       approvalDirection +
       "characteristics enthält installCost, rezCost, playCost, trashCost, memoryCost, advancementRequirement und agendaPoints jeweils als Zahl oder null; außerdem strength als null, {kind:'fixed',value:Zahl} oder {kind:'variable_design',note:Text}, subtypes als Liste technischer Untertypen und unique als Boolean. Eine feste Stärke ist kein nackter Zahlenwert. " +
-      "Menschlich freigegebener Basisentwurf liegt in basicDesign.approvedDraft. Arbeite ausschließlich seine gebundenen Ziele aus: exakte Werte, vollständige gleichbedeutende DE/EN-Karten mit sprachneutralem Header. rulesText ist der knappe druckbare Kartentext, keine Wiederholung sämtlicher Erläuterungen des Grundentwurfs. Formuliere kartenspezifische Regeln präzise und kurz; normale Regeln, Rechenbeispiele und ausführliche Randfälle gehören in designNotes. Etwa 600 Zeichen je Sprache sind ein Richtwert für die vorhandenen lesbaren Kartenrahmen, keine Erlaubnis zum Weglassen einer Wirkung. Attraktivität und Wirkung nicht still abschwächen oder mechanisch umgestalten. Liefere proposal.body als JSON {kind:'basic_design_elaboration',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason,cards:[vollständige SetArtifactContent-Karten mit kind:'card',slotId,side,cardType,characteristics,texts:{de,en},designNotes]}. Für genau die IDs in basicDesign.newSlotTargets liefere zusätzlich newSlots:[{id:Ziel-ID ohne 'card:',state:'active',side,cardType,rarity:'common'|'uncommon'|'rare',function,complexityTarget,deckIdeas:[Strings]}]. Rarität und Funktion aus dem freigegebenen Entwurf und seinen gebundenen Vorgaben übernehmen; keine weiteren Slots ergänzen oder vorhandene ändern. Bei nötiger mechanischer Änderung: requires_basic_design, konkreter Grund, cards:[]; dies kehrt ohne Übernahme in das Basisdesign zurück. Keine Datei-, Engine-, Bild- oder Pooländerung. reviewDecisions:[], localizations:null."
+      "Menschlich freigegebener Basisentwurf liegt in basicDesign.approvedDraft. Arbeite ausschließlich seine gebundenen Ziele aus: exakte Werte, vollständige gleichbedeutende DE/EN-Karten mit sprachneutralem Header. Übernimm die genehmigten subtypeDesign.ids einschließlich bewusst leerer Listen in characteristics.subtypes und ihre Begründung in designNotes. Die menschliche Korrektur hat ausdrücklich Vorrang. rulesText ist der knappe druckbare Kartentext, keine Wiederholung sämtlicher Erläuterungen des Grundentwurfs. Formuliere kartenspezifische Regeln präzise und kurz; normale Regeln, Rechenbeispiele und ausführliche Randfälle gehören in designNotes. Etwa 600 Zeichen je Sprache sind ein Richtwert für die vorhandenen lesbaren Kartenrahmen, keine Erlaubnis zum Weglassen einer Wirkung. Attraktivität und Wirkung nicht still abschwächen oder mechanisch umgestalten. Liefere proposal.body als JSON {kind:'basic_design_elaboration',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason,cards:[vollständige SetArtifactContent-Karten mit kind:'card',slotId,side,cardType,characteristics,texts:{de,en},designNotes]}. Für genau die IDs in basicDesign.newSlotTargets liefere zusätzlich newSlots:[{id:Ziel-ID ohne 'card:',state:'active',side,cardType,rarity:'common'|'uncommon'|'rare',function,complexityTarget,deckIdeas:[Strings]}]. Rarität und Funktion aus dem freigegebenen Entwurf und seinen gebundenen Vorgaben übernehmen; keine weiteren Slots ergänzen oder vorhandene ändern. Bei nötiger mechanischer Änderung: requires_basic_design, konkreter Grund, cards:[]; dies kehrt ohne Übernahme in das Basisdesign zurück. Keine Datei-, Engine-, Bild- oder Pooländerung. reviewDecisions:[], localizations:null."
     );
   return (
     approvalDirection +
-    "Prüfe ausschließlich die ausgearbeiteten Karten in basicDesign.elaborations gegen den menschlich freigegebenen Basisentwurf und deinen konkreten Fachauftrag. basicDesign.newSlotProposal bindet gegebenenfalls ihre neuen Plätze im bestehenden Setgerüst; prüfe deren Zuordnung und Rarität gegen dieselben freigegebenen Vorgaben mit. Keine mechanische Abschwächung oder Umgestaltung. Liefere proposal.body als JSON {kind:'basic_design_specialist',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason}. Mechanische Abweichungen benötigen requires_basic_design mit konkretem Grund; reine Text-/Namensbefunde stehen im Bericht und gelten nicht als neue Regelautorität. Keine Behauptung ausgeführter Partien, Engine- oder Kartenpoolfreigabe. reviewDecisions:[], localizations:null."
+    "Prüfe ausschließlich die ausgearbeiteten Karten in basicDesign.elaborations gegen den menschlich freigegebenen Basisentwurf und deinen konkreten Fachauftrag. Prüfe die gebundenen Subtypen und ihre Auswirkungen auf Entwicklungsbedarf, Zugriff, Timing oder Zielbarkeit anhand des Kartentyps. basicDesign.newSlotProposal bindet gegebenenfalls ihre neuen Plätze im bestehenden Setgerüst; prüfe deren Zuordnung und Rarität gegen dieselben freigegebenen Vorgaben mit. Keine mechanische Abschwächung oder Umgestaltung. Liefere proposal.body als JSON {kind:'basic_design_specialist',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason}. Mechanische Abweichungen benötigen requires_basic_design mit konkretem Grund; reine Text-/Namensbefunde stehen im Bericht und gelten nicht als neue Regelautorität. Keine Behauptung ausgeführter Partien, Engine- oder Kartenpoolfreigabe. reviewDecisions:[], localizations:null."
   );
 }
 
@@ -460,6 +502,7 @@ export function basicSketches(
       side: raw.side,
       cardType: raw.cardType,
       ...texts,
+      ...basicSubtypeDesign(raw.subtypeDesign, raw.cardType, target.id),
       ...basicProposedRulesText(raw.proposedRulesText),
       ...(raw.nameRationale === undefined
         ? {}
@@ -536,6 +579,7 @@ export function elaboratedCards(
   body: Record<string, unknown>,
   targets: BasicTarget[],
   draft: BasicDraft,
+  approvalNote?: string,
 ): SetArtifactContent[] {
   ensure(
     Array.isArray(body.cards) && body.cards.length === targets.length,
@@ -562,5 +606,20 @@ export function elaboratedCards(
     "Ausarbeitung weicht vom freigegebenen Ziel, der Seite oder dem Kartentyp ab.",
     422,
   );
+  for (const card of cards) {
+    if (card.kind !== "card" || approvalNote) continue;
+    const approved = draft.cards.find(
+      (sketch) => sketch.targetId === `card:${card.slotId}`,
+    )?.subtypeDesign;
+    if (!approved) continue;
+    const actual = card.characteristics.subtypes;
+    ensure(
+      actual.length === approved.ids.length &&
+        actual.every((id, index) => id === approved.ids[index]),
+      "BASIC_DESIGN_SUBTYPE_DRIFT",
+      `card:${card.slotId}: Die Ausarbeitung muss die freigegebene Subtypwahl übernehmen.`,
+      422,
+    );
+  }
   return cards;
 }

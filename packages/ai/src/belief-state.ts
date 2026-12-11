@@ -844,6 +844,7 @@ function deriveKnownPositionMemory(
   const memory = new Map<string, KnownPositionMemory>();
 
   for (const classification of classifications) {
+    const event = eventsById.get(classification.eventId);
     if (
       isRunnerRdAccess(classification) ||
       rdTopRemovedByRunnerAccess(classification) ||
@@ -852,17 +853,15 @@ function deriveKnownPositionMemory(
       continue;
     }
     reconcileObservedRootReplacement(memory, classification, eventsById);
-    const positionEvent = publicInstalledSourceWasTrashed(
-      eventsById.get(classification.eventId),
-    )
+    const positionEvent = publicInstalledSourceWasTrashed(event)
       ? { ...classification, family: "trash" as const }
       : classification;
     reconcileObservedRootRemoval(memory, positionEvent, eventsById);
+    if (event) invalidateDisplacedIcePositions(memory, positionEvent, event);
     for (const key of [...memory.keys()]) {
       if (positionInvalidatesKey(key, positionEvent)) memory.delete(key);
     }
 
-    const event = eventsById.get(classification.eventId);
     const installedExposures = event
       ? publicInstalledExposures(playerView, event)
       : [];
@@ -1500,6 +1499,41 @@ function positionInvalidatesKey(
   return false;
 }
 
+function invalidateDisplacedIcePositions(
+  memory: Map<string, KnownPositionMemory>,
+  event: BeliefEventClassification,
+  { publicPayload: payload }: PublicGameEvent,
+): void {
+  const swappedWithHq = payload.hiddenZoneAction === "hq_ice_swap_swap";
+  // A standard ICE install appends. A placement or move inside the row can
+  // displace previously observed indices even if the cards remain installed.
+  const changedIceRow =
+    (numberValue(payload.movedIceCount) ?? 0) > 0 ||
+    (numberValue(payload.reorderedIceCount) ?? 0) > 1 ||
+    (numberValue(payload.installedIceCount) ?? 0) > 0 ||
+    payload.hiddenZoneAction === "successful_run_install_approach" ||
+    (event.installPlacement === "ice" &&
+      (event.family === "move" ||
+        event.family === "trash" ||
+        event.actionType === "trash_card"));
+  if (!swappedWithHq && !changedIceRow) return;
+  const servers = [event.serverId, payload.sourceServerId, payload.targetServerId]
+    .map(stringValue)
+    .filter((id): id is string => id !== undefined)
+    .map(canonicalStructuredServerId);
+  const swappedIndex = swappedWithHq ? numberValue(payload.iceIndex) : undefined;
+  for (const [key, entry] of memory) {
+    if (!entry.positionKey.startsWith("ice:")) continue;
+    if (servers.length > 0 && !servers.includes(entry.zone)) continue;
+    if (
+      swappedIndex !== undefined &&
+      entry.positionKey !== `ice:${swappedIndex}`
+    )
+      continue;
+    memory.delete(key);
+  }
+}
+
 /** Keep observations aligned with the public positions removed during installation. */
 function reconcileObservedRootReplacement(
   memory: Map<string, KnownPositionMemory>,
@@ -1833,14 +1867,6 @@ function knownDefinitionsFromEvent(
   ) {
     return [{ definitionId, positionKey: accessedRootPosition }];
   }
-  if (definitionId && classification.installedPositionKey) {
-    return [
-      {
-        definitionId,
-        positionKey: classification.installedPositionKey,
-      },
-    ];
-  }
   const exposedDefinition =
     cardDefinitionIdValue(event.publicPayload.exposedCardDefinitionId) ??
     cardDefinitionIdValue(event.publicPayload.publicRevealDefinitionId) ??
@@ -1851,8 +1877,13 @@ function knownDefinitionsFromEvent(
     const positionKey =
       exposedArea && exposedIndex !== undefined
         ? `${exposedArea}:${exposedIndex}`
-        : (stringValue(event.publicPayload.exposedPositionKey) ?? "installed");
+        : (stringValue(event.publicPayload.exposedPositionKey) ??
+          classification.installedPositionKey ??
+          "installed");
     return [{ definitionId: exposedDefinition, positionKey }];
+  }
+  if (definitionId && classification.installedPositionKey) {
+    return [{ definitionId, positionKey: classification.installedPositionKey }];
   }
   if (!definitionId) return [];
   const accessedCardPositionKey = stringValue(
@@ -2634,7 +2665,13 @@ function deriveRndKnowledgeTimeline(
       lastKnownAccessEventId = event.eventId;
       freshness = "stale_known_same_top";
       freshenedByRunnerAccess = false;
-      knownSequenceDefinitionIds = privateLookDefinitions.slice();
+      const confirmsKnownPrefix = privateLookDefinitions.every(
+        (definitionId, index) =>
+          knownSequenceDefinitionIds[index] === definitionId,
+      );
+      if (!confirmsKnownPrefix) {
+        knownSequenceDefinitionIds = privateLookDefinitions.slice();
+      }
       invalidationReasons.length = 0;
       continue;
     }
@@ -2847,6 +2884,7 @@ function rndInvalidationReason(
   ) {
     return "rd_access_moved_card";
   }
+  if (hiddenZoneReorderChangesRd(event)) return "hidden_zone_changed_rd_top";
   return undefined;
 }
 

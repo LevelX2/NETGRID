@@ -12,7 +12,42 @@ export function publicIcebreakerStrengthChanges(
 ): Omit<PublicResolvedGameEffect, "effectId">[] {
   const aggregate = (state: GameState) => {
     const result = new Map<string, IcebreakerStrengthContribution>();
-    for (const contribution of icebreakerStrengthContributions(state)) {
+    const contributions = icebreakerStrengthContributions(state);
+    // Expiration uses the same public result owner as other strength changes.
+    // The paid pump event already publishes its gain; report this receipt only at run end.
+    if (previous.run && !current.run && state.run) {
+      for (const [id, modifiers] of Object.entries(
+        state.run.breakerState?.strengthModifiersByBreakerInstanceId ?? {},
+      )) {
+        if (!current.runner.rig.programs.includes(id)) continue;
+        const amount = (modifiers ?? [])
+          .filter(
+            (m) => m.duration === "current_run" && m.source === "paid_pump",
+          )
+          .reduce((sum, m) => sum + m.amount, 0);
+        if (amount)
+          contributions.push({
+            sourceCardInstanceId: id,
+            targetCardInstanceId: id,
+            amount,
+          });
+      }
+    }
+    const runContributions: IcebreakerStrengthContribution[] = Object.entries(
+      state.run?.breakerState?.strengthModifiersByBreakerInstanceId ?? {},
+    ).flatMap(([id, modifiers]) =>
+      state.runner.rig.programs.includes(id) && state.cardInstances[id]?.faceup
+        ? (modifiers ?? [])
+            .filter((modifier) => modifier.source === "successful_break")
+            .map((modifier) => ({
+              sourceCardInstanceId: id,
+              targetCardInstanceId: id,
+              amount: modifier.amount,
+            }))
+        : [],
+    );
+    contributions.push(...runContributions);
+    for (const contribution of contributions) {
       const key = JSON.stringify([
         contribution.sourceCardInstanceId,
         contribution.targetCardInstanceId,

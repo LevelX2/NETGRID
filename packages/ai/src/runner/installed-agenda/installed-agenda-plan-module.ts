@@ -26,13 +26,13 @@ export function createRunnerInstalledAgendaScoreModule(): PlanModule {
       ).map((signal) =>
         proposal({
           moduleId: "runner.score_installed_agenda",
-          dedupeKey: signal.opportunityId,
+          dedupeKey: signal.sourceCardInstanceId,
           moduleState: {
             kind: "installed_agenda_score",
             phase: "score_installed_agenda",
             signal,
           } satisfies InstalledAgendaScoreState,
-          priorityClass: signal.terminal ? "P1" : "P3",
+          priorityClass: scorePriority(signal),
           target: { kind: "card", id: signal.sourceCardInstanceId },
           routeExists:
             installedAgendaScoreCandidates(context, signal).length > 0,
@@ -42,13 +42,20 @@ export function createRunnerInstalledAgendaScoreModule(): PlanModule {
       ),
     assess: (instance, context, portfolio) => {
       const signal = (instance.moduleState as InstalledAgendaScoreState).signal;
-      return assessment(
+      const priority = scorePriority(signal);
+      const current = assessment(
         instance,
-        signal.terminal ? "P1" : "P3",
+        priority,
         installedAgendaScoreCandidates(context, signal).length > 0,
-        (signal.terminal ? 2_000 : 1_000) + signal.agendaPoints * 100,
+        { P1: 2_000, P3: 1_000, P5: 0 }[priority] + signal.agendaPoints * 100,
         portfolio.executorInstanceId,
       );
+      if (
+        current.feasibility.currentRouteHeadPossible &&
+        signal.winningSources.length
+      )
+        current.feasibility.projectedActionCount = signal.winningSources.length;
+      return current;
     },
     materialize: (instance, _assessment, context) => {
       const signal = (instance.moduleState as InstalledAgendaScoreState).signal;
@@ -56,6 +63,9 @@ export function createRunnerInstalledAgendaScoreModule(): PlanModule {
       return {
         step: {
           stepId: `${instance.instanceId}:score`,
+          ...(signal.winningSources.length === 1
+            ? { endsGame: true as const }
+            : {}),
           capability: {
             capabilityId: "score_installed_agenda",
             semanticActionTypes: [
@@ -74,6 +84,11 @@ export function createRunnerInstalledAgendaScoreModule(): PlanModule {
   };
 }
 
+function scorePriority(signal: RunnerInstalledAgendaScoreSignal) {
+  if (signal.winningSources.length) return "P1";
+  return signal.agendaPoints > 0 ? "P3" : "P5";
+}
+
 function installedAgendaScoreCandidates(
   context: PlanSchedulerContext,
   signal: RunnerInstalledAgendaScoreSignal,
@@ -82,32 +97,28 @@ function installedAgendaScoreCandidates(
   if (
     signal.observedAtStateVersion !== input.playerView.stateVersion ||
     !Number.isSafeInteger(signal.agendaPoints) ||
-    signal.agendaPoints <= 0
+    signal.agendaPoints < 0
   )
     return [];
-  const actionIds = new Set(
-    input.legalActions
-      .filter(
-        (action) =>
-          signal.actionIds.includes(action.actionId) &&
-          runnerInstalledAgendaScoreActionIsCurrent(
-            input,
-            action,
-            signal.sourceCardInstanceId,
-          ),
-      )
-      .map((action) => action.actionId),
-  );
-  return context.actionCandidates
-    .filter(
-      (candidate) =>
-        actionIds.has(candidate.actionId) &&
-        candidate.actorSide === "runner" &&
-        candidate.stateVersion === signal.observedAtStateVersion &&
-        candidate.sourceCardInstanceId === signal.sourceCardInstanceId,
+  const action = input.legalActions.find((a) => a.actionId === signal.actionId);
+  if (
+    !action ||
+    !runnerInstalledAgendaScoreActionIsCurrent(
+      input,
+      action,
+      signal.sourceCardInstanceId,
     )
-    .map((candidate) => ({
-      candidate,
-      stepValue: (signal.terminal ? 2_000 : 1_000) + signal.agendaPoints * 100,
-    }));
+  )
+    return [];
+  const candidate = context.actionCandidates.find(
+    (c) => c.actionId === action.actionId,
+  );
+  if (
+    candidate?.actorSide !== "runner" ||
+    candidate.stateVersion !== signal.observedAtStateVersion ||
+    candidate.sourceCardInstanceId !== signal.sourceCardInstanceId
+  )
+    return [];
+  // The assessment already values the conversion.
+  return [{ candidate, stepValue: 0 }];
 }

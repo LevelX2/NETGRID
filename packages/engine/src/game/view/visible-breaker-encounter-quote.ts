@@ -85,7 +85,7 @@ export type VisibleBreakerEncounterQuote = {
     consequences: VisibleBreakerConsequence[];
   }>;
   breakOptions: Array<{
-    strengthRequirement?: "ignore";
+    strengthRequirement?: "ignore" | "equal";
     breakableSubroutineIndexes: number[];
     creditCost: number;
     maximumSubroutinesPerUse: number;
@@ -141,12 +141,12 @@ export function visibleBreakerEncounterQuote(params: {
     .filter((ability) => ability.type === "pump_strength")
     .map((ability) => ({
       creditCost: ability.cost.credits ?? 0,
-      strengthGain: Math.max(1, ability.amount ?? 1),
+      strengthGain: ability.amount!,
       duration: durationFor(ability.strengthDuration),
       consequences: [
         {
           kind: "increase_breaker_strength" as const,
-          amount: Math.max(1, ability.amount ?? 1),
+          amount: ability.amount!,
           duration: durationFor(ability.strengthDuration),
         },
         ...(ability.pumpConsequences ?? []).map((consequence) => ({

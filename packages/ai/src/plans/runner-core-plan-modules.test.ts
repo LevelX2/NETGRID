@@ -709,12 +709,11 @@ describe("Runner core plan modules", () => {
     const runnerContext = context([scoreAction], {
       installedAgendaScores: [
         {
-          opportunityId: "theorem-1",
           sourceCardInstanceId: "theorem-1",
-          actionIds: ["score-theorem"],
+          actionId: "score-theorem",
           observedAtStateVersion: 10,
           agendaPoints: 3,
-          terminal: false,
+          winningSources: [],
           evidenceCode: "runner_installed_agenda_score_conversion",
         },
       ],
@@ -789,12 +788,11 @@ describe("Runner core plan modules", () => {
       {
         installedAgendaScores: [
           {
-            opportunityId: "terminal-theorem",
             sourceCardInstanceId: "terminal-theorem",
-            actionIds: ["score-terminal-theorem"],
+            actionId: "score-terminal-theorem",
             observedAtStateVersion: 10,
             agendaPoints: 3,
-            terminal: true,
+            winningSources: ["terminal-theorem"],
             evidenceCode: "runner_installed_agenda_score_conversion",
           },
         ],
@@ -2727,8 +2725,8 @@ function context(
             },
           };
         }
-        const boundScore = domain.installedAgendaScores?.find((signal) =>
-          signal.actionIds.includes(value.actionId),
+        const boundScore = domain.installedAgendaScores?.find(
+          (signal) => signal.actionId === value.actionId,
         );
         if (!boundScore)
           return { actionId: value.actionId, type: value.actionType };

@@ -142,6 +142,13 @@ und Mengen; die Identität liegt als `identityCardId` vor. Die Sprache wird erst
 bei der Darstellung aufgelöst. Ein Sprachwechsel schreibt keine Titel oder
 Regeltexte in Deckdaten und verändert keine Aktionen oder Choice-IDs.
 
+Typfilter im Katalog und Deckeditor sowie die Typzeilen in Katalogliste,
+Kartendetail und Deckeditor folgen der Oberflächensprache. Die gemeinsame
+Klassifikation zeigt den Kartentyp `asset` als Node, übersetzt die
+Untertypen und lässt den wiederholten Untertyp `node` bei Nodes weg.
+Einzigartigkeit wird als öffentlicher Kartenfakt aus dem CardSpec geliefert
+und in der Typzeile einmal ausgewiesen.
+
 Die Suche berücksichtigt übersetzte Titel und Regeltexte zusätzlich zu den
 englischen Kartendaten. Der Katalogindex enthält die öffentlichen
 CardSpec-Übersetzungen; die Browseransicht ergänzt Treffer aus ihrer gewählten

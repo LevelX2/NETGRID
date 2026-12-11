@@ -1,3 +1,4 @@
+import { installedExposureChoiceMatches } from "./expose-installed-choice-plan";
 import type {
   PlanModule,
   PlanMaterialization,
@@ -65,15 +66,17 @@ export function createRunnerExposeInformationModule(): PlanModule {
           capability: {
             capabilityId: current.signal.phase,
             semanticActionTypes:
-              current.signal.kind === "run_window"
-                ? ["card_ability.trigger"]
-                : current.signal.phase === "install_information_tool"
-                  ? ["install.card"]
-                  : current.signal.phase === "repair_information_tool"
-                    ? ["card_state.repair"]
-                    : current.signal.phase === "activate_information_tool"
-                      ? ["card_ability.trigger"]
-                      : ["play.runner_event"],
+              current.signal.choiceBinding !== undefined
+                ? ["choice.resolve"]
+                : current.signal.kind === "run_window"
+                  ? ["card_ability.trigger"]
+                  : current.signal.phase === "install_information_tool"
+                    ? ["install.card"]
+                    : current.signal.phase === "repair_information_tool"
+                      ? ["card_state.repair"]
+                      : current.signal.phase === "activate_information_tool"
+                        ? ["card_ability.trigger"]
+                        : ["play.runner_event"],
           },
           purpose:
             current.signal.phase === "expose_unknown_ice"
@@ -95,6 +98,16 @@ function exposeInformationCandidates(
   signal: RunnerExposeInformationSignal,
 ): PlanMaterialization["candidates"] {
   if (!signal.admissible) return [];
+  if (signal.choiceBinding) {
+    if (!installedExposureChoiceMatches(context.input, signal)) return [];
+    return context.actionCandidates
+      .filter(
+        (c) =>
+          c.actionId === signal.selectedActionId &&
+          c.semanticActionType === "choice.resolve",
+      )
+      .map((candidate) => ({ candidate, stepValue: 0 }));
+  }
   if (signal.kind === "proactive") {
     return context.actionCandidates
       .filter(

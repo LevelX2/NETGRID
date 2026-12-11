@@ -128,7 +128,7 @@ export function buildRunnerCardDevelopmentSignals({
       ...signal.actionIds,
       ...(signal.rejectedActionIds ?? []),
     ]),
-    ...(installedAgendaScores ?? []).flatMap((signal) => signal.actionIds),
+    ...(installedAgendaScores ?? []).map((signal) => signal.actionId),
     ...immediateAgendaPointTerminalWins.flatMap(
       (signal) => signal.actionIds ?? [],
     ),

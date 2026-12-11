@@ -47,20 +47,18 @@ describe("F450 and 10311 follow-up decision checkpoints", () => {
     expect(score).toMatchObject({
       agendaPoints: 3,
       observedAtStateVersion: input.playerView.stateVersion,
-      terminal: false,
+      winningSources: [],
     });
     for (const kind of ["version", "side", "source", "points"] as const) {
       const changed = structuredClone(input);
       const action = changed.legalActions.find(
-        (offer) => offer.actionId === score!.actionIds[0],
+        (offer) => offer.actionId === score!.actionId,
       )!;
       if (kind === "version") action.expiresAtStateVersion--;
       if (kind === "side") action.side = "corp";
       if (kind === "source") action.source = "different-source";
       if (kind === "points")
-        changed.playerView.own.rig!.find(
-          (card) => card.instanceId === action.source,
-        )!.agendaPoints = Infinity;
+        changed.runnerInstalledAgendaScoreQuotes![0]!.agendaPoints = Infinity;
       expect(() =>
         runnerInstalledAgendaScoreSignals(changed, candidates),
       ).toThrow("invalid_player_view_card_projection");

@@ -1,6 +1,9 @@
+import { getLegalActions } from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
 import { sanitizeAiDecisionDebug } from "@netgrid/shared";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { allocateCorpCentralDefenseFromAiFacts } from "../defense/corp-central-defense-facts-adapter";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { assessCorpAgendaWindowRisk } from "../defense/corp-agenda-window-risk";
 import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
@@ -298,4 +301,134 @@ it("compares a direct contested install with a bound ICE-and-agenda preparation 
     game.apply(step.action, step.decision.selectedChoices);
   }
   expect(game.view().own.agendaPoints).toBe(8);
+});
+
+function positionAfterHarmlessHqRuns(drawAgenda: boolean) {
+  const agendaDefinitionId = 408;
+  const iceDefinitionId = 449;
+  const game = agendaRiskFixture({
+    name: `risk-lines-hq-pressure-${drawAgenda}`,
+    credits: 20,
+    agendaDefinitionId,
+    iceDefinitionId,
+    handIceCount: 1,
+  });
+  RealEngineFixtureBuilder.forState(game.state)
+    .withRezzedCorpIceOnServer("rd", iceDefinitionId)
+    .withRunnerCredits(0);
+  if (drawAgenda) {
+    // The following mandatory draw changes what a new HQ run can hit.
+    const rd = game.state.corp.rd;
+    const agendaIndex = rd.findIndex(
+      (id) => game.state.cardInstances[id]!.definitionId === agendaDefinitionId,
+    );
+    expect(agendaIndex).toBeGreaterThan(0);
+    rd.unshift(...rd.splice(agendaIndex, 1));
+  }
+  game.perform(
+    "install_card",
+    (action) =>
+      action.payload?.placement === "root" &&
+      action.payload.serverId === "new_remote",
+  );
+  expect(game.view().own.gripOrHq.every((card) => card.type === "ice")).toBe(
+    true,
+  );
+  game.perform("end_turn");
+  for (let run = 0; run < 2; run++) {
+    game.perform(
+      "start_run",
+      (action) => action.payload?.serverId === "hq",
+      "runner",
+    );
+    for (let step = 0; game.state.run && step < 12; step++) {
+      const side = game.state.activeSide;
+      const next = getLegalActions(game.state, side).find(
+        (action) =>
+          action.type === "decline_rez" ||
+          action.type === "continue_run" ||
+          action.type === "access_card",
+      );
+      if (!next)
+        throw new Error(`No HQ run continuation at ${game.state.timingPoint}`);
+      game.apply(next);
+    }
+    expect(game.state.run).toBeUndefined();
+  }
+  expect(
+    game
+      .view()
+      .publicEvents.filter(
+        (event) =>
+          event.type === "access_card" && event.publicPayload.serverId === "hq",
+      ),
+  ).toHaveLength(2);
+  game.perform("end_turn", () => true, "runner");
+  game.perform("mandatory_draw");
+  game.perform("gain_credit");
+  game.perform("gain_credit");
+  return game;
+}
+
+it("spends the last click protecting the scoring remote after harmless HQ runs", () => {
+  const game = positionAfterHarmlessHqRuns(false);
+  const input = game.input();
+  expect(input.playerView.own.clicks).toBe(1);
+  expect(
+    input.playerView.own.gripOrHq.every((card) => card.type === "ice"),
+  ).toBe(true);
+  expect(
+    input.playerView.servers.find((server) => server.id === "hq")!.ice,
+  ).toEqual([]);
+
+  const chosen = game.decide();
+  expect(chosen.action.type).toBe("install_card");
+  expect(chosen.action.payload?.serverId).toBe("r1");
+  expect(chosen.action.expiresAtStateVersion).toBe(
+    input.playerView.stateVersion,
+  );
+  expect(input.legalActions).toContainEqual(
+    expect.objectContaining({
+      type: "install_card",
+      source: chosen.action.source,
+      payload: expect.objectContaining({
+        placement: "ice",
+        serverId: "hq",
+        postInstallRezQuoteComplete: true,
+        postInstallRezQuoteFinalCredits: 1,
+      }),
+    }),
+  );
+  expect(chosen.trace.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  const parent = chosen.trace.portfolio.find(
+    (plan) => plan.instanceId === chosen.trace.selectedPlan?.parentInstanceId,
+  );
+  expect(parent?.moduleId).toBe("corp.score_agenda");
+  expect(chosen.trace.selectedPlan?.parentNeedId).toBe(
+    chosen.trace.selectedStep?.needId,
+  );
+
+  game.apply(chosen.action, chosen.decision.selectedChoices);
+  expect(game.view().servers.find((server) => server.id === "hq")!.ice).toEqual(
+    [],
+  );
+  expect(
+    game.view().servers.find((server) => server.id === "r1")!.ice,
+  ).toHaveLength(1);
+});
+
+it("restores HQ urgency when the mandatory draw exposes an agenda after harmless runs", () => {
+  const game = positionAfterHarmlessHqRuns(true);
+  const { input, action, decision } = game.decide();
+  const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+  expect(allocation.status).toBe("known");
+  if (allocation.status !== "known") throw new Error(allocation.reason);
+  expect(allocation.evidence.hq).toMatchObject({
+    threat: "acute",
+    recentSuccessfulAccessRunnerTurns: 1,
+  });
+  expect(allocation.evidence.hq.expectedAgendaLoss.numerator).toBeGreaterThan(
+    0,
+  );
+  game.apply(action, decision.selectedChoices);
 });

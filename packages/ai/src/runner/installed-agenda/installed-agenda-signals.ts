@@ -1,71 +1,116 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  RunnerInstalledAgendaScoreQuote,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { RunnerInstalledAgendaScoreSignal } from "./installed-agenda-types";
+
+type ScoreContext = Pick<
+  AiDecisionInput,
+  "side" | "playerView" | "legalActions"
+>;
+
+/** Only instances with a visible, current scoring offer may enter a proof. */
+export function sanitizeInstalledAgendaScoreQuotes(
+  input: ScoreContext,
+  quotes: readonly RunnerInstalledAgendaScoreQuote[],
+  offers = input.legalActions.filter(isInstalledScoreOffer),
+): RunnerInstalledAgendaScoreQuote[] {
+  const byAction = new Map(quotes.map((quote) => [quote.actionId, quote]));
+  if (quotes.length !== byAction.size || quotes.length > offers.length)
+    throw new Error("invalid_installed_agenda_score_quote_set");
+  const rig = new Set(
+    input.playerView.own.rig
+      ?.filter(
+        (card) =>
+          card.known && card.definitionId && card.controller === "runner",
+      )
+      .map((card) => card.instanceId),
+  );
+  const sources = new Set(
+    offers
+      .filter((action) => rig.has(action.source))
+      .map((action) => action.source),
+  );
+  return offers.map((action) => {
+    const quote = byAction.get(action.actionId);
+    if (
+      !quote ||
+      !runnerInstalledAgendaScoreActionIsCurrent(
+        input,
+        action,
+        quote.sourceCardInstanceId,
+      ) ||
+      !sources.has(action.source) ||
+      quote.stateVersion !== input.playerView.stateVersion ||
+      !Number.isSafeInteger(quote.agendaPoints) ||
+      quote.agendaPoints < 0 ||
+      !Array.isArray(quote.winningSources) ||
+      new Set(quote.winningSources).size !== quote.winningSources.length ||
+      quote.winningSources.some((id) => !sources.has(id)) ||
+      (quote.winningSources.length > 0 &&
+        quote.winningSources[0] !== action.source)
+    )
+      throw invalidInstalledAgendaScore(
+        input,
+        action,
+        "Bind the score quote to the current Runner offer and its distinct visible scoring sources.",
+      );
+    return {
+      actionId: action.actionId,
+      sourceCardInstanceId: action.source,
+      stateVersion: quote.stateVersion,
+      agendaPoints: quote.agendaPoints,
+      winningSources: [...quote.winningSources],
+    };
+  });
+}
+
+function isInstalledScoreOffer(action: LegalAction): boolean {
+  return action.payload?.cardImplementationScoresSourceAsAgenda === true;
+}
 
 export function runnerInstalledAgendaScoreSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerInstalledAgendaScoreSignal[] {
-  return candidates.flatMap((candidate) => {
-    const action = input.legalActions.find(
-      (legalAction) => legalAction.actionId === candidate.actionId,
-    );
-    if (action?.payload?.cardImplementationScoresSourceAsAgenda !== true)
-      return [];
-    const sourceCardInstanceId = action.source;
+  const offers = input.legalActions.filter(isInstalledScoreOffer);
+  if (!offers.length) return [];
+  const quotes = sanitizeInstalledAgendaScoreQuotes(
+    input,
+    input.runnerInstalledAgendaScoreQuotes ?? [],
+    offers,
+  );
+  const byId = new Map(
+    candidates.map((candidate) => [candidate.actionId, candidate]),
+  );
+  return quotes.map((quote, index) => {
+    const candidate = byId.get(quote.actionId);
     if (
-      !runnerInstalledAgendaScoreActionIsCurrent(
-        input,
-        action,
-        sourceCardInstanceId,
-      ) ||
-      candidate.actorSide !== "runner" ||
-      candidate.stateVersion !== input.playerView.stateVersion ||
-      candidate.sourceCardInstanceId !== sourceCardInstanceId
-    ) {
+      candidate?.actorSide !== "runner" ||
+      candidate.stateVersion !== quote.stateVersion ||
+      candidate.sourceCardInstanceId !== quote.sourceCardInstanceId
+    )
       throw invalidInstalledAgendaScore(
         input,
-        action,
-        "Bind the score signal to the Engine's exact current Runner action and installed source.",
+        offers[index]!,
+        "Bind the candidate to the exact current Runner score action.",
       );
-    }
-    const source = input.playerView.own.rig?.find(
-      (card) => card.instanceId === sourceCardInstanceId,
-    );
-    const agendaPoints = source?.agendaPoints;
-    if (
-      source?.known !== true ||
-      !source.definitionId ||
-      source.controller !== "runner" ||
-      typeof agendaPoints !== "number" ||
-      !Number.isSafeInteger(agendaPoints) ||
-      agendaPoints <= 0
-    ) {
-      throw invalidInstalledAgendaScore(
-        input,
-        action,
-        "The installed score source must be known, Runner-controlled, and expose its exact positive agenda points.",
-      );
-    }
-    return [
-      {
-        opportunityId: sourceCardInstanceId,
-        sourceCardInstanceId,
-        actionIds: [action.actionId],
-        observedAtStateVersion: input.playerView.stateVersion,
-        agendaPoints,
-        terminal:
-          input.playerView.own.agendaPoints + agendaPoints >=
-          input.playerView.agendaPointsToWin,
-        evidenceCode: "runner_installed_agenda_score_conversion",
-      },
-    ];
+    return {
+      sourceCardInstanceId: quote.sourceCardInstanceId,
+      actionId: quote.actionId,
+      observedAtStateVersion: quote.stateVersion,
+      agendaPoints: quote.agendaPoints,
+      winningSources: quote.winningSources,
+      evidenceCode: "runner_installed_agenda_score_conversion",
+    };
   });
 }
 
 export function runnerInstalledAgendaScoreActionIsCurrent(
-  input: AiDecisionInput,
+  input: ScoreContext,
   action: LegalAction,
   sourceCardInstanceId: string,
 ): boolean {
@@ -82,7 +127,7 @@ export function runnerInstalledAgendaScoreActionIsCurrent(
 }
 
 function invalidInstalledAgendaScore(
-  input: AiDecisionInput,
+  input: ScoreContext,
   action: LegalAction,
   removalCondition: string,
 ): PlanResolutionFailure {

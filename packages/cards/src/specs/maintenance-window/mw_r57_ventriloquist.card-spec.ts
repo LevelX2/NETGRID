@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Bauchredner",
         rulesText:
-          "1 Credit: Breche 1 Code-Gate-Subroutine.\n2 Credits: +3 Stärke für diese Begegnung.\nÜberlastung: Zu Beginn eines gegen dich gerichteten Traces, vor den Zahlungen: +4 Link für diesen Trace.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "1 Credit: Breche 1 Code-Tor-Subroutine.\n2 Credits: +3 Stärke für diese Begegnung.\nÜberlastung: Zu Beginn eines Aufspürversuchs gegen dich, vor den Zahlungen: +4 Link für diesen Versuch.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

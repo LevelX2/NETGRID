@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Tarnmantel",
         rulesText:
-          "Lege beim Installieren [3] aus der Bank auf Tarnmantel. Nutze sie nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
+          "Lege beim Installieren [3] aus der Bank auf Tarnmantel. Nutze sie nur für Icebreaker während Runs, außer für auffällige Icebreaker. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
       },
     },
   },

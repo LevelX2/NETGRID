@@ -1,3 +1,8 @@
+import {
+  captureInstalledCardEncounterSnapshot,
+  installedCardEncounterProfile,
+  hasPublicInstalledCardEncounterInputs,
+} from "../../ability-engine/encounter-installed-card-snapshot";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -7,7 +12,7 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { visibleOwnCard } from "../view/card-view";
 import { visibleEffectiveEncounteredIceRunQuote } from "../view/visible-run-quote";
-import { visibleRunnerBreakExchangeFacts } from "../view/visible-rez-resource-exchange-quote";
+import { visibleRunnerBreakExchangeFacts } from "../view/visible-runner-break-exchange";
 import { visibleRunnerMaximumTraceStrength } from "../view/visible-trace-ice-rez-quote";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import {
@@ -22,6 +27,7 @@ export function temporaryEncounterOptionFacts(
   state: GameState,
   iceId: CardInstanceId,
   definition: CardDefinition,
+  interventionSourceId?: CardInstanceId,
 ) {
   const instance = state.cardInstances[iceId];
   if (
@@ -35,6 +41,22 @@ export function temporaryEncounterOptionFacts(
       "Temporary encounter facts require current run and own HQ ICE.",
     );
   }
+  const binding = {
+    stateVersion: state.stateVersion + 1,
+    runId: state.run.runId,
+    cardId: iceId,
+    serverId: state.run.attackedServerId,
+  };
+  if (!hasPublicInstalledCardEncounterInputs(state, iceId))
+    return {
+      temporaryEncounterSubroutineTypes: [],
+      temporaryEncounterHasAdditionalMechanics: true,
+      temporaryEncounterBreakQuoteJson: JSON.stringify({
+        ...binding,
+        status: "unmodeled",
+        reason: "installed_card_visibility_unproven",
+      }),
+    };
   // Match the temporary encounter's zone and current-ICE binding. Existing
   // encounter additions belong to the ICE already passed, not the new one.
   const run = {
@@ -67,6 +89,18 @@ export function temporaryEncounterOptionFacts(
   run.noBreakSubroutinesActive =
     state.run.nextEncounterNoBreakSubroutines === true;
   const implementation = cardImplementationForDefinitionId(definition.id);
+  if (installedCardEncounterProfile(projected, iceId)) {
+    if (!interventionSourceId)
+      throw Error("temporary_encounter_projection_source_missing");
+    projected.timingPoint = "run.encounter_ice";
+    run.delayedSuccessfulRun = {
+      originalServerId: run.attackedServerId,
+      interventionSourceId,
+      pendingMode: "temporary_hq_ice_encounter",
+      temporaryIceId: iceId,
+    };
+    captureInstalledCardEncounterSnapshot(projected, iceId);
+  }
   const facts = {
     temporaryEncounterSubroutineTypes: effectiveIceRunSubroutines(
       projected,
@@ -84,6 +118,12 @@ export function temporaryEncounterOptionFacts(
         // are already projected by the shared public ICE derivation below;
         // the family is not a second encounter effect outside that quote.
         if (key === "relativeIce") return false;
+        if (
+          key === "iceEncounter" &&
+          implementation.iceEncounter?.kind ===
+            "installed_card_count_strength_and_subroutines"
+        )
+          return false;
         // Temporary HQ ICE is neither installed nor rezzed. These hooks
         // cannot contribute an effect to this encounter (e.g. rez income).
         if (key === "lifecycle")
@@ -92,12 +132,6 @@ export function temporaryEncounterOptionFacts(
           );
         return true;
       }),
-  };
-  const binding = {
-    stateVersion: state.stateVersion + 1,
-    runId: state.run.runId,
-    cardId: iceId,
-    serverId: state.run.attackedServerId,
   };
   const unmodeled = (reason: string) => ({
     ...facts,
