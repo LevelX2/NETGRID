@@ -77,6 +77,24 @@
       }
     },
     {
+      "cardId": 1029,
+      "printingId": "chrysalid_matrix_cm-c029",
+      "title": {
+        "de": "Leech",
+        "en": "Leech"
+      },
+      "artifactHash": "cc3d206c073c223ea2994aaebb113a35be05f8b136fb1a39783ddd40608114b5",
+      "printedSpecSHA256": "ecbbd7302864e7721efdbc7408cdb66398e6e928f63423c7b87a53ec16a82581",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-en-9e3c63f809e06a47.webp",
+        "sha256": "9e3c63f809e06a4787ae8192da75ad411b05d60268816a5e6e882410faf5326a"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-de-d385a97202c1421f.webp",
+        "sha256": "d385a97202c1421ff58d3d0010ab5c33f38579e1732518d01d3f9d5d1e7d2200"
+      }
+    },
+    {
       "cardId": 1041,
       "printingId": "chrysalid_matrix_cm-r004",
       "title": {
