@@ -146,7 +146,7 @@ verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
 erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag
 „Run starten“. Erst die Zielstufe zeigt Wirkung, Aktions- und Überlastungskosten
-sowie Fortsymbole; die Zielzeilen nennen kurz HQ, R&D, Archive oder die
+sowie Fortsymbole; die deutschen Zielzeilen nennen HQ, F&E, Archiv oder die
 nummerierten Remotes. Die Bündelung liest strukturierte Aktionsdaten und
 kanonische Fähigkeitsbindungen, keine Kartennamen oder Autorenlabels.
 Jede Zielzeile behält ihre konkrete LegalAction. Öffnen und Zurücknavigieren
