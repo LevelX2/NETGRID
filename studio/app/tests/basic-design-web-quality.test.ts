@@ -420,7 +420,7 @@ test(
     ).toBeVisible();
     assert.equal(store.basicDesign()!.approval, null);
     const sketches = page.locator(
-      "#main > .stack > .basic-set-group > .basic-sketch-grid > details",
+      "#main > .stack > .basic-set-group :is(.basic-sketch-grid, .basic-production-card) > details.basic-sketch",
     );
     await expect(sketches).toHaveCount(5);
     await expect(sketches.nth(2).locator(":scope > summary")).toContainText(
@@ -606,7 +606,7 @@ test(
         (card) => card.targetId === current.scope.targetIds[0],
       )!;
     const cardEntry = page.locator(
-      `.basic-sketch-grid > [data-target-id="${target.targetId}"]`,
+      `:is(.basic-sketch-grid, .basic-production-card) > [data-target-id="${target.targetId}"]`,
     );
     await cardEntry.locator(":scope > summary").click();
     const note = cardEntry.getByLabel(
@@ -795,11 +795,16 @@ test(
     const activeRunId = store.snapshot().run!.id;
     controller.onChange();
     await page.goto(`http://127.0.0.1:${port}/#production`);
-    const olderCard = page.locator(
-      `.basic-sketch-grid > [data-target-id="${retryCards[0]!.targetId}"]`,
-    );
+    const olderCard = page.locator(".basic-production-card").filter({
+      has: page.locator(`[data-target-id="${retryCards[0]!.targetId}"]`),
+    });
     await expect(olderCard).toHaveCount(1);
-    await olderCard.locator(":scope > summary").click();
+    await expect(olderCard.locator("details.basic-sketch")).not.toHaveAttribute(
+      "open",
+    );
+    await expect(olderCard.locator(".basic-production-controls")).toContainText(
+      "Unterbrochen · Ausarbeitung",
+    );
     const resume = olderCard.getByRole("button", {
       name: "Umsetzung fortsetzen",
       exact: true,

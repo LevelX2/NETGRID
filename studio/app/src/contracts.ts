@@ -240,6 +240,7 @@ export type Snapshot = {
   basicDesignCards: BasicDesignCard[];
   basicDesignOrders: BasicDesignSessionView[];
   basicDesignNeedsReconciliation: boolean;
+  sharedProductionOwnerTaskId: string | null;
   setProject: SetProjectSnapshot | null;
   usageCoverage: UsageCoverage;
   previousRuns: Run[];
