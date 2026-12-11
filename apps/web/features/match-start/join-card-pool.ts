@@ -65,3 +65,50 @@ export async function fetchJoinCardPool(
     throw new JoinCardPoolError("join_info_rules_format_invalid");
   return { cardPool: pool, rulesFormatId: payload.rulesFormatId };
 }
+
+export type JoinCardPoolState = { matchId: string; token: string } & (
+  | Awaited<ReturnType<typeof fetchJoinCardPool>>
+  | { error: { owner: "match_join_info"; code: string } }
+);
+
+export function beginJoinCardPoolPolling(
+  matchId: string,
+  token: string,
+  publish: (state: JoinCardPoolState) => void,
+  fetcher: typeof fetch = fetch,
+): () => void {
+  const controller = new AbortController();
+  const { signal } = controller;
+  let inFlight = false;
+  const refresh = async () => {
+    if (signal.aborted || inFlight) return;
+    inFlight = true;
+    let state: JoinCardPoolState;
+    try {
+      const context = await fetchJoinCardPool(matchId, token, signal, fetcher);
+      state = { matchId, token, ...context };
+    } catch (error) {
+      state = {
+        matchId,
+        token,
+        error: {
+          owner: "match_join_info",
+          code:
+            error instanceof JoinCardPoolError
+              ? error.code
+              : "join_info_request_failed",
+        },
+      };
+    } finally {
+      inFlight = false;
+    }
+    if (!signal.aborted) publish(state);
+  };
+  const timer = setTimeout(refresh, 200);
+  const interval = setInterval(refresh, 5000);
+  return () => {
+    controller.abort();
+    clearTimeout(timer);
+    clearInterval(interval);
+  };
+}

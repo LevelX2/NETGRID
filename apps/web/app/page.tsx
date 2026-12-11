@@ -277,7 +277,8 @@ import { runtimeRandomId } from "../lib/runtime-id";
 import { reconnectUrlForSession } from "../lib/session-url";
 import { NETGRID_APP_STATUS_LABEL } from "../lib/app-build-info";
 import {
-  fetchJoinCardPool,
+  beginJoinCardPoolPolling,
+  type JoinCardPoolState,
   JoinCardPoolError,
 } from "../features/match-start/join-card-pool";
 import { AppRuntimeStatus } from "../features/app-shell/AppRuntimeStatus";
@@ -730,16 +731,8 @@ export default function Page() {
   const [joinLinkInput, setJoinLinkInput] = useState("");
   const [joinMatchId, setJoinMatchId] = useState("");
   const [joinToken, setJoinToken] = useState("");
-  const [joinCardPoolState, setJoinCardPoolState] = useState<
-    | ({
-        matchId: string;
-        token: string;
-      } & (
-        | { cardPool: ApiMatchCardPool; rulesFormatId: RulesFormatId }
-        | { error: { owner: string; code: string } }
-      ))
-    | null
-  >(null);
+  const [joinCardPoolState, setJoinCardPoolState] =
+    useState<JoinCardPoolState | null>(null);
   const joinCardPool =
     joinCardPoolState &&
     "cardPool" in joinCardPoolState &&
@@ -1271,35 +1264,7 @@ export default function Page() {
       token = joinToken.trim();
     setJoinCardPoolState(null);
     if (!matchId) return;
-    const controller = new AbortController();
-    const refresh = () => {
-      void fetchJoinCardPool(matchId, token, controller.signal)
-        .then((context) => {
-          if (!controller.signal.aborted)
-            setJoinCardPoolState({ matchId, token, ...context });
-        })
-        .catch((error: unknown) => {
-          if (!controller.signal.aborted)
-            setJoinCardPoolState({
-              matchId,
-              token,
-              error: {
-                owner: "match_join_info",
-                code:
-                  error instanceof JoinCardPoolError
-                    ? error.code
-                    : "join_info_request_failed",
-              },
-            });
-        });
-    };
-    const timer = window.setTimeout(refresh, 200);
-    const interval = window.setInterval(refresh, 5000);
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-      window.clearInterval(interval);
-    };
+    return beginJoinCardPoolPolling(matchId, token, setJoinCardPoolState);
   }, [mode, session?.matchId, joinMatchId, joinToken]);
 
   useEffect(() => {
