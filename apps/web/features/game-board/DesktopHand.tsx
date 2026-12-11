@@ -11,7 +11,7 @@ import { useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
 import { serverDisplayLabel } from "../../app/action-board-ui";
-import { HandCardsRow, zoneSideClass } from "./ZoneFrame";
+import { HandCardsRow } from "./ZoneFrame";
 import {
   HAND_CARD_ROW_GAP_PX,
   handCardRowPreferredWidth,
@@ -66,16 +66,14 @@ export function DesktopHand({
 
   return (
     <div className="desktopHandSpace" style={{ height }}>
-      <section
-        ref={panelRef}
-        className={`desktopHandPanel${highlighted ? " cueHighlightSoft" : ""}`}
-        aria-label={label}
-      >
-        <div className="desktopHandHeading">
-          <strong className={zoneSideClass(side)}>{label}</strong>
-          <span>{serverT("handCount", { count, limit })}</span>
-        </div>
+      <section ref={panelRef} className="desktopHandPanel" aria-label={label}>
         {count > 0 ? <div className="desktopHandCards">{children}</div> : null}
+        <span
+          className="desktopHandCount"
+          data-highlighted={highlighted || undefined}
+        >
+          {serverT("handCount", { count, limit })}
+        </span>
       </section>
     </div>
   );
