@@ -1,3 +1,4 @@
+import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
 import { runnerEffectsProvideDamagePrevention } from "../../runner-canonical-hint-semantics";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type {
@@ -474,6 +475,13 @@ function defenseCandidates(
   );
   return actionCandidates
     .filter((candidate) => {
+      if (
+        (phase === "fund_tag_clear" ||
+          phase === "build_reaction_reserve" ||
+          phase === "fund_persistent_hazard_counter") &&
+        !runnerFundingRouteCandidateIsMaterializable(candidate)
+      )
+        return false;
       if (confirmedDamageTaxedDrawActionIds.has(candidate.actionId))
         return false;
       if (
