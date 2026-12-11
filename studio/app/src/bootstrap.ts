@@ -27,6 +27,7 @@ export function openStudioStore(
     production: {
       runtimeRepository: repository,
       workspaceRoot: storage.workspaceRoot,
+      sharedWorkspace: true,
     },
     cardReferences: loadCardReferences(bundle),
     projectTarget: projectTargetFromBrief(bundle.setBrief),

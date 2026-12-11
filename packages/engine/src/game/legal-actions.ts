@@ -1,3 +1,4 @@
+import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
 import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
 import { visibleRunnerProgramPreservationQuote } from "./view/runner-program-preservation-quote";
 import { visibleRunnerProgramSearchPreparationQuote } from "./view/runner-program-search-preparation-quote";
@@ -265,6 +266,8 @@ function buildRunnerActionsForCostPenaltySupportWindow(
     return state.pendingChoice.side === "runner"
       ? [host.actions.buildChoiceAction(state.pendingChoice)]
       : [];
+  if (state.strengthCounterTransfer)
+    return strengthCounterTransferActions(state, "runner");
   const prepaidRun = prepaidRunPaymentContinuationAction(state);
   if (prepaidRun) return [prepaidRun];
   if (state.run?.postPassCancellableFutureIceStrength)
@@ -365,6 +368,8 @@ function buildLegalActionsUnchecked(
     return side === state.pendingChoice.side
       ? [host.actions.buildChoiceAction(state.pendingChoice)]
       : [];
+  if (state.strengthCounterTransfer)
+    return strengthCounterTransferActions(state, side);
   const maintenanceActions = maintenanceAccessProtectionActions(state);
   if (maintenanceActions) return side === "corp" ? maintenanceActions : [];
   if (state.run?.corpPostPassIceReturnToHq)

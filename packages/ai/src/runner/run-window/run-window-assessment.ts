@@ -9,6 +9,7 @@ import {
 } from "./run-window-private-look";
 import { runnerPreEncounterInstallAssessment } from "./run-window-grip-install";
 import { currentPostPassCounterFacts } from "../../actions/post-pass-counter-facts";
+import { strengthCounterTransferAssessment } from "./run-window-strength-counter-transfer";
 import { postPassCounterAssessment } from "./run-window-post-pass-counters";
 import { continuingPostPassDerezAssessment } from "./run-window-post-pass-derez";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -999,6 +1000,8 @@ function runnerRunWindowActionAssessment(
   const counterAction = input.legalActions.find(
     (action) => action.actionId === candidate.actionId,
   );
+  if (counterAction?.payload?.strengthCounterTransfer === true)
+    return strengthCounterTransferAssessment(input, counterAction);
   if (counterAction && currentPostPassCounterFacts(input, counterAction))
     return postPassCounterAssessment(
       input,
