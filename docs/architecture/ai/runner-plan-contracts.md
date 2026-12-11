@@ -6625,6 +6625,11 @@ Investitions- und Runhorizontbewertung liegt daneben in
 `recurring-economy-investment.ts`; Zustand und Signale in
 `recurring-economy-types.ts`.
 
+Der Installationskopf bindet dieselbe aktuelle Karteninstanz, Definition und
+Engine-StateVersion. Sein Nutzen wird einmal im Assessment geführt;
+die Materialisierung addiert keinen zweiten Vollwert. Installations- und
+Auszahlungshistorie teilen den vorhandenen zusammengeführten Faktenframe.
+
 `recurring-economy-run-deferral.ts` entscheidet aus den aktuellen Signalen,
 ob ein aktives Investment Runs bis zur Auszahlung zurückstellt. Der Run-Owner
 wendet diese Zurückstellung auf seine eigenen aktuellen Routen an. Halten

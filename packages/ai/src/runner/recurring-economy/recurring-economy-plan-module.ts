@@ -1,3 +1,4 @@
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type {
   PlanModule,
   PlanMaterialization,
@@ -71,7 +72,12 @@ export function createRunnerRecurringEconomyModule(): PlanModule {
               : {}),
           },
           ...(signal.phase === "install"
-            ? { target: { kind: "card" as const, id: String(signal.definitionId) } }
+            ? {
+                target: {
+                  kind: "card" as const,
+                  id: String(signal.definitionId),
+                },
+              }
             : {}),
           purpose:
             signal.phase === "install"
@@ -91,16 +97,26 @@ function recurringEconomyCandidates(
   // The installed commitment defers runs while other plans still own their actions.
   if (signal.phase === "hold") return [];
   const actionIds = new Set(signal.actionIds);
+  const actionsById = new Map(
+    context.input.legalActions.map((action) => [action.actionId, action]),
+  );
   return context.actionCandidates
     .filter(
       (candidate) =>
         actionIds.has(candidate.actionId) &&
+        candidate.semanticActionType === "install.card" &&
+        candidate.sourceCardInstanceId === signal.commitmentId &&
+        candidate.sourceDefinitionId === signal.definitionId &&
+        actionMatchesCurrentDecision(
+          context.input,
+          actionsById.get(candidate.actionId),
+        ) &&
         !context.actionDispositions?.some(
           (disposition) => disposition.actionId === candidate.actionId,
         ),
     )
     .map((candidate) => ({
       candidate,
-      stepValue: signal.value,
+      stepValue: 0,
     }));
 }
