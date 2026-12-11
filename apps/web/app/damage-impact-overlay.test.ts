@@ -43,10 +43,10 @@ describe("DamageImpactOverlay lifecycle", () => {
       translate("impactTitle", { amount: 2, type: translate("type.meat") }),
     ).toBe("2 Meat Damage");
     expect(translate("gripTransition", { before: 3, after: 1 })).toBe(
-      "3 → 1 Karte im Grip",
+      "3 → 1 Karte auf der Hand",
     );
     expect(translate("gripTransition", { before: 3, after: 0 })).toBe(
-      "3 → 0 Karten im Grip",
+      "3 → 0 Karten auf der Hand",
     );
   });
 

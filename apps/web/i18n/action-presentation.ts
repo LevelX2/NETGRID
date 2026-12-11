@@ -1131,7 +1131,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{creditsTaken} {credits} nehmen; {dice} {diceLabel} beiseitelegen",
   choiceTrashCard: "{card} trashen",
   choiceLeaveInHeap: "In der Ablage lassen",
-  choicePayOneReturnToGrip: "1 Credit zahlen und auf die Grip zurücknehmen",
+  choicePayOneReturnToGrip: "1 Credit zahlen und auf die Hand zurücknehmen",
   choiceReceiveVirusCounter: "Virus-Counter erhalten",
   choicePayOneWithCard: "{card}: 1 Credit zahlen",
   choiceDoNotRez: "Nicht rezzen",
