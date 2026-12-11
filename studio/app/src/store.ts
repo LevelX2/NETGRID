@@ -58,6 +58,7 @@ import path from "node:path";
 import type {
   Card,
   Command,
+  CommandResult,
   Limits,
   Role,
   Run,
@@ -1822,11 +1823,6 @@ export class StudioStore {
       this.writeMeta("basic-design", data);
       return;
     }
-    if (command === "approve_basic_design_card") {
-      this.releaseBasicCard(state, data, p);
-      this.writeMeta("basic-design", data);
-      return;
-    }
     let current = data.sessions.find(
       (session) =>
         session.id ===
@@ -2790,7 +2786,7 @@ export class StudioStore {
     state: State,
     data: BasicDesignState,
     payload: Record<string, unknown>,
-  ): void {
+  ): BasicDesignSession {
     const order = approveDesignCard(data, payload, this.iso());
     if (order.set.originalImport) {
       const repository = this.bundle.repository;
@@ -2839,6 +2835,7 @@ export class StudioStore {
       null,
       `${order.title}: Fassung und Hinweis gemeinsam freigegeben (${order.approval!.decisionHash}).${order.approval!.note ? ` Hinweis: ${order.approval!.note}` : ""}${queued ? " Ausarbeitung eingereiht." : " Ausarbeitung gestartet."}`,
     );
+    return order;
   }
   finishBasicDesign(
     state: State,
@@ -7546,9 +7543,6 @@ export class StudioStore {
         controlHash: basicDesignControlHash(session),
       })),
       basicDesignNeedsReconciliation: basicData.cards === undefined,
-      basicDesignHistory: basicData.sessions.filter((session) =>
-        ["superseded", "elaborated", "implemented"].includes(session.status),
-      ),
       setProject: this.projectSnapshot(),
       usageCoverage: this.usageCoverage(
         state.tasks.filter((task) => task.runId === state.run?.id),
@@ -7701,6 +7695,10 @@ export class StudioStore {
     return input as unknown as Limits;
   }
   command(input: Command): number {
+    return this.commandResult(input).revision;
+  }
+
+  commandResult(input: Command): CommandResult {
     ensure(
       input && typeof input === "object",
       "INVALID_COMMAND",
@@ -7720,8 +7718,12 @@ export class StudioStore {
         "Befehlskennung mit anderem Inhalt wiederverwendet.",
         409,
       );
-      return previous.revision;
+      return { revision: previous.revision, replayed: true };
     }
+    let cardApproval: CommandResult["cardApproval"];
+    const recordCommand = this.db.prepare(
+      "INSERT INTO commands(id,signature,revision) VALUES(?,?,?)",
+    );
     this.transaction((state) => {
       const p = input.payload;
       ensure(
@@ -7771,6 +7773,32 @@ export class StudioStore {
         "Der Studiostand hat sich geändert. Bitte aktualisieren und den Befehl erneut prüfen.",
         409,
       );
+      if (input.command === "approve_basic_design_card") {
+        const data = this.basicDesignState();
+        const order = this.releaseBasicCard(state, data, p);
+        this.writeMeta("basic-design", data);
+        const card = designCards(data).find(
+          (entry) => entry.currentOrderId === order.id,
+        );
+        ensure(
+          card?.approval,
+          "APPROVAL_PROJECTION_MISSING",
+          "Die freigegebene Karte fehlt im Arbeitsstand.",
+          500,
+        );
+        const orders = data.sessions
+          .filter(
+            (entry) =>
+              entry.id === order.id || entry.id === order.sourceOrderId,
+          )
+          .map((entry) => ({
+            ...entry,
+            controlHash: basicDesignControlHash(entry),
+          }));
+        cardApproval = { card, orders };
+        recordCommand.run(key, signature, state.revision + 1);
+        return;
+      }
       const workflow = this.workflow();
       const basic = this.basicDesignForRun(state.run?.id);
       const basicOwnsRun = Boolean(basic && basic.runId === state.run?.id);
@@ -7826,7 +7854,6 @@ export class StudioStore {
           "complete_basic_design_details",
           "revise_basic_design_card_text",
           "approve_basic_design",
-          "approve_basic_design_card",
         ].includes(input.command) ||
         ((basicOwnsRun || targetBasic) &&
           ["start", "pause", "cancel"].includes(input.command))
@@ -8369,11 +8396,12 @@ export class StudioStore {
           );
         } else throw new StudioError("UNKNOWN_COMMAND", "Unbekannter Befehl.");
       }
-      this.db
-        .prepare("INSERT INTO commands(id,signature,revision) VALUES(?,?,?)")
-        .run(key, signature, state.revision + 1);
+      recordCommand.run(key, signature, state.revision + 1);
     });
-    return this.executionState().revision;
+    return {
+      revision: this.executionState().revision,
+      ...(cardApproval ? { cardApproval } : {}),
+    };
   }
   findTask(state: State, id: unknown): Task {
     const task = state.tasks.find(
