@@ -4277,6 +4277,36 @@ export function chronicleEffectDetail(
       throw Error("chronicle_recurring_credit_result_missing");
     return say("hostedRefilled", { amount: added, total }, "economy");
   }
+  if (
+    effect.kind === "counter_change" &&
+    (effect.counterType === "bit" ||
+      effect.counterType === "recurring_credit") &&
+    (effect.reason === "run_end" || effect.reason === "icebreaker_payment")
+  ) {
+    const removed = n("removedCounterAmount");
+    const remaining = n("remainingCounters");
+    const target =
+      publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");
+    if (
+      removed === undefined ||
+      removed <= 0 ||
+      remaining === undefined ||
+      (effect.reason === "icebreaker_payment" && !target)
+    )
+      throw new Error("chronicle_restricted_credit_result_incomplete");
+    return {
+      title:
+        effect.reason === "run_end"
+          ? t("effect.runReserveReturned", { source, amount: removed })
+          : t("effect.breakerReserveSpent", {
+              source,
+              card: target!,
+              amount: removed,
+              remaining,
+            }),
+      category: "economy",
+    };
+  }
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
     if (effect.counterMutation)
       return say("counterMutationResult", {

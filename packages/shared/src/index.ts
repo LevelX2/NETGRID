@@ -4637,14 +4637,26 @@ export type CounterCreditPoolKind =
   | "restricted_credit"
   | "recurring_credit";
 
-export type CounterCreditRefreshTiming = "start_of_runner_turn";
+export type CounterCreditRefreshTiming = "start_of_runner_turn" | "run_start";
 
 export type CounterCreditRefreshBehavior =
   | "refill_to_capacity_if_used"
-  | "replace_spent_credits";
+  | "replace_spent_credits"
+  | "reset_to_capacity";
+
+export type RunStartCreditPoolQuote = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  stateVersion: number;
+  assumption: "next_run_starts_with_source_active";
+  amount: number;
+};
 
 export type CounterCreditPool = {
   kind: CounterCreditPoolKind;
+  expires?: "run_end";
+  /** Conditional Engine result, published only outside a running run. */
+  runStartQuote?: RunStartCreditPoolQuote;
   /** The owner has withheld this source from current and future payment budgets. */
   reserved?: true;
   capacity?: number;

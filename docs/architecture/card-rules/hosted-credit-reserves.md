@@ -201,8 +201,9 @@ Gemeinsame Owner und Aufrufpfade:
   Begegnungsplan und Restpfad die vorhandenen
   `runner-encounter-credit-budget.ts`/`visible-run-credit-budget.ts`.
   Der gemeinsame Helfer `stealth-credit-payment.ts` filtert Quellbindungen;
-  er wählt keine Aktion. Wiederkehrende Quellen werden vor angesparten
-  Reserven ausgegeben, anschließend gilt stabile Instanzreihenfolge.
+  er wählt keine Aktion. Am Runende verfallende Quellen werden zuerst,
+  danach am Zugbeginn wiederkehrende Quellen und zuletzt angesparte
+  Reserven ausgegeben; innerhalb jeder Gruppe gilt stabile Instanzreihenfolge.
 - Die eingeschränkte statische Wartungsvorschau hat für solche gebundenen
   Quellen noch keinen Nachherbeweis. Sie kennzeichnet diesen Fall ausdrücklich
   als unvollständig; sie behauptet keine Finanzierung mit gewöhnlichem Geld.
@@ -250,3 +251,78 @@ Modus. `one-hand-clapping-chronicle.test.tsx` prüft Installation, Bruch und
 Auffüllung mit Preisen 0, 2 und 3 in DE/EN/FR aus beiden Sichten sowie native
 und nummerierte Angebote; die Zahlungsowner-Regression prüft auch
 gemischte Pool-/Runmittel und inaktive verdeckte Quellen.
+## Rungebundene Zahlungsreserven
+
+`restrictedHostedCreditSource.refresh` unterstützt zusätzlich
+`{ timing: "run_start", mode: "reset_to_capacity" }` mit
+`expires: "run_end"`. Die positive ganzzahlige Kapazität ist unabhängig
+von Verwendungszweck, Stealth-Eigenschaft und optionaler Selbst-/Hostbindung.
+Eine solche Quelle erhält weder bei Installation noch am Zugbeginn Credits.
+Sie bleibt nach Verbrauch installiert; die Verfallsregel ist kein Selbsttrash.
+
+`game/payment/run-scoped-hosted-credits.ts` führt den gemeinsamen
+Mutationsowner: Nach Erzeugung eines Runs lädt er die aktiven installierten
+Quellen über `executeHostedCreditAddition`; die zentrale Runerzeugung
+bindet sowohl Basisaktionen als auch Karten-Runs. Die zentrale Runbereinigung
+gibt ungenutzte Credits vor verzögerten Brechvergütungen zurück, bei Erfolg,
+Abbruch und erzwungenem Runende. Eine erst nach Runbeginn eingetretene
+Installation erhält keine rückwirkende Ladung. Zonenwechsel und Deckersetzung
+übernehmen keine Counter. Normale Deckersetzung reicht die verursachende
+LegalAction an den bestehenden Leave-Lifecycle- und Schadensowner weiter.
+
+`CounterCreditPool.runStartQuote` ist eine bedingte Nachherquote für eine
+bereits installierte Quelle außerhalb eines laufenden Runs. Sie verwendet
+denselben Ladungsowner auf einer isolierten Counterkopie und bindet Instanz,
+Definition, StateVersion und die ausdrückliche Annahme
+`next_run_starts_with_source_active`. Sie ist kein aktueller Vorrat und
+keine Nachherquote einer noch ausstehenden Installation. Im aktiven Run
+gelten ausschließlich die tatsächlich verbleibenden Counter; die Quelle
+lädt innerhalb dieses Runs nicht erneut. Unbekannte oder inaktive Quellen
+liefern keine solche Quote. Der KI-DTO prüft Quellen-, Versions- und
+Kapazitätsbindung; der gemeinsame Runbudgetowner übernimmt diese Fakten.
+Die gemeinsame Tag-/Rigbindung erhält Verfall und vollständige Runstart-Quote.
+Die eng begrenzte statische Wartungseintrittsquote unterstützt diese
+Runstart-Ladung noch nicht und meldet dafür ausdrücklich
+`unsupported_entry_mechanics` statt aktueller Nullcounter als Nachherbudget.
+
+Die fachliche Vorbereitung bleibt bei `runner.develop_board_and_hand`
+beziehungsweise `runner.recurring_economy`. Eine eingeschränkte
+Creditfunktion darf einen konkret gebundenen Speicherbedarf derselben Karte
+nicht verdecken. Ohne diesen Bedarf bleibt die unabhängige Investition im
+bestehenden Economy-Bewerter abwägbar. Der Runowner verwendet aktuelle
+Angebotskosten und dieselbe Quellenreihenfolge wie die Engine. Es gibt keinen
+neuen Chooser und keine zukünftige Reserve als allgemeines Installationsgeld.
+
+Ladung, tatsächliche Zahlung je Quelle und Rückgabe liefern gemeinsame
+öffentliche Reserve-/Counterergebnisse. Eine Zahlungsquittung nennt die
+konkrete Quelle, den benutzten Breaker, den bezahlten Betrag und den Rest.
+Die gemeinsame Chronikdarstellung lokalisiert diese Ergebnisse in DE/EN/FR.
+
+Prüfplan und bleibende Nachweise:
+
+- `tenebrum-runabout.test.ts`: native Installation einschließlich verzögerter
+  Installation während eines Runs ohne rückwirkende Ladung, Basis- und Karten-Runs,
+  Kapazitäten 1 und 3, mehrere Runs, alle Runendarten, gemischte Zahlung mit
+  einer instanzgebundenen Eigenreserve, Pumpen eines Breakers ohne
+  Stealth-Untertyp, unzulässige Zahlungszwecke, Deckersetzung einschließlich
+  Leave-Schaden, Revalidierung sowie Replay/StateHash.
+- `run-duration-payment.test.ts`: dieselben Verwendungsgrenzen einschließlich
+  verrauschender Breaker und die unabhängige Selbstbindung auch beim
+  Runstart-Auffüllmodus. `runner-breaker-action-execution.test.ts` erhält
+  die Prüfung bezahlter Fortsetzungen am gemeinsamen Zahlungsowner.
+- `tenebrum-runabout.native.test.ts`: tatsächlicher Installationskopf des
+  Aufbauowners durch Kostenprüfung und Zugrestsuche, begründetes Zurückstellen
+  ohne Speicherbedarf, native Begegnungsentscheidung und Anwendung mit
+  gemischter Stealth-Zahlung, Gegenfall ohne Quelle trotz Poolguthaben,
+  erschöpfte Reserve sowie Quellen-/Versions-/Betragsdrift im DTO.
+- `tenebrum-chronicle.test.tsx`: tatsächlich gerenderte Ladung, Zahlung und
+  Rückgabe aus beiden Sichten in DE/EN/FR sowie native und nummerierte
+  Brechangebote mit Kapazitäten 1 und 3.
+- Die gemeinsamen nativen Kombinationen verwenden die registrierten
+  Begleitkarten: One Hand Clapping zahlt aus Runabout und Eigenvorrat;
+  Looking Glass passt seine Stärke in beide Richtungen an und bricht nur
+  bei Gleichheit. Zwei tatsächliche Brüche ergeben bei Patience zwei,
+  bei Snowball in Beta genau einen eigenen Runende-Credit.
+  Die KI startet außerdem einen durch die bedingte Runstart-Quote
+  finanzierten Run und führt denselben Pfad bis zum tatsächlichen Zugriff
+  aus, einschließlich gemischter Zahlung und Replay.

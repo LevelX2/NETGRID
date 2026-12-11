@@ -169,6 +169,7 @@ export type RunnerRunPathCreditBudget = {
           | "using_killer_during_run"
         )[];
         renewable: boolean;
+        expiresAtRunEnd?: true;
       }
     >
   >;

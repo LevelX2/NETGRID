@@ -91,7 +91,9 @@ export function maintenanceEntryFacts(
   if (
     rig.some((card) =>
       card.counterDisplays?.some(
-        (d) => d.creditPool?.requireSelfBreakerForIcebreakerUse,
+        (d) =>
+          d.creditPool?.requireSelfBreakerForIcebreakerUse ||
+          d.creditPool?.refresh?.timing === "run_start",
       ),
     )
   )

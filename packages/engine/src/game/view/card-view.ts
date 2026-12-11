@@ -1,5 +1,6 @@
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { corpStartIncomeQuote } from "./corp-start-income-quote";
+import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
 import {
   conditionalIcebreakerStrengthSourceIds,
   icebreakerStrengthModifier,
@@ -312,7 +313,9 @@ function visibleKnownCardWithReferenceViewer(
       ? { trashCost: definition.trashCost }
       : {}),
     ...visibleCountersField(visibleCountersForKnownCard(definition, instance)),
-    ...counterDisplaysField(counterDisplaysForKnownCard(definition, instance)),
+    ...counterDisplaysField(
+      counterDisplaysForKnownCard(state, id, definition, instance),
+    ),
     ...(instance.maintenance ? { maintenance: true as const } : {}),
     ...(instance.tapped ? { tapped: true } : {}),
     ...(concealedHiddenRunnerResource
@@ -596,13 +599,15 @@ function visibleCountersForKnownCard(
 }
 
 function counterDisplaysForKnownCard(
+  state: GameState,
+  id: CardInstanceId,
   definition: CardDefinition,
   instance: CardInstance,
 ): VisibleCard["counterDisplays"] {
   return [
     ...(advancementCounterDisplays(instance.advancementCounters) ?? []),
     ...(storedCreditCounterDisplays(definition, instance) ?? []),
-    ...(restrictedPoolCounterDisplays(definition, instance) ?? []),
+    ...(restrictedPoolCounterDisplays(state, id, definition, instance) ?? []),
     ...(recurringCreditCounterDisplays(definition, instance) ?? []),
     ...(specialCounterDisplays(definition, instance) ?? []),
     ...(variablePaidEndTheRunSubroutineDisplays(definition, instance) ?? []),
@@ -691,6 +696,8 @@ function recurringCreditCounterDisplays(
 }
 
 function restrictedPoolCounterDisplays(
+  state: GameState,
+  id: CardInstanceId,
   definition: CardDefinition,
   instance: CardInstance,
 ): VisibleCard["counterDisplays"] {
@@ -706,6 +713,7 @@ function restrictedPoolCounterDisplays(
     !(instance.zone.zone === "rig" && restrictedSource?.refresh)
   )
     return undefined;
+  const runStartQuote = quoteRunStartHostedCredits(state, id);
   const tracePoolSource = implementation?.fortRunWindows?.some(
     (window) => window.kind === "corp_trace_bits_during_runs_on_this_fort",
   );
@@ -724,6 +732,10 @@ function restrictedPoolCounterDisplays(
       usageHint: "spendable",
       creditPool: {
         kind: "restricted_credit",
+        ...(restrictedSource && "expires" in restrictedSource
+          ? { expires: restrictedSource.expires }
+          : {}),
+        ...(runStartQuote ? { runStartQuote } : {}),
         ...(instance.hostedCreditsReserved ? { reserved: true as const } : {}),
         ...(restrictedSource
           ? {

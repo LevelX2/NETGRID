@@ -2450,6 +2450,8 @@
       "cardTrashedAtTurnEnd": "{card} a été effacé à la fin du tour.",
       "trashAtTurnEndChip": "Effacement en fin de tour",
       "shellCountersRemoved": "{source} : {amount, plural, one {# compteur Shell retiré} other {# compteurs Shell retirés}} de {card}.",
+      "runReserveReturned": "{source} : {amount, plural, one {# crédit inutilisé rendu} other {# crédits inutilisés rendus}} à la banque à la fin du piratage.",
+      "breakerReserveSpent": "{source} : {amount, plural, one {# crédit payé} other {# crédits payés}} pour {card} ; {remaining} sur la source.",
       "shellCountersRemaining": "Encore {amount, plural, one {# compteur Shell} other {# compteurs Shell}}",
       "corpEffect": "Effet de la Corpo"
     },

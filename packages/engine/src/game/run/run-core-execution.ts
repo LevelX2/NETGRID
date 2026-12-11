@@ -22,6 +22,7 @@ import {
 } from "./run-access-transition";
 import { approachOrEncounterIce, type RunMovementHost } from "./run-movement";
 import { assertRunStartEligible } from "./run-start-eligibility";
+import { loadRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits";
 
 export type StartRunOptions = Pick<
   RunState,
@@ -305,6 +306,7 @@ export function startRun(
       : {}),
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };
+  loadRunScopedHostedCredits(state, legalAction);
   captureRunStartOtherFortIceMoves(state);
   captureRunStartIceStrength(state);
   captureRunnerRunStartExposure(state);
