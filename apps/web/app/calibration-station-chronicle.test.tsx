@@ -1,3 +1,4 @@
+import { choiceOptionPresentationLabel } from "./action-board-ui";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -88,10 +89,34 @@ it.each(cases)(
     const titles = Object.fromEntries(
       cards.map((card) => [
         card.cardDefinitionId,
-        { title: card.localizations?.[locale]?.title ?? card.title },
+        {
+          title: card.localizations?.[locale]?.title ?? card.title,
+          ...(card.cardDefinitionId === 672 && { setId: "maintenance-window" }),
+        },
       ]),
     );
     const source = titles[672]!.title;
+    const german: Record<string, string> = {
+      wall: "Mauer",
+      sentry: "Wächter",
+      code_gate: "Code-Tor",
+    };
+    const expectedSubtype =
+      locale === "de"
+        ? german[subtype]
+        : translate(`details.subtype_${subtype}`);
+    if (locale === "de") {
+      const view = getPlayerView(pending, "corp");
+      const choice = view.pendingChoice!;
+      expect(
+        choiceOptionPresentationLabel(
+          choice,
+          choice.options.find((item) => item.value === subtype)!,
+          "de",
+          titles,
+        ),
+      ).toBe(expectedSubtype);
+    }
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(completed, side).publicEvents.slice(
         inRun ? -3 : -2,
@@ -131,9 +156,7 @@ it.each(cases)(
         cardPresentationsById: titles,
       });
       expect(mergedItem.title).toContain(source);
-      expect(mergedItem.title).toContain(
-        translate(`details.subtype_${subtype}`),
-      );
+      expect(mergedItem.title).toContain(expectedSubtype);
       expect(mergedItem.title).toMatch(/gerezzt|rezzed|activée/iu);
 
       function render(

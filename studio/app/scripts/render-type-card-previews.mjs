@@ -5,7 +5,10 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { tsImport } from "tsx/esm/api";
-import { regionRuleNote, ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
+import {
+  regionRuleNote,
+  ruleTextGroups,
+} from "../../../scripts/lib/card-rule-symbols.mjs";
 import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
@@ -41,6 +44,15 @@ async function readSnapshot() {
   return state.json();
 }
 const snapshot = await readSnapshot();
+const { maintenanceWindowGermanCardTerms } = await tsImport(
+  pathToFileURL(
+    path.join(
+      snapshot.sourceRepository,
+      "packages/shared/src/maintenance-window-german-terms.ts",
+    ),
+  ).href,
+  import.meta.url,
+);
 const framesFile = path.resolve(
   option(
     "--frames-source",
@@ -86,13 +98,16 @@ const variants = JSON.parse(
 );
 const selectedCardId = option("--card-id", null);
 const revisions = snapshot.setProject?.artifacts.filter(
-  (revision) => revision.content.kind === "card" &&
+  (revision) =>
+    revision.content.kind === "card" &&
     (selectedCardId === null || revision.artifactId === selectedCardId),
 );
 if (!revisions?.length)
-  throw Error(selectedCardId === null
-    ? "The current canonical card draft is required."
-    : `Requested card is not registered: ${selectedCardId}`);
+  throw Error(
+    selectedCardId === null
+      ? "The current canonical card draft is required."
+      : `Requested card is not registered: ${selectedCardId}`,
+  );
 const printedSources = normalCardImages
   ? new Map(
       normalCardImplementations(
@@ -126,14 +141,14 @@ const labels = {
   de: {
     agenda: "Agenda",
     ice: "ICE",
-    node: "Node",
+    node: maintenanceWindowGermanCardTerms.type.asset,
     upgrade: "Upgrade",
     operation: "Operation",
     program: "Programm",
-    icebreaker: "Programm – Icebreaker",
+    icebreaker: `Programm – ${maintenanceWindowGermanCardTerms.subtype.icebreaker}`,
     hardware: "Hardware",
     resource: "Ressource",
-    prep: "Prep",
+    prep: maintenanceWindowGermanCardTerms.type.event,
   },
   en: {
     agenda: "Agenda",
@@ -174,6 +189,12 @@ const subtypeLabels = {
   connection: "Connection",
 };
 const subtypeLabel = (value, locale) => {
+  if (
+    locale === "de" &&
+    Object.hasOwn(maintenanceWindowGermanCardTerms.subtype, value)
+  ) {
+    return maintenanceWindowGermanCardTerms.subtype[value];
+  }
   if (!Object.hasOwn(subtypeLabels, value))
     throw Error(`Missing explicit subtype label: ${value}`);
   const label = subtypeLabels[value];
@@ -208,11 +229,17 @@ for (const revision of revisions) {
     );
     if (printed.cardType === "program") {
       const { cardSpec } = await tsImport(
-        pathToFileURL(path.join(snapshot.sourceRepository, registration.specPath)).href,
+        pathToFileURL(
+          path.join(snapshot.sourceRepository, registration.specPath),
+        ).href,
         import.meta.url,
       );
-      if (cardSpec?.identity?.cardDefinitionId !== registration.cardDefinitionId)
-        throw Error(`Native Runner profile CardSpec binding differs: ${revision.artifactId}`);
+      if (
+        cardSpec?.identity?.cardDefinitionId !== registration.cardDefinitionId
+      )
+        throw Error(
+          `Native Runner profile CardSpec binding differs: ${revision.artifactId}`,
+        );
       consoleKind = runnerConsoleKindForCardSpec(cardSpec);
     }
     const printings = printed.printings.filter(
@@ -319,13 +346,23 @@ for (const revision of revisions) {
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.replace(/\n/g, " ")),
       rulesText: text.rulesText,
-      ...(family === "upgrade" ? { ruleNote: regionRuleNote(header.subtypes, text.rulesText, `${content.slotId}-${locale}`) } : {}),
+      ...(family === "upgrade"
+        ? {
+            ruleNote: regionRuleNote(
+              header.subtypes,
+              text.rulesText,
+              `${content.slotId}-${locale}`,
+            ),
+          }
+        : {}),
       ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
       ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
         ruleTextGroups(p, {
           cardTitle: text.title,
+          germanMaintenanceWindowTerms: locale === "de",
           cardType: content.cardType,
-          cardTypeReferences: family === "agenda" ? ["node", "upgrade"] : family === "upgrade",
+          cardTypeReferences:
+            family === "agenda" ? ["node", "upgrade"] : family === "upgrade",
         }),
       ),
       draft: `${snapshot.setProject.project.setRevision}`,

@@ -13,7 +13,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ZoneIdentityIcon } from "../game-board/ZoneFrame";
 import type { CSSProperties } from "react";
-import type { Side } from "@netgrid/shared";
+import { maintenanceWindowGermanCardTerms, type Side } from "@netgrid/shared";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 
@@ -68,6 +68,8 @@ import {
   type DisplayVisibleCard,
 } from "./card-view-model";
 import { actionPresentationText } from "../../i18n/action-presentation";
+import { publicCardPresentation } from "../../app/public-card-presentation";
+import { formatCardTypeLine } from "./card-text-lines";
 import { CardActionsPopover } from "./CardActionsPopover";
 import {
   AdditionalIceEndRunBadges,
@@ -187,6 +189,7 @@ export function CardView({
   onAction?(action: LegalAction): void;
 }) {
   const t = useTranslations("Cards");
+  const translateClassification = useTranslations("Cards.classification");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
   const resolvedActionLabelForAction =
@@ -285,10 +288,36 @@ export function CardView({
     !preview &&
     !forceCardBack &&
     !inactiveZone;
-  const detailLines = card.known
-    ? cardDetailLines(detailCard, t as unknown as CardDetailTranslate)
-    : [];
   const visibleDefinitionId = card.known ? card.definitionId : undefined;
+  const setId =
+    card.setId ??
+    publicCardPresentation(visibleDefinitionId, cardPresentationsById)?.setId;
+  const germanMaintenanceCard =
+    card.known &&
+    !forceCardBack &&
+    locale === "de" &&
+    setId === "maintenance-window";
+  const selectedSubtypeLabel =
+    (germanMaintenanceCard && card.selectedSubtype
+      ? maintenanceWindowGermanCardTerms.subtype[card.selectedSubtype]
+      : undefined) ?? card.selectedSubtypeLabel;
+  const typeLine =
+    germanMaintenanceCard && detailCard.type
+      ? formatCardTypeLine(
+          { type: detailCard.type, subtypes: detailCard.subtypes ?? [], setId },
+          translateClassification,
+          locale,
+        )
+      : undefined;
+  const detailLines = card.known
+    ? cardDetailLines(
+        selectedSubtypeLabel === undefined
+          ? detailCard
+          : { ...detailCard, selectedSubtypeLabel },
+        t as unknown as CardDetailTranslate,
+        typeLine,
+      )
+    : [];
   const { title: displayTitle, rulesText } = useCardDisplayText(
     visibleDefinitionId,
     card.known ? (card.title ?? "") : "",
@@ -575,9 +604,7 @@ export function CardView({
   const selectedTarget =
     preview || forceCardBack ? null : selectedTargetDisplayLabel(card);
   const selectedSubtype =
-    card.known && !preview && !forceCardBack
-      ? card.selectedSubtypeLabel
-      : undefined;
+    card.known && !preview && !forceCardBack ? selectedSubtypeLabel : undefined;
   const effectiveSubroutineCount = card.effectiveRunQuote?.subroutines.length;
   const counterAriaSuffix = renderedCounterDisplays
     .map((display) =>

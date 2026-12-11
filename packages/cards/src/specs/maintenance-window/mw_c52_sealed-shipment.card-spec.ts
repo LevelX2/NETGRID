@@ -32,7 +32,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "Wenn der Runner auf diese installierte Node zugreift, darfst du 2 Credits bezahlen, um ihm 3 Netzschaden zuzufügen, auch wenn diese Node ungerezzt ist.\n\n1 Aktion + trashe diese Node: Ziehe 3 Karten.",
+          "Wenn der Runner auf diesen installierten Datenknoten zugreift, darfst du 2 Credits bezahlen, um ihm 3 Netzwerkschaden zuzufügen, auch wenn der Datenknoten ungerezzt ist.\n\n1 Aktion + trashe diesen Datenknoten: Ziehe 3 Karten.",
       },
     },
   },

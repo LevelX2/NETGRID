@@ -136,6 +136,7 @@ export {
   matchCardPoolDisplayName,
 } from "./match-card-pool";
 export * from "./card-sets";
+export * from "./maintenance-window-german-terms";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";

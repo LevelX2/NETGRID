@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-10
+Stand: 2026-12-11
 
 ## Current-State-Vertrag
 
@@ -14,7 +14,7 @@ StateHash, KI oder Decklegalität.
 
 Der reguläre Bildbestand umfasst **710 Karten** mit je einer deutschen und
 englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1421
-WebP-Vollkarten** haben **756 × 1056 px** und belegen **743984214 Byte**.
+WebP-Vollkarten** haben **756 × 1056 px** und belegen **744030362 Byte**.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt

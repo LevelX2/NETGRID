@@ -4,7 +4,7 @@ import { type CardDefinitionId } from "@netgrid/shared";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import { catalogSetDetailLabel } from "../catalog/catalog-model";
 import { CardImage } from "../cards/card-image-service";
@@ -87,8 +87,9 @@ export function DeckCardTooltipTrigger({
   const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
 
   const classification = useTranslations("Cards.classification");
+  const locale = useLocale();
   const typeLine = card
-    ? formatCardTypeLine(detail ?? card, classification)
+    ? formatCardTypeLine(detail ?? card, classification, locale)
     : "";
   const detailLines =
     card && detail ? catalogDetailLines(detail, typeLine) : [];
