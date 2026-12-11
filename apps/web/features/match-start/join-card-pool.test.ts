@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fetchJoinCardPool } from "./join-card-pool";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beginJoinCardPoolPolling, fetchJoinCardPool } from "./join-card-pool";
 
 const pools = [
   "proteus",
@@ -102,4 +102,106 @@ describe("invitation-owned deck pool", () => {
       fetchJoinCardPool("one", "", signal(), malformed),
     ).rejects.toMatchObject({ code: "join_info_response_invalid" });
   });
+});
+
+describe("invitation pool polling", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function validResponse() {
+    return Response.json({
+      matchId: "one",
+      cardPool: "originalset",
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
+    });
+  }
+
+  it("skips ticks during a slow request and polls again after it completes", async () => {
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockReturnValueOnce(pending)
+      .mockResolvedValueOnce(validResponse());
+    const publish = vi.fn();
+    const stop = beginJoinCardPoolPolling("one", "", publish, fetcher);
+    await vi.advanceTimersByTimeAsync(199);
+    expect(fetcher).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetcher).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(14800);
+    expect(fetcher).toHaveBeenCalledOnce();
+    finish(validResponse());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(publish).toHaveBeenCalledTimes(2);
+    stop();
+  });
+
+  it("keeps the failure code and recovers at the next tick", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ code: "invalid_token" }))
+      .mockResolvedValueOnce(validResponse());
+    const publish = vi.fn();
+    const stop = beginJoinCardPoolPolling("one", "token", publish, fetcher);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(publish).toHaveBeenCalledWith({
+      matchId: "one",
+      token: "token",
+      error: { owner: "match_join_info", code: "invalid_token" },
+    });
+    await vi.advanceTimersByTimeAsync(4800);
+    expect(publish).toHaveBeenLastCalledWith({
+      matchId: "one",
+      token: "token",
+      cardPool: "originalset",
+      rulesFormatId: "unlimited",
+    });
+    stop();
+  });
+
+  it("cancels the initial and recurring timers before any request", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const stop = beginJoinCardPoolPolling("one", "", vi.fn(), fetcher);
+    stop();
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it.each(["success", "failure"])(
+    "ignores a late %s after the invitation token changes",
+    async (outcome) => {
+      let finish!: (response: Response) => void;
+      const pending = new Promise<Response>((resolve) => {
+        finish = resolve;
+      });
+      const fetcher = vi
+        .fn<typeof fetch>()
+        .mockReturnValueOnce(pending)
+        .mockResolvedValueOnce(validResponse());
+      const publish = vi.fn();
+      const stop = beginJoinCardPoolPolling("one", "old", publish, fetcher);
+      await vi.advanceTimersByTimeAsync(200);
+      stop();
+      expect(fetcher.mock.calls[0]![1]?.signal?.aborted).toBe(true);
+      const stopNew = beginJoinCardPoolPolling("one", "new", publish, fetcher);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(publish).toHaveBeenCalledWith(
+        expect.objectContaining({ token: "new" }),
+      );
+      finish(outcome === "success" ? validResponse() : Response.json(null));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(publish).toHaveBeenCalledOnce();
+      stopNew();
+    },
+  );
 });
