@@ -1,3 +1,4 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -91,13 +92,22 @@ it("D62 admits the known one-credit central path and chooses a strategic run ins
   expect(["runner.pressure_central", "runner.contest_remote"]).toContain(
     plan.selectedPlan!.moduleId,
   );
-  expect(
-    plan.turnPlanning!.heads.some(
-      (head) =>
-        head.moduleId === "runner.pressure_central" &&
-        head.actionId === "rs.hq",
-    ),
-  ).toBe(true);
+  const knownPath = evaluateRunnerRunTargets({ input }).find(
+    (t) =>
+      t.targetServerId === "hq" &&
+      t.runActionProjection.actionType === "start_run",
+  )!;
+  expect(knownPath).toMatchObject({
+    pathPassability: "reachable",
+    pathCost: 1,
+    fundingNeed: { reason: "none" },
+  });
+  const selectedPath = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === action.actionId,
+  )!;
+  expect(selectedPath.pathPassability).toBe("reachable");
+  expect(selectedPath.fundingNeed.reason).toBe("none");
+  expect(plan.priority?.effectiveClass).toBe("P4");
 });
 
 it("D139 admits known unprotected recurring-income targets alongside other strategic runs", () => {

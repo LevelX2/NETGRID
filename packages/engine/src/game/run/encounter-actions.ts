@@ -7,6 +7,7 @@ import type {
   LegalAction,
   RunState,
 } from "@netgrid/shared";
+import { icebreakerStrengthMeetsRequirement } from "../../ability-engine/icebreaker-strength-requirement";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
 import { normalizeSubtypeLabel } from "../../ability-engine/card-implementation-modifiers";
 import {
@@ -20,7 +21,10 @@ import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-stre
 import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import { encounterWasFullyBrokenByRunner } from "./encounter-resolution";
-import { canPayMaintenanceEntryCost } from "../../mechanics/maintenance-state";
+import {
+  breakerSourceCosts,
+  canPayBreakerSourceCost,
+} from "./breaker-source-cost";
 import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
@@ -217,7 +221,7 @@ export function buildRunnerEncounterActions(
           encounteredIceSubtypes,
         ),
     );
-    const pump = breakerAbilities.find(
+    const pumps = breakerAbilities.filter(
       (ability) => ability.type === "pump_strength",
     );
     actions.push(
@@ -232,10 +236,9 @@ export function buildRunnerEncounterActions(
         breakerAbilities,
       ),
     );
-    if (
-      pump &&
-      host.payment.availableRunnerRunCredits(breakerId) >= pump.cost.credits
-    ) {
+    for (const pump of pumps) {
+      if (host.payment.availableRunnerRunCredits(breakerId) < pump.cost.credits)
+        continue;
       const variableStrength = pump.variableStrength;
       if (variableStrength) {
         const maxAmount = Math.max(
@@ -272,7 +275,7 @@ export function buildRunnerEncounterActions(
         actions.push(
           host.actions.buildLegalAction(
             "pump_breaker",
-            `${breaker.title}: Stärke +${pump.amount ?? 1}`,
+            `${breaker.title}: Stärke ${pump.amount! > 0 ? "+" : ""}${pump.amount}`,
             breakerId,
             [{ credits: pump.cost.credits }],
             {
@@ -287,13 +290,15 @@ export function buildRunnerEncounterActions(
     }
     const usableBreakAbilities = breakAbilities.filter((ability) => {
       if (
-        breakerStrength < encounteredIceStrength &&
-        ability.strengthRequirement !== "ignore"
+        !icebreakerStrengthMeetsRequirement(
+          breakerStrength,
+          encounteredIceStrength,
+          ability.strengthRequirement,
+        )
       )
         return false;
       if (
-        ability.additionalCost?.kind === "enter_maintenance" &&
-        !canPayMaintenanceEntryCost(host.state, breakerId)
+        !canPayBreakerSourceCost(host.state, breakerId, ability.additionalCost)
       )
         return false;
       const cost = host.costs.breakSubroutineCostBreakdown(
@@ -365,13 +370,11 @@ export function buildRunnerEncounterActions(
             actions.push(
               host.actions.buildLegalAction(
                 "break_subroutine",
-                `${breaker.title}: ${subroutineLabel}${breakAbility.additionalCost ? " (Wartung)" : ""}`,
+                `${breaker.title}: ${subroutineLabel}${breakAbility.additionalCost?.kind === "enter_maintenance" ? " (Wartung)" : breakAbility.additionalCost?.kind === "trash_source" ? " (Selbsttrash)" : ""}`,
                 breakerId,
                 [
                   { credits: singleBreakCost.totalCost },
-                  ...(breakAbility.additionalCost
-                    ? [{ maintenanceSourceCardId: breakerId }]
-                    : []),
+                  ...breakerSourceCosts(breakAbility.additionalCost, breakerId),
                 ],
                 {
                   breakerId,
@@ -778,9 +781,7 @@ function multiBreakSubroutineActions(
         breakerId,
         [
           { credits: breakCost.totalCost },
-          ...(breakAbility.additionalCost
-            ? [{ maintenanceSourceCardId: breakerId }]
-            : []),
+          ...breakerSourceCosts(breakAbility.additionalCost, breakerId),
         ],
         {
           breakerId,
@@ -855,9 +856,7 @@ function multiBreakSubroutineActions(
             breakerId,
             [
               { credits: breakCost.totalCost },
-              ...(breakAbility.additionalCost
-                ? [{ maintenanceSourceCardId: breakerId }]
-                : []),
+              ...breakerSourceCosts(breakAbility.additionalCost, breakerId),
             ],
             {
               breakerId,

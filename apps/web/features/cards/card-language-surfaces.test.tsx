@@ -143,6 +143,8 @@ describe.each(["de", "en", "fr"] as const)(
       const markup = render(
         <CatalogPanel
           cards={[card]}
+          deckUsageDecks={[]}
+          deckUsageStatus="ready"
           detail={card}
           detailError={false}
           filters={null}
@@ -181,7 +183,11 @@ describe.each(["de", "en", "fr"] as const)(
         language,
       );
       expect(markup).toContain(`<strong>${title}</strong>`);
-      expect(markup).toContain(`<h3>${title}</h3>`);
+      const heading =
+        title === card.title
+          ? title
+          : title + '<span lang="en"> (' + card.title + ")</span>";
+      expect(markup).toContain("<h3>" + heading + "</h3>");
       expect(markup).toContain(rules);
     });
 

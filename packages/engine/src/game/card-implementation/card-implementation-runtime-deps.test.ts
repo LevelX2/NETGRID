@@ -1,3 +1,7 @@
+import {
+  juniperSetup,
+  enterJuniper,
+} from "../../test-fixtures/juniper-samurai-fixture";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   CardDefinition,
@@ -581,41 +585,41 @@ describe("game card implementation runtime deps root", () => {
     });
     expect(calls).toContain("return_choice");
   });
-
-  it("keeps encounter additional-subroutine mutation in the root boundary", () => {
+  it("delegates paid encounter additions to the shared bound mutation owner", () => {
     const deps = createGameCardImplementationRuntimeDeps(host());
-    const gameState = state();
-    gameState.timingPoint = "run.encounter_ice";
-    gameState.run = {
-      phase: "encounter_ice",
-      encounteredIceId: sourceCardId,
-    } as unknown as RunState;
-
+    const f = enterJuniper(juniperSetup(2));
     const result = deps.addCurrentEncounterAdditionalSubroutine(
-      gameState,
+      f.state,
       action(),
-      sourceCardId,
-      sourceDefinitionId,
-      "Source",
+      f.ice,
+      1026,
+      "Juniper Samurai",
       { subroutineKind: "end_the_run_unless_runner_pays", amount: 2 },
     );
-
-    expect(gameState.run.encounterAdditionalSubroutines).toEqual([
-      {
-        sourceCardInstanceId: sourceCardId,
-        sourceDefinitionId,
-        sourceTitle: "Source",
-        subroutineKind: "end_the_run_unless_runner_pays",
-        amount: 2,
-      },
-    ]);
+    expect(f.state.run!.encounterAdditionalSubroutines).toHaveLength(2);
+    expect(f.state.run!.encounterAdditionalSubroutines!.at(-1)).toEqual({
+      sourceCardInstanceId: f.ice,
+      sourceDefinitionId: 1026,
+      sourceTitle: "Juniper Samurai",
+      subroutineKind: "end_the_run_unless_runner_pays",
+      amount: 2,
+    });
     expect(result.publicPayload).toEqual({
-      currentEncounterAdditionalSubroutines: 1,
+      currentEncounterAdditionalSubroutines: 2,
       currentEncounterAdditionalSubroutineKind:
         "end_the_run_unless_runner_pays",
-      currentEncounterAdditionalSubroutineSourceDefinitionId:
-        sourceDefinitionId,
+      currentEncounterAdditionalSubroutineSourceDefinitionId: 1026,
     });
+    expect(() =>
+      deps.addCurrentEncounterAdditionalSubroutine(
+        f.state,
+        action(),
+        "foreign",
+        1026,
+        "Juniper Samurai",
+        { subroutineKind: "end_the_run" },
+      ),
+    ).toThrow("encounter_self_strength_binding_invalid");
   });
 
   it("throws a clear error when a required host group is missing", () => {

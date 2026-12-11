@@ -56,7 +56,8 @@ export function buildCorpScoringRemoteDiscovery({
         serverId === "new_remote"
           ? { ice: [], root: [] }
           : playerView.servers.find(
-              (entry) => entry.id === serverId && isRemoteServerId(entry.id),
+              (entry) =>
+                entry.id === serverId && isRemoteServerId(entry.id),
             );
       if (!server) return undefined;
 

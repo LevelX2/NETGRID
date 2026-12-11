@@ -1,4 +1,4 @@
-import type { CardInstanceId, GameState } from "@netgrid/shared";
+import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 
 /** Public expose observations remain known while their installed position
  * has not been changed. Hidden replacements never inherit an observation. */
@@ -93,4 +93,69 @@ export function runnerRemembersInstalledExposure(
       observed = true;
   }
   return observed;
+}
+
+/** Keep an accessed root card known while its observed installation remains bound. */
+export function runnerRemembersInstalledRootAccess(
+  state: GameState,
+  cardId: CardInstanceId,
+): boolean {
+  const instance = state.cardInstances[cardId];
+  if (instance?.zone.side !== "corp" || instance.zone.zone !== "serverRoot")
+    return false;
+  const serverId = instance.zone.serverId;
+  const server = state.corp.servers.find((entry) => entry.id === serverId);
+  const position = server?.root.indexOf(cardId) ?? -1;
+  if (position < 0) return false;
+
+  let observedPosition: string | undefined;
+  for (const event of state.eventLog) {
+    const p = event.publicPayload;
+    if (![p.serverId, p.targetServerId, p.sourceServerId].includes(serverId))
+      continue;
+
+    if (
+      p.actionType === "access_card" &&
+      p.actor === "runner" &&
+      p.serverId === serverId &&
+      p.accessedCardPositionKey === `root:${position}` &&
+      p.cardDefinitionId === instance.definitionId &&
+      typeof p.installedPositionKey === "string"
+    ) {
+      const action = event.privatePayload?.runner?.legalAction as
+        | LegalAction
+        | undefined;
+      if (
+        action?.type === "access_card" &&
+        action.side === "runner" &&
+        action.payload?.accessedCardId === cardId
+      )
+        observedPosition = p.installedPositionKey;
+    }
+
+    const rootPlacementChanged =
+      p.installPlacement !== "ice" &&
+      [
+        "install_card",
+        "move_card",
+        "swap_card",
+        "trash_card",
+        "trash_accessed_card",
+        "steal_agenda",
+        "score_agenda",
+      ].includes(String(p.actionType ?? event.type));
+    if (
+      observedPosition !== undefined &&
+      (p.hiddenZoneAction === "ordered_fort_rebuild_sequence" ||
+        (typeof p.trashedCorpInstalledCardCount === "number" &&
+          p.trashedCorpInstalledCardCount > 0) ||
+        (p.archivesRootInstalled === true &&
+          p.targetCardInstanceId === cardId) ||
+        (rootPlacementChanged &&
+          (p.installedPositionKey === undefined ||
+            p.installedPositionKey === observedPosition)))
+    )
+      observedPosition = undefined;
+  }
+  return observedPosition !== undefined;
 }

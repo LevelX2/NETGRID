@@ -460,6 +460,69 @@ describe("allocateCorpCentralDefenseFromAiFacts", () => {
       allocateCorpCentralDefenseFromAiFacts({ input: value }),
     ).toMatchObject({ status: "unknown" });
   });
+  it.each([
+    { hqCardType: "ice", runnerRunReward: false, threat: "none" },
+    { hqCardType: "asset", runnerRunReward: false, threat: "acute" },
+    { hqCardType: "ice", runnerRunReward: true, threat: "acute" },
+  ] as const)(
+    "evaluates recent HQ access with $hqCardType and Runner reward $runnerRunReward",
+    ({ hqCardType, runnerRunReward, threat }) => {
+      const value = withSnapshot(input());
+      const hqCard: VisibleCard =
+        hqCardType === "asset"
+          ? asset("hq-economy")
+          : {
+              instanceId: "hq-ice",
+              definitionId: 449,
+              type: "ice",
+              known: true,
+            };
+      value.playerView.own.gripOrHq = [hqCard];
+      value.ownDeckSnapshot.cards[0]!.quantity = 1;
+      value.ownDeckSnapshot.cards.push({
+        cardId: hqCard.definitionId!,
+        quantity: 1,
+      });
+      if (runnerRunReward) {
+        value.playerView.opponent.rig = [
+          {
+            instanceId: "butcher-boy",
+            definitionId: 221,
+            type: "program",
+            known: true,
+            rezzed: true,
+          },
+        ];
+      }
+      value.eventTail = [
+        {
+          eventId: 8,
+          stateVersionBefore: 6,
+          stateVersionAfter: 7,
+          turnSerial: 2,
+          stateHashAfter: "hq-access-state-hash" as StateHash,
+          type: "access_card",
+          publicPayload: { actor: "runner", serverId: "hq" },
+        },
+      ];
+
+      expect(
+        allocateCorpCentralDefenseFromAiFacts({ input: value }),
+      ).toMatchObject({
+        status: "known",
+        evidence: {
+          hq: {
+            threat,
+            recentSuccessfulAccessRunnerTurns: 1,
+            expectedAgendaLoss: { numerator: 0 },
+            expectedTrashableLoss: {
+              numerator: hqCardType === "asset" ? 1 : 0,
+            },
+          },
+        },
+      });
+    },
+  );
   it("binds a side-visible access event through the Engine server label when no server id is published", () => {
     const value = withSnapshot(input());
     value.playerView.servers.find((server) => server.id === "rd")!.label =

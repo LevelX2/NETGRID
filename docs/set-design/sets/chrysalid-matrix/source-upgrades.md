@@ -20,10 +20,11 @@ Eigennamen bleiben in beiden Sprachen erhalten.
 | CM-C018 | 1018 | chrysalid_matrix_cm-c018 | rare | 3 | 1 |
 
 Alle vier sind Korp-Upgrades. Originalbilder sind vollständige englische
-Kartenbilder einschließlich Urheberangaben. Sie werden ausschließlich der
-persönlichen Collection zugeordnet; keine neue Illustration und kein
-NETGRID-Kartenbild für diese Karten erzeugen. Ihre PNG-Quellen und SHA-256
-sind im jeweiligen Studioauftrag exakt gebunden.
+Kartenbilder einschließlich Urheberangaben. Ihre PNG-Quellen und SHA-256
+sind im jeweiligen Studioauftrag exakt gebunden und der persönlichen
+Collection zugeordnet. Die später erstellten eigenen NETGRID-Illustrationen
+und Vollkarten führt der
+[Bildvertrag](../../../architecture/card-asset-retention-2026-07-10.md#chrysalid-matrix).
 
 ## Mother Hen
 

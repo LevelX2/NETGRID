@@ -11,7 +11,7 @@ import {
   v162CardReleaseGame,
   moveCorpCardToHq,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { projectGlobalRootSupportRezAfterInstall } from "../../../../engine/src/game/payment/root-support-post-install-rez-quote";
+import { projectRootRezCostAfterInstall } from "../../../../engine/src/game/payment/root-support-post-install-rez-quote";
 import { corpIcePostInstallRezProjectionPayload } from "../../../../engine/src/game/payment/corp-rez-cost";
 
 function checkpoint() {
@@ -43,7 +43,7 @@ function checkpoint() {
     ice: [],
     root: [],
   }));
-  const quote = projectGlobalRootSupportRezAfterInstall(
+  const quote = projectRootRezCostAfterInstall(
     state,
     id,
     "new_remote",

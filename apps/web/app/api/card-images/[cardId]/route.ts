@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
+import { generatedCardImagePreview } from "@netgrid/card-images/generated-preview";
 import { ManagedCardImageRuntimeError } from "@netgrid/card-images/runtime";
 import { NextResponse } from "next/server";
+import { GENERATED_CARD_IMAGE_PREVIEW_VERSION } from "../../../card-image-manifest";
 import {
   lookupCardImage,
   InvalidCardImageSourcePreferenceError,
@@ -53,31 +55,47 @@ export async function GET(
     );
   }
 
-  const validators = imageValidators(image, fileStat);
-  const headers = imageResponseHeaders(image, fileStat, validators);
+  const previewVariant =
+    image.kind !== "personal" &&
+    (image.variant === "preview" || image.variant === "thumb")
+      ? image.variant
+      : null;
+  const validators = imageValidators(image, fileStat, previewVariant);
+  const headers = imageResponseHeaders(image, validators);
   if (clientHasFreshImage(request, validators))
     return new NextResponse(null, { status: 304, headers });
 
   try {
-    const body = await readFile(image.absolutePath);
+    const body = previewVariant
+      ? await generatedCardImagePreview(
+          image.absolutePath,
+          validators.etag,
+          previewVariant,
+        )
+      : await readFile(image.absolutePath);
+    headers.set("Content-Length", String(body.byteLength));
     return new NextResponse(body, { status: 200, headers });
   } catch {
-    return safeImageError(
-      "card_image_missing",
-      "Kartenbilddatei fehlt lokal.",
-      404,
-    );
+    return previewVariant
+      ? safeImageError(
+          "card_image_preview_invalid",
+          "Die Kartenbildvorschau konnte nicht erzeugt werden.",
+          500,
+        )
+      : safeImageError(
+          "card_image_missing",
+          "Kartenbilddatei fehlt lokal.",
+          404,
+        );
   }
 }
 
 function imageResponseHeaders(
   image: CardImageLookupResult,
-  fileStat: Awaited<ReturnType<typeof stat>>,
   validators: { etag: string; lastModified: string },
 ): Headers {
   const headers = new Headers({
     "Cache-Control": cacheControlForCardImage(image),
-    "Content-Length": String(fileStat.size),
     "Content-Type": image.mediaType,
     ETag: validators.etag,
     "Last-Modified": validators.lastModified,
@@ -89,16 +107,20 @@ function imageResponseHeaders(
 function imageValidators(
   image: CardImageLookupResult,
   fileStat: Awaited<ReturnType<typeof stat>>,
+  previewVariant: "thumb" | "preview" | null,
 ): { etag: string; lastModified: string } {
-  const hash = createHash("sha256")
-    .update(
-      image.contentHash ??
-        `${image.kind}:${image.printingId}:${Number(fileStat.size)}:${Math.floor(Number(fileStat.mtimeMs))}`,
-    )
-    .digest("base64url")
-    .slice(0, 24);
+  const fingerprint = `${image.kind}:${image.printingId}:${fileStat.size}:${fileStat.mtimeMs}`;
+  const hash = createHash("sha256");
+  if (previewVariant) {
+    hash.update(
+      `${previewVariant}:${GENERATED_CARD_IMAGE_PREVIEW_VERSION}:${fingerprint}:${image.contentHash ?? ""}`,
+    );
+  } else {
+    hash.update(image.contentHash ?? fingerprint);
+  }
+  const etag = hash.digest("base64url").slice(0, 24);
   return {
-    etag: `"${hash}"`,
+    etag: `"${etag}"`,
     lastModified: fileStat.mtime.toUTCString(),
   };
 }
@@ -134,7 +156,7 @@ export function clientHasFreshImage(
 function safeImageError(
   code: string,
   message: string,
-  status: 400 | 403 | 404,
+  status: 400 | 403 | 404 | 500,
 ): NextResponse {
   return NextResponse.json(
     { error: { code, message } },

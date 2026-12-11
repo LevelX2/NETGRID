@@ -63,6 +63,7 @@ export type CorpAmbushSignal = {
     creditCost: number;
     noOpCertified: boolean;
     targetExpiry?: CorpAccessTargetExpiry;
+    damageQuote?: import("@netgrid/shared").CorpAccessDamagePaymentQuote;
   };
   accessProgramBounceChoiceBinding?: {
     actionId: string;
@@ -103,6 +104,11 @@ export type CorpAmbushSignal = {
     creditCost: number;
     fundingGap: number;
     costSource: "legal_action";
+    accessPreparation?: {
+      rezCredits: number;
+      paymentCredits: number;
+      reservedScoreCredits: number;
+    };
   };
 };
 

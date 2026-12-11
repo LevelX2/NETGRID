@@ -1,3 +1,4 @@
+import { assessProgramReserveDevelopment } from "./program-reserve-development";
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
 import { runnerPostBreakDerezRepairDevelopments } from "./post-break-derez-repair";
@@ -128,7 +129,7 @@ export function buildRunnerCardDevelopmentSignals({
       ...signal.actionIds,
       ...(signal.rejectedActionIds ?? []),
     ]),
-    ...(installedAgendaScores ?? []).flatMap((signal) => signal.actionIds),
+    ...(installedAgendaScores ?? []).map((signal) => signal.actionId),
     ...immediateAgendaPointTerminalWins.flatMap(
       (signal) => signal.actionIds ?? [],
     ),
@@ -169,7 +170,14 @@ export function buildRunnerCardDevelopmentSignals({
           runTargets,
           economy,
         );
+      const reserveDevelopment = assessProgramReserveDevelopment(
+        input,
+        evaluation,
+        runTargets,
+        economy,
+      );
       const strengthInvestment =
+        reserveDevelopment ??
         conditionalStrengthInvestment ??
         derezInvestment ??
         counterInvestment ??
@@ -633,17 +641,19 @@ export function buildRunnerCardDevelopmentSignals({
               : ("execute" as const),
           ...(strengthInvestment?.admitted
             ? {
-                purposeCode: counterInvestment?.admitted
-                  ? counterInvestment.purposeCode
-                  : derezInvestment?.admitted
-                    ? "prepare_post_break_derez"
-                    : evaluation.hostedBreakerDevelopment?.admitted
-                      ? "amortize_hosted_breaker_economy"
-                      : runStrengthStock?.admitted
-                        ? "stock_run_strength_support"
-                        : conditionalStrengthInvestment?.admitted
-                          ? "prepare_conditional_breaker_strength"
-                          : "amortize_passive_ice_strength_reduction",
+                purposeCode: reserveDevelopment?.admitted
+                  ? "prepare_later_turn_program_recovery"
+                  : counterInvestment?.admitted
+                    ? counterInvestment.purposeCode
+                    : derezInvestment?.admitted
+                      ? "prepare_post_break_derez"
+                      : evaluation.hostedBreakerDevelopment?.admitted
+                        ? "amortize_hosted_breaker_economy"
+                        : runStrengthStock?.admitted
+                          ? "stock_run_strength_support"
+                          : conditionalStrengthInvestment?.admitted
+                            ? "prepare_conditional_breaker_strength"
+                            : "amortize_passive_ice_strength_reduction",
               }
             : restrictedProgramInstallCommitment
               ? {

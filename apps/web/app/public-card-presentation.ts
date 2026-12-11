@@ -7,6 +7,7 @@ export type PublicCardPresentation = {
   /** Title already resolved in the selected card language for this view. */
   displayTitle?: string;
   type?: string;
+  setId?: string;
   localizations?: CardTextLocalizations;
 };
 
@@ -22,6 +23,7 @@ export function publicCardTitle(
   definitionId: CardDefinitionId | undefined,
   presentationsById?: PublicCardPresentationsById,
   language?: CardLanguage,
+  localizedTitle?: string,
 ): string | undefined {
   if (definitionId === undefined) return undefined;
   const presentation = presentationsById?.[definitionId];
@@ -29,6 +31,7 @@ export function publicCardTitle(
     presentation?.displayTitle ??
     (language
       ? (presentation?.localizations?.[language]?.title ??
+        localizedTitle ??
         localizedCardTitle(definitionId, language))
       : undefined) ??
     presentation?.title

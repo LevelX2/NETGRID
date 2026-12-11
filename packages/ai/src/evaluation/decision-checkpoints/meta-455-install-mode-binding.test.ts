@@ -39,8 +39,7 @@ it.each(["sentry", "wall", "code_gate"] as const)(
       `breaker_${subtype}`,
     );
     const modes = input.legalActions.filter(
-      (action) =>
-        action.payload?.cardId === "cxe",
+      (action) => action.payload?.cardId === "cxe",
     );
     expect(modes.length).toBe(6);
     for (const action of modes) {
@@ -70,7 +69,7 @@ it("projects the chosen Gate mode when valuing its known Quandary path", () => {
   expect(values[action.actionId]).toBe(288);
 });
 
-it("uses a currently reachable funded run before an optional Sentry-mode upgrade", () => {
+it("keeps optional install modes distinct from the known-cost information-run admission", () => {
   const { input } = inputAndCandidates();
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
@@ -83,10 +82,31 @@ it("uses a currently reachable funded run before an optional Sentry-mode upgrade
     (a) => a.actionId === decision.actionId,
   )!;
   expect(decision.fallbackUsed).toBe(false);
-  expect(action.type).toBe("start_run");
-  expect(evaluateRunnerRunTargets({ input }).find(t => t.actionId === action.actionId)).toMatchObject({
-    pathPassability: "reachable", recommendation: "run_now",
+  const hq = evaluateRunnerRunTargets({ input }).find(
+    (t) =>
+      t.targetServerId === "hq" &&
+      t.runActionProjection.actionType === "start_run",
+  )!;
+  expect(hq).toMatchObject({
+    pathPassability: "reachable",
+    pathCost: 2,
+    fundingNeed: { reason: "none" },
   });
+  expect(decision.actionId).not.toBe(hq.actionId);
+  expect(decision.decisionDebug!.planFirstDecision!.portfolio).toContainEqual(
+    expect.objectContaining({
+      moduleId: "runner.pressure_central",
+      target: { kind: "server", id: "hq" },
+      viability: "blocked",
+      evidenceCodes: expect.arrayContaining([
+        "runner_central_information_probe_known_path_not_admitted:hq",
+      ]),
+    }),
+  );
+  expect(
+    action.type === "install_card" &&
+      action.payload?.selectedSubtype === "sentry",
+  ).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: action.actionId,
     stateVersion: input.playerView.stateVersion,

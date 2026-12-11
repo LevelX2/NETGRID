@@ -1,3 +1,4 @@
+import type { canonicalCapabilityId } from "@netgrid/cards/planning";
 import type { CardDefinitionId, Side } from "@netgrid/shared";
 
 import type { AiHintOntologyExtension } from "./hint-ontology";
@@ -15,6 +16,23 @@ export type {
 } from "./action-plan-owner-contracts";
 
 export type AiCardHint = AiHintOntologyExtension & {
+  programReserve?: {
+    capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
+    server: "archives" | "hq" | "rd";
+    installDiscount: number;
+    installActions: 1;
+    wait: "before_current_turn";
+  };
+  strengthCounterTransfer?: {
+    capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
+    counterType: "puzzle" | "acid" | "leech";
+    removeAmount: number;
+    transferAmount: number;
+    amountPerCounter: number;
+    alternativeCredits: number;
+    forgoNextAction: true;
+    onEmpty: "trash_unpreventably";
+  };
   cardId: CardDefinitionId;
   side: Side;
   cardType?: string;

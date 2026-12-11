@@ -258,7 +258,9 @@ export function requireEffectiveRunQuoteForKnownRezzedIce(
     !quote
   ) {
     throw new Error(
-      `Known rezzed ICE ${ice.definitionId} is missing its authoritative effective run quote.`,
+      ice.effectiveRunQuoteUnavailable
+        ? `ice_encounter_projection_unknown:${ice.effectiveRunQuoteUnavailable.reason}:${ice.instanceId}`
+        : `Known rezzed ICE ${ice.definitionId} is missing its authoritative effective run quote.`,
     );
   }
   return quote;
@@ -594,11 +596,7 @@ export function carryProjectedBreakerStrength(
   if (!assessment.carriesStrengthAcrossIce) return;
   const before = strengths.get(assessment.breakerInstanceId);
   const gain = assessment.strengthGainAfterEncounter;
-  if (
-    !Number.isSafeInteger(before) ||
-    !Number.isSafeInteger(gain) ||
-    gain < 0
-  ) {
+  if (!Number.isSafeInteger(before) || !Number.isSafeInteger(gain)) {
     throw new Error("Invalid projected persistent breaker strength.", {
       cause: {
         code: "invalid_projected_persistent_breaker_strength",
@@ -683,7 +681,18 @@ export function structuredBreakerAssessment(params: {
   if (!quote) return undefined;
   const iceStrength = params.ice.strength;
   if (iceStrength === undefined) return undefined;
-  const strength = visibleBreakerStrengthPayment(
+  const payments = new Map(
+    quote.breakOptions.map((option) => [
+      option,
+      visibleBreakerStrengthPayment(
+        quote,
+        iceStrength,
+        params.runStartStrength,
+        option.strengthRequirement,
+      ),
+    ]),
+  );
+  let strength = visibleBreakerStrengthPayment(
     quote,
     iceStrength,
     params.runStartStrength,
@@ -708,7 +717,14 @@ export function structuredBreakerAssessment(params: {
     const option = quote.breakOptions
       .filter(
         (candidate) =>
-          (candidate.strengthRequirement === "ignore" || strength.payable) &&
+          // Source removal requires a native after-board, supplied by the
+          // current consuming-action quote. This structural quote cannot
+          // certify a repeatable or invariant hypothetical continuation.
+          !candidate.consequences.some(
+            (effect) => effect.kind === "trash_source",
+          ) &&
+          (candidate.strengthRequirement === "ignore" ||
+            payments.get(candidate)!.payable) &&
           (params.sourceStateCost !== "enter_maintenance" ||
             candidate.consequences.some(
               (effect) => effect.kind === "enter_maintenance",
@@ -742,13 +758,15 @@ export function structuredBreakerAssessment(params: {
           left.creditCost +
             (left.strengthRequirement === "ignore"
               ? 0
-              : (strength.pumpOption?.totalCost ?? 0)) -
+              : (payments.get(left)!.pumpOption?.totalCost ?? 0)) -
             (right.creditCost +
               (right.strengthRequirement === "ignore"
                 ? 0
-                : (strength.pumpOption?.totalCost ?? 0))),
+                : (payments.get(right)!.pumpOption?.totalCost ?? 0))),
       )[0];
     if (!option) return undefined;
+    if (option.strengthRequirement !== "ignore")
+      strength = payments.get(option)!;
     sourceEntersMaintenance ||= option.consequences.some(
       (effect) => effect.kind === "enter_maintenance",
     );

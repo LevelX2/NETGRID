@@ -1,5 +1,13 @@
+import { sanitizeShellHardwareQuotes } from "./runner/shell-traders/shell-traders-hardware";
+import { sanitizeCorpScoreDevelopmentQuote } from "./corp/score/score-development-quote";
+import {
+  CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  isRemoteServerId,
+  readCorpSuccessfulRunInterventionSource,
+} from "@netgrid/shared";
+import { sanitizeRunnerTraceExitQuote } from "./actions/runner-trace-exit-facts";
+import { sanitizeRunnerAccessAgendaImpactQuote } from "./actions/runner-access-agenda-impact-facts";
 import { sanitizeRunnerTrashPreventionQuote } from "./actions/runner-trash-prevention-quote";
-import { isRemoteServerId } from "@netgrid/shared";
 import { currentSelfDamageEconomyQuote } from "./actions/runner-self-damage-economy-quote";
 import { currentProgramPreservationQuote } from "./actions/runner-program-preservation-quote";
 import { validateRunnerProgramSearchPreparationQuote } from "./actions/runner-program-search-preparation-facts";
@@ -17,6 +25,7 @@ import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
 import { validatePreEncounterInstallQuote } from "./actions/pre-encounter-install-quote";
+import { validateInitialPoolInstallQuote } from "./actions/initial-pool-install-quote";
 import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
@@ -43,7 +52,10 @@ import {
 } from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
-import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
+import {
+  sanitizeVisibleEffectiveIceRunQuote,
+  sanitizeVisibleIceRunQuoteUnavailable,
+} from "./actions/visible-effective-ice-run-quote";
 import { currentRunStartIceMoveTarget } from "./actions/run-start-ice-move-facts";
 import { currentRunStartIceStrengthTarget } from "./actions/run-start-ice-strength-facts";
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
@@ -129,8 +141,11 @@ import {
 } from "@netgrid/cards/planning";
 import { sanitizeCorpRestrictedCreditRouteQuotes } from "./runtime/corp-restricted-credit-quote-input";
 import { sanitizeCorpScoreRecoveryQuote } from "./runtime/corp-score-recovery-quote-input";
+import { sanitizeInstalledAgendaScoreQuotes } from "./runner/installed-agenda/installed-agenda-signals";
 
 export type BuildAiDecisionInputDtoParams = {
+  runnerDelayedInstallHardwareQuotes?: AiDecisionInput["runnerDelayedInstallHardwareQuotes"];
+  runnerInstalledAgendaScoreQuotes?: AiDecisionInput["runnerInstalledAgendaScoreQuotes"];
   corpRestrictedCreditRouteQuotes?: AiDecisionInput["corpRestrictedCreditRouteQuotes"];
   matchId?: string;
   side: Side;
@@ -147,6 +162,8 @@ export type BuildAiDecisionInputDtoParams = {
 export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "matchId",
   "corpRestrictedCreditRouteQuotes",
+  "runnerInstalledAgendaScoreQuotes",
+  "runnerDelayedInstallHardwareQuotes",
   "side",
   "playerView",
   "eventTail",
@@ -443,6 +460,11 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "fortRunWindowAbility",
   "decision",
   "paymentAmount",
+  "strengthCounterTransfer",
+  "strengthCounterType",
+  "strengthCounterAmount",
+  "strengthCounterStrengthBefore",
+  "strengthCounterStrengthAfter",
   "gainCredits",
   "cardImplementationEconomyKind",
   "cardImplementationAmountPerAdvancementCounter",
@@ -629,10 +651,15 @@ const PUBLIC_PAYLOAD_PRIMITIVE_KEYS = new Set<string>([
   "serverId",
   "attackedServerId",
   "targetServerId",
+  "sourceServerId",
   "server",
   "serverLabel",
   "targetServerLabel",
   "installPlacement",
+  "iceIndex",
+  "movedIceCount",
+  "reorderedIceCount",
+  "installedIceCount",
   "replacedRootIndices",
   "rootReplacementSingleMainSlot",
   "targetVisibility",
@@ -982,6 +1009,24 @@ export function buildAiDecisionInputDto(
     startBoostQuote,
   );
   return {
+    ...(params.side === "runner" &&
+    params.runnerDelayedInstallHardwareQuotes?.length
+      ? {
+          runnerDelayedInstallHardwareQuotes: sanitizeShellHardwareQuotes(
+            params,
+            params.runnerDelayedInstallHardwareQuotes,
+          ),
+        }
+      : {}),
+    ...(params.runnerInstalledAgendaScoreQuotes?.length &&
+    params.side === "runner"
+      ? {
+          runnerInstalledAgendaScoreQuotes: sanitizeInstalledAgendaScoreQuotes(
+            params,
+            params.runnerInstalledAgendaScoreQuotes,
+          ),
+        }
+      : {}),
     ...(params.matchId !== undefined ? { matchId: params.matchId } : {}),
     ...(corpRestrictedCreditRouteQuotes
       ? { corpRestrictedCreditRouteQuotes }
@@ -1050,8 +1095,31 @@ function sanitizePlayerView(
   startReactionQuote?: VisibleTraceStartReactionQuote,
   startBoostQuote?: import("@netgrid/shared").VisibleTraceState["startBoostQuote"],
 ): PlayerView {
+  for (const card of [...(view.own.rig ?? []), ...(view.opponent.rig ?? [])]) {
+    for (const display of card.counterDisplays ?? []) {
+      const pool = display.creditPool;
+      const quote = pool?.runStartQuote;
+      if (!quote) continue;
+      if (
+        view.run ||
+        !card.known ||
+        card.maintenance ||
+        pool.reserved ||
+        quote.stateVersion !== view.stateVersion ||
+        quote.sourceCardInstanceId !== card.instanceId ||
+        quote.sourceDefinitionId !== card.definitionId ||
+        pool.refresh?.timing !== "run_start" ||
+        pool.refresh.behavior !== "reset_to_capacity" ||
+        pool.expires !== "run_end" ||
+        quote.amount !== pool.capacity
+      )
+        throw new Error("runner_run_start_credit_quote_binding_invalid");
+    }
+  }
+  const traceExitBidQuote = sanitizeRunnerTraceExitQuote(view);
   const traceWithoutBoost = view.trace
-    ? (({ startBoostQuote: _quote, ...trace }) => trace)(view.trace)
+    ? (({ startBoostQuote: _boost, runnerExitBidQuote: _exit, ...trace }) =>
+        trace)(view.trace)
     : undefined;
   const tagReceiptDamage = sanitizeRunnerTagReceiptDamageQuote(view);
   const conditionalRig =
@@ -1068,7 +1136,9 @@ function sanitizePlayerView(
   }
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
+  const agendaImpactQuote = sanitizeRunnerAccessAgendaImpactQuote(view);
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
+  const knownAgendaStealCredits = view.run?.corpKnownAgendaStealCreditCeiling;
   if (
     fortTrash &&
     (view.side !== "runner" ||
@@ -1147,8 +1217,15 @@ function sanitizePlayerView(
       (action) =>
         action.actionId === classicDeflection.actionId &&
         action.type === "continue_run" &&
-        action.encounterSubroutineIds?.length === 1 &&
-        action.encounterSubroutineIds[0] === classicDeflection.subroutineId,
+        action.expiresAtStateVersion === view.stateVersion &&
+        action.payload?.encounterContinue === true &&
+        (action.encounterRemainingSubroutineIds === undefined ||
+          action.encounterRemainingSubroutineIds.includes(
+            classicDeflection.subroutineId,
+          )) &&
+        action.encounterSubroutineIds?.[
+          classicDeflection.prefix?.subroutineIds.length ?? 0
+        ] === classicDeflection.subroutineId,
     );
     if (
       view.side !== "runner" ||
@@ -1156,6 +1233,14 @@ function sanitizePlayerView(
       classicDeflection.sourceIceInstanceId !==
         view.run?.encounteredIce?.instanceId ||
       !continuation ||
+      (classicDeflection.prefix !== undefined &&
+        (classicDeflection.prefix.subroutineIds.length === 0 ||
+          classicDeflection.prefix.subroutineIds.some(
+            (id, index) => continuation.encounterSubroutineIds?.[index] !== id,
+          ) ||
+          !isNonNegativeSafeInteger(classicDeflection.prefix.runnerCredits) ||
+          classicDeflection.prefix.runnerCredits > view.own.credits ||
+          !isNonNegativeSafeInteger(classicDeflection.prefix.corpCredits))) ||
       !Number.isSafeInteger(classicDeflection.costCredits) ||
       classicDeflection.costCredits < 0 ||
       classicDeflection.destinations.length === 0 ||
@@ -1167,7 +1252,10 @@ function sanitizePlayerView(
           board.servers.length !== 1 ||
           board.servers[0]?.id !== serverId ||
           board.corpCredits !==
-            view.opponent.credits - classicDeflection.costCredits ||
+            (classicDeflection.prefix?.corpCredits ?? view.opponent.credits) -
+              classicDeflection.costCredits ||
+          board.own.credits !==
+            (classicDeflection.prefix?.runnerCredits ?? view.own.credits) ||
           (entryIndex !== undefined &&
             (!Number.isSafeInteger(entryIndex) ||
               entryIndex < 0 ||
@@ -1427,6 +1515,9 @@ function sanitizePlayerView(
       ? {
           trace: {
             ...traceWithoutBoost,
+            ...(traceExitBidQuote
+              ? { runnerExitBidQuote: traceExitBidQuote }
+              : {}),
             ...(startBoostQuote ? { startBoostQuote } : {}),
             ...(startReactionQuote
               ? {
@@ -1573,19 +1664,21 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
+      ...(view.side === "corp"
+        ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
+        : {}),
       ...(view.side === "corp" &&
       isRemoteServerId(server.id) &&
-      server.corpAgendaRootPlacement?.stateVersion === view.stateVersion &&
+      server.corpAgendaRootPlacement?.serverId === server.id &&
+      server.corpAgendaRootPlacement.stateVersion === view.stateVersion &&
       typeof server.corpAgendaRootPlacement.canReceiveAgenda === "boolean"
         ? {
             corpAgendaRootPlacement: {
+              serverId: server.id,
               stateVersion: view.stateVersion,
               canReceiveAgenda: server.corpAgendaRootPlacement.canReceiveAgenda,
             },
           }
-        : {}),
-      ...(view.side === "corp"
-        ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
         : {}),
       ...(view.side === "corp" &&
       server.id === "archives" &&
@@ -1615,6 +1708,16 @@ function sanitizePlayerView(
               server.id,
               view.stateVersion,
             ),
+          }
+        : {}),
+      ...(view.side === "runner" && server.runnerScoringRemoteTrashQuote
+        ? {
+            runnerScoringRemoteTrashQuote:
+              sanitizeRunnerScoringRemoteTrashQuote(
+                server.runnerScoringRemoteTrashQuote,
+                server,
+                view.stateVersion,
+              ),
           }
         : {}),
       ...(view.side === "runner" && server.runnerAgendaStealCostQuote
@@ -1735,6 +1838,26 @@ function sanitizePlayerView(
       ? {
           run: {
             ...(view.run.runId ? { runId: view.run.runId } : {}),
+            ...(agendaImpactQuote ? { agendaImpactQuote } : {}),
+            ...(view.side === "corp" &&
+            knownAgendaStealCredits !== undefined &&
+            knownAgendaStealCredits.runId === view.run.runId &&
+            knownAgendaStealCredits.stateVersion === view.stateVersion &&
+            knownAgendaStealCredits.serverId ===
+              (view.run.breach?.serverId ??
+                view.run.accessServerOverride ??
+                view.run.attackedServerId) &&
+            Number.isSafeInteger(knownAgendaStealCredits.credits) &&
+            knownAgendaStealCredits.credits >= 0
+              ? {
+                  corpKnownAgendaStealCreditCeiling: {
+                    runId: knownAgendaStealCredits.runId,
+                    stateVersion: knownAgendaStealCredits.stateVersion,
+                    serverId: knownAgendaStealCredits.serverId,
+                    credits: knownAgendaStealCredits.credits,
+                  },
+                }
+              : {}),
             ...(view.run.pendingSequenceRunCount !== undefined
               ? { pendingSequenceRunCount: view.run.pendingSequenceRunCount! }
               : {}),
@@ -1743,6 +1866,9 @@ function sanitizePlayerView(
               ? { followupRunOpportunity: view.run.followupRunOpportunity }
               : {}),
             attackedServerId: view.run.attackedServerId,
+            ...(view.run.successfulServerId
+              ? { successfulServerId: view.run.successfulServerId }
+              : {}),
             ...(classicDeflection
               ? {
                   classicDeflectionQuote: {
@@ -1750,6 +1876,18 @@ function sanitizePlayerView(
                     actionId: classicDeflection.actionId,
                     sourceIceInstanceId: classicDeflection.sourceIceInstanceId,
                     subroutineId: classicDeflection.subroutineId,
+                    ...(classicDeflection.prefix
+                      ? {
+                          prefix: {
+                            subroutineIds: [
+                              ...classicDeflection.prefix.subroutineIds,
+                            ],
+                            runnerCredits:
+                              classicDeflection.prefix.runnerCredits,
+                            corpCredits: classicDeflection.prefix.corpCredits,
+                          },
+                        }
+                      : {}),
                     costCredits: classicDeflection.costCredits,
                     destinations: classicDeflection.destinations.map(
                       ({ serverId, entryIndex, board }) => ({
@@ -1957,6 +2095,21 @@ export function sanitizeCorpPunishRouteQuoteSet(
   return sanitizeCurrentCorpPunishQuoteSet(view, sanitizeLegalAction);
 }
 
+function sanitizeProgramReserve(
+  value: NonNullable<VisibleCard["programReserve"]>,
+) {
+  if (
+    !isNonEmptyString(value.sourceCardId) ||
+    !Number.isSafeInteger(value.preparedTurnSerial) ||
+    value.preparedTurnSerial < 0
+  )
+    throw Error("invalid_program_reserve_view");
+  return {
+    sourceCardId: value.sourceCardId,
+    preparedTurnSerial: value.preparedTurnSerial,
+  };
+}
+
 function sanitizeVisibleCard(card: VisibleCard): VisibleCard {
   return sanitizeVisibleCardWithOptions(card);
 }
@@ -2008,6 +2161,45 @@ function sanitizeCorpAdvancePlanQuote(
       ...(r.rez
         ? { rez: { actionId: r.rez.actionId, credits: r.rez.credits } }
         : {}),
+    })),
+  };
+}
+
+function sanitizeRunnerScoringRemoteTrashQuote(
+  quote: NonNullable<
+    PlayerView["servers"][number]["runnerScoringRemoteTrashQuote"]
+  >,
+  server: PlayerView["servers"][number],
+  stateVersion: number,
+) {
+  const known = new Set(
+    server.root.filter((card) => card.known).map((card) => card.instanceId),
+  );
+  if (
+    quote.serverId !== server.id ||
+    quote.stateVersion !== stateVersion ||
+    !quote.alternatives.some(
+      (line) =>
+        line.removedSourceIds.length === 0 && line.runnerCreditCost === 0,
+    ) ||
+    quote.alternatives.some(
+      (line) =>
+        !Number.isSafeInteger(line.runnerCreditCost) ||
+        line.runnerCreditCost < 0 ||
+        !Number.isSafeInteger(line.maxAdvancement) ||
+        line.maxAdvancement < 0 ||
+        new Set(line.removedSourceIds).size !== line.removedSourceIds.length ||
+        line.removedSourceIds.some((id) => !known.has(id)),
+    )
+  )
+    throw Error("runner_scoring_remote_trash_quote_invalid");
+  return {
+    serverId: quote.serverId,
+    stateVersion: quote.stateVersion,
+    alternatives: quote.alternatives.map((line) => ({
+      removedSourceIds: [...line.removedSourceIds],
+      runnerCreditCost: line.runnerCreditCost,
+      maxAdvancement: line.maxAdvancement,
     })),
   };
 }
@@ -2322,6 +2514,8 @@ function sanitizeVisibleCardWithOptions(
             : {}),
         }
       : undefined;
+  const effectiveRunQuoteUnavailable =
+    sanitizeVisibleIceRunQuoteUnavailable(card);
   const sanitizedEffectiveRunQuote =
     card.known === true &&
     card.type === "ice" &&
@@ -2330,6 +2524,19 @@ function sanitizeVisibleCardWithOptions(
     effectiveRunQuote.iceDefinitionId === card.definitionId
       ? sanitizeVisibleEffectiveIceRunQuote(effectiveRunQuote)
       : undefined;
+  const augmentation = card.runnerFutureEncounterAugmentation;
+  if (
+    augmentation &&
+    (!sanitizedEffectiveRunQuote ||
+      card.rezzed !== true ||
+      augmentation.iceInstanceId !== card.instanceId ||
+      augmentation.iceDefinitionId !== card.definitionId)
+  ) {
+    throw Error("runner_future_encounter_augmentation_quote_invalid");
+  }
+  const sanitizedAugmentation = augmentation
+    ? sanitizeVisibleEffectiveIceRunQuote(augmentation)
+    : undefined;
   const sanitizedEffectivePostRezRunQuote =
     includeEffectivePostRezRunQuote && effectivePostRezRunQuote
       ? sanitizeVisibleCorpIcePostRezRunQuote(effectivePostRezRunQuote)
@@ -2410,6 +2617,9 @@ function sanitizeVisibleCardWithOptions(
       ? { installCost: card.installCost }
       : {}),
     ...(card.memoryCost !== undefined ? { memoryCost: card.memoryCost } : {}),
+    ...(card.known && card.programReserve
+      ? { programReserve: sanitizeProgramReserve(card.programReserve) }
+      : {}),
     ...(installedProgram
       ? {
           installedAsRunnerProgram: {
@@ -2547,6 +2757,10 @@ function sanitizeVisibleCardWithOptions(
       : {}),
     ...(card.owner !== undefined ? { owner: card.owner } : {}),
     ...(card.controller !== undefined ? { controller: card.controller } : {}),
+    ...(sanitizedAugmentation
+      ? { runnerFutureEncounterAugmentation: sanitizedAugmentation }
+      : {}),
+    ...(effectiveRunQuoteUnavailable ? { effectiveRunQuoteUnavailable } : {}),
     ...(sanitizedEffectiveRunQuote
       ? {
           effectiveRunQuote: sanitizedEffectiveRunQuote,
@@ -3120,16 +3334,51 @@ function sanitizeCounterDisplay(display: CounterDisplay): CounterDisplay {
   };
 }
 
+function sanitizeRunStartCreditPoolQuote(
+  quote: NonNullable<
+    NonNullable<CounterDisplay["creditPool"]>["runStartQuote"]
+  >,
+): typeof quote {
+  if (
+    !isNonEmptyString(quote.sourceCardInstanceId) ||
+    !isCardDefinitionId(quote.sourceDefinitionId) ||
+    !isNonNegativeSafeInteger(quote.stateVersion) ||
+    !isNonNegativeSafeInteger(quote.amount) ||
+    quote.assumption !== "next_run_starts_with_source_active"
+  )
+    throw new Error("runner_run_start_credit_quote_invalid");
+  return {
+    sourceCardInstanceId: quote.sourceCardInstanceId,
+    sourceDefinitionId: quote.sourceDefinitionId,
+    stateVersion: quote.stateVersion,
+    assumption: quote.assumption,
+    amount: quote.amount,
+  };
+}
+
 function sanitizeCounterCreditPool(
   creditPool: NonNullable<CounterDisplay["creditPool"]>,
 ): NonNullable<CounterDisplay["creditPool"]> {
   return {
     kind: creditPool.kind,
+    ...(creditPool.expires === "run_end"
+      ? { expires: "run_end" as const }
+      : {}),
+    ...(creditPool.runStartQuote !== undefined
+      ? {
+          runStartQuote: sanitizeRunStartCreditPoolQuote(
+            creditPool.runStartQuote,
+          ),
+        }
+      : {}),
     ...(creditPool.reserved ? { reserved: true as const } : {}),
     ...(creditPool.capacity !== undefined
       ? { capacity: creditPool.capacity }
       : {}),
     ...(creditPool.uses !== undefined ? { uses: creditPool.uses.slice() } : {}),
+    ...(creditPool.requireSelfBreakerForIcebreakerUse
+      ? { requireSelfBreakerForIcebreakerUse: true as const }
+      : {}),
     ...(creditPool.requireHostedBreakerForIcebreakerUse
       ? { requireHostedBreakerForIcebreakerUse: true as const }
       : {}),
@@ -3138,6 +3387,9 @@ function sanitizeCounterCreditPool(
           refresh: {
             timing: creditPool.refresh.timing,
             behavior: creditPool.refresh.behavior,
+            ...(creditPool.refresh.pendingReplacement !== undefined
+              ? { pendingReplacement: creditPool.refresh.pendingReplacement }
+              : {}),
           },
         }
       : {}),
@@ -3526,6 +3778,34 @@ function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.source === "successful_run.program_reserve" &&
+        option.id !== "decline"
+      ) {
+        const discount = option.metadata?.installDiscount;
+        if (
+          typeof discount !== "number" ||
+          !Number.isSafeInteger(discount) ||
+          discount < 0 ||
+          !isNonEmptyString(option.metadata?.targetCardInstanceId) ||
+          !isCardDefinitionId(option.metadata?.targetDefinitionId) ||
+          !["hq", "rd", "archives"].includes(
+            option.metadata?.successfulRunServerId ?? "",
+          ) ||
+          value !== option.id ||
+          option.id !== option.metadata.targetCardInstanceId
+        )
+          throw Error("invalid_program_reserve_option");
+        metadata = {
+          ...metadata,
+          targetCardInstanceId: option.metadata.targetCardInstanceId,
+          targetDefinitionId: option.metadata.targetDefinitionId,
+          installDiscount: discount,
+          successfulRunServerId: option.metadata.successfulRunServerId!,
+        };
+      }
       if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
@@ -3973,7 +4253,8 @@ function sanitizeVisibleChoiceRequest(
         metadata &&
         playerViewSide === "corp" &&
         choice.side === "corp" &&
-        choice.source.startsWith("p3_54.delayed_success:") &&
+        readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
+          CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
         option.metadata
       ) {
         const kinds = option.metadata.temporaryEncounterSubroutineTypes;
@@ -4360,9 +4641,48 @@ function sanitizeChoiceContinuation(
   if (
     value.family === "corp_advancement_counter" &&
     playerViewSide === "corp" &&
-    choiceSide === "corp"
+    choiceSide === "corp" &&
+    ["place", "move", "reward"].includes(value.mode) &&
+    (value.sourceCapabilityId === undefined ||
+      (value.mode === "place" &&
+        Number.isSafeInteger(value.sourceCapabilityId) &&
+        value.sourceCapabilityId > 0))
   )
-    return { ...value };
+    return {
+      family: value.family,
+      mode: value.mode,
+      originActionId: value.originActionId,
+      createdAtStateVersion: stateVersion,
+      ...(value.sourceCapabilityId !== undefined
+        ? { sourceCapabilityId: value.sourceCapabilityId }
+        : {}),
+      ...(value.sourceServerId ? { sourceServerId: value.sourceServerId } : {}),
+    };
+  if (
+    value.family === "corp_start_turn_tag_roll" &&
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    isNonEmptyString(sourceCardInstanceId) &&
+    value.sourceCardInstanceId === sourceCardInstanceId &&
+    isCardDefinitionId(value.sourceCardDefinitionId) &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId &&
+    Number.isSafeInteger(value.runAttempts) &&
+    value.runAttempts > 0 &&
+    value.dieFaces === 6 &&
+    Number.isSafeInteger(value.tagOn) &&
+    value.tagOn >= 1 &&
+    value.tagOn <= value.dieFaces
+  )
+    return {
+      family: value.family,
+      originActionId: value.originActionId,
+      createdAtStateVersion: stateVersion,
+      sourceCardInstanceId,
+      sourceCardDefinitionId: value.sourceCardDefinitionId,
+      runAttempts: value.runAttempts,
+      dieFaces: value.dieFaces,
+      tagOn: value.tagOn,
+    };
   if (
     playerViewSide === "corp" &&
     choiceSide === "corp" &&
@@ -4448,6 +4768,25 @@ function sanitizeChoiceContinuation(
     (value.selectedSubtype === undefined ||
       isNonEmptyString(value.selectedSubtype))
   ) {
+    if (value.programReserve) {
+      const reserve = value.programReserve;
+      if (
+        !isNonEmptyString(reserve.sourceCardId) ||
+        !isCardDefinitionId(reserve.sourceDefinitionId) ||
+        !isNonNegativeSafeInteger(reserve.preparedTurnSerial) ||
+        !isNonNegativeSafeInteger(reserve.installDiscount)
+      )
+        throw Error("invalid_program_reserve_install_continuation");
+      return {
+        ...value,
+        programReserve: {
+          sourceCardId: reserve.sourceCardId,
+          sourceDefinitionId: reserve.sourceDefinitionId,
+          preparedTurnSerial: reserve.preparedTurnSerial,
+          installDiscount: reserve.installDiscount,
+        },
+      };
+    }
     return { ...value };
   }
   return undefined;
@@ -4684,6 +5023,7 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 import { validateCorpRootToHqQuote } from "./actions/corp-root-to-hq-facts";
 import { validateCorpAccessRecoveryQuote } from "./actions/corp-access-recovery-facts";
 import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
+import { validateCorpAccessDamagePaymentQuote } from "./actions/corp-access-damage-payment-facts";
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
 import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
@@ -4761,7 +5101,43 @@ function sanitizeRunnerRunContinuationBoard(
   };
 }
 
+function sanitizeCorpTurnCompletionQuote(action: LegalAction) {
+  const quote = action.corpTurnCompletionQuote!;
+  if (
+    action.type !== "end_turn" ||
+    action.source !== "game_rule" ||
+    action.side !== "corp" ||
+    action.timingPoint !== "corp_action.main" ||
+    quote.actionId !== action.actionId ||
+    quote.stateVersion !== action.expiresAtStateVersion
+  ) {
+    throw new Error("Invalid Corp turn completion quote binding.");
+  }
+  const binding = {
+    actionId: quote.actionId,
+    stateVersion: quote.stateVersion,
+  };
+  if (quote.transition === "engine_continuation")
+    return { ...binding, transition: quote.transition };
+  if (
+    !["corp_discard", "runner_turn_start", "obligation_debt_unpaid"].includes(
+      quote.transition,
+    ) ||
+    !Number.isSafeInteger(quote.creditsPaid) ||
+    quote.creditsPaid < 0 ||
+    (quote.transition === "obligation_debt_unpaid" && quote.creditsPaid !== 0)
+  ) {
+    throw new Error("Invalid Corp turn completion quote outcome.");
+  }
+  return {
+    ...binding,
+    transition: quote.transition,
+    creditsPaid: quote.creditsPaid,
+  };
+}
+
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
@@ -4769,6 +5145,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const drawTax = validateRunnerDrawTaxQuote(action);
   const postPassDerez = validatePostPassDerezQuote(action);
   const preEncounterInstall = validatePreEncounterInstallQuote(action);
+  const initialPoolInstall = validateInitialPoolInstallQuote(action);
   const privateRdOrder = validatePrivateRdOrderQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
@@ -4789,6 +5166,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const rootRescueQuote = validateCorpRootToHqQuote(action);
   const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
+  const accessDamagePaymentQuote = validateCorpAccessDamagePaymentQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
   const iceMaintenanceRepair = validateIceMaintenanceRepairQuote(action);
@@ -4807,6 +5185,12 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   });
   return {
     actionId: action.actionId,
+    ...(scoreDevelopment
+      ? { corpScoreDevelopmentQuote: scoreDevelopment }
+      : {}),
+    ...(action.corpTurnCompletionQuote
+      ? { corpTurnCompletionQuote: sanitizeCorpTurnCompletionQuote(action) }
+      : {}),
     ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
     ...(action.corpRootInstallOptionQuotes
       ? {
@@ -4904,6 +5288,19 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
         }
       : {}),
     ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
+    ...(initialPoolInstall
+      ? {
+          runnerInitialPoolInstallQuote: initialPoolInstall.complete
+            ? {
+                ...initialPoolInstall,
+                after: sanitizeRunnerRunContinuationBoard(
+                  initialPoolInstall.after,
+                  initialPoolInstall.stateVersion,
+                ),
+              }
+            : initialPoolInstall,
+        }
+      : {}),
     ...(preEncounterInstall
       ? {
           runnerPreEncounterInstallQuote: preEncounterInstall.complete
@@ -5070,6 +5467,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(rootRescueQuote ? { corpRootToHqQuote: rootRescueQuote } : {}),
     ...(accessRecoveryQuote
       ? { corpAccessRecoveryQuote: accessRecoveryQuote }
+      : {}),
+    ...(accessDamagePaymentQuote
+      ? { corpAccessDamagePaymentQuote: accessDamagePaymentQuote }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
@@ -5915,6 +6315,81 @@ function sanitizeCardSearchPresentation(
   };
 }
 
+function sanitizeCorpRemoteRezPlanningFields(
+  server: PlayerView["servers"][number],
+  stateVersion: number,
+): Pick<PlayerView["servers"][number], "corpRemoteRezPlanning"> {
+  const source = server.corpRemoteRezPlanning;
+  if (
+    !isRemoteServerId(server.id) ||
+    source?.stateVersion !== stateVersion ||
+    source.serverId !== server.id ||
+    !Array.isArray(source.iceOrder) ||
+    source.iceOrder.length !== server.ice.length ||
+    !source.iceOrder.every((id, index) => id === server.ice[index]?.instanceId)
+  )
+    return {};
+  const binding = {
+    stateVersion,
+    serverId: server.id,
+    iceOrder: [...source.iceOrder],
+  };
+  if (source.kind === "independent")
+    return { corpRemoteRezPlanning: { ...binding, kind: source.kind } };
+  if (
+    source.kind !== "projected" ||
+    typeof source.complete !== "boolean" ||
+    !Array.isArray(source.paths)
+  )
+    return {};
+  const paths: (typeof source.paths)[number][] = [];
+  for (const path of source.paths) {
+    if (
+      !path ||
+      !Number.isSafeInteger(path.minimumStartingCredits) ||
+      path.minimumStartingCredits < 0 ||
+      !Number.isSafeInteger(path.corpBidCreditsAfterRez) ||
+      path.corpBidCreditsAfterRez < 0 ||
+      !Array.isArray(path.rezzedIce)
+    )
+      continue;
+    const quotes: VisibleEffectiveIceRunQuote[] = path.rezzedIce.flatMap(
+      (entry: VisibleEffectiveIceRunQuote) => {
+        const quote = sanitizeVisibleEffectiveIceRunQuote(entry);
+        return quote ? [quote] : [];
+      },
+    );
+    const ids = new Set(quotes.map((quote) => quote.iceInstanceId));
+    if (
+      ids.size !== path.rezzedIce.length ||
+      quotes.some(
+        (quote) =>
+          !server.ice.some(
+            (ice) =>
+              ice.known &&
+              ice.instanceId === quote.iceInstanceId &&
+              ice.definitionId === quote.iceDefinitionId,
+          ),
+      ) ||
+      server.ice.some((ice) => ice.rezzed && !ids.has(ice.instanceId))
+    )
+      continue;
+    paths.push({
+      minimumStartingCredits: path.minimumStartingCredits,
+      corpBidCreditsAfterRez: path.corpBidCreditsAfterRez,
+      rezzedIce: quotes,
+    });
+  }
+  return {
+    corpRemoteRezPlanning: {
+      ...binding,
+      kind: "projected",
+      complete: source.complete && paths.length === source.paths.length,
+      paths,
+    },
+  };
+}
+
 function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
   const keys = [
     "schemaVersion",
@@ -5983,78 +6458,4 @@ function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
       validateRootRunStartMovementProjection(q);
     return structuredClone(q);
   });
-}
-function sanitizeCorpRemoteRezPlanningFields(
-  server: PlayerView["servers"][number],
-  stateVersion: number,
-): Pick<PlayerView["servers"][number], "corpRemoteRezPlanning"> {
-  const source = server.corpRemoteRezPlanning;
-  if (
-    !isRemoteServerId(server.id) ||
-    source?.stateVersion !== stateVersion ||
-    source.serverId !== server.id ||
-    !Array.isArray(source.iceOrder) ||
-    source.iceOrder.length !== server.ice.length ||
-    !source.iceOrder.every((id, index) => id === server.ice[index]?.instanceId)
-  )
-    return {};
-  const binding = {
-    stateVersion,
-    serverId: server.id,
-    iceOrder: [...source.iceOrder],
-  };
-  if (source.kind === "independent")
-    return { corpRemoteRezPlanning: { ...binding, kind: source.kind } };
-  if (
-    source.kind !== "projected" ||
-    typeof source.complete !== "boolean" ||
-    !Array.isArray(source.paths)
-  )
-    return {};
-  const paths: (typeof source.paths)[number][] = [];
-  for (const path of source.paths as typeof source.paths) {
-    if (
-      !path ||
-      !Number.isSafeInteger(path.minimumStartingCredits) ||
-      path.minimumStartingCredits < 0 ||
-      !Number.isSafeInteger(path.corpBidCreditsAfterRez) ||
-      path.corpBidCreditsAfterRez < 0 ||
-      !Array.isArray(path.rezzedIce)
-    )
-      continue;
-    const quotes: VisibleEffectiveIceRunQuote[] = path.rezzedIce.flatMap(
-      (entry: VisibleEffectiveIceRunQuote) => {
-        const quote = sanitizeVisibleEffectiveIceRunQuote(entry);
-        return quote ? [quote] : [];
-      },
-    );
-    const ids = new Set(quotes.map((quote) => quote.iceInstanceId));
-    if (
-      ids.size !== path.rezzedIce.length ||
-      quotes.some(
-        (quote) =>
-          !server.ice.some(
-            (ice) =>
-              ice.known &&
-              ice.instanceId === quote.iceInstanceId &&
-              ice.definitionId === quote.iceDefinitionId,
-          ),
-      ) ||
-      server.ice.some((ice) => ice.rezzed && !ids.has(ice.instanceId))
-    )
-      continue;
-    paths.push({
-      minimumStartingCredits: path.minimumStartingCredits,
-      corpBidCreditsAfterRez: path.corpBidCreditsAfterRez,
-      rezzedIce: quotes,
-    });
-  }
-  return {
-    corpRemoteRezPlanning: {
-      ...binding,
-      kind: "projected",
-      complete: source.complete && paths.length === source.paths.length,
-      paths,
-    },
-  };
 }

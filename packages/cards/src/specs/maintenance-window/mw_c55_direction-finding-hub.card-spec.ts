@@ -32,11 +32,11 @@ export const cardSpec = {
           },
           {
             capabilityKey: capabilityKey("overload_trace_base_strength"),
-            actionLabel: "Überlastung für +3 Trace-Basisstärke",
+            actionLabel: "Überlastung für +3 Basisstärke beim Aufspürversuch",
           },
         ],
         rulesText:
-          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: Bei Beginn eines von dir gestarteten Traces, vor den Zahlungen: Erhöhe seine Basisstärke für diesen Trace um 3.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: Zu Beginn eines von dir gestarteten Aufspürversuchs, vor den Zahlungen: Erhöhe die Basisstärke dieses Aufspürversuchs um 3.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },
@@ -55,7 +55,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["asset"],
       numeric: {
         installCost: null,
         memoryCost: null,

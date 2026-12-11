@@ -124,6 +124,5 @@ function accessDecisionContextLabel(
   if (!serverLabel) return null;
   const label = normalizeVisibleTerms(serverLabel.trim());
   if (!label) return null;
-  if (label === "Archive") return "Archiv";
   return label;
 }

@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Flughafenschließfach",
         rulesText:
-          "[5], [T]: Durchsuche deinen Stack nach einem Programm und installiere es, wenn möglich. Mische deinen Stack. Auch während einer ICE-Begegnung nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+          "[5], [T]: Durchsuche deinen Stack nach einem Programm und installiere es, wenn möglich. Mische deinen Stack. Auch während einer ICE-Begegnung nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("search_install_program"),

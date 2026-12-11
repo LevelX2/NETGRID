@@ -6,6 +6,7 @@ import {
 } from "./card-image-manifest";
 import {
   maintenanceWindowCardImageData,
+  repeatIntrusionPatternsCardImageData,
   localizedDeCardSkinData,
 } from "@netgrid/runtime-data/display-assets";
 import { hasGeneratedCardArt } from "../features/cards/CardTextRendering";
@@ -47,7 +48,10 @@ describe("card image client service", () => {
     }
   });
   it("uses each complete face's own content hash and keeps full faces free of demo overlays", () => {
-    for (const card of maintenanceWindowCardImageData.cards) {
+    for (const card of [
+      ...maintenanceWindowCardImageData.cards,
+      ...repeatIntrusionPatternsCardImageData.cards,
+    ]) {
       expect(isGeneratedCardImageId(card.cardId)).toBe(true);
       expect(hasGeneratedCardArt(card.cardId)).toBe(false);
       expect(localCardImageUrl(card.cardId)).toBe(
@@ -123,7 +127,7 @@ describe("card image client service", () => {
         language: "de",
       }),
     ).toBe(
-      "/api/card-images/400?skin=de&v=2026-12-06-localized-de-webp-21&source=netgrid",
+      "/api/card-images/400?skin=de&v=2026-12-12-localized-de-webp-23&source=netgrid",
     );
     expect(localCardImageUrl(2, { language: "de" })).toBe(
       "/api/card-images/2?v=2026-12-06-lossless-webp-assets-4&source=netgrid",
@@ -161,7 +165,7 @@ describe("card image client service", () => {
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-06-localized-de-webp-21&source=netgrid`,
+        `/api/card-images/${id}?skin=de&v=2026-12-12-localized-de-webp-23&source=netgrid`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
@@ -183,7 +187,7 @@ describe("card image client service", () => {
     "serves the first German original ICE %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-06-localized-de-webp-21&source=netgrid`,
+        `/api/card-images/${id}?skin=de&v=2026-12-12-localized-de-webp-23&source=netgrid`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(localCardImageUrl(id, { language: "en" })).toBe(
@@ -203,7 +207,7 @@ describe("card image client service", () => {
     ).toHaveLength(32);
     for (const card of localizedDeCardSkinData.cards) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-06-localized-de-webp-21&source=netgrid`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-12-localized-de-webp-23&source=netgrid`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
@@ -222,7 +226,7 @@ describe("card image client service", () => {
     expect(ice).toHaveLength(106);
     for (const card of ice) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-06-localized-de-webp-21&source=netgrid`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-12-localized-de-webp-23&source=netgrid`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
@@ -238,7 +242,7 @@ describe("card image client service", () => {
     ]);
     for (const card of nodes) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-06-localized-de-webp-21&source=netgrid`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-12-localized-de-webp-23&source=netgrid`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
@@ -247,7 +251,7 @@ describe("card image client service", () => {
   it("adds runtime variants only to the protected local image route", () => {
     expect(
       withCardImageVariant("/api/card-images/588?v=current", "thumb"),
-    ).toBe("/api/card-images/588?v=current&variant=thumb");
+    ).toBe("/api/card-images/588?v=current&variant=thumb&previewVersion=1");
     expect(
       withCardImageVariant("https://example.invalid/card.webp", "full"),
     ).toBe("https://example.invalid/card.webp");
@@ -265,7 +269,7 @@ describe("card image client service", () => {
     ]);
     for (const card of operations) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-06-localized-de-webp-21&source=netgrid`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-12-localized-de-webp-23&source=netgrid`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }

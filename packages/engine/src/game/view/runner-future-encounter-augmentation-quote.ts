@@ -1,0 +1,96 @@
+import type {
+  GameState,
+  VisibleCard,
+  VisibleEffectiveIceRunQuote,
+} from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { cloneGameStateForAction } from "../apply-action-state";
+import { getLegalActions } from "../legal-actions";
+import {
+  openEncounterAugmentation,
+  resolveEncounterAugmentation,
+} from "../run/encounter-augmentation";
+import { visibleCorpCard } from "./card-view";
+import { visibleEffectiveEncounteredIceRunQuote } from "./visible-run-quote";
+
+/** A public Corp option at a future encounter with this visible ICE.
+ * All other cards and their counters stay in the current board snapshot. */
+export function runnerFutureEncounterAugmentationQuote(
+  state: GameState,
+  ice: VisibleCard,
+): VisibleEffectiveIceRunQuote | undefined {
+  if (
+    state.winner ||
+    !(state.phase === "run" || state.timingPoint === "runner_action.main") ||
+    !ice.known ||
+    !ice.rezzed ||
+    ice.maintenance ||
+    !ice.definitionId ||
+    state.run?.encounteredIceId === ice.instanceId
+  )
+    return undefined;
+  const effect = cardImplementationForDefinitionId(
+    ice.definitionId,
+  )?.iceEncounter;
+  if (
+    effect?.kind !== "optional_counter_for_subroutine" &&
+    effect?.kind !== "optional_strength_with_encounter_end_counter"
+  )
+    return undefined;
+  const server = state.corp.servers.find((s) => s.ice.includes(ice.instanceId));
+  if (!server || (state.run && state.run.attackedServerId !== server.id))
+    return undefined;
+  const projected = cloneGameStateForAction(state);
+  delete projected.pendingChoice;
+  delete projected.trace;
+  projected.phase = "run";
+  projected.timingPoint = "run.encounter_ice";
+  const run = projected.run;
+  projected.run = {
+    ...run,
+    runId: state.run?.runId ?? state.stateVersion + 1,
+    attackedServerId: server.id,
+    phase: "encounter_ice",
+    position: {
+      kind: "ice",
+      serverId: server.id,
+      iceIndex: server.ice.indexOf(ice.instanceId),
+    },
+    encounteredIceId: ice.instanceId,
+    brokenSubroutineIndexes: [],
+    resolvedSubroutineIndexes: [],
+    ignoredSubroutineIndexes: [],
+    bartmossUsedBreakerIdsThisEncounter: [],
+    blinkUsedSubroutinesByBreakerThisEncounter: {},
+    encounterAdditionalSubroutines: [],
+    successful: false,
+  };
+  delete projected.run.encounterIceStrengthBonuses;
+  delete projected.run.encounterEndIceCounters;
+  delete projected.run.encounterTemporaryIceStrengthModifiers;
+  delete projected.run.encounterTemporaryTraceCredits;
+  openEncounterAugmentation(projected, ice.instanceId);
+  projected.stateVersion += 1;
+  const choice: GameState["pendingChoice"] = (projected as GameState)
+    .pendingChoice;
+  const offer = getLegalActions(projected, "corp").find(
+    (a) =>
+      a.type === "resolve_choice" && a.payload?.choiceId === choice?.choiceId,
+  );
+  if (!choice || !offer)
+    throw Error("future_encounter_augmentation_offer_missing");
+  resolveEncounterAugmentation(projected, offer, {
+    matchId: projected.matchId,
+    side: "corp",
+    actionId: offer.actionId,
+    clientKnownStateVersion: projected.stateVersion,
+    selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: ["use"] },
+  });
+  const quote = visibleEffectiveEncounteredIceRunQuote(
+    projected,
+    ice.instanceId,
+    visibleCorpCard(projected, ice.instanceId, "runner", "ice"),
+  );
+  if (!quote) throw Error("future_encounter_augmentation_projection_missing");
+  return quote;
+}

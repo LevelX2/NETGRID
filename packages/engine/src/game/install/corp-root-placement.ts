@@ -68,15 +68,24 @@ export function canInstallCorpRootCardInServer(
     return nodeToReplace === undefined && server.kind !== "archives";
   if (server.kind !== "remote") return false;
   if (definition.type !== "agenda" && definition.type !== "asset") return false;
+  return canPlaceAgendaOrAsset(state, server, definition.type, nodeToReplace);
+}
+
+function canPlaceAgendaOrAsset(
+  state: GameState,
+  server: CorpServer,
+  type: "agenda" | "asset",
+  nodeToReplace?: CardInstanceId,
+): boolean {
   const capacity = corpRootAgendaOrNodeCapacityInServer(state, server);
   const mainIds = corpRootMainCardIdsInServer(state, server);
   if (mainIds.length < capacity) return nodeToReplace === undefined;
   if (nodeToReplace !== undefined)
     return (
-      definition.type === "asset" &&
+      type === "asset" &&
       corpRootAssetIdsInServer(state, server).includes(nodeToReplace)
     );
-  if (definition.type === "agenda") {
+  if (type === "agenda") {
     const hasAgenda = server.root.some(
       (id) => definitionFor(state, id).type === "agenda",
     );
@@ -102,7 +111,7 @@ export function corpRootAgendaOrNodeCapacityInServer(
       return (
         sum +
         (
-          cardImplementationForDefinitionId(instance.definitionId)
+          cardImplementationForDefinitionId(definitionFor(state, cardId).id)
             ?.fortCapacityModifiers ?? []
         )
           .filter(
@@ -121,14 +130,12 @@ export function corpRemoteCanReceiveAgenda(
   server: CorpServer,
   hqAgendas: readonly CardDefinition[],
 ): boolean {
-  if (hqAgendas.length > 0) {
-    return hqAgendas.some((agenda) =>
-      canInstallCorpRootCardInServer(state, agenda, server),
-    );
+  if (server.kind !== "remote") return false;
+  if (hqAgendas.length === 0) {
+    // A prepared fort can wait for a future agenda in an eligible root.
+    return canPlaceAgendaOrAsset(state, server, "agenda");
   }
-  return (
-    server.kind === "remote" &&
-    corpRootMainCardIdsInServer(state, server).length <
-      corpRootAgendaOrNodeCapacityInServer(state, server)
+  return hqAgendas.some((agenda) =>
+    canInstallCorpRootCardInServer(state, agenda, server),
   );
 }

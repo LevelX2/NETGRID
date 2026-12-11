@@ -16,9 +16,10 @@ import { CardView } from "../cards/CardView";
 import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
+import { ActiveHandCards } from "./ActiveHandCards";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
-import { HandCardsRow, SideZoneFrame, zoneSideClass } from "./ZoneFrame";
+import { SideZoneFrame, zoneSideClass } from "./ZoneFrame";
 import { HAND_CARD_ROW_GAP_PX } from "./hand-card-layout";
 import { zoneHighlighted } from "./board-view-helpers";
 import {
@@ -40,6 +41,7 @@ export function ActiveRunnerZoneBoard({
   view,
   actionDisabled,
   playableHandHighlightEnabled = false,
+  desktopHandEnabled = false,
   activeHighlight,
   selectedActionContext,
   selectedDiscardOptionIdSet,
@@ -64,6 +66,7 @@ export function ActiveRunnerZoneBoard({
   view: PlayerView;
   actionDisabled: boolean;
   playableHandHighlightEnabled?: boolean;
+  desktopHandEnabled?: boolean;
   activeHighlight: BoardHighlight | null;
   selectedActionContext: ActionContext | null;
   selectedDiscardOptionIdSet: ReadonlySet<SelectionId>;
@@ -95,66 +98,45 @@ export function ActiveRunnerZoneBoard({
 
   return (
     <div className="runnerGripHeapLayout">
-      <SideZoneFrame
-        side="runner"
-        label={t("grip")}
-        countLabel={t("handCount", {
-          count: view.own.gripOrHq.length,
-          limit: view.own.maxHandSize,
-        })}
-        iconKind="grip"
-        highlighted={zoneHighlighted(activeHighlight, view.side, "grip")}
-        className={`runnerGripZone ${view.own.gripOrHq.length > 1 ? "runnerGripZoneExpanding" : ""}`}
-        style={zoneCardsStyle}
-        {...(view.own.gripOrHq.length > 1
-          ? {
-              maxBodyWidth: `calc(${(handCardsStyle as Record<string, string>)["--cards-min-width"]} * ${view.own.gripOrHq.length} + ${HAND_CARD_ROW_GAP_PX * (view.own.gripOrHq.length - 1)}px)`,
-            }
-          : {})}
-        collapsed={boardZoneCollapsedFor("runner:grip")}
-        onToggleCollapse={() => toggleBoardZoneCollapsed("runner:grip")}
-      >
-        <HandCardsRow
-          style={handCardsStyle}
-          count={view.own.gripOrHq.length}
-          expandToAvailableWidth={view.own.gripOrHq.length > 1}
-        >
-          {view.own.gripOrHq.map((card) => {
-            const displayCard = enrichCard(card);
-            const discardOption = discardOptionForCard(card);
-            return (
-              <CardView
-                key={card.instanceId}
-                card={displayCard}
-                displayMode={cardDisplayMode}
-                hiddenSide={view.side}
-                highlightPlayableHandCard={playableHandHighlightEnabled}
-                selected={
-                  selectedActionContext?.kind === "card" &&
-                  selectedActionContext.id === card.instanceId
-                }
-                actions={cardActionsFor(card)}
-                actionLabelForAction={cardActionLabel}
-                actionDisabled={actionDisabled}
-                {...(discardOption
-                  ? {
-                      discardShortcut: {
-                        selected: selectedDiscardOptionIdSet.has(
-                          discardOption.id,
-                        ),
-                        disabled: actionDisabled,
-                        onToggle: () => toggleDiscardOption(discardOption.id),
-                      },
-                    }
-                  : {})}
-                onAction={onAction}
-                onFocus={onFocus}
-                onActionContextSelect={onActionContextSelect}
-              />
-            );
+      {!desktopHandEnabled ? (
+        <SideZoneFrame
+          side="runner"
+          label={t("grip")}
+          countLabel={t("handCount", {
+            count: view.own.gripOrHq.length,
+            limit: view.own.maxHandSize,
           })}
-        </HandCardsRow>
-      </SideZoneFrame>
+          iconKind="grip"
+          highlighted={zoneHighlighted(activeHighlight, view.side, "grip")}
+          className={`runnerGripZone ${view.own.gripOrHq.length > 1 ? "runnerGripZoneExpanding" : ""}`}
+          style={zoneCardsStyle}
+          {...(view.own.gripOrHq.length > 1
+            ? {
+                maxBodyWidth: `calc(${(handCardsStyle as Record<string, string>)["--cards-min-width"]} * ${view.own.gripOrHq.length} + ${HAND_CARD_ROW_GAP_PX * (view.own.gripOrHq.length - 1)}px)`,
+              }
+            : {})}
+          collapsed={boardZoneCollapsedFor("runner:grip")}
+          onToggleCollapse={() => toggleBoardZoneCollapsed("runner:grip")}
+        >
+          <ActiveHandCards
+            view={view}
+            actionDisabled={actionDisabled}
+            playableHandHighlightEnabled={playableHandHighlightEnabled}
+            selectedActionContext={selectedActionContext}
+            selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
+            handCardsStyle={handCardsStyle}
+            cardDisplayMode={cardDisplayMode}
+            cardActionsFor={cardActionsFor}
+            enrichCard={enrichCard}
+            discardOptionForCard={discardOptionForCard}
+            toggleDiscardOption={toggleDiscardOption}
+            fieldChoiceCardProps={fieldChoiceCardProps}
+            onAction={onAction}
+            onFocus={onFocus}
+            onActionContextSelect={onActionContextSelect}
+          />
+        </SideZoneFrame>
+      ) : null}
       <SideZoneFrame
         side="runner"
         label={t("stack")}

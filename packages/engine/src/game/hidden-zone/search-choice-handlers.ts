@@ -694,7 +694,7 @@ function handleRunnerStackSearchChoice(
       !state.runner.rig.resources.includes(stackSearchGripSourceCardId)
     )
       throw new Error(
-        "Die Stack-Search-to-Grip-Quelle ist nicht mehr installiert.",
+        "Die Quelle der Stack-Suche ist nicht mehr installiert.",
       );
   }
   host.shuffleRunnerStack([45, choice.stateVersion]);
@@ -799,7 +799,7 @@ function handleAujourdOuiTop5Choice(
       (cardId) => host.cards.definitionFor(cardId).type !== "program",
     )
   )
-    throw new Error("Aujourd'Oui darf nur Programme in den Grip nehmen.");
+    throw new Error("Aujourd'Oui darf nur Programme auf die Hand nehmen.");
   const creditCost = uniqueSelectedIds.length;
   if (state.runner.credits < creditCost)
     throw new Error("Der Runner kann die Aujourd'Oui-Kosten nicht bezahlen.");

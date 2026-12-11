@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Müllcontainer",
         rulesText:
-          "Installiere Dumpster nicht an den Archiven.\n\n*Statt Dumpster zu passieren, begegnet der Runner dem äußersten gerezzten ICE der Archive. Der Run führt nun auf die Archive. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
+          "Installiere Dumpster nicht an dem Archiv.\n\n*Statt Dumpster zu passieren, begegnet der Runner dem äußersten gerezzten ICE des Archivs. Der Run führt nun auf das Archiv. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
       },
     },
   },

@@ -13,13 +13,15 @@ import {
 import { addTemporaryBreakerStrengthModifierUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import type { RunnerRunCreditSpendResult } from "./run-duration-payment";
 import {
-  canPayMaintenanceEntryCost,
-  payMaintenanceEntryCost,
-} from "../../mechanics/maintenance-state";
+  assertBreakerSourceCost,
+  payBreakerSourceCost,
+} from "./breaker-source-cost";
 import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
 } from "./trode-set";
+
+import { recordRunEndBreakerCreditAward } from "./run-end-breaker-credit-awards";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type Subroutine = NonNullable<CardDefinition["subroutines"]>[number];
@@ -108,6 +110,10 @@ export type RunnerBreakerActionExecutionHost = {
     ) => void;
   };
   effects: {
+    trashRunnerInstalledCardToHeap: (
+      source: CardInstanceId,
+      action: LegalAction,
+    ) => void;
     executeEffectCommands: (commands: EffectCommand[]) => void;
     addRunnerFutureActionDebt: (amount: number) => void;
   };
@@ -339,6 +345,7 @@ function executeBreakSubroutineAction(
     if (!multiBreak.resolved || multiBreak.suspended) return;
     for (const subroutineIndex of legalAction.subroutineIndexes ?? []) {
       recordBrokenSubroutineBreaker(host, breakerId, subroutineIndex);
+      recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
     }
     recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
     recordBreakerSpecialEffects(host, breakerId, breakAbility, legalAction);
@@ -370,31 +377,25 @@ function executeBreakSubroutineAction(
       legalAction,
     );
     if (breakerId) recordNoisyIcebreakerUse(host, breakerId, legalAction);
-    if (breakerId)
+    if (breakerId) {
+      recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
       recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
+    }
     return;
   }
-  host.breaker.assertBreakSubroutineCostQuoteValid(
-    breakerId,
-    legalAction,
-    currentSubroutine,
-  );
-  if (breakAbility?.additionalCost?.kind === "enter_maintenance") {
-    const costs = legalAction.costs.filter(
-      (cost) => cost.maintenanceSourceCardId !== undefined,
+  if (!options.costAlreadyPaid)
+    host.breaker.assertBreakSubroutineCostQuoteValid(
+      breakerId,
+      legalAction,
+      currentSubroutine,
     );
-    if (
-      !breakerId ||
-      costs.length !== 1 ||
-      costs[0]!.maintenanceSourceCardId !== breakerId
-    )
-      throw new Error("breaker_maintenance_cost_binding_invalid");
-    if (
-      !options.costAlreadyPaid &&
-      !canPayMaintenanceEntryCost(host.state, breakerId)
-    )
-      throw new Error("maintenance_cost_source_unavailable");
-  }
+  assertBreakerSourceCost(
+    host.state,
+    breakerId,
+    breakAbility?.additionalCost,
+    legalAction,
+    options.costAlreadyPaid,
+  );
   if (!options.costAlreadyPaid) {
     const payment = host.payment.spendRunnerRunCredits(
       legalAction.costs[0]?.credits ?? 1,
@@ -402,17 +403,14 @@ function executeBreakSubroutineAction(
       legalAction,
     );
     if (payment.handled && payment.paid === false) return;
-    if (
-      breakerId &&
-      breakAbility?.additionalCost?.kind === "enter_maintenance"
-    ) {
-      payMaintenanceEntryCost(host.state, breakerId);
-      legalAction.payload = {
-        ...legalAction.payload,
-        cardImplementationMaintenanceSourceCost: true,
-        maintenanceSourceCardId: breakerId,
-      };
-    }
+    if (breakerId)
+      payBreakerSourceCost(
+        host.state,
+        breakerId,
+        breakAbility?.additionalCost,
+        legalAction,
+        host.effects.trashRunnerInstalledCardToHeap,
+      );
   }
   if (breakerId && !options.skipInitialUseTracking) {
     recordFortBoundBreakerUse(host, breakerId, breakAbility, false);
@@ -439,6 +437,12 @@ function executeBreakSubroutineAction(
         Number(legalAction.payload?.subroutineIndex),
         legalAction,
       );
+      if (
+        host.state.run?.brokenSubroutineIndexes.includes(
+          Number(legalAction.payload?.subroutineIndex),
+        )
+      )
+        recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
       if (breakAbility?.onUseEndRun) host.run.finishRun(false, legalAction);
       return;
     }
@@ -455,6 +459,7 @@ function executeBreakSubroutineAction(
       breakerId,
       Number(legalAction.payload?.subroutineIndex),
     );
+    recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
     recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
     host.fort.applyPostBreakStealthLoss(breakerId, legalAction);
     recordBreakerSpecialEffects(host, breakerId, breakAbility, legalAction);
@@ -497,7 +502,12 @@ function recordBreakerSpecialEffects(
         host.tracking.recordBartmossEncounterUsage(breakerId);
         break;
       case "strength_bonus_per_successful_break_this_run":
-        host.tracking.recordSnowballBreakUsage(breakerId);
+        for (
+          let index = 0;
+          index < (legalAction.subroutineIndexes?.length ?? 1);
+          index++
+        )
+          host.tracking.recordSnowballBreakUsage(breakerId);
         break;
       case "once_per_run_break_tag_and_all_stealth_loss":
         host.fort.applyOncePerRunBreakTagAndAllStealthLoss?.(
@@ -520,6 +530,11 @@ function recordFortBoundBreakerUse(
   ability: RuntimeIcebreakerAbility | undefined,
   successfulBreak: boolean,
 ): void {
+  const run = host.state.run;
+  if (run?.phase === "encounter_ice" && run.encounteredIceId)
+    run.usedIcebreakerIdsThisEncounter = [
+      ...new Set([...(run.usedIcebreakerIdsThisEncounter ?? []), breakerId]),
+    ].sort();
   const resetsOnFortChange = ability?.onUseEffects?.some(
     (effect) => effect.kind === "reset_source_counter_on_fort_change",
   );

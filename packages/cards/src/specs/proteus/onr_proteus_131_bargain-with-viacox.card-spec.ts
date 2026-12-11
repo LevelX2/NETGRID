@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Pakt mit Viacox",
         rulesText:
-          "Ab deinem nächsten Zug erhältst du je Zug eine zusätzliche Aktion, die du nach Möglichkeit nutzen musst. Würfle zu Zugbeginn für ihre Art:\n1: Karte ziehen. 2: [1] erhalten.\n3: Run auf R&D. 4: Run auf HQ.\n5: Run auf ein Neben-Datenfort.\n6: Zeige der Korp eine zufällige Handkarte und spiele oder installiere sie.",
+          "Ab deinem nächsten Zug erhältst du je Zug eine zusätzliche Aktion, die du nach Möglichkeit nutzen musst. Würfle zu Zugbeginn für ihre Art:\n1: Karte ziehen. 2: [1] erhalten.\n3: Run auf F&E. 4: Run auf HQ.\n5: Run auf ein Neben-Datenfort.\n6: Zeige der Korp eine zufällige Handkarte und spiele oder installiere sie.",
       },
     },
   },

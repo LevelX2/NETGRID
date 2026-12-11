@@ -18,12 +18,13 @@ import {
 } from "../../card-implementations/registry";
 import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
-import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
+import { visibleCurrentIceBreakExchange } from "./visible-runner-break-exchange";
 import { projectFixedCorpIcePostRezState } from "./fixed-ice-post-rez-state";
 import { executeCardImplementationEffects } from "../../ability-engine/effect-interpreter";
 import type { GainCreditsEffectImplementation } from "../../ability-engine/definition-types";
 import { applyCreditGain } from "../economy/credit-gain";
-import { addCardCounter } from "../state/turn-flags-counters";
+import { addSourceCountersForEffect } from "../../ability-engine/card-implementation-effect-adapters";
+import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
 import { projectInstalledCorpIceRezCost } from "../payment";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
 import { certifyPostInstallRezComposition } from "./post-install-rez-composition";
@@ -241,24 +242,37 @@ export function projectCorpIcePostRezRunState(
     };
   }
   const rezEffects = implementation?.lifecycle?.on_rez ?? [];
-  // This projection supports only deterministic public Corp credit gains.
+  // Deterministic public credit gains and source counters use the native interpreter.
   // Other lifecycle effects and open choices keep their explicit boundary.
   if (
     rezEffects.length > 0 &&
     (source.controller !== "corp" ||
       state.pendingChoice !== undefined ||
       state.pendingCorpCreditGainReplacement !== undefined ||
-      rezEffects.some(
-        (effect) =>
-          effect.kind !== "gain_credits" ||
-          effect.visibility !== "public" ||
-          (effect.recipient !== "corp" && effect.recipient !== "controller") ||
-          effect.condition !== undefined ||
-          !Number.isSafeInteger(effect.amount) ||
-          effect.amount < 0 ||
-          Object.keys(effect).some(
-            (field) => !Object.hasOwn(gainOnRezFields, field),
-          ),
+      rezEffects.some((effect) =>
+        effect.kind === "add_counters_to_source"
+          ? effect.visibility !== "public" ||
+            !["ablative", "trauma", "boon", "puzzle", "acid", "leech"].includes(
+              effect.counterType,
+            ) ||
+            !Number.isSafeInteger(effect.amount) ||
+            effect.amount <= 0 ||
+            Object.keys(effect).some(
+              (field) =>
+                !["kind", "counterType", "amount", "visibility"].includes(
+                  field,
+                ),
+            )
+          : effect.kind !== "gain_credits" ||
+            effect.visibility !== "public" ||
+            (effect.recipient !== "corp" &&
+              effect.recipient !== "controller") ||
+            effect.condition !== undefined ||
+            !Number.isSafeInteger(effect.amount) ||
+            effect.amount < 0 ||
+            Object.keys(effect).some(
+              (field) => !Object.hasOwn(gainOnRezFields, field),
+            ),
       ))
   ) {
     return {
@@ -300,7 +314,7 @@ export function projectCorpIcePostRezRunState(
     );
   }
   if (projectedState && rezEffects.length > 0) {
-    // Only these branches are writable by the admitted credit interpreter.
+    // Counter mutation replaces the cloned source; credits use cloned economy state.
     // Keep the event log, RNG and unrelated card objects read-only and shared.
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
     if (state.actionEconomy)
@@ -318,6 +332,17 @@ export function projectCorpIcePostRezRunState(
         reason: "card_lifecycle",
         isEffectSuspended: () =>
           Boolean(projectedState.pendingCorpCreditGainReplacement),
+        addCountersToSource: (sourceCardId, counterType, amount) => {
+          if (sourceCardId !== iceId)
+            throw Error("post_rez_counter_source_mismatch");
+          return addSourceCountersForEffect(
+            { addCardCounter, cardCounter },
+            projectedState,
+            sourceCardId,
+            counterType,
+            amount,
+          );
+        },
         gainCredits: (side, amount, gainOrdinal) =>
           applyCreditGain(projectedState, {
             side,
@@ -447,7 +472,7 @@ export function projectCorpIcePostRezRunState(
       effectiveRunQuote,
       ...(bypassContinuation ? { bypassContinuation } : {}),
       ...(unrezzedOuterContinuation ? { unrezzedOuterContinuation } : {}),
-      ...(projectedState && rezEffects.length > 0
+      ...(projectedState && rezEffects.some((e) => e.kind === "gain_credits")
         ? {
             creditGainOnRez: {
               creditsBefore: projectedStartingCredits,

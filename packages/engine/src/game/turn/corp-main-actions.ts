@@ -459,12 +459,16 @@ export function buildCorpMainActions(
     // Paid abilities retain their ordinary window after the final action.
     // The common ability owner independently checks every printed cost.
     const pushPaidAbilities = host.abilities.bindTraceDamageActions(state);
-    for (const id of [
-      ...host.cards.rezzedCorpRootCardIds(state),
-      ...state.corp.scoreArea,
-    ].sort())
+    for (const id of host.cards.rezzedCorpRootCardIds(state).sort())
       pushPaidAbilities(actions, id);
-    actions.push(buildCorpEndTurnAction(state));
+    const scoredAgendaActions: LegalAction[] = [];
+    appendCorpScoredAgendaActions(host, scoredAgendaActions, pushPaidAbilities);
+    actions.push(
+      ...scoredAgendaActions.filter((candidate) =>
+        candidate.costs.every((cost) => (cost.clicks ?? 0) === 0),
+      ),
+      buildCorpEndTurnAction(state),
+    );
     return actions;
   }
   if (purgeableRunnerVirusCounterTotal(state) > 0) {
@@ -1029,6 +1033,17 @@ function appendCorpInstalledAbilityActions(
       }
     }
   }
+  appendCorpScoredAgendaActions(host, actions, pushTraceDamageActions);
+}
+
+function appendCorpScoredAgendaActions(
+  host: CorpMainActionGenerationHost,
+  actions: LegalAction[],
+  pushTraceDamageActions: ReturnType<
+    CorpMainActionGenerationHost["abilities"]["bindTraceDamageActions"]
+  >,
+): void {
+  const state = host.state;
   if (state.corp.scoreArea.length === 0) return;
   const buildScoredAgendaActions =
     host.agenda.bindScoredAgendaAbilityActions(state);

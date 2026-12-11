@@ -1,4 +1,9 @@
-import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
+import { inputAfterRunnerRunAction } from "../../actions/runner-run-action-quote";
+import { currentRunnerBreakAbility } from "../../actions/runner-break-action-facts";
+import {
+  runnerRunPathCreditBudgetAfterEncounter,
+  runnerGeneralCreditsAfterCompletedPath,
+} from "../../run-analysis/visible-run-credit-budget";
 import {
   currentMaintenanceBreakFacts,
   currentMaintenancePumpFacts,
@@ -46,7 +51,9 @@ import {
   visibleRunnerCreditLossAmount,
 } from "../../run-analysis/visible-subroutine-semantics";
 
-type CompleteEncounterPayment = {
+export type CompleteEncounterPayment = {
+  continuationInput?: AiDecisionInput;
+  immediateConsumedSourceIds?: string[];
   cost: number;
   cashCost: number;
   liquidCreditsAfterPayment: number;
@@ -250,6 +257,11 @@ export function completeEncounterBreakerPayment(
   action: LegalAction,
 ): CompleteEncounterPayment | undefined {
   if (!currentRunnerEncounterOffer(input, action)) return undefined;
+  if (
+    action.type === "break_subroutine" &&
+    action.costs.some((c) => c.trashInstalledCardId !== undefined)
+  )
+    return completeSourceConsumingBreakPayment(input, action);
   const reduction = currentRunnerEncounterIceStrengthFacts(input, action);
   if (reduction) {
     const preparation = spendRunnerEncounterActionCost({
@@ -412,26 +424,32 @@ export function completeEncounterBreakerPayment(
   const maintenanceCost = action.costs.some(
     (cost) => cost.maintenanceSourceCardId !== undefined,
   );
-  if (maintenanceCost) {
-    const maintenance = currentMaintenanceBreakFacts(input, action);
-    if (!maintenance) return;
+  if (action.type === "break_subroutine") {
+    const maintenance = maintenanceCost
+      ? currentMaintenanceBreakFacts(input, action)
+      : undefined;
+    if (maintenanceCost && !maintenance) return;
     const targets = breakSubroutineIndexesForAction(action);
     const quote = currentEncounteredIceCard(input)!.effectiveRunQuote!;
     const remaining = quote.subroutines.filter(
       (_, i) => unbroken.has(i) && !targets.has(i),
     );
-    if (remaining.some(isVisibleRunnerCreditLossSubroutine)) {
-      // The selected finite break is paid before any remaining subroutine
-      // fires. A harmless, clamped cash loss need not be broken as well.
+    const singleHardStop =
+      targets.size === 1 &&
+      isVisibleHardEndRunSubroutine(quote.subroutines[[...targets][0]!]!);
+    if (
+      remaining.some(isVisibleRunnerCreditLossSubroutine) &&
+      (maintenance ||
+        (singleHardStop &&
+          remaining.every(isVisibleRunnerCreditLossSubroutine)))
+    ) {
+      // Every currently offered break is paid before subroutines resolve.
+      // A clamped cash loss is not a payment and need not be broken as well.
       if (
         currentEncounterRequiresFullBreak(input) ||
         quote.conditionalEncounterEffects?.length ||
-        targets.size !== 1 ||
-        maintenance.subroutineIndexes.length !== 1 ||
-        !targets.has(maintenance.subroutineIndexes[0]!) ||
-        !isVisibleHardEndRunSubroutine(
-          quote.subroutines[maintenance.subroutineIndexes[0]!]!,
-        ) ||
+        !singleHardStop ||
+        action.choiceRequirements?.length ||
         remaining.some(
           (s) =>
             !isVisibleRunnerCreditLossSubroutine(s) ||
@@ -439,6 +457,32 @@ export function completeEncounterBreakerPayment(
         )
       )
         return undefined;
+      if (!maintenance) {
+        if (!breaker) return undefined;
+        const selectedBreak = creditsToBreakVisibleSubroutinesWithBreaker(
+          breaker,
+          {
+            ...currentEncounteredIceCard(input)!,
+            strength: quote.effectiveStrength,
+          },
+          [...targets].map((index) => quote.subroutines[index]!),
+          breaker.strength,
+          quote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+        );
+        if (
+          !selectedBreak ||
+          selectedBreak.cost !== nonNegativeActionCreditCost(action) ||
+          selectedBreak.sourceEntersMaintenance ||
+          selectedBreak.runEndTrashSourceIfUsed ||
+          selectedBreak.carriesStrengthAcrossIce ||
+          selectedBreak.stateChangesAfterUse?.length ||
+          selectedBreak.postBreakStealthLosses?.length ||
+          selectedBreak.futureClicksLost ||
+          selectedBreak.conditionalAccessReason ||
+          selectedBreak.conditionalRiskReason
+        )
+          return undefined;
+      }
       const payment = runnerEncounterPaymentForAction(input, action);
       if (!payment.affordable) return undefined;
       let budget = payment.budget;
@@ -449,7 +493,7 @@ export function completeEncounterBreakerPayment(
         );
       const loss = payment.budget.credits - budget.credits;
       const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? [], {}, [
-        maintenance.sourceCardInstanceId,
+        ...(maintenance ? [maintenance.sourceCardInstanceId] : []),
       ]);
       const pathBudget = runnerRunPathCreditBudgetAfterEncounter(budget);
       const future = currentRunRemainingIce(input);
@@ -624,6 +668,85 @@ function completeEncounterPaymentForBreaker(
   };
 }
 
+/** The current consuming break is projected by the Engine, including all hosts,
+ * passive receivers and remaining subroutines. This owner values the remaining
+ * encounter; a missing response result never becomes an invented price. */
+function completeSourceConsumingBreakPayment(
+  input: AiDecisionInput,
+  action: LegalAction,
+): CompleteEncounterPayment | undefined {
+  const binding = currentRunnerBreakAbility(input, action);
+  if (binding?.ability.additionalCost?.kind !== "trash_source") return;
+  const projected = inputAfterRunnerRunAction(input, action);
+  if (!projected?.quote.complete || !projected.after) return;
+  const { quote, after } = projected;
+  const ice = currentEncounteredIceCard(after);
+  if (
+    !ice?.effectiveRunQuote ||
+    !quote.encounterAfter ||
+    quote.sourceDefinitionId !==
+      input.playerView.own.rig?.find((c) => c.instanceId === action.source)
+        ?.definitionId
+  )
+    return;
+  const ids = new Set(quote.encounterAfter.remainingSubroutineIds);
+  const path = assessKnownRezzedIcePath(
+    [
+      {
+        ...ice,
+        effectiveRunQuote: {
+          ...ice.effectiveRunQuote,
+          subroutines: ice.effectiveRunQuote.subroutines.filter((s) =>
+            ids.has(s.id),
+          ),
+        },
+      },
+    ],
+    after.playerView.own.rig ?? [],
+    runnerRunPathCreditBudgetAfterEncounter(
+      runnerEncounterCreditBudgetForInput(after),
+    ),
+    [],
+    after.playerView.opponent.credits,
+    currentRunPathContext(after),
+  );
+  if (
+    path.blocked ||
+    !path.canReachAccess ||
+    path.conditionalAccessReasons?.length ||
+    path.conditionalRiskReasons?.length ||
+    path.futureClicksLost ||
+    !path.creditBudgetAfterPath ||
+    !path.carriedBreakerStrengthAfterPath
+  )
+    return;
+  const rig = runnerRigAfterEncounter(
+    after.playerView.own.rig ?? [],
+    path.carriedBreakerStrengthAfterPath,
+    path.maintenanceSourceIds,
+  );
+  return {
+    cost: quote.price + (path.visibleBreakCost ?? 0),
+    cashCost:
+      input.playerView.own.credits -
+      runnerGeneralCreditsAfterCompletedPath(path.creditBudgetAfterPath),
+    liquidCreditsAfterPayment: runnerGeneralCreditsAfterCompletedPath(
+      path.creditBudgetAfterPath,
+    ),
+    carriesStrengthAcrossIce:
+      Object.keys(path.carriedBreakerStrengthAfterPath).length > 0,
+    rig,
+    runEndTrashSourceIds: path.runEndTrashSourceIds ?? [],
+    immediateConsumedSourceIds: (input.playerView.own.rig ?? [])
+      .filter(
+        (c) => !quote.after.own.rig?.some((a) => a.instanceId === c.instanceId),
+      )
+      .map((c) => c.instanceId),
+    continuationInput: after,
+    budget: path.creditBudgetAfterPath,
+  };
+}
+
 /** A currently offered, canonical self-consuming boost uses the same complete
  * payment comparison as its ordinary pump alternative. No action is invented. */
 function runStrengthPreparation(input: AiDecisionInput, action: LegalAction) {
@@ -668,17 +791,19 @@ export function encounterPaymentLosesUnknownIceCoverage(
   if (!currentRunRemainingIce(input).some((ice) => !ice.known || !ice.rezzed))
     return false;
   const coverage = (rig: readonly VisibleCard[]) =>
-    new Set(rig.flatMap((card) => {
-      if (!card.known || card.maintenance === true) return [];
-      const kinds =
-        getStructuredBreakerProfileForCard(card.definitionId)?.coverage ?? [];
-      return kinds.includes("universal")
-        ? ["wall", "code_gate", "sentry", "ap", "trace"]
-        : kinds;
-    }));
+    new Set(
+      rig.flatMap((card) => {
+        if (!card.known || card.maintenance === true) return [];
+        const kinds =
+          getStructuredBreakerProfileForCard(card.definitionId)?.coverage ?? [];
+        return kinds.includes("universal")
+          ? ["wall", "code_gate", "sentry", "ap", "trace"]
+          : kinds;
+      }),
+    );
   const before = coverage(input.playerView.own.rig ?? []);
   const after = coverage(payment.rig);
-  return [...before].some(kind => !after.has(kind));
+  return [...before].some((kind) => !after.has(kind));
 }
 
 /** Equivalent complete encounters are compared after admission and preservation
@@ -698,9 +823,10 @@ export function completeCurrentEncounterEconomics(
   const alreadyBound = new Set(
     input.playerView.run?.runEndTrashUsedBreakerIdsThisRun ?? [],
   );
-  const newRunEndTrashSourceCount = new Set(
-    payment.runEndTrashSourceIds.filter((id) => !alreadyBound.has(id)),
-  ).size;
+  const newRunEndTrashSourceCount = new Set([
+    ...payment.runEndTrashSourceIds.filter((id) => !alreadyBound.has(id)),
+    ...(payment.immediateConsumedSourceIds ?? []),
+  ]).size;
   return {
     totalCost: payment.cost,
     cashCost: payment.cashCost,

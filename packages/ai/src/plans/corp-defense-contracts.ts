@@ -42,10 +42,12 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_rez_or_trash"
     | "resolve_ice_rez_payment"
     | "resolve_program_trash"
+    | "resolve_breaker_counter"
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
     | "resolve_scored_ice_install"
     | "resolve_post_pass_ice_lifecycle"
+    | "resolve_strength_counter_transfer"
     | "draw_for_ice"
     | "fund_rez_reserve"
     | "rez_response"
@@ -205,6 +207,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceIceInstanceId: string;
         sourceDefinitionId: number;
         subroutineIndex: number;
+        selectedOptionId: string;
+        targetCardInstanceId: string;
+      }
+    | {
+        kind: "breaker_counter";
+        choiceId: string;
+        choiceSource: string;
+        sourceStateVersion: number;
         selectedOptionId: string;
         targetCardInstanceId: string;
       }

@@ -17,7 +17,7 @@ export function pumpStrengthAmountForAction(
   return action.type === "pump_breaker" &&
     typeof gain === "number" &&
     Number.isSafeInteger(gain) &&
-    gain > 0
+    gain !== 0
     ? gain
     : undefined;
 }

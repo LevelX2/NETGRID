@@ -416,6 +416,15 @@ export function buildRunnerMainActions(
     host.runner.uniqueDirectLongtailImplementationForCard;
 
   const actions: LegalAction[] = [...maintenanceRepairActions(state)];
+  for (const id of state.specialZones?.setAside ?? []) {
+    if (!state.cardInstances[id]?.programReserve) continue;
+    actions.push(
+      ...buildRunnerGripProgramInstallActions(host, id, {
+        spendAction: true,
+        from: "program_reserve",
+      }),
+    );
+  }
   for (const id of [
     ...state.runner.rig.programs,
     ...state.runner.rig.hardware,

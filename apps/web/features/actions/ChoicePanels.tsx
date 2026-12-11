@@ -61,7 +61,7 @@ export function FieldCardChoicePanel({
     >
       <h2>
         {hqBottom ? (
-          <ZoneIdentityIcon side="corp" kind="rd" label="R&D" />
+          <ZoneIdentityIcon side="corp" kind="rd" label={actionPresentationText(locale, "serverRd")} />
         ) : (
           <Crosshair size={16} />
         )}

@@ -10,7 +10,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
-import { sameTurnScoreConversionProjectsForCandidate } from "../../corp/score/score-project-signals";
+import { sameTurnScoreConversionProjects } from "../../corp/score/score-project-signals";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
 
 it("resolves the native shared-conversion state with complete, conflict-free action coverage", () => {
@@ -70,12 +70,8 @@ it("publishes every agenda bound to the same actual action-capacity action", () 
   ].sort();
   expect(expected.length).toBeGreaterThan(1);
   expect(expected).toContain("cet");
-  const projects = sameTurnScoreConversionProjectsForCandidate(
-    input,
-    first,
-    [],
-    candidates,
-  );
+  const projects = sameTurnScoreConversionProjects(input, candidates, [])
+    .filter((project) => project.actionIds?.includes(first.actionId));
   expect([...new Set(projects.map((p) => p.agendaInstanceId))].sort()).toEqual(
     expected,
   );

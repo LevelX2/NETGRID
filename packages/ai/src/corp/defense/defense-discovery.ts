@@ -1,3 +1,4 @@
+import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpScoreHasCurrentContestedInstallAdmission } from "../score/score-agenda-window-comparison";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
@@ -12,6 +13,7 @@ import {
 import { buildCorpRezDefenseSignals } from "./defense-rez-discovery";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpProgramTrashDefenseSignals } from "./program-trash-signal";
+import { corpInstalledBreakerCounterSignals } from "./installed-breaker-counter";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
 import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install";
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
@@ -235,6 +237,8 @@ export function buildCorpDefenseNeeds({
           centralDefenseAllocation,
         );
         if (encounterStrength) return [encounterStrength];
+        const transfer = corpStrengthCounterTransferSignal(input, candidate);
+        if (transfer) return [transfer];
         const postPassIceLifecycle = corpPostPassIceLifecycleDefenseSignal(
           input,
           candidate,
@@ -280,7 +284,6 @@ export function buildCorpDefenseNeeds({
           if (!serverId || !candidate.sourceDefinitionId) return [];
           const residentRemoteProtectionProject = remoteProjects.find(
             (project) =>
-              project.cadence.open &&
               project.need?.capability === "improve_remote_protection_path",
           );
           if (
@@ -442,26 +445,26 @@ export function buildCorpDefenseNeeds({
             centralDefenseAllocation.evidence[selectedCentralServerId]
               .threat === "material" &&
             selectedCentralServerHasNoRezzedIce;
+          const offServerPressure = readCorpPublicOffServerAccessThreat(
+            input,
+            serverId,
+          )?.threat;
           const centralPressure =
-            serverId === "hq" || serverId === "rd"
-              ? targetCentralThreat === "acute" ||
-                targetCentralThreat === "terminal" ||
-                (targetCentralThreat === "material" &&
-                  (targetCentralMissingCoverage ||
-                    selectedCentralServerId === serverId))
-                ? targetCentralThreat
-                : boundedFallbackCoveragePressure
+            offServerPressure === "terminal"
+              ? "terminal"
+              : serverId === "hq" || serverId === "rd"
+                ? targetCentralThreat === "acute" ||
+                  targetCentralThreat === "terminal" ||
+                  (targetCentralThreat === "material" &&
+                    (targetCentralMissingCoverage ||
+                      selectedCentralServerId === serverId))
+                  ? targetCentralThreat
+                  : boundedFallbackCoveragePressure
+                    ? "material"
+                    : undefined
+                : offServerPressure === "material"
                   ? "material"
-                  : undefined
-              : (() => {
-                  const threat = readCorpPublicOffServerAccessThreat(
-                    input,
-                    serverId,
-                  )?.threat;
-                  return threat === "material" || threat === "terminal"
-                    ? threat
-                    : undefined;
-                })();
+                  : undefined;
           const visibleAgendaExposure =
             serverId === "archives" && archivesHasVisibleKnownAgenda(input);
           const visibleAgendaExposureDefense =
@@ -653,6 +656,7 @@ export function buildCorpDefenseNeeds({
         (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
       ),
       ...corpProgramTrashDefenseSignals(input, candidates),
+      ...corpInstalledBreakerCounterSignals(input, candidates),
       ...corpTraceHardwareTrashDefenseSignals(input, candidates),
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),
@@ -682,7 +686,9 @@ export function buildCorpDefenseNeeds({
                     (need.rezReserveAssessment?.opportunity.reason ===
                       "funded_alternative_protection" ||
                       need.rezReserveAssessment?.opportunity.reason ===
-                        "assessment_unknown")
+                        "assessment_unknown" ||
+                      need.rezReserveAssessment?.opportunity.reason ===
+                        "terminal_access_unchanged")
                       ? [need.evidenceCode]
                       : [],
                   ),

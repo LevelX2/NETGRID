@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Polizeivertrag Detroit",
         rulesText:
-          "Wenn du Polizeivertrag Detroit wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind).",
+          "Wenn du diese Agenda wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind).",
       },
     },
   },

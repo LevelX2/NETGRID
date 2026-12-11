@@ -1,3 +1,8 @@
+import {
+  captureStrengthCounterTransfer,
+  openStrengthCounterTransfer,
+  applyStrengthCounterTransfer,
+} from "./strength-counter-transfer";
 import { closePreEncounterInstallWindow } from "./pre-encounter-install-window";
 import type {
   CardDefinition,
@@ -108,7 +113,23 @@ export function handleRunMovementAction(
   host: RunMovementHost,
   legalAction: LegalAction,
 ): RunMovementActionResult {
-  if (legalAction.type === "continue_run" && legalAction.payload?.preEncounterInstallContinue === true) {
+  if (legalAction.payload?.strengthCounterTransfer === true) {
+    const sourceId = host.state.strengthCounterTransfer?.sourceCardInstanceId;
+    applyStrengthCounterTransfer(host.state, legalAction);
+    if (!host.state.strengthCounterTransfer && sourceId) {
+      if (finishDeferredForcedJackOut(host, legalAction))
+        return { handled: true, runEnded: true, stateChanged: true };
+      host.access.finalizeDelayedSuccessfulRunAfterPassedIce(
+        sourceId,
+        legalAction,
+      );
+    }
+    return { handled: true, stateChanged: true };
+  }
+  if (
+    legalAction.type === "continue_run" &&
+    legalAction.payload?.preEncounterInstallContinue === true
+  ) {
     const iceId = closePreEncounterInstallWindow(host.state, legalAction);
     host.encounter.beginEncounter(iceId, legalAction);
     return { handled: true, runContinues: true, stateChanged: true };
@@ -448,6 +469,48 @@ export function movePastCurrentIce(
   host: RunMovementHost,
   legalAction?: LegalAction,
 ): MovePastCurrentIceResult {
+  const captured = captureStrengthCounterTransfer(host.state);
+  const result = movePastCurrentIcePosition(
+    host,
+    legalAction,
+    captured !== undefined,
+  );
+  if (captured) {
+    if (!legalAction) throw Error("STRENGTH_TRANSFER_ACTION_MISSING");
+    openStrengthCounterTransfer(host.state, captured, legalAction);
+    if (
+      !host.state.strengthCounterTransfer &&
+      finishDeferredForcedJackOut(host, legalAction)
+    )
+      return {
+        handled: true,
+        runEnded: true,
+        movedPastIceId: captured.sourceCardInstanceId,
+        stateChanged: true,
+      };
+  }
+  return result;
+}
+
+function finishDeferredForcedJackOut(
+  host: RunMovementHost,
+  action: LegalAction,
+): boolean {
+  if (!host.state.run) return false;
+  const forced = consumeForcedJackOutAfterEncounter(
+    host.encounter.encounterResolutionHost(),
+    action,
+  );
+  if (!forced.runShouldEnd) return false;
+  host.cleanup.finishRun(false, action);
+  return true;
+}
+
+function movePastCurrentIcePosition(
+  host: RunMovementHost,
+  legalAction?: LegalAction,
+  deferForcedJackOut = false,
+): MovePastCurrentIceResult {
   const state = host.state;
   const run = mustRun(state);
   delete run.startOfRunIceRepositionOpen;
@@ -493,10 +556,13 @@ export function movePastCurrentIce(
       stateChanged: true,
     };
   }
-  const forcedJackOut = consumeForcedJackOutAfterEncounter(
-    host.encounter.encounterResolutionHost(),
-    legalAction,
-  );
+  // The already triggered transfer (including its payment) resolves in this run.
+  const forcedJackOut = deferForcedJackOut
+    ? { handled: false }
+    : consumeForcedJackOutAfterEncounter(
+        host.encounter.encounterResolutionHost(),
+        legalAction,
+      );
   if (forcedJackOut.runShouldEnd) {
     host.cleanup.finishRun(false, legalAction);
     return {

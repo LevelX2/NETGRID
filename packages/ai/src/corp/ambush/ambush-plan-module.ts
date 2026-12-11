@@ -293,7 +293,11 @@ function ambushCandidates(
   context: PlanSchedulerContext,
   signal: CorpAmbushSignal,
 ): PlanMaterialization["candidates"] {
-  if (signal.phase === "install" && (signal.defenseNeed?.fundingGap ?? 0) > 0)
+  if (
+    signal.phase === "install" &&
+    ((signal.installRoute?.fundingGap ?? 0) > 0 ||
+      (signal.defenseNeed?.fundingGap ?? 0) > 0)
+  )
     return [];
   return context.actionCandidates
     .filter((candidate) => signal.actionIds.includes(candidate.actionId))

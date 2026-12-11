@@ -21,7 +21,7 @@ export function remoteModule(): PlanModule {
           priorityClass: "P6",
           target: { kind: "server", id: signal.serverId },
           routeExists: false,
-          supportable: signal.cadence.open && signal.need !== undefined,
+          supportable: signal.feasible && signal.need !== undefined,
           evidenceCode: signal.evidenceCode,
           blockerCode:
             signal.phase === "assessment_unknown"
@@ -68,7 +68,7 @@ export function remoteModule(): PlanModule {
 }
 
 function remoteResourceGaps(signal: CorpRemoteProjectSignal): ResourceGap[] {
-  if (!signal.cadence.open || !signal.need) return [];
+  if (!signal.need) return [];
   return [
     {
       needId: signal.need.needId,

@@ -1,9 +1,11 @@
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { corpInstalledAdvancementPreparations } from "../../plans/corp-installed-advancement-preparation";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  residentPlanPortfolioSnapshot,
+  resetResidentPlanPortfolioMemory,
+} from "../../plans/resident-plan-portfolio-memory";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
@@ -11,7 +13,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-it("executes the native Babylon advance at original R4 G1 D171 without projecting trashed support", () => {
+it("does not project archived support into Babylon score protection or a current conversion", () => {
   const checkpoint = JSON.parse(
     readFileSync(
       new URL(
@@ -46,9 +48,31 @@ it("executes the native Babylon advance at original R4 G1 D171 without projectin
   const before = JSON.stringify(input),
     decision = chooseAiAction(input),
     action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
-  expect(action.type).toBe("advance_card");
-  expect(action.source).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 426));
-  expect(decision.reasonCode).toBe("plan_first.corp.score_agenda");
+  const projects = residentPlanPortfolioSnapshot(input)!
+    .instances.filter((p) => p.moduleId === "corp.score_agenda")
+    .map(
+      (p) =>
+        (
+          p.moduleState as {
+            signal: {
+              agendaDefinitionId?: number;
+              phase: string;
+              feasible: boolean;
+              routeAssessment?: string;
+            };
+          }
+        ).signal,
+    );
+  expect(projects).toContainEqual(
+    expect.objectContaining({
+      agendaDefinitionId: 426,
+      phase: "advance_agenda",
+      feasible: false,
+      routeAssessment: "corp_score_protection_required",
+    }),
+  );
+  expect(action.type).not.toBe("advance_card");
+  expect(action.source).not.toBe(archivedSupport.instanceId);
   expect(decision.fallbackUsed).toBe(false);
   expect(JSON.stringify(input)).toBe(before);
 });

@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Microtech-Sicherungslaufwerk",
         rulesText:
-          "Würden ein oder mehrere installierte Programme gleichzeitig in den Heap gelangen, darfst du stattdessen beliebig viele davon in beliebiger Reihenfolge auf diese Karte legen.\n\nVerlässt diese Karte das Spiel, trashe alle Karten darauf.\n\nA: Nimm die oberste Karte darauf auf die Hand.",
+          "Würden ein oder mehrere installierte Programme gleichzeitig in die Ablage gelangen, darfst du stattdessen beliebig viele davon in beliebiger Reihenfolge auf diese Karte legen.\n\nVerlässt diese Karte das Spiel, trashe alle Karten darauf.\n\nA: Nimm die oberste Karte darauf auf die Hand.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

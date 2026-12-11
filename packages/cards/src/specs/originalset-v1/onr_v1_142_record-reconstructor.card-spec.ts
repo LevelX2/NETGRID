@@ -24,13 +24,13 @@ export const cardSpec = {
       de: {
         title: "Datenrekonstruktor",
         rulesText:
-          "A: Führe einen Run auf Archive durch. Ist er erfolgreich, greife nicht auf Karten zu. Mische stattdessen den offenen Archivstapel und lege die obersten beiden Karten dieses Stapels auf R&D.",
+          "A: Führe einen Run auf das Archiv durch. Ist er erfolgreich, greife nicht auf Karten zu. Mische stattdessen den offenen Archivstapel und lege die obersten beiden Karten dieses Stapels auf F&E.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_make_run",
             ),
-            actionLabel: "Run auf Archive",
+            actionLabel: "Run auf das Archiv",
           },
         ],
       },

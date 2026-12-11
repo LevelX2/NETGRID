@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Rammkolben",
         rulesText:
-          "[2]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Rammkolben eine Wall-Subroutine brichst, verliere insgesamt [2] von Stealth-Karten.",
+          "[2]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Rammkolben eine Wall-Subroutine brichst, verliere insgesamt [2] von Karten mit Tarnung.",
       },
     },
   },

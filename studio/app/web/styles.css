@@ -182,6 +182,27 @@
   .basic-value-notes li + li {
     margin-top: 8px;
   }
+  .basic-production-card {
+    display: grid;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .basic-production-card > .basic-sketch {
+    border: 0;
+  }
+  .basic-production-controls {
+    display: grid;
+    gap: 8px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+  .basic-production-controls .button {
+    justify-self: start;
+    white-space: normal;
+  }
   .basic-card-release {
     display: grid;
     gap: 12px;
@@ -202,16 +223,19 @@
   .basic-specialist-report {
     margin-block: 14px;
   }
-  .basic-name-rationale {
+  .basic-name-rationale,
+  .basic-subtype-design {
     display: grid;
     gap: 8px;
     margin-block: 16px 22px;
   }
   .basic-name-rationale h4,
+  .basic-subtype-design h4,
   .basic-effect-heading {
     font-size: 0.95rem;
   }
-  .basic-name-rationale p {
+  .basic-name-rationale p,
+  .basic-subtype-design p {
     font-size: 0.9rem;
     white-space: pre-wrap;
   }

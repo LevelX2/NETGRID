@@ -17,7 +17,15 @@
 - UI-Komponenten dürfen keine Legalität erzeugen oder Actions fachlich umdeuten.
 - Die Kartenanzeige am Spieltisch und im Replay verwendet den kompakten
   Präsentationsindex. Die Katalogansicht und der Deckeditor laden ihre
-  jeweiligen Listen beim Öffnen.
+  jeweiligen Listen beim Öffnen. Die Katalogliste erhält kompakte Zeilen
+  einschließlich lokalisierter Titel. Die Volltextsuche ergänzt deren IDs
+  aus dem kanonischen Suchindex und berücksichtigt weiterhin lokalisierten
+  Regeltext aus dem Präsentationsindex. Die erste Liste kann bereits
+  angezeigt werden, während dieser Index noch lädt. Beide Ansichten laufen
+  über dieselbe Route, damit die erste Listenanfrage im lokalen
+  Entwicklungsmodus keine zweite Routenkompilierung auslöst. Das
+  diagnostische KI-Deckprofil lädt beim Aufklappen. Wird es vor der
+  Antwort geschlossen oder verlassen, endet die laufende Anfrage.
 - Hidden-Info bleibt an PlayerView-, PublicEvent-, Reconnect-, Debug- und Tooltip-Grenzen side-safe.
 - Normale Player-UI darf keinen FullState bekommen.
 - `page.tsx` soll nicht wieder neue Sammelbereiche für Card-, Action-, Recent-, Storage- oder Overlay-Helfer aufnehmen.
@@ -74,12 +82,30 @@ entfällt der temporäre Wert; anschließend erscheinen die vergebenen Marker
 und der aktuelle Nettoabzug. Die gleiche Regression prüft Lastregler,
 Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
 
+## Eigene Hand am unteren Fensterrand
+
+Die optionale Desktop-Hand zeigt im aktiven Spiel die Karten aus HQ oder
+von der Runner-Hand am unteren Fensterrand. Im Spielfeld bleiben die gegnerische
+Handanzeige und das HQ mit Kartenzahl, Root und ICE an ihren gewohnten Stellen.
+Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
+Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
+Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
+werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
+sechs Grad Neigung vor dem sichtbaren Spielfeld. Die Handkartenzahl steht
+mittig unter dem Bogen und übernimmt die Hervorhebung der Hand bei einem
+Spielhinweis. Die Karten behalten ihre Stapelreihenfolge, sodass jede
+sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
+am oberen linken Rand knapp über der Karte. Das Menü öffnet direkt darüber.
+Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
+bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
+sich horizontal scrollen.
+
 ## Spielbare Handkarten
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen
 kräftigen, 4 Pixel breiten grünen Rahmen ohne Transparenz an eigenen
-HQ-/Grip-Karten. Die Option ist zunächst aktiv und liegt mit den übrigen
-lokalen Anzeigeoptionen in
+Karten aus HQ oder von der Runner-Hand. Die Option ist zunächst aktiv und
+liegt mit den übrigen lokalen Anzeigeoptionen in
 `netgrid.gameplaySettings.v1`. Sie verändert keinen Match-State.
 
 Die Markierung verwendet dieselben angebotenen Kartenaktionen wie das
@@ -107,8 +133,8 @@ prüft das gerenderte Menü, die Liste, exakte native und nummerierte Ausführun
 sowie die Chronik in DE/EN/FR aus beiden Sichten. Den Regelablauf führt
 [Entwicklungsmarker platzieren](../card-rules/advancement-counter-placement.md#erster-grundaktionsschritt-im-fort).
 
-`features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt
-als flache Liste und sendet beim Anklicken dieselbe `LegalAction`. Kurze
+`features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen und
+sendet beim Ausführen dieselbe `LegalAction`. Kurze
 Beschriftungen nennen die Aktion und wiederholen den Namen der Karte, auf
 der das Menü geöffnet wurde, nicht. Diese Regel gilt zentral für alle Sets
 und auch für neue Karten. Modus, Menge, fremde Ziele und Kostenvarianten
@@ -117,6 +143,22 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 „Bereinigen: Korp“, einen Fortnamen oder Fort und ICE-Position. Die
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
+
+Überlastungsfähigkeiten mit Creditgewinn und anschließendem Run, etwa
+Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
+erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag
+„Run starten“. Erst die Zielstufe zeigt Wirkung, Aktions- und Überlastungskosten
+sowie Fortsymbole; die deutschen Zielzeilen nennen HQ, F&E, Archiv oder die
+nummerierten Remotes. Die Bündelung liest strukturierte Aktionsdaten und
+kanonische Fähigkeitsbindungen, keine Kartennamen oder Autorenlabels.
+Jede Zielzeile behält ihre konkrete LegalAction. Öffnen und Zurücknavigieren
+zahlen nichts und erzeugen keine Engine-Choice. Enter/Klick und Pfeil rechts
+öffnen die Zielstufe; Zurück, Escape und Pfeil links kehren mit Fokus zum
+Navigationseintrag zurück. Ein neues Angebot mit anderer StateVersion verwirft
+die alte Zielstufe. `features/cards/card-action-run-menu.test.tsx` und
+`tests/e2e/prepaid-run-menu.spec.ts` prüfen native und nummerierte Angebote,
+DE/EN/FR, unveränderte Ausführung, Replay, beide Chroniksichten, Tastatur,
+gesperrte Ziele und schmale Bildschirme.
 
 Run-Preps mit vorgebundenem Fort zeigen im Kartenmenü das konkrete Ziel,
 etwa „Run auf HQ“ oder „Run auf R&D“. Die vollständige Wirkung bleibt im
@@ -144,7 +186,7 @@ Die deutsche Capability-Zuordnung enthält alle veröffentlichten
 seinen deutschen CardSpec-Text; strukturierte Mengen und Ziele behalten
 ihre vorrangige gemeinsame Darstellung.
 
-Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
+Alle aktiven Zonen einschließlich HQ, Hand, Ablage und Archiv binden ihre
 Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
 ICE-Zielformatter. Er löst `payload.targetCardId` und beim Subroutinenbruch
@@ -367,6 +409,9 @@ unveränderte Kartennamen und gemeinsame Kostenknöpfe ab.
 [Subroutinen](../card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
 beginnen links mit einer eigenen Symbolspalte. Der Text ist linksbündig;
 umgebrochene Folgezeilen stehen unter dem Text der ersten Zeile.
+Die ICE-Infobox im Runfenster übernimmt die Zeilen der gewählten Kartensprache
+und setzt jeden führenden `[Subroutine]`-Marker als gemeinsames Subroutinensymbol.
+Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Symbol.
 
 ## Run-Stufen und Aktionssymbole
 
@@ -580,13 +625,34 @@ beiden Sichten. Offene Reihenfolgefragen verschwinden nach ihrer gebundenen
 Auflösung aus der normalen Ergebnisanzeige.
 
 Auch einfache Entscheidungen im `LegalActionsPanel` zeigen vor der Frage
-die auslösende Karte als „Ausgelöst durch“. Der Titel kommt ausschließlich
+die auslösende Karte als kompakten Kartenlink aus der Chronik, ohne zusätzliches
+„Ausgelöst durch“. Frage, Quelle und Antworten stehen mit getrennten Abständen.
+Hover und Tastaturfokus zeigen den gemeinsamen Chronik-Tooltip mit dessen
+Sprach-, Darstellungs- und Größeneinstellungen; ein Klick öffnet die
+Kartenvorschau. Dock und schwebendes Aktionspanel lesen dafür denselben
+Kartendetail-Cache und Abruf wie die Chronik. Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
 Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
-`features/actions/decision-source.test.tsx` prüft die native Wartungsentscheidung
-von Wieder am Netz und das nummerierte Matchangebot in DE/EN/FR unabhängig
-von der Kartensprache.
+`features/actions/decision-source.test.tsx` prüft die nativen Entscheidungen
+von Wieder am Netz und Spundwand sowie die nummerierten Matchangebote in
+DE/EN/FR unabhängig von der Kartensprache. Die Firefox-Prüfung
+`tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
+nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
+zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
+
+Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
+in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
+Beschriftung und mindestens 40 Pixel hohen Tasten bedienbar. Es entstehen
+keine eigenen Zahlenbereiche oder Ersatzoptionen in der UI.
+
+Ein gebundener Trace zeigt zusätzlich sein Regelprofil und die
+Gleichstandsregel. Modern zeigt die gedruckte Grundstärke, Classic das aktuelle
+Trace-Gebotslimit; zusätzliche Stärkeboni stehen getrennt daneben. Bereits
+sichtbare Korp-Stärke und Runner-Link werden nur aus der aktuellen
+`PlayerView.trace` übernommen. Verdeckte Gebote werden nicht ergänzt oder
+aus Credits abgeleitet. Quelle und Modell stammen vom aktuellen Trace, nie
+von lokalen Startpräferenzen oder einer Suche in der Chronik.
 
 Auswahlaufforderungen und Antwortoptionen verwenden die Oberflächensprache
 für den Dialogtext. Eingesetzte Kartennamen folgen der Kartensprache.
@@ -629,14 +695,14 @@ Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 
 Eingeklappte Runner-Zonen sammeln sich vor den geöffneten Zonen und stehen
 bei ausreichender Breite zusammen in der ersten Zeile. Geöffnete Zonen behalten
-die feste Reihenfolge Grip → Stack → Rig → Heap; beim Aufklappen kehrt jede
+die feste Reihenfolge Hand → Stack → Rig → Ablage; beim Aufklappen kehrt jede
 Zone an ihre Position zurück. Das gilt für die eigene Runner-Seite und die
 Runner-Auslage aus Korp-Sicht, einschließlich Replay.
 
-Der eigene Runner-Grip verwendet seine kompakte Handbreite als Grundlage
-für den Flex-Umbruch mit Stack, Rig und Heap. Erst danach nimmt der geöffnete
-Grip mit mehreren Karten den freien Platz seiner Zeile auf.
-Die Grip-Breite ist auf vollständig sichtbare Karten samt normalen Abständen,
+Die eigene Hand verwendet ihre kompakte Handbreite als Grundlage für den
+Flex-Umbruch mit Stack, Rig und Ablage. Erst danach füllt die geöffnete Hand
+mit mehreren Karten den freien Platz ihrer Zeile.
+Die Handbreite ist auf vollständig sichtbare Karten samt normalen Abständen,
 Zonenbeschriftung und Rahmen begrenzt. `SideZoneFrame` misst dafür nur die
 Breite außerhalb seines Inhalts; der Kartenabstand selbst bleibt CSS-gesteuert.
 `HandCardsRow` reduziert dort die Überlagerung per CSS direkt aus der
@@ -702,6 +768,14 @@ aus dem öffentlichen Kennzeichen `runnerEventRun: true` bei `play_event`.
 Kartenname, Regeltext und ein Serverziel allein bestimmen diese Zuordnung nicht.
 Der Karteneintrag fasst Ausspielen und gleichzeitigen Runstart zusammen. Der
 öffentliche `start_run`-Folgeeffekt zum selben Server erscheint darin einmal.
+Runstarts durch installierte Karten eröffnen ihre Gruppe anhand des tatsächlich
+öffentlichen `start_run`-Ergebnisses. Bereits im Haupttext beschriebene bezahlte
+Überlastungs-Runs zeigen diesen Folgeeffekt einmal; Quelle, Überlastung,
+Aktionsnummer und weitere Ergebnisse bleiben erhalten. Ein noch offenes
+Run-Zahlungsfenster gilt nicht als gestarteter Run. Die native Regression
+`features/chronicle/chronicle-card-run-start.test.tsx` prüft Panorama 2.0
+mit HQ/F&E, nachfolgenden Run-Schritten, beiden Sichten und DE/EN/FR in
+beiden Chronikmodi.
 Der Verzicht auf einen optionalen Bonus-Run bleibt als Entscheidung in der
 Gruppe des gerade abgeschlossenen Runs.
 
@@ -768,9 +842,9 @@ Bestätigungspflichtige Stufen halten lokales KI-Pacing an. Bereits eintreffende
 Serverereignisse werden geordnet gepuffert; der Serverzustand bleibt autoritativ.
 
 Im eigenständigen Schadensfenster stehen Schadenshöhe und -art in der
-Überschrift, die Quelle darunter und das Motiv rechts im Kopfbereich. Der
-Grip-Wechsel steht als Text direkt über den Segmenten für verlorene und
-verbliebene Karten. Nur eine vom Ereignis bestätigte Flatline erhält eine
+Überschrift, die Quelle darunter und das Motiv rechts im Kopfbereich. Die
+Änderung der Handkartenzahl steht direkt über den verlorenen und verbliebenen
+Karten. Nur eine vom Ereignis bestätigte Flatline erhält eine
 Markierung in der Leiste und die Überschrift „Flatline“.
 
 Multiaccess verwendet Ereignisidentitäten im jeweiligen Matchkontext,
@@ -843,6 +917,31 @@ die Panels nicht verbreitern oder über deren Rand schieben.
 In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
 Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
+## Spielstart
+
+Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
+Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
+darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
+wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
+Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
+allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
+erklärt, dass mindestens ein Set ausgewählt bleibt. Auch das Originalset
+lässt sich abwählen, sobald ein anderes Set ausgewählt ist.
+
+Angemeldete Accounts erscheinen beim Erstellen und Beitreten in einer kompakten
+Zeile mit Anzeigenamen und Account-Kennzeichnung. Gäste geben ihren Namen
+im Eingabefeld ein.
+
+Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
+über die gesamte Formularbreite. Decknamen dürfen umbrechen. Deckmenüs liegen
+über dem Formular und passen ihre Höhe an den sichtbaren Bereich an. Die
+Runner-Auswahl öffnet bevorzugt oberhalb der Deckzeilen, die Korp-Auswahl
+unterhalb. Der Filter bleibt sichtbar, während die Deckliste separat scrollt.
+Vorschau und
+Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
+schmalen Ansichten rückt die Deckauswahl unter ihre Beschriftung. Die Hinweise
+unter den Decks nennen zusätzliche Angaben zur KI-Deckwahl oder zum Testaufbau.
+
 ## Deckeditorlayout
 
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
@@ -873,6 +972,34 @@ Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
 Auf schmaleren Displays bleiben Liste und Details untereinander und die
 gesamte Seite scrollbar.
 
+Die Detailfläche ordnet ab 720 Pixel eigener Inhaltsbreite die Kartenvorschau
+links und Überschrift, Regeltext sowie Kennzahlen rechts an. Auf schmaleren
+Flächen stehen Überschrift, Karte und Informationen untereinander. Die
+Vorschau reserviert ihre vollständige Höhe; die scrollbare Detailfläche
+komprimiert ihre Inhaltszeilen nicht. Mengenfelder und lange Namen dürfen
+umbrechen. Die Firefox-Geometrieprüfung führt `tests/e2e/catalog-layout.spec.ts`.
+
+Die Katalogvorschau verwendet dieselbe `CardView` wie das Spiel. Ihr Tooltip
+übernimmt die gemeinsamen Einstellungen für Sprache, Bild/Text/Kompakt,
+Größe und Verzögerung sowie Fokusbedienung und Anheften per Doppelklick.
+Die gemeinsame Kartenansicht misst den geöffneten Tooltip nach Bild-, Größen-
+und Fensteränderungen neu und hält ihn innerhalb des sichtbaren Fensters.
+Überhohe Inhalte scrollen innerhalb des Tooltips.
+
+„Decks mit dieser Karte“ öffnet einen modalen Dialog mit Deckname,
+Bibliothek und tatsächlicher Kartenanzahl. Er liest die bereits geladenen
+Standarddecks und eigenen Decks des aktuellen Kontos beziehungsweise die
+lokale Gastbibliothek. Lade- und Fehlerzustände bleiben vom vollständigen
+Ergebnis und von einer leeren Trefferliste unterscheidbar. Escape und
+Schließen führen den Fokus zum auslösenden Knopf zurück. Dies gilt auch
+für den Katalog während einer Partie. Daten- und Sprachprüfungen stehen in
+`features/catalog/catalog-card-decks.test.tsx`; die reale Dialogbedienung
+prüft `tests/e2e/catalog-keyboard.spec.ts` im Firefox.
+
+Die Detailüberschrift zeigt den Kartennamen in der gewählten Kartensprache.
+Bei deutscher oder französischer Kartensprache folgt ein abweichender
+englischer Name in Klammern.
+
 Hat ein Eintrag der Trefferliste den Tastaturfokus, wechseln Pfeil hoch und
 Pfeil runter zur vorherigen beziehungsweise nächsten sichtbaren Karte.
 Pos1 und Ende wählen den ersten beziehungsweise letzten Treffer. Fokus und
@@ -887,6 +1014,8 @@ Suchfeldbedienung im Firefox.
 - Startseite und Replay laden den Präsentationsindex über
   `/api/cards/catalog/presentation`. Er enthält Karten-ID, Titel, Typ und Set.
   Die Startseite verwendet das Set auch zur Auswahl verfügbarer Decks.
+  Deckfehlermeldungen zeigen bei bekannten Karten den Titel in der gewählten
+  Kartensprache und das Set aus demselben Präsentationsindex.
 - Der Deckeditor lädt `/api/cards/catalog/decks` gesammelt. Die Antwort enthält
   die Daten für Formatfilter, Listen und Tooltips, Regeltextsuche und
   numerische Sortierung. Die Ansicht verwendet denselben Datensatz für diese

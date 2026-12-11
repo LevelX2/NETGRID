@@ -21,6 +21,24 @@ export function isStandardEndTurnCandidate(
   );
 }
 
+export function unresolvedVoluntaryActionIds(context: {
+  actionCandidates: readonly ActionSemanticCandidate[];
+  actionDispositions?: readonly PlanActionDisposition[];
+}): string[] {
+  const explicitlyNonproductive = new Set(
+    (context.actionDispositions ?? [])
+      .filter((entry) => entry.disposition === "explicitly_nonproductive")
+      .map((entry) => entry.actionId),
+  );
+  return context.actionCandidates
+    .filter(
+      (candidate) =>
+        !isStandardEndTurnCandidate(candidate) &&
+        !explicitlyNonproductive.has(candidate.actionId),
+    )
+    .map((candidate) => candidate.actionId);
+}
+
 export type PlanEarlyEndTurnJustification =
   | {
       kind: "rules_proven_terminal_win";

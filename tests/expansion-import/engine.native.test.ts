@@ -8,7 +8,7 @@ import {
 } from "../../packages/engine/src/index";
 import {
   SELECTABLE_CARD_SETS,
-  matchCardPoolFromAddons,
+  matchCardPoolFromSelection,
   matchCardPoolSetIds,
 } from "../../packages/shared/src/index";
 import { agendaPoints } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -31,7 +31,8 @@ describe("imported expansion sets", () => {
   it("selects both canonical addon sets through the normal match pool", () => {
     for (const id of ["chrysalid-matrix", "repeat-intrusion-patterns"])
       expect(SELECTABLE_CARD_SETS.some((set) => set.setId === id)).toBe(true);
-    const pool = matchCardPoolFromAddons({
+    const pool = matchCardPoolFromSelection({
+      "originalset-v1": true,
       "chrysalid-matrix": true,
       "repeat-intrusion-patterns": true,
     });

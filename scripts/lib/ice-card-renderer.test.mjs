@@ -125,6 +125,37 @@ test("quoted subroutines remain inline references and variable Trace values reta
   }
 });
 
+test("Wall artwork fills the shaded recesses while the rule column stays clear", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const card = sample("wall-edge", "ice", "→ End the run.");
+    const layout = (await layoutCardFaces(page, [card]))[card.id];
+    const artDataUrl = await page.evaluate(() => document.createElement("canvas").toDataURL());
+    await page.setContent(cardSvg(card, layout, { illustration: "generated", artDataUrl }));
+    const result = await page.evaluate(() => {
+      const clip = document.querySelector('clipPath[id$="-artclip"] path');
+      const image = document.querySelector('g[id$="-artwork"] image').getBBox();
+      const shadow = document.querySelector('g[id$="-frame-overlay"] path[filter]');
+      const inside = (x, y) => clip.isPointInFill(new DOMPoint(x, y));
+      return {
+        fillsNotches: [290, 530, 770].every((y) => inside(362, y) && !inside(346, y)),
+        insetBetweenNotches: !inside(362, 400),
+        coversClip: image.x <= clip.getBBox().x,
+        matchesShadow: clip.getAttribute("d").startsWith(shadow.getAttribute("d")),
+      };
+    });
+    assert.deepEqual(result, {
+      fillsNotches: true,
+      insetBetweenNotches: true,
+      coversClip: true,
+      matchesShadow: true,
+    });
+  } finally {
+    await browser.close();
+  }
+});
+
 test("Wall and Code Gate use distinct lower panels and tightly set subtype headings", async () => {
   const browser = await chromium.launch();
   try {

@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
-  "rendererSHA256": "c090744ace14c1f800d5b7c0be75364c88ecf62fe684b192ef32ac44caedb71d",
+  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
+  "rendererSHA256": "9a3760a12671d3ba7f24d0e2ff4f7e59e4441f24fd70376c048933ee3723ef30",
   "cards": [
     {
       "cardId": 331,
@@ -493,7 +493,7 @@
       "printingId": "onr_v1_131_microtech-backup-drive",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "131",
-      "printedSpecSHA256": "6fadca34024e5f4f8d5e8f94e9f0935b91859ce53fad67b4e1dac3c89b224474",
+      "printedSpecSHA256": "6d83384cdb174c0d4f82021faae0b24261ff724c79d76217a0101755ea2265ad",
       "title": {
         "de": "Microtech-Sicherungslaufwerk",
         "en": "Microtech Backup Drive"
@@ -505,13 +505,13 @@
         "sha256": "e8d168f5eafe5eec1063397f4bffdeb2482aab1ee7282b1fe540cc95b4732112"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-b29fc20f927e0881.webp",
-        "sha256": "b29fc20f927e08818629d2af27a88e1bd52817deaeda12fe6480fe4235a582c4",
+        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-6b2a89b17c0faaa2.webp",
+        "sha256": "6b2a89b17c0faaa287ac72f72705f0f401f5f0e26e8944b368da338e92b0937f",
         "layout": {
-          "ruleFont": 29,
+          "ruleFont": 28.5,
           "titleFont": 40,
           "typeFont": 33,
-          "bottom": 970.3299999999998,
+          "bottom": 965.4449999999997,
           "limit": 977,
           "lineCount": 8
         }
@@ -803,8 +803,8 @@
       "printingId": "onr_v1_139_r-and-d-interface",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "139",
-      "printedSpecSHA256": "2baa5bb3980a1f1ba516d17b5d52c91c22c8531fa6db56b322b920ee367080da",
-      "title": { "de": "R&D-Schnittstelle", "en": "R&D Interface" },
+      "printedSpecSHA256": "063544d6688ef9e19688bf6267b78f6ad7d4a8fe2316d331c6935e12b41817b3",
+      "title": { "de": "F&E-Schnittstelle", "en": "R&D Interface" },
       "subtypes": [],
       "header": { "installCost": 4 },
       "artwork": {
@@ -812,8 +812,8 @@
         "sha256": "639ce6d4259865a70504ed4551d19439b2d521433130bdf1cfdadd218cc294fb"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-de-ffbf5fb0890977e5.webp",
-        "sha256": "ffbf5fb0890977e5eda48c0517d02e77e213e71220ba0477335555612499b09c",
+        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-de-b1b0970151fc176e.webp",
+        "sha256": "b1b0970151fc176e2d41b8ab8b5e36f979ec2d95059b6869b8fe9dc774fb17d9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -879,7 +879,7 @@
       "printingId": "onr_v1_141_raven-microcyb-owl",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "141",
-      "printedSpecSHA256": "f133f6a93ae379eab4fafd1d79c11ad4f7381a079773fb34539d018874ef6a8b",
+      "printedSpecSHA256": "b3ec412ba29ec91d96214f6cea908436088dc4bf60a199ed6e28f7de6b755589",
       "title": { "de": "Raven Microcyb „Eule“", "en": "Raven Microcyb Owl" },
       "subtypes": ["deck", "stealth"],
       "header": { "installCost": 11 },
@@ -888,13 +888,13 @@
         "sha256": "f25e9e29c1613d6d80ea669396105f24c1f3b8e5f086bde0ce41180114e1c590"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-f061d1b027de1134.webp",
-        "sha256": "f061d1b027de1134cd39f014d6fca805054962b887ca452160cfec158720f89b",
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-d0a64bf18ea1e622.webp",
+        "sha256": "d0a64bf18ea1e62272626822479122dbad4ae75e51e2dc60ee06883a7aaaf3a5",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 29,
           "titleFont": 56.5,
           "typeFont": 33,
-          "bottom": 882.2249999999998,
+          "bottom": 885.6499999999999,
           "limit": 977,
           "lineCount": 6
         }
@@ -917,7 +917,7 @@
       "printingId": "onr_v1_142_record-reconstructor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "142",
-      "printedSpecSHA256": "835bdff8426b38e6a67a9cbffc434fc10262a54eefb6ba2f9bb23154b9affbfc",
+      "printedSpecSHA256": "20994d2014e27c1f6f4fad01d05a56df92d3149fd2715f6bebc1b858683765a1",
       "title": { "de": "Datenrekonstruktor", "en": "Record Reconstructor" },
       "subtypes": [],
       "header": { "installCost": 0 },
@@ -926,8 +926,8 @@
         "sha256": "e974e5753d4d393ce57bea859dfcb5db9cc4f9272ba078377745b796d75a0819"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-de-01ce86ab0e02255a.webp",
-        "sha256": "01ce86ab0e02255a842c9d7be1e6815b74ad1e0d90ef3c2b59ae01c2668c1f01",
+        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-de-27c4d9fc7abee684.webp",
+        "sha256": "27c4d9fc7abee6840173865418528acf86b97beeb4c8f1378b2429cf85f15f2b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1344,7 +1344,7 @@
       "printingId": "onr_proteus_151_sunburst-cranial-interface",
       "sourceSetId": "proteus",
       "collectorNumber": "P151",
-      "printedSpecSHA256": "475c363b4eaaf5f9b2d0ef05de077890da752732d51a9b1c612cc09bface2f94",
+      "printedSpecSHA256": "0ca5fb2ba3c4fec8e1b0fc586da1ab4c03234a8d75ef559fc36bd3999ecf8008",
       "title": {
         "de": "Sunburst-Schädelschnittstelle",
         "en": "Sunburst Cranial Interface"
@@ -1356,13 +1356,13 @@
         "sha256": "14cb4ba13ff3db3ccaf6bbaf27795bf32afcd81496291fc1ac833f25a5e9478d"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-e001b828c33d8f9c.webp",
-        "sha256": "e001b828c33d8f9c98f14e4899c7ef6284238a6d4fb6ec07ff513c5498629f38",
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-8249d838fd8f0fc6.webp",
+        "sha256": "8249d838fd8f0fc6ae6b4a8f55f280cd8c9e94566dbbb161df517a821c4e3b71",
         "layout": {
-          "ruleFont": 31,
+          "ruleFont": 29.5,
           "titleFont": 40.5,
-          "typeFont": 33,
-          "bottom": 901.35,
+          "typeFont": 32,
+          "bottom": 890.0749999999999,
           "limit": 977,
           "lineCount": 6
         }

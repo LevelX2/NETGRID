@@ -78,6 +78,7 @@ function makeState(): GameState {
       hq: [],
       rd: ["rd_1", "rd_2"] as CardInstanceId[],
       archives: [],
+      scoreArea: [],
       servers: [
         {
           id: "rd",

@@ -322,12 +322,12 @@ export function startRunnerGripTrashForCreditsChoice(
     const definition = host.cards.definitionFor(cardId);
     return { id: `card_${cardId}`, label: definition.title, value: cardId };
   });
-  if (options.length === 0) throw new Error("Keine Karten in der Grip.");
+  if (options.length === 0) throw new Error("Keine Karten auf der Hand.");
   host.state.pendingChoice = {
     choiceId: `v1922_runner_grip_trash_${host.state.stateVersion + 1}`,
     side: "runner",
     source: `v1922.runner_grip_trash_gain_credits:${sourceCardId}:${host.state.stateVersion + 1}`,
-    prompt: "Grip-Karten trashen",
+    prompt: "Handkarten trashen",
     kind: "select_cards",
     options,
     minSelections: 0,
@@ -361,7 +361,7 @@ export function startCardImplementationTrashCardsFromGripForCreditsChoice(
     choiceId: `p3_47_runner_grip_trash_${host.state.stateVersion + 1}`,
     side: "runner",
     source: `p3_47.runner_grip_trash_for_credits:${input.sourceCardId}:${input.sourceDefinitionId}:${input.max}:${input.gainPerTrashed}:${host.state.stateVersion + 1}`,
-    prompt: "Grip-Karten trashen",
+    prompt: "Handkarten trashen",
     kind: "select_cards",
     options,
     minSelections: 0,
@@ -726,17 +726,20 @@ function resolveRunnerGripTrashForCreditsChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const choice = host.state.pendingChoice;
-  if (!choice) throw new Error("Es ist keine V1.9.22-Grip-Trash-Choice offen.");
+  if (!choice)
+    throw new Error(
+      "Für V1.9.22 ist keine Auswahl zum Trashen von Handkarten offen.",
+    );
   const parameters = runnerGripTrashChoiceParameters(choice);
   const selectedIds = selectedChoiceCardIds(choice, requirePlayerAction(host));
   if (selectedIds.length > parameters.max)
-    throw new Error("Es wurden zu viele Grip-Karten ausgewaehlt.");
+    throw new Error("Es wurden zu viele Handkarten ausgewählt.");
   const selectedSet = new Set(selectedIds);
   if (
     selectedSet.size !== selectedIds.length ||
     selectedIds.some((cardId) => !host.state.runner.grip.includes(cardId))
   )
-    throw new Error("Die Grip-Auswahl enthaelt ungueltige Karten.");
+    throw new Error("Die Auswahl enthält ungültige Handkarten.");
   for (const cardId of selectedIds) moveRunnerGripCardToHeap(host, cardId);
   const gainedCredits = selectedIds.length * parameters.gainPerTrashed;
   if (gainedCredits > 0) host.callbacks.gainRunnerCredits(gainedCredits);

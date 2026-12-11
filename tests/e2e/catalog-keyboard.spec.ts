@@ -9,6 +9,44 @@ async function openCatalog(page: Page) {
   return page.locator(".catalogItem");
 }
 
+test("catalog opens the list and selected preview while the text index and detail are still loading", async ({
+  page,
+}) => {
+  let releaseTextRequests!: () => void;
+  const textRequestsHeld = new Promise<void>((resolve) => {
+    releaseTextRequests = resolve;
+  });
+  await page.route(
+    (url) =>
+      (url.pathname === "/api/cards/catalog/presentation" &&
+        !url.searchParams.has("view")) ||
+      /\/api\/cards\/catalog\/\d+$/.test(url.pathname),
+    async (route) => {
+      await textRequestsHeld;
+      await route.continue();
+    },
+  );
+  try {
+    const items = await openCatalog(page);
+    const image = page.locator(".catalogImagePreview img");
+    await expect(items.first()).toHaveClass(/\bactive\b/);
+    await expect(page.locator(".catalogDetailInfo")).toHaveAttribute(
+      "role",
+      "status",
+    );
+    await expect(image).toHaveAttribute("loading", "eager");
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    expect(
+      await image.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ).toBeLessThanOrEqual(480);
+  } finally {
+    releaseTextRequests();
+  }
+  await expect(page.locator(".catalogDetailInfo .catalogText")).toBeVisible();
+});
+
 async function expectSelected(page: Page, item: Locator) {
   await expect(item).toBeFocused();
   await expect(item).toHaveClass(/\bactive\b/);
@@ -60,7 +98,8 @@ test("catalog navigation uses filtered results and leaves search keys alone", as
   const results = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return (
-      url.pathname === "/api/cards/catalog" &&
+      url.pathname === "/api/cards/catalog/presentation" &&
+      url.searchParams.get("view") === "browse" &&
       url.searchParams.get("q") === "Wall"
     );
   });
@@ -96,4 +135,90 @@ test("catalog navigation uses filtered results and leaves search keys alone", as
   await expect(page.locator(".catalogItem.active strong")).toHaveText(
     selectedTitle,
   );
+});
+
+async function openCardDecks(page: Page, failLibrary = false) {
+  const deck = {
+    deckVersion: "1",
+    side: "runner",
+    identityCardId: 587,
+    cardPoolSnapshotId: "catalog-test",
+    formatProfileId: "unlimited",
+    createdAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+  };
+  await page.route("**/api/decks/library", (route) =>
+    route.fulfill({
+      status: failLibrary ? 500 : 200,
+      contentType: "application/json",
+      body: JSON.stringify(
+        failLibrary
+          ? { error: { code: "deck_library_read_failed" } }
+          : {
+              decks: [
+                {
+                  ...deck,
+                  deckId: "catalog-three",
+                  name: "Katalogprobe Drei",
+                  cards: [{ cardId: 630, quantity: 3 }],
+                },
+                {
+                  ...deck,
+                  deckId: "catalog-one",
+                  name: "Katalogprobe Eins",
+                  cards: [{ cardId: 630, quantity: 1 }],
+                },
+              ],
+              storagePath: "test",
+            },
+      ),
+    }),
+  );
+  await openCatalog(page);
+  await page.locator("#catalogSearch").fill("Wedge");
+  await expect(page.locator(".catalogDetail h3")).toContainText(/Wedge|Keil/);
+  const button = page.getByRole("button", {
+    name: /Decks mit dieser Karte|Decks containing this card|Decks contenant cette carte/,
+  });
+  await button.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  return { button, dialog };
+}
+
+test("card deck dialog shows real library quantities and restores focus on Escape and close", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const { button, dialog } = await openCardDecks(page);
+  await expect(
+    dialog
+      .getByRole("row", { name: /Katalogprobe Drei/ })
+      .getByRole("cell")
+      .last(),
+  ).toHaveText("3");
+  await expect(
+    dialog
+      .getByRole("row", { name: /Katalogprobe Eins/ })
+      .getByRole("cell")
+      .last(),
+  ).toHaveText("1");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await button.click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Schließen|Close|Fermer/ })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
+test("card deck dialog reports an incomplete library instead of showing an empty or partial result", async ({
+  page,
+}) => {
+  const { dialog } = await openCardDecks(page, true);
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(dialog.locator("table")).toHaveCount(0);
 });

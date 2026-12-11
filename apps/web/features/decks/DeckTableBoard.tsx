@@ -7,7 +7,7 @@ import type {
   DragEvent as ReactDragEvent,
   MouseEvent as ReactMouseEvent,
 } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import type { Side } from "@netgrid/shared";
 
@@ -460,6 +460,8 @@ function DeckTablePileView({
     deckTableSortRequiresDetails(pile.sortMode) && !numericDetailsReady;
   const sortStatusId = `deck-table-sort-status-${pile.id}`;
   const displayText = useCardDisplayTextResolver();
+  const classification = useTranslations("Cards.classification");
+  const locale = useLocale();
   return (
     <section
       className="deckTablePile"
@@ -619,7 +621,7 @@ function DeckTablePileView({
                     cardId={card.catalogCardId}
                     title={card.title}
                     cardType={card.type}
-                    typeLine={formatCardTypeLine(card)}
+                    typeLine={formatCardTypeLine(card, classification, locale)}
                     metricLine={cardMetricLine(detail)}
                     table
                     {...(detail?.text ? { rulesText: detail.text } : {})}

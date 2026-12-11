@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Misdirection",
         rulesText:
-          "Lege bei der Installation von Misdirection [2] aus der Bank darauf. Verwende diese Credits nur für Icebreaker während eines Runs, jedoch nicht für verrauschte Icebreaker. Lege zu Beginn jedes Runs [1] aus der Bank darauf.",
+          "Lege bei der Installation von Misdirection [2] aus der Bank darauf. Verwende diese Credits während eines Runs nur für Icebreaker. Auffällige Icebreaker sind davon ausgenommen. Lege zu Beginn jedes Runs [1] aus der Bank darauf.",
       },
     },
   },

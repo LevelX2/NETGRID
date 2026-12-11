@@ -91,58 +91,6 @@ export function selectedCorpScoredAgendaStartDrawChoiceOptionId(
   return binding.selectedOptionId;
 }
 
-export function selectedCorpSatelliteMonitorsStartOptionId(
-  input: AiDecisionInput,
-  action: LegalAction,
-  choice: PendingChoice,
-  selectableOptions: PendingChoiceOptions,
-): string {
-  const sourceMatch = /^classic\.satellite_monitors:([^:]+):([0-9]+)$/.exec(
-    choice.source,
-  );
-  const sourceCardId = sourceMatch?.[1];
-  const sourceStateVersion = Number(sourceMatch?.[2]);
-  const sourceCard = sourceCardId
-    ? input.playerView.servers
-        .filter((server) => server.id !== "archives")
-        .flatMap((server) => server.root)
-        .find(
-          (card) =>
-            card.instanceId === sourceCardId &&
-            card.known &&
-            card.definitionId === 25 &&
-            card.type === "asset" &&
-            card.rezzed === true,
-        )
-    : undefined;
-  const use = selectableOptions.find(
-    (option) => option.id === "use" && option.value === "use",
-  );
-  const decline = selectableOptions.find(
-    (option) => option.id === "decline" && option.value === "decline",
-  );
-  const exactActionBinding = exactCurrentChoiceAction(input, choice) === action;
-  const exactWindow =
-    sourceCard !== undefined &&
-    sourceStateVersion === input.playerView.stateVersion &&
-    choice.stateVersion === input.playerView.stateVersion &&
-    choice.side === "corp" &&
-    choice.visibility === "public" &&
-    choice.minSelections === 1 &&
-    choice.maxSelections === 1 &&
-    selectableOptions.length === 2 &&
-    use !== undefined &&
-    decline !== undefined;
-  if (!exactActionBinding || !exactWindow || !use) {
-    throw unresolvedChoiceFailure(
-      input,
-      action,
-      "Resolve Satellite Monitors only from its exact current public Corp start-of-turn card window, installed rezzed source and complete use-or-decline action binding.",
-    );
-  }
-  return use.id;
-}
-
 export function selectedCorpScoreAdvancementOptionId(
   input: AiDecisionInput,
   action: LegalAction,
@@ -166,6 +114,7 @@ export function selectedCorpScoreAdvancementOptionId(
           family?: unknown;
           selectedActionId?: unknown;
           selectedAtStateVersion?: unknown;
+          originSourceCardId?: unknown;
           targetCardId?: unknown;
           sourceCardId?: unknown;
           amount?: unknown;
@@ -179,10 +128,12 @@ export function selectedCorpScoreAdvancementOptionId(
     typeof continuation?.targetCardId === "string"
       ? continuation.targetCardId
       : undefined;
-  const isMoveChoice = choice.source.startsWith("p3_34.move_advancement:");
-  const isPlacementChoice = choice.source.startsWith(
-    "p3_34.distribute_advancement:",
-  );
+  const isMoveChoice =
+    choiceContinuation?.family === "corp_advancement_counter" &&
+    choiceContinuation.mode === "move";
+  const isPlacementChoice =
+    choiceContinuation?.family === "corp_advancement_counter" &&
+    choiceContinuation.mode === "place";
   const sourceCardId = continuation?.sourceCardId;
   const amount = continuation?.amount;
   const moveValue =
@@ -223,6 +174,8 @@ export function selectedCorpScoreAdvancementOptionId(
     continuation.selectedActionId.length > 0 &&
     choiceContinuation?.family === "corp_advancement_counter" &&
     choiceContinuation.originActionId === continuation.selectedActionId &&
+    typeof continuation.originSourceCardId === "string" &&
+    choice.sourceCardInstanceId === continuation.originSourceCardId &&
     choiceContinuation.createdAtStateVersion ===
       input.playerView.stateVersion &&
     continuation.selectedAtStateVersion === portfolio.stateVersion &&

@@ -297,6 +297,7 @@ export function runnerRunTargetCanConvertNow(
   // Use the same payoff admission as Central discovery and funding admission.
   if (
     evaluation.accessTargetKind === "archives" &&
+    evaluation.hqInspection === undefined &&
     !archivesHasVisibleKnownAgenda(input) &&
     !runnerArchivesHasQualifiedHiddenPayoff(input)
   ) {

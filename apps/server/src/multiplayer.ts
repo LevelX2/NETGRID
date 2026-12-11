@@ -34,6 +34,7 @@ import {
   releaseAiMatchRuntime,
   restoreAiRuntimeCheckpoint,
   restoreResidentPlanPortfolioMemorySnapshot,
+  deferredNormalAdvanceActions,
   selectAiDecisionSideForState,
   withDecisionLocalCorpPunishRouteQuotes,
   type AiDeckSnapshotRuntimeErrorCode,
@@ -8358,6 +8359,22 @@ function minimalAiDecisionTraceJson(
   };
 }
 
+function historicalAiInputMatchesOffer(
+  input: AiDecisionInputWithDeckCapabilities,
+  side: Side,
+  stateVersion: number,
+  legalActions: readonly LegalAction[],
+): boolean {
+  const projected = deferredNormalAdvanceActions([...legalActions]);
+  return input.side === side &&
+    input.playerView.side === side &&
+    input.playerView.stateVersion === stateVersion &&
+    isDeepStrictEqual(
+      input.legalActions.map((action) => action.actionId).sort(),
+      projected.map((action) => action.actionId).sort(),
+    );
+}
+
 function historicalAuditFor(
   state: GameState,
   snapshot: StateSnapshot,
@@ -8401,13 +8418,7 @@ function historicalAuditFor(
     ? actorView.servers.find((server) => server.id === run.attackedServerId)
     : undefined;
   if (
-    decisionInput.side !== side ||
-    decisionInput.playerView.side !== side ||
-    decisionInput.playerView.stateVersion !== snapshot.stateVersion ||
-    decisionInput.legalActions.length !== legalActions.length ||
-    !decisionInput.legalActions.every((action) =>
-      legalActions.some((candidate) => candidate.actionId === action.actionId),
-    )
+    !historicalAiInputMatchesOffer(decisionInput, side, snapshot.stateVersion, legalActions)
   ) {
     throw new Error("ai_trace_checkpoint_capture_binding_mismatch");
   }
@@ -8519,15 +8530,7 @@ function historicalFailureAuditFor(
   );
   if (
     decisionInput &&
-    (decisionInput.side !== side ||
-      decisionInput.playerView.side !== side ||
-      decisionInput.playerView.stateVersion !== snapshot.stateVersion ||
-      decisionInput.legalActions.length !== legalActions.length ||
-      !decisionInput.legalActions.every((action) =>
-        legalActions.some(
-          (candidate) => candidate.actionId === action.actionId,
-        ),
-      ))
+    !historicalAiInputMatchesOffer(decisionInput, side, snapshot.stateVersion, legalActions)
   ) {
     throw new Error("ai_failure_trace_checkpoint_capture_binding_mismatch");
   }
@@ -8775,7 +8778,8 @@ export function decisionCheckpointReplayArtifact(
   const historicalActionIds = audit.legalActions.actions
     .map((action) => action.actionId)
     .sort();
-  const reconstructedActionIds = input.legalActions
+  const reconstructedNativeActions = getLegalActions(context.state, source.trace.side);
+  const reconstructedActionIds = reconstructedNativeActions
     .map((action) => action.actionId)
     .sort();
   const {
@@ -8810,6 +8814,12 @@ export function decisionCheckpointReplayArtifact(
     ...(isDeepStrictEqual(historicalActionIds, reconstructedActionIds)
       ? []
       : ["legal_action_set_mismatch"]),
+    ...(historicalAiInputMatchesOffer(
+      input,
+      persistedCapture.actor,
+      persistedCapture.stateVersion,
+      reconstructedNativeActions,
+    ) ? [] : ["ai_legal_action_projection_mismatch"]),
     ...(isDeepStrictEqual(actorState, audit.analysisSnapshot.actorState)
       ? []
       : [

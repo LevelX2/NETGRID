@@ -39,6 +39,18 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPostPassReturnIceGain: "{card}: return to HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card}: pay {count} {credits}",
   actionPostPassPayTax: "Pay fort-pass costs ({count} {credits})",
+  strengthCounterPuzzleOne: "Puzzle counter",
+  strengthCounterAcidOne: "Acid counter",
+  strengthCounterLeechOne: "Leech counter",
+  strengthCounterPuzzle: "Puzzle counters",
+  strengthCounterAcid: "Acid counters",
+  strengthCounterLeech: "Leech counters",
+  actionStrengthCounterTarget: "Choose {target} for {amount} {counter}",
+  actionStrengthCounterAccept: "Put {amount} {counter} on {target}",
+  actionStrengthCounterPay: "Pay {price} credits to protect {target}",
+  actionStrengthCounterForgo: "Forgo the next action to protect {target}",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Persistent strength counters on this ice or icebreaker.",
   actionPostPassEndRun: "End the run",
   actionPostPassPreventStrength:
     "{card}: prevent +{amount} strength bonus ({count} {credits})",
@@ -110,6 +122,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionReturnFromSetAside: "Return set-aside card",
   actionChangeControl: "Change card control",
   actionEnterMaintenance: "Overload",
+  actionTrashSource: "Trash this card",
   actionOverloadCard: "Overload: {card}",
   actionMaintainCard: "Maintenance: {card}",
   actionDeclineMaintenance: "Continue without overload",
@@ -134,16 +147,21 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Keep this card's credits out of automatic payments until you release them. Changing this setting costs no action or credits.",
   costSourceMaintenance: "Overload source",
   costSourcesMaintenance: "Overload {count} sources",
+  serverRd: "R&D",
   serverArchives: "Archives",
   serverNewRemote: "new remote",
   serverRemote: "Remote {number}",
+  cardActionsMenu: "Card actions",
+  cardRunMenu: "Start a run",
+  cardRunTargets: "Run targets",
+  cardActionMenuBack: "Back",
   actionRunOn: "Run on {server}",
   actionPlayOn: "Play on {server}",
   actionInstallIn: "Install in {target}",
   actionInstallHosted: "Install hosted",
   actionTargetServer: "Target {server}",
   actionScoreSelectServer: "Score: select {server}",
-  actionStrengthIncrease: "Strength +{amount}",
+  actionStrengthIncrease: "Strength {amount}",
   actionBreakSubroutine: "Break subroutine {number}",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "Break {count} subroutines",
@@ -314,6 +332,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Choose any number of agendas from HQ and show them to the Runner. Gain credits equal to {rate} times their combined agenda points. Then shuffle the chosen cards into R&D.",
   choicePromptTrashInstalledProgram:
     "Choose an installed Runner program to trash.",
+  choicePromptInstalledBreakerCounter:
+    "Choose an installed icebreaker for {amount} −1 strength counters.",
+  counterStrengthPenalty: "−1 strength counters",
+  tooltipStrengthPenalty:
+    "Each counter reduces this icebreaker’s strength by 1. This is not a virus counter; it persists until the icebreaker leaves play.",
   choicePromptGenericBidAmount: "Choose an amount",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "No suitable Base Link card selected for this trace. In Classic, you need its Link ability to spend credits, so you can only bid 0 credits here.",
@@ -339,6 +362,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  choicePrepareProgramReserve: "Set {card} aside as a spare part",
+  choicePromptProgramReserve:
+    "Prepare a program from your heap for installation on a later turn?",
   choiceDrawAmount: "Draw {amount} {cards}",
   choicePromptDrawAmount: "How many cards do you want to draw?",
   choiceReplaceRootPosition: " (replace root card {position})",
@@ -588,7 +614,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Im Programmspeicher installieren (bei Bedarf Programme trashen)",
   choiceInstallOnHost: "Auf {card} installieren",
   choiceInstallIceAtServer: "In {server} installieren",
-  choiceInstallLocationArchives: "den Archiven",
+  choiceInstallLocationArchives: "dem Archiv",
   choiceInstallLocationNewRemote: "einem neuen Remote",
   choiceInstallIceAtServerWithX: "In {server} installieren (X={amount})",
   choiceInstallIceAtServerWithEtr:
@@ -608,11 +634,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueRun: "Run fortsetzen",
   actionCorpEncounterPass: "Weiter zum Runner",
   archivesInstallChooseCard:
-    "Offene Node oder offenes Upgrade aus Archives wählen",
+    "Offene Node oder offenes Upgrade aus dem Archiv wählen",
   archivesInstallChooseServer: "Zielfort für {card} wählen",
   archivesInstallBack: "Zurück zur Kartenauswahl",
   archivesInstallCancel: "Auswahl abbrechen",
-  archivesInstallAbility: "{card}: Aus Archives installieren",
+  archivesInstallAbility: "{card}: Aus dem Archiv installieren",
   actionCorpEncounterPassHint:
     "Jetzt keine weitere Begegnungsfähigkeit nutzen. Der Runner handelt als Nächstes in dieser Begegnung; offene Subroutinen bleiben bestehen.",
   actionPostPassKeepIce: "{card}: liegen lassen",
@@ -621,6 +647,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: nach HQ zurücknehmen (+{count} {credits})",
   actionPostPassPayCredits: "{card}: {count} {credits} zahlen",
   actionPostPassPayTax: "Fort-Pass-Kosten zahlen ({count} {credits})",
+  strengthCounterPuzzleOne: "Rätselmarker",
+  strengthCounterAcidOne: "Säuremarker",
+  strengthCounterLeechOne: "Egelmarker",
+  strengthCounterPuzzle: "Rätselmarker",
+  strengthCounterAcid: "Säuremarker",
+  strengthCounterLeech: "Egelmarker",
+  actionStrengthCounterTarget: "{target} für {amount} {counter} wählen",
+  actionStrengthCounterAccept: "{amount} {counter} auf {target} legen",
+  actionStrengthCounterPay: "{price} Credits zahlen, um {target} zu schützen",
+  actionStrengthCounterForgo:
+    "Auf die nächste Aktion verzichten, um {target} zu schützen",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Dauerhafte Stärkemarker auf diesem ICE oder Icebreaker.",
   actionPostPassEndRun: "Run beenden",
   actionPostPassPreventStrength:
     "{card}: Stärke-Bonus +{amount} verhindern ({count} {credits})",
@@ -652,7 +691,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPlayCoreDamage: "Verursache beim Runner {amount} Hirnschaden",
   actionVirusHandDraw: "Ziehe {count} {cards}",
   actionVirusHandDrawDetails:
-    "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter R&D.",
+    "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter F&E.",
   actionVirusHandPurge: "Bereinigen: {target}",
   actionVirusHandPurgeDetails:
     "Entferne alle Virusmarker an dieser Stelle: {target}. Ziehe anschließend {count} {cards}. Andere Marker und Virusprogramme bleiben bestehen.",
@@ -692,6 +731,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionReturnFromSetAside: "Beiseitegelegte Karte zurückholen",
   actionChangeControl: "Kartenkontrolle wechseln",
   actionEnterMaintenance: "Überlasten",
+  actionTrashSource: "Diese Karte trashen",
   actionOverloadCard: "Überlasten: {card}",
   actionMaintainCard: "Wartung: {card}",
   actionDeclineMaintenance: "Ohne Überlastung fortsetzen",
@@ -717,16 +757,21 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Diese Credits bleiben bis zur Freigabe auf der Karte und werden nicht automatisch ausgegeben. Das Umschalten kostet keine Aktion und keine Credits.",
   costSourceMaintenance: "Quelle überlasten",
   costSourcesMaintenance: "{count} Quellen überlasten",
-  serverArchives: "Archive",
+  serverRd: "F&E",
+  serverArchives: "Archiv",
   serverNewRemote: "neuem Remote",
   serverRemote: "Remote {number}",
+  cardActionsMenu: "Kartenaktionen",
+  cardRunMenu: "Run starten",
+  cardRunTargets: "Run-Ziel auswählen",
+  cardActionMenuBack: "Zurück",
   actionRunOn: "Run auf {server}",
   actionPlayOn: "Spielen auf {server}",
   actionInstallIn: "In {target} installieren",
   actionInstallHosted: "Gehostet installieren",
   actionTargetServer: "Auf {server} ausrichten",
   actionScoreSelectServer: "Scoren: {server} wählen",
-  actionStrengthIncrease: "Stärke +{amount}",
+  actionStrengthIncrease: "Stärke {amount}",
   actionBreakSubroutine: "Subroutine {number} brechen",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "{count} Subroutinen brechen",
@@ -739,8 +784,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRemoveCounter: "{counter} entfernen",
   actionRemoveCounterFrom: "{counter} von {target} entfernen",
   actionSetAsideCard: "{card} zur Seite legen",
-  actionTakeCardFromHeap: "{card} aus dem Heap auf die Hand nehmen",
-  actionTakeTopHeapCard: "Oberste Heap-Karte auf die Hand nehmen",
+  actionTakeCardFromHeap: "{card} aus der Ablage auf die Hand nehmen",
+  actionTakeTopHeapCard: "Oberste Karte aus der Ablage auf die Hand nehmen",
   groupCards: "Karten ziehen",
   groupCredits: "Credits",
   groupCardAbility: "Kartenfähigkeit",
@@ -788,7 +833,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipPattel:
     "Pattel’s Virus: Jeder Pattel-Counter reduziert die Stärke dieses ICE um 1. Die Pattel-Counter gelten technisch als Virus-Counter und werden durch Virus-Purge entfernt.",
   tooltipThought:
-    "{amount} Thought-Counter\nAb 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von R&D ansehen. Jede installierte Kopie von Deep Thought gibt der Korp bei einem erfolgreichen Run auf R&D 1 Counter.\nMit „{purgeAction}“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
+    "{amount} Thought-Counter\nAb 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von F&E ansehen. Jede installierte Kopie von Deep Thought gibt der Korp bei einem erfolgreichen Run auf F&E 1 Counter.\nMit „{purgeAction}“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   tooltipTesseractAria:
     "Tesseract Fort Construction: zusätzliche Subroutine auf diesem ICE",
   tooltipTesseract: "Tesseract Fort Construction: zusätzliche Subroutine",
@@ -814,11 +859,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   statusCostReduction:
     "{source}: Die Kosten der Korp, ICE vor diesem Server zu installieren, sind um {amount} {credits} reduziert.",
   statusPaymentRestriction:
-    "{source}: Der Runner kann während Runs auf diesen Server keine Stealth-Bits als Zahlungsquelle verwenden.",
+    "{source}: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
   statusRezSupport:
     "{source}: Die Korp darf während eines Runs auf diesen Server einmal pro Run und Quelle ein unrezztes ICE dieses Forts für die Hälfte der Rezkosten (abgerundet) rezzen.",
   statusLabelRunProhibited: "Run gesperrt",
-  statusLabelStealthBlocked: "Stealth-Bits gesperrt",
+  statusLabelStealthBlocked: "Credits aus Quellen mit Tarnung gesperrt",
   choiceApplyWithoutSelection: "Ohne Auswahl übernehmen",
   choiceApplySelection: "Auswahl übernehmen",
   choiceFreeMemory: "MU freimachen",
@@ -850,18 +895,18 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
-    "Eine offenliegende Nichtagenda aus dem Archiv unter R&D legen",
+    "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
-    "Wähle {count} HQ-Karten über ihre R&D-Symbole und bestätige. Sie kommen verdeckt in Auswahlreihenfolge unter R&D: 1 liegt direkt unter dem bisherigen Stapel.{pass}",
+    "Wähle {count} HQ-Karten über ihre F&E-Symbole und bestätige. Sie kommen verdeckt in Auswahlreihenfolge unter F&E: 1 liegt direkt unter dem bisherigen Stapel.{pass}",
   choicePromptCorpHandArchiveHqOne:
-    "Wähle 1 HQ-Karte über ihr R&D-Symbol.{confirm} Sie wird verdeckt ganz unter R&D gelegt.{pass}",
+    "Wähle 1 HQ-Karte über ihr F&E-Symbol.{confirm} Sie wird verdeckt ganz unter F&E gelegt.{pass}",
   choiceHqBottomConfirmHint: " Bestätige anschließend die Auswahl.",
   choiceHqBottomPassHint: " Zum Passen keine Karte auswählen.",
-  choiceHqBottomTitle: "Karten unter R&D legen",
-  choiceHqBottomSubmit: "Unter R&D legen",
+  choiceHqBottomTitle: "Karten unter F&E legen",
+  choiceHqBottomSubmit: "Unter F&E legen",
   choiceHqBottomOverloadZero: "Ohne Karten überlasten",
-  choiceHqBottomCard: "{card} unter R&D legen",
-  choiceHqBottomSelect: "{card} zum Unterlegen unter R&D auswählen",
+  choiceHqBottomCard: "{card} unter F&E legen",
+  choiceHqBottomSelect: "{card} zum Unterlegen unter F&E auswählen",
   choiceHqBottomUnselect:
     "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
@@ -895,11 +940,16 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOrderedCards:
     "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
-    "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter R&D (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
+    "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter F&E (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
   choicePromptScoredAgendaHqShuffleCredits:
-    "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in R&D gemischt.",
+    "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in F&E gemischt.",
   choicePromptTrashInstalledProgram:
     "Wähle ein installiertes Runner-Programm zum Trashen.",
+  choicePromptInstalledBreakerCounter:
+    "Wähle einen installierten Icebreaker für {amount} −1-Stärkemarker.",
+  counterStrengthPenalty: "−1-Stärkemarker",
+  tooltipStrengthPenalty:
+    "Jeder Marker senkt die Stärke dieses Icebreakers um 1. Er ist kein Virusmarker und bleibt erhalten, bis der Icebreaker das Spiel verlässt.",
   choicePromptGenericBidAmount: "Betrag auswählen",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "Keine passende Basis-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
@@ -926,6 +976,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceDrawAmount: "{amount} {cards} ziehen",
+  choicePrepareProgramReserve: "{card} als Ersatzteil bereitstellen",
+  choicePromptProgramReserve:
+    "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
   choicePromptDrawAmount: "Wie viele Karten möchtest du ziehen?",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
   choicePromptCorpArchivesRootRez:
@@ -958,7 +1011,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
   choicePromptFreeRezIce: "{card}: ICE kostenlos rezzen",
-  choicePromptGypsyReveal: "{card}: R&D aufdecken",
+  choicePromptGypsyReveal: "{card}: F&E aufdecken",
   choicePromptHiddenResourceAfterMeatDamage:
     "Verdeckte Ressource nach Fleischschaden nutzen?",
   choicePromptIncubatorTransform: "{card}: Virus-Counter zum Verdoppeln wählen",
@@ -968,7 +1021,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPaidSourceReturn: "Quelle auf die Hand zurücknehmen?",
   choicePromptPdcaDamageReplacement: "„{card}“ nutzen?",
   choicePromptPlayfulAiSplit: "{card}: Würfelergebnis aufteilen",
-  choicePromptRdCut: "Karten vor dem Zugriff unter R&D legen",
+  choicePromptRdCut: "Karten vor dem Zugriff unter F&E legen",
   choicePromptResourceTrashForCredits:
     "Andere installierte Karte trashen und 2 Credits nehmen?",
   choicePromptReviewCard: "Karte ansehen",
@@ -1093,8 +1146,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceTakeCreditsSetAsideDice:
     "{creditsTaken} {credits} nehmen; {dice} {diceLabel} beiseitelegen",
   choiceTrashCard: "{card} trashen",
-  choiceLeaveInHeap: "Im Heap lassen",
-  choicePayOneReturnToGrip: "1 Credit zahlen und auf die Grip zurücknehmen",
+  choiceLeaveInHeap: "In der Ablage lassen",
+  choicePayOneReturnToGrip: "1 Credit zahlen und auf die Hand zurücknehmen",
   choiceReceiveVirusCounter: "Virus-Counter erhalten",
   choicePayOneWithCard: "{card}: 1 Credit zahlen",
   choiceDoNotRez: "Nicht rezzen",
@@ -1103,7 +1156,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceJackOut: "Ausjacken",
   choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
-  choiceCutCards: "{amount} {cards} unter R&D legen",
+  choiceCutCards: "{amount} {cards} unter F&E legen",
   choiceUseBaseLinkCard: "{card}: Basis-Link {amount} nutzen",
   choiceUsePostBidLinkCard: "{card}: +{amount} Link",
   choiceCancelTraceWithCard: "{card}: Trace-Effekt aufheben",
@@ -1129,10 +1182,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReplaceNoDamage: "Keinen Schaden ersetzen",
   choiceUsePdcaCounters: "{amount} Schaden durch PDCA-Counter ersetzen",
   choicePutCardOnTop: "{card} oben auf den Stack legen",
-  choiceRevealFirstRdCard: "Erste R&D-Karte zeigen",
-  choiceRevealNextRdCard: "Nächste R&D-Karte zeigen",
-  choiceAgendaToHqAndShuffle: "Agenda nach HQ legen und R&D mischen",
-  choiceShuffleAndFinish: "R&D mischen und Effekt abschließen",
+  choiceRevealFirstRdCard: "Erste F&E-Karte zeigen",
+  choiceRevealNextRdCard: "Nächste F&E-Karte zeigen",
+  choiceAgendaToHqAndShuffle: "Agenda nach HQ legen und F&E mischen",
+  choiceShuffleAndFinish: "F&E mischen und Effekt abschließen",
   choiceFinishEffect: "Effekt abschließen",
   choiceDoubleVirusCounterOnCard: "{card} ({amount})",
   choiceDoubleServerCounter: "{counter} auf {server} ({amount})",
@@ -1209,6 +1262,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassReturnIceGain: "{card} : reprendre en HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card} : payer {count} {credits}",
   actionPostPassPayTax: "Payer les frais de passage ({count} {credits})",
+  strengthCounterPuzzleOne: "marqueur Puzzle",
+  strengthCounterAcidOne: "marqueur Acid",
+  strengthCounterLeechOne: "marqueur Leech",
+  strengthCounterPuzzle: "marqueurs Puzzle",
+  strengthCounterAcid: "marqueurs Acid",
+  strengthCounterLeech: "marqueurs Leech",
+  actionStrengthCounterTarget: "Choisir {target} pour {amount} {counter}",
+  actionStrengthCounterAccept: "Placer {amount} {counter} sur {target}",
+  actionStrengthCounterPay: "Payer {price} crédits pour protéger {target}",
+  actionStrengthCounterForgo:
+    "Renoncer à la prochaine action pour protéger {target}",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Marqueurs de force persistants sur cette glace ou ce brise-glace.",
   actionPostPassEndRun: "Terminer le piratage",
   actionPostPassPreventStrength:
     "{card} : empêcher le bonus de force +{amount} ({count} {credits})",
@@ -1280,6 +1346,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionReturnFromSetAside: "Récupérer la carte mise de côté",
   actionChangeControl: "Changer le contrôle de la carte",
   actionEnterMaintenance: "Surcharger",
+  actionTrashSource: "Effacer cette carte",
   actionOverloadCard: "Surcharger : {card}",
   actionMaintainCard: "Maintenance : {card}",
   actionDeclineMaintenance: "Continuer sans surcharge",
@@ -1305,16 +1372,21 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Les crédits de cette carte sont exclus des paiements automatiques jusqu'à leur libération. Changer ce réglage ne coûte ni action ni crédit.",
   costSourceMaintenance: "Surcharger la source",
   costSourcesMaintenance: "Surcharger {count} sources",
+  serverRd: "R&D",
   serverArchives: "Archives",
   serverNewRemote: "nouveau serveur distant",
   serverRemote: "Serveur distant {number}",
+  cardActionsMenu: "Actions de la carte",
+  cardRunMenu: "Lancer un piratage",
+  cardRunTargets: "Choisir la cible du piratage",
+  cardActionMenuBack: "Retour",
   actionRunOn: "Pirater {server}",
   actionPlayOn: "Jouer sur {server}",
   actionInstallIn: "Installer dans {target}",
   actionInstallHosted: "Installer hébergé",
   actionTargetServer: "Cibler {server}",
   actionScoreSelectServer: "Valider : choisir {server}",
-  actionStrengthIncrease: "Force +{amount}",
+  actionStrengthIncrease: "Force {amount}",
   actionBreakSubroutine: "Neutraliser la routine {number}",
   targetSubroutine: "Routine {number}",
   actionBreakSubroutines: "Neutraliser {count} routines",
@@ -1489,6 +1561,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisissez autant de projets du QG que vous le souhaitez et montrez-les au Runner. Gagnez un nombre de crédits égal à {rate} fois la somme de leurs points de projet. Mélangez ensuite les cartes choisies dans R&D.",
   choicePromptTrashInstalledProgram:
     "Choisissez un programme installé du Runner à effacer.",
+  choicePromptInstalledBreakerCounter:
+    "Choisissez un brise-glace installé pour {amount} pions de force −1.",
+  counterStrengthPenalty: "pions de force −1",
+  tooltipStrengthPenalty:
+    "Chaque pion réduit la force de ce brise-glace de 1. Ce n’est pas un pion Virus ; il persiste jusqu’à ce que le brise-glace quitte le jeu.",
   choicePromptGenericBidAmount: "Choisir un montant",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "Aucune carte de liaison de base adaptée n’a été choisie pour cette traque. En Classic, il faut sa capacité de liaison pour dépenser des crédits : vous ne pouvez donc miser que 0 crédit ici.",
@@ -1515,6 +1592,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceDrawAmount: "Piocher {amount} {cards}",
+  choicePrepareProgramReserve: "Mettre {card} de côté comme pièce de rechange",
+  choicePromptProgramReserve:
+    "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",
   choicePromptDrawAmount: "Combien de cartes voulez-vous piocher ?",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
   choicePromptCorpArchivesRootRez:

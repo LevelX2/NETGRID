@@ -32,8 +32,8 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
-import { useTranslations } from "use-intl/react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "use-intl/react";
 import type {
   CSSProperties,
   DragEvent as ReactDragEvent,
@@ -42,9 +42,9 @@ import type {
 import type { DeckPublicMetadata, Side } from "@netgrid/shared";
 
 import { deckAgendaStatusForEditor } from "./deck-editor-model";
-import { type DeckStrategyProfileViewerResponse } from "../../app/deck-strategy-profile-ui";
 import {
   CATALOG_RARITY_FILTERS,
+  CATALOG_TYPE_FILTER_GROUPS,
   allCatalogProductSets,
   filterCatalogCardsByProductSets,
   filterCatalogCardsByRarity,
@@ -64,7 +64,7 @@ import type {
 } from "../catalog/catalog-types";
 import { DECK_TABLE_VIEW_SETTINGS_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
-import { formatCardTerm } from "../cards/card-text-lines";
+import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { matchesCardTextSearch } from "../cards/card-display-text";
@@ -79,7 +79,6 @@ import {
 import { DeckCardThumb } from "./DeckCardThumb";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
-import { DeckMetadataLine } from "./DeckSelectionControls";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
 import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
@@ -112,8 +111,6 @@ import {
   applyDeckTablePileSort,
   deckCardsFromTableLayout,
   deckFingerprint,
-  deckMetadataFromEditable,
-  deckStrategyProfileFingerprint,
   deckTableCardTotal,
   deckTableSelectionKey,
   defaultDeckTablePileName,
@@ -161,37 +158,6 @@ type DeckSnapshot = {
   deckHash: string;
 };
 
-const RUNNER_CATALOG_TYPE_FILTERS: Array<{
-  key: CatalogTypeFilterKey;
-  label: string;
-}> = [
-  { key: "event", label: "Prep" },
-  { key: "hardware", label: "Hardware" },
-  { key: "resource", label: "Ressource" },
-  { key: "program", label: "Programm" },
-  { key: "icebreaker", label: "Icebrecher" },
-];
-
-const CORP_CATALOG_TYPE_FILTERS: Array<{
-  key: CatalogTypeFilterKey;
-  label: string;
-}> = [
-  { key: "ice", label: "ICE" },
-  { key: "agenda", label: "Agenda" },
-  { key: "asset", label: "Asset" },
-  { key: "upgrade", label: "Upgrade" },
-  { key: "operation", label: "Operation" },
-];
-
-const CATALOG_TYPE_FILTER_GROUPS: Array<{
-  title: string;
-  side: Side;
-  filters: Array<{ key: CatalogTypeFilterKey; label: string }>;
-}> = [
-  { title: "Runner", side: "runner", filters: RUNNER_CATALOG_TYPE_FILTERS },
-  { title: "Korp", side: "corp", filters: CORP_CATALOG_TYPE_FILTERS },
-];
-
 const ALL_CATALOG_TYPE_FILTERS: CatalogTypeFilterState = {
   event: true,
   hardware: true,
@@ -204,16 +170,6 @@ const ALL_CATALOG_TYPE_FILTERS: CatalogTypeFilterState = {
   upgrade: true,
   operation: true,
 };
-
-function deckBuilderCardGroup(card: CatalogDeckCard | null): string {
-  if (!card) return "Unbekannt";
-  return [
-    formatCardTerm(card.type),
-    card.subtypes.map(formatCardTerm).join(" / "),
-  ]
-    .filter(Boolean)
-    .join(" - ");
-}
 
 function snapshotAllowedForMatchCardPool(
   snapshot: DeckSnapshot,
@@ -304,6 +260,8 @@ export function DeckEditorPanel({
   onReloadStandardDecks?(): void;
 }) {
   const t = useTranslations("Decks.editor");
+  const classification = useTranslations("Cards.classification");
+  const locale = useLocale();
   const tableT = useTranslations("Decks.table");
   const catalogT = useTranslations("Catalog");
   const displayText = useCardDisplayTextResolver();
@@ -518,6 +476,13 @@ export function DeckEditorPanel({
       : standardDecks.length === 0
         ? t("noStandardDecks")
         : t("copyStandardHelp");
+  const deckBuilderCardGroup = useCallback(
+    (card: CatalogDeckCard | null) =>
+      card
+        ? formatCardTypeLine(card, classification, locale)
+        : classification("unknown"),
+    [classification],
+  );
   const libraryCards = useMemo(() => {
     const search = builderSearch.trim().toLowerCase();
     return rarityFilteredPlayableCards
@@ -556,6 +521,7 @@ export function DeckEditorPanel({
     builderOnlyInDeck,
     builderSearch,
     builderTypeFilters,
+    deckBuilderCardGroup,
     deckQuantities,
     displayText,
     rarityFilteredPlayableCards,
@@ -579,7 +545,7 @@ export function DeckEditorPanel({
               ).title,
             ),
         ),
-    [cardLookup, displayText, selectedDeck?.cards],
+    [cardLookup, deckBuilderCardGroup, displayText, selectedDeck?.cards],
   );
   const deckTableNumericDetailsReady = useMemo(
     () =>
@@ -743,14 +709,6 @@ export function DeckEditorPanel({
   const previewQuantity = previewCard
     ? (deckQuantities.get(previewCard.catalogCardId) ?? 0)
     : 0;
-  const deckStrategyProfileKey = useMemo(
-    () => (selectedDeck ? deckStrategyProfileFingerprint(selectedDeck) : ""),
-    [selectedDeck],
-  );
-  const [deckStrategyProfileResponse, setDeckStrategyProfileResponse] =
-    useState<DeckStrategyProfileViewerResponse | null>(null);
-  const [deckStrategyProfileLoading, setDeckStrategyProfileLoading] =
-    useState(false);
   useEffect(() => {
     if (!standardDeckPreview) {
       setStandardPreviewDraft(null);
@@ -782,50 +740,6 @@ export function DeckEditorPanel({
     personalSelectedDeck?.deckId,
     standardDeckPreview,
   ]);
-  useEffect(() => {
-    if (!selectedDeck) {
-      setDeckStrategyProfileResponse(null);
-      setDeckStrategyProfileLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setDeckStrategyProfileLoading(true);
-    setDeckStrategyProfileResponse(null);
-    void fetch("/api/decks/strategy-profile", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ deck: selectedDeck }),
-    })
-      .then(
-        (response) =>
-          response.json() as Promise<DeckStrategyProfileViewerResponse>,
-      )
-      .then((data) => {
-        if (!cancelled) setDeckStrategyProfileResponse(data);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setDeckStrategyProfileResponse({
-            schemaVersion: "ai007-deck-strategy-viewer-response-v1",
-            taskId: "AI007",
-            status: "unavailable",
-            reason: "Deckprofil konnte nicht berechnet werden",
-            deck: {
-              deckId: selectedDeck.deckId,
-              deckName: selectedDeck.name,
-              side: selectedDeck.side,
-              cardCount: totalCards,
-            },
-          });
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setDeckStrategyProfileLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [deckStrategyProfileKey]);
   useEffect(() => {
     if (
       !selectedDeck ||
@@ -952,7 +866,7 @@ export function DeckEditorPanel({
     setBuilderTypeFilters((current) => {
       const next = { ...current };
       for (const group of visibleTypeFilterGroups) {
-        for (const filter of group.filters) next[filter.key] = selected;
+        for (const type of group.filters) next[type] = selected;
       }
       return next;
     });
@@ -1945,28 +1859,26 @@ export function DeckEditorPanel({
                       {visibleTypeFilterGroups.map((group) => (
                         <div
                           className={`typeFilterGroup ${group.side}`}
-                          key={group.title}
+                          key={group.side}
                         >
                           <div className="typeFilterGrid">
-                            {group.filters.map((filter) => (
+                            {group.filters.map((type) => (
                               <label
-                                className={`typeToggle ${group.side} ${builderTypeFilters[filter.key] ? "checked" : ""}`}
-                                key={filter.key}
+                                className={`typeToggle ${group.side} ${builderTypeFilters[type] ? "checked" : ""}`}
+                                key={type}
                               >
                                 <input
-                                  checked={builderTypeFilters[filter.key]}
+                                  checked={builderTypeFilters[type]}
                                   onChange={(event) =>
                                     setBuilderTypeFilters((current) => ({
                                       ...current,
-                                      [filter.key]: event.target.checked,
+                                      [type]: event.target.checked,
                                     }))
                                   }
                                   type="checkbox"
                                 />
-                                <span>{t(`type.${filter.key}`)}</span>
-                                <small>
-                                  {builderTypeCounts[filter.key] ?? 0}
-                                </small>
+                                <span>{classification(`type.${type}`)}</span>
+                                <small>{builderTypeCounts[type] ?? 0}</small>
                               </label>
                             ))}
                           </div>
@@ -2185,8 +2097,8 @@ export function DeckEditorPanel({
                       : {})}
                   />
                   <DeckStrategyProfilePanel
-                    response={deckStrategyProfileResponse}
-                    loading={deckStrategyProfileLoading}
+                    deck={selectedDeck}
+                    cardCount={totalCards}
                   />
                   {deckEditorMode === "table" && tableLayout ? (
                     <DeckTableBoard

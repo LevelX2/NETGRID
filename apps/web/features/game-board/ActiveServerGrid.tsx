@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
+
 import { type SelectionId } from "../../lib/presented-player-view";
 import { Route } from "lucide-react";
 import {
@@ -18,7 +20,7 @@ import {
   iceModifierBadgesForServer,
   runPositionStatusLabel,
   serverBoardRows,
-  serverDisplayLabel,
+  localizedServerDisplayLabel,
   showInstalledCorpState,
   type ActionContext,
 } from "../../app/action-board-ui";
@@ -34,10 +36,10 @@ import {
   type CardDisplayMode,
 } from "../settings/settings-model";
 import { ArchivesDualStackLane } from "./ArchivesDualStackLane";
+import { ActiveHandCards } from "./ActiveHandCards";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { ServerCounterStrip, ServerStatusStrip } from "./CounterStrips";
 import {
-  HandCardsRow,
   ZoneCollapseButton,
   ZoneIdentityIcon,
   serverZoneIdentityIconKind,
@@ -67,6 +69,7 @@ export function ActiveServerGrid({
   view,
   actionDisabled,
   playableHandHighlightEnabled = false,
+  desktopHandEnabled = false,
   activeHighlight,
   activeRunTargetIds,
   activeRunIceId,
@@ -97,6 +100,7 @@ export function ActiveServerGrid({
   view: PlayerView;
   actionDisabled: boolean;
   playableHandHighlightEnabled?: boolean;
+  desktopHandEnabled?: boolean;
   activeHighlight: BoardHighlight | null;
   activeRunTargetIds: string[];
   activeRunIceId: string | null;
@@ -168,6 +172,10 @@ export function ActiveServerGrid({
             data-testid={`server-row-${row.kind}`}
           >
             {row.servers.map((server) => {
+              const zoneLabel = localizedServerDisplayLabel(
+                server.id,
+                normalizeActionPresentationLocale(locale),
+              );
               const countLabel =
                 server.id === "hq"
                   ? t("handCount", {
@@ -202,7 +210,8 @@ export function ActiveServerGrid({
               const isOwnCorpHq = view.side === "corp" && server.id === "hq";
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";
-              const isCorpHqComposite = isOwnCorpHq || isOpponentCorpHq;
+              const showOwnHqHand = isOwnCorpHq && !desktopHandEnabled;
+              const isCorpHqComposite = showOwnHqHand || isOpponentCorpHq;
               const opponentCorpHqCount = isOpponentCorpHq
                 ? Math.max(0, Math.floor(view.opponent.handCount))
                 : 0;
@@ -355,11 +364,11 @@ export function ActiveServerGrid({
                             onSelectActionContext({
                               kind: "server",
                               id: server.id,
-                              label: serverDisplayLabel(server.id),
+                              label: zoneLabel,
                             })
                           }
                         >
-                          {serverDisplayLabel(server.id)}
+                          {zoneLabel}
                         </button>
                         {countLabel !== null ? (
                           <span
@@ -405,11 +414,11 @@ export function ActiveServerGrid({
                         <ZoneIdentityIcon
                           side="corp"
                           kind={serverZoneIdentityIconKind(server.id)}
-                          label={serverDisplayLabel(server.id)}
+                          label={zoneLabel}
                         />
                         <ZoneCollapseButton
                           side="corp"
-                          label={serverDisplayLabel(server.id)}
+                          label={zoneLabel}
                           collapsed={serverCollapsed}
                           onToggle={() =>
                             toggleBoardZoneCollapsed(`corp:${server.id}`)
@@ -421,11 +430,11 @@ export function ActiveServerGrid({
                       <div className="serverBody">
                         <ServerCounterStrip
                           displays={server.counterDisplays}
-                          serverLabel={serverDisplayLabel(server.id)}
+                          serverLabel={zoneLabel}
                         />
                         <ServerStatusStrip
                           statuses={server.statuses}
-                          serverLabel={serverDisplayLabel(server.id)}
+                          serverLabel={zoneLabel}
                         />
                         <div
                           className={
@@ -434,69 +443,30 @@ export function ActiveServerGrid({
                               : "pairedServerLanes"
                           }
                         >
-                          {isOwnCorpHq ? (
+                          {showOwnHqHand ? (
                             <>
                               <div
                                 className={`corpHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
                                 style={ownCorpHqHandStyle}
                               >
-                                <HandCardsRow
-                                  className="corpHqHandCards"
-                                  style={handCardsStyle}
-                                  count={view.own.gripOrHq.length}
-                                  maxRows={2}
-                                >
-                                  {view.own.gripOrHq.map((card) => {
-                                    const displayCard = enrichCard(card);
-                                    const discardOption =
-                                      discardOptionForCard(card);
-                                    return (
-                                      <CardView
-                                        key={card.instanceId}
-                                        card={displayCard}
-                                        displayMode={cardDisplayMode}
-                                        hiddenSide={view.side}
-                                        highlightPlayableHandCard={
-                                          playableHandHighlightEnabled
-                                        }
-                                        selected={
-                                          selectedActionContext?.kind ===
-                                            "card" &&
-                                          selectedActionContext.id ===
-                                            card.instanceId
-                                        }
-                                        actions={cardActionsFor(card)}
-                                        actionLabelForAction={cardActionLabel}
-                                        actionDisabled={actionDisabled}
-                                        scoreStateBadges={scoreCardStateBadges(
-                                          displayCard,
-                                          scoreAreaCardsBySide("corp"),
-                                        )}
-                                        {...fieldChoiceCardProps(card)}
-                                        {...(discardOption
-                                          ? {
-                                              discardShortcut: {
-                                                selected:
-                                                  selectedDiscardOptionIdSet.has(
-                                                    discardOption.id,
-                                                  ),
-                                                disabled: actionDisabled,
-                                                onToggle: () =>
-                                                  toggleDiscardOption(
-                                                    discardOption.id,
-                                                  ),
-                                              },
-                                            }
-                                          : {})}
-                                        onAction={onAction}
-                                        onFocus={onFocus}
-                                        onActionContextSelect={
-                                          onActionContextSelect
-                                        }
-                                      />
-                                    );
-                                  })}
-                                </HandCardsRow>
+                                <ActiveHandCards
+                                  view={view}
+                                  actionDisabled={actionDisabled}
+                                  playableHandHighlightEnabled={playableHandHighlightEnabled}
+                                  selectedActionContext={selectedActionContext}
+                                  selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
+                                  handCardsStyle={handCardsStyle}
+                                  cardDisplayMode={cardDisplayMode}
+                                  cardActionsFor={cardActionsFor}
+                                  enrichCard={enrichCard}
+                                  discardOptionForCard={discardOptionForCard}
+                                  toggleDiscardOption={toggleDiscardOption}
+                                  fieldChoiceCardProps={fieldChoiceCardProps}
+                                  onAction={onAction}
+                                  onFocus={onFocus}
+                                  onActionContextSelect={onActionContextSelect}
+                                  corpScoreAreaCards={scoreAreaCardsBySide("corp")}
+                                />
                               </div>
                               <ServerLanes
                                 lanes={lanes}

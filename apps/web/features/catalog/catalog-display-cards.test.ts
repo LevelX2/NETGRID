@@ -75,6 +75,23 @@ describe("localized catalog search", () => {
     ).toEqual([650]);
     expect(catalogCardsForDisplay({ ...params, side: "corp" })).toEqual([]);
   });
+  it("sorts compact rows by their localized titles before the presentation index arrives", () => {
+    const rows = [
+      { ...cards[0]!, title: "First", localizedTitles: { de: "Zentrum" } },
+      {
+        ...cards[0]!,
+        catalogCardId: 651,
+        title: "Later",
+        localizedTitles: { de: "Anlage" },
+      },
+    ];
+    expect(
+      catalogCardsForDisplay({ ...base, cards: rows, presentations: {} }).map(
+        (card) => card.catalogCardId,
+      ),
+    ).toEqual([651, 650]);
+  });
+
   it("also searches display titles provided by the image manifest", () => {
     expect(
       catalogCardsForDisplay({

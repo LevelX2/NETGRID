@@ -1,0 +1,482 @@
+import {
+  applyAction,
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
+import type { GameState, LegalAction } from "@netgrid/shared";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import { expect, it } from "vitest";
+import {
+  breakCurrentSubroutine,
+  ONR_V1_1_2K_CORP_DECK,
+  ONR_V1_1_2K_RUNNER_DECK,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { passCorpApproachRezWindowIfOpen } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { advanceSmokeRunToAccess } from "../../../../engine/src/test-fixtures/until-it-smokes-fixture";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { buildAiDecisionInputDto } from "../../input-dto";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { assessCorpRemoteMaturityFromVisibleServer } from "../../runtime/corp-remote-maturity-assessment";
+import { runnerRunPathCreditBudgetWithVisiblePools } from "../../visible-run-analysis";
+import { allocateCorpCentralDefenseFromAiFacts } from "./corp-central-defense-facts-adapter";
+import {
+  corpGlobalDefenseInstallRouteAssessment,
+  corpOrderedRemoteInstallPathAssessment,
+  corpSpendConsumesKnownCentralRezReserve,
+} from "./corp-defense-domain-signals";
+import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
+import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS } from "./defense-discovery-support";
+
+function currentPosition(
+  name: string,
+  corpCardIds: readonly number[],
+  runnerCardIds: readonly number[] = [],
+) {
+  const corpDeck = {
+    ...ONR_V1_1_2K_CORP_DECK,
+    id: `defense-review-corp-${name}`,
+    cards: [
+      ...corpCardIds.map((id) => ({ id, quantity: 1 })),
+      ...ONR_V1_1_2K_CORP_DECK.cards.filter(
+        (card) => !corpCardIds.includes(card.id),
+      ),
+    ],
+  };
+  const runnerDeck = {
+    ...ONR_V1_1_2K_RUNNER_DECK,
+    cards: [
+      ...runnerCardIds.map((id) => ({ id, quantity: 1 })),
+      ...ONR_V1_1_2K_RUNNER_DECK.cards.filter(
+        (card) => !runnerCardIds.includes(card.id),
+      ),
+    ],
+  };
+  const start = createGameAfterSetup({ seed: name, corpDeck, runnerDeck });
+  const mandatory = getLegalActions(start, "corp").find(
+    (action) => action.type === "mandatory_draw",
+  )!;
+  const state = apply(start, mandatory);
+  const readInput = (current = state) =>
+    buildAiDecisionInput(current, "corp", {
+      ownDeckSnapshot: {
+        deckSnapshotId: corpDeck.id,
+        side: "corp",
+        cards: corpDeck.cards.map((card) => ({
+          cardId: card.id,
+          quantity: card.quantity,
+        })),
+      },
+    });
+  return { state, board: RealEngineFixtureBuilder.forState(state), readInput };
+}
+
+function apply(state: GameState, action: LegalAction): GameState {
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: action.side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw new Error(result.error.message);
+  return result.state;
+}
+
+it.each([
+  { runnerCredits: 6, runnerPoints: 4, stealCredits: 0, mustRez: false },
+  { runnerCredits: 0, runnerPoints: 4, stealCredits: 0, mustRez: true },
+  { runnerCredits: 6, runnerPoints: 3, stealCredits: 0, mustRez: true },
+  { runnerCredits: 5, runnerPoints: 4, stealCredits: 5, mustRez: true },
+])(
+  "weighs a paid ICE rez with $runnerCredits runner credits, $runnerPoints points and $stealCredits steal credits",
+  ({ runnerCredits, runnerPoints, stealCredits, mustRez }) => {
+    const scoredDefinition = runnerPoints === 4 ? 432 : 408;
+    const model = currentPosition(
+      `terminal-rez-${runnerCredits}-${runnerPoints}-${stealCredits}`,
+      [417, 491, scoredDefinition, ...(stealCredits > 0 ? [578] : [])],
+      [233],
+    );
+    model.board
+      .withCorpHqSize(0)
+      .withCorpCredits(3)
+      .withCorpRemoteRoot("r1", 417)
+      .withCorpIceOnServer("r1", 491)
+      .withRunnerProgramInstalled(233);
+    if (stealCredits > 0) {
+      model.board.withCorpRemoteRoot("r1", 578, 0, {
+        faceup: true,
+        rezzed: true,
+      });
+    }
+    const scored = Object.values(model.state.cardInstances).find(
+      (card) => card.definitionId === scoredDefinition,
+    )!;
+    removeFromAllZones(model.state, scored.instanceId);
+    model.state.runner.scoreArea.push(scored.instanceId);
+    Object.assign(scored, {
+      controller: "runner",
+      zone: { side: "runner", zone: "scoreArea" },
+      faceup: true,
+      rezzed: false,
+    });
+    model.state.runner.memoryUsed = 1;
+    model.state.corp.clicks = 0;
+    const runnerTurn = apply(
+      model.state,
+      getLegalActions(model.state, "corp").find(
+        (action) => action.type === "end_turn",
+      )!,
+    );
+    const runner = RealEngineFixtureBuilder.forState(runnerTurn)
+      .withRunnerClicks(1)
+      .withRunnerCredits(runnerCredits + 6);
+    const start = getLegalActions(runnerTurn, "runner").find(
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "r1",
+    )!;
+    const startCredits = start.costs.reduce(
+      (total, cost) => total + (cost.credits ?? 0),
+      0,
+    );
+    runner.withRunnerCredits(runnerCredits + startCredits);
+    const running = apply(runnerTurn, start);
+    expect(running.runner.credits).toBe(runnerCredits);
+    const nativeInput = model.readInput(running);
+    const input = buildAiDecisionInputDto(nativeInput);
+    expect(input.playerView.run?.corpKnownAgendaStealCreditCeiling).toEqual({
+      runId: running.run?.runId,
+      stateVersion: running.stateVersion,
+      serverId: "r1",
+      credits: stealCredits,
+    });
+    expect(
+      getPlayerView(running, "runner", { includeCorpRemotePlanning: true }).run,
+    ).not.toHaveProperty("corpKnownAgendaStealCreditCeiling");
+    expect(buildMatchPlayerOffer(nativeInput.playerView).run).not.toHaveProperty(
+      "corpKnownAgendaStealCreditCeiling",
+    );
+    const rez = input.legalActions.find((action) => action.type === "rez_ice");
+    const decline = input.legalActions.find(
+      (action) => action.type === "decline_rez",
+    );
+    expect(rez).toBeDefined();
+    expect(decline).toBeDefined();
+    const ice = input.playerView.servers.find((server) => server.id === "r1")!
+      .ice[0]!;
+    expect(ice.effectiveRezResourceExchangeQuote).toMatchObject({
+      complete: true,
+      runnerBreak: {
+        requiredCredits: 1,
+        canPayFromCurrentCredits: runnerCredits > 0,
+      },
+    });
+
+    expect(input.playerView.opponent.agendaPoints).toBe(runnerPoints);
+    const decision = chooseAiAction(nativeInput);
+    expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
+    const chosen = mustRez ? rez! : decline!;
+    expect(decision.actionId).toBe(chosen.actionId);
+    const applied = apply(running, chosen);
+    expect(applied.corp.credits).toBe(mustRez ? 0 : 3);
+    expect(applied.cardInstances[ice.instanceId]?.rezzed).toBe(mustRez);
+
+    if (runnerCredits === 0) {
+      const stopped = advanceSmokeRunToAccess(applied);
+      expect(stopped.run).toBeUndefined();
+      expect(stopped.runner.scoreArea).toEqual(running.runner.scoreArea);
+    }
+    if (!mustRez) {
+      // Continue the alternative from the same native rez offer.
+      const encounter = passCorpApproachRezWindowIfOpen(apply(running, rez!));
+      const broken = breakCurrentSubroutine(encounter, 233, 0);
+      expect(broken.runner.credits).toBe(runnerCredits - 1);
+      const access = advanceSmokeRunToAccess(broken);
+      const accessCard = getLegalActions(access, "runner").find(
+        (action) => action.type === "access_card",
+      );
+      const accessed = accessCard ? apply(access, accessCard) : access;
+      const steal = getLegalActions(accessed, "runner").find(
+        (action) => action.type === "steal_agenda",
+      );
+      expect(steal).toBeDefined();
+      expect(apply(accessed, steal!).winner).toBe("runner");
+    }
+  },
+);
+
+it("keeps the existing native post-rez geometry in a funded installation comparison", () => {
+  const model = currentPosition("bound-post-rez", [449, 491, 408], [713]);
+  model.board
+    .withCorpCredits(20)
+    .withRunnerCredits(0)
+    .withRunnerProgramInstalled(713)
+    .withCorpIceOnServer("hq", 449)
+    .withCorpCardInHq(491)
+    .withCorpCardInHq(408);
+  model.state.runner.memoryUsed = 1;
+  const before = hashState(model.state);
+  const input = model.readInput();
+  const hq = input.playerView.servers.find((server) => server.id === "hq")!;
+  expect(hq.ice[0]?.effectivePostRezRunQuote).toMatchObject({
+    complete: true,
+    targetServerId: "hq",
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  const source = input.playerView.own.gripOrHq.find(
+    (card) => card.definitionId === 491,
+  )!;
+  const install = input.legalActions.find(
+    (action) =>
+      action.type === "install_card" &&
+      action.source === source.instanceId &&
+      action.payload?.serverId === "hq",
+  )!;
+  const candidate = buildActionSemanticCandidates(input).find(
+    (entry) => entry.actionId === install.actionId,
+  )!;
+  const assessment = corpGlobalDefenseInstallRouteAssessment(
+    input,
+    candidate,
+    "hq",
+    allocateCorpCentralDefenseFromAiFacts({ input }),
+    CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+  );
+  expect(assessment).toMatchObject({
+    knowledge: "known",
+    disposition: "effect_missing",
+    evidenceCode:
+      "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability",
+  });
+  expect(hashState(model.state)).toBe(before);
+});
+
+it("treats a new reachable path as weaker even when the new layer adds tax", () => {
+  const model = currentPosition("lost-block", [622, 449, 408], [248]);
+  model.board
+    .withCorpCredits(20)
+    .withRunnerCredits(2)
+    .withRunnerProgramInstalled(248)
+    .withCorpRemoteRoot("r1", 408)
+    .withRezzedCorpIceOnServer("r1", 622)
+    .withCorpCardInHq(449);
+  model.state.runner.memoryUsed = 1;
+  const input = model.readInput();
+  const remote = input.playerView.servers.find((server) => server.id === "r1")!;
+  const wall = input.playerView.own.gripOrHq.find(
+    (card) => card.definitionId === 449,
+  )!;
+  const install = input.legalActions.find(
+    (action) =>
+      action.type === "install_card" &&
+      action.source === wall.instanceId &&
+      action.payload?.serverId === "r1",
+  )!;
+  expect(
+    corpOrderedRemoteInstallPathAssessment(input, remote.ice, wall, install),
+  ).toMatchObject({
+    knowledge: "known",
+    improves: false,
+    before: { accessStatus: "blocked", generalCreditTax: 0 },
+    after: { accessStatus: "reachable", generalCreditTax: 1 },
+  });
+});
+
+it("preserves the cheapest proven HQ stop after a funded advance", () => {
+  const model = currentPosition("central-reserve", [449, 491, 408, 406]);
+  model.board
+    .withCorpCredits(3)
+    .withRunnerCredits(0)
+    .withCorpCardInHq(408)
+    .withCorpIceOnServer("hq", 449)
+    .withCorpIceOnServer("hq", 491)
+    .withCorpRemoteRoot("r1", 406);
+  const input = model.readInput();
+  const advance = input.legalActions.find(
+    (action) => action.type === "advance_card",
+  )!;
+  const after = apply(model.state, advance);
+  expect(after.corp.credits).toBe(2);
+  const hqClaim = (current: GameState) =>
+    corpServerProtectionClaims(model.readInput(current)).claims.find(
+      (claim) => claim.serverId === "hq",
+    );
+  expect(hqClaim(model.state)).toMatchObject({ credits: 1 });
+  expect(hqClaim(after)).toMatchObject({
+    credits: 1,
+    iceIds: hqClaim(model.state)?.iceIds,
+  });
+  expect(
+    corpSpendConsumesKnownCentralRezReserve(
+      input,
+      allocateCorpCentralDefenseFromAiFacts({ input }),
+      after.corp.credits,
+      after.corp.clicks,
+    ),
+  ).toBe(false);
+});
+
+it("preserves simultaneous central stops and credits only the exact prepaid ICE", () => {
+  const model = currentPosition("joint-central-reserve", [449, 450, 408, 406]);
+  model.board
+    .withCorpCredits(3)
+    .withRunnerCredits(0)
+    .withCorpCardInHq(408)
+    .withCorpIceOnServer("hq", 449)
+    .withCorpIceOnServer("rd", 450)
+    .withCorpRemoteRoot("r1", 406);
+  model.state.corp.clicks = 1;
+  const input = model.readInput();
+  const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+  const claims = corpServerProtectionClaims(input).claims;
+  expect(claims).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ serverId: "hq", credits: 1 }),
+      expect.objectContaining({ serverId: "rd", credits: 2 }),
+    ]),
+  );
+  const advance = input.legalActions.find(
+    (action) => action.type === "advance_card",
+  )!;
+  const after = apply(model.state, advance);
+  expect(after.corp.clicks).toBe(0);
+  expect(
+    corpSpendConsumesKnownCentralRezReserve(
+      input,
+      allocation,
+      after.corp.credits,
+      after.corp.clicks,
+    ),
+  ).toBe(true);
+
+  const [paidIceInstanceId] = claims.find(
+    (claim) => claim.serverId === "hq",
+  )!.iceIds;
+  const comparePaidProfile = (iceId: string) =>
+    corpSpendConsumesKnownCentralRezReserve(input, allocation, 2, 0, {
+      kind: "bound_fixed_rez_profile",
+      paidIceInstanceId: iceId,
+    });
+  expect(comparePaidProfile(paidIceInstanceId!)).toBe(false);
+  expect(comparePaidProfile("different-ice")).toBe(true);
+});
+
+it("quotes the dependent inner stop before rezzing the outer ICE", () => {
+  const model = currentPosition("dependent-fort-rez", [89, 449, 408], [248]);
+  model.board
+    .withCorpCredits(10)
+    .withRunnerCredits(5)
+    .withRunnerProgramInstalled(248)
+    .withCorpRemoteRoot("r1", 408)
+    .withRezzedCorpIceOnServer("r1", 89)
+    .withCorpIceOnServer("r1", 449)
+    .withCorpHqSize(5);
+  model.state.runner.memoryUsed = 1;
+  const hash = hashState(model.state);
+  const input = model.readInput();
+  const { playerView: view } = input;
+  const fort = view.servers.find((server) => server.id === "r1")!;
+  const [inner, outer] = fort.ice;
+  expect(inner!.effectiveRunQuote?.subroutines).toEqual([]);
+  expect(fort.corpRemoteRezPlanning).toMatchObject({
+    kind: "projected",
+    complete: true,
+    stateVersion: view.stateVersion,
+    iceOrder: [inner!.instanceId, outer!.instanceId],
+  });
+  const rig = view.opponent.rig!;
+  const assess = (rezPlanning: typeof fort.corpRemoteRezPlanning) =>
+    assessCorpRemoteMaturityFromVisibleServer({
+      observedAtStateVersion: view.stateVersion,
+      targetServerId: "r1",
+      targetBand: "score_window",
+      serverIce: fort.ice,
+      serverRoot: fort.root,
+      ...(rezPlanning ? { rezPlanning } : {}),
+      runnerRig: rig,
+      runnerCreditBudget: runnerRunPathCreditBudgetWithVisiblePools(
+        view.opponent.credits,
+        rig,
+      ),
+      availableCorpRezCredits: view.own.credits,
+      ...(view.traceRulesProfile
+        ? { traceRulesProfile: view.traceRulesProfile }
+        : {}),
+    });
+  expect(assess(fort.corpRemoteRezPlanning)).toMatchObject({
+    knowledge: "known",
+    fundedTargetReached: true,
+    fundedPath: { accessStatus: "blocked" },
+  });
+  expect(assess(undefined)).toMatchObject({
+    knowledge: "known",
+    fundedTargetReached: false,
+    rezSearchIncomplete: true,
+  });
+  expect(assess(undefined)).not.toHaveProperty("minimumRezFundingGap");
+  expect(assess(undefined)).not.toHaveProperty("minimumSatisfyingStagedIceIds");
+  expect(
+    buildAiDecisionInputDto(input).playerView.servers.find(
+      (server) => server.id === "r1",
+    )?.corpRemoteRezPlanning,
+  ).toEqual(fort.corpRemoteRezPlanning);
+  const plan = fort.corpRemoteRezPlanning!;
+  const stale = { ...plan, stateVersion: view.stateVersion - 1 };
+  expect(assess(stale)).toEqual(assess(undefined));
+  expect(
+    buildAiDecisionInputDto({
+      ...input,
+      playerView: {
+        ...view,
+        servers: view.servers.map((server) =>
+          server === fort ? { ...fort, corpRemoteRezPlanning: stale } : server,
+        ),
+      },
+    }).playerView.servers.find((server) => server.id === "r1")
+      ?.corpRemoteRezPlanning,
+  ).toBeUndefined();
+  expect(
+    getPlayerView(model.state, "runner", {
+      includeCorpRemotePlanning: true,
+    }).servers.find((server) => server.id === "r1")?.corpRemoteRezPlanning,
+  ).toBeUndefined();
+  expect(hashState(model.state)).toBe(hash);
+
+  const ended = apply(
+    model.state,
+    getLegalActions(model.state, "corp").find(
+      (action) => action.type === "end_turn",
+    )!,
+  );
+  const running = apply(
+    ended,
+    getLegalActions(ended, "runner").find(
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "r1",
+    )!,
+  );
+  const rezzed = apply(
+    running,
+    getLegalActions(running, "corp").find(
+      (action) =>
+        action.type === "rez_ice" && action.source === outer!.instanceId,
+    )!,
+  );
+  expect(rezzed.corp.credits).toBe(running.corp.credits - 1);
+  expect(
+    getPlayerView(rezzed, "corp")
+      .servers.find((server) => server.id === "r1")!
+      .ice[0]!.effectiveRunQuote?.subroutines.map(
+        (subroutine) => subroutine.type,
+      ),
+  ).toEqual(["end_the_run"]);
+  const replay = replayEvents(
+    model.state,
+    rezzed.eventLog.slice(model.state.eventLog.length),
+  );
+  expect(replay.ok && hashState(replay.state)).toBe(hashState(rezzed));
+});

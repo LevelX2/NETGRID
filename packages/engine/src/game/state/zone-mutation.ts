@@ -19,6 +19,21 @@ export function ensureSpecialZones(state: GameState): SpecialZoneState {
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  // Moving the reserved card consumes its binding. Leaving the source returns
+  // only still-bound cards, without invoking installed-card trash effects.
+  if (instanceBeforeMove?.programReserve)
+    delete instanceBeforeMove.programReserve;
+  for (const [reservedId, reserved] of Object.entries(state.cardInstances)) {
+    if (reserved.programReserve?.sourceCardId !== cardId) continue;
+    removeFromAllZones(state, reservedId);
+    state.runner.heap.unshift(reservedId);
+    state.cardInstances[reservedId] = {
+      ...reserved,
+      faceup: true,
+      rezzed: false,
+      zone: { side: "runner", zone: "heap" },
+    };
+  }
   const wasInstalledCard =
     runnerInstalledCardIds(state).includes(cardId) ||
     state.corp.servers.some(
@@ -50,13 +65,36 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   specialZones.removedFromGame = specialZones.removedFromGame.filter(
     (id) => id !== cardId,
   );
+  if (
+    state.run?.encounterInstalledCardSnapshot?.sourceCardInstanceId === cardId
+  )
+    delete state.run.encounterInstalledCardSnapshot;
   if (wasInstalledCard) {
+    if (state.run?.usedIcebreakerIdsThisEncounter)
+      state.run.usedIcebreakerIdsThisEncounter =
+        state.run.usedIcebreakerIdsThisEncounter.filter((id) => id !== cardId);
+    if (state.strengthCounterTransfer)
+      state.strengthCounterTransfer.usedBreakerIds =
+        state.strengthCounterTransfer.usedBreakerIds.filter(
+          (id) => id !== cardId,
+        );
     state.corpDevelopment.continuouslyInstalledCardIds =
       state.corpDevelopment.continuouslyInstalledCardIds.filter(
         (id) => id !== cardId,
       );
-    if (instanceBeforeMove) delete instanceBeforeMove.hostedCreditsReserved;
+    if (instanceBeforeMove) {
+      delete instanceBeforeMove.hostedCreditsReserved;
+      delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
+    }
     clearCardCounters(state, cardId);
+    if (state.run?.pendingBreakerHostedCredits) {
+      state.run.pendingBreakerHostedCredits =
+        state.run.pendingBreakerHostedCredits.filter(
+          (record) => record.sourceCardId !== cardId,
+        );
+      if (!state.run.pendingBreakerHostedCredits.length)
+        delete state.run.pendingBreakerHostedCredits;
+    }
     // Installation-bound effects cannot follow this object through a leave/reinstall.
     // Source-bound uses and aftermath on OTHER targets intentionally survive.
     if (state.run?.encounterEndIceCounters) {

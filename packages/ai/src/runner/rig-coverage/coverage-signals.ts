@@ -399,7 +399,10 @@ export function uniqueCoverageGaps(
       (candidate) => candidate.actionId === legalCoverageInstallActionIds[0],
     );
     const bestLegalCoverageCard = bestLegalCoverageCandidate
-      ? input.playerView.own.gripOrHq.find(
+      ? [
+          ...input.playerView.own.gripOrHq,
+          ...(input.playerView.specialZones?.setAside ?? []),
+        ].find(
           (card) =>
             card.instanceId ===
             runnerInstallSourceInstanceId(

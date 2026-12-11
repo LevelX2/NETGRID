@@ -18,7 +18,7 @@ export const cardSpec = {
       de: {
         title: "Vorabzugang",
         rulesText:
-          "Wähle ein Programm aus deinem Heap oder durchsuche deinen Stack nach einem Programm.\nInstalliere dieses Programm kostenlos.\nMische danach deinen Stack.\nNimm das Programm am Ende des Zuges auf deine Hand.",
+          "Wähle ein Programm aus deiner Ablage oder durchsuche deinen Stack nach einem Programm.\nInstalliere dieses Programm kostenlos.\nMische danach deinen Stack.\nNimm das Programm am Ende des Zuges auf deine Hand.",
       },
     },
   },

@@ -92,6 +92,15 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
   // Normal cards retain their type's standard picture and text windows.
   // Longer rules need editing in the canonical CardSpec, never a larger box.
   const result = geometry(family, iceKind);
+  // The Sysop's four clauses use the compact rule type, in the standard window.
+  if (cardDefinitionId === 1016) {
+    if (family !== "upgrade") throw new Error("lady@butterfield.bm requires the Upgrade frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      min: 30.5,
+    });
+  }
   // Prototype Works retains its complete approved text and standard windows.
   if (cardDefinitionId === 721) {
     if (family !== "node") throw new Error("Prototype Works requires the Node frame.");
@@ -101,6 +110,16 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
   if (cardDefinitionId === 726) {
     if (family !== "node") throw new Error("Direction-Finding Hub requires the Node frame.");
     result.rules.fontFamily = '"Arial Narrow",Arial,sans-serif';
+  }
+  // Recovery Thread retains its complete approved text and standard windows.
+  if (cardDefinitionId === 1221) {
+    if (family !== "program") throw new Error("Recovery Thread requires the Program frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Rule tokens render at 92% of nominal size; retain at least 28px.
+      min: 30.5,
+    });
   }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
@@ -128,7 +147,13 @@ export function templateCard(family) {
   };
 }
 
-function definitions(id, p, g) {
+// One contour for the artwork and its contact shadow, including the recesses.
+const wallEdge = "M368 42" +
+  "V246Q368 250 364 252L361 254Q357 256 357 260V328Q357 332 361 334L364 336Q368 338 368 342" +
+  "V484Q368 489 364 491L360 493Q356 495 356 500V570Q356 575 360 577L364 579Q368 581 368 586" +
+  "V716Q368 721 364 723L360 725Q356 727 356 732V810Q356 815 360 817L364 819Q368 821 368 826V1006";
+
+function definitions(id, p, g, wall) {
   const darkRules = ["program", "icebreaker", "hardware", "resource", "prep"].includes(p.family);
   const operation = p.family === "operation";
   const agenda = p.family === "agenda";
@@ -161,7 +186,9 @@ function definitions(id, p, g) {
     </pattern>` : ""}
     <filter id="${id}-grain"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="29"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".13"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
     <clipPath id="${id}-outer"><rect x="32" y="32" width="692" height="992" rx="10"/></clipPath>
-    <clipPath id="${id}-artclip"><rect x="${g.art.x}" y="${g.art.y}" width="${g.art.w}" height="${g.art.h}" rx="8"/></clipPath>
+    ${wall ? `<clipPath id="${id}-artclip"><path d="${wallEdge}H708A8 8 0 0 0 716 998V50A8 8 0 0 0 708 42Z"/></clipPath>
+    <filter id="${id}-wall-shadow" filterUnits="userSpaceOnUse" x="316" y="42" width="92" height="964" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter>`
+      : `<clipPath id="${id}-artclip"><rect x="${g.art.x}" y="${g.art.y}" width="${g.art.w}" height="${g.art.h}" rx="8"/></clipPath>`}
   </defs>`;
 }
 
@@ -293,6 +320,9 @@ function frameOverlay(card, id, p) {
     content += upgradeSideAttachments(id, inset);
     content += `<path d="M632 921h76v85h-91v-70Z" fill="url(#${id}-silver-bevel)" stroke="#34434e" stroke-width="3"/>`;
     content += path("M634 925h69v76h-81v-63Z", "#f0f4f7", 1.5);
+  } else if (card.family === "ice" && card.iceKind === "wall") {
+    content += path(wallEdge, "#081f31", 14, `filter="url(#${id}-wall-shadow)" opacity=".70" transform="translate(-2 0)"`);
+    content += path(wallEdge, "#0b2936", 2.5, 'opacity=".85"');
   } else if (card.family === "ice") {
     content += path("M368 117v137h-14v81h14v158h-18v85h18v147h-15v93h15v188", "#244e60", 7);
   } else {
@@ -479,7 +509,9 @@ export function cardSvg(card, layout, { mode = "filled", illustration = "schemat
   const id = `mw-${card.id.replace(/[^a-zA-Z0-9-]/g,'')}`;
   const p = {...PALETTES[card.family], family:card.family};
   const g = card.geometry ?? geometry(card.family);
-  const box = g.art;
+  const wall = card.family === "ice" && card.iceKind === "wall";
+  // Symmetric bleed keeps the image centred while filling the notches.
+  const box = wall ? { ...g.art, x: g.art.x - 16, w: g.art.w + 32 } : g.art;
   let art;
   if(mode==='filled' && illustration==='generated') {
     if(typeof artDataUrl!=='string' || !/^data:image\/(?:jpeg|png);base64,[a-z0-9+/=]+$/i.test(artDataUrl)) throw new Error(`Missing or invalid illustration for ${card.id}`);
@@ -496,7 +528,7 @@ export function cardSvg(card, layout, { mode = "filled", illustration = "schemat
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="${id}-title ${id}-desc">
   <title id="${id}-title">${xml(card.title)}</title><desc id="${id}-desc">${xml(card.typeLabel)}. ${xml(card.paragraphs.join(' '))}</desc>
-  ${definitions(id,p,g)}
+  ${definitions(id,p,g,wall)}
   ${frameBase(card,id,p)}
   <g id="${id}-artwork" clip-path="url(#${id}-artclip)">${art}</g>
   ${frameOverlay(card,id,p)}

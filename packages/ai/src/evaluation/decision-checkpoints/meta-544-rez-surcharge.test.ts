@@ -1,3 +1,4 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -114,8 +115,26 @@ for (const [game, index] of [
           }),
         );
       } else {
-        expect(decision.actionId).toBe("rs.hq");
-        expect(plan?.selectedPlan?.moduleId).toBe("runner.pressure_central");
+        const hq = evaluateRunnerRunTargets({ input }).find(
+          (t) =>
+            t.targetServerId === "hq" &&
+            t.runActionProjection.actionType === "start_run",
+        )!;
+        expect(hq.pathCost).toBeGreaterThan(1);
+        expect(plan?.portfolio).toContainEqual(
+          expect.objectContaining({
+            moduleId: "runner.pressure_central",
+            target: { kind: "server", id: "hq" },
+            viability: "blocked",
+            evidenceCodes: expect.arrayContaining([
+              "runner_central_information_probe_known_path_not_admitted:hq",
+            ]),
+          }),
+        );
+        expect(
+          input.legalActions.find((a) => a.actionId === decision.actionId)
+            ?.type,
+        ).not.toBe("play_event");
       }
       const action = input.legalActions.find(
         (a) => a.actionId === decision.actionId,

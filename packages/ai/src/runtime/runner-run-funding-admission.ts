@@ -211,6 +211,7 @@ function directAlternativeActionIds(params: {
           (candidate) =>
             candidate.actionId !== params.target.actionId &&
             (candidate.accessTargetKind !== "archives" ||
+              candidate.hqInspection !== undefined ||
               archivesHasVisibleKnownAgenda(params.input) ||
               runnerArchivesHasQualifiedHiddenPayoff(params.input)) &&
             (!params.sameServerOnly ||

@@ -1,6 +1,7 @@
 import type {
   CorpAgendaInstallRiskProjection,
   CorpActionRiskProjection,
+  CorpScoreDevelopmentQuote,
   LegalAction,
   PlayerView,
 } from "@netgrid/shared";
@@ -10,6 +11,7 @@ export function collectCorpAgendaInstallRiskQuotes(
   view: PlayerView,
   quotes: {
     action: (action: LegalAction) => CorpActionRiskProjection | undefined;
+    score: (action: LegalAction) => CorpScoreDevelopmentQuote | undefined;
     agenda: (
       action: LegalAction,
     ) => CorpAgendaInstallRiskProjection | undefined;
@@ -31,8 +33,12 @@ export function collectCorpAgendaInstallRiskQuotes(
     if (!agenda && !native) throw new Error("corp_action_risk_quote_missing");
     if (agenda && !projection)
       throw new Error("corp_agenda_install_risk_quote_missing");
+    const score = agenda || action.type === "advance_card"
+      ? quotes.score(action)
+      : undefined;
     return {
       ...action,
+      ...(score ? { corpScoreDevelopmentQuote: score } : {}),
       payload: {
         ...action.payload,
         ...(native ? { corpActionRiskProjectionJson: JSON.stringify(native) } : {}),

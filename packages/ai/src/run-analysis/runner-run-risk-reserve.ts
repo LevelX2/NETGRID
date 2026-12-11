@@ -57,6 +57,7 @@ export function quoteRunnerRunRiskReserve(params: {
   corpRezCredits: number;
   corpRezExposureActive: boolean;
   riskCreditBuffer: number;
+  scoringRemoteTrashCredits?: number;
   runnerGripCount: number;
   requiredAccessHandBuffer: number;
   informationProbeAllowed: boolean;
@@ -101,7 +102,10 @@ export function quoteRunnerRunRiskReserve(params: {
       : params.riskTolerance === "matchpoint_with_stable_universal_coverage"
         ? Math.max(1, baseRequiredCredits - 1)
         : baseRequiredCredits;
-  const requiredCredits = Math.max(ordinaryRequiredCredits, programReserve);
+  const scoringRemoteTrashCredits = params.scoringRemoteTrashCredits ?? 0;
+  const requiredCredits =
+    Math.max(ordinaryRequiredCredits, programReserve) +
+    scoringRemoteTrashCredits;
   const creditGap = Math.max(0, requiredCredits - params.creditsAfterKnownPath);
   const requiredIceHandBuffer =
     terminalContest ||
@@ -121,6 +125,7 @@ export function quoteRunnerRunRiskReserve(params: {
     requiredHandBuffer - params.runnerGripCount,
   );
   const status =
+    scoringRemoteTrashCredits === 0 &&
     requiredHandBuffer === 0 &&
     (params.unknownIceCount === 0 || !params.corpRezExposureActive)
       ? ("not_required" as const)
@@ -132,7 +137,8 @@ export function quoteRunnerRunRiskReserve(params: {
           ? ("satisfied" as const)
           : params.informationProbeAllowed &&
               handBufferGap === 0 &&
-              params.creditsAfterKnownPath >= programReserve
+              params.creditsAfterKnownPath >=
+                programReserve + scoringRemoteTrashCredits
             ? ("information_probe_only" as const)
             : ("blocked" as const);
   return {
@@ -146,6 +152,7 @@ export function quoteRunnerRunRiskReserve(params: {
     corpRezCredits: params.corpRezCredits,
     visibleCoverage: params.visibleCoverage,
     requiredCredits,
+    ...(scoringRemoteTrashCredits > 0 ? { scoringRemoteTrashCredits } : {}),
     creditGap,
     requiredHandBuffer,
     handBufferGap,
@@ -161,6 +168,9 @@ export function quoteRunnerRunRiskReserve(params: {
       `prerun_reserve_corp_rez_exposure_active:${params.corpRezExposureActive}`,
       `prerun_reserve_visible_coverage:${params.visibleCoverage}`,
       `prerun_reserve_required_credits:${requiredCredits}`,
+      ...(scoringRemoteTrashCredits > 0
+        ? [`prerun_scoring_remote_trash_reserve:${scoringRemoteTrashCredits}`]
+        : []),
       `prerun_reserve_credit_gap:${creditGap}`,
       `prerun_reserve_required_hand_buffer:${requiredHandBuffer}`,
       `prerun_reserve_required_access_hand_buffer:${params.requiredAccessHandBuffer}`,

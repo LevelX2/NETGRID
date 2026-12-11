@@ -4,7 +4,7 @@ import { type CardDefinitionId } from "@netgrid/shared";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import { catalogSetDetailLabel } from "../catalog/catalog-model";
 import { CardImage } from "../cards/card-image-service";
@@ -33,6 +33,7 @@ type DeckTooltipCard = {
   title: string;
   type: string;
   subtypes: string[];
+  unique?: boolean;
 };
 
 type DeckTooltipDetail = DeckTooltipCard & {
@@ -85,7 +86,13 @@ export function DeckCardTooltipTrigger({
   const [tooltipPinnedVisible, setTooltipPinnedVisible] = useState(false);
   const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
 
-  const detailLines = card && detail ? catalogDetailLines(detail) : [];
+  const classification = useTranslations("Cards.classification");
+  const locale = useLocale();
+  const typeLine = card
+    ? formatCardTypeLine(detail ?? card, classification, locale)
+    : "";
+  const detailLines =
+    card && detail ? catalogDetailLines(detail, typeLine) : [];
   const { title: tooltipTitle, rulesText } = useCardDisplayText(
     card?.catalogCardId,
     card?.title ?? "",
@@ -94,7 +101,7 @@ export function DeckCardTooltipTrigger({
   );
   const hasRulesLines = rulesText.length > 0;
   const tooltipText = card
-    ? deckBuilderCardTooltip(card, detail)
+    ? deckBuilderCardTooltip(card, detail, typeLine)
     : String(cardId);
   const tooltipImageId =
     detail?.definitionId ??
@@ -490,10 +497,11 @@ export function DeckCardTooltipTrigger({
   );
 }
 
-function catalogDetailLines(card: DeckTooltipDetail): string[] {
-  const typeLine = [card.side, formatCardTypeLine(card)]
-    .filter(Boolean)
-    .join(" · ");
+function catalogDetailLines(
+  card: DeckTooltipDetail,
+  classification: string,
+): string[] {
+  const typeLine = [card.side, classification].filter(Boolean).join(" · ");
   const setLine = catalogSetDetailLabel(card);
   const numberLine = cardMetricLine(card);
   return [typeLine, setLine, numberLine].filter((line): line is string =>
@@ -504,10 +512,11 @@ function catalogDetailLines(card: DeckTooltipDetail): string[] {
 function deckBuilderCardTooltip(
   card: DeckTooltipCard,
   detail: DeckTooltipDetail | undefined,
+  typeLine: string,
 ): string {
   return [
     card.title,
-    formatCardTypeLine(card),
+    typeLine,
     detail ? catalogSetDetailLabel(detail) : "",
     cardMetricLine(detail),
     detail?.text ?? "",

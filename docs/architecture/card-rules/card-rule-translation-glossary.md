@@ -39,6 +39,8 @@ frei geratener Ersatzname bleibt ein Fehler.
 | end the run          | den Run beenden             | mettre fin au piratage     |
 | ICE / piece of ice   | ICE                         | glace                      |
 | icebreaker           | Icebreaker                  | brise-glace                |
+| Stealth (subtype)    | Tarnung                     | Furtivité                  |
+| Noisy (subtype)      | Auffällig                   | Bruyant                    |
 | subroutine           | Subroutine                  | routine                    |
 | break a subroutine   | eine Subroutine brechen     | neutraliser une routine    |
 | rez / rezzed         | rezzen / gerezzt            | rezzer / rezzé             |
@@ -66,17 +68,55 @@ frei geratener Ersatzname bleibt ein Fehler.
 | avoid a tag/counter  | einen Tag/Counter vermeiden | éviter un tag/pion         |
 | action               | Aktion                      | action                     |
 | turn                 | Zug                         | tour                       |
-| hand                 | Hand                        | main                       |
+| hand / grip          | Hand                        | main                       |
 | stack                | Stack                       | pile                       |
-| heap                 | Heap                        | tas                        |
-| Archives             | Archive                     | Archives                   |
+| heap                 | Ablage                        | tas                        |
+| Archives             | Archiv                      | Archives                   |
 | HQ                   | HQ                          | HQ                         |
-| R&D                  | R&D                         | R&D                        |
+| R&D                  | F&E                         | R&D                        |
 | data fort            | Datenfort                   | fort de données            |
 | subsidiary data fort | Neben-Datenfort             | fort de données secondaire |
 | strength             | Stärke                      | force                      |
 | link                 | Link                        | Link                       |
 | MU                   | MU                          | MU                         |
+
+Die deutsche Typzeile führt **Tarnung** und **Auffällig**. Im Regeltext
+bezeichnen „Karten mit Tarnung“ und „Quellen mit Tarnung“ den Untertyp
+Stealth. Für den Untertyp Noisy steht natürlich flektiert „auffällige
+Icebreaker“. Kataloglisten und eigene deutsche Vollkarten verwenden
+dieselben Untertypnamen.
+
+## Deutsche Begriffswahl für Wartungsfenster
+
+Für die deutschen Regeln und Typzeilen von Wartungsfenster gelten die
+folgenden Begriffe. Der Kartensatz und die Kataloganzeige verwenden dabei
+dieselben Typbezeichnungen.
+
+| Englischer Begriff | Deutsch in Wartungsfenster |
+| ------------------ | -------------------------- |
+| Icebreaker         | ICE-Brecher                |
+| Wall               | Mauer                      |
+| Code Gate          | Code-Tor                   |
+| Sentry             | Wächter                    |
+| Node               | Datenknoten                |
+| Prep               | Vorbereitung              |
+| Trace              | Aufspüren, Aufspürversuch  |
+| Net damage         | Netzwerkschaden            |
+
+Numerische Anweisungen verwenden „Aufspüren 3“. Wenn der Regeltext einen
+laufenden Versuch meint, verwendet er „Aufspürversuch“. Der Plural von
+ICE-Brecher lautet „ICE-Brecher“, der Dativ Plural „ICE-Brechern“.
+
+## Wertungsauslöser
+
+Bezieht sich der Wertungsauslöser auf die Agenda selbst, lautet der deutsche
+Satzanfang in allen Sets „Wenn du diese Agenda wertest, …“.
+
+## Auslöser beim Stehlen
+
+Bezieht sich der Stehl-Auslöser auf die Agenda selbst, lautet der deutsche
+Satzanfang „Wenn der Runner diese Agenda stiehlt, …“. Stehlkosten werden vor
+dem Stehlen bezahlt. Dafür lautet der Satzanfang „Um diese Agenda zu stehlen, …“.
 
 ## Bedeutungsgrenzen
 
@@ -105,8 +145,8 @@ Regelautorität oder Mechanikänderung in NETGRID ein.
 
 | Bedeutung | Deutsch | Englisch | Französisch |
 | --- | --- | --- | --- |
-| Runner-Ablagestapel | Heap | heap | tas |
-| Korp-Ablagestapel | Archive | Archives | Archives |
+| Runner-Ablagestapel | Ablage | heap | tas |
+| Korp-Ablagestapel | Archiv | Archives | Archives |
 | Trash-Handlung | trashen | trash | effacer |
 | gedruckte Trashkosten | Trashkosten | trash cost | coût d’effacement |
 | aus der Hand abwerfen | abwerfen | discard | défausser |
@@ -114,8 +154,11 @@ Regelautorität oder Mechanikänderung in NETGRID ein.
 
 Die Oberflächenkataloge `apps/web/messages/{de,en,fr}.json`, die
 Aktionspräsentation, die englischen CardSpec-Texte und die bestätigten
-DE-/FR-Übersetzungen verwenden diese Belegung. Eigenständige Zonenlabels
-beginnen mit einem Großbuchstaben: `Heap` beziehungsweise `Tas`.
+DE-/FR-Übersetzungen verwenden diese Belegung. Die deutsche Zonenbeschriftung
+lautet „Ablage“. Wenn der Text die Seite ausdrücklich nennen muss, steht
+„Runner-Ablage“. Für die Hand des Runners steht in der Oberfläche und im
+Kartentext „Hand“. Wo die Seite ausdrücklich genannt wird, steht „Runner-Hand“.
+Die Korp-Zonen heißen „F&E“ und „Archiv“.
 Französisch `effacer`, `tas` und `coût d’effacement` folgen den
 [französischen FFG-Spielunterlagen, FAQ 4.0](https://cdn.1j1ju.com/medias/79/2c/36-android-netrunner-faq.pdf).
 

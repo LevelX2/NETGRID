@@ -13,6 +13,7 @@ import {
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { withCorpSameTurnScoreDefenseReserve } from "../../corp/score/score-reserve-restoration";
+import { corpServerProtectionClaims } from "../../corp/defense/corp-server-protection-reserve";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function checkpoint() {
@@ -50,13 +51,16 @@ function decide(cp: ReturnType<typeof checkpoint>) {
   );
   return result;
 }
-it("rejects the two-acceleration score route before it consumes a funded terminal central tax reserve", () => {
+it.each([12, 16])("preserves the funded terminal R&D route against acceleration at %i credits", (credits) => {
   const cp = checkpoint();
+  cp.input.playerView.own.credits = credits;
   expect(cp.input.playerView.own).toMatchObject({
-    credits: 12,
+    credits,
     clicks: 2,
     agendaPoints: 0,
   });
+  expect(corpServerProtectionClaims(cp.input, undefined, { includeMaterialTax: true }).claims)
+    .toContainEqual(expect.objectContaining({ serverId: "rd", credits: 6, terminal: true }));
   const result = decide(cp);
   expect(result.actionId).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 509));
   const scores = residentPlanPortfolioSnapshot(cp.input)!
@@ -83,9 +87,9 @@ it("rejects the two-acceleration score route before it consumes a funded termina
     ),
   ).toBe(true);
 });
-it("retains the exact acceleration action when the complete score also leaves five credits", () => {
+it("retains the exact acceleration action when the complete score leaves six credits", () => {
   const cp = checkpoint();
-  cp.input.playerView.own.credits = 16;
+  cp.input.playerView.own.credits = 17;
   const result = decide(cp),
     plan = result.decisionDebug!.planFirstDecision!;
   expect(result.actionId).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 509));

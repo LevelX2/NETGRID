@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Pattel-Antikörper",
         rulesText:
-          "Greift der Runner auf Pattel Antibody zu, darfst du [3] zahlen, um auf jeden installierten Icebreaker einen Pattel-Counter zu legen, auch wenn die Karte nicht installiert ist. Aus den Archiven gilt dieser Effekt nicht. Jeder Pattel-Counter verringert die Stärke seines Icebreakers um 1. Bei Zugriff aus R&D muss der Runner dir die Karte zeigen.",
+          "Greift der Runner auf Pattel Antibody zu, darfst du [3] zahlen, um auf jeden installierten Icebreaker einen Pattel-Counter zu legen, auch wenn die Karte nicht installiert ist. Aus dem Archiv gilt dieser Effekt nicht. Jeder Pattel-Counter verringert die Stärke seines Icebreakers um 1. Bei Zugriff aus F&E muss der Runner dir die Karte zeigen.",
       },
     },
   },

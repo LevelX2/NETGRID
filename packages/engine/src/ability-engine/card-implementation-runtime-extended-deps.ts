@@ -172,7 +172,10 @@ export type CardImplementationRuntimeExtendedDependencies = {
   addCountersToSource: (
     state: GameState,
     sourceCardId: CardInstanceId,
-    counterType: Extract<CounterType, "ablative" | "trauma" | "boon">,
+    counterType: Extract<
+      CounterType,
+      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+    >,
     amount: number,
   ) => CardEffectCounterResult;
   addCorpPurgeableRunnerVirusCounter: (

@@ -10,7 +10,6 @@ import type {
   CardDefinitionId,
   CardInstanceId,
   LegalAction,
-  MaintenanceEntryCostDefinition,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import {
@@ -66,12 +65,16 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
   }[];
   onSuccessfulBreakEffects?: readonly {
     kind: "mark_run_end_source_counter_award";
-    counterType: "power";
-    amount: 1;
+    counterType: "power" | "bit";
+    amount: number;
   }[];
+  runEndHostedCreditsPerSuccessfulBreak?: number;
   breakAllMatchingSubroutines?: boolean;
-  strengthRequirement?: "ignore";
-  additionalCost?: MaintenanceEntryCostDefinition;
+  strengthRequirement?: "ignore" | "equal";
+  additionalCost?: Extract<
+    CardIcebreakerAbilityImplementation,
+    { kind: "break_subroutine" }
+  >["additionalCost"];
   breakAnyMatchingSubset?: boolean;
   special?:
     | "run_start_random_strength_bonus"
@@ -101,7 +104,8 @@ export function icebreakerAbilityBindingPayload(
     ability.type === "pump_strength" &&
     (typeof ability.amount !== "number" ||
       !Number.isFinite(ability.amount) ||
-      ability.amount <= 0)
+      !Number.isSafeInteger(ability.amount) ||
+      ability.amount === 0)
   ) {
     throw new IcebreakerAbilityBindingError(
       "Die Pump-Staerke der gebundenen Breaker-Faehigkeit fehlt oder ist ungueltig.",
@@ -113,7 +117,10 @@ export function icebreakerAbilityBindingPayload(
     cardImplementationAbilityKey: parsed.capabilityKey,
     cardImplementationAbilityId: ability.id,
     ...(ability.type === "pump_strength"
-      ? { pumpStrengthAmount: ability.amount }
+      ? {
+          pumpStrengthAmount: ability.amount,
+          pumpStrengthDuration: ability.strengthDuration!,
+        }
       : {}),
   };
 }
@@ -310,6 +317,16 @@ function abilityForImplementation(
   const stealthLoss = ability.onSuccessfulBreak?.find(
     (effect) => effect.kind === "lose_bits_from_stealth_sources",
   );
+  const deferredCredits =
+    ability.onSuccessfulBreak?.filter(
+      (effect) => effect.kind === "add_source_credits_at_run_end",
+    ) ?? [];
+  if (
+    deferredCredits.some(
+      (effect) => !Number.isSafeInteger(effect.amount) || effect.amount <= 0,
+    )
+  )
+    throw new Error("breaker_run_end_credit_amount_invalid");
   const specialEffects = specialEffectsForImplementation(ability.special);
   return {
     id: abilityId,
@@ -360,13 +377,17 @@ function abilityForImplementation(
       (effect) => effect.kind === "mark_run_end_source_counter_award",
     )
       ? {
-          onSuccessfulBreakEffects: [
-            {
-              kind: "mark_run_end_source_counter_award" as const,
-              counterType: "power" as const,
-              amount: 1 as const,
-            },
-          ],
+          onSuccessfulBreakEffects: ability.onSuccessfulBreak.filter(
+            (effect) => effect.kind === "mark_run_end_source_counter_award",
+          ),
+        }
+      : {}),
+    ...(deferredCredits.length
+      ? {
+          runEndHostedCreditsPerSuccessfulBreak: deferredCredits.reduce(
+            (sum, effect) => sum + effect.amount,
+            0,
+          ),
         }
       : {}),
     ...(ability.special ? { special: ability.special.kind } : {}),

@@ -98,6 +98,11 @@ installierten Position. `game/view/installed-exposure-memory.ts` liest dafür
 ausschließlich öffentliche Beobachtungs- und Brettänderungsdaten. Ersetzen,
 Verschieben oder Umordnen hebt die betroffene Positionsbindung auf; eine
 verdeckte Ersatzkarte erbt keine Identität. Die Karte bleibt ungerezzet.
+Die Runner-KI kann eine beim Zugriff beobachtete Root-Karte weiter für ihre
+Planung verwenden, solange das Zugriffsereignis die aktuelle Instanz und
+Position bindet und ihre Installation fortbesteht. Die Engine verknüpft
+dafür öffentliche Fortereignisse mit der an den Runner gebundenen
+Zugriffsaktion aus dem Journal.
 Alle Mehrfach-Expose-Produzenten, einschließlich des Zugriffs-Triggers,
 verwenden `game/mechanics/installed-corp-exposure.ts` für dieselbe vollständige
 Instanz-/Fort-/Positionsbindung. Karten, Definitionen und Positionen stammen
@@ -206,6 +211,12 @@ Actions“ und „Remote Facility“ in `docs/source/Netrunner Errata 1.70.md`.
 Der Regressionstest deckt die zusätzliche Aktion beim Null-Klick-Rez samt
 Kostenprüfung und Replay ab; der KI-Integrationstest deckt kostenloses
 R&D-Recycling nach letzter-Klick-Installation und das nächste Pflichtziehen ab.
+
+Der gemeinsame Builder für gewertete Agenda-Fähigkeiten arbeitet ebenfalls
+bis zum Schließen des Hauptaktionsfensters. Bei null Klicks bleiben seine
+klickfreien Angebote verfügbar. Für Bitte niemanden würgen deckt die native
+Regression ab, wie der letzte Klick einen PDCA-Counter erzeugt, dessen Einsatz
+einen Klick wiederherstellt und dieser für einen Credit verbraucht wird.
 
 ### Ersetzung bei der Corp-Installation in einem Remote
 

@@ -12,6 +12,8 @@ import type { SemanticRuntimeExclusion } from "../../runtime/semantic-runtime-ty
 import type { RunnerRunPathCreditBudget } from "../../visible-run-analysis";
 
 export type RunnerRunContinuationPayment = {
+  /** Current Engine after-board when the payment changes passive receivers. */
+  continuationInput?: AiDecisionInput;
   cost: number;
   rig: VisibleCard[];
   budget: RunnerRunPathCreditBudget;

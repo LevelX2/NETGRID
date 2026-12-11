@@ -19,6 +19,7 @@ const stateIdentity = {
 describe("runner credit-bank prospective planning", () => {
   it("projects Streetware's repeatable build and automatic payout without imposing Broker's shared limit", () => {
     const plan = runnerCreditBankProspectivePlan({
+      installation: { kind: "specification" },
       sourceDefinitionId: 208,
       sourceCardInstanceId: "streetware-1",
       currentCredits: 3,
@@ -42,6 +43,7 @@ describe("runner credit-bank prospective planning", () => {
 
   it("admits Rigged Investments through its automatic lifecycle payout without inventing a cash-out action", () => {
     const plan = runnerCreditBankProspectivePlan({
+      installation: { kind: "specification" },
       sourceDefinitionId: 386,
       sourceCardInstanceId: "rigged-1",
       currentCredits: 5,
@@ -79,6 +81,7 @@ describe("runner credit-bank prospective planning", () => {
 
   it("treats Short-Term Contract's on-install load as the bank build", () => {
     const plan = runnerCreditBankProspectivePlan({
+      installation: { kind: "specification" },
       sourceDefinitionId: 390,
       sourceCardInstanceId: "contract-1",
       currentCredits: 1,
@@ -112,6 +115,7 @@ describe("runner credit-bank prospective planning", () => {
 
   it("binds Broker install plus future build from the PlanningCardView without inventing an actionId", () => {
     const plan = runnerCreditBankProspectivePlan({
+      installation: { kind: "specification" },
       sourceDefinitionId: 366,
       sourceCardInstanceId: "broker-1",
       currentCredits: 3,
@@ -136,7 +140,10 @@ describe("runner credit-bank prospective planning", () => {
         projection: "feasible_in_projection",
         resolution: "requires_engine_quote",
         capabilityKey: "store_credits",
-        canonicalCapabilityId: canonicalCapabilityId(366, capabilityKey("store_credits")),
+        canonicalCapabilityId: canonicalCapabilityId(
+          366,
+          capabilityKey("store_credits"),
+        ),
         actionCost: 1,
         hostedCreditsAdded: 3,
         sharedLimit: {
@@ -164,6 +171,7 @@ describe("runner credit-bank prospective planning", () => {
 
   it("keeps a last-action install feasible but blocks the same-turn build projection", () => {
     const plan = runnerCreditBankProspectivePlan({
+      installation: { kind: "specification" },
       sourceDefinitionId: 366,
       sourceCardInstanceId: "broker-1",
       currentCredits: 3,
@@ -181,6 +189,7 @@ describe("runner credit-bank prospective planning", () => {
 
   it("rematerializes only the exact current Engine candidate for the same instance, capability and owner", () => {
     const plan = runnerCreditBankProspectivePlan({
+      installation: { kind: "specification" },
       sourceDefinitionId: 366,
       sourceCardInstanceId: "broker-1",
       currentCredits: 3,
@@ -224,6 +233,7 @@ describe("runner credit-bank prospective planning", () => {
   it("fails closed for a non-bank specification and an unaffordable install", () => {
     expect(
       runnerCreditBankProspectivePlan({
+        installation: { kind: "specification" },
         sourceDefinitionId: 213,
         sourceCardInstanceId: "afreet-1",
         currentCredits: 20,
@@ -233,6 +243,7 @@ describe("runner credit-bank prospective planning", () => {
     ).toBeUndefined();
     expect(
       runnerCreditBankProspectivePlan({
+        installation: { kind: "specification" },
         sourceDefinitionId: 366,
         sourceCardInstanceId: "broker-1",
         currentCredits: 2,
@@ -250,20 +261,28 @@ function candidate(params: {
   route: "build" | "cash_out";
 }): ActionSemanticCandidate {
   const ability = parseCanonicalCapabilityId(params.abilityId);
-  const action = legalAction(params.actionId, "runner", "activated_card_ability", "Broker", { credits: 0, clicks: 1 }, {
-    source: params.sourceCardInstanceId,
-    payload: {
-      cardId: params.sourceCardInstanceId,
-      sourceDefinitionId: ability.cardDefinitionId,
-      cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-      cardImplementationAbilityId: params.abilityId,
-      cardImplementationAbilityKey: ability.capabilityKey,
+  const action = legalAction(
+    params.actionId,
+    "runner",
+    "activated_card_ability",
+    "Broker",
+    { credits: 0, clicks: 1 },
+    {
+      source: params.sourceCardInstanceId,
+      payload: {
+        cardId: params.sourceCardInstanceId,
+        sourceDefinitionId: ability.cardDefinitionId,
+        cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+        cardImplementationAbilityId: params.abilityId,
+        cardImplementationAbilityKey: ability.capabilityKey,
+      },
     },
-  });
+  );
   const [candidate] = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "runner",
-    cardSemanticProfilesByDefinitionId: buildActionCardSemanticProfilesByDefinitionId(),
+    cardSemanticProfilesByDefinitionId:
+      buildActionCardSemanticProfilesByDefinitionId(),
   });
   expect(candidate?.planOwnerBinding?.route).toBe(params.route);
   return candidate!;

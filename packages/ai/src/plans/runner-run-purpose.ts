@@ -23,6 +23,7 @@ export function runPurposeForEvaluation(
   evaluation: RunnerRunTargetEvaluation,
 ): "access" | "multiaccess" | "information" | "contest" {
   if (
+    evaluation.hqInspection ||
     evaluation.runActionProjection.accessReplacement === "private_look_top_rd"
   ) {
     return "information";

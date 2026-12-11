@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
+  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
   "rendererSHA256": "35299e20958b8121223a07adfa3a24d8899a0abc61ea7860294ae0cac89ced77",
   "cards": [
     {
@@ -985,7 +985,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "336",
       "title": { "en": "Rescheduler", "de": "Terminplaner" },
-      "printedSpecSHA256": "c536e04956c510f87219c917f076638f27a079b2b5d684d99a6acc0964aefd06",
+      "printedSpecSHA256": "2c618cbb414e6bedec7b4b42aafaa8add96f8bf072f82a8bdbfc6e9b855a200c",
       "rulesTextSHA256": "bd82a5f29d30c6c2529c6edfd158be4aa74a0a714ee9b7cbcc36537678e76f86",
       "subtypes": ["gray ops"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -998,7 +998,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_336_rescheduler.webp",
-        "sha256": "97fd8b8744446b1a17de6f3621ddec48f8a073cfb4d0492711f023b638d89edd"
+        "sha256": "db5a70c11346cc9fc1fbf4431785570cbb62562123a1101c01fd862b5f573a4f"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_v1_336_rescheduler-en-f5946b9914cdfdb8.webp",
@@ -1124,7 +1124,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "340",
       "title": { "en": "Setup!", "de": "Abgekartetes Spiel!" },
-      "printedSpecSHA256": "32fd64f6e038b0ddd32ffe1f26fbaf62502cabc7d36c138d5852107a122d4ace",
+      "printedSpecSHA256": "f22c7d1092623577cecf383b4ee50aa33ae2f49db4daaf02deb9eac03af4c47d",
       "rulesTextSHA256": "4630ae5956b3cc39d3a07bc45bd27408e5f0be66310aa32b34e88905fcda082c",
       "subtypes": ["ambush"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -1137,7 +1137,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_340_setup.webp",
-        "sha256": "a843b42f702a8706a47103a968b6a6cd276f2988fb04a380858941d1977c5bfb"
+        "sha256": "1c80ca571e92ed0cc32d94ebcf755ae5d4c9f387d06f75666f794ffc25571511"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_v1_340_setup-en-47d924d1ea9033b1.webp",
@@ -1300,7 +1300,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "345",
       "title": { "en": "TRAP!", "de": "FALLE!" },
-      "printedSpecSHA256": "2d9ae6f91d0c71c400c8f6bc3bc330ccd99ee7fe3ca578396e552db3bc3bbae4",
+      "printedSpecSHA256": "0f9b3b09bf6aeea44f5ec8d874bc1d139aedf4ba2b0bf15110682db84636772a",
       "rulesTextSHA256": "188b08b96f5738d3f029fd9cfd19c46fbd8970d9aa7aabda3a7d6a17bf1683c5",
       "subtypes": ["ambush"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -1313,7 +1313,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_345_trap.webp",
-        "sha256": "3fce4ac6ae4c774de18302d655a95b467c401ffdb60d6d4c77f764e454bd0029"
+        "sha256": "97e76b3c6201d53642462b15af1f9a14082f4ad641826c0f9fe3e08383c069c7"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_v1_345_trap-en-ab5ff9ab3fb4e896.webp",
@@ -1402,8 +1402,8 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "348",
       "title": { "en": "Virus Test Site", "de": "Virustestgelände" },
-      "printedSpecSHA256": "0ae9b3977e0a92df7392058f355ffa5c53c3db547f6d4af774492420a83f8cc7",
-      "rulesTextSHA256": "2a1c5aef195f43dd263a6d6fb868080202663c80026d97bc982d5c06cbbd3775",
+      "printedSpecSHA256": "238816fff9bffe83110a9361123fe1d074d5bff82a45f8e3191a1d059a84d0ff",
+      "rulesTextSHA256": "12fc00a583ff0d447393a29a3dc57040c2882127be4db2054ad8c5f50b94b72a",
       "subtypes": ["ambush"],
       "frame": { "id": "maintenance-window-node-v1" },
       "unique": false,
@@ -1415,18 +1415,18 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_348_virus-test-site.webp",
-        "sha256": "da83d60ccc765564323be071afced122ef3d82c0ca9972c3bc080ea367eb64c1"
+        "sha256": "ba5d8411690b7d81cf10a93d98137c2315be5f21fdcd34bca0f65ca0a927baa2"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-83f79eaaca8d7498.webp",
-        "sha256": "83f79eaaca8d74983c85d07b2a6413ac346e7d873d845a9f753d07cf83242f21",
+        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-f0c9a8c527cfe7f0.webp",
+        "sha256": "f0c9a8c527cfe7f0dc983dd57510323435926311b5f2379d3b0cf7970a9ecb2d",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 974.2799999999996,
+          "bottom": 924.0399999999998,
           "limit": 977,
-          "lineCount": 9
+          "lineCount": 6
         }
       }
     },
@@ -1436,7 +1436,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P054",
       "title": { "en": "Bel-Digmo Antibody", "de": "Bel-Digmo-Antikörper" },
-      "printedSpecSHA256": "d2dcbcccb2f46b32a1aead6071b3f8d95877aa904ec26b3dc0b4d8a4122a21b5",
+      "printedSpecSHA256": "aebbb40b16553ef3c4e9517dc6867f5dfc87f3435d980aec8caf1a8eedc662bb",
       "rulesTextSHA256": "1d3c3805b8c598e0390d5490bd52ef14fbd5123ef8e16c1411cb9cea7d6eeb0c",
       "subtypes": ["ambush", "node", "virus"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -1449,7 +1449,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_054_bel-digmo-antibody.webp",
-        "sha256": "78e733745ae89d70d95a4084c65fbbf5b9ab08b34fed39100eb20ffef73efbd7"
+        "sha256": "126077504a9b78cc615499be5c4e2fdbb5549f073555efd30dddc49bc8b001b1"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-8a06ac72f3858f7c.webp",
@@ -1544,7 +1544,7 @@
         "en": "Doppelganger Antibody",
         "de": "Doppelgänger-Antikörper"
       },
-      "printedSpecSHA256": "7cb1a0622a2438fcb091e4563abca296ed7d5ca87ce8a2b99f79d602699477ab",
+      "printedSpecSHA256": "efe75145a2ebeddeb8a9f1ddb04148633935efe3260ae39c1b3ba0341423f272",
       "rulesTextSHA256": "6186a712a2d6f153de7a1370af6965224ce388c3975915005ae127831fb82603",
       "subtypes": ["ambush", "node", "virus"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -1557,7 +1557,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_057_doppelganger-antibody.webp",
-        "sha256": "62e950051e9365afc6ac6177950166691e92b23ef1d4242d30e18c62900fdfae"
+        "sha256": "5a0b6faa93f929d90c135dc51a18979e12d2dd69734a8dc8377ae816137c0d32"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-en-27b5ffd855da514e.webp",
@@ -1680,7 +1680,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P068",
       "title": { "en": "Pattel Antibody", "de": "Pattel-Antikörper" },
-      "printedSpecSHA256": "f0ef9401b9f56593a8bd9777fc1c2ade4d745a6b141755b93030977aec2ffb20",
+      "printedSpecSHA256": "01345ce27b42f5fd87e33479021c0924d1500637e19f05f9a604b1739ada3354",
       "rulesTextSHA256": "a70bb56377373a01b1f4ff2d34133f577f0930f84cc2bc90a784551a64f54fd2",
       "subtypes": ["ambush", "node", "virus"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -1693,7 +1693,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_068_pattel-antibody.webp",
-        "sha256": "56cba4ffc1d4c2922791e40bd288dc650684bed0076a94fb271fc19f710f6f37"
+        "sha256": "0e4923889fac478285cca119794c62e6722fb4d0ab1f6bc18ab11caa80f83f48"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-cea7bc58f4d92563.webp",
@@ -1748,7 +1748,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P075",
       "title": { "en": "Stereogram Antibody", "de": "Stereogramm-Antikörper" },
-      "printedSpecSHA256": "da1f65a2cd85ddd1b66e3db7d220850e42fc0c39d6fdb1ccefebcbd78fe1e0e3",
+      "printedSpecSHA256": "79f61f18e7673f5dd2c5a283d3d795fee8f910f7c38696bbd47bdddeae942228",
       "rulesTextSHA256": "afc0f4e2c5d5a1cf24958ec646828f496116607b3eefee548f314b330142e0a0",
       "subtypes": ["ambush", "node", "virus"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -1761,7 +1761,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_075_stereogram-antibody.webp",
-        "sha256": "2b9e041ecefa831d7a2635db50ed9a7a090992753a2ea7c95d02c4aeeabf2d47"
+        "sha256": "b7aa56dc6a01830dcb2021b9f5e68d0b9c8886318d44799b5fbbbe627755b937"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-en-97642bb4fb4545c4.webp",
@@ -1890,7 +1890,7 @@
         "en": "Strategic Planning Group",
         "de": "Strategieplanungsgruppe"
       },
-      "printedSpecSHA256": "f63cc0096e2d6b988fa882f4e10d875715d04583cd888d1fcde720b0ad4b911d",
+      "printedSpecSHA256": "b3689d55be58e197d96cde354526418297c4d1b742c13feeca02c69c70b53c87",
       "rulesTextSHA256": "4a797975424741212b5149a31acdcc4b6a8b4861f325bbd422d6bdf77594961f",
       "subtypes": ["node", "unique"],
       "frame": { "id": "maintenance-window-node-v1" },
@@ -1903,7 +1903,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_025_strategic-planning-group.webp",
-        "sha256": "7a4b82cfd74516bc11ca013dec8fe8e54815c26720057a0e94bf18fc8a8795f6"
+        "sha256": "2fd7186b1c03509fae379c8da2def8ec545bc7496f6ac680978cd3e0ff122efe"
       },
       "en": {
         "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-270e3600971b58c2.webp",

@@ -62,6 +62,7 @@ export function ChronicleCardTrigger({
   displayMode,
   disabled,
   title,
+  ariaLabel,
   onClick,
   children,
 }: {
@@ -72,6 +73,7 @@ export function ChronicleCardTrigger({
   displayMode: CardDisplayMode;
   disabled: boolean;
   title: string;
+  ariaLabel?: string;
   onClick(): void;
   children: ReactNode;
 }) {
@@ -336,6 +338,7 @@ export function ChronicleCardTrigger({
       disabled={disabled}
       onClick={activateCardPreview}
       title={nativeTitle}
+      aria-label={ariaLabel}
       aria-describedby={tooltipId}
       onFocus={(event) => {
         updateTooltipPlacement();

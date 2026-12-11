@@ -13,6 +13,7 @@ import {
 import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
 
 export type VisibleBreakerConsequence =
+  | { kind: "trash_source"; sourceLeavesPlay: true }
   | { kind: "enter_maintenance"; sourceBecomesInactive: true }
   | {
       kind: "lose_stealth_credits";
@@ -85,7 +86,7 @@ export type VisibleBreakerEncounterQuote = {
     consequences: VisibleBreakerConsequence[];
   }>;
   breakOptions: Array<{
-    strengthRequirement?: "ignore";
+    strengthRequirement?: "ignore" | "equal";
     breakableSubroutineIndexes: number[];
     creditCost: number;
     maximumSubroutinesPerUse: number;
@@ -141,12 +142,12 @@ export function visibleBreakerEncounterQuote(params: {
     .filter((ability) => ability.type === "pump_strength")
     .map((ability) => ({
       creditCost: ability.cost.credits ?? 0,
-      strengthGain: Math.max(1, ability.amount ?? 1),
+      strengthGain: ability.amount!,
       duration: durationFor(ability.strengthDuration),
       consequences: [
         {
           kind: "increase_breaker_strength" as const,
-          amount: Math.max(1, ability.amount ?? 1),
+          amount: ability.amount!,
           duration: durationFor(ability.strengthDuration),
         },
         ...(ability.pumpConsequences ?? []).map((consequence) => ({
@@ -396,6 +397,8 @@ function consequencesFor(
   const result: VisibleBreakerConsequence[] = [];
   if (ability.additionalCost?.kind === "enter_maintenance")
     result.push({ kind: "enter_maintenance", sourceBecomesInactive: true });
+  if (ability.additionalCost?.kind === "trash_source")
+    result.push({ kind: "trash_source", sourceLeavesPlay: true });
   if (ability.postBreakStealthLoss !== undefined)
     result.push({
       kind: "lose_stealth_credits",

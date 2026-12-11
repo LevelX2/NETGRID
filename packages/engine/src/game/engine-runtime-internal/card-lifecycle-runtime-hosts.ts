@@ -1,3 +1,8 @@
+import {
+  programReserveBinding,
+  programReserveReady,
+  programReserveInstallPayload,
+} from "../install/program-reserve-state";
 import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import { reportRunnerDrawInstall } from "../install/runner-draw-install-state";
 import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
@@ -148,8 +153,8 @@ export function createCardLifecycleRuntimeHosts(
       },
       zones: {
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
-        trashRunnerInstalledCardToHeap: (cardId) =>
-          deps.trashRunnerInstalledCardToHeap(state, cardId),
+        trashRunnerInstalledCardToHeap: (cardId, legalAction) =>
+          deps.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
         trashCorpInstalledCardToArchives: (cardId, legalAction, visibility) =>
           deps.trashCorpInstalledCardToArchives(
             state,
@@ -591,8 +596,13 @@ export function createCardLifecycleRuntimeHosts(
     sourceCardId: CardInstanceId,
     legalAction: LegalAction,
   ): void {
-    if (!state.runner.grip.includes(sourceCardId))
-      throw new Error("Die Programmquelle liegt nicht mehr im Grip.");
+    if (
+      !state.runner.grip.includes(sourceCardId) &&
+      !programReserveReady(state, sourceCardId)
+    )
+      throw new Error(
+        "Die Programmquelle liegt nicht in einer verfügbaren Installationszone.",
+      );
     const definition = definitionFor(state, sourceCardId);
     if (definition.type !== "program")
       throw new Error(
@@ -628,6 +638,9 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(programReserveBinding(state, sourceCardId)
+          ? { programReserve: programReserveBinding(state, sourceCardId)! }
+          : {}),
         ...(isPaidRunnerProgramSwapInstall(state, legalAction)
           ? {
               programSwapOriginActionId:
@@ -682,8 +695,17 @@ export function createCardLifecycleRuntimeHosts(
         "Die Programmtrash-Installationsfortsetzung ist ungültig.",
       );
     const sourceCardId = continuation.sourceCardInstanceId;
-    if (!sourceCardId || !state.runner.grip.includes(sourceCardId))
-      throw new Error("Die Programmquelle liegt nicht mehr im Grip.");
+    if (
+      !sourceCardId ||
+      (!state.runner.grip.includes(sourceCardId) &&
+        !programReserveReady(state, sourceCardId))
+    )
+      throw new Error(
+        "Die Programmquelle liegt nicht in einer verfügbaren Installationszone.",
+      );
+    const reserve = programReserveBinding(state, sourceCardId);
+    if (JSON.stringify(reserve) !== JSON.stringify(continuation.programReserve))
+      throw Error("program_reserve_memory_binding_changed");
     // The authoritative install action may open this choice immediately before
     // another resolver moves the game into a run. The pending choice freezes
     // all other actions, so resolution remains bound to that validated install
@@ -827,6 +849,7 @@ export function createCardLifecycleRuntimeHosts(
       runnerProgramTrashBeforeInstall: true,
       runnerProgramTrashBeforeInstallResolved: true,
       runnerProgramTrashBeforeInstallCostsPrepaid: true,
+      ...(reserve ? programReserveInstallPayload(state, sourceCardId) : {}),
       trashedCount: uniqueTrashIds.length,
       ...(trashedDefinitionIds.length > 0
         ? { trashedCardDefinitionIds: trashedDefinitionIds.join(",") }
@@ -842,6 +865,9 @@ export function createCardLifecycleRuntimeHosts(
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPublicPayload(paymentResult),
     };
+    // Payment commits this target to the install before MU costs can remove
+    // its source. It is no longer a remaining spare to return to the heap.
+    if (reserve) delete state.cardInstances[sourceCardId]!.programReserve;
     for (const cardId of uniqueTrashIds)
       deps.trashRunnerInstalledCardToHeap(state, cardId);
     executeInstallCard(installCardHost(state), legalAction);

@@ -371,7 +371,7 @@ describe("plan-first Corp ambush preplanning contract", () => {
           visibleCard("remote-ice", "corp", "ice", {
             definitionId: 449,
             title: "Data Wall",
-            rezzed: true,
+            rezzed: false,
           }),
         ],
         [],
@@ -401,7 +401,7 @@ describe("plan-first Corp ambush preplanning contract", () => {
           visibleCard("remote-ice", "corp", "ice", {
             definitionId: 449,
             title: "Data Wall",
-            rezzed: true,
+            rezzed: false,
           }),
         ],
         [installedTrap],
@@ -456,7 +456,7 @@ describe("plan-first Corp ambush preplanning contract", () => {
     ];
 
     expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
-      actionId: installProtected.actionId,
+      actionId: installNew.actionId,
       reasonCode: "plan_first.corp.ambush_and_bluff",
       fallbackUsed: false,
     });
@@ -892,6 +892,18 @@ function installAmbush(
         cardId: card.instanceId,
         serverId,
         placement: "root",
+        ...((card.definitionId === 535 || card.definitionId === 557 || card.definitionId === 558)
+          ? {
+              postInstallRezQuoteCardId: card.instanceId,
+              postInstallRezQuoteTargetServerId: serverId,
+              postInstallRezQuoteProjectedServerId: serverId === "new_remote" ? "r2" : serverId,
+              postInstallRezQuoteExpiresAtStateVersion: 1,
+              postInstallRezQuoteComplete: true,
+              postInstallRezQuoteCostKind: "fixed",
+              postInstallRezQuoteFinalCredits: card.definitionId === 557 ? 0 : 2,
+              postInstallRezQuoteMandatoryAgendaPointCost: 0,
+            }
+          : {}),
       },
     },
   );

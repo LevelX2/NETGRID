@@ -1,6 +1,6 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
-import { matchCardPoolFromAddons } from "@netgrid/shared";
+import { matchCardPoolFromSelection } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -29,22 +29,33 @@ describe("Maintenance Window standard decks", () => {
     "publishes the current, valid %s decks from the current set pool",
     (side) => {
       const decks = standards.filter((deck) => deck.side === side);
-      expect(decks.map((deck) => deck.standardDeckId)).toEqual(
-        side === "runner"
-          ? ["standard_runner_mobile_werkstatt"]
+      expect(decks.map((deck) => deck.standardDeckId).sort()).toEqual(
+        (side === "runner"
+          ? [
+              "standard_runner_mobile_werkstatt",
+              "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+            ]
           : [
               "standard_corp_geplanter_verschleiss",
               "standard_corp_mauerwerk_zum_werkspreis",
-            ],
+              "standard_corp_modellcup_auftragstakt",
+            ]
+        ).sort(),
       );
 
       for (const deck of decks) {
         const isWerkspreis =
           deck.standardDeckId === "standard_corp_mauerwerk_zum_werkspreis";
-        expect(deck.version).toBe(isWerkspreis ? "0.4.0" : "0.2.0");
+        const isModellcup = deck.standardDeckId.startsWith(
+          `standard_${side}_modellcup_`,
+        );
+        expect(deck.version).toBe(
+          isModellcup ? "1.0.0" : isWerkspreis ? "0.4.0" : "0.2.0",
+        );
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
-        if (side === "corp") expect(snapshot.validation.agendaPoints).toBe(20);
+        if (side === "corp")
+          expect(snapshot.validation.agendaPoints).toBe(isModellcup ? 18 : 20);
         expect(deck.guideStatus).toBe("available");
         expect(deck.guide?.contentByLocale.en).toBeDefined();
         expect(deck.guide?.contentByLocale.de).toBeDefined();
@@ -52,7 +63,9 @@ describe("Maintenance Window standard decks", () => {
         const setCopies = deck.cards
           .filter((c) => cardsById[c.cardId]?.setId === "maintenance-window")
           .reduce((sum, c) => sum + c.quantity, 0);
-        expect(setCopies).toBe(isWerkspreis ? 28 : side === "runner" ? 43 : 45);
+        expect(setCopies).toBe(
+          isModellcup ? 45 : isWerkspreis ? 28 : side === "runner" ? 43 : 45,
+        );
         expect(
           deck.cards.every((c) =>
             ["originalset-v1", "maintenance-window"].includes(
@@ -74,7 +87,11 @@ describe("Maintenance Window standard decks", () => {
   );
 
   it("supports the Runner's wear and maintenance plan with a complete breaker suite, memory and program search", () => {
-    expect(runners[0]!.cards).toEqual(
+    expect(
+      runners.find(
+        (deck) => deck.standardDeckId === "standard_runner_mobile_werkstatt",
+      )!.cards,
+    ).toEqual(
       expect.arrayContaining([
         { cardId: 326, quantity: 2 }, // Temple Microcode Outlet
         { cardId: 710, quantity: 2 }, // Crowbar: walls
@@ -92,7 +109,9 @@ describe("Maintenance Window standard decks", () => {
   });
 
   it("supports the Corp's wear agenda with wear sources, repair, economy and independent defense", () => {
-    const deck = corps[0]!;
+    const deck = corps.find(
+      (deck) => deck.standardDeckId === "standard_corp_geplanter_verschleiss",
+    )!;
     expect(
       deck.cards
         .filter((entry) => cardsById[entry.cardId]!.type === "ice")
@@ -157,9 +176,80 @@ describe("Maintenance Window standard decks", () => {
         expect.arrayContaining([406, 516, 535, 564, 672, 722]),
       );
     }
-    expect(deck.cards.filter((entry) => [572, 624, 628].includes(entry.cardId))).toEqual([]);
+    expect(
+      deck.cards.filter((entry) => [572, 624, 628].includes(entry.cardId)),
+    ).toEqual([]);
     expect(deck.cards.some((entry) => entry.cardId === 697)).toBe(false);
   });
+
+  it.each([
+    {
+      id: "standard_corp_modellcup_auftragstakt",
+      name: "Auftragstakt",
+      side: "corp",
+      cards: {
+        "The Next Big Contract": 6,
+        "On Standby": 4,
+        "Made-to-Measure Blueprint": 2,
+        Mule: 5,
+        "Sheet Pile": 4,
+        "The Tollkeeper": 4,
+        "Barn Owl": 3,
+        "Line Nine": 5,
+        "Security Pays": 8,
+        "Thanks for Stopping By": 4,
+      },
+    },
+    {
+      id: "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+      name: "Drei Karten tief auf Vorschuss",
+      side: "runner",
+      cards: {
+        "For Services Rendered": 2,
+        "Front Money": 2,
+        "Just One More File": 2,
+        "In This Order": 1,
+        "The Walls Have Ears": 1,
+        "Panorama 2.0": 2,
+        Crowbar: 4,
+        "Tuning Fork": 4,
+        Bodyguard: 5,
+        "Lena Pays on Time": 2,
+        "Just a Small Favor": 8,
+        "Look What Turned Up": 6,
+        "Through the Sparks": 3,
+        "Fragment Catcher": 2,
+        "One Step Ahead": 1,
+      },
+    },
+  ] as const)(
+    "preserves the approved Unlimited winner $name through snapshot and editable copy",
+    async ({ id, name, side, cards: approved }) => {
+      const deck = service.getStandard(id);
+      expect(deck).toMatchObject({
+        name,
+        side,
+        formatProfileId: "unlimited",
+        cardPoolVersion: "originalset_maintenance-window",
+        guideStatus: "available",
+      });
+      const snapshot = service.standardSnapshot(id);
+      expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
+      if (side === "corp") expect(snapshot.validation.agendaPoints).toBe(18);
+      const actualCards = (entries: typeof snapshot.cards) =>
+        Object.fromEntries(
+          entries.map((entry) => [
+            cardsById[entry.cardId]!.title,
+            entry.quantity,
+          ]),
+        );
+      expect(actualCards(snapshot.cards)).toEqual(approved);
+      const copied = await service.copyStandard(`modellcup-${side}-owner`, id);
+      expect(actualCards(copied.deck.cards)).toEqual(approved);
+      expect(deck.guide?.contentByLocale.en).toBeDefined();
+      expect(deck.guide?.contentByLocale.de).toBeDefined();
+    },
+  );
 
   for (const runner of runners) {
     for (const corp of corps) {
@@ -177,7 +267,10 @@ describe("Maintenance Window standard decks", () => {
             seed,
             aiPlayers: ["player_a", "player_b"],
             aiDeckPolicy: "selected",
-            cardPool: matchCardPoolFromAddons({ "maintenance-window": true }),
+            cardPool: matchCardPoolFromSelection({
+              "originalset-v1": true,
+              "maintenance-window": true,
+            }),
           },
         );
         const state = createGameAfterSetup({

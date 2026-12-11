@@ -1,3 +1,4 @@
+import { programReserveBinding } from "../install/program-reserve-state";
 import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
 import { isReservableRunnerCreditSource } from "../payment/runner-hosted-credit-reservation";
 import { definitionFor } from "../state/card-server-lookup";
@@ -51,7 +52,37 @@ export function validateCardPlacement(
       errors.push(`CardInstance ${id} is not in any zone.`);
   }
 
+  const reserveSources = new Set<string>();
   for (const [id, instance] of Object.entries(state.cardInstances)) {
+    if (instance.programReserve) {
+      try {
+        const binding = programReserveBinding(state, id)!;
+        if (
+          definitionFor(state, id).type !== "program" ||
+          instance.rezzed ||
+          instance.hostedOn ||
+          reserveSources.has(binding.sourceCardId)
+        )
+          errors.push(`CardInstance ${id} has an invalid program reserve.`);
+        reserveSources.add(binding.sourceCardId);
+      } catch {
+        errors.push(
+          `CardInstance ${id} has an invalid program reserve binding.`,
+        );
+      }
+    }
+    if (
+      instance.hostedCreditsSpentSinceRefresh !== undefined &&
+      (!Number.isSafeInteger(instance.hostedCreditsSpentSinceRefresh) ||
+        instance.hostedCreditsSpentSinceRefresh < 0 ||
+        instance.zone.zone !== "rig" ||
+        cardImplementationForDefinitionId(instance.definitionId)
+          ?.restrictedHostedCreditSource?.refresh?.mode !==
+          "replace_spent_credits")
+    )
+      errors.push(
+        `CardInstance ${id} has invalid spent-credit replacement receipt.`,
+      );
     if (
       instance.hostedCreditsReserved !== undefined &&
       (instance.hostedCreditsReserved !== true ||

@@ -331,6 +331,7 @@ export type RunnerPrerunReserveQuote = {
     | "typed_only"
     | "none";
   requiredCredits: number;
+  scoringRemoteTrashCredits?: number;
   creditGap: number;
   requiredHandBuffer: number;
   handBufferGap: number;
@@ -361,6 +362,12 @@ export type RunnerHqAccessAssessment = {
 };
 
 export type RunnerRunTargetEvaluation = {
+  /** Conditional recovery on success; neither installed coverage nor spendable credits. */
+  programReserveRecovery?: {
+    value: number;
+    sourceCardInstanceIds: string[];
+    targetCardInstanceIds: string[];
+  };
   schemaVersion: typeof RUNNER_RUN_TARGET_EVALUATION_SCHEMA_VERSION;
   targetServerId: string;
   targetKind: RunnerRunTargetKind;
@@ -377,6 +384,7 @@ export type RunnerRunTargetEvaluation = {
   knownAccessState: RunnerKnownAccessState;
   accessNoveltyRatio?: number;
   hqAccess?: RunnerHqAccessAssessment;
+  hqInspection?: { sourceCardInstanceId: string; unknownHqCards: number };
   multiaccessAvailable: boolean;
   pathPassability: RunnerPathPassability;
   missingCoverage?: NonNullable<
@@ -396,6 +404,18 @@ export type RunnerRunTargetEvaluation = {
       consequence?: import("./runner-redirect-outcome").RunnerRedirectOutcome;
     }
   >;
+  /** Conditional ICE outcomes for the current start offer. */
+  iceDeflection?: {
+    sourceIceInstanceId: string;
+    subroutineId: string;
+    costCredits: number;
+    prefer: "break" | "allow" | "avoid";
+    destinations: Array<{
+      serverId: string;
+      consequence: import("./runner-redirect-outcome").RunnerRedirectOutcome;
+    }>;
+    corpDecline?: import("./runner-redirect-outcome").RunnerRedirectOutcome;
+  };
   redirectOutcome?: import("./runner-redirect-outcome").RunnerRedirectOutcome;
   creditsAfterRun: number;
   runCommitment: "probe_only" | "full_path";

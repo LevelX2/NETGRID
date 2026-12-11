@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Hintertür zu Netwatch",
         rulesText:
-          "[3], [T]: Hebe die Wirkung eines erfolgreichen Traces auf. Hätte er andere oder zusätzliche Folgen als Tags, erhält die Korp 1 Bad-Publicity-Punkt.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt. Mit mindestens 7 Bad-Publicity-Punkten verliert die Korp auch bei gleichzeitig erfüllten Siegbedingungen.)",
+          "[3], [T]: Hebe die Wirkung eines erfolgreichen Traces auf. Hätte er andere oder zusätzliche Folgen als Tags, erhält die Korp 1 Bad-Publicity-Punkt.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt. Mit mindestens 7 Bad-Publicity-Punkten verliert die Korp auch bei gleichzeitig erfüllten Siegbedingungen.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trace_success_cancel_window"),

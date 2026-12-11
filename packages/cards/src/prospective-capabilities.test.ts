@@ -35,6 +35,7 @@ const EXPECTED_FAMILIES = [
   "hostedProgramModifiers",
   "iceEncounter",
   "icebreakerAbilities",
+  "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
   "icebreakerSubtypeChange",
   "installAdditionalCosts",
@@ -170,7 +171,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "statically_compilable",
       ),
-    ).toHaveLength(16);
+    ).toHaveLength(17);
     expect(
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
