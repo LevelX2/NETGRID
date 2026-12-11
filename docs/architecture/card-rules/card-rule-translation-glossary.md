@@ -112,6 +112,12 @@ ICE-Brecher lautet „ICE-Brecher“, der Dativ Plural „ICE-Brechern“.
 Bezieht sich der Wertungsauslöser auf die Agenda selbst, lautet der deutsche
 Satzanfang in allen Sets „Wenn du diese Agenda wertest, …“.
 
+## Auslöser beim Stehlen
+
+Bezieht sich der Stehl-Auslöser auf die Agenda selbst, lautet der deutsche
+Satzanfang „Wenn der Runner diese Agenda stiehlt, …“. Stehlkosten werden vor
+dem Stehlen bezahlt. Dafür lautet der Satzanfang „Um diese Agenda zu stehlen, …“.
+
 ## Bedeutungsgrenzen
 
 - `trash`, `discard` und `remove from the game` sind unterschiedliche Regelhandlungen und dürfen nicht vereinheitlicht werden.
