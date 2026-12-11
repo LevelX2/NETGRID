@@ -608,10 +608,10 @@ function runnerProfileSections(
       key: "runner-pressure",
       title: "Druck",
       entries: numericEntries(profile.pressureProfile, {
-        rnd: "R&D",
+        rnd: "F&E",
         hq: "HQ",
         remote: "Fernserver",
-        archives: "Archive",
+        archives: "Archiv",
       }),
     },
     {

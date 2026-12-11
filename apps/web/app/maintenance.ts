@@ -489,7 +489,7 @@ export function aiTracePlanLabel(value: string): string {
     "corp.build_credit_bank": "Credit-Bank aufbauen",
     "corp.hand_and_agenda_management": "Hand und Agenden verwalten",
     "corp.rez_defense": "Verteidigung rezzen",
-    simple_hq_or_rnd_pressure: "HQ/R&D-Druck",
+    simple_hq_or_rnd_pressure: "HQ/F&E-Druck",
     simple_rez: "ICE rezzen",
     simple_run_choice: "Run fortsetzen",
     simple_score_advance: "Agenda punkten/advancen",

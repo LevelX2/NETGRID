@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Kaskade",
         rulesText:
-          "Nach jedem erfolgreichen Run auf R&D erhält die Korp einen Cascade-Counter. Für je zwei Cascade-Counter trasht sie zu Beginn jedes ihrer Züge eine Karte aus R&D offen.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+          "Nach jedem erfolgreichen Run auf F&E erhält die Korp einen Cascade-Counter. Für je zwei Cascade-Counter trasht sie zu Beginn jedes ihrer Züge eine Karte aus F&E offen.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
       },
     },
   },

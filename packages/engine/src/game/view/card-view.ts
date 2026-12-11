@@ -1295,14 +1295,14 @@ function visibleCardReferenceLabel(
     if (instance.zone.zone === "serverRoot")
       return `Karte in ${serverChoiceDisplayLabel(state, instance.zone.serverId)}`;
     if (instance.zone.zone === "hq") return "Karte in HQ";
-    if (instance.zone.zone === "rd") return "Karte in R&D";
+    if (instance.zone.zone === "rd") return "Karte in F&E";
     if (instance.zone.zone === "archives") return "Karte im Archiv";
   }
   if (instance.zone.side === "runner") {
     if (instance.zone.zone === "rig") return "installierte Runner-Karte";
     if (instance.zone.zone === "grip") return "Karte im Grip";
     if (instance.zone.zone === "stack") return "Karte im Stack";
-    if (instance.zone.zone === "heap") return "Karte im Heap";
+    if (instance.zone.zone === "heap") return "Karte in der Ablage";
   }
   return "verdeckte Karte";
 }

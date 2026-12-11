@@ -1311,7 +1311,7 @@ export function CardView({
           ) : choiceShortcut.selected ? (
             <Check size={11} strokeWidth={2.5} />
           ) : choiceShortcut.icon === "rd" ? (
-            <ZoneIdentityIcon side="corp" kind="rd" label="R&D" />
+            <ZoneIdentityIcon side="corp" kind="rd" label={actionPresentationText(locale, "serverRd")} />
           ) : choiceShortcut.icon === "eye" ? (
             <Eye size={11} strokeWidth={2.35} />
           ) : (

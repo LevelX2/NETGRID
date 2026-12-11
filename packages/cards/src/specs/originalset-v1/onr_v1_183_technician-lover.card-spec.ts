@@ -22,13 +22,13 @@ export const cardSpec = {
     localizations: {
       de: {
         title: "Technikerliebschaft",
-        rulesText: "A: Sieh dir die oberste Karte von R&D an.",
+        rulesText: "A: Sieh dir die oberste Karte von F&E an.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_private_look",
             ),
-            actionLabel: "Oberste R&D-Karte ansehen",
+            actionLabel: "Oberste F&E-Karte ansehen",
           },
         ],
       },

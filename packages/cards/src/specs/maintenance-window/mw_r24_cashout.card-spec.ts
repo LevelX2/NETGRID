@@ -23,13 +23,13 @@ export const cardSpec = {
       de: {
         title: "Auszahlung",
         rulesText:
-          "Wenn du Auszahlung spielst, entferne diese Karte aus dem Spiel.\n\nFühre einen Run auf HQ oder R&D durch.\n\nWenn dieser Run auf HQ oder R&D erfolgreich ist, darfst du vor dem ersten Zugriff auf sämtliche Zugriffe dieses Runs, einschließlich zusätzlicher Zugriffe und Root-Zugriffe, verzichten und stattdessen 4 Credits erhalten.",
+          "Wenn du Auszahlung spielst, entferne diese Karte aus dem Spiel.\n\nFühre einen Run auf HQ oder F&E durch.\n\nWenn dieser Run auf HQ oder F&E erfolgreich ist, darfst du vor dem ersten Zugriff auf sämtliche Zugriffe dieses Runs, einschließlich zusätzlicher Zugriffe und Root-Zugriffe, verzichten und stattdessen 4 Credits erhalten.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "central_run_with_optional_credit_replacement",
             ),
-            actionLabel: "Run auf HQ oder R&D für Zugriff oder Credits",
+            actionLabel: "Run auf HQ oder F&E für Zugriff oder Credits",
           },
         ],
       },
